@@ -10,9 +10,9 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { splitVerdictSections, pickShowVerdict, multiVerdictStarStatus } = require('../../scripts/lib/multi-verdict-sections.js');
+const { splitVerdictSections, pickShowVerdict, multiVerdictStarStatus, headingRowStars } = require('../../scripts/lib/multi-verdict-sections.js');
 const { extractScore } = require('../../scripts/lib/score-extractors.js');
-const { buildPlan } = require('../../scripts/audit-multi-verdict-stars.js');
+const { buildPlan, scan } = require('../../scripts/audit-multi-verdict-stars.js');
 
 // Invented prose in the FT column shape (no real review text).
 const pad = 'The staging is careful and the cast commit to every scene. '.repeat(6);
@@ -134,5 +134,47 @@ describe('extractExplicitScore on a multi-review column', () => {
   test('a single-review FT article keeps the normal path (JSON-LD)', async () => {
     const r = await extractExplicitScore({ text: `A fine evening. ${pad} ★★★★☆ To May 1`, html: jsonLd5, outletId: 'financialtimes', showTitle: 'Anything' });
     assert.notEqual(r.source, 'unicode-stars');
+  });
+});
+
+// BRO-10065: a column that heads each review with title, venue and stars on one line. Invented prose, real row shapes.
+describe('heading rows: each review headed "Title Venue ★★★"', () => {
+  const rows = (...r) => r.flatMap((h) => [h, pad]).join('\n');
+  const sunday = rows('Harbour Lights Lyttelton, National Theatre ★★★', 'Paper Moons Olivier, National Theatre ★★★★★');
+
+  test("a show further down gets its own row's stars, not the first row's", () => {
+    assert.equal(headingRowStars(sunday, 'Paper Moons'), 5);
+    assert.equal(headingRowStars(sunday, 'Harbour Lights'), 3);
+    assert.equal(extractScore('', sunday, 'sunday-times', 'Paper Moons').originalScore, '5/5 stars');
+  });
+  test('the generated-text extractor agrees, for an outlet outside the FT list', async () => {
+    const { extractExplicitScore } = require('../../scripts/lib/llm-score-extractor.js');
+    const r = await extractExplicitScore({ text: sunday, html: '', outletId: 'sunday-times', showTitle: 'Paper Moons' });
+    assert.equal(r.originalScore, '5/5 stars');
+  });
+  test('stars may sit between the title and the venue', () => {
+    assert.equal(headingRowStars(rows('Paper Moons ★★★', 'Fatherland ★★ Royal Exchange, Manchester'), 'Paper Moons'), 3);
+  });
+  test('"&" in the heading matches "and" in our title', () => {
+    assert.equal(headingRowStars(rows('Girls & Kites Royal Court ★★★★', 'Paper Moons Olivier ★★'), 'Girls and Kites'), 4);
+  });
+  test('a row printed with no filled star is no rating', () => {
+    assert.equal(headingRowStars(rows('Paper Moons Lyric ☆☆☆☆☆', 'Harbour Lights Olivier ★★★'), 'Paper Moons'), null);
+  });
+  test('not this shape: one row, no own row, or two own rows that disagree', () => {
+    assert.equal(headingRowStars(rows('Paper Moons ★★★'), 'Paper Moons'), undefined);
+    assert.equal(headingRowStars(sunday, 'Another Play'), undefined);
+    assert.equal(headingRowStars(rows('Paper Moons Olivier ★★★', 'Paper Moons on tour ★★★★'), 'Paper Moons'), undefined);
+  });
+  test('stored star from another row is a mismatch with the right star wanted', () => {
+    const d = { outletId: 'sunday-times', originalScore: '3/5 stars', originalScoreSource: 'unicode-stars', fullText: sunday };
+    const r = multiVerdictStarStatus(d, 'Paper Moons');
+    assert.equal(r.kind, 'mismatch');
+    assert.equal(r.want, '5/5 stars');
+  });
+  test('corpus: no stored star contradicts the row headed with the show\'s own title', () => {
+    const all = scan();
+    assert.ok(all.filter((r) => r.heading).length > 40, `only ${all.length} multi-review files scanned`);
+    assert.deepEqual(all.filter((r) => r.heading && r.kind === 'mismatch').map((r) => `${r.file} ${r.stored} -> ${r.want}`), []);
   });
 });

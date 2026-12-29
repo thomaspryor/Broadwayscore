@@ -31,7 +31,7 @@ const { humanScoreOutsideStarBand } = require('./lib/human-score-star-guard');
 const { shouldUseAnchoredMode, adjudicationStandsAgainstRating } = require('./lib/star-reliability');
 const { publishedScoreViolation } = require('./lib/published-score-star-band');
 const { canonicalizeUrlForDedup } = require('./lib/review-guards');
-const { publishedJoinMode } = require('./lib/published-join-eligibility');
+const { publishedJoinMode, isOwnPublishedRow } = require('./lib/published-join-eligibility');
 
 const ROOT = path.join(__dirname, '..');
 const tolArg = process.argv.find(a => a.startsWith('--tol='));
@@ -48,7 +48,9 @@ const published = new Map();
 try {
   const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'reviews.json'), 'utf8'));
   for (const r of doc.reviews || []) {
-    if (!r || !r.showId || !r.url || typeof r.assignedScore !== 'number') continue;
+    // A row carried over from an earlier run is that run's file; this folder's own copy of the page is hidden, so its
+    // stars say nothing about the published score (BRO-10065: My Son's a Queer 2026 shows the 2022 file's 4/5).
+    if (!isOwnPublishedRow(r)) continue;
     published.set(`${r.showId}|${canonicalizeUrlForDedup(r.url)}`, { score: r.assignedScore, source: r.scoreSource || 'unknown', criticName: r.criticName });
   }
 } catch { /* no reviews.json: the published check reports 0 joined rows, which the summary line makes visible */ }

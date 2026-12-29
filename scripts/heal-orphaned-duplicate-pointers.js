@@ -177,8 +177,8 @@ function audit() {
 }
 
 /** Find clears this heal made that the corrected predicate no longer justifies (BRO-3092). */
-function auditUnjustified() {
-  return scan(findUnjustifiedHealClears);
+function auditUnjustified(opts) {
+  return scan((records) => findUnjustifiedHealClears(records, opts));
 }
 
 /**
@@ -432,6 +432,18 @@ function main() {
       console.log('Re-run the rebuild so the re-suppressed duplicates drop back out of reviews.json.');
     }
     process.exit(0);
+  }
+
+  // BRO-10069: a clear is right while the target is flagged, and wrong once that flag is retracted. Nothing put the
+  // pointer back, so two approved duplicate markings stayed undone for 11 weeks. Restore the approved ones every run.
+  if (FIX && FIELD !== 'duplicateTextOf') {
+    const approved = auditUnjustified({ approvedOnly: true });
+    if (approved.length > FIX_SURGE_THRESHOLD && !FORCE_BULK) {
+      console.error(`Refusing to restore ${approved.length} approved pointer(s), above FIX_SURGE_THRESHOLD (${FIX_SURGE_THRESHOLD}).`);
+    } else if (approved.length) {
+      const { restored } = revert(approved);
+      console.error(`Restored ${restored} approved duplicateOf pointer(s) whose target is valid again (BRO-10069).`);
+    }
   }
 
   const orphans = audit();

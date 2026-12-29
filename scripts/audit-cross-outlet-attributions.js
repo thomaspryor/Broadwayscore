@@ -80,7 +80,7 @@ const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { getTier } = require('./lib/outlet-tiers');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard');
-const { isTriagedOut, makeOutletCanonicalizer, bylineConfirmedInFullText, setAsidePageConfirmsByline, buildRepeatAppearances } = require('./lib/cross-outlet-triage');
+const { isTriagedOut, makeOutletCanonicalizer, bylineConfirmedInFullText, setAsidePageConfirmsByline, enrichedPageConfirmsByline, buildRepeatAppearances } = require('./lib/cross-outlet-triage');
 const { explainExclusion } = require('./lib/review-guards');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { buildEvidencedDefaultHomes } = require('./lib/default-critic-home');
@@ -246,7 +246,7 @@ if (PLAYBILL_BLEED) {
         const tierOpts = { showCategory: showCategoryOf.get(showId) };
         const inT1T2 = getTier(outletId, tierOpts) <= 2 || homes.some((h) => getTier(h, tierOpts) <= 2);
         if (!inT1T2) continue;
-        if (bylineConfirmedInFullText(criticName, d.fullText)) continue;
+        if (bylineConfirmedInFullText(criticName, d.fullText) || enrichedPageConfirmsByline(d, registryDoc)) continue;
         suspects.push({
           file: `${showId}/${file}`,
           criticName,

@@ -16,7 +16,7 @@
  * each section, and pick the one section that names it most. No mention, or a
  * tie, is 'ambiguous' and callers must not guess a star.
  *
- * Scope: MULTI_VERDICT_OUTLETS only. Other outlets' extra star runs are mostly
+ * Scope of the section-ending shape: MULTI_VERDICT_OUTLETS only. Other outlets' extra star runs are mostly
  * page chrome (related-review teasers), which the score extractor already
  * handles (isForeignStarGroup), not a review structure.
  */
@@ -109,6 +109,33 @@ function pickShowVerdict(text, showTitle) {
   };
 }
 
+// A heading row: "Downstate Dorfman, National Theatre, London SE1 ★★★", or the venue after the stars ("Fatherland ★★
+// Royal Exchange, Manchester"). Nothing sentence-like may follow the stars.
+const HEADING_ROW_RE = /^(.{2,180}?)[\s:]*((?:[★☆][^\S\n]*){1,5})(?:[^\S\n]*[^.!?★☆]{0,90})$/;
+// Two reviews side by side need two rows; the row must open with a name, not a sentence that ends in stars.
+const MIN_HEADING_ROWS = 2;
+
+/**
+ * BRO-10065: a column that heads each review with the show, its venue and its stars on one line (Sunday Times,
+ * Times, Daily Mail, WhatsOnStage double bills). The generic reader took the page's FIRST row for every show, so
+ * Jack Absolute Flies Again showed the 3/5 of Much Ado About Nothing instead of its own 5/5.
+ * Any outlet: a row that opens with this show's title is that show's rating whoever printed it.
+ * @returns {undefined|null|number} undefined: not this shape, or no single row opens with this show's title (read the
+ *   page as usual). null: this show's row prints no filled star, so no rating can be read. Otherwise the filled count.
+ */
+function headingRowStars(text, showTitle) {
+  if (!text || !showTitle || !/[★☆]/.test(text)) return undefined;
+  const rows = String(text).split('\n').map((l) => l.trim().match(HEADING_ROW_RE)).filter(Boolean)
+    .map((m) => ({ name: normSectionText(m[1]), filled: (m[2].match(/★/g) || []).length }));
+  if (new Set(rows.map((r) => r.name)).size < MIN_HEADING_ROWS) return undefined;
+  // "Girls & Boys" heads the review of Girls and Boys: compare without the joining word.
+  const bare = (n) => n.replace(/ and /g, ' ');
+  const variants = sectionTitleVariants(showTitle).map(bare);
+  const own = rows.filter((r) => variants.some((v) => bare(r.name) === v || bare(r.name).startsWith(`${v} `)));
+  if (!own.length || new Set(own.map((r) => r.filled)).size !== 1) return undefined;
+  return own[0].filled || null;
+}
+
 /**
  * The score both star extractors (score-extractors extractScore and
  * llm-score-extractor extractExplicitScore) take for a multi-review column, so
@@ -118,6 +145,9 @@ function pickShowVerdict(text, showTitle) {
  *   null: multi-review and this show's section can't be told apart; extract nothing.
  */
 function multiVerdictScore(text, outletId, showTitle) {
+  const heading = headingRowStars(text, showTitle);
+  if (heading === null) return null;
+  if (heading) return { originalScore: `${heading}/5 stars`, normalizedScore: heading * 20, source: 'unicode-stars', raw: `${heading}/5 stars` };
   if (!text || !isMultiVerdictOutlet(outletId)) return undefined;
   const verdict = pickShowVerdict(text, showTitle);
   if (verdict.status === 'single') return undefined;
@@ -145,8 +175,11 @@ function isMultiVerdictOutlet(outletId) {
  * @returns {{ kind: string, want?: string, stored?: string|null, verdict?: object }}
  */
 function multiVerdictStarStatus(data, showTitle) {
-  if (!data || !isMultiVerdictOutlet(data.outletId) || !data.fullText) return { kind: 'single' };
-  const verdict = pickShowVerdict(data.fullText, showTitle || data.showTitle);
+  if (!data || !data.fullText) return { kind: 'single' };
+  const heading = headingRowStars(data.fullText, showTitle || data.showTitle);
+  if (heading === undefined && !isMultiVerdictOutlet(data.outletId)) return { kind: 'single' };
+  const verdict = heading === undefined ? pickShowVerdict(data.fullText, showTitle || data.showTitle)
+    : heading === null ? { status: 'ambiguous', heading: true } : { status: 'matched', heading: true, filled: heading, originalScore: `${heading}/5 stars` };
   if (verdict.status === 'single') return { kind: 'single' };
   const stored = data.originalScore == null || data.originalScore === '' ? null : String(data.originalScore);
   if (data.originalScoreSource === 'manual-verified') return { kind: 'verified', stored, verdict };
@@ -157,4 +190,4 @@ function multiVerdictStarStatus(data, showTitle) {
   return { kind: 'mismatch', stored, want: verdict.originalScore, verdict };
 }
 
-module.exports = { MULTI_VERDICT_OUTLETS, findVerdictRuns, splitVerdictSections, pickShowVerdict, isMultiVerdictOutlet, multiVerdictStarStatus, multiVerdictScore };
+module.exports = { MULTI_VERDICT_OUTLETS, findVerdictRuns, splitVerdictSections, pickShowVerdict, headingRowStars, isMultiVerdictOutlet, multiVerdictStarStatus, multiVerdictScore };

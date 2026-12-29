@@ -195,7 +195,17 @@ function buildRepeatAppearances(reviews, canonOutlet) {
   };
 }
 
+/**
+ * BRO-10147: the critic name was read off the outlet's own page by the byline enricher (criticEnrichedFrom
+ * 'page-byline:<fetcher>'). Newsday prints the byline outside the article body, so the stored text never repeats it.
+ */
+function enrichedPageConfirmsByline(d, registryDoc) {
+  return /^page-byline:/.test(String((d && d.criticEnrichedFrom) || ''))
+    && hostMatchesOutletDomain(d.url, d.outletId, registryDoc) === true;
+}
+
 module.exports = {
+  enrichedPageConfirmsByline,
   makeOutletCanonicalizer, isTriagedOut, hasApprovedCriticName,
   bylineConfirmedInFullText, setAsidePageConfirmsByline, buildRepeatAppearances,
 };

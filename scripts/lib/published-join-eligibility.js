@@ -59,4 +59,9 @@ function canJudgePublished(data, pub, siblings = []) {
   return publishedJoinMode(data, pub, siblings) !== null;
 }
 
-module.exports = { differentCritic, canJudgePublished, publishedJoinMode };
+/** True for a scored published row that came from a file in the show's own folder, not carried over from an earlier run. */
+function isOwnPublishedRow(r) {
+  return !!(r && r.showId && r.url && typeof r.assignedScore === 'number' && !r.inheritedFromShowId);
+}
+
+module.exports = { isOwnPublishedRow, differentCritic, canJudgePublished, publishedJoinMode };

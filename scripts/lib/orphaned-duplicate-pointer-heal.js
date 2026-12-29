@@ -47,7 +47,7 @@ const { canonicalArticleKey } = require('./review-normalization.js');
 // value the caller already put on the object, so a caller that sets the pointer
 // itself bypasses the decision entirely.
 const { shouldMarkUrlCollisionDuplicate } = require('./review-write-guard.js');
-const { canChangeApprovedField } = require('./approved-fix-writer-guards');
+const { canChangeApprovedField, latestBoundApproval } = require('./approved-fix-writer-guards');
 
 const SUBSTANTIVE_BODY_CHARS = 500;
 
@@ -267,7 +267,7 @@ function wouldCloseDuplicateCycle(loserFile, targetFile, byFile) {
  * @param {Array<{file: string, data: object}>} records  all records in one show dir
  * @returns {Array<{loserFile: string, targetFile: string, reason: string}>}
  */
-function findUnjustifiedHealClears(records) {
+function findUnjustifiedHealClears(records, { approvedOnly = false } = {}) {
   const byFile = new Map((records || []).map((r) => [r.file, r.data]));
   const out = [];
   for (const { file, data } of records || []) {
@@ -276,6 +276,8 @@ function findUnjustifiedHealClears(records) {
     const targetFile = parseHealClearTarget(data.duplicateClearReason);
     if (!targetFile || targetFile === file) continue;
     if (!canChangeApprovedField(data, 'duplicateOf', targetFile)) continue;
+    // BRO-10069: the unattended --fix restores only pointers a plan approved for this content.
+    if (approvedOnly && latestBoundApproval(data, 'duplicateOf')?.newValue !== targetFile) continue;
     const targetData = byFile.get(targetFile);
     if (!targetData) continue; // target gone — the clear stands
     if (isTargetInvalidated(targetData)) continue; // clear was justified
