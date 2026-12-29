@@ -70,8 +70,8 @@ function shownScale(scale, evidence, view) {
   const word = WORD[scale] ? `|${WORD[scale]}` : '';
   if (new RegExp(`(?:/|\\bout of|\\bof)\\s*(?:${scale}${word})\\b|\\bbest ${scale}\\b|[a-z]\\D{0,3}[\\d.]+/${scale}\\b`, 'i').test(near)) return scale;
   if (scale === 100 && /%/.test(near)) return scale;
-  const runs = [...near.matchAll(/\((\d+)(?:\.5)? filled, (\d+) empty\)/g)];
-  if (runs.some((m) => Number(m[1]) + Number(m[2]) === scale)) return scale;
+  const runs = [...near.matchAll(/\((\d+)(\.5)? filled, (\d+) empty\)/g)];
+  if (runs.some((m) => Number(m[1]) + (m[2] ? 1 : 0) + Number(m[3]) === scale)) return scale;
   // Icons: filled and unfilled tokens side by side. Drawn marks are counted, so four of them never read as out of 5.
   if (scale === 5 && /⟦[^⟧]*(?:empty|grey|gray|outline|star-o\b|\bopen\b|no-?star|\boff\b(?!-))[^⟧]*⟧/i.test(near)) {
     const marks = [...near.matchAll(/⟦[^⟧]*star[^⟧]*⟧(?:\s*\(×(\d+)\))?/gi)].reduce((n, m) => n + Number(m[1] || 1), 0);

@@ -61,6 +61,8 @@ const flat = (s) => String(s || '').normalize('NFKC').replace(/[‘’]/g, "'").
 /** Is the quoted evidence really on the page? Whitespace and emoji variation marks are ignored. */
 function evidenceOnPage(evidence, view) {
   const e = flat(evidence);
+  // "A" is also the commonest first word of a sentence: it counts only alone on its line or after a label.
+  if (e === 'a') return /(?:^|\n|⟧|\b(?:grade|rating|score|verdict)\W{0,4})[ \t]*A[ \t]*(?:\n|$|[.,;)|⟦])/i.test(String(view)) && /(?:^|[^A-Za-z])A(?![A-Za-z+-])/.test(String(view));
   if (/^[a-f][+-]?$/i.test(e)) return new RegExp(`(?:^|[^A-Za-z])${String(evidence).trim().replace('+', '\\+')}(?![A-Za-z+-])`).test(String(view)); // a letter grade, standing alone and in capitals
   return e.length >= 1 && flat(view).includes(e);
 }
@@ -73,7 +75,7 @@ function evidenceShows(rating, evidence) {
   if (typeof rating === 'string') {
     const g = rating.replace(/[+-]/g, (c) => (c === '+' ? '\\+' : '[-–−]'));
     // A lone letter proves nothing ("a brilliant evening"); a bare grade must be the whole quote or follow a label.
-    return new RegExp(`(?:^|[^A-Za-z])${g}(?![A-Za-z+–−-])`).test(e);
+    return new RegExp(`(?:^|[^A-Za-z])${g}(?![A-Za-z+–−-]${rating === 'A' ? '|\\s+[a-z]' : ''})`).test(e);
   }
   if (/⟦|\(×\d|[*●•]|\p{So}|(.)\1{2}/u.test(e)) return true; // drawn marks: stars, hearts, NNNN
   if (new RegExp(`(?<![\\d.])${String(rating).replace('.', '\\.')}(?:\\.0)?(?!\\d)`).test(e)) return /[a-z/%.]/i.test(e); // a bare "4" could be any number on the page

@@ -56,7 +56,8 @@ async function main() {
   try {
     if (only !== 'olt') {
       const { data: store } = loadPlaybillUrls(require('path').join(__dirname, '..', 'data', 'playbill-urls.json'));
-      await each(Object.entries(store.shows).filter(([id]) => byId.has(id)), async ([id, url]) => {
+      // Random order, so a run that reaches its time budget does not skip the same shows every week.
+      await each(Object.entries(store.shows).filter(([id]) => byId.has(id)).sort(() => Math.random() - 0.5), async ([id, url]) => {
         try {
           const minutes = L.playbillRuntime(await get(url));
           read.playbill++;

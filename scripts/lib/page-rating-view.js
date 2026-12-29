@@ -137,7 +137,7 @@ function ratingView(html, title) {
 function countRuns(text) {
   return text
     .replace(/(⟦[^⟧]*⟧)(?:\s*\1)+/g, (m, tok) => `${tok}(×${m.split(tok).length - 1})`)
-    .replace(/[★⭐🌟✭✮✯☆✩](?:[\s\uFE0F]*[★⭐🌟✭✮✯☆✩])*\s*(½|1\/2|\.5)?/gu, (m, half) => {
+    .replace(/[★⭐🌟✭✮✯☆✩](?:[\s\uFE0F]*[★⭐🌟✭✮✯☆✩])*\s*(½|1\/2|\.5)?(?:[\s\uFE0F]*[☆✩])*/gu, (m, half) => {
       const empty = (m.match(/[☆✩]/gu) || []).length;
       const filled = (m.match(/[★⭐🌟✭✮✯]/gu) || []).length;
       return `${m} (${filled}${half ? '.5' : ''} filled${empty ? `, ${empty} empty` : ''}) `;

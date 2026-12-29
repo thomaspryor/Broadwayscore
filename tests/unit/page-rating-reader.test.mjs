@@ -143,3 +143,14 @@ test('four drawn marks are never read as out of five', () => {
   assert.equal(P.shownScale(null, '⟦star⟧ (×3)', '⟦star⟧ (×3) ⟦tag off-broadway⟧'), null);
   assert.deepEqual(P.storable({ rating: 3, shownScale: 5 }, undefined, 4), { hold: 'scale-unknown' });
 });
+
+test('a drawn half star followed by an empty one counts to five; the article "A" is not a grade (BRO-10182 review)', () => {
+  const { evidenceShows } = require('../../scripts/lib/page-rating-vote.js');
+  const shown = countRuns('Verdict ★★★½☆ go');
+  assert.match(shown, /\(3\.5 filled, 1 empty\)/);
+  assert.equal(P.shownScale(null, '★★★½☆', shown), 5);
+  assert.equal(evidenceOnPage('A', 'A stunning revival.\nB'), false);
+  assert.equal(evidenceOnPage('A', 'Grade: A'), true);
+  assert.equal(evidenceShows('A', 'A stunning revival'), false);
+  assert.equal(evidenceShows('A', 'Grade: A'), true);
+});
