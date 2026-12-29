@@ -9,10 +9,12 @@ interface ToastMessage {
   id: number;
   type: ToastType;
   message: string | ReactNode;
+  group?: string;
 }
 
 interface ToastContextValue {
-  showToast: (message: string | ReactNode, type?: ToastType) => void;
+  /** A toast with a `group` takes the place of the one before it in that group, so fast taps never stack outdated messages. */
+  showToast: (message: string | ReactNode, type?: ToastType, group?: string) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -22,9 +24,9 @@ let toastId = 0;
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const showToast = useCallback((message: string | ReactNode, type: ToastType = 'success') => {
+  const showToast = useCallback((message: string | ReactNode, type: ToastType = 'success', group?: string) => {
     const id = ++toastId;
-    setToasts(prev => [...prev, { id, type, message }]);
+    setToasts(prev => [...prev.filter(t => !group || t.group !== group), { id, type, message, group }]);
   }, []);
 
   const removeToast = useCallback((id: number) => {

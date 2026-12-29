@@ -27,6 +27,9 @@ type PlanFields = Pick<TripEntry, 'planned_date' | 'time_slot' | 'curtain_time'>
 
 /** A day lists this many shows before "Show more". */
 const ROWS_PER_DAY = 6;
+/** Trips this long get the row of days to jump between. */
+const JUMP_FROM_DAYS = 3;
+const TOAST_GROUP = 'trip-plan';
 /** ?mock=1 on localhost: shows to lay out without an account (visual QA only). */
 const MOCK_IDS: Record<TripCity, number[]> = { 'new-york': [0, 2, 5, 9, 14, 20, 31, 44, 90, 130], london: [0, 3, 6, 11, 17, 29, 60, 120] };
 
@@ -39,6 +42,9 @@ const fromDevice = (e: { showId: string }): TripEntry => ({ show_id: e.showId, p
 const lastTripDay = (today: string) => addDays(today, TRIP_HORIZON_DAYS);
 const isCity = (v: string | null): v is TripCity => TRIP_CITIES.some((c) => c.value === v);
 const choiceLabel = (c: TripChoice) => (c.time ? formatTime(c.time) : c.slot === 'matinee' ? 'Matinee' : c.slot === 'evening' ? 'Evening' : 'Planned');
+
+/** "Thu, Jan 7 at 7:00 PM" */
+const plannedWhen = (day: string, c: TripChoice) => `${shortDay(day)}${c.time ? ` at ${formatTime(c.time)}` : ''}`;
 
 function reasonText(reason: NotPlayingReason, today: string): string {
   if (reason.kind === 'opens') return `Starts ${shortDate(reason.date, today)}`;
@@ -176,6 +182,8 @@ export default function TripClient() {
     }
     const before = planOf(entry);
     const fields = planFieldsFor(day, choice);
+    // One plan per show: a time on another day takes the place of the earlier one, and the message says so.
+    const moved = !!before.planned_date && before.planned_date !== day;
     setSaving((s) => new Set(s).add(id));
     try {
       await save(id, fields);
@@ -185,15 +193,20 @@ export default function TripClient() {
         const now = latest.current?.find((e) => e.show_id === id);
         if (!now || JSON.stringify(planOf(now)) !== JSON.stringify(fields)) return;
         save(id, before).then(
-          () => showToast(before.planned_date ? 'Your earlier plan is back' : 'Plan removed'),
+          () => showToast(before.planned_date ? 'Your earlier plan is back' : 'Plan removed', 'success', TOAST_GROUP),
           () => showToast('Couldn’t undo that. Please try again.', 'error'),
         );
       };
       showToast(
         <span className="flex items-center justify-between gap-3">
-          <span className="min-w-0">{fields.planned_date ? `Planned for ${shortDay(day)}` : 'Plan removed'}</span>
+          <span className="min-w-0">
+            <span className="line-clamp-2">{fields.planned_date ? `${moved ? 'Moved' : 'Planned'}: ${row.show.title}` : 'Plan removed'}</span>
+            {fields.planned_date && <span className="block font-normal">{plannedWhen(day, choice)}</span>}
+          </span>
           <button type="button" onClick={undo} className="shrink-0 font-bold">Undo</button>
         </span>,
+        'success',
+        TOAST_GROUP,
       );
     } catch {
       showToast('Couldn’t save that. Please try again.', 'error');
@@ -244,6 +257,7 @@ export default function TripClient() {
           <p className="text-sm text-gray-300 mb-4" aria-live="polite">
             <Summary playing={plan.playingCount} inCity={plan.cityCount} elsewhere={plan.elsewhere.length} city={cityLabel} oneDay={trip.from === trip.to} />
           </p>
+          {plan.playingCount > 0 && plan.days.length >= JUMP_FROM_DAYS && <DayJump days={plan.days} />}
           {plan.cityCount > 0 && plan.days.map(({ day, rows, unknown }) => (
             <DaySection key={`${city}-${day}`} day={day} rows={rows} unknown={unknown} city={city!} busy={saving} onPick={pick} />
           ))}
@@ -271,7 +285,7 @@ function Summary({ playing, inCity, elsewhere, city, oneDay }: { playing: number
   if (playing === 0) return <>{elsewhere > 0 ? 'Nothing else on your To See list has' : 'None of your To See shows have'} performances posted in {city} on {when}.</>;
   return (
     <>
-      <span className="font-semibold text-white">{playing} of your To See shows</span> {playing === 1 ? 'plays' : 'play'} in {city} on {when}. Tap a time to plan it.
+      <span className="font-semibold text-white">{playing} of your To See shows</span> {playing === 1 ? 'plays' : 'play'} in {city} on {when}. Tap a time to plan it, and again to remove it. This doesn’t book tickets.
     </>
   );
 }
@@ -298,6 +312,54 @@ function DateField({ label, value, min, max, onChange }: { label: string; value:
   );
 }
 
+const plannedOn = (rows: readonly TripRow[]) => rows.filter((r) => r.plan).length;
+
+function jumpTo(day: string) {
+  const heading = document.getElementById(`day-${day}`);
+  if (!heading) return;
+  // Focus goes along, so the next Tab or swipe continues in that day.
+  heading.tabIndex = -1;
+  heading.style.outline = 'none';
+  heading.focus({ preventScroll: true });
+  heading.closest('section')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+/** The trip's days in a row that stays on screen: tap one to jump to it; a check marks a day with a plan. */
+function DayJump({ days }: { days: { day: string; rows: TripRow[] }[] }) {
+  return (
+    <nav data-sticky-nav aria-label="Days of your trip" data-testid="trip-day-jump" className="sticky top-16 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 mb-3 bg-surface overflow-x-auto scrollbar-hide">
+      <ul className="flex gap-2 sm:gap-1">
+        {days.map(({ day, rows }) => {
+          const planned = plannedOn(rows);
+          const [weekday, date] = shortDay(day).split(', ');
+          return (
+            <li key={day} className="shrink-0 sm:shrink sm:flex-1 sm:min-w-[46px] sm:max-w-[72px]">
+              <button
+                type="button"
+                aria-label={`${shortDay(day)}: ${rows.length} ${rows.length === 1 ? 'show' : 'shows'}${planned ? `, ${planned} planned` : ''}`}
+                onClick={() => jumpTo(day)}
+                className={`flex flex-col items-center justify-center w-full min-w-[60px] sm:min-w-0 h-12 px-2 sm:px-0 rounded-lg ring-1 ring-inset transition-colors hover:bg-white/10 ${planned ? 'ring-brand bg-brand/10' : 'ring-white/10 bg-white/[0.06]'}`}
+              >
+                <span className="flex items-center gap-1 text-xs text-fg-muted">
+                  {planned > 0 && <CheckMark className="w-3 h-3 text-brand" />}
+                  {weekday}
+                </span>
+                <span className={`text-sm sm:text-xs font-semibold ${rows.length ? 'text-white' : 'text-fg-muted'}`}>{date}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+function CheckMark({ className }: { className: string }) {
+  return (
+    <svg className={`shrink-0 ${className}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+  );
+}
+
 function DaySection({ day, rows, unknown, city, busy, onPick }: {
   day: string;
   rows: TripRow[];
@@ -307,10 +369,13 @@ function DaySection({ day, rows, unknown, city, busy, onPick }: {
   onPick: (row: TripRow, day: string, choice: TripChoice) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const shown = open ? rows : rows.slice(0, ROWS_PER_DAY);
+  const planned = plannedOn(rows);
+  // A planned show is never folded away: the day's "1 planned" has to have something to show.
+  const first = rows.filter((r, i) => i < ROWS_PER_DAY || r.plan);
+  const shown = open ? rows : first;
   return (
-    <section className="mb-5" aria-labelledby={`day-${day}`} data-testid="trip-day">
-      <SectionBand title={shortDay(day)} id={`day-${day}`} as="h2" count={rows.length || undefined} noun="show" />
+    <section className="mb-5 scroll-mt-32" aria-labelledby={`day-${day}`} data-testid="trip-day">
+      <SectionBand title={shortDay(day)} id={`day-${day}`} as="h2" count={rows.length || undefined} noun="show" hint={planned > 0 && <span className="ml-2 text-brand normal-case tracking-normal">{planned} planned</span>} />
       {rows.length === 0 ? (
         <p className="text-sm text-gray-400">
           {unknown ? 'No times posted for your shows on this day yet.' : 'None of your shows play this day.'}
@@ -322,8 +387,8 @@ function DaySection({ day, rows, unknown, city, busy, onPick }: {
           {shown.map((row) => <ShowRow key={row.show.id} row={row} day={day} busy={busy.has(row.show.id)} onPick={onPick} />)}
         </ul>
       )}
-      {rows.length > ROWS_PER_DAY && (
-        <ShowMoreButton className="mt-3" expanded={open} onToggle={() => setOpen((o) => !o)} moreLabel={`Show ${rows.length - ROWS_PER_DAY} more`} />
+      {rows.length > first.length && (
+        <ShowMoreButton className="mt-3" expanded={open} onToggle={() => setOpen((o) => !o)} moreLabel={`Show ${rows.length - first.length} more`} />
       )}
     </section>
   );
@@ -351,9 +416,7 @@ function ShowRow({ row, day, busy, onPick }: { row: TripRow; day: string; busy: 
               onClick={() => onPick(row, day, c)}
               className={`tap-compact inline-flex items-center gap-1 h-8 px-3 rounded-badge text-sm font-semibold ring-1 ring-inset transition-colors ${c.picked ? 'bg-brand/10 ring-brand text-brand' : 'bg-white/[0.06] ring-white/10 text-white hover:bg-white/10'}`}
             >
-              {c.picked && (
-                <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-              )}
+              {c.picked && <CheckMark className="w-3.5 h-3.5" />}
               {choiceLabel(c)}
             </button>
           ))}

@@ -204,4 +204,28 @@ test.describe('trip planner (BRO-10206)', () => {
     await expect.poll(saved).toBeNull();
     expect(be.tables.watchlist).toHaveLength(1);
   });
+
+  test('a longer trip has a row of days that marks the planned day, and a new pick replaces the message', async ({ page }) => {
+    const be = await setup(page);
+    const { day, showId } = await firstPick(page);
+    be.tables.watchlist.push({ id: 'w1', user_id: USER_ID, show_id: showId, planned_date: null, time_slot: null, curtain_time: null, created_at: '2026-01-01T00:00:00.000Z' });
+    const last = new Date(Date.parse(`${day}T12:00:00Z`) + 13 * 86400000).toISOString().slice(0, 10);
+    await page.goto(`/my-shows/trip?city=new-york&from=${day}&to=${last}`);
+    const days = page.getByTestId('trip-day-jump').getByRole('button');
+    await expect(days).toHaveCount(14, { timeout: 60_000 });
+    const chips = page.locator('[data-testid="trip-row"] button[aria-pressed]');
+    await chips.first().click();
+    await expect(days.first()).toHaveAccessibleName(/1 planned/);
+    await expect(page.getByText(/^Planned: /)).toBeVisible();
+    await chips.last().click();
+    await expect(page.getByText(/^Moved: /)).toBeVisible();
+    // Well inside the 5 seconds a message stays up on its own.
+    await expect(page.getByText(/^Planned: /)).toHaveCount(0, { timeout: 1000 });
+    await expect(days.first()).not.toHaveAccessibleName(/planned/);
+    // The row stays on screen after a jump to the last day.
+    await days.last().click();
+    await expect(page.locator('[data-testid="trip-day"]').last()).toBeInViewport();
+    await expect(days.last()).toBeInViewport();
+    await expect(page.locator('[data-testid="trip-day"] h2').last()).toBeFocused();
+  });
 });
