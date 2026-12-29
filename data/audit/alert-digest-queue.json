@@ -373,20 +373,6 @@
     "queuedAt": "2026-12-29T10:15:52.998Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-29.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-29T10:55:45.651Z"
-  },
-  {
     "conditionKey": "land:land/bro-10206-trip-planner",
     "title": "Landing blocked: unit-tests-node red on land/bro-10206-trip-planner",
     "description": "land.yml did not land land/bro-10206-trip-planner: the unit-tests-node gate went red at 1ad17cad90. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52497586484",
@@ -556,6 +542,20 @@
     "queuedAt": "2026-12-29T11:19:59.401Z"
   },
   {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-29.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-29T11:51:08.291Z"
+  },
+  {
     "conditionKey": "land:land/bro-10186-returning-shows",
     "title": "Landing blocked: unit-tests-node red on land/bro-10186-returning-shows",
     "description": "land.yml did not land land/bro-10186-returning-shows: the unit-tests-node gate went red at 652508234c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52510744135",
@@ -585,5 +585,36 @@
       }
     ],
     "queuedAt": "2026-12-29T11:50:00.876Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10228-picture-review",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10228-picture-review",
+    "description": "land.yml did not land land/bro-10228-picture-review: the unit-tests-node gate went red at a7d8d8cdee. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52512839649",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10228-picture-review"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "a7d8d8cdeef39c971a6b94e538253753a5d0501d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52512839649"
+      }
+    ],
+    "queuedAt": "2026-12-29T11:55:07.546Z"
   }
 ]

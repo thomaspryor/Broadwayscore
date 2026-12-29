@@ -15,7 +15,8 @@
  *   node scripts/audit-live-show-art.js --limit=N        # first N shows (smoke test)
  *   node scripts/audit-live-show-art.js --workers=N --no-write --no-alert
  *
- * Flagged rows fold into ONE rollup alert card (stable key, 7-day cooldown).
+ * A file is flagged only when two looks agree. Rows showing another work (wrong_show, non_theatre_work) fold
+ * into ONE rollup alert card (stable key, 6-day cooldown); generic_image rows are listed in the report only.
  *
  * Output: tmp/live-art-audit.json (needs GEMINI_API_KEY). Each flagged row lists
  * the format(s) flagged; the poster was added after Rope served The Lost Boys'
@@ -38,7 +39,7 @@ if (hasHelpFlag(process.argv)) {
 }
 
 const { verifyImage, createRateLimiter, creativesForVerify, resolveMarketSlug } = require('./lib/verify-image');
-const { selectLiveShows, artFilesToAudit, collapseRowsByShow, classifyResult, isReviewedArt, buildReport, buildLiveArtAlert, LIVE_ART_ALERT_KEY } = require('./lib/live-art-audit');
+const { selectLiveShows, artFilesToAudit, collapseRowsByShow, classifyResult, confirmVerdict, alertableRows, sweepProvesClean, isReviewedArt, buildReport, buildLiveArtAlert, LIVE_ART_ALERT_KEY } = require('./lib/live-art-audit');
 
 const ROOT = path.join(__dirname, '..');
 const OUTPUT = path.join(ROOT, 'tmp', 'live-art-audit.json');
@@ -53,13 +54,17 @@ function mimeFor(file) {
 }
 
 /** Vision-check one served image file; null when the art is fine. */
+// Shows one look rejected and the second cleared, this run.
+const unconfirmedIds = new Set();
+
 async function auditFile(show, art, rateLimiter) {
   const rel = art.path.replace(/^\//, '');
   const file = path.join(ROOT, 'public', rel.replace(/^public\//, ''));
   if (!fs.existsSync(file)) {
     return { id: show.id, title: show.title, format: art.format, errored: true, kind: 'error', description: `${art.format} file missing: ${art.path}` };
   }
-  const result = await verifyImage(fs.readFileSync(file), show.title, {
+  const bytes = fs.readFileSync(file);
+  const look = () => verifyImage(bytes, show.title, {
     year: show.openingDate ? show.openingDate.slice(0, 4) : undefined,
     openingDate: show.openingDate,
     closingDate: show.status === 'closed' ? show.closingDate || null : null,
@@ -69,7 +74,19 @@ async function auditFile(show, art, rateLimiter) {
     mimeType: mimeFor(file),
     rateLimiter,
   });
-  const cls = classifyResult(result, { format: art.format, showType: show.type });
+  const classify = (r) => classifyResult(r, { format: art.format, showType: show.type });
+  let result = await look();
+  let cls = classify(result);
+  // A flag counts only when a second look agrees; one look flips between runs (BRO-6836).
+  if (cls && !cls.errored) {
+    const secondResult = await look();
+    const second = classify(secondResult);
+    const confirmed = confirmVerdict(cls, second);
+    if (!confirmed && alertableRows([cls]).length) unconfirmedIds.add(show.id);
+    if (!confirmed) console.log(`  unconfirmed: ${show.id} [${art.format}] ${cls.kind} on the first look only`);
+    if (confirmed === second) result = secondResult;
+    cls = confirmed;
+  }
   if (!cls) return null;
   return {
     id: show.id, title: show.title, status: show.status, venue: show.venue,
@@ -132,8 +149,8 @@ async function main() {
   await Promise.all(Array.from({ length: workers }, worker));
 
   const collapsed = collapseRowsByShow(rows).sort((a, b) => a.id.localeCompare(b.id));
-  const report = buildReport(collapsed, { totalChecked: shows.length });
-  console.log(`Checked ${report.totalChecked}: flagged ${report.flaggedCount} ${JSON.stringify(report.byKind)}, errors ${report.errorCount}`);
+  const report = buildReport(collapsed, { totalChecked: shows.length, uncheckedIds: [...new Set(rows.filter(r => r.errored).map(r => r.id))] });
+  console.log(`Checked ${report.totalChecked}: flagged ${report.flaggedCount} (${report.alertCount} another work) ${JSON.stringify(report.byKind)}, errors ${report.errorCount}`);
   for (const r of report.flagged.slice(0, 40)) console.log(`  ${r.kind.padEnd(16)} ${r.id} [${(r.formats || []).join(',')}]: ${String(r.description).slice(0, 90)}`);
 
   if (!process.argv.includes('--no-write')) {
@@ -150,12 +167,15 @@ async function main() {
     try {
       const opts = buildLiveArtAlert(report.flagged);
       if (!opts) {
-        resolveQuietConditions([LIVE_ART_ALERT_KEY], { quietHours: 48, reason: 'no live show art flagged' });
+        // A full, near error-free sweep where nothing was confirmed is an explicit green, so no quiet period (BRO-6836).
+        if (sweepProvesClean(report, { openMembers: snapshotRollupMembers(LIVE_ART_ALERT_KEY), unconfirmedIds: [...unconfirmedIds] })) resolveQuietConditions([LIVE_ART_ALERT_KEY], { quietHours: 0, reason: 'full sweep found no live show with art of another work' });
+        else console.log(`Nothing flagged, but ${report.uncheckedIds.length} of ${report.totalChecked} shows had a check that errored: the alert is left as it is.`);
       } else {
+        const items = alertableRows(report.flagged);
         const priorMembers = snapshotRollupMembers(LIVE_ART_ALERT_KEY);
         const routed = await routeAlert(opts);
         await syncRollup({
-          priorMembers, key: LIVE_ART_ALERT_KEY, items: report.flagged, itemId: (r) => r.id,
+          priorMembers, key: LIVE_ART_ALERT_KEY, items, itemId: (r) => r.id,
           itemBlock: (r) => `- ${r.title || r.id} (${r.id}) [${r.kind}]`,
           header: (added) => `More live shows flagged (${added.length} new):`,
         }, routed);

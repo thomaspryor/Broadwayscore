@@ -286,17 +286,19 @@ async function fetchFromRegionalVenue(show, verifyCtx) {
   // Candidate source URLs, best-first.
   const sources = [];
   if (venueEntry && venueEntry.pageUrls) for (const url of venueEntry.pageUrls(show)) sources.push({ url, label: 'venue page' });
-  if (venueEntry && venueEntry.domain) {
+  // The search is paid, so it runs only when the direct page above gave no usable art (find is called by the loop).
+  if (venueEntry && venueEntry.domain) sources.push({ label: 'venue page', find: async () => {
     try {
       // Quoted first, then unquoted: Google returns nothing for some exact-title queries (BRO-6771).
       let results = await serpQuery(`site:${venueEntry.domain} "${show.title}"`);
       if (!(results || []).some(r => r.url && r.url.includes(venueEntry.domain))) results = await serpQuery(`site:${venueEntry.domain} ${show.title}`);
       const hit = (results || []).map(r => r.url).find(u => u && u.includes(venueEntry.domain));
-      if (hit) sources.push({ url: hit, label: 'venue page' });
+      return hit && !sources.some(x => x.url === hit) ? hit : null;
     } catch (e) {
       console.log(`   ⚠ venue SERP failed: ${e.message.slice(0, 60)}`);
+      return null;
     }
-  }
+  } });
   // BRO-7878: city listing site (theatreWashington) after the venue's own page, before the roundup photo.
   const listing = require('./lib/regional-image-venues').listingSource(show);
   if (listing) for (const url of listing.pageUrls(show)) sources.push({ url, label: 'listing page', extract: listing.extractImage });
@@ -304,11 +306,13 @@ async function fetchFromRegionalVenue(show, verifyCtx) {
   if (fs.existsSync(roundupArchive)) sources.push({ archivePath: roundupArchive, label: 'BWW roundup archive' });
 
   for (const src of sources) {
+    if (src.find) { src.url = await src.find(); if (!src.url) continue; }
     try {
       const html = src.archivePath
         ? fs.readFileSync(src.archivePath, 'utf8')
         : await fetchPageWithFallback(src.url);
       const ogImage = src.extract ? src.extract(html, src.url, show) : extractOgImage(html, src.url);
+      if (venueEntry && venueEntry.namesShowOnly && !src.archivePath && !require('./lib/regional-image-venues').ogTitleNamesShow(html, show)) { console.log(`   ⚠ ${src.label} is not titled "${show.title}"`); continue; }
       if (!ogImage) { console.log(`   ⚠ no og:image on ${src.label}`); continue; }
       console.log(`   Regional source (${src.label}): ${ogImage.slice(0, 90)}`);
       if (venueEntry && venueEntry.genericImage && venueEntry.genericImage.test(ogImage)) { console.log(`   ⚠ ${src.label} og:image is the venue's generic photo`); continue; }
@@ -2112,6 +2116,13 @@ async function fetchShowImages(show, todayTixInfo, apiData, verifyCtx, fetchOutc
     const regional = await fetchFromRegionalVenue(show, verifyCtx);
     if (regional) return regional;
     console.log('   ⚠ regional venue sourcing failed — falling through to generic chain');
+  }
+
+  // Small off-West-End shows with no TodayTix page: the house's own page before Google Images (BRO-6836).
+  if (require('./lib/regional-image-venues').useHousePageFirst(show, { hasTodayTix: Boolean(apiData || (todayTixInfo && todayTixInfo.id)) })) {
+    const house = await fetchFromRegionalVenue(show, verifyCtx);
+    if (house) return house;
+    console.log('   ⚠ no usable art on the house page, falling through to generic chain');
   }
 
   // TodayTix can clone another listing's art into just one API slot.

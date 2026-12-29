@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { selectLiveShows, artFilesToAudit, collapseRowsByShow, AUDITED_FORMATS, classifyResult, buildReport, buildLiveArtAlert, isReviewedArt } = require('./live-art-audit.js');
+const { selectLiveShows, artFilesToAudit, collapseRowsByShow, AUDITED_FORMATS, classifyResult, buildReport, buildLiveArtAlert, isReviewedArt, confirmVerdict, alertableRows, sweepProvesClean } = require('./live-art-audit.js');
 const reviewed = require('./live-art-reviewed.json');
 const { findStaleReviewedArt, pruneReviewedArt, pruneLooksSafe, showIdsWithChangedArt, staleForShows } = require('./live-art-reviewed-stale.js');
 import fs from 'node:fs';
@@ -132,6 +132,59 @@ test('classifyResult ignores wrong_production but keeps wrong_show, whatever the
   }
 });
 
+test('confirmVerdict keeps a flag only when a second look agrees (BRO-6836)', () => {
+  const wrong = { kind: 'wrong_show', errored: false };
+  const generic = { kind: 'generic_image', errored: false };
+  const film = { kind: 'non_theatre_work', errored: false };
+  const error = { kind: 'error', errored: true };
+  assert.equal(confirmVerdict(wrong, null), null, 'a clean second look drops the flag');
+  assert.deepEqual(confirmVerdict(wrong, wrong), wrong);
+  assert.deepEqual(confirmVerdict(wrong, error), wrong, 'an outage on the second look never hides wrong art');
+  assert.deepEqual(confirmVerdict(wrong, generic), wrong, 'both looks reject it and one names another work');
+  assert.deepEqual(confirmVerdict(generic, wrong), wrong);
+  assert.deepEqual(confirmVerdict(generic, generic), generic);
+  assert.ok(['wrong_show', 'non_theatre_work'].includes(confirmVerdict(wrong, film).kind));
+  assert.deepEqual(confirmVerdict(error, null), error);
+  assert.equal(confirmVerdict(null, null), null);
+});
+
+test('only art of another work raises the alert; generic rows stay in the report (BRO-6836)', () => {
+  const generic = { id: 'g', title: 'G', kind: 'generic_image', errored: false };
+  const wrong = { id: 'w', title: 'W', kind: 'wrong_show', errored: false };
+  assert.equal(buildLiveArtAlert([generic]), null);
+  const a = buildLiveArtAlert([generic, wrong]);
+  assert.match(a.title, /^1 live show/);
+  assert.doesNotMatch(a.description, /\(g\)/);
+  assert.deepEqual(alertableRows([generic, wrong]).map(r => r.id), ['w']);
+  const rep = buildReport([generic, wrong], { totalChecked: 10 });
+  assert.equal(rep.flaggedCount, 2);
+  assert.equal(rep.alertCount, 1);
+});
+
+test('another work is never hidden behind a generic flag, per file or per show (BRO-6836)', () => {
+  assert.equal(classifyResult({ match: false, confidence: 'high', issues: ['generic_image', 'wrong_show'] }).kind, 'wrong_show');
+  const [row] = collapseRowsByShow([
+    { id: 'a', format: 'thumbnail', kind: 'generic_image', errored: false },
+    { id: 'a', format: 'poster', kind: 'wrong_show', errored: false },
+  ]);
+  assert.equal(row.kind, 'wrong_show');
+  assert.deepEqual(row.formats, ['thumbnail', 'poster']);
+  assert.equal(alertableRows([row]).length, 1);
+});
+
+test('sweepProvesClean needs a near error-free sweep that checked every show the alert names (BRO-6836)', () => {
+  const ids = (n) => Array.from({ length: n }, (_, i) => `s${i}`);
+  const clean = { totalChecked: 800, uncheckedIds: [], flagged: [{ kind: 'generic_image' }] };
+  assert.equal(sweepProvesClean(clean), true);
+  assert.equal(sweepProvesClean({ ...clean, uncheckedIds: ids(17) }), false, 'too many checks errored');
+  assert.equal(sweepProvesClean({ ...clean, uncheckedIds: ['a'] }, { openMembers: ['b'] }), true);
+  assert.equal(sweepProvesClean({ ...clean, uncheckedIds: ['a'] }, { openMembers: ['a'] }), false, 'a show the alert names was not checked');
+  assert.equal(sweepProvesClean({ ...clean, flagged: [{ kind: 'wrong_show' }] }), false);
+  assert.equal(sweepProvesClean({ totalChecked: 0, uncheckedIds: [], flagged: [] }), false);
+  const rep = buildReport([{ id: 'g', kind: 'generic_image', errored: false }], { totalChecked: 1, uncheckedIds: ['g'] });
+  assert.equal(sweepProvesClean(rep), false, 'a generic thumbnail does not hide its show\'s unchecked poster');
+});
+
 test('isReviewedArt matches only the exact show id + file md5 a human confirmed (BRO-6836)', () => {
   const reg = { 'a-show': { abc123: 'thumbnail' } };
   assert.equal(isReviewedArt('a-show', 'abc123', reg), true);
@@ -181,4 +234,11 @@ test('the image bot prunes replaced reviewed art in the commit that replaces it 
   const commit = wf.indexOf('git commit -m "chore: Auto-fetch and archive show images');
   assert.ok(quarantine > 0 && prune > quarantine, 'prune must run after the aspect quarantine restores any rejected replacement');
   assert.ok(stage > prune && commit > stage, 'the pruned allowlist must be staged before the image commit');
+});
+
+test('a named show one look still rejects keeps the alert open (BRO-6836)', async () => {
+  const { sweepProvesClean: proves } = (await import('node:module')).createRequire(import.meta.url)(process.cwd() + '/scripts/lib/live-art-audit.js');
+  const report = { totalChecked: 100, flagged: [], uncheckedIds: [] };
+  assert.equal(proves(report, { openMembers: ['a'] }), true);
+  assert.equal(proves(report, { openMembers: ['a'], unconfirmedIds: ['a'] }), false);
 });

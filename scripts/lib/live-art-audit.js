@@ -42,6 +42,11 @@ const EVENT_NOISE_KINDS = ['generic_image', 'non_theatre_work'];
 // Free-text description matching is deliberately NOT used: "not the correct title" and a same-title
 // different-author rejection (verify-image BRO-5022) both say "correct title" yet are real wrong art.
 
+// Kinds that mean "art of ANOTHER work" and so raise the alert. generic_image (a title card, a candle, a prop
+// photo) stays in the report and the run summary only: of the 13 generic rows on the 2026-12-28 run none was
+// flagged for another work, yet new ones arrived every week and kept the alert open for two months (BRO-6836).
+const ALERT_KINDS = ['wrong_show', 'non_theatre_work'];
+
 /** True when a human already confirmed this exact file (by md5) shows the right work (BRO-6836). */
 function isReviewedArt(showId, md5, reviewed = REVIEWED_ART) {
   return Boolean(showId && md5 && reviewed && reviewed[showId] && Object.prototype.hasOwnProperty.call(reviewed[showId], md5));
@@ -76,8 +81,8 @@ function artFilesToAudit(show) {
 
 /**
  * One row per show: a show whose thumbnail and poster are both flagged is one
- * flagged show (the rollup alert keys on the show id). The first flagged row
- * wins and lists every flagged format; a show with a flagged row drops its
+ * flagged show (the rollup alert keys on the show id). The first row showing
+ * another work wins, else the first flagged row, and lists every flagged format; a show with a flagged row drops its
  * verifier-error rows, since the verdict is already known.
  */
 function collapseRowsByShow(rows) {
@@ -86,7 +91,11 @@ function collapseRowsByShow(rows) {
     const cur = byId.get(r.id);
     if (!cur) { byId.set(r.id, { ...r, formats: r.format ? [r.format] : [] }); continue; }
     if (cur.errored && !r.errored) { byId.set(r.id, { ...r, formats: r.format ? [r.format] : [] }); continue; }
-    if (!cur.errored && !r.errored && r.format && !cur.formats.includes(r.format)) cur.formats.push(r.format);
+    if (cur.errored || r.errored) continue;
+    const formats = r.format && !cur.formats.includes(r.format) ? [...cur.formats, r.format] : cur.formats;
+    // A generic thumbnail must not hide a poster of another show: that row raises the alert (BRO-6836).
+    const lead = ALERT_KINDS.includes(r.kind) && !ALERT_KINDS.includes(cur.kind) ? r : cur;
+    byId.set(r.id, { ...lead, formats });
   }
   return [...byId.values()];
 }
@@ -110,17 +119,45 @@ function classifyResult(result, { format = null, showType = null } = {}) {
   if (format === 'hero' && r.confidence !== 'high') return null;
   const issues = Array.isArray(r.issues) ? r.issues : [];
   const eventShow = EVENT_TYPES.includes(showType);
-  for (const i of issues) {
-    const kind = WRONG_WORK_ISSUES[i];
-    if (!kind) continue;
-    if (eventShow && EVENT_NOISE_KINDS.includes(kind)) continue;
-    return { kind, errored: false };
-  }
-  return null;
+  const kinds = issues.map(i => WRONG_WORK_ISSUES[i]).filter(k => k && !(eventShow && EVENT_NOISE_KINDS.includes(k)));
+  const kind = kinds.find(k => ALERT_KINDS.includes(k)) || kinds[0];
+  return kind ? { kind, errored: false } : null;
+}
+
+/**
+ * Verdict after a second look at a file the first look flagged (BRO-6836: single looks flip between runs,
+ * 12 flags in one run against 15 in another on the same art). First and second are classifyResult() values.
+ * A clean second look drops the flag; a second look that ERRORED does not (an outage must not hide wrong art).
+ * When the looks name different kinds, both still reject the file, so one naming another work is enough: a
+ * collage of four shows read wrong_show, then generic_image (Who The F*** Are You?, 2026-12-29).
+ */
+function confirmVerdict(first, second) {
+  if (!first || first.errored) return first || null;
+  if (!second) return null;
+  if (second.errored || second.kind === first.kind) return first;
+  return ALERT_KINDS.includes(first.kind) ? first : second;
+}
+
+/** Flagged rows that raise the alert. */
+function alertableRows(flagged) {
+  return (flagged || []).filter(r => ALERT_KINDS.includes(r.kind));
+}
+
+/**
+ * True when a full sweep proves the condition is over: no row shows another work, at most 2% of shows had a
+ * check that errored, and no show the open alert names (openMembers) is among those.
+ */
+function sweepProvesClean(report, { openMembers = [], unconfirmedIds = [] } = {}) {
+  const { totalChecked = 0, flagged = [], uncheckedIds = [] } = report || {};
+  const unchecked = new Set(uncheckedIds);
+  // A named show one look still rejects is not proven fixed (looks flip between runs).
+  if (openMembers.some(id => new Set(unconfirmedIds).has(id))) return false;
+  return totalChecked > 0 && alertableRows(flagged).length === 0
+    && unchecked.size <= totalChecked * 0.02 && !openMembers.some(id => unchecked.has(id));
 }
 
 /** Report written to tmp/live-art-audit.json. */
-function buildReport(rows, { generatedAt, totalChecked, statuses = LIVE_STATUSES } = {}) {
+function buildReport(rows, { generatedAt, totalChecked, statuses = LIVE_STATUSES, uncheckedIds } = {}) {
   const flagged = rows.filter(r => !r.errored);
   const errors = rows.filter(r => r.errored);
   const byKind = {};
@@ -131,27 +168,30 @@ function buildReport(rows, { generatedAt, totalChecked, statuses = LIVE_STATUSES
     statuses,
     totalChecked,
     flaggedCount: flagged.length,
+    alertCount: alertableRows(flagged).length,
     errorCount: errors.length,
+    // Every show with a file the verifier could not check, including one whose other file was flagged.
+    uncheckedIds: uncheckedIds || errors.map(e => e.id),
     byKind,
     flagged,
     errors: errors.map(e => ({ id: e.id, title: e.title, description: e.description })),
   };
 }
 
-/** One rollup alert for the run's flagged rows, or null when none. */
+/** One rollup alert for the run's rows that show another work (alertableRows), or null when none. */
 function buildLiveArtAlert(flagged) {
   const { buildRollupAlert } = require('./rollup-alert');
   return buildRollupAlert({
     key: LIVE_ART_ALERT_KEY,
-    items: flagged,
+    items: alertableRows(flagged),
     itemId: (r) => r.id,
     itemBlock: (r) => `- ${r.title || r.id} (${r.id}) [${r.kind}]${r.formats && r.formats.length ? ` (${r.formats.join(', ')})` : ''}: ${String(r.description || '').slice(0, 140)}`,
     title: (xs) => `${xs.length} live show(s) carry art of another work`,
-    intro: (xs) => `The weekly vision sweep of served thumbnail, poster and hero art flagged ${xs.length} live show(s). Check each on its show page; fix with an approved-fix plan (null the field AND git rm the file, or the orphan auto-fix re-attaches it).`,
+    intro: (xs) => `The weekly vision sweep of served thumbnail, poster and hero art flagged ${xs.length} live show(s), each on two looks. View each image. Wrong: put the production page's own art in place with scripts/apply-verified-key-art.js (or null the field with an approved-fix plan AND git rm the file, or the orphan auto-fix re-attaches it) and add the old file's md5 to data/rejected-images.json. Right: add its md5 to scripts/lib/live-art-reviewed.json.`,
     hint: () => 'node scripts/audit-live-show-art.js --show=<id> --no-write --no-alert   # re-check one show',
     severity: 'warn',
     cooldownHours: 144,
   });
 }
 
-module.exports = { isReviewedArt, EVENT_TYPES, LIVE_STATUSES, LIVE_ART_ALERT_KEY, AUDITED_FORMATS, selectLiveShows, artFilesToAudit, collapseRowsByShow, classifyResult, buildReport, buildLiveArtAlert };
+module.exports = { ALERT_KINDS, confirmVerdict, alertableRows, sweepProvesClean, isReviewedArt, EVENT_TYPES, LIVE_STATUSES, LIVE_ART_ALERT_KEY, AUDITED_FORMATS, selectLiveShows, artFilesToAudit, collapseRowsByShow, classifyResult, buildReport, buildLiveArtAlert };

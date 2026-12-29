@@ -1,9 +1,10 @@
 // BRO-6771: image-only venue table is separate from the feeder-venue classifier.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { imageOnlyVenue, IMAGE_ONLY_VENUES, LISTING_SOURCES, listingSource, slug } = require('./regional-image-venues.js');
+const { imageOnlyVenue, IMAGE_ONLY_VENUES, LISTING_SOURCES, listingSource, slug, ogTitleNamesShow, useHousePageFirst } = require('./regional-image-venues.js');
 const { REGIONAL_FEEDER_VENUES } = require('./aggregator-candidate-extract.js');
 
 test('Signature Theatre resolves to its own site', () => {
@@ -75,4 +76,31 @@ test('BRO-7878 theatreWashington listing: DC shows only, slug with and without t
   assert.equal(l.extractImage(html + 'A Fine Madness', 'https://theatrewashington.org/shows/x', { ...show, venue: 'Studio Theatre, Washington, DC' }), null, 'same title at another house');
   assert.equal(l.extractImage('<h1>A Fine Madness</h1>Woolly Mammoth<img src="https://theatrewashington.org/sites/default/files/a.jpg"><img src="/sites/default/files/logo.png">', 'https://theatrewashington.org/shows/x', show), 'https://theatrewashington.org/sites/default/files/a.jpg');
   for (const s of LISTING_SOURCES) assert.ok(s.city.test(s.sample), `${s.name} sample must match its own city`);
+});
+
+test('BRO-6836 ogTitleNamesShow accepts only the show itself, never an old production or a house page', () => {
+  const page = (t) => `<head><meta property="og:title" content="${t}" /></head>`;
+  for (const [ogTitle, title] of [
+    ['Who The F*** Are You? - The Other Palace Theatre', 'Who The F*** Are You?'], ['The Graddys: London Semi-Finals - The Other Palace Theatre', 'The Graddys London Semi Finals'],
+    ['It&#8217;s Unlikely - The Other Palace Theatre', 'Its Unlikely'], ['Michael | Kiln Theatre', 'Michael'],
+    ['Boobytrapped - Riverside Studios', 'boobytrapped'], ['Wanton - Southwark Playhouse Borough', 'Wanton'], ['Aladdin - Lyric', 'Aladdin'],
+  ]) assert.equal(ogTitleNamesShow(page(ogTitle), { title }), true, ogTitle);
+  for (const [ogTitle, title] of [['Aladdin 2021 - Lyric', 'Aladdin'], ['Aladdin - 2021 - Lyric', 'Aladdin'], ["What's On | Riverside Studios", 'boobytrapped'], ['Page not found', 'Uncle Vanya'], ['Lyric', 'Aladdin']])
+    assert.equal(ogTitleNamesShow(page(ogTitle), { title }), false, ogTitle);
+  assert.equal(ogTitleNamesShow('', { title: 'Michael' }), false);
+  assert.equal(ogTitleNamesShow(page('Michael'), {}), false);
+});
+
+test('BRO-6836 an imageless off-West-End show with no TodayTix page uses its house page first', () => {
+  const show = { title: 'First Notes', category: 'off-west-end', venue: 'The Other Palace', images: { thumbnail: null, poster: null, hero: null } };
+  assert.equal(useHousePageFirst(show), true);
+  assert.equal(useHousePageFirst(show, { hasTodayTix: true }), false);
+  assert.equal(useHousePageFirst({ ...show, images: { thumbnail: '/t.jpg' } }), false, 'art already there is kept');
+  assert.equal(useHousePageFirst({ ...show, venue: 'Soho Theatre' }), false);
+  assert.equal(useHousePageFirst({ ...show, category: 'west-end' }), false);
+  assert.deepEqual(imageOnlyVenue('The Other Palace').pageUrls(show), ['https://theotherpalace.co.uk/first-notes/']);
+  const src = fs.readFileSync(new URL('../fetch-show-images-auto.js', import.meta.url), 'utf8');
+  assert.match(src, /useHousePageFirst\(show, \{ hasTodayTix: Boolean\(apiData \|\| \(todayTixInfo && todayTixInfo\.id\)\) \}\)/, 'the fetcher asks before its generic chain');
+  assert.match(src, /namesShowOnly && !src\.archivePath && !require\('\.\/lib\/regional-image-venues'\)\.ogTitleNamesShow\(html, show\)/, 'the page title is checked before its art is used');
+  assert.match(src, /if \(src\.find\) \{ src\.url = await src\.find\(\)/, 'the paid search runs only when the direct page gave no art');
 });

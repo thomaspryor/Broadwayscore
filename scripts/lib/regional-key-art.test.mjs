@@ -33,7 +33,7 @@ test('writeRegionalFormats writes the three card sizes at the regional paths', a
     const src = await sharp({ create: { width: 800, height: 1000, channels: 3, background: '#203040' } })
       .composite([{ input: stripe, left: 20, top: 0 }, { input: stripe, left: 740, top: 0 }])
       .png().toBuffer();
-    await writeRegionalFormats(sharp, src, dir);
+    await writeRegionalFormats(sharp, src, dir, undefined, undefined, { shows: [] }); // never the live data/shows.json
     const dims = {};
     for (const f of ['poster', 'thumbnail', 'hero']) {
       const m = await sharp(path.join(dir, `${f}.webp`)).metadata();
@@ -57,6 +57,7 @@ test('applier refuses entries it cannot attribute and builds a compare-and-set i
   assert.equal(entryProblem(ok, show), null);
   assert.match(entryProblem(ok, undefined), /not in shows.json/);
   assert.match(entryProblem(ok, { ...show, category: 'broadway' }), /not regional/);
+  assert.equal(entryProblem(ok, { ...show, category: 'off-broadway' }), null); // BRO-6836
   assert.equal(entryProblem(ok, { ...show, category: 'off-west-end' }), null, 'BRO-8230: off-west-end accepted');
   assert.match(entryProblem({ ...ok, image: 'http://theatre.example/x.jpg' }, show), /https/);
   assert.match(entryProblem({ ...ok, page: '' }, show), /https/);

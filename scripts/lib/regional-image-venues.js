@@ -6,6 +6,7 @@
  * classified, which this must not change). Image sourcing only (BRO-6771).
  */
 const { foldDiacritics } = require('./title-match');
+const { decodeHtmlEntities } = require('./text-cleaning');
 const slug = (t) => foldDiacritics(String(t || '')).toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const IMAGE_ONLY_VENUES = [
@@ -51,6 +52,15 @@ const IMAGE_ONLY_VENUES = [
   { re: /^the road (?:on magnolia|theat(?:re|er))\b/i, city: 'North Hollywood, CA', domain: 'roadtheatre.org', sample: 'The Road on Magnolia, North Hollywood, CA' },
   { re: /\bnocturne theat(?:re|er)\b/i, city: 'Glendale, CA', domain: 'thenocturnetheatre.com', sample: 'The Nocturne Theater, Glendale, CA' },
   { re: /^antaeus\b/i, city: 'Glendale, CA', domain: 'antaeus.org', sample: 'Antaeus Theater, Glendale, CA' },
+  // BRO-6836: off-West-End houses with no TodayTix page for their one-night and studio shows. The generic chain
+  // fell through to Google Images and served other works (a film still, a podcast cover, a rock drummer) while
+  // the house's own page had the right art. namesShowOnly: the page's og:title must be this show (ogTitleNamesShow),
+  // because these sites keep old productions up ("Aladdin 2021") and answer a miss with a house photo.
+  { re: /^the other palace\b/i, city: 'London, UK', domain: 'theotherpalace.co.uk', sample: 'The Other Palace', namesShowOnly: true, pageUrls: (show) => [`https://theotherpalace.co.uk/${slug(show.title)}/`] },
+  { re: /^kiln theat(?:re|er)\b/i, city: 'London, UK', domain: 'kilntheatre.com', sample: 'Kiln Theatre', namesShowOnly: true, pageUrls: (show) => [`https://kilntheatre.com/whats-on/${slug(show.title)}/`] },
+  { re: /^riverside studios\b/i, city: 'London, UK', domain: 'riversidestudios.co.uk', sample: 'Riverside Studios', namesShowOnly: true, genericImage: /assets\/img\/logo/i },
+  { re: /^southwark playhouse\b/i, city: 'London, UK', domain: 'southwarkplayhouse.co.uk', sample: 'Southwark Playhouse', namesShowOnly: true, pageUrls: (show) => [`https://southwarkplayhouse.co.uk/productions/${slug(show.title)}/`] },
+  { re: /^lyric hammersmith\b/i, city: 'London, UK', domain: 'lyric.co.uk', sample: 'Lyric Hammersmith', namesShowOnly: true, pageUrls: (show) => [`https://lyric.co.uk/shows/${slug(show.title)}/`] },
 ];
 
 // BRO-7878: listing sites that carry a page per production for every house in a city
@@ -89,4 +99,29 @@ function imageOnlyVenue(venue) {
   return IMAGE_ONLY_VENUES.find((v) => v.re.test(venue || '')) || null;
 }
 
-module.exports = { IMAGE_ONLY_VENUES, LISTING_SOURCES, imageOnlyVenue, listingSource, slug };
+/**
+ * True when a page's og:title is this show: the whole title, or all but its last " - House" / " | House" part
+ * ("Aladdin - 2021 - Lyric" is an old production, not "Aladdin"). Pure.
+ */
+function ogTitleNamesShow(html, show) {
+  const tag = (String(html || '').match(/<meta[^>]*property=["']og:title["'][^>]*>/i) || [''])[0];
+  const m = tag.match(/content="([^"]*)"/i) || tag.match(/content='([^']*)'/i);
+  const want = slug(show && show.title);
+  if (!m || !want) return false;
+  const parts = decodeHtmlEntities(m[1]).split(/\s+[-|\u2013\u2014]\s+/);
+  return [parts, parts.slice(0, -1)].some((p) => slug(p.join(' ')) === want);
+}
+
+/**
+ * True when an off-West-End show should be sourced from its house's own page before the generic chain: the
+ * house is listed above, TodayTix has no page for it, and it has no poster or thumbnail yet. Pure.
+ */
+function useHousePageFirst(show, { hasTodayTix = false } = {}) {
+  if (!show || show.category !== 'off-west-end' || hasTodayTix) return false;
+  const images = show.images || {};
+  if (images.poster || images.thumbnail) return false;
+  const venue = imageOnlyVenue(show.venue);
+  return Boolean(venue && venue.namesShowOnly);
+}
+
+module.exports = { ogTitleNamesShow, useHousePageFirst, IMAGE_ONLY_VENUES, LISTING_SOURCES, imageOnlyVenue, listingSource, slug };
