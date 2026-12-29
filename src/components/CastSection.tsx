@@ -118,9 +118,10 @@ function CastList({ cast, initialCount = INITIAL_COUNT, actorSlugs, tonyMap }: {
 
 export default function CastSection({ openingNightCast, currentCast, currentCastUpdatedAt, replacements, showStatus, openingDate, category, actorSlugs, tonyMap }: CastSectionProps) {
   const hasOBC = openingNightCast.length > 0;
-  const hasCurrentCast = currentCast && currentCast.length > 0;
-  const hasReplacements = replacements && replacements.length > 0;
   const isOpen = showStatus === 'open' || showStatus === 'previews' || showStatus === 'upcoming';
+  // A closed show has no current cast: counting its last one as content drew an empty card (BRO-10240).
+  const hasCurrentCast = isOpen && !!currentCast && currentCast.length > 0;
+  const hasReplacements = replacements && replacements.length > 0;
   // Before opening night the current cast IS the opening cast: one list,
   // headed "Cast", instead of the same names twice (BRO-7426).
   const singleList = isOpen && isPreOpeningStatus(showStatus) && !!hasCurrentCast && hasOBC;

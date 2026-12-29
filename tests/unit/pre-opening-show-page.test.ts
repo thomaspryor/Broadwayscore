@@ -80,6 +80,17 @@ test('cast: one "Cast" list before opening instead of Current Cast + Original Ca
   assert.match(src, /principalsFirst\(cast\)/);
 });
 
+test('a closed show whose only cast is its last current cast draws no empty Cast card (BRO-10240)', async () => {
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { default: CastSection } = await import('../../src/components/CastSection');
+  const html = (showStatus: string) => renderToStaticMarkup(createElement(CastSection, {
+    openingNightCast: [], currentCast: [{ name: 'Ann Lee', role: 'Henry Creel' }], showStatus, category: 'west-end',
+  } as never));
+  assert.equal(html('closed'), '');
+  assert.match(html('open'), /Current Cast[\s\S]*Ann Lee/);
+});
+
 test('credits read the role words our data uses (Composer, Lyricist, Book writer)', async () => {
   const { getCreditSentences } = await import('../../src/lib/show-credits');
   const out = getCreditSentences({ title: 'Some Show', creativeTeam: [
