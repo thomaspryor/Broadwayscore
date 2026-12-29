@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-29T07:26:27.832Z",
+    "generatedAt": "2026-12-29T08:15:30.592Z",
     "windowDays": 3,
     "minChurn": 30,
     "degraded": true,
@@ -9,27 +9,17 @@
   "summary": {
     "minChurn": 30,
     "flaggedCount": 0,
-    "exemptCount": 1,
-    "coveredCount": 2,
-    "highChurnTracked": 3
+    "exemptCount": 0,
+    "coveredCount": 1,
+    "highChurnTracked": 1
   },
   "flagged": [],
-  "exempt": [
-    {
-      "path": "data/audit/alert-ledger.json",
-      "churn": 33
-    }
-  ],
+  "exempt": [],
   "covered": [
     {
       "path": "data/audit/scraper-spend-ledger.jsonl",
-      "churn": 148,
+      "churn": 140,
       "mergeAttr": "union"
-    },
-    {
-      "path": "data/audit/deploy-watermark.json",
-      "churn": 30,
-      "mergeAttr": "ours"
     }
   ]
 }
