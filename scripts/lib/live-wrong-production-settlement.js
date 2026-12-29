@@ -358,7 +358,16 @@ function namesAnotherVenue(d, show) {
 
 /** The vote prompt: the shared dispute question with the other productions of the title listed. */
 function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = false } = {}) {
-  const base = buildDisputePrompt(show, d, { siblings });
+  const question = buildDisputePrompt(show, d, { siblings });
+  const at = question.indexOf('\nAnswer with one verdict:');
+  const add = (text, note) => (at === -1 ? text + note : text.slice(0, at) + note + text.slice(at));
+  // Outlets re-run their own review when a show transfers intact (Variety and THR, Oslo 2017). That is their review of
+  // the transfer; without this line both came back "other_production" because the first run has its own page.
+  const base = add(question, [
+    '',
+    'Note: if the page itself says this outlet is re-running its earlier review because the same staging has transferred',
+    'to THIS production (same director and company), it is the outlet\'s review of this production: "review".',
+  ].join('\n'));
   if (!venueMismatch) return base;
   // BRO-9400: a venue-URL row is asked about the venue the URL names. A production that played that venue before
   // transferring here (e.g. Almeida -> West End) is the SAME production: only a different staging is other_production.
@@ -370,8 +379,7 @@ function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = fa
     'played that venue before transferring to the venue above, a review of that earlier run is "review", not',
     '"other_production". Answer "other_production" only for a different staging of the title.',
   ].join('\n');
-  const at = base.indexOf('\nAnswer with one verdict:');
-  return at === -1 ? base + note : base.slice(0, at) + note + base.slice(at);
+  return add(base, note);
 }
 
 module.exports = {

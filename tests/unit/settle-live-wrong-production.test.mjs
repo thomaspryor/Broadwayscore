@@ -293,3 +293,13 @@ test('a split from before the second round existed is back in the queue once', (
   const done = { ...old, [S.STAMP]: { ...old[S.STAMP], round: 2, recheckAfter: undefined } };
   assert.equal(S.queuedAgainSince(done), null);
 });
+
+test('the vote is told a re-run review of an intact transfer belongs here (Oslo 2017, Variety and THR)', () => {
+  const plain = S.buildPrompt(show, base(), []);
+  const venue = S.buildPrompt(show, base(), [], { venueMismatch: 'Greenwich Theatre', venueInText: true });
+  for (const p of [plain, venue]) {
+    const note = p.indexOf('re-running its earlier review because the same staging has transferred');
+    assert.ok(note > 0 && note < p.indexOf('Answer with one verdict:'), 'the note comes before the verdict list');
+  }
+  assert.ok(venue.includes('Greenwich Theatre'), 'the venue note is still there');
+});
