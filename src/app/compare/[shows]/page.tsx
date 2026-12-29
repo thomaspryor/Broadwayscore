@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { foldVenueName } from '@/lib/venue-fold';
+import { openLotteryPrice } from '@/lib/rush-sellers';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getShowBySlug, getTheaterBySlug, slugify } from '@/lib/data-core';
@@ -273,15 +274,16 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
 
   // Lottery pill matching existing site style
   function LotteryPill({ data, showSlug }: { data: NonNullable<typeof lotteryRushA>; showSlug: string }) {
-    const lottery = data.lottery || data.specialLottery;
-    if (!lottery) return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-white/[0.04] text-fg-muted text-xs">&#10007; None</span>;
+    const price = openLotteryPrice(data);
+    const label = price ? `${currency}${price} Lottery` : data.specialLottery ? `${currency}${data.specialLottery.price} ${data.specialLottery.name}` : null;
+    if (!label) return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-white/[0.04] text-fg-muted text-xs">&#10007; None</span>;
     return (
       <Link
         href={`/show/${showSlug}#discount-tickets`}
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-300 font-semibold text-xs hover:bg-purple-500/25 transition-colors"
       >
         <TicketIcon />
-        {currency}{lottery.price} Lottery
+        {label}
       </Link>
     );
   }
@@ -740,14 +742,14 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
                 {showA.title} is recommended for {showA.ageRecommendation}, while {showB.title} is {showB.ageRecommendation}.
               </p>
             )}
-            {(lotteryRushA?.lottery || lotteryRushB?.lottery) && (
+            {(openLotteryPrice(lotteryRushA) || openLotteryPrice(lotteryRushB)) && (
               <p>
                 <strong className="text-white">Budget-friendly option:</strong>{' '}
-                {lotteryRushA?.lottery && lotteryRushB?.lottery
-                  ? `Both shows offer ${currency}${lotteryRushA.lottery.price} lottery tickets. Enter both for better chances!`
-                  : lotteryRushA?.lottery
-                    ? `${showA.title} has a ${currency}${lotteryRushA.lottery.price} lottery for discounted tickets.`
-                    : `${showB.title} has a ${currency}${lotteryRushB!.lottery!.price} lottery for discounted tickets.`}
+                {openLotteryPrice(lotteryRushA) && openLotteryPrice(lotteryRushB)
+                  ? `Both shows offer ${currency}${openLotteryPrice(lotteryRushA)} lottery tickets. Enter both for better chances!`
+                  : openLotteryPrice(lotteryRushA)
+                    ? `${showA.title} has a ${currency}${openLotteryPrice(lotteryRushA)} lottery for discounted tickets.`
+                    : `${showB.title} has a ${currency}${openLotteryPrice(lotteryRushB)} lottery for discounted tickets.`}
               </p>
             )}
             <p className="pt-2 border-t border-white/10">

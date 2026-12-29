@@ -5,6 +5,7 @@ import type { ShowLotteryRush } from './data-types';
 import lotteryRushData from '../../data/lottery-rush.json';
 import showsData from '../../data/shows.json';
 import { partitionShowRows } from '../../scripts/lib/show-row-guard';
+import { dropOnlineTwin, programLabel } from '../../scripts/lib/special-lottery';
 import { ticketPolicyCheckedAt } from './lottery-rush-freshness';
 
 interface LotteryRushFile {
@@ -50,10 +51,16 @@ export function nameTodayTixOptions(entry: ShowLotteryRush): ShowLotteryRush {
   return out as unknown as ShowLotteryRush;
 }
 
+/** Every reader prints the price beside the name, so the name drops its own. */
+export function labelSpecial(entry: ShowLotteryRush): ShowLotteryRush {
+  const sl = entry.specialLottery;
+  return sl ? { ...entry, specialLottery: { ...sl, name: programLabel(sl.name) } } : entry;
+}
+
 const lotteryRushRaw = lotteryRushData as unknown as LotteryRushFile;
 const lotteryRush: LotteryRushFile = {
   ...lotteryRushRaw,
-  shows: Object.fromEntries(Object.entries(lotteryRushRaw.shows).map(([id, e]) => [id, nameTodayTixOptions(dropUnpricedOptions(mapLegacySpecial(e)))])),
+  shows: Object.fromEntries(Object.entries(lotteryRushRaw.shows).map(([id, e]) => [id, labelSpecial(dropOnlineTwin(nameTodayTixOptions(dropUnpricedOptions(mapLegacySpecial(e)))))])),
 };
 const rawShows = partitionShowRows(showsData.shows).valid as Array<{ id: string; slug: string }>;
 

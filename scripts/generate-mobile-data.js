@@ -297,6 +297,7 @@ fs.writeFileSync(outputPath, JSON.stringify(output));
 // Lottery & rush policies for the app's native page (BRO-6220). Visible shows
 // only; internal scrape stamps stripped. Same freshness fields the website's
 // /lotteries page uses (src/lib/lottery-rush-freshness.ts).
+const { dropOnlineTwin, programLabel } = require('./lib/special-lottery');
 const lotteryRushPath = path.join(outputDir, 'lottery-rush.json');
 {
   const src = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/lottery-rush.json'), 'utf8'));
@@ -306,7 +307,8 @@ const lotteryRushPath = path.join(outputDir, 'lottery-rush.json');
     if (!visibleIds.has(id)) continue;
     const clean = {};
     for (const [k, v] of Object.entries(entry)) if (!k.startsWith('_')) clean[k] = v;
-    lrShows[id] = clean;
+    if (clean.specialLottery) clean.specialLottery = { ...clean.specialLottery, name: programLabel(clean.specialLottery.name) };
+    lrShows[id] = dropOnlineTwin(clean);
   }
   fs.writeFileSync(lotteryRushPath, JSON.stringify({
     _ts: new Date().toISOString(),

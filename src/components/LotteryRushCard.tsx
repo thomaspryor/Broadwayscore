@@ -6,6 +6,7 @@ import type { ShowLotteryRush } from '@/lib/data-types';
 import { ensureHttps } from '@/lib/url-utils';
 import { affiliateLink, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
 import { getCurrencySymbol } from '@/lib/market-utils';
+import { rushHeading } from '@/lib/rush-sellers';
 
 interface LotteryRushCardProps {
   data: ShowLotteryRush;
@@ -34,7 +35,7 @@ function DiceIcon() {
 
 function ClockIcon() {
   return (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
     </svg>
   );
@@ -42,7 +43,7 @@ function ClockIcon() {
 
 function LocationIcon() {
   return (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
     </svg>
@@ -178,7 +179,7 @@ export default function LotteryRushCard({ data, showId, showName, showStatus, sh
             link={linkFor(data.specialLottery.url, data.specialLottery.platform, 'lottery', data.specialLottery.platform ? `Enter on ${data.specialLottery.platform}` : 'Enter lottery')} />
         )}
         {data.rush && (
-          <DiscountOption tone="emerald" icon={<TicketIcon />} title={data.rush.type === 'general' ? 'Box Office Rush' : 'Rush Tickets'} price={`${currency}${data.rush.price}`}
+          <DiscountOption tone="emerald" icon={<TicketIcon />} title={rushHeading(data.rush)} price={`${currency}${data.rush.price}`}
             time={data.rush.time} location={data.rush.location} instructions={data.rush.instructions}
             link={linkFor(data.rush.url, data.rush.platform, 'rush', data.rush.platform ? `Get on ${data.rush.platform}` : 'More info')} />
         )}

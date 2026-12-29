@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { ticketTableShow, boxOfficeTableRow } from '../../src/lib/ticket-table-show.ts';
+import { lotteryOwner, lotteryPrice, openLotteryPrice, rushHeading, rushPlace, rushSellers } from '../../src/lib/rush-sellers.ts';
 
 const require = createRequire(import.meta.url);
 require('tsx/cjs/api').register();
@@ -153,4 +155,53 @@ test('only standard compact Box Office tables get the square option and keep the
   }
   const custom = table(ThisWeekTable, { compactMobile: true, hideColumns: ['attendance'] });
   assert.equal(custom.classList.contains('compact-grosses'), false);
+});
+
+test('a rush sold online is never labelled Box Office, and one seller prints once (BRO-10235)', () => {
+  const todayTix = { platform: 'TodayTix' };
+  const windowRush = { location: 'Belasco Theatre box office' };
+  assert.deepEqual(rushSellers({ rush: todayTix }), { general: 'TodayTix', digital: null, phone: 'TodayTix' });
+  assert.equal(rushHeading(todayTix), 'Rush Tickets');
+  assert.deepEqual(rushSellers({ rush: todayTix, digitalRush: todayTix }), { general: 'TodayTix', digital: null, phone: 'TodayTix' });
+  assert.equal(rushSellers({ rush: { platform: 'show website' } }).phone, 'Show website');
+  // & Juliet: sold at the window and on TodayTix.
+  assert.deepEqual(rushSellers({ rush: { ...todayTix, ...windowRush }, digitalRush: todayTix }), { general: 'Box Office', digital: 'TodayTix', phone: 'Box Office' });
+  // The Great Gatsby: the $25 on its phone row is the student price, not the box office's $40.
+  assert.equal(rushSellers({ rush: { price: 40, ...windowRush }, studentRush: { price: 25 } }).phone, 'Student');
+  assert.equal(rushSellers({ rush: { price: 25 }, studentRush: { price: 25 } }).phone, 'Box Office');
+  assert.equal(rushPlace({ platform: 'National Theatre website' }), 'National Theatre website');
+  assert.equal(rushPlace({}), 'Box office');
+  assert.equal(rushHeading(windowRush), 'Box Office Rush');
+  assert.equal(rushHeading({}), 'Box Office Rush');
+  assert.equal(rushSellers({ digitalRush: {} }).phone, 'Digital');
+  assert.equal(rushSellers({ studentRush: {} }).phone, 'Student');
+  for (const file of ['LotteryRushCard', 'SortableLotteryRushTables']) {
+    const source = readFileSync(new URL(`../../src/components/${file}.tsx`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /'Box Office|>Box Office Rush</, `${file} must ask rush-sellers for the label`);
+  }
+});
+
+test('one lottery price is the lowest, and names the lottery it belongs to (BRO-10235)', () => {
+  const telecharge = { price: 49, platform: 'Telecharge' };
+  const linc = { lottery: telecharge, specialLottery: { price: 35, name: 'LincTix' } };
+  assert.deepEqual([lotteryPrice(linc), lotteryOwner(linc)], [35, 'LincTix']);
+  // The Outsiders: the $79 Ponyboy seat is not the price of entering the $49 lottery.
+  const ponyboy = { lottery: telecharge, specialLottery: { price: 79, name: 'Ponyboy Seat' } };
+  assert.deepEqual([lotteryPrice(ponyboy), lotteryOwner(ponyboy)], [49, 'Telecharge']);
+  const only = { specialLottery: { price: 35, name: 'MTC', platform: '' } };
+  assert.deepEqual([lotteryPrice(only), lotteryOwner(only)], [35, 'MTC']);
+  assert.equal(openLotteryPrice(linc), 49, 'LincTix is not a lottery anyone can enter');
+  assert.equal(openLotteryPrice(only), undefined);
+  assert.equal(openLotteryPrice({ lottery: telecharge, specialLottery: { price: 15, name: '15th Anniversary' } }), 15);
+  assert.deepEqual([lotteryPrice(null), lotteryOwner(undefined)], [undefined, undefined]);
+});
+
+test('a window rush drops the link of the online rush listed beside it (BRO-10235)', () => {
+  const { dropOnlineTwin } = require('../../scripts/lib/special-lottery.js');
+  const online = { platform: 'TodayTix', url: 'https://www.todaytix.com/x', price: 42 };
+  const both = { rush: { ...online, location: 'Belasco Theatre box office' }, digitalRush: online };
+  assert.deepEqual(dropOnlineTwin(both).rush, { platform: '', url: '', price: 42, location: 'Belasco Theatre box office' });
+  assert.equal(dropOnlineTwin(both).digitalRush, online);
+  for (const same of [{ rush: online }, { rush: online, digitalRush: online }, {}]) assert.equal(dropOnlineTwin(same), same);
+  assert.equal(require('../../scripts/lib/mobile-feed-fields.js').mobileLotteryRush(both).ru.url, '');
 });

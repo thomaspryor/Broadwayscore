@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
+import { gateScore } from '@/lib/gate-score';
+import { lotteryPrice } from '@/lib/rush-sellers';
 import { ticketTableShow } from '@/lib/ticket-table-show';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL } from '@/lib/seo';
@@ -11,7 +13,7 @@ import { ComputedShow } from '@/lib/engine';
 import { LotteryTable } from '@/components/SortableLotteryRushTables';
 import { ScoreBadge, DataStalenessBanner } from '@/components/show-cards';
 import { DiscountTicketsNav } from '@/components/DiscountTicketsNav';
-import { formatTicketPrice } from '@/lib/formatting';
+import { formatTicketPrice, firstSentence } from '@/lib/formatting';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 import { jsonLdHtml } from '@/lib/json-ld';
 
@@ -85,8 +87,6 @@ function LotteryShowCard({ show, lotteryData, index }: LotteryShowCardProps) {
   const lottery = lotteryData.lottery;
   const specialLottery = lotteryData.specialLottery;
 
-  // Get the best lottery price to display
-  const lotteryPrice = specialLottery?.price || lottery?.price;
   const lotteryPlatform = specialLottery?.platform || lottery?.platform;
 
   return (
@@ -96,7 +96,7 @@ function LotteryShowCard({ show, lotteryData, index }: LotteryShowCardProps) {
       style={{ animationDelay: `${index * 30}ms` }}
     >
       {/* Poster with score overlay */}
-      <div className="relative flex-shrink-0 w-24 sm:w-28 aspect-[2/3] sm:aspect-square sm:h-28 rounded-lg overflow-hidden bg-surface-overlay">
+      <div className="relative flex-shrink-0 self-start w-24 sm:w-28 aspect-[2/3] sm:aspect-square sm:h-28 rounded-lg overflow-hidden bg-surface-overlay">
         {(show.images?.poster || show.images?.thumbnail || show.images?.hero) ? (
           <img
             src={getOptimizedImageUrl((show.images.poster || show.images.thumbnail || show.images.hero)!, 'thumbnail')}
@@ -109,7 +109,7 @@ function LotteryShowCard({ show, lotteryData, index }: LotteryShowCardProps) {
         )}
         {/* Score overlay — mobile only */}
         <div className="absolute bottom-1.5 right-1.5 sm:hidden">
-          <ScoreBadge score={score} size="sm" showCrown />
+          <ScoreBadge score={score} size="sm" showCrown reviewCount={show.criticScore && score == null ? 0 : undefined} />
         </div>
       </div>
 
@@ -137,10 +137,10 @@ function LotteryShowCard({ show, lotteryData, index }: LotteryShowCardProps) {
 
         {/* Lottery Details */}
         <div className="mt-2 text-sm text-gray-400">
-          <p className="truncate">
+          <p>
             {lotteryPlatform?.trim() && <span className="text-gray-300">{lotteryPlatform}</span>}
             {lotteryPlatform?.trim() && lottery?.time?.trim() && <span className="text-fg-muted"> · </span>}
-            {lottery?.time?.trim() && <span className="text-fg-muted">{lottery.time.split('.')[0]}</span>}
+            {lottery?.time?.trim() && <span className="text-fg-muted">{firstSentence(lottery.time)}</span>}
           </p>
         </div>
 
@@ -168,7 +168,7 @@ function LotteryShowCard({ show, lotteryData, index }: LotteryShowCardProps) {
 
       {/* Score Badge — desktop only */}
       <div className="flex-shrink-0 hidden sm:flex flex-col items-center justify-center gap-2 w-20">
-        <ScoreBadge score={score} size="md" showCrown />
+        <ScoreBadge score={score} size="md" showCrown reviewCount={show.criticScore && score == null ? 0 : undefined} />
         <span className="text-xs text-fg-muted">
           {show.criticScore?.reviewCount || 0} {show.criticScore?.reviewCount === 1 ? 'review' : 'reviews'}
         </span>
@@ -185,13 +185,13 @@ export default function LotteriesPage() {
   const showsWithLottery = allShows
     .filter(show => show.status === 'open' || show.status === 'previews')
     .map(show => ({
-      show,
+      show: gateScore(show),
       lotteryData: getLotteryRush(show.id),
     }))
     .filter(item => item.lotteryData?.lottery || item.lotteryData?.specialLottery)
     .sort((a, b) => {
-      const priceA = a.lotteryData?.specialLottery?.price ?? a.lotteryData?.lottery?.price ?? 999;
-      const priceB = b.lotteryData?.specialLottery?.price ?? b.lotteryData?.lottery?.price ?? 999;
+      const priceA = lotteryPrice(a.lotteryData) ?? 999;
+      const priceB = lotteryPrice(b.lotteryData) ?? 999;
       return priceA - priceB;
     });
 
@@ -204,7 +204,7 @@ export default function LotteriesPage() {
   const cheapestLottery = showsWithLottery.length > 0 ? showsWithLottery[0] : null;
   const avgPrice = showsWithLottery.length > 0
     ? showsWithLottery.reduce((sum, item) => {
-        return sum + (item.lotteryData?.lottery?.price ?? item.lotteryData?.specialLottery?.price ?? 0);
+        return sum + (lotteryPrice(item.lotteryData) ?? 0);
       }, 0) / showsWithLottery.length
     : null;
 
@@ -243,8 +243,7 @@ export default function LotteriesPage() {
             <div className="text-2xl font-bold text-purple-400">
               {cheapestLottery
                 ? formatTicketPrice(
-                    cheapestLottery.lotteryData?.specialLottery?.price ??
-                      cheapestLottery.lotteryData?.lottery?.price,
+                    lotteryPrice(cheapestLottery.lotteryData),
                     'broadway'
                   )
                 : '–'}

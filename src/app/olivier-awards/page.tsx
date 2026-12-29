@@ -66,6 +66,7 @@ const faqSchema = {
 interface OlivierShowData {
   season?: string;
   nominations?: number;
+  nominationCount?: number;
   nominatedFor?: string[];
   wins?: string[];
 }
@@ -115,7 +116,7 @@ function buildRecentWinners(): OlivierWinnerRow[] {
       season: olivier.season ?? '',
       category: preferred,
       wins: olivier.wins,
-      nominations: olivier.nominations ?? olivier.wins.length,
+      nominations: olivier.nominationCount ?? olivier.nominations ?? olivier.wins.length,
       compositeScore: computed.compositeScore ?? null,
       reviewCount: computed.criticScore?.reviewCount ?? 0,
       market: computed.category,

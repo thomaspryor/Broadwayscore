@@ -1,5 +1,6 @@
 'use client';
 
+import { tonyTally } from '../../scripts/lib/tony-tally';
 import { useId, useState } from 'react';
 import Link from 'next/link';
 import { classifyCategory, type ScoreResult } from '@/lib/awards-scoring';
@@ -126,14 +127,13 @@ function TonyAwardsPanel({
   inProgress: boolean;
   tonyNamesByCategory?: Record<string, string[]>;
 }) {
-  const wins = tony.wins ?? [];
-  const nominatedFor = tony.nominatedFor ?? [];
-  const nominationsOnly = nominatedFor.filter(n => !wins.includes(n));
-  const totalCount = wins.length + nominationsOnly.length;
+  // Counts are nominations; the list below shows each category once.
+  const { wins, noms, wonCategories, lostCategories } = tonyTally(tony);
+  const totalCount = wonCategories.length + lostCategories.length;
   const [expanded, setExpanded] = useState(totalCount > 0 && totalCount <= 5);
   const listId = useId();
-  const sortedWins = sortByImportance(wins);
-  const sortedNoms = sortByImportance(nominationsOnly);
+  const sortedWins = sortByImportance(wonCategories);
+  const sortedNoms = sortByImportance(lostCategories);
 
   // Helper: subtle " · {name}" suffix for performer/creative categories.
   // Show-level categories (Best Musical/Play/Revival) get no name (data
@@ -159,17 +159,17 @@ function TonyAwardsPanel({
       <div className="flex items-center flex-wrap gap-x-3 gap-y-1.5 text-sm">
         <div className="flex items-baseline gap-1.5">
           <TrophyIconLine className="text-amber-400 self-center" />
-          <span className="text-white font-bold text-lg tabular-nums leading-none">{wins.length}</span>
-          <span className="text-gray-400">win{wins.length === 1 ? '' : 's'}</span>
+          <span className="text-white font-bold text-lg tabular-nums leading-none">{wins}</span>
+          <span className="text-gray-400">win{wins === 1 ? '' : 's'}</span>
         </div>
-        {(wins.length + nominationsOnly.length) > 0 && (
+        {noms > 0 && (
           <span className="text-fg-muted">of</span>
         )}
-        {(wins.length + nominationsOnly.length) > 0 && (
+        {noms > 0 && (
           <div className="flex items-baseline gap-1.5">
             <StarIconLine className="text-gray-400 self-center" />
-            <span className="text-white font-bold text-lg tabular-nums leading-none">{wins.length + nominationsOnly.length}</span>
-            <span className="text-gray-400">nom{(wins.length + nominationsOnly.length) === 1 ? '' : 's'}</span>
+            <span className="text-white font-bold text-lg tabular-nums leading-none">{noms}</span>
+            <span className="text-gray-400">nom{noms === 1 ? '' : 's'}</span>
           </div>
         )}
       </div>
@@ -244,6 +244,8 @@ function OlivierAwardsPanel({
   const nominatedFor = olivier.nominatedFor ?? [];
   const nominationsOnly = nominatedFor.filter(n => !wins.includes(n));
   const totalCount = wins.length + nominationsOnly.length;
+  // nominationCount counts each nominee; the category list cannot (BRO-10235).
+  const noms = Math.max(olivier.nominationCount ?? 0, totalCount);
   const [expanded, setExpanded] = useState(totalCount > 0 && totalCount <= 5);
   const listId = useId();
   const sortedWins = sortOlivierByImportance(wins);
@@ -263,14 +265,14 @@ function OlivierAwardsPanel({
           <span className="text-white font-bold text-lg tabular-nums leading-none">{wins.length}</span>
           <span className="text-gray-400">win{wins.length === 1 ? '' : 's'}</span>
         </div>
-        {totalCount > 0 && (
+        {noms > 0 && (
           <span className="text-fg-muted">of</span>
         )}
-        {totalCount > 0 && (
+        {noms > 0 && (
           <div className="flex items-baseline gap-1.5">
             <StarIconLine className="text-gray-400 self-center" />
-            <span className="text-white font-bold text-lg tabular-nums leading-none">{totalCount}</span>
-            <span className="text-gray-400">nom{totalCount === 1 ? '' : 's'}</span>
+            <span className="text-white font-bold text-lg tabular-nums leading-none">{noms}</span>
+            <span className="text-gray-400">nom{noms === 1 ? '' : 's'}</span>
           </div>
         )}
       </div>

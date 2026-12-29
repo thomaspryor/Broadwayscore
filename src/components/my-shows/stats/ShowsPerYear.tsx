@@ -65,16 +65,17 @@ export default function ShowsPerYear({
         key: b.month,
         count: b.count,
         label: shortMonth(b.month),
-        title: `${formatMonth(b.month)}: ${b.count} ${b.count === 1 ? 'show' : 'shows'}`,
+        title: `${formatMonth(b.month)}: ${b.count} ${b.count === 1 ? 'visit' : 'visits'}`,
         current: b.month === thisMonth,
         onClick: b.count > 0 ? () => onOpenMonth(b.month) : undefined,
       }));
     }
     return diary.byYear.map((b) => ({
       key: String(b.year),
-      count: b.count,
+      // Distinct shows, so a year never reads higher than the Shows tile (BRO-10235).
+      count: b.shows,
       label: `’${String(b.year).slice(2)}`,
-      title: b.count > 0 ? `${b.year}: ${b.count} ${b.count === 1 ? 'show' : 'shows'}. Click to scope everything to ${b.year}.` : `${b.year}: no shows logged`,
+      title: b.count > 0 ? `${b.year}: ${b.shows} ${b.shows === 1 ? 'show' : 'shows'}. Click to scope everything to ${b.year}.` : `${b.year}: no shows logged`,
       current: String(b.year) === thisYear,
       onClick: b.count > 0 ? () => onSelectYear(b.year) : undefined,
     }));
@@ -93,8 +94,9 @@ export default function ShowsPerYear({
   if (!bars.length) return null;
 
   const max = bars.reduce((m, b) => Math.max(m, b.count), 0);
-  // Highlight the current year/month; if the chart doesn't reach it, the peak.
-  const highlightKey = bars.find((b) => b.current && b.count > 0)?.key ?? bars.find((b) => b.count === max)?.key;
+  // Highlight the current year/month; if the chart doesn't reach it, every
+  // bar tied for the peak (one lit bar of several equals reads as selected).
+  const currentKey = bars.find((b) => b.current && b.count > 0)?.key;
   const scrolls = bars.length > 14;
 
   return (
@@ -107,7 +109,7 @@ export default function ShowsPerYear({
         <div className="flex items-end gap-1 sm:gap-2" style={scrolls ? { minWidth: bars.length * 34 } : undefined} role="list">
           {bars.map((b) => {
             const h = max > 0 ? (b.count / max) * TRACK_PX : 0;
-            const hi = b.key === highlightKey;
+            const hi = currentKey ? b.key === currentKey : b.count === max && max > 0;
             return (
               <button
                 key={b.key}

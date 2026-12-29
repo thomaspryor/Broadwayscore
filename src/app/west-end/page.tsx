@@ -23,6 +23,8 @@ import { featureFlags } from '@/config/feature-flags';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import type { ComputedShow } from '@/lib/data-types';
 import { jsonLdHtml } from '@/lib/json-ld';
+import { gateScore } from '@/lib/gate-score';
+import { openLotteryPrice } from '@/lib/rush-sellers';
 
 export const metadata: Metadata = {
   title: {
@@ -177,16 +179,16 @@ export default function WestEndPage() {
   // WE Lottery/Rush shelves
   const lotteryShowsList = shows
     .filter(s => (s.status === 'open' || s.status === 'previews') && lrShows[s.id]?.lottery)
-    .sort((a, b) => (b.criticScore?.score || 0) - (a.criticScore?.score || 0))
+    .sort((a, b) => (gateScore(b).criticScore?.score || 0) - (gateScore(a).criticScore?.score || 0))
     .map(s => {
-      const price = lrShows[s.id]?.specialLottery?.price ?? lrShows[s.id]?.lottery?.price;
+      const price = openLotteryPrice(lrShows[s.id]);
       return { ...serializeShow(s), subtitle: price ? `£${price} lottery` : undefined, subtitleColor: 'text-emerald-400' };
     })
     .slice(0, SHELF_MAX_ITEMS);
 
   const rushShowsList = shows
     .filter(s => (s.status === 'open' || s.status === 'previews') && (lrShows[s.id]?.rush || lrShows[s.id]?.digitalRush))
-    .sort((a, b) => (b.criticScore?.score || 0) - (a.criticScore?.score || 0))
+    .sort((a, b) => (gateScore(b).criticScore?.score || 0) - (gateScore(a).criticScore?.score || 0))
     .map(s => {
       const prices = [lrShows[s.id]?.rush?.price, lrShows[s.id]?.digitalRush?.price].filter((p): p is number => p != null);
       const price = prices.length ? Math.min(...prices) : undefined;

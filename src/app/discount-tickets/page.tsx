@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
+import { gateScore } from '@/lib/gate-score';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { DiscountTicketsTable, type DiscountShowRow } from './DiscountTicketsTable';
@@ -131,7 +132,7 @@ export default function DiscountTicketsPage() {
       instructions: data.standingRoom.instructions || null,
     } : null;
 
-    rows.push({ id: show.id, slug: show.slug, title: show.title, score: show.criticScore?.score ?? null, lottery, rush, sro });
+    rows.push({ id: show.id, slug: show.slug, title: show.title, score: gateScore(show).criticScore?.score ?? null, lottery, rush, sro });
   }
 
   rows.sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity));

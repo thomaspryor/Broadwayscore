@@ -145,3 +145,8 @@ export function theaterSplit(d: { distinctTheaters: number; distinctBroadwayHous
     .filter(Boolean)
     .join(', ');
 }
+
+/** A score gap in points: "1 pt", "+3 pts" ("runs 1 pts" shipped, BRO-10235). */
+export function points(n: number): string {
+  return `${n} ${Math.abs(n) === 1 ? 'pt' : 'pts'}`;
+}

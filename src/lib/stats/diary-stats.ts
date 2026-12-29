@@ -23,7 +23,10 @@ import type { HouseIndex } from './venue-match';
 
 export interface YearBucket {
   year: number;
+  /** Visits: a show seen twice counts twice. */
   count: number;
+  /** Distinct shows, the number the Shows tile prints for the same year. */
+  shows: number;
 }
 
 export interface MonthBucket {
@@ -123,6 +126,7 @@ export function computeDiaryStats(
 
   const monthCounts = new Map<string, number>();
   const yearCounts = new Map<number, number>();
+  const yearShows = new Map<number, Set<string>>();
   const venueKeys = new Set<string>();
   const houses = new Set<string>();
   const westEndHouses = new Set<string>();
@@ -160,6 +164,9 @@ export function computeDiaryStats(
       dated++;
       monthCounts.set(mk, (monthCounts.get(mk) ?? 0) + 1);
       yearCounts.set(yr, (yearCounts.get(yr) ?? 0) + 1);
+      const seen = yearShows.get(yr) ?? new Set<string>();
+      seen.add(row.show_id);
+      yearShows.set(yr, seen);
       const d = row.date_seen as string;
       if (firstSeen === null || d < firstSeen) firstSeen = d;
       if (lastSeen === null || d > lastSeen) lastSeen = d;
@@ -173,7 +180,7 @@ export function computeDiaryStats(
   const byYear: YearBucket[] = [];
   if (years.length) {
     for (let y = years[0]; y <= years[years.length - 1]; y++) {
-      byYear.push({ year: y, count: yearCounts.get(y) ?? 0 });
+      byYear.push({ year: y, count: yearCounts.get(y) ?? 0, shows: yearShows.get(y)?.size ?? 0 });
     }
   }
 

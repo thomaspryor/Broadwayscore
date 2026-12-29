@@ -257,7 +257,7 @@ export default function CheapBroadwayTicketsGuide() {
           <div className="prose prose-invert max-w-none">
             <p className="text-gray-300 leading-relaxed mb-4">
               <strong className="text-white">First-come, first-served:</strong> Rush tickets are discounted same-day tickets sold at the box office or online.
-              Unlike lotteries, you&apos;re guaranteed a ticket if you&apos;re early enough. No luck required.
+              Unlike a lottery, there is no drawing. Tickets are limited, so the earlier you are, the better your chance.
             </p>
 
             <div className="card p-4 sm:p-5 mb-4">

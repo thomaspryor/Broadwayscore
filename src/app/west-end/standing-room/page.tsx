@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getWestEndShows } from '@/lib/data-core';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
+import { gateScore } from '@/lib/gate-score';
+import { openLotteryPrice } from '@/lib/rush-sellers';
 import { ticketTableShow } from '@/lib/ticket-table-show';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL } from '@/lib/seo';
@@ -78,7 +80,7 @@ function SROShowCard({ show, sroData, index }: SROShowCardProps) {
       className="group card-interactive flex flex-row gap-4 p-4 animate-in"
       style={{ animationDelay: `${index * 30}ms` }}
     >
-      <div className="relative flex-shrink-0 w-24 sm:w-28 aspect-[2/3] sm:aspect-square sm:h-28 rounded-lg overflow-hidden bg-surface-overlay">
+      <div className="relative flex-shrink-0 self-start w-24 sm:w-28 aspect-[2/3] sm:aspect-square sm:h-28 rounded-lg overflow-hidden bg-surface-overlay">
         {(show.images?.poster || show.images?.thumbnail || show.images?.hero) ? (
           <img
             src={getOptimizedImageUrl((show.images.poster || show.images.thumbnail || show.images.hero)!, 'thumbnail')}
@@ -90,7 +92,7 @@ function SROShowCard({ show, sroData, index }: SROShowCardProps) {
           <PosterPlaceholder />
         )}
         <div className="absolute bottom-1.5 right-1.5 sm:hidden">
-          <ScoreBadge score={score} size="sm" showCrown />
+          <ScoreBadge score={score} size="sm" showCrown reviewCount={show.criticScore && score == null ? 0 : undefined} />
         </div>
       </div>
 
@@ -115,7 +117,7 @@ function SROShowCard({ show, sroData, index }: SROShowCardProps) {
           <div className="flex flex-wrap gap-1.5 mt-2">
             {sroData.lottery && (
               <span className="text-xs px-2 py-0.5 rounded bg-purple-500/10 text-purple-400">
-                + Lottery {formatTicketPrice(sroData.lottery.price, 'west-end')}
+                + Lottery {formatTicketPrice(openLotteryPrice(sroData), 'west-end')}
               </span>
             )}
             {sroData.rush && (
@@ -128,7 +130,7 @@ function SROShowCard({ show, sroData, index }: SROShowCardProps) {
       </div>
 
       <div className="flex-shrink-0 flex items-center justify-center sm:flex-col sm:items-center gap-2 sm:w-20">
-        <ScoreBadge score={score} size="md" showCrown />
+        <ScoreBadge score={score} size="md" showCrown reviewCount={show.criticScore && score == null ? 0 : undefined} />
         <span className="text-xs text-fg-muted hidden sm:block">
           {show.criticScore?.reviewCount || 0} {show.criticScore?.reviewCount === 1 ? 'review' : 'reviews'}
         </span>
@@ -144,7 +146,7 @@ export default function WestEndStandingRoomPage() {
   const showsWithSRO = allShows
     .filter(show => show.status === 'open' || show.status === 'previews')
     .map(show => ({
-      show,
+      show: gateScore(show),
       sroData: getLotteryRush(show.id),
     }))
     .filter(item => item.sroData?.standingRoom)

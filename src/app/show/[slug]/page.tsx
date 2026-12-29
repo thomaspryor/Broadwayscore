@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { foldVenueName } from '@/lib/venue-fold';
 import { noCriticReviewsExpected } from '@/lib/review-expectation';
 import { getReviewArrival } from '@/lib/data-review-arrival';
+import { openLotteryPrice } from '@/lib/rush-sellers';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { cache, Suspense } from 'react';
@@ -950,7 +951,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-overlay hover:bg-white/10 text-fg-muted hover:text-gray-300 text-xs leading-none font-medium transition-colors border border-white/5"
                 >
                   <TicketIcon />
-                  {lotteryRush.lottery ? (lotteryRush.lottery.price ? `${getCurrencySymbol(show.category, show.venue)}${lotteryRush.lottery.price} Lottery` : 'Lottery Tickets') : lotteryRush.rush ? (lotteryRush.rush.price ? `${getCurrencySymbol(show.category, show.venue)}${lotteryRush.rush.price} Rush` : 'Rush Tickets') : 'Discount Tickets'}
+                  {openLotteryPrice(lotteryRush) ? `${getCurrencySymbol(show.category, show.venue)}${openLotteryPrice(lotteryRush)} Lottery` : lotteryRush.rush ? (lotteryRush.rush.price ? `${getCurrencySymbol(show.category, show.venue)}${lotteryRush.rush.price} Rush` : 'Rush Tickets') : 'Discount Tickets'}
                 </a>
               )}
             </div>

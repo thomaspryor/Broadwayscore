@@ -9,6 +9,7 @@ import { ScoreBadge } from '@/components/show-cards';
 import { getTierMarket } from '@/lib/market-utils';
 import { Poster } from '@/components/user/upcoming-cards';
 import MiniStars from '@/components/user/Stars';
+import { points } from '@/lib/stats-ui/format';
 import type { StatsBundle } from '@/lib/stats-ui/bundle';
 import { MIN_RATED_WITH_SCORE, type ContrarianPick } from '@/lib/stats-ui/critics';
 import { ChipButton, GoldTrack, GroupLabel, ModuleError, ModuleHeader, ModuleLocked, StatsCard, pressableClass, type DataState } from './primitives';
@@ -35,7 +36,7 @@ function PickRow({ pick, onClick }: { pick: ContrarianPick; onClick: () => void 
           </span>
           <span className="text-xs font-semibold text-gray-400 tabular-nums">
             {delta > 0 ? '+' : ''}
-            {delta} pts
+            {points(delta)}
           </span>
         </span>
       </span>
@@ -106,8 +107,8 @@ export function YouVsCritics({
           {bias === 0
             ? 'dead level with the critics'
             : bias < 0
-              ? `critics run ${Math.abs(bias)} pts colder than you`
-              : `critics run ${bias} pts warmer than you`}
+              ? `critics run ${points(Math.abs(bias))} colder than you`
+              : `critics run ${points(bias)} warmer than you`}
         </span>
       </button>
 

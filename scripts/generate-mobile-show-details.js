@@ -388,6 +388,7 @@ try {
 
 // Non-Tony ceremonies, the lottery/rush entry and the showtimes weeks are
 // built by scripts/lib/mobile-feed-fields.js (unit-tested there).
+const { tonyTally } = require('./lib/tony-tally');
 const { mobileShowtimes, mobileLotteryRush, mobileOtherAwards } = require('./lib/mobile-feed-fields');
 
 // Grammy Best Musical Theater Album, merged per show at read time like the
@@ -861,10 +862,10 @@ for (const show of visibleShows) {
         ip: scoreResult.inProgress || undefined,
         sub: awardSublabel(awardsEntry),
         sea: awardsEntry.tony?.season ?? null,
-        // Category-level counts, matching the site's Tony panel display
-        // ("11 wins of 13 noms" — unique categories, co-nominees counted once)
-        tw: awardsEntry.tony ? new Set(awardsEntry.tony.wins || []).size : undefined,
-        tn: awardsEntry.tony ? new Set(awardsEntry.tony.nominatedFor || []).size : undefined,
+        // The site's Tony panel numbers ("11 wins of 16 noms"): nominations,
+        // not categories, so co-nominees each count (BRO-10235).
+        tw: awardsEntry.tony ? tonyTally(awardsEntry.tony).wins : undefined,
+        tn: awardsEntry.tony ? tonyTally(awardsEntry.tony).noms : undefined,
         pz,
         oth: oth.length > 0 ? oth : undefined,
       };
