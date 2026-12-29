@@ -394,6 +394,18 @@ function mergeCorpusCritics(registryIndex, corpusCache) {
   return out;
 }
 
+/**
+ * The page names two people and the outlet's own credit reader (byline-from-text.js) says the writer is the OTHER one.
+ * Theatre and Tonic heads every page "Written by Emmie Newitt" (the account that posts them) and signs off
+ * "Written by Annie for Theatre and Tonic": the head byline is not the critic (BRO-10182).
+ */
+function headNameIsNotTheWriter(outletId, fullText, name) {
+  const own = require('./byline-from-text').extractBylineFromText(outletId, fullText);
+  if (!own || !own.known || !own.name) return false;
+  // A first name alone ("Penny") agrees with "Penny Walshe".
+  return !sameCritic(own.name, name) && _tokens(own.name)[0] !== _tokens(name)[0];
+}
+
 /** Critic names the registry lists for an outlet (`buildKnownCriticsIndex` result), [] when none. */
 function knownCriticsForOutlet(index, outletId) {
   if (!index || typeof index.get !== 'function') return [];
@@ -435,10 +447,25 @@ function decidePrintedByline({ criticName, outletId, fullText, knownCritics, cor
   const hit = unnamed
     ? findPrintedKnownByline({ fullText, knownCritics })
     : findPrintedBylineConflict({ criticName, fullText, knownCritics });
+  if (hit && headNameIsNotTheWriter(outletId, fullText, hit.printedName)) return null;
   return hit ? { printedName: hit.printedName, unnamed } : null;
 }
 
+/**
+ * May a printed credit be stored without a person looking? The models read the page without being told which name we
+ * expect; at least two must answer, and every one that answers must name the same person. Null replies do not count
+ * for or against. Pure.
+ * @param {string} printedName
+ * @param {Array<string|null>} authors what each model says
+ */
+function authorsAgree(printedName, authors) {
+  const said = (authors || []).filter((a) => typeof a === 'string' && a.trim());
+  return said.length >= 2 && said.every((a) => normalizeForAttestation(a) === normalizeForAttestation(printedName));
+}
+
 module.exports = {
+  authorsAgree,
+  headNameIsNotTheWriter,
   decidePrintedByline,
   looksLikeListingHead,
   NO_FILL_OUTLETS,

@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-10182-archduke",
+  "planId": "5977ef74-87a6-4380-8d90-412af3d9f772",
+  "status": "pending",
+  "createdAt": "2026-12-29T03:11:55.332Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Archduke's Everything Theatre review is by Matilda Beaumont",
+    "steps": [
+      "BRO-10182: the review page names Matilda Beaumont",
+      "review-file-op"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "archduke-west-end-2026/everything-theatre--maisie-johnson.json",
+        "field": "criticName",
+        "oldValue": "Maisie Johnson",
+        "newValue": "Matilda Beaumont",
+        "description": "BRO-10182: the review page names Matilda Beaumont"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "archduke-west-end-2026/everything-theatre--maisie-johnson.json",
+        "destPath": "archduke-west-end-2026/everything-theatre--matilda-beaumont.json"
+      }
+    ]
+  }
+}

@@ -26,6 +26,8 @@ const {
   isMastheadLabel,
   REJECTED_FILES,
   bylineContinuesList,
+  authorsAgree,
+  headNameIsNotTheWriter,
 } = require('./printed-byline-conflict.js');
 
 const FILLER = ' The company plays the old protest piece straight and the room responds to it with real heat from the first scene to the last.'.repeat(3);
@@ -236,4 +238,35 @@ test('BRO-6947: a byline followed by a title, outlet or date is a single author,
   }
   assert.ok(bylineContinuesList(`By Jesse Green and Maya Phillips${FILLER}`, 'Jesse Green'));
   assert.ok(bylineContinuesList(`By Jesse Green, Maya Phillips, Helen Shaw${FILLER}`, 'Jesse Green'));
+});
+
+// BRO-10182: Theatre and Tonic heads every page with the account that posted it and signs off with the critic.
+const TT = (critic) => `Annie at Kiln Theatre Review Reviews 27 Nov Written by Emmie Newitt The show looks back.${FILLER} ★★★★ Written by ${critic} for Theatre and Tonic, November 2026.`;
+
+test('BRO-10182: the account that posted the page is never credited over the critic the page signs off with', () => {
+  const ask = (fullText, criticName = 'Unknown') => decidePrintedByline({ criticName, outletId: 'theatreandtonic', fullText, knownCritics: ['Emmie Newitt'] });
+  assert.equal(ask(TT('Annie')), null);
+  assert.equal(ask(TT('Annie'), 'Annie Smith'), null);
+  assert.equal(headNameIsNotTheWriter('theatreandtonic', TT('Annie'), 'Emmie Newitt'), true);
+  // The critic really is that person, by full name or first name alone.
+  assert.equal(ask(TT('Emmie Newitt')).printedName, 'Emmie Newitt');
+  assert.equal(ask(TT('Emmie')).printedName, 'Emmie Newitt');
+  // An outlet with no reader of its own is judged by the head credit, as before.
+  assert.equal(decidePrintedByline({ criticName: 'Unknown', outletId: 'x', fullText: `By Jane Rivera${FILLER}`, knownCritics: ['Jane Rivera'] }).printedName, 'Jane Rivera');
+});
+
+test('BRO-10182: a credit is stored only when two or more models name the same person, and none disagrees', () => {
+  assert.equal(authorsAgree('Steve Dinneen', ['Steve Dinneen', 'STEVE DINNEEN', null]), true);
+  assert.equal(authorsAgree('Steve Dinneen', ['Steve Dinneen', null, null]), false);
+  assert.equal(authorsAgree('Steve Dinneen', ['Steve Dinneen', 'Steve Dinneen', 'Adam Bloodworth']), false);
+  assert.equal(authorsAgree('Ross It', ['Ross', 'Steven Ross']), false);
+  assert.equal(authorsAgree('Steve Dinneen', []), false);
+});
+
+test('BRO-10182: the audit stops listing a name the daily job has already asked about', async () => {
+  const { isActionable } = require('../audit-printed-byline-conflicts.js');
+  const row = { kind: 'known', locked: false, excluded: false, destExists: false, settled: false };
+  assert.equal(isActionable(row), true);
+  for (const k of ['locked', 'excluded', 'destExists', 'settled']) assert.equal(isActionable({ ...row, [k]: true }), false, k);
+  assert.equal(isActionable({ ...row, kind: 'unlisted' }), false);
 });

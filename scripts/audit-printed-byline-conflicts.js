@@ -19,7 +19,8 @@
  * Read-only. Private data is never edited from here; `--actions-out=FILE` writes
  * pending-fix actions (review-file-op move + review-field-edit) for the safe `known`
  * tier, for `node scripts/new-fix-plan.js --id=bro-N --summary=... --actions=FILE`.
- * Files that are _locked, criticNameManual, or whose destination already exists are
+ * The daily job that acts on the
+ * `known` tier is scripts/settle-printed-bylines.js. Files that are _locked, criticNameManual, or whose destination already exists are
  * listed but never given an action.
  *
  * Exit code: 1 when any known conflict remains, else 0 (machine-checkable).
@@ -50,6 +51,7 @@ const {
   sameCritic,
   isMastheadLabel,
   REJECTED_FILES,
+  headNameIsNotTheWriter,
 } = require('./lib/printed-byline-conflict');
 
 const args = process.argv.slice(2);
@@ -147,15 +149,13 @@ function writeCorpusCache(file, counts) {
   console.error(`wrote corpus critics for ${Object.keys(outlets).length} outlets to ${file}`);
 }
 
-function main() {
-  const root = resolveReviewTextsDir();
+/** Every conflict in the corpus, plus what the corpus says about who writes where. */
+function collectFindings({ root }) {
   const registryPath = path.join(__dirname, '..', 'data', 'outlet-registry.json');
   let registry = null;
   try { registry = JSON.parse(fs.readFileSync(registryPath, 'utf8')); } catch { /* corpus-only */ }
   const recs = readRecords(root);
   const { known, counts } = buildKnown(recs, buildKnownCriticsIndex(registry));
-
-  if (CACHE_OUT) writeCorpusCache(CACHE_OUT, counts);
 
   const findings = [];
   for (const rec of recs) {
@@ -174,6 +174,7 @@ function main() {
       : findPrintedBylineConflict({ criticName: r.criticName, fullText: r.fullText, knownCritics });
     if (!hit && !unnamed) hit = findUnlistedPrintedByline({ criticName: r.criticName, fullText: r.fullText, knownCritics });
     if (!hit) continue;
+    if (headNameIsNotTheWriter(outlet, r.fullText, hit.printedName)) continue;
     hit = { ...hit, printedName: canonicalVariant(counts, outlet, hit.printedName) };
     const dest = generateReviewFilename(outlet, hit.printedName);
     const destExists = fs.existsSync(path.join(rec.dir, dest));
@@ -191,8 +192,20 @@ function main() {
       destExists,
       locked: !!(r._locked || r.criticNameManual),
       excluded: !!(r.wrongProduction || r.wrongShow || r.isRoundupArticle || r.duplicateOf),
+      // The daily settler asked the models about this very name and left the credit alone (settle-printed-bylines.js).
+      settled: !!(r.printedBylineCheck && r.printedBylineCheck.name === hit.printedName),
     });
   }
+  return { recs, counts, findings };
+}
+
+/** Is there anything left to do? Locked, excluded, destination-exists and already-settled rows are for triage only. */
+const isActionable = (f) => f.kind === 'known' && !f.locked && !f.excluded && !f.destExists && !f.settled;
+
+function main() {
+  const root = resolveReviewTextsDir();
+  const { recs, counts, findings } = collectFindings({ root });
+  if (CACHE_OUT) writeCorpusCache(CACHE_OUT, counts);
 
   const shown = findings
     .filter((f) => TIER === 'all' || f.kind === TIER)
@@ -203,7 +216,7 @@ function main() {
   if (ACTIONS_OUT) {
     const actions = [];
     for (const f of findings) {
-      if (f.kind !== 'known' || f.locked || f.excluded || f.destExists) continue;
+      if (!isActionable(f)) continue;
       // Edit the credit in place first (the file still lives at its old name, which is where preflight
       // and the executor look), then move it to the name the new credit generates.
       actions.push({
@@ -227,15 +240,17 @@ function main() {
     console.log(`printed-byline conflicts: ${knownN} known (re-creditable), ${unlistedN} unlisted (human triage)`);
     const list = LIMIT ? shown.slice(0, LIMIT) : shown;
     for (const f of list) {
-      const tags = [f.destExists ? 'DEST-EXISTS' : '', f.locked ? 'LOCKED' : '', f.excluded ? 'excluded' : ''].filter(Boolean).join(',');
+      const tags = [f.destExists ? 'DEST-EXISTS' : '', f.locked ? 'LOCKED' : '', f.excluded ? 'excluded' : '', f.settled ? 'settled' : ''].filter(Boolean).join(',');
       console.log(`  [${f.kind}] ${f.show}/${f.file}: ${f.credited} -> ${f.printed}${tags ? ` (${tags})` : ''} src=${f.source}`);
     }
   }
   // Exit 1 only for conflicts a plan can fix: locked, excluded and destination-exists rows are listed
   // for triage but can never go green, so counting them would keep the advisory check red forever.
-  const actionableN = findings.filter((f) => f.kind === 'known' && !f.locked && !f.excluded && !f.destExists).length;
+  const actionableN = findings.filter(isActionable).length;
   if (!JSON_OUT) console.log(`actionable (re-creditable by a plan): ${actionableN}`);
   process.exitCode = actionableN > 0 ? 1 : 0; // not process.exit(): a large --json write to a pipe would truncate
 }
+
+module.exports = { collectFindings, isActionable };
 
 if (require.main === module) main();

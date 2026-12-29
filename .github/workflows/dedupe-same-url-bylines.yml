@@ -39,7 +39,7 @@ jobs:
   dedupe:
     name: Dedupe same-URL byline double-counts
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -79,6 +79,25 @@ jobs:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           message: |
             chore: collapse ${{ steps.audit.outputs.count }} same-URL byline double-counts [same-url-dedup]
+
+      # BRO-10182: credit reviews to the critic their own page names. data-health-check.yml listed these daily and
+      # nothing acted on the list. Only names two or more models confirm are stored; the rest are remembered and skipped.
+      - name: Credit reviews to the critic the page names
+        id: printed
+        if: inputs.dry_run != 'true'
+        timeout-minutes: 8
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/settle-printed-bylines.js --apply --limit=100 --max-usd=0.5
+
+      - name: Push the credits
+        if: always() && steps.printed.conclusion != 'skipped'
+        uses: ./.github/actions/push-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          message: 'data: credit reviews to the critic their page names [printed-byline]'
 
       - name: Summary
         env:
