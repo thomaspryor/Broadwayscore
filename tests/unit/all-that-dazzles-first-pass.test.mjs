@@ -107,3 +107,15 @@ test('a same-house show mentioned only in a bracket does not void the match; one
   assert.equal(h.pageConfirmsShow('The Lives of Others (Adelphi Theatre) stars A Critic (last seen in The Winter Plot).', LIVES, o), true);
   assert.equal(h.pageConfirmsShow('The Lives of Others and The Winter Plot, both at the Adelphi Theatre.', LIVES, o), false);
 });
+
+test('only a known London house in brackets vetoes; companies, origin notes and subtitles do not', () => {
+  const other = (title, venue, headline) => h.headlineNamesOtherHouse(show({ id: 'x', title, venue }), headline);
+  assert.equal(other('Iphigenie en Tauride', 'London Coliseum', 'Review: Iphigenie en Tauride (English National Opera)'), false);
+  assert.equal(other('Fish', 'Royal Court Theatre', 'Review: Fish (Frantic Theatre Company)'), false);
+  assert.equal(other('Fish', 'Adelphi Theatre', 'Review: Fish (direct from the Young Vic) – Adelphi'), false);
+  assert.equal(other('Fish', 'Adelphi Theatre', 'Review: Fish (direct from the Young Vic)'), false);
+  assert.equal(other('Fish', 'Adelphi Theatre', 'Review: Fish (Young Vic) – Adelphi Theatre'), false);
+  assert.equal(other('Fish', 'Royal Court Theatre', 'Review: Fish (Kiln Theatre)'), true);
+  assert.equal(other('Fish', 'Royal Court Theatre', 'Review: Fish (Adelphi Theatre)'), true);
+  assert.equal(other('Fish', 'Royal Court Theatre', 'Review: Fish (A New Musical) at Hackney Empire'), true, 'a subtitle in brackets still vetoes on the house after it');
+});

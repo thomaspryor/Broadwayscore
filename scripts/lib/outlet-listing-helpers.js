@@ -591,6 +591,20 @@ function listingHeadlineHouse(show, headline, outletId) {
     /^[\p{Lu}\d]/u.test(w) || /^(?:the|of|and|at|in|on|upon|under|de|la|le|du|&)$/.test(w)))) return '';
   return hyphenSpaced(places[0]);
 }
+/**
+ * BRO-9078: "Fish (Kiln Theatre)" puts the house in brackets; read it as "Fish at Kiln Theatre". Only when the whole
+ * bracket is a known London house: a company ("(English National Opera)"), an origin note ("(direct from the Young
+ * Vic)") or a subtitle stays deleted by normalizeTitle, as before. Nothing is opened when the headline names the
+ * show's own house, so "(Young Vic) – Adelphi Theatre" keeps the Adelphi run.
+ */
+function openHouseBrackets(show, headline) {
+  if (!headline.includes('(') || itemNamesShowHouse(show, headline, '')) return headline;
+  const vc = require('./venue-classification');
+  return headline.replace(/\s*\(([^()]*)\)/g, (whole, inner) => {
+    const v = inner.trim().replace(/\blyttlelton\b/i, 'Lyttelton'); // All That Dazzles' spelling
+    return vc.isWestEndVenue(v) || vc.isOffWestEndProducingHouse(v) ? ` at ${v} ` : whole;
+  });
+}
 function headlineNamesOtherHouse(show, headline, { outletId = null } = {}) {
   if (!show || !headline || !venuePhrase(show)) return false;
   const mine = venueWordsOf(show);
@@ -603,7 +617,7 @@ function headlineNamesOtherHouse(show, headline, { outletId = null } = {}) {
   // A spaced dash separates title and house like "at" does: The Reviews Hub's "<Show> – <House>, <Town>".
   // BRO-8820: a star rating glued between title and house ("PEMBERLEY★★★★Park Theatre", a WordPress RSS title
   // with its markup stripped) is a word break, or the house's first word sticks to the title's last.
-  const hay = ` ${hyphenSpaced(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/\s[-\u2013\u2014]\s/g, ' at ').replace(/\s*\(([^()]*)\)/g, ' at $1 ').replace(/\blyttlelton\b/gi, 'Lyttelton'))} `; // BRO-9078: "Fish (Royal Court Theatre)"; All That Dazzles misspells the Lyttelton
+  const hay = ` ${hyphenSpaced(openHouseBrackets(show, decodeEntities(String(headline))).replace(RATING_GLYPHS_RE, ' ').replace(/\s[-\u2013\u2014]\s/g, ' at '))} `;
   for (const f of titleForms(show)) {
     const at = hay.indexOf(` ${f} `);
     if (at < 0) continue;
