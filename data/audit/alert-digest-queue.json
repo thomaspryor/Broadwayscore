@@ -1447,6 +1447,37 @@
     "queuedAt": "2026-12-29T23:49:25.298Z"
   },
   {
+    "conditionKey": "land:land/bro-10280-lock-tree",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10280-lock-tree",
+    "description": "land.yml did not land land/bro-10280-lock-tree: the unit-tests-node gate went red at b6d9263e71. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52636894810",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10280-lock-tree"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "b6d9263e71bb3262b8eddf110ef1a6cb72ca68dd"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52636894810"
+      }
+    ],
+    "queuedAt": "2026-12-29T23:56:37.075Z"
+  },
+  {
     "conditionKey": "welcome-series:crash",
     "title": "Getting-started email job crashed",
     "description": "send-welcome-series.js stopped before finishing: PostHog query: HTTP 504",
