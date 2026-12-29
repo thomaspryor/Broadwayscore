@@ -175,16 +175,18 @@ function findCssRanges(text) {
       const bare = tok.replace(/,$/, '');
       const prevTok = (() => { let q = bg; while (q > 0 && /\s/.test(text[q - 1])) q--; let r = q; while (r > 0 && !/[\s{}]/.test(text[r - 1])) r--; return text.slice(r, q); })();
       const atRuleName = /^[\w-]+$/.test(bare) && /^@(?:page|font-face|keyframes)$/.test(prevTok);
-      const attribute = /^[a-z]+\[[\w-]+=[\w'"-]+\](?::[\w-]+)?$/i.test(bare);
+      const attribute = /^[a-z]+\[[\w-]+(?:[~|^$*]?=)[^\]\s]+\](?::[\w-]+)?$/i.test(bare);
+      const specificSelector = /^(?:p\.p1|table#partner_feeds|video\.cnx-ad-slot|[vow]\\:\*)$/i.test(bare) || /^span\.[\w-]+$/i.test(bare) && /\bmso-[\w-]+\s*:/.test(inner);
+      const cssTag = /^(?:blockquote(?::(?:before|after))?|iframe(?::[^\s]+)?|video|ol|ul)$/i.test(bare);
       const classList = /^[a-z][\w-]*,[.#][\w-]+$/i.test(bare);
       const descendant = TAGS.test(bare) && /^(?:[>+~])$|(?:^|,)[.#][\w-]+$/.test(prevTok);
-      const ok = atRuleName || attribute || classList || descendant || SEL_START.test(bare) || (decls >= 3 || bare.startsWith('style[')) && /^(?:[a-z]+\.(?:Mso|css-)[\w-]*|style\[data-emotion\])$/i.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare) && CSS_BARE_SELECTOR.test(bare) && CSS_VALUEISH.test(inner)) || (hops > 0 && TAGS.test(bare));
+      const ok = atRuleName || attribute || specificSelector || cssTag && /^(?:[.#]|[a-z][\w-]*[.#])/.test(prevTok) || classList || descendant || SEL_START.test(bare) || (decls >= 3 || bare.startsWith('style[')) && /^(?:[a-z]+\.(?:Mso|css-)[\w-]*|style\[data-emotion\])$/i.test(bare) || (hops === 0 && decls >= 2 && /^[\w-]+$/.test(bare) && CSS_BARE_SELECTOR.test(bare) && CSS_VALUEISH.test(inner)) || (hops > 0 && TAGS.test(bare));
       if (!ok) break;
       start = bg;
       hops++;
     }
     const strong = start < m.index;
-    if (!(decls >= 2 || (strong && /^(?:[.#@[:*]|style\[data-emotion\])/.test(text.slice(start, m.index).trim())))) continue;
+    if (!(decls >= 2 || (strong && /^(?:[.#@[:*]|style\[data-emotion\]|p\.p1|table#partner_feeds|video\.cnx-ad-slot|a\[href\^=|[vow]\\:\*)/.test(text.slice(start, m.index).trim())))) continue;
     if (!strong) continue;
     let end = m.index + m[0].length;
     // The CSS comment banners and HTML comment wrapper Word puts around its style block go with the rules.
@@ -254,8 +256,10 @@ function findBloggerRanges(text) {
 function stripBloggerArchive(text) {
   const arrow = String.raw`(?:[►▼]|&#(?:9658|9660);|&#x25(?:ba|bc);)(?:\s|&#160;|&nbsp;)*`;
   const month = '(?:January|February|March|April|May|June|July|August|September|October|November|December)';
-  const archive = new RegExp(String.raw`\bBlog Archive\s+${arrow}(?:19|20)\d{2}\s*\(\d+\)\s*${arrow}${month}\s*\(\d+\)`, 'i').exec(text);
-  return archive && archive.index >= 200 ? cutRanges(text, [[archive.index, text.length]]) : text;
+  const archive = new RegExp(String.raw`(?:\bBlog Archive\s+)?${arrow}(?:19|20)\d{2}\s*\(\d+\)\s*${arrow}${month}\s*\(\d+\)\s*${arrow}${month}\s*\(\d+\)`, 'i').exec(text);
+  const titled = new RegExp(String.raw`\bBlog Archive\s+${arrow}(?:19|20)\d{2}\s*\(\d+\)\s*${arrow}${month}\s*\(\d+\)`, 'i').exec(text);
+  const match = archive || titled;
+  return match && match.index >= (match[0].startsWith('Blog Archive') ? 200 : 120) ? cutRanges(text, [[match.index, text.length]]) : text;
 }
 
 /**
@@ -408,7 +412,10 @@ function stripScriptResidue(text) {
   // Closed banners belong to findCssRanges, including both comment delimiters.
   const wordStub = /<!--\s*\/\*\s*(?:Font|Style|List) Definitions\b(?!\s*\*\/)(?:\s+(?:a:link,\s*a:visited,\s*)?div\.(?:Word)?Section\d+\s*\{\s*page\s*:\s*(?:Word)?Section\d+\s*;\s*\})?(?:\s*-->)?/g;
   const wordRanges = [...text.matchAll(wordStub)].map(m => [m.index, m.index + m[0].length]);
-  const templateRanges = unionRanges(wordRanges.concat(findBloggerRanges(text), findCharsetRanges(text)));
+  // Some exports end mid-rule, and BWW sometimes leaves a bare selector.
+  const fragments = /@page\s+WordSection\d+\s*\{(?:\s*[a-z-]+\s*:[^;{}]+;)+\s*$|\.portus-main-article-block\s+ol(?=\s|$)(?![^{}]{0,60}\{)|a\[href\^=["'][^"']+["']\]\s*\{\s*display\s*:\s*none\s*(?=a\[href\^=|$)/gi;
+  const fragmentRanges = [...text.matchAll(fragments)].map(m => [m.index, m.index + m[0].length]);
+  const templateRanges = unionRanges(wordRanges.concat(fragmentRanges, findBloggerRanges(text), findCharsetRanges(text)));
   if (templateRanges.length) text = cutRanges(text, templateRanges);
   text = stripBloggerArchive(text);
   if (countScriptMarkers(text) < 3) {
