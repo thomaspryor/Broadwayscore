@@ -45,6 +45,11 @@ const GATE_SIGNALS = new Set([
   'SRC_URL_OPERA_DOMAIN',
 ]);
 
+/** PURE. Distinct names among `members` (the same person sits in both cast arrays). */
+function countPeople(members) {
+  return new Set((members || []).map((m) => String(m && m.name || '').trim().toLowerCase())).size;
+}
+
 /**
  * PURE. How many DIFFERENT people read as "Lastname Firstname". A cast file lists one person in
  * both openingNightCast and currentCast, so counting rows turned a single "Morgan Paulson" into
@@ -59,4 +64,4 @@ function countSwappedNames(members, surnames) {
   return hits.size;
 }
 
-module.exports = { shouldBlockCastContaminationGate, countSwappedNames, GATE_SIGNALS };
+module.exports = { shouldBlockCastContaminationGate, countSwappedNames, countPeople, GATE_SIGNALS };

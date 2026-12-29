@@ -23,7 +23,7 @@ const TV_PATTERNS = [
 
 const COLUMN_HEADER_RE = /^(original|replacement|standby|alternate|swing|ensemble|covering)$/i;
 
-const { countSwappedNames } = require('./cast-contamination-gate');
+const { countSwappedNames, countPeople } = require('./cast-contamination-gate');
 
 const KNOWN_SWAP_SURNAMES = new Set([
   'jenkins', 'williams', 'smith', 'brown', 'jones', 'morgan',
@@ -395,13 +395,13 @@ function validateCastExtraction(cast, showTitle) {
     const operaHits = cast.filter(m =>
       m.role && OPERA_TITLES.some(o => m.role.toLowerCase().includes(o))
     );
-    if (operaHits.length >= 2) reasons.push(`opera-role-contamination:${operaHits.length}`);
+    if (countPeople(operaHits) >= 2) reasons.push(`opera-role-contamination:${countPeople(operaHits)}`);
   }
 
   const tvHits = cast.filter(m =>
     m.role && TV_PATTERNS.some(t => m.role.toLowerCase().includes(t))
   );
-  if (tvHits.length >= 2) reasons.push(`tv-role-contamination:${tvHits.length}`);
+  if (countPeople(tvHits) >= 2) reasons.push(`tv-role-contamination:${countPeople(tvHits)}`);
 
   const swapped = countSwappedNames(cast, KNOWN_SWAP_SURNAMES);
   if (swapped >= 2) reasons.push(`name-swap-pattern:${swapped}`);

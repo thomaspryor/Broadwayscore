@@ -43,6 +43,7 @@ const {
 const {
   shouldBlockCastContaminationGate,
   countSwappedNames,
+  countPeople,
   GATE_SIGNALS,
 } = require('./lib/cast-contamination-gate');
 
@@ -108,10 +109,10 @@ function audit() {
     const flags = [];
 
     const operaHits = orphans.filter(m => m.role && OPERA_TITLES.some(o => m.role.toLowerCase().includes(o)));
-    if (operaHits.length >= 2) flags.push(`OPERA_ROLES:${operaHits.length}`);
+    if (countPeople(operaHits) >= 2) flags.push(`OPERA_ROLES:${countPeople(operaHits)}`);
 
     const tvHits = orphans.filter(m => m.role && TV_PATTERNS.some(t => m.role.toLowerCase().includes(t)));
-    if (tvHits.length >= 2) flags.push(`TV_ROLES:${tvHits.length}`);
+    if (countPeople(tvHits) >= 2) flags.push(`TV_ROLES:${countPeople(tvHits)}`);
 
     const swapped = countSwappedNames(orphans, KNOWN_SWAP_SURNAMES);
     if (swapped >= 2) flags.push(`NAME_SWAP:${swapped}`);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { shouldBlockCastContaminationGate, countSwappedNames, GATE_SIGNALS } = require('./cast-contamination-gate.js');
+const { shouldBlockCastContaminationGate, countSwappedNames, countPeople, GATE_SIGNALS } = require('./cast-contamination-gate.js');
 
 test('passes when no wrong-show cast contamination (floor 0, the steady state)', () => {
   assert.equal(shouldBlockCastContaminationGate({ gateHits: 0 }), false);
@@ -34,4 +34,9 @@ test('BRO-9295: one person listed in both cast arrays is one swapped name, not t
   const paulson = { name: 'Morgan Paulson' };
   assert.equal(countSwappedNames([paulson, { ...paulson }, { name: 'Eric Fletcher' }], surnames), 1);
   assert.equal(countSwappedNames([paulson, { name: 'Jones Avery' }, null], surnames), 2);
+});
+
+test('BRO-9295: the opera/TV role signals also count people, not rows', () => {
+  assert.equal(countPeople([{ name: 'A B', role: 'Carmen' }, { name: 'a b', role: 'Carmen' }]), 1);
+  assert.equal(countPeople([{ name: 'A B' }, { name: 'C D' }]), 2);
 });
