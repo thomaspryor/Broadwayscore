@@ -169,6 +169,11 @@ export default function TripClient() {
     }
     const entry = entries?.find((e) => e.show_id === id);
     if (!entry || saving.has(id)) return;
+    if (!isMock && watchlist.length === 0) {
+      // Only the shows saved on this device so far: the account has no row to write to yet.
+      showToast('Still adding your saved shows to your account. Try again in a moment.', 'error');
+      return;
+    }
     const before = planOf(entry);
     const fields = planFieldsFor(day, choice);
     setSaving((s) => new Set(s).add(id));
@@ -237,7 +242,7 @@ export default function TripClient() {
       ) : (
         <>
           <p className="text-sm text-gray-300 mb-4" aria-live="polite">
-            <Summary playing={plan.playingCount} inCity={plan.cityCount} city={cityLabel} oneDay={trip.from === trip.to} />
+            <Summary playing={plan.playingCount} inCity={plan.cityCount} elsewhere={plan.elsewhere.length} city={cityLabel} oneDay={trip.from === trip.to} />
           </p>
           {plan.cityCount > 0 && plan.days.map(({ day, rows, unknown }) => (
             <DaySection key={`${city}-${day}`} day={day} rows={rows} unknown={unknown} city={city!} busy={saving} onPick={pick} />
@@ -260,10 +265,10 @@ export default function TripClient() {
   );
 }
 
-function Summary({ playing, inCity, city, oneDay }: { playing: number; inCity: number; city: string; oneDay: boolean }) {
+function Summary({ playing, inCity, elsewhere, city, oneDay }: { playing: number; inCity: number; elsewhere: number; city: string; oneDay: boolean }) {
   const when = oneDay ? 'this day' : 'these dates';
-  if (inCity === 0) return <>None of your To See shows are playing or announced in {city}.</>;
-  if (playing === 0) return <>None of your To See shows have performances posted in {city} on {when}.</>;
+  if (inCity === 0) return <>None of the shows left on your To See list have dates in {city}.</>;
+  if (playing === 0) return <>{elsewhere > 0 ? 'Nothing else on your To See list has' : 'None of your To See shows have'} performances posted in {city} on {when}.</>;
   return (
     <>
       <span className="font-semibold text-white">{playing} of your To See shows</span> {playing === 1 ? 'plays' : 'play'} in {city} on {when}. Tap a time to plan it.

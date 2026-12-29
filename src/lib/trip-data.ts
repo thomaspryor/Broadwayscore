@@ -22,13 +22,13 @@ function startOf(s: { id: string; previewsStartDate?: string | null; openingDate
  * public/data/trip/<city>.json by scripts/generate-mobile-collections.js and
  * read by /my-shows/trip and the iPhone app.
  *
- * Every running or dated upcoming show is in it, unscored ones included: the
+ * Every running show, and every upcoming one with a real date (not "Spring 2027"), is in it, unscored ones included: the
  * planner lists what a person saved, so no quality filter applies.
  */
 export function buildTripCityFile(city: TripCity, generatedAt = new Date().toISOString()): TripCityFile {
   const source = city === 'london' ? getAllLondonShows() : [...getBroadwayShows(), ...getOffBroadwayShows()];
   const shows: TripShow[] = source
-    .filter((s) => s.status === 'open' || s.status === 'previews' || (s.status === 'upcoming' && !!(s.previewsStartDate || s.openingDate)))
+    .filter((s) => s.status === 'open' || s.status === 'previews' || (s.status === 'upcoming' && !!(isoDay(s.previewsStartDate) || isoDay(s.openingDate))))
     .map((s) => {
       const poster = s.images?.poster || s.images?.thumbnail;
       const reviewed = s.status === 'open' && displaysCriticScore(s) && s.criticScore?.score != null;
