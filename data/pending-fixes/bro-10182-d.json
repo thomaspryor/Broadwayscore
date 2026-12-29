@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10182-d",
   "planId": "053656f8-1d85-4f34-8e88-407b715617c0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T01:12:49.827Z",
   "submitter": {
     "name": null,
@@ -104,5 +104,54 @@
         "description": "shows.json: kiki-herb-alive-on-broadway-2006.ibdbUrl"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T03:06:53.467Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ibdbUrl updated for jay-johnson-the-two-and-only-2006"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ibdbUrl updated for dr-seuss-how-the-grinch-stole-christmas-2006"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ibdbUrl updated for irving-berlins-white-christmas-2008"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ibdbUrl updated for slavas-snowshow-2008"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ibdbUrl updated for youre-welcome-america-2009"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ibdbUrl updated for american-utopia-2019"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ibdbUrl updated for american-utopia-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ibdbUrl updated for penn-teller-on-broadway-2015"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ibdbUrl updated for kiki-herb-alive-on-broadway-2006"
+    }
+  ],
+  "executedIn": "ci"
 }
