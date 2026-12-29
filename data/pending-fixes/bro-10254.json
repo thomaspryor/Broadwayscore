@@ -1,8 +1,8 @@
 {
   "issueNumber": "bro-10254",
-  "planId": "40599ca8-f341-49d1-b0c1-137b6f91cc79",
+  "planId": "e9beefdf-56f0-4924-bbcb-3088c2a95e0c",
   "status": "pending",
-  "createdAt": "2026-12-29T15:15:57.981Z",
+  "createdAt": "2026-12-29T15:17:42.122Z",
   "submitter": {
     "name": null,
     "email": null
@@ -10,22 +10,15 @@
   "plan": {
     "summary": "The Choir of Man: file the Coventry review on the UK tour page",
     "steps": [
-      "Reviews the 2026 UK tour at the Belgrade, Coventry; belongs on the tour page",
       "Reviews the 2026 UK tour (Belgrade Coventry, 'and on tour'), which is this page",
-      "Reviews the 2026 UK tour (Belgrade Coventry, 'and on tour'), which is this page"
+      "Reviews the 2026 UK tour (Belgrade Coventry, 'and on tour'), which is this page",
+      "Reviews the 2026 UK tour at the Belgrade, Coventry; belongs on the tour page"
     ],
     "riskLevel": "low",
     "actions": [
       {
-        "type": "review-file-op",
-        "operation": "move",
-        "sourcePath": "the-choir-of-man-off-west-end-2026/thereviewshub--nicole-craft.json",
-        "destPath": "the-choir-of-man-uk-tour-regional-2026/thereviewshub--nicole-craft.json",
-        "description": "Reviews the 2026 UK tour at the Belgrade, Coventry; belongs on the tour page"
-      },
-      {
         "type": "review-field-edit",
-        "file": "the-choir-of-man-uk-tour-regional-2026/thereviewshub--nicole-craft.json",
+        "file": "the-choir-of-man-off-west-end-2026/thereviewshub--nicole-craft.json",
         "field": "wrongProduction",
         "oldValue": true,
         "newValue": null,
@@ -33,11 +26,18 @@
       },
       {
         "type": "review-field-edit",
-        "file": "the-choir-of-man-uk-tour-regional-2026/thereviewshub--nicole-craft.json",
+        "file": "the-choir-of-man-off-west-end-2026/thereviewshub--nicole-craft.json",
         "field": "wrongProductionManualClear",
         "oldValue": null,
         "newValue": true,
         "description": "Reviews the 2026 UK tour (Belgrade Coventry, 'and on tour'), which is this page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-choir-of-man-off-west-end-2026/thereviewshub--nicole-craft.json",
+        "destPath": "the-choir-of-man-uk-tour-regional-2026/thereviewshub--nicole-craft.json",
+        "description": "Reviews the 2026 UK tour at the Belgrade, Coventry; belongs on the tour page"
       }
     ]
   }
