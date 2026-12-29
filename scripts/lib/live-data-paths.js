@@ -3,6 +3,7 @@
 // (live-data-read-hook.mjs / -loader.mjs) and scripts/live-data-lane.js.
 const path = require('node:path');
 const fs = require('node:fs');
+const os = require('node:os');
 // Capture these before the read hook wraps fs, to avoid tracing the tracer.
 const readdir = fs.readdirSync.bind(fs);
 const realpath = fs.realpathSync.bind(fs);
@@ -37,6 +38,20 @@ function liveDataRelPath(abs, root) {
     const tail = path.relative(link.target, abs);
     if (tail === '') return link.rel;
     if (tail !== '..' && !tail.startsWith(`..${path.sep}`) && !path.isAbsolute(tail)) return `${link.rel}/${tail.split(path.sep).join('/')}`;
+  }
+  return cloneRelPath(abs);
+}
+
+/**
+ * A private data clone beside the repo -> the data/ file CI reads instead. Scripts prefer the clone when it exists, and a
+ * land runner has none, so without this a test traced clean here and was refused there (BRO-10200, land run 52502930343).
+ */
+function cloneRelPath(abs) {
+  for (const home of new Set([os.homedir(), '/home/user'])) {
+    for (const [clone, rel] of [['broadway-scorecard-data', 'data'], ['broadway-review-texts', 'data/review-texts']]) {
+      const tail = path.relative(path.join(home, clone), abs);
+      if (tail && tail.split(path.sep)[0] !== '.git' && !tail.startsWith('..') && !path.isAbsolute(tail)) return `${rel}/${tail.split(path.sep).join('/')}`;
+    }
   }
   return null;
 }

@@ -28,6 +28,14 @@ test('resolved symlinked core data and audit files remain attributable to data/'
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('a read of a data clone beside the repo counts as the data/ file CI reads instead', () => {
+  const home = os.homedir();
+  assert.equal(liveDataRelPath(path.join(home, 'broadway-scorecard-data', 'shows.json'), root), 'data/shows.json');
+  assert.equal(liveDataRelPath(path.join(home, 'broadway-review-texts', 'cats-2016', 'a--b.json'), root), 'data/review-texts/cats-2016/a--b.json');
+  assert.equal(liveDataRelPath(path.join(home, 'broadway-scorecard-data', '.git', 'HEAD'), root), null);
+  assert.equal(liveDataRelPath(path.join(home, 'broadway-scorecard-data-copy', 'shows.json'), root), null);
+});
+
 test('tracer attributes CommonJS and ESM imports through a symlink', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8538-trace-'));
   const link = path.join(root, 'data', `${path.basename(dir)}.json`);
