@@ -59226,26 +59226,23 @@
       "resolvedAt": "2026-12-11T06:55:15.386Z"
     },
     "workflow-alert:ugc-tests-red-on-main": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "UGC tests are red on main",
       "firstSeen": "2026-12-11T04:55:31.435Z",
-      "incidentOpenedAt": "2026-12-19T01:36:52.314Z",
-      "lastSeen": "2026-12-19T02:36:32.409Z",
-      "lastNotifiedAt": "2026-12-19T01:36:52.314Z",
+      "incidentOpenedAt": "2026-12-29T13:04:12.519Z",
+      "lastSeen": "2026-12-29T13:04:12.519Z",
+      "lastNotifiedAt": "2026-12-29T13:04:12.519Z",
       "lastSurfacedAt": null,
-      "notifyCount": 2,
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-9572",
+      "linearIdentifier": "BRO-10245",
       "dispatch": {
-        "requestedAt": "2026-12-19T01:25:33.900Z",
+        "requestedAt": "2026-12-29T13:04:12.519Z",
         "mode": "dispatch-at-filing",
-        "runId": "48715675221",
-        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/48715675221"
-      },
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-19T05:23:03.290Z",
-      "resolveReason": "clear in latest run"
+        "runId": "52519435017",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52519435017"
+      }
     },
     "land:land/bro-9170-top10": {
       "status": "resolved",
