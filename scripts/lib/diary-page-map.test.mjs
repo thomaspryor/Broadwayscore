@@ -81,6 +81,7 @@ test('theatres that share one word are different houses', () => {
   assert.equal(sameBuilding('Citizens Bank Opera House', 'Boston Opera House'), true);
   assert.equal(sameBuilding('Huntington Theatre Company (Calderwood Pavilion)', 'BCA Calderwood - Wimberly Theatre'), true);
   assert.equal(sameBuilding('Seattle Repertory Theatre', 'Seattle Rep'), true);
+  assert.equal(sameBuilding('Apollo Theatre (London)', 'London Palladium', null, 'London'), false);
   assert.equal(sameBuilding('Royal Court Theatre (Upstairs)', 'Soho Theatre (Upstairs)'), false);
 });
 

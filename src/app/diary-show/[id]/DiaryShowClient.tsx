@@ -44,7 +44,7 @@ export default function DiaryShowClient({ show }: { show: DiaryShowDetail }) {
 
 function Inner({ show }: { show: DiaryShowDetail }) {
   const { user, isAuthenticated, loading: authLoading, showSignIn } = useAuth();
-  const { reviews, getReviewsForShow, deleteReview } = useUserReviews(user?.id || null);
+  const { reviews, error: reviewsError, getReviewsForShow, deleteReview } = useUserReviews(user?.id || null);
   const { showToast } = useToastSafe();
   const { localRatings, getLocalRating } = useLocalRatings();
   const localRating = !isAuthenticated ? getLocalRating(show.id) : null;
@@ -71,10 +71,10 @@ function Inner({ show }: { show: DiaryShowDetail }) {
   const latestReview = reviews[0] || null;
 
   // This production has a real page (BRO-10189): go there. Not while the reader's own rating is still
-  // here, or when a link asked to rate or edit it, since the show page would not have it.
+  // here (or could not be looked up), or when a link asked to rate or edit it, since the show page would not have it.
   const router = useRouter();
   const deepLinked = searchParams.get('rate') === '1' || searchParams.get('edit') === '1';
-  const ownEntryHere = deepLinked || localRatings.some(r => r.showId === show.id) || !!latestReview || ratePanelOpen;
+  const ownEntryHere = deepLinked || localRatings.some(r => r.showId === show.id) || !!latestReview || !!reviewsError || ratePanelOpen;
   const leaving = !!show.pageSlug && !ownEntryHere;
   const settled = !authLoading && (!isAuthenticated || reviewsSynced);
   useEffect(() => {

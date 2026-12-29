@@ -15,6 +15,8 @@
 const fs = require('fs');
 const path = require('path');
 const { selectAllRows, rpc } = require('./lib/supabase-service-rest');
+const { partitionShowRows } = require('./lib/show-row-guard');
+const { isPublishedShowFile } = require('./lib/markets');
 const { buildPageMap } = require('./lib/diary-page-map');
 const { planRefiles, NIGHTLY_LIMIT } = require('./lib/diary-refile');
 
@@ -26,7 +28,7 @@ const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', f),
 /** The page must be on the live site before anything points at it. */
 async function isLive(slug) {
   const res = await fetch(`${SITE}/show/${slug}`, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(20000) }).catch(() => null);
-  return !!res && res.ok;
+  return !!res && res.ok && new URL(res.url).pathname === `/show/${slug}`; // not a redirect to somewhere else
 }
 
 async function main() {
@@ -36,7 +38,7 @@ async function main() {
     return;
   }
 
-  const shows = read('shows.json').shows;
+  const shows = partitionShowRows(read('shows.json').shows).valid.filter(s => isPublishedShowFile(s.category));
   const diary = read('diary-shows.json').shows;
   if (shows.length < 5000 || diary.length < 20000) throw new Error(`show lists look incomplete (${shows.length} pages, ${diary.length} diary rows)`);
   const map = buildPageMap({ shows, tours: read('tour-schedules.json').tours });

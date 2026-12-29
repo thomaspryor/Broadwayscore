@@ -63,7 +63,8 @@ function sameBuilding(a, b, cityA, cityB) {
   const key = (v, c, whole) => {
     const b0 = buildingOf(v, c);
     const all = houseWords(findCanonical(b0.trim()) || b0);
-    const telling = all.filter(w => !FILLER.has(w));
+    const towns = whole ? [] : words(`${c || ''} london new york`); // "Apollo Theatre (London)": a town, not a second name
+    const telling = all.filter(w => !FILLER.has(w) && !towns.includes(w));
     return telling.length || !whole ? telling : all; // "(Main Stage)" in brackets names no house
   };
   const match = (x, y) => {
@@ -94,9 +95,8 @@ function samePlace(page, row) {
   if (LONDON.test(page.category)) return /^london$/i.test(row.city);
   if (NYC.test(page.category)) return /new york|manhattan|brooklyn/i.test(row.city);
   if (page.category === 'regional') {
-    // "Theater, City, ST" names its town; a bare theatre name has to match on the building alone.
-    return /,\s*\S/.test(page.venue || '') ? page.venue.split(',').slice(1).some(part => town(part) === town(row.city))
-      : words(page.venue).join(' ') === words(row.venue).join(' ');
+    // "Theater, City, ST" names its town; a page that names none is never sure.
+    return String(page.venue || '').split(',').slice(1).some(part => town(part) === town(row.city));
   }
   return false;
 }
