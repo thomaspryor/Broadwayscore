@@ -41,12 +41,14 @@ test('no file that starts a worker reads a stored key (it died with the Dec 25 s
 const SIGN_IN_KEYS_WITH_FALLBACK = {
   '.github/workflows/codex-runner.yml CLAUDE_CODE_OAUTH_TOKEN': 'falls back to ANTHROPIC_API_KEY and alerts (scripts/lib/reviewer-auth.js)',
 };
-const SIGN_IN_KEY = /secrets\.((?=[A-Z0-9_]*(?:CLAUDE|ROUTINE|_FIRE_))[A-Z0-9_]+)|(experimental-cc-routine)/g;
+const SIGN_IN_KEY = /secrets(?:\.|\[['\x22])((?=[A-Z0-9_]*(?:CLAUDE|ROUTINE|ANTHROPIC_O?AUTH|(?<![A-Z0-9])FIRE_))[A-Z0-9_]+)|(experimental-cc-routine|claude_code\/routines)/g;
 const signInKeyUses = (file, text) => [...text.matchAll(SIGN_IN_KEY)].map((m) => `${file} ${m[1] || m[2]}`);
 
 test('the sign-in key scan catches the wake job as it was, and ignores ordinary keys', () => {
   assert.deepEqual(signInKeyUses('w.yml', 'A: ${{ secrets.BOARD_WORKER_FIRE_URL }}\nB: ${{ secrets.BOARD_WORKER_FIRE_TOKEN }}'), ['w.yml BOARD_WORKER_FIRE_URL', 'w.yml BOARD_WORKER_FIRE_TOKEN']);
   assert.deepEqual(signInKeyUses('w.js', "'anthropic-beta': 'experimental-cc-routine-2026-04-01'"), ['w.js experimental-cc-routine']);
+  assert.deepEqual(signInKeyUses('w.yml', "${{ secrets['CLAUDE_CODE_OAUTH_TOKEN'] }} ${{ secrets.FIRE_TOKEN }} ${{ secrets.ANTHROPIC_AUTH_TOKEN }}"), ['w.yml CLAUDE_CODE_OAUTH_TOKEN', 'w.yml FIRE_TOKEN', 'w.yml ANTHROPIC_AUTH_TOKEN']);
+  assert.deepEqual(signInKeyUses('w.js', 'https://api.anthropic.com/v1/claude_code/routines/trig_x/fire'), ['w.js claude_code/routines']);
   assert.deepEqual(signInKeyUses('w.yml', '${{ secrets.ANTHROPIC_API_KEY }} ${{ secrets.GITHUB_TOKEN }}'), []);
 });
 
