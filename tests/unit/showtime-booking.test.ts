@@ -136,11 +136,15 @@ test('cached cards hydrate with matching links, then drop expired IDs while pres
     assert.equal(tracked.searchParams.get('u'), destination);
   };
   const atLimit = now + 48 * 3600000;
-  t.mock.timers.enable({ apis: ['Date'], now: atLimit });
-  for (const clock of [atLimit, atLimit + 1]) {
-    t.mock.timers.setTime(clock);
-    const card = createElement(ShowtimesCard, { schedule, currentMonday: '20261221', showStatus: 'open',
-      showName: 'Sample', showId: 'sample', ticketLinks: [link], todaytixShowtimes: match });
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: atLimit });
+  const changeWeek = async (label: 'Next week' | 'Previous week') => {
+    await act(async () => { holder.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!.click(); });
+  };
+  for (const scenario of ['already stale', 'expiry', 'pageshow', 'visibilitychange', 'week', 'new feed']) {
+    t.mock.timers.setTime(scenario === 'already stale' ? atLimit + 1 : atLimit);
+    const props = { schedule, currentMonday: '20261221', showStatus: 'open' as const,
+      showName: 'Sample', showId: 'sample', ticketLinks: [link], todaytixShowtimes: match };
+    const card = createElement(ShowtimesCard, props);
     holder.innerHTML = renderToString(card);
     const exact = slot('3:00 PM').href;
     assert.equal(new URL(exact).hostname, 'www.todaytix.com');
@@ -151,11 +155,39 @@ test('cached cards hydrate with matching links, then drop expired IDs while pres
       await act(async () => { root = hydrateRoot(holder, card, { onRecoverableError: e => errors.push(e) }); });
       assert.deepEqual(errors, []);
       // Confirm the unarmed link first. A later week can reuse a clicked fallback.
-      const target = clock === atLimit ? exact : link.url;
+      const target = scenario === 'already stale' ? link.url : exact;
       assert.equal(slot('3:00 PM').href, target);
       await click('3:00 PM', target);
-      await act(async () => { holder.querySelector<HTMLButtonElement>('[aria-label="Next week"]')!.click(); });
+      if (scenario === 'pageshow' || scenario === 'visibilitychange') {
+        // A background tab resumes after expiry without running its scheduled timer.
+        t.mock.timers.setTime(atLimit + 3600000);
+        await act(async () => {
+          const host = scenario === 'pageshow' ? dom.window : document;
+          host.dispatchEvent(new dom.window.Event(scenario));
+        });
+      } else if (scenario === 'new feed') {
+        // Same card, replacement listing. Two rapid wake events must use the new expiry.
+        assert.ok(match);
+        const updated = createElement(ShowtimesCard, { ...props, todaytixShowtimes: { ...match, importedAt: now + 1000 } });
+        await act(async () => { root!.render(updated); });
+        await act(async () => {
+          dom.window.dispatchEvent(new dom.window.Event('pageshow'));
+          document.dispatchEvent(new dom.window.Event('visibilitychange'));
+          t.mock.timers.tick(1000);
+        });
+        await click('3:00 PM', exact);
+        await act(async () => { t.mock.timers.tick(1); });
+      } else if (scenario === 'expiry' || scenario === 'week') {
+        if (scenario === 'week') await changeWeek('Next week');
+        await act(async () => { t.mock.timers.tick(1); });
+        if (scenario === 'week') await changeWeek('Previous week');
+      }
+      await click('3:00 PM', link.url);
+      await changeWeek('Next week');
       await click('2:00 PM', link.url);
+      await changeWeek('Previous week');
+      await click('3:00 PM', link.url);
+      assert.deepEqual(errors, []);
     } finally {
       await act(async () => { root?.unmount(); });
     }
