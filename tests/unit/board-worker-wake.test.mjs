@@ -36,6 +36,28 @@ test('no file that starts a worker reads a stored key (it died with the Dec 25 s
   }
 });
 
+// Class guard: a key made from the owner's Claude sign-in dies on every sign-in reset and only the owner can
+// make a new one. A job may use one only with a fallback that keeps it working, listed here with that reason.
+const SIGN_IN_KEYS_WITH_FALLBACK = {
+  '.github/workflows/codex-runner.yml CLAUDE_CODE_OAUTH_TOKEN': 'falls back to ANTHROPIC_API_KEY and alerts (scripts/lib/reviewer-auth.js)',
+};
+const SIGN_IN_KEY = /secrets\.((?=[A-Z0-9_]*(?:CLAUDE|ROUTINE|_FIRE_))[A-Z0-9_]+)|(experimental-cc-routine)/g;
+const signInKeyUses = (file, text) => [...text.matchAll(SIGN_IN_KEY)].map((m) => `${file} ${m[1] || m[2]}`);
+
+test('the sign-in key scan catches the wake job as it was, and ignores ordinary keys', () => {
+  assert.deepEqual(signInKeyUses('w.yml', 'A: ${{ secrets.BOARD_WORKER_FIRE_URL }}\nB: ${{ secrets.BOARD_WORKER_FIRE_TOKEN }}'), ['w.yml BOARD_WORKER_FIRE_URL', 'w.yml BOARD_WORKER_FIRE_TOKEN']);
+  assert.deepEqual(signInKeyUses('w.js', "'anthropic-beta': 'experimental-cc-routine-2026-04-01'"), ['w.js experimental-cc-routine']);
+  assert.deepEqual(signInKeyUses('w.yml', '${{ secrets.ANTHROPIC_API_KEY }} ${{ secrets.GITHUB_TOKEN }}'), []);
+});
+
+test('no job depends on a key made from the owner\'s Claude sign-in without a fallback', () => {
+  const root = new URL('../../', import.meta.url);
+  const files = ['.github', 'scripts', 'src'].flatMap((d) => fs.readdirSync(new URL(d, root), { recursive: true }).map((f) => `${d}/${f}`)).filter((f) => /\.(ya?ml|m?js|cjs|tsx?|sh)$/.test(f) && !f.includes('node_modules/'));
+  assert.ok(files.filter((f) => f.startsWith('.github/workflows/')).length > 50, 'the scan must see the workflows');
+  const found = [...new Set(files.flatMap((f) => signInKeyUses(f, fs.readFileSync(new URL(f, root), 'utf8'))))].sort();
+  assert.deepEqual(found, Object.keys(SIGN_IN_KEYS_WITH_FALLBACK).sort(), 'start cloud work the way docs/cloud-routines/worker-wake.md does, or list the use with its fallback');
+});
+
 test('requestWake only dispatches inside GitHub Actions and never throws', async () => {
   const { requestWake } = require('../../scripts/lib/board-worker-wake.js');
   let calls = 0;
