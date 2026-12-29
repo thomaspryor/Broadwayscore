@@ -4,21 +4,18 @@
  *
  * Scrapes runtime and intermission data from Broadway.com.
  *
- * Two sources:
- * 1. Centralized table: broadway.com/broadway-guide/54/broadway-run-times/
- *    - All currently running shows in one page (1 request)
- * 2. Individual show pages: broadway.com/shows/{slug}/
- *    - Closed shows, discovered via Google SERP
+ * One source: the table of shows running now, broadway.com/broadway-guide/54/broadway-run-times/ (1 request).
+ * Never a show page found by title: it describes the latest production, so every older one with that title got its running
+ * time (47 closed shows in one run, BRO-10182). Closed shows are filled from Playbill by compare-listing-runtimes.js.
  *
  * Usage:
- *   const { scrapeCurrentRuntimes, scrapeShowRuntime, parseRuntimeText } = require('./lib/broadway-com-runtimes');
+ *   const { scrapeCurrentRuntimes, parseRuntimeText } = require('./lib/broadway-com-runtimes');
  *   const results = await scrapeCurrentRuntimes();
  *   // => [{ title: "Aladdin", runtime: "2h 30m", intermissions: 1 }, ...]
  */
 
 const { fetchPage, cleanup } = require('./scraper');
 const { matchTitleToShow, loadShows } = require('./show-matching');
-const { foldDiacritics } = require('./title-match');
 
 const RUNTIMES_URL = 'https://www.broadway.com/broadway-guide/54/broadway-run-times/';
 
@@ -333,93 +330,6 @@ async function scrapeCurrentRuntimes() {
   return entries;
 }
 
-// ---------------------------------------------------------------------------
-// Scraping: Individual show pages (for closed shows)
-// ---------------------------------------------------------------------------
-
-/**
- * Parse runtime from an individual Broadway.com show page.
- *
- * The page typically contains a "Run Time" section with text like
- * "2 hours and 30 minutes with one intermission".
- *
- * @param {string} content - Page content (markdown or HTML)
- * @param {string} format - 'markdown' or 'html'
- * @returns {{runtime: string|null, intermissions: number|null, ageRecommendation: string|null}}
- */
-function parseShowPageRuntime(content, format) {
-  let text = content;
-
-  // Extract text content from HTML if needed
-  if (format === 'html') {
-    text = content.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  }
-
-  // Look for runtime patterns in the page text
-  // Pattern: "Run Time: 2 hours and 30 minutes" or "Running Time: ..."
-  const runtimeSection = text.match(/(?:run(?:ning)?\s*time)[:\s]*([^.\n]+)/i);
-
-  let runtime = null;
-  let intermissions = null;
-
-  if (runtimeSection) {
-    const section = runtimeSection[1].trim();
-
-    // "2 hours and 30 minutes with one intermission"
-    const combinedMatch = section.match(/(.+?)\s+with\s+(.*intermission.*)/i);
-    if (combinedMatch) {
-      runtime = parseRuntimeText(combinedMatch[1]);
-      intermissions = parseIntermissionText(combinedMatch[2]);
-    } else if (section.match(/intermission/i)) {
-      const parts = section.split(/,\s*/);
-      if (parts.length >= 2) {
-        runtime = parseRuntimeText(parts[0]);
-        intermissions = parseIntermissionText(parts[1]);
-      } else {
-        runtime = parseRuntimeText(section.replace(/\s*(?:with\s+)?(?:no|one|two|three)\s+intermissions?/i, ''));
-        intermissions = parseIntermissionText(section);
-      }
-    } else {
-      runtime = parseRuntimeText(section);
-    }
-  }
-
-  // Also parse age recommendation from the same page
-  const ageRecommendation = parseShowPageAge(content, format);
-
-  return { runtime, intermissions, ageRecommendation };
-}
-
-/**
- * Scrape runtime for a single show from its Broadway.com page.
- * Uses Google SERP to discover the URL if not provided.
- *
- * @param {string} showTitle - The show title to search for
- * @param {string} [broadwayComUrl] - Direct URL if known
- * @returns {Promise<{runtime: string|null, intermissions: number|null, ageRecommendation: string|null}>}
- */
-async function scrapeShowRuntime(showTitle, broadwayComUrl) {
-  let url = broadwayComUrl;
-
-  // If no URL provided, construct a likely one from the title
-  if (!url) {
-    const slug = foldDiacritics(showTitle)
-      .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .trim();
-    url = `https://www.broadway.com/shows/${slug}/`;
-  }
-
-  try {
-    const result = await fetchPage(url);
-    return parseShowPageRuntime(result.content, result.format);
-  } catch (error) {
-    console.warn(`  ⚠️  Failed to scrape runtime for "${showTitle}": ${error.message}`);
-    return { runtime: null, intermissions: null, ageRecommendation: null };
-  }
-}
-
 /**
  * Match scraped runtime entries to shows.json and return enrichment map.
  *
@@ -450,6 +360,14 @@ function matchRuntimesToShows(runtimeEntries, shows) {
 
   console.log(`  Matched: ${matched}, Unmatched: ${unmatched}`);
   return enrichments;
+}
+
+/**
+ * The page's entry for this show, or null. The page lists shows running now, so a closed show matched by its title is an
+ * earlier production of one of them, with a running time of its own (BRO-10182).
+ */
+function entryForRunningShow(enrichments, show) {
+  return (show.status !== 'closed' && enrichments[show.id]) || null;
 }
 
 /**
@@ -508,10 +426,9 @@ module.exports = {
   parseShowPageAge,
   parseRuntimesTable,
   parseRuntimesTableHTML,
-  parseShowPageRuntime,
   scrapeCurrentRuntimes,
-  scrapeShowRuntime,
   matchRuntimesToShows,
+  entryForRunningShow,
   batchScrapeAgeRecommendations,
   RUNTIMES_URL,
 };

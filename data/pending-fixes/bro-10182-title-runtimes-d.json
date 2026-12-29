@@ -1,0 +1,258 @@
+{
+  "issueNumber": "bro-10182-title-runtimes-d",
+  "planId": "17b61b8c-3bd3-4ca4-9f9f-fe38b20920a1",
+  "status": "pending",
+  "createdAt": "2026-12-29T04:23:54.967Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Undo 47 running times (with intermissions and ages) that a Broadway.com page about a later production gave to closed shows on Dec 29 (part 4 of 5)",
+    "steps": [
+      "shows.json: chess-1988.runtime",
+      "shows.json: chess-1988.intermissions",
+      "shows.json: chess-1988.ageRecommendation",
+      "shows.json: much-ado-about-nothing-1984.runtime",
+      "shows.json: much-ado-about-nothing-1984.intermissions",
+      "shows.json: much-ado-about-nothing-1984.ageRecommendation",
+      "shows.json: parade-1998.runtime",
+      "shows.json: death-of-a-salesman-1999.runtime",
+      "shows.json: death-of-a-salesman-1999.intermissions",
+      "shows.json: death-of-a-salesman-1999.ageRecommendation",
+      "shows.json: the-pirates-of-penzance-1981.runtime",
+      "shows.json: the-pirates-of-penzance-1981.intermissions",
+      "shows.json: evita-1979.runtime",
+      "shows.json: evita-1979.intermissions",
+      "shows.json: evita-1979.ageRecommendation",
+      "shows.json: oklahoma-1979.runtime",
+      "shows.json: oklahoma-1979.ageRecommendation",
+      "shows.json: betrayal-1980.runtime",
+      "shows.json: betrayal-1980.intermissions",
+      "shows.json: mornings-at-seven-1980.runtime",
+      "shows.json: mornings-at-seven-1980.ageRecommendation",
+      "shows.json: death-of-a-salesman-1975.runtime",
+      "shows.json: death-of-a-salesman-1975.intermissions",
+      "shows.json: death-of-a-salesman-1975.ageRecommendation"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "chess-1988",
+        "field": "runtime",
+        "oldValue": "2h 40m",
+        "newValue": null,
+        "description": "shows.json: chess-1988.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "chess-1988",
+        "field": "intermissions",
+        "oldValue": 1,
+        "newValue": null,
+        "description": "shows.json: chess-1988.intermissions"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "chess-1988",
+        "field": "ageRecommendation",
+        "oldValue": "Ages 4+",
+        "newValue": null,
+        "description": "shows.json: chess-1988.ageRecommendation"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "much-ado-about-nothing-1984",
+        "field": "runtime",
+        "oldValue": "2h 20m",
+        "newValue": null,
+        "description": "shows.json: much-ado-about-nothing-1984.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "much-ado-about-nothing-1984",
+        "field": "intermissions",
+        "oldValue": 1,
+        "newValue": null,
+        "description": "shows.json: much-ado-about-nothing-1984.intermissions"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "much-ado-about-nothing-1984",
+        "field": "ageRecommendation",
+        "oldValue": "Ages 12+",
+        "newValue": null,
+        "description": "shows.json: much-ado-about-nothing-1984.ageRecommendation"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "parade-1998",
+        "field": "runtime",
+        "oldValue": "2h 30m",
+        "newValue": null,
+        "description": "shows.json: parade-1998.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-a-salesman-1999",
+        "field": "runtime",
+        "oldValue": "2h 50m",
+        "newValue": null,
+        "description": "shows.json: death-of-a-salesman-1999.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-a-salesman-1999",
+        "field": "intermissions",
+        "oldValue": 1,
+        "newValue": null,
+        "description": "shows.json: death-of-a-salesman-1999.intermissions"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-a-salesman-1999",
+        "field": "ageRecommendation",
+        "oldValue": "Ages 12+",
+        "newValue": null,
+        "description": "shows.json: death-of-a-salesman-1999.ageRecommendation"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-pirates-of-penzance-1981",
+        "field": "runtime",
+        "oldValue": "2h 15m",
+        "newValue": null,
+        "description": "shows.json: the-pirates-of-penzance-1981.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-pirates-of-penzance-1981",
+        "field": "intermissions",
+        "oldValue": 1,
+        "newValue": null,
+        "description": "shows.json: the-pirates-of-penzance-1981.intermissions"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "evita-1979",
+        "field": "runtime",
+        "oldValue": "2h 25m",
+        "newValue": null,
+        "description": "shows.json: evita-1979.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "evita-1979",
+        "field": "intermissions",
+        "oldValue": 1,
+        "newValue": null,
+        "description": "shows.json: evita-1979.intermissions"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "evita-1979",
+        "field": "ageRecommendation",
+        "oldValue": "Ages 4+",
+        "newValue": null,
+        "description": "shows.json: evita-1979.ageRecommendation"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "oklahoma-1979",
+        "field": "runtime",
+        "oldValue": "2h 45m",
+        "newValue": null,
+        "description": "shows.json: oklahoma-1979.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "oklahoma-1979",
+        "field": "ageRecommendation",
+        "oldValue": "Ages 4+",
+        "newValue": null,
+        "description": "shows.json: oklahoma-1979.ageRecommendation"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "betrayal-1980",
+        "field": "runtime",
+        "oldValue": "1h 30m",
+        "newValue": null,
+        "description": "shows.json: betrayal-1980.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "betrayal-1980",
+        "field": "intermissions",
+        "oldValue": 0,
+        "newValue": null,
+        "description": "shows.json: betrayal-1980.intermissions"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mornings-at-seven-1980",
+        "field": "runtime",
+        "oldValue": "2h 15m",
+        "newValue": null,
+        "description": "shows.json: mornings-at-seven-1980.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mornings-at-seven-1980",
+        "field": "ageRecommendation",
+        "oldValue": "Ages 12+",
+        "newValue": null,
+        "description": "shows.json: mornings-at-seven-1980.ageRecommendation"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-a-salesman-1975",
+        "field": "runtime",
+        "oldValue": "2h 50m",
+        "newValue": null,
+        "description": "shows.json: death-of-a-salesman-1975.runtime"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-a-salesman-1975",
+        "field": "intermissions",
+        "oldValue": 1,
+        "newValue": null,
+        "description": "shows.json: death-of-a-salesman-1975.intermissions"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-a-salesman-1975",
+        "field": "ageRecommendation",
+        "oldValue": "Ages 12+",
+        "newValue": null,
+        "description": "shows.json: death-of-a-salesman-1975.ageRecommendation"
+      }
+    ]
+  }
+}

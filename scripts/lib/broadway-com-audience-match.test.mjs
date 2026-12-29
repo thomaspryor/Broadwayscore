@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { matchBroadwayComToShows } = require('./broadway-com-audience-match');
+const { matchBroadwayComToShows, laterProductions, ratingBelongsToLater } = require('./broadway-com-audience-match');
 
 const billy = {
   id: 'billy-crystal-860-2026', title: 'Billy Crystal 860', akaTitles: ['860'],
@@ -59,4 +59,32 @@ test('exact titles still prefer the newest started Broadway production', () => {
   const matches = matchBroadwayComToShows([{ title: base.title }], shows);
   assert.equal(matches.length, 1);
   assert.equal(matches[0].show.id, 'recent');
+});
+
+// BRO-10182: one Broadway.com page per title, so its rating belongs to the latest production.
+const play = (id, title, start, closingDate, category = 'broadway') => ({ id, title, category, openingDate: start, closingDate });
+const rated = (counts) => Object.fromEntries(Object.entries(counts).map(([id, reviewCount]) => [id, { sources: { broadwayCom: { score: 96, reviewCount } } }]));
+const verdict = (show, all, buzz) => ratingBelongsToLater(show, buzz[show.id].sources.broadwayCom, laterProductions(show, all, '2026-12-29'), buzz);
+
+test('an old production does not keep the rating of a later one', () => {
+  const all = [play('salesman-1984', 'Death of a Salesman', '1984-03-29', '1984-11-18'), play('salesman-2022', 'Death of a Salesman', '2022-10-09', '2023-01-15'), play('salesman-2026', 'Death of a Salesman', '2026-04-09', '2026-08-09')];
+  const buzz = rated({ 'salesman-1984': 414, 'salesman-2022': 414, 'salesman-2026': 414 });
+  assert.deepEqual(all.map((s) => verdict(s, all, buzz)), [true, true, false]);
+});
+
+test('a run rated before its successor began keeps its own rating', () => {
+  const all = [play('cities-2011', 'Other Desert Cities', '2011-11-03', '2012-06-17'), play('cities-2026', 'Other Desert Cities', '2026-10-15', null)];
+  assert.equal(verdict(all[0], all, rated({ 'cities-2011': 51, 'cities-2026': 131 })), false);
+  assert.equal(verdict(all[0], all, rated({ 'cities-2011': 131, 'cities-2026': 131 })), true);
+});
+
+test('productions still to come, tours and London runs take nothing from a Broadway show', () => {
+  const show = play('heart-2020', 'The Heart', '2020-01-01', '2020-03-01');
+  const all = [show, play('heart-2027', 'The Heart', '2027-03-01', null), play('heart-tour', 'The Heart', '2024-01-01', null, 'tour'), play('heart-we', 'The Heart', '2024-01-01', null, 'west-end')];
+  assert.deepEqual(laterProductions(show, all, '2026-12-29'), []);
+});
+
+test("the listing's Joe Turner goes to the latest production", () => {
+  const all = [play('joe-2009', "Joe Turner's Come and Gone", '2009-04-16', '2009-06-14'), play('joe-2026', "Joe Turner's Come and Gone", '2026-04-25', '2026-08-02')];
+  assert.equal(matchBroadwayComToShows([{ title: "Joe Turner's Come and Gone", slug: 'x', url: 'x' }], all)[0].show.id, 'joe-2026');
 });

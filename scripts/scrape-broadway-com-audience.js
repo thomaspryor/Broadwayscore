@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const { calculateCombinedScore, getDesignation, isBroadwayComMarket } = require('./lib/audience-weighting');
-const { matchBroadwayComToShows } = require('./lib/broadway-com-audience-match');
+const { matchBroadwayComToShows, laterProductions } = require('./lib/broadway-com-audience-match');
 const { fetchPage } = require('./lib/scraper');
 const { withTimeout } = require('./lib/with-timeout');
 const { discoverShows, discoverFromSitemap } = require('./lib/broadway-com-discovery');
@@ -175,6 +175,7 @@ async function main() {
 
   // Match sitemap slugs to our shows that weren't already matched
   // Broadway.com slugs are typically the show title lowercased with hyphens
+  const today = new Date().toISOString().slice(0, 10);
   if (sitemapSlugs.length > 0) {
     const sitemapNormMap = new Map(); // normalized slug → original slug
     for (const slug of sitemapSlugs) {
@@ -187,6 +188,8 @@ async function main() {
       // Broadway.com lists Broadway shows only: a same-titled tour, regional or
       // London entry would get the Broadway production's page (BRO-4601).
       if (!isBroadwayComMarket(show.category)) continue;
+
+      if (laterProductions(show, showsData.shows, today).length) continue; // the page rates the latest production (BRO-10182)
 
       // Generate candidate slugs from show title
       const titleSlug = show.title.toLowerCase()
@@ -235,6 +238,8 @@ async function main() {
         // Broadway.com lists Broadway shows only: a title-built URL for a West
         // End, tour or regional id would pick up the Broadway production's rating.
         console.log(`Show ${wanted} is a ${show.category} show — skipping (Broadway.com lists Broadway only)`);
+      } else if (show && laterProductions(show, showsData.shows, today).length) {
+        console.log(`Show ${wanted} has a later production; Broadway.com's page rates that one, skipping`);
       } else if (show) {
         const titleSlug = show.title.toLowerCase()
           .replace(/['\u2018\u2019]/g, '')

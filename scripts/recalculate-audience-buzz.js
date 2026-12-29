@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { laterProductions, ratingBelongsToLater } = require('./lib/broadway-com-audience-match');
 const { calculateCombinedScore, getDesignation, isBroadwayComMarket, isRedditMarket } = require('./lib/audience-weighting');
 const { createAudienceBuzzWriteGuard } = require('./lib/audience-buzz-write-guard');
 const { removeSourceWithTombstone } = require('./lib/reconcile-audience-buzz');
@@ -52,6 +53,8 @@ const today = todayISO();
 
 console.log('Recalculating all Audience Buzz scores with dynamic weighting...\n');
 
+// As loaded: dropping one production's rating must not hide that an earlier one shares it.
+const savedBuzz = structuredClone(audienceBuzz.shows);
 let updated = 0;
 for (const [showId, show] of Object.entries(audienceBuzz.shows)) {
   const oldScore = show.combinedScore;
@@ -65,6 +68,14 @@ for (const [showId, show] of Object.entries(audienceBuzz.shows)) {
     console.log(`${showId}: dropping Broadway.com source (${showData.category} show, score ${show.sources.broadwayCom.score})`);
     removeSourceWithTombstone(show, 'broadwayCom', `not a Broadway.com market (${showData.category})`);
     droppedSource = true;
+  }
+  if (show.sources?.broadwayCom && showData) {
+    const later = laterProductions(showData, showsFile.shows, today);
+    if (ratingBelongsToLater(showData, show.sources.broadwayCom, later, savedBuzz)) {
+      console.log(`${showId}: dropping Broadway.com source (the page's rating is ${later.map((s) => s.id).join(', ')}'s)`);
+      removeSourceWithTombstone(show, 'broadwayCom', 'rating of a later production of the title (BRO-10182)');
+      droppedSource = true;
+    }
   }
   if (show.sources?.reddit && showData && !isRedditMarket(showData.category)) {
     console.log(`${showId}: dropping Reddit source (${showData.category} show, score ${show.sources.reddit.score})`);

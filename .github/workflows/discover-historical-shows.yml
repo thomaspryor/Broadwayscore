@@ -14,11 +14,6 @@ on:
         required: false
         default: false
         type: boolean
-      skip_runtimes:
-        description: 'Skip Broadway.com runtime lookups (much faster)'
-        required: false
-        default: true
-        type: boolean
       time_budget_min:
         description: 'Wall-clock budget in minutes for IBDB enrichment (0 = unlimited)'
         required: false
@@ -74,8 +69,7 @@ jobs:
       - name: Install dependencies
         run: npm ci || npm install
 
-      # Always installed: IBDB/Broadway.com fetches go Playwright-first
-      # through fetchPage() even with --skip-runtimes (BRO-6013).
+      # Always installed: IBDB fetches go Playwright-first through fetchPage() (BRO-6013).
       - name: Setup Playwright
         uses: ./.github/actions/setup-playwright
 
@@ -120,9 +114,6 @@ jobs:
           ARGS="--seasons=${INPUT_SEASONS} --time-budget-min=$TB"
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             ARGS="$ARGS --dry-run"
-          fi
-          if [ "${{ inputs.skip_runtimes }}" = "true" ]; then
-            ARGS="$ARGS --skip-runtimes"
           fi
           node scripts/discover-historical-shows.js $ARGS
 

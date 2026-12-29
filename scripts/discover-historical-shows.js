@@ -33,7 +33,6 @@ const { isTourProduction } = require('./lib/tour-detection');
 const { getSeasonForDate, validateSeason } = require('./lib/broadway-seasons');
 const { extractDatesFromIBDBPage } = require('./lib/ibdb-dates');
 const { fetchPage } = require('./lib/scraper');
-const { scrapeCurrentRuntimes, scrapeShowRuntime, matchRuntimesToShows } = require('./lib/broadway-com-runtimes');
 const { duplicateOfCandidate, fragmentDuplicateOfCandidate } = require('./lib/shows-duplicate-rule');
 const showsWriteGuard = require('./lib/shows-write-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
@@ -116,7 +115,6 @@ const IBDB_SEASON_IDS = {
 };
 
 const dryRun = process.argv.includes('--dry-run');
-const skipRuntimes = process.argv.includes('--skip-runtimes');
 const timeBudget = createRunBudget(parseTimeBudgetMin(process.argv));
 
 // Parse season argument
@@ -565,32 +563,6 @@ async function discoverHistoricalShows() {
   }
   console.log('');
 
-  // --- Runtime enrichment from Broadway.com ---
-  let runtimeEnrichments = {};
-  if (!dryRun && !skipRuntimes && newShows.length > 0) {
-    try {
-      console.log('⏱️  Looking up runtimes from Broadway.com...');
-      // Centralized page covers current shows; for historical, try individual pages
-      const runtimeEntries = await scrapeCurrentRuntimes();
-      runtimeEnrichments = matchRuntimesToShows(runtimeEntries, [...data.shows, ...newShows]);
-
-      // For shows not matched on centralized page, try individual pages
-      for (const show of newShows.slice(0, 25)) { // Limit to 25 to avoid rate issues
-        if (runtimeEnrichments[show.id]) continue;
-        try {
-          const result = await scrapeShowRuntime(show.title);
-          if (result.runtime) {
-            runtimeEnrichments[show.id] = result;
-          }
-        } catch (e) { /* skip */ }
-        await new Promise(r => setTimeout(r, 2000)); // Rate limit
-      }
-    } catch (e) {
-      console.log(`⚠️  Runtime lookup failed (continuing without): ${e.message}`);
-    }
-    console.log('');
-  }
-
   const addedShows = [];
   if (!dryRun) {
     // Add new shows to database
@@ -659,11 +631,13 @@ async function discoverHistoricalShows() {
         category,
         market,
         type: show.type,
-        runtime: (runtimeEnrichments[show.id] && runtimeEnrichments[show.id].runtime) || null,
-        intermissions: runtimeEnrichments[show.id] != null ? runtimeEnrichments[show.id].intermissions : null,
+        // Filled from the production's own Playbill page by compare-listing-runtimes.js. Broadway.com pages go by title, so they
+        // gave an old production the running time of its latest revival (BRO-10182).
+        runtime: null,
+        intermissions: null,
         images: {},
         synopsis: '',
-        ageRecommendation: (runtimeEnrichments[show.id] && runtimeEnrichments[show.id].ageRecommendation) || null,
+        ageRecommendation: null,
         previewsStartDate: show.previewsStartDate || null,
         tags,
         ticketLinks: [],

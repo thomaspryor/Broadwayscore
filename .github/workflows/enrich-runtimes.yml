@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Mode: current-only (open shows, 1 request), all (batch), single show'
+        description: 'current-only (running shows and changed listings), all (every listing, closed shows too), show (one show)'
         required: true
         default: 'current-only'
         type: choice
@@ -90,16 +90,14 @@ jobs:
           # Mode flags
           MODE="${{ inputs.mode || 'current-only' }}"
 
-          if [ "$MODE" = "current-only" ]; then
-            FLAGS="$FLAGS --current-only"
-          elif [ "$MODE" = "show" ]; then
+          if [ "$MODE" = "show" ]; then
             if [ -z "${INPUT_SHOW}" ]; then
               echo "Error: --show is required when mode=show"
               exit 1
             fi
             FLAGS="$FLAGS --show=${INPUT_SHOW}"
           fi
-          # "all" mode needs no extra flags
+          # "all" only widens the listing comparison below; Broadway.com lists running shows (BRO-10182).
 
           # Force flag
           if [ "${{ inputs.force }}" = "true" ]; then

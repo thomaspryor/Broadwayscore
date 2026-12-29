@@ -24,9 +24,34 @@ const BROADWAY_COM_OVERRIDES = {
   'Buena Vista Social Club™': 'buena-vista-social-club-2025',
   'MJ': 'mj-2022',
   'SIX: The Musical': 'six-2021',
-  'Joe Turner\'s Come and Gone': 'joe-turners-come-and-gone-2009',
   'Beaches': 'beaches-2026',
 };
+
+const startOf = (s) => s.previewsStartDate || s.openingDate || '';
+
+/**
+ * Productions of the same title that began after this one and have already played. Broadway.com keeps one page per title,
+ * and its rating is the latest production's (BRO-10182: every Death of a Salesman since 1975 showed the 2026 run's).
+ */
+function laterProductions(show, shows, today) {
+  const key = normalize(show.title);
+  return shows.filter((s) => s.id !== show.id && isBroadwayComMarket(s.category) && normalize(s.title) === key
+    && startOf(s) > startOf(show) && startOf(s) <= today);
+}
+
+// Broadway.com ratings have been collected since early 2026, and its pages carry no reviews of runs that closed before 2011.
+const COLLECTING_SINCE = '2026-02-01';
+const FIRST_REVIEWED_CLOSING = '2011-01-01';
+
+/**
+ * Is a stored rating really a later production's? A run rated before its successor began keeps its own number: that needs a
+ * successor that started after we began collecting, and a review count the successor does not share.
+ */
+function ratingBelongsToLater(show, entry, later, buzzShows) {
+  if (!later.length) return false;
+  if (show.closingDate && show.closingDate < FIRST_REVIEWED_CLOSING) return true;
+  return later.some((s) => startOf(s) < COLLECTING_SINCE || buzzShows[s.id]?.sources?.broadwayCom?.reviewCount === entry.reviewCount);
+}
 
 function matchBroadwayComToShows(bcShows, ourShows) {
   const matches = [];
@@ -111,4 +136,4 @@ function matchBroadwayComToShows(bcShows, ourShows) {
   return matches;
 }
 
-module.exports = { matchBroadwayComToShows };
+module.exports = { matchBroadwayComToShows, laterProductions, ratingBelongsToLater };
