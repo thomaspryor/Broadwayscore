@@ -46,10 +46,10 @@ test('the NPR skip does not over-match look-alike hosts (BRO-7565)', () => {
 });
 
 test('BRO-9922: a day read off the page by the timezone-aware reader is the printed day, not a UTC shift', () => {
-  const rec = { publishDate: '2019-09-27', source: 'bww-roundup', dateSource: 'html-page', textFetchedAt: '2026-12-26T03:00:00.000Z', url: 'https://www.x.com/2019/09/26/a/' };
+  const rec = { publishDate: '2019-09-27', source: 'bww-roundup', dateSource: 'html-page', firstSeenAt: '2026-12-26T03:00:00.000Z', url: 'https://www.x.com/2019/09/26/a/' };
   assert.equal(utcShiftCorrection(rec), null);
   assert.equal(utcShiftCorrection({ ...rec, dateSource: 'html-archive' }), null);
-  assert.equal(utcShiftCorrection({ ...rec, textFetchedAt: '2026-10-01T03:00:00.000Z' }), '2019-09-26');
-  assert.equal(utcShiftCorrection({ ...rec, textFetchedAt: undefined }), '2019-09-26');
+  assert.equal(utcShiftCorrection({ ...rec, firstSeenAt: '2026-10-01T03:00:00.000Z', textFetchedAt: '2026-12-26T03:00:00.000Z' }), '2019-09-26');
+  assert.equal(utcShiftCorrection({ ...rec, firstSeenAt: undefined }), '2019-09-26');
   assert.equal(utcShiftCorrection({ ...rec, dateSource: undefined }), '2019-09-26');
 });

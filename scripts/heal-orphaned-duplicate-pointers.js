@@ -436,9 +436,11 @@ function main() {
 
   // BRO-10069: a clear is right while the target is flagged, and wrong once that flag is retracted. Nothing put the
   // pointer back, so two approved duplicate markings stayed undone for 11 weeks. Restore the approved ones every run.
+  let restoreRefused = false; // exit 1 at the end, after the orphans are still healed
   if (FIX && FIELD !== 'duplicateTextOf') {
     const approved = auditUnjustified({ approvedOnly: true });
     if (approved.length > FIX_SURGE_THRESHOLD && !FORCE_BULK) {
+      restoreRefused = true;
       console.error(`Refusing to restore ${approved.length} approved pointer(s), above FIX_SURGE_THRESHOLD (${FIX_SURGE_THRESHOLD}).`);
     } else if (approved.length) {
       const { restored } = revert(approved);
@@ -449,11 +451,11 @@ function main() {
   const orphans = audit();
   if (JSON_OUT) {
     console.log(JSON.stringify({ count: orphans.length, orphans }, null, 2));
-    process.exit(orphans.length === 0 ? 0 : (FIX ? 0 : 1));
+    process.exit(restoreRefused ? 1 : orphans.length === 0 ? 0 : (FIX ? 0 : 1));
   }
   if (orphans.length === 0) {
     console.log('OK: no orphaned duplicateOf/duplicateTextOf pointers found');
-    process.exit(0);
+    process.exit(restoreRefused ? 1 : 0);
   }
   console.log(`Found ${orphans.length} orphaned pointer(s):\n`);
   for (const o of orphans) {
@@ -489,7 +491,7 @@ function main() {
     } catch (e) { console.warn(`[heal-orphaned-duplicate-pointers] could not write audit report: ${e.message}`); }
     console.log(`\nCleared ${cleared} orphaned pointer(s); retargeted ${retargeted} to a valid same-URL canonical; kept ${keptForTextTwin} with a same-body twin under another URL; ${keptIncludedTarget} whose target the rebuild still includes; skipped ${skippedLocked} locked and ${skippedExcludedLoser} whose own record the rebuild excludes (BRO-4192).`);
     console.log('Re-run the rebuild to pick up the re-admitted reviews.');
-    process.exit(0);
+    process.exit(restoreRefused ? 1 : 0);
   }
   console.log('\nRun with --fix to repair.');
   process.exit(1);

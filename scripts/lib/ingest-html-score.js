@@ -31,8 +31,15 @@ function recoverScoreFromHtml(html, text, outletId, showTitle) {
   // Judge a multi-review column (FT) by the page, not by the text handed in: a stored excerpt of one review
   // looks like a single review, and the page's first star was then taken for it (BRO-10032).
   const { decodeHtmlEntities } = require('./text-cleaning');
-  const pageText = decodeHtmlEntities(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
-  const section = require('./multi-verdict-sections').multiVerdictScore(pageText, outletId, showTitle);
+  const { headingRowScore, multiVerdictScore } = require('./multi-verdict-sections');
+  const markup = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ');
+  // Heading rows ("Title Venue ★★★") are told apart by their lines, so keep the block breaks (BRO-10065).
+  const pageLines = decodeHtmlEntities(markup.replace(/\s+/g, ' ')
+    .replace(/<\/?(?:p|div|h[1-6]|li|ul|ol|tr|section|article|header|footer|br|hr|blockquote)\b[^>]*>/gi, '\n').replace(/<[^>]+>/g, ' '));
+  const heading = headingRowScore(pageLines, showTitle, outletId);
+  if (heading !== undefined) return heading ? { ...heading, outlet: outletId } : null;
+  const pageText = decodeHtmlEntities(markup.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  const section = multiVerdictScore(pageText, outletId, showTitle);
   if (section !== undefined) return section ? { ...section, outlet: outletId } : null;
   return extractScore(html, text || '', outletId, showTitle) || null;
 }

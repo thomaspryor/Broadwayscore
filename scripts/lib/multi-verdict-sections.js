@@ -111,29 +111,53 @@ function pickShowVerdict(text, showTitle) {
 
 // A heading row: "Downstate Dorfman, National Theatre, London SE1 ★★★", or the venue after the stars ("Fatherland ★★
 // Royal Exchange, Manchester"). Nothing sentence-like may follow the stars.
-const HEADING_ROW_RE = /^(.{2,180}?)[\s:]*((?:[★☆][^\S\n]*){1,5})(?:[^\S\n]*[^.!?★☆]{0,90})$/;
+const HEADING_ROW_RE = /^(.{2,180}?)[\s:]*((?:[★☆][^\S\n]*){1,5}½?)(?:[^\S\n]*[^.!?★☆½]{0,90})$/;
 // Two reviews side by side need two rows; the row must open with a name, not a sentence that ends in stars.
 const MIN_HEADING_ROWS = 2;
+// "Girls & Boys" heads the review of Girls and Boys: compare without the joining word.
+const bareName = (n) => n.replace(/ and /g, ' ');
+
+/** True when a row headed `name` is some OTHER, longer show title ("Hamlet Hail to the Thief" on the Hamlet page). */
+function namesLongerKnownShow(name, own) {
+  for (const t of require('./known-show-titles').knownShowTitles()) {
+    const known = bareName(normSectionText(t));
+    if (known.length > own.length && known.startsWith(`${own} `) && (name === known || name.startsWith(`${known} `))) return true;
+  }
+  return false;
+}
 
 /**
  * BRO-10065: a column that heads each review with the show, its venue and its stars on one line (Sunday Times,
  * Times, Daily Mail, WhatsOnStage double bills). The generic reader took the page's FIRST row for every show, so
  * Jack Absolute Flies Again showed the 3/5 of Much Ado About Nothing instead of its own 5/5.
- * Any outlet: a row that opens with this show's title is that show's rating whoever printed it.
- * @returns {undefined|null|number} undefined: not this shape, or no single row opens with this show's title (read the
- *   page as usual). null: this show's row prints no filled star, so no rating can be read. Otherwise the filled count.
+ * Any five-star outlet: a row that opens with this show's title is that show's rating whoever printed it.
+ * @returns {undefined|null|number} undefined: not this shape, another star scale, or no row opens with this show's title
+ *   (read the page as usual). null: this show's rows print no filled star, or disagree, so no rating can be read.
+ *   Otherwise the filled count (halves as .5).
  */
-function headingRowStars(text, showTitle) {
+function headingRowStars(text, showTitle, outletId) {
   if (!text || !showTitle || !/[★☆]/.test(text)) return undefined;
+  const scale = require('./llm-score-extractor').resolveStarScaleFromRegistry(outletId);
+  if (scale && scale !== 5) return undefined;
   const rows = String(text).split('\n').map((l) => l.trim().match(HEADING_ROW_RE)).filter(Boolean)
-    .map((m) => ({ name: normSectionText(m[1]), filled: (m[2].match(/★/g) || []).length }));
+    .map((m) => ({ name: bareName(normSectionText(m[1])), filled: (m[2].match(/★/g) || []).length + (m[2].includes('½') ? 0.5 : 0),
+      hollow: m[2].includes('☆'), printed: (m[2].match(/[★☆½]/g) || []).length }));
   if (new Set(rows.map((r) => r.name)).size < MIN_HEADING_ROWS) return undefined;
-  // "Girls & Boys" heads the review of Girls and Boys: compare without the joining word.
-  const bare = (n) => n.replace(/ and /g, ' ');
-  const variants = sectionTitleVariants(showTitle).map(bare);
-  const own = rows.filter((r) => variants.some((v) => bare(r.name) === v || bare(r.name).startsWith(`${v} `)));
-  if (!own.length || new Set(own.map((r) => r.filled)).size !== 1) return undefined;
+  // Hollow stars show the scale: "★★★☆" is out of four, which this reader does not convert.
+  if (rows.some((r) => r.hollow && r.printed !== 5)) return undefined;
+  const variants = sectionTitleVariants(showTitle).map(bareName);
+  const own = rows.filter((r) => !/\binterview\b/.test(r.name)
+    && variants.some((v) => r.name === v || (r.name.startsWith(`${v} `) && !namesLongerKnownShow(r.name, v))));
+  if (!own.length) return undefined;
+  // Two rows for this show with different stars (two productions): taking either is a guess.
+  if (new Set(own.map((r) => r.filled)).size !== 1) return null;
   return own[0].filled || null;
+}
+
+/** headingRowStars as an extractor result: undefined / null as there, else the score object. */
+function headingRowScore(text, showTitle, outletId) {
+  const n = headingRowStars(text, showTitle, outletId);
+  return n ? { originalScore: `${n}/5 stars`, normalizedScore: n * 20, source: 'unicode-stars', raw: `${n}/5 stars` } : n;
 }
 
 /**
@@ -145,9 +169,8 @@ function headingRowStars(text, showTitle) {
  *   null: multi-review and this show's section can't be told apart; extract nothing.
  */
 function multiVerdictScore(text, outletId, showTitle) {
-  const heading = headingRowStars(text, showTitle);
-  if (heading === null) return null;
-  if (heading) return { originalScore: `${heading}/5 stars`, normalizedScore: heading * 20, source: 'unicode-stars', raw: `${heading}/5 stars` };
+  const heading = headingRowScore(text, showTitle, outletId);
+  if (heading !== undefined) return heading;
   if (!text || !isMultiVerdictOutlet(outletId)) return undefined;
   const verdict = pickShowVerdict(text, showTitle);
   if (verdict.status === 'single') return undefined;
@@ -176,7 +199,7 @@ function isMultiVerdictOutlet(outletId) {
  */
 function multiVerdictStarStatus(data, showTitle) {
   if (!data || !data.fullText) return { kind: 'single' };
-  const heading = headingRowStars(data.fullText, showTitle || data.showTitle);
+  const heading = headingRowStars(data.fullText, showTitle || data.showTitle, data.outletId);
   if (heading === undefined && !isMultiVerdictOutlet(data.outletId)) return { kind: 'single' };
   const verdict = heading === undefined ? pickShowVerdict(data.fullText, showTitle || data.showTitle)
     : heading === null ? { status: 'ambiguous', heading: true } : { status: 'matched', heading: true, filled: heading, originalScore: `${heading}/5 stars` };
@@ -190,4 +213,4 @@ function multiVerdictStarStatus(data, showTitle) {
   return { kind: 'mismatch', stored, want: verdict.originalScore, verdict };
 }
 
-module.exports = { MULTI_VERDICT_OUTLETS, findVerdictRuns, splitVerdictSections, pickShowVerdict, headingRowStars, isMultiVerdictOutlet, multiVerdictStarStatus, multiVerdictScore };
+module.exports = { MULTI_VERDICT_OUTLETS, findVerdictRuns, splitVerdictSections, pickShowVerdict, headingRowStars, headingRowScore, isMultiVerdictOutlet, multiVerdictStarStatus, multiVerdictScore };

@@ -161,10 +161,37 @@ describe('heading rows: each review headed "Title Venue ★★★"', () => {
   test('a row printed with no filled star is no rating', () => {
     assert.equal(headingRowStars(rows('Paper Moons Lyric ☆☆☆☆☆', 'Harbour Lights Olivier ★★★'), 'Paper Moons'), null);
   });
-  test('not this shape: one row, no own row, or two own rows that disagree', () => {
+  test('not this shape: one row, or no own row', () => {
     assert.equal(headingRowStars(rows('Paper Moons ★★★'), 'Paper Moons'), undefined);
     assert.equal(headingRowStars(sunday, 'Another Play'), undefined);
-    assert.equal(headingRowStars(rows('Paper Moons Olivier ★★★', 'Paper Moons on tour ★★★★'), 'Paper Moons'), undefined);
+  });
+  test('two rows for this show that disagree: no rating rather than a guess', () => {
+    assert.equal(headingRowStars(rows('Paper Moons Olivier ★★★', 'Paper Moons on tour ★★★★'), 'Paper Moons'), null);
+  });
+  test('half stars are kept', () => {
+    const half = rows('Harbour Lights Olivier ★★★★', 'Paper Moons Lyric ★★★½');
+    assert.equal(headingRowStars(half, 'Paper Moons'), 3.5);
+    assert.equal(extractScore('', half, 'sunday-times', 'Paper Moons').normalizedScore, 70);
+  });
+  test('a longer known title and an interview teaser are not this show', () => {
+    const known = require('../../scripts/lib/known-show-titles.js');
+    known.setKnownShowTitlesForTest(['Paper Moons', 'Paper Moons Revisited']);
+    try {
+      assert.equal(headingRowStars(rows('Paper Moons Revisited Lyric ★★★★★', 'Harbour Lights ★★'), 'Paper Moons'), undefined);
+      assert.equal(headingRowStars(rows('Paper Moons interview: the cast ★★', 'Harbour Lights ★★★'), 'Paper Moons'), undefined);
+    } finally { known.setKnownShowTitlesForTest(null); }
+  });
+  test('an outlet or page on another star scale is left to its own reader', () => {
+    assert.equal(headingRowStars(rows('Harbour Lights Olivier ★★☆☆', 'Paper Moons Lyric ★★★☆'), 'Paper Moons'), undefined);
+    const reg = require('../../data/outlet-registry.json').outlets;
+    const four = Object.keys(reg).find((id) => reg[id].starScale === 4);
+    assert.ok(four);
+    assert.equal(headingRowStars(sunday, 'Paper Moons', four), undefined);
+  });
+  test('page HTML: each heading block is its own row', () => {
+    const { recoverScoreFromHtml } = require('../../scripts/lib/ingest-html-score.js');
+    const html = `<h2>Harbour Lights <span>Olivier</span> ★★★</h2><p>${pad}</p><h2>Paper Moons <span>Lyric</span> ★★★★★</h2><p>${pad}</p>`;
+    assert.equal(recoverScoreFromHtml(html, '', 'times-uk', 'Paper Moons').originalScore, '5/5 stars');
   });
   test('stored star from another row is a mismatch with the right star wanted', () => {
     const d = { outletId: 'sunday-times', originalScore: '3/5 stars', originalScoreSource: 'unicode-stars', fullText: sunday };
