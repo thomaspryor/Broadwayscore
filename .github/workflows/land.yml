@@ -221,7 +221,8 @@ jobs:
     # 12-min wait for "Checks (shard 2/2)" + part 2 run here after all (B
     # missing/late/mismatched) + a cold base for red gates can pass 55 min.
     # 65 covers that; no gate is skipped to fit.
-    timeout-minutes: 65
+    # 65->80 (BRO-10190): room for a hung first checkout and its retry.
+    timeout-minutes: 80
     outputs:
       tip: ${{ steps.rebase.outputs.tip }}
       base: ${{ steps.rebase.outputs.base }}
