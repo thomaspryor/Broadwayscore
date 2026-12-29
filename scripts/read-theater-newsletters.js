@@ -156,10 +156,11 @@ async function processDocument(doc, { extract, shows, commercial, items, bump })
     const v = nf.validateFact(r, doc.citeUrl);
     if (!v.ok) { bump(v.reason); continue; }
     const match = nf.matchShow(v.fact.show, shows, commercial && commercial.shows);
-    const diff = nf.diffFact(v.fact, match && match.record, match && match.show);
+    const fact = doc.asOf ? { ...v.fact, asOf: doc.asOf } : v.fact;
+    const diff = nf.diffFact(fact, match && match.record, match && match.show);
     if (diff.status === 'known') { bump('already-in-commercial'); continue; }
     accepted++;
-    items.push({ fact: v.fact, slug: match ? match.slug : null, status: diff.status, existing: diff.existing });
+    items.push({ fact, slug: match ? match.slug : null, status: diff.status, existing: diff.existing });
   }
   return { facts: raw.length, accepted, status: 'read', reason: null };
 }
@@ -199,7 +200,7 @@ async function processMessages(messages, { extract, shows, commercial, windowDay
       if (text.length < src.MIN_ARTICLE_CHARS) { bump('article-body-too-short'); unresolved++; continue; }
       issue.articlesRead++;
       issue.citations.push(r.url);
-      const doc = { label: sender.label, subject: m.subject, date: issue.date, text, citeUrl: r.url, kind: 'article' };
+      const doc = { label: sender.label, subject: m.subject, date: issue.date, text, citeUrl: r.url, kind: 'article', asOf: nf.publishedDate(page.body) };
       const d = await processDocument(doc, { extract, shows, commercial, items, bump });
       issue.facts += d.facts;
       issue.accepted += d.accepted;
@@ -228,7 +229,7 @@ async function processPosts(source, posts, { extract, shows, commercial, items, 
     issue.citeUrl = citeUrl;
     if (p.error) { issue.reason = p.error; bump(p.error); continue; }
     if (!p.text || p.text.length < src.MIN_ARTICLE_CHARS) { issue.reason = 'body-too-short'; bump(issue.reason); continue; }
-    const d = await processDocument({ label: source.label, subject: issue.subject, date: p.date, text: p.text, citeUrl, kind: 'issue' }, { extract, shows, commercial, items, bump });
+    const d = await processDocument({ label: source.label, subject: issue.subject, date: p.date, text: p.text, citeUrl, kind: 'issue', asOf: p.date || null }, { extract, shows, commercial, items, bump });
     Object.assign(issue, { facts: d.facts, accepted: d.accepted, status: d.status, reason: d.reason });
   }
   return issues;

@@ -246,7 +246,32 @@ function factDate(text) {
   return `${m[3]}-${mm}-${String(m[2]).padStart(2, '0')}`;
 }
 
-function diffFact(fact, record, show = null) {
+/** Every date in a fact's text, as YYYY-MM-DD. */
+function factDates(text) {
+  const all = String(text || '').match(new RegExp(`${ISO_DATE.source}|${MONTH_DATE.source}`, 'gi')) || [];
+  return all.map(factDate);
+}
+
+/** The publish date an article page declares (JSON-LD or meta tag), or null. */
+function publishedDate(html) {
+  const m = String(html || '').match(/"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})|article:published_time"\s+content="(\d{4}-\d{2}-\d{2})/);
+  return m ? m[1] || m[2] : null;
+}
+
+/**
+ * BRO-10219: is a closing date a source names just out of date, rather than news? Two shapes only:
+ * a date the run was extended from, in a source published BEFORE that extension was announced
+ * (Galileo, BRO-10171; a later article naming it may be a real cut back), and a wrong year: the
+ * booked month and day, already gone by (Schmigadoon "June 13, 2026", BRO-9724). Any other past
+ * date may be a real early close, so it still alerts.
+ */
+function outOfDateClosing(show, named, current, asOf, today) {
+  const extensions = Array.isArray(show.closingExtensions) ? show.closingExtensions : [];
+  if (asOf && extensions.some((e) => e && String(e.from).slice(0, 10) === named && asOf < String(e.announcedAt || '').slice(0, 10))) return true;
+  return named < today && current >= today && named < current && named.slice(5) === current.slice(5);
+}
+
+function diffFact(fact, record, show = null, { today = new Date().toISOString().slice(0, 10) } = {}) {
   const cites = ((record && record.sources) || []).some((s) => s && s.url === fact.issueUrl);
   if (cites) return { status: 'known', existing: null };
   // BRO-9400: commercial.json has no `closing` field (0 of 485 records), so every closing fact read as 'new' and
@@ -256,7 +281,9 @@ function diffFact(fact, record, show = null) {
     if (!show || !show.closingDate) return { status: 'new', existing: null };
     // A closing date named in the fact that differs from the record is a real conflict (ship-check), not "known".
     const named = factDate(fact.value);
-    return named && named !== String(show.closingDate).slice(0, 10)
+    const current = String(show.closingDate).slice(0, 10);
+    const stale = named && factDates(fact.value).every((d) => d === current || outOfDateClosing(show, d, current, fact.asOf, today));
+    return named && named !== current && !stale
       ? { status: 'conflict', existing: show.closingDate }
       : { status: 'known', existing: show.closingDate };
   }
@@ -320,7 +347,8 @@ function factsForLedger(items) {
     show: fact.show,
     slug: slug || null,
     field: fact.field,
-    value: fact.field === 'closing' ? factDate(fact.value) : fact.field === 'investorReturn' ? null : fact.value,
+    ...(fact.asOf ? { asOf: fact.asOf } : {}),
+    value: fact.field === 'closing' ? factDates(fact.value).join(' ') || null : fact.field === 'investorReturn' ? null : fact.value,
     issueUrl: fact.issueUrl,
   }));
 }
@@ -386,6 +414,7 @@ function buildFetchFailureAlertOpts(message) {
 
 module.exports = {
   factDate,
+  publishedDate,
   EMAIL_SENDERS,
   WEB_SOURCES,
   FACT_FIELDS,
