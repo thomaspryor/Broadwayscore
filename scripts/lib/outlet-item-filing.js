@@ -11,7 +11,7 @@ const {
   findMatchingShows, venueHeadlineMatches, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
   findPageConfirmCandidates, feedMatchCandidates, dropShowsOutrankedByConfirmed, itemReadsAsReview, headlineLooksLikeNews,
   titleOnlyHookFor, pastLookbackDateOk, headlineReadsAsFeature, playTagTitles, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow,
-  REVIEW_WORD_RE, headlineIsTitleAtVenue, publishedInRun,
+  REVIEW_WORD_RE, headlineIsTitleAtVenue, publishedInRun, standfirstProvesReview,
 } = require('./outlet-listing-helpers');
 
 // BRO-9748: days around opening in which a bare show page can be a new review. Blue Man Group's was found 16 days after.
@@ -42,7 +42,7 @@ function htmlHasBylinedReview(html) {
  * @returns {Promise<{matchedShows: Array, stubDate: string|null}>}
  */
 async function decideFiling(item, ctx) {
-  const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted, pastLookback } = item;
+  const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted, pastLookback, houseProofOnly } = item;
   const { outletId, outletCfg = {}, win = false, activeShows = [], lateShows = [], feedPool = [], censusShows = [], liveShows = [], announcedShows = [], allShows = [],
     outletMarkets = null, outletHomeMarkets, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, confirm } = ctx;
   if (unlabeled && !unlabeledItemMayBeReview({ headline, author, categories }, critics)) return { matchedShows: [], stubDate: publishDate };
@@ -91,11 +91,18 @@ async function decideFiling(item, ctx) {
       .filter((s) => !barePage || nearOpening(s, now));
     if (feedMatched.length) log(`  Venue-headline match (BRO-8743): "${(headline || '').slice(0, 80)}" → ${feedMatched[0].id}`);
   }
+  // BRO-8034: a sentence headline whose standfirst names the show's house also reads as a review (standfirstProof), and it
+  // is the only proof for a feed that is mostly something else (houseProofOnly: FT's music stream, read for its opera reviews).
+  const houseProven = (show) => !!outletCfg.standfirstProof && fromFeed && standfirstProvesReview({ headline, description, publishDate }, show);
+  if (houseProofOnly) {
+    feedMatched = feedMatched.filter(houseProven);
+    if (feedMatched.length === 0) return { matchedShows: [], stubDate: publishDate };
+  }
   // A mixed review/news feed: a match must also read as a review (BRO-6921 follow-up).
   // notReviewsOnly: an item from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435), read the same way.
   const titleLed = fromFeed && (!!outletCfg.titleLedReviews || !!notReviewsOnly);
   if (titleLed) {
-    feedMatched = feedMatched.filter(show => itemReadsAsReview({ url, headline, description }, show, { titleAtHouse: !!outletCfg.titleAtHouseReviews }));
+    feedMatched = feedMatched.filter(show => itemReadsAsReview({ url, headline, description }, show, { titleAtHouse: !!outletCfg.titleAtHouseReviews }) || houseProven(show));
   } else if (outletCfg.titleLedReviews && headlineLooksLikeNews(headline)) {
     // The SERP sweep on these outlets returns their news too ("Memoirs of
     // Amorous Gentlemen Offers a First Look ..."): keep its old recall, minus news.

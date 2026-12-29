@@ -244,10 +244,13 @@ const OUTLET_STRATEGY_CONFIG = {
   variety:             { strategy: 'rss', url: 'https://variety.com/v/theater/feed/' },
   // BRO-9519: FT's theatre and dance streams have free RSS whose headlines name the show ("Jumpers — moral
   // philosophy meets..."). The per-show SERP alone (BRO-8034) still missed Jumpers (2026-12-08), and the feed is
-  // free, so it also runs in opening-window mode. perShowSerp keeps the SERP for opera, which has no feed.
-  financialtimes:      { strategy: 'rss', url: 'https://www.ft.com/theatre?format=rss', extraUrls: ['https://www.ft.com/dance?format=rss'], urlFilter: /ft\.com\/content\//, perShowSerp: true,
-    // The feeds mix reviews with features and obituaries: a match must read as a review (itemReadsAsReview).
-    titleLedReviews: true },
+  // free, so it also runs in opening-window mode. perShowSerp keeps the SERP beside the feeds.
+  // BRO-8034: FT files opera reviews (Adriana Mater, missed 2026-11-28) in its music stream, among pop and albums whose
+  // titles can equal a show's, so an item there needs the show's house or company named (houseProofOnly).
+  financialtimes:      { strategy: 'rss', url: 'https://www.ft.com/theatre?format=rss', extraUrls: ['https://www.ft.com/dance?format=rss', { url: 'https://www.ft.com/music?format=rss', houseProofOnly: true, noPaid: true }], urlFilter: /ft\.com\/content\//, perShowSerp: true,
+    // The feeds mix reviews with features and obituaries: a match must read as a review (itemReadsAsReview), or its
+    // standfirst must name the show's house (standfirstProof, BRO-8034).
+    titleLedReviews: true, standfirstProof: true },
   // TheWrap theater section RSS (the old /tag/theater/feed/ froze in June 2026, BRO-6340).
   // urlFilter keeps "-review/" and "-broadway-review-<names>/" slugs, drops news, ticket and roundup pieces.
   thewrap:             { strategy: 'rss', url: 'https://www.thewrap.com/creative-content/theater/feed/', urlFilter: /-review(?:\/|-(?!roundup|bomb))/ },
@@ -467,7 +470,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // page check refuses labelled reviews (Miss Bennet, Potted Panto) that the review word already proves.
   // titleAtHouseReviews: "JACK AND THE BEANSTALK AT THE HACKNEY EMPIRE" (exactly title + own house) reads as a review.
   londonbornandbred:         { strategy: 'rss', url: 'https://www.londonbornandbred.co.uk/blog-feed.xml', titleFilter: LBB_NOT_REVIEW_HEADLINE, titleLedReviews: true,
-    titleAtHouseReviews: true, pageConfirmUnlabelled: true },
+    titleAtHouseReviews: true, pageConfirmUnlabelled: true,
+    // BRO-8034: "A Dickens of a Christmas at Park Theatre: A Little Too Much Dickens?" (2026-12-26) names title and house but fits
+    // no title-led form. The page check above still applies.
+    standfirstProof: true },
   // BRO-8611: Red Bus Londinium Life (WordPress) posts Off-West End press-night reviews days late and
   // SERP never surfaced them (The Bridge, Goblin, Attention all arrived via audit-aggregator-gap).
   // /feed/ lists the latest 10 posts; reviews carry "/review-" in the slug, pantomime/news posts do not.
@@ -1079,7 +1085,8 @@ function extraFeedConfig(config, entry) {
   const cfg = { ...config };
   if ('urlFilter' in entry) cfg.urlFilter = entry.urlFilter;
   if ('reviewsOnly' in entry) cfg.reviewsOnly = entry.reviewsOnly;
-  return { url: entry.url, cfg, noPaid: !!entry.noPaid };
+  // houseProofOnly (BRO-8034): a stream mostly about something else; its items file only with the show's house named.
+  return { url: entry.url, cfg, noPaid: !!entry.noPaid, houseProofOnly: !!entry.houseProofOnly };
 }
 
 /** Every feed url an rss config reads: its url, then each extraUrls entry's url. */
@@ -1128,14 +1135,16 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
   // An entry is a url (same filters as the primary) or { url, urlFilter, reviewsOnly } for a host laid out differently.
   const extraMatching = [];
   for (const entry of config.extraUrls || []) {
-    const { url: extra, cfg, noPaid } = extraFeedConfig(config, entry);
+    const { url: extra, cfg, noPaid, houseProofOnly } = extraFeedConfig(config, entry);
     try {
       console.log(`  [rss] Fetching ${extra}`);
       // noPaid (BRO-8828): deep pages are best-effort, a dead one must not spend the paid-fetch budget.
       const exml = await fetchXmlWithProxyRetry(extra, 'rss', looksLikeFeed, { proxyRetry: proxyRetry && !noPaid });
       const have = new Set(items.map(i => i.url));
-      const tag = (i) => (cfg.reviewsOnly === config.reviewsOnly ? i : { ...i, notReviewsOnly: !cfg.reviewsOnly });
+      const tag = (i) => (houseProofOnly ? { ...i, houseProofOnly: true } : cfg.reviewsOnly === config.reviewsOnly ? i : { ...i, notReviewsOnly: !cfg.reviewsOnly });
       items = items.concat(applyRssFilters(rssItemsInWindow(exml, cfg, cutoff), cfg).filter(i => !have.has(i.url)).map(tag));
+      // Its freshness says nothing about the outlet's theatre feed, so it never counts toward feed health.
+      if (houseProofOnly) continue;
       if (health) extraMatching.push(...applyRssFilters(parseRssFeed(exml, new Date(0)), cfg));
       healthXml += '\n' + exml;
       // A deep page never rescues a dead primary: the newest posts live only on the primary (BRO-8828).
@@ -1340,6 +1349,8 @@ async function fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts,
     if (filter && !filter.test(a.url)) continue;
     const have = byUrl.get(key(a.url));
     // Same URL from both: the listing headline may not name the show ("a-blue-streak-of-staleness"); the SERP title does.
+    // BRO-8034: a music-stream item the per-show query also found is filed by the SERP rules, as before that stream was read.
+    if (have && have.houseProofOnly) { delete have.houseProofOnly; have.viaSerp = true; }
     if (have) { if (a.headline && !String(have.headline || '').includes(a.headline)) have.headline = `${have.headline || ''} ${a.headline}`.trim(); continue; }
     const item = { ...a, viaSerp: true };
     byUrl.set(key(a.url), item); listing.push(item);

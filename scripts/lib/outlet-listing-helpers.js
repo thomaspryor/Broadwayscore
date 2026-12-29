@@ -1602,6 +1602,28 @@ function unlabeledPageReadsAsReview(text) {
   return INFO_BOX_RUN_RE.test(t) || INFO_BOX_OPEN_RUN_RE.test(t);
 }
 
+// BRO-8034 (third miss, Matthew Bourne's Cinderella 2026-12-10): FT headlines about one review in five as a sentence, with
+// no dash and no "review" word ("Matthew Bourne's Blitz-era Cinderella finds romance amid the rubble"), so titleLedReviews
+// threw the feed item away. The standfirst (RSS description) then says where: "At London's Sadler's Wells, ...". A title
+// match whose headline or standfirst names this show's own house (or its building, or the company in a dashed listing
+// title), dated in the review days after opening, is a review; features and interviews are refused by their headline.
+const FEATURE_SENTENCE_RE = /\bon (?:why|how|what)\b|:\s*[\u2018\u201c'"]|^[\u2018\u201c'"][^\u2019\u201d'"]*[\u2019\u201d'"]\s*:|\b(?:interview|in conversation|behind the scenes|rehearsals?|best (?:shows?|plays?|theatre|theater))\b/i;
+const stripCurlyPossessive = (t) => String(t || '').replace(/[\u2019']s\b/gi, '');
+function standfirstProvesReview({ headline, description, publishDate } = {}, show) {
+  const head = decodeEntities(String(headline || '')).trim();
+  const raw = `${head} | ${decodeEntities(String(description || '')).replace(/<[^>]+>/g, ' ')}`;
+  if (!head || headlineReadsAsFeature(head) || FEATURE_SENTENCE_RE.test(head) || !unlabeledReviewDateOk(publishDate, show)) return false;
+  // Both spellings: "Sadler's Wells" keeps its s, "the Young Vic's adaptation" must lose it.
+  const hay = oneTheatreSpelling(` ${hyphenSpaced(raw)} | ${hyphenSpaced(stripCurlyPossessive(raw))} `);
+  const base = listingSuffixBase(show && show.title);
+  const company = base ? hyphenSpaced(String(show.title).trim().split(/\s+[-\u2010-\u2015]\s+/).slice(1).join(' ')) : '';
+  const houses = [...headlineHouses(show, venueForms(show)), company].filter(Boolean).map(oneTheatreSpelling);
+  if (houses.some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${f} `))) return true;
+  // "the Almeida's high-pitched production": the house without its "Theatre", as a capitalized name.
+  const short = String((show && show.venue) || '').trim().match(/^(?:[Tt]he\s+)?(\p{Lu}\p{L}{5,})\s+[Tt]heat(?:re|er)$/u);
+  return !!short && !HOUSE_LEAD_GENERIC.has(short[1].toLowerCase()) && new RegExp(`(?<![\\p{L}])${short[1]}(?![\\p{L}])`, 'u').test(raw);
+}
+
 /** The info box names this production by title and house ("Elektra Through Dec. 13 at the Polonsky Shakespeare Center"):
  *  proof enough when the review names none of the cast on file. */
 function infoBoxNamesShow(text, show) {
@@ -2065,6 +2087,7 @@ module.exports = {
   FEED_BYLINE_SOURCES,
   feedItemCritic,
   collisionBylineRetry, itemNamesShowHouse, // BRO-7821
+  standfirstProvesReview, // BRO-8034
   headlineOnlyInCompound,
   publishedInRunWindow,
   publishedInRun,
