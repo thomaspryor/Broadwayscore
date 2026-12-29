@@ -97,7 +97,8 @@ export function PosterBadge({ badge }: { badge: { text: string; cls: string } | 
  * deletes the rating and removes it from the watchlist (owner, 2026-10-03:
  * delete by clicking into it). `badge` is the top-left status pill;
  * `children` extra poster overlays; `footer` controls under the name.
- * `noImageComing`: the reader added this show by hand, so its tile shows the name.
+ * `noImageComing`: the reader added this show by hand (BRO-10232), so its tile shows the
+ * name, and ph-no-capture keeps that private name out of click analytics.
  */
 export function PosterGridCard({ href, posterUrl, date, title, ariaLabel, badge, meta, footer, noImageComing, children }: {
   href: string | null;
@@ -112,7 +113,7 @@ export function PosterGridCard({ href, posterUrl, date, title, ariaLabel, badge,
   children?: ReactNode;
 }) {
   return (
-    <div data-testid="poster-grid-card" className="group/grid flex flex-col min-w-0">
+    <div data-testid="poster-grid-card" className={`group/grid flex flex-col min-w-0 ${noImageComing ? 'ph-no-capture' : ''}`}>
       <CardLinkOrDiv href={href} className="block" ariaLabel={ariaLabel ?? (date ? `View ${title}, ${date}` : `View ${title}`)}>
         <div data-testid="poster-grid-image" className="relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-overlay">
           <Poster url={posterUrl} noImageComing={noImageComing} title={noImageComing ? title : undefined} sizes="(min-width: 768px) 174px, (min-width: 640px) calc((100vw - 72px) / 4), calc((100vw - 48px) / 3)" />
@@ -214,7 +215,7 @@ export function UpcomingListRow({ href, posterUrl, noImageComing, title, venue, 
   const daysUntil = plannedDate ? daysUntilDate(plannedDate) : null;
   const block = plannedDate ? dateBlock(plannedDate) : null;
   return (
-    <div className="relative flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-white/10 hover:bg-white/[0.04] transition-colors">
+    <div className={`relative flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-white/10 hover:bg-white/[0.04] transition-colors ${noImageComing ? 'ph-no-capture' : ''}`}>
       {href && <Link href={href} className="absolute inset-0 z-0" aria-label={`View ${title}`} />}
       {block && (
         <div className="relative z-[1] flex-shrink-0 w-8 text-center pointer-events-none">

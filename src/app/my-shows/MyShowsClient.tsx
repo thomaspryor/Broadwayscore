@@ -1519,7 +1519,7 @@ function DiaryCard({ review, show, onDelete, onRate }: { review: UserReview; sho
   );
 
   return (
-    <div data-testid="diary-card" className="group/diary relative flex items-center gap-3 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-white/10 hover:bg-white/[0.04] transition-colors">
+    <div data-testid="diary-card" className={`group/diary relative flex items-center gap-3 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-white/10 hover:bg-white/[0.04] transition-colors ${show?.category === OWN_CATEGORY ? 'ph-no-capture' : ''}`}>
       {/* Link overlay for the whole card — getShowHref always returns a URL
           (diary-only shows link to /diary-show/[id]); the `href &&` guard is
           defensive only. */}
@@ -1772,7 +1772,7 @@ function WatchlistListItem({ entry, show, onDateChange, onRemove, onRate }: {
     : null;
 
   return (
-    <div className="group/wl relative flex items-center gap-3 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-white/10 hover:bg-white/[0.04] transition-colors" data-watchlist-future-dated={isFutureDated}>
+    <div className={`group/wl relative flex items-center gap-3 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white/[0.02] border border-white/[0.06] hover:border-white/10 hover:bg-white/[0.04] transition-colors ${show?.category === OWN_CATEGORY ? 'ph-no-capture' : ''}`} data-watchlist-future-dated={isFutureDated}>
       {href && <Link href={href} className="absolute inset-0 z-0" aria-label={`View ${title}`} />}
 
       <div className="relative z-[1] flex-shrink-0 w-14 sm:w-16 aspect-square rounded-lg overflow-hidden bg-surface-overlay">

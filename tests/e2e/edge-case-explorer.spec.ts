@@ -171,3 +171,74 @@ test.describe('diary page rating', () => {
     expect(reviews(be)[0].show_id).toBe('newsies-us-regional-mz1WVaw6Oz');
   });
 });
+
+test.describe('a show no catalog has (BRO-10232)', () => {
+  const ownRows = (be: FakeBackend) => be.tables.user_own_shows ?? [];
+
+  async function openSheet(page: Page, trigger: string, query: string) {
+    await page.route('**/functions/v1/mezzanine-search', route => route.fulfill({
+      status: 200, contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+      body: JSON.stringify({ ok: true, candidates: [] }),
+    }));
+    await page.getByRole('button', { name: trigger }).click();
+    await page.getByPlaceholder(/^Search to/).fill(query);
+    await page.getByRole('button', { name: /Search the wider theater catalog/ }).click();
+    await page.getByTestId('add-own-show').click();
+    await expect(page.getByTestId('own-show-title')).toHaveValue(query);
+  }
+
+  test('added by hand, rated, renamed, and kept out of the public tables', async ({ page }) => {
+    const be = await setup(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/my-shows');
+    await openSheet(page, 'Add a show to Seen', 'Our Town at Northwood');
+    const sheet = page.getByTestId('own-show-sheet');
+    await page.getByTestId('own-show-venue').fill('Northwood High School');
+
+    // A failed save keeps the sheet and what was typed.
+    be.failNext.user_own_shows = 1;
+    await sheet.getByRole('button', { name: 'Continue to rating' }).click();
+    await expect(sheet.getByRole('alert')).toBeVisible();
+    await expect(page.getByTestId('own-show-venue')).toHaveValue('Northwood High School');
+    await sheet.getByRole('button', { name: 'Continue to rating' }).click();
+
+    const editor = page.locator('[data-testid="rating-editor"]');
+    await expect(editor).toBeVisible({ timeout: 30_000 });
+    await editor.getByRole('button', { name: '4 stars' }).click();
+    await editor.getByRole('button', { name: /^save$/i }).click();
+    await expect(editor).not.toBeVisible({ timeout: 15_000 });
+    expect(ownRows(be)).toHaveLength(1);
+    const id = ownRows(be)[0].id as string;
+    expect(reviews(be).map(r => r.show_id)).toEqual([id]);
+    expect(be.writes.filter(w => w.table === 'user_show_stubs')).toHaveLength(0);
+
+    // Fresh load: the name comes back from the private table, and the page opens.
+    await page.goto('/my-shows');
+    await page.getByRole('link', { name: 'View Our Town at Northwood' }).first().click();
+    await expect(page.getByText('You added this show. Only you can see it.')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText("critic reviews for this production")).toHaveCount(0);
+    await page.getByTestId('edit-own-show').click();
+    await page.getByTestId('own-show-title').fill('Our Town');
+    await sheet.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('heading', { name: 'Our Town', exact: true })).toBeVisible();
+    expect(ownRows(be)[0].title).toBe('Our Town');
+  });
+
+  test('adding the same show again on To See reuses it', async ({ page }) => {
+    const be = await setup(page);
+    be.tables.user_own_shows = [{ id: 'own-1b4e28ba-2fa1-41d2-883f-0016d3cca427', user_id: USER_ID, title: 'Zzyzx Follies', venue: null, city: null }];
+    await page.goto('/my-shows?tab=watchlist');
+    await openSheet(page, 'Add to To See', 'zzyzx follies');
+    await page.getByTestId('own-show-sheet').getByRole('button', { name: 'Add to To See' }).click();
+    await expect(page.getByTestId('just-added-prompt')).toContainText('Zzyzx Follies');
+    expect(ownRows(be)).toHaveLength(1);
+    expect(be.tables.watchlist.map(r => r.show_id)).toEqual(['own-1b4e28ba-2fa1-41d2-883f-0016d3cca427']);
+  });
+
+  test("someone else's hand-added show page shows nothing", async ({ page }) => {
+    await setup(page);
+    await page.goto('/diary-show/own-1b4e28ba-2fa1-41d2-883f-0016d3cca427');
+    await expect(page.getByRole('heading', { name: 'Show not found' })).toBeVisible({ timeout: 30_000 });
+  });
+});

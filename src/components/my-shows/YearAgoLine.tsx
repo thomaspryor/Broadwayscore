@@ -13,7 +13,7 @@ export interface YearAgoShow {
 
 export default function YearAgoLine({ years, shows }: { years: number; shows: YearAgoShow[] }) {
   return (
-    <p data-testid="year-ago" className="mb-4 text-sm text-gray-400">
+    <p data-testid="year-ago" className="ph-no-capture mb-4 text-sm text-gray-400">
       {yearAgoLead(years)} you saw{' '}
       {shows.map((s, i) => (
         <span key={s.id}>
@@ -22,9 +22,13 @@ export default function YearAgoLine({ years, shows }: { years: number; shows: Ye
             {s.title}
           </Link>
           {s.rating > 0 && (
-            <span className="inline-flex align-[-2px] ml-1.5" role="img" aria-label={`${s.rating} out of 5 stars`}>
-              <MiniStars rating={s.rating} size="sm" filledOnly />
-            </span>
+            <>
+              {/* A space, not a margin: it vanishes when the stars wrap to a new line. */}
+              {' '}
+              <span className="inline-flex align-[-2px]" role="img" aria-label={`${s.rating} out of 5 stars`}>
+                <MiniStars rating={s.rating} size="sm" filledOnly />
+              </span>
+            </>
           )}
         </span>
       ))}
