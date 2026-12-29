@@ -73,7 +73,7 @@ jobs:
 
       - name: Run West End date enrichment
         id: enrich
-        if: ${{ inputs.mode != 'settle-openings' }}
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && inputs.mode != 'settle-openings' }}
         timeout-minutes: 18
         env:
           INPUT_SHOW: ${{ inputs.show }}
