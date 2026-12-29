@@ -9505,5 +9505,51 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-27T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-29T18:16:12.172Z",
+    "completedAt": "2026-12-29T20:17:35.380Z",
+    "totalReviews": 104085,
+    "processed": 0,
+    "skipped": 103668,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "52582539445",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "a-number-off-west-end-2020",
+        "outletId": "times-uk",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-27T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-29T20:17:55.604Z",
+    "completedAt": "2026-12-29T20:21:22.129Z",
+    "totalReviews": 135,
+    "processed": 135,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 365191,
+      "output": 31155,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 396346
+    },
+    "costUsd": 0.33974819999999994,
+    "runId": "52582539445",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-27T00:00:00.000Z"
   }
 ]
