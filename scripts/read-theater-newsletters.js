@@ -229,7 +229,8 @@ async function processPosts(source, posts, { extract, shows, commercial, items, 
     issue.citeUrl = citeUrl;
     if (p.error) { issue.reason = p.error; bump(p.error); continue; }
     if (!p.text || p.text.length < src.MIN_ARTICLE_CHARS) { issue.reason = 'body-too-short'; bump(issue.reason); continue; }
-    const d = await processDocument({ label: source.label, subject: issue.subject, date: p.date, text: p.text, citeUrl, kind: 'issue', asOf: p.date || null }, { extract, shows, commercial, items, bump });
+    // Chromolume's date is read off its URL, too weak to hide an alert by (CLAUDE.md §3).
+    const d = await processDocument({ label: source.label, subject: issue.subject, date: p.date, text: p.text, citeUrl, kind: 'issue', asOf: source.key === 'chromolume' ? null : p.date || null }, { extract, shows, commercial, items, bump });
     Object.assign(issue, { facts: d.facts, accepted: d.accepted, status: d.status, reason: d.reason });
   }
   return issues;

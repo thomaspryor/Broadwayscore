@@ -252,10 +252,14 @@ function factDates(text) {
   return all.map(factDate);
 }
 
-/** The publish date an article page declares (JSON-LD or meta tag), or null. */
+/**
+ * The publish date an article page declares (meta tag or JSON-LD), or null. A page can carry other
+ * dated objects (videos, related stories), so the LATEST one wins: a later asOf only ever means
+ * more alerts, never a hidden one.
+ */
 function publishedDate(html) {
-  const m = String(html || '').match(/"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})|article:published_time"\s+content="(\d{4}-\d{2}-\d{2})/);
-  return m ? m[1] || m[2] : null;
+  const found = [...String(html || '').matchAll(/"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})|article:published_time"\s+content="(\d{4}-\d{2}-\d{2})/g)];
+  return found.map((m) => m[1] || m[2]).sort().pop() || null;
 }
 
 /**
@@ -280,10 +284,10 @@ function diffFact(fact, record, show = null, { today = new Date().toISOString().
   if (fact.field === 'closing') {
     if (!show || !show.closingDate) return { status: 'new', existing: null };
     // A closing date named in the fact that differs from the record is a real conflict (ship-check), not "known".
-    const named = factDate(fact.value);
     const current = String(show.closingDate).slice(0, 10);
-    const stale = named && factDates(fact.value).every((d) => d === current || outOfDateClosing(show, d, current, fact.asOf, today));
-    return named && named !== current && !stale
+    // Every named date counts: "was January 24, now February 28" is news although its first date is not.
+    const stale = (d) => d === current || outOfDateClosing(show, d, current, fact.asOf, today);
+    return !factDates(fact.value).every(stale)
       ? { status: 'conflict', existing: show.closingDate }
       : { status: 'known', existing: show.closingDate };
   }
@@ -365,6 +369,9 @@ const LEGACY_CONDITION_FACTS = {
   ],
 };
 
+// Publish dates of articles read before facts kept them (BRO-10171, the page's own datePublished).
+const LEGACY_PUBLISHED = { 'https://www.broadway.com/buzz/208074/galileo-starring-raul-esparza-to-close-on-broadway/': '2026-12-15' };
+
 // Fields commercial.json has no place for: the issue URL in the show's sources is the only possible record.
 const CITATION_ONLY_FIELDS = new Set(['profit', 'investorReturn']);
 
@@ -386,7 +393,8 @@ function outstandingFacts(conditionKey, entry, { shows, commercialShows }) {
     // issue's other facts here, so the value itself has to be on file wherever it can be stored.
     let record = match && match.record;
     if (record && !CITATION_ONLY_FIELDS.has(f.field)) record = { ...record, sources: [] };
-    return diffFact(f, record, match && match.show).status !== 'known';
+    const dated = f.asOf ? f : { ...f, asOf: LEGACY_PUBLISHED[f.issueUrl] };
+    return diffFact(dated, record, match && match.show).status !== 'known';
   });
 }
 

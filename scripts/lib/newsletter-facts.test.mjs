@@ -523,6 +523,31 @@ test('the ledger keeps the publish date and every named date, so the resolve pas
   assert.equal(nf.outstandingFacts('k', { facts: two }, { shows: [galileoShow], commercialShows: {} }).length, 1);
 });
 
+test('the publish date reaches the diff and the items from both readers', async () => {
+  const shows = [{ ...galileoShow, slug: 'galileo', title: 'Galileo' }];
+  const facts = [{ show: 'Galileo', field: 'closing', value: 'final performance January 10, 2027', broadway: true, explicit: true }];
+  const page = (day) => async () => ({ ok: true, body: `<meta property="article:published_time" content="${day}T10:00:00Z"><article>${LONG}</article>` });
+  const run = (day) => processMessages([msg()], base(extractor(facts), { shows, fetchArticle: page(day) }));
+  assert.equal((await run('2026-12-15')).items.length, 0, 'article older than the extension');
+  const late = await run('2026-12-28');
+  assert.equal(late.items[0].fact.asOf, '2026-12-28');
+
+  const post = async (source, url, date) => {
+    const items = [];
+    await processPosts(source, [{ url, date, text: LONG }], { extract: extractor(facts), shows, commercial: COMMERCIAL, items, bump: () => {} });
+    return items;
+  };
+  const cox = nf.WEB_SOURCES.find((x) => x.key === 'abroadway');
+  assert.equal((await post(cox, 'https://gordoncox.substack.com/p/x', '2026-12-15')).length, 0);
+  assert.equal((await post(CHROMO, 'https://chromolume.io/blog/composite-december-13-2026', '2026-12-13')).length, 1, 'a URL date hides nothing');
+  assert.equal(nf.publishedDate('{"datePublished": "2025-01-01"} {"datePublished":"2026-12-28"}'), '2026-12-28');
+});
+
+test('the Galileo condition raised without a publish date resolves (BRO-10171)', () => {
+  const facts = [{ show: 'Galileo', slug: 'g', field: 'closing', value: '2027-01-10', issueUrl: 'https://www.broadway.com/buzz/208074/galileo-starring-raul-esparza-to-close-on-broadway/' }];
+  assert.deepEqual(nf.outstandingFacts('k', { facts }, { shows: [galileoShow], commercialShows: {} }), []);
+});
+
 // BRO-9292: the reader raised theater-newsletter-facts:<hash> conditions and never resolved one.
 const withRouter = (conditions, fn) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nf-ledger-'));
