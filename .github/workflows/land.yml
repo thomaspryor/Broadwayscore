@@ -2107,8 +2107,8 @@ jobs:
     needs: checks
     if: failure() && needs.checks.result == 'failure'
     runs-on: ubuntu-latest
-    # 10->20 (BRO-10190): room for a hung first checkout and its retry.
-    timeout-minutes: 20
+    # 10->25 (BRO-10190): room for a hung first checkout and its retry on top of the old budget.
+    timeout-minutes: 25
     steps:
       - name: Checkout main
         # main, not the land branch: the alert ledger is committed to main.
