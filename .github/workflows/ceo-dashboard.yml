@@ -1,4 +1,7 @@
 name: Owner Dashboard
+# A manual comparison cannot satisfy the daily dashboard or silence a missed refresh.
+# redispatch-run-title: Owner Dashboard
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.ticket_entry_report && 'Ticket entry comparison (partial drill)' || 'Owner Dashboard' }}
 # runs-budget: 6/day (morning run by GitHub or cron-redispatch, a rebuild after the day's receipts, + late and backup runs that exit at once when the page is current)
 # redispatch-when-late: 23 10 * * * by 0.5h
 
@@ -24,6 +27,11 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      ticket_entry_report:
+        description: 'Private Google ticket entry comparison only (no dashboard or email)'
+        type: boolean
+        default: false
+        required: false
       redispatched:
         # Set by scripts/cron-redispatch.js when GitHub has not started the scheduled run in time (BRO-9749).
         description: 'Internal: replacement for a late scheduled run (behaves like the cron)'
@@ -36,11 +44,35 @@ permissions:
 
 concurrency:
   # concurrency-queue-ok: every run builds the same page from the newest data, so the last one queued is enough
-  group: ceo-dashboard
+  group: ${{ github.event_name == 'workflow_dispatch' && inputs.ticket_entry_report && 'ceo-ticket-entry' || 'ceo-dashboard' }}
   cancel-in-progress: false
 
 jobs:
+  ticket-entry:
+    # An explicit one-off, never a dashboard refresh, cron replacement or email.
+    if: github.event_name == 'workflow_dispatch' && inputs.ticket_entry_report && inputs.redispatched != 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node
+      - name: Compare closed weeks in memory
+        env:
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+          IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
+          IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
+        run: node scripts/lib/ceo-dashboard/ticket-entry.js --collect
+      - name: Save only aggregate counts and check the private copy
+        env:
+          REVIEW_TEXTS_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+        run: node scripts/lib/ceo-dashboard/ticket-entry-save.js --save
+
   build:
+    if: github.event_name != 'workflow_dispatch' || !inputs.ticket_entry_report
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

@@ -11,6 +11,7 @@ const { phQueryFull, REAL_USERS_WHERE, IPHONE_RELEASE_WHERE, HAS_STARS } = requi
 const { siteQueries, gatherSite } = require('../monday-report-gather');
 const { addDays, dayIndex, nyDay, parseTs, nyMidnight, TZ } = require('./dates');
 
+const { gatherOrders } = require('./orders');
 const WEEKS = 26;
 const APP_FROM = '2026-12-14'; // earlier App Store builds sent no usage data (BRO-9242)
 const ACCOUNTS_FROM = '2026-10-05';
@@ -80,21 +81,6 @@ async function runQueries(queries, { phQuery = phQueryFull } = {}) {
   };
   await Promise.all([worker(), worker(), worker()]);
   return out;
-}
-
-/** Every ticket order from `fromIso` to now, in windows Impact accepts, without duplicates. */
-async function gatherOrders(fromIso, now, { fetchRange = require('../affiliate-stats').fetchImpactActionsRange } = {}) {
-  const DAY = 864e5; const stop = now.getTime() + DAY; const byId = new Map();
-  const get = async (a, b) => {
-    const rows = await fetchRange(new Date(a), new Date(b), { timeoutMs: 60000 });
-    // The API gives one page and no total. A round hundred may be a full page: ask again in halves.
-    if (rows.length >= 100 && rows.length % 100 === 0 && b - a > DAY) { const m = a + Math.round((b - a) / 2 / DAY) * DAY; await get(a, m); await get(m, b); return; }
-    if (rows.length >= 100 && rows.length % 100 === 0) throw new Error('incomplete'); // one day still fills a page
-    for (const r of rows) byId.set(r.Id, r);
-  };
-  for (let t = Date.parse(`${fromIso}T00:00:00Z`); t < stop; t += 30 * DAY) await get(t, Math.min(t + 30 * DAY, stop));
-  if (!byId.size) throw new Error('no orders');
-  return [...byId.values()];
 }
 
 /** Accounts as {id, day created, counts} plus the owner's own ids. Emails never leave this function. */
