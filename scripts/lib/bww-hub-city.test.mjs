@@ -101,7 +101,7 @@ test('BRO-8643: new-hampshire hub on a San Diego show is a mismatch', () => {
 // BRO-8815: germany was first added as ['DE'], which is Delaware: a Wilmington, DE show holding a /germany/
 // review read as a match and shouldReleaseWrongCityHub would lift its flag. Class guard: no hub outside the
 // US/Canada may use a code that showRegionCodes reads as a US state or Canadian province.
-const NON_NORTH_AMERICAN_HUBS = ['westend', 'scotland', 'sydney', 'uk-regional', 'australia-melbourne', 'new-zealand', 'philippines', 'japan', 'belgium', 'austria', 'germany', 'singapore', 'sweden'];
+const NON_NORTH_AMERICAN_HUBS = ['westend', 'scotland', 'sydney', 'uk-regional', 'australia-melbourne', 'new-zealand', 'south-africa', 'philippines', 'japan', 'belgium', 'austria', 'germany', 'singapore', 'sweden'];
 test('non-North-American hubs never use a code that a US state or Canadian province slug produces', () => {
   for (const hub of NON_NORTH_AMERICAN_HUBS) {
     assert.ok(h.HUB_REGIONS[hub], `${hub} has a row`);
