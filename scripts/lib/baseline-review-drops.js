@@ -22,7 +22,7 @@
  * Shows no longer in shows.json (renamed, retired) are the row's show count to judge, not this one's.
  */
 const { normalizeTitle } = require('./title-normalization');
-const { reviewKey, KEY_LEN } = require('./review-key');
+const { reviewKey, reviewAddress, KEY_LEN } = require('./review-key');
 
 const MIN_LOST = 5;
 const MAX_KEPT = 0.5;
@@ -31,13 +31,17 @@ const MIN_LOST_ANY = 20; // a big show can lose this many and still keep most
 const MAX_TOTAL_LOSS = 0.0025; // 145 reviews at 58,000
 
 /**
- * PURE. Every show's review keys run together, for the baseline file. A review with no address gets none, so
- * it is never excused: the same critic can review two runs for one outlet.
+ * PURE. Every show's review keys run together, for the baseline file. A review with no web address
+ * is keyed by its show, outlet and critic (reviewAddress), so only a fix plan on this very show can excuse it: the same
+ * critic can review two runs for one outlet.
  * @returns {Object<string,string>}
  */
 function reviewKeysByShow(reviews) {
   const out = {};
-  for (const r of reviews) if (r && r.showId && r.url) out[r.showId] = (out[r.showId] || '') + reviewKey(r.url);
+  for (const r of reviews) {
+    const address = r && r.showId ? reviewAddress(r) : '';
+    if (address) out[r.showId] = (out[r.showId] || '') + reviewKey(address);
+  }
   return out;
 }
 
@@ -90,7 +94,10 @@ function accountedReviews(shows, reviews, baseline, planned = { hidden: new Map(
     // A returning show also lists its earlier run's reviews, whose files stay with that run (prior-run-sibling.js).
     const filedUnder = [id, ...(earlier.get(id) || [])];
     const onPurpose = (k) => filedUnder.some((f) => planned.hidden.has(`${f}|${k}`)
-      || [...(planned.moved.get(`${f}|${k}`) || [])].some((to) => (here.has(to) && here.get(to).has(k)) || planned.hidden.has(`${to}|${k}`)));
+      || [...(planned.moved.get(`${f}|${k}`) || [])].some((to) => {
+        const [page, there = k] = to.split('|');
+        return (here.has(page) && here.get(page).has(there)) || planned.hidden.has(`${page}|${there}`);
+      }));
     const n = new Set(splitKeys(before[id]).filter((k) => !keys.has(k) && (siblings.some((o) => here.get(o).has(k)) || onPurpose(k)))).size;
     if (n) accounted.set(id, n);
   }

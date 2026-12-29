@@ -307,7 +307,7 @@ async function main() {
         if (lost.length) { action += ` [write reverted: ${lost.join(', ')}]`; writeProblems++; }
       }
     }
-    const tally = r.votes ? r.votes.map((v) => `${v.model}=${v.verdict || 'err'}`).join(' ') : '';
+    const tally = r.votes ? r.votes.map((v) => `${v.model}=${v.verdict || `err${v.error ? `[${v.error}]` : ''}`}`).join(' ') : '';
     results.push({ file: row.file, action, votes: tally || undefined, ...(row.verdictFrom ? { verdictFrom: row.verdictFrom } : {}) });
     console.log(`[settle-live-wp] ${row.file}: ${action}${tally ? ` (${tally})` : ''}${row.verdictFrom ? ` [content-check verdict from duplicate ${row.verdictFrom}]` : ''}`);
   } };

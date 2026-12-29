@@ -138,3 +138,24 @@ test('the executor puts that address on the result', () => {
   assert.ok(before > 0 && before < src.indexOf('switch (action.type) {', before));
   assert.match(src, /results\.push\(\{[^\n]*\{ reviewUrl \}/);
 });
+
+test('BRO-9829: a review with no web address is excused by the plan that hid it on that page, and by nothing else', () => {
+  // The Robber Bridegroom (1976), 2026-12-29: five print notices of the 2016 Off-Broadway run were hidden and none had a url.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plans-'));
+  const print = (showId, n) => ({ showId, outletId: `paper-${n}`, criticName: `Critic ${n}`, url: null });
+  try {
+    for (const n of range(0, 5)) { fs.mkdirSync(path.join(dir, 'old'), { recursive: true }); fs.writeFileSync(path.join(dir, 'old', `${n}.json`), JSON.stringify(print('old', n))); }
+    const through = (acts) => plan(acts.map(([a]) => [a, reviewUrlBefore(dir, a)]));
+    const was = range(0, 5).map((n) => print('old', n));
+    assert.deepEqual(flagged([], was, through(range(0, 5).map((n) => hide('old', n)))), []);
+    assert.deepEqual(flagged([], was), ['old']);
+    // The same critics on another run were not hidden there: losing those is still a loss.
+    const both = [...was, ...range(0, 5).map((n) => print('new', n))];
+    assert.deepEqual(flagged([], both, through(range(0, 5).map((n) => hide('old', n)))), ['new']);
+    // Moved: excused while the new page shows them, under the new page's name.
+    const moves = through(range(0, 5).map((n) => move('old', n, 'new')));
+    assert.deepEqual(flagged(range(0, 5).map((n) => print('new', n)), was, moves), []);
+    assert.deepEqual(flagged([print('new', 9)], was, moves), ['old']);
+    assert.equal(reviewUrlBefore(dir, move('old', 1, 'new')[0]), 'no-address:old|paper-1|critic 1');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

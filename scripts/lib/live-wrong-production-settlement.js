@@ -115,6 +115,14 @@ function failureCount(d) {
   return Number(s.failures) || 0;
 }
 
+// BRO-9988: a row that failed MAX_FAILURES times was never asked again, so fixing the cause did not settle it. One more
+// try a day, on the same cheap vote; between tries it still counts as failing, so the alert stays up while it fails.
+const FAILED_RETRY_HOURS = 20;
+function failedVoteRetryDue(d, now) {
+  const at = Date.parse((d[STAMP] || {}).at || '');
+  return Number.isFinite(at) && now - at >= FAILED_RETRY_HOURS * 3600000;
+}
+
 /**
  * Is this record a row for the settler? A live review (explainExclusion null) whose content check says another
  * production, kept advisory by `promotion` (cvWrongProductionPromotion's answer), with no hand verdict and no live
@@ -146,7 +154,7 @@ function whyNotRow(d, { live, promotion, venueMismatch = false, articleDoubt = f
   }
   if (!String(d.fullText || '').trim()) return 'no-text';
   if (liveSettlement(d, now)) return 'settled';
-  if (failureCount(d) >= MAX_FAILURES) return 'settler-failing';
+  if (failureCount(d) >= MAX_FAILURES && !failedVoteRetryDue(d, now)) return 'settler-failing';
   return null;
 }
 

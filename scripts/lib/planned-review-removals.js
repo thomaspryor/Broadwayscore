@@ -13,7 +13,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { reviewKey } = require('./review-key');
+const { reviewKey, reviewAddress } = require('./review-key');
 
 const DEFAULT_DIR = path.join(__dirname, '..', '..', 'data', 'pending-fixes');
 // A plan edits the review files; the site drops the row at the next rebuild, normally within the hour. So a plan
@@ -54,14 +54,18 @@ function reviewUrlBefore(reviewTextsDir, action) {
     if (!abs.startsWith(root + path.sep)) return undefined;
     if (!fs.existsSync(abs)) abs = require('./review-field-edit').resolveRenamedReviewPath(reviewTextsDir, rel);
     const rec = JSON.parse(fs.readFileSync(abs, 'utf8'));
-    if (action.type === 'review-field-edit' && !takesOff(action)) return rec.url || undefined; // puts one back
-    if (!rec.url || isHidden(rec)) return undefined;
+    // A review with no web address is named by its show, outlet and critic (BRO-9829: five 2016 notices hidden on the 1976
+    // Robber Bridegroom page had none, so nothing could excuse them and the alarm said the page lost its reviews).
+    const show = path.basename(path.dirname(abs));
+    const address = reviewAddress(rec, show);
+    if (action.type === 'review-field-edit' && !takesOff(action)) return address || undefined; // puts one back
+    if (!address || isHidden(rec)) return undefined;
     const twin = fs.readdirSync(path.dirname(abs)).some((name) => {
       const other = path.join(path.dirname(abs), name);
       if (other === abs || !name.endsWith('.json')) return false;
-      try { const o = JSON.parse(fs.readFileSync(other, 'utf8')); return !!o.url && reviewKey(o.url) === reviewKey(rec.url) && !isHidden(o); } catch { return false; }
+      try { const o = JSON.parse(fs.readFileSync(other, 'utf8')); const same = reviewAddress(o, show); return !!same && reviewKey(same) === reviewKey(address) && !isHidden(o); } catch { return false; }
     });
-    return twin ? undefined : rec.url;
+    return twin ? undefined : address;
   } catch { return undefined; } // the action itself reports a missing or broken file
 }
 
@@ -71,6 +75,7 @@ function reviewUrlBefore(reviewTextsDir, action) {
  * @param {string|number|Date} baselineAt when the baseline was written; unreadable = nothing is planned
  * @returns {{hidden: Map<string,Set<string>>, moved: Map<string,Set<string>>}} "show|review key" of each review a
  *   plan hid or deleted there, to the flags that hide it; and the same key to the shows a plan moved it to
+ *   ("show|its key there" when the key is another one there)
  */
 function plannedRemovals(plans, baselineAt) {
   const hidden = new Map();
@@ -90,7 +95,10 @@ function plannedRemovals(plans, baselineAt) {
       const id = `${show}|${reviewKey(r.reviewUrl)}`;
       if (a.type === 'review-file-op' && isMove(a)) {
         const to = showOf(a.destPath);
-        if (to && to !== show) moved.set(id, (moved.get(id) || new Set()).add(to));
+        // An address made of the show's name changes with the page: name the key it has there.
+        const there = String(r.reviewUrl).replace(/^no-address:[^|]*\|/, `no-address:${String(to).toLowerCase()}|`);
+        const entry = there === r.reviewUrl ? to : `${to}|${reviewKey(there)}`;
+        if (to && to !== show) moved.set(id, (moved.get(id) || new Set()).add(entry));
         return;
       }
       const flags = hidden.get(id) || new Set();

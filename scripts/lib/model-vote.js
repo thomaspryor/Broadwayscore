@@ -7,6 +7,10 @@
  * The spend meter is required here too (idempotent), so no caller can build these clients unmetered.
  */
 require('./llm-usage-install'); // LLM spend meter before any client is built (BRO-5043)
+// Room to reason before the JSON. At 300, a second-round reply that weighed the other models' reasons was cut off before
+// its verdict, the same way every time (temperature 0), and the row failed three votes running (BRO-9988). Only tokens
+// actually written are billed.
+const CLAUDE_MAX_TOKENS = 1000;
 const CLAUDE_PRICE = { in: 3e-6, out: 15e-6 }; // Sonnet-class list price, for the spend cap only
 
 /**
@@ -14,7 +18,7 @@ const CLAUDE_PRICE = { in: 3e-6, out: 15e-6 }; // Sonnet-class list price, for t
  * @param {{maxUsd:number, env?:object}} opts
  * @returns {{voters:Array, totalUsd:() => number}}
  */
-function buildVoters({ maxUsd, env = process.env, claudeMaxTokens = 300 } = {}) {
+function buildVoters({ maxUsd, env = process.env, claudeMaxTokens = CLAUDE_MAX_TOKENS } = {}) {
   const spend = { claude: 0 };
   const voters = [];
   const dual = (env.OPENAI_API_KEY || env.GEMINI_API_KEY) ? require('./dual-model-client') : null;
@@ -64,4 +68,4 @@ function whyOf(text) {
   try { const w = JSON.parse(m[0]).why; return typeof w === 'string' ? w.replace(/\s+/g, ' ').trim().slice(0, 200) : ''; } catch { return ''; }
 }
 
-module.exports = { buildVoters, castVote, whyOf, CLAUDE_PRICE };
+module.exports = { buildVoters, castVote, whyOf, CLAUDE_PRICE, CLAUDE_MAX_TOKENS };

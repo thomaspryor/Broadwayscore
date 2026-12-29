@@ -107,6 +107,7 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
   const out = { shows: shows.length, files: 0, unreadable: 0, showsAffected: 0, recentShows: [], scannedShows: [], staleDecisions: [] };
   for (const k of CLASSES) out[k] = [];
   const affected = new Set();
+  const usedDecisions = new Set(); // includes decisions reached through a renamed file
   for (const show of shows) {
     const opened = Date.parse(show.openingDate || '');
     const recent = Number.isFinite(opened) && opened <= now && now - opened <= recentDays * 864e5;
@@ -150,7 +151,9 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
         // exactly like a ledger decision; the ledger keeps the older verdicts sessions recorded by hand.
         const settled = settlement.liveSettlement(d, k, now);
         // BRO-5825: revote-due (a lapsed hand decision or settler stamp) explains a row only if the settler will pick it up.
-        const ledgerDecision = decisions.get(`${k}|${file}`);
+        const ledgerKey = decisions.has(`${k}|${file}`) ? `${k}|${file}` : `${k}|${holes.decidedUnderName(d) || file}`;
+        const ledgerDecision = decisions.get(ledgerKey);
+        if (ledgerDecision) usedDecisions.add(ledgerKey);
         const usable = (dec) => dec && (dec.verdict !== REVOTE_DUE || settlerWillTake(k, v));
         const decision = (usable(ledgerDecision) ? ledgerDecision : null) || (settled ? { verdict: `settled:${settled.verdict}`, reason: settled.reason || 'settled by the automatic settler' } : null)
           || holes.inFlight(k, d, v, now) // BRO-5825: automation still working on it is not a stall
@@ -168,7 +171,7 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
   // Only judge staleness on a full sweep: with --show or a narrower window a decision's row may simply be out of scope.
   if (!only) {
     const live = new Set(CLASSES.flatMap((k) => out[k].map((r) => `${k}|${r.file}`)));
-    for (const [key, d] of decisions) if (!live.has(key)) out.staleDecisions.push({ class: d.class, file: d.file });
+    for (const [key, d] of decisions) if (!live.has(key) && !usedDecisions.has(key)) out.staleDecisions.push({ class: d.class, file: d.file });
   }
   return out;
 }

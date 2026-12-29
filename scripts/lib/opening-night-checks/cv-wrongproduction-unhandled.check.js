@@ -155,6 +155,17 @@ function settledForChecklist(data, show, filePath, opts = {}) {
   return handledReason(data, show, filePath, opts) === 'not-shipped' ? 'not-shipped' : null;
 }
 
+/**
+ * BRO-9988: the vote took this review down within AWAITING_VOTE_GRACE_HOURS and the rebuild's own rules leave it out;
+ * the reviews.json the sweep read is from before the vote. On 2026-12-29 that was 16 of the 17 rows, all flagged by a
+ * vote minutes old. Still shipping after the window means the flag did not work, and it alarms.
+ */
+function voteAwaitsRebuild(data, show, filePath, now = Date.now()) {
+  if (!show || (data.wrongProduction !== true && data.isNonReview !== true)) return false;
+  const s = require('../live-wrong-production-settlement').liveSettlement(data, now);
+  return !!s && voteTookItDown(data, s) && withinGrace(Date.parse(s.at || ''), now) && explainExclusion(data, show, filePath) != null;
+}
+
 function handledReason(data, show, filePath, opts = {}) {
   const cv = data.contentVerification || {};
   const mc = data.wrongProductionManualClear;
@@ -174,6 +185,7 @@ function handledReason(data, show, filePath, opts = {}) {
   // yet the shipped row it matched is its sibling's all the same.
   if (data.wrongProduction === true && show && !opts.exactShipped
       && explainExclusion(data, show, filePath) != null) return 'not-shipped';
+  if (voteAwaitsRebuild(data, show, filePath, opts.now)) return 'awaiting-rebuild';
   // A duplicate copy (same url+outlet+critic as its duplicateOf target, so
   // exactShipped is always true for it) that the rebuild drops: the shipped
   // row is the target's, and the target is judged on its own in this sweep.
@@ -229,6 +241,7 @@ function handledReason(data, show, filePath, opts = {}) {
 // 2026-12-10 to 2026-12-21 was a review the sweep caught 1-12h before that vote (or the rebuild
 // after it) settled it; the vote ruled on each within this window.
 const AWAITING_VOTE_GRACE_HOURS = 36;
+const withinGrace = (at, now) => Number.isFinite(at) && now >= at && now - at <= AWAITING_VOTE_GRACE_HOURS * 3600000;
 
 /**
  * BRO-7894: the pipeline is still settling this review and its verdict is under
@@ -244,12 +257,14 @@ function awaitingSettlement(data, show, now = Date.now()) {
   if (!show) return null;
   const cv = data.contentVerification || {};
   // A stale verdict (text changed since it was checked: the url-swap path that reintroduced
-  // juan-a-ramirez) is never set aside. The age is the VERDICT's (cv.verifiedAt; firstSeenAt
-  // only for a verdict with no stamp), never textFetchedAt, which many scripts rewrite and would
-  // keep resetting the window (ship-check 2026-12-22).
-  if (computeCvIsStale(data)) return null;
+  // juan-a-ramirez) never waits for the rebuild, which ignores it. The vote does take it, and reads the
+  // text stored now, so it may wait for the vote like any other row (BRO-9988: a text refetched 7 hours
+  // after its check alarmed 2.5 hours before the vote took it down). The age is the VERDICT's
+  // (cv.verifiedAt; firstSeenAt only for a verdict with no stamp), never textFetchedAt, which many
+  // scripts rewrite and would keep resetting the window (ship-check 2026-12-22).
+  const stale = computeCvIsStale(data);
   const S = require('../live-wrong-production-settlement');
-  const fresh = (at) => Number.isFinite(at) && now >= at && now - at <= AWAITING_VOTE_GRACE_HOURS * 3600000;
+  const fresh = (at) => withinGrace(at, now);
   const verdictFresh = fresh(Date.parse(cv.verifiedAt || data.firstSeenAt || ''));
   // BRO-9988: a kept review whose recheck date came is back in the same 6-hourly queue. It used to alarm that morning,
   // so every keep was good for one more digest row 45 days later.
@@ -264,7 +279,7 @@ function awaitingSettlement(data, show, now = Date.now()) {
   // The rebuild's own confidence gate (rebuild-all-reviews.js CV pre-pass): it acts only on a
   // high/medium verdict or a low one with strong different-show evidence.
   const rebuildActs = cv.confidence === 'high' || cv.confidence === 'medium' || cvLowButStrong;
-  if (verdictFresh && rebuildActs && promotion && promotion.promote === true) return 'awaiting-rebuild';
+  if (!stale && verdictFresh && rebuildActs && promotion && promotion.promote === true) return 'awaiting-rebuild';
   if (!S.rowInScope(show, data, { now })) return null;
   // live: true — the sweep only reaches here for a row that shipped in reviews.json. Same
   // effective promotion the settler's collectRows hands whyNotRow.
