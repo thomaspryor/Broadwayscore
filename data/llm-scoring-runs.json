@@ -8639,5 +8639,71 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-27T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-29T13:04:10.961Z",
+    "completedAt": "2026-12-29T13:38:11.009Z",
+    "totalReviews": 103534,
+    "processed": 392,
+    "skipped": 102844,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 2428775,
+      "output": 130719,
+      "cacheRead": 1473463,
+      "cacheWrite": 45176,
+      "total": 6069676
+    },
+    "costUsd": 2.3085214,
+    "runId": "52525102042",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-27T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-29T13:40:29.649Z",
+    "completedAt": "2026-12-29T13:44:38.265Z",
+    "totalReviews": 103534,
+    "processed": 197,
+    "skipped": 101878,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 1112181,
+      "output": 64604,
+      "cacheRead": 688265,
+      "cacheWrite": 63981,
+      "total": 2870915
+    },
+    "costUsd": 1.132056725,
+    "runId": "52525102042",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "ilford-boy-off-west-end-2026",
+        "outletId": "revstanstheatreblog",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-27T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-29T13:44:39.750Z",
+    "completedAt": "2026-12-29T13:47:51.371Z",
+    "totalReviews": 114,
+    "processed": 114,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 308337,
+      "output": 26534,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 334871
+    },
+    "costUsd": 0.28841985,
+    "runId": "52525102042",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-27T00:00:00.000Z"
   }
 ]
