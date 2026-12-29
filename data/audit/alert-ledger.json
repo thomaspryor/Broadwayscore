@@ -40823,7 +40823,7 @@
       "resolvedAt": "2026-11-09T18:54:18.217Z"
     },
     "test-yml:data-validation-red:audit-review-contamination": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Data audit failing: Audit review contamination",
       "firstSeen": "2026-11-09T20:22:26.713Z",
@@ -40836,7 +40836,9 @@
       "cardId": null,
       "linearIdentifier": "BRO-9677",
       "notifyCountAtRelease": 4,
-      "sweptTracker": "BRO-7500"
+      "sweptTracker": "BRO-7500",
+      "resolvedAt": "2026-12-29T05:21:08.486Z",
+      "resolveReason": "step passed"
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
@@ -67146,7 +67148,7 @@
       "firstSeen": "2026-12-28T20:35:16.789Z",
       "incidentOpenedAt": "2026-12-28T20:35:16.789Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T05:15:06.368Z",
+      "lastSeen": "2026-12-29T05:21:08.541Z",
       "lastNotifiedAt": "2026-12-28T20:35:16.789Z",
       "lastSurfacedAt": "2026-12-28T20:35:16.789Z",
       "notifyCount": 1,
