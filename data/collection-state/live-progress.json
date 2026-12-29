@@ -1,19 +1,37 @@
 {
-  "updatedAt": "2026-12-29T17:37:09.566Z",
-  "processed": 7,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-29T17:44:36.431Z",
+  "processed": 64,
+  "failed": 26,
+  "successRate": "71.1%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 36,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 6,
+    "scrapingdog": 16,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 3,
+    "archiveToday": 1,
+    "archive": 8
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-29T17:13:54.556Z",
+      "event": "bb-session",
+      "session": "27506cc6",
+      "url": "https://www.nytimes.com/2020/01/17/arts/dance/porgy-and-bess-camille-a-brown.htm"
+    },
+    {
+      "t": "2026-12-29T17:13:55.039Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-29T17:19:26.249Z",
+      "event": "bb-session",
+      "session": "883a7553",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
