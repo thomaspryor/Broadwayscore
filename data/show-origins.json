@@ -16,8 +16,8 @@
       "other",
       "original"
     ],
-    "count": 950,
-    "updatedAt": "2026-12-28T17:14:59.987Z"
+    "count": 951,
+    "updatedAt": "2026-12-29T19:34:10.193Z"
   },
   "shows": {
     "110-in-the-shade-2007": {
@@ -8625,6 +8625,32 @@
       },
       "originalKind": "invented",
       "originalKindNote": "fictional political drama"
+    },
+    "grace-2012": {
+      "title": "Grace",
+      "openingDate": "2012-10-04",
+      "path": [
+        "regional-us"
+      ],
+      "pathNote": "Woolly Mammoth Theatre Company (Washington, DC, 2004) -> Northlight Theatre (Skokie/Chicago area, 2006) -> Pasadena Playhouse (Los Angeles area, 2006); Broadway run was a New York premiere in an updated script.",
+      "source": "original",
+      "sourceTitle": null,
+      "confidence": "high",
+      "evidence": [
+        "https://www.ibdb.com/broadway-production/grace-493112",
+        "https://www.broadwayworld.com/shows/Grace-330383.html"
+      ],
+      "model": "gpt-5.4-mini",
+      "classifiedAt": "2026-12-29",
+      "check": {
+        "path": [
+          "regional-us"
+        ],
+        "source": "original",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "originalKind": "invented",
+      "originalKindNote": "fictional Florida condo drama"
     },
     "grand-horizons-2020": {
       "title": "Grand Horizons",
