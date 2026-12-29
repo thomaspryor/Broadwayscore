@@ -51,45 +51,10 @@
     },
     {
       "type": "reroute",
-      "showId": "tituba-regional-2026",
-      "file": "chicago-sun-times--steven-oxman.json",
-      "targetShowId": "tituba-regional-2026-court-theatre",
-      "note": "One production listed twice: Court Theatre staged Tituba at Rockefeller Chapel. Clears when the two rows are merged (BRO-9345)."
-    },
-    {
-      "type": "reroute",
-      "showId": "tituba-regional-2026",
-      "file": "chicago-sun-times--unknown.json",
-      "targetShowId": "tituba-regional-2026-court-theatre",
-      "note": "One production listed twice: Court Theatre staged Tituba at Rockefeller Chapel. Clears when the two rows are merged (BRO-9345)."
-    },
-    {
-      "type": "reroute",
-      "showId": "tituba-regional-2026",
-      "file": "chicagotribune--emily-mcclanathan.json",
-      "targetShowId": "tituba-regional-2026-court-theatre",
-      "note": "One production listed twice: Court Theatre staged Tituba at Rockefeller Chapel. Clears when the two rows are merged (BRO-9345)."
-    },
-    {
-      "type": "reroute",
-      "showId": "tituba-regional-2026",
-      "file": "chicagotribune--web-behrens.json",
-      "targetShowId": "tituba-regional-2026-court-theatre",
-      "note": "One production listed twice: Court Theatre staged Tituba at Rockefeller Chapel. Clears when the two rows are merged (BRO-9345)."
-    },
-    {
-      "type": "reroute",
       "showId": "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026",
       "file": "jks-theatre-scene--unknown.json",
       "targetShowId": "heated-rivalry-the-unauthorized-musical-parody-off-west-end-2026",
       "note": "False positive: the review is of the Oct 25 2026 performance in New York, both runs were playing and the URL names neither (BRO-9345)."
-    },
-    {
-      "type": "same-url",
-      "showId": "the-crucible-2016",
-      "file": "thestage--dave-fargnoli.json",
-      "targetShowId": "the-crucible-off-west-end-2025",
-      "note": "BRO-9345: text is the 2016 Broadway review (names Ivo van Hove); only the stored URL belongs to the 2025 Globe review, which has its own stub"
     }
   ]
 }
