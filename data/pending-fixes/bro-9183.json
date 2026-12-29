@@ -1,0 +1,153 @@
+{
+  "issueNumber": "bro-9183",
+  "planId": "05c01b67-a0d6-4495-9d93-c878e922b59b",
+  "status": "pending",
+  "createdAt": "2026-12-29T08:46:01.860Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct wrong critic names",
+    "steps": [
+      "BRO-9183: a 2009 review roundup credits The Hollywood Reporter review to Frank Scheck; Rooney reviewed it for Variety",
+      "BRO-9183: the live page is signed Zachary Stewart",
+      "BRO-9183: a WhatsOnStage roundup credits the Evening Standard review to Henry Hitchings",
+      "BRO-9183: Variety ran David Rooney; Isherwood was at the New York Times by then",
+      "BRO-9183: Isherwood never reviewed for USA Today; the real name is not proved, so it is left blank",
+      "BRO-9183: misspelled byline kept the reprint check from seeing it",
+      "BRO-9183: his own site, reprinting his Daily Beast review",
+      "BRO-9183: his own site, reprinting his Daily Beast review",
+      "BRO-9183: site handle was stored as the name",
+      "BRO-9183: the live page is signed Marilyn Stasio",
+      "BRO-9183: the page carries no name and this critic wrote for another paper that season, so the guessed name is removed",
+      "BRO-9183: the page carries no name and this critic wrote for another paper that season, so the guessed name is removed",
+      "BRO-9183: the page carries no name and this critic wrote for another paper that season, so the guessed name is removed",
+      "BRO-9183: the page carries no name and this critic wrote for another paper that season, so the guessed name is removed",
+      "BRO-9183: the page carries no name and this critic wrote for another paper that season, so the guessed name is removed"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-steady-rain-2009/hollywood-reporter--david-rooney.json",
+        "field": "criticName",
+        "oldValue": "David Rooney",
+        "newValue": "Frank Scheck",
+        "description": "BRO-9183: a 2009 review roundup credits The Hollywood Reporter review to Frank Scheck; Rooney reviewed it for Variety"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "maybe-happy-ending-2024/theatermania--adam-feldman.json",
+        "field": "criticName",
+        "oldValue": "Adam Feldman",
+        "newValue": "Zachary Stewart",
+        "description": "BRO-9183: the live page is signed Zachary Stewart"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cripple-of-inishmaan-west-end-2013/standard--sarah-hemming.json",
+        "field": "criticName",
+        "oldValue": "Sarah Hemming",
+        "newValue": "Henry Hitchings",
+        "description": "BRO-9183: a WhatsOnStage roundup credits the Evening Standard review to Henry Hitchings"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "xanadu-2007/variety--charles-isherwood.json",
+        "field": "criticName",
+        "oldValue": "Charles Isherwood",
+        "newValue": "David Rooney",
+        "description": "BRO-9183: Variety ran David Rooney; Isherwood was at the New York Times by then"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "xanadu-2007/usatoday--charles-isherwood.json",
+        "field": "criticName",
+        "oldValue": "Charles Isherwood",
+        "newValue": null,
+        "description": "BRO-9183: Isherwood never reviewed for USA Today; the real name is not proved, so it is left blank"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "on-your-feet-2015/billboard--david-rooney.json",
+        "field": "criticName",
+        "oldValue": "Davod Rooney",
+        "newValue": "David Rooney",
+        "description": "BRO-9183: misspelled byline kept the reprint check from seeing it"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "buena-vista-social-club-off-broadway-2023/timteeman--unknown.json",
+        "field": "criticName",
+        "oldValue": null,
+        "newValue": "Tim Teeman",
+        "description": "BRO-9183: his own site, reprinting his Daily Beast review"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "melissa-etheridge-my-window-2023/timteeman--unknown.json",
+        "field": "criticName",
+        "oldValue": null,
+        "newValue": "Tim Teeman",
+        "description": "BRO-9183: his own site, reprinting his Daily Beast review"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-unauthorized-hallmark-ish-parody-musical-tour-2026/rachelweinbergreviews--rachel-weinberg.json",
+        "field": "criticName",
+        "oldValue": "rachelrweinberg",
+        "newValue": "Rachel Weinberg",
+        "description": "BRO-9183: site handle was stored as the name"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "twelfth-night-2013/variety--nicole-serratore.json",
+        "field": "criticName",
+        "oldValue": "Nicole Serratore",
+        "newValue": "Marilyn Stasio",
+        "description": "BRO-9183: the live page is signed Marilyn Stasio"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "blackbird-2016/theatermania--adam-feldman.json",
+        "field": "criticName",
+        "oldValue": "Adam Feldman",
+        "newValue": null,
+        "description": "BRO-9183: the page carries no name and this critic wrote for another paper that season, so the guessed name is removed"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cat-on-a-hot-tin-roof-2013/theatermania--adam-feldman.json",
+        "field": "criticName",
+        "oldValue": "Adam Feldman",
+        "newValue": null,
+        "description": "BRO-9183: the page carries no name and this critic wrote for another paper that season, so the guessed name is removed"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "absurd-person-singular-2005/theatermania--david-rooney.json",
+        "field": "criticName",
+        "oldValue": "David Rooney",
+        "newValue": null,
+        "description": "BRO-9183: the page carries no name and this critic wrote for another paper that season, so the guessed name is removed"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bloody-bloody-andrew-jackson-2010/theatermania--charles-isherwood.json",
+        "field": "criticName",
+        "oldValue": "Charles Isherwood",
+        "newValue": null,
+        "description": "BRO-9183: the page carries no name and this critic wrote for another paper that season, so the guessed name is removed"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sister-act-2011/theatermania--charles-isherwood.json",
+        "field": "criticName",
+        "oldValue": "Charles Isherwood",
+        "newValue": null,
+        "description": "BRO-9183: the page carries no name and this critic wrote for another paper that season, so the guessed name is removed"
+      }
+    ]
+  }
+}

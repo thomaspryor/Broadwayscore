@@ -19,7 +19,8 @@ const KNOWN_SYNDICATION_PAIRS = {
   'kathleen campion': { primary: 'nytg', secondary: ['front-row-center'] },
   'tulis mccall': { primary: 'nytg', secondary: ['front-row-center'] },
   'stanford friedman': { primary: 'nytg', secondary: ['front-row-center'] },
-  'david rooney': { primary: 'hollywood-reporter', secondary: ['reuters'] },
+  // BRO-9183: Billboard (then THR's sister title) ran his On Your Feet! review.
+  'david rooney': { primary: 'hollywood-reporter', secondary: ['reuters', 'billboard'] },
   'alexandra lipari': { primary: 'newsday', secondary: ['entertainmenthour'] },
   'zachary stewart': { primary: 'theatermania', secondary: ['whatsonstage'] },
   'david gordon': { primary: 'theatermania', secondary: ['whatsonstage'] },
@@ -133,6 +134,12 @@ const PUBLISHING_GROUPS = [
   // BRO-7207: Reuters carried The Hollywood Reporter's theatre reviews ("NEW YORK (Hollywood Reporter) -", Scheck's
   // lombardi-2010). Generalizes the per-critic David Rooney entry to every THR critic.
   ['hollywood-reporter', 'reuters'],
+  // BRO-9183: Piedmont Exedra prints Local News Matters / Bay City News reviews, credited at the foot of the page.
+  ['localnewsmatters', 'piedmontexedra'],
+  // BRO-9183: critics who repost their own published review, most of it word for word, on a second site.
+  ['broadwayworld', 'rachelweinbergreviews'],
+  ['jewishnews', 'jonathan-baz'],
+  ['artsdesk', 'theatrereviewsnorth'],
 ];
 
 // Outlet ids of aggregator portals (review-normalization.js SYNDICATION_PORTAL_HOSTS: yahoo.com, msn.com, aol.com).

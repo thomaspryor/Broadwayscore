@@ -7073,6 +7073,19 @@ function _isTrackingParam(name) {
 }
 
 /**
+ * BRO-9183: The Times serves one article under several addresses (thetimes.co.uk or thetimes.com, /article/<slug> or
+ * /culture/theatre-dance/article/<slug>). Search filed the second form under Sunday Times while Show Score filed the
+ * first under The Times, so one review counted twice. The slug ends in a unique id; key on it alone.
+ * @param {URL} u
+ * @returns {string|null} null when `u` is not a Times article
+ */
+function timesArticleKey(u) {
+  if (!/^(www\.)?thetimes\.(com|co\.uk)$/.test(u.hostname)) return null;
+  const m = /\/article\/([^/]+)\/?$/.exec(u.pathname.toLowerCase());
+  return m ? `https://www.thetimes.com/article/${m[1]}` : null;
+}
+
+/**
  * Canonicalize a URL for duplicate detection. Lowercases the hostname, strips
  * the fragment, removes tracking-only query params, and strips the trailing
  * slash. Preserves non-tracking query params because some outlets (older PHP
@@ -7113,7 +7126,7 @@ function canonicalizeUrlForDedup(url) {
     u.search = sp.toString() ? `?${sp.toString()}` : '';
     let s = u.toString().toLowerCase();
     s = s.replace(/\/$/, '');
-    return s;
+    return timesArticleKey(u) || s;
   } catch {
     // Best-effort fallback for URLs the URL constructor can't parse.
     // Strip tracking params we can identify via regex — better than leaving

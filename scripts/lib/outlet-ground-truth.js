@@ -52,6 +52,27 @@ function eligibleShows(shows, { now = Date.now(), days = 21, onlyShow = null } =
   });
 }
 
+/**
+ * BRO-9817: the other shows a listed review could be about. A title match against one show at a time gave WhatsOnStage's
+ * "Matthew Bourne's Cinderella" review to a pantomime called Cinderella. The audited window is too narrow for this:
+ * a rival that opened 22 days ago still has reviews inside the search window, so take every same-market show that was
+ * running at any point since `after`.
+ * @returns {object[]} always includes `show`
+ */
+function rivalShows(allShows, show, { after, now = Date.now() } = {}) {
+  const market = marketOf(show.category);
+  const from = Date.parse(after || '') || 0;
+  const out = (allShows || []).filter((s) => {
+    if (!s || !s.id || !s.title || s.id === show.id || marketOf(s.category) !== market) return false;
+    const opened = Date.parse(s.openingDate || '');
+    if (!opened || opened > now + DAY_MS) return false;
+    const closed = Date.parse(s.closingDate || '');
+    return closed ? closed >= from : s.status !== 'closed'; // closed with no date on file is no rival
+  });
+  out.push(show);
+  return out;
+}
+
 function wpSearchUrl(api, showTitle, afterIso) {
   const q = String(showTitle || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/[:–—].*$/, '').trim();
   const params = new URLSearchParams({ search: q, per_page: '20', _fields: 'link,date,title,excerpt,slug' });
@@ -64,8 +85,8 @@ function _strip(s) {
     .replace(/&amp;|&#038;/g, '&').replace(/&#\d+;/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-/** Review posts in a WP search response that are about `show`. */
-function reviewPostsForShow(posts, show, source) {
+/** Review posts in a WP search response that are about `show`, judged against `candidates` (see rivalShows). */
+function reviewPostsForShow(posts, show, source, candidates = [show]) {
   if (!Array.isArray(posts)) return [];
   const out = [];
   for (const p of posts) {
@@ -77,7 +98,7 @@ function reviewPostsForShow(posts, show, source) {
     try { slug = new URL(link).pathname; } catch { slug = link; }
     // Excerpts name people and other shows; use them only to corroborate a
     // short title already in the headline or slug, never as the title itself.
-    if (findMatchingShows(headline, slug, [show], excerpt, { publishDate: p.date }).length === 0) continue;
+    if (!findMatchingShows(headline, slug, candidates, excerpt, { publishDate: p.date }).some((m) => m && m.id === show.id)) continue;
     out.push({ url: link, date: p.date ? String(p.date).slice(0, 10) : null, headline });
   }
   return out;
@@ -101,12 +122,14 @@ function parseNytSitemapDay(html) {
   return out;
 }
 
-/** Which of `shows` an NYT review slug is about (single match only). */
-function nytShowsForSlug(slug, shows) {
+/** Which of `shows` an NYT review slug is about (single match only, and only if it beats its `rivalsOf` too). */
+function nytShowsForSlug(slug, shows, rivalsOf = (show) => [show]) {
   const cleaned = String(slug || '').replace(/\.html$/, '').replace(/-review(s)?(-|$)/, ' ');
   const matches = findMatchingShows('', cleaned, shows);
   // An ambiguous slug (two shows) is not a ground truth for either.
-  return matches.length === 1 ? matches : [];
+  if (matches.length !== 1) return [];
+  const [show] = matches;
+  return findMatchingShows('', cleaned, rivalsOf(show)).some((m) => m && m.id === show.id) ? matches : [];
 }
 
 /**
@@ -144,6 +167,7 @@ module.exports = {
   WP_SEARCH_SOURCES,
   marketOf,
   eligibleShows,
+  rivalShows,
   wpSearchUrl,
   reviewPostsForShow,
   parseNytSitemapDay,

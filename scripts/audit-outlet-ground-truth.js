@@ -114,7 +114,7 @@ async function main() {
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) { console.log(USAGE); return; }
   const {
-    WP_SEARCH_SOURCES, marketOf, eligibleShows, wpSearchUrl, reviewPostsForShow,
+    WP_SEARCH_SOURCES, marketOf, eligibleShows, wpSearchUrl, reviewPostsForShow, rivalShows,
     parseNytSitemapDay, nytShowsForSlug, hasReviewFor,
   } = require('./lib/outlet-ground-truth');
 
@@ -164,7 +164,7 @@ async function main() {
       note(src.id, 'queries');
       try {
         const posts = await withSpendShow(show.id, () => fetchJsonList(wpSearchUrl(src.api, show.title, after)));
-        for (const p of reviewPostsForShow(posts, show, src)) {
+        for (const p of reviewPostsForShow(posts, show, src, rivalShows(allShows, show, { after }))) {
           note(src.id, 'listed');
           listed.push({ source: src.id, showId: show.id, outletId: src.outletId, url: p.url, date: p.date });
         }
@@ -178,6 +178,8 @@ async function main() {
 
   // 2. NYT daily sitemaps (last 4 days).
   if (wantSource('nytimes') && byMarket.nyc.length) {
+    // BRO-9817: judge each slug against every NYC show still running, as the WordPress sources do.
+    const nytRivals = (show) => rivalShows(allShows, show, { after: new Date(Date.now() - 4 * 86400000).toISOString() });
     for (let i = 0; i < 4; i++) {
       const d = new Date(Date.now() - i * 86400000);
       const ymd = `${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}`;
@@ -185,7 +187,7 @@ async function main() {
       try {
         const html = await fetchText(`https://www.nytimes.com/sitemap/${ymd}/`);
         for (const row of parseNytSitemapDay(html)) {
-          for (const show of nytShowsForSlug(row.slug, byMarket.nyc)) {
+          for (const show of nytShowsForSlug(row.slug, byMarket.nyc, nytRivals)) {
             note('nytimes', 'listed');
             listed.push({ source: 'nytimes', showId: show.id, outletId: 'nytimes', url: row.url, date: row.date });
           }
