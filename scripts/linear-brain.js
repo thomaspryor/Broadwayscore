@@ -486,6 +486,12 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       if (typeof args.comment === 'string') {
         const CLOSED = ['completed', 'canceled', DUPLICATE_STATE_TYPE];
         const closing = target ? CLOSED.includes(target.type) : CLOSED.includes(issue.state && issue.state.type);
+        // BRO-9605: same refusal as linear-session.js report.
+        const ojp = require('./lib/owner-judgment-park.js');
+        if (!closing && ojp.ownerJudgmentCommentRefused({ comment: args.comment, description: issue.description, comments: require('./lib/linear-dispatch.js').sortedCommentBodies(issue) })) {
+          console.error(`${identifier}: ${ojp.OWNER_JUDGMENT_COMMENT_REFUSAL}`);
+          process.exit(1);
+        }
         const vac = require('./lib/vacuous-verify-comment-guard').checkVacuousComment({
           newBody: args.comment,
           description: issue.description,

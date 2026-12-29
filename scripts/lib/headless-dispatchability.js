@@ -45,7 +45,7 @@
 
 const { findDecisionQuestion } = require('./decision-card-parse.js');
 const { evaluateVerifiability } = require('./verify-gate.js');
-const { OWNER_JUDGMENT_RE } = require('./owner-judgment-marker.js');
+const { OWNER_JUDGMENT_RE, stripQuotedMarker } = require('./owner-judgment-marker.js');
 const { hasNoDispatchMarker } = require('./no-dispatch-marker.js');
 const { hasAutofixFiledMarker, AUTOFIX_FILED_MARKER } = require('./autofix-filed-marker.js');
 const { parseVisualApproval } = require('../../src/lib/owner-decision-link.js');
@@ -406,7 +406,10 @@ function commentClearsOwnerGate(comments, description = '') {
   for (let i = list.length - 1; i >= 0; i--) {
     const body = String(list[i] || '').replace(/\\([\\`*_{}[\]()#+\-.!<>~|:])/g, '$1');
     // A comment that both clears and re-asserts an owner pattern stays gated.
-    if (OWNER_DECISION_RES.some((re) => re.test(body))) return false;
+    const clears = OWNER_CLEAR_COMMENT_RE.test(body) || OWNER_FIRST_LINE_CLEAR_RE.test(body);
+    // BRO-9605: a clearing comment may quote the marker it clears; that is not re-asserting it.
+    const asserted = clears ? stripQuotedMarker(body) : body;
+    if (OWNER_DECISION_RES.some((re) => re.test(asserted))) return false;
     if (OWNER_CLEAR_COMMENT_RE.test(body) || OWNER_FIRST_LINE_CLEAR_RE.test(body)) return !require('./card-not-before.js').answerDeferral(body);
     if (!stillAsking && OWNER_ANSWERED_COMMENT_RE.test(body)) return !require('./card-not-before.js').answerDeferral(body);
   }
@@ -487,7 +490,10 @@ function classifyHeadlessDispatchability(card = {}, opts = {}) {
   }
 
   const comments = Array.isArray(card.comments) ? card.comments : [];
-  let ownerHit = firstMatch(OWNER_DECISION_RES, text);
+  // BRO-9605 opts.ignoreOwnerJudgment: the recheck handed this card to a worker to write its check,
+  // so the marker alone no longer gates; every other owner hold still does.
+  const ownerRes = opts.ignoreOwnerJudgment ? OWNER_DECISION_RES.filter((re) => re !== OWNER_JUDGMENT_RE) : OWNER_DECISION_RES;
+  let ownerHit = firstMatch(ownerRes, text);
   if (ownerHit && comments.length) {
     if (visualAskOpen(notes, comments)) { /* only the owner's tap answers a visual ask */ }
     else if (commentClearsOwnerGate(comments, text)) ownerHit = null;
@@ -504,7 +510,7 @@ function classifyHeadlessDispatchability(card = {}, opts = {}) {
   // Only the DECISION NEEDED hit is cleared: an open visual ask or another owner-hold line still blocks.
   if (ownerHit && /DECISION NEEDED/i.test(ownerHit) && !visualAskOpen(notes, comments)
     && require('./owner-escalation-gate.js').gateText(notes, { log: () => {} }).refuse) {
-    ownerHit = firstMatch(OWNER_DECISION_RES.filter((re) => !re.test('DECISION NEEDED')), text);
+    ownerHit = firstMatch(ownerRes.filter((re) => !re.test('DECISION NEEDED')), text);
   }
   if (ownerHit) {
     blockers.push({

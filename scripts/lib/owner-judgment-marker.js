@@ -57,4 +57,11 @@ function hasOwnerJudgmentMarker(text) {
   return OWNER_JUDGMENT_RE.test(String(text || ''));
 }
 
-module.exports = { OWNER_JUDGMENT_RE, hasOwnerJudgmentMarker };
+// BRO-9605: a marker in backticks or double quotes on one line is a mention, not a declaration
+// (BRO-10014: the comment clearing the card quoted it and so re-gated it).
+const QUOTED_MARKER_RE = /(?:`[^`\n]*VERIFY[^`\n]*owner-judgment[^`\n]*`|["\u201c][^"\u201c\u201d\n]*VERIFY[^"\u201c\u201d\n]*owner-judgment[^"\u201c\u201d\n]*["\u201d])/gi;
+function stripQuotedMarker(text) {
+  return String(text || '').replace(QUOTED_MARKER_RE, ' ');
+}
+
+module.exports = { OWNER_JUDGMENT_RE, hasOwnerJudgmentMarker, stripQuotedMarker };

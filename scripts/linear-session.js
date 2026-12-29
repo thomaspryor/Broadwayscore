@@ -435,6 +435,14 @@ async function cmdReport(args, deps = {}) {
     }
     if (vac.reason) console.error(`\n⚠️  vacuous-verify (advisory) — ${issue.identifier}:\n${vac.reason}\n`);
   }
+  // BRO-9605: an owner-judgment marker that asks nothing and names no date strands the card.
+  if (!deps.skipOwnerQuestionGuard && args.status !== 'done') {
+    const ojp = require('./lib/owner-judgment-park.js');
+    if (ojp.ownerJudgmentCommentRefused({ comment: body, description: issue.description, comments: sortedCommentBodies(issue) })) {
+      console.error(`\n❌ ${issue.identifier}: ${ojp.OWNER_JUDGMENT_COMMENT_REFUSAL}\n`);
+      process.exit(9);
+    }
+  }
   // BRO-9728: a new fix on a root-cause card must say it covers every past case, not only the newest.
   if (!deps.skipOwnerQuestionGuard) {
     const cc = require('./lib/root-cause-cases-covered.js');

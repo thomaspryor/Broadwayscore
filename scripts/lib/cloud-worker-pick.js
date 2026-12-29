@@ -344,6 +344,26 @@ function ownerJudgmentMarked(issue) {
   return !!evaluateVerifiability(issue.description || '', sortedCommentBodies(issue)).ownerJudgment;
 }
 
+/**
+ * PURE (BRO-9605). True when the nightly recheck or parked-work check handed this card to a worker
+ * after its newest owner-judgment marker, and nothing holds it. The hand-off asks the worker to write
+ * a real VERIFY or close it, but the picker refused every such card, so none was ever taken.
+ */
+function releasedToWorker(issue) {
+  const { sortedCommentBodies } = require('./linear-dispatch.js');
+  const { hasOwnerJudgmentMarker, stripQuotedMarker } = require('./owner-judgment-marker.js');
+  const { RECHECK_HANDOFF_MARKER } = require('./recheck-stamp.js');
+  if (require('./recheck-past-date.js').isHeldForHandoff(issue.description)) return false;
+  const bodies = sortedCommentBodies(issue).map((b) => String(b || ''));
+  let handoff = -1;
+  let marker = -1;
+  bodies.forEach((b, i) => {
+    if (b.trimStart().startsWith(RECHECK_HANDOFF_MARKER)) handoff = i;
+    else if (hasOwnerJudgmentMarker(stripQuotedMarker(b))) marker = i;
+  });
+  return handoff > marker;
+}
+
 const DISPATCH_PROBE_TITLE_RE = /^\W*CANARY:/i;
 
 /** Why a headless worker can't finish this card (no safe VERIFY, or a headless blocker), or null. */
@@ -367,12 +387,15 @@ function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRech
   // BRO-5370: a "VERIFY: owner-judgment" card is armed for a person, not a
   // worker. Counting it as no-safe-verify hid the 35 cards the arming pass
   // can still fix behind 76 that only a person can close.
-  if (!cmd) return ownerJudgmentMarked(issue) ? 'owner-judgment' : 'no-safe-verify';
-  if (CLOUD_UNRUNNABLE_VERIFY_RE.test(String(cmd).trim())) {
+  // BRO-9605: the Claude lane takes a handed-off Todo card to write its check. Codex, parked cards
+  // and resumes (no appRepo) keep refusing it.
+  const released = !cmd && appRepo && !!issue.state && issue.state.type === 'unstarted' && ownerJudgmentMarked(issue) && releasedToWorker(issue);
+  if (!cmd && !released) return ownerJudgmentMarked(issue) ? 'owner-judgment' : 'no-safe-verify';
+  if (cmd && CLOUD_UNRUNNABLE_VERIFY_RE.test(String(cmd).trim())) {
     return 'verify-not-cloud-runnable';
   }
   const { sortedCommentBodies } = require('./linear-dispatch.js');
-  const { blockers } = hd.classifyHeadlessDispatchability({ subject: issue.title, notes: issue.description || '', comments: sortedCommentBodies(issue) }, { verifyCmd: cmd, ignoreDueRecheckStamps, nowMs });
+  const { blockers } = hd.classifyHeadlessDispatchability({ subject: issue.title, notes: issue.description || '', comments: sortedCommentBodies(issue) }, { verifyCmd: cmd, ignoreDueRecheckStamps, nowMs, requireVerifyCmd: !released, ignoreOwnerJudgment: released });
   const blocking = blockers.filter((b) => !(allowParkedSentinel && b.code === hd.BLOCKERS.PARKED_SENTINEL));
   return blocking.length ? `blocker-${blocking[0].code}` : null;
 }
@@ -998,7 +1021,7 @@ function findResumeCard(issues, landRefs, opts) {
   return findResumeCandidates(issues, landRefs, opts)[0] || null;
 }
 
-module.exports = {
+module.exports = { releasedToWorker,
   leaveCodexCards,
   isMachineComment, RECLAIM_TO_BACKLOG_RE, laneUnworkableReason, LANE_UNWORKABLE_MAX_MS,
   IDLE_MS, STRANDED_MS, RESUME_WINDOW_MS, MAX_LAND_RUNS, RECENT_PAUSE_MS, RECENT_PAUSE_URGENT_MS, MAX_PAUSES, AWAITING_OWNER_MAX_MS, isPausedBacklog,

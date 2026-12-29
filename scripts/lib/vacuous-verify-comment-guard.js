@@ -35,7 +35,7 @@
 
 const GUIDANCE = 'Name a check that fails until the work holds: a test or audit that goes red on the problem, '
   + 'check-health-row-absent.js for a health row, check-workflow-run-status.js for a workflow. '
-  + 'If only the owner can judge the outcome (a real email, real traffic), write "VERIFY: owner-judgment" instead. '
+  + 'If only the owner can judge the outcome (a real email, real traffic), write "VERIFY: owner-judgment" with a "DECISION NEEDED:" question or a "RECHECK-AFTER:" date instead. '
   + 'If the work is done, report --status=done.';
 
 const COMMENT_READ_CAP = 250;

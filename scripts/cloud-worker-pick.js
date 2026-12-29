@@ -418,6 +418,8 @@ function pickJson(chosen, nowMs, verifyCommand, isStartNow, modelOf) {
     model,
     modelReason,
     verify: verifyCommand(pick),
+    // BRO-9605: a handed-off card with no runnable check; writing one is the first job.
+    ...(!verifyCommand(pick) && { noVerify: 'This card has no runnable check. First write a real "VERIFY: <command>" line that fails until the work holds (or close it with evidence, or add a DECISION NEEDED question). Do not leave "VERIFY: owner-judgment" alone.' }),
     // START-NOW is not applied to the P2/P3 tiers (the lib's skipReason), so never report it there.
     startNow: tier === require('./lib/cloud-worker-pick.js').TIER_P0P1 && isStartNow(pick, nowMs),
     ...(uiHold && { uiHold }),

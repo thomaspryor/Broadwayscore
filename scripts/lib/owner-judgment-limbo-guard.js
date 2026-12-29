@@ -21,7 +21,26 @@ function inScope(issue) {
     && ['backlog', 'unstarted'].includes(issue.state && issue.state.type);
 }
 
-function ownerJudgmentLimboCards(issues) {
+// BRO-9605: a card someone is already due to look at is not limbo.
+const RECHECK_GRACE_MS = 48 * 3600000; // same window as the picker's RECHECK_DUE_GRACE_MS
+function hasRoute(issue, nowMs) {
+  const bodies = sortedCommentBodies(issue);
+  // A Paused/Backlog card with a RECHECK-AFTER date: the nightly recheck closes it or hands it to a worker.
+  const { HANDOFF_STATE_NAMES } = require('./recheck-handoff.js');
+  if (HANDOFF_STATE_NAMES.includes(issue.state && issue.state.name)
+    && !require('./recheck-past-date.js').isHeldForHandoff(issue.description)) {
+    const stamp = require('./recheck-stamp.js').parseRecheckAfterFromCard({ notes: issue.description, comments: bodies });
+    if (stamp != null && stamp + RECHECK_GRACE_MS > nowMs) return true;
+  }
+  // Already handed to a worker, and the picker will really take it.
+  const pick = require('./cloud-worker-pick.js');
+  return !!(issue.state && issue.state.type === 'unstarted') && Number(issue.priority) >= 1
+    && pick.releasedToWorker(issue)
+    && !pick.headlessUnfitReason(issue, { appRepo: true, nowMs })
+    && !pick.historySkipReason(issue, (issue.comments && issue.comments.nodes) || [], nowMs);
+}
+
+function ownerJudgmentLimboCards(issues, nowMs = Date.now()) {
   const pending = (issues || []).filter(inScope);
   // Share the emailer's definition: a real question in the description or the
   // awaiting-owner label. A question in a comment alone is not emailed today.
@@ -33,6 +52,7 @@ function ownerJudgmentLimboCards(issues) {
     // BRO-9544: an OWNER-CLEARED / answered comment settles the card (the owner answered; nothing is waiting on
     // an email). The board and the emailer already honour it; the limbo count did not and kept BRO-7691 listed.
     if (require('./headless-dispatchability.js').commentClearsOwnerGate(sortedCommentBodies(issue), issue.description)) return [];
+    if (hasRoute(issue, nowMs)) return [];
     return [{
       id: issue.identifier, name: redactEmails(issue.title || ''),
       priority: issue.priority, url: issue.url || null, source: gate.source,
