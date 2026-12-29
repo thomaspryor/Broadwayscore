@@ -1,104 +1,134 @@
 {
-  "updatedAt": "2026-12-29T14:12:46.287Z",
-  "processed": 40,
-  "failed": 27,
-  "successRate": "59.7%",
+  "updatedAt": "2026-12-29T14:22:36.475Z",
+  "processed": 300,
+  "failed": 180,
+  "successRate": "62.5%",
   "tierBreakdown": {
-    "playwright": 30,
-    "amp": 1,
-    "browserbase": 13,
-    "directCookies": 0,
-    "scrapingdog": 1,
+    "playwright": 205,
+    "amp": 5,
+    "browserbase": 36,
+    "directCookies": 7,
+    "scrapingdog": 20,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 11,
-    "archive": 3
+    "brightdata": 36,
+    "archiveToday": 37,
+    "archive": 14
   },
-  "browserbaseSessions": 9,
+  "browserbaseSessions": 13,
   "recentActivity": [
     {
-      "t": "2026-12-29T13:52:41.130Z",
+      "t": "2026-12-29T11:49:38.303Z",
       "event": "bb-session",
-      "session": "397fd818",
-      "url": "https://www.washingtonpost.com/entertainment/theater_dance/2023/01/23/ride-cyclo"
+      "session": "521dcdfd",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/paradise-square-04-25-22"
     },
     {
-      "t": "2026-12-29T13:52:41.565Z",
+      "t": "2026-12-29T11:49:39.164Z",
       "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
+      "domain": "newyorker.com"
     },
     {
-      "t": "2026-12-29T13:54:28.981Z",
+      "t": "2026-12-29T13:03:56.133Z",
       "event": "bb-session",
-      "session": "30e9cc8b",
-      "url": "https://www.washingtonpost.com/entertainment/theater_dance/once-upon-a-one-more-"
+      "session": "3b901709",
+      "url": "https://newyork.timeout.com/articles/theater/83480/a-behanding-in-spokane-at-ger"
     },
     {
-      "t": "2026-12-29T13:54:29.413Z",
+      "t": "2026-12-29T13:04:04.400Z",
+      "event": "bb-session",
+      "session": "20402713",
+      "url": "https://newyork.timeout.com/articles/theater/83480/a-behanding-in-spokane-at-ger"
+    },
+    {
+      "t": "2026-12-29T13:24:47.018Z",
+      "event": "bb-session",
+      "session": "05593dc5",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-29T13:30:08.862Z",
+      "event": "bb-session",
+      "session": "d5a39e5a",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-29T13:57:54.764Z",
+      "event": "bb-session",
+      "session": "f1ebd95e",
+      "url": "https://www.bloomberg.com/news/articles/2026-04-15/-the-lost-boys-creators-give-"
+    },
+    {
+      "t": "2026-12-29T13:57:55.481Z",
       "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
+      "domain": "bloomberg.com"
     },
     {
-      "t": "2026-12-29T13:59:24.758Z",
+      "t": "2026-12-29T14:07:28.622Z",
       "event": "bb-session",
-      "session": "fc8f1596",
-      "url": "https://deadline.com/2024/06/kristen-bell-christian-campbell-reefer-madness-the-"
+      "session": "87508a73",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
     },
     {
-      "t": "2026-12-29T14:01:16.131Z",
+      "t": "2026-12-29T14:07:29.409Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-29T14:09:22.967Z",
       "event": "bb-session",
-      "session": "3744f874",
-      "url": "https://www.nytimes.com/2023/07/28/theater/summer-stock-review.html"
+      "session": "92d2f50d",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
     },
     {
-      "t": "2026-12-29T14:01:16.575Z",
+      "t": "2026-12-29T14:10:50.568Z",
+      "event": "bb-session",
+      "session": "0f539c88",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-29T14:11:10.328Z",
+      "event": "bb-session",
+      "session": "2c2e8cb4",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-29T14:12:54.930Z",
+      "event": "bb-session",
+      "session": "fa05ec7d",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-29T14:17:56.634Z",
+      "event": "bb-session",
+      "session": "3aa32438",
+      "url": "https://www.nytimes.com/2015/08/30/theater/exploring-hamilton-and-hip-hop-steepe"
+    },
+    {
+      "t": "2026-12-29T14:17:57.517Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-29T14:03:56.123Z",
+      "t": "2026-12-29T14:18:49.396Z",
       "event": "bb-session",
-      "session": "7abeedf1",
-      "url": "https://www.rollingstone.com/tv-movies/tv-movie-reviews/evita-107264/"
+      "session": "2d17dbdc",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
     },
     {
-      "t": "2026-12-29T14:06:25.441Z",
-      "event": "bb-session",
-      "session": "93d1c2a8",
-      "url": "https://www.nytimes.com/2022/04/07/theater/the-wanderer-dion-musical-review.html"
-    },
-    {
-      "t": "2026-12-29T14:06:25.881Z",
+      "t": "2026-12-29T14:18:50.138Z",
       "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "domain": "northjersey.com"
     },
     {
-      "t": "2026-12-29T14:08:55.071Z",
+      "t": "2026-12-29T14:19:06.992Z",
       "event": "bb-session",
-      "session": "55a84243",
-      "url": "https://deadline.com/2019/09/steven-pasquale-sondheim-assassins-off-broadway-rev"
+      "session": "764ef879",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
     },
     {
-      "t": "2026-12-29T14:11:57.752Z",
-      "event": "bb-session",
-      "session": "05062a2e",
-      "url": "https://www.wsj.com/articles/lin-manuel-miranda-brings-star-power-to-the-hamilto"
-    },
-    {
-      "t": "2026-12-29T14:11:58.221Z",
+      "t": "2026-12-29T14:19:07.756Z",
       "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-29T14:12:31.779Z",
-      "event": "bb-session",
-      "session": "a141cc7c",
-      "url": "https://www.wsj.com/arts-culture/film/the-hunchback-of-notre-dame-lon-chaney-cha"
-    },
-    {
-      "t": "2026-12-29T14:12:32.235Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
+      "domain": "northjersey.com"
     }
   ]
 }
