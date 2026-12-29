@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10254-d",
   "planId": "867cd61f-f107-4588-8302-f1aa6f98e89c",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-29T17:12:06.243Z",
   "submitter": {
     "name": null,
@@ -30,5 +30,20 @@
         "reason": "BRO-10254: the New Wimbledon Theatre week (24 to 28 February 2026) is a stop of the 2025-26 UK tour, held as dear-england-uk-tour-regional-2025; its two live reviews move there first"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T17:26:35.745Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted dear-england-new-wimbledon-theatre-off-west-end-2026/independent--jessie-thompson.json",
+      "removed": "dear-england-new-wimbledon-theatre-off-west-end-2026/independent--jessie-thompson.json"
+    },
+    {
+      "action": "retire-show",
+      "ok": false,
+      "reason": "retire-show dear-england-new-wimbledon-theatre-off-west-end-2026: dear-england-new-wimbledon-theatre-off-west-end-2026 has 2 review(s): move them before retiring"
+    }
+  ],
+  "executedIn": "ci"
 }
