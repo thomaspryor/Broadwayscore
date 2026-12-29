@@ -35,3 +35,21 @@ test('gather-reviews files excerpts through the helper', () => {
   assert.match(src, /\.\.\.excerptFieldsFor\(reviewData, cleanText\)/);
   assert.doesNotMatch(src, /source !== 'serp-discovery' \? reviewData\.excerpt/);
 });
+
+// Widening the readers must not let a page's own metadata act as a listing.
+test('a page standfirst is not an aggregator excerpt', () => {
+  const { getAggregatorExcerpts } = require('../../scripts/lib/excerpt-fields');
+  assert.deepEqual(getAggregatorExcerpts({ metaExcerpt: 'standfirst', theStageExcerpt: 'quote' }), ['quote']);
+  const { getBestText } = require('../../scripts/lib/cross-outlet-group');
+  assert.equal(getBestText({ metaExcerpt: 'standfirst' }).source, 'none');
+  assert.equal(getBestText({ westEndTheatreExcerpt: 'quote' }).source, 'excerpts');
+});
+
+test('readers see West End quotes: homepage heal and classifier sample', () => {
+  const { isStaleGenericHomepageWrongShow } = require('../../scripts/lib/review-guards');
+  const src = fs.readFileSync(new URL('../../scripts/lib/review-guards.js', import.meta.url), 'utf8');
+  assert.match(src, /getAggregatorExcerpts\(data\)\n\s+\.find\(/);
+  assert.equal(typeof isStaleGenericHomepageWrongShow, 'function');
+  const prompts = fs.readFileSync(new URL('../../scripts/lib/classifier-prompts.js', import.meta.url), 'utf8');
+  assert.match(prompts, /getLongestExcerpt\(reviewData\)/);
+});
