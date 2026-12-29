@@ -45,7 +45,7 @@
 
 const { findDecisionQuestion } = require('./decision-card-parse.js');
 const { evaluateVerifiability } = require('./verify-gate.js');
-const { OWNER_JUDGMENT_RE, stripQuotedMarker } = require('./owner-judgment-marker.js');
+const { OWNER_JUDGMENT_RE } = require('./owner-judgment-marker.js');
 const { hasNoDispatchMarker } = require('./no-dispatch-marker.js');
 const { hasAutofixFiledMarker, AUTOFIX_FILED_MARKER } = require('./autofix-filed-marker.js');
 const { parseVisualApproval } = require('../../src/lib/owner-decision-link.js');
@@ -406,10 +406,7 @@ function commentClearsOwnerGate(comments, description = '') {
   for (let i = list.length - 1; i >= 0; i--) {
     const body = String(list[i] || '').replace(/\\([\\`*_{}[\]()#+\-.!<>~|:])/g, '$1');
     // A comment that both clears and re-asserts an owner pattern stays gated.
-    const clears = OWNER_CLEAR_COMMENT_RE.test(body) || OWNER_FIRST_LINE_CLEAR_RE.test(body);
-    // BRO-9605: a clearing comment may quote the marker it clears; that is not re-asserting it.
-    const asserted = clears ? stripQuotedMarker(body) : body;
-    if (OWNER_DECISION_RES.some((re) => re.test(asserted))) return false;
+    if (OWNER_DECISION_RES.some((re) => re.test(body))) return false;
     if (OWNER_CLEAR_COMMENT_RE.test(body) || OWNER_FIRST_LINE_CLEAR_RE.test(body)) return !require('./card-not-before.js').answerDeferral(body);
     if (!stillAsking && OWNER_ANSWERED_COMMENT_RE.test(body)) return !require('./card-not-before.js').answerDeferral(body);
   }

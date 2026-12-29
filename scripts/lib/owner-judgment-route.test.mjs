@@ -5,8 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { ownerJudgmentLimboCards } = require('./owner-judgment-limbo-guard.js');
-const { headlessUnfitReason, releasedToWorker } = require('./cloud-worker-pick.js');
-const { commentClearsOwnerGate } = require('./headless-dispatchability.js');
+const { headlessUnfitReason, releasedToWorker, leaveCodexCards } = require('./cloud-worker-pick.js');
 const park = require('./owner-judgment-park.js');
 
 const NOW = Date.parse('2026-12-27T12:00:00Z');
@@ -30,12 +29,6 @@ test('Paused with a pending RECHECK-AFTER is the nightly recheck\'s, until the d
   assert.equal(ownerJudgmentLimboCards([c], Date.parse('2027-01-09')).length, 1);
 });
 
-test('a clearing comment that quotes the marker still clears it (BRO-10014)', () => {
-  assert.equal(commentClearsOwnerGate([MARK, CLEARED], ''), true);
-  assert.equal(commentClearsOwnerGate([MARK, 'OWNER-CLEARED: no.\nVERIFY: owner-judgment'], ''), false);
-  assert.equal(ownerJudgmentLimboCards([card({ comments: [MARK, CLEARED] })], NOW).length, 0);
-});
-
 test('a handed-off Todo card is taken by the Claude lane only', () => {
   for (const c of [card({ comments: [MARK, HANDOFF] }), card({ description: 'VERIFY: owner-judgment', comments: [HANDOFF] })]) {
     assert.equal(releasedToWorker(c), true);
@@ -53,7 +46,8 @@ test('a hand-off does not release a re-marked, parked, backlog or question-carry
 });
 
 test('a marker comment with no question, date or check is refused at write time', () => {
-  const refused = (comment, extra) => park.ownerJudgmentCommentRefused({ comment, ...extra });
+  const refused = (comment, extra) => park.ownerJudgmentCommentRefused({ comment, nowMs: NOW, env: {}, ...extra });
+  assert.equal(refused(MARK, { description: 'RECHECK-AFTER: 2026-01-01' }), true);
   assert.equal(refused(MARK), true);
   assert.equal(refused(`Waiting.\nRECHECK-AFTER: 2027-01-02\n${MARK}`), false);
   assert.equal(refused(MARK, { comments: ['RECHECK-AFTER: 2027-01-02'] }), false);
@@ -72,4 +66,21 @@ test('a handed-off card in a pause cooldown still has a route; a repeatedly paus
   const pause = '**Session report (paused)**\nMac was offline.';
   assert.equal(ownerJudgmentLimboCards([card({ comments: [MARK, HANDOFF, pause] })], NOW).length, 0);
   assert.equal(ownerJudgmentLimboCards([card({ comments: [MARK, HANDOFF, pause, pause, pause, pause] })], NOW).length, 1);
+});
+
+test('the BRO-10014 sequence: a clearing comment quoting the marker does not undo the hand-off', () => {
+  const c = card({ comments: [MARK, CLEARED, HANDOFF] });
+  assert.equal(releasedToWorker(c), true);
+  assert.equal(ownerJudgmentLimboCards([c], NOW).length, 0);
+  assert.equal(releasedToWorker(card({ comments: [MARK, HANDOFF, 'DECISION NEEDED: which one?'] })), false);
+});
+
+test('a due stamp in the description does not make a handed-off card look stranded', () => {
+  const c = card({ description: 'RECHECK-AFTER: 2026-12-01', comments: [MARK, HANDOFF] });
+  assert.equal(ownerJudgmentLimboCards([c], NOW).length, 0);
+});
+
+test('a handed-off card is never left for Codex, which refuses it', () => {
+  const issue = card({ comments: [MARK, HANDOFF] });
+  assert.deepEqual(leaveCodexCards([{ issue, tier: 'p3' }], { nowMs: NOW }).left, []);
 });

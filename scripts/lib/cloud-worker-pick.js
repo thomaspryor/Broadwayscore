@@ -351,7 +351,7 @@ function ownerJudgmentMarked(issue) {
  */
 function releasedToWorker(issue) {
   const { sortedCommentBodies } = require('./linear-dispatch.js');
-  const { hasOwnerJudgmentMarker, stripQuotedMarker } = require('./owner-judgment-marker.js');
+  const { OWNER_JUDGMENT_LINE_RE } = require('./owner-judgment-marker.js');
   const { RECHECK_HANDOFF_MARKER } = require('./recheck-stamp.js');
   if (require('./recheck-past-date.js').isHeldForHandoff(issue.description)) return false;
   const bodies = sortedCommentBodies(issue).map((b) => String(b || ''));
@@ -359,9 +359,16 @@ function releasedToWorker(issue) {
   let marker = -1;
   bodies.forEach((b, i) => {
     if (b.trimStart().startsWith(RECHECK_HANDOFF_MARKER)) handoff = i;
-    else if (hasOwnerJudgmentMarker(stripQuotedMarker(b))) marker = i;
+    else if (OWNER_JUDGMENT_LINE_RE.test(b)) marker = i;
   });
-  return handoff > marker;
+  // A question or owner wait written after the hand-off takes the card back.
+  return handoff >= 0 && handoff > marker
+    && !bodies.slice(handoff + 1).some((b) => /^[ \t*_>-]*(?:DECISION NEEDED|awaiting (?:the )?owner)/im.test(b));
+}
+
+/** PURE (BRO-9605). A handed-off Todo card with a marker: the Claude lane's alone (Codex never takes it). */
+function isReleasedTodo(issue) {
+  return !!(issue && issue.state && issue.state.type === 'unstarted') && ownerJudgmentMarked(issue) && releasedToWorker(issue);
 }
 
 const DISPATCH_PROBE_TITLE_RE = /^\W*CANARY:/i;
@@ -389,7 +396,7 @@ function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRech
   // can still fix behind 76 that only a person can close.
   // BRO-9605: the Claude lane takes a handed-off Todo card to write its check. Codex, parked cards
   // and resumes (no appRepo) keep refusing it.
-  const released = !cmd && appRepo && !!issue.state && issue.state.type === 'unstarted' && ownerJudgmentMarked(issue) && releasedToWorker(issue);
+  const released = !cmd && appRepo && isReleasedTodo(issue);
   if (!cmd && !released) return ownerJudgmentMarked(issue) ? 'owner-judgment' : 'no-safe-verify';
   if (cmd && CLOUD_UNRUNNABLE_VERIFY_RE.test(String(cmd).trim())) {
     return 'verify-not-cloud-runnable';
@@ -508,7 +515,7 @@ function leaveCodexCards(queue, { nowMs, verifyOf = () => '', cap = 9 } = {}) {
   const fit = queue.filter((q) => !q.resume
     && q.issue.comments && Array.isArray(q.issue.comments.nodes)
     && !historySkipReason(q.issue, q.issue.comments.nodes, nowMs)
-    && leaveToCodex(q.issue, { nowMs, verify: verifyOf(q.issue), startNow: isStartNow(q.issue, nowMs), ladder }))
+    && !isReleasedTodo(q.issue) && leaveToCodex(q.issue, { nowMs, verify: verifyOf(q.issue), startNow: isStartNow(q.issue, nowMs), ladder }))
     .map((q) => ({ q, score: codexCardFit({ title: q.issue.title, description: q.issue.description, verify: verifyOf(q.issue), comments: q.issue.comments.nodes, nowMs, ladder, dataRouteLocked: false }).score }))
     .sort((a, b) => tierRank.get(a.q.tier) - tierRank.get(b.q.tier) || b.score - a.score);
   const leave = new Set(fit.slice(0, Math.max(0, cap)).map((x) => x.q));
