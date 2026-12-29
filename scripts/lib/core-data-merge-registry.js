@@ -264,6 +264,20 @@ const CORE_DATA_MERGE_REGISTRY = [
     apiFallbackMerge: true,
   },
   {
+    // Both Show Score workflows can run per show and write this shared map.
+    // A clean rebase can discard another run's adjacent addition.
+    file: 'show-score-urls.json',
+    surface: 'public-repo',
+    status: 'active',
+    merge: mergeExpressCompleted,
+    format: 'json',
+    newline: true,
+    alwaysReconcile: true,
+    optInReconcile: false,
+    localReconcile: { mode: 'additions-only', under: 'shows' },
+    apiFallbackMerge: true,
+  },
+  {
     file: 'audit/opening-night-express-completed.json',
     surface: 'public-repo',
     status: 'active',
