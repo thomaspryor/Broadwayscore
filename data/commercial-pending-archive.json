@@ -9169,7 +9169,60 @@
       "archivedAt": "2026-12-27T13:53:29.261Z",
       "archivedReason": "record-already-designated",
       "archivedDetail": "the record carries a human-reviewed designation and this research row adds no figure the record lacks; the reviewed record stands"
+    },
+    "unverified:private-lives": {
+      "capitalization": 1750000,
+      "capitalizationSource": "Form D: Notice of Sale of Securities Pursuant to Regulation D, Section 4(6), and/or Uniform Limited Offering Exemption - The Private Lives Company, LLC: \"Total $1,750,000\" https://www.sec.gov/Archives/edgar/vprr/0202/02025842.pdf",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Announced Broadway revival with no performance dates or venue disclosed. No verified financial data or current-production SEC filing was found in the specified sources.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "trade",
+          "url": "https://www.broadwaynews.com/noel-coward-comedy-private-lives-will-come-to-broadway-for-the-2026-27-season-2/",
+          "date": "2025-03-24"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.jrabroadway.com/productions",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/vprr/0202/02025842.pdf",
+          "date": "2002-04-01"
+        }
+      ],
+      "secondResearcher": {
+        "model": "gemini-3.8-flash",
+        "filled": [
+          "capitalization"
+        ]
+      },
+      "title": "Private Lives",
+      "slug": "private-lives",
+      "openingDate": null,
+      "status": "announced",
+      "researchedAt": "2026-12-29T15:21:58.387Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual",
+      "pendingKey": "private-lives",
+      "archivedAt": "2026-12-29T17:23:03.475Z",
+      "archivedReason": "unverified-figure",
+      "archivedDetail": "no trusted cited page states the capitalization figure"
     }
   },
-  "lastUpdated": "2026-12-28T17:22:13.019Z"
+  "lastUpdated": "2026-12-29T17:23:03.475Z"
 }
