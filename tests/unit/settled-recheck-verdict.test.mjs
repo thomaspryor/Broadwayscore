@@ -15,6 +15,7 @@ cv.verifyContent = async () => {
   return { isValid: false, confidence: 'high', articleType: 'preview', articleTypeConfidence: 'high', wrongArticle: true, issues: ['Preview'], reasoning: 'Says who is in it.', verifiedBy: 'llm:claude-haiku' };
 };
 const { settledRecheckVerdict } = require('../../scripts/lib/settled-recheck-verdict.js');
+const { computeCvIsStale, isNonReviewDemotedByFreshCV } = require('../../scripts/lib/review-guards.js');
 const { verifyFetchedContent, updateReviewJson } = require('../../scripts/collect-review-texts.js');
 
 const BODY = Array.from({ length: 24 }, (_, i) => `In scene ${i + 1} Jane Roe finds a dry laugh in the widow and the small house leans in to hear it.`).join(' ');
@@ -29,8 +30,9 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro10200-settled-'));
 fs.mkdirSync(path.join(dir, 'data'));
 fs.writeFileSync(path.join(dir, 'data', 'shows.json'), JSON.stringify({ shows: [{ id: 'the-widow-regional-2026', title: 'The Widow', category: 'regional', openingDate: '2026-11-22' }] }));
 const filePath = path.join(dir, 'broadwayworld--pat-doe.json');
+const cwd = process.cwd();
 process.chdir(dir); // the collector reads data/shows.json relative to cwd
-test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+test.after(() => { process.chdir(cwd); fs.rmSync(dir, { recursive: true, force: true }); });
 const review = { filePath, showId: 'the-widow-regional-2026', url: record().url, outlet: 'BroadwayWorld', critic: 'Pat Doe' };
 const validation = () => ({ wordCount: 480, valid: true, issues: [] });
 
@@ -45,7 +47,11 @@ test('the same text fetched twice more keeps the settled verdict and asks no mod
     assert.equal(saved.contentVerification.verifiedBy, 'llm:gemini');
     assert.equal(saved.contentVerification.reverifiedFrom, 'stored-fullText', `still settled after fetch ${fetchNo}`);
     assert.equal(saved.contentVerification.settledRecheck, undefined);
+    assert.equal(saved.contentVerification.settledAt, SETTLED.verifiedAt);
     assert.notEqual(saved.isNonReview, true);
+    assert.equal(computeCvIsStale(saved), false, 'the rebuild reads it as a verdict on this fetch');
+    // A leftover label is still lifted by the verdict, as it was before the fetch.
+    assert.equal(isNonReviewDemotedByFreshCV({ ...saved, isNonReview: true }), true);
   }
   assert.equal(asked, 0);
 });
@@ -55,7 +61,15 @@ test('different text, or a page found at another address, is verified as usual',
   fs.writeFileSync(filePath, JSON.stringify(record()));
   await verifyFetchedContent(review, { text: `Tickets are on sale now. ${BODY}`, html: '' }, validation());
   await verifyFetchedContent(review, { text: BODY, html: '' }, validation(), { discoveredUrl: 'https://example.com/other' });
-  assert.equal(asked, 2);
+  // The first 2,500 characters decide the hash: a long body with a new ending hashes the same and still counts as different.
+  const long = `${BODY} ${BODY}`;
+  assert.ok(BODY.length > 1500 && long.length > 2600);
+  const cut = `${long.slice(0, 2600)} Subscribe to continue reading.`;
+  assert.equal(cv.contentHash(long), cv.contentHash(cut));
+  const hash = cv.contentHash(long);
+  fs.writeFileSync(filePath, JSON.stringify({ ...record({ contentHash: hash, previousVerification: { verifiedBy: 'llm:claude-haiku', contentHash: hash } }), fullText: long }));
+  await verifyFetchedContent(review, { text: cut, html: '' }, validation());
+  assert.equal(asked, 3);
 });
 
 test('only a clean verdict two vendors reached settles a text', () => {
@@ -64,6 +78,8 @@ test('only a clean verdict two vendors reached settles a text', () => {
     { reverifiedFrom: undefined }, { clearRefusal: { codes: ['second-opinion'] } }, { isValid: false }, { confidence: 'medium' },
     { articleType: 'preview' }, { wrongProduction: true }, { contentHash: null }, { verifiedBy: 'heuristic' },
     { verifiedBy: 'llm:claude-sonnet' }, { previousVerification: null },
+    { previousVerification: { verifiedBy: 'llm:claude-haiku', contentHash: 'an-earlier-cookie-banner' } },
   ]) assert.equal(settledRecheckVerdict(record(over), BODY), null, JSON.stringify(over));
   assert.equal(settledRecheckVerdict({}, BODY), null);
+  assert.ok(settledRecheckVerdict(record(), BODY.replaceAll('. ', '.\n\n')), 'line breaks are not new words');
 });

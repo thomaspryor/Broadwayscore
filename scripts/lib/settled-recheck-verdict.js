@@ -7,18 +7,29 @@
  * alone, stored "preview" over the settled verdict, and the next rebuild hid the review a second time. The first vendor
  * gets no second turn on the same words: the collector keeps the stored verdict instead of asking.
  */
-const { contentHash, familyOf } = require('./content-verifier');
+const { contentHash, judgedText, familyOf } = require('./content-verifier');
+const { secondModelLooked } = require('./cv-promoted-nonreview-selector');
 
-/** The stored verdict when it settles exactly `text`, else null (then the page is verified as usual). */
+const words = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+
+/**
+ * The stored verdict when it settles exactly `text`, else null (then the page is verified as usual).
+ * The whole body must match: the hash covers only its first 2,500 characters, so a new ending or a paywall cut passes it.
+ */
 function settledRecheckVerdict(record, text) {
   const cv = record && record.contentVerification;
-  if (!cv || !cv.reverifiedFrom || cv.clearRefusal) return null;
+  if (!cv || !cv.reverifiedFrom || cv.clearRefusal || !familyOf(cv.verifiedBy) || !secondModelLooked(cv)) return null;
   const clean = cv.isValid === true && cv.confidence === 'high' && cv.articleType === 'review'
     && !cv.wrongArticle && !cv.wrongProduction && !cv.isFilmTv;
-  if (!clean || !cv.contentHash || cv.contentHash !== contentHash(text)) return null;
-  const by = familyOf(cv.verifiedBy);
-  const before = familyOf(cv.previousVerification && cv.previousVerification.verifiedBy);
-  return by && before && by !== before ? cv : null;
+  const body = record.fullText || record.wrongFullText;
+  if (!clean || !words(body) || words(body) !== words(text)) return null;
+  // A hash made before the judged text dropped a footer, or after: either form is this body (alreadyReverified).
+  return cv.contentHash && [contentHash(body), contentHash(judgedText(body))].includes(cv.contentHash) ? cv : null;
 }
 
-module.exports = { settledRecheckVerdict };
+/** What to save when a fetch brings the same words again. Readers call a verdict older than the fetch stale, so it is dated now. */
+function confirmSettledVerdict(cv, savedText) {
+  return { ...cv, settledAt: cv.settledAt || cv.verifiedAt || null, verifiedAt: new Date().toISOString(), contentHash: contentHash(savedText) };
+}
+
+module.exports = { settledRecheckVerdict, confirmSettledVerdict };

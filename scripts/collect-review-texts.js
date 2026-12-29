@@ -128,7 +128,7 @@ const { cleanText, stripTrailingJunk, TRAILING_JUNK_PATTERNS, hasStrippableConse
 const { preCleanForStorage, storedTextForm } = require('./lib/stored-text-form');
 
 // LLM-based content verification
-const { settledRecheckVerdict } = require('./lib/settled-recheck-verdict');
+const { settledRecheckVerdict, confirmSettledVerdict } = require('./lib/settled-recheck-verdict');
 const { verifyContent, quickValidityCheck, resolveCvMarket, contentHash, isCvVerdictFromTruncatedFetch, isCvVerdictFromPartialWindow } = require('./lib/content-verifier');
 const { isLongRunningProduction: _isLongRunner } = require('./lib/long-runner-registry');
 
@@ -5772,7 +5772,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     // the review is dropped there as tourContaminationInText.
     Object.assign(data, require('./lib/tour-stop-carveout').tourStopAllowFields(contentVerification, data));
     const { settledRecheck, ...settledVerdict } = contentVerification;
-    data.contentVerification = settledRecheck ? { ...settledVerdict, contentHash: contentHash(cleanedText) } : {
+    data.contentVerification = settledRecheck ? confirmSettledVerdict(settledVerdict, cleanedText) : {
       isValid: contentVerification.isValid,
       confidence: contentVerification.confidence,
       truncated: contentVerification.truncated,
