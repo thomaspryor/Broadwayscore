@@ -128,8 +128,8 @@ test('a first check that doubts it is a review at all goes to the vote, and only
 
 test('a "not a review" vote on a garbled or cut-off copy never hides a page that says it is a review', async () => {
   const { explainExclusion } = require('../../scripts/lib/review-guards.js');
-  const vote = async (over, articleType = 'feature', verdict = 'not_review') => {
-    const d = review({ contentVerification: F.firstCheckRecord({ ...clean, wrongArticle: true, articleType }, NOW), ...over });
+  const vote = async (over, articleType = 'feature', verdict = 'not_review', wrongProduction = false) => {
+    const d = review({ contentVerification: F.firstCheckRecord({ ...clean, wrongArticle: true, wrongProduction, articleType }, NOW), ...over });
     return S.settleRecord(d, { show, filePath: `/tmp/x/${show.id}/a--b.json`, explain: explainExclusion, castVote: async () => [0, 1, 2].map((i) => ({ model: `m${i}`, verdict })), prompt: () => '', voterCount: 3, articleDoubt: true, now: NOW });
   };
   // Real links the rule hid (Culture Sauce, Lou Reviews, London Theatre) and a print scan with no link.
@@ -137,11 +137,14 @@ test('a "not a review" vote on a garbled or cut-off copy never hides a page that
     const r = await vote({ url });
     assert.equal(r.action, 'kept-live', url);
     assert.notEqual(r.next.isNonReview, true, url);
+    const both = await vote({ url }, 'feature', 'not_review', true);
+    assert.equal(both.action, 'kept-live', `${url}, production doubted too`);
+    assert.notEqual(both.next.wrongProduction, true, url);
   }
   assert.equal((await vote({ url: 'https://culturesauce.com/new-york-new-york-kander-ebb-broadway/', fullText: `Theater 'New York, New York' (Review) Date: April 26 ${review().fullText}` })).action, 'kept-live');
   assert.equal((await vote({ url: null }, 'review')).action, 'kept-live');
   // A news story, a ticket page and a preview still go.
-  for (const url of ['https://variety.com/2026/theater/news/hamilton-china-tour-dates-canceled/', 'https://example.org/events/carol-review-tickets', 'https://example.org/carol-preview']) {
+  for (const url of ['https://variety.com/2026/theater/news/hamilton-china-tour-dates-canceled/', 'https://example.org/events/carol-review-tickets', 'https://example.org/carol-preview', 'https://www.independent.co.uk/bulletin/culture/carol-broadway-reviews-b2949783.html']) {
     assert.equal((await vote({ url })).action, 'flag-not-a-review', url);
   }
   // And a review of another staging is still taken down, whatever its link says.
@@ -163,7 +166,7 @@ test('the stored hash is of the stored text, and the daily sweep leaves a first 
   const plan = S.planRow(d, { tally: { outcome: 'split', counts: { review: 1, other_production: 1 }, answered: 2 }, round: 2, now: NOW });
   assert.equal(handledReason(S.applyPlan(structuredClone(d), plan, NOW), show, fp, { now: NOW }), 'live-vote-kept');
   // The vote took it down: if it still ships, the flag did not work, and that must alarm.
-  const none = S.planRow(d, { tally: { outcome: 'decided', verdict: 'not_review', counts: { not_review: 3 }, answered: 3 }, now: NOW });
+  const none = S.planRow({ ...d, url: 'https://www.whatsonstage.com/news/a-christmas-carol-57940/' }, { tally: { outcome: 'decided', verdict: 'not_review', counts: { not_review: 3 }, answered: 3 }, now: NOW });
   assert.equal(none.action, 'flag-wrong-production');
   assert.notEqual(handledReason(S.applyPlan(structuredClone(d), none, NOW), show, fp, { now: NOW, exactShipped: true }), 'first-check-voted');
   assert.equal(handledReason(d, show, fp, { now: NOW + 10 * 864e5 }), null, 'a doubt no vote ruled on still alarms');
