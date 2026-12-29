@@ -13,7 +13,8 @@ import { getShowAwards } from '@/lib/data-awards';
 import { getShowGrosses } from '@/lib/data-grosses';
 import { getAllComparisonSlugs, parseComparisonSlug } from '@/config/comparisons';
 import { generateBreadcrumbSchema, BASE_URL } from '@/lib/seo';
-import { getTierMarket, isLondonMarket } from '@/lib/market-utils';
+import { getTierMarket, isLondonMarket, getCurrencySymbol, getMarketLabel } from '@/lib/market-utils';
+import { lotteryOffer, rushOffer, lotterySentence, comparisonCopy } from '../../../../scripts/lib/comparison-ticket-facts';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { ScoreBadge, StatusBadge, FormatPill, getScoreTier } from '@/components/show-cards';
 import ShowImage from '@/components/ShowImage';
@@ -40,8 +41,8 @@ export async function generateMetadata(props: { params: Promise<{ shows: string 
   const showB = getShowBySlug(parsed.showB);
   if (!showA || !showB) return { title: 'Comparison Not Found' };
 
-  const title = `${showA.title} vs ${showB.title}: Which Broadway Show Is Better?`;
-  const description = `Compare ${showA.title} and ${showB.title} on Broadway. See CriticScore ratings, runtime, ticket prices, and which show is right for you.`;
+  const { title, description } = comparisonCopy(showA.title, showB.title,
+    getMarketLabel(showA.category, showA.venue), getMarketLabel(showB.category, showB.venue));
 
   return {
     title,
@@ -184,14 +185,18 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
   const grossesB = getShowGrosses(showB.slug);
   const isLondonA = isLondonMarket(showA.category);
   const isLondonB = isLondonMarket(showB.category);
-  const currencyA = isLondonA ? '£' : '$';
-  const currencyB = isLondonB ? '£' : '$';
+  const currencyA = getCurrencySymbol(showA.category, showA.venue);
+  const currencyB = getCurrencySymbol(showB.category, showB.venue);
+  const copy = comparisonCopy(showA.title, showB.title,
+    getMarketLabel(showA.category, showA.venue), getMarketLabel(showB.category, showB.venue));
+  const lotteryLine = lotterySentence(
+    { title: showA.title, symbol: currencyA, data: lotteryRushA },
+    { title: showB.title, symbol: currencyB, data: lotteryRushB });
   // null for opera/special (no dedicated browse page fits) — same fix as BRO-183's
   // show-page breadcrumb; this Type row previously hardcoded best-broadway-musicals/
   // best-broadway-dramas regardless of category or opera/special type.
   const typeSlugA = getBrowseSlug(showA.category, showA.type);
   const typeSlugB = getBrowseSlug(showB.category, showB.type);
-  const currency = currencyA;
 
   // Theater data (Broadway only — WE theaters don't have pages)
   const theaterA = !isLondonA && showA.venue ? getTheaterBySlug(slugify(foldVenueName(showA.venue))) : undefined;
@@ -242,7 +247,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
   const comparisonSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: `${showA.title} vs ${showB.title}: Broadway Show Comparison`,
+    headline: copy.headline,
     description: `Compare ${showA.title} and ${showB.title} side by side. CriticScore ratings, runtime, ticket prices, and recommendations.`,
     image: `${BASE_URL}/og/home.png`,
     datePublished: new Date().toISOString().split('T')[0],
@@ -272,8 +277,8 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
   }
 
   // Lottery pill matching existing site style
-  function LotteryPill({ data, showSlug }: { data: NonNullable<typeof lotteryRushA>; showSlug: string }) {
-    const lottery = data.lottery || data.specialLottery;
+  function LotteryPill({ data, showSlug, currency }: { data: NonNullable<typeof lotteryRushA>; showSlug: string; currency: string }) {
+    const lottery = lotteryOffer(data);
     if (!lottery) return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-white/[0.04] text-fg-muted text-xs">&#10007; None</span>;
     return (
       <Link
@@ -281,13 +286,13 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-300 font-semibold text-xs hover:bg-purple-500/25 transition-colors"
       >
         <TicketIcon />
-        {currency}{lottery.price} Lottery
+        {currency}{lottery.price} {lottery.label}
       </Link>
     );
   }
 
-  function RushPill({ data, showSlug }: { data: NonNullable<typeof lotteryRushA>; showSlug: string }) {
-    const rush = data.rush || data.digitalRush || data.studentRush;
+  function RushPill({ data, showSlug, currency }: { data: NonNullable<typeof lotteryRushA>; showSlug: string; currency: string }) {
+    const rush = rushOffer(data);
     if (!rush) return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-white/[0.04] text-fg-muted text-xs">&#10007; None</span>;
     return (
       <Link
@@ -295,7 +300,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold text-xs hover:bg-sky-500/25 transition-colors"
       >
         <TicketIcon />
-        {currency}{rush.price} Rush
+        {currency}{rush.price} {rush.label}
       </Link>
     );
   }
@@ -347,7 +352,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
             {showA.title} vs {showB.title}
           </h1>
           <p className="text-gray-400 text-base sm:text-lg">
-            Which Broadway show should you see? Compare CriticScore ratings, runtime, prices, and more.
+            {copy.intro}
           </p>
         </div>
 
@@ -565,13 +570,13 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
           )}
           <Row
             label="Lottery"
-            valueA={lotteryRushA ? <LotteryPill data={lotteryRushA} showSlug={showA.slug} /> : <span className="text-fg-muted text-xs">–</span>}
-            valueB={lotteryRushB ? <LotteryPill data={lotteryRushB} showSlug={showB.slug} /> : <span className="text-fg-muted text-xs">–</span>}
+            valueA={lotteryRushA ? <LotteryPill data={lotteryRushA} showSlug={showA.slug} currency={currencyA} /> : <span className="text-fg-muted text-xs">–</span>}
+            valueB={lotteryRushB ? <LotteryPill data={lotteryRushB} showSlug={showB.slug} currency={currencyB} /> : <span className="text-fg-muted text-xs">–</span>}
           />
           <Row
             label="Rush"
-            valueA={lotteryRushA ? <RushPill data={lotteryRushA} showSlug={showA.slug} /> : <span className="text-fg-muted text-xs">–</span>}
-            valueB={lotteryRushB ? <RushPill data={lotteryRushB} showSlug={showB.slug} /> : <span className="text-fg-muted text-xs">–</span>}
+            valueA={lotteryRushA ? <RushPill data={lotteryRushA} showSlug={showA.slug} currency={currencyA} /> : <span className="text-fg-muted text-xs">–</span>}
+            valueB={lotteryRushB ? <RushPill data={lotteryRushB} showSlug={showB.slug} currency={currencyB} /> : <span className="text-fg-muted text-xs">–</span>}
           />
 
           {/* ── BOX OFFICE — THIS WEEK ── */}
@@ -582,7 +587,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
                 label="Gross"
                 valueA={grossesA?.thisWeek?.gross != null ? (
                   <Link href={`/show/${showA.slug}#box-office`} className="group">
-                    <span className="text-white font-semibold group-hover:text-brand">{formatMoney(grossesA.thisWeek.gross, currency)}</span>
+                    <span className="text-white font-semibold group-hover:text-brand">{formatMoney(grossesA.thisWeek.gross, currencyA)}</span>
                     {grossesA.thisWeek.grossPrevWeek != null && (
                       <span className="block text-[11px] text-fg-muted">{pctChange(grossesA.thisWeek.gross, grossesA.thisWeek.grossPrevWeek)} vs last week</span>
                     )}
@@ -590,7 +595,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
                 ) : '–'}
                 valueB={grossesB?.thisWeek?.gross != null ? (
                   <Link href={`/show/${showB.slug}#box-office`} className="group">
-                    <span className="text-white font-semibold group-hover:text-brand">{formatMoney(grossesB.thisWeek.gross, currency)}</span>
+                    <span className="text-white font-semibold group-hover:text-brand">{formatMoney(grossesB.thisWeek.gross, currencyB)}</span>
                     {grossesB.thisWeek.grossPrevWeek != null && (
                       <span className="block text-[11px] text-fg-muted">{pctChange(grossesB.thisWeek.gross, grossesB.thisWeek.grossPrevWeek)} vs last week</span>
                     )}
@@ -606,8 +611,8 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
               />
               <Row
                 label="Avg Ticket"
-                valueA={grossesA?.thisWeek?.atp != null ? <Link href={`/show/${showA.slug}#box-office`} className="text-gray-300 hover:text-brand transition-colors">{currency}{Math.round(grossesA.thisWeek.atp)}</Link> : '–'}
-                valueB={grossesB?.thisWeek?.atp != null ? <Link href={`/show/${showB.slug}#box-office`} className="text-gray-300 hover:text-brand transition-colors">{currency}{Math.round(grossesB.thisWeek.atp)}</Link> : '–'}
+                valueA={grossesA?.thisWeek?.atp != null ? <Link href={`/show/${showA.slug}#box-office`} className="text-gray-300 hover:text-brand transition-colors">{currencyA}{Math.round(grossesA.thisWeek.atp)}</Link> : '–'}
+                valueB={grossesB?.thisWeek?.atp != null ? <Link href={`/show/${showB.slug}#box-office`} className="text-gray-300 hover:text-brand transition-colors">{currencyB}{Math.round(grossesB.thisWeek.atp)}</Link> : '–'}
               />
             </>
           )}
@@ -619,10 +624,10 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
               <Row
                 label="Total Gross"
                 valueA={grossesA?.allTime?.gross != null ? (
-                  <Link href={`/show/${showA.slug}#box-office`} className="text-white font-semibold hover:text-brand transition-colors">{formatMoney(grossesA.allTime.gross, currency)}</Link>
+                  <Link href={`/show/${showA.slug}#box-office`} className="text-white font-semibold hover:text-brand transition-colors">{formatMoney(grossesA.allTime.gross, currencyA)}</Link>
                 ) : '–'}
                 valueB={grossesB?.allTime?.gross != null ? (
-                  <Link href={`/show/${showB.slug}#box-office`} className="text-white font-semibold hover:text-brand transition-colors">{formatMoney(grossesB.allTime.gross, currency)}</Link>
+                  <Link href={`/show/${showB.slug}#box-office`} className="text-white font-semibold hover:text-brand transition-colors">{formatMoney(grossesB.allTime.gross, currencyB)}</Link>
                 ) : '–'}
               />
               <Row
@@ -740,14 +745,10 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
                 {showA.title} is recommended for {showA.ageRecommendation}, while {showB.title} is {showB.ageRecommendation}.
               </p>
             )}
-            {(lotteryRushA?.lottery || lotteryRushB?.lottery) && (
+            {lotteryLine && (
               <p>
                 <strong className="text-white">Budget-friendly option:</strong>{' '}
-                {lotteryRushA?.lottery && lotteryRushB?.lottery
-                  ? `Both shows offer ${currency}${lotteryRushA.lottery.price} lottery tickets. Enter both for better chances!`
-                  : lotteryRushA?.lottery
-                    ? `${showA.title} has a ${currency}${lotteryRushA.lottery.price} lottery for discounted tickets.`
-                    : `${showB.title} has a ${currency}${lotteryRushB!.lottery!.price} lottery for discounted tickets.`}
+                {lotteryLine}
               </p>
             )}
             <p className="pt-2 border-t border-white/10">
