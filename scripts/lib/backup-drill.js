@@ -94,6 +94,7 @@ function extrasProblems(dir, manifest) {
   }
   if (manifest.schema.counts.triggers !== (read('post.sql').match(/^CREATE (CONSTRAINT )?TRIGGER /gm) || []).length) problems.push('saved triggers differ from the manifest');
   for (const [why, n] of Object.entries(manifest.files.failed || {})) problems.push(`${n} private files not saved: ${why}`);
+  if (!manifest.files.saved) problems.push('no private files saved: the listing came back empty');
   const tree = treeSize(path.join(dir, 'files'));
   if (tree.files !== manifest.files.saved || tree.bytes !== manifest.files.bytes) problems.push('private files differ from the manifest');
   return problems;

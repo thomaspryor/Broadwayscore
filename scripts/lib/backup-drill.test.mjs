@@ -194,6 +194,7 @@ test('schema and private files must be in the archive and match the manifest', t
   assert.match(check({ schema: { counts: { triggers: 2 } } })[0], /triggers/);
   assert.match(check({ files: { saved: 1, bytes: 9 } })[0], /private files/);
   assert.match(check({ files: { saved: 1, bytes: 3, failed: { 'HTTP 500': 2 } } })[0], /2 private files not saved: HTTP 500/);
+  assert.match(check({ files: { saved: 0, bytes: 0, failed: {} } })[0], /listing came back empty/);
   assert.match(check({ files: { error: 'HTTP 500' } })[0], /files not saved: HTTP 500/);
   assert.equal(check({ schema: undefined, files: undefined }).length, 2);
   assert.deepEqual(check({ schema: undefined, files: undefined, created: '2026-12-20T00:00:00Z' }), []);
