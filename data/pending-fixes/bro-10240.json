@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10240",
   "planId": "772ba9d7-94ac-43d2-9bab-203b02562e6c",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T13:23:23.681Z",
   "submitter": {
     "name": null,
@@ -82,5 +82,39 @@
         "description": "shows.json: peter-pan-off-west-end-2026.ticketLinks"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T16:15:21.042Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for golden-boy-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for golden-boy-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: todaytixUrl updated for peter-pan-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: todaytixId updated for peter-pan-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: todaytixRejectedIds updated for peter-pan-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ticketLinks updated for peter-pan-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
