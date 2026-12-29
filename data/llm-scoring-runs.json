@@ -8705,5 +8705,61 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-27T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-29T13:43:49.088Z",
+    "completedAt": "2026-12-29T13:44:02.720Z",
+    "totalReviews": 23,
+    "processed": 388,
+    "skipped": 22,
+    "errors": 4,
+    "tokensUsed": {
+      "input": 2412024,
+      "output": 129554,
+      "cacheRead": 1458235,
+      "cacheWrite": 48983,
+      "total": 6025779
+    },
+    "costUsd": 4.59795425,
+    "runId": "52531477845",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "we-are-gathered-regional-2025",
+        "outletId": "metro-weekly",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "two-strangers-carry-a-cake-across-new-york-west-end-2024",
+        "outletId": "monstagigz",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/two-strangers-carry-a-cake-across-new-york-west-end-2024/monstagigz--unknown.json'"
+      },
+      {
+        "showId": "till-the-stars-come-down-west-end-2024",
+        "outletId": "monstagigz",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/till-the-stars-come-down-west-end-2024/monstagigz--unknown.json'"
+      }
+    ],
+    "logKeepsSince": "2026-12-27T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-29T13:48:53.482Z",
+    "completedAt": "2026-12-29T13:48:53.498Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "52531477845",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-27T00:00:00.000Z"
   }
 ]
