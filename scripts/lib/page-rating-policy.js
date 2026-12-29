@@ -100,10 +100,10 @@ function shownScale(scale, evidence, view, rating = null) {
   const half = rating % 1 === 0.5 ? `|${whole || ''}\\s*(?:½|1/2|&frac12;)` : '';
   const said = Number.isInteger(rating) && WORD_OF[rating] ? `|\\b${WORD_OF[rating]}` : '';
   const mine = typeof rating === 'number'
-    ? `(?<![\\d./])(?<!\\b(?:until|till?|through|thru|to|from|on|opens|opening|closes|closing|photo|image|slide|picture|page|show|part)\\s*)(?:${String(rating).replace('.', '\\.')}(?:\\.0)?${half}${said})`
+    ? `(?<![\\d./])(?<!\\b(?:until|till?|through|thru|to|from|on|opens|opening|closes|closing|photo|image|slide|picture|page)\\s*)(?:${String(rating).replace('.', '\\.')}(?:\\.0)?${half}${said})`
     : '(?!)';
   const forms = [`\\bout of\\s*(?:${scale}${word})\\b`, `\\bbest ${scale}\\b`, `\\bof\\s*(?:${scale}${word})[\\s-]*stars?\\b`,
-    `${mine}\\s*(?:stars?\\s*)?(?:/|\\bof)\\s*(?:${scale}(?:\\.0)?${word})(?![\\d/.]\\d|\\d)`, `[★☆⭐*)]\\s*/\\s*${scale}(?![\\d/])`];
+    `${mine}\\s*(?:stars?\\s*)?(?:/|\\bof)\\s*(?:${scale}(?:\\.0)?${word})(?![a-z\\d]|[/.]\\d)`, `[★☆⭐*)]\\s*/\\s*${scale}(?![\\d/])`];
   if (new RegExp(forms.join('|'), 'i').test(near)) return scale;
   if (scale === 100 && /%/.test(near)) return scale;
   const runs = [...near.matchAll(/\((\d+)(\.5)? filled, (\d+) empty\)/g)];

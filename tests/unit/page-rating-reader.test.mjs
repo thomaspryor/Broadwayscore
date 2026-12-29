@@ -206,7 +206,7 @@ test('a drawn half star followed by an empty one counts to five; the article "A"
 });
 
 test('the rating\'s own scale: halves, words, and dates or counters that match it (BRO-10182 review)', () => {
-  for (const [r, text, want] of [[3.5, '3½/4 stars', 4], [3.5, 'Rating: 3 1/2 of 4', 4], [4, 'four of five', 5], [4, '4/5.0', 5], [3.5, '3.5/4', 4]]) assert.equal(P.shownScale(null, text, text, r), want, text);
+  for (const [r, text, want] of [[3.5, '3½/4 stars', 4], [3.5, 'Rating: 3 1/2 of 4', 4], [4, 'four of five', 5], [4, '4/5.0', 5], [3.5, '3.5/4', 4], [4, 'I give this show 4/5', 5], [1, 'one of fourteen', null], [1, 'one of tension', null]]) assert.equal(P.shownScale(null, text, text, r), want, text);
   for (const text of ['until 4/5 ★★★★', 'photo 4 of 5 ★★★★']) assert.equal(P.shownScale(null, '★★★★', text, 4), null, text);
   assert.equal(P.shownScale(null, '(0.5 filled, 4 empty)', '(0.5 filled, 4 empty)', 0.5), 5);
 });
@@ -219,5 +219,8 @@ test('the text reader stores the scale a review prints, or its four-star outlet\
   assert.equal(read('3 stars', 'some-blog'), '3/5');
   assert.equal(read('3 stars', 'third-coast-review'), '3/4');
   assert.equal(read('Three stars', 'toronto-star'), '3/4 stars');
-  assert.equal(read('3 stars out of 5', 'toronto-star'), '3/5', 'the page itself says five');
+  assert.equal(read('3.5 stars (out of 4)', 'some-blog'), '3.5/4');
+  assert.equal(read('3 stars out of a possible 4', 'some-blog'), '3/4');
+  for (const t of ['3 stars. Performances until 12/5.', '3 stars. One out of five New Yorkers', '★★★ Runs through 4/5.']) assert.match(read(t, 'third-coast-review'), /^3\/4/, t);
+  for (const t of ['3 stars out of 5', '3 stars of 5', '3 stars out of a possible 5', 'Rating: ★★★ of 5', '★★★☆☆', '★★★½☆', 'Three out of five stars', '3/5 stars']) assert.match(read(t, 'toronto-star'), /^3\/5/, `the page itself says five: ${t}`);
 });
