@@ -32,7 +32,7 @@ test('nothing else becomes a yes', () => {
     "Put the critics' picks or the readers' page live on the website?", "Put the 'new or old' page live on the website?",
     "Put the 'Trip planner' page live on the iPhone app?", "Put the 'Trip planner' page live on the website after review?",
     "Put the 'Trip planner' database live on the website?", "Send the 'Trip planner' email?", "Put the 'Trip planner page live on the website?",
-    "Put the 'Trip planner’ page live on the website?", 'Put the three new diary features live?', 'Put the diary features live on the iPhone app?',
+    "Put the 'Trip planner’ page live on the website?", 'Put the three new diary features live?', 'Put the new feature live on the website?', 'Put the diary features live on the iPhone app?',
     'Put the new email features live on the website?', 'Put the search screens live?', "Put the 'Trip planner' page live on the web…",
   ]) assert.equal(read(q), false, q);
   assert.equal(read(`${REAL}" Chose "Hold it" on the decision card asking "Put the 'x' page live on the website?`), false, 'two answers in one message');

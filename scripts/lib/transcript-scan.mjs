@@ -248,7 +248,7 @@ const HOLDING_TITLE_RE = /\b(?:hold|wait|not|don['’]?t|never|until|unless|afte
 const HOLDING_WORDS_RE = /\b(?:hold|wait|not|don['’]?t|never|until|unless|after|before|when|once|if|or|instead|later|preview|draft|cancel|remove|keep|publish|email|list)\b/i;
 
 // "Put the three new diary features live on the website and app?": only when the card names the website as the place.
-const PLACED_FEATURE_RE = /^(?:the |these |this )?(?:(?:two|three|four|five|six|seven|eight|nine|ten|\d{1,2}) )?(?:new |updated |revised )?(?:(?:diary|stats|search|home page|show page) )?features?$/i;
+const PLACED_FEATURE_RE = /^(?:the |these |this )?(?:(?:two|three|four|five|six|seven|eight|nine|ten|\d{1,2}) )?(?:new |updated |revised )?(?:diary|stats|search|home page|show page) features?$/i;
 
 /**
  * BRO-10283: the app rewrites a card's inner "quotes" as 'quotes' when it reports the tap, so the owner's yes on
