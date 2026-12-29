@@ -1,19 +1,77 @@
 {
-  "updatedAt": "2026-12-29T10:38:20.238Z",
-  "processed": 8,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-29T10:59:13.535Z",
+  "processed": 36,
+  "failed": 20,
+  "successRate": "64.3%",
   "tierBreakdown": {
-    "playwright": 4,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 19,
+    "amp": 2,
+    "browserbase": 8,
     "directCookies": 0,
-    "scrapingdog": 3,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
+    "brightdata": 11,
+    "archiveToday": 7,
     "archive": 1
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 7,
+  "recentActivity": [
+    {
+      "t": "2026-12-29T10:42:08.046Z",
+      "event": "bb-session",
+      "session": "9babf0ea",
+      "url": "https://www.washingtonpost.com/entertainment/theater/2024/09/17/comeuppance-play"
+    },
+    {
+      "t": "2026-12-29T10:42:08.710Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-12-29T10:42:18.370Z",
+      "event": "bb-session",
+      "session": "e3d243c8",
+      "url": "https://deadline.com/2024/06/kristen-bell-christian-campbell-reefer-madness-the-"
+    },
+    {
+      "t": "2026-12-29T10:43:39.933Z",
+      "event": "bb-session",
+      "session": "f0889781",
+      "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-wonderful-wo"
+    },
+    {
+      "t": "2026-12-29T10:47:14.525Z",
+      "event": "bb-session",
+      "session": "cb981e25",
+      "url": "https://www.washingtonpost.com/theater-dance/2023/02/13/seven-methods-of-killing"
+    },
+    {
+      "t": "2026-12-29T10:47:15.071Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-12-29T10:50:31.333Z",
+      "event": "bb-session",
+      "session": "7b3ef35b",
+      "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/karate-kid-musical-ad"
+    },
+    {
+      "t": "2026-12-29T10:50:48.859Z",
+      "event": "bb-session",
+      "session": "2c3fe906",
+      "url": "https://www.nytimes.com/2022/06/01/theater/karate-kid-musical.html"
+    },
+    {
+      "t": "2026-12-29T10:50:49.467Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-29T10:51:07.214Z",
+      "event": "bb-session",
+      "session": "6c7b6eb4",
+      "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/broadways-she-loves-m"
+    }
+  ]
 }
