@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10065-c",
   "planId": "5cf5664e-431f-4d11-b858-f6f4923a72ed",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-29T10:11:22.469Z",
   "submitter": {
     "name": null,
@@ -140,5 +140,79 @@
         "description": "BRO-10065: quote is about another play on the page"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T10:30:25.428Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "absolute-hell-west-end-2018/times-uk--patricia-nicol.json criticName applied, but the write guard also changed duplicateOf, duplicateReason; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anatomy-of-a-suicide-west-end-2017/sunday-times--maxie-szalwinska.json criticName: \"Jane Edwardes\" -> \"Maxie Szalwinska\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "berberian-sound-studio-off-west-end-2019/times-uk--maxie-szalwinska.json criticName applied, but the write guard also changed duplicateOf, duplicateReason; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bodies-west-end-2017/sunday-times--patricia-nicol.json criticName: \"David Jays\" -> \"Patricia Nicol\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "botticelli-in-the-fire-off-west-end-2019/times-uk--patricia-nicol.json criticName applied, but the write guard also changed duplicateOf, duplicateReason; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cost-of-living-off-west-end-2019/sunday-times--david-jays.json criticName: \"Jane Edwardes\" -> \"David Jays\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "death-of-a-salesman-west-end-2019/times-uk--jane-edwardes.json criticName applied, but the write guard also changed duplicateOf, duplicateReason; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "describe-the-night-off-west-end-2018/times-uk--jane-edwardes.json criticName applied, but the write guard also changed duplicateOf, duplicateReason; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "downstate-west-end-2019/sunday-times--david-jays.json criticName: \"Jane Edwardes\" -> \"David Jays\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "julie-west-end-2018/times-uk--jane-edwardes.json criticName: \"Jane Edwardes, Thomas W Hodgkinson\" -> \"Jane Edwardes\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "killology-west-end-2017/times-uk--maxie-szalwinska.json criticName applied, but the write guard also changed duplicateOf, duplicateReason; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "mouthpiece-off-west-end-2019/times-uk--maxie-szalwinska.json criticName applied, but the write guard also changed duplicateOf, duplicateReason; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "the-american-clock-west-end-2019/times-uk--jane-edwardes.json criticName applied, but the write guard also changed duplicateOf, duplicateReason; check the record before trusting it"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "julie-west-end-2018/times-uk--jane-edwardes.json llmPullQuote: \"The trickery of these shorts can be exasperating, but the acting is riveting, and both plant prickly questions about authenticity and truth.\" -> null"
+    }
+  ],
+  "executedIn": "ci"
 }
