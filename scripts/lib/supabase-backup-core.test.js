@@ -27,25 +27,35 @@ test('a new storage bucket is reported until someone classifies it', () => {
   assert.match(c.OBJECTS_SQL, /in \('diary-photos', 'critic-photos'\)/);
 });
 
-test('file paths cannot leave the backup directory', () => {
-  assert.ok(c.safeObjectPath('u-1/r_2/p.jpg'));
-  for (const bad of ['../x', 'a/../../x', '/etc/x', 'a//b', 'a/./b', '', null, 'a b', 'a?b', 'a%2e', 'a\\b']) assert.ok(!c.safeObjectPath(bad), String(bad));
+test('file names are encoded and cannot leave the backup directory', () => {
+  const { encodedPath } = require('./supabase-backup-files');
+  assert.strictEqual(encodedPath('u-1/r_2/p.jpg'), 'u-1/r_2/p.jpg');
+  assert.strictEqual(encodedPath('u/my photo é%2e?.jpg'), 'u/my%20photo%20%C3%A9%252e%3F.jpg');
+  for (const bad of ['../x', 'a/../../x', '/etc/x', 'a//b', 'a/./b', '', null, 'a/\ud800', 'a/' + 'x'.repeat(256)]) assert.strictEqual(encodedPath(bad), null, String(bad).slice(0, 20));
 });
 
-test('saveFiles copies bytes, tolerates a deleted file and stops on anything else', async (t) => {
+test('saveFiles keeps going past bad files, reports them, and never names one', async (t) => {
   const fs = require('fs'); const path = require('path');
   const { saveFiles } = require('./supabase-backup-files');
   const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'files-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const get = async (url) => (url.endsWith('gone.jpg') ? new Response('{"error":"not_found"}', { status: 400 })
-    : url.endsWith('down.jpg') ? new Response('busy', { status: 500 }) : new Response('abc'));
-  const o = (n, s = 3) => ({ b: 'diary-photos', n, s });
-  assert.deepStrictEqual(await saveFiles('http://x', {}, [o('u/p.jpg'), o('u/gone.jpg')], dir, get), { saved: 1, gone: 1, bytes: 3 });
-  assert.strictEqual(fs.readFileSync(path.join(dir, 'diary-photos/u/p.jpg'), 'utf8'), 'abc');
-  await assert.rejects(saveFiles('http://x', {}, [o('secret-id/down.jpg')], dir, get), (e) => /HTTP 500/.test(e.message) && !/secret-id/.test(e.message));
-  await assert.rejects(saveFiles('http://x', {}, [o('u/p.jpg', 9)], dir, get), /got 3 bytes/);
-  await assert.rejects(saveFiles('http://x', {}, Array.from({ length: 6 }, () => o('u/gone.jpg')), dir, get), /could not be read/);
-  await assert.rejects(saveFiles('http://x', {}, [o('../p.jpg')], dir, get), /unsafe path/);
+  const get = async (url) => {
+    if (/gone|lost/.test(url)) return new Response('{"error":"not_found"}', { status: 400 });
+    if (url.endsWith('down.jpg')) return new Response('busy', { status: 500 });
+    if (url.endsWith('cut.jpg')) throw new Error('fetch failed for secret-id');
+    return new Response('abc');
+  };
+  const o = (n, s = 3) => ({ b: 'diary-photos', n: `secret-id/${n}`, s });
+  const all = ['a b.jpg', 'gone.jpg', 'lost.jpg', 'down.jpg', 'cut.jpg', '../x.jpg', 'same.jpg', 'same.jpg', 'last.jpg'].map((n) => o(n)).concat(o('short.jpg', 9));
+  let calls = 0;
+  const list = async () => (calls++ ? all.filter((x) => !x.n.endsWith('gone.jpg')) : all);
+  const r = await saveFiles('http://x', {}, list, dir, { get });
+  assert.deepStrictEqual({ ...r, failed: { ...r.failed } }, { saved: 3, bytes: 9, deleted: 1,
+    failed: { 'listed but not found': 1, 'HTTP 500': 1, 'download error': 1, 'unusable name': 1, 'could not write': 1, 'wrong size': 1 } });
+  assert.ok(!JSON.stringify(r).includes('secret-id'));
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'diary-photos/secret-id/a%20b.jpg'), 'utf8'), 'abc');
+  const late = await saveFiles('http://x', {}, async () => [o('p.jpg'), o('q.jpg')], dir, { get, budgetMs: 0 });
+  assert.deepStrictEqual({ saved: late.saved, failed: late.failed }, { saved: 0, failed: { 'out of time': 2 } });
 });
 
 test('schema snapshot puts triggers last, resets grants first and refuses an empty catalog', async () => {

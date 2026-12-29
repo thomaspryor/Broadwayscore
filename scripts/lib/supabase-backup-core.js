@@ -92,16 +92,10 @@ const BUCKETS = {
 const unlistedBuckets = (names) => names.filter((n) => !Object.hasOwn(BUCKETS, n));
 const copiedBuckets = (names) => names.filter((n) => BUCKETS[n] === 'copy');
 
-// Object names come from readers' uploads. Only plain relative paths may touch the disk.
-function safeObjectPath(name) {
-  return typeof name === 'string' && name.length < 500 && /^[A-Za-z0-9._\/-]+$/.test(name)
-    && name.split('/').every((part) => part && part !== '.' && part !== '..');
-}
-
 const OBJECTS_SQL = `select bucket_id b, name n, coalesce((metadata->>'size')::bigint, -1) s from storage.objects where bucket_id in (${
   copiedBuckets(Object.keys(BUCKETS)).map((b) => `'${b}'`).join(', ')}) order by 1, 2`;
 
 const COVERAGE_NOTE = 'Covers every public base table (all columns) and auth.users records (id, email, phone, metadata, timestamps, identities). Also the public schema as SQL (schema/) and the files of the buckets marked copy (files/). Excludes password hashes, MFA factors, sessions, other buckets and edge function code (in the repo).';
 
 module.exports = { TABLES_SQL, PAGE_SIZE, parseTableRows, keysetParams, countTolerance, compareCounts, projectRefFromUrl, listTables, catalogQuery,
-  BUCKETS, unlistedBuckets, copiedBuckets, safeObjectPath, OBJECTS_SQL, COVERAGE_NOTE };
+  BUCKETS, unlistedBuckets, copiedBuckets, OBJECTS_SQL, COVERAGE_NOTE };

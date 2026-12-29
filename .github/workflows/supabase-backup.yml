@@ -89,6 +89,7 @@ jobs:
           cat MANIFEST.sha256
 
       - name: Upload to Cloudflare R2
+        id: upload
         run: |
           cd "$RUNNER_TEMP"
           PREFIX="daily/${STAMP}/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
@@ -113,6 +114,7 @@ jobs:
           node scripts/supabase-backup-verify.js "$VDIR/data"
 
       - name: Check bucket lock still refuses deletes
+        if: ${{ !cancelled() && steps.upload.outcome == 'success' }}
         # BRO-6132: the owner's 90-day bucket lock is what stops a bad workflow or stolen
         # key from erasing the backups. Runs after verify so a missing lock never hides a
         # bad backup. Try to delete a fresh canary object and judge by whether it still

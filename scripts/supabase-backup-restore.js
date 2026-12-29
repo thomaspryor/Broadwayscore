@@ -8,7 +8,7 @@
 //
 // Rebuild order on a blank project (rehearsed Dec 29 2026, BRO-9944): run schema/pre.sql from
 // the archive, run this import, run schema/post.sql (triggers), then upload files/<bucket>/<path>
-// to the same storage paths. pre.sql also creates the buckets and their access rules.
+// to the same storage paths (each path part is percent-encoded on disk; decode it). pre.sql also creates the buckets and their access rules.
 //
 // Default is a network-free dry run. A table subset never pulls in more tables.
 // Existing parents must already be present on the target. PostgREST commits
