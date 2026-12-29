@@ -237,6 +237,14 @@ test('the settler picks the row up and asks the vote to compare the people', () 
   const { collectRows } = require('../settle-live-wrong-production.js');
   const { rows } = collectRows({ reviewDir: path.join(dir, 'review-texts'), showsPath, now: Date.parse('2026-12-10T00:00:00Z') });
   assert.deepEqual(rows.map((r) => r.urlPlace), ['birmingham rep']);
-  const prompt = require('./live-wrong-production-settlement.js').buildPrompt(SHOW, d, [], { urlPlace: 'birmingham rep' });
+  const S = require('./live-wrong-production-settlement.js');
+  const directed = { ...SHOW, creativeTeam: [{ name: 'Pat Example', role: 'Director' }] };
+  // the content check naming the other house too must not drop the row back to the weaker note
+  const prompt = S.buildPrompt(directed, d, [], S.promptContext({ ...rows[0], venueInText: 'Birmingham Rep' }, () => 'x'));
+  assert.match(prompt, /directed by Pat Example/);
+  const plan = S.planRow(d, { tally: { outcome: 'decided', verdict: 'other_production', counts: { other_production: 2 }, answered: 2 }, urlPlace: rows[0].urlPlace });
+  assert.match(plan.edits.wrongProductionReason, /birmingham rep/, 'names the place in the url, not our own venue');
+  const touring = { ...SHOW, tourLegs: [{ venue: 'Birmingham Rep', startDate: '2026-11-20', endDate: '2026-11-28' }] };
+  assert.equal(needsUrlPlaceVote(d, touring, {}, 'k', new Date('2026-12-10T00:00:00Z')), null, 'a leg the page declares is this production');
   assert.match(prompt, /birmingham rep[\s\S]*compare the people[\s\S]*Answer with one verdict:/);
 });

@@ -143,7 +143,7 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       // A row due its daily retry (BRO-9988) is still stuck until a vote lands, or the alert would clear by itself.
       if (why === 'settler-failing' || (why === null && S.failureCount(d) >= S.MAX_FAILURES)) stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
       if (why !== null) continue;
-      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(articleDoubt ? { articleDoubt: true } : {}), ...(urlPlace ? { urlPlace: urlPlace.replace(/-/g, ' ') } : {}), ...(venueInText ? { venueInText: String(d.contentVerification.reviewedVenue).slice(0, 120) } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
+      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: !!urlPlace || S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(articleDoubt ? { articleDoubt: true } : {}), ...(urlPlace ? { urlPlace: urlPlace.replace(/-/g, ' ') } : {}), ...(venueInText ? { venueInText: String(d.contentVerification.reviewedVenue).slice(0, 120) } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
     }
   }
   // A verdict from this week goes ahead of the back catalogue: the daily sweep alarms on one that waits past 36 hours.
@@ -295,9 +295,9 @@ async function main() {
     try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
     const show = showsById[row.show];
     const r = await S.settleRecord(d, {
-      show, filePath, explain: explainExclusion, voterCount: voters.length, venueRow: !!row.venueMismatch, articleDoubt: !!row.articleDoubt,
+      show, filePath, explain: explainExclusion, voterCount: voters.length, venueRow: !!row.venueMismatch, articleDoubt: !!row.articleDoubt, urlPlace: row.urlPlace || null,
       ...(row.verdictFrom ? { doubted: true } : {}), // the doubt is on the same-url duplicate (BRO-9511)
-      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), row.venueInText ? { venueMismatch: row.venueInText, venueInText: true } : row.urlPlace ? { urlPlace: row.urlPlace } : { venueMismatch: row.venueMismatch ? venueNamed(d, show) : null }),
+      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), S.promptContext(row, () => venueNamed(d, show))),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });
     let action = r.action;

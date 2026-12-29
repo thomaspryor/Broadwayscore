@@ -12,7 +12,7 @@
  *   contradicted a fresh verdict says "right production" but the url names another place
  *                (the BRO-8440 thestage--matt-barton case)          -> the three-model vote (BRO-9606), listed until it rules
  *   awaiting-vote the same, inside VOTE_HOURS of the verdict         -> not a finding yet
- *   settled      the vote or a person has ruled on this url + body  -> done
+ *   settled      the vote or a person has ruled on this url + body, or the page declares that run -> done
  *   flagged      verdict says another production (the rebuild excludes it) -> not a leak
  *   acked        a reviewer judged it a transfer / same production  -> data/audit/url-place-judged.json
  *                (ack = { why, url }; an ack whose url differs from the file's is stale and ignored)
@@ -26,7 +26,7 @@ const path = require('path');
 const { urlStagedElsewhere } = require('./census-other-place');
 const { showMarket } = require('./other-production-signal');
 const { computeCvIsStale } = require('./review-guards');
-const { venueQuestionSettled } = require('./live-wrong-production-settlement');
+const { venueQuestionSettled, inDeclaredRun } = require('./live-wrong-production-settlement');
 
 const ACK_FILE = path.join(__dirname, '..', '..', 'data', 'audit', 'url-place-judged.json');
 
@@ -140,7 +140,7 @@ function classifyUrlPlaceFile(d, show, now = new Date()) {
   if (!place) return null;
   // Already carries an exclusion flag: the rebuild drops it, nothing to judge or queue.
   if (d.wrongProduction === true || d.wrongShow === true || d.isNonReview === true) return { place, state: 'flagged' };
-  if (venueQuestionSettled(d, now instanceof Date ? now.getTime() : Number(now))) return { place, state: 'settled' };
+  if (venueQuestionSettled(d, now instanceof Date ? now.getTime() : Number(now)) || inDeclaredRun(d, show)) return { place, state: 'settled' };
   const cv = d.contentVerification;
   if (!cv || computeCvIsStale(d)) {
     if (urlPlaceHeldIsCurrent(d)) return { place, state: awaitingVote(d.urlPlaceHeld.at, now) ? 'awaiting-vote' : 'held' };
