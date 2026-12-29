@@ -1,82 +1,32 @@
 {
-  "generatedAt": "2026-12-28T10:16:11.934Z",
+  "generatedAt": "2026-12-29T10:12:21.863Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-28T10:11:33.477Z",
+  "auditGeneratedAt": "2026-12-29T10:03:15.894Z",
   "counts": {
-    "skip:command-multi-file-test": 2,
-    "bounce:recheck-after-pending": 3,
-    "bounced": 1,
-    "recent-activity": 11,
-    "no-commit-naming-card-touched-test": 1,
+    "skip:command-multi-file-test": 1,
+    "skip:no-verify-command": 1,
+    "bounce:recent-activity": 1,
+    "recent-activity": 6,
     "sweep:eligible": 1,
     "sweep:recheck-after-pending": 1,
-    "backlog:skip:not-a-single-test-file": 1,
-    "backlog:recent-activity": 3,
-    "backlog:state-Paused": 2
+    "backlog:recent-activity": 2
   },
   "rows": [
     {
-      "id": "BRO-8971",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recheck-after-pending"
-    },
-    {
-      "id": "BRO-8349",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recheck-after-pending"
-    },
-    {
-      "id": "BRO-8190",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recheck-after-pending"
-    },
-    {
-      "id": "BRO-9865",
-      "state": "In Review",
-      "action": "bounced"
-    },
-    {
-      "id": "BRO-9743",
+      "id": "BRO-10201",
       "state": "In Review",
       "action": "leave",
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9484",
+      "id": "BRO-10065",
       "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9292",
+      "id": "BRO-10032",
       "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-10115",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-10111",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-10109",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-10105",
-      "state": "In Review",
       "action": "leave",
       "reason": "recent-activity"
     },
@@ -87,28 +37,22 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-10002",
-      "state": "In Review",
+      "id": "BRO-9484",
+      "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9926",
-      "state": "In Review",
+      "id": "BRO-9312",
+      "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9890",
+      "id": "BRO-8973",
       "state": "In Review",
       "action": "leave",
       "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9889",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "no-commit-naming-card-touched-test"
     },
     {
       "id": "BRO-9654",
@@ -117,35 +61,17 @@
       "reason": "recheck-after-pending"
     },
     {
-      "id": "BRO-10092",
+      "id": "BRO-10149",
       "state": "Todo",
       "action": "backlog-leave",
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-10091",
+      "id": "BRO-10138",
       "state": "Todo",
       "action": "backlog-leave",
       "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-10086",
-      "state": "Paused",
-      "action": "backlog-leave",
-      "reason": "state-Paused"
-    },
-    {
-      "id": "BRO-10077",
-      "state": "Todo",
-      "action": "backlog-leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9950",
-      "state": "Paused",
-      "action": "backlog-leave",
-      "reason": "state-Paused"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-28T10:11:21.297Z"
+  "backlogSweepGeneratedAt": "2026-12-29T10:03:07.408Z"
 }
