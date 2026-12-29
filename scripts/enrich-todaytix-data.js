@@ -22,7 +22,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { gateScrapedSynopsis, truncateAtSentence } = require('./lib/synopsis-fact-check');
 const { setSynopsis } = require('./lib/synopsis-source');
 const { findTicketIdentityHolder } = require('./lib/show-duplicate-detection');
-const { matchUntaggedBatch } = require('./lib/todaytix-untagged-match');
+const { matchUntaggedBatch, isOtherTheaterListing } = require('./lib/todaytix-untagged-match');
 const { isRejectedTodayTixId } = require('./lib/todaytix-rejected-filter');
 const { foldDiacritics } = require('./lib/title-match');
 
@@ -131,6 +131,8 @@ function matchShow(ttShow, shows, category) {
     if (s.status === 'closed') return false;
     // BRO-9540: a listing the row rejected must not be re-adopted by id, slug or contains match.
     if (isRejectedTodayTixId(s, ttShow.id)) return false;
+    // Title alone can hand a row another theater's production of the same title.
+    if (String(s.todaytixId) !== String(ttShow.id) && isOtherTheaterListing(ttShow, s)) return false;
     return true;
   });
 

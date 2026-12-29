@@ -32,6 +32,7 @@ const { openingDateSourceHint } = require('./lib/opening-date-sources');
 const { decideAnnouncedPromotion, blockAnnouncedCatchUp, typeForListedShow } = require('./lib/announced-promotion');
 const { decidePrematurePreviews } = require('./lib/premature-previews');
 const showsWriteGuard = require('./lib/shows-write-guard');
+const { isOtherTheaterListing } = require('./lib/todaytix-untagged-match');
 const { findTicketIdentityHolder, titleMatchBelongsToOtherRow, liveRowHoldingListing } = require('./lib/show-duplicate-detection');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -296,6 +297,9 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
           const owner = match && titleMatchBelongsToOtherRow(data.shows, match, ttShow.id);
           if (owner) {
             console.log(`  ⛔ ${match.id}: title matches TodayTix ${ttShow.id}, but that listing is ${owner.id}'s — skipping`);
+            match = null;
+          } else if (match && isOtherTheaterListing(ttShow, match)) {
+            console.log(`  ⛔ ${match.id}: title matches TodayTix ${ttShow.id}, but that listing is another theater's run — skipping`);
             match = null;
           }
         }

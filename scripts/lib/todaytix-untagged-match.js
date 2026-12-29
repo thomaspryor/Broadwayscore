@@ -56,6 +56,27 @@ function venuesNest(a, b) {
   return [...small].every(w => big.has(w));
 }
 
+/**
+ * A same-title listing that is provably another theater's production: the venue
+ * names share no distinctive word AND it starts on a different date than ours.
+ * Peter Pan at the Polka took New Wimbledon's panto listing on title alone
+ * (BRO-10240). Venue alone is not enough: TodayTix uses renamed houses and studio
+ * names ("The Maria Theatre" for the Young Vic), and those agree on the start.
+ */
+const SAME_START_DAYS = 3;
+// Words two unrelated theaters often share ("s" is what "King's" leaves behind).
+const SHARED_VENUE_WORDS = new Set(['s', 'st', 'new', 'royal']);
+function isOtherTheaterListing(listing, show) {
+  const words = v => new Set([...venueWords(venueOf(v))].filter(w => !SHARED_VENUE_WORDS.has(w)));
+  const theirs = words(listing && listing.venue);
+  const ours = words(show && show.venue);
+  if (!theirs.size || !ours.size || [...theirs].some(w => ours.has(w))) return false;
+  const starts = [show.previewsStartDate, show.openingDate].filter(d => ISO.test(String(d)));
+  if (!ISO.test(String(listing.startDate)) || !starts.length) return false; // nothing to compare
+  const day = d => Date.parse(String(d).slice(0, 10)) / 86400000;
+  return starts.every(d => Math.abs(day(d) - day(listing.startDate)) > SAME_START_DAYS);
+}
+
 function runsOverlap(listing, show) {
   const lStart = ISO.test(String(listing.startDate)) ? String(listing.startDate).slice(0, 10) : null;
   const lEnd = ISO.test(String(listing.endDate)) ? String(listing.endDate).slice(0, 10) : null;
@@ -107,4 +128,4 @@ function matchUntaggedBatch(listings, shows) {
   return pairs.filter(p => perRow.get(p.show.id) === 1);
 }
 
-module.exports = { matchUntaggedListing, matchUntaggedBatch, venuesNest, MARKETS };
+module.exports = { matchUntaggedListing, matchUntaggedBatch, venuesNest, isOtherTheaterListing, MARKETS };

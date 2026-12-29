@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
@@ -112,4 +113,39 @@ test('trademark signs are dropped, not folded to "tm"', () => {
   const seuss = { id: 8, displayName: 'Seussical™', venue: { name: 'Lucille Lortel Theatre' } };
   const shows = [row('seussical-ob', 'Seussical', 'Lucille Lortel Theatre')];
   assert.equal(matchUntaggedListing(seuss, shows, 1)?.id, 'seussical-ob');
+});
+
+// BRO-10240: Peter Pan at the Polka took New Wimbledon's panto listing on title alone.
+const { isOtherTheaterListing } = createRequire(import.meta.url)('./todaytix-untagged-match.js');
+test('a same-title listing at another theater with another start is refused', () => {
+  const polka = { venue: 'Polka Theatre', previewsStartDate: '2026-11-14', openingDate: '2026-11-23' };
+  assert.equal(isOtherTheaterListing({ venue: 'New Wimbledon Theatre', startDate: '2026-12-05' }, polka), true);
+  assert.equal(isOtherTheaterListing({ venue: { name: 'Polka Theatre' }, startDate: '2026-12-05' }, polka), false);
+});
+test('a renamed house or studio name with our start date is still our listing', () => {
+  assert.equal(isOtherTheaterListing({ venue: 'The Maria Theatre', startDate: '2027-04-02' }, { venue: 'Young Vic', previewsStartDate: '2027-04-02' }), false);
+  assert.equal(isOtherTheaterListing({ venue: 'Tom Stoppard Theatre', startDate: '2026-09-26' }, { venue: "Duke of York's Theatre", previewsStartDate: '2026-09-26', openingDate: '2026-10-08' }), false);
+});
+test('missing venue or dates never refuse a listing', () => {
+  assert.equal(isOtherTheaterListing({ venue: '', startDate: '2026-12-05' }, { venue: 'Young Vic', openingDate: '2026-01-01' }), false);
+  assert.equal(isOtherTheaterListing({ venue: 'Lyric', startDate: null }, { venue: 'Young Vic', openingDate: '2026-01-01' }), false);
+});
+test('a filler word does not make two theaters the same', () => {
+  const far = (theirs, ours) => isOtherTheaterListing({ venue: theirs, startDate: '2026-12-05' }, { venue: ours, openingDate: '2026-10-01' });
+  assert.equal(far("King's Head Theatre", "Regent's Park Open Air Theatre"), true);
+  assert.equal(far('New Wimbledon Theatre', 'New Diorama Theatre'), true);
+  assert.equal(far('Theatre Royal Bath', 'Royal Court Theatre'), true);
+  assert.equal(far('Lyric Hammersmith', 'Lyric Hammersmith Theatre'), false);
+});
+test('matchShow skips another theater by title but keeps a row that already holds the listing', () => {
+  const { matchShow } = require('../enrich-todaytix-data.js');
+  const polka = { id: 'peter-pan', title: 'Peter Pan', venue: 'Polka Theatre', category: 'off-west-end', status: 'open', previewsStartDate: '2026-11-14' };
+  const wimbledon = { id: 48725, displayName: 'Peter Pan', venue: 'New Wimbledon Theatre', startDate: '2026-12-05' };
+  assert.equal(matchShow(wimbledon, [polka], 'off-west-end'), null);
+  assert.equal(matchShow({ ...wimbledon, venue: 'Polka Theatre' }, [polka], 'off-west-end')?.id, 'peter-pan');
+  assert.equal(matchShow(wimbledon, [{ ...polka, todaytixId: 48725 }], 'off-west-end')?.id, 'peter-pan');
+});
+test('update-show-status drops a title match the other-theater check refuses', () => {
+  const src = readFileSync(new URL('../update-show-status.js', import.meta.url), 'utf8');
+  assert.match(src, /else if \(match && isOtherTheaterListing\(ttShow, match\)\) \{\s*console\.log\(.*\);\s*match = null;/);
 });
