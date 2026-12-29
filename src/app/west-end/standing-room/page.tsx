@@ -78,7 +78,7 @@ function SROShowCard({ show, sroData, index }: SROShowCardProps) {
       className="group card-interactive flex flex-row gap-4 p-4 animate-in"
       style={{ animationDelay: `${index * 30}ms` }}
     >
-      <div className="relative flex-shrink-0 w-24 sm:w-28 aspect-[2/3] sm:aspect-square sm:h-28 rounded-lg overflow-hidden bg-surface-overlay">
+      <div className="relative flex-shrink-0 self-start w-24 sm:w-28 aspect-[2/3] sm:aspect-square sm:h-28 rounded-lg overflow-hidden bg-surface-overlay">
         {(show.images?.poster || show.images?.thumbnail || show.images?.hero) ? (
           <img
             src={getOptimizedImageUrl((show.images.poster || show.images.thumbnail || show.images.hero)!, 'thumbnail')}

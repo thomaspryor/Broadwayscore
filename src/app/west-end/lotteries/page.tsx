@@ -11,7 +11,7 @@ import { ComputedShow } from '@/lib/engine';
 import { LotteryTable } from '@/components/SortableLotteryRushTables';
 import { ScoreBadge, DataStalenessBanner } from '@/components/show-cards';
 import { DiscountTicketsNav } from '@/components/DiscountTicketsNav';
-import { formatTicketPrice } from '@/lib/formatting';
+import { formatTicketPrice, firstSentence } from '@/lib/formatting';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 import { jsonLdHtml } from '@/lib/json-ld';
 
@@ -97,7 +97,7 @@ function LotteryShowCard({ show, lotteryData, index }: LotteryShowCardProps) {
       className="group card-interactive flex flex-row gap-4 p-4 animate-in"
       style={{ animationDelay: `${index * 30}ms` }}
     >
-      <div className="relative flex-shrink-0 w-24 sm:w-28 aspect-[2/3] sm:aspect-square sm:h-28 rounded-lg overflow-hidden bg-surface-overlay">
+      <div className="relative flex-shrink-0 self-start w-24 sm:w-28 aspect-[2/3] sm:aspect-square sm:h-28 rounded-lg overflow-hidden bg-surface-overlay">
         {(show.images?.poster || show.images?.thumbnail || show.images?.hero) ? (
           <img
             src={getOptimizedImageUrl((show.images.poster || show.images.thumbnail || show.images.hero)!, 'thumbnail')}
@@ -134,10 +134,10 @@ function LotteryShowCard({ show, lotteryData, index }: LotteryShowCardProps) {
         </div>
 
         <div className="mt-2 text-sm text-gray-400">
-          <p className="truncate">
+          <p>
             {lotteryPlatform?.trim() && <span className="text-gray-300">{lotteryPlatform}</span>}
             {lotteryPlatform?.trim() && lottery?.time?.trim() && <span className="text-fg-muted"> · </span>}
-            {lottery?.time?.trim() && <span className="text-fg-muted">{lottery.time.split('.')[0]}</span>}
+            {lottery?.time?.trim() && <span className="text-fg-muted">{firstSentence(lottery.time)}</span>}
           </p>
         </div>
 

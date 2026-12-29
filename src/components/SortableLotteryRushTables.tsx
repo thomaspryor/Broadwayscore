@@ -169,8 +169,8 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
   const headerClass = "py-3 px-2 sm:px-4 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group";
 
   return (
-    <div className="card overflow-hidden">
-      <div className="table-sticky-head">
+    <div className="card overflow-clip">
+      <div className="table-sticky-page">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
@@ -225,7 +225,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                       {index + 1}
                     </span>
                   </td>
-                  <td className="py-3 px-2 sm:px-4 max-w-0 w-full sm:w-auto sm:max-w-none">
+                  <td className="py-3 px-2 sm:px-4 max-w-0 w-full lg:w-auto lg:max-w-none">
                     <div className="flex items-center gap-1.5">
                       <Link href={`/show/${item.show.slug}`} className="text-white hover:text-brand transition-colors font-medium truncate" onClick={(e) => e.stopPropagation()}>
                         {item.show.title}
@@ -233,7 +233,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                       {hasDetails && <span className="flex-shrink-0"><ChevronIcon open={isExpanded} /></span>}
                     </div>
                     {(() => {
-                      const platform = lottery?.platform || special?.platform;
+                      const platform = lottery?.platform || special?.platform || special?.name;
                       return platform ? <span className="block text-xs text-fg-muted sm:hidden truncate">{platform}</span> : null;
                     })()}
                   </td>
@@ -247,7 +247,7 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                     {(() => {
                       const platform = lottery?.platform || special?.platform;
                       const rawUrl = ensureHttps(lottery?.url || special?.url);
-                      if (!platform) return <span className="text-fg-muted">–</span>;
+                      if (!platform) return <span className={special?.name ? 'text-gray-300' : 'text-fg-muted'}>{special?.name || '–'}</span>;
                       if (rawUrl) {
                         const { url, isAffiliate, marker } = affiliateLink(rawUrl, platform || '', 'lottery');
                         return (
@@ -444,8 +444,8 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
   const headerClass = "py-3 px-2 sm:px-4 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group";
 
   return (
-    <div className="card overflow-hidden">
-      <div className="table-sticky-head">
+    <div className="card overflow-clip">
+      <div className="table-sticky-page">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
@@ -495,7 +495,7 @@ export function StandingRoomTable({ data, market = 'broadway' }: StandingRoomTab
                       {index + 1}
                     </span>
                   </td>
-                  <td className="py-3 px-2 sm:px-4 max-w-0 w-full sm:w-auto sm:max-w-none">
+                  <td className="py-3 px-2 sm:px-4 max-w-0 w-full lg:w-auto lg:max-w-none">
                     <div className="flex items-center gap-1.5">
                       <Link href={`/show/${item.show.slug}`} className="text-white hover:text-brand transition-colors font-medium truncate" onClick={(e) => e.stopPropagation()}>
                         {item.show.title}
@@ -671,8 +671,8 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
   const headerClass = "py-3 px-2 sm:px-4 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group";
 
   return (
-    <div className="card overflow-hidden">
-      <div className="table-sticky-head">
+    <div className="card overflow-clip">
+      <div className="table-sticky-page">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
@@ -736,7 +736,7 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                       {index + 1}
                     </span>
                   </td>
-                  <td className="py-3 px-2 sm:px-4 max-w-0 w-full sm:w-auto sm:max-w-none">
+                  <td className="py-3 px-2 sm:px-4 max-w-0 w-full lg:w-auto lg:max-w-none">
                     <div className="flex items-center gap-1.5">
                       <Link href={`/show/${item.show.slug}`} className="text-white hover:text-brand transition-colors font-medium truncate" onClick={(e) => e.stopPropagation()}>
                         {item.show.title}

@@ -30,4 +30,13 @@ function isAccessProgram(sl) {
   return !!(sl && typeof sl.name === 'string' && ACCESS_PROGRAM_NAMES.has(sl.name));
 }
 
-module.exports = { mapSpecialToSpecialLottery, isAccessProgram, ACCESS_PROGRAM_NAMES };
+/** The program name as printed beside its price: "MTC $35" next to a "$35" chip
+ *  read "$35 MTC $35" (BRO-10235). The stored name keeps its price, because
+ *  ACCESS_PROGRAM_NAMES matches on it. */
+function programLabel(name) {
+  if (typeof name !== 'string') return name;
+  const bare = name.replace(/\s*[$£]\d+(?:\.\d+)?\s*/g, ' ').replace(/\banniv\./i, 'Anniversary').trim();
+  return bare || name;
+}
+
+module.exports = { programLabel, mapSpecialToSpecialLottery, isAccessProgram, ACCESS_PROGRAM_NAMES };
