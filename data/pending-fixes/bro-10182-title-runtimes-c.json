@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10182-title-runtimes-c",
   "planId": "9e30f33b-3c0f-4de0-bb0f-12dc8b9e70db",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T04:23:54.967Z",
   "submitter": {
     "name": null,
@@ -264,5 +264,134 @@
         "description": "shows.json: joe-turners-come-and-gone-1988.ageRecommendation"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T06:01:04.818Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for sunset-boulevard-1994"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: intermissions updated for sunset-boulevard-1994"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for sunset-boulevard-1994"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for uncle-vanya-1995"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: intermissions updated for uncle-vanya-1995"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for uncle-vanya-1995"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for the-rose-tattoo-1995"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for company-1993"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for company-1993"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for the-whos-tommy-1993"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for the-whos-tommy-1993"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for the-piano-lesson-1990"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for the-piano-lesson-1990"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for once-upon-a-mattress-1996"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for once-upon-a-mattress-1996"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for a-dolls-house-1997"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: intermissions updated for a-dolls-house-1997"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for a-dolls-house-1997"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for cabaret-1987"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for cabaret-1987"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for into-the-woods-1987"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: intermissions updated for into-the-woods-1987"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for into-the-woods-1987"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: runtime updated for joe-turners-come-and-gone-1988"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for joe-turners-come-and-gone-1988"
+    }
+  ],
+  "executedIn": "ci"
 }
