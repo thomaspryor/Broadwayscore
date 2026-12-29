@@ -102,9 +102,8 @@ describe('readNewPosts', () => {
   });
 });
 
-test('the reader is off unless the config says on', (t) => {
+test('the reader is off unless the config says on', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reader-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'c.json');
   assert.equal(isAnalystReaderEnabled({ file }), false);
   for (const [cfg, on] of [[{ reddit: {} }, false], [{ reddit: { analystReader: { enabled: false } } }, false], [{ reddit: { analystReader: { enabled: true } } }, true]]) {
@@ -113,9 +112,8 @@ test('the reader is off unless the config says on', (t) => {
   }
 });
 
-test('the private copy survives a round trip, drops old posts and keeps the newest read of each', (t) => {
+test('the private copy survives a round trip, drops old posts and keeps the newest read of each', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'posts-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'ignore' });
   git('init');
   assert.throws(() => reader.savePosts(root, [], NOW), 'only our private data repository may hold it');
