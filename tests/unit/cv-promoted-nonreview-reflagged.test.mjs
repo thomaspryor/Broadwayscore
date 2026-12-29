@@ -3,10 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const { selectCvPromotedNonReview, isCvPromotedNonReviewCandidate, isUnansweredVerdict, reverifyExitCode, alreadyReverified } = require('../../scripts/lib/cv-promoted-nonreview-selector.js');
 const { contentHash } = require('../../scripts/lib/content-verifier.js');
 const { isStuckCvPromotedNonReview } = require('../../scripts/lib/unadjudicated-cv-flags.js');
@@ -25,8 +25,8 @@ test('a review re-flagged after its own clear is rechecked, a human hold is not'
   assert.equal(isStuckCvPromotedNonReview({ ...stuck, nonReviewOverride: 'human' }), false);
 });
 
-test('includeOlderPure adds older rows only when that label is the sole flag, newest show first', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro10200-'));
+test('includeOlderPure adds older rows only when that label is the sole flag, newest show first', (t) => {
+  const dir = makeTmpDir(t, 'bro10200-');
   const put = (show, file, d) => { fs.mkdirSync(path.join(dir, show), { recursive: true }); fs.writeFileSync(path.join(dir, show, file), JSON.stringify(d)); };
   put('old-2014', 'a--b.json', base);
   put('old-2014', 'c--d.json', { ...base, wrongProduction: true });
