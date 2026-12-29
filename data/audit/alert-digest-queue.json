@@ -1393,5 +1393,35 @@
       }
     ],
     "queuedAt": "2026-12-29T05:10:01.443Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/awards-person-winner-pairing.test.mjs::outerCriticsCircle 2026 Outstanding Lead Performer in an Off-Broadway Play — Quincy Tyler Bernstine (winner=Well, I’ll Let You#df22c14b",
+    "title": "Live-data test failing: outerCriticsCircle 2026 Outstanding Lead Performer in an Off-Broadway Play — Quincy Tyler Bernstine (winner=Well, I’ll Let You Go → well-ill-let-you-go-off-broadway-2026) (tests/unit/awards-person-winner-pairing.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"outerCriticsCircle 2026 Outstanding Lead Performer in an Off-Broadway Play — Quincy Tyler Bernstine (winner=Well, I’ll Let You Go → well-ill-let-you-go-off-broadway-2026)\" in tests/unit/awards-person-winner-pairing.test.mjs is red against the live corpus.\n\nQuincy Tyler Bernstine won outerCriticsCircle 2026 Outstanding Lead Performer in an Off-Broadway Play per precursor (winner show: Well, I’ll Let You Go → well-ill-let-you-go-off-broadway-2026), but well-ill-let-you-go-off-broadway-2026 does not have this winnerName. Hits elsewhere: [\"well-ill-let-you-go-off-broadway-2025\"]. Likely cause: pair-based enricher mis-routed or dropped this row. Re-run scripts/enrich-awards-with-precursors.js.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/awards-person-winner-pairing.test.mjs::outerCriticsCircle 2026 Outstanding Lead Performer in an Off-Broadway Play — Quincy Tyler Bernstine (winner=Well, I’ll Let You Go → well-ill-#97ce57f2",
+    "fields": [],
+    "queuedAt": "2026-12-29T05:20:00.192Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
+    "title": "Live-data test failing: urlNamesOtherNyHouse never fires on a live review of its own show (tests/unit/census-other-ny-house-live-reviews.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"urlNamesOtherNyHouse never fires on a live review of its own show\" in tests/unit/census-other-ny-house-live-reviews.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'macbeth-off-broadway-2012 http://theater.nytimes.com/2012/07/09/theater/reviews/alan-cumming-in-macbeth-at-lincoln-center-festival.html?ref=theater'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
+    "fields": [],
+    "queuedAt": "2026-12-29T05:20:00.216Z"
   }
 ]

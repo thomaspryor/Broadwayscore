@@ -39412,13 +39412,13 @@
       "firstSeen": "2026-11-08T06:47:11.105Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.067Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T21:40:11.425Z",
+      "lastSeen": "2026-12-29T05:20:00.168Z",
       "lastNotifiedAt": "2026-12-28T13:46:59.738Z",
       "lastSurfacedAt": "2026-12-28T13:46:59.738Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "live-data-test:tests/unit/validate-data-push-refusal-sentinel.test.mjs::tests/unit/validate-data-push-refusal-sentinel.test.mjs": {
       "status": "resolved",
@@ -45985,13 +45985,13 @@
       "firstSeen": "2026-11-18T13:11:44.559Z",
       "incidentOpenedAt": "2026-12-28T16:41:48.549Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T21:40:11.365Z",
+      "lastSeen": "2026-12-29T05:20:00.115Z",
       "lastNotifiedAt": "2026-12-28T16:41:48.549Z",
       "lastSurfacedAt": "2026-12-28T16:41:48.549Z",
       "notifyCount": 15,
       "cardId": null,
       "linearIdentifier": "BRO-10147",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -66544,13 +66544,13 @@
       "firstSeen": "2026-12-27T12:41:52.190Z",
       "incidentOpenedAt": "2026-12-27T12:41:52.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T21:40:11.398Z",
+      "lastSeen": "2026-12-29T05:20:00.143Z",
       "lastNotifiedAt": "2026-12-28T13:46:59.694Z",
       "lastSurfacedAt": "2026-12-28T13:46:59.694Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section": {
       "status": "resolved",
@@ -66787,21 +66787,18 @@
       "resolvedAt": "2026-12-27T23:06:55.222Z"
     },
     "live-data-test:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: urlNamesOtherNyHouse never fires on a live review of its own show (tests/unit/census-other-ny-house-live-reviews.test.mjs)",
       "firstSeen": "2026-12-27T22:36:56.609Z",
-      "incidentOpenedAt": "2026-12-27T22:36:56.609Z",
+      "incidentOpenedAt": "2026-12-29T05:20:00.216Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T00:34:06.407Z",
-      "lastNotifiedAt": "2026-12-27T22:36:56.609Z",
-      "lastSurfacedAt": "2026-12-27T22:36:56.609Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-29T05:20:00.216Z",
+      "lastNotifiedAt": "2026-12-29T05:20:00.216Z",
+      "lastSurfacedAt": "2026-12-29T05:20:00.216Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-28T01:22:35.485Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "cron-health-failed:Scrape New Aggregators": {
       "status": "open",
@@ -67506,6 +67503,20 @@
       "lastSeen": "2026-12-29T05:02:53.743Z",
       "lastNotifiedAt": "2026-12-29T05:02:53.743Z",
       "lastSurfacedAt": "2026-12-29T05:02:53.743Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:tests/unit/awards-person-winner-pairing.test.mjs::outerCriticsCircle 2026 Outstanding Lead Performer in an Off-Broadway Play — Quincy Tyler Bernstine (winner=Well, I’ll Let You#df22c14b": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: outerCriticsCircle 2026 Outstanding Lead Performer in an Off-Broadway Play — Quincy Tyler Bernstine (winner=Well, I’ll Let You Go → well-ill-let-you-go-off-broadway-2026) (tests/unit/awards-person-winner-pairing.test.mjs)",
+      "firstSeen": "2026-12-29T05:20:00.192Z",
+      "incidentOpenedAt": "2026-12-29T05:20:00.192Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-29T05:20:00.192Z",
+      "lastNotifiedAt": "2026-12-29T05:20:00.192Z",
+      "lastSurfacedAt": "2026-12-29T05:20:00.192Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
