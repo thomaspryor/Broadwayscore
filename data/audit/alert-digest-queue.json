@@ -1022,6 +1022,36 @@
     "queuedAt": "2026-12-29T15:30:45.336Z"
   },
   {
+    "conditionKey": "live-data-test:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names",
+    "title": "Live-data test failing: the whole registry has no unreviewed run-together display names (scripts/lib/outlet-registry-field-shape.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"the whole registry has no unreviewed run-together display names\" in scripts/lib/outlet-registry-field-shape.test.mjs is red against the live corpus.\n\nExpected values to be loosely deep-equal:\n\n[\n{\ndisplayName: 'Speakeysie',\noutletId: 'speakeysie'\n}\n]\n\nshould loosely deep-equal\n\n[]",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names",
+    "fields": [],
+    "queuedAt": "2026-12-29T16:03:36.526Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
+    "title": "Live-data test failing: registry has no unreviewed slug-shaped display names after the proposals (scripts/lib/outlet-registry.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"registry has no unreviewed slug-shaped display names after the proposals\" in scripts/lib/outlet-registry.test.mjs is red against the live corpus.\n\nreview these outlets (rename from the homepage or stamp displayNameReviewed): speakeysie\n+ actual - expected\n\n+ [\n+   'speakeysie'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
+    "fields": [],
+    "queuedAt": "2026-12-29T16:03:36.562Z"
+  },
+  {
     "conditionKey": "land-preexisting:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together #82d5baf0da",
     "title": "Test red on main: the whole registry has no unreviewed run-together display names [testCodeFailure]",
     "description": "scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10254-choir-of-man. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52551952331",
