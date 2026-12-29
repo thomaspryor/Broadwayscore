@@ -63,11 +63,15 @@ export interface TripRow {
   e: string | null;
   /** The visitor's own plan for this day; null when the show is only an option. */
   plan: Pick<TripEntry, 'time_slot' | 'curtain_time'> | null;
+  /** The other trip day this show is planned for, when it is not this one. */
+  plannedFor: string | null;
 }
 
 export interface TripDay {
   day: string;
   rows: TripRow[];
+  /** One of their shows may play this day, but its times are not posted. */
+  unknown: boolean;
 }
 
 export type NotPlayingReason =
@@ -85,9 +89,13 @@ export interface TripPlan {
   notPlaying: { show: TripShow; reason: NotPlayingReason }[];
   /** Shows with a performance, or a plan, on at least one day. */
   playingCount: number;
+  /** How many of their shows are in this city at all. */
+  cityCount: number;
 }
 
-const isDay = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+/** A real calendar day: "2027-02-31" is refused, as a link can carry anything. */
+const isDay = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)
+  && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 const dayOf = (s: string | undefined): string | null => {
   const d = (s || '').slice(0, 10);
   return isDay(d) ? d : null;
@@ -111,8 +119,10 @@ export function normalizeTrip(
   lastDay: string,
   previous?: { from: string; to: string },
 ): { from: string; to: string } {
-  const clamp = (d: string) => (d < today ? today : d > lastDay ? lastDay : d);
-  const from = clamp(isDay(wanted.from) ? wanted.from : today);
+  // `lastDay` is the last day a trip may start; it may still run its full length from there.
+  const until = (last: string) => (d: string) => (d < today ? today : d > last ? last : d);
+  const from = until(lastDay)(isDay(wanted.from) ? wanted.from : today);
+  const clamp = until(addDays(lastDay, MAX_TRIP_DAYS - 1));
   let to = isDay(wanted.to) ? clamp(wanted.to) : clamp(addDays(from, DEFAULT_EXTRA_DAYS));
   if (to < from) {
     const extra = previous && previous.to >= previous.from ? tripDays(previous.from, previous.to).length - 1 : 0;
@@ -143,11 +153,11 @@ function whyNot(show: TripShow, from: string, to: string): NotPlayingReason {
 /**
  * Lays the visitor's To See shows out over the trip.
  *
- * A show planned for a trip day appears on that day only, first, so the other
- * days are left for what is still undecided. Entries whose planned date is
- * before `today` are skipped: that visit has happened. Shows missing from the
- * city file (another city, closed, no dates yet) are left out, never called
- * "not playing".
+ * Every day lists every show that plays it, best reviewed first, planned or
+ * not: a tap marks a time and nothing on the page moves. Entries whose planned
+ * date is before `today` are skipped: that visit has happened. Shows missing
+ * from the city file (another city, closed, no dates yet) are left out, never
+ * called "not playing".
  */
 export function buildTrip(
   file: TripCityFile,
@@ -156,84 +166,73 @@ export function buildTrip(
   today: string,
 ): TripPlan {
   const byId = new Map(file.shows.map((s, i) => [s.id, { show: s, order: i }]));
-  const days = tripDays(trip.from, trip.to);
-  const rows = new Map<string, TripRow[]>(days.map((d) => [d, []]));
   // What the index says for each day, once: id -> times, and the ids it cannot answer for.
-  const answers = new Map(days.map((d) => {
-    const a = playingOn(file.index, d);
-    return [d, { playing: new Map(a.playing.map((p) => [p.id, p])), covered: a.status === 'ok', unposted: new Set(a.unposted) }];
-  }));
+  const days = tripDays(trip.from, trip.to).map((day) => {
+    const a = playingOn(file.index, day);
+    return { day, rows: [] as TripRow[], unknown: false, playing: new Map(a.playing.map((p) => [p.id, p])), covered: a.status === 'ok', unposted: new Set(a.unposted) };
+  });
 
-  const plan: TripPlan = { days: [], unposted: [], elsewhere: [], notPlaying: [], playingCount: 0 };
+  const plan: TripPlan = { days: [], unposted: [], elsewhere: [], notPlaying: [], playingCount: 0, cityCount: 0 };
   const seen = new Set<string>();
   const mine = entries
     .filter((e) => byId.has(e.show_id) && !seen.has(e.show_id) && !!seen.add(e.show_id))
     .filter((e) => !(isDay(e.planned_date) && e.planned_date < today))
     .sort((a, b) => byId.get(a.show_id)!.order - byId.get(b.show_id)!.order);
+  plan.cityCount = mine.length;
 
   for (const entry of mine) {
     const { show } = byId.get(entry.show_id)!;
-    if (isDay(entry.planned_date)) {
-      const day = rows.get(entry.planned_date);
-      if (!day) { plan.elsewhere.push({ show, date: entry.planned_date }); continue; }
-      const p = answers.get(entry.planned_date)!.playing.get(show.id);
-      day.push({ show, m: p?.m ?? null, e: p?.e ?? null, plan: { time_slot: entry.time_slot, curtain_time: entry.curtain_time } });
-      plan.playingCount += 1;
-      continue;
-    }
+    const planned = isDay(entry.planned_date) ? entry.planned_date : null;
+    if (planned && !days.some((d) => d.day === planned)) { plan.elsewhere.push({ show, date: planned }); continue; }
     let posted = 0;
     let unknown = 0;
-    for (const day of days) {
-      const a = answers.get(day)!;
-      const p = a.playing.get(show.id);
-      if (p) { rows.get(day)!.push({ show, m: p.m, e: p.e, plan: null }); posted += 1; }
-      // A day past the posted listings, or one nobody has posted, is unknown for every running show.
-      else if (runsOn(show, day) && (!a.covered || a.unposted.has(show.id))) unknown += 1;
+    for (const d of days) {
+      const p = d.playing.get(show.id);
+      const own = d.day === planned ? { time_slot: entry.time_slot, curtain_time: entry.curtain_time } : null;
+      if (p || own) {
+        d.rows.push({ show, m: p?.m ?? null, e: p?.e ?? null, plan: own, plannedFor: own ? null : planned });
+        posted += 1;
+      } else if (runsOn(show, d.day) && (!d.covered || d.unposted.has(show.id))) {
+        // A day past the posted listings, or one nobody has posted, is unknown for every running show.
+        d.unknown = true;
+        unknown += 1;
+      }
     }
     if (posted > 0) plan.playingCount += 1;
+    // Once it is planned, its other days no longer matter.
+    if (planned) continue;
     if (unknown > 0) plan.unposted.push({ show, partial: posted > 0 });
     else if (posted === 0) plan.notPlaying.push({ show, reason: whyNot(show, trip.from, trip.to) });
   }
 
-  plan.days = days.map((day) => ({
-    day,
-    // Planned first, in the order of the day; the rest are already best reviewed first.
-    rows: rows.get(day)!.slice().sort((a, b) => {
-      if (!a.plan || !b.plan) return a.plan ? -1 : b.plan ? 1 : 0;
-      return planTime(a).localeCompare(planTime(b));
-    }),
-  }));
+  plan.days = days.map(({ day, rows, unknown }) => ({ day, rows, unknown }));
   return plan;
 }
 
-/** Sort key for a planned visit: its clock time, else matinee before evening, else last. */
-function planTime(row: TripRow): string {
-  if (row.plan?.curtain_time) return row.plan.curtain_time.slice(0, 5);
-  return row.plan?.time_slot === 'matinee' ? '14:00' : row.plan?.time_slot === 'evening' ? '19:00' : '99:99';
-}
-
 export interface TripChoice {
-  slot: 'matinee' | 'evening' | 'custom';
+  /** null = the visitor planned the day without a time. */
+  slot: 'matinee' | 'evening' | 'custom' | null;
   /** "HH:MM", or null when only the slot is known. */
   time: string | null;
   picked: boolean;
 }
 
 /**
- * The times to offer on a row: the posted ones, plus the visitor's own when it
- * is not among them (a custom time, or a slot whose listing has since gone).
+ * The times to offer on a row: the posted ones, plus the visitor's own plan when
+ * it is not among them (a day with no time, a custom time, or a posted time that
+ * has changed since they picked it).
  */
 export function tripChoices(row: TripRow): TripChoice[] {
   const slot = row.plan?.time_slot ?? null;
   const own = row.plan?.curtain_time?.slice(0, 5) ?? null;
   const out: TripChoice[] = [];
-  if (row.m) out.push({ slot: 'matinee', time: row.m === NO_TIME ? null : row.m, picked: slot === 'matinee' });
-  if (row.e) out.push({ slot: 'evening', time: row.e === NO_TIME ? null : row.e, picked: slot === 'evening' });
-  if (slot && !out.some((c) => c.picked)) {
-    // A custom time that equals a posted one is that performance.
-    const same = own ? out.find((c) => c.time === own) : undefined;
-    if (same) same.picked = true;
-    else out.push({ slot, time: own, picked: true });
+  if (row.m) out.push({ slot: 'matinee', time: row.m === NO_TIME ? null : row.m, picked: false });
+  if (row.e) out.push({ slot: 'evening', time: row.e === NO_TIME ? null : row.e, picked: false });
+  if (row.plan) {
+    // Same clock time, whatever its slot is called; else same slot, when either side has no clock time.
+    const mine = (own && out.find((c) => c.time === own)) || (slot && out.find((c) => c.slot === slot && (!own || !c.time)));
+    if (mine) mine.picked = true;
+    else out.unshift({ slot, time: own, picked: true });
   }
   return out;
 }

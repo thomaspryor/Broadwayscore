@@ -40,19 +40,20 @@ test('each day lists the shows that play it, best reviewed first whatever the sa
   assert.equal(p.playingCount, 2);
 });
 
-test('a planned show appears on its day only, first, and stops being offered on the others', () => {
+test('a planned show keeps its place on every day it plays, marked on its own day and pointed to from the others', () => {
   const p = buildTrip(file, [entry('best'), entry('good', { planned_date: '2027-01-06', time_slot: 'evening', curtain_time: '19:30:00' })], TRIP, TODAY);
-  assert.deepEqual(ids(p.days[1].rows), ['best']);
-  assert.deepEqual(ids(p.days[2].rows), ['good', 'best']);
-  assert.deepEqual(tripChoices(p.days[2].rows[0]), [{ slot: 'evening', time: '19:30', picked: true }]);
+  assert.deepEqual(ids(p.days[1].rows), ['best', 'good']);
+  assert.deepEqual(ids(p.days[2].rows), ['best', 'good']);
+  assert.deepEqual(p.days.map((d) => d.rows.find((r) => r.show.id === 'good')?.plannedFor), [undefined, '2027-01-06', null]);
+  assert.deepEqual(tripChoices(p.days[1].rows[1]).map((c) => c.picked), [false]);
+  assert.deepEqual(tripChoices(p.days[2].rows[1]), [{ slot: 'evening', time: '19:30', picked: true }]);
+  assert.equal(p.playingCount, 2);
 });
 
-test('two plans on one day run in clock order', () => {
-  const p = buildTrip(file, [
-    entry('best', { planned_date: '2027-01-06', time_slot: 'evening', curtain_time: '20:00:00' }),
-    entry('good', { planned_date: '2027-01-06', time_slot: 'matinee', curtain_time: null }),
-  ], TRIP, TODAY);
-  assert.deepEqual(ids(p.days[2].rows), ['good', 'best']);
+test('a day says whether its shows are off or their times are just not posted', () => {
+  const p = buildTrip(file, [entry('best')], { from: '2027-01-04', to: '2027-01-12' }, TODAY);
+  assert.deepEqual([p.days[0].rows.length, p.days[0].unknown], [0, false]);
+  assert.deepEqual([p.days[8].rows.length, p.days[8].unknown], [0, true]);
 });
 
 test('shows with nothing on the dates are sorted into the honest reason', () => {
@@ -64,6 +65,7 @@ test('shows with nothing on the dates are sorted into the honest reason', () => 
   assert.deepEqual(p.unposted.map((u) => [u.show.id, u.partial]), [['nosched', false]]);
   assert.deepEqual(p.elsewhere.map((x) => [x.show.id, x.date]), [['best', '2027-02-01']]);
   assert.equal(p.playingCount, 0);
+  assert.equal(p.cityCount, 4);
 });
 
 test('a day past the posted listings is unknown for a running show, never "not playing"', () => {
@@ -79,16 +81,23 @@ test('a visit already past is left out, and one planned for today is not', () =>
   assert.equal(past.playingCount + past.elsewhere.length + past.notPlaying.length + past.unposted.length, 0);
   const now = buildTrip(file, [entry('best', { planned_date: TODAY })], TRIP, TODAY);
   assert.deepEqual(ids(now.days[0].rows), ['best']);
-  assert.deepEqual(tripChoices(now.days[0].rows[0]), []);
+  assert.deepEqual(tripChoices(now.days[0].rows[0]), [{ slot: null, time: null, picked: true }]);
 });
 
 test('the times offered keep the visitor\'s own time, once', () => {
-  const row = (plan: TripEntry | null, m: string | null, e: string | null) => ({ show: shows[0], m, e, plan });
+  const row = (plan: TripEntry | null, m: string | null, e: string | null) => ({ show: shows[0], m, e, plan, plannedFor: null });
   assert.deepEqual(tripChoices(row(null, NO_TIME, '19:00')), [{ slot: 'matinee', time: null, picked: false }, { slot: 'evening', time: '19:00', picked: false }]);
   const custom = entry('best', { time_slot: 'custom', curtain_time: '17:00:00' });
-  assert.deepEqual(tripChoices(row(custom, null, '19:00')).map((c) => [c.slot, c.time, c.picked]), [['evening', '19:00', false], ['custom', '17:00', true]]);
+  assert.deepEqual(tripChoices(row(custom, null, '19:00')).map((c) => [c.slot, c.time, c.picked]), [['custom', '17:00', true], ['evening', '19:00', false]]);
   const same = entry('best', { time_slot: 'custom', curtain_time: '19:00:00' });
   assert.deepEqual(tripChoices(row(same, null, '19:00')).map((c) => c.picked), [true]);
+  // The posted time moved after they picked: theirs stays marked, the new one is offered.
+  const moved = entry('best', { time_slot: 'evening', curtain_time: '19:30:00' });
+  assert.deepEqual(tripChoices(row(moved, null, '19:00')).map((c) => [c.time, c.picked]), [['19:30', true], ['19:00', false]]);
+  // A day planned without a time shows as planned, and can be cleared or given a time.
+  assert.deepEqual(tripChoices(row(entry('best'), null, '19:00')).map((c) => [c.slot, c.picked]), [[null, true], ['evening', false]]);
+  const slotOnly = entry('best', { time_slot: 'evening' });
+  assert.deepEqual(tripChoices(row(slotOnly, null, '19:00')).map((c) => [c.time, c.picked]), [['19:00', true]]);
 });
 
 test('tapping a time saves it, tapping the picked one clears it, and an unknown clock stays unknown', () => {
@@ -106,7 +115,9 @@ test('trip dates are always from today on, in order and at most the maximum leng
   assert.deepEqual(normalizeTrip({ from: '2027-02-01', to: '2027-01-07' }, TODAY, last, { from: TODAY, to: '2027-01-07' }), { from: '2027-02-01', to: '2027-02-04' });
   const long = normalizeTrip({ from: TODAY, to: '2027-06-01' }, TODAY, last);
   assert.equal(tripDays(long.from, long.to).length, MAX_TRIP_DAYS);
-  assert.deepEqual(normalizeTrip({ from: '2029-05-01' }, TODAY, last), { from: last, to: last });
+  assert.deepEqual(normalizeTrip({ from: '2029-05-01' }, TODAY, last), { from: last, to: '2029-01-03' });
+  // Days that do not exist are not dates.
+  assert.deepEqual(normalizeTrip({ from: '2027-02-31', to: '2027-13-01' }, TODAY, last), { from: TODAY, to: '2027-01-07' });
 });
 
 test('the first city is the one holding more of the list, New York on a tie', () => {

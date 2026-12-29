@@ -126,7 +126,7 @@ async function main() {
     const coverage = curtainCoverage(showtimes, entry.byCurtain);
     if (upcoming) {
       // Same 5% limit as the running shows, per show: a calendar with holes reads as days off.
-      if (coverage.excluded * 20 > showtimes.length) { upcomingFailed++; continue; }
+      if (coverage.excluded * 20 > showtimes.length || coverage.missed * 20 > coverage.slots) { upcomingFailed++; continue; }
     } else {
       received += showtimes.length;
       excluded += coverage.excluded;

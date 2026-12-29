@@ -30,17 +30,19 @@ const ROWS_PER_DAY = 6;
 /** ?mock=1 on localhost: shows to lay out without an account (visual QA only). */
 const MOCK_IDS: Record<TripCity, number[]> = { 'new-york': [0, 2, 5, 9, 14, 20, 31, 44, 90, 130], london: [0, 3, 6, 11, 17, 29, 60, 120] };
 
+const planOf = (e: PlanFields): PlanFields => ({ planned_date: e.planned_date, time_slot: e.time_slot, curtain_time: e.curtain_time });
 const cityToday = (city: TripCity) => getMarketDate(city === 'london' ? 'west-end' : 'broadway');
 const utcNoon = (day: string) => new Date(`${day}T12:00:00Z`);
 const shortDay = (day: string) => utcNoon(day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const shortDate = (day: string, today: string) => utcNoon(day).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(day.slice(0, 4) !== today.slice(0, 4) ? { year: 'numeric' as const } : {}), timeZone: 'UTC' });
+const fromDevice = (e: { showId: string }): TripEntry => ({ show_id: e.showId, planned_date: null, time_slot: null, curtain_time: null });
 const lastTripDay = (today: string) => addDays(today, TRIP_HORIZON_DAYS);
 const isCity = (v: string | null): v is TripCity => TRIP_CITIES.some((c) => c.value === v);
-const choiceLabel = (c: TripChoice) => (c.time ? formatTime(c.time) : c.slot === 'matinee' ? 'Matinee' : c.slot === 'evening' ? 'Evening' : 'Time set');
+const choiceLabel = (c: TripChoice) => (c.time ? formatTime(c.time) : c.slot === 'matinee' ? 'Matinee' : c.slot === 'evening' ? 'Evening' : 'Planned');
 
 function reasonText(reason: NotPlayingReason, today: string): string {
   if (reason.kind === 'opens') return `Starts ${shortDate(reason.date, today)}`;
-  if (reason.kind === 'closed') return `Closes ${shortDate(reason.date, today)}`;
+  if (reason.kind === 'closed') return `${reason.date < today ? 'Closed' : 'Closes'} ${shortDate(reason.date, today)}`;
   return 'No performances on these dates';
 }
 
@@ -57,8 +59,7 @@ export default function TripClient() {
   const [isMock, setIsMock] = useState(false);
   const [city, setCity] = useState<TripCity | null>(null);
   const [trip, setTrip] = useState<{ from: string; to: string } | null>(null);
-  const [saving, setSaving] = useState<string | null>(null);
-  const linkCity = useRef<TripCity | null>(null);
+  const [saving, setSaving] = useState<ReadonlySet<string>>(new Set());
 
   const loadFiles = useCallback(async () => {
     setFilesFailed(false);
@@ -77,7 +78,7 @@ export default function TripClient() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const wanted = q.get('city');
-    if (isCity(wanted)) { linkCity.current = wanted; setCity(wanted); }
+    if (isCity(wanted)) setCity(wanted);
     const today = cityToday(isCity(wanted) ? wanted : 'new-york');
     setTrip(normalizeTrip({ from: q.get('from'), to: q.get('to') }, today, lastTripDay(today)));
     if (window.location.hostname === 'localhost' && q.get('mock') === '1') setIsMock(true);
@@ -101,16 +102,25 @@ export default function TripClient() {
   const entries: TripEntry[] | null = useMemo(() => {
     if (isMock) return mock;
     if (authLoading) return null;
-    if (!isAuthenticated) return localList.map((e) => ({ show_id: e.showId, planned_date: null, time_slot: null, curtain_time: null }));
-    return listLoaded ? watchlist : null;
+    if (!isAuthenticated) return localList.map(fromDevice);
+    if (!listLoaded) return null;
+    // Just signed in: the shows saved on this device are still moving into the account.
+    if (watchlist.length === 0) return localList.map(fromDevice);
+    return watchlist;
   }, [isMock, mock, authLoading, isAuthenticated, localList, listLoaded, watchlist]);
 
   const filesReady = Object.keys(files).length > 0;
+  // A city's "today" can be a day ahead of the other's, so the dates are checked again with it.
+  const changeCity = useCallback((next: TripCity) => {
+    setCity(next);
+    const day = cityToday(next);
+    setTrip((t) => (t ? normalizeTrip(t, day, lastTripDay(day), t) : t));
+  }, []);
   // Without a city in the link, start in the one that holds more of their shows.
   useEffect(() => {
     if (city || !entries || !filesReady) return;
-    setCity(defaultCity(entries, files));
-  }, [city, entries, files, filesReady]);
+    changeCity(defaultCity(entries, files));
+  }, [city, entries, files, filesReady, changeCity]);
 
   const today = cityToday(city ?? 'new-york');
 
@@ -142,31 +152,38 @@ export default function TripClient() {
   const changeDates = (next: { from?: string; to?: string }) => {
     setTrip((t) => (t ? normalizeTrip({ ...t, ...next }, today, lastTripDay(today), t) : t));
   };
-  const changeCity = (next: TripCity) => {
-    setCity(next);
-    const day = cityToday(next);
-    setTrip((t) => (t ? normalizeTrip(t, day, lastTripDay(day), t) : t));
-  };
 
   const save = useCallback(async (showId: string, fields: PlanFields) => {
     if (isMock) setMock((m) => m && m.map((e) => (e.show_id === showId ? { ...e, ...fields } : e)));
     else await updatePerformance(showId, fields);
   }, [isMock, updatePerformance]);
 
+  const latest = useRef(entries);
+  useEffect(() => { latest.current = entries; }, [entries]);
+
   const pick = async (row: TripRow, day: string, choice: TripChoice) => {
+    const id = row.show.id;
     if (signedOut) {
-      showSignIn('watchlist_local', 'trip_planner', { returnTo: window.location.pathname + window.location.search });
+      showSignIn('watchlist', 'trip_planner', { returnTo: window.location.pathname + window.location.search });
       return;
     }
-    const entry = entries?.find((e) => e.show_id === row.show.id);
-    if (!entry || saving) return;
-    const before: PlanFields = { planned_date: entry.planned_date, time_slot: entry.time_slot, curtain_time: entry.curtain_time };
+    const entry = entries?.find((e) => e.show_id === id);
+    if (!entry || saving.has(id)) return;
+    const before = planOf(entry);
     const fields = planFieldsFor(day, choice);
-    setSaving(row.show.id);
+    setSaving((s) => new Set(s).add(id));
     try {
-      await save(row.show.id, fields);
-      trackUgc('trip_time_picked', { show_id: row.show.id, cleared: !fields.planned_date });
-      const undo = () => { save(row.show.id, before).catch(() => showToast('Couldn’t undo that. Please try again.', 'error')); };
+      await save(id, fields);
+      trackUgc('trip_time_picked', { show_id: id, cleared: !fields.planned_date });
+      const undo = () => {
+        // An older toast can still be up: it only takes back its own pick.
+        const now = latest.current?.find((e) => e.show_id === id);
+        if (!now || JSON.stringify(planOf(now)) !== JSON.stringify(fields)) return;
+        save(id, before).then(
+          () => showToast(before.planned_date ? 'Your earlier plan is back' : 'Plan removed'),
+          () => showToast('Couldn’t undo that. Please try again.', 'error'),
+        );
+      };
       showToast(
         <span className="flex items-center justify-between gap-3">
           <span className="min-w-0">{fields.planned_date ? `Planned for ${shortDay(day)}` : 'Plan removed'}</span>
@@ -176,7 +193,7 @@ export default function TripClient() {
     } catch {
       showToast('Couldn’t save that. Please try again.', 'error');
     } finally {
-      setSaving(null);
+      setSaving((s) => new Set([...s].filter((x) => x !== id)));
     }
   };
 
@@ -210,15 +227,20 @@ export default function TripClient() {
         <div className="card p-5 text-center">
           <p className="text-base font-semibold text-white mb-1">Your To See list is empty</p>
           <p className="text-sm text-gray-400 mb-4">Save the shows you want to see, then come back to fit them into your trip.</p>
-          <Link href={city === 'london' ? '/west-end' : '/'} className="toolbar-control">Find shows</Link>
+          <div className="flex justify-center gap-2">
+            <Link href={city === 'london' ? '/west-end' : '/'} className="toolbar-control">Find shows</Link>
+            {signedOut && (
+              <button type="button" className="toolbar-control" onClick={() => showSignIn('generic', 'trip_planner', { returnTo: window.location.pathname + window.location.search })}>Sign in</button>
+            )}
+          </div>
         </div>
       ) : (
         <>
           <p className="text-sm text-gray-300 mb-4" aria-live="polite">
-            <Summary playing={plan.playingCount} city={cityLabel} oneDay={trip.from === trip.to} />
+            <Summary playing={plan.playingCount} inCity={plan.cityCount} city={cityLabel} oneDay={trip.from === trip.to} />
           </p>
-          {plan.days.map(({ day, rows }) => (
-            <DaySection key={`${city}-${day}`} day={day} rows={rows} city={city!} busy={saving} onPick={pick} />
+          {plan.cityCount > 0 && plan.days.map(({ day, rows, unknown }) => (
+            <DaySection key={`${city}-${day}`} day={day} rows={rows} unknown={unknown} city={city!} busy={saving} onPick={pick} />
           ))}
           <ShowNotes
             title="Running, times not posted yet"
@@ -238,8 +260,9 @@ export default function TripClient() {
   );
 }
 
-function Summary({ playing, city, oneDay }: { playing: number; city: string; oneDay: boolean }) {
+function Summary({ playing, inCity, city, oneDay }: { playing: number; inCity: number; city: string; oneDay: boolean }) {
   const when = oneDay ? 'this day' : 'these dates';
+  if (inCity === 0) return <>None of your To See shows are playing or announced in {city}.</>;
   if (playing === 0) return <>None of your To See shows have performances posted in {city} on {when}.</>;
   return (
     <>
@@ -270,11 +293,12 @@ function DateField({ label, value, min, max, onChange }: { label: string; value:
   );
 }
 
-function DaySection({ day, rows, city, busy, onPick }: {
+function DaySection({ day, rows, unknown, city, busy, onPick }: {
   day: string;
   rows: TripRow[];
+  unknown: boolean;
   city: TripCity;
-  busy: string | null;
+  busy: ReadonlySet<string>;
   onPick: (row: TripRow, day: string, choice: TripChoice) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -284,13 +308,13 @@ function DaySection({ day, rows, city, busy, onPick }: {
       <SectionBand title={shortDay(day)} id={`day-${day}`} as="h2" count={rows.length || undefined} noun="show" />
       {rows.length === 0 ? (
         <p className="text-sm text-gray-400">
-          None of your shows play this day.
+          {unknown ? 'No times posted for your shows on this day yet.' : 'None of your shows play this day.'}
           {/* The what's-playing page covers New York only. */}
           {city === 'new-york' && <> <Link href={dayHref(day)} className="text-brand hover:underline">See everything that does</Link></>}
         </p>
       ) : (
         <ul className="space-y-4">
-          {shown.map((row) => <ShowRow key={row.show.id} row={row} day={day} busy={busy === row.show.id} onPick={onPick} />)}
+          {shown.map((row) => <ShowRow key={row.show.id} row={row} day={day} busy={busy.has(row.show.id)} onPick={onPick} />)}
         </ul>
       )}
       {rows.length > ROWS_PER_DAY && (
@@ -318,7 +342,7 @@ function ShowRow({ row, day, busy, onPick }: { row: TripRow; day: string; busy: 
               type="button"
               aria-pressed={c.picked}
               disabled={busy}
-              aria-label={`${c.picked ? 'Remove the plan for' : 'Plan'} ${show.title}, ${shortDay(day)}, ${choiceLabel(c)}`}
+              aria-label={`Plan ${show.title}, ${shortDay(day)}, ${choiceLabel(c)}`}
               onClick={() => onPick(row, day, c)}
               className={`tap-compact inline-flex items-center gap-1 h-8 px-3 rounded-badge text-sm font-semibold ring-1 ring-inset transition-colors ${c.picked ? 'bg-brand/10 ring-brand text-brand' : 'bg-white/[0.06] ring-white/10 text-white hover:bg-white/10'}`}
             >
@@ -328,8 +352,8 @@ function ShowRow({ row, day, busy, onPick }: { row: TripRow; day: string; busy: 
               {choiceLabel(c)}
             </button>
           ))}
-          {choices.length === 0 && <span className="text-sm text-gray-400">Planned, no time set</span>}
         </div>
+        {row.plannedFor && <p className="mt-1.5 text-xs text-brand">Planned for {shortDay(row.plannedFor)}</p>}
       </div>
       <ScoreBadge size="xs" score={show.score ?? null} reviewCount={show.score === undefined ? 0 : undefined} status={show.status} category={show.category} />
     </li>
@@ -342,10 +366,10 @@ function ShowNotes({ title, items }: { title: string; items: { show: TripShow; n
   return (
     <section className="mt-6">
       <SectionBand title={title} as="h2" count={items.length} noun="show" />
-      <ul className="space-y-2.5">
+      <ul>
         {items.map(({ show, note }) => (
           <li key={show.id} className="flex items-baseline justify-between gap-3 text-sm">
-            <Link href={`/show/${show.slug}`} className="min-w-0 truncate font-semibold text-gray-200 hover:text-white transition-colors">{show.title}</Link>
+            <Link href={`/show/${show.slug}`} className="min-w-0 truncate py-3 font-semibold text-gray-200 hover:text-white transition-colors">{show.title}</Link>
             <span className="shrink-0 text-xs text-fg-muted">{note}</span>
           </li>
         ))}

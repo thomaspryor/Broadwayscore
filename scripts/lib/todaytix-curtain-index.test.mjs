@@ -247,6 +247,14 @@ test('an upcoming calendar whose dates change format is a failure, not an empty 
   assert.match(output, /1\/1 requests for upcoming shows failed/);
 });
 
+test('an upcoming calendar that would lose a whole performance is not published', t => {
+  // One bad row in 25 is under the 5% limit, but it is the day's last one, so that evening would vanish.
+  const day = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  const rows = Array.from({ length: 24 }, (_, i) => item(100 + i, `${String(9 + (i % 12)).padStart(2, '0')}:00`, day(30 + Math.floor(i / 12))));
+  const { after } = run(t, [real, [...rows, item(200, '29:00', day(30))]], [], '', i => (i > 1 ? 'upcoming' : 'open'));
+  assert.deepEqual(Object.keys(JSON.parse(after['todaytix-showtimes.json']).shows), ['s1']);
+});
+
 test('an upcoming calendar with unreadable performances is not published', t => {
   const { after, output } = run(t, [real, [item(50, '19:30'), item(51, 'bad')]], [], '', i => (i > 1 ? 'upcoming' : 'open'));
   assert.deepEqual(Object.keys(JSON.parse(after['todaytix-showtimes.json']).shows), ['s1']);

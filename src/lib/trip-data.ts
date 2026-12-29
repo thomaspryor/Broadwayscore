@@ -6,6 +6,17 @@ import { addDays, buildIndex } from '@/lib/whats-playing';
 import { versionedImagePath } from '../../scripts/lib/versioned-image-path';
 import { MAX_TRIP_DAYS, TRIP_HORIZON_DAYS, type TripCity, type TripCityFile, type TripShow } from '@/lib/trip-plan';
 
+const isoDay = (v: string | null | undefined) => (/^\d{4}-\d{2}-\d{2}/.test(v || '') ? v!.slice(0, 10) : undefined);
+
+/** The first preview; or the opening, or the first day on sale when that is earlier (previews nobody announced). */
+function startOf(s: { id: string; previewsStartDate?: string | null; openingDate?: string | null }): Pick<TripShow, 'previewsStartDate' | 'openingDate'> {
+  const previews = isoDay(s.previewsStartDate);
+  if (previews) return { previewsStartDate: previews };
+  const opening = isoDay(s.openingDate);
+  const onSale = Object.keys(getShowShowtimeIds(s.id)?.showtimes ?? {}).sort()[0];
+  return opening && onSale && onSale < opening ? { previewsStartDate: onSale } : { openingDate: opening };
+}
+
 /**
  * One city's file for the trip planner (BRO-10206), written to
  * public/data/trip/<city>.json by scripts/generate-mobile-collections.js and
@@ -31,9 +42,8 @@ export function buildTripCityFile(city: TripCity, generatedAt = new Date().toISO
         category: s.category ?? 'broadway',
         status: s.status,
         score: reviewed ? Math.round(s.criticScore!.score!) : undefined,
-        previewsStartDate: s.previewsStartDate || undefined,
         // The planner only asks when a run starts, so one start date is enough.
-        openingDate: s.previewsStartDate ? undefined : s.openingDate || undefined,
+        ...startOf(s),
         closingDate: s.closingDate || undefined,
       };
     })
