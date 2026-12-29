@@ -80,6 +80,8 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
   let dirs = [];
   try { dirs = fs.readdirSync(reviewDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name); } catch { /* empty corpus: caller's guard */ }
   const { isVenueMismatch } = require('./lib/review-guards');
+  const { needsUrlPlaceVote, loadAcks } = require('./lib/url-place-included');
+  const urlPlaceAcks = loadAcks();
   for (const dir of dirs) {
     if (only && dir !== only) continue;
     const show = showsById[dir];
@@ -117,7 +119,11 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       // Bridge Theatre page), so a named house that is not this show's asks the vote too.
       let venueInText = false;
       try { venueInText = !venueOnly && S.namesAnotherVenue(d, show); } catch { venueInText = false; }
-      venueMismatch = venueMismatch || venueInText;
+      // BRO-9606: the url stages the show elsewhere (a Nottingham Playhouse review on the Donmar Sweet Charity page) but the
+      // content check called it ours, and named our venue, which the text never does. Nothing else answers these.
+      let urlPlace = null;
+      try { urlPlace = venueOnly ? null : needsUrlPlaceVote(d, show, urlPlaceAcks, `${dir}/${name}`, new Date(now)); } catch { urlPlace = null; }
+      venueMismatch = venueMismatch || venueInText || !!urlPlace;
       const articleDoubt = F.isArticleDoubt(d);
       const cvRow = !!(d.contentVerification && d.contentVerification.wrongProduction === true);
       if (venueOnly ? !venueMismatch : !(cvRow || venueMismatch || articleDoubt)) continue; // cheap pre-filter
@@ -137,7 +143,7 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       // A row due its daily retry (BRO-9988) is still stuck until a vote lands, or the alert would clear by itself.
       if (why === 'settler-failing' || (why === null && S.failureCount(d) >= S.MAX_FAILURES)) stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
       if (why !== null) continue;
-      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(articleDoubt ? { articleDoubt: true } : {}), ...(venueInText ? { venueInText: String(d.contentVerification.reviewedVenue).slice(0, 120) } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
+      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(articleDoubt ? { articleDoubt: true } : {}), ...(urlPlace ? { urlPlace: urlPlace.replace(/-/g, ' ') } : {}), ...(venueInText ? { venueInText: String(d.contentVerification.reviewedVenue).slice(0, 120) } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
     }
   }
   // A verdict from this week goes ahead of the back catalogue: the daily sweep alarms on one that waits past 36 hours.
@@ -291,7 +297,7 @@ async function main() {
     const r = await S.settleRecord(d, {
       show, filePath, explain: explainExclusion, voterCount: voters.length, venueRow: !!row.venueMismatch, articleDoubt: !!row.articleDoubt,
       ...(row.verdictFrom ? { doubted: true } : {}), // the doubt is on the same-url duplicate (BRO-9511)
-      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), row.venueInText ? { venueMismatch: row.venueInText, venueInText: true } : { venueMismatch: row.venueMismatch ? venueNamed(d, show) : null }),
+      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), row.venueInText ? { venueMismatch: row.venueInText, venueInText: true } : row.urlPlace ? { urlPlace: row.urlPlace } : { venueMismatch: row.venueMismatch ? venueNamed(d, show) : null }),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });
     let action = r.action;

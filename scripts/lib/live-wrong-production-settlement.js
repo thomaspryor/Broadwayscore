@@ -385,7 +385,7 @@ function namesAnotherVenue(d, show) {
 }
 
 /** The vote prompt: the shared dispute question with the other productions of the title listed. */
-function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = false } = {}) {
+function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = false, urlPlace = null } = {}) {
   const question = buildDisputePrompt(show, d, { siblings });
   const at = question.indexOf('\nAnswer with one verdict:');
   const add = (text, note) => (at === -1 ? text + note : text.slice(0, at) + note + text.slice(at));
@@ -396,6 +396,17 @@ function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = fa
     'Note: if the page itself says this outlet is re-running its earlier review because the same staging has transferred',
     'to THIS production (same director and company), it is the outlet\'s review of this production: "review".',
   ].join('\n'));
+  // BRO-9606: the url stages the show somewhere else, and the content check approved it anyway. Asked with the venue note
+  // below, both models agreed on 7 of 28 known other stagings; told to compare the people, 17 of 28 (0 of 33 real ones lost).
+  if (urlPlace) {
+    return add(question, [
+      '',
+      `Note: the page URL names a different place (${urlPlace}). Two cases look alike, so compare the people. Name to yourself the`,
+      'director, lead actors and choreographer in the text, and what you know of the director and lead actors of the production at the venue above.',
+      'If they match, the staging transferred or toured and this is "review". If the production above had a different director or different lead actors,',
+      'it is another staging: "other_production", even when the text never names a venue. In "why", name the person who decided it.',
+    ].join('\n'));
+  }
   if (!venueMismatch) return base;
   // BRO-9400: a venue-URL row is asked about the venue the URL names. A production that played that venue before
   // transferring here (e.g. Almeida -> West End) is the SAME production: only a different staging is other_production.

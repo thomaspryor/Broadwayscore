@@ -33,8 +33,8 @@ const hits = collectUrlPlaceHits({
   reviews: R.reviews || R, shows: S.shows || S,
   reviewTextsDir, acks: loadAcks(),
 });
-const out = { hits: hits.length, unjudged: unjudged(hits), contradicted: contradicted(hits), acked: hits.filter((h) => h.acked).length, flagged: hits.filter((h) => h.state === 'flagged').length, pending: hits.filter((h) => h.state === 'pending' && !h.acked).length, staleAcks: hits.filter((h) => h.ackStale).length };
-console.log(`url-place included hits=${out.hits} unjudged=${out.unjudged.length} contradicted=${out.contradicted.length} acked=${out.acked} flaggedByVerifier=${out.flagged} staleAcks=${out.staleAcks} pendingInGrace=${out.pending}`);
+const out = { hits: hits.length, unjudged: unjudged(hits), contradicted: contradicted(hits), acked: hits.filter((h) => h.acked).length, flagged: hits.filter((h) => h.state === 'flagged').length, pending: hits.filter((h) => h.state === 'pending' && !h.acked).length, awaitingVote: hits.filter((h) => h.state === 'awaiting-vote' && !h.acked).length, settled: hits.filter((h) => h.state === 'settled').length, staleAcks: hits.filter((h) => h.ackStale).length };
+console.log(`url-place included hits=${out.hits} unjudged=${out.unjudged.length} contradicted=${out.contradicted.length} acked=${out.acked} flaggedByVerifier=${out.flagged} staleAcks=${out.staleAcks} pendingInGrace=${out.pending} awaitingVote=${out.awaitingVote} settled=${out.settled}`);
 for (const h of [...out.unjudged, ...out.contradicted]) console.log(`  ${h.state} ${h.showId}/${h.file} (${h.place})`);
 const arg = (n) => argv.find((a) => a.startsWith(`--${n}=`));
 if (arg('counts')) fs.writeFileSync(arg('counts').split('=')[1], JSON.stringify({ generatedAt: new Date().toISOString(), hits: out.hits, unjudged: out.unjudged.length, pending: out.pending, contradicted: out.contradicted.length, acked: out.acked, flaggedByVerifier: out.flagged, staleAcks: out.staleAcks }, null, 2) + '\n');
