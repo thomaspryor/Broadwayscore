@@ -7,11 +7,15 @@ import fs from 'node:fs';
 
 const read = (f) => fs.readFileSync(new URL(`../../src/components/${f}`, import.meta.url), 'utf8');
 
+// src/components/SortableLotteryRushTables.tsx uses each detail row as a
+// disclosure target. Only count an actual hidden prop on that row, in any order.
+const hiddenTicketRow = /<tr(?=\s)[^>]*\shidden=\{!isExpanded\}(?=[\s>])[^>]*>/g;
+
 const CASES = [
   ['SeatingGuidance.tsx', /\{open\s*&&\s*[(<]/, /hidden=\{!open\}/],
   ['TheaterScorecardCard.tsx', /\{expanded\s*&&\s*[(<]/, /hidden=\{!expanded\}/],
   ['BizBuzzCard.tsx', /\{isExpanded\s*&&\s*[(<]/, /hidden=\{!isExpanded\}/],
-  ['SortableLotteryRushTables.tsx', /\{isExpanded\s*&&\s*(sro\s*&&\s*)?[(<]\s*\n?\s*<tr/, /<tr hidden=\{!isExpanded\}/g],
+  ['SortableLotteryRushTables.tsx', /\{isExpanded\s*&&\s*(sro\s*&&\s*)?[(<]\s*\n?\s*<tr/, hiddenTicketRow],
 ];
 
 for (const [file, bad, good] of CASES) {
@@ -23,8 +27,9 @@ for (const [file, bad, good] of CASES) {
 }
 
 test('SortableLotteryRushTables: all 3 detail rows render hidden', () => {
-  const n = (read('SortableLotteryRushTables.tsx').match(/<tr hidden=\{!isExpanded\}/g) || []).length;
-  assert.equal(n, 3);
+  const rows = read('SortableLotteryRushTables.tsx').match(hiddenTicketRow) || [];
+  assert.equal(rows.length, 3);
+  for (const row of rows) assert.match(row, /\sid=\{detailsId\}(?=[\s>])/);
 });
 
 test('toggles point at their panels (aria-controls)', () => {
