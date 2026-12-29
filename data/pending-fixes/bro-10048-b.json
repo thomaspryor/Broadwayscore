@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10048-b",
   "planId": "a264a790-9b86-4503-9f41-28057ae4caa0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T06:27:05.736Z",
   "submitter": {
     "name": null,
@@ -230,5 +230,129 @@
         "description": "the-robber-bridegroom-1976/vulture--jesse-green.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-29T06:52:37.215Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "macbeth-1988/nypost--johnny-oleksinski.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "macbeth-1988/nypost--johnny-oleksinski.json wrongProductionReason: null -> \"Review of the 2022 production, not the 1988 run\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "macbeth-1988/nyt-theater--jonathan-mandell.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "macbeth-1988/nyt-theater--jonathan-mandell.json wrongProductionReason: null -> \"Review of the 2022 production, not the 1988 run\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "macbeth-2000/nypost--johnny-oleksinski.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "macbeth-2000/nypost--johnny-oleksinski.json wrongProductionReason: null -> \"Review of the 2022 production, not the 2000 run\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "macbeth-2000/nyt-theater--jonathan-mandell.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "macbeth-2000/nyt-theater--jonathan-mandell.json wrongProductionReason: null -> \"Review of the 2022 production, not the 2000 run\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "runaways-1978/amny--matt-windman.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "runaways-1978/amny--matt-windman.json wrongProductionReason: null -> \"Review of the 2016 Encores run, not the 1978 run\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "runaways-1978/vulture--jesse-green.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "runaways-1978/vulture--jesse-green.json wrongProductionReason: \"BWW roundup from 2016 but show opened 1978 (38yr gap) — likely revival/tour review\" -> \"Review of the 2016 Encores run, not the 1978 run\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-importance-of-being-earnest-1977/hollywood-reporter--david-rooney.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-importance-of-being-earnest-1977/hollywood-reporter--david-rooney.json wrongProductionReason: null -> \"Review of the 2011 production, not the 1977 run\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-robber-bridegroom-1976/amny--matt-windman.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-robber-bridegroom-1976/amny--matt-windman.json wrongProductionReason: null -> \"Review of the 2016 Off-Broadway run, not the 1976 run\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-robber-bridegroom-1976/deadline--jeremy-gerard.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-robber-bridegroom-1976/deadline--jeremy-gerard.json wrongProductionReason: null -> \"Review of the 2016 Off-Broadway run, not the 1976 run\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-robber-bridegroom-1976/hollywood-reporter--david-rooney.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-robber-bridegroom-1976/hollywood-reporter--david-rooney.json wrongProductionReason: null -> \"Review of the 2016 Off-Broadway run, not the 1976 run\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-robber-bridegroom-1976/newsday--linda-winer.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-robber-bridegroom-1976/newsday--linda-winer.json wrongProductionReason: null -> \"Review of the 2016 Off-Broadway run, not the 1976 run\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-robber-bridegroom-1976/vulture--jesse-green.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-robber-bridegroom-1976/vulture--jesse-green.json wrongProductionReason: \"BWW roundup from 2016 but show opened 1976 (40yr gap) — likely revival/tour review\" -> \"Review of the 2016 Off-Broadway run, not the 1976 run\""
+    }
+  ],
+  "executedIn": "ci"
 }
