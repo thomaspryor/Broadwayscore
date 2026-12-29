@@ -3300,7 +3300,7 @@ function isStaleGenericHomepageWrongShow(data, show, { urlFiledUnderOtherShow = 
   if (!deepPath && !articleId) return false;
   const text = typeof data.fullText === 'string' ? data.fullText : '';
   if (text.length >= 500) return findShowKeywordInText(text, buildShowKeywordSet(show)) != null;
-  const excerpt = [data.showScoreExcerpt, data.dtliExcerpt, data.bwwExcerpt]
+  const excerpt = require('./excerpt-fields').getExcerpts(data)
     .find((x) => typeof x === 'string' && x.trim().length >= 80);
   return Boolean(excerpt);
 }
@@ -7320,9 +7320,7 @@ function hasAggregatorExcerpt(data) {
 // field and a short one (a photo caption sitting in one field) shouldn't hide
 // a substantial one in another.
 function bestAggregatorExcerptText(data) {
-  const fields = [data.bwwExcerpt, data.dtliExcerpt, data.showScoreExcerpt,
-    data.nycTheatreExcerpt, data.stagedoorExcerpt, data.lboRoundupExcerpt];
-  const texts = fields.filter(t => typeof t === 'string' && t.trim().length > 0);
+  const texts = require('./excerpt-fields').getExcerpts(data).filter(t => typeof t === 'string' && t.trim().length > 0);
   if (!texts.length) return null;
   return texts.reduce((a, b) => (b.length > a.length ? b : a));
 }
