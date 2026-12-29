@@ -68,6 +68,13 @@ const HOUSE_SHORT_NAMES: Record<string, string> = {
   'Music Box Theatre': 'Music Box',
   'St. James Theatre': 'St. James',
   'Broadway Theatre': 'Broadway',
+  // West End
+  '@sohoplace': '@sohoplace',
+  'London Coliseum': 'Coliseum',
+  'London Palladium': 'Palladium',
+  'Theatre Royal Drury Lane': 'Drury Lane',
+  'Theatre Royal Haymarket': 'Haymarket',
+  'National Theatre': 'National',
 };
 
 export function houseShortName(name: string): string {
@@ -102,4 +109,11 @@ export function initials(name: string): string {
   const first = parts[0]?.[0] ?? '?';
   const last = parts.length > 1 ? parts[parts.length - 1]?.[0] ?? '' : '';
   return (first + last).toUpperCase();
+}
+
+/** "18 Broadway, 6 West End"; a market with none is left out. Breaks only after the comma on a narrow tile. */
+export function theaterSplit(d: { distinctBroadwayHouses: number; distinctWestEndHouses: number }): string {
+  if (d.distinctWestEndHouses === 0) return `${d.distinctBroadwayHouses} Broadway`;
+  const westEnd = `${d.distinctWestEndHouses}\u00a0West\u00a0End`;
+  return d.distinctBroadwayHouses === 0 ? westEnd : `${d.distinctBroadwayHouses}\u00a0Broadway, ${westEnd}`;
 }
