@@ -8,14 +8,13 @@
 import { RISING_MIN_SHARED, type Alignment, type OutletAlignment } from '@/lib/stats';
 import type { StatsBundle } from '@/lib/stats-ui/bundle';
 import { displayNemesis, type Reviewer } from '@/lib/stats-ui/aisle-mates';
-import { initials } from '@/lib/stats-ui/format';
+import { initials, points } from '@/lib/stats-ui/format';
 import { GroupLabel, ModuleError, ModuleHeader, ModuleLocked, StatsCard, pressableClass, type DataState } from './primitives';
 
 function biasLabel(bias: number): string {
   const r = Math.round(bias);
   if (r === 0) return 'dead level with you';
-  const n = Math.abs(r);
-  return `scores ${n} ${n === 1 ? 'pt' : 'pts'} ${r > 0 ? 'warmer' : 'colder'} than you`;
+  return `scores ${points(Math.abs(r))} ${r > 0 ? 'warmer' : 'colder'} than you`;
 }
 
 function MateRow({ a, muted, onClick, testId }: { a: Alignment; muted?: boolean; onClick: () => void; testId?: string }) {

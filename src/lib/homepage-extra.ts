@@ -21,6 +21,7 @@ import { formatShowDate } from '@/lib/date-utils';
 import { formatClosingLabel, isRepeatedlyExtended } from '@/lib/closing-label';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import { isDateNightShow } from '@/lib/date-night';
+import { openLotteryPrice } from '@/lib/rush-sellers';
 import { diversifyShelves } from '../../scripts/lib/shelf-diversity';
 
 export interface HomepageExtra {
@@ -129,7 +130,7 @@ export function buildHomepageExtra(): HomepageExtra {
   function lotterySubtitle(showId: string): string | undefined {
     const lr = lrShows[showId];
     if (!lr) return undefined;
-    const price = lr.specialLottery?.price ?? lr.lottery?.price;
+    const price = openLotteryPrice(lr);
     return price ? `$${Math.round(price)} lottery` : undefined;
   }
 

@@ -7,6 +7,7 @@
  * data; the cost columns moved to /biz. Loaded with dynamic() only when
  * featureFlags.commercial && boxOfficeV2, so a flag-off page never ships it.
  */
+import { CAPACITY_OVER_100_NOTE } from '@/lib/formatting';
 import { useMemo, useState } from 'react';
 import { ThisWeekTable, AllTimeTable, type ExtraColumn } from '@/components/SortableBoxOfficeTable';
 import type { MarketPage } from '@/lib/box-office-display';
@@ -100,7 +101,7 @@ export default function BoxOfficeV2Tables({ thisWeek, allTime, extra }: Props) {
           </p>
           <ThisWeekTable data={thisWeek} extraColumns={columns} hideColumns={['attendance']} />
           <p className="text-xs text-fg-muted mt-1">
-            <span aria-hidden="true">*</span> Capacity above 100% reflects extra performances or premium pricing reported by The Broadway League.
+            <span aria-hidden="true">*</span> {CAPACITY_OVER_100_NOTE}
           </p>
         </>
       ) : (

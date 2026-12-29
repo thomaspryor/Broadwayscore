@@ -107,8 +107,8 @@ export function BestValueTable({ rows, market = 'broadway' }: BestValueTableProp
   const headerClass = "py-3 px-2 sm:px-3 text-gray-400 font-medium cursor-pointer hover:text-white transition-colors select-none group text-sm";
 
   return (
-    <div className="card overflow-hidden">
-      <div className="table-sticky-head">
+    <div className="card overflow-clip">
+      <div className="table-sticky-page">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-surface-overlay">
@@ -153,7 +153,7 @@ export function BestValueTable({ rows, market = 'broadway' }: BestValueTableProp
                       <div className="flex items-center gap-1.5 min-w-0">
                         <Link
                           href={`/show/${row.slug}`}
-                          className="text-white hover:text-brand transition-colors font-medium text-sm sm:text-base truncate"
+                          className="text-white hover:text-brand transition-colors font-medium text-sm sm:text-base max-sm:leading-[44px] truncate"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {row.title}

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getWestEndShows } from '@/lib/data-core';
+import { gateScore } from '@/lib/gate-score';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL } from '@/lib/seo';
@@ -138,7 +139,7 @@ interface ValueShowCardProps {
 }
 
 function ValueShowCard({ show, discountData, index }: ValueShowCardProps) {
-  const score = show.criticScore?.score;
+  const score = gateScore(show).criticScore?.score;
   const options = getDiscountOptions(discountData);
   const cheapest = options[0];
 
@@ -308,7 +309,7 @@ export default function WestEndBestValuePage() {
                 return {
                   slug: item.show.slug,
                   title: item.show.title,
-                  score: item.show.criticScore?.score ?? null,
+                  score: gateScore(item.show).criticScore?.score ?? null,
                   bestPrice: item.cheapestPrice,
                   bestType: best?.label ?? '',
                   bestColor: best?.color ?? 'text-gray-300',

@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
+import { gateScore } from '@/lib/gate-score';
+import { openLotteryPrice } from '@/lib/rush-sellers';
 import { ticketTableShow } from '@/lib/ticket-table-show';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
@@ -125,7 +127,7 @@ function SROShowCard({ show, sroData, index }: SROShowCardProps) {
           <div className="flex flex-wrap gap-1.5 mt-2">
             {sroData.lottery && (
               <span className="text-xs px-2 py-0.5 rounded bg-purple-500/10 text-purple-400">
-                + Lottery {formatTicketPrice(sroData.lottery.price, 'broadway')}
+                + Lottery {formatTicketPrice(openLotteryPrice(sroData), 'broadway')}
               </span>
             )}
             {sroData.rush && (
@@ -139,7 +141,7 @@ function SROShowCard({ show, sroData, index }: SROShowCardProps) {
 
       {/* Score Badge */}
       <div className="flex-shrink-0 flex items-center justify-center sm:flex-col sm:items-center gap-2 sm:w-20">
-        <ScoreBadge score={score} size="md" showCrown />
+        <ScoreBadge score={score} size="md" showCrown reviewCount={show.criticScore && score == null ? 0 : undefined} />
         <span className="text-xs text-fg-muted hidden sm:block">
           {show.criticScore?.reviewCount || 0} {show.criticScore?.reviewCount === 1 ? 'review' : 'reviews'}
         </span>
@@ -156,7 +158,7 @@ export default function StandingRoomPage() {
   const showsWithSRO = allShows
     .filter(show => show.status === 'open' || show.status === 'previews')
     .map(show => ({
-      show,
+      show: gateScore(show),
       sroData: getLotteryRush(show.id),
     }))
     .filter(item => item.sroData?.standingRoom)

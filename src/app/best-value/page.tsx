@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
+import { gateScore } from '@/lib/gate-score';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
@@ -37,7 +38,7 @@ const faqSchema = {
       name: 'What is the cheapest way to see Broadway shows?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'The cheapest Broadway tickets are through lotteries ($10-60), rush tickets ($30-50), and standing room ($35-50). Hamilton\'s $10 lottery is the best deal, but winning is difficult. Rush tickets are first-come, first-served but guarantee a seat if you arrive early.',
+        text: 'The cheapest Broadway tickets are through lotteries ($10-60), rush tickets ($30-50), and standing room ($35-50). Hamilton\'s $10 lottery is the best deal, but winning is difficult. Rush tickets are first-come, first-served so arrive early: they can sell out.',
       },
     },
     {
@@ -149,7 +150,7 @@ interface ValueShowCardProps {
 }
 
 function ValueShowCard({ show, discountData, cheapestPrice, index }: ValueShowCardProps) {
-  const score = show.criticScore?.score;
+  const score = gateScore(show).criticScore?.score;
   const options = getDiscountOptions(discountData);
   const cheapest = options[0];
 
@@ -325,7 +326,7 @@ export default function BestValuePage() {
             return {
               slug: item.show.slug,
               title: item.show.title,
-              score: item.show.criticScore?.score ?? null,
+              score: gateScore(item.show).criticScore?.score ?? null,
               bestPrice: item.cheapestPrice,
               bestType: best?.label ?? '',
               bestColor: best?.color ?? 'text-gray-300',

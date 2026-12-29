@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
+import { gateScore } from '@/lib/gate-score';
+import { openLotteryPrice, rushPlace } from '@/lib/rush-sellers';
 import { ticketTableShow } from '@/lib/ticket-table-show';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL } from '@/lib/seo';
@@ -44,7 +46,7 @@ const faqSchema = {
       name: 'What are Broadway rush tickets?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Rush tickets are same-day discounted Broadway tickets sold at the box office when it opens (usually 10 AM) or through digital apps like TodayTix. They\'re first-come, first-served and typically cost $30-50. Unlike lotteries, rush tickets guarantee you get a seat if you arrive early enough.',
+        text: 'Rush tickets are same-day discounted Broadway tickets sold at the box office when it opens (usually 10 AM) or through digital apps like TodayTix. They\'re first-come, first-served and typically cost $30-50. Unlike a lottery there is no drawing, but the number of tickets is limited, so arriving early gives you the best chance.',
       },
     },
     {
@@ -60,7 +62,7 @@ const faqSchema = {
       name: 'What is the difference between rush and lottery tickets?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Rush tickets are first-come, first-served - if you arrive early enough, you\'re guaranteed a ticket. Lottery tickets are randomly drawn from all entries, so winning is based on luck. Rush requires showing up in person (or being fast online), while lotteries let you enter in advance.',
+        text: 'Rush tickets are first-come, first-served - tickets are limited, so the earlier you arrive, the better your chance. Lottery tickets are randomly drawn from all entries, so winning is based on luck. Rush requires showing up in person (or being fast online), while lotteries let you enter in advance.',
       },
     },
   ],
@@ -76,7 +78,7 @@ function TicketIcon({ className }: { className?: string }) {
 
 function LocationIcon() {
   return (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
     </svg>
@@ -106,7 +108,7 @@ function RushShowCard({ show, rushData, index }: RushShowCardProps) {
       style={{ animationDelay: `${index * 30}ms` }}
     >
       {/* Poster with score overlay */}
-      <div className="relative flex-shrink-0 w-24 sm:w-28 aspect-[2/3] sm:aspect-square sm:h-28 rounded-lg overflow-hidden bg-surface-overlay">
+      <div className="relative flex-shrink-0 self-start w-24 sm:w-28 aspect-[2/3] sm:aspect-square sm:h-28 rounded-lg overflow-hidden bg-surface-overlay">
         {(show.images?.poster || show.images?.thumbnail || show.images?.hero) ? (
           <img
             src={getOptimizedImageUrl((show.images.poster || show.images.thumbnail || show.images.hero)!, 'thumbnail')}
@@ -119,7 +121,7 @@ function RushShowCard({ show, rushData, index }: RushShowCardProps) {
         )}
         {/* Score overlay — mobile only */}
         <div className="absolute bottom-1.5 right-1.5 sm:hidden">
-          <ScoreBadge score={score} size="sm" showCrown />
+          <ScoreBadge score={score} size="sm" showCrown reviewCount={show.criticScore && score == null ? 0 : undefined} />
         </div>
       </div>
 
@@ -156,11 +158,11 @@ function RushShowCard({ show, rushData, index }: RushShowCardProps) {
           {rush && (
             <p className="flex items-start gap-1.5">
               <LocationIcon />
-              <span className="truncate">{[rush.location || 'Box office', rush.time?.split(',')[0]].filter(part => part?.trim()).join(' · ')}</span>
+              <span>{[rushPlace(rush), rush.time].filter(part => part?.trim()).join(' · ')}</span>
             </p>
           )}
           {digitalRush && !rush && (
-            <p className="truncate">
+            <p>
               {digitalRush.platform?.trim() && <span className="text-gray-300">{digitalRush.platform}</span>}
               {digitalRush.platform?.trim() && digitalRush.time?.trim() && <span className="text-fg-muted"> · </span>}
               {digitalRush.time?.trim() && <span className="text-fg-muted">{digitalRush.time}</span>}
@@ -173,7 +175,7 @@ function RushShowCard({ show, rushData, index }: RushShowCardProps) {
           <div className="flex flex-wrap gap-1.5 mt-2">
             {rushData.lottery && (
               <span className="text-xs px-2 py-0.5 rounded bg-purple-500/10 text-purple-400">
-                + Lottery {formatTicketPrice(rushData.lottery.price, 'broadway')}
+                + Lottery {formatTicketPrice(openLotteryPrice(rushData), 'broadway')}
               </span>
             )}
             {rushData.standingRoom && (
@@ -187,7 +189,7 @@ function RushShowCard({ show, rushData, index }: RushShowCardProps) {
 
       {/* Score Badge — desktop only */}
       <div className="flex-shrink-0 hidden sm:flex flex-col items-center justify-center gap-2 w-20">
-        <ScoreBadge score={score} size="md" showCrown />
+        <ScoreBadge score={score} size="md" showCrown reviewCount={show.criticScore && score == null ? 0 : undefined} />
         <span className="text-xs text-fg-muted">
           {show.criticScore?.reviewCount || 0} {show.criticScore?.reviewCount === 1 ? 'review' : 'reviews'}
         </span>
@@ -204,7 +206,7 @@ export default function RushPage() {
   const showsWithRush = allShows
     .filter(show => show.status === 'open' || show.status === 'previews')
     .map(show => ({
-      show,
+      show: gateScore(show),
       rushData: getLotteryRush(show.id),
     }))
     .filter(item => item.rushData?.rush || item.rushData?.digitalRush || item.rushData?.studentRush)
@@ -262,7 +264,7 @@ export default function RushPage() {
         <div className="mb-6">
           <h1 className="text-3xl sm:text-4xl font-bold text-white">Broadway Rush Tickets</h1>
           <p className="text-gray-400 mt-2">
-            Same-day discounted tickets available at the box office or through digital apps. First-come, first-served means if you arrive early, you&apos;re guaranteed a seat.
+            Same-day discounted tickets available at the box office or through digital apps. First-come, first-served, so arriving early gives you the best chance.
           </p>
           <p className="text-sm text-fg-muted mt-1">
             {showsWithRush.length} shows with rush tickets · Updated {new Date(lastUpdated).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
@@ -308,7 +310,7 @@ export default function RushPage() {
                 <li>Opens at 9 AM on apps like TodayTix</li>
                 <li>Be ready to purchase immediately when tickets drop</li>
                 <li>Tickets sell out quickly for popular shows</li>
-                <li>E-tickets sent directly to your phone</li>
+                <li>Tickets come to your phone or are held at the box office, depending on the show</li>
               </ul>
             </div>
           </div>

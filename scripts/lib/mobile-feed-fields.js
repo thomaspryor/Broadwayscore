@@ -4,6 +4,8 @@
  * scripts/generate-mobile-data.js (`tl`). Pure: tests/unit/mobile-feed-fields.test.mjs.
  */
 
+const { dropOnlineTwin, programLabel } = require('./special-lottery');
+
 /** Weeks sent in `sh.ws`: the current week plus up to three ahead. */
 const SHOWTIMES_MAX_WEEKS = 4;
 
@@ -51,8 +53,9 @@ function mobileDiscountOption(x) {
 }
 
 /** Per-show `lr`, or null when the show has no option. */
-function mobileLotteryRush(lr) {
-  if (!lr) return null;
+function mobileLotteryRush(row) {
+  if (!row) return null;
+  const lr = dropOnlineTwin(row);
   const obj = {};
   if (lr.lottery) obj.lo = mobileDiscountOption(lr.lottery);
   if (lr.rush) obj.ru = mobileDiscountOption(lr.rush);
@@ -60,7 +63,7 @@ function mobileLotteryRush(lr) {
   if (lr.studentRush) obj.sr = mobileDiscountOption(lr.studentRush);
   if (lr.standingRoom) obj.so = mobileDiscountOption(lr.standingRoom);
   // Special lottery: its own program name ("HipTix", "LincTix").
-  if (lr.specialLottery) obj.sl = { ...mobileDiscountOption(lr.specialLottery), nm: lr.specialLottery.name ?? null };
+  if (lr.specialLottery) obj.sl = { ...mobileDiscountOption(lr.specialLottery), nm: programLabel(lr.specialLottery.name) ?? null };
   return Object.keys(obj).length > 0 ? obj : null;
 }
 
@@ -93,7 +96,7 @@ function mobileOtherAwards(awardsEntry) {
     const c = awardsEntry[key];
     if (!c) continue;
     const w = (c.wins || []).length;
-    const nm = c.nominations ?? (c.nominatedFor || []).length;
+    const nm = c.nominationCount ?? c.nominations ?? (c.nominatedFor || []).length;
     if (w === 0 && nm === 0) continue;
     oth.push({ n: label, w, nm });
   }

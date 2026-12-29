@@ -113,6 +113,17 @@
     z-index: 20;
     background-color: inherit;
   }
+  /* Same sticky headers for a table that fits the screen without swiping. The
+     page scrolls, not a box inside it: the box cut the lotteries table off after
+     9 of 35 rows on a phone with nothing to say there were more (BRO-10235).
+     Every ancestor card must use overflow-clip, not overflow-hidden, or the
+     header sticks to the card instead of the page. */
+  .table-sticky-page thead th {
+    position: sticky;
+    top: 4rem;
+    z-index: 20;
+    background-color: inherit;
+  }
   .table-sticky-head thead th.sticky {
     z-index: 30;
   }
@@ -809,7 +820,7 @@ main {
 }
 /* overflow: hidden makes <main> its own scroller, so nothing inside it can stick to the
    screen. clip cuts off the same overflow without that. */
-main:has([data-sticky-nav]) {
+main:has([data-sticky-nav], .table-sticky-page) {
   overflow-x: clip;
 }
 
