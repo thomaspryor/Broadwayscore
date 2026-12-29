@@ -247,7 +247,8 @@ async function main() {
       failYears++;
       continue;
     }
-    if (!perCat || Object.keys(perCat).length === 0) {
+    // __ceremonyYear is always set, so it must not make an unread page look like it had categories.
+    if (!perCat || !Object.keys(perCat).some((k) => k !== '__ceremonyYear')) {
       failYears++;
       continue;
     }
