@@ -267,6 +267,8 @@ test('BRO-9198: a write-off step failing night after night is an error row, one 
   assert.equal(row([night('28', 1), night('28', 1)]).status, 'pass');
   const open = H.backlogForecastResults([night('27', 0), night('28', 0)], now).find((r) => /missing review texts/.test(r.name));
   assert.match(open.message, /^FAIL: 3484 left, no net progress in the last day, over the 14-day limit \(400 recovered in 7 days; 1377 more are parked with nothing to try now\)/);
+  const twice = H.backlogForecastResults([{ ...night('27', 0), runId: 'a' }, { ...night('27', 0), runId: 'a' }, { ...night('28', 0), runId: 'b' }], now).find((r) => /missing review texts/.test(r.name));
+  assert.match(twice.message, /\(400 recovered in 7 days/, 'a night recorded twice counts once');
 });
 
 test('BRO-9198: parking is not draining (real nights 2026-12-22 to 12-24: 942 fewer live, 40 recovered)', () => {
@@ -275,12 +277,14 @@ test('BRO-9198: parking is not draining (real nights 2026-12-22 to 12-24: 942 fe
   try {
     const dir = path.join(home, '.broadwayscore-state', 'gap-recovery');
     fs.mkdirSync(dir, { recursive: true });
-    const rows = [['22T07:55', 3188, 2797], ['23T07:55', 3169, 2766], ['24T07:38', 3137, 1824]].map(([d, openTotal, openLive]) => ({ ts: `2026-12-${d}:00Z`, status: 'ran', openTotal, openLive }));
-    assert.deepEqual(F.openSeries(rows).rows.map((r) => r.drainValue), [2797, 2766 + 12, 1824 + 12 + 910]);
+    const rows = [['22T07:55', 3188, 2797, 816], ['23T07:55', 3169, 2766, 819], ['24T07:38', 3137, 1824, 887]].map(([d, openTotal, openLive, terminal]) => ({ ts: `2026-12-${d}:00Z`, status: 'ran', openTotal, openLive, terminal }));
+    assert.deepEqual(F.openSeries(rows).rows.map((r) => r.drainValue), [2797, 2766 + 12 + 3, 1824 + 12 + 3 + 910 + 68]);
+    // 300 written off while 300 more park: net parked is flat, and neither is drain
+    assert.deepEqual(F.openSeries([{ ts: '2026-12-01', openTotal: 1500, openLive: 1000, terminal: 10 }, { ts: '2026-12-02', openTotal: 1200, openLive: 700, terminal: 310 }]).rows.map((r) => r.drainValue), [1000, 1000]);
     fs.writeFileSync(path.join(dir, 'nightly.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n'));
     const r = require('../backlog-forecast.js').build({ home, env: {}, now: Date.parse('2026-12-24T10:00:00Z') }).results.find((x) => x.name === 'gap-recovery-open');
     assert.equal(r.size, 1824);
-    assert.equal(r.measured.drained24h, 32);
+    assert.equal(r.measured.drained24h, 942 - 910 - 68);
     assert.equal(r.ok, false, r.line);
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 });

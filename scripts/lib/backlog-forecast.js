@@ -185,8 +185,8 @@ function trendRate(rows, { nowMs, windowDays = 7 } = {}) {
  * soon as the newest row carries it, else openTotal; never the two mixed. openTotal also counts rows no drainer will ever
  * touch (given up, probably complete, adapter off: 1,377 of 4,861 on 2026-12-28), so it could not reach 0 at any pace.
  * Those come back as `parked`, reported beside the verdict, never dropped silently.
- * Parking is not draining: `drainValue` is openLive plus every night-to-night rise in `parked`, and the rate is measured on
- * it. 2026-12-23 -> 12-24 openLive fell 2766 -> 1824 with 40 recovered: 910 rows were only parked. Pure.
+ * Parking is not draining: `drainValue` is openLive plus every night-to-night move into `parked` or `terminal` (written
+ * off; a write-off empties `parked`, so the net parked change alone hides new parking), and the rate is measured on it. 2026-12-23 -> 12-24 openLive fell 2766 -> 1824 with 40 recovered: 910 more were parked and 68 written off. Pure.
  * @returns {{field:string, rows:Array<{ts:string, value:number, drainValue:number, parked:number|null}>}}
  */
 function openSeries(nightlyRows) {
@@ -198,8 +198,9 @@ function openSeries(nightlyRows) {
   let rises = 0;
   const rows = counted.filter(has(field)).map((r) => {
     const parked = field === 'openLive' ? Math.max(0, r.openTotal - r.openLive) : null;
-    if (prev !== null && parked !== null) rises += Math.max(0, parked - prev);
-    prev = parked;
+    const terminal = Number.isFinite(r.terminal) ? r.terminal : null;
+    if (prev && parked !== null) rises += Math.max(0, parked - prev.parked + (terminal !== null && prev.terminal !== null ? terminal - prev.terminal : 0));
+    prev = { parked, terminal };
     return { ts: r.ts, value: r[field], drainValue: r[field] + rises, parked };
   });
   return { field, rows };

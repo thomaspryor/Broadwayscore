@@ -4927,7 +4927,9 @@ function backlogForecastResults(rows, now = Date.now()) {
     ? [{ name: 'Backlog forecast: not measured', status: 'warn', message: `Part of the forecast could not be measured: ${last.backlogForecastNotes.join('; ').slice(0, 300)}`, hint: 'Run node scripts/backlog-forecast.js on the Mac (BRO-8949).' }]
     : [];
   // BRO-9198: "no progress" read as a dead drainer when recoveries were landing and new gaps arrived faster.
-  const recovered7d = ran.filter((r) => Date.parse(r.ts) > Date.parse(last.ts) - 7 * 864e5).reduce((n, r) => n + (Number(r.recovered) || 0), 0);
+  // The ledger can hold the same night twice (2026-12-20): one row per run.
+  const runs = new Map(ran.map((r) => [r.runId || r.ts, r]));
+  const recovered7d = [...runs.values()].filter((r) => Date.parse(r.ts) > Date.parse(last.ts) - 7 * 864e5).reduce((n, r) => n + (Number(r.recovered) || 0), 0);
   return notMeasured.concat(writeOff, last.backlogForecast.map((f) => {
     const what = BACKLOG_FORECAST_PLAIN[f.name] || f.name;
     const name = `Backlog forecast: ${what}`;
