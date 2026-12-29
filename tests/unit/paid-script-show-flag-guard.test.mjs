@@ -6,7 +6,7 @@
  * New script failing here? Add as its first statement (relative path as needed):
  *   require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
  * or, if it truly reads the space form, list it in HANDLES_BARE_FLAG
- * (scripts/lib/paid-show-flag-scan.js) with the reason.
+ * (scripts/lib/paid-show-flag-handled.json) with the reason.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

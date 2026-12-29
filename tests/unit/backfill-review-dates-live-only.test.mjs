@@ -88,6 +88,7 @@ async function runFixture(t, args, feed = { reviews: [row(), row({ url: 'https:/
   const unexpected = () => { throw new Error('Unexpected network call or write'); };
   const stubs = {
     fs, path, axios: {},
+    './lib/refuse-bare-show-flag': { refuseBareShowFlag() {} },
     './lib/load-env': { loadEnv() {} },
     './lib/scraper': { fetchPage: unexpected },
     './lib/review-write-guard': { safeWriteReview: unexpected },

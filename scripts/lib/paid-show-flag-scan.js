@@ -10,24 +10,8 @@
 const fs = require('fs');
 const path = require('path');
 
-/** Scripts where a bare --show/--shows is read properly, so the guard would break them. */
-const HANDLES_BARE_FLAG = {
-  'scripts/admin/compute-composite.js': 'takes the first plain word as the show, so --show ID works; one show per run',
-  'scripts/audit-show-review-gap.js': 'refuses every unknown or space-form argument itself (audit-gap-args.js)',
-  'scripts/audit-we-reviews.js': 'reads --show ID',
-  'scripts/codex/held-automation-patch.js': '--show is an on/off switch',
-  'scripts/collect-outlet-reviews.js': 'reads --show ID and --shows A,B',
-  'scripts/collect-west-end-reviews.js': 'reads --show ID',
-  'scripts/diagnose-feedback-bug.js': 'reads --show NAME',
-  'scripts/discover-dtli-slugs.js': 'reads --shows A,B and --shows=A,B',
-  'scripts/enrich-stubhub-links.js': 'reads --show ID',
-  'scripts/fetch-aggregator-pages.ts': 'reads --shows A,B',
-  'scripts/fetch-images-fallback.js': 'reads --show ID and --shows A,B',
-  'scripts/land-press-window-check.js': 'reads --shows PATH and --shows=PATH',
-  'scripts/lane-code-freeze-check.js': 'reads --shows PATH and --shows=PATH',
-  'scripts/migrate-reroute-backlog.js': 'reads --show ID',
-  'scripts/opening-night-monitor-launch.js': 'reads --show ID',
-};
+/** Script -> reason, where a bare --show/--shows is read properly, so the guard would break it. In JSON so audit-script-wiring.js does not count a name here as a caller. */
+const HANDLES_BARE_FLAG = require('./paid-show-flag-handled.json');
 
 // A provider that bills per call: scrapers, SERP, hosted browsers, LLMs.
 const PAID_RE = /api\.scrapingdog\.com|app\.scrapingbee\.com|api\.brightdata\.com|browserbase\.com|@browserbasehq|serpapi|api\.openai\.com|api\.anthropic\.com|api\.perplexity\.ai|api\.x\.ai|generativelanguage\.googleapis|openrouter\.ai|@anthropic-ai\/sdk|@google\/generative-ai|require\(['"]openai['"]\)|from ['"]openai['"]/;
