@@ -32,6 +32,7 @@ const linearClient = require('./lib/linear-client');
 const { MIN_RAGE_USERS, summarizeRageClicks, isBackedRageClickIssue } = require('./lib/rage-click-summary');
 const { createLinearIssue } = require('./lib/linear-issue-create');
 const { findPriorAnswers, fetchAnsweredCards } = require('./lib/owner-decision-recall');
+const { knownDesignNotes } = require('./lib/friction-known-design');
 const { CLAUDE_SONNET } = require('./lib/models');
 const { missingShowRoute, addRequestInputs, atMissingShowCap } = require('./lib/missing-show-route');
 const {
@@ -320,7 +321,9 @@ Only surface issues that are:
 
 Return 3-5 issues maximum, ordered by priority.
 
-For a rage-click issue: name the element exactly as the data describes it (tag, link, text), and use the row's [page key] as the PAGE in evidence_key. Repeated clicks on a link that goes somewhere, a text box, or a toggle that visibly changes state are normal use, not a defect; skip them. Only file when the element looks clickable but does nothing, or is broken.${existingSection}
+For a rage-click issue: name the element exactly as the data describes it (tag, link, text), and use the row's [page key] as the PAGE in evidence_key. Repeated clicks on a link that goes somewhere, a text box, or a toggle that visibly changes state are normal use, not a defect; skip them. Only file when the element looks clickable but does nothing, or is broken.
+
+${knownDesignNotes()}${existingSection}
 
 SEPARATELY, examine the ZERO-RESULTS SEARCH TERMS section (if present). These are queries that returned no results — each is a candidate for a show we don't yet cover. Classify them: most will be typos, partial spellings of shows we likely already have, generic words, performer names, or non-theatre noise. Only a few (if any) will be REAL productions (Broadway, West End, or Off-Broadway) that we are genuinely missing. Return ONLY the confident real-missing-production matches in the "missing_shows" array — when in doubt, leave it out. Do NOT propose adding shows yourself; a human must validate the venue/date before any show is created.
 
