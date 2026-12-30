@@ -1,26 +1,132 @@
 {
-  "updatedAt": "2026-12-30T16:14:50.113Z",
-  "processed": 52,
-  "failed": 98,
-  "successRate": "34.7%",
+  "updatedAt": "2026-12-30T16:47:45.596Z",
+  "processed": 70,
+  "failed": 10,
+  "successRate": "87.5%",
   "tierBreakdown": {
-    "playwright": 40,
+    "playwright": 35,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 2,
+    "browserbase": 13,
+    "directCookies": 1,
+    "scrapingdog": 4,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 7,
-    "archive": 9
+    "brightdata": 7,
+    "archiveToday": 3,
+    "archive": 20
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 14,
   "recentActivity": [
     {
-      "t": "2026-12-30T16:09:01.098Z",
+      "t": "2026-12-30T16:15:14.509Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-30T16:18:36.683Z",
       "event": "bb-session",
-      "session": "1767052d",
-      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+      "session": "04cb818e",
+      "url": "http://www.theaterscene.net/musicals/offbway/jellys-last-jam/joel-benjamin/"
+    },
+    {
+      "t": "2026-12-30T16:19:02.499Z",
+      "event": "bb-session",
+      "session": "ea29b682",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/alicia-keys-musical-hells-kitch"
+    },
+    {
+      "t": "2026-12-30T16:20:00.879Z",
+      "event": "bb-session",
+      "session": "c9983799",
+      "url": "https://deadline.com/2023/12/alicia-keys-hells-kitchen-broadway-1235651069/"
+    },
+    {
+      "t": "2026-12-30T16:25:47.463Z",
+      "event": "bb-session",
+      "session": "1e06ea38",
+      "url": "https://www.wsj.com/articles/all-the-devils-are-here-review-patrick-page-shakesp"
+    },
+    {
+      "t": "2026-12-30T16:25:47.755Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-30T16:26:38.580Z",
+      "event": "bb-session",
+      "session": "dd336b45",
+      "url": "https://www.nytimes.com/2023/09/22/theater/job-review.html?login=email&auth=logi"
+    },
+    {
+      "t": "2026-12-30T16:26:38.866Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-30T16:27:38.546Z",
+      "event": "bb-session",
+      "session": "63a8b350",
+      "url": "https://www.wsj.com/articles/dig-and-job-review-growth-and-decay-off-broadway-2f"
+    },
+    {
+      "t": "2026-12-30T16:27:38.829Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-30T16:30:18.453Z",
+      "event": "bb-session",
+      "session": "539d6131",
+      "url": "http://www.wsj.com/articles/the-tempest-review-beauty-under-a-night-sky-14345010"
+    },
+    {
+      "t": "2026-12-30T16:30:18.735Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-30T16:36:52.545Z",
+      "event": "bb-session",
+      "session": "0a08f711",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-great-gatsby-07-10-23"
+    },
+    {
+      "t": "2026-12-30T16:36:52.870Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-30T16:39:17.964Z",
+      "event": "bb-session",
+      "session": "781912a3",
+      "url": "https://www.indiewire.com/criticism/culture/review-luhrmanns-the-great-gatsby-wo"
+    },
+    {
+      "t": "2026-12-30T16:39:27.634Z",
+      "event": "bb-session",
+      "session": "bcbdbd2f",
+      "url": "https://www.indiewire.com/criticism/culture/review-luhrmanns-the-great-gatsby-wo"
+    },
+    {
+      "t": "2026-12-30T16:45:34.557Z",
+      "event": "bb-session",
+      "session": "ff07132b",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-seagullwoodstock-ny-0"
+    },
+    {
+      "t": "2026-12-30T16:45:34.801Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-30T16:47:24.519Z",
+      "event": "bb-session",
+      "session": "c21781f4",
+      "url": "https://www.wsj.com/articles/the-seagull-woodstock-ny-review-chekhovs-fun-with-p"
+    },
+    {
+      "t": "2026-12-30T16:47:24.830Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
     }
   ]
 }
