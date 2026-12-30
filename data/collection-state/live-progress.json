@@ -1,19 +1,71 @@
 {
-  "updatedAt": "2026-12-30T11:21:38.011Z",
-  "processed": 7,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-30T12:39:14.972Z",
+  "processed": 57,
+  "failed": 80,
+  "successRate": "41.6%",
   "tierBreakdown": {
-    "playwright": 4,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 39,
+    "amp": 2,
+    "browserbase": 1,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 5,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 3
+    "brightdata": 2,
+    "archiveToday": 8,
+    "archive": 10
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 6,
+  "recentActivity": [
+    {
+      "t": "2026-12-30T12:09:54.686Z",
+      "event": "bb-session",
+      "session": "c3929c81",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=45%20"
+    },
+    {
+      "t": "2026-12-30T12:09:54.970Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-30T12:11:10.764Z",
+      "event": "bb-session",
+      "session": "553eacff",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011431924&html_title="
+    },
+    {
+      "t": "2026-12-30T12:11:11.062Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-30T12:36:09.294Z",
+      "event": "bb-session",
+      "session": "4220cde3",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-30T12:36:09.568Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-30T12:36:23.082Z",
+      "event": "bb-session",
+      "session": "0a242096",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-30T12:36:40.785Z",
+      "event": "bb-session",
+      "session": "92126dad",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-30T12:37:56.526Z",
+      "event": "bb-session",
+      "session": "c79a0f51",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    }
+  ]
 }
