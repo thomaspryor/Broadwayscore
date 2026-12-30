@@ -122,3 +122,79 @@ test('the page run is not judged when the page carries reviews from our run, or 
   const batb = { id: 'beauty-and-the-beast-1994', status: 'closed', openingDate: '1994-04-18', closingDate: '2007-07-29', venue: 'Palace Theatre' };
   assert.equal(checkPageProductionWindow("<dt>Theatre</dt><dd>Palace Theatre</dd><dt>Closed</dt><dd>September 5, 1999</dd>", batb).ok, true);
 });
+
+// BRO-10168 (reader feedback #1262, Suffs): real pages Show Score served at another production's address.
+const PUTNAM_2005 = glance('Circle in the Square', 'May 2, 2005', 'January 20, 2008');
+
+test('a show rejects the page of a production that closed years earlier at another venue', () => {
+  const putnam = { id: 'the-25th-annual-putnam-county-spelling-bee-off-broadway-2025', category: 'off-broadway', status: 'closed', openingDate: '2025-11-17', closingDate: '2026-10-11', venue: 'New World Stages' };
+  const r = checkPageProductionWindow(PUTNAM_2005, putnam);
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /Circle in the Square/);
+  assert.equal(checkPageProductionWindow(glance('New World Stages', 'November 17, 2025', 'October 11, 2026'), putnam).ok, true, 'its own page');
+  assert.equal(checkPageProductionWindow(glance('New World Stages', 'May 2, 2005', 'January 20, 2008'), putnam).ok, true, 'same venue is not judged');
+  assert.equal(checkPageProductionWindow(PUTNAM_2005, { ...putnam, venue: 'Circle in the Square, New York, NY' }).ok, true, 'same venue, our row adds the city');
+  assert.equal(checkPageProductionWindow(`${PUTNAM_2005}<p>November 20th, 2025</p>`, putnam).ok, true, 'a review from our run');
+  assert.equal(checkPageProductionWindow(`${PUTNAM_2005}<aside>January 2, 2030</aside>`, putnam).ok, false, 'a date long after our run is not ours');
+  assert.equal(checkPageProductionWindow(PUTNAM_2005, { ...putnam, priorRuns: [{ openingDate: '2005-05-02', closingDate: '2008-01-20' }] }).ok, true, 'declared earlier run');
+  const hair = { id: 'hair-2011', category: 'broadway', status: 'closed', openingDate: '2011-07-13', closingDate: '2011-09-10', venue: 'St. James Theatre' };
+  assert.equal(checkPageProductionWindow(glance('Al Hirschfeld Theatre', 'March 31, 2009', 'June 27, 2010'), hair).ok, true, 'a return engagement shares the page');
+});
+
+test('a London show rejects a New York page, however recent', () => {
+  const canon = (u) => `<link rel="canonical" href="https://www.show-score.com/${u}">`;
+  const london = { id: 'fences-off-west-end-2026', category: 'off-west-end', status: 'closed', openingDate: '2026-10-10', closingDate: '2026-10-31', venue: 'Lyric Hammersmith' };
+  for (const u of ['broadway-shows/fences', 'off-broadway-shows/fences', 'off-off-broadway-shows/fences']) {
+    assert.equal(checkPageProductionWindow(canon(u), london).ok, false, u);
+  }
+  assert.equal(checkPageProductionWindow(canon('uk/london/off-west-end-shows/fences'), london).ok, true);
+  // A page named for our venue is exempt from the run checks, not from this one.
+  assert.equal(checkPageProductionWindow(canon('broadway-shows/fences'), london, 'https://www.show-score.com/uk/london/west-end-shows/fences-lyric-hammersmith').ok, false);
+  assert.equal(checkPageProductionWindow(canon('broadway-shows/fences'), { ...london, id: 'fences-2010', category: 'broadway' }).ok, true);
+});
+
+test("Suffs: Broadway refuses the 2022 Public Theater page served at /broadway-shows/suffs", () => {
+  const page = glance('Public Theater / Newman Theater', 'April 12, 2022', 'May 29, 2022', 'April 17th, 2022 April 30th, 2022');
+  const suffs = { id: 'suffs-2024', category: 'broadway', status: 'closed', previewsStartDate: '2024-03-26', openingDate: '2024-04-18', closingDate: '2025-01-05', venue: 'Music Box Theatre' };
+  assert.equal(checkPageProductionWindow(page, suffs).ok, false);
+  assert.equal(checkPageProductionWindow(page, { ...suffs, id: 'suffs-off-broadway-2022', category: 'off-broadway', previewsStartDate: '2022-03-13', openingDate: '2022-04-06', closingDate: '2022-05-29', venue: 'Public Theater/Newman Theater' }).ok, true);
+});
+
+// The eight shows of BRO-10185, with the facts their old and corrected pages stated on 2026-12-30.
+const CORRECTED = [
+  [{ id: 'the-25th-annual-putnam-county-spelling-bee-off-broadway-2025', category: 'off-broadway', status: 'closed', previewsStartDate: '2025-11-07', openingDate: '2025-11-17', closingDate: '2026-10-11', venue: 'New World Stages' },
+    ['off-broadway-shows/the-25th-annual-putnam-county-spelling-bee', 'Circle in the Square', 'May 2, 2005', 'January 20, 2008'],
+    ['off-broadway-shows/the-25th-annual-putnam-county-spelling-bee-new-world-stages', 'New World Stages', 'November 17, 2025', 'October 11, 2026']],
+  [{ id: 'a-christmas-carol-off-broadway-2026', category: 'off-broadway', status: 'open', previewsStartDate: '2026-11-20', openingDate: '2026-12-03', closingDate: '2027-01-03', venue: 'Perelman Performing Arts Center (PAC NYC)' },
+    ['off-broadway-shows/a-christmas-carol-a-new-musical', 'The Davenport Theatre / Mainstage', 'December 4, 2015', 'December 13, 2015'],
+    ['off-broadway-shows/a-christmas-carol-pac-nyc', 'PAC NYC', 'December 3, 2026', '']],
+  [{ id: 'the-last-ship-west-end-2026', category: 'west-end', status: 'closed', previewsStartDate: '2026-09-22', openingDate: '2026-09-23', closingDate: '2026-10-03', venue: 'Theatre Royal Drury Lane' },
+    ['uk/london/west-end-shows/the-last-ship', 'Neil Simon Theatre', 'October 26, 2014', 'January 24, 2015'],
+    ['uk/london/west-end-shows/the-last-ship-west-end', 'Theatre Royal Drury Lane', 'September 22, 2026', 'October 3, 2026']],
+  [{ id: 'cabaret-2024', category: 'broadway', status: 'closed', previewsStartDate: '2024-04-01', openingDate: '2024-04-21', closingDate: '2025-09-21', venue: 'August Wilson Theatre' },
+    null, ['broadway-shows/cabaret-at-the-kit-kat-club-broadway', 'August Wilson Theatre', 'April 21, 2024', 'September 21, 2025']],
+  [{ id: 'suffs-off-broadway-2022', category: 'off-broadway', status: 'closed', previewsStartDate: '2022-03-13', openingDate: '2022-04-06', closingDate: '2022-05-29', venue: 'Public Theater/Newman Theater' },
+    null, ['off-broadway-shows/suffs', 'Public Theater / Newman Theater', 'April 12, 2022', 'May 29, 2022']],
+  [{ id: 'fences-off-west-end-2026', category: 'off-west-end', status: 'closed', previewsStartDate: '2026-10-06', openingDate: '2026-10-09', closingDate: '2026-10-31', venue: 'Lyric Hammersmith' },
+    ['uk/london/west-end-shows/fences', 'James Earl Jones Theatre', 'April 26, 2010', 'July 11, 2010'], null],
+  [{ id: 'jack-and-the-beanstalk-off-west-end-2026', category: 'off-west-end', status: 'open', previewsStartDate: '2026-11-21', openingDate: '2026-12-03', closingDate: '2027-01-10', venue: 'Hackney Empire' },
+    ['uk/london/west-end-shows/jack-and-the-beanstalk-west-end', 'London Palladium', 'December 10, 2022', 'January 15, 2023'], null],
+  [{ id: 'the-rise-and-fall-of-little-voice-west-end-2026', category: 'west-end', status: 'open', previewsStartDate: '2026-12-02', openingDate: '2026-12-10', closingDate: '2027-01-23', venue: 'Dorfman Theatre' },
+    ['uk/london/west-end-shows/the-rise-and-fall-of-little-voice-london', 'Richmond Theatre', 'June 27, 2022', 'July 2, 2022'], null],
+];
+
+test('each corrected show refuses its old page for good and accepts its new one (BRO-10185)', () => {
+  const { isProductionMismatch, recordProductionMismatch } = require('./show-score-url-map.js');
+  for (const [show, old, right] of CORRECTED) {
+    const url = ([path]) => `https://www.show-score.com/${path}`;
+    const judge = (p) => checkPageProductionWindow(glance(...p.slice(1)), show, url(p)).ok;
+    if (right) assert.equal(judge(right), true, `${show.id}: own page`);
+    if (!old) continue;
+    assert.equal(judge(old), false, `${show.id}: other production's page`);
+    // Recorded, the old address cannot be mapped back; the corrected one can. The live map is audited daily (audit-show-score-urls.js).
+    const urlData = { shows: {} };
+    recordProductionMismatch(urlData, show.id, url(old));
+    assert.equal(isProductionMismatch(urlData, show.id, url(old)), true, show.id);
+    if (right) assert.equal(isProductionMismatch(urlData, show.id, url(right)), false, `${show.id}: corrected page stays usable`);
+  }
+});

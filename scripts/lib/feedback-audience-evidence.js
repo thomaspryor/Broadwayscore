@@ -35,9 +35,9 @@ function audienceSourceNamed(message) {
  * One line of facts per production about its Show Score rating, plus whether that state is suspect.
  * @returns {{showId: string, text: string, suspect: boolean}[]}
  */
-function showScoreEvidence(showIds, { shows, urls, buzz, now = Date.now() }) {
+function showScoreEvidence(showIds, { shows, urls, buzz, now = Date.now(), correctedAt = {} }) {
   const missing = findScorelessClosedShows(shows, urls, buzz, now);
-  const stale = findUnsettledClosedRatings(shows, urls, buzz, now);
+  const stale = findUnsettledClosedRatings(shows, urls, buzz, now, correctedAt);
   const missingIds = new Set(missing.map((h) => h.id));
   const staleIds = new Set(stale.map((h) => h.id));
   const category = new Map((shows || []).map((s) => [s.id, s.category]));
@@ -50,7 +50,7 @@ function showScoreEvidence(showIds, { shows, urls, buzz, now = Date.now() }) {
     // The scraper has seen the page and it has no ratings yet, or is still London's.
     const nothingToRead = !!(rec.showScoreNoRatingsAt || rec.showScoreUkPageAt);
     if (missingIds.has(id)) parts.push(`SUSPECT: it has its own page but no rating (${missing.length} closed shows are in this state)`);
-    else if (staleIds.has(id)) parts.push(`SUSPECT: the rating was never read again after the run ended (${stale.length} closed shows are in this state), so it may be too low or a sibling production's`);
+    else if (staleIds.has(id)) parts.push(`SUSPECT: the rating was never read again after the run ended or its page was corrected (${stale.length} closed shows are in this state), so it may be too low or a sibling production's`);
     else if (!stored && !nothingToRead && HAS_PAGES.has(category.get(id))) parts.push(url ? 'SUSPECT: it has a page but no rating' : 'SUSPECT: no page was ever found for it');
     return { showId: id, text: parts.join('; '), suspect: /SUSPECT/.test(parts.join(' ')) };
   });

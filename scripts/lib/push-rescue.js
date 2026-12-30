@@ -171,7 +171,8 @@ function mainSupersedesRescue(rescueText, mainText) {
  *   claimed: paths an earlier branch in the same replay already restored.
  *   Nothing on main is ever overwritten or resurrected.
  */
-function replayPlan({ adds, mainBlob, touchedOnMain, rescueBlob, claimed = new Map(), superseded = () => false, mainWins = false }) {
+function replayPlan({ adds, mainBlob, touchedOnMain, rescueBlob, claimed = new Map(), superseded = () => false, mainWins = false, covered = () => null }) {
+  let sibling;
   const restore = [];
   const skipped = [];
   const conflicts = [];
@@ -184,6 +185,7 @@ function replayPlan({ adds, mainBlob, touchedOnMain, rescueBlob, claimed = new M
       else if (typeof mainWins === 'function' && mainWins(p)) skipped.push({ path: p, why: AUTO_MAIN_WHY, rescueBlob: ours, mainBlob: mainBlob.get(p) });
       else conflicts.push({ path: p, why: MAIN_CONFLICT_WHY });
     } else if (touchedOnMain.has(p)) skipped.push({ path: p, why: 'changed on main since the rescue (e.g. drained or moved)' });
+    else if ((sibling = covered(p))) skipped.push({ path: p, why: SIBLING_WHY, sibling });
     else if (claimed.has(p)) {
       if (claimed.get(p) === ours) skipped.push({ path: p, why: 'restored from another rescue branch' });
       else conflicts.push({ path: p, why: 'another rescue branch holds a different version' });
@@ -194,7 +196,8 @@ function replayPlan({ adds, mainBlob, touchedOnMain, rescueBlob, claimed = new M
 
 const MAIN_WINS_WHY = 'owner chose main over this rescue copy (main_wins)';
 const AUTO_MAIN_WHY = 'main holds everything the rescue copy has (auto-settled, BRO-7549)';
-const ARCHIVE_WHYS = new Set([MAIN_WINS_WHY, AUTO_MAIN_WHY]);
+const SIBLING_WHY = 'main already holds this URL under the critic\'s byline (textless stub, BRO-10131)';
+const ARCHIVE_WHYS = new Set([MAIN_WINS_WHY, AUTO_MAIN_WHY, SIBLING_WHY]);
 const MAIN_CONFLICT_WHY = 'main holds a different version';
 
 /**
@@ -328,6 +331,48 @@ function settleConflict(mainRaw, rescuedRaw) {
   return { decision: 'main', reasons: mainBetter.length ? mainBetter : ['same on every compared field'] };
 }
 
+// Where a stub came from, not what it says: a textless rescued copy may differ on these.
+const PROVENANCE_KEYS = ['source', 'ingestOrigin', 'ingestOriginBy'];
+/** The rescued record, when it is a textless placeholder-byline stub with a URL; else null. */
+function placeholderStub(rescuedRaw) {
+  let a;
+  try { a = JSON.parse(rescuedRaw); } catch { return null; }
+  if (!a || typeof a !== 'object' || !isEmpty(a.fullText) || !UNKNOWN_CRITIC.test(String(a.criticName || ''))) return null;
+  return /^https?:\/\//i.test(String(a.url || '')) ? a : null;
+}
+
+/**
+ * BRO-10131: a rescued stub filed under a placeholder byline, whose URL main already
+ * holds under the real critic's filename in the same show. Restoring it only makes the
+ * ownership gate drop it, which kept the branch waiting for a person forever.
+ * The sibling test is the gate's own (same article key, named critic, live copy), and
+ * settleConflict must find nothing on the stub that main lacks.
+ * @param {{name: string, raw: string}[]} siblings every review main holds in the show
+ * @returns {{name: string, raw: string}|null} the sibling that covers it
+ */
+function coveredBySibling(rescuedRaw, siblings, showId, deps = {}) {
+  const a = placeholderStub(rescuedRaw);
+  if (!a) return null;
+  // Lazy: the gate requires modules this library's CLI `rescue` path does not need.
+  const { canonicalArticleKey, normalizeCritic } = require('./review-normalization');
+  const { _isLiveSameShowCopy, _isOwnableUrl } = require('./url-ownership'); // the gate's own predicates
+  const isLive = deps.isLive || _isLiveSameShowCopy;
+  if (!_isOwnableUrl(a.url)) return null;
+  const { isReviewTextFile } = require('./review-text-sidecars');
+  const key = canonicalArticleKey(a.url);
+  if (!key) return null;
+  for (const k of PROVENANCE_KEYS) delete a[k];
+  return siblings.find(({ name, raw }) => {
+    if (!isReviewTextFile(path.basename(name))) return false;
+    let m;
+    try { m = JSON.parse(raw); } catch { return false; }
+    if (!m || canonicalArticleKey(m.url) !== key || isEmpty(m.fullText)) return false;
+    if (normalizeCritic(m.criticName) === 'unknown' || !isLive(m, showId, name)) return false;
+    // Same article, so the scheme/www spelling is not a difference.
+    return settleConflict(raw, JSON.stringify({ ...a, url: m.url })).decision === 'main';
+  }) || null;
+}
+
 function git(args, opts = {}) {
   const r = runGit('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, ...opts });
   if (r.error) throw r.error;
@@ -434,7 +479,27 @@ function replayOne({ sha, ref, info }, claimed, mainWins = false) {
     return verdicts.get(p);
   };
   const autoMain = (p) => autoOn && verdictFor(p).decision === 'main';
-  const plan = replayPlan({ adds, mainBlob, touchedOnMain: touched, rescueBlob, claimed, superseded, mainWins: mainWins || autoMain });
+  const siblings = new Map(); // show dir -> raw JSON of every review main holds there
+  // Fails closed: an error here keeps the file on the restore path instead of failing the whole branch.
+  const covered = (p) => {
+    try { return isCovered(p); } catch (e) {
+      console.log(`::warning::push-rescue: sibling check failed for ${p}: ${annotate(String(e && e.message || e).slice(0, 200))}`);
+      return null;
+    }
+  };
+  const isCovered = (p) => {
+    if (!autoOn || !isReviewFilePath(p)) return null; // the gate judges no _pending/ file
+    const raw = show(sha, p);
+    if (!placeholderStub(raw)) return null; // most rescues: skip reading the whole show
+    const dir = `${p.slice(0, p.lastIndexOf('/'))}/`;
+    if (!siblings.has(dir)) {
+      siblings.set(dir, gitOk(['ls-tree', '--name-only', '-z', 'origin/main', dir]).split('\0')
+        .filter((n) => n.endsWith('.json')).map((n) => ({ name: n, raw: show('origin/main', n) })));
+    }
+    const by = coveredBySibling(raw, siblings.get(dir), path.basename(dir));
+    return by && { path: by.name, blob: blobAt('origin/main', by.name) };
+  };
+  const plan = replayPlan({ adds, mainBlob, touchedOnMain: touched, rescueBlob, claimed, superseded, mainWins: mainWins || autoMain, covered });
   for (const p of held) {
     plan.conflicts.push({ path: p, why: 'invalid review JSON or mode; repair the saved copy before replay' });
     plan.keepForHuman = true;
@@ -553,7 +618,9 @@ function cliReplay(args) {
  */
 function prunable(manifest, blobOnMain) {
   return (manifest.refs || []).filter((r) => !r.keepForHuman
-    && r.restored.every((p) => blobOnMain(p) === (r.restoredBlobs || {})[p]));
+    && r.restored.every((p) => blobOnMain(p) === (r.restoredBlobs || {})[p])
+    // A stub skipped for a sibling's sake needs that sibling unchanged; otherwise the next run judges again.
+    && (r.skipped || []).every((x) => !x.sibling || (x.sibling.blob && blobOnMain(x.sibling.path) === x.sibling.blob)));
 }
 
 function cliPrune(args) {
@@ -586,7 +653,7 @@ function cliPrune(args) {
     const why = r.keepForHuman
       ? [r.conflicts && r.conflicts.length ? `${r.conflicts.length} conflicting path(s) (${r.conflicts.slice(0, 3).map((c) => c.path).join(', ')})` : '',
         r.dropped && r.dropped.length ? `${r.dropped.length} file(s) the ownership gate dropped` : ''].filter(Boolean).join('; ')
-      : 'a restored file is not on main yet; the next run retries';
+      : 'a restored file is not on main yet, or the review a skipped stub relied on changed; the next run retries';
     console.log(`::warning::push-rescue: kept ${r.ref}: ${why}. Inspect: git log -1 --stat origin/${r.ref}`);
   }
   // BRO-8244: a branch only a person can settle is a decision waiting, NOT a broken cron. It used to
@@ -609,7 +676,7 @@ function waitingForPerson(manifest) {
   return (manifest.refs || []).filter((r) => r.keepForHuman);
 }
 
-module.exports = { cliRescue, waitingForPerson, RESCUE_PREFIX, isRecoverablePath, parseNameStatusZ, recoverableAdds, rescueRefName, parseRescueRef, replayPlan, prunable, mainSupersedesRescue, parseMainWins, mainWinsFor, onlyMainConflicts, MAIN_CONFLICT_WHY, AUTO_MAIN_WHY, describeReviewFile, reviewFacts, settleConflict, retryFetch, isTransientGitError };
+module.exports = { cliRescue, waitingForPerson, RESCUE_PREFIX, isRecoverablePath, parseNameStatusZ, recoverableAdds, rescueRefName, parseRescueRef, replayPlan, prunable, mainSupersedesRescue, parseMainWins, mainWinsFor, onlyMainConflicts, MAIN_CONFLICT_WHY, AUTO_MAIN_WHY, SIBLING_WHY, coveredBySibling, describeReviewFile, reviewFacts, settleConflict, retryFetch, isTransientGitError };
 
 if (require.main === module) {
   const [cmd, ...rest] = process.argv.slice(2);

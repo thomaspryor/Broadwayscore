@@ -225,3 +225,51 @@ test('extractor wiring: a superseded archive is skipped before it is read as thi
   assert.match(fs.readFileSync(new URL('../re-extract-aggregator-reviews.js', import.meta.url), 'utf8'), /isSupersededArchive\(html, showId, /);
   assert.match(fs.readFileSync(new URL('../fetch-aggregator-pages.ts', import.meta.url), 'utf8'), /&& !archiveIsSuperseded\(aggregator, showId, showScoreUrls\[showId\]\)/);
 });
+
+test('BRO-10168: an archive of the page a corrected mapping replaced does not unmap the right one (Putnam 2025)', () => {
+  const s = { id: 'putnam-off-broadway-2025', title: 'Putnam', category: 'off-broadway', status: 'closed', openingDate: '2025-11-17', closingDate: '2026-10-11', venue: 'New World Stages' };
+  const oldUrl = 'https://www.show-score.com/off-broadway-shows/putnam';
+  const newUrl = 'https://www.show-score.com/off-broadway-shows/putnam-new-world-stages';
+  // Archived from the off-broadway address; Show Score's own canonical names the Broadway section.
+  const archive = '<link rel="canonical" href="https://www.show-score.com/broadway-shows/putnam"><dt>Theatre</dt><dd>Circle in the Square</dd><dt>Opened</dt><dd>May 2, 2005</dd><dt>Closed</dt><dd>January 20, 2008</dd>';
+  const plan = (url, mismatch) => planWrongProductionPurge({
+    urlData: { shows: { [s.id]: url }, _productionMismatch: mismatch }, showScoreData: { shows: {} }, audienceBuzz: { shows: {} }, showsById: { [s.id]: s }, readArchive: () => archive,
+  }).map((h) => h.showId);
+  assert.deepEqual(plan(oldUrl), [s.id], 'the wrong page is found');
+  assert.deepEqual(plan(newUrl, { [s.id]: oldUrl }), [], 'corrected: the old archive is no evidence');
+  assert.deepEqual(plan(oldUrl, { [s.id]: oldUrl }), [s.id], 'mapped back to the wrong page: still found');
+});
+
+test('BRO-10185: the entry a replaced page left is no evidence against the right page, and goes', () => {
+  const s = { id: 'last-ship-west-end-2026', title: 'The Last Ship', category: 'west-end', status: 'closed', openingDate: '2026-09-23', closingDate: '2026-10-03', venue: 'Theatre Royal Drury Lane' };
+  const oldUrl = 'https://www.show-score.com/uk/london/west-end-shows/last-ship';
+  const newUrl = 'https://www.show-score.com/uk/london/west-end-shows/last-ship-west-end';
+  const run = (entryUrl, mapped = newUrl) => {
+    const args = {
+      urlData: { shows: { [s.id]: mapped }, _productionMismatch: { [s.id]: oldUrl }, _productionMismatchAt: { [s.id]: '2026-12-30' } },
+      showScoreData: { shows: { [s.id]: { showScoreUrl: entryUrl, criticReviews: ['October 26, 2014', 'October 27, 2014', 'October 28, 2014'].map((date) => ({ date })) } } },
+      audienceBuzz: { shows: { [s.id]: { combinedScore: 78, sources: { showScore: { score: 78, reviewCount: 112, lastUpdated: '2026-12-28T00:00:00Z' } } } } },
+      showsById: { [s.id]: s },
+    };
+    applyWrongProductionPurge(planWrongProductionPurge(args), args);
+    return { url: args.urlData.shows[s.id], entry: !!args.showScoreData.shows[s.id], rating: !!args.audienceBuzz.shows[s.id].sources.showScore };
+  };
+  assert.deepEqual(run(oldUrl), { url: newUrl, entry: false, rating: true }, 'the rating is left to the re-read queue');
+  assert.deepEqual(run(newUrl), { url: undefined, entry: false, rating: false }, "the mapped page's own dates still count");
+  assert.deepEqual(run(oldUrl, oldUrl), { url: undefined, entry: false, rating: false }, 'mapped back to the wrong page');
+});
+
+test('BRO-10185: a London show loses a recorded New York page even when the address names its venue', () => {
+  const { checkPageMarket } = require('./show-score-production-window.js');
+  const s = { id: 'fences-off-west-end-2026', title: 'Fences', category: 'off-west-end', status: 'closed', openingDate: '2026-10-09', closingDate: '2026-10-31', venue: 'Lyric Hammersmith' };
+  const url = 'https://www.show-score.com/uk/london/west-end-shows/fences-lyric-hammersmith';
+  const market = checkPageMarket('<link rel="canonical" href="https://www.show-score.com/broadway-shows/fences">', s).reason;
+  const run = (reason) => {
+    const urlData = { shows: { [s.id]: url } };
+    const showScoreData = { shows: {}, _meta: { wrongProduction: { [s.id]: { url, reason } } } };
+    const planned = planWrongProductionPurge({ urlData, showScoreData, audienceBuzz: { shows: {} }, showsById: { [s.id]: s } }).length;
+    return [planned, unmapRecordedWrongProduction({ urlData, showScoreData, showsById: { [s.id]: s } }).length];
+  };
+  assert.deepEqual(run(market), [1, 1]);
+  assert.deepEqual(run('4/4 page dates predate this production'), [0, 0], 'the venue exemption still covers dates');
+});

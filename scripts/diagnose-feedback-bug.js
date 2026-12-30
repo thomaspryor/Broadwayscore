@@ -229,7 +229,8 @@ function loadShowScoreEvidence(showIds) {
   try {
     const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'));
     const raw = read('shows.json');
-    return showScoreEvidence(showIds, { shows: raw.shows || raw, urls: read('show-score-urls.json').shows, buzz: read('audience-buzz.json').shows });
+    const urlData = read('show-score-urls.json');
+    return showScoreEvidence(showIds, { shows: raw.shows || raw, urls: urlData.shows, correctedAt: urlData._productionMismatchAt, buzz: read('audience-buzz.json').shows });
   } catch (e) {
     console.warn(`Show Score evidence unavailable: ${e.message}`);
     return [];

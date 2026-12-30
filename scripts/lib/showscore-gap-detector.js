@@ -232,6 +232,15 @@ function unsettledRating(show, stored, now) {
   return !(Number.isFinite(read) && read >= settled);
 }
 
+// The correction stamp is a day, and a run that started on the old link map may still save up to an hour later.
+const CORRECTION_GRACE_MS = 26 * 60 * 60 * 1000;
+
+/** Was this rating read on or before the day its page was corrected (so possibly from the old page)? */
+function readBeforeCorrection(stored, day) {
+  const corrected = Date.parse(day);
+  return Number.isFinite(corrected) && !(Date.parse(stored.lastUpdated) >= corrected + CORRECTION_GRACE_MS);
+}
+
 /**
  * BRO-10023: closed NYC shows that show a rating nobody can re-read, because no page is on file (never
  * mapped, or a re-read rejected the page and removed it). findUnmappedShows skips them for having a
@@ -250,9 +259,12 @@ function findRatedWithoutPage(shows, urls, buzz, attempts = {}, now = Date.now()
  * backfill covers shows with NO rating, so a rating taken early (Marjorie Prime: 172 of 568) or from a
  * same-title sibling's page (Suffs: its off-Broadway run's 194 of 1,483) stayed for good.
  * A rating with no lastUpdated predates that stamp and counts as never re-read. All markets.
+ * correctedAt (urlData._productionMismatchAt): the day a show's old page was found to be another
+ * production's. A rating read up to then came from that page, however settled (BRO-10185: Putnam 2025
+ * kept the 2005 run's 149 ratings after its page was corrected; its own page has 2,263).
  * @returns {{id:string,category:string,openingDate:string,reviewCount:number,lastRead:string|null,lastAttempt:string|null}[]}
  */
-function findUnsettledClosedRatings(shows, urls, buzz, now = Date.now()) {
+function findUnsettledClosedRatings(shows, urls, buzz, now = Date.now(), correctedAt = {}) {
   const owners = urlOwnerCounts(urls);
   const hits = [];
   for (const s of shows || []) {
@@ -262,8 +274,10 @@ function findUnsettledClosedRatings(shows, urls, buzz, now = Date.now()) {
     const rec = buzz && buzz[s.id];
     const stored = rec && rec.sources && rec.sources.showScore;
     if (!stored) continue;
-    if (!unsettledRating(s, stored, now)) continue;
-    hits.push({ id: s.id, category: s.category, openingDate: s.openingDate || '', reviewCount: Number(stored.reviewCount) || 0, lastRead: stored.lastUpdated || null, lastAttempt: rec.showScoreLastAttempted || null, lastPick: rec.showScoreRecheckAt || null });
+    if (!unsettledRating(s, stored, now) && !readBeforeCorrection(stored, correctedAt && correctedAt[s.id])) continue;
+    // A try or pick made before the correction was for the old page, so it earns no wait and no place at the back.
+    const sinceCorrection = (at) => (at && !readBeforeCorrection({ lastUpdated: at }, correctedAt && correctedAt[s.id]) ? at : null);
+    hits.push({ id: s.id, category: s.category, openingDate: s.openingDate || '', reviewCount: Number(stored.reviewCount) || 0, lastRead: stored.lastUpdated || null, lastAttempt: sinceCorrection(rec.showScoreLastAttempted), lastPick: sinceCorrection(rec.showScoreRecheckAt) });
   }
   return hits;
 }
@@ -361,9 +375,9 @@ function pickLegacyBackfill(legacy, now = Date.now(), limit = LEGACY_BACKFILL_LI
  * BRO-10023: how far behind the closed-show re-reads are, for the daily health check. Warns only when
  * more shows are untried than two weekly batches would clear, i.e. when the queue is not draining.
  */
-function closedRatingBacklog(shows, urls, buzz, now = Date.now()) {
+function closedRatingBacklog(shows, urls, buzz, now = Date.now(), correctedAt = {}) {
   const missing = findScorelessClosedShows(shows, urls, buzz, now);
-  const stale = findUnsettledClosedRatings(shows, urls, buzz, now);
+  const stale = findUnsettledClosedRatings(shows, urls, buzz, now, correctedAt);
   const overdue = [...missing, ...stale]
     .filter((h) => now - lastTried(h) > CLOSED_WORKED_MS)
     .map((h) => h.id);
@@ -388,4 +402,4 @@ function shouldStampScorelessAttempt({ skipFreshHours, dryRun, shardOutput, fetc
   return (skipFreshHours > 0 || closedBackfill) && !dryRun && !shardOutput && !fetchFailed && !score;
 }
 
-module.exports = { closedRatingBacklog, findUnsettledClosedRatings, findRatedWithoutPage, pickClosedRatingRechecks, CLOSED_RATING_LIMIT, CLOSED_SETTLE_MS, CLOSED_RATING_RETRY_MS, closedBeforeShowScore, pickGapRetries, findStalledUnmapped, CLOSED_WORKED_MS, MAX_WORKED_BROADWAY, findShowScoreGaps, findUnmappedShows, findLegacyUnmappedShows, pickLegacyBackfill, LEGACY_BACKFILL_LIMIT, LEGACY_RETRY_MS, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };
+module.exports = { closedRatingBacklog, findUnsettledClosedRatings, readBeforeCorrection, findRatedWithoutPage, pickClosedRatingRechecks, CLOSED_RATING_LIMIT, CLOSED_SETTLE_MS, CLOSED_RATING_RETRY_MS, closedBeforeShowScore, pickGapRetries, findStalledUnmapped, CLOSED_WORKED_MS, MAX_WORKED_BROADWAY, findShowScoreGaps, findUnmappedShows, findLegacyUnmappedShows, pickLegacyBackfill, LEGACY_BACKFILL_LIMIT, LEGACY_RETRY_MS, findScorelessClosedShows, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt, SHOW_SCORE_ERA, CLOSED_RETRY_MS };

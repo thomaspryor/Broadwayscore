@@ -14,7 +14,7 @@ const { canonicalUrlsOf } = require('./show-score-canonical');
 const { recordProductionMismatch } = require('./show-score-url-map');
 const { foldDiacritics } = require('./title-match');
 const { normalizeCacheValue } = require('./cache-collision');
-const { checkShowScoreProduction, checkPageProductionWindow, extractPageDates, exemptionFor } = require('./show-score-production-window');
+const { checkShowScoreProduction, checkPageProductionWindow, extractPageDates, isExcusedRejection } = require('./show-score-production-window');
 
 /**
  * BRO-10153: this show was once mapped to another production's page, and the archive is
@@ -52,10 +52,11 @@ function findWrongProductionMappings({ urlMap, showScoreData, showsById, readArc
     if (!show || !url) continue;
     const rec = recorded[showId];
     if (rec && rec.url && normalizeCacheValue(rec.url) === normalizeCacheValue(url)) {
-      if (!exemptionFor(show, url)) hits.push({ showId, url, reason: rec.reason, evidence: 'extractor rejection' });
+      if (!isExcusedRejection(rec.reason, show, url)) hits.push({ showId, url, reason: rec.reason, evidence: 'extractor rejection' });
       continue;
     }
-    let dates = ((entries[showId] && entries[showId].criticReviews) || []).map((r) => r.date).filter(Boolean);
+    const entry = isReplacedPageEntry(entries[showId], showId, url, mismatches) ? null : entries[showId];
+    let dates = ((entry && entry.criticReviews) || []).map((r) => r.date).filter(Boolean);
     let evidence = 'show-score.json critic dates';
     let check = null;
     if (dates.length < 3 && readArchive) {
@@ -89,8 +90,13 @@ function findWrongProductionMappings({ urlMap, showScoreData, showsById, readArc
  * @param {object} [args.show]         shows.json row (for the recompute)
  * @returns {{mappingRemoved: boolean, criticsRemoved: boolean, audienceRemoved: boolean, combinedScore?: number|null}}
  */
-function removeWrongProductionShowScore({ showId, url, urlData, showScoreData, audienceBuzz, show }) {
+function removeWrongProductionShowScore({ showId, url, urlData, showScoreData, audienceBuzz, show, leftover = false }) {
   const out = { mappingRemoved: false, criticsRemoved: false, audienceRemoved: false };
+  if (leftover) {
+    // The mapping is right now; only the entry its replaced page left goes (findReplacedPageLeftovers).
+    delete showScoreData.shows[showId];
+    return { ...out, criticsRemoved: true };
+  }
   const current = urlData && urlData.shows && urlData.shows[showId];
   // A different page mapped since (the right one, found later) keeps its data.
   const stillWrong = !current || normalizeCacheValue(current) === normalizeCacheValue(url);
@@ -119,6 +125,31 @@ function removeWrongProductionShowScore({ showId, url, urlData, showScoreData, a
     out.combinedScore = rec.combinedScore;
   }
   return out;
+}
+
+/**
+ * BRO-10185: is this show-score.json entry one fetched from a recorded wrong page, while the show is
+ * mapped to a different page now? Its critic dates say nothing about the mapped page: three 2014 dates
+ * left from The Last Ship's Broadway page would unmap and block its right London one.
+ */
+function isReplacedPageEntry(entry, showId, url, mismatches) {
+  const recorded = mismatches && mismatches[showId];
+  if (!entry || !entry.showScoreUrl || !recorded || !url) return false;
+  const wrong = [].concat(recorded).map((u) => normalizeCacheValue(u));
+  return !wrong.includes(normalizeCacheValue(url)) && wrong.includes(normalizeCacheValue(entry.showScoreUrl));
+}
+
+/**
+ * Entries isReplacedPageEntry finds, for removal. The audience rating is NOT touched: the re-read queue
+ * (findUnsettledClosedRatings) and the weekly run replace it, and a delete here could undo a fresh read
+ * landing at the same time.
+ * @returns {{showId: string, url: string, reason: string, evidence: string, leftover: true}[]}
+ */
+function findReplacedPageLeftovers({ urlData, showScoreData }) {
+  const { shows = {}, _productionMismatch: mismatches } = urlData || {};
+  return Object.entries((showScoreData && showScoreData.shows) || {})
+    .filter(([showId, entry]) => isReplacedPageEntry(entry, showId, shows[showId], mismatches))
+    .map(([showId, entry]) => ({ showId, url: entry.showScoreUrl, reason: 'entry read from the page this mapping replaced', evidence: 'show-score.json URL', leftover: true }));
 }
 
 // A return engagement of the same production shares one Show Score page (Waitress 2016 and 2021).
@@ -184,12 +215,13 @@ function planWrongProductionPurge({ urlData, showScoreData, audienceBuzz, showsB
     plan.push({ showId, url: urls[urls.length - 1], reason: 'recorded as another production\'s page', evidence: '_productionMismatch' });
     seen.add(showId);
   }
+  for (const hit of findReplacedPageLeftovers({ urlData, showScoreData })) if (!seen.has(hit.showId)) { plan.push(hit); seen.add(hit.showId); }
   for (const hit of findCopiedSiblingRatings({ urlMap: urlData && urlData.shows, audienceBuzz, showsById })) if (!seen.has(hit.showId)) plan.push(hit);
   return plan.sort((a, b) => a.showId.localeCompare(b.showId));
 }
 
 function applyWrongProductionPurge(plan, { urlData, showScoreData, audienceBuzz, showsById }) {
-  return plan.map((p) => ({ ...p, ...removeWrongProductionShowScore({ showId: p.showId, url: p.url, urlData, showScoreData, audienceBuzz, show: showsById[p.showId] }) }));
+  return plan.map((p) => ({ ...p, ...removeWrongProductionShowScore({ showId: p.showId, url: p.url, urlData, showScoreData, audienceBuzz, show: showsById[p.showId], leftover: p.leftover }) }));
 }
 
 /**
@@ -221,7 +253,7 @@ function unmapRecordedWrongProduction({ urlData, showScoreData, showsById = {}, 
     const current = urlData.shows[showId];
     if (!current || normalizeCacheValue(current) !== normalizeCacheValue(rec.url)) continue;
     const show = showsById[showId];
-    if (show && exemptionFor(show, current)) continue;
+    if (show && isExcusedRejection(rec.reason, show, current)) continue;
     recordProductionMismatch(urlData, showId, current, now);
     delete urlData.shows[showId];
     healed.push({ showId, url: current, reason: rec.reason || 'recorded as another production\'s page' });

@@ -1,11 +1,12 @@
 // BRO-10023 (reader feedback #1261 Beetlejuice, #1262 Suffs, #1263 Marjorie Prime).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  findScorelessClosedShows, findUnsettledClosedRatings, findRatedWithoutPage, pickClosedRatingRechecks, closedRatingBacklog, CLOSED_RATING_LIMIT,
+  findScorelessClosedShows, findUnsettledClosedRatings, readBeforeCorrection, findRatedWithoutPage, pickClosedRatingRechecks, closedRatingBacklog, CLOSED_RATING_LIMIT,
 } = require('./showscore-gap-detector.js');
 
 const NOW = Date.parse('2026-12-28T00:00:00Z');
@@ -34,6 +35,35 @@ test('a closed show whose rating was never re-read after the run is due (Suffs, 
   assert.deepEqual(ids({ sources: { showScore: null } }), [], 'no rating is the other queue');
   // No closing date on file: a reading two months after opening may be mid-run.
   assert.deepEqual(ids(rated({ lastUpdated: '2024-07-01T00:00:00Z' }), { ...s, closingDate: null }), [s.id]);
+});
+
+test('a rating read before its page was corrected is due, however settled (Putnam 2025, BRO-10185)', () => {
+  const s = closed('putnam-2025', { closingDate: '2026-10-11' });
+  const urls = { [s.id]: page('putnam-new-world-stages') };
+  const at = Date.parse('2027-01-05T00:00:00Z');
+  const ids = (lastUpdated, correctedAt) => findUnsettledClosedRatings([s], urls, { [s.id]: rated({ lastUpdated }) }, at, correctedAt).map((h) => h.id);
+  assert.deepEqual(ids('2026-12-28T23:21:16Z', {}), [], 'settled, never corrected');
+  assert.deepEqual(ids('2026-12-28T23:21:16Z', { [s.id]: '2026-12-30' }), [s.id]);
+  assert.deepEqual(ids('2026-12-30T08:00:00Z', { [s.id]: '2026-12-30' }), [s.id], 'same day: cannot tell, read once more');
+  assert.deepEqual(ids('2026-12-31T00:01:00Z', { [s.id]: '2026-12-30' }), [s.id], 'a run that began on the old map and ended past midnight');
+  assert.deepEqual(ids('2026-12-31T08:00:00Z', { [s.id]: '2026-12-30' }), [], 're-read since');
+  // A fruitless try on the old page does not make the new one wait a month.
+  const pick = (tried) => pickClosedRatingRechecks(findUnsettledClosedRatings([s], urls, { [s.id]: { ...rated({ lastUpdated: '2026-12-28T00:00:00Z' }), showScoreLastAttempted: tried } }, at, { [s.id]: '2026-12-30' }), at);
+  assert.deepEqual(pick('2026-12-29T00:00:00Z'), [s.id]);
+  assert.deepEqual(pick('2027-01-02T00:00:00Z'), []);
+  const hit = findUnsettledClosedRatings([s], urls, { [s.id]: { ...rated({ lastUpdated: '2026-12-28T00:00:00Z' }), showScoreRecheckAt: '2026-12-29T00:00:00Z' } }, at, { [s.id]: '2026-12-30' })[0];
+  assert.equal(hit.lastPick, null, 'nor hold it at the back of the queue');
+  assert.deepEqual(closedRatingBacklog([s], urls, { [s.id]: rated({ lastUpdated: '2026-12-28T23:21:16Z' }) }, at, { [s.id]: '2026-12-30' }).stale, [s.id]);
+});
+
+test('a right page with no ratings yet clears only a rating read before the correction', () => {
+  assert.equal(readBeforeCorrection({ lastUpdated: '2026-12-28T00:00:00Z' }, '2026-12-30'), true);
+  assert.equal(readBeforeCorrection({}, '2026-12-30'), true, 'undated: from before the stamp existed');
+  assert.equal(readBeforeCorrection({ lastUpdated: '2026-12-31T08:00:00Z' }, '2026-12-30'), false);
+  assert.equal(readBeforeCorrection({ lastUpdated: '2026-12-28T00:00:00Z' }, undefined), false, 'never corrected');
+  const src = readFileSync(new URL('../scrape-show-score-audience.js', import.meta.url), 'utf8');
+  const branch = src.slice(src.indexOf('if (noRatingsYet) {'));
+  assert.match(branch.slice(0, 700), /readBeforeCorrection\(stored, [^\n]*dropWrongProductionShowScoreSource\(show/);
 });
 
 test('a closed rating with no page to re-read joins the page search', () => {

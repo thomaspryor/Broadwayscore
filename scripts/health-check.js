@@ -1727,7 +1727,8 @@ function checkQuality() {
       const { closedRatingBacklog } = require('./lib/showscore-gap-detector');
       let backlog;
       try {
-        backlog = closedRatingBacklog(readJSON(files[0])?.shows, readJSON(files[1])?.shows, readJSON(files[2])?.shows);
+        const urlData = readJSON(files[1]);
+        backlog = closedRatingBacklog(readJSON(files[0])?.shows, urlData?.shows, readJSON(files[2])?.shows, Date.now(), urlData?._productionMismatchAt);
       } catch (parseErr) {
         return { name, status: 'warn', message: `Could not parse data: ${parseErr.message}`, hint: 'Likely a mid-write file, should clear on the next run' };
       }

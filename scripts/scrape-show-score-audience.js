@@ -23,7 +23,7 @@ require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 // renders); these SB-primary scripts used to be unmetered, so raise the default.
 process.env.SB_CREDIT_BUDGET = process.env.SB_CREDIT_BUDGET || '2000';
 const { canDiscoverShowScoreUrl } = require('./lib/showscore-status-eligibility');
-const { closedBeforeShowScore, pickGapRetries, findUnmappedShows, findLegacyUnmappedShows, pickLegacyBackfill, findScorelessClosedShows, findUnsettledClosedRatings, findRatedWithoutPage, pickClosedRatingRechecks, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt } = require('./lib/showscore-gap-detector');
+const { closedBeforeShowScore, pickGapRetries, findUnmappedShows, findLegacyUnmappedShows, pickLegacyBackfill, findScorelessClosedShows, findUnsettledClosedRatings, readBeforeCorrection, findRatedWithoutPage, pickClosedRatingRechecks, pickClosedDiscoveryBackfill, discoveryTargetsWithBackfill, shouldStampScorelessAttempt } = require('./lib/showscore-gap-detector');
 const { showScoreSearchUrl, isSearchResultsPage, extractSearchCandidates, searchTermsForShow, MAX_SEARCH_CANDIDATES } = require('./lib/show-score-search');
 const { buildNewestProductionIndex, newestSiblingOf, mayDiscoverBeforeNewest } = require('./lib/show-score-newest-production');
 const { isNoRatingsYetPage } = require('./lib/showscore-no-ratings');
@@ -1035,11 +1035,11 @@ async function main() {
       for (const id of pickLegacyBackfill(legacy)) { legacyBackfillIds.add(id); closedBackfillIds.add(id); }
       if (legacyBackfillIds.size > 0) console.log(`Also checking ${legacyBackfillIds.size} closed show(s) from before Show Score (${legacy.length} unmapped): ${[...legacyBackfillIds].join(', ')}`);
       // BRO-10023: and closed shows with a page but no rating, or one last read before the run finished.
-      const unsettled = findUnsettledClosedRatings(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {});
+      const unsettled = findUnsettledClosedRatings(showsData.shows, urlData.shows || {}, audienceBuzz.shows || {}, Date.now(), urlData._productionMismatchAt);
       const recheck = pickClosedRatingRechecks([...scoreless, ...unsettled]);
       for (const id of recheck) { closedBackfillIds.add(id); recheckIds.add(id); }
       for (const h of scoreless) if (h.preEra && closedBackfillIds.has(h.id)) legacyBackfillIds.add(h.id);
-      if (recheck.length > 0) console.log(`Also re-reading ${recheck.length} closed show(s) (${scoreless.length} have a page but no rating, ${unsettled.length} a rating from before the run ended): ${recheck.join(', ')}`);
+      if (recheck.length > 0) console.log(`Also re-reading ${recheck.length} closed show(s) (${scoreless.length} have a page but no rating, ${unsettled.length} a rating from before the run ended or the page was corrected): ${recheck.join(', ')}`);
     }
   }
 
@@ -1318,6 +1318,9 @@ async function main() {
         }
         // BRO-7474: live page, zero ratings yet. Marker keeps the gap detector quiet while the scraper keeps confirming it.
         if (noRatingsYet) {
+          // BRO-10185: a rating read before this page replaced a wrong one came from the wrong one.
+          const stored = rec && rec.sources && rec.sources.showScore;
+          if (stored && readBeforeCorrection(stored, (urlData._productionMismatchAt || {})[show.id])) dropWrongProductionShowScoreSource(show, [].concat((urlData._productionMismatch || {})[show.id]).at(-1));
           audienceBuzz.shows[show.id] = audienceBuzz.shows[show.id] || { sources: {} };
           audienceBuzz.shows[show.id].showScoreNoRatingsAt = new Date().toISOString();
           saveAudienceBuzz(audienceBuzz);
