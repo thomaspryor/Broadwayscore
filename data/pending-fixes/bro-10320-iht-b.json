@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10320-iht-b",
   "planId": "e2d2264d-e5ff-4f3a-82fd-08c13e882394",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T17:03:32.813Z",
   "submitter": {
     "name": null,
@@ -218,5 +218,158 @@
         "description": "file name follows the outlet"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T18:32:29.374Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved someone-wholl-watch-over-me-1992/sarasota-herald-tribune--matt-wolf.json → someone-wholl-watch-over-me-1992/international-herald-tribune--matt-wolf.json",
+      "cleared": [],
+      "removed": "someone-wholl-watch-over-me-1992/sarasota-herald-tribune--matt-wolf.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-argentino-1985/sarasota-herald-tribune--sheridan-koriey.json outletId: \"sarasota-herald-tribune\" -> \"international-herald-tribune\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved tango-argentino-1985/sarasota-herald-tribune--sheridan-koriey.json → tango-argentino-1985/international-herald-tribune--sheridan-koriey.json",
+      "cleared": [],
+      "removed": "tango-argentino-1985/sarasota-herald-tribune--sheridan-koriey.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-philadelphia-story-1980/sarasota-herald-tribune--mattwolf.json outletId: \"sarasota-herald-tribune\" -> \"international-herald-tribune\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-philadelphia-story-1980/sarasota-herald-tribune--mattwolf.json → the-philadelphia-story-1980/international-herald-tribune--mattwolf.json",
+      "cleared": [],
+      "removed": "the-philadelphia-story-1980/sarasota-herald-tribune--mattwolf.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-playboy-of-the-western-world-west-end-2011/sarasota-herald-tribune--matt-wolf.json outletId: \"sarasota-herald-tribune\" -> \"international-herald-tribune\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-playboy-of-the-western-world-west-end-2011/sarasota-herald-tribune--matt-wolf.json → the-playboy-of-the-western-world-west-end-2011/international-herald-tribune--matt-wolf.json",
+      "cleared": [],
+      "removed": "the-playboy-of-the-western-world-west-end-2011/sarasota-herald-tribune--matt-wolf.json",
+      "reviewUrl": "no-address:the-playboy-of-the-western-world-west-end-2011|international-herald-tribune|mattwolf"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-royal-family-1975/sarasota-herald-tribune--sheridan-morley.json outletId: \"sarasota-herald-tribune\" -> \"international-herald-tribune\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-royal-family-1975/sarasota-herald-tribune--sheridan-morley.json → the-royal-family-1975/international-herald-tribune--sheridan-morley.json",
+      "cleared": [],
+      "removed": "the-royal-family-1975/sarasota-herald-tribune--sheridan-morley.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-village-bike-west-end-2011/sarasota-herald-tribune--matt-wolf-on-the-village.json outletId: \"sarasota-herald-tribune\" -> \"international-herald-tribune\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-village-bike-west-end-2011/sarasota-herald-tribune--matt-wolf-on-the-village.json criticName: \"Matt Wolf on THE VILLAGE\" -> \"Matt Wolf\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-village-bike-west-end-2011/sarasota-herald-tribune--matt-wolf-on-the-village.json → the-village-bike-west-end-2011/international-herald-tribune--matt-wolf.json",
+      "cleared": [],
+      "removed": "the-village-bike-west-end-2011/sarasota-herald-tribune--matt-wolf-on-the-village.json",
+      "reviewUrl": "no-address:the-village-bike-west-end-2011|international-herald-tribune|mattwolf"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "timon-of-athens-1993/sarasota-herald-tribune--matt-wolf-also-on.json outletId: \"sarasota-herald-tribune\" -> \"international-herald-tribune\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved timon-of-athens-1993/sarasota-herald-tribune--matt-wolf-also-on.json → timon-of-athens-1993/international-herald-tribune--matt-wolf-also-on.json",
+      "cleared": [],
+      "removed": "timon-of-athens-1993/sarasota-herald-tribune--matt-wolf-also-on.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "top-hat-west-end-2012/sarasota-herald-tribune--matt-wolf.json outletId: \"sarasota-herald-tribune\" -> \"international-herald-tribune\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved top-hat-west-end-2012/sarasota-herald-tribune--matt-wolf.json → top-hat-west-end-2012/international-herald-tribune--matt-wolf.json",
+      "cleared": [],
+      "removed": "top-hat-west-end-2012/sarasota-herald-tribune--matt-wolf.json",
+      "reviewUrl": "no-address:top-hat-west-end-2012|international-herald-tribune|mattwolf"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "travelling-light-west-end-2012/sarasota-herald-tribune--matt-wolf.json outletId: \"sarasota-herald-tribune\" -> \"international-herald-tribune\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved travelling-light-west-end-2012/sarasota-herald-tribune--matt-wolf.json → travelling-light-west-end-2012/international-herald-tribune--matt-wolf.json",
+      "cleared": [],
+      "removed": "travelling-light-west-end-2012/sarasota-herald-tribune--matt-wolf.json",
+      "reviewUrl": "no-address:travelling-light-west-end-2012|international-herald-tribune|mattwolf"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-2003/sarasota-herald-tribune--mattwolf.json outletId: \"sarasota-herald-tribune\" -> \"international-herald-tribune\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved wicked-2003/sarasota-herald-tribune--mattwolf.json → wicked-2003/international-herald-tribune--mattwolf.json",
+      "cleared": [],
+      "removed": "wicked-2003/sarasota-herald-tribune--mattwolf.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-west-end-2021/sarasota-herald-tribune--matt-wolf.json outletId: \"sarasota-herald-tribune\" -> \"international-herald-tribune\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved wicked-west-end-2021/sarasota-herald-tribune--matt-wolf.json → wicked-west-end-2021/international-herald-tribune--matt-wolf.json",
+      "cleared": [],
+      "removed": "wicked-west-end-2021/sarasota-herald-tribune--matt-wolf.json",
+      "reviewUrl": "no-address:wicked-west-end-2021|international-herald-tribune|mattwolf"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-west-end-2021/sarasota-herald-tribune--mattwolf.json outletId: \"sarasota-herald-tribune\" -> \"international-herald-tribune\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved wicked-west-end-2021/sarasota-herald-tribune--mattwolf.json → wicked-west-end-2021/international-herald-tribune--mattwolf.json",
+      "cleared": [],
+      "removed": "wicked-west-end-2021/sarasota-herald-tribune--mattwolf.json"
+    }
+  ],
+  "executedIn": "ci"
 }
