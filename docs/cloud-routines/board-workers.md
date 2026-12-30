@@ -214,6 +214,9 @@ create sessions or dispatch other workers; skip anything irreversible,
 expensive (bulk rescoring, large dispatches) or needing an owner decision and
 record it on the card; never edit or push the private data repos directly;
 never read credentials; never send email broadcasts.
+Never call PushNotification (BRO-10338, owner 2026-12-30: "Why do I keep getting many
+of these notifications every day on my phone. They're annoying."): the result goes in
+the final reply only, and a question for the owner goes on its card as below.
 
 Never send the owner to Linear (BRO-10056, owner 2026-12-27: "I don't want to have to
 interact with cards myself"): no "approve or reject on the card", no "reply on the

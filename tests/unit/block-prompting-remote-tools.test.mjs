@@ -238,7 +238,7 @@ test('unrelated tools, malformed input and the kill switch all pass', () => {
   assert.equal(run(remote('send_later', {}), { env: { REMOTE_TOOL_BLOCKER_DISABLE: '1' } }), 'pass');
 });
 
-test('settings.json routes exactly the five tools to this hook', () => {
+test('settings.json routes exactly the five remote tools and PushNotification to this hook', () => {
   const entries = SETTINGS.hooks.PreToolUse.filter((e) =>
     e.hooks.some((h) => h.command.includes('block-prompting-remote-tools.sh')));
   assert.equal(entries.length, 1);
@@ -251,6 +251,7 @@ test('settings.json routes exactly the five tools to this hook', () => {
       assert.ok(!re.test(`mcp__${server}__${tool}`), `${server}__${tool} should not match`);
     }
   }
+  assert.ok(re.test('PushNotification'), 'PushNotification should match');
   for (const tool of ['Bash', 'Edit', 'ScheduleWakeup', 'Monitor', 'mcp__github__create_branch']) {
     assert.ok(!re.test(tool), `${tool} should not match`);
   }
@@ -267,4 +268,56 @@ test('send_later / create_trigger denial points at a NOT-BEFORE card and never a
     assert.match(reason, /linear-brain\.js create .*--dispatch .*--not-before/, tool);
     assert.match(reason, /never ask the owner to approve a schedule/, tool);
   }
+});
+
+// BRO-10338: board workers pinged the owner's phone about 12 times a day to say nothing was needed.
+const push = (message) => ({ tool_name: 'PushNotification', tool_input: { message, status: 'proactive' } });
+
+test('a push that says nothing is needed, or a scheduled summary with no ask, is denied', () => {
+  for (const m of [
+    // The real 2026-12-30T12:07Z message.
+    '<routine_summary>Board workers finished: 3 cards done, 1 paused. Nothing needed from you.</routine_summary>',
+    '<routine_summary>Board workers finished: 3 cards done, 1 paused.</routine_summary>',
+    'Board workers finished: 3 cards done. Nothing needed from you.',
+    'Audit clean, no action needed',
+    'All caught up. You don\u2019t need to do anything.',
+    'Nightly audit done. ACTION NEEDED: none',
+    '<routine_summary>2 fixed. DECISION NEEDED: none</routine_summary>',
+    '<routine_summary>Swept 40 cards. You need to: nothing.</routine_summary>',
+    '<routine_summary>Done. No approval needed.</routine_summary>',
+    '<routine_summary>Nothing is waiting on you.</routine_summary>',
+    '<routine_summary>3 cards done, none need your approval.</routine_summary>',
+    'No action needed right now.',
+    'Nothing needed on your end.',
+    'No action needed \u2014 all clean',
+    'No further action needed.',
+    'Nothing else needed from you.',
+    'Nothing you need to do.',
+    'You don\'t have to do anything.',
+    '**ACTION NEEDED:** none',
+  ]) assert.equal(run(push(m)), 'deny', m);
+});
+
+test('a push that carries a real ask, or an ordinary session push, passes', () => {
+  for (const m of [
+    '<routine_summary>Newsletter ready. ACTION NEEDED: send it before 10 AM.</routine_summary>',
+    '<routine_summary>Card 12 is waiting on you: keep or drop the page?</routine_summary>',
+    'ACTION NEEDED: approve the send. Nothing else needed.',
+    'Site is down, needs you; no action needed on the other cards.',
+    'build failed: 2 auth tests',
+    'Your export is finished',
+    '',
+  ]) assert.equal(run(push(m)), 'pass', m);
+  assert.equal(run({ tool_name: 'PushNotification', tool_input: {} }), 'pass');
+  assert.equal(run(push('Nothing needed from you.'), { env: { REMOTE_TOOL_BLOCKER_DISABLE: '1' } }), 'pass');
+});
+
+test('a denied push names the form that passes, so an urgent ask in other words is not lost', () => {
+  const res = spawnSyncStdinFile('bash', [HOOK], {
+    cwd: BSC, input: JSON.stringify(push('<routine_summary>Bright Data balance is $2. Top up today or scraping stops.</routine_summary>')), encoding: 'utf8',
+    env: { ...process.env, HOME: os.tmpdir(), CLAUDE_PROJECT_DIR: BSC, REMOTE_TOOL_BLOCKER_DISABLE: '' },
+  });
+  const reason = JSON.parse(res.stdout).hookSpecificOutput.permissionDecisionReason;
+  assert.match(reason, /send once more starting "ACTION NEEDED: <what to do>"/);
+  assert.equal(run(push('<routine_summary>ACTION NEEDED: top up Bright Data today or scraping stops.</routine_summary>')), 'pass');
 });
