@@ -129,6 +129,10 @@ const ALLOWED_SCRIPTS = [
   // BRO-10035: move listed review files onto the earlier run they review (rules: scripts/lib/listed-rehome.js).
   // Put the add-show actions first. Plans pass data/orphan-production-specs/<file>.json --apply --expect=N.
   'rehome-listed-reviews.js',
+  // BRO-9746: give bare contentVerification verdicts their stripped fields back from review-texts history
+  // (rules: scripts/lib/bare-cv-repair.js; accusing verdicts are held). Plans pass
+  // --manifest=data/audit/bare-cv-repair-manifest.json --apply --max=N.
+  'repair-bare-cv-verdicts.js',
 ];
 
 /** Why the executor would refuse this run-script name, or null. */
