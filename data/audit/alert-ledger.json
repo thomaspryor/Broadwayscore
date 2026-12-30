@@ -26410,12 +26410,13 @@
       "firstSeen": "2026-10-24T13:07:31.042Z",
       "incidentOpenedAt": "2026-12-30T04:32:48.237Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T04:32:48.237Z",
+      "lastSeen": "2026-12-30T06:37:32.538Z",
       "lastNotifiedAt": "2026-12-30T04:32:48.237Z",
       "lastSurfacedAt": "2026-12-30T04:32:48.237Z",
       "notifyCount": 19,
       "cardId": null,
-      "linearIdentifier": "BRO-9676"
+      "linearIdentifier": "BRO-9676",
+      "silentRefires": 1
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -53119,7 +53120,7 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: every national tour has a runtime, or is a documented gap (tests/unit/tour-runtime-coverage.test.mjs)",
       "firstSeen": "2026-11-29T01:27:34.166Z",
@@ -53130,7 +53131,9 @@
       "lastSurfacedAt": "2026-12-30T04:32:51.489Z",
       "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T06:37:32.571Z",
+      "resolveReason": "live-data test green"
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -55484,13 +55487,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-30T02:35:38.730Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T04:32:48.203Z",
+      "lastSeen": "2026-12-30T06:37:32.503Z",
       "lastNotifiedAt": "2026-12-30T02:35:38.730Z",
       "lastSurfacedAt": "2026-12-30T02:35:38.730Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
@@ -68328,7 +68331,7 @@
       "resolvedAt": "2026-12-30T02:37:41.184Z"
     },
     "live-data-test:tests/unit/tour-schedule-bro8456.test.mjs::class guard: no open tour is left without any saved schedule": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: class guard: no open tour is left without any saved schedule (tests/unit/tour-schedule-bro8456.test.mjs)",
       "firstSeen": "2026-12-30T04:32:51.519Z",
@@ -68339,7 +68342,9 @@
       "lastSurfacedAt": "2026-12-30T04:32:51.519Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T06:37:32.599Z",
+      "resolveReason": "live-data test green"
     },
     "land-preexisting:tests/unit/tour-schedule-bro8456.test.mjs::class guard: no open tour is left without any saved sched#f7d76d87a9": {
       "status": "open",
