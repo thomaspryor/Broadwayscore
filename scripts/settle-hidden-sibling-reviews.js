@@ -105,7 +105,7 @@ function collectRows(shows, dir, { target = null, ukTours = false, leased = new 
       }
     }
   }
-  rows.sort((a, b) => a.failures - b.failures || a.undated - b.undated || b.tour - a.tour || b.date - a.date || (a.rel < b.rel ? -1 : 1));
+  rows.sort((a, b) => a.undated - b.undated || a.failures - b.failures || b.tour - a.tour || b.date - a.date || (a.rel < b.rel ? -1 : 1));
   return { rows, scanned, skipped };
 }
 

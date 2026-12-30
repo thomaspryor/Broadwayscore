@@ -23,7 +23,6 @@ const { binding, releaseEdits, applyPlan } = require('./held-out-settlement');
 const { reviewDateMs, parseDate, urlKey, DAY } = require('./orphan-production-clusters');
 const { BEFORE_DAYS, AFTER_DAYS } = require('./listed-rehome');
 const { buildVenueContext, getVenueAliases } = require('./venue-aliases');
-const { venueNamed } = require('./cross-show-collision-skip');
 const { releasedBodyRestoreVerdict, restoreReleasedBody, restoreDeps } = require('./quarantine-body');
 const { classifyContentTier } = require('./content-quality');
 const { clearHeldReason } = require('./wrong-production-clear');
@@ -87,7 +86,7 @@ const MAX_UNDATED_RUNS = 26; // one letter each
  */
 function runsForUndated(d, siblings, now = Date.now()) {
   const url = reviewDateMs({ url: d.url });
-  const opened = (siblings || []).filter((s) => s && parseDate(s.previewsStartDate || s.openingDate) <= now + DAY);
+  const opened = (siblings || []).filter((s) => { const from = s && parseDate(s.previewsStartDate || s.openingDate); return from && from <= now + DAY; });
   return url ? runsOnDate({ ...d, publishDate: new Date(url).toISOString() }, null, opened, now) : opened;
 }
 
@@ -99,19 +98,34 @@ const FILMED = /\bfilmed (?:performance|version|production|staging|stage|capture
 // Written at an earlier house, naming the listed one as where it goes next (the-years-west-end-2025 from the Almeida).
 const BEFORE_TRANSFER = /\b(?:transfers|transferring|will transfer|set to transfer|pre-Broadway|Broadway[- ]bound|out-of-town tryout|(?:heads|heading|headed|moves|moving) (?:to|for) (?:Broadway|New York|London|the West End)|before (?:a |its |the |it |they )*(?:transfers?|moves?|moving|heads?|heading|Broadway|West End|London))\b/i;
 
+// "a tour de force" is no tour (the same trap as rejectionNote in orphan-production-clusters.js).
+const CALLED_A_TOUR = {
+  uk: /\b(?:UK|U\.K\.|British|Ireland) tour\b|\btour (?:of|around) the UK\b/i,
+  us: /\b(?:national|North American|U\.?S\.?|Broadway) tour\b/i, // My Fair Lady in Edinburgh was voted onto the North American tour
+};
+const THEATRE = /\s+theat(?:re|er)$/i;
+
+/** The whole name, as whole words: "lyrics" or "Lyric Hammersmith" is not the Lyric Theatre, and "Broadway theater" is any of 41. */
+function namesHouse(text, venue) {
+  const name = venue.replace(/^the\s+/i, '');
+  if (name.length < 6 || /^(?:broadway|west end|london|new york) theat(?:re|er)$/i.test(name)) return false;
+  const core = name.replace(THEATRE, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`\\b${core}${THEATRE.test(name) ? '\\s+theat(?:re|er)' : ''}(?![\\w])`, 'i').test(text);
+}
+
 /**
  * The proof an undated review needs besides the vote: the stored article names the theatre of that run and no other run of the
- * title played there, or calls it a tour and only one tour of that kind is listed.
+ * title played there, or calls it that kind of tour and only one is listed.
  */
 function textNamesRun(d, run, group) {
   const others = (group || []).filter((s) => s.id !== run.id);
   const text = fold(storedBody(d));
   const kind = tourKind(run);
-  if (kind) return /\b(?:tour|touring)\b/i.test(text) && !others.some((s) => tourKind(s) === kind);
+  if (kind) return CALLED_A_TOUR[kind].test(text) && !others.some((s) => tourKind(s) === kind);
   const names = (s) => [s.venue || s.theater, ...((getVenueAliases(s.venue || s.theater, s.category || s.market) || {}).aliases || [])].filter(Boolean).map((v) => fold(v).split(',')[0].trim());
   const mine = names(run);
   const shared = others.some((s) => !tourKind(s) && names(s).some((v) => mine.some((m) => m.toLowerCase() === v.toLowerCase())));
-  return !shared && mine.some((v) => venueNamed(text, v));
+  return !shared && mine.some((v) => namesHouse(text, v));
 }
 
 const critic = (d) => String((d && d.criticName) || '').toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim().replace(/^(unknown|unnamed|staff)$/, '');

@@ -310,3 +310,22 @@ test('an undated review is shown every run of the title, and a theatre two runs 
   assert.equal(R.textNamesRun(d, many[0], [many[0], many[5]]), true);
   assert.equal(R.textNamesRun(d, TOUR, [TOUR, { ...TOUR, id: 'glass-harbour-uk-tour-regional-2019' }]), false, 'two tours');
 });
+
+test('ordinary words are not a theatre or a tour, and a run with no dates has not opened', () => {
+  const at = (venue) => ({ ...NEW_YORK, venue });
+  const names = (venue, text) => R.textNamesRun(review({ wrongFullText: `${'A warm night out. '.repeat(50)}${text}` }), at(venue), [LONDON, TOUR]);
+  assert.equal(names('Lyric Theatre', 'The lyrics are witty at the Lyric Hammersmith.'), false);
+  assert.equal(names('Imperial Theatre', 'An imperial performance.'), false);
+  assert.equal(names('Broadway Theatre', 'The best Broadway theater has to offer.'), false);
+  assert.equal(names('Lyric Theatre', 'At the Lyric Theater until May.'), true);
+  assert.equal(names('Studio 54', 'Now at Studio 54.'), true);
+  const tour = (text) => R.textNamesRun(review({ wrongFullText: `${'A warm night out. '.repeat(50)}${text}` }), TOUR, [LONDON, TOUR]);
+  assert.deepEqual([tour('She gives a tour de force.'), tour('A whistle-stop tour of history.'), tour('Now on its national tour.'), tour('Now on its UK tour.')], [false, false, false, true]);
+  assert.deepEqual(R.runsForUndated(review({ url: null }), [{ ...LONDON, openingDate: null }, { ...LONDON, openingDate: '2027-09-01' }, TOUR], NOW).map((s) => s.id), [TOUR.id]);
+});
+
+test('a review with a date goes first, even one whose vote failed before', () => {
+  const failed = review(); failed[R.STAMP] = { verdict: null, failures: 1, boundTo: 'x' };
+  const dir = corpus({ [AT_LONDON]: failed, [`${LONDON.id}/x--a-b.json`]: review({ publishDate: null, outletId: 'x', criticName: 'A B', url: 'https://x.example/a' }) });
+  assert.deepEqual(C.collectRows(SHOWS, dir, { now: NOW }).rows.map((r) => r.undated), [false, true]);
+});
