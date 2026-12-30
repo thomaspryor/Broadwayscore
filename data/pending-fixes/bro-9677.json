@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-9677",
+  "planId": "c3351c05-3d02-4bc9-b65e-a5614133d098",
+  "status": "pending",
+  "createdAt": "2026-12-30T04:57:31.410Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Un-hide a real Broadway Hamilton review dated inside its own run (BRO-9677)",
+    "steps": [
+      "hamilton-2015/bobs-theater-blog--robert-sholiton.json: wrongProductionManualClear",
+      "hamilton-2015/bobs-theater-blog--robert-sholiton.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-2015/bobs-theater-blog--robert-sholiton.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamilton-2015/bobs-theater-blog--robert-sholiton.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-2015/bobs-theater-blog--robert-sholiton.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "hamilton-2015/bobs-theater-blog--robert-sholiton.json: wrongProduction"
+      }
+    ]
+  }
+}
