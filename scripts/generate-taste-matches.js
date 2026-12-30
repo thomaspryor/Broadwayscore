@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { GPT4O } = require('./lib/models');
+const { openaiChatBody } = require('./lib/llm-batch');
 const { chooseAnchors, showsToMatch, buildMessages, parseMatches, buildCheck, dropBad, mergeMatches } = require('./lib/taste-matches');
 
 const ROOT = path.join(__dirname, '..');
@@ -24,12 +25,14 @@ const TIMEOUT_MS = 120000;
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
 async function chat(messages) {
+  const body = openaiChatBody({ model: GPT4O, messages, maxTokens: null, temperature: null });
+  // Default reasoning on purpose: judging what two shows share needs it, and the volume is a few shows a week.
+  delete body.reasoning_effort;
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
     signal: AbortSignal.timeout(TIMEOUT_MS),
-    // Default reasoning on purpose: judging what two shows share needs it, and the volume is a few shows a week.
-    body: JSON.stringify({ model: GPT4O, response_format: { type: 'json_object' }, messages }),
+    body: JSON.stringify({ ...body, response_format: { type: 'json_object' } }),
   });
   if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const j = await res.json();

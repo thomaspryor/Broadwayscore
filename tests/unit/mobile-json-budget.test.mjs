@@ -70,13 +70,15 @@ function fixtureDir({ bigList = false, dropList = false, dropGoldIndex = false }
   w('people-index/director.json', { v: 1, rows: [] });
   w('trip/index.json', { v: 1, cities: [{ slug: 'london' }] });
   w('trip/london.json', { v: 1, shows: [] });
+  w('picks/index.json', { v: 1, cities: [{ slug: 'london' }] });
+  w('picks/london.json', { v: 1, shows: [] });
   return dir;
 }
 
 test('collect: one screen per list and per gold type, each = index + its file', () => {
   const dir = fixtureDir();
   const screens = collectMobileScreens(dir);
-  assert.deepEqual(screens.map((s) => s.screen), ['box-office', 'audience-buzz', 'biz', 'awards', 'critics-index', 'cast-changes', 'whats-playing', 'collection:small', 'collection:big', 'gold:critical-gold', 'theater:b-majestic', 'tour-city:boston-ma', 'people:director', 'trip:london']);
+  assert.deepEqual(screens.map((s) => s.screen), ['box-office', 'audience-buzz', 'biz', 'awards', 'critics-index', 'cast-changes', 'whats-playing', 'collection:small', 'collection:big', 'gold:critical-gold', 'theater:b-majestic', 'tour-city:boston-ma', 'people:director', 'trip:london', 'picks:london']);
   const big = screens.find((s) => s.screen === 'collection:big');
   assert.equal(big.files.length, 2);
   const indexGz = zlib.gzipSync(fs.readFileSync(path.join(dir, 'browse/index.json')), { level: 9 }).length;
