@@ -38,6 +38,32 @@
           "Time Out New York best of the city 2026 theater",
           "AP best theater of 2026 Mark Kennedy",
           "best Off-Broadway shows of 2026 critic"
+        ],
+        "removedLists": [
+          {
+            "outlet": "TheaterMania",
+            "critic": "Zachary Stewart",
+            "url": "https://www.theatermania.com/news/the-10-best-new-york-theater-moments-of-2026_1862410/",
+            "why": "Ranks stage moments, not shows."
+          },
+          {
+            "outlet": "New York Theatre Guide",
+            "critic": "New York Theater Guide staff",
+            "url": "https://www.newyorktheatreguide.com/theatre-news/the-best-theatre-of-2026",
+            "why": "Same article as nytg-staff under a second URL."
+          },
+          {
+            "outlet": "The A.V. Club",
+            "critic": "AV Club",
+            "url": "https://www.avclub.com/favorite-live-shows-theater-concerts-2026",
+            "why": "Same article as ac-drew-gillis, bylined with the outlet's name."
+          },
+          {
+            "outlet": "TheaterMania",
+            "critic": "TheaterMania staff",
+            "url": "https://www.theatermania.com/news/the-10-best-off-broadway-performances-of-2026_1861516/",
+            "why": "Ranks performances by actors, not shows."
+          }
         ]
       },
       "lists": [
@@ -833,61 +859,6 @@
           ]
         },
         {
-          "id": "tman-zachary-stewart",
-          "outlet": "TheaterMania",
-          "outletShort": "TMAN",
-          "critic": "Zachary Stewart",
-          "url": "https://www.theatermania.com/news/the-10-best-new-york-theater-moments-of-2026_1862410/",
-          "publishedDate": "2026-12-18",
-          "ranked": true,
-          "rankingNote": "Read automatically as numbered; check before trusting.",
-          "source": "original",
-          "addedAt": "2026-12-20",
-          "autoAdded": true,
-          "entries": [
-            {
-              "title": "Slam Frank",
-              "showId": "slam-frank-off-broadway-2026"
-            },
-            {
-              "title": "Garry Starr: Classic Penguins",
-              "showId": "garry-starr-classic-penguins-off-broadway-2026"
-            },
-            {
-              "title": "Downstate",
-              "showId": "downstate-2026"
-            },
-            {
-              "title": "Midnight",
-              "showId": "midnight-off-broadway-2026"
-            },
-            {
-              "title": "Paranormal Activity",
-              "showId": "paranormal-activity-2026"
-            },
-            {
-              "title": "Degenerates",
-              "showId": "degenerates-off-broadway-2026"
-            },
-            {
-              "title": "Kramer/Fauci",
-              "showId": null
-            },
-            {
-              "title": "Much Ado About Nothing",
-              "showId": "much-ado-about-nothing-2026"
-            },
-            {
-              "title": "Burnout Paradise",
-              "showId": "burnout-paradise-off-broadway-2026"
-            },
-            {
-              "title": "Blood/Love",
-              "showId": "bloodlove-off-broadway-2026"
-            }
-          ]
-        },
-        {
           "id": "playbill-staff",
           "outlet": "Playbill",
           "outletShort": "PB",
@@ -1011,94 +982,6 @@
               "title": "Les Mis: The Arena Concert Spectacular",
               "showId": "les-miserables-arena-concert-spectacular-off-broadway-2026",
               "matchNote": "Les Mis is short for Les Miserables; the only 2026 New York arena concert run."
-            },
-            {
-              "title": "Paranormal Activity",
-              "showId": "paranormal-activity-2026"
-            },
-            {
-              "title": "Schmigadoon!",
-              "showId": "schmigadoon-2026"
-            },
-            {
-              "title": "School Girls; Or, The African Mean Girls Play",
-              "showId": "school-girls-or-the-african-mean-girls-play-2026"
-            },
-            {
-              "title": "Seven Guitars",
-              "showId": "seven-guitars-off-broadway-2026"
-            },
-            {
-              "title": "The Balusters",
-              "showId": "the-balusters-2026"
-            },
-            {
-              "title": "The Dinosaurs",
-              "showId": "the-dinosaurs-off-broadway-2026"
-            },
-            {
-              "title": "The Rocky Horror Show",
-              "showId": "the-rocky-horror-show-2026"
-            },
-            {
-              "title": "The Visitors",
-              "showId": "the-visitors-off-broadway-2026"
-            },
-            {
-              "title": "What We Did Before Our Moth Days",
-              "showId": "what-we-did-before-our-moth-days-off-broadway-2026"
-            }
-          ]
-        },
-        {
-          "id": "nytg-new-york-theater-guide-staff",
-          "outlet": "New York Theatre Guide",
-          "outletShort": "NYTG",
-          "critic": "New York Theater Guide staff",
-          "url": "https://www.newyorktheatreguide.com/theatre-news/the-best-theatre-of-2026",
-          "publishedDate": null,
-          "ranked": false,
-          "staff": true,
-          "rankingNote": "Staff list: each pick is one staff member's choice. Counts half.",
-          "source": "https://www.broadwayworld.com/article/The-Best-Theater-of-2026-Shows-that-Ruled-the-Year-20261212",
-          "addedAt": "2026-12-22",
-          "autoAdded": true,
-          "entries": [
-            {
-              "title": "A Ghost In Your Ear",
-              "showId": "a-ghost-in-your-ear-off-broadway-2026"
-            },
-            {
-              "title": "And Then The Rodeo Burned Down",
-              "showId": "and-then-the-rodeo-burned-down-off-broadway-2026"
-            },
-            {
-              "title": "Birthright",
-              "showId": "birthright-off-broadway-2026"
-            },
-            {
-              "title": "Dad Don't Read This",
-              "showId": "dad-dont-read-this-off-broadway-2026"
-            },
-            {
-              "title": "Degenerates",
-              "showId": "degenerates-off-broadway-2026"
-            },
-            {
-              "title": "Here There Are Blueberries",
-              "showId": "here-there-are-blueberries-2026"
-            },
-            {
-              "title": "Hole!",
-              "showId": "hole-off-broadway-2026"
-            },
-            {
-              "title": "King of the Yees",
-              "showId": "king-of-the-yees-off-broadway-2026"
-            },
-            {
-              "title": "Les Mis: The Arena Concert Spectacular",
-              "showId": null
             },
             {
               "title": "Paranormal Activity",
@@ -1338,133 +1221,6 @@
             {
               "title": "My Joy is Heavy",
               "showId": "my-joy-is-heavy-off-broadway-2025"
-            }
-          ]
-        },
-        {
-          "id": "ac-av-club",
-          "outlet": "The A.V. Club",
-          "outletShort": "AC",
-          "critic": "AV Club",
-          "url": "https://www.avclub.com/favorite-live-shows-theater-concerts-2026",
-          "publishedDate": null,
-          "ranked": false,
-          "rankingNote": "Read automatically as unnumbered.",
-          "source": "https://forum.broadwayworld.com/thread/2026--The-Best--Worst-Lists",
-          "addedAt": "2026-12-25",
-          "autoAdded": true,
-          "entries": [
-            {
-              "title": "Downstate",
-              "showId": "downstate-2026"
-            },
-            {
-              "title": "The Unbelievers",
-              "showId": "the-unbelievers-off-broadway-2026"
-            },
-            {
-              "title": "School Pictures",
-              "showId": "school-pictures-off-broadway-2026"
-            },
-            {
-              "title": "School Girls; or The African Mean Girls Play",
-              "showId": "school-girls-or-the-african-mean-girls-play-2026"
-            },
-            {
-              "title": "The Imaginary Invalid",
-              "showId": "the-imaginary-invalid-2026"
-            },
-            {
-              "title": "In the Heights",
-              "showId": "in-the-heights-off-broadway-2026"
-            },
-            {
-              "title": "The Wild Party",
-              "showId": "encores-the-wild-party-off-broadway-2026"
-            },
-            {
-              "title": "Kramer/Fauci",
-              "showId": null
-            },
-            {
-              "title": "Dad Don't Read This",
-              "showId": "dad-dont-read-this-off-broadway-2026"
-            },
-            {
-              "title": "Schmigadoon!",
-              "showId": "schmigadoon-2026"
-            },
-            {
-              "title": "Becky Shaw",
-              "showId": "becky-shaw-2026"
-            },
-            {
-              "title": "The Balusters",
-              "showId": "the-balusters-2026"
-            },
-            {
-              "title": "Can I Be Frank?",
-              "showId": null
-            },
-            {
-              "title": "Paranormal Activity",
-              "showId": "paranormal-activity-2026"
-            }
-          ]
-        },
-        {
-          "id": "tman-theatermania-staff",
-          "outlet": "TheaterMania",
-          "outletShort": "TMAN",
-          "critic": "TheaterMania staff",
-          "url": "https://www.theatermania.com/news/the-10-best-off-broadway-performances-of-2026_1861516/",
-          "publishedDate": "2026-12-23",
-          "ranked": false,
-          "staff": true,
-          "rankingNote": "Staff list: each pick is one staff member's choice. Counts half.",
-          "source": "original",
-          "addedAt": "2026-12-25",
-          "autoAdded": true,
-          "entries": [
-            {
-              "title": "The Reservoir",
-              "showId": "the-reservoir-off-broadway-2026"
-            },
-            {
-              "title": "The Unbelievers",
-              "showId": "the-unbelievers-off-broadway-2026"
-            },
-            {
-              "title": "The Saviors",
-              "showId": "the-saviors-off-broadway-2026"
-            },
-            {
-              "title": "Midnight",
-              "showId": "midnight-off-broadway-2026"
-            },
-            {
-              "title": "The Curious Case of Benjamin Button",
-              "showId": "the-curious-case-of-benjamin-button-off-broadway-2026"
-            },
-            {
-              "title": "Animal Wisdom",
-              "showId": "animal-wisdom-off-broadway-2022"
-            },
-            {
-              "title": "Othello",
-              "showId": null
-            },
-            {
-              "title": "Marcel on the Train",
-              "showId": "marcel-on-the-train-off-broadway-2026"
-            },
-            {
-              "title": "Degenerates",
-              "showId": "degenerates-off-broadway-2026"
-            },
-            {
-              "title": "Birthright",
-              "showId": "birthright-off-broadway-2026"
             }
           ]
         },

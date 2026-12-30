@@ -198,6 +198,59 @@ function listIdentity(outlet, critic) {
   return `${shortOutlet(outlet)}|${normalizeTitle(critic)}`;
 }
 
+/** An outlet or byline with spacing, punctuation and a leading "the" taken out ("The A.V. Club" = "AV Club"). */
+function squash(s) {
+  return normalizeTitle(s).replace(/^the /, '').replace(/\s+/g, '');
+}
+
+/**
+ * Does the article rank something other than shows? TheaterMania's year-end series also has
+ * "10 best Off-Broadway performances" (actors) and "10 best theater moments", and both were
+ * tallied as votes for the shows named in them (BRO-10337). Whole words in the last path
+ * segment with letters in it (USA Today ends in a number) only; a slug that also names shows ("best theater and performances") is kept.
+ */
+function ranksOtherThanShows(url) {
+  let seg = '';
+  try { seg = new URL(url).pathname.split('/').filter(p => /[a-z]/i.test(p)).pop() || ''; } catch { return false; }
+  const words = new Set(seg.toLowerCase().split(/[^a-z0-9]+/));
+  const has = list => list.some(w => words.has(w));
+  return has(['performances', 'performers', 'performance', 'actors', 'actresses', 'moments', 'debuts', 'songs', 'albums', 'recordings', 'costumes'])
+    && !has(['shows', 'show', 'plays', 'musicals', 'productions'])
+    && !/(theater|theatre|play|musical)-and-|-and-(theater|theatre|play|musical)(-|$)/i.test(seg);
+}
+
+function hostOf(url) {
+  try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; }
+}
+
+/** The same article, ignoring http/https, "www." and a trailing slash. */
+function sameArticle(a, b) {
+  const key = u => cleanUrl(u).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '');
+  return key(a) === key(b);
+}
+
+const DUPLICATE_OVERLAP = 0.8;
+const DUPLICATE_MIN_SHARED = 4;
+
+/**
+ * Two copies of one list from one outlet: the same article, or two staff lists, naming
+ * nearly the same shows (BRO-10337: The A.V. Club under a critic and under "AV Club", New York
+ * Theatre Guide under two spellings and two URLs). Two critics who share an article
+ * (Vulture's Holdren and McHenry, 4 of 10 in common) stay two lists, and so does a short list
+ * whose picks all sit inside a colleague's longer one: the overlap is of the larger list. Shows are joined the way
+ * collection-tally.js does it: a title with a showId anywhere counts as that show everywhere.
+ */
+function isCopyOf(a, b) {
+  if (shortOutlet(a.outlet) !== shortOutlet(b.outlet)) return false;
+  if (!sameArticle(a.url, b.url) && !(a.staff && b.staff)) return false;
+  const idByTitle = new Map();
+  for (const e of [...a.entries, ...b.entries]) if (e.showId) idByTitle.set(normalizeTitle(e.title), e.showId);
+  const keys = l => new Set(l.entries.map(e => e.showId || idByTitle.get(normalizeTitle(e.title)) || normalizeTitle(e.title)));
+  const ka = keys(a), kb = keys(b);
+  const both = [...ka].filter(k => kb.has(k)).length;
+  return both >= DUPLICATE_MIN_SHARED && both / Math.max(ka.size, kb.size) >= DUPLICATE_OVERLAP;
+}
+
 /** Reject what an extractor might invent or garble. Returns a reason or null. */
 function invalidReason(list, pageText) {
   if (!list || typeof list !== 'object') return 'not an object';
@@ -209,6 +262,7 @@ function invalidReason(list, pageText) {
   // was read from, so a readers' poll or a hallucinated list can't pass as one (ship-check).
   if (staff && normalizeTitle(list.critic) !== normalizeTitle(`${list.outlet} staff`)) return 'staff list without a staff byline';
   if (staff && pageText != null && !normalizeTitle(pageText).includes(normalizeTitle(list.outlet).replace(/^the /, ''))) return 'staff list outlet not named on the page';
+  if (!staff && squash(list.critic) === squash(list.outlet)) return 'byline is only the outlet name';
   if (!staff && normalizeTitle(list.critic).split(' ').length < 2) return 'critic is not a full name';
   if (!staff && /\b(staff|editors?|readers?|critics)\b/i.test(list.critic)) return 'unsigned list';
   // The extractor must not invent attribution: the critic's name has to be on the page it read.
@@ -219,6 +273,7 @@ function invalidReason(list, pageText) {
     if (!(names.length ? names : [normalizeTitle(list.critic)]).every(n => page.includes(n))) return 'critic not named on the page';
   }
   if (!/^https?:\/\//.test(list.url || '')) return 'missing url';
+  if (ranksOtherThanShows(list.url)) return 'article ranks performances or moments, not shows';
   if (!Array.isArray(list.entries) || list.entries.length < 3) return 'fewer than 3 shows';
   if (list.entries.length > 30) return 'more than 30 shows';
   if (list.entries.some(e => typeof e !== 'string' || !e.trim() || e.length > 120)) return 'bad show title';
@@ -267,11 +322,17 @@ function mergeExtracted(collection, extracted, shows, today) {
   };
   for (const l of collection.lists) if (l.source === 'original' || !shared.has(cleanUrl(l.url))) noteUrl(l.url, l.critic);
   const ids = new Set(collection.lists.map(l => l.id));
+  // Lists taken off the page by hand stay off (matched by outlet and byline): the same article again, or
+  // any other site reporting it (a roundup with no article link). A new article on the outlet's own site is new.
+  const removed = (collection.autoDiscover || {}).removedLists || [];
+  const wasRemoved = raw => removed.some(x => listIdentity(x.outlet, x.critic) === listIdentity(raw.outlet, raw.critic)
+    && (sameArticle(x.url, raw.url) || hostOf(x.url) !== hostOf(raw.url)));
   const added = [];
   const skipped = [];
   for (const raw of extracted) {
     const why = invalidReason(raw, raw && raw.pageText);
     if (why) { skipped.push({ outlet: raw && raw.outlet, critic: raw && raw.critic, source: raw && raw.source, why }); continue; }
+    if (wasRemoved(raw)) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'removed by hand' }); continue; }
     // A forum post is anyone's words: a list read from one needs the critic's own article link.
     if (isForumUrl(raw.url)) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'no article link (forum post only)' }); continue; }
     if (raw.staff === true) {
@@ -299,6 +360,8 @@ function mergeExtracted(collection, extracted, shows, today) {
       skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: 'most shows not found on the site' });
       continue;
     }
+    const copy = collection.lists.concat(added).find(l => isCopyOf(l, { ...raw, entries }));
+    if (copy) { skipped.push({ outlet: raw.outlet, critic: raw.critic, source: raw.source, why: `same list as ${copy.id}` }); continue; }
     const sameOutlet = collection.lists.concat(added).find(l => shortOutlet(l.outlet) === shortOutlet(raw.outlet));
     const list = {
       id,
@@ -339,6 +402,7 @@ function articleLinksToFollow(lists, pageText, { readUrls = [], listUrls = [], f
     const u = l && typeof l.url === 'string' && /^https?:\/\//.test(l.url) ? cleanUrl(l.url) : null;
     if (!u || isForumUrl(u) || skip.has(u) || out.includes(u)) continue;
     if (blockedHost(u)) continue; // same host rules as search hits
+    if (ranksOtherThanShows(u)) continue; // would be refused after a paid read
     if (((followState[u] || {}).tries || 0) >= MAX_FOLLOW_TRIES) continue;
     if (invalidReason(l, pageText) === null) continue;
     out.push(u);
@@ -386,6 +450,7 @@ Page URL: ${pageUrl}
 
 Rules:
 - Only lists of the best New York theater (Broadway or Off-Broadway) of ${collection.year} chosen by a named critic at a named publication. Skip worst-of lists, readers' polls, awards, unsigned lists with no names at all, London-only or regional-only lists, and lists from earlier years.
+- The list must rank or name shows. Skip articles about the best performances, performers, moments, songs, albums or designs, even though they name shows.
 - One entry per critic. If a publication has two critics with separate lists, report two lists.
 - A staff list is one publication's team list where each pick is credited to a named staff member (e.g. "The best 15 shows of 2026, according to the Playbill team"). Report it once, with "staff": true, "critic": "<Publication> staff" and "ranked": false. Every other list has "staff": false.
 - "entries": the show titles exactly as named, in the page's order. Leave out honorable mentions and "worst" picks.
@@ -780,4 +845,4 @@ if (require.main === module) {
   main().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });
 }
 
-module.exports = { nearlySame, articleLinksToFollow, ambiguousTitle, artDue, isForumUrl, sameListByByline, bylineNames, movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
+module.exports = { ranksOtherThanShows, isCopyOf, nearlySame, articleLinksToFollow, ambiguousTitle, artDue, isForumUrl, sameListByByline, bylineNames, movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };

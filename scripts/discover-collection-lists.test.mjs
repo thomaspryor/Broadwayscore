@@ -328,3 +328,70 @@ test('typo matching: one letter for mid-length titles, so Dog Day never becomes 
   assert.equal(matchShowId('Dog Day Afternoon', shows, 2026), null);
   assert.equal(matchShowId('Doll Day Afternon', shows, 2026), 'doll');
 });
+
+test('an article ranking performances or moments is not a best-shows list (BRO-10337)', () => {
+  const { ranksOtherThanShows } = require('./discover-collection-lists.js');
+  for (const u of ['https://www.theatermania.com/news/the-10-best-off-broadway-performances-of-2026_1861516/', 'https://www.theatermania.com/news/the-10-best-new-york-theater-moments-of-2026_1862410/', 'https://x.com/the-10-best-broadway-debuts-of-2026_1861514', 'https://x.com/best-performances-2026/93135307007/']) assert.ok(ranksOtherThanShows(u), u);
+  for (const u of ['https://www.theatermania.com/news/the-5-best-broadway-shows-of-2026_1861455/', 'https://x.com/performances/best-theater-2026', 'https://x.com/best-shows-and-performances-of-2026', 'https://x.com/the-best-theater-and-performances-of-2026', 'not a url']) assert.ok(!ranksOtherThanShows(u), u);
+  const base = { outlet: 'TheaterMania', critic: 'Zachary Stewart', url: 'https://www.theatermania.com/news/the-10-best-new-york-theater-moments-of-2026_1862410/', entries: ['Downstate', 'The Wild Party', 'Othello'] };
+  assert.equal(invalidReason(base), 'article ranks performances or moments, not shows');
+});
+
+test('a byline that is only the outlet name is refused (BRO-10337)', () => {
+  const base = { outlet: 'The A.V. Club', url: 'https://www.avclub.com/a', entries: ['Downstate', 'The Wild Party', 'Othello'] };
+  assert.equal(invalidReason({ ...base, critic: 'AV Club' }), 'byline is only the outlet name');
+  assert.equal(invalidReason({ ...base, critic: 'Drew Gillis' }), null);
+});
+
+const FIVE = ['Alpha Play', 'Bravo Play', 'Charlie Play', 'Delta Play', 'Echo Play', 'Foxtrot Play', 'Golf Play'];
+const FIVE_SHOWS = FIVE.map((title, i) => ({ id: `s${i}`, title, category: 'off-broadway', openingDate: '2026-04-01' }));
+
+test('one staff list under two URLs and spellings is added once (BRO-10337)', () => {
+  const a = { outlet: 'New York Theatre Guide', critic: 'New York Theatre Guide staff', staff: true, ranked: false, url: 'https://g.com/news/news/best', entries: FIVE.slice(0, 5) };
+  const b = { ...a, outlet: 'New York Theater Guide', critic: 'New York Theater Guide staff', url: 'https://g.com/news/best' };
+  assert.equal(mergeExtracted({ year: 2026, lists: [] }, [a, b], FIVE_SHOWS, '2026-12-17').added.length, 1);
+  const other = { ...b, entries: ['Echo Play', 'Foxtrot Play', 'Golf Play'] };
+  assert.equal(mergeExtracted({ year: 2026, lists: [] }, [a, other], FIVE_SHOWS, '2026-12-17').added.length, 2, 'different shows are a second list');
+});
+
+test('two critics in one article stay two lists unless the picks are the same (BRO-10337)', () => {
+  const a = { outlet: 'Vulture', critic: 'Sara Holdren', ranked: true, url: 'https://v.com/best', entries: FIVE.slice(0, 5) };
+  const n = entries => mergeExtracted({ year: 2026, lists: [] }, [a, { ...a, critic: 'Jackson McHenry', entries }], FIVE_SHOWS, '2026-12-17').added.length;
+  assert.equal(n(FIVE.slice(2)), 2, '3 of 5 shared');
+  assert.equal(n(FIVE.slice(0, 6)), 1, 'all but one shared');
+  assert.equal(n(FIVE.slice(0, 5)), 1);
+  assert.equal(n(FIVE.slice(0, 7)), 2, "a short list inside a colleague's longer one is still its own list");
+});
+
+test('an article that ranks moments is not opened for a paid read (BRO-10337)', () => {
+  const { articleLinksToFollow } = require('./discover-collection-lists.js');
+  const l = { outlet: 'TheaterMania', critic: 'Somebody', entries: FIVE };
+  assert.deepEqual(articleLinksToFollow([{ ...l, url: 'https://t.com/the-10-best-theater-moments-of-2026' }, { ...l, url: 'https://t.com/the-best-shows-of-2026' }], ''), ['https://t.com/the-best-shows-of-2026']);
+});
+
+test('a list removed by hand does not come back, but a new article by that critic is added (BRO-10337)', () => {
+  const roundup = 'https://bww.com/roundup';
+  const gone = { outlet: 'TheaterMania', critic: 'Zachary Stewart', url: 'https://t.com/a' };
+  const collection = { year: 2026, lists: [], autoDiscover: { roundupUrls: [roundup], removedLists: [gone] } };
+  const n = url => mergeExtracted(collection, [{ ...gone, url, source: roundup, ranked: true, entries: FIVE.slice(0, 5) }], FIVE_SHOWS, '2026-12-17').added.length;
+  assert.equal(n('https://t.com/a?utm=1'), 0);
+  assert.equal(n('http://www.t.com/a/'), 0, 'same article, other spelling of the address');
+  assert.equal(n(roundup), 0, 'reported by a roundup with no article link');
+  assert.equal(n('https://othersite.com/top-10-lists'), 0, 'reported by a page that is not a listed roundup');
+  assert.equal(n('https://www.t.com/his-real-list'), 1);
+});
+
+test('live data: no list is counted twice, and every list ranks shows (BRO-10337)', () => {
+  const fs = require('node:fs');
+  const { isCopyOf, ranksOtherThanShows } = require('./discover-collection-lists.js');
+  const data = JSON.parse(fs.readFileSync(new URL('../data/collections.json', import.meta.url), 'utf8'));
+  for (const [slug, c] of Object.entries(data.collections)) {
+    if (c.kind !== 'critic-lists') continue;
+    const lists = c.lists || [];
+    for (const l of lists) assert.notEqual(invalidReason({ ...l, entries: l.entries.map(e => e.title) }), 'byline is only the outlet name', `${slug}: ${l.id}`);
+    for (const l of lists) assert.ok(!ranksOtherThanShows(l.url), `${slug}: "${l.outlet} / ${l.critic}" ranks something other than shows`);
+    for (let i = 0; i < lists.length; i++) for (let j = i + 1; j < lists.length; j++) {
+      assert.ok(!isCopyOf(lists[i], lists[j]), `${slug}: "${lists[i].critic}" and "${lists[j].critic}" are the same ${lists[i].outlet} list`);
+    }
+  }
+});
