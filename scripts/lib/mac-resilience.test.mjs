@@ -2,6 +2,7 @@
 // process shapes from the 2026-11-29 20:2x storm on the Mac Studio.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const lib = require('./mac-resilience.js');
@@ -146,4 +147,39 @@ test('planStaleLockRemovals: only empty *.lock files >=24h old', () => {
   assert.deepEqual(lib.planStaleLockRemovals(c, now).map((x) => x.path),
     ['.git/logs/refs/remotes/origin/land/x.lock', '.git/worktrees/wt/index.lock']);
   assert.deepEqual(lib.planStaleLockRemovals(null, now), []);
+});
+
+// BRO-10266: git maps packs without limit on 64-bit, mapped pages count toward
+// RSS, and the nightly gc was killed at the 6GB cap while really using ~2.4GB.
+test('gcArgs bounds how much pack git maps, so the memory cap reads real use', () => {
+  const args = lib.gcArgs('/repo');
+  assert.deepEqual(args.slice(0, 2), ['-C', '/repo']);
+  assert.deepEqual(args.slice(-2), ['gc', '--quiet']);
+  const conf = Object.fromEntries(args.flatMap((a, i) => (a === '-c' ? [args[i + 1].split('=')] : [])));
+  const bytes = (v) => parseInt(v, 10) * { m: 1024 ** 2, g: 1024 ** 3 }[v.slice(-1)];
+  assert.ok(bytes(conf['core.packedGitLimit']) <= 1024 ** 3);
+  assert.ok(bytes(conf['core.packedGitWindowSize']) * 8 <= bytes(conf['core.packedGitLimit']), 'several windows fit');
+  assert.equal(conf['gc.auto'], '0');
+});
+
+test('gc health: two failed nights in a row report, one does not, a good night clears, the off switch is neutral', () => {
+  const t = Date.UTC(2026, 11, 29, 8);
+  const one = lib.nextGcHealth(undefined, { ok: false, why: 'memory 6.19 GB > 6.00 GB cap', nowMs: t });
+  assert.deepEqual(lib.gcFailing({ '/r': one }, ['/r']), []);
+  assert.equal(lib.nextGcHealth(one, { ok: null, nowMs: t }), one);
+  assert.equal(lib.nextGcHealth(one, { ok: false, why: 'rerun', nowMs: t + 60e3 }).failures, 1, 'same night');
+  const two = lib.nextGcHealth({ ...one, filedAt: 'x' }, { ok: false, why: 'again', nowMs: t + 864e5 });
+  assert.deepEqual(two, { failures: 2, since: new Date(t).toISOString(), night: new Date(t + 864e5).toDateString(), why: 'again', filedAt: 'x' });
+  assert.deepEqual(lib.gcFailing({ '/r': two, '/ok': undefined, '/dropped': two }, ['/r', '/ok']).map(([r]) => r), ['/r']);
+  assert.equal(lib.nextGcHealth(two, { ok: true, nowMs: t }), undefined);
+  const args = lib.gcCardArgs([['/r', two]]);
+  assert.equal(args[args.indexOf('--condition-key') + 1], 'mac-git-gc-failing');
+  assert.match(args.at(-1), /`\/r`: 2 nights in a row[\s\S]*VERIFY: node scripts\/mac-resilience-guard\.js --gc-health/);
+});
+
+test('the guard runs gcArgs, records every result and files the card', () => {
+  const src = fs.readFileSync(new URL('../mac-resilience-guard.js', import.meta.url), 'utf8');
+  assert.match(src, /spawn\('\/usr\/bin\/nice', \['-n', '15', GIT, \.\.\.lib\.gcArgs\(repo\)\]/);
+  assert.match(src, /health\[repo\] = lib\.nextGcHealth\(prev, \{ \.\.\.\(await runCappedGc\(repo\)\)/);
+  assert.match(src, /lib\.gcCardArgs\(failing\)/);
 });

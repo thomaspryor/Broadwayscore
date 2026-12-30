@@ -196,6 +196,58 @@ function gcDue({ lastGcMs, nowMs, localHour, minGapMs = 20 * HOUR }) {
   return nowMs - lastGcMs >= minGapMs;
 }
 
+/**
+ * argv (after `nice`) for the nightly gc of one repo. git maps pack files into
+ * memory, and mapped pages count toward the RSS that the memory cap reads. On 64-bit
+ * git maps without limit, so once the web repo's pack reached 4.8GB a gc really
+ * using ~2.4GB read as over 6GB and was killed every night (BRO-10266). The
+ * two packedGit settings bound that mapping; `-c` reaches the repack children.
+ */
+function gcArgs(repo) {
+  return ['-C', repo,
+    '-c', 'gc.auto=0', '-c', 'pack.threads=2', '-c', 'pack.windowMemory=512m',
+    '-c', 'pack.deltaCacheSize=128m',
+    '-c', 'core.packedGitLimit=1g', '-c', 'core.packedGitWindowSize=32m',
+    'gc', '--quiet'];
+}
+
+const GC_FAIL_NIGHTS = 2;
+
+/**
+ * Next gc-health record for one repo: undefined after a good gc, else the
+ * streak {failures, since, night, why, filedAt?}. `ok: null` (off switch) changes
+ * nothing. A second failure on the same local day (--gc-now) is the same night.
+ */
+function nextGcHealth(prev, { ok, why = '', nowMs }) {
+  if (ok === null) return prev;
+  if (ok) return undefined;
+  const p = prev || {};
+  const night = new Date(nowMs).toDateString();
+  return { ...p, night, failures: (p.failures || 0) + (p.night === night ? 0 : 1), since: p.since || new Date(nowMs).toISOString(), why };
+}
+
+/** Repos whose gc failed GC_FAIL_NIGHTS+ nights in a row: [[repo, record]]. Only repos still on the list count. */
+function gcFailing(health, repos) {
+  return Object.entries(health || {}).filter(([r, h]) => repos.includes(r) && h && h.failures >= GC_FAIL_NIGHTS);
+}
+
+/** linear-brain.js argv for the one card about a repo's nightly gc failing. */
+function gcCardArgs(failing) {
+  const notes = [
+    'The nightly git cleanup on the Mac Studio keeps failing, so loose git objects pile up (about 2 GB a day in the web repo) until the disk is short:',
+    '',
+    ...failing.map(([repo, h]) => `- \`${repo}\`: ${h.failures} nights in a row since ${h.since}. Last: ${h.why || 'no reason recorded'}`),
+    '',
+    'Log: `~/Library/Logs/mac-resilience-gc.log`. The pass is `runCappedGc` in `scripts/mac-resilience-guard.js`; its git settings are `gcArgs` in `scripts/lib/mac-resilience.js`. Fix the cause. Do not raise the memory cap without measuring `footprint -p <pid>`: RSS also counts mapped pack files. Past cause: BRO-10266.',
+    '',
+    '## Acceptance criteria',
+    'VERIFY: node scripts/mac-resilience-guard.js --gc-health',
+  ].join('\n');
+  return ['create', 'The nightly git cleanup on the Mac Studio keeps failing', '--priority', '2', '--dispatch',
+    '--mac-only', 'the git repos and their cleanup log exist only on the Mac Studio',
+    '--condition-key', 'mac-git-gc-failing', '--source', 'mac-resilience-guard', '--notes', notes];
+}
+
 const STALE_LOCK_MIN_AGE_MS = 24 * HOUR;
 
 /** BRO-8617: which git *.lock candidates ({path,size,mtimeMs}) are stale: empty and >=24h old. Caller still checks lsof. */
@@ -217,4 +269,9 @@ module.exports = {
   latestSlotInWindow,
   catchUpPlan,
   gcDue,
+  gcArgs,
+  GC_FAIL_NIGHTS,
+  nextGcHealth,
+  gcFailing,
+  gcCardArgs,
 };
