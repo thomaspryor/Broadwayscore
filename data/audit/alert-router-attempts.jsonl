@@ -292,3 +292,4 @@
 {"ts":"2026-12-30T09:23:03.270Z","conditionKey":"star-band-drift:published-out-of-band","title":"Star-band drift: 1 published score outside the critic's own rating","ok":true,"error":null}
 {"ts":"2026-12-30T09:29:42.215Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-12-30T09:29:40.811Z","ok":true,"error":null}
 {"ts":"2026-12-30T09:29:44.263Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-12-30T09:29:42.346Z","ok":true,"error":null}
+{"ts":"2026-12-30T11:07:06.160Z","conditionKey":"live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog","title":"Live-data test failing: live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog (tests/unit/critic-spelling-duplicates-live-data.test.mjs)","ok":true,"error":null}

@@ -24261,21 +24261,18 @@
       "resolveReason": "absent"
     },
     "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Live-data test failing: live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
       "firstSeen": "2026-10-22T11:49:37.833Z",
-      "incidentOpenedAt": "2026-12-29T18:11:27.095Z",
+      "incidentOpenedAt": "2026-12-30T11:07:02.244Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T19:51:42.317Z",
-      "lastNotifiedAt": "2026-12-29T18:11:27.095Z",
-      "lastSurfacedAt": "2026-12-29T18:11:27.095Z",
-      "notifyCount": 18,
+      "lastSeen": "2026-12-30T11:07:02.244Z",
+      "lastNotifiedAt": "2026-12-30T11:07:02.244Z",
+      "lastSurfacedAt": "2026-12-30T11:07:02.244Z",
+      "notifyCount": 19,
       "cardId": null,
-      "linearIdentifier": "BRO-10273",
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-29T23:19:33.769Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": "BRO-10273"
     },
     "land:land/bro-5325-wsj-section": {
       "status": "resolved",
@@ -26429,7 +26426,7 @@
       "resolveReason": "job-green"
     },
     "live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs)",
       "firstSeen": "2026-10-24T13:07:31.042Z",
@@ -26441,7 +26438,9 @@
       "notifyCount": 19,
       "cardId": null,
       "linearIdentifier": "BRO-9676",
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-30T11:07:06.207Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -55527,13 +55526,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-30T02:35:38.730Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T06:37:32.503Z",
+      "lastSeen": "2026-12-30T11:07:02.201Z",
       "lastNotifiedAt": "2026-12-30T02:35:38.730Z",
       "lastSurfacedAt": "2026-12-30T02:35:38.730Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
