@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10189-weed-f",
   "planId": "a364c69a-07e6-457d-99b3-6b34f6fec60d",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-30T08:04:06.734Z",
   "submitter": {
     "name": null,
@@ -230,5 +230,130 @@
         "description": "pretty-woman-the-musical-tour-2021/washpost--unknown.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T08:48:58.138Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jesus-christ-superstar-tour-2019/mycentraljerseycom--ilana-keller.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jesus-christ-superstar-tour-2019/mycentraljerseycom--ilana-keller.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jesus-christ-superstar-tour-2019/the-blade--steve-kornacki.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jesus-christ-superstar-tour-2019/the-blade--steve-kornacki.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fiddler-on-the-roof-tour-2018/nypost--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fiddler-on-the-roof-tour-2018/nypost--unknown.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fiddler-on-the-roof-tour-2018/the-blade--sue-brickey.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.toledoblade.com/a-e/music-theater-dance/2019/10/12/stranahan-theater-fiddler-on-the-roof-review/stories/20191013010"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fiddler-on-the-roof-tour-2018/the-blade--sue-brickey.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pretty-woman-the-musical-tour-2021/washpost--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pretty-woman-the-musical-tour-2021/washpost--unknown.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    }
+  ],
+  "executedIn": "ci"
 }
