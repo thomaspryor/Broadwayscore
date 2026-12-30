@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9677-moves",
   "planId": "1d454017-7295-4a50-93f8-b4f0ae7118bc",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T05:55:47.762Z",
   "submitter": {
     "name": null,
@@ -48,5 +48,35 @@
         "description": "anastasia-tour-2018/nysr--elysa-gardner.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T06:40:05.752Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved anastasia-tour-2018/nysr--bob-verini.json → anastasia-2017/nysr--bob-verini.json",
+      "cleared": [],
+      "removed": "anastasia-tour-2018/nysr--bob-verini.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved come-from-away-tour-2018/nysr--michael-sommers.json → come-from-away-2017/nysr--michael-sommers.json",
+      "cleared": [],
+      "removed": "come-from-away-tour-2018/nysr--michael-sommers.json",
+      "reviewUrl": "https://nystagereview.com/2018/10/24/come-from-away-get-a-gander-at-strangers-being-kind-to-each-other/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anastasia-tour-2018/nysr--elysa-gardner.json wrongProduction: null -> true",
+      "reviewUrl": "https://nystagereview.com/2018/10/10/anastasia-journey-to-the-musical-past/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anastasia-tour-2018/nysr--elysa-gardner.json wrongProductionReason: null -> \"Same link as the Broadway review by Bob Verini; not a tour review\""
+    }
+  ],
+  "executedIn": "ci"
 }
