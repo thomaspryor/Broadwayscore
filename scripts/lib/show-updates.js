@@ -67,15 +67,22 @@ function awardSeasonEnd(c) {
   return m ? Number(m[1]) + (m[2] ? 1 : 0) : null;
 }
 
+// Held after the season they are filed under: the Evening Standard Awards in
+// November or December (2025's are stored as 2024-25), the Obies as late as the
+// following winter. These stay news until the end of the next February.
+const LATE_CEREMONIES = new Set(['eveningStandard', 'obie']);
+
 /**
  * Is a changed award count news? Only during its season, or until the end of
- * the August after it. awards.json is also corrected for past years, and those
+ * the August after it (LATE_CEREMONIES: the February after that). awards.json is also corrected for past years, and those
  * corrections are not news: on Dec 30 2026 followers were about to be told
  * Hamilton had "Won 7 Olivier Awards" (2018), one of 61 such lines (BRO-10296).
  * No season on record means we cannot say it is new, so it is not sent.
  */
-function isRecentAward(seasonEnd, now) {
-  return Number.isInteger(seasonEnd) && now.getTime() < Date.UTC(seasonEnd, 8, 1);
+function isRecentAward(key, seasonEnd, now) {
+  if (!Number.isInteger(seasonEnd)) return false;
+  const until = LATE_CEREMONIES.has(key) ? Date.UTC(seasonEnd + 1, 2, 1) : Date.UTC(seasonEnd, 8, 1);
+  return now.getTime() < until;
 }
 
 /** { [awardKey]: { n: nominations, w: wins, y: season end year } } for one awards.json show entry. */
@@ -228,7 +235,7 @@ function diffShowUpdates(prev, cur, ctx = {}) {
   if (prev.awards) {
     for (const [key, label] of AWARD_BODIES) {
       const c = (cur.awards || {})[key];
-      if (!c || !isRecentAward(c.y, now)) continue;
+      if (!c || !isRecentAward(key, c.y, now)) continue;
       const p = prev.awards[key] || { n: 0, w: 0 };
       if (c.w > p.w) {
         changes.push({ type: `award-win:${key}`, body: key, count: c.w, message: `Won ${plural(c.w, label)}` });

@@ -26,3 +26,18 @@ test('last spring is not news in December, but a fresh ceremony is', () => {
 test('an award with no season on record is not sent', () => {
   assert.deepEqual(lines({}, { obie: { wins: ['Special Citation'] } }, '2026-12-31T14:00:00Z'), []);
 });
+
+test('the cutoff is the end of August after the season', () => {
+  const win = (now) => lines({}, olivier('2025-26', 1, 1), now).length;
+  assert.equal(win('2026-08-31T14:00:00Z'), 1);
+  assert.equal(win('2026-09-01T14:00:00Z'), 0);
+});
+
+test('awards held in autumn or winter stay news until the end of February', () => {
+  const late = (key, now) => lines({}, { [key]: { season: '2024-25', wins: ['x'] } }, now).length;
+  for (const key of ['eveningStandard', 'obie']) {
+    assert.equal(late(key, '2025-12-04T14:00:00Z'), 1, key);
+    assert.equal(late(key, '2026-02-26T14:00:00Z'), 1, key);
+    assert.equal(late(key, '2026-03-05T14:00:00Z'), 0, key);
+  }
+});
