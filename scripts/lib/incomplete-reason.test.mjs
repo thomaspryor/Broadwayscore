@@ -2,6 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// The text checks read show titles; three shows are enough here.
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([
+  { id: 'eric-and-little-ern-west-end-2013', title: 'Eric and Little Ern' }, { id: 'home-west-end-2025', title: 'Home' }, { id: 'hamilton-2015', title: 'Hamilton' },
+]));
 const { classifyIncompleteReason, isManuallyVerifiedAfterFetch } = require('./incomplete-reason.js');
 
 const base = {
