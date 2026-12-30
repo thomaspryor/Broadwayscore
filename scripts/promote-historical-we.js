@@ -444,7 +444,7 @@ function main() {
     // Cloud sessions can't push the private data repo; execute-approved-fix.yml
     // applies this plan's add-show actions instead (.claude/CLOUD.md).
     const written = writeAddShowPlan(planName, season, toPromote);
-    console.log(`Wrote ${written.map(w => path.relative(ROOT, w.file)).join(', ')} (${toPromote.length} add-show). git add -f them (pending-fixes is gitignored), land them, then dispatch execute-approved-fix.yml once per file.`);
+    console.log(`Wrote ${written.map(w => path.relative(ROOT, w.file)).join(', ')} (${toPromote.length} add-show). git add -f them (pending-fixes is gitignored), land them, then dispatch execute-approved-fix.yml once per file, one at a time in this order.`);
     // Each row names the plan file it went into, so a -b row is traced to the -b plan.
     for (const w of written) for (const e of w.entries) logEntry({ kind: 'promote-historical-we', id: e.id, title: e.title, venue: e.venue, season, plan: w.name, planned: true });
     return;

@@ -23,7 +23,7 @@ function partOrderProblem(planData, plansDir) {
   } catch (e) {
     return `this part runs after ${after}, whose plan file cannot be read (${e.code || e.message})`;
   }
-  if (!FINISHED.has(prev.status)) return `this part runs after ${after}, which is "${prev.status}". Apply ${after} first (with --wait), then dispatch this part again.`;
+  if (!FINISHED.has(prev.status)) return `this part runs after ${after}, which is "${prev.status}". Apply ${after} first (with --wait), then dispatch this part again. A validation-failed one cannot be re-run as it is: fix it, set it back to "pending" and land that.`;
   if (alreadyAppliedResult(after, prev) === 'applied-elsewhere') return `this part runs after ${after}, which was only run locally (executedIn: local). Reset it to "pending", apply it in CI, then dispatch this part again.`;
   return null;
 }
