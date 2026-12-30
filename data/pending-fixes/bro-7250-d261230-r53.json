@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7250-d261230-r53",
   "planId": "63f8bede-22c3-4079-bf1f-91c5555c97db",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T18:17:36.019Z",
   "submitter": {
     "name": null,
@@ -237,5 +237,74 @@
         "description": "shows.json: steve-burns-alive-regional-2027.openingDateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T18:25:11.642Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added furloughs-paradise-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added lamoise-new-works-festival-regional-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for dr-seusss-how-the-grinch-stole-christmas-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for dr-seusss-how-the-grinch-stole-christmas-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added agatha-christies-murder-on-the-orient-express-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added do-you-feel-anger-regional-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for arcadia-regional-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for arcadia-regional-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for king-james-regional-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for king-james-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hold-me-in-the-water-regional-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for steve-burns-alive-regional-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for steve-burns-alive-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
