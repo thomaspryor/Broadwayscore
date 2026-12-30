@@ -634,6 +634,7 @@ function getDomainMarketMap() {
  * returns that critic's review URL rather than only the highest-ranked one.
  */
 const { gatherNegativeCacheOpts } = require('./lib/serp-negative-cache-policy');
+const { tourSerpHitProblem } = require('./lib/regional-serp-discovery');
 
 async function searchForReviewViaSERP(showId, outlet, scrapingBeeKey, brightDataKey, { historical = false, criticName = 'Unknown', openingNight = false } = {}) {
   if (!scrapingBeeKey && !brightDataKey) {
@@ -678,7 +679,10 @@ async function searchForReviewViaSERP(showId, outlet, scrapingBeeKey, brightData
     return { unavailable: true };
   }
   if (result) {
-    return typeof result === 'string' ? { url: result } : { url: result.url, serpTitle: result.serpTitle };
+    const hit = typeof result === 'string' ? { url: result } : { url: result.url, serpTitle: result.serpTitle };
+    const notTour = tourSerpHitProblem(_show, { url: hit.url, title: hit.serpTitle });
+    if (notTour) { process.stdout.write(`  not this tour (${notTour}): ${hit.url}\n`); return null; }
+    return hit;
   }
   return null;
 }

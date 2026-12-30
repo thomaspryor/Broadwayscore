@@ -4,9 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const { looksLikeAggregationOrReaction, selectDiscoveryShows, buildDiscoveryQuery, buildDiscoveryDateRange, tourCandidateIsTour, tourCandidateVerdict } = require('./regional-serp-discovery.js');
+const { looksLikeAggregationOrReaction, selectDiscoveryShows, buildDiscoveryQuery, buildDiscoveryDateRange, tourCandidateIsTour, tourCandidateVerdict, tourSerpHitProblem } = require('./regional-serp-discovery.js');
 const { calculateDateWindow } = require('./url-discovery.js');
 
 const regional = { id: 'purpose-regional-2026', title: 'Purpose', market: 'regional', status: 'open', venue: 'Huntington Theatre Company (Calderwood Pavilion), Boston, MA' };
@@ -127,4 +128,28 @@ test('pre-show features are not reviews; a review that mentions photos still is'
   // The marker inside the show's own title is not a feature page.
   assert.equal(looksLikeAggregationOrReaction('https://example.co.uk/murdoch-the-final-interview-hope-mill/', 'Murdoch: The Final Interview, Hope Mill', 'Murdoch: The Final Interview'), false);
   assert.equal(looksLikeAggregationOrReaction('https://example.co.uk/interview-cast-of-murdoch-the-final-interview/', '', 'Murdoch: The Final Interview'), true);
+});
+
+test('tourSerpHitProblem refuses the film, the Broadway run and news on a national tour (BRO-10189)', () => {
+  const tour = { id: 'mean-girls-tour-2023', title: 'Mean Girls', market: 'tour', category: 'tour' };
+  const refused = [
+    ['https://www.hollywoodreporter.com/movies/movie-reviews/mean-girls-review-tina-fey-musical-remake-1235784164/', 'screen-version'],
+    ['https://www.indiewire.com/criticism/movies/mean-girls-film-review-2024-musical-remake-1234941564/', 'screen-version'],
+    ['https://www.theguardian.com/film/2024/jan/10/mean-girls-review-high-school-sadism-comedy', 'screen-version'],
+    ['https://www.amny.com/entertainment/mean-girls-review-1-17922529/', 'broadway-company'],
+    ['https://www.billboard.com/culture/lifestyle/sabrina-carpenter-broadway-debut-mean-girls-8550731/', 'no-review-or-tour-wording'],
+  ];
+  for (const [url, why] of refused) assert.equal(tourSerpHitProblem(tour, { url }), why, url);
+  for (const url of [
+    'https://www.inquirer.com/arts/mean-girls-academy-of-music-philadelphia-broadway-dates-review-20191120.html',
+    'https://stageandcinema.com/2025/10/02/theater-review-suffs-national-tour/',
+    'https://www.broadwayworld.com/phoenix/article/Review-SUFFS-at-ASU-Gammage-20251015',
+  ]) assert.equal(tourSerpHitProblem(tour, { url }), null, url);
+  assert.equal(tourSerpHitProblem({ ...tour, market: 'broadway' }, { url: refused[0][0] }), null, 'only national tours are filtered');
+});
+
+test('both general outlet searches ask tourSerpHitProblem before keeping a hit (BRO-10189)', () => {
+  for (const f of ['gather-reviews.js', 'collect-outlet-reviews.js']) {
+    assert.match(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /= tourSerpHitProblem\(/, f);
+  }
 });

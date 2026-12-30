@@ -41,6 +41,7 @@
 require('./lib/cli-help').exitOnHelp(module);
 
 const fs = require('fs');
+const { tourSerpHitProblem } = require('./lib/regional-serp-discovery');
 const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
 const { beginPressNightSpend } = require('./lib/spend-purpose');
@@ -676,8 +677,10 @@ async function main() {
             } catch (e) { /* invalid URL, let downstream handle it */ }
 
             // Review-relevance filter: block obvious non-review URLs
-            if (!looksLikeReview(foundUrl, serpTitle)) {
-              console.log(`    SKIP (non-review URL pattern)`);
+            // or, on a national tour, the film, the Broadway run or a news item (BRO-10189)
+            const notTour = tourSerpHitProblem(show, { url: foundUrl, title: serpTitle });
+            if (notTour || !looksLikeReview(foundUrl, serpTitle)) {
+              console.log(`    SKIP (${notTour ? `not this tour: ${notTour}` : 'non-review URL pattern'})`);
               record(show.id, outlet.id, 'rejected', { url: foundUrl, serpTitle, reason: 'non-review-url' });
               totalSkipped++;
             } else {

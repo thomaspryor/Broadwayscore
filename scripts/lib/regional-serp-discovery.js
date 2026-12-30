@@ -4,6 +4,7 @@
 const { calculateDateWindow } = require('./url-discovery');
 const { _parseDomain, lookupOutletForHost } = require('./outlet-canonicalize');
 const { isOverseasHost } = require('./domain-filters');
+const { looksLikeScreenVersion } = require('./tour-stop-discovery');
 const { isUkTourVenue, stripUkTourSuffix } = require('./market-label');
 
 // A show stays in the discovery pool while open, or for ~15 months after
@@ -195,5 +196,23 @@ function resolveRegisteredOutlet(url) {
   return lookupOutletForHost(domain, { exactOnly: true });
 }
 
+// The general outlet searches (gather-reviews.js, collect-outlet-reviews.js) ask for the title alone, so on a
+// national tour they return the film, the Broadway run and news items: 36 of the 52 pages they filed on 28 older
+// tours (BRO-10189). A stop's own reviews come from discover-tour-stop-reviews.js, which searches by city and date.
+const SCREEN_URL = /\/movie-reviews\/|film-review|\/tv-film\/|-movie-|\/movies?\//i;
+const REVIEW_OR_TOUR = /review|\btour\b|critic/i;
 
-module.exports = { normalizeUrl, looksLikeAggregationOrReaction, resolveRegisteredOutlet, DISCOVERY_MARKETS, selectDiscoveryShows, buildDiscoveryQuery, buildDiscoveryDateRange, tourCandidateIsTour, tourCandidateVerdict, cityFromVenue };
+/** Why a general-search hit is not a review of this national tour, or null (always null off the tour market). Pure. */
+function tourSerpHitProblem(show, hit) {
+  if (!show || show.market !== 'tour' || !hit || !hit.url) return null;
+  const verdict = tourCandidateVerdict(show, hit);
+  if (!verdict.ok) return verdict.reason;
+  if (looksLikeAggregationOrReaction(hit.url, hit.title, show.title)) return 'non-review';
+  const { segments } = hostAndPath(hit.url);
+  const stageSlug = /theat(?:er|re)/i.test(segments[segments.length - 1] || '');
+  if (!stageSlug && (looksLikeScreenVersion(hit) || SCREEN_URL.test(hit.url))) return 'screen-version';
+  if (!REVIEW_OR_TOUR.test(`${hit.url} ${hit.title || ''}`)) return 'no-review-or-tour-wording';
+  return null;
+}
+
+module.exports = { tourSerpHitProblem, normalizeUrl, looksLikeAggregationOrReaction, resolveRegisteredOutlet, DISCOVERY_MARKETS, selectDiscoveryShows, buildDiscoveryQuery, buildDiscoveryDateRange, tourCandidateIsTour, tourCandidateVerdict, cityFromVenue };
