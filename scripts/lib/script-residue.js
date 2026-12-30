@@ -406,6 +406,15 @@ function cutRanges(text, ranges) {
 
 /** Cut code regions out of `text`. Returns the same string when nothing is cut. */
 function stripScriptResidue(text) {
+  const cut = stripResidueRegions(text);
+  if (typeof cut !== 'string') return cut;
+  // Once the rules before it are cut, a Word export can leave its last section rule and comment closer at the head
+  // (BRO-10198). Head only: inside a closed comment it is findCssRanges' anchor.
+  const head = /^\s*div\.(?:Word)?Section\d+\s*\{\s*page\s*:\s*(?:Word)?Section\d+\s*;\s*\}\s*(?:-->)?\s*/i;
+  return head.test(cut) ? cut.replace(head, '') : cut;
+}
+
+function stripResidueRegions(text) {
   if (typeof text !== 'string' || text.length < 120) return text;
   // Word exports can leave just the comment banner and a single section rule.
   // Match only this specific fragment so an unterminated banner cannot eat prose.

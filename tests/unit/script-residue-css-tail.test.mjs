@@ -39,3 +39,17 @@ test('a longer BWW list selector is left whole, not mangled', () => {
   const text = `${prose} .portus-main-article-block ol li { margin: 0; padding: 0; }`;
   assert.doesNotMatch(stripScriptResidue(text), /\. li \{|theatre\. li/);
 });
+
+test('a lone Word section rule and its comment closer are cut from the head (BRO-10198)', () => {
+  const prose = 'A couple of weeks ago, a friend remarked that most of my recent reviews have been negative. She asked if I had liked anything at all this season, and I said yes.';
+  const out = stripScriptResidue(`div.WordSection1 {page:WordSection1;} --> ${prose}`);
+  assert.equal(out.trim(), prose);
+});
+
+test('a closed Word style banner ending in a section rule is still cut whole (BRO-10198)', () => {
+  const prose = 'A couple of weeks ago, a friend remarked that most of my recent reviews have been negative. She asked if I had liked anything at all this season, and I said yes.';
+  for (const css of ['p.MsoNormal {margin:0in; font-size:12.0pt;} ']) {
+    const out = stripScriptResidue(`<!-- /* Style Definitions */ ${css}div.WordSection1 {page:WordSection1;} --> ${prose}`);
+    assert.equal(out.trim(), prose);
+  }
+});
