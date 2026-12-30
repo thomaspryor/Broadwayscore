@@ -1,131 +1,135 @@
 {
-  "generatedAt": "2026-12-29T10:03:07.408Z",
+  "generatedAt": "2026-12-30T07:15:48.318Z",
   "shadow": true,
-  "checkoutSha": "13ed223c169af0260b6c1a2b171aa9d1a18c5ab8",
-  "totalCandidates": 294,
-  "eligibleCandidates": 180,
+  "checkoutSha": "f46be6c825c599699fb976ce40ec80fba5d2d006",
+  "totalCandidates": 305,
+  "eligibleCandidates": 196,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 2,
-    "fail": 1,
-    "unverifiable": 27,
+    "pass": 3,
+    "fail": 2,
+    "unverifiable": 25,
     "generic": 0,
-    "prepassed": 0
+    "prepassed": 2
   },
   "genericVerify": [],
-  "prepassed": [],
+  "prepassed": [
+    {
+      "id": "BRO-10245"
+    },
+    {
+      "id": "BRO-10244"
+    }
+  ],
   "alreadyDone": [
     {
-      "id": "BRO-10149",
-      "verifyCmd": "node --test tests/unit/opening-night-lane-wapo-discovery.test.mjs",
+      "id": "BRO-10280",
+      "verifyCmd": null,
       "detail": null
     },
     {
-      "id": "BRO-10138",
-      "verifyCmd": "node --test tests/unit/roundup-headline-body-mismatch.test.mjs",
+      "id": "BRO-10245",
+      "verifyCmd": null,
+      "detail": null
+    },
+    {
+      "id": "BRO-10244",
+      "verifyCmd": "node --test tests/unit/award-nomination-counts.test.mjs",
       "detail": null
     }
   ],
   "failing": [
     {
-      "id": "BRO-10219"
+      "id": "BRO-10316"
+    },
+    {
+      "id": "BRO-10252"
     }
   ],
   "unverifiable": [
     {
-      "id": "BRO-10222"
+      "id": "BRO-10319"
     },
     {
-      "id": "BRO-10221"
+      "id": "BRO-10314"
     },
     {
-      "id": "BRO-10220"
+      "id": "BRO-10313"
     },
     {
-      "id": "BRO-10218"
+      "id": "BRO-10312"
     },
     {
-      "id": "BRO-10217"
+      "id": "BRO-10311"
     },
     {
-      "id": "BRO-10216"
+      "id": "BRO-10310"
     },
     {
-      "id": "BRO-10215"
+      "id": "BRO-10300"
     },
     {
-      "id": "BRO-10214"
+      "id": "BRO-10293"
     },
     {
-      "id": "BRO-10213"
+      "id": "BRO-10291"
     },
     {
-      "id": "BRO-10212"
+      "id": "BRO-10288"
     },
     {
-      "id": "BRO-10211"
+      "id": "BRO-10287"
     },
     {
-      "id": "BRO-10210"
+      "id": "BRO-10286"
     },
     {
-      "id": "BRO-10209"
+      "id": "BRO-10281"
     },
     {
-      "id": "BRO-10208"
+      "id": "BRO-10278"
     },
     {
-      "id": "BRO-10203"
+      "id": "BRO-10277"
     },
     {
-      "id": "BRO-10202"
+      "id": "BRO-10274"
     },
     {
-      "id": "BRO-10199"
+      "id": "BRO-10272"
     },
     {
-      "id": "BRO-10193"
+      "id": "BRO-10271"
     },
     {
-      "id": "BRO-10188"
+      "id": "BRO-10268"
     },
     {
-      "id": "BRO-10173"
+      "id": "BRO-10261"
     },
     {
-      "id": "BRO-10166"
+      "id": "BRO-10260"
     },
     {
-      "id": "BRO-10163"
+      "id": "BRO-10258"
     },
     {
-      "id": "BRO-10161"
+      "id": "BRO-10229"
     },
     {
-      "id": "BRO-10151"
+      "id": "BRO-10227"
     },
     {
-      "id": "BRO-10148"
-    },
-    {
-      "id": "BRO-10144"
-    },
-    {
-      "id": "BRO-10139"
+      "id": "BRO-10226"
     }
   ],
   "landedButOpen": [
     {
-      "id": "BRO-10149",
-      "sha": "fc0ac9678a9b797cc2497877512f38de7ef93d19",
-      "landedAt": "2026-12-29T04:34:36.266Z"
-    },
-    {
-      "id": "BRO-10138",
-      "sha": "8e518c486bb9ccfd05947ffd42ce5ae5a353e495",
-      "landedAt": "2026-12-29T08:26:40.955Z"
+      "id": "BRO-10280",
+      "sha": "7b36e6f58e11c0d5c380dbd85dd3d484227ca773",
+      "landedAt": "2026-12-30T00:35:01.241Z"
     }
   ]
 }
