@@ -320,6 +320,10 @@ test("the phone's own word on its last run beats counts that include other peopl
   assert.equal(L.crashVerdict({ ...dec23, lastRunCrashed: true }, { healthy: 5 }, at), 'confirmed');
   assert.equal(L.crashVerdict({ ...dec23, lastRunCrashed: true }, null, at), 'confirmed');
   assert.deepEqual(L.attachLastRun([dec23], []), [dec23]);
+  // BRO-10316 (2026-12-30): the Sentry read answered 403 and a swipe-close was filed as a possible crash.
+  assert.equal(L.crashVerdict(c, null, at), 'wait'); // 2h old: Sentry may only be down for a while
+  assert.equal(L.crashVerdict(c, null, T('2026-12-24T09:00:00Z')), 'closed-by-hand');
+  assert.equal(L.crashVerdict(dec23, null, at), 'unknown'); // the phone said nothing: still reported
 });
 
 test('a line inside a code block is not the answer, and a good review does not make a new problem', () => {

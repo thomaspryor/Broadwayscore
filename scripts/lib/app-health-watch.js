@@ -154,6 +154,7 @@ const FIRST_REPORTING_BUILD = 123;
 // The crash report uploads when the app is next opened, so give it time.
 const VERDICT_MIN_AGE_MS = 10 * 60 * 1000;
 const VERDICT_FINAL_AGE_MS = 2 * 3600 * 1000;
+const UNREADABLE_WAIT_MS = 12 * 3600 * 1000;
 
 /**
  * What Sentry's session record says about one restart.
@@ -171,7 +172,15 @@ function crashVerdict(crash, sessions, nowMs) {
   const age = nowMs - Date.parse(crash.ts);
   if (!(Number(crash.build) >= FIRST_REPORTING_BUILD)) return age < VERDICT_MIN_AGE_MS ? 'wait' : 'unknown';
   if (age < VERDICT_FINAL_AGE_MS) return 'wait';
-  return sessions && (sessions.healthy || 0) + (sessions.errored || 0) > 0 ? 'closed-by-hand' : 'unknown';
+  // BRO-10316: Sentry's records unreadable but the phone itself says its last run
+  // did not crash: remember it as closed (3 in a day still raise the frozen alert)
+  // instead of filing a card per swipe-close. Keep re-asking for 12h first, so a
+  // short outage loses nothing and the restart still falls inside the 24h burst.
+  if (!sessions) {
+    if (crash.lastRunCrashed !== false) return 'unknown';
+    return age < UNREADABLE_WAIT_MS ? 'wait' : 'closed-by-hand';
+  }
+  return (sessions.healthy || 0) + (sessions.errored || 0) > 0 ? 'closed-by-hand' : 'unknown';
 }
 
 /**
