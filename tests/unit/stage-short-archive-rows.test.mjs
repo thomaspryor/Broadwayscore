@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads private review texts and a pending-fix plan, which data commits change
 /**
  * BRO-10118: the 18 The Stage rows that held only a 432-1692 char archive copy after collect run 52249658823
  * (19 re-collected, the-ferryman-2018 recovered). Each must be complete or terminal; this pins which and why.
