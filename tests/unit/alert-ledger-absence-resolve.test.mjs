@@ -83,9 +83,10 @@ test('paid usage, unknown families, durable integrity alerts and malformed dates
   assert.equal(fs.readFileSync(ledgerPath, 'utf8'), before);
 });
 
+// Under the 30-day closed-card window (alert-ledger-closed-card-resolve.test.mjs), only Done resolves.
 test('tracked absence resolves only Done, follows duplicates, and caches shared tracker reads', async () => {
   const states = ['completed', 'started', 'unstarted', 'backlog', 'canceled', 'missing', 'error', 'duplicate', 'cycle'];
-  seed(Object.fromEntries(states.map((state) => [`backstop:${state}`, row(1000, { linearIdentifier: state })])));
+  seed(Object.fromEntries(states.map((state) => [`backstop:${state}`, row(700, { linearIdentifier: state })])));
   router.patchCondition('backstop:completed', { title: 'Keep history' });
   const counts = {};
   const getIssueFn = async (id) => {

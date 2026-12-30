@@ -141,6 +141,12 @@ async function main() {
     console.log(`alert-sender-direct-bypass: routeAlert -> ${result.action}${result.cardId ? ` (card ${result.cardId})` : ''}`);
   }
 
+  // BRO-10308: the green half, without which the alert stayed open for months after its fix.
+  if (!DRY_RUN && inventory.ok) {
+    const { resolveCondition } = require('./lib/owner-alert-router');
+    if (resolveCondition('alert-sender-direct-bypass', { reason: 'no new or grown direct sender' })) console.log('alert-sender-direct-bypass: resolved');
+  }
+
   if (!RESEND_API_KEY || !OWNER_EMAIL) {
     console.error('ERROR: RESEND_API_KEY and OWNER_EMAIL must both be set');
     process.exit(1);

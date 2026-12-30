@@ -1560,7 +1560,8 @@ function resolveQuietConditions(conditionKeys, { quietHours = INCIDENT_GAP_RESET
 // two such intervals for those families.
 // Dated email keys roll over daily.
 // Unknown families and durable integrity failures (e.g. push-ledger-revert,
-// alert-sender-direct-bypass) require an explicit green observation. Paid
+// alert-sender-direct-bypass) require an explicit green observation, or a closed
+// card plus CLOSED_CARD_QUIET_HOURS. Paid
 // usage always requires explicit recovery, even inside an allowed family.
 const ABSENCE_RESOLVE_RULES = [
   { family: /^scheduled-email-missing:/, quietHours: 48 },
@@ -1577,7 +1578,16 @@ const ABSENCE_RESOLVE_RULES = [
   // (needs an explicit green). \x66 in the auto-fix family below keeps that literal out of this file (page-worthy-alerts.test.mjs greps for it).
   { family: /^(coverage-holes:|broadcast:deadline-draft:|land-preexisting:|auto-fix-\x66irst:|lane-live-timeout:|press-night:)/, quietHours: 168 },
   { family: /^ux-walkthrough:/, quietHours: 336 },
+  // BRO-10308: one-off notices with no green state: a show went live, one address was refused, a new bot device
+  // (audited weekly), a sender since retired.
+  { family: /^(regional-go-live:|welcome-email:rejected:|bot-fingerprint:|owner-decisions:new$)/, quietHours: 336 },
 ];
+
+// BRO-10308: a closed card, Done or canceled, is a decision about its alert. With a month of no re-route on top,
+// the row resolves whatever its family; before this, canceled cards and rule-less families held 11 rows open forever.
+// The card pointer stays as history. An alert that returns after that is a new incident and may file a new card, as it
+// already could on a row left open. It means "closed and quiet", not "seen green": resolveReason says which card state.
+const CLOSED_CARD_QUIET_HOURS = 30 * 24;
 
 /**
  * Hours of quiet after which resolveAbsentConditions resolves `key`, or null
@@ -1597,26 +1607,35 @@ async function resolveAbsentConditions({ nowMs = Date.now(), getIssueFn = linear
   const trackers = new Map();
   for (const [key, condition] of Object.entries(ledger.conditions)) {
     if (condition.status !== 'open') continue;
-    const quietHours = absenceQuietHoursFor(key);
-    const rule = quietHours == null ? null : { quietHours };
     const lastSeenMs = Date.parse(condition.lastSeen || '');
-    if (!rule || !Number.isFinite(lastSeenMs) || nowMs - lastSeenMs <= rule.quietHours * 3600000) continue;
+    if (!Number.isFinite(lastSeenMs)) continue;
+    const quietFor = (hours) => nowMs - lastSeenMs > hours * 3600000;
+    const familyHours = absenceQuietHoursFor(key);
+    const byFamily = familyHours != null && quietFor(familyHours);
+    const byClosedCard = !!condition.linearIdentifier && !isNeverQuietCondition(key) && quietFor(CLOSED_CARD_QUIET_HOURS);
+    if (!byFamily && !byClosedCard) continue;
+    let batch = { quietHours: familyHours, reason: 'absent' };
     if (condition.linearIdentifier) {
       const id = condition.linearIdentifier;
       if (!trackers.has(id)) trackers.set(id, await resolveTracker(id, getIssueFn));
       const tracker = trackers.get(id);
-      // Missing, cancelled, unreadable and still-open trackers are not Done.
+      // Missing, unreadable and still-open trackers never resolve a row.
       // resolveTracker follows duplicates to the actual work item.
-      if (tracker.issue?.state?.type !== 'completed') continue;
+      const state = tracker.issue?.state?.type;
+      if (!(byFamily && state === 'completed')) {
+        if (!byClosedCard || !isTerminalStateType(state)) continue;
+        batch = { quietHours: CLOSED_CARD_QUIET_HOURS, reason: `card ${state}, quiet 30 days` };
+      }
     }
-    if (!batches.has(rule.quietHours)) batches.set(rule.quietHours, []);
-    batches.get(rule.quietHours).push(key);
+    const id = `${batch.quietHours}|${batch.reason}`;
+    if (!batches.has(id)) batches.set(id, { ...batch, keys: [] });
+    batches.get(id).keys.push(key);
   }
   const resolved = [];
-  for (const [quietHours, keys] of batches) {
+  for (const { quietHours, reason, keys } of batches.values()) {
     // Reload before writing and recheck lastSeen in case a caller refreshed it
     // during the tracker reads. Keep all incident history and tracker identity.
-    resolved.push(...resolveQuietConditions(keys, { quietHours, reason: 'absent', nowMs }));
+    resolved.push(...resolveQuietConditions(keys, { quietHours, reason, nowMs }));
   }
   return resolved;
 }
@@ -1672,6 +1691,7 @@ module.exports = {
   resolveCondition,
   resolveQuietConditions,
   resolveAbsentConditions,
+  CLOSED_CARD_QUIET_HOURS,
   patchCondition,
   deleteCondition,
   loadLedger,

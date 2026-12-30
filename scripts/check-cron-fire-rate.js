@@ -113,6 +113,14 @@ function countRuns(workflow, fromIso, toIso, status, anyEvent = false) {
   }
 }
 
+/** PURE. Open rows of this check whose workflow no longer exists: it is never judged again, so nothing else clears them (BRO-10308). */
+function deletedWorkflowKeys(conditions, exists) {
+  return Object.entries(conditions || {}).filter(([key, c]) => {
+    const m = /^cron-(?:fire-rate|cancelled):(.+)$/.exec(key);
+    return m && c && c.status === 'open' && !exists(m[1]);
+  }).map(([key]) => key);
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) {
@@ -174,7 +182,10 @@ async function main() {
   }
   if (args.dryRun) return apiFailures && !judged.length ? 2 : 0;
 
-  const { routeAlert, resolveCondition } = require('./lib/owner-alert-router');
+  const { routeAlert, resolveCondition, loadLedger } = require('./lib/owner-alert-router');
+  for (const key of deletedWorkflowKeys(loadLedger().conditions, (f) => fs.existsSync(path.join(WF_DIR, f)))) {
+    if (resolveCondition(key, { reason: 'workflow no longer exists' })) console.log(`resolved ${key}: workflow no longer exists`);
+  }
   for (const r of judged) {
     const pct = r.ratio === null ? 0 : Math.round(r.ratio * 100);
     const fKey = `cron-fire-rate:${r.workflow}`;
@@ -206,4 +217,4 @@ async function main() {
 }
 
 if (require.main === module) main().then((c) => exitFlushed(c), (e) => { console.error(e); exitFlushed(2); });
-module.exports = { parseArgs, scopeWorkflows, judgeBasis, criticalEntries, MIN_JUDGED_FIRES, MIN_FIRES_PER_DAY_FOR_BAND, RECENT_DAYS };
+module.exports = { parseArgs, deletedWorkflowKeys, scopeWorkflows, judgeBasis, criticalEntries, MIN_JUDGED_FIRES, MIN_FIRES_PER_DAY_FOR_BAND, RECENT_DAYS };
