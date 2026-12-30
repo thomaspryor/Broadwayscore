@@ -647,6 +647,33 @@ function landFailureLine(f) {
 // The file part is any run without spaces (a route test can sit under a [slug] folder). The
 // " [testCodeFailure]" kind tag is dropped, so a timeout and an assertion are the same check.
 const LAND_FAILURE_LINE_RE = /^- (\S+?)::(.+?)(?: \[[A-Za-z]+\])?\s*$/;
+/**
+ * BRO-10360. One red gate's block in the runner's land-check report. Compared with fresh main: the
+ * gate, its reason, then one landFailureLine per new failure (the lines the note's
+ * codex-land-failures line is built from). When the base side gave nothing to compare with
+ * (decision.baseUnusable, land-gate-delta.js) the failures are listed only because nothing could be
+ * subtracted, so every line is indented and marked: landFailureNamesIn reads no name from the
+ * block (not from a payload line either), and no check is counted for it.
+ */
+const LAND_NOT_COMPARED_MARK = '[not compared with fresh main: not the change\'s to fix, and not counted against any check]';
+function landGateReport({ gate, decision, branchTail = '' }) {
+  const lines = decision.newFailures.map(landFailureLine);
+  if (!decision.baseUnusable) return `${gate}: ${decision.reason}\n${lines.join('\n') || branchTail}`;
+  const body = decision.newFailures.length
+    ? decision.newFailures.map((f) => `${f.file}::${f.name} (not compared)${f.payload ? `\n${String(f.payload).slice(0, 600)}` : ''}`).join('\n')
+    : String(branchTail);
+  return `${gate}: ${decision.reason}\n  ${LAND_NOT_COMPARED_MARK}\n${body.split('\n').map((l) => `  ${l}`).join('\n')}`;
+}
+const LAND_NOT_JUDGED_LINE = 'LAND CHECKS NOT JUDGED: no failing gate could be compared with fresh main, because the base run gave no usable result. A runner problem until shown otherwise, not a verdict on the change.';
+/** blocks: [{ text, baseUnusable }] -> the whole report (null for none), led by LAND_NOT_JUDGED_LINE when no block was compared. */
+function landReport(blocks) {
+  const list = (Array.isArray(blocks) ? blocks : []).filter((b) => b && b.text);
+  if (!list.length) return null;
+  const text = list.map((b) => b.text).join('\n\n');
+  return list.every((b) => b.baseUnusable) ? `${LAND_NOT_JUDGED_LINE}\n\n${text}` : text;
+}
+/** True for a land-check report in which no failing gate could be compared with fresh main (landReport). */
+const landNotJudged = (text) => String(text || '').startsWith(LAND_NOT_JUDGED_LINE);
 /** -> the "<file>::<name>" names in a land-check report built from landFailureLine, in order, each once. */
 function landFailureNamesIn(text) {
   const names = [];
@@ -2664,6 +2691,11 @@ function buildFailureNote(tailText) {
 module.exports = {
   handBackFindings,
   landFailureLine,
+  landGateReport,
+  landReport,
+  landNotJudged,
+  LAND_NOT_JUDGED_LINE,
+  LAND_NOT_COMPARED_MARK,
   landFailureNamesIn,
   landFailuresMark,
   LAND_CHECKS_HEADING,

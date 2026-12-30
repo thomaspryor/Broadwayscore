@@ -950,7 +950,7 @@ function landFailuresWith(D, gauntlet) {
   const isolated = isolatedBranchRuns(D, red, branch);
   for (const [gate, r] of isolated) log(`land checks: ${gate} failing file(s) re-run alone on the branch: ${r.exit === 0 ? 'all pass (failed only under batch load, not counted)' : 'still failing, judged alone against base'}`);
   red = red.filter((b) => (isolated.get(b.gate) || branch.get(b.gate)).exit !== 0);
-  const report = [];
+  const blocks = [];
   if (red.length) {
     keepLock();
     prepareBase();
@@ -966,12 +966,15 @@ function landFailuresWith(D, gauntlet) {
       } else base = timings.time('base', () => b.run(BASE_WT), b.gate);
       const d = D.decideGateDelta({ gate: b.gate, base, branch: br });
       if (d.verdict === 'pass') continue;
-      const lines = d.newFailures.map(R.landFailureLine); // BRO-10027: the lane alarm reads these back
-      report.push(`${b.gate}: ${d.reason}\n${lines.join('\n') || tail(br.text, 2000)}`);
+      // BRO-10360: say why the base gave nothing to compare with (until now nothing recorded it).
+      if (d.baseUnusable) log(`land checks: ${b.gate} could not be compared with fresh main (base exit ${base && base.exit}): ${tail(R.redactSecrets(String((base && base.text) || ''), process.env), 400) || 'no output'}`);
+      // BRO-10027: the lane alarm reads the failure lines back; BRO-10360: not from a block the base could not vouch for.
+      blocks.push({ text: R.landGateReport({ gate: b.gate, decision: d, branchTail: tail(br.text, 2000) }), baseUnusable: !!d.baseUnusable });
     } });
     cleanTree(BASE_WT);
   }
-  return report.length ? R.redactSecrets(report.join('\n\n'), process.env) : null;
+  const report = R.landReport(blocks);
+  return report ? R.redactSecrets(report, process.env) : null;
 }
 
 /** Paths the branch changes against the card's base (the same list the Claude check and the site gate read). */
@@ -1257,6 +1260,16 @@ function throwIfDisk(text, where) {
   if (text && R.isDiskFailure(text, freeDisk())) throw new Error(`No space left on device during ${where}: ${tail(String(text), 300)}`);
   return text;
 }
+/**
+ * BRO-10360. Land checks where no failing gate could be compared with fresh main (the base run gave
+ * no usable result) are the runner's problem, like a full disk: throw, so the card goes back
+ * unmarked as a runner error instead of a REJECT that blames the change and every check it names.
+ * The note keeps the last 600 characters of the error, so the lead comes first and the tail is short.
+ */
+function throwIfNotJudged(text) {
+  if (R.landNotJudged(text)) throw new Error(`Land checks not judged (the base run on fresh main gave no usable result; a runner problem until shown otherwise, not a verdict on the change): ${tail(String(text), 380)}`);
+  return text;
+}
 
 async function pickCards() {
   if (OPTS.ids) return OPTS.ids.map((identifier) => ({ identifier }));
@@ -1435,7 +1448,7 @@ async function workCard(pick, stats, inFlight) {
       if (c.hasDiff && !fitsBeforeHardStop(landChecksMs + REVIEW_RESERVE_MS)) { outOfTime = 'the land checks and the review'; break; }
       keepLock(MAX_STAMP_GAP_MS, 'land-checks');
       let landFails;
-      try { landFails = c.hasDiff ? throwIfDisk(newLandFailures(), 'the land checks') : null; } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
+      try { landFails = c.hasDiff ? throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks')) : null; } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
       if (landFails && execFits()) {
         log(`${id}: attempt ${attempt} land checks red, back to Codex`);
         const fx = await exec(prompt(`${onMain}\n\nYour change is committed on this branch, but the checks land runs found failures it adds over fresh main. Fix them (or, if one is not caused by your change, show the evidence in your report), then report as before:\n${fence(landFails)}${check ? `\n\nThe reviewer's earlier findings still apply:\n${fence(check.text)}` : ''}`));
@@ -1445,7 +1458,7 @@ async function workCard(pick, stats, inFlight) {
         if (c.blocked) { check = { verdict: 'REJECT', text: `Blocked before review: ${c.blocked}.` }; step = 'bounce'; break; }
         if (c.hasDiff && (held = heldChange(id))) { check = { verdict: 'REJECT', text: held.checkText }; step = 'bounce'; break; }
         keepLock(MAX_STAMP_GAP_MS, 'land-checks');
-        try { landFails = throwIfDisk(newLandFailures(), 'the land checks'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
+        try { landFails = throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks')); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
       }
       // BRO-7636: the site build, for src/ diffs, before the paid review. A failure goes back to Codex once.
       let buildFail = null;
@@ -1465,7 +1478,7 @@ async function workCard(pick, stats, inFlight) {
           if (c.hasDiff && (held = heldChange(id))) { check = { verdict: 'REJECT', text: held.checkText }; step = 'bounce'; break; }
           keepLock(MAX_STAMP_GAP_MS, 'land-checks');
           // The fix changed the branch: the land checks and the build both run again before the review.
-          try { landFails = throwIfDisk(newLandFailures(), 'the land checks'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
+          try { landFails = throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks')); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
           if (!landFails) {
             if (!siteBuildFitsNow()) { outOfTime = 'the site build and the review'; break; }
             try { buildFail = throwIfDisk(siteBuildFailure(), 'the site build'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the site build and the review'; break; } throw e; }
@@ -2342,7 +2355,7 @@ async function runPr(n) {
     const prUi = uiHold({ pr: true });
     if (prUi) { say('blocked', { details: `Held, not landed: ${prUi.note}` }); return; }
     site = R.touchesSite(changedNames(), require(path.join(ROOT, 'scripts/lib/should-deploy-gate.js')).SITE_PATHS);
-    const landFails = throwIfDisk(newLandFailures(), 'the land checks');
+    const landFails = throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks'));
     if (landFails) { say('rejected', { why: 'tests failed', details: `The tests land runs fail on this change and pass on main:\n${landFails}` }); return; }
     // BRO-7636: land.yml does not build; a PR cannot be sent back to Codex mid-run, so a failing build is a rejection.
     if (R.siteBuildNeeded(changedNames())) {

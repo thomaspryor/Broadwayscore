@@ -207,7 +207,7 @@ test('all failed lint audits reach the real baseline comparison even if the host
       path: require('node:path'), fs: { readdirSync: () => ['gate.test.mjs'] }, process: { env: {} },
       SB: { runMarked: () => ({ value: ['unit.test.mjs'] }), withTrees: (_, run) => run() },
       timings: { time: (_, run) => run() }, requireSandbox: noop, keepLock: noop, cleanTree: noop,
-      provideData: noop, prepareBase: noop, tail: s => s, sh: () => ({ code: 127 }),
+      provideData: noop, prepareBase: noop, tail: s => s, sh: () => ({ code: 127 }), log: noop,
       unitBatch: () => green,
       lintWorkflows(root) {
         calls.push(root);
@@ -218,8 +218,10 @@ test('all failed lint audits reach the real baseline comparison even if the host
     calls.length = 0;
     result = branch;
     baseline = base;
-    assert.equal(audit(D, 'fixture') !== null, fails, JSON.stringify(branch));
+    const out = audit(D, 'fixture');
+    assert.equal(out !== null, fails, JSON.stringify(branch));
     assert.deepEqual(calls, branch.exit === 0 ? ['/branch'] : ['/branch', '/base']);
+    return out;
   };
   check(green, green, false);
   const label = n => '::error::lint-workflows gate failed: actionlint (exit ' + n + ')';
@@ -232,4 +234,14 @@ test('all failed lint audits reach the real baseline comparison even if the host
   const failed = { exit: 1, text: '.github/workflows/a.yml:12:1: invalid [rule]\n' + label(1) };
   check(failed, failed, false);
   check({ exit: 1, text: failed.text + '\n::error::lint-workflows gate failed: another (exit 1)' }, failed, true);
+  // BRO-10360: a base run that gave no usable result is "not judged" and names no check; a branch
+  // run that did not finish, or a red branch over a green base, stays a verdict on the change.
+  for (const base of [{ exit: null, text: '' }, { exit: 1, text: 'Killed' }]) {
+    const out = check(failed, base, true);
+    assert.equal(R.landNotJudged(out), true, JSON.stringify(base));
+    assert.deepEqual(R.landFailureNamesIn(out), []);
+  }
+  assert.equal(R.landNotJudged(check(failed, green, true)), false);
+  assert.ok(R.landFailureNamesIn(check(failed, green, true)).length > 0);
+  for (const base of [green, { exit: null, text: '' }]) assert.equal(R.landNotJudged(check({ exit: null, text: '' }, base, true)), false, 'the branch run did not finish');
 });

@@ -346,7 +346,10 @@ function mergedResultGaps(gate, merged, entry) {
  * Pure. `base` / `branch` are { exit: number|null, text: string, root?: string }
  * (base may be null/undefined: no baseline available → strict).
  * @returns {{gate:string, verdict:'pass'|'fail', mode:'green'|'strict'|'delta'|'fail-safe',
- *            reason:string, newFailures:Array, preExisting:Array, fixed:Array}}
+ *            reason:string, newFailures:Array, preExisting:Array, fixed:Array, baseUnusable?:true}}
+ * baseUnusable (BRO-10360) marks the two results where the BASE side gave nothing to compare with
+ * (no usable base result; base red but unparseable). Every branch failure is then listed as new only
+ * because nothing could be subtracted. The verdict is unchanged; a caller that blames someone reads it.
  */
 function decideGateDelta({ gate, base, branch }) {
   if (!branch || typeof branch.exit !== 'number') {
@@ -384,6 +387,7 @@ function decideGateDelta({ gate, base, branch }) {
       gate, verdict: 'fail', mode: 'strict',
       reason: `${why} — ${exitNote}, ${branchFailures.size} failure(s)${branchFailures.size ? '' : ' (none parseable — crash/timeout?)'}`,
       newFailures: [...branchFailures.values()], preExisting: [], fixed: [],
+      ...(baseKnown ? {} : { baseUnusable: true }),
     };
   }
 
@@ -392,7 +396,7 @@ function decideGateDelta({ gate, base, branch }) {
     return { gate, verdict: 'fail', mode: 'fail-safe', reason: `${exitNote} but no individual failure could be parsed from the branch run (crash/timeout/syntax error) — refusing rather than pass a run that validated nothing`, newFailures: [], preExisting: [], fixed: [] };
   }
   if (baseFailures.size === 0) {
-    return { gate, verdict: 'fail', mode: 'fail-safe', reason: `base exit ${base.exit} but no individual failure could be parsed from the base run — cannot tell pre-existing from new, refusing`, newFailures: [...branchFailures.values()], preExisting: [], fixed: [] };
+    return { gate, verdict: 'fail', mode: 'fail-safe', reason: `base exit ${base.exit} but no individual failure could be parsed from the base run — cannot tell pre-existing from new, refusing`, newFailures: [...branchFailures.values()], preExisting: [], fixed: [], baseUnusable: true };
   }
   const { newFailures, preExisting } = diffFailingSets(baseFailures, branchFailures);
   const fixed = [...baseFailures.entries()].filter(([k]) => !branchFailures.has(k)).map(([, v]) => v);
