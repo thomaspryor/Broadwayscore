@@ -388,7 +388,7 @@ jobs:
           git clean -fd 2>/dev/null || true
           # BRO-10166: the shared helper re-merges show-score-urls.json and the
           # audit ledgers after its rebase; a raw "-X theirs" loop dropped other runs' links.
-          bash scripts/lib/push-with-retry.sh
+          PUSH_RECONCILE_MERGED_JSON=1 bash scripts/lib/push-with-retry.sh
 
 
       - name: Push core data to private repo

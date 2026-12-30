@@ -1,7 +1,8 @@
 'use strict';
 
 const { mergeJson } = require('./json-three-way-merge-core');
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const { isDeepStrictEqual } = require('node:util');
+const same = (a, b) => isDeepStrictEqual(a, b);
 const isRecord = (value) => !!value && typeof value === 'object' && !Array.isArray(value);
 
 // A missing map in a readable document is empty, not an unreadable base.
