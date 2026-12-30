@@ -1490,5 +1490,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-29T23:55:01.452Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10182-star-scale",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10182-star-scale",
+    "description": "land.yml did not land land/bro-10182-star-scale: the unit-tests-node gate went red at 213a3e4cb4. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52638276645",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10182-star-scale"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "213a3e4cb4aa04483fada9b090f30afa4aa2a6c2"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52638276645"
+      }
+    ],
+    "queuedAt": "2026-12-30T00:02:59.346Z"
   }
 ]
