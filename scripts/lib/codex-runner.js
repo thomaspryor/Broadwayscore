@@ -976,24 +976,25 @@ function agentMessages(execOut) {
 }
 
 /**
- * The report, with the fields its final message lacks filled from the newest earlier set. A field the
- * final message has is never appended: the close parser takes the last value of each.
+ * The report, with the fields its final message lacks filled from earlier messages, newest value of
+ * each first. A field the report has is never appended: the close parser takes the last value of each.
  */
 function recoverCloseLines(report, execOut) {
   const text = String(report || '');
   const name = (l) => l.match(CLOSE_LINE_RE)?.[1];
-  const have = new Set(text.split('\n').map(name).filter(Boolean));
+  const have = new Set();
   // Each pair answers one question, so either half blocks the other.
-  for (const [a, b] of [['ROOT-CAUSE', 'NO-ROOT-CAUSE'], ['CLASS-GUARD', 'NO-CLASS-GUARD'], ['EFFECT', 'NO-EFFECT-CHECK']]) {
-    if (have.has(a) || have.has(b)) have.add(a).add(b);
-  }
+  const PAIRS = [['ROOT-CAUSE', 'NO-ROOT-CAUSE'], ['CLASS-GUARD', 'NO-CLASS-GUARD'], ['EFFECT', 'NO-EFFECT-CHECK']];
+  const take = (n) => (PAIRS.find((p) => p.includes(n)) || [n]).forEach((x) => have.add(x));
+  text.split('\n').map(name).filter(Boolean).forEach(take);
+  const found = [];
+  // Every message is read: a later root-cause-only note must not hide an older complete set.
   for (const message of agentMessages(execOut).reverse()) {
-    const set = closeLinesOf(message);
-    // The final message is in the transcript too: a set with nothing new is passed over, not the answer.
-    const lines = set.filter((l) => !have.has(name(l)));
-    if (lines.length) return `${text.trimEnd()}\n\n${RECOVERED_START}\n${lines.join('\n')}\n${RECOVERED_END}`;
+    const lines = closeLinesOf(message).filter((l) => !have.has(name(l)));
+    lines.map(name).forEach(take);
+    found.push(...lines);
   }
-  return text;
+  return found.length ? `${text.trimEnd()}\n\n${RECOVERED_START}\n${found.join('\n')}\n${RECOVERED_END}` : text;
 }
 
 /** The report without recovered sections: those are for the close comment, never for routing a bounce. */

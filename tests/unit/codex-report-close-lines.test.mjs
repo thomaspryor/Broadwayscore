@@ -47,6 +47,13 @@ test('the partial final message being the last transcript block does not stop th
   assert.equal(out.match(/^ROOT-CAUSE:/gm).length, 1);
 });
 
+test('a later root-cause-only message does not hide an older complete set', () => {
+  const out = R.recoverCloseLines(HOOK_ANSWER, `${FULL}\ncodex\nROOT-CAUSE: newer answer\n`);
+  assert.match(out, /^ROOT-CAUSE: newer answer$/m);
+  assert.match(out, /^COUSINS:/m);
+  assert.equal(out.match(/ROOT-CAUSE:/g).length, 1);
+});
+
 test('a truncated recovered section is still stripped', () => {
   const tailOnly = R.recoverCloseLines(HOOK_ANSWER, 'codex\nROOT-CAUSE: blocked, later date\n').slice(-60);
   assert.doesNotMatch(R.stripRecovered(`### head\n${tailOnly}`), /blocked|later date/);
