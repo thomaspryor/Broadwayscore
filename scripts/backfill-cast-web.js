@@ -46,7 +46,7 @@ const {
   isViableCastExtraction,
 } = require('./lib/cast-extraction-guards');
 const { GEMINI_FLASH, CLAUDE_HAIKU } = require('./lib/models');
-const { shouldTombstone, shouldAbortMassWipe, CAST_NOT_APPLICABLE_SHOW_IDS } = require('./lib/cast-tombstone');
+const { hasCast, shouldTombstone, shouldAbortMassWipe, CAST_NOT_APPLICABLE_SHOW_IDS } = require('./lib/cast-tombstone');
 const { selectShowsByFilter } = require('./lib/cast-show-filter');
 const { crossCheckCast, loadEvidenceTexts } = require('./lib/cast-review-crosscheck');
 const { cleanRole } = require('./lib/cast-role');
@@ -647,11 +647,11 @@ async function main() {
     for (const s of shows) {
       try {
         const existing = JSON.parse(fs.readFileSync(path.join(CAST_DIR, `${s.id}.json`), 'utf8'));
-        if (Array.isArray(existing.openingNightCast) && existing.openingNightCast.length > 0) populatedBefore++;
+        if (hasCast(existing)) populatedBefore++;
       } catch { /* no existing file or unreadable — not "populated" */ }
     }
   }
-  const wipedBackups = [];
+  let cameBackEmpty = 0;
 
   // Process shows
   let success = 0, failed = 0, skipped = 0;
@@ -671,8 +671,17 @@ async function main() {
         // runs skip shows with an existing cast file), so one bad run would
         // empty a show forever. Same class as the IBDB Hamilton incident.
         if (directOnly) { console.log('  No known page lists a cast'); skipped++; continue; }
-        if (!shouldTombstone(result)) {
-          console.log(`  Transient search/fetch failure — NOT tombstoning; will retry next run`);
+        const stored = readCastFile(show.id);
+        const hadCast = hasCast(stored);
+        if (!shouldTombstone(result, stored)) {
+          console.log(hadCast && !result.fetchFailed
+            ? `  Nothing found; keeping the cast already stored`
+            : `  Transient search/fetch failure — NOT tombstoning; will retry next run`);
+          // Nothing is overwritten, but most stored casts coming back empty means the reader broke (task #712).
+          if (force && hadCast && !result.fetchFailed && shouldAbortMassWipe(populatedBefore, ++cameBackEmpty)) {
+            console.error(`\n${cameBackEmpty}/${populatedBefore} shows with a stored cast came back empty this run. Nothing was overwritten; stopping.`);
+            process.exit(1);
+          }
           // A stale-tombstone retry that failed: stamp the attempt so it waits another month (BRO-7381).
           if (!force) {
             const existing = readCastFile(show.id);
@@ -688,21 +697,6 @@ async function main() {
 
         console.log(`  No usable cast data found`);
 
-        // Back up the existing file before overwriting IF it was populated —
-        // the mass-wipe circuit breaker below needs to be able to restore it.
-        const existingPath = path.join(CAST_DIR, `${show.id}.json`);
-        let wasPopulated = false;
-        if (force && fs.existsSync(existingPath)) {
-          try {
-            const existingRaw = fs.readFileSync(existingPath, 'utf8');
-            const existingParsed = JSON.parse(existingRaw);
-            if (Array.isArray(existingParsed.openingNightCast) && existingParsed.openingNightCast.length > 0) {
-              wasPopulated = true;
-              wipedBackups.push({ path: existingPath, content: existingRaw });
-            }
-          } catch { /* unreadable existing file — nothing to back up */ }
-        }
-
         // Genuine empty (search/pages checked, nothing usable found): write
         // an empty tombstone so we don't re-process a show that truly has none.
         const tombstone = {
@@ -717,13 +711,6 @@ async function main() {
           JSON.stringify(tombstone, null, 2) + '\n'
         );
         skipped++;
-
-        if (wasPopulated && shouldAbortMassWipe(populatedBefore, wipedBackups.length)) {
-          console.error(`\nMASS-WIPE CIRCUIT BREAKER: ${wipedBackups.length}/${populatedBefore} previously-populated cast files came back empty this run.`);
-          console.error(`   Restoring all ${wipedBackups.length} and aborting before more damage.`);
-          for (const b of wipedBackups) fs.writeFileSync(b.path, b.content);
-          process.exit(1);
-        }
         continue;
       }
 

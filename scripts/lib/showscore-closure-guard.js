@@ -37,6 +37,14 @@ function shouldTrustShowScoreClosed(show, _ssData, todayStr) {
   if (previews && /^\d{4}-\d{2}-\d{2}$/.test(previews) && daysBetween(previews, todayStr) < RECENT_OPENING_DAYS) {
     return { trust: false, reason: `previews started ${previews} (within ${RECENT_OPENING_DAYS}d or future)` };
   }
+  // Dec 30 2026: Dick Whittington at the King's Head, on sale to Jan 3 2027, was shown as closed because Show Score's page
+  // is an earlier year's panto and the show was past the 30-day window above. A stored closing date still ahead
+  // disagrees with Show Score, and Show Score gives no date, so its word alone never ends a run. A real early closing
+  // reaches us through the closing-date jobs, which bring a date and a source.
+  const closing = show && show.closingDate;
+  if (closing && /^\d{4}-\d{2}-\d{2}$/.test(closing) && closing > todayStr) {
+    return { trust: false, reason: `closing date ${closing} is still ahead` };
+  }
   if (todayTixIdMismatch(show)) {
     return { trust: false, reason: `todaytixId ${show.todaytixId} disagrees with ticketLinks TodayTix id, so the TodayTix-active check is unreliable` };
   }

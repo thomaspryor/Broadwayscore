@@ -107,6 +107,15 @@ test('classifyCandidate: URL not on disk at all is a gap', () => {
   assert.equal(r.reason, null);
 });
 
+// Dec 28 to 30 2026: Melbourne Theatre Company's ticket page for A Room with a View was reported as a missed review.
+test("classifyCandidate: a page on the show's own site is not a missed review; a paper that sells tickets still is", () => {
+  const show = { ...SHOW, officialUrl: 'https://www.mtc.com.au/plays/a-room-with-a-view/', ticketLinks: [{ url: 'https://www.timeout.com/newyork/theater/tickets' }] };
+  const g = guardsFor({ includable: false });
+  assert.equal(classifyCandidate('https://www.mtc.com.au/plays-and-tickets/whats-on/season-2026/a-room-with-a-view', show, new Map(), g).state, 'excluded');
+  assert.equal(classifyCandidate('https://www.timeout.com/newyork/theater/a-review', show, new Map(), g).state, 'gap');
+  assert.equal(classifyCandidate('https://www.mtc.com.au/plays-and-tickets/whats-on/season-2026/a-room-with-a-view', SHOW, new Map(), g).state, 'gap', 'only when it is this show\'s site');
+});
+
 test('classifyCandidate: on-disk + includable is live', () => {
   const onDisk = new Map([['https://example.com/review', { data: {}, filePath: '/x.json' }]]);
   const r = classifyCandidate('https://example.com/review', SHOW, onDisk, guardsFor({ includable: true }));

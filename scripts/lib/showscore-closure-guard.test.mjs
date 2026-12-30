@@ -31,6 +31,13 @@ test('long-open show with a consistent closed reading may close', () => {
   const s = { openingDate: '2026-01-10', previewsStartDate: '2025-12-20' };
   assert.equal(shouldTrustShowScoreClosed(s, {}, '2026-10-05').trust, true);
 });
+// Dec 30 2026: Show Score's page for the King's Head Dick Whittington was an older panto, and past the 30-day guard it
+// closed the show and erased its Jan 3 closing date while it was still playing.
+test('a show whose own closing date is still ahead is not closed, however long it has been open', () => {
+  const s = { openingDate: '2026-11-27', closingDate: '2027-01-03' };
+  assert.equal(shouldTrustShowScoreClosed(s, {}, '2026-12-30').trust, false);
+  assert.equal(shouldTrustShowScoreClosed(s, {}, '2027-01-04').trust, true, 'once the date has passed it may');
+});
 test('no dates at all: trust (legacy behaviour preserved)', () => {
   assert.equal(shouldTrustShowScoreClosed({}, {}, '2026-10-05').trust, true);
 });

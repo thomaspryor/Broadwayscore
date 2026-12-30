@@ -11,8 +11,9 @@
  *
  *   review (every model that answered, 2+)   -> it is a review of this show: stamped, and the check accepts it
  *   other_production (every model, 2+)      -> flag wrongProduction=true (approvedFixes entries bound to the body)
- *   anything else (split, not_review, mixed) -> safe default: keep it live (what the site shows today), stamped so the
- *                                              check stops asking; vote again after RECHECK_DAYS
+ *   anything else (split, not_review, mixed) -> safe default: keep it live (what the site shows today), final for this
+ *                                              text: asking the same models the same question again only brings the row
+ *                                              back every two weeks (Dec 31 2026)
  *   no quorum                                -> a failure; the check keeps reporting it until a vote lands
  *
  * Every verdict is bound to the url + body judged (approved-fix-flag.js), so a refetched body re-opens the question.
@@ -26,8 +27,6 @@ const { tallyVotes, parseVerdict, buildDisputePrompt } = require('./coverage-hol
 
 const STAMP = 'showMentionSettlement';
 const SETTLER = 'unnamed-show-settler';
-// Inside the settler's 21-day scope, so a kept-live row really is voted again before its show ages out.
-const RECHECK_DAYS = 14;
 const MAX_FAILURES = 3;
 
 function binding(d) {
@@ -35,12 +34,11 @@ function binding(d) {
   return `${b.url}|${b.contentHash}`;
 }
 
-/** The live verdict, or null (none, judged other content, a failure, or past its recheck). */
-function liveSettlement(d, now = Date.now()) {
+/** The live verdict, or null (none, judged other content, or a failure). */
+function liveSettlement(d) {
   const s = d && d[STAMP];
   if (!s || typeof s !== 'object' || !s.verdict) return null;
   if (s.boundTo !== binding(d)) return null;
-  if (s.recheckAfter && Date.parse(s.recheckAfter) <= now) return null;
   return s;
 }
 
@@ -56,12 +54,11 @@ function failureCount(d) {
  * (review, or the safe default after a split). An other_production verdict flags the review, which takes it off the
  * site, so the check never sees it shipped.
  */
-function settledAsThisShow(d, now = Date.now()) {
-  const s = liveSettlement(d, now);
+function settledAsThisShow(d) {
+  const s = liveSettlement(d);
   return !!s && s.verdict !== 'other_production';
 }
 
-const recheck = (now, days) => new Date(now + days * 864e5).toISOString();
 function stampOf(d, fields, now) {
   return { ...fields, by: SETTLER, boundTo: binding(d), at: new Date(now).toISOString() };
 }
@@ -90,8 +87,8 @@ function planRow(d, { tally = null, now = Date.now() } = {}) {
       votes,
     };
   }
-  // Split, or a unanimous not_review (a different question with its own guards): keep today's site, ask again later.
-  return { action: 'kept-live', stamp: stampOf(d, { verdict: 'kept-live', votes, reason: 'models did not all agree it is another production; kept live (safe default)', recheckAfter: recheck(now, RECHECK_DAYS) }, now) };
+  // Split, or a unanimous not_review (a different question with its own guards): keep today's site.
+  return { action: 'kept-live', stamp: stampOf(d, { verdict: 'kept-live', votes, reason: 'models did not all agree it is another production; kept live (safe default)' }, now) };
 }
 
 /** Apply a plan to a record (mutates and returns it). Flags are recorded as approvedFixes bound to the body judged. */
@@ -131,9 +128,26 @@ async function settleRecord(d, { show, filePath, explain, castVote, prompt, vote
   return { action: plan.action, changed: JSON.stringify(next) !== JSON.stringify(d), next, votes };
 }
 
+/**
+ * One link saved twice: a copy flagged as another show or production, and the copy the site shows. The flag and the live
+ * review contradict each other, and only a vote on the live copy's own text settles whether it belongs. Returns the live copies.
+ * @param {{filename, data}} flagged
+ * @param {Array<{filename, filePath, data}>} saved every readable file of the show
+ * @param {(data, filePath) => boolean} isLive
+ */
+function liveCopiesOf(flagged, saved, isLive) {
+  const { canonicalizeUrlForDedup } = require('./review-guards');
+  const d = flagged.data;
+  const url = canonicalizeUrlForDedup(d.url);
+  if (!url || (d.wrongProduction !== true && d.wrongShow !== true)) return [];
+  return saved.filter((s) => s.filename !== flagged.filename && canonicalizeUrlForDedup(s.data.url) === url
+    && String(s.data.fullText || '').trim() && isLive(s.data, s.filePath));
+}
+
 /** The vote prompt: the shared dispute question, plus why it is being asked. */
-function buildPrompt(show, d, siblings) {
+function buildPrompt(show, d, siblings, { flaggedCopy = false } = {}) {
   const base = buildDisputePrompt(show, d, { siblings });
+  if (flaggedCopy) return base;
   const note = [
     '',
     'Note: the saved text never prints the show\'s title (headlines are often not saved). Judge from what it describes:',
@@ -145,6 +159,6 @@ function buildPrompt(show, d, siblings) {
 }
 
 module.exports = {
-  STAMP, SETTLER, RECHECK_DAYS, MAX_FAILURES,
-  binding, liveSettlement, failureCount, settledAsThisShow, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
+  STAMP, SETTLER, MAX_FAILURES,
+  binding, liveSettlement, failureCount, settledAsThisShow, liveCopiesOf, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
 };

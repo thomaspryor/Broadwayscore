@@ -29,8 +29,9 @@
 const fs = require('fs');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { duplicateOfInheritedFlag, ownContentFlagExclusion } = require('./lib/review-guards');
+const { duplicateOfInheritedFlag, ownContentFlagExclusion, isIncludableForRebuild } = require('./lib/review-guards');
 const { normalizeUrl } = require('./lib/review-normalization');
+const { releasedBefore } = require('./lib/junk-page-settlement');
 const { computeContentFingerprint } = require('./lib/content-quality');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -72,6 +73,18 @@ function loadJson(p, fallback) {
   } catch {
     return fallback;
   }
+}
+
+/** Is the url on the site because another file of this show carries it and the rebuild includes that file? */
+function liveThroughAnotherFile(showDir, files, file, normUrl, show) {
+  return files.some((f) => {
+    if (f === file) return false;
+    try {
+      const p = path.join(showDir, f);
+      const d = JSON.parse(fs.readFileSync(p, 'utf8'));
+      return !!d.url && normalizeUrl(d.url) === normUrl && isIncludableForRebuild(d, show, p) === true;
+    } catch { return false; }
+  });
 }
 
 function main() {
@@ -165,6 +178,12 @@ function main() {
       try { normUrl = normalizeUrl(data.url); } catch { normUrl = data.url; }
       const liveSet = liveUrlsByShow.get(showId);
       if (!liveSet || !liveSet.has(normUrl)) continue; // not live today — not what this detector tracks
+
+      // Dec 30 2026: two of the three rows here were live through ANOTHER file carrying the same url (Time Out's 1536,
+      // The Times' Pantoland), so this file dropped nothing. And a vote that already called this file a review is the
+      // answer, whatever its twin's old text was (WhatsOnStage's Matilda).
+      if (liveThroughAnotherFile(showDir, files, file, normUrl, show)) continue;
+      if (releasedBefore(data)) continue;
 
       candidates.push({
         showId,

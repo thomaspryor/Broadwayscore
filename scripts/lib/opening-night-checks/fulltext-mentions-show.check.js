@@ -7,7 +7,7 @@ const { buildMentionRegex } = require('./slug-mismatch.check.js');
 const { classifyUnmatchedReview } = require('./fulltext-mention-triage.js');
 const { shippedByAnotherFile } = require('../sweep-shipped-source.js');
 const { explainExclusion, textsConfirmedDifferent } = require('../review-guards');
-const { settledAsThisShow } = require('../unnamed-show-settlement');
+const { settledAsThisShow, liveCopiesOf } = require('../unnamed-show-settlement');
 
 const name = 'fulltext-mentions-show';
 const description = 'Source review-text files that shipped to reviews.json contain at least one show-title mention in fullText (catches EBT-content-as-Schmig class)';
@@ -56,6 +56,9 @@ function run(show, context) {
     if (!data.url || !shippedByUrl.has(data.url)) continue;
     // BRO-8697: an excluded copy that shares the live review's URL did not ship.
     if (shippedByAnotherFile(file, saved, show, context.reviewsDoc[show.id] || [])) continue;
+    // The models read the live copy of this same article and said it belongs here, so the flag on this leftover copy is answered.
+    const liveCopies = liveCopiesOf(file, saved, (d, p) => explainExclusion(d, show, p) === null);
+    if (liveCopies.length > 0 && liveCopies.every((s) => settledAsThisShow(s.data))) continue;
 
     // Concatenate signals that could carry a title mention
     const haystack = [

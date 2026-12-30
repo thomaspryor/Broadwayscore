@@ -63,14 +63,14 @@ test('a refetched body re-opens the question (the stamp is bound to the text jud
   assert.equal(runCheck(next).severity, 'error');
 });
 
-test('a split keeps the review live, stops the check asking, and re-votes after the recheck date', () => {
+test('a split keeps the review live, stops the check asking, and is final for that text', () => {
   const d = base();
   const plan = S.planRow(d, { tally: { outcome: 'split', counts: { review: 1, other_production: 1 }, answered: 2 }, now: NOW });
   assert.equal(plan.action, 'kept-live');
   const next = S.applyPlan(JSON.parse(JSON.stringify(d)), plan, NOW);
   assert.equal(next.wrongProduction, undefined);
   assert.equal(S.settledAsThisShow(next, NOW), true);
-  assert.equal(S.settledAsThisShow(next, NOW + (S.RECHECK_DAYS + 1) * 864e5), false);
+  assert.equal(next[S.STAMP].recheckAfter, undefined, 'the same models asked the same question again only bring the row back');
 });
 
 test('other_production flags only when every model that answered says so, and the flag takes it off the site', async () => {
@@ -132,6 +132,39 @@ test('collectRows: a voted review, a flagged review and an excluded duplicate ar
   const { rows, checkErrors } = collectRows({ dataDir: dir });
   assert.equal(checkErrors, 0);
   assert.deepEqual(rows.map((r) => r.file), [`${show.id}/a.json`]);
+});
+
+// Dec 30 2026 (Dracula, Financial Times): one article saved twice, one copy flagged as another production, the other live.
+// The all-shows sweep reported the flagged copy for days, and this job skipped flagged files and every show older than 21 days.
+test('a flagged copy of a live review on an old show: the live copy is voted once, and the real sweep check then accepts it', (t) => {
+  const { collectRows } = require('../../scripts/settle-unnamed-show-reviews.js');
+  const { isContaminationEvidence } = require('../../scripts/lib/opening-night-checks/fulltext-mention-triage.js');
+  const dir = makeTmpDir(t, 'unnamed-swept-');
+  const rt = path.join(dir, 'review-texts', show.id);
+  fs.mkdirSync(rt, { recursive: true });
+  fs.mkdirSync(path.join(dir, 'audit'));
+  const old = { ...show, openingDate: '2024-05-01' };
+  const live = { ...base(), publishDate: '2024-05-02', fullText: `One Day at the Garrick. ${base().fullText}` };
+  const flagged = { ...base(), criticName: 'Someone Else', fullText: base().fullText.replace('hat trick', 'treble'), wrongProduction: true, wrongProductionReason: 'one model' };
+  const write = (f, d) => fs.writeFileSync(path.join(rt, f), JSON.stringify(d));
+  write('live.json', live);
+  write('flagged.json', flagged);
+  write('other.json', { ...base(), url: URL + '-2' });
+  fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([old]));
+  const shipped = [URL, URL + '-2'].map((url) => ({ showId: show.id, url, outletId: 'thestage', criticName: 'Dave Fargnoli' }));
+  fs.writeFileSync(path.join(dir, 'reviews.json'), JSON.stringify({ reviews: shipped }));
+  const sweep = () => (check.run(old, { reviewTextsRoot: path.join(dir, 'review-texts'), reviewsDoc: { [show.id]: shipped } }).details || { violations: [] }).violations
+    .filter(isContaminationEvidence).map((v) => `${show.id}::${v.filename}`);
+
+  const keys = sweep();
+  assert.deepEqual(keys, [`${show.id}::flagged.json`], 'the real sweep reports the flagged copy');
+  assert.deepEqual(collectRows({ dataDir: dir }).rows, [], 'an old show with nothing reported is not voted');
+  fs.writeFileSync(path.join(dir, 'audit', 'fulltext-mentions-show-lifetime.json'), JSON.stringify({ actionableKeys: keys }));
+  assert.deepEqual(collectRows({ dataDir: dir }).rows.map((r) => [r.file, r.flaggedCopy]), [[`${show.id}/live.json`, true]], 'the vote is about the copy the site shows');
+
+  write('live.json', S.applyPlan({ ...live }, S.planRow(live, { tally: unanimous('review') }), Date.now()));
+  assert.deepEqual(sweep(), [], 'the vote answers the flag on the leftover copy');
+  assert.deepEqual(collectRows({ dataDir: dir }).rows, [], 'and it is not asked again');
 });
 
 test('held-out queue never re-asks a flag this settler placed', () => {

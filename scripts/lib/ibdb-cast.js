@@ -351,6 +351,18 @@ Title 2: "${ibdbTitle}"`;
 }
 
 /**
+ * A page already stored for this show that opened on the same night, and whose title is part of ours (or ours of it), is
+ * this production. Dec 30 2026: IBDB's "MJ" and "860" were refused for "MJ The Musical" and "Billy Crystal 860", and both
+ * casts were wiped. Two shows can open on one night, so the date alone is not enough.
+ */
+function isStoredPageOfSameNight(options, productionOpening, title, pageTitle) {
+  if (!options.ibdbUrl || !options.openingDate || productionOpening !== options.openingDate) return false;
+  const words = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]+/g) || [];
+  const [short, long] = [words(title), words(pageTitle)].sort((a, b) => a.length - b.length);
+  return short.length > 0 && short.every((w) => long.includes(w));
+}
+
+/**
  * Look up cast for a single show from IBDB.
  * Uses searchIBDB + findBestProduction from ibdb-dates.js for URL discovery,
  * then extracts cast from the page.
@@ -445,7 +457,7 @@ async function lookupIBDBCast(title, options = {}) {
       return { ...notFound, ibdbUrl: null, titleMismatch: true, productionMismatch: true };
     }
 
-    // Title validation: skip when using a pre-known stored URL (already verified by prior lookup)
+    // Title validation
     const usingStoredUrl = !!options.ibdbUrl;
     if (!castData.pageTitle) {
       if (!usingStoredUrl) {
@@ -455,7 +467,7 @@ async function lookupIBDBCast(title, options = {}) {
       }
       console.log(`  ℹ️  Could not extract page title — skipping title check (pre-known URL)`);
     }
-    if (castData.pageTitle) {
+    if (castData.pageTitle && !isStoredPageOfSameNight(options, castData.productionOpening, title, castData.pageTitle)) {
       const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9\s]/g, '').trim();
       const ourTitle = normalize(title);
@@ -519,6 +531,7 @@ function sleep(ms) {
 }
 
 module.exports = {
+  isStoredPageOfSameNight,
   fetchIBDBPageHTML,
   extractPersonId,
   parseCastSection,

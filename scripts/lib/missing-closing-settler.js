@@ -93,6 +93,9 @@ function overdue(shows, today, graceDays = 4) {
   return (shows || []).filter((s) => {
     if (!isCandidate(s, today)) return false;
     const at = String((s.closingDateCheck || {}).at || '').slice(0, 10);
+    // A date another job cleared since the last read makes a new candidate that day: it is not late until this job has had its turn.
+    const changed = String(s.closingDateUpdatedAt || '').slice(0, 10);
+    if (isDay(changed) && (!isDay(at) || changed > at) && diffDays(today, changed) <= graceDays) return false;
     return isDay(at) ? diffDays(today, at) > recheckDays(s, today) + graceDays : diffDays(today, s.openingDate) > FIRST_LOOK_DAYS + graceDays && diffDays(today, String(s.discoveredAt || s.openingDate).slice(0, 10)) > graceDays;
   });
 }

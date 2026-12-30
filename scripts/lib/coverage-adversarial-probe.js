@@ -183,6 +183,21 @@ function lookupRecord(onDiskByUrl, url) {
 }
 
 /**
+ * A page on the site that puts the show on (its official or ticket link's host) sells it, it does not review it.
+ * Dec 28 2026: Melbourne Theatre Company's own ticket page for A Room with a View was reported as a missed review for
+ * days, because the search result carries no sign that the host is the producer. A registered outlet's host never
+ * counts (a paper can sell tickets).
+ */
+function isShowsOwnSite(url, show) {
+  const hostOf = (v) => { try { return new URL(String(v && v.url ? v.url : v)).hostname.replace(/^www\./, '').toLowerCase(); } catch { return null; } };
+  const host = hostOf(url);
+  if (!host || !show) return false;
+  const own = [show.officialUrl, ...(Array.isArray(show.ticketLinks) ? show.ticketLinks : [])].map(hostOf);
+  if (!own.includes(host)) return false;
+  return !require('./review-normalization').resolveOutletFromUrl(url);
+}
+
+/**
  * Classify one SERP-discovered candidate URL against what the pipeline
  * already holds for the show.
  *
@@ -200,6 +215,7 @@ function lookupRecord(onDiskByUrl, url) {
 function classifyCandidate(url, show, onDiskByUrl, guards) {
   const rec = lookupRecord(onDiskByUrl, url);
   if (!rec) {
+    if (isShowsOwnSite(url, show)) return { url, state: 'excluded', reason: 'shows-own-site' };
     const nonReviewReason = classifyNonReviewUrl(url);
     if (nonReviewReason) return { url, state: 'excluded', reason: nonReviewReason };
     return { url, state: 'gap', reason: null };
@@ -605,6 +621,7 @@ module.exports = {
   MIN_RUN_GAP_DAYS,
   REQUIRED_CLEAN_RUNS,
   classifyCandidate,
+  isShowsOwnSite,
   demoteDeadGaps,
   demoteOldProductionGaps,
   publishDateOfUrl,

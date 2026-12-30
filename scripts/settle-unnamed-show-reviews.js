@@ -9,7 +9,9 @@
  *   node scripts/settle-unnamed-show-reviews.js [--apply] [--show=ID] [--limit=30] [--max-usd=1] [--recent-days=21]
  *
  * Scope: shows that opened in the last --recent-days days or have not opened yet (the checklist's window and a
- * margin). Dry run by default (votes are still cast; nothing is written). Prints file names, actions and vote counts
+ * margin), plus every review the daily all-shows sweep has evidence against (audit-fulltext-mentions-show-lifetime.js
+ * actionableKeys). Those are flagged copies of a review the site shows through another copy; the vote reads the live copy.
+ * The digest reported them and nothing could settle them, because this job only looked at new shows and skipped flagged files. Dry run by default (votes are still cast; nothing is written). Prints file names, actions and vote counts
  * only, never review text (public CI logs). Exit 1 only when a write was refused or reverted.
  */
 require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
@@ -32,8 +34,16 @@ function inScope(show, { recentDays, now = Date.now() }) {
   return open >= now - recentDays * 864e5;
 }
 
+/** `<show>::<file>` of reviews on older shows that the last all-shows sweep has evidence against. */
+function sweepKeys(dataDir) {
+  try {
+    const k = JSON.parse(fs.readFileSync(path.join(dataDir, 'audit', 'fulltext-mentions-show-lifetime.json'), 'utf8')).actionableKeys;
+    return new Set(Array.isArray(k) ? k : []);
+  } catch { return new Set(); }
+}
+
 /**
- * The settler's rows: the check's violations (shipped, never names the show) on in-scope shows, minus rows already
+ * The settler's rows: the check's violations (shipped, never names the show) on in-scope shows and the sweep's evidence rows, minus rows already
  * settled or failing MAX_FAILURES times running.
  */
 function collectRows({ only = null, recentDays = 21, now = Date.now(), dataDir = path.join(ROOT, 'data') } = {}) {
@@ -46,33 +56,46 @@ function collectRows({ only = null, recentDays = 21, now = Date.now(), dataDir =
   const reviewsDoc = {};
   for (const r of (Array.isArray(reviewsRaw) ? reviewsRaw : reviewsRaw.reviews || [])) (reviewsDoc[r.showId] = reviewsDoc[r.showId] || []).push(r);
   const reviewTextsRoot = path.join(dataDir, 'review-texts');
+  const swept = sweepKeys(dataDir);
+  const sweptShows = new Set([...swept].map((k) => k.split('::')[0]));
   const rows = [];
   const stuck = [];
   let scannedShows = 0;
   let checkErrors = 0;
   for (const show of shows) {
-    if (!show || !show.id || (only ? show.id !== only : !inScope(show, { recentDays, now }))) continue;
+    if (!show || !show.id || (only && show.id !== only)) continue;
+    const wholeShow = !!only || inScope(show, { recentDays, now });
+    if (!wholeShow && !sweptShows.has(show.id)) continue;
     scannedShows++;
     let res;
     try { res = check.run(show, { reviewsDoc, reviewTextsRoot }); } catch (err) { checkErrors++; console.error(`[settle-unnamed] check failed on ${show.id}: ${err && err.message}`); continue; }
+    const isLive = (d, p) => { try { return explainExclusion(d, show, p) === null; } catch { return false; } };
+    let saved = null;
     for (const v of (res && res.details && res.details.violations) || []) {
-      const file = `${show.id}/${v.filename}`;
-      let d;
-      try { d = JSON.parse(fs.readFileSync(path.join(reviewTextsRoot, file), 'utf8')); } catch { continue; }
-      if (d._locked === true || !String(d.fullText || '').trim()) continue;
-      // Already ruled on (a flag waiting for the next rebuild to leave reviews.json, or any live verdict): never re-vote.
-      if (d.wrongProduction === true || d.wrongShow === true || S.liveSettlement(d, now)) continue;
-      // Only reviews the rebuild includes: a duplicate sharing the shipped URL, or a file excluded for another reason,
-      // is not what the site shows and must not collect a flag.
-      let live = false;
-      try { live = explainExclusion(d, show, path.join(reviewTextsRoot, file)) === null; } catch { live = false; }
-      if (!live) continue;
-      // A lane review is the opening-night lane's to rule on (trust-model.js): never voted or flagged here.
-      let laneHolds = false;
-      try { laneHolds = laneBypasses(d, 'wrongProduction', show); } catch { laneHolds = true; }
-      if (laneHolds) continue;
-      if (S.failureCount(d) >= S.MAX_FAILURES) { stuck.push({ file, failures: S.failureCount(d) }); continue; }
-      rows.push({ show: show.id, file, failures: S.failureCount(d) });
+      if (!wholeShow && !swept.has(`${show.id}::${v.filename}`)) continue;
+      const read = (filename) => {
+        const filePath = path.join(reviewTextsRoot, show.id, filename);
+        try { return { filename, filePath, data: JSON.parse(fs.readFileSync(filePath, 'utf8')) }; } catch { return null; }
+      };
+      const reported = read(v.filename);
+      if (!reported) continue;
+      // A flagged copy is never re-voted (its flag may only be waiting for the next rebuild). If the site shows another
+      // copy of the same article, the vote is about that one.
+      const flaggedCopy = reported.data.wrongProduction === true || reported.data.wrongShow === true;
+      if (flaggedCopy && !saved) saved = fs.readdirSync(path.join(reviewTextsRoot, show.id)).filter((f) => f.endsWith('.json')).map(read).filter(Boolean);
+      for (const { filename, filePath, data: d } of flaggedCopy ? S.liveCopiesOf(reported, saved, isLive) : [reported]) {
+        const file = `${show.id}/${filename}`;
+        if (d._locked === true || !String(d.fullText || '').trim() || S.liveSettlement(d) || rows.some((r) => r.file === file)) continue;
+        // Only reviews the rebuild includes: a duplicate sharing the shipped URL, or a file excluded for another reason,
+        // is not what the site shows and must not collect a flag.
+        if (!isLive(d, filePath)) continue;
+        // A lane review is the opening-night lane's to rule on (trust-model.js): never voted or flagged here.
+        let laneHolds = false;
+        try { laneHolds = laneBypasses(d, 'wrongProduction', show); } catch { laneHolds = true; }
+        if (laneHolds) continue;
+        if (S.failureCount(d) >= S.MAX_FAILURES) { stuck.push({ file, failures: S.failureCount(d) }); continue; }
+        rows.push({ show: show.id, file, failures: S.failureCount(d), ...(flaggedCopy ? { flaggedCopy: true } : {}) });
+      }
     }
   }
   rows.sort((a, b) => (a.failures - b.failures) || a.file.localeCompare(b.file));
@@ -111,7 +134,7 @@ async function main() {
     const show = showsById[row.show];
     const r = await S.settleRecord(d, {
       show, filePath, explain: explainExclusion, voterCount: voters.length,
-      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows)),
+      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), { flaggedCopy: row.flaggedCopy }),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });
     let action = r.action;

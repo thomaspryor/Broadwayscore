@@ -15,7 +15,14 @@ const { ibdbUrlRejectReason } = require('./ibdb-year-guard');
 // turn one bad scrape into a permanently-empty show. Hamilton lost its entire
 // cast this way on 2026-06-24 (a transient miss was tombstoned, then skipped on
 // every subsequent run until a forced re-scrape).
-function shouldTombstone(result) {
+// Nor may an empty answer replace a cast we already show: a source does not un-list an opening-night cast, so the lookup
+// is what went wrong (Dec 30 2026: the weekly refresh emptied MJ's 21 names over a title spelling). A cast that
+// belongs to another run leaves through shouldPurgeWrongProduction, never here.
+function hasCast(castFile) {
+  return !!castFile && [castFile.openingNightCast, castFile.currentCast].some((c) => Array.isArray(c) && c.length > 0);
+}
+function shouldTombstone(result, existingCast = null) {
+  if (hasCast(existingCast)) return false;
   return !(result && (result.fetchFailed || result.productionMismatch));
 }
 
@@ -40,10 +47,9 @@ function shouldPurgeWrongProduction(result, show, hasCastFile, purgedSoFar = 0, 
 
 // Mass-wipe circuit breaker for --force backfill runs. A scraper regression
 // that makes every fetch look like a genuine empty (the exact Cloudflare
-// class above) would otherwise sail through shouldTombstone() one show at a
-// time with no aggregate check. Trips when the wiped share of previously-
-// populated cast files this run crosses `threshold` — the caller restores
-// its backed-up files and aborts (task #712, wiped 29-30 shows twice: Jul 29
+// class above) would otherwise go unnoticed one show at a time. Trips when the
+// share of stored casts that came back empty this run crosses `threshold`; the
+// caller stops and goes red (stored casts are never overwritten, see above) (task #712, wiped 29-30 shows twice: Jul 29
 // and again Aug 5 when the fix hadn't landed yet).
 function shouldAbortMassWipe(populatedBefore, wipedCount, threshold = 0.3) {
   if (!populatedBefore || populatedBefore <= 0) return false;
@@ -212,6 +218,7 @@ function classifyCastCoverage(show, castFile, now = Date.now()) {
 }
 
 module.exports = {
+  hasCast,
   parseIbdbOpeningDate, castFileNeedsReread,
   ibdbPageAppearedSinceTombstone, classifyCastCoverage, CAST_NOT_APPLICABLE_SHOW_IDS, shouldRetryTombstone, TOMBSTONE_RETRY_MS, TOMBSTONE_RETRY_WINDOW_DAYS,
   shouldTombstone, shouldAbortMassWipe, shouldPurgeWrongProduction, MAX_WRONG_PRODUCTION_PURGES, parseIbdbProductionYear, parseIbdbOpeningYear, isProductionYearMismatch,

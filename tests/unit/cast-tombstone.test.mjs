@@ -3,6 +3,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
@@ -31,6 +32,40 @@ describe('cast-tombstone shouldTombstone', () => {
   it('handles a null/undefined result defensively (tombstone)', () => {
     assert.equal(shouldTombstone(null), true);
     assert.equal(shouldTombstone(undefined), true);
+  });
+});
+
+// Dec 30 2026: the weekly refresh replaced MJ's 21 names and Billy Crystal's with an empty file.
+describe('a stored cast is never replaced by an empty answer', () => {
+  const stored = { openingNightCast: [{ name: 'Myles Frost', role: 'MJ' }] };
+  it('keeps the stored names when the lookup refused the title or found nothing', () => {
+    assert.equal(shouldTombstone({ found: false, openingNightCast: [], titleMismatch: true }, stored), false);
+    assert.equal(shouldTombstone({ found: false, openingNightCast: [], fetchFailed: false }, stored), false);
+  });
+  it('keeps a tour or long-run cast that has only current names', () => {
+    assert.equal(shouldTombstone({ found: false, openingNightCast: [] }, { openingNightCast: [], currentCast: [{ name: 'A' }] }), false);
+  });
+  it('still marks a show that never had a cast', () => {
+    assert.equal(shouldTombstone({ found: false, openingNightCast: [] }, { openingNightCast: [] }), true);
+    assert.equal(shouldTombstone({ found: false, openingNightCast: [] }, null), true);
+  });
+  it('both writers pass the stored cast to the decision', () => {
+    for (const f of ['backfill-cast.js', 'backfill-cast-web.js']) {
+      const calls = readFileSync(new URL(`../../scripts/${f}`, import.meta.url), 'utf8').match(/shouldTombstone\(result[^)]*\)/g) || [];
+      assert.ok(calls.length > 0, f);
+      for (const c of calls) assert.match(c, /shouldTombstone\(result, \w+\)/, `${f}: ${c} would overwrite a stored cast`);
+    }
+  });
+  it('a stored page that opened the same night is this production, whatever its title', () => {
+    const { isStoredPageOfSameNight } = require('../../scripts/lib/ibdb-cast.js');
+    const mj = { ibdbUrl: 'https://www.ibdb.com/broadway-production/mj-524797', openingDate: '2022-02-01' };
+    const T = 'MJ The Musical';
+    assert.equal(isStoredPageOfSameNight(mj, '2022-02-01', T, 'MJ'), true);
+    assert.equal(isStoredPageOfSameNight(mj, '2022-02-01', 'Billy Crystal 860', '860'), true);
+    assert.equal(isStoredPageOfSameNight(mj, '2022-02-01', T, 'Plaza Suite'), false, 'two shows can open on one night');
+    assert.equal(isStoredPageOfSameNight(mj, '1998-02-01', T, 'MJ'), false, 'another run is still title-checked');
+    assert.equal(isStoredPageOfSameNight({ openingDate: '2022-02-01' }, '2022-02-01', T, 'MJ'), false, 'a searched page is still title-checked');
+    assert.equal(isStoredPageOfSameNight({ ibdbUrl: mj.ibdbUrl }, null, T, 'MJ'), false);
   });
 });
 

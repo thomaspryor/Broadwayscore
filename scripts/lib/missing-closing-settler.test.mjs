@@ -35,6 +35,19 @@ describe('runEnds', () => {
   });
 });
 
+describe('overdue', () => {
+  // Dec 30 2026: another job cleared a date at 14:11 and the 16:25 health check called the daily reader late.
+  it('a show whose date was cleared today is not late until the daily job has had its turn', () => {
+    const cleared = row({ status: 'closed', closingDateUpdatedAt: '2026-12-29' });
+    assert.deepEqual(S.overdue([cleared], TODAY), []);
+    assert.equal(S.overdue([{ ...cleared, closingDateUpdatedAt: '2026-12-20' }], TODAY).length, 1, 'nine days later it is');
+    const readBefore = { ...cleared, closingDateCheck: { at: '2026-10-20T01:00:00Z' } };
+    assert.deepEqual(S.overdue([readBefore], TODAY), [], 'read long ago, cleared today');
+    assert.equal(S.overdue([{ ...readBefore, closingDateUpdatedAt: '2026-10-01' }], TODAY).length, 1, 'changed before the last read: late');
+    assert.equal(S.overdue([row()], TODAY).length, 1, 'a show nobody read since October is');
+  });
+});
+
 describe('which shows', () => {
   it('takes undated rows of the three groups, playing or closed on a guess', () => {
     assert.equal(S.isCandidate(row(), TODAY), true);

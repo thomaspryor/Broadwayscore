@@ -20,6 +20,17 @@ function seasonsWithData(rawShows, commercial) {
   return [...seasons].sort();
 }
 
+/**
+ * The seasons to draw ahead of time. A season card holds no figures, only the season's name, so it can exist before the
+ * season's first show does. Dec 2026: the first 2027-28 show got commercial data and the page had no card, because
+ * nothing drew one until someone ran the script by hand.
+ */
+const DRAW_AHEAD = 10;
+function upcomingSeasons(today = new Date().toISOString().slice(0, 10), count = DRAW_AHEAD) {
+  const first = Number(getSeasonForDate(today).slice(0, 4));
+  return Array.from({ length: count }, (_, i) => `${first + i}-${first + i + 1}`);
+}
+
 const TOPIC_CARDS = [
   { slug: 'musicals-since-reopening', title: 'Broadway Musicals Since the Reopening', sub: 'Which recouped, which finished in the red, and which are still running.' },
   { slug: 'reviews-and-money', title: 'What Predicts the Money?', sub: 'Critic scores, audience scores and Tony results against recoupment.' },
@@ -57,4 +68,4 @@ function seasonCard(season) {
   };
 }
 
-module.exports = { TOPIC_CARDS, HOME_CARD, SEASON_FALLBACK_CARD, seasonCard, seasonLabel, seasonsWithData };
+module.exports = { TOPIC_CARDS, HOME_CARD, SEASON_FALLBACK_CARD, seasonCard, seasonLabel, seasonsWithData, upcomingSeasons };

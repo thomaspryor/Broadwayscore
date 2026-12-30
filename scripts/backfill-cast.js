@@ -26,7 +26,7 @@ const path = require('path');
 require('./lib/load-env').loadEnv();
 
 const { lookupIBDBCast, RATE_LIMIT_MS } = require('./lib/ibdb-cast');
-const { castFileNeedsReread, shouldRetryTombstone, shouldTombstone, shouldAbortMassWipe, shouldPurgeWrongProduction, expectedOpeningYear } = require('./lib/cast-tombstone');
+const { castFileNeedsReread, shouldRetryTombstone, hasCast, shouldTombstone, shouldAbortMassWipe, shouldPurgeWrongProduction, expectedOpeningYear } = require('./lib/cast-tombstone');
 const { isBroadwayCategory } = require('./lib/venue-classification');
 const { cleanup } = require('./lib/scraper');
 const showsWriteGuard = require('./lib/shows-write-guard');
@@ -50,14 +50,17 @@ const force = args.includes('--force');
 const dryRun = args.includes('--dry-run');
 const openOnly = args.includes('--open-only');
 
+// `--name=value` or `--name value`. Reading the next word first took "--force" as the show in `--show-filter=ID --force`.
+const valueOf = (arg) => (arg.includes('=') ? arg.slice(arg.indexOf('=') + 1) : args[args.indexOf(arg) + 1]);
+
 const shardArg = args.find(a => a.startsWith('--shard'));
-const shardIdx = shardArg ? parseInt(args[args.indexOf(shardArg) + 1] || shardArg.split('=')[1]) : null;
+const shardIdx = shardArg ? parseInt(valueOf(shardArg)) : null;
 
 const totalShardsArg = args.find(a => a.startsWith('--total-shards'));
-const totalShards = totalShardsArg ? parseInt(args[args.indexOf(totalShardsArg) + 1] || totalShardsArg.split('=')[1]) : null;
+const totalShards = totalShardsArg ? parseInt(valueOf(totalShardsArg)) : null;
 
 const showFilterArg = args.find(a => a.startsWith('--show-filter'));
-const showFilter = showFilterArg ? (args[args.indexOf(showFilterArg) + 1] || showFilterArg.split('=')[1]) : null;
+const showFilter = showFilterArg ? valueOf(showFilterArg) : null;
 
 function loadShows() {
   const data = showsWriteGuard.loadShows();
@@ -80,6 +83,9 @@ function sleep(ms) {
 async function main() {
   // --help/-h checked before any real work (cousin of #260/#263/#264/#266 — see scripts/lib/cli-help.js).
   if (hasHelpFlag(process.argv.slice(2))) { console.log(USAGE); return; }
+  // A mistyped filter (--show=ID) used to be ignored, and the run re-read all 2,080 shows.
+  const unknown = args.find((a) => a.startsWith('--') && !/^--(force|dry-run|open-only|shard|total-shards|show-filter)(=|$)/.test(a));
+  if (unknown) { console.error(`Unknown option ${unknown}. One show: --show-filter=<id>`); process.exitCode = 2; return; }
   console.log('='.repeat(60));
   console.log('IBDB CAST BACKFILL');
   console.log('='.repeat(60));
@@ -184,11 +190,11 @@ async function main() {
     for (const s of shows) {
       try {
         const existing = JSON.parse(fs.readFileSync(path.join(CAST_DIR, `${s.id}.json`), 'utf8'));
-        if (Array.isArray(existing.openingNightCast) && existing.openingNightCast.length > 0) populatedBefore++;
+        if (hasCast(existing)) populatedBefore++;
       } catch { /* no existing file or unreadable — not "populated" */ }
     }
   }
-  const wipedBackups = [];
+  let cameBackEmpty = 0;
   const purgedWrongProduction = []; // { id, ibdbUrl } cast files removed because they belong to another production
 
   // Process shows
@@ -248,29 +254,24 @@ async function main() {
         // This is exactly how Hamilton lost its cast on 2026-06-24. Leave the
         // file untouched (existing good data survives; a never-scraped show
         // stays "missing" and is retried next run). Decision in shared lib.
-        if (!shouldTombstone(result)) {
-          console.log(`  ⏳ Transient scrape failure — NOT tombstoning; will retry next run`);
+        const hadCast = hasCast(badFile);
+        if (!shouldTombstone(result, badFile)) {
+          console.log(hadCast && !result.fetchFailed
+            ? `::warning::${show.id}: IBDB lookup came back empty (${result.titleMismatch ? 'title refused' : 'no cast found'}); keeping the cast already stored`
+            : `  ⏳ Transient scrape failure — NOT tombstoning; will retry next run`);
           failed++;
+          // Nothing is overwritten any more, but a run where most stored casts come back empty means the
+          // reader broke: stop spending and go red (task #712).
+          if (force && hadCast && !result.fetchFailed && shouldAbortMassWipe(populatedBefore, ++cameBackEmpty)) {
+            console.error(`\n🛑 ${cameBackEmpty}/${populatedBefore} shows with a stored cast came back empty this run. Nothing was overwritten; stopping.`);
+            try { await cleanup(); } catch { /* best-effort */ }
+            process.exit(1);
+          }
           continue;
         }
 
         console.log(`  ⚠️  No cast data found`);
         empty++;
-
-        // Back up the existing file before overwriting IF it was populated —
-        // the mass-wipe circuit breaker below needs to be able to restore it.
-        const existingPath = path.join(CAST_DIR, `${show.id}.json`);
-        let wasPopulated = false;
-        if (force && fs.existsSync(existingPath)) {
-          try {
-            const existingRaw = fs.readFileSync(existingPath, 'utf8');
-            const existingParsed = JSON.parse(existingRaw);
-            if (Array.isArray(existingParsed.openingNightCast) && existingParsed.openingNightCast.length > 0) {
-              wasPopulated = true;
-              wipedBackups.push({ path: existingPath, content: existingRaw });
-            }
-          } catch { /* unreadable existing file — nothing to back up */ }
-        }
 
         // Genuine empty (page loaded fine, production has no IBDB cast): write an
         // empty tombstone so we don't re-scrape a production that truly has none.
@@ -284,14 +285,6 @@ async function main() {
           openingNightCast: [],
           currentCast: null
         });
-
-        if (wasPopulated && shouldAbortMassWipe(populatedBefore, wipedBackups.length)) {
-          console.error(`\n🛑 MASS-WIPE CIRCUIT BREAKER: ${wipedBackups.length}/${populatedBefore} previously-populated cast files came back empty this run.`);
-          console.error(`   Restoring all ${wipedBackups.length} and aborting before more damage.`);
-          for (const b of wipedBackups) fs.writeFileSync(b.path, b.content);
-          try { await cleanup(); } catch { /* best-effort */ }
-          process.exit(1);
-        }
         continue;
       }
 

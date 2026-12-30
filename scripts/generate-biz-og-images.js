@@ -3,8 +3,8 @@
  * Render the Profitability Scorecard link-preview PNGs (BRO-6149):
  * public/og/biz.html (template) -> public/og/biz/<slug>.png at 1200x630.
  * Cards come from scripts/lib/biz-og-cards.js; one per season is derived from
- * the commercial data, so rerun this after a new season appears (the page
- * falls back to the generic season card until then, never a 404).
+ * the commercial data plus the next ten seasons, so a new season has its card
+ * before its first show (the page falls back to the generic card, never a 404).
  *
  * Usage: node scripts/generate-biz-og-images.js [--only=slug]
  */
@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { exitOnHelp } = require('./lib/cli-help');
-const { TOPIC_CARDS, HOME_CARD, SEASON_FALLBACK_CARD, seasonCard, seasonsWithData } = require('./lib/biz-og-cards');
+const { TOPIC_CARDS, HOME_CARD, SEASON_FALLBACK_CARD, seasonCard, seasonsWithData, upcomingSeasons } = require('./lib/biz-og-cards');
 const { launchExtras } = require('./lib/playwright-exe'); // BRO-7448: cloud chromium build differs from the pinned one
 
 exitOnHelp(module);
@@ -25,7 +25,7 @@ async function main() {
   const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
   const commercial = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'commercial.json'), 'utf8'));
   const shows = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
-  const seasons = seasonsWithData(shows, commercial);
+  const seasons = [...new Set([...seasonsWithData(shows, commercial), ...upcomingSeasons()])].sort();
   const cards = [HOME_CARD, SEASON_FALLBACK_CARD, ...TOPIC_CARDS, ...seasons.map(seasonCard)].filter((c) => !only || c.slug === only);
   fs.mkdirSync(OUT, { recursive: true });
   let playwright;
