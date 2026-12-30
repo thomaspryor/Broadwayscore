@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10292-more",
   "planId": "1084df68-ee5b-4fbf-a4a9-32c5e9b9d60a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T03:23:00.020Z",
   "submitter": {
     "name": null,
@@ -104,5 +104,64 @@
         "description": "the-lehman-trilogy-west-end-2018/sunday-times--christopher-hart.json: wrongProduction"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T03:45:52.551Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "clarence-darrow-west-end-2015/timeout-london--andrzej-lukowski.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "clarence-darrow-west-end-2015/timeout-london--andrzej-lukowski.json wrongProduction: null -> false",
+      "reviewUrl": "no-address:clarence-darrow-west-end-2015|timeout-london|andrzejlukowski"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cool-hand-luke-west-end-2011/sunday-telegraph--tim-walker.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cool-hand-luke-west-end-2011/sunday-telegraph--tim-walker.json wrongProduction: null -> false",
+      "reviewUrl": "no-address:cool-hand-luke-west-end-2011|sunday-telegraph|timwalker"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dead-funny-west-end-2016/tribune--aleks-sierz.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dead-funny-west-end-2016/tribune--aleks-sierz.json wrongProduction: null -> false",
+      "reviewUrl": "no-address:dead-funny-west-end-2016|tribune|alekssierz"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-west-end-2018/nytimes--matt-wolf.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-west-end-2018/nytimes--matt-wolf.json wrongProduction: null -> false",
+      "reviewUrl": "no-address:hadestown-west-end-2018|nytimes|mattwolf"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lehman-trilogy-west-end-2018/sunday-times--christopher-hart.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lehman-trilogy-west-end-2018/sunday-times--christopher-hart.json wrongProduction: null -> false",
+      "reviewUrl": "https://www.thetimes.com/culture/article/the-lehman-trilogy-review-sam-mendes-simon-russell-beale-jps3j38kb"
+    }
+  ],
+  "executedIn": "ci"
 }
