@@ -83,6 +83,19 @@ function parseReviewPost(rawTitle) {
   return beforeVenue !== show ? { showTitle: show, fullTitle: beforeVenue } : { showTitle: show };
 }
 
+// An online, cinema or home showing is not the stage run, whatever theatre the post adds.
+const NOT_IN_PERSON = /\b(?:online|stream(?:ed|ing)?|digital|releasing|screening|cinema|encore|live in hd|nt live|theatre live|dvd|bbc|tv|zoom|at home)\b/i;
+
+/**
+ * The older title style, used until late 2023: "Dreamgirls (Savoy)" or "Review: Lava (Bush Theatre)". Nothing in it
+ * says "stage review", so the caller must also match the theatre and the dates (`strict`). Null for anything else.
+ */
+function parsePlainPost(rawTitle) {
+  const m = cleanTitleText(rawTitle).match(/^(?:review:\s*)?(.+)\s\(([^()]+)\)$/i);
+  if (!m || NOT_IN_PERSON.test(m[2]) || /^[a-z@ ]*\b(?:reviews?|previews?|interview|project|festival|focus)\s*:/i.test(m[1])) return null;
+  return { showTitle: m[1].trim(), strict: true };
+}
+
 /** The theatre a post title names: "... at Richmond Theatre", or a closing "(Richmond Theatre)"; '' when neither. */
 function postVenue(rawTitle) {
   const title = cleanTitleText(rawTitle);
@@ -126,6 +139,7 @@ function titleMatch(showTitle, candidateTitle) {
 }
 
 const DAY = 86400000;
+const NATIONAL_STAGES = /^(?:olivier|lyttelton|dorfman|cottesloe)\b/i;
 const VENUE_FILLER = new Set(['theatre', 'theater', 'theatres', 'london', 'tour', 'ireland']);
 
 /** True when the post date falls inside the show's run (two weeks before opening to a month after closing). */
@@ -155,6 +169,7 @@ function venueFit(named, venue) {
   const a = words(named);
   if (!a.length) return null; // "(London)" names no house
   const fit = (v) => {
+    if (NATIONAL_STAGES.test(v) && a.includes('national')) return 1; // our rows name the stage, posts the building
     const b = words(v);
     if (!b.length) return 0;
     const [short, long] = a.length <= b.length ? [a, b] : [b, a];
@@ -175,8 +190,8 @@ function venueFit(named, venue) {
  *
  * @param {string} showTitle  parsed show title from parseReviewPost
  * @param {Array<{id,title,category,venue,openingDate,closingDate}>} shows
- * @param {{date?: string, venue?: string, fullTitle?: string}} [opts] post date, the theatre its title names (postVenue), and
- *   parseReviewPost's fullTitle
+ * @param {{date?: string, venue?: string, fullTitle?: string, strict?: boolean}} [opts] post date, the theatre its title names (postVenue), and
+ *   parseReviewPost's fullTitle; strict (parsePlainPost) also requires the named theatre and the dates to fit
  * @returns {{ showId, confidence } | null}
  */
 function matchPostToShow(showTitle, shows, opts = {}) {
@@ -192,6 +207,8 @@ function matchPostToShow(showTitle, shows, opts = {}) {
     const named = opts.venue && !normalizeTitle(s.title).includes(normalizeTitle(opts.venue));
     const fit = named && s.venue ? venueFit(opts.venue, s.venue) : null;
     // A tour plays many theatres, so its dates are enough; a run at one regional house needs that house in the post.
+    if (opts.strict && !(covers && fit)) continue;
+    if (london && fit === 0 && !covers) continue; // neither the dates nor the theatre agree
     if (!london && !(covers && (isUkTourVenue(s.venue) || fit))) continue;
     const full = opts.fullTitle ? titleMatch(opts.fullTitle, s.title || '') : null;
     const r = full && full.matched ? full : titleMatch(showTitle, s.title || '');
@@ -233,4 +250,4 @@ function loureviewsUrlsOnDisk(reviewTextsDir) {
   return urls;
 }
 
-module.exports = { parseReviewPost, postVenue, matchPostToShow, titleMatch, normalizeTitle, decodeEntities: cleanTitleText, loureviewsUrlsOnDisk };
+module.exports = { parseReviewPost, parsePlainPost, postVenue, matchPostToShow, titleMatch, normalizeTitle, decodeEntities: cleanTitleText, loureviewsUrlsOnDisk };

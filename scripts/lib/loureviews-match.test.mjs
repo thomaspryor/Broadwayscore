@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { parseReviewPost, postVenue, matchPostToShow } = require('./loureviews-match.js');
+const { parseReviewPost, parsePlainPost, postVenue, matchPostToShow } = require('./loureviews-match.js');
 
 // Fixture: a slice of shows.json. Includes UK-market entries the poller should
 // match AND historical same-title Broadway entries it must NOT match (because
@@ -129,6 +129,8 @@ test('matchPostToShow: one regional house needs its theatre named; a run that cl
   assert.equal(pick("Play review: Krapp's Last Tape (York Theatre Royal)", '2025-05-02', krapp), 'krapp-york');
   assert.equal(pick("Play review: Krapp's Last Tape at Theatre Royal Drury Lane", '2025-05-02', krapp), null);
   assert.equal(pick('Theatre review: Assassins (SEDOS)', '2025-09-25', [{ id: 'assassins-west-end-2027', title: 'Assassins', category: 'west-end' }]), null);
+  const lear = [{ id: 'lear', title: 'King Lear', category: 'off-west-end', venue: 'Almeida Theatre', openingDate: '2024-02-15', closingDate: '2024-03-30' }];
+  assert.equal(pick('Theatre review: King Lear (Riverside Studios)', '2024-05-04', lear), null);
   const old = [{ id: 'caesar-2012', title: 'Julius Caesar', category: 'west-end', venue: 'Donmar Warehouse', openingDate: '2012-12-04', closingDate: '2013-02-09' }];
   assert.equal(pick('Play review: Julius Caesar at Southwark Playhouse', '2025-06-07', old), null);
 });
@@ -146,4 +148,17 @@ test('matchPostToShow: one shared word does not make two theatres the same', () 
     ['Play review: Pride and Prejudice* (*sort of)', [run('we', 'Pride and Prejudice* (*sort of)', 'west-end', 'Criterion Theatre'), run('tour', 'Pride and Prejudice* (*sort of)', 'regional', 'Theatre Royal, Bath (UK Tour)')], 'we'],
   ];
   for (const [title, shows, want] of cases) assert.equal(pick(title, '2026-06-01', shows), want, title);
+});
+test('the older "Title (Theatre)" posts match only when theatre and dates both fit', () => {
+  const we = (id, title, venue, openingDate, closingDate) => ({ id, title, category: 'west-end', venue, openingDate, closingDate });
+  const shows = [we('dreamgirls', 'Dreamgirls', 'Savoy Theatre', '2016-12-14', '2019-01-12'), we('jane-eyre', 'Jane Eyre', 'Lyttelton Theatre', '2015-09-17', '2016-01-10'), we('cruise', 'Cruise', 'Duchess Theatre', '2021-05-20', '2021-06-13')];
+  const plain = (title, date) => {
+    const p = parsePlainPost(title);
+    return (p && matchPostToShow(p.showTitle, shows, { date, venue: postVenue(title), strict: p.strict }) || {}).showId || null;
+  };
+  assert.equal(plain('Dreamgirls (Savoy)', '2019-01-09'), 'dreamgirls');
+  assert.equal(plain('Jane Eyre (National Theatre)', '2015-09-27'), 'jane-eyre');
+  assert.equal(plain('Dreamgirls (Savoy)', '2023-01-09'), null);
+  assert.equal(plain('Dreamgirls (Questors)', '2018-01-09'), null);
+  for (const t of ['Review: Cruise (stream.theatre, online)', 'Lockdown review: Talking Heads (BBC)', 'Vault Festival preview: Heroes (Vaults)', 'Interview: Holy Sh*t (Riverside Studios)', 'My favourite musicals']) assert.equal(parsePlainPost(t), null, t);
 });
