@@ -221,7 +221,36 @@ function originalIsGone({ data, original, sameOutlet, emitted, shadowed, unscore
   return !copyOf(data, shown());
 }
 
+/**
+ * The originals a copy must be processed after, so originalIsGone knows their fate. Kept to originals that may really
+ * drop out (unsigned, or no score yet) and that copy nothing themselves: moving any other copy changed which twin
+ * ships (a full rebuild swapped the Topdog/Underdog Variety byline and lost the scored Great Gatsby one).
+ * @param {object} data @param {string} showId @param {(file:string)=>object|null} load
+ * @returns {string[]}
+ */
+function originalsToWaitFor(data, showId, load) {
+  if (!isSigned(data)) return [];
+  return copyOriginals(data, showId).filter((name) => {
+    const original = load(name);
+    return !!original && copyOriginals(original, showId).length === 0
+      && (!isSigned(original) || original.assignedScore == null);
+  });
+}
+
+/**
+ * orderAfterDependencies, plus copies after the originals they wait for. A file that others depend on is never moved
+ * for its own original: that dragged Chris Jones's Bad Cinderella notice in the Daily News behind the unsigned Daily
+ * News copy it replaces, and both showed.
+ */
+function orderWithCopies(files, primariesOf, originalsOf) {
+  const awaited = new Set(files.flatMap((f) => primariesOf(f, files)));
+  return orderAfterDependencies(files, (f, list) => [
+    ...primariesOf(f, list),
+    ...(awaited.has(f) ? [] : originalsOf(f).filter((o) => o !== f)),
+  ]);
+}
+
 module.exports = {
-  copyOriginals, originalIsGone,
+  copyOriginals, originalIsGone, originalsToWaitFor, orderWithCopies,
   createClaimLedger, primaryFilesFor, unknownOutletShadowTargets, orderAfterDependencies, syndicationShieldDecision, shadowShieldDecision,
 };

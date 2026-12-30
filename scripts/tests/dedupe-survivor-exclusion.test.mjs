@@ -25,7 +25,7 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const {
   createClaimLedger, orderAfterDependencies, primaryFilesFor, unknownOutletShadowTargets,
-  syndicationShieldDecision, shadowShieldDecision, copyOriginals, originalIsGone,
+  syndicationShieldDecision, shadowShieldDecision, copyOriginals, originalIsGone, originalsToWaitFor, orderWithCopies,
 } = require('../lib/dedup-survivor.js');
 const { explainExclusion, hasIncludableSyndicationPrimary } = require('../lib/review-guards.js');
 
@@ -259,3 +259,29 @@ for (const [name, flag] of Object.entries(POINTERS)) {
     assert.equal(r.included, 1);
   });
 }
+
+test('originalsToWaitFor: a copy moves only for an original that may drop out and copies nothing itself', () => {
+  const files = {
+    'sunday-times--unknown.json': { criticName: 'Unknown', assignedScore: 80 },
+    'pages--mason.json': { criticName: 'Mason Pilevsky' }, // no score yet
+    'variety--aramide.json': { criticName: 'Aramide Tinubu', assignedScore: 94, duplicateOf: 'variety--peter.json' },
+    'variety--dan.json': { criticName: 'Dan Rubins', duplicateOf: 'variety--peter.json' }, // no score, but a copy itself
+    'chicagotribune--jones.json': { criticName: 'Chris Jones', assignedScore: 22 },
+  };
+  const wait = (original, criticName = 'Clive Davis') => originalsToWaitFor({ criticName, duplicateOf: original }, 'x', (f) => files[f] || null);
+  assert.deepEqual(wait('sunday-times--unknown.json'), ['sunday-times--unknown.json']);
+  assert.deepEqual(wait('pages--mason.json'), ['pages--mason.json']);
+  assert.deepEqual(wait('sunday-times--unknown.json', 'Unknown'), []);
+  assert.deepEqual(wait('variety--aramide.json'), []); // Topdog/Underdog 2022: moving it changed the byline shown
+  assert.deepEqual(wait('variety--dan.json'), []); // The Great Gatsby 2024: moving it lost the scored twin
+  assert.deepEqual(wait('chicagotribune--jones.json'), []);
+  assert.deepEqual(wait('missing.json'), []);
+});
+
+test('orderWithCopies: a file others wait for stays put, so a named critic still precedes the unsigned file', () => {
+  const files = ['chicagotribune--jones.json', 'nydailynews--jones.json', 'nydailynews--unknown.json', 'times--davis.json', 'zz--unknown.json'];
+  const primaries = (f) => (f === 'nydailynews--jones.json' ? ['chicagotribune--jones.json'] : []);
+  const originals = (f) => ({ 'chicagotribune--jones.json': ['nydailynews--unknown.json'], 'times--davis.json': ['zz--unknown.json'] }[f] || []);
+  assert.deepEqual(orderWithCopies(files, primaries, originals),
+    ['chicagotribune--jones.json', 'nydailynews--jones.json', 'nydailynews--unknown.json', 'zz--unknown.json', 'times--davis.json']);
+});

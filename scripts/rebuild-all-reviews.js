@@ -165,7 +165,7 @@ const { safeWriteReview, writeReviewOrThrow, invalidateWrongProductionAutoClear,
 const { KNOWN_SYNDICATION_PAIRS, getSyndicationPrimaries, getSyndicationPrimariesInDir, isBylinelessPortalOutlet, bylinelessPortalPrimaryFiles, hasLiveBylinelessPortalPrimary, hasLiveSyndicationPrimary, hasFullerSecondary, isSyndicatedDuplicateActive } = require('./lib/syndication-pairs');
 const { checkExcerptDuplicate } = require('./lib/excerpt-fingerprint-dedup');
 const { isTrByline, checkTheatreRecordDuplicate } = require('./lib/tr-review-identity');
-const { createClaimLedger, primaryFilesFor, unknownOutletShadowTargets, orderAfterDependencies, copyOriginals, originalIsGone, syndicationShieldDecision, shadowShieldDecision } = require('./lib/dedup-survivor');
+const { createClaimLedger, primaryFilesFor, unknownOutletShadowTargets, orderWithCopies, copyOriginals, originalIsGone, originalsToWaitFor, syndicationShieldDecision, shadowShieldDecision } = require('./lib/dedup-survivor');
 const { logExclusion: _sharedLogExclusion } = require('./lib/exclusion-logger');
 const { writeShowExclusionsFile, writeDailyExclusionTotals } = require('./lib/rebuild-exclusion-audit');
 const { isRebuildPaused, readRebuildPause, REBUILD_PAUSE_PATH } = require('./lib/rebuild-pause');
@@ -3383,14 +3383,11 @@ const processShowBody = (showId) => {
   // copy) is processed after it, so the decision below can use what was
   // really emitted instead of guessing from the file on disk.
   const dedupMetaByFile = new Map(bylineRecoveryRecords.map(r => [r.file, { criticName: r.criticName, outletKey: r.outletId }]));
-  // BRO-10319: a flagged copy follows the file it copies, so the copy gates below know whether that one shipped.
-  // A pair pointing at each other keeps its old order (cycle tiebreaks decide it).
-  const originalsByFile = new Map(allJsonFiles.map((f) => [f, copyOriginals(_loadDupCycleSibling(f) || {}, showId)]));
-  const files = orderAfterDependencies(allJsonFiles, (f, list) => [
-    ...originalsByFile.get(f).filter((o) => o !== f && originalsByFile.has(o) && !originalsByFile.get(o).includes(f)),
+  // BRO-10319: a copy whose original may drop out follows it, so the copy gates below know whether that one shipped.
+  const files = orderWithCopies(allJsonFiles, (f, list) => [
     ...primaryFilesFor(f, dedupMetaByFile.get(f), list, { show: showById[showId] }),
     ...unknownOutletShadowTargets(f, list),
-  ]);
+  ], (f) => originalsToWaitFor(_loadDupCycleSibling(f) || {}, showId, _loadDupCycleSibling));
 
   // Preserve any exclusions already buffered for this showId (e.g. a prior
   // skippedPreviewsShows/skippedUpcomingShows logExclusion call for the same
