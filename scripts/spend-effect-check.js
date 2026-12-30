@@ -12,9 +12,15 @@
 // "Paid" = the vendors named by --vendor (default: every vendor). SERP rows have host serp.<vendor>:
 // select them with --hosts=serp. Before = the same-length window ending at --since.
 // Flows (flowOf): press-night-broadway-we, press-night-off-market, other.
-// Exit: 0 printed, 1 bad args, 2 ledger missing/unreadable. Pure helpers are exported for the tests.
+// The live ledger is trimmed to its newest ~2-3 days (scripts/lib/spend-ledger-trim.js), so when it starts after
+// the before window, older committed snapshots of the same file are read from LOCAL git history (never the network).
+//
+// Exit: 0 measured (any verdict but pending, 'idle' included), 1 bad args, 2 ledger missing/unreadable,
+// 3 verdict 'pending': nothing was measured, so a recheck card's VERIFY must not pass on it (BRO-10001).
+// Pure helpers are exported for the tests.
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 
 const DEFAULT_PAID_EXCLUDE = []; // every vendor counts: scrapingdog is 94% of SERP rows, so excluding it hides SERP regressions
 const OFF_MARKET_RE = /-off-(?:broadway|west-end)-/;
@@ -44,17 +50,130 @@ function usdOf(row) {
 /** PURE. Host of a row (the ledger `host` field), lower-cased, `www.` stripped. */
 const hostOf = (row) => String(row?.host || '').toLowerCase().replace(/^www\./, '');
 
+/** PURE. One ledger line -> row with `t` (ms), or null for a blank, torn or undated line. */
+function parseLine(line) {
+  if (!line.trim()) return null;
+  try {
+    const r = JSON.parse(line);
+    const t = Date.parse(r.ts);
+    return Number.isFinite(t) ? { ...r, t } : null;
+  } catch { return null; }
+}
+
 function parseLedger(text) {
+  return String(text || '').split('\n').map(parseLine).filter(Boolean);
+}
+
+const HOUR = 3600000;
+// Each snapshot is ~26MB and reaches back ~2-3 days, so 12 covers about a month.
+const MAX_SNAPSHOTS = 12;
+const SNAPSHOT_MAX_BUFFER = 256 * 1024 * 1024;
+// Pick a snapshot committed this long after the earliest row so far: runners push rows late, and the overlap
+// is what proves there is no gap between the two files. The second try covers a stretch with few commits.
+const OVERLAPS_MS = [6 * HOUR, 24 * HOUR];
+
+/**
+ * PURE. Accumulates ledger files into one set of rows. A line present in several files counts as often as in
+ * the file that has it most: overlapping snapshots do not double it, and identical rows inside one file stay.
+ */
+function createLedgerUnion() {
+  const counts = new Map();
   const rows = [];
-  for (const line of String(text || '').split('\n')) {
-    if (!line.trim()) continue;
-    try {
-      const r = JSON.parse(line);
-      const t = Date.parse(r.ts);
-      if (Number.isFinite(t)) rows.push({ ...r, t });
-    } catch { /* torn line */ }
+  let earliest = Infinity;
+  return {
+    rows,
+    earliest: () => earliest,
+    /** -> 'added' | 'hole' (the file ends before our earliest row) | 'no-progress' (it starts no earlier). */
+    add(text) {
+      const parsed = [];
+      let first = Infinity;
+      let last = -Infinity;
+      for (const line of String(text || '').split('\n')) {
+        const row = parseLine(line);
+        if (!row) continue;
+        parsed.push([line, row]);
+        first = Math.min(first, row.t);
+        last = Math.max(last, row.t);
+      }
+      if (rows.length && last < earliest) return 'hole';
+      if (first >= earliest) return 'no-progress';
+      const seen = new Map();
+      for (const [line, row] of parsed) {
+        const n = (seen.get(line) || 0) + 1;
+        seen.set(line, n);
+        if (n > (counts.get(line) || 0)) {
+          counts.set(line, n);
+          rows.push(row);
+        }
+      }
+      earliest = first;
+      return 'added';
+    },
+  };
+}
+
+/** Local-only git in `cwd`: no lazy blob fetch, no transport, no inherited GIT_DIR (hooks set it). */
+function localGit(cwd, args) {
+  const env = { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: 'none', GIT_TERMINAL_PROMPT: '0' };
+  for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY', 'GIT_PREFIX']) delete env[k];
+  return execFileSync('git', args, { cwd, env, encoding: 'utf8', maxBuffer: SNAPSHOT_MAX_BUFFER, stdio: ['ignore', 'pipe', 'ignore'] });
+}
+
+/**
+ * Walk back through committed snapshots of `ledger`, adding them to `union` until it reaches `target` (ms).
+ * -> { snapshots, stop, shallow }; stop: 'covered' | 'no-snapshot' | 'hole' | 'no-progress' | 'limit' | 'git-error'
+ */
+function extendFromHistory(union, ledger, target, { git = localGit, maxSnapshots = MAX_SNAPSHOTS } = {}) {
+  const cwd = path.dirname(path.resolve(ledger));
+  const file = `./${path.basename(ledger)}`;
+  let snapshots = 0;
+  let shallow = false;
+  const done = (stop) => ({ snapshots, stop, shallow });
+  // One step back: 'added', or why no candidate snapshot extends the rows.
+  const step = () => {
+    let why = 'no-snapshot';
+    let tried = null;
+    if (!Number.isFinite(union.earliest())) return why; // no dated row to overlap with
+    for (const overlap of OVERLAPS_MS) {
+      const before = new Date(union.earliest() + overlap).toISOString().replace(/\.\d+Z$/, 'Z');
+      const sha = git(cwd, ['log', '-1', '--format=%H', `--before=${before}`, '--', file]).trim();
+      if (!sha || sha === tried) continue;
+      tried = sha;
+      const outcome = union.add(git(cwd, ['show', `${sha}:${file}`]));
+      if (outcome === 'added') return outcome;
+      if (why !== 'hole') why = outcome;
+    }
+    return why;
+  };
+  try {
+    shallow = git(cwd, ['rev-parse', '--is-shallow-repository']).trim() === 'true';
+    while (union.earliest() > target) {
+      if (snapshots >= maxSnapshots) return done('limit');
+      const outcome = step();
+      if (outcome !== 'added') return done(outcome);
+      snapshots += 1;
+    }
+    return done('covered');
+  } catch { return done('git-error'); } // not a repo, no git, or the blob is not local
+}
+
+/** PURE. What the history walk did, for stderr. */
+function historyNote({ snapshots, stop, shallow }, earliest, target) {
+  const from = Number.isFinite(earliest) ? new Date(earliest).toISOString() : 'no dated row';
+  const read = `Read ${snapshots} older ledger snapshot(s) from local git history; rows now start at ${from}`;
+  if (stop === 'covered') return `${read}.`;
+  const why = {
+    'no-snapshot': 'no older snapshot in local history',
+    'no-progress': 'the next snapshot reaches no further back',
+    hole: 'the next snapshot ends before that, and a gap cannot count as covered',
+    limit: 'snapshot limit reached, use a shorter --window-hours',
+    'git-error': 'git history is not readable here',
+  }[stop];
+  const lines = [`${read}, short of ${new Date(target).toISOString()} (${why}).`];
+  if (shallow && (stop === 'no-snapshot' || stop === 'no-progress')) {
+    lines.push(`This clone is shallow. Deepen it, then re-run: git fetch --shallow-since=${new Date(target).toISOString().slice(0, 10)} origin main`);
   }
-  return rows;
+  return lines.join('\n');
 }
 
 const isPaid = (row, vendors) => {
@@ -131,7 +250,7 @@ function format(result) {
   const lines = [`Paid calls per hour, ${result.windowHours.toFixed(2)}h before vs ${result.windowHours.toFixed(2)}h after the change (est. $ uses plan prices, direction only)`];
   if (result.windowHours <= 0) lines.push('No time has passed since --since: nothing to measure yet. Re-run later; do not call this verified.');
   else if (!result.afterComplete) lines.push('WARNING: the ledger has no rows near the end of the after window (git pull first: CI commits it). Verdicts below are not a measurement.');
-  else if (!result.baselineComplete) lines.push('WARNING: the ledger does not reach back a full window before --since (git pull data/audit first, or shorten --window-hours). Verdicts below are not a baseline comparison.');
+  else if (!result.baselineComplete) lines.push('WARNING: the ledger does not reach back a full window before --since (deepen git history so older snapshots can be read, or shorten --window-hours). Verdicts below are not a baseline comparison.');
   const pad = (s, n) => String(s).padEnd(n);
   lines.push(`${pad('host', 26)}${pad('flow', 25)}${pad('before/h', 9)}${pad('after/h', 9)}${pad('calls b->a', 12)}${pad('est$ b->a', 16)}verdict`);
   for (const r of result.rows) {
@@ -162,16 +281,24 @@ function main(argv) {
   const ledger = arg(argv, 'ledger') || path.resolve(__dirname, '..', 'data', 'audit', 'scraper-spend-ledger.jsonl');
   let text;
   try { text = fs.readFileSync(ledger, 'utf8'); } catch (e) { process.stderr.write(`cannot read ledger ${ledger}: ${e.message}\n`); return 2; }
-  const result = compare(parseLedger(text), {
-    since, until,
-    windowHours: Number(arg(argv, 'window-hours')) || 24,
+  const windowHours = Number(arg(argv, 'window-hours')) || 24;
+  const union = createLedgerUnion();
+  union.add(text);
+  const spanMs = Math.min(windowHours * HOUR, until - since);
+  const target = since - spanMs;
+  if (spanMs > 0 && union.earliest() > target) {
+    const history = extendFromHistory(union, ledger, target);
+    process.stderr.write(`${historyNote(history, union.earliest(), target)}\n`);
+  }
+  const result = compare(union.rows, {
+    since, until, windowHours,
     hosts: hostsRaw ? hostsRaw.split(',').map((h) => h.trim().toLowerCase()).filter(Boolean) : null,
     vendors: vendorRaw ? { include: vendorRaw.split(',').map((v) => v.trim()).filter(Boolean) } : undefined,
   });
   process.stdout.write((argv.includes('--json') ? JSON.stringify(result, null, 2) : format(result)) + '\n');
-  return 0;
+  return result.verdict === 'pending' ? 3 : 0;
 }
 
-module.exports = { DEFAULT_PAID_EXCLUDE, flowOf, parseLedger, bucketWindow, compare, format, main };
+module.exports = { DEFAULT_PAID_EXCLUDE, flowOf, parseLedger, createLedgerUnion, extendFromHistory, bucketWindow, compare, format, main };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
