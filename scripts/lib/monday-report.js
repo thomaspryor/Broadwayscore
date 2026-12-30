@@ -210,6 +210,9 @@ function buildMondayReport(x) {
   const [v28, v28b] = s28('visits'); const [p28, p28b] = s28('pages');
   const T = tickets && !tickets.error && tickets.payWeeks && tickets.weeks.length === 9 ? tickets : null;
   const weekLabel = range(week.start, week.end);
+  // BRO-10215: without this a Christmas week read as an unexplained 31% drop. Only a holiday inside
+  // last week (calendarContext's first line shape), never one in the comparison weeks.
+  const holiday = (x.calendar || []).find((l) => l.startsWith('Last week included '));
 
   // Short box.
   const signups = signupWeeks(site.accountWeeks, x.signups);
@@ -303,7 +306,7 @@ function buildMondayReport(x) {
   const html = (img) => {
     const pic = (k) => (img[k] ? `<img src="cid:${img[k]}" alt="${escapeHtml(charts[k].alt)}" width="420" style="display:block;width:100%;max-width:560px;height:auto;margin:6px 0 2px;">` : '');
     let h = `<div style="color:#4b5563;font-size:14px;">Broadway Scorecard · your Monday report</div><h1 style="font-size:20px;margin:0 0 10px;">Week of ${weekLabel}</h1>`;
-    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'the main sources', ...['ticket sales', 'new accounts'].filter((k) => moved.judged.includes(k))])}.`}${moved.few.includes('ticket sales') && T ? `<br>Ticket sales: ${n0(T.weeks[8])}, ${n0(avg8(T.weeks))} in a usual week. Too few to judge.` : ''}<br>${levelLine}${climb}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}${early.length ? `<br><b>${unsure.length ? 'Google pages to wait on' : 'Already changed'}</b><br>${early.map((t) => `• ${t}`).join('<br>')}` : ''}`);
+    h += say(`<b>Last week</b><br>${moved.lines.length ? moved.lines.join('<br>') : `No unusual swing in ${listOf(['visitors', 'the main sources', ...['ticket sales', 'new accounts'].filter((k) => moved.judged.includes(k))])}.`}${moved.few.includes('ticket sales') && T ? `<br>Ticket sales: ${n0(T.weeks[8])}, ${n0(avg8(T.weeks))} in a usual week. Too few to judge.` : ''}${holiday ? `<br>${escapeHtml(holiday)}` : ''}<br>${levelLine}${climb}<br><b>Past 4 weeks, changes that look real</b><br>${shifts.length ? shifts.map((t) => `• ${t}`).join('<br>') : unproven ? 'Something moved, but nothing we could show is real: see the notes under the tables.' : 'None. Everything stayed within its normal movement.'}${worth ? `<br><b>Most worth doing:</b> ${worth}` : ''}${early.length ? `<br><b>${unsure.length ? 'Google pages to wait on' : 'Already changed'}</b><br>${early.map((t) => `• ${t}`).join('<br>')}` : ''}`);
     h += part('The website');
     h += table(['', 'Last week', '8-week average', 'Last 28 days', 'vs 28 days before'], kpi.map(([l, a, b, c, d, f, small]) => [l, `<b>${f(a)}</b>`, f(b), `<b>${f(c)}</b>`, small ? `was ${f(d)}` : change(c, d)]));
     h += sub('These are plain differences. The next table says which ones are bigger than normal ups and downs.', 'margin-top:6px;');

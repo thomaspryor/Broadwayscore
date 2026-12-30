@@ -95,6 +95,8 @@ function looksCutOff(hogql, rowCount) {
 // signature (lib/posthog-geo-bots.js isPosthogBotFingerprint).
 const BOT_FINGERPRINTS = [
   { os: 'Linux', browser: 'Chrome', viewportWidth: 945, since: '2026-12-12' },
+  // BRO-10215: the same crawler (same data centres, one page each) switched to Windows: 934 visits week of Dec 21.
+  { os: 'Windows', browser: 'Chrome', viewportWidth: 945, since: '2026-12-21' },
   // Found by the same check over Nov 22-Dec 21 2026: 357 and 182 visits, all one page, all new people.
   { os: 'Windows', browser: 'Chrome', viewportWidth: 1904, since: '2026-11' },
   { os: 'Linux', browser: 'Chrome', viewportWidth: 1366, since: '2026-11' },
