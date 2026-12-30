@@ -110,7 +110,7 @@ function mergeMatches(existing, fresh, shows) {
     .filter(([id]) => current.has(id)).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-const CHECK_SYSTEM = `You check show recommendations for theatergoers. Each row says: someone who loved B is being told to see A, because of the claim, which must be true of both. Mark a row bad if ANY of these holds: the claim is false, a stretch, or not supported by what is known of A or of B; it makes light of a grave subject (genocide, AIDS, abuse, racism) or pins one on a show that is not about it, satire included; it is so general that it fits most shows (large scale, dramatic, ensemble, "drives the show"); or it is only a plot coincidence between very different nights out, so a fan of B would be surprised or upset by A (a bleak play about crime for a fan of a sweeping musical, a raunchy club show for a fan of a family musical). When you do not know a show well, trust its synopsis if one is given. When in doubt, mark it bad. For every row that is not bad, also give the claim again the way a friend who loves theater would say it, to follow "Both:": a short noun phrase of 3 to 7 everyday words, no verb needed, true of both, nothing added, no colon, no final period. Good: "chaotic slapstick where everything goes wrong", "campy spoofs of a big romance", "pop songs you already know", "a Greek myth in modern songs". Bad: "absurd comedy drives the performance", "history is reshaped through comic performance". JSON: {"bad":[row numbers],"say":{"row number":"the claim again"}}`;
+const CHECK_SYSTEM = `You check show recommendations for theatergoers. Each row says: someone who loved B is being told to see A, because of the claim, which must be true of both. Mark a row bad if ANY of these holds: the claim is false, a stretch, or not supported by what is known of A or of B; it makes light of a grave subject (genocide, AIDS, abuse, racism) or pins one on a show that is not about it, satire included; it is so general that it fits most shows (large scale, dramatic, ensemble, "drives the show"); or it is only a plot coincidence between very different nights out, so a fan of B would be surprised or upset by A (a bleak play about crime for a fan of a sweeping musical, a raunchy club show for a fan of a family musical). When you do not know a show well, trust its synopsis if one is given. When in doubt, mark it bad. For every row that is not bad, also give the claim again the way a friend who loves theater would say it, to follow "Both:": a short noun phrase of 3 to 7 everyday words, no verb needed, true of both, nothing added, no colon, no final period. Good: "chaotic slapstick where everything goes wrong", "campy spoofs of a big romance", "pop songs you already know", "a Greek myth in modern songs". Bad: "absurd comedy drives the performance", "history is reshaped through comic performance", "musical horror with deadly premises". Never use: theatrical, theatricality, stylized, premise, stakes, themes, storytelling, performance, reinvention, protagonist, mythic, driven, driving, centered, inflected. JSON: {"bad":[row numbers],"say":{"row number":"the claim again"}}`;
 
 /** Every match of a batch as numbered rows, for a second look by the model. */
 function buildCheck(found, synopses = {}) {
@@ -119,6 +119,11 @@ function buildCheck(found, synopses = {}) {
   return { rows, messages: [{ role: 'system', content: CHECK_SYSTEM }, { role: 'user', content: `SYNOPSES\n${facts.join('\n')}\n\nROWS\n${rows.map((r, i) => `${i + 1}. ${r.line}`).join('\n')}` }] };
 }
 
+/** Review-speak nobody says to a friend (BRO-10298); the second look is asked to avoid it and its wording is not used if it does not. */
+const STIFF = /\b(theatrical\w*|styliz\w*|premises?|stakes|themes|storytelling|performances?|reinvention|protagonists?|mythic|driven|driving|cent(?:er|r)ed|inflected)\b/i;
+
+const plainWhy = (said, first) => (said && (!STIFF.test(said) || STIFF.test(first)) ? said : first);
+
 /** The batch without the claims the second look turned down, the rest in its plainer words. Throws on an answer it cannot read, so nothing goes in unchecked. */
 function dropBad(found, rows, content) {
   const { bad, say } = JSON.parse(content);
@@ -126,8 +131,8 @@ function dropBad(found, rows, content) {
   const out = new Set(bad.map((n) => rows[Number(n) - 1]).filter(Boolean).map((r) => `${r.id}|${r.t}`));
   const plainer = new Map(rows.map((r, i) => [`${r.id}|${r.t}`, cleanWhy(say?.[i + 1])]));
   return Object.fromEntries(Object.entries(found).map(([id, e]) => [id, {
-    ...e, m: e.m.filter((x) => !out.has(`${id}|${x.t}`)).map((x) => ({ ...x, why: plainer.get(`${id}|${x.t}`) || x.why })),
+    ...e, m: e.m.filter((x) => !out.has(`${id}|${x.t}`)).map((x) => ({ ...x, why: plainWhy(plainer.get(`${id}|${x.t}`), x.why) })),
   }]));
 }
 
-module.exports = { ANCHOR_COUNT, NY, LONDON, titleKey, buzzVolume, chooseAnchors, isCurrent, showsToMatch, buildMessages, cleanWhy, parseMatches, buildCheck, dropBad, mergeMatches };
+module.exports = { STIFF, ANCHOR_COUNT, NY, LONDON, titleKey, buzzVolume, chooseAnchors, isCurrent, showsToMatch, buildMessages, cleanWhy, parseMatches, buildCheck, dropBad, mergeMatches };

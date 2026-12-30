@@ -60,6 +60,7 @@ test('a claim the second look turns down leaves the file, and an unreadable chec
   assert.equal(kept.b.m[0].why, 'Tudor wit');
   const said = dropBad(found, rows, '{"bad":[],"say":{"1":"a pop concert with a story.","3":"one two three four five six seven eight nine ten"}}');
   assert.deepEqual([said.a.m[0].why, said.b.m[0].why], ['A pop concert with a story', 'Tudor wit']); // too long: the first wording stays
+  assert.equal(dropBad(found, rows, '{"bad":[],"say":{"3":"wit with theatrical stakes"}}').b.m[0].why, 'Tudor wit'); // review-speak never replaces plain words
   assert.throws(() => dropBad(found, rows, '{}'));
 });
 
