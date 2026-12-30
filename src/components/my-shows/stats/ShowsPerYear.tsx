@@ -5,7 +5,7 @@
  * into month-by-month. Records beneath: busiest month, current streak.
  */
 
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { MIN_DATED_FOR_YEAR_CHART, type StatsBundle } from '@/lib/stats-ui/bundle';
 import { formatMonth, shortMonth } from '@/lib/stats-ui/format';
 import { ModuleHeader, ModuleLocked, RecordPill, StatsCard, pressableClass } from './primitives';
@@ -81,6 +81,15 @@ export default function ShowsPerYear({
     }));
   }, [byMonths, diary.byMonth, diary.byYear, scope, thisMonth, thisYear, onOpenMonth, onSelectYear]);
 
+  // A long history scrolls sideways: open on the latest years, like the app,
+  // or a diary from 1996 shows one bar and a row of zeros.
+  const scroller = useRef<HTMLDivElement>(null);
+  const firstKey = bars[0]?.key;
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [bars.length, firstKey]);
+
   if (diary.dated < MIN_DATED_FOR_YEAR_CHART) {
     const need = MIN_DATED_FOR_YEAR_CHART - diary.dated;
     return (
@@ -105,7 +114,7 @@ export default function ShowsPerYear({
         title={byMonths ? 'Month by month' : 'Shows per year'}
         caption={byMonths ? scope.label : 'Click a year to scope everything below'}
       />
-      <div className={scrolls ? 'overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0' : ''}>
+      <div ref={scroller} className={scrolls ? 'overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0' : ''}>
         <div className="flex items-end gap-1 sm:gap-2" style={scrolls ? { minWidth: bars.length * 34 } : undefined} role="list">
           {bars.map((b) => {
             const h = max > 0 ? (b.count / max) * TRACK_PX : 0;
