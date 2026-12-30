@@ -10,7 +10,7 @@ import { useWatchlist } from '@/hooks/useWatchlist';
 import { invalidateRatingsCache } from '@/hooks/useMyRating';
 import StarRating from '@/components/user/StarRating';
 import type { RatingEditorSaveData } from '@/components/user/RatingEditor';
-import { supabaseRestDelete, supabaseRestInsert, supabaseRestSelect, supabaseRestUpdate } from '@/lib/supabase-rest';
+import { supabaseRestInsert, supabaseRestSelect, supabaseRestUpdate } from '@/lib/supabase-rest';
 import { insertIdFor, saveNewReview } from '@/lib/review-save';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { diaryDetailText } from '@/lib/review-showtime';
@@ -281,7 +281,9 @@ export default function MyShowsClient() {
   const [realSeenUnrated, setRealSeenUnrated] = useState<SeenUnratedRow[]>([]);
   const userId = user?.id ?? null;
   useEffect(() => {
-    if (isMockMode || !userId) { setRealSeenUnrated([]); return; }
+    // Start blank, so a switch of account never shows the last person's marks.
+    setRealSeenUnrated([]);
+    if (isMockMode || !userId) return;
     let cancelled = false;
     supabaseRestSelect<SeenUnratedRow>('seen_unrated', `select=show_id,created_at&user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc`)
       .then(r => { if (!cancelled && !r.error) setRealSeenUnrated(r.data || []); })
@@ -335,20 +337,15 @@ export default function MyShowsClient() {
     const showId = reviews.find(r => r.id === reviewId)?.show_id;
     try {
       await effectiveDeleteReview(reviewId);
-      // A welcome "seen it" pick that was rated then deleted should not come
-      // back under To Be Rated: deleting the rating is how it comes off.
-      if (showId && !isMockMode && userId && seenUnrated.some(u => u.show_id === showId)) {
-        void supabaseRestDelete('seen_unrated', `user_id=eq.${encodeURIComponent(userId)}&show_id=eq.${encodeURIComponent(showId)}`)
-          .then(r => { if (!r.error) setRealSeenUnrated(prev => prev.filter(u => u.show_id !== showId)); })
-          .catch(() => {});
-      }
+      // deleteReview also takes off a "seen it" mark for the show (useUserReviews).
+      setRealSeenUnrated(prev => prev.filter(u => u.show_id !== showId));
       invalidateRatingsCache(); // browse-card ★chips must not outlive the rating
       trackUgc('rating_deleted', { show_id: showId, source: 'my_shows' });
       showToast?.('Rating deleted.', 'info');
     } catch {
       showToast?.('Delete failed. Please try again.', 'error');
     }
-  }, [effectiveDeleteReview, showToast, reviews, isMockMode, userId, seenUnrated]);
+  }, [effectiveDeleteReview, showToast, reviews]);
   const effectiveRemoveFromWatchlist = isMockMode ? mockRemoveFromWatchlist : removeFromWatchlist;
   // Same rethrow-and-toast shape: a failed remove used to reject unhandled
   // inside the row's onClick, leaving the row in place with no explanation.

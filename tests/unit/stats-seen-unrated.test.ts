@@ -13,6 +13,7 @@ import { reviewerDetail } from '../../src/lib/stats-ui/aisle-mates';
 import { showsSublabel } from '../../src/lib/stats-ui/format';
 import { unloggedSeenIds } from '../../src/lib/stats/seen-unrated';
 import type { StatsCanon, StatsReviews } from '../../src/lib/stats';
+import { ratingsByShow } from '../../src/lib/unrated';
 import type { UserReview } from '../../src/types/user';
 
 const TODAY = '2026-12-30';
@@ -105,4 +106,15 @@ test('the Shows tile says why there can be more theaters than shows', () => {
   assert.equal(showsSublabel(115, 112, 0), '115 entries');
   assert.equal(showsSublabel(3, 3, 3), '+\u00a03\u00a0not\u00a0logged');
   assert.equal(showsSublabel(115, 112, 3), '115 entries +\u00a03\u00a0not\u00a0logged');
+});
+
+test('an entry dated after today is a plan: not seen, and never counted beside its own mark', () => {
+  const planned = [...REVIEWS, review('new-opening', 0, '2027-02-01')];
+  assert.deepEqual(bundle([], planned), bundle([]), 'a plan alone changes nothing');
+  assert.deepEqual(bundle(MARKED, planned), bundle(MARKED), 'a plan plus a mark counts once');
+});
+
+test('poster corner and "how many have you seen": a marked show is seen, a rating still wins', () => {
+  const map = ratingsByShow([{ show_id: 'a', rating: 0 }, { show_id: 'a', rating: 4 }, { show_id: 'b', rating: 0 }], ['a', 'b', 'marked']);
+  assert.deepEqual(Object.fromEntries(map), { a: 4, b: 0, marked: 0 });
 });

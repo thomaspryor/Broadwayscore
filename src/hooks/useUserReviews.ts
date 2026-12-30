@@ -1,12 +1,14 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { getSupabaseClient } from '@/lib/supabase';
 import { supabaseRestDelete } from '@/lib/supabase-rest';
 import type { UserReview } from '@/types/user';
 
 export function useUserReviews(userId: string | null) {
   const [reviews, setReviews] = useState<UserReview[]>([]);
+  const reviewsRef = useRef(reviews);
+  useEffect(() => { reviewsRef.current = reviews; }, [reviews]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -72,6 +74,7 @@ export function useUserReviews(userId: string | null) {
     if (!userId) return;
 
     setError(null);
+    const showId = reviewsRef.current.find(r => r.id === reviewId)?.show_id;
     try {
       const { error: err } = await supabaseRestDelete('reviews', `id=eq.${reviewId}&user_id=eq.${userId}`);
       if (err) throw new Error(err.message);
@@ -82,6 +85,14 @@ export function useUserReviews(userId: string | null) {
       import('@/lib/review-photos')
         .then(m => m.removeReviewPhotoFolder(reviewId))
         .catch(() => {});
+
+      // A "seen it" mark for this show would put it straight back in Seen as
+      // "Date not set": deleting the rating is how it comes off, wherever the
+      // rating is deleted from (the app does the same). Best effort.
+      if (showId) {
+        await supabaseRestDelete('seen_unrated', `user_id=eq.${encodeURIComponent(userId)}&show_id=eq.${encodeURIComponent(showId)}`)
+          .catch(() => {});
+      }
 
       // Remove from local state so UI updates immediately
       setReviews(prev => prev.filter(r => r.id !== reviewId));

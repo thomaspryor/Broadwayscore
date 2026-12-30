@@ -195,15 +195,15 @@ function StatsTabContent({ reviews, seenUnratedIds, showMap }: StatsTabProps) {
     () => computeStatsBundle({ reviews, seenUnratedIds, shows, canon, statsReviews, scope, today }),
     [reviews, seenUnratedIds, shows, canon, statsReviews, scope, today],
   );
-  const { scope: active, reviewsInScope, diary, notLogged, theaterCounts, theaters } = bundle;
+  const { scope: active, pastReviews, reviewsInScope, diary, notLogged, theaterCounts, theaters } = bundle;
 
   const sortedInScope = useMemo(() => [...reviewsInScope].sort(byDateDesc), [reviewsInScope]);
   /** Lifetime modules (theaters, canon, gold, audience, Aisle Mates) drill into the whole diary. */
-  const sortedAll = useMemo(() => [...reviews].sort(byDateDesc), [reviews]);
+  const sortedAll = useMemo(() => [...pastReviews].sort(byDateDesc), [pastReviews]);
   /** sortedAll plus the shows marked as seen without a date, for the lists that count them. */
   const sortedSeen = useMemo(
-    () => [...sortedAll, ...unloggedSeenIds(toDiaryRows(reviews), seenUnratedIds, today).map(markedSeenEntry)],
-    [sortedAll, reviews, seenUnratedIds, today],
+    () => [...sortedAll, ...unloggedSeenIds(toDiaryRows(pastReviews), seenUnratedIds, today).map(markedSeenEntry)],
+    [sortedAll, pastReviews, seenUnratedIds, today],
   );
   const reviewsFor = useCallback(
     (ids: Iterable<string>, from: UserReview[] = sortedInScope) => {
@@ -243,6 +243,7 @@ function StatsTabContent({ reviews, seenUnratedIds, showMap }: StatsTabProps) {
 
   if (bundle.allRows.length < MIN_ENTRIES_FOR_STATS) {
     const logged = bundle.allRows.length;
+    const marked = bundle.seenRows.length - logged;
     return (
       <div className="card px-6 py-10 text-center" data-testid="stats-ghost">
         <div className="flex items-end gap-2 h-24 max-w-xs mx-auto mb-6" aria-hidden="true">
@@ -252,7 +253,7 @@ function StatsTabContent({ reviews, seenUnratedIds, showMap }: StatsTabProps) {
         </div>
         <h3 className="text-lg font-bold text-white">Log {MIN_ENTRIES_FOR_STATS - logged} more to open your Scorecard</h3>
         <p className="text-sm text-gray-400 mt-2">
-          Stats need at least {MIN_ENTRIES_FOR_STATS} shows in Seen. You have {logged}.
+          Stats need at least {MIN_ENTRIES_FOR_STATS} shows with a date or a rating. You have {logged}{marked > 0 ? `, plus ${marked} marked as seen` : ''}.
         </p>
       </div>
     );
