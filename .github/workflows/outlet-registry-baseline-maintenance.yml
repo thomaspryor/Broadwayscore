@@ -42,9 +42,11 @@ jobs:
         with:
           configure-git: 'true'
 
-      # Card #1766: runs --update-baseline daily, so new critic outlets in the
-      # corpus are absorbed without a person. Sole alarm for a burst of them
-      # (BRO-8881): test.yml only reports missing outlets.
+      # Card #1766: audit-outlet-registry.js --strict (test.yml's Data
+      # Validation gate) flaps main CI red whenever a new critic outlet
+      # appears in the corpus faster than someone manually runs
+      # --update-baseline. This automates JUST that command on a daily
+      # cadence.
       #
       # Deliberately NEVER runs --update/--auto here. Those flags write NEW
       # entries into data/outlet-registry.json itself (including inferring a
@@ -63,7 +65,9 @@ jobs:
       # silently baselining an unbounded batch in one run would hide a
       # generation-bug burst (like the 8bdc2b54d regression this card traced)
       # as easily as organic growth. Threshold 5 mirrors update-lottery-rush.yml's
-      # existing "abort if >5 new show IDs" stability guard.
+      # existing "abort if >5 new show IDs" stability guard. A refused run stays
+      # green here: test.yml's "Audit outlet-registry gaps" step fails on the same
+      # rule and files the alert.
       - name: Maintain outlet-registry baseline (with burst guard)
         run: |
           set -e
@@ -71,7 +75,10 @@ jobs:
 
           node - <<'NODE'
           const fs = require('fs');
-          const THRESHOLD = 5; // precedent: update-lottery-rush.yml stability guard
+          // Same rule as --strict in test.yml, which raises the alert (BRO-8881).
+          const { notDriftReasons } = require('./scripts/lib/outlet-registry-baseline');
+          const { loadStagedOutletIds } = require('./scripts/lib/outlet-auto-register');
+          const staged = loadStagedOutletIds('.');
 
           const before = JSON.parse(fs.readFileSync('data/audit/outlet-registry-baseline.json', 'utf8')).outletIds || [];
           const beforeSet = new Set(before);
@@ -87,20 +94,19 @@ jobs:
             for (const id of fresh) console.log(`  - ${id}`);
           }
 
-          if (fresh.length > THRESHOLD) {
-            console.log(`::error::${fresh.length} new missing outlets in one run (>${THRESHOLD}) — looks like a burst (id-generation bug?), not organic growth. Skipping baseline auto-update; needs manual review: ${fresh.join(', ')}`);
+          const reasons = notDriftReasons((report.missingOutlets || []).filter(m => !beforeSet.has(m.outletId) && !staged.has(m.outletId)));
+          if (reasons.length > 0) {
+            console.log(`::warning::Not organic growth (${reasons.join(', ')}). Skipping baseline auto-update; needs manual review: ${fresh.join(', ')}`);
             fs.writeFileSync('/tmp/skip-baseline-update', '1');
           }
           NODE
 
           if [ -f /tmp/skip-baseline-update ]; then
             echo "## Outlet registry baseline maintenance" >> "$GITHUB_STEP_SUMMARY"
-            echo "⚠️ Burst guard tripped — more than 5 new missing outlets in one run. Baseline NOT updated; investigate before running \`--update-baseline\` manually." >> "$GITHUB_STEP_SUMMARY"
+            echo "⚠️ Not organic growth: more than 5 new missing outlets, or an established outlet dropped from the registry. Baseline NOT updated; investigate before running \`--update-baseline\` manually." >> "$GITHUB_STEP_SUMMARY"
             node -e "JSON.parse(require('fs').readFileSync('/tmp/new-outlet-ids.json','utf8')).forEach(id => console.log('- ' + id))" >> "$GITHUB_STEP_SUMMARY"
             echo "Skipping --update-baseline (burst guard tripped)."
-            # BRO-8881: fail, so Notify on failure raises it. This job is the only
-            # owner of new missing outlets; test.yml no longer fails on them.
-            exit 1
+            exit 0
           fi
 
           node scripts/audit-outlet-registry.js --update-baseline
@@ -127,5 +133,5 @@ jobs:
         uses: ./.github/actions/notify-failure
         with:
           title: 'Outlet Registry Baseline Maintenance Failed'
-          description: 'Card #1766 maintenance cron failed — either more than 5 unregistered outlets appeared at once (likely an outlet-id bug, see the run summary) or the job itself broke. New outlets stay out of the baseline until this passes.'
+          description: 'Card #1766 maintenance cron failed — the outlet-registry gaps audit baseline may go stale, and new outlets pile up until more than 5 fail test.yml''s Data Validation gate.'
           severity: 'warning'

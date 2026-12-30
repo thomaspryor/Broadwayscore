@@ -15,7 +15,7 @@
  *   node scripts/audit-outlet-registry.js --fix         # Audit and fix display name/normalization issues
  *   node scripts/audit-outlet-registry.js --dry-run     # Show what --fix would do
  *   node scripts/audit-outlet-registry.js --update      # Add missing outlets to registry (with confirmation)
- *   node scripts/audit-outlet-registry.js --strict          # Exit 1 on broken registry data (fields, cvStyle, junk ids); new missing outlets are only reported (BRO-8881)
+ *   node scripts/audit-outlet-registry.js --strict          # Exit 1 on broken registry data, >5 new missing outlets, or a dropped established one
  *   node scripts/audit-outlet-registry.js --check-corpus-freshness  # Fetch data/review-texts first; warn if a local result can't be trusted (BRO-3034)
  *   node scripts/audit-outlet-registry.js --update-baseline # Regenerate the baseline from current scan
  *   node scripts/audit-outlet-registry.js --report-only     # Report without writing the gaps file
@@ -28,8 +28,8 @@
  * Baseline-diff (task #1666), mirrors audit-broadway-category-predicate.js
  * (task #1665): the pre-existing missing-outlet backlog is frozen in
  * data/audit/outlet-registry-baseline.json. An outletId not in it is
- * reported as new; the daily outlet-registry-baseline-maintenance.yml absorbs it,
- * or fails when more than 5 appear at once (BRO-8881). Identity is just
+ * reported as new; the daily outlet-registry-baseline-maintenance.yml absorbs it.
+ * --strict fails only when they are not plain drift: notDriftReasons() (BRO-8881). Identity is just
  * outletId (a plain Set, not a multiset) — see scripts/lib/outlet-registry-
  * baseline.js for why that's safe here despite the predicate script needing
  * occurrence-count matching.
@@ -47,7 +47,7 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { baselineKeySet, computeNewViolators, strictOutcome } = require('./lib/outlet-registry-baseline');
+const { baselineKeySet, computeNewViolators, notDriftReasons, strictFailures } = require('./lib/outlet-registry-baseline');
 // BRO-4370 / BRO-4401: ids the rebuild deliberately REFUSED to auto-register
 // (no resolvable domain, critic name, domain collision) are parked in
 // data/audit/outlet-registry-staging.json. They are known gaps awaiting a
@@ -110,7 +110,7 @@ const DRY_RUN = args.includes('--dry-run');
 const JSON_OUTPUT = args.includes('--json');
 const UPDATE_MODE = args.includes('--update');
 const AUTO_MODE = args.includes('--auto'); // Skip confirmation prompts (for CI)
-const STRICT = args.includes('--strict'); // Exit 1 on broken registry data; see strictOutcome()
+const STRICT = args.includes('--strict'); // see strictFailures()
 const REPORT_ONLY = args.includes('--report-only');
 const REPO_ROOT = path.join(__dirname, '..');
 const UPDATE_BASELINE = args.includes('--update-baseline');
@@ -1193,13 +1193,16 @@ async function main() {
       // every key; vanished keys read as "absent", and absent is never
       // "invalid", so findInvalidCvStyles() stays silent through the exact
       // regression it looks like it guards. Only a positive count sees it.
-      const strictFail = strictOutcome({
-        badCvStyles, armedCvStyles, badRegistryFields, newJunkViolators, missingOutlets: newViolators,
-      }).failures.length > 0;
+      const strictFail = strictFailures({
+        badCvStyles, armedCvStyles, badRegistryFields, newJunkViolators, newOutlets: newViolators,
+      }).length > 0;
       if (newViolators.length > 0 || newJunkViolators.length > 0) {
         if (!JSON_OUTPUT) {
           if (newViolators.length > 0) {
-            console.log(`\nℹ️  New outlet(s) missing from registry, not in the baseline yet (does not fail; the daily baseline run owns these, BRO-8881):`);
+            const notDrift = notDriftReasons(newViolators);
+            console.log(notDrift.length > 0
+              ? `\n⚠️  NEW outlet(s) missing from registry (${notDrift.join(', ')}): more than 5 at once is usually an outlet-id bug; one with 10+ reviews was dropped from the registry.`
+              : `\nℹ️  New outlet(s) missing from registry, not in the baseline yet (does not fail; the daily baseline run absorbs these, BRO-8881):`);
             for (const v of newViolators) console.log(`  ${v.outletId} (${v.count} reviews)`);
             console.log(`\nTo clear sooner, add them to data/outlet-registry.json, or refresh the baseline:`);
             console.log(`  node scripts/audit-outlet-registry.js --update-baseline`);
