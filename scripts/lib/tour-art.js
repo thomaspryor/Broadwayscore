@@ -23,7 +23,7 @@
 const { matchTourTickets, stopLocations } = require('./todaytix-tour-tickets');
 const { parseDateRange, FOOTNOTE_MARKS } = require('./tour-schedule');
 const { SAME_PRODUCTION_YEARS, isTourShow } = require('./tour-family');
-const { normalizeMezzTitle, mezzDateMs, sourceBase } = require('./image-source-match');
+const { normalizeMezzTitle, mezzDateMs, sourceBase, isTodayTixPlaceholder } = require('./image-source-match');
 
 // TodayTix fills a listing it has no art for with a "Coming soon" card. All
 // three file names below are that card (checked 2026-10-05: NORAM_480x720.jpg
@@ -32,7 +32,7 @@ const { normalizeMezzTitle, mezzDateMs, sourceBase } = require('./image-source-m
 const PLACEHOLDER_URL = /coming.?soon|NORAM[_\s]|\/Poster_480x720\.|square_photo\.png/i;
 
 function isPlaceholderUrl(url) {
-  return !url || PLACEHOLDER_URL.test(String(url));
+  return !url || PLACEHOLDER_URL.test(String(url)) || isTodayTixPlaceholder(String(url));
 }
 
 function absUrl(url) {
@@ -358,6 +358,8 @@ function archivedUnreferenced(tour, fileExists, sourceEntry) {
   const src = sourceEntry || {};
   return rolesNeeded(tour, fileExists)
     .filter(r => src[r] || src[`${r}CroppedFrom`])
+    // A file archived from a placeholder card is never adopted again (BRO-10161).
+    .filter(r => !isPlaceholderUrl(src[r] || src[`${r}CroppedFrom`]))
     .filter(r => fileExists(`/images/shows/${tour.id}/${r}.webp`));
 }
 

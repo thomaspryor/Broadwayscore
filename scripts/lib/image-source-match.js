@@ -19,6 +19,10 @@ const { findOtherSameTitleProduction } = require('./canon-poster-art');
 const { isStockPhotoSource } = require('./stock-photo-source');
 
 const STOCK_PHOTO_REASON = 'watermarked stock-photo agency preview';
+const TODAYTIX_PLACEHOLDER_REASON = 'TodayTix generated placeholder card';
+// TodayTix draws a purple card with only the title for a listing it has no art
+// for: <listing id>_<role>_<W>x<H>.png in its asset space (BRO-10161).
+const TODAYTIX_PLACEHOLDER_FILE_RE = /\/\d+_(poster|square|hero|header|event_card)_\d+x\d+\.png/i;
 
 const DAY = 86400000;
 const MAX_DATE_GAP_DAYS = 730;
@@ -169,6 +173,7 @@ const sourceBase = (u) => String(u || '').split('?')[0]
 /** Image source URLs a person rejected for this show (show.rejectedImageUrls), or a stock-photo agency's, refused for every show. */
 function isRejectedImage(images, show) {
   if (images && isStockPhotoSource(images.thumbnail, images.poster, images.hero)) return true;
+  if (images && [images.thumbnail, images.poster, images.hero].some(isTodayTixPlaceholder)) return true;
   const rejected = show && Array.isArray(show.rejectedImageUrls) ? show.rejectedImageUrls : [];
   if (rejected.length === 0 || !images) return false;
   const set = new Set(rejected.map(sourceBase));
@@ -252,6 +257,9 @@ function keepExistingImage(show, format, sources) {
 // only productions on sale now (BRO-5080).
 const TODAYTIX_ASSET_RE = /^(?:https?:\/\/images\.ctfassets\.net\/6pezt69ih962\/|google-images:https?:\/\/(?:www\.)?todaytix\.com\/)/i;
 const isTodayTixAsset = (u) => typeof u === 'string' && TODAYTIX_ASSET_RE.test(u);
+function isTodayTixPlaceholder(u) {
+  return isTodayTixAsset(u) && TODAYTIX_PLACEHOLDER_FILE_RE.test(u);
+}
 // TodayTix began selling Broadway tickets in September 2013. A row that closed
 // before then was never in its catalogue, so TodayTix art on it is always
 // another production's (BRO-7846: Follies 2011 carried the 2017 NT Live
@@ -299,6 +307,7 @@ function wrongEraTodayTixReason(show, source) {
 function refusedSourceReason(show, source, owner = null) {
   if (!show || typeof source !== 'string' || !source) return null;
   if (isStockPhotoSource(source)) return STOCK_PHOTO_REASON;
+  if (isTodayTixPlaceholder(source)) return TODAYTIX_PLACEHOLDER_REASON;
   if (isRejectedImage({ hero: source }, show)) return 'recorded from rejected';
   return wrongEraTodayTixReason(show, source)
     || (owner && owner !== show ? wrongEraTodayTixReason(owner, source) : null);
@@ -504,6 +513,7 @@ module.exports = {
   theatrEligible,
   isRejectedImage,
   isTodayTixAsset,
+  isTodayTixPlaceholder,
   wrongEraTodayTixReason,
   refusedSourceReason,
   missingFileRedownload,
