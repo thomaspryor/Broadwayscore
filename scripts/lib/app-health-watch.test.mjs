@@ -370,5 +370,6 @@ test('the launch query compares each launch with the previous session (BRO-10306
   assert.match(sql, /^SELECT id, person, ts, build, version, prevEvent, prevTs, sid, prevSessionId, prev2Event, prev2Ts FROM/);
   for (const col of ['pe', 'pt', 'psid', 'p2e', 'p2t']) assert.ok(sql.includes(`argMinIf(${col}, at, sid != psid)`), col);
   assert.match(sql, /countIf\(name IN \('Application Installed', 'Application Updated'\)\) > 0, 'Application Updated'/);
+  assert.match(sql, /lagInFrame\(if\(event = 'first_launch_update' AND toString\(properties\.outcome\) = 'reloading', 'Application Updated', event\)\)/);
   assert.match(sql, /WHERE WHERE_HERE AND event != 'app_launch_timing'[\s\S]*GROUP BY sid[\s\S]*ts >= SINCE[\s\S]*LIMIT 5$/);
 });

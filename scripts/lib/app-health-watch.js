@@ -19,7 +19,7 @@
  * Crash signal, and why it works (cross-repo assumption, BroadwayScorecard-app):
  * posthog-react-native captures "Application Opened" only when the client is
  * created, and app/_layout.tsx creates it once per JS runtime (module-level
- * guard; its one reloadAsync, first-launch-update.ts, runs during the splash). So a new "Application Opened" whose
+ * guard; its one reloadAsync, first-launch-update.ts, is read as an update). So a new "Application Opened" whose
  * previous event is not Backgrounded/Installed/Updated means the runtime died
  * while on screen. A 30-day replay (Dec 2026) flagged 6 of 105 cold starts.
  * A swipe-close from the app switcher looks the same (Dec 23: a false "probably
@@ -70,6 +70,8 @@ const FAIL_TELL_OWNER_AFTER = 12;
 function launchRowsSql({ partition = 'person_id', where, openedSince, limit }) {
   const w = `OVER (PARTITION BY ${partition} ORDER BY timestamp ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`;
   const first = (col) => `argMinIf(${col}, at, sid != psid)`;
+  // The one restart on purpose (first-launch-update.ts) counts as an update, not a crash.
+  const seenAs = "if(event = 'first_launch_update' AND toString(properties.outcome) = 'reloading', 'Application Updated', event)";
   return `SELECT id, person, ts, build, version, prevEvent, prevTs, sid, prevSessionId, prev2Event, prev2Ts FROM (
     SELECT sid, any(who) AS person,
       argMinIf(uid, at, name = 'Application Opened') AS id,
@@ -85,9 +87,9 @@ function launchRowsSql({ partition = 'person_id', where, openedSince, limit }) {
         toString(properties.$app_build) AS b, toString(properties.$app_version) AS v,
         coalesce(nullIf(toString(properties.$session_id), ''), toString(uuid)) AS sid,
         lagInFrame(coalesce(nullIf(toString(properties.$session_id), ''), toString(uuid))) ${w} AS psid,
-        lagInFrame(event) ${w} AS pe,
+        lagInFrame(${seenAs}) ${w} AS pe,
         lagInFrame(timestamp) ${w} AS pt,
-        lagInFrame(event, 2) ${w} AS p2e,
+        lagInFrame(${seenAs}, 2) ${w} AS p2e,
         lagInFrame(timestamp, 2) ${w} AS p2t
       FROM events
       WHERE ${where} AND event != 'app_launch_timing'
