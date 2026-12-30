@@ -9,6 +9,7 @@
  */
 const { phQueryFull, REAL_USERS_WHERE, IPHONE_RELEASE_WHERE, HAS_STARS } = require('../posthog-query');
 const { siteQueries, gatherSite } = require('../monday-report-gather');
+const { launchRowsSql } = require('../app-health-watch');
 const { addDays, dayIndex, nyDay, parseTs, nyMidnight, TZ } = require('./dates');
 
 const { gatherOrders } = require('./orders');
@@ -51,13 +52,12 @@ function appQueries(end, ownerIds) {
   const to = `timestamp<${nyBound(addDays(end, 1))}`; const week = `timestamp>=${nyBound(addDays(end, -6))} AND ${to}`;
   // A restart crosses sessions. Keep the original event stream separate from a
   // person's other phones and pre-sign-in history. Older releases lack $device_id.
-  const timeline = 'PARTITION BY distinct_id, properties.$device_name, properties.$device_id ORDER BY timestamp ROWS BETWEEN 1 PRECEDING AND CURRENT ROW';
   const nyd = (x) => `toString(toDate(toTimeZone(${x},'${TZ}')))`;
   return {
     days: `SELECT e.id, e.d, fi.fd FROM (SELECT DISTINCT person_id AS id, ${nyd('timestamp')} AS d FROM events WHERE ${W} AND timestamp>=${nyBound(APP_FROM)} AND ${to}) e JOIN (SELECT person_id AS id, ${nyd('min(timestamp)')} AS fd FROM events WHERE ${W} AND ${to} GROUP BY person_id) fi ON fi.id=e.id LIMIT 50000`,
     counts: `SELECT event, count(), count(DISTINCT person_id) FROM events WHERE ${W} AND ${week} AND (event!='rating_submitted' OR ${HAS_STARS}) GROUP BY event ORDER BY count() DESC LIMIT 1000`,
     launch: `SELECT quantile(0.5)(toFloat(properties.process_to_home_ms)), count() FROM events WHERE ${W} AND ${week} AND event='app_launch_timing' AND toString(properties.start_type)='cold'`,
-    cold: `SELECT id, person, ts, build, version, prevEvent, prevTs FROM (SELECT toString(uuid) AS id, person_id AS person, timestamp AS ts, event, toString(properties.$app_build) AS build, toString(properties.$app_version) AS version, lagInFrame(event) OVER (${timeline}) AS prevEvent, lagInFrame(timestamp) OVER (${timeline}) AS prevTs FROM events WHERE ${W} AND timestamp>=${nyBound(addDays(end, -7))} AND ${to} AND event!='app_launch_timing') WHERE event='Application Opened' AND ts>=${nyBound(addDays(end, -6))} ORDER BY ts LIMIT 5000`,
+    cold: launchRowsSql({ partition: 'distinct_id, properties.$device_name, properties.$device_id', where: `${W} AND timestamp>=${nyBound(addDays(end, -7))} AND ${to}`, openedSince: nyBound(addDays(end, -6)), limit: 5000 }),
   };
 }
 

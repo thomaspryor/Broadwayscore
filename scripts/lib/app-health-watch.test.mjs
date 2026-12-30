@@ -299,7 +299,8 @@ test('the newest written answer is used, whatever order the comments arrive in',
 test('the restart query asks for every row: PostHog cuts an answer without LIMIT at 100, dropping the newest', () => {
   const src = require('node:fs').readFileSync(new URL('../app-health-watch.js', import.meta.url), 'utf8');
   const query = src.slice(src.indexOf('async function posthogCrashes'), src.indexOf('function toIso'));
-  assert.match(query, /ORDER BY ts LIMIT 10000`/);
+  assert.match(query, /limit: 10000,/);
+  assert.match(L.launchRowsSql({ where: 'x', openedSince: 'y', limit: 10000 }), /ORDER BY ts LIMIT 10000$/);
 });
 
 test('a PostHog answer of exactly 100 rows without LIMIT is called out', () => {
@@ -338,9 +339,13 @@ test('a previous event from the same session as the launch is not a crash (BRO-9
   assert.deepEqual(got.map((c) => c.id), [real.id]);
 });
 
-test('same session but a long gap is still a crash (BRO-9867 review)', () => {
-  const r = open('sign_in_started', '2026-12-24T06:00:00Z', '2026-12-24T06:00:20Z', { build: '123', sessionId: 's', prevSessionId: 's' });
-  assert.equal(L.findCrashRestarts([r]).length, 1);
+// BRO-10306 (real events, 2026-12-30): the SDK sent Application Opened 22s after the
+// sign-in sheet showed; the sign-in then finished and saved the pending rating.
+test('a late Application Opened in the same session is not a restart (BRO-10306)', () => {
+  const late = open('sign_in_prompt_shown', '2026-12-30T03:04:15.372Z', '2026-12-30T03:04:37.982Z', { build: '123', sessionId: 's', prevSessionId: 's' });
+  const restart = open('sign_in_prompt_shown', '2026-12-30T03:04:15.372Z', '2026-12-30T03:04:37.982Z', { build: '123', sessionId: 's2', prevSessionId: 's' });
+  assert.deepEqual(L.findCrashRestarts([late]), []);
+  assert.equal(L.findCrashRestarts([restart]).length, 1);
 });
 
 test('BRO-9878: Backgrounded then Became Active within a second, then hours idle, is not a crash', () => {
@@ -354,4 +359,16 @@ test('BRO-9878: Backgrounded then Became Active within a second, then hours idle
     { prev2Event: 'Application Backgrounded', prev2Ts: '2026-12-24T12:00:00.000Z' });
   const got = L.findCrashRestarts([flap, realUse, quick]);
   assert.deepEqual(got.map((g) => g.ts), ['2026-12-24T11:52:00Z', '2026-12-24T12:00:05Z']);
+});
+
+// BRO-10306: the previous event must come from the session BEFORE the launch, so a
+// late "Application Opened" can neither look like a crash nor hide one. The query
+// runs on PostHog; this pins the parts that rule depends on and the column order
+// both callers unpack.
+test('the launch query compares each launch with the previous session (BRO-10306)', () => {
+  const sql = L.launchRowsSql({ where: 'WHERE_HERE', openedSince: 'SINCE', limit: 5 });
+  assert.match(sql, /^SELECT id, person, ts, build, version, prevEvent, prevTs, sid, prevSessionId, prev2Event, prev2Ts FROM/);
+  for (const col of ['pe', 'pt', 'psid', 'p2e', 'p2t']) assert.ok(sql.includes(`argMinIf(${col}, at, sid != psid)`), col);
+  assert.match(sql, /countIf\(name IN \('Application Installed', 'Application Updated'\)\) > 0, 'Application Updated'/);
+  assert.match(sql, /WHERE WHERE_HERE AND event != 'app_launch_timing'[\s\S]*GROUP BY sid[\s\S]*ts >= SINCE[\s\S]*LIMIT 5$/);
 });

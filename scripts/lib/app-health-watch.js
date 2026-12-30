@@ -19,13 +19,13 @@
  * Crash signal, and why it works (cross-repo assumption, BroadwayScorecard-app):
  * posthog-react-native captures "Application Opened" only when the client is
  * created, and app/_layout.tsx creates it once per JS runtime (module-level
- * guard; the app never calls reloadAsync). So a new "Application Opened" whose
+ * guard; its one reloadAsync, first-launch-update.ts, runs during the splash). So a new "Application Opened" whose
  * previous event is not Backgrounded/Installed/Updated means the runtime died
  * while on screen. A 30-day replay (Dec 2026) flagged 6 of 105 cold starts.
  * A swipe-close from the app switcher looks the same (Dec 23: a false "probably
  * crashed" email), so each one is checked against Sentry's session record first
  * (crashVerdict, BRO-9837). Remove this signal if the app ever reloads its JS
- * runtime on purpose.
+ * runtime on purpose while someone is using it.
  *
  * Every alert that describes a problem also files an investigation card and
  * wakes a worker (buildInvestigationCard, investigationActions); its answer is
@@ -44,7 +44,6 @@ const RESTART_MAX_GAP_MS = 24 * 3600 * 1000;
 // One crash investigation per this window unless the restarts pile up.
 const CRASH_EMAIL_COOLDOWN_MS = 3 * 3600 * 1000;
 const CRASH_BURST = 3;
-const SAME_LAUNCH_MAX_GAP_MS = 2000;
 // BRO-9878: iOS fires Backgrounded then Became Active within a second when the
 // app is flicked past (switcher, Control Center). The phone then idles and iOS
 // closes the app quietly; the last event looks like use but nobody was using it.
@@ -56,6 +55,46 @@ const FLAP_IDLE_MIN_GAP_MS = 30 * 60 * 1000;
 const FAIL_RED_AFTER = 3;
 // ...and this many (about 6 hours) is an alert that the watcher is blind, once a day.
 const FAIL_TELL_OWNER_AFTER = 12;
+
+/**
+ * One row per launch that sent "Application Opened", set against the last event
+ * of the session BEFORE it (BRO-10306). The SDK sends Opened only after
+ * Linking.getInitialURL(), so this launch's own events can sort ahead of it and
+ * must neither look like a crash nor hide one. An install or update in the same
+ * session is reported as the previous event.
+ * partition: who counts as one phone. where: event filter (app_launch_timing is
+ * always dropped). openedSince: earliest launch wanted.
+ * Columns: id, person, ts, build, version, prevEvent, prevTs, sessionId,
+ * prevSessionId, prev2Event, prev2Ts.
+ */
+function launchRowsSql({ partition = 'person_id', where, openedSince, limit }) {
+  const w = `OVER (PARTITION BY ${partition} ORDER BY timestamp ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`;
+  const first = (col) => `argMinIf(${col}, at, sid != psid)`;
+  return `SELECT id, person, ts, build, version, prevEvent, prevTs, sid, prevSessionId, prev2Event, prev2Ts FROM (
+    SELECT sid, any(who) AS person,
+      argMinIf(uid, at, name = 'Application Opened') AS id,
+      minIf(at, name = 'Application Opened') AS ts,
+      argMinIf(b, at, name = 'Application Opened') AS build,
+      argMinIf(v, at, name = 'Application Opened') AS version,
+      countIf(name = 'Application Opened') AS opens,
+      if(countIf(name IN ('Application Installed', 'Application Updated')) > 0, 'Application Updated', ${first('pe')}) AS prevEvent,
+      ${first('pt')} AS prevTs, ${first('psid')} AS prevSessionId,
+      ${first('p2e')} AS prev2Event, ${first('p2t')} AS prev2Ts
+    FROM (
+      SELECT toString(uuid) AS uid, toString(person_id) AS who, timestamp AS at, event AS name,
+        toString(properties.$app_build) AS b, toString(properties.$app_version) AS v,
+        coalesce(nullIf(toString(properties.$session_id), ''), toString(uuid)) AS sid,
+        lagInFrame(coalesce(nullIf(toString(properties.$session_id), ''), toString(uuid))) ${w} AS psid,
+        lagInFrame(event) ${w} AS pe,
+        lagInFrame(timestamp) ${w} AS pt,
+        lagInFrame(event, 2) ${w} AS p2e,
+        lagInFrame(timestamp, 2) ${w} AS p2t
+      FROM events
+      WHERE ${where} AND event != 'app_launch_timing'
+    ) GROUP BY sid
+  ) WHERE opens > 0 AND ts >= ${openedSince}
+  ORDER BY ts LIMIT ${limit}`;
+}
 
 /**
  * rows: PostHog cold starts { id, person, ts, build, version, prevEvent, prevTs }.
@@ -76,14 +115,14 @@ function findCrashRestarts(rows) {
     if (NORMAL_BEFORE_OPEN.has(r.prevEvent)) continue;
     if (r.prevEvent.startsWith('$')) continue; // SDK bookkeeping ($identify...), not a user action
     if (!isPhoneBuild(r.build)) continue;
-    // BRO-9867: the same session id means the previous event came from THIS launch
-    // (a link or notification opened straight onto a show and its events sorted
-    // just before Application Opened), so it says nothing about how a run ended.
-    // Only within a second or two: a crash plus relaunch cannot be that fast, and the
-    // SDK may reuse a session id across a real restart (30 days: 197 of 200 odd
-    // restarts had a new id, the other 3 are the launch case).
+    // BRO-9867/10306: the same session id means the previous event came from THIS
+    // launch, however long ago. posthog-react-native clears its session id on every
+    // init (the app does not set enablePersistSessionIdAcrossRestart), so an id can
+    // never survive a restart. "Application Opened" is not always first: the SDK
+    // waits on Linking.getInitialURL() before sending it, once 25s after the person
+    // was already using the sign-in sheet (BRO-10306).
+    if (r.sessionId && r.sessionId === r.prevSessionId) continue;
     const gap = Date.parse(r.ts) - Date.parse(r.prevTs);
-    if (r.sessionId && r.sessionId === r.prevSessionId && gap >= 0 && gap < SAME_LAUNCH_MAX_GAP_MS) continue;
     if (!Number.isFinite(gap) || gap < 0 || gap > RESTART_MAX_GAP_MS) continue;
     if (r.prevEvent === 'Application Became Active' && r.prev2Event === 'Application Backgrounded') {
       const flap = Date.parse(r.prevTs) - Date.parse(r.prev2Ts);
@@ -461,7 +500,7 @@ module.exports = {
   problemsIn, problemIds, hasProblem, problemWords, buildInvestigationCard, investigationActions, resolutionText,
   hashOf, recentCrashers, isEmergency, investigationStatus, EMERGENCY_DOING, buildEmergencyEmail, addNews,
   NORMAL_BEFORE_OPEN, RESTART_MAX_GAP_MS, CRASH_EMAIL_COOLDOWN_MS, CRASH_BURST, FAIL_RED_AFTER, FAIL_TELL_OWNER_AFTER,
-  findCrashRestarts, crashesToSend, quietAlert, sentryChanges,
+  launchRowsSql, findCrashRestarts, crashesToSend, quietAlert, sentryChanges,
   parseRssReviews, isFeedShape, newReviews, nextReviewSeen, ratingChange,
   failureStreaks, blindSources,
 };

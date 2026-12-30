@@ -47,29 +47,16 @@ function loadState() {
 }
 
 // Every cold start of the last 46h (late-arriving events included), each judged
-// against the event before it; the 2-day inner window gives that previous event.
+// against the previous session's last event; the 2-day inner window gives that event.
 // Already-reported ones are skipped by event id, so no watermark is needed.
 async function posthogCrashes() {
   const { phQuery } = require('./lib/posthog-query');
-  const rows = await phQuery(`
-    SELECT id, person, ts, build, version, prevEvent, prevTs, sessionId, prevSessionId, prev2Event, prev2Ts FROM (
-      SELECT toString(uuid) AS id, toString(person_id) AS person, timestamp AS ts, event,
-        toString(properties.$app_build) AS build, toString(properties.$app_version) AS version,
-        toString(properties.$session_id) AS sessionId,
-        lagInFrame(toString(properties.$session_id)) OVER (PARTITION BY person_id ORDER BY timestamp ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS prevSessionId,
-        lagInFrame(event) OVER (PARTITION BY person_id ORDER BY timestamp ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS prevEvent,
-        lagInFrame(timestamp) OVER (PARTITION BY person_id ORDER BY timestamp ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS prevTs,
-        lagInFrame(event, 2) OVER (PARTITION BY person_id ORDER BY timestamp ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS prev2Event,
-        lagInFrame(timestamp, 2) OVER (PARTITION BY person_id ORDER BY timestamp ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS prev2Ts
-      FROM events
-      WHERE timestamp > now() - INTERVAL 2 DAY
-        AND properties.$lib = 'posthog-react-native'
-        AND properties.$app_build IS NOT NULL AND toString(properties.$app_build) NOT IN ('', '1')
-        -- the launch-timing event can land just before Application Opened in the
-        -- same launch; it says nothing about how the previous session ended
-        AND event != 'app_launch_timing'
-    ) WHERE event = 'Application Opened' AND ts > now() - INTERVAL 46 HOUR
-    ORDER BY ts LIMIT 10000`); // PostHog returns only 100 rows unless told otherwise
+  const rows = await phQuery(L.launchRowsSql({
+    where: `timestamp > now() - INTERVAL 2 DAY AND properties.$lib = 'posthog-react-native'
+      AND properties.$app_build IS NOT NULL AND toString(properties.$app_build) NOT IN ('', '1')`,
+    openedSince: 'now() - INTERVAL 46 HOUR',
+    limit: 10000, // PostHog returns only 100 rows unless told otherwise
+  }));
   return (rows || []).map(([id, person, ts, build, version, prevEvent, prevTs, sessionId, prevSessionId, prev2Event, prev2Ts]) => ({
     id, person, ts: toIso(ts), build, version, prevEvent: prevEvent || '', prevTs: toIso(prevTs),
     prev2Event: prev2Event || '', prev2Ts: prev2Ts ? toIso(prev2Ts) : '',
