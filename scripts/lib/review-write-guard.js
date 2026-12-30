@@ -254,6 +254,7 @@ const PROTECTED_FIELDS = [
   'showMentionSettlement',
   // BRO-10305: which run of the title a hidden review reviews (settle-hidden-sibling-reviews.js), same reason.
   'siblingRefile',
+  'hiddenTextFetch', // BRO-10339: cooldown stamp of a hidden review's text fetch
   'wrongProductionOverride',
   'wrongProductionOverrideReason',
   'wrongProductionOverrideSetAt',

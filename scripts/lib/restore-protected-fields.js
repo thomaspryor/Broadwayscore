@@ -80,6 +80,7 @@ const MANUAL_FIELDS = [
   'junkPageSettlement', 'junkPageSetAside', // BRO-10085: junk-page settler verdicts and what they cleared
   'showMentionSettlement', // BRO-9409: unnamed-show settler verdicts, same reason
   'siblingRefile', // BRO-10305: hidden-sibling settler verdicts, same reason
+  'hiddenTextFetch', // BRO-10339: cooldown stamp of a hidden review's text fetch
   'wrongProductionManualClear',
   'wrongArticleManualClear',
   'wrongShowManualClear',

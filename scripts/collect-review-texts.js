@@ -55,6 +55,7 @@
 const { pointsAtFile, planCanonicalPointerClear, applyCanonicalPointerClear } = require('./lib/canonical-duplicate-pointers');
 const { dropWrongProductionProvenance } = require('./lib/wrongproduction-provenance');
 const { quarantineBody } = require('./lib/quarantine-body');
+const hiddenRefetch = require('./lib/hidden-no-text-refetch');
 const { withTimeout: sharedWithTimeout } = require('./lib/with-timeout');
 const { guardianContentToResult } = require('./lib/guardian-api-result');
 const { GUARDIAN_API_FIELDS, GUARDIAN_API_TAGS, applyGuardianPublication, applyGuardianTone } = require('./lib/guardian-publication');
@@ -6673,6 +6674,12 @@ function findReviewsToProcess() {
   }
 
   let recentRefetchHeld = 0;
+  // BRO-10339: hidden reviews with no stored article, fetched for the hidden-sibling vote. Ordinary and named-file
+  // runs only: a show-filtered run is an opening-night poll, and targeted drains ask for something else.
+  const hiddenQueue = [];
+  const fetchHidden = process.env.HIDDEN_TEXT_FETCH_DISABLED !== 'true'
+    && !isShowFilterActive(CONFIG.showFilterSet, CONFIG.showFilter) && !CONFIG.incompleteReasonFilter.length
+    && !CONFIG.contentTierFilter && CONFIG.priority !== 'tier1' && !CONFIG.outletTier;
   for (const showId of shows) {
     if (!isInShowScope(showId, CONFIG.showFilterSet, CONFIG.showFilter)) continue;
     if (CONFIG.marketFilter && !showId.includes(CONFIG.marketFilter)) continue;
@@ -6742,6 +6749,19 @@ function findReviewsToProcess() {
         // (girl-interrupted 2026-06-05). When set, bypass the wrong-content cooldown
         // AND the "already has good text" short-circuit below.
         const urlCorrectedRefetch = isUrlCorrectedRefetch(data);
+        // BRO-10339: takes its own path (fetchHiddenText), never the ordinary write path below.
+        if (fetchHidden && !urlCorrectedRefetch && hiddenRefetch.needsHiddenTextFetch(data, showsById.get(showId))) {
+          const domainOk = isAllowedDomain(data.url);
+          const ledger = failedFetchesByReviewId.get(reviewId);
+          if (domainOk && !UNCOLLECTABLE_OUTLETS.has((data.outletId || '').toLowerCase())
+              && (!ledger || shouldRetryFetch(showsById.get(showId) || null, data, ledger).shouldRetry)) {
+            hiddenQueue.push({
+              reviewId, filePath, showId, file, outlet: data.outlet, outletId: data.outletId, critic: data.criticName,
+              url: data.url, publishDate: parseDate(data.publishDate), _hiddenTextFetch: true,
+            });
+          }
+          continue;
+        }
         // Set before the gate so the wrong_content-filtered pass also fetches a
         // dateless-revival hold's stored url instead of SERP-rediscovering it.
         if (shouldRetryDatelessHoldFetch(data)) data._datelessDateRetry = true;
@@ -7146,6 +7166,16 @@ function findReviewsToProcess() {
   }
 
 
+  // BRO-10339: a small slice at the front, newest first; leases apply as above.
+  {
+    const hidden = dropLeasedReviews(hiddenQueue)
+      .sort((a, b) => (b.publishDate || 0) - (a.publishDate || 0) || a.reviewId.localeCompare(b.reviewId));
+    if (hidden.length) {
+      reviews.unshift(...hidden.slice(0, hiddenRefetch.PER_RUN_CAP));
+      console.log(`  Hidden reviews with no text: ${hidden.length} waiting, ${Math.min(hidden.length, hiddenRefetch.PER_RUN_CAP)} queued first (BRO-10339)`);
+    }
+  }
+
   // Log sort stats
   const neverAttempted = reviews.filter(r => r.fetchAttempts === 0).length;
   const previouslyAttempted = reviews.length - neverAttempted;
@@ -7158,6 +7188,67 @@ function findReviewsToProcess() {
   }
 
   return reviews;
+}
+
+/** The same include/exclude domain rules the main scan applies. */
+function isAllowedDomain(url) {
+  let host;
+  try { host = new URL(url).hostname.replace(/^www\./, ''); } catch { return false; }
+  const hit = (d) => host === d || host.endsWith('.' + d);
+  if (CONFIG.domainFilter.length > 0 && !CONFIG.domainFilter.some(hit)) return false;
+  return !CONFIG.excludeDomains.some(hit);
+}
+
+/**
+ * BRO-10339: fetch the article of a hidden review and park it in wrongFullText for the vote. Deliberately not
+ * processReview: no url discovery, no verifier, no flag clearing, no rename (lib/hidden-no-text-refetch.js).
+ */
+async function fetchHiddenText(review) {
+  console.log(`\nHidden review, fetching text only: ${review.reviewId}`);
+  review._reviewStartedAt = review._reviewStartedAt || Date.now();
+  const stamp = (outcome) => {
+    const data = readReviewForUpdate(review.filePath);
+    const stored = hiddenRefetch.applyHiddenTextFetch(data, outcome);
+    persistReviewSnapshot({ filePath: review.filePath, data, trailingNewline: true });
+    return { stored, note: data[hiddenRefetch.STAMP].outcome };
+  };
+  const done = (outcome, ledgerReason = null) => {
+    if (ledgerReason) recordFailedFetch(review, ledgerReason, { method: outcome.method || null });
+    const { stored, note } = stamp(outcome);
+    console.log(stored ? '  ✓ text stored; the review stays hidden until the vote' : `  ✗ nothing stored (${note})`);
+    if (stored) { clearFailedFetch(review.reviewId); return { success: true }; }
+    stats.totalFailed++;
+    return { success: false, error: 'hidden_text_fetch' };
+  };
+  // Stamped before the fetch: a review that times out is abandoned from outside and must still cool down.
+  stamp({ why: 'attempting' });
+  const bdBlockedBefore = getScraperStats().bdBlocked || 0;
+  try {
+    const result = await fetchReviewText(review);
+    const { showId, showTitle } = resolveShowIdentity(review.showId);
+    const text = cleanText(result.text || '');
+    const garbage = assessTextQuality(text, showId, showTitle, qualityOptsFor(review));
+    let why = null;
+    let ledgerReason = null;
+    if (result.partial) { why = 'partial'; ledgerReason = 'partial_no_improvement'; }
+    else if (isSoft404Body(text)) { why = 'soft-404'; ledgerReason = 'soft_404'; }
+    else if (garbage.quality === 'garbage' && garbage.confidence === 'high') { why = 'garbage'; ledgerReason = 'garbage_content'; }
+    else {
+      const sanity = checkUrlContentMismatch({ result, showTitle, showId: review.showId, url: review.url, outletId: review.outletId });
+      if (!sanity.valid) { why = 'show-not-in-page'; ledgerReason = 'url_content_mismatch'; }
+      else if (text.length < 600) { why = 'too-short'; ledgerReason = 'garbage_content'; }
+    }
+    if (!why && result.html) archiveHtml(result.html, review, result.method);
+    return done({ text: why ? null : text, why, method: result.method }, ledgerReason);
+  } catch (error) {
+    console.log(`  ✗ fetch failed: ${error.message}`);
+    const reason = classifyFetchFailure({
+      message: error.message, bdWasCapped: (getScraperStats().bdBlocked || 0) > bdBlockedBefore,
+      routeCapped: review._browserbaseCapSkipped || null, codeError: isOwnCodeException(error),
+    });
+    // A withheld (capped) fetch says nothing about the url: recorded like any deferral, and no cooldown.
+    return done({ why: shouldCountFailure(reason) ? 'fetch-failed' : 'capped' }, reason);
+  }
 }
 
 // ============================================================================
@@ -7658,7 +7749,7 @@ async function verifyFetchedContent(review, result, validation, { discoveredUrl 
 // BRO-8325: every provider call a review makes (page, premium, SERP) stamps its
 // showId on the spend ledger, so the SB market gate and spend reports can see it.
 function processReview(review) {
-  return withSpendShow(review && review.showId, () => processReviewInner(review));
+  return withSpendShow(review && review.showId, () => (review._hiddenTextFetch ? fetchHiddenText(review) : processReviewInner(review)));
 }
 
 async function processReviewInner(review) {
