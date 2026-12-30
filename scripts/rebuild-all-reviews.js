@@ -95,7 +95,7 @@ const { displayedOriginalRating } = require('./lib/displayed-original-rating');
 const { regionalVenueMismatch } = require('./lib/regional-venue-mismatch');
 const { isNycRoundupExcerptOnLocalShow } = require('./lib/regional-roundup-excerpt-guard');
 const { otherFitsReviewYearBetter, showRunYears } = require('./lib/url-cross-production');
-const { humanClearsWrongProduction, shouldPromoteViaStaleCvReasonFallback, decideEarlyFileExclusion, isRoundupUrl, isLikelyStaleRoundupFlag, isLikelyStaleSuspectedMisattribution, getCriticRegistry, isVenueMismatch, shouldSkipWrongProductionAudit, shouldSkipCrossShowUrlFlag, multiShowSplitGroup, isMultiShowSplitSibling, shouldSkipRoundupAudit, isRoundupPageAsReview, isQuotingRoundupHostUrl, cvBlocksUkWrongProductionAutoClear, buildShowKeywordSet, findShowKeywordInText, checkLlmVerificationAgainstKeywords, pickRerouteTarget, buildMultiProdYearGuard, isIncludableForRebuild, hasIncludableSyndicationPrimary, isRejectedByReasonExclusion, isFullTextWrongAuthorActive, isRejectedAtExclusion, isRegistrationWallStubExclusion, duplicateOfInheritedFlag, duplicateOfRefIsCopy, hasStrongDifferentShowSignal, hasHighConfidenceLlmScore, canonicalizeUrlForDedup, areSameCriticFuzzy, isStaleCvPromotedWrongProduction, isStaleCvPromotedWrongShow, isMisFamilyCvPromotedWrongShow, isStaleGenericHomepageWrongShow, isStaleBulkTitleWrongShow, computeCvIsStale, applyVenueClassificationCarveout, cvWrongProductionIsVenueCarveout, isVenueCarveoutPersistedWrongProduction, isOwnCastEvidencePersistedWrongProduction, isEnsembleCategoryQuibbleRejection, isReviewWithinOwnProductionWindow, isPrematureReviewForUnopenedShow, isNonReviewDemotedByFreshCV, isReviewContentTrustworthy, cvFlagVetoedInWindow, soloVerdictHeld, isNamedNonReviewUrlRecord, isRefusedSubmissionUrlRecord, isCancelledBeforeOpeningShow, isUnverifiableWebSearchRow, isPreviewFirstLookPiece, isCombinedReviewOfOtherMemberOnly, isBodylessAggregatorScoreUncorroborated, cvNonReviewHumanCleared, cvWrongArticleFamily, cvArticleTypeNonReview, cvArticleTypeVerdictIsPartialWindow, cvWrongArticlePromotion, wrongShowCleared, wrongShowExplicitlyCleared, evaluateLateDateGuard, evaluateUrlYearGuard, evaluateDirectorGuard } = require('./lib/review-guards');
+const { humanClearsWrongProduction, shouldPromoteViaStaleCvReasonFallback, decideEarlyFileExclusion, isRoundupUrl, isLikelyStaleRoundupFlag, isLikelyStaleSuspectedMisattribution, getCriticRegistry, isVenueMismatch, shouldSkipWrongProductionAudit, shouldSkipCrossShowUrlFlag, multiShowSplitGroup, isMultiShowSplitSibling, shouldSkipRoundupAudit, isRoundupPageAsReview, isQuotingRoundupHostUrl, cvBlocksUkWrongProductionAutoClear, buildShowKeywordSet, findShowKeywordInText, checkLlmVerificationAgainstKeywords, pickRerouteTarget, buildMultiProdYearGuard, isIncludableForRebuild, hasIncludableSyndicationPrimary, isRejectedByReasonExclusion, isFullTextWrongAuthorActive, isRejectedAtExclusion, isRegistrationWallStubExclusion, duplicateOfInheritedFlag, duplicateOfRefIsCopy, hasStrongDifferentShowSignal, hasHighConfidenceLlmScore, canonicalizeUrlForDedup, areSameCriticFuzzy, isStaleCvPromotedWrongProduction, isStaleCvPromotedWrongShow, isStaleCvPromotedNonReview, isMisFamilyCvPromotedWrongShow, isStaleGenericHomepageWrongShow, isStaleBulkTitleWrongShow, computeCvIsStale, applyVenueClassificationCarveout, cvWrongProductionIsVenueCarveout, isVenueCarveoutPersistedWrongProduction, isOwnCastEvidencePersistedWrongProduction, isEnsembleCategoryQuibbleRejection, isReviewWithinOwnProductionWindow, isPrematureReviewForUnopenedShow, isNonReviewDemotedByFreshCV, isReviewContentTrustworthy, cvFlagVetoedInWindow, soloVerdictHeld, isNamedNonReviewUrlRecord, isRefusedSubmissionUrlRecord, isCancelledBeforeOpeningShow, isUnverifiableWebSearchRow, isPreviewFirstLookPiece, isCombinedReviewOfOtherMemberOnly, isBodylessAggregatorScoreUncorroborated, cvNonReviewHumanCleared, cvWrongArticleFamily, cvArticleTypeNonReview, cvArticleTypeVerdictIsPartialWindow, cvWrongArticlePromotion, wrongShowCleared, wrongShowExplicitlyCleared, evaluateLateDateGuard, evaluateUrlYearGuard, evaluateDirectorGuard } = require('./lib/review-guards');
 const { venueQuestionSettled } = require('./lib/live-wrong-production-settlement'); // BRO-9400
 const { urlYearsExcludingTitle, urlYearFarFromShow, urlYearNoteIsShowTitleYear } = require('./lib/show-title-years');
 const { ownShowTextEvidence } = require('./lib/own-show-text-evidence');
@@ -2991,6 +2991,7 @@ const crossShowFingerprints = new Map();
             try { safeWriteReview(path.join(sDir, f), d); } catch {}
           } else {
             d.isNonReview = true;
+            if (d.nonReviewSelfHealed) { d.nonReviewSelfHealed = null; d.nonReviewSelfHealReason = null; }
             d.rejectionReason = d.rejectionReason || 'not_a_review';
             d.isNonReviewReason = d.isNonReviewReason || `CV-promoted (not a review): ${(cv.reasoning || '').substring(0, 200)}`;
             promoted = true;
@@ -3198,6 +3199,7 @@ const processShowBody = (showId) => {
               try { safeWriteReview(path.join(upcomingDir, uf), ud); } catch (e) {}
             } else {
               ud.isNonReview = true;
+              if (ud.nonReviewSelfHealed) { ud.nonReviewSelfHealed = null; ud.nonReviewSelfHealReason = null; }
               ud.rejectionReason = ud.rejectionReason || 'not_a_review';
               ud.isNonReviewReason = `CV-promoted (not a review): ${(ucv.reasoning || '').substring(0, 200)}`;
               promoted = true;
@@ -3931,6 +3933,7 @@ const processShowBody = (showId) => {
               try { safeWriteReview(path.join(showDir, file), data); } catch (e) {}
             } else {
               data.isNonReview = true;
+              if (data.nonReviewSelfHealed) { data.nonReviewSelfHealed = null; data.nonReviewSelfHealReason = null; }
               data.rejectionReason = data.rejectionReason || 'not_a_review';
               data.isNonReviewReason = data.isNonReviewReason || `CV-promoted (not a review): ${(cv.reasoning || '').substring(0, 200)}`;
               promoted = true;
@@ -4027,6 +4030,21 @@ const processShowBody = (showId) => {
           // wrongProduction self-heal above.
           if (isStaleScoreInput(data, showById[showId], path.join(showDir, file))) {
             markRescoreNeeded(data, 'wrongShow CV self-heal cleared a stale promotion');
+          }
+          try { safeWriteReview(path.join(showDir, file), data); } catch (e) {}
+        }
+        // BRO-10208: same for the non-review family. A CV promotion flagged it, a later CV says it is a review.
+        if (isStaleCvPromotedNonReview(data)) {
+          // false / null, not delete: merge-mode restore resurrects a deleted field (#1624). No nonReviewManualClear,
+          // which would bar a later legitimate promotion.
+          data.isNonReview = false;
+          data.isNonReviewReason = null;
+          if (data.rejectionReason === 'not_a_review') data.rejectionReason = null;
+          data.nonReviewSelfHealed = true;
+          data.nonReviewSelfHealReason = `current CV (${cv.verifiedBy || 'cv'}, ${cv.confidence}) says it is a review — cleared stale CV-promoted not-a-review flag`;
+          stats.cvStaleNonReviewSelfHealed = (stats.cvStaleNonReviewSelfHealed || 0) + 1;
+          if (isStaleScoreInput(data, showById[showId], path.join(showDir, file))) {
+            markRescoreNeeded(data, 'non-review CV self-heal cleared a stale promotion');
           }
           try { safeWriteReview(path.join(showDir, file), data); } catch (e) {}
         }

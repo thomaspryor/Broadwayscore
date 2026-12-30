@@ -3228,6 +3228,38 @@ function isStaleCvPromotedWrongShow(data, cvIsStale) {
 }
 
 /**
+ * BRO-10208: the non-review sibling of isStaleCvPromotedWrongShow. A CV
+ * promotion set isNonReview / rejectionReason='not_a_review', then a later
+ * verification overwrote contentVerification to say "this is a review", and
+ * nothing cleared the flag. No ensemble score is required: the scorer skips a
+ * flagged file, so it could never accumulate one.
+ *
+ * Only for flags a CV promotion wrote. A person's mark, the ensemble's own
+ * rejection (rejectedAt / consensus), a publisher tag, a refused re-check
+ * (cv.clearRefusal) and any other exclusion flag all keep it. The clean verdict
+ * must have read the exact window now on file (contentHash match).
+ *
+ * @param {object} data - Review-text JSON
+ * @returns {boolean} true when the stale CV-promoted non-review flag should be cleared
+ */
+function isStaleCvPromotedNonReview(data) {
+  if (!data || (data.isNonReview !== true && data.rejectionReason !== 'not_a_review')) return false;
+  if (!/^CV-promoted \(not a review\):/.test(String(data.isNonReviewReason || ''))) return false;
+  if (require('./approved-fix-flag').hasApprovedFlag(data, 'isNonReview')) return false; // BRO-7155
+  if (data.manualReviewedBy || data.manualNonReviewSet === true || data.manualNonReviewBy
+    || data.nonReviewOverride || data._locked === true || data.manualContentTier) return false;
+  if (require('./guardian-publication').isPublisherTaggedNonReview(data)) return false;
+  if (data.rejectedAt || (data.rejectionReason && data.rejectionReason !== 'not_a_review')) return false;
+  if (require('./wrong-production-autoclear').hasEnsembleConsensus(data, 'not_a_review')) return false;
+  if (data.wrongShow === true || data.wrongProduction === true || data.isRoundupArticle === true) return false;
+  const cv = data.contentVerification;
+  if (!cv || cv.clearRefusal) return false;
+  if (cv.isValid !== true || cv.wrongArticle === true || cv.wrongProduction === true || cv.isFilmTv === true) return false;
+  if (cv.confidence !== 'high' || cv.articleType !== 'review' || (cv.articleTypeConfidence || 'high') !== 'high') return false;
+  return !computeCvIsStale(data) && cvSameVerdictWindow(data);
+}
+
+/**
  * BRO-6716 (class B): a CV "not a review" verdict (preview, interview,
  * feature) that an older rebuild filed under wrongShow. The current
  * promotion code routes a pure wrongArticle verdict to the isNonReview family
@@ -7638,6 +7670,7 @@ module.exports = {
   isLikelyStaleWrongProduction,
   isStaleCvPromotedWrongProduction,
   isStaleCvPromotedWrongShow,
+  isStaleCvPromotedNonReview,
   isMisFamilyCvPromotedWrongShow,
   isStaleGenericHomepageWrongShow,
   isStaleBulkTitleWrongShow,
