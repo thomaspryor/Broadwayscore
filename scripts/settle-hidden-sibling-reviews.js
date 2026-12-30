@@ -5,6 +5,7 @@
  * production it reviews, once that page exists. Rules and why: scripts/lib/hidden-sibling-refile.js.
  *
  *   node scripts/settle-hidden-sibling-reviews.js [--apply] [--limit=30] [--max-usd=2] [--uk-tours] [--target=ID] [--json=PATH]
+ *     --fetch=N [--fetch-min=6]: first download the article of up to N hidden reviews saved without one (BRO-10339)
  *   node scripts/settle-hidden-sibling-reviews.js --count      # how many are waiting; no votes, no spend
  *
  * Dry run by default (votes are still cast; nothing is written). Asked: hidden reviews with a stored article whose date
@@ -27,6 +28,7 @@ const { isUkTourVenue } = require('./lib/market-label');
 const { reviewDateMs, urlKey } = require('./lib/orphan-production-clusters');
 const { isFallbackPublishDate } = require('./lib/fallback-date-source');
 const { normalizeOutlet } = require('./lib/review-normalization');
+const { readArticle, withArticle } = require('./lib/hidden-review-text');
 const { explainWithMarketGate, explainForVote } = require('./lib/own-run-holds');
 
 const { makeClassAVeto } = require('./lib/cross-market-contamination');
@@ -55,9 +57,10 @@ function titleGroups(shows) {
 
 /**
  * Every hidden review worth asking about, UK tours first, then newest first.
+ * textless: the ones with no stored article instead, to be fetched first (fetchTexts).
  * @returns {{rows:Array, scanned:number, skipped:object}}
  */
-function collectRows(shows, dir, { target = null, ukTours = false, leased = new Set(), now = Date.now() } = {}) {
+function collectRows(shows, dir, { target = null, ukTours = false, leased = new Set(), now = Date.now(), textless = false } = {}) {
   const rows = [];
   const skipped = {};
   let scanned = 0;
@@ -84,7 +87,9 @@ function collectRows(shows, dir, { target = null, ukTours = false, leased = new 
         const own = (undated ? possible.includes(host) : R.runsOnDate(d, null, [host], now).length) && !R.ownPageHold(d) ? host : null;
         const fits = own ? [...runs, host] : runs;
         if (!fits.length || (target && !fits.some((r) => r.id === target)) || (ukTours && !fits.some((r) => isUkTourVenue(r.venue)))) continue;
-        if (R.storedBody(d).trim().length < R.MIN_BODY) { skip('no-stored-article'); continue; }
+        const bare = R.storedBody(d).trim().length < R.MIN_BODY;
+        if (bare !== textless) { if (bare) skip('no-stored-article'); continue; }
+        if (textless && !R.mayFetch(d, now)) { skip('no-page-to-read'); continue; }
         if (isFallbackPublishDate(d)) { skip('date-is-a-guess'); continue; }
         // Any fitting run under a lease waits as a whole: dropping it would change the question and pay for the vote twice.
         if (leased.has(host.id) || runs.some((r) => leased.has(r.id))) { skip('opening-night-lease'); continue; }
@@ -131,6 +136,25 @@ async function vote(row, voters, castVote) {
 }
 
 // A "none of these" stays on record: a two-to-one move is not the unanimous vote that outranks the date rule (votedReviewOfThisRun).
+/** Store the article of hidden reviews saved without one (BRO-10339), so the vote below can read them. Changes no flag. */
+async function fetchTexts(rows, { dir, getHtml, untilMs = Infinity, pageMs = 90000, apply = false }) {
+  const kinds = {};
+  await pool(rows, WORKERS, async (row) => {
+    if (Date.now() > untilMs) { kinds.later = (kinds.later || 0) + 1; return; }
+    let html = null;
+    let timer; // one slow site must not use up the step's minutes
+    try { html = await Promise.race([getHtml(row.d.url), new Promise((r) => { timer = setTimeout(r, pageMs, null); })]); } catch { /* same as no page */ }
+    clearTimeout(timer);
+    let got;
+    try { got = readArticle(html, { url: row.d.url, critic: row.d.criticName, title: row.host.title }); } catch { got = { why: 'unreadable' }; }
+    kinds[got.why] = (kinds[got.why] || 0) + 1;
+    console.log(`[hidden-sibling] ${row.rel}: fetch ${got.why}`);
+    const file = path.join(dir, row.rel);
+    if (apply) safeWriteReview(file, withArticle(readJson(file), got));
+  });
+  return kinds;
+}
+
 const asReviewVotes = (votes) => Object.fromEntries(votes.filter((v) => v.verdict).map((v) => [v.model, v.verdict === R.OTHER ? 'other' : 'review']));
 
 /** The other copy of this article, or this critic, may have been moved a moment ago: read the pages again. */
@@ -256,7 +280,7 @@ async function main(argv) {
   if (hasHelpFlag(argv)) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); return 0; }
   if (process.env.HIDDEN_SIBLING_REFILE_DISABLED === 'true') { console.log('[hidden-sibling] disabled by HIDDEN_SIBLING_REFILE_DISABLED'); return 0; }
   const arg = (n) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
-  const known = /^--(apply|count|uk-tours|(limit|max-usd|target|json)=.+)$/;
+  const known = /^--(apply|count|uk-tours|(limit|max-usd|target|json|fetch|fetch-min)=.+)$/;
   const bad = argv.find((a) => !known.test(a));
   if (bad) { console.error(`unknown argument ${bad}`); return 2; }
   const APPLY = argv.includes('--apply');
@@ -269,7 +293,17 @@ async function main(argv) {
   const leaseGuard = require('./lib/opening-night-lane/lease-guard');
   if (APPLY) leaseGuard.syncNow(); // the push re-syncs right before it enforces, so read the same leases
   const leased = new Set(leaseGuard.writeBlockedShowIds().shows);
-  const { rows, scanned, skipped } = collectRows(shows, dir, { target: arg('target'), ukTours: argv.includes('--uk-tours'), leased });
+  const wanted = { target: arg('target'), ukTours: argv.includes('--uk-tours'), leased };
+  if (Number(arg('fetch')) > 0) {
+    const bare = collectRows(shows, dir, { ...wanted, textless: true }).rows;
+    const { fetchPage, cleanup } = require('./lib/scraper');
+    const { fetchWithArchiveFallback } = require('./lib/fetch-archive-fallback');
+    const getHtml = async (url) => (await fetchWithArchiveFallback(url, { fetchPageFn: (u) => fetchPage(u, { source: 'hidden-sibling' }) })).html;
+    const kinds = await fetchTexts(bare.slice(0, Number(arg('fetch'))), { dir, getHtml, untilMs: Date.now() + Number(arg('fetch-min') || 6) * 60000, apply: APPLY });
+    await cleanup().catch(() => {});
+    console.log(`[hidden-sibling] articles fetched: ${Object.entries(kinds).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}; ${bare.length} hidden review(s) had no stored article`);
+  }
+  const { rows, scanned, skipped } = collectRows(shows, dir, wanted);
   if (scanned < 100) { console.error(`[hidden-sibling] only ${scanned} review files found; the corpus did not load`); return 1; }
   console.log(`[hidden-sibling] ${rows.length} hidden review(s) may belong to another run or were hidden by mistake (${rows.filter((r) => r.tour).length} UK tour); not asked: ${Object.entries(skipped).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
   if (argv.includes('--count')) return 0;
@@ -294,4 +328,4 @@ async function main(argv) {
 if (require.main === module) {
   main(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e) => { console.error(`[hidden-sibling] ${e.stack || e.message}`); process.exitCode = 1; });
 }
-module.exports = { collectRows, titleGroups, moveOne, releaseOne, vote, settle };
+module.exports = { collectRows, fetchTexts, titleGroups, moveOne, releaseOne, vote, settle };

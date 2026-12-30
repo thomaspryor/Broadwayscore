@@ -44,6 +44,15 @@ function storedBody(d) {
   return live.trim().length >= MIN_BODY ? live : String((d && d.wrongFullText) || '');
 }
 
+const FETCH_STAMP = 'siblingRefetch';
+const REFETCH_DAYS = { 'no-page': 14 }; // the site or our download service may have been down; else 60 days
+/** Has this review an address to read its article from, not tried lately? A corrected address is tried at once. */
+function mayFetch(d, now = Date.now()) {
+  if (!d || !/^https?:\/\/[^/]+\/./i.test(String(d.url || ''))) return false;
+  const last = d[FETCH_STAMP];
+  return !last || last.url !== urlKey(d.url) || !(now - Date.parse(last.at) < (REFETCH_DAYS[last.result] || 60) * 864e5);
+}
+
 // Written on the same flag when a person or an approved fix set the page aside as no review at all: moving it would only
 // put an essay or an interview on another run's page (hadestown-tour-2021 / nytimes--maya-phillips, 2026-12-30).
 const NOT_A_REVIEW_REASON = /^(?:interview|feature article|news item|scraping artifact)\b|\bpre-opening piece\b/i;
@@ -378,5 +387,5 @@ function clearForTarget(moved, explain, votes, now = Date.now(), judgedShowId = 
 module.exports = {
   clearForTarget, ownPageHold,
   STAMP, NO_PROOF, MIN_BODY, MAX_FAILURES, OTHER, NOT_REVIEW,
-  storedBody, isHiddenAsOtherRun, runsOnDate, isUndated, runsForUndated, textNamesRun, BEFORE_TRANSFER, FILMED, MAX_UNDATED_RUNS, alreadyCounted, copyOf, isSettled, listedRuns, buildPrompt, parseChoice, openQuestion, decide, stampFor, boundKey,
+  storedBody, isHiddenAsOtherRun, mayFetch, FETCH_STAMP, runsOnDate, isUndated, runsForUndated, textNamesRun, BEFORE_TRANSFER, FILMED, MAX_UNDATED_RUNS, alreadyCounted, copyOf, isSettled, listedRuns, buildPrompt, parseChoice, openQuestion, decide, stampFor, boundKey,
 };

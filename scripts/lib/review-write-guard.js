@@ -253,7 +253,7 @@ const PROTECTED_FIELDS = [
   // BRO-9409: the unnamed-show settler's verdicts and failure counter, same reason.
   'showMentionSettlement',
   // BRO-10305: which run of the title a hidden review reviews (settle-hidden-sibling-reviews.js), same reason.
-  'siblingRefile',
+  'siblingRefile', 'siblingRefetch',
   'wrongProductionOverride',
   'wrongProductionOverrideReason',
   'wrongProductionOverrideSetAt',

@@ -79,7 +79,7 @@ const MANUAL_FIELDS = [
   'liveWrongProductionSettlement', // BRO-9286: live wrong-production settler verdicts, same reason
   'junkPageSettlement', 'junkPageSetAside', // BRO-10085: junk-page settler verdicts and what they cleared
   'showMentionSettlement', // BRO-9409: unnamed-show settler verdicts, same reason
-  'siblingRefile', // BRO-10305: hidden-sibling settler verdicts, same reason
+  'siblingRefile', 'siblingRefetch', // BRO-10305: hidden-sibling settler verdicts, same reason
   'wrongProductionManualClear',
   'wrongArticleManualClear',
   'wrongShowManualClear',
