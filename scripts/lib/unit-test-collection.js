@@ -84,6 +84,10 @@ const RUNS_AT_OWN_STEP = 'DOES run';
 // UNREGISTERED_TEST_QUARANTINE, and still verifies the RUNS_AT_OWN_STEP claims).
 const TESTS_UNIT_QUARANTINE = new Map([
   [
+    'tests/unit/kiln-cinema-rows-retired.test.mjs',
+    'BRO-10258: runs in check-corpus-drift.yml through the live-data lane and by the card VERIFY. Checks applied private-data retirements, which must follow code landing; the LIVE-DATA-LANE marker alone does not exclude a test from Land.',
+  ],
+  [
     'tests/unit/dependency-audit-clean.test.mjs',
     'BRO-6404 (BRO-4434 pattern): live npm registry advisory feed can change without a code change, so it must not gate land. Run by the card VERIFY command; EXEMPT_NEVER_CI in audit-orphan-tests.js.',
   ],
