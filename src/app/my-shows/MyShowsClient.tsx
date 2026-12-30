@@ -283,13 +283,16 @@ export default function MyShowsClient() {
   useEffect(() => {
     // Start blank, so a switch of account never shows the last person's marks.
     setRealSeenUnrated([]);
+  }, [isMockMode, userId]);
+  const [marksRead, setMarksRead] = useState(0);
+  useEffect(() => {
     if (isMockMode || !userId) return;
     let cancelled = false;
     supabaseRestSelect<SeenUnratedRow>('seen_unrated', `select=show_id,created_at&user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc`)
       .then(r => { if (!cancelled && !r.error) setRealSeenUnrated(r.data || []); })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [isMockMode, userId]);
+  }, [isMockMode, userId, marksRead]);
 
   const reviews = isMockMode && mockData ? mockData.reviews : realReviews;
   const watchlist = isMockMode && mockData ? mockData.watchlist : realWatchlist;
@@ -337,8 +340,9 @@ export default function MyShowsClient() {
     const showId = reviews.find(r => r.id === reviewId)?.show_id;
     try {
       await effectiveDeleteReview(reviewId);
-      // deleteReview also takes off a "seen it" mark for the show (useUserReviews).
-      setRealSeenUnrated(prev => prev.filter(u => u.show_id !== showId));
+      // deleteReview also takes off a "seen it" mark for the show: read them again,
+      // so a mark that could not be deleted is still listed.
+      setMarksRead(n => n + 1);
       invalidateRatingsCache(); // browse-card ★chips must not outlive the rating
       trackUgc('rating_deleted', { show_id: showId, source: 'my_shows' });
       showToast?.('Rating deleted.', 'info');

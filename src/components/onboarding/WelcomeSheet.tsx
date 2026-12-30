@@ -10,6 +10,7 @@
  * Decisions live in src/lib/welcome-onboarding.ts.
  */
 
+import { invalidateRatingsCache } from '@/hooks/useMyRating';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, ModalCloseButton, ScoreBadge, ShowSearchDropdown, ToggleBar } from '@/components/show-cards';
 import ShowImage from '@/components/ShowImage';
@@ -343,6 +344,8 @@ export default function WelcomeSheet({ userId, onClose }: WelcomeSheetProps) {
     }
     savingRef.current = false;
     setSaving(false);
+    // Posters and "how many have you seen" on the page behind must show the new picks.
+    if (added > 0) invalidateRatingsCache();
     setSavedIds(prev => new Set([...Array.from(prev), ...Array.from(saved)]));
     // Counts add up across tries, so a retry after a partial failure keeps the first run's saves.
     const totalAdded = showsAdded + added;
