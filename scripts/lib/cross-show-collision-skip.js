@@ -86,4 +86,4 @@ function wrongShowSkipDecision({ data, show, sameTitleShows = [], cleared, londo
   return { skip: false, reason: '' };
 }
 
-module.exports = { wrongShowSkipDecision, londonSkipOverride, JUNK_BODY_REASONS, PRE_RUN_DAYS };
+module.exports = { venueNamed, wrongShowSkipDecision, londonSkipOverride, JUNK_BODY_REASONS, PRE_RUN_DAYS };

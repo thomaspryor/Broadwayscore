@@ -277,3 +277,36 @@ test('it runs on every enrichment run, before the push, and a crash turns the ru
   assert.ok(at > 0 && at < yml.indexOf('uses: ./.github/actions/push-review-texts'));
   assert.match(yml, /settle-hidden-sibling=\$\{\{ steps\.settle-hidden-sibling\.outcome \}\}/);
 });
+
+test('no stored date: two models and the theatre in the text, or three models', async () => {
+  const undated = (over = {}) => review({ publishDate: null, url: 'https://loureviews.example/glass-harbour/', ...over });
+  const at = async (over, ...ids) => {
+    const dir = corpus({ [AT_LONDON]: undated(over) });
+    const { results } = await run(dir, naming(...ids));
+    return { action: (results[0] || {}).action, stamp: fs.existsSync(path.join(dir, AT_LONDON)) ? read(dir, AT_LONDON)[R.STAMP] : null };
+  };
+  const plain = BODY.replaceAll('at Richmond Theatre on its UK tour', 'with a new cast');
+  const imperial = plain.replaceAll('with a new cast', 'at the Imperial Theatre');
+  const NY = NEW_YORK.id;
+  assert.equal((await at({}, TOUR.id, TOUR.id)).action, `move -> ${TOUR.id}`, 'the text calls it a tour and one tour is listed');
+  assert.equal((await at({ wrongFullText: imperial }, NY, NY)).action, `move -> ${NY}`);
+  assert.equal((await at({ wrongFullText: plain }, NY, NY, NY)).action, `move -> ${NY}`, 'a third model stands in for the theatre');
+  assert.equal((await at({ wrongFullText: plain }, NY, NY, 'other')).action, 'split');
+  const down = await at({ wrongFullText: plain }, NY, NY, null);
+  assert.deepEqual([down.action, down.stamp.failures], ['failed', 1], 'no third answer is asked again');
+  assert.equal((await at({ wrongFullText: imperial }, NY, 'other', NY)).action, 'split', 'no tie-breaker without a date');
+  assert.equal((await at({ wrongFullText: `${imperial} Now in cinemas.` }, NY, NY, NY)).action, 'filmed', 'a cinema release is not the stage run');
+  assert.equal((await at({ wrongFullText: imperial, url: 'https://loureviews.example/2014/11/01/a/' }, NY, NY)).action, undefined, 'a date in the address still rules a run out');
+  assert.equal((await at({ wrongFullText: `${plain} It transfers to the Imperial Theatre in spring.` }, NY, NY, NY)).action, 'before-transfer', 'seen at an earlier house');
+  assert.equal((await at({ wrongFullText: imperial.replaceAll('Imperial', 'Harold Pinter'), heldOutSettlement: undefined }, LONDON.id, LONDON.id)).action, 'back on its own page');
+});
+
+test('an undated review is shown every run of the title, and a theatre two runs shared proves nothing', () => {
+  const many = Array.from({ length: 12 }, (_, i) => ({ ...LONDON, id: `glass-harbour-${1990 + i}`, venue: i < 2 ? 'Lyceum Theatre' : `House ${i} Theatre`, openingDate: `${1990 + i}-01-10`, closingDate: `${1990 + i}-03-10` }));
+  const listed = (over) => R.listedRuns(review(over), many[0], [], many).length;
+  assert.deepEqual([listed({ publishDate: null }), listed({})], [12, 8]);
+  const d = review({ publishDate: null, wrongFullText: `${BODY} Seen at the Lyceum Theatre.` });
+  assert.equal(R.textNamesRun(d, many[0], many), false);
+  assert.equal(R.textNamesRun(d, many[0], [many[0], many[5]]), true);
+  assert.equal(R.textNamesRun(d, TOUR, [TOUR, { ...TOUR, id: 'glass-harbour-uk-tour-regional-2019' }]), false, 'two tours');
+});

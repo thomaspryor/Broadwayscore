@@ -14,12 +14,16 @@
  * (9 of 60 sampled on 2026-12-30). Anything else leaves the review hidden where it is, which is today's site. The answer is stamped
  * and bound to the text and to the list of runs that fit the date, so a newly added run re-opens the question.
  *
+ * A review with no stored date (1,784 on 2026-12-30) cannot be placed by date, so it needs more: a plain agreement with no
+ * tie-breaker, plus an article that names that run's theatre (textNamesRun) or a third model that agrees too.
+ *
  * Pure (CLAUDE.md §15): the CLI reads files, casts votes and moves.
  */
 const { binding, releaseEdits, applyPlan } = require('./held-out-settlement');
 const { reviewDateMs, parseDate, urlKey, DAY } = require('./orphan-production-clusters');
 const { BEFORE_DAYS, AFTER_DAYS } = require('./listed-rehome');
-const { buildVenueContext } = require('./venue-aliases');
+const { buildVenueContext, getVenueAliases } = require('./venue-aliases');
+const { venueNamed } = require('./cross-show-collision-skip');
 const { releasedBodyRestoreVerdict, restoreReleasedBody, restoreDeps } = require('./quarantine-body');
 const { classifyContentTier } = require('./content-quality');
 const { clearHeldReason } = require('./wrong-production-clear');
@@ -33,6 +37,7 @@ const SPLIT_RECHECK_DAYS = 60; // models change; a clear answer stays, a split i
 const MAX_FAILURES = 9; // failed votes on one text before it is left alone (a new text or run re-opens it)
 const OTHER = 'other';
 const NOT_REVIEW = 'not_review';
+const NO_PROOF = 'no-date-no-proof'; // the models agree on an undated review, but its text does not name the theatre
 
 /** The stored article: a hidden review's body is often parked in wrongFullText (quarantine-body.js). */
 function storedBody(d) {
@@ -70,6 +75,43 @@ function runsOnDate(d, host, siblings, now = Date.now()) {
     const to = parseDate(s.closingDate) || (s.status === 'closed' ? from + 365 * DAY : null);
     return dates.every((ms) => ms >= from - BEFORE_DAYS * DAY && ms <= (to ? to + AFTER_DAYS * DAY : now + DAY));
   });
+}
+
+/** No stored date to place it by. */
+const isUndated = (d) => !parseDate(d && d.publishDate);
+const MAX_UNDATED_RUNS = 26; // one letter each
+
+/**
+ * Without a date every run that has opened is possible, and only the text can tell them apart (textNamesRun). An address that
+ * carries a date still rules runs out.
+ */
+function runsForUndated(d, siblings, now = Date.now()) {
+  const url = reviewDateMs({ url: d.url });
+  const opened = (siblings || []).filter((s) => s && parseDate(s.previewsStartDate || s.openingDate) <= now + DAY);
+  return url ? runsOnDate({ ...d, publishDate: new Date(url).toISOString() }, null, opened, now) : opened;
+}
+
+const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'");
+
+// The vote named the stage production for a review of its cinema release (merrily-we-roll-along-2023, 2026-12-30).
+const FILMED = /\bfilmed (?:performance|version|production|staging|stage|capture)|\bpro-?shot\b|\b(?:in|to) (?:cinemas|movie theat(?:er|re)s)\b|\bcaptured live\b/i;
+
+// Written at an earlier house, naming the listed one as where it goes next (the-years-west-end-2025 from the Almeida).
+const BEFORE_TRANSFER = /\b(?:transfers|transferring|will transfer|set to transfer|pre-Broadway|Broadway[- ]bound|out-of-town tryout|(?:heads|heading|headed|moves|moving) (?:to|for) (?:Broadway|New York|London|the West End)|before (?:a |its |the |it |they )*(?:transfers?|moves?|moving|heads?|heading|Broadway|West End|London))\b/i;
+
+/**
+ * The proof an undated review needs besides the vote: the stored article names the theatre of that run and no other run of the
+ * title played there, or calls it a tour and only one tour of that kind is listed.
+ */
+function textNamesRun(d, run, group) {
+  const others = (group || []).filter((s) => s.id !== run.id);
+  const text = fold(storedBody(d));
+  const kind = tourKind(run);
+  if (kind) return /\b(?:tour|touring)\b/i.test(text) && !others.some((s) => tourKind(s) === kind);
+  const names = (s) => [s.venue || s.theater, ...((getVenueAliases(s.venue || s.theater, s.category || s.market) || {}).aliases || [])].filter(Boolean).map((v) => fold(v).split(',')[0].trim());
+  const mine = names(run);
+  const shared = others.some((s) => !tourKind(s) && names(s).some((v) => mine.some((m) => m.toLowerCase() === v.toLowerCase())));
+  return !shared && mine.some((v) => venueNamed(text, v));
 }
 
 const critic = (d) => String((d && d.criticName) || '').toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim().replace(/^(unknown|unnamed|staff)$/, '');
@@ -126,7 +168,8 @@ function listedRuns(d, host, runs, siblings) {
   const seen = new Set([host.id, ...runs.map((r) => r.id)]);
   const rest = (siblings || []).filter((s) => s && !seen.has(s.id))
     .sort((a, b) => Math.abs((parseDate(a.openingDate) || 0) - ms) - Math.abs((parseDate(b.openingDate) || 0) - ms));
-  const all = [...runs, host, ...rest].slice(0, Math.max(MAX_LISTED, runs.length + 1));
+  // Without a date nothing says which run is unlikely, and a run left out sends the vote to the next best one (Macbeth 2013 to 1981).
+  const all = [...runs, host, ...rest].slice(0, isUndated(d) ? MAX_UNDATED_RUNS : Math.max(MAX_LISTED, runs.length + 1));
   // In date order, so the place in the list says nothing about which one we expect.
   all.sort((a, b) => (parseDate(a.openingDate) || 0) - (parseDate(b.openingDate) || 0) || (a.id < b.id ? -1 : 1));
   return all.map((show, i) => ({ letter: String.fromCharCode(65 + i), show }));
@@ -213,15 +256,18 @@ function openQuestion(votes, listed, runs) {
 /**
  * @param {Array<{model:string, verdict:string|null}>} votes
  * @param {object|null} host  the page it is hidden on, when it may be brought back there
+ * @param {{d:object, group:Array}|null} undated  set for a review with no stored date: only a plain agreement counts, and
+ *   the text must name the run (textNamesRun) or a third model must agree
  * @returns {{action:'move'|'release'|'keep'|'failed', verdict:string|null, targetId?:string}}
  *   move: every answer (at least two) names the same run, or the same kind of tour (sameTour), and that run fits the date.
  *   Of three answers, two for the same run beat one "none of these" (openQuestion).
  *   release: every answer names the host. No tie-breaker here: something already said it does not belong.
  */
-function decide(votes, listed, runs, host = null) {
+function decide(votes, listed, runs, host = null, undated = null) {
   const valid = (votes || []).filter((v) => v && v.verdict);
   if (valid.length < 2) return { action: 'failed', verdict: null };
   if (valid.some((v) => v.verdict !== valid[0].verdict)) {
+    if (undated) return { action: 'keep', verdict: 'split' };
     const run = openQuestion(valid, listed, runs);
     // The tie-breaker gave no answer: not a split yet, so it is tried again and not shelved for 60 days.
     if (run && valid.length < 3) return { action: 'failed', verdict: null };
@@ -231,6 +277,10 @@ function decide(votes, listed, runs, host = null) {
   }
   const hit = listed.find((l) => l.letter === valid[0].verdict);
   if (!hit) return { action: 'keep', verdict: valid[0].verdict };
+  const acts = (host && hit.show.id === host.id) || runs.some((r) => r.id === hit.show.id);
+  const elsewhere = undated && acts && (FILMED.test(storedBody(undated.d)) ? 'filmed' : BEFORE_TRANSFER.test(storedBody(undated.d)) ? 'before-transfer' : null);
+  if (elsewhere) return { action: 'keep', verdict: elsewhere, targetId: hit.show.id };
+  if (undated && acts && valid.length < 3 && !textNamesRun(undated.d, hit.show, undated.group)) return { action: 'keep', verdict: NO_PROOF, targetId: hit.show.id };
   if (runs.some((r) => r.id === hit.show.id)) return { action: 'move', verdict: 'move', targetId: hit.show.id };
   if (host && hit.show.id === host.id) return { action: 'release', verdict: 'release', targetId: host.id };
   return { action: 'keep', verdict: 'other-listed-run', targetId: hit.show.id };
@@ -283,6 +333,6 @@ function clearForTarget(moved, explain, votes, now = Date.now()) {
 
 module.exports = {
   clearForTarget, ownPageHold,
-  STAMP, MIN_BODY, MAX_FAILURES, OTHER, NOT_REVIEW,
-  storedBody, isHiddenAsOtherRun, runsOnDate, alreadyCounted, isSettled, listedRuns, buildPrompt, parseChoice, openQuestion, decide, stampFor, boundKey,
+  STAMP, NO_PROOF, MIN_BODY, MAX_FAILURES, OTHER, NOT_REVIEW,
+  storedBody, isHiddenAsOtherRun, runsOnDate, isUndated, runsForUndated, textNamesRun, BEFORE_TRANSFER, FILMED, MAX_UNDATED_RUNS, alreadyCounted, isSettled, listedRuns, buildPrompt, parseChoice, openQuestion, decide, stampFor, boundKey,
 };

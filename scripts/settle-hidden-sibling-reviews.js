@@ -10,7 +10,8 @@
  * Dry run by default (votes are still cast; nothing is written). Asked: hidden reviews with a stored article whose date
  * falls inside another run of the same title that does not count that critic yet. OpenAI and Gemini answer;
  * Claude stands in when one of them does not. All must agree for a move. A review dated inside its own page's run is
- * asked too, and comes back there when every model names that page. Runs in enrich-reviews.yml every 6 h.
+ * asked too, and comes back there when every model names that page. One with no stored date is asked last, and only acted on when
+ * its text also names the theatre or Claude agrees too. Runs in enrich-reviews.yml every 6 h.
  * Prints file names, verdict words and counts only, never review text (public CI logs).
  * Kill switch: HIDDEN_SIBLING_REFILE_DISABLED=true. Exit 1 when a stamp was refused or the corpus did not load.
  */
@@ -73,9 +74,12 @@ function collectRows(shows, dir, { target = null, ukTours = false, leased = new 
     for (const host of group) {
       for (const { f, d } of files.get(host.id)) {
         if (!R.isHiddenAsOtherRun(d)) continue;
-        let runs = R.runsOnDate(d, host, group, now);
+        const undated = R.isUndated(d);
+        if (undated && group.length > R.MAX_UNDATED_RUNS) { skip('no-date-too-many-runs'); continue; }
+        const possible = undated ? R.runsForUndated(d, group, now) : null;
+        let runs = undated ? possible.filter((s) => s.id !== host.id) : R.runsOnDate(d, host, group, now);
         // Dated inside its own page's run and not judged before: the flag itself may be the mistake.
-        const own = R.runsOnDate(d, null, [host], now).length && !R.ownPageHold(d) ? host : null;
+        const own = (undated ? possible.includes(host) : R.runsOnDate(d, null, [host], now).length) && !R.ownPageHold(d) ? host : null;
         const fits = own ? [...runs, host] : runs;
         if (!fits.length || (target && !fits.some((r) => r.id === target)) || (ukTours && !fits.some((r) => isUkTourVenue(r.venue)))) continue;
         if (R.storedBody(d).trim().length < R.MIN_BODY) { skip('no-stored-article'); continue; }
@@ -97,11 +101,11 @@ function collectRows(shows, dir, { target = null, ukTours = false, leased = new 
         const back = own && !R.alreadyCounted(d, countedOn(host), normalizeOutlet) ? host : null;
         if (!runs.length && !back) { skip(why || 'already-on-that-page'); continue; }
         if (R.isSettled(d, runs, now, back)) { skip('already-asked'); continue; }
-        rows.push({ rel: `${host.id}/${f}`, d, host, back, runs, group, date: reviewDateMs(d), tour: runs.some((r) => isUkTourVenue(r.venue)), failures: (d[R.STAMP] || {}).failures || 0 });
+        rows.push({ rel: `${host.id}/${f}`, d, host, back, runs, group, undated, date: reviewDateMs(d) || 0, tour: !undated && runs.some((r) => isUkTourVenue(r.venue)), failures: (d[R.STAMP] || {}).failures || 0 });
       }
     }
   }
-  rows.sort((a, b) => a.failures - b.failures || b.tour - a.tour || b.date - a.date || (a.rel < b.rel ? -1 : 1));
+  rows.sort((a, b) => a.failures - b.failures || a.undated - b.undated || b.tour - a.tour || b.date - a.date || (a.rel < b.rel ? -1 : 1));
   return { rows, scanned, skipped };
 }
 
@@ -116,8 +120,12 @@ async function vote(row, voters, castVote) {
   const parse = (t) => R.parseChoice(t, listed);
   const first = voters.filter((v) => v.model !== 'claude');
   let votes = await castVote(first, prompt, parse);
-  if (votes.filter((v) => v.verdict).length < 2 || R.openQuestion(votes, listed, row.runs)) votes = [...votes, ...await castVote(voters.filter((v) => v.model === 'claude'), prompt, parse)];
-  return { votes, decision: R.decide(votes, listed, row.runs, row.back) };
+  if (votes.filter((v) => v.verdict).length < 2 || (!row.undated && R.openQuestion(votes, listed, row.runs))) votes = [...votes, ...await castVote(voters.filter((v) => v.model === 'claude'), prompt, parse)];
+  const decide = () => R.decide(votes, listed, row.runs, row.back, row.undated ? row : null);
+  let decision = decide();
+  if (decision.verdict === R.NO_PROOF && votes.length < 3) { votes = [...votes, ...await castVote(voters.filter((v) => v.model === 'claude'), prompt, parse)]; decision = decide(); }
+  if (decision.verdict === R.NO_PROOF) decision = { action: 'failed', verdict: null }; // Claude gave no answer: asked again next run
+  return { votes, decision };
 }
 
 const asReviewVotes = (votes) => Object.fromEntries(votes.filter((v) => v.verdict && v.verdict !== R.OTHER).map((v) => [v.model, 'review']));
