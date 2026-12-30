@@ -295,15 +295,23 @@ test('a push that says nothing is needed, or a scheduled summary with no ask, is
     'Nothing you need to do.',
     'You don\'t have to do anything.',
     '**ACTION NEEDED:** none',
+    '<routine_summary>ACTION NEEDED: n/a</routine_summary>',
+    '<routine_summary>3 cards done. No action needed for now.</routine_summary>',
+    '<routine_summary>All done; no need for your approval.</routine_summary>',
+    '<routine_summary>Not waiting on you.</routine_summary>',
+    'Done. Nothing needed from you\nDetails on the card.',
+    'No action needed: all clean',
   ]) assert.equal(run(push(m)), 'deny', m);
 });
 
 test('a push that carries a real ask, or an ordinary session push, passes', () => {
   for (const m of [
     '<routine_summary>Newsletter ready. ACTION NEEDED: send it before 10 AM.</routine_summary>',
-    '<routine_summary>Card 12 is waiting on you: keep or drop the page?</routine_summary>',
+    '<routine_summary>DECISION NEEDED: keep or drop the page?</routine_summary>',
+    '<routine_summary>**ACTION NEEDED:** No. 1 is to pay the invoice.</routine_summary>',
     'ACTION NEEDED: approve the send. Nothing else needed.',
-    'Site is down, needs you; no action needed on the other cards.',
+    'Site is down. ACTION NEEDED: check the host; no action needed on the other cards.',
+    'Tests are green, 3 cards landed.',
     'build failed: 2 auth tests',
     'Your export is finished',
     '',

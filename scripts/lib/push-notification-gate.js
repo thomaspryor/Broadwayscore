@@ -7,35 +7,25 @@
  * day on my phone. They're annoying." Scheduled runs sent "finished, nothing
  * needed" pushes themselves, which a task's own notification setting does not
  * stop. Denied: a scheduled run's <routine_summary>, or any message that says
- * nothing is needed, when it names no owner action. Everything else passes.
+ * nothing is needed, unless it carries
+ * "ACTION NEEDED: <what>" (or DECISION NEEDED). Everything else passes.
  *
  * CLI (used by .claude/hooks/block-prompting-remote-tools.sh): hook JSON on
  * stdin; prints a deny decision or nothing. Fails open.
  */
 
-// Removed before looking for an ask, so "ACTION NEEDED: none" is not one and
-// "ACTION NEEDED: approve the send. Nothing else needed." still is.
-const QUIET_RE = new RegExp([
-  String.raw`(action|decision|input|reply|approval)s? (needed|required)( from you)? *[:–—-]+ *(none|nothing)\b`,
-  String.raw`you need to( do)?: *(none|nothing)\b`,
-  String.raw`(nothing|no (further |other )?(action|decision|input|reply|approval)s?)( else)?( is| are| was)? (needed|required)( from (you|the owner)| on your (end|side|part))?( (right now|now|at this time|today|tonight))?(?= *([.!,;:<)–—-]|$))`,
-  String.raw`(nothing|no action) for you to do`,
-  String.raw`nothing( else)? (that )?you need to do`,
-  String.raw`you (don't|do not) (need|have) to do anything`,
-  String.raw`no need to do anything`,
-  String.raw`nothing( is)? waiting (on|for) you`,
-  String.raw`nothing needs you\b`,
-  String.raw`none needs? (you\b|your [a-z]+)`,
-].join('|'), 'g');
+// The only thing that counts as an ask is the marker with something after it.
+// Guessing at asks in free wording let "No action needed for now" through and
+// lost "Top up today"; the deny text names the marker, so a real ask is resent.
+const ASK_RE = /(?<!\b(?:no|no further|no other|without) )\b(?:action|decision)s? needed *[:–—-]+\s*(?!none\b|nothing\b|no\b(?!\. ?\d)|not\b|n\/a\b)[a-z0-9"'$£]/;
 
-const ASK_RE = /(action|decision|input|reply|approval) (needed|required)|needs? you\b|you need to|waiting (on|for) you|your (yes|ok|approval|answer|decision|reply)|please (approve|reply|answer|choose|pick|confirm|check|sign)/;
+const QUIET_RE = /\b(?:nothing|no (?:further |other )?(?:action|decision|input|reply|approval)s?)(?: else)?(?: is| are| was)? (?:needed|required)\b|\b(?:action|decision)s? needed *[:–—-]+\s*(?:none|nothing|no|n\/a)\b|\bnothing(?: else)? (?:that )?(?:you need to do|for you to do|needs you|(?:is )?waiting (?:on|for) you)\b|\byou (?:don't|do not) (?:need|have) to do anything\b|\bno need to do anything\b/;
 
-const DENY_REASON = 'Blocked: this would ping the owner\'s phone to say nothing is needed (BRO-10338, owner 2026-12-30: "Why do I keep getting many of these notifications every day on my phone. They\'re annoying."). If nothing is needed from the owner, do not reword it or retry: put the result in your final reply and end the turn without a push. An ordinary question goes on its Linear card as DECISION NEEDED. Only if something urgent really needs the owner now, send once more starting "ACTION NEEDED: <what to do>", which passes.';
+const DENY_REASON = 'Blocked: this would ping the owner\'s phone to say nothing is needed (BRO-10338, owner 2026-12-30: "Why do I keep getting many of these notifications every day on my phone. They\'re annoying."). If nothing is needed from the owner, do not reword it or retry: put the result in your final reply and end the turn without a push. A question that can wait goes on its Linear card as DECISION NEEDED. If the owner really must act now, send once more starting "ACTION NEEDED: <what to do>", which passes.';
 
 function shouldDenyPush(message) {
   const m = String(message ?? '').toLowerCase().replace(/’/g, "'").replace(/\*/g, '');
-  const rest = m.replace(QUIET_RE, ' ');
-  return (/<routine_summary\b/.test(m) || rest !== m) && !ASK_RE.test(rest);
+  return (/<routine_summary\b/.test(m) || QUIET_RE.test(m)) && !ASK_RE.test(m);
 }
 
 module.exports = { shouldDenyPush, DENY_REASON };
