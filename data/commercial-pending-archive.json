@@ -1137,42 +1137,48 @@
     },
     "unverified:purple-rain": {
       "capitalization": 29500000,
-      "capitalizationSource": "The New York Times (Jul 27, 2026): \"It will cost up to $29.5 million to bring ‘Purple Rain’ to Broadway.\" https://www.nytimes.com/2026/07/27/theater/prince-purple-rain-broadway.html",
+      "capitalizationSource": "SEC Form D (Sep 18, 2024): “Total Offering Amount $29,500,000.” The official Purple Rain privacy page identifies PR Musical LLC as the show entity. Broadway Journal (Aug 12, 2026) confirms “Purple Rain ($29.5 million)” and states that the figure includes the out-of-town tryout. https://www.sec.gov/Archives/edgar/data/2037632/000203763224000001/xslFormDX01/primary_doc.xml ; https://purplerainbroadway.com/privacy-policy/ ; https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
       "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
       "costMethodology": null,
       "recouped": null,
       "recoupedDate": null,
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "PR Musical LLC's September 18, 2024 Form D lists a $29.5 million offering, and trade reporting identifies it as the capitalization for Purple Rain. The production is upcoming, so no recoupment determination is possible.",
+      "notes": "Upcoming Broadway production. The $29.5 million capitalization includes the Minneapolis out-of-town tryout. No verified show-specific weekly running cost is public, and the production has not begun Broadway performances.",
       "confidence": "high",
       "sources": [
         {
           "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2037632/000203763224000001/primary_doc.xml",
+          "url": "https://www.sec.gov/Archives/edgar/data/2037632/000203763224000001/xslFormDX01/primary_doc.xml",
           "date": "2024-09-18"
         },
         {
-          "type": "trade",
-          "url": "https://www.nytimes.com/2026/07/27/theater/prince-purple-rain-broadway.html",
-          "date": "2026-07-27"
+          "type": "manual",
+          "url": "https://purplerainbroadway.com/privacy-policy/",
+          "date": null
         },
         {
           "type": "trade",
-          "url": "https://www.broadwayworld.com/equity-audition/PURPLE-RAIN-PR-Musical-LLC-2026-52008",
-          "date": "2026-08-20"
+          "url": "https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
+          "date": "2026-08-12"
+        },
+        {
+          "type": "manual",
+          "url": "https://shubert.nyc/press/purple-rain-stage-adaptation-coming-to-broadway-spring-2027/",
+          "date": "2026-07-27"
         }
       ],
       "title": "Purple Rain",
       "slug": "purple-rain",
       "openingDate": "2027-04-12",
       "status": "upcoming",
-      "researchedAt": "2026-12-14T22:42:10.312Z",
+      "researchedAt": "2026-12-30T18:26:00.691Z",
       "model": "gpt-5.6-sol",
       "researchTrigger": "manual",
       "pendingKey": "purple-rain",
-      "archivedAt": "2026-12-14T22:57:31.385Z",
+      "archivedAt": "2026-12-30T18:44:38.682Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -1327,15 +1333,16 @@
     },
     "unverified:paddington-the-musical": {
       "capitalization": 31000000,
-      "capitalizationSource": "Broadway Journal (Aug 12, 2026): “Paddington ($31 million).” https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
+      "capitalizationSource": "SEC Form D (Jun 17, 2026): “totalOfferingAmount 31000000” for Dramatic Paws on Broadway Limited Partnership; Broadway Journal (Aug 12, 2026) identifies the LP as financing Paddington’s Broadway debut. https://www.sec.gov/Archives/edgar/data/2130739/000213073926000001/primary_doc.xml ; https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
       "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
       "costMethodology": null,
       "recouped": null,
       "recoupedDate": null,
       "recoupedSource": null,
       "estimatedRecoupmentPct": null,
       "designation": "TBD",
-      "notes": "Dramatic Paws on Broadway LP filed a $31 million Form D offering and was identified by Broadway Journal as financing Paddington's Broadway production. The show is upcoming, so no recoupment determination is possible.",
+      "notes": "Upcoming open-ended Broadway production. Verified $31 million capitalization; no show-specific weekly cost is public, and recoupment cannot yet be assessed before performances begin.",
       "confidence": "high",
       "sources": [
         {
@@ -1347,17 +1354,22 @@
           "type": "trade",
           "url": "https://www.broadwayjournal.com/p/broadway-stages-a-musical-comeback",
           "date": "2026-08-12"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.soniafriedman.com/news/new-york%2C-please-look-after-this-bear.-the-olivier-award-winning%2C-record-breaking-sensation-will-open-on-broadway-in-spring-2027",
+          "date": "2026-06-16"
         }
       ],
       "title": "Paddington The Musical",
       "slug": "paddington-the-musical",
       "openingDate": "2027-04-18",
       "status": "upcoming",
-      "researchedAt": "2026-12-14T22:41:37.200Z",
+      "researchedAt": "2026-12-30T18:23:55.077Z",
       "model": "gpt-5.6-sol",
       "researchTrigger": "manual",
       "pendingKey": "paddington-the-musical",
-      "archivedAt": "2026-12-14T22:57:31.385Z",
+      "archivedAt": "2026-12-30T18:44:38.682Z",
       "archivedReason": "unverified-figure",
       "archivedDetail": "no trusted cited page states the capitalization figure"
     },
@@ -9224,5 +9236,5 @@
       "archivedDetail": "no trusted cited page states the capitalization figure"
     }
   },
-  "lastUpdated": "2026-12-29T17:23:03.475Z"
+  "lastUpdated": "2026-12-30T18:44:38.682Z"
 }
