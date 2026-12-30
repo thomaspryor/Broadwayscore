@@ -46,11 +46,13 @@ function storedBody(d) {
 
 const FETCH_STAMP = 'siblingRefetch';
 const REFETCH_DAYS = { 'no-page': 14 }; // the site or our download service may have been down; else 60 days
-/** Has this review an address to read its article from, not tried lately? A corrected address is tried at once. */
+const MAX_FETCHES = 3;
+/** Has this review an address to read its article from, not tried lately or three times? A corrected address is tried at once. */
 function mayFetch(d, now = Date.now()) {
   if (!d || !/^https?:\/\/[^/]+\/./i.test(String(d.url || ''))) return false;
   const last = d[FETCH_STAMP];
-  return !last || last.url !== urlKey(d.url) || !(now - Date.parse(last.at) < (REFETCH_DAYS[last.result] || 60) * 864e5);
+  if (!last || last.url !== urlKey(d.url)) return true;
+  return (last.tries || 1) < MAX_FETCHES && !(now - Date.parse(last.at) < (REFETCH_DAYS[last.result] || 60) * 864e5);
 }
 
 // Written on the same flag when a person or an approved fix set the page aside as no review at all: moving it would only

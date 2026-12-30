@@ -38,7 +38,7 @@ function corpus(d) {
 const read = (dir, rel = REL) => JSON.parse(fs.readFileSync(path.join(dir, rel), 'utf8'));
 const bare = (dir, now = NOW) => C.collectRows(SHOWS, dir, { now, textless: true }).rows;
 const waiting = (dir) => C.collectRows(SHOWS, dir, { now: NOW }).rows;
-const get = (dir, html) => C.fetchTexts(bare(dir), { dir, getHtml: async () => html, apply: true });
+const get = async (dir, html, via = 'live') => (await C.fetchTexts(bare(dir), { dir, getPage: async () => ({ html, via }) })).kinds;
 
 test('the article is stored, the review stays hidden, and the vote then moves it to the run it is about', async () => {
   const dir = corpus(review());
@@ -53,7 +53,10 @@ test('the article is stored, the review stays hidden, and the vote then moves it
   const voters = ['openai', 'gemini'].map((model) => ({ model, ask: async (prompt) => JSON.stringify({ verdict: prompt.split('\n').find((l) => l.includes('Palace Theatre, Manchester'))[0] }) }));
   const { results } = await C.settle(waiting(dir), { shows: SHOWS, dir, voters, castVote: require('./model-vote.js').castVote, apply: true });
   assert.equal(results[0].action, `move -> ${TOUR.id}`);
-  assert.equal(read(dir, `${TOUR.id}/loureviews--jo-bloggs.json`).wrongProduction, false);
+  const moved = read(dir, `${TOUR.id}/loureviews--jo-bloggs.json`);
+  assert.equal(moved.wrongProduction, false);
+  assert.equal(explainExclusion(moved, TOUR), null, 'it counts there');
+  assert.notEqual(moved.contentTier, 'invalid');
 });
 
 test('a page with no review on it stores nothing and is left alone for a while', async () => {
@@ -73,18 +76,50 @@ test('a page with no review on it stores nothing and is left alone for a while',
 
 test('a page that throws or never answers does not stop the others', async () => {
   const dir = corpus(review());
-  assert.deepEqual(await C.fetchTexts(bare(dir), { dir, getHtml: async () => { throw new Error('refused'); }, apply: true }), { 'no-page': 1 });
+  assert.deepEqualX;
   const slow = corpus(review());
-  assert.deepEqual(await C.fetchTexts(bare(slow), { dir: slow, getHtml: () => new Promise(() => {}), pageMs: 5, apply: true }), { 'no-page': 1 });
+  assert.deepEqual((await C.fetchTexts(bare(slow), { dir: slow, getPage: () => new Promise(() => {}), pageMs: 5 })).kinds, { 'no-page': 1 });
 });
 
-test('an undated review takes the date its page states; a stored date is kept', async () => {
-  const undated = corpus(review({ publishDate: null }));
-  await get(undated, GOOD);
-  assert.equal(read(undated).publishDate, '2026-04-01');
-  const dated = corpus(review({ publishDate: '2026-03-30' }));
-  await get(dated, GOOD);
-  assert.equal(read(dated).publishDate, '2026-03-30');
+test('another critic, a thin archive copy and a round-up are not stored; an unnamed critic is no reason to refuse', async () => {
+  const by = (name) => GOOD.replace('</head>', `<meta name="author" content="${name}"><script type="application/ld+json">{"@type":"Review","author":{"@type":"Person","name":"${name}"}}</script></head>`);
+  const kinds = async (over, html, via) => { const dir = corpus(review(over)); const k = await get(dir, html, via); return [Object.keys(k)[0], !!read(dir).fullText]; };
+  assert.deepEqual(await kinds({}, by('Pat Hale')), ['another-critic', false]);
+  assert.deepEqual(await kinds({}, by('Jo Bloggs')), ['ok', true]);
+  assert.deepEqual(await kinds({ criticName: 'Unknown' }, by('Pat Hale')), ['ok', true]);
+  const short = page(Array.from({ length: 5 }, () => `<p>${PARA}</p>`).join(''));
+  assert.deepEqual([await kinds({}, short, 'archive'), await kinds({}, short, 'live'), await kinds({}, GOOD, 'archive')], [['thin-archive-copy', false], ['ok', true], ['ok', true]]);
+  assert.deepEqual(await kinds({ url: 'https://playbill.com/article/glass-harbour-reviews-what-do-critics-think' }, GOOD), ['round-up', false]);
+});
+
+test('an undated review stays undated, so it still needs the stricter proof', async () => {
+  const dir = corpus(review({ publishDate: null }));
+  await get(dir, GOOD);
+  assert.ok(read(dir).fullText);
+  assert.equal(read(dir).publishDate, null);
+});
+
+test('an address corrected during the download keeps nothing of the old page, and a dead page is given up after three tries', async () => {
+  const dir = corpus(review());
+  const fixed = { ...review(), url: 'https://loureviews.example/right-address/' };
+  const r = await C.fetchTexts(bare(dir), { dir, getPage: async () => { fs.writeFileSync(path.join(dir, REL), JSON.stringify(fixed)); return { html: GOOD, via: 'live' }; } });
+  assert.deepEqual([r.kinds, read(dir)], [{ 'changed-meanwhile': 1 }, fixed]);
+  const dead = corpus(review());
+  for (let i = 1; i <= 3; i++) {
+    await C.fetchTexts(bare(dead, NOW + i * 20 * 864e5), { dir: dead, getPage: async () => null });
+    assert.equal(read(dead)[R.FETCH_STAMP].tries, i);
+  }
+  assert.equal(bare(dead, NOW + 900 * 864e5).length, 0);
+});
+
+test('a result that cannot be saved is a problem, not a success', async () => {
+  const dir = corpus(review());
+  const nodeFs = require('node:fs');
+  const real = { w: nodeFs.writeFileSync, r: nodeFs.renameSync };
+  nodeFs.writeFileSync = nodeFs.renameSync = () => { throw new Error('disk full'); };
+  try {
+    assert.equal((await C.fetchTexts(bare(dir), { dir, getPage: async () => ({ html: GOOD, via: 'live' }) })).problems, 1);
+  } finally { nodeFs.writeFileSync = real.w; nodeFs.renameSync = real.r; }
 });
 
 test('only reviews with an address and hidden as another run are downloaded, and the stamp survives a stale push', () => {

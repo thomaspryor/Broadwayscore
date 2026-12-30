@@ -5,7 +5,7 @@
  * production it reviews, once that page exists. Rules and why: scripts/lib/hidden-sibling-refile.js.
  *
  *   node scripts/settle-hidden-sibling-reviews.js [--apply] [--limit=30] [--max-usd=2] [--uk-tours] [--target=ID] [--json=PATH]
- *     --fetch=N [--fetch-min=6]: first download the article of up to N hidden reviews saved without one (BRO-10339)
+ *     --fetch=N [--fetch-min=6]: first download the article of up to N hidden reviews saved without one (BRO-10339); only with --apply
  *   node scripts/settle-hidden-sibling-reviews.js --count      # how many are waiting; no votes, no spend
  *
  * Dry run by default (votes are still cast; nothing is written). Asked: hidden reviews with a stored article whose date
@@ -136,23 +136,38 @@ async function vote(row, voters, castVote) {
 }
 
 // A "none of these" stays on record: a two-to-one move is not the unanimous vote that outranks the date rule (votedReviewOfThisRun).
-/** Store the article of hidden reviews saved without one (BRO-10339), so the vote below can read them. Changes no flag. */
-async function fetchTexts(rows, { dir, getHtml, untilMs = Infinity, pageMs = 90000, apply = false }) {
+/**
+ * Download the article of hidden reviews stored without one (BRO-10339). Each stays hidden; the vote after this decides.
+ * @param {(url:string) => Promise<{html:string|null, via:string|null}>} o.getPage
+ * @returns {Promise<{kinds:object, problems:number}>} problems: pages paid for whose result was not saved
+ */
+async function fetchTexts(rows, { dir, getPage, untilMs = Infinity, pageMs = 180000 }) {
   const kinds = {};
-  await pool(rows, WORKERS, async (row) => {
-    if (Date.now() > untilMs) { kinds.later = (kinds.later || 0) + 1; return; }
-    let html = null;
-    let timer; // one slow site must not use up the step's minutes
-    try { html = await Promise.race([getHtml(row.d.url), new Promise((r) => { timer = setTimeout(r, pageMs, null); })]); } catch { /* same as no page */ }
-    clearTimeout(timer);
-    let got;
-    try { got = readArticle(html, { url: row.d.url, critic: row.d.criticName, title: row.host.title }); } catch { got = { why: 'unreadable' }; }
+  let problems = 0;
+  const done = await pool(rows, WORKERS, async (row) => {
+    const { url, criticName: critic, outletId } = row.d;
+    let got = { why: 'later' };
+    if (Date.now() < untilMs) {
+      let page = null;
+      let timer; // one slow site must not use up the step's minutes
+      try { page = await Promise.race([getPage(url), new Promise((r) => { timer = setTimeout(r, pageMs, null); })]); } catch { /* same as no page */ }
+      clearTimeout(timer);
+      page = page || { html: null, via: null };
+      try { got = { ...readArticle(page, { url, critic, outletId, title: row.host.title }), via: page.via }; } catch { got = { why: 'unreadable' }; }
+      const file = path.join(dir, row.rel);
+      const d = readJson(file);
+      if (!d || d.url !== url) got = { why: 'changed-meanwhile' };
+      else {
+        const w = safeWriteReview(file, withArticle(d, got));
+        if (w && w.wrote === false) { problems++; got = { why: 'write-refused' }; }
+      }
+      console.log(`[hidden-sibling] ${row.rel}: fetch ${got.why}`);
+    }
     kinds[got.why] = (kinds[got.why] || 0) + 1;
-    console.log(`[hidden-sibling] ${row.rel}: fetch ${got.why}`);
-    const file = path.join(dir, row.rel);
-    if (apply) safeWriteReview(file, withArticle(readJson(file), got));
   });
-  return kinds;
+  const crashed = done.filter((x) => x && x.error); // pool() turns a throw into a result
+  for (const c of crashed) console.error(`[hidden-sibling] fetch crashed: ${c.error}`);
+  return { kinds, problems: problems + crashed.length };
 }
 
 const asReviewVotes = (votes) => Object.fromEntries(votes.filter((v) => v.verdict).map((v) => [v.model, v.verdict === R.OTHER ? 'other' : 'review']));
@@ -286,7 +301,9 @@ async function main(argv) {
   const APPLY = argv.includes('--apply');
   const LIMIT = Number(arg('limit') || 30);
   const MAX_USD = Number(arg('max-usd') || 2);
-  if (!(LIMIT > 0) || !(MAX_USD > 0)) { console.error('--limit and --max-usd need positive numbers'); return 2; }
+  const FETCH = Number(arg('fetch') || 0);
+  const FETCH_MIN = Number(arg('fetch-min') || 6);
+  if (!(LIMIT > 0) || !(MAX_USD > 0) || !(FETCH >= 0) || !(FETCH_MIN > 0)) { console.error('--limit, --max-usd, --fetch and --fetch-min need positive numbers'); return 2; }
   const dir = require('./lib/review-texts-dir').resolveReviewTextsDir();
   const raw = readJson(path.join(ROOT, 'data', 'shows.json'));
   const shows = (raw && (raw.shows || raw)) || [];
@@ -294,12 +311,14 @@ async function main(argv) {
   if (APPLY) leaseGuard.syncNow(); // the push re-syncs right before it enforces, so read the same leases
   const leased = new Set(leaseGuard.writeBlockedShowIds().shows);
   const wanted = { target: arg('target'), ukTours: argv.includes('--uk-tours'), leased };
-  if (Number(arg('fetch')) > 0) {
+  let unsaved = 0;
+  if (FETCH && APPLY && !argv.includes('--count')) {
     const bare = collectRows(shows, dir, { ...wanted, textless: true }).rows;
     const { fetchPage, cleanup } = require('./lib/scraper');
     const { fetchWithArchiveFallback } = require('./lib/fetch-archive-fallback');
-    const getHtml = async (url) => (await fetchWithArchiveFallback(url, { fetchPageFn: (u) => fetchPage(u, { source: 'hidden-sibling' }) })).html;
-    const kinds = await fetchTexts(bare.slice(0, Number(arg('fetch'))), { dir, getHtml, untilMs: Date.now() + Number(arg('fetch-min') || 6) * 60000, apply: APPLY });
+    const getPage = (url) => fetchWithArchiveFallback(url, { fetchPageFn: (u) => fetchPage(u, { source: 'hidden-sibling' }) });
+    const { kinds, problems: lost } = await fetchTexts(bare.slice(0, FETCH), { dir, getPage, untilMs: Date.now() + FETCH_MIN * 60000 });
+    unsaved = lost;
     await cleanup().catch(() => {});
     console.log(`[hidden-sibling] articles fetched: ${Object.entries(kinds).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}; ${bare.length} hidden review(s) had no stored article`);
   }
@@ -322,10 +341,11 @@ async function main(argv) {
     try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Hidden reviews moved to the run they review (BRO-10305)\n${line}\n${moved.join('\n')}\n`); } catch { /* cosmetic */ }
   }
   if (results.length && results.every((r) => r.action === 'failed')) { console.error('[hidden-sibling] every vote failed'); return 1; }
-  return problems ? 1 : 0;
+  return problems || unsaved ? 1 : 0;
 }
 
 if (require.main === module) {
-  main(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e) => { console.error(`[hidden-sibling] ${e.stack || e.message}`); process.exitCode = 1; });
+  main(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e) => { console.error(`[hidden-sibling] ${e.stack || e.message}`); process.exitCode = 1; })
+    .finally(() => setTimeout(() => process.exit(), 10000).unref()); // a page given up on may still be loading
 }
 module.exports = { collectRows, fetchTexts, titleGroups, moveOne, releaseOne, vote, settle };
