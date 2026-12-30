@@ -132,3 +132,16 @@ test('matchPostToShow: one regional house needs its theatre named; a run that cl
   const old = [{ id: 'caesar-2012', title: 'Julius Caesar', category: 'west-end', venue: 'Donmar Warehouse', openingDate: '2012-12-04', closingDate: '2013-02-09' }];
   assert.equal(pick('Play review: Julius Caesar at Southwark Playhouse', '2025-06-07', old), null);
 });
+test('matchPostToShow: one shared word does not make two theatres the same', () => {
+  const run = (id, title, category, venue) => ({ id, title, category, venue, openingDate: '2026-01-01', closingDate: '2026-12-31' });
+  const cases = [
+    ['Musical review: Hamilton at Palace Theatre', [run('we', 'Hamilton', 'west-end', 'Victoria Palace Theatre'), run('tour', 'Hamilton', 'regional', 'Palace Theatre, Manchester (UK and Ireland Tour)')], 'tour'],
+    ['Musical review: Hamilton at Victoria Palace Theatre', [run('we', 'Hamilton', 'west-end', 'Victoria Palace Theatre'), run('tour', 'Hamilton', 'regional', 'Palace Theatre, Manchester (UK and Ireland Tour)')], 'we'],
+    ['Play review: Hamlet at Chichester Festival Theatre', [run('pit', 'Hamlet', 'regional', 'Pitlochry Festival Theatre')], null],
+    ['Play review: Hamlet at Bristol Old Vic', [run('we', 'Hamlet', 'west-end', 'The Old Vic'), run('tour', 'Hamlet', 'regional', 'Theatre Royal, Bath (UK Tour)')], 'tour'],
+    ['Play review: Hamlet at Arts Theatre', [run('we', 'Hamlet', 'west-end', 'Arts Theatre'), run('tour', 'Hamlet', 'regional', 'Theatre Royal, Bath (UK Tour)')], 'we'],
+    ['Play review: Hamlet at Southwark Playhouse Borough', [run('we', 'Hamlet', 'off-west-end', 'Southwark Playhouse'), run('tour', 'Hamlet', 'regional', 'Theatre Royal, Bath (UK Tour)')], 'we'],
+    ['Play review: As You Like It at Royal Shakespeare Theatre', [run('globe', 'As You Like It', 'off-west-end', "Shakespeare's Globe"), run('rsc', 'As You Like It', 'regional', 'Royal Shakespeare Theatre, Stratford-upon-Avon')], 'rsc'],
+  ];
+  for (const [title, shows, want] of cases) assert.equal(pick(title, '2026-06-01', shows), want, title);
+});

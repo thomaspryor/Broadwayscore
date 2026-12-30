@@ -37,6 +37,7 @@ const { foldDiacritics } = require('./title-match');
 const { normalizeUrl } = require('./poller-blocklist');
 const { decodeHtmlEntities } = require('./text-cleaning');
 const { isUkRegionalVenue, isUkTourVenue } = require('./market-label');
+const { resolveMetroInfo } = require('./venue-metro');
 
 function cleanTitleText(s) {
   return decodeHtmlEntities(String(s || '')).replace(/<[^>]+>/g, '').trim();
@@ -125,7 +126,7 @@ function titleMatch(showTitle, candidateTitle) {
 }
 
 const DAY = 86400000;
-const VENUE_FILLER = new Set(['theatre', 'theater', 'royal', 'london', 'studio', 'stage', 'tour', 'ireland', 'playhouse', 'centre', 'opera', 'house', 'hall', 'arts', 'grand']);
+const VENUE_FILLER = new Set(['theatre', 'theater', 'theatres', 'london', 'tour', 'ireland']);
 
 /** True when the post date falls inside the show's run (two weeks before opening to a month after closing). */
 function runCovers(show, date) {
@@ -143,10 +144,23 @@ function notOnStage(show, date) {
   return Date.parse(show.previewsStartDate || show.openingDate || '') > t + 60 * DAY || Date.parse(show.closingDate || '') < t - 90 * DAY;
 }
 
-function sameVenue(a, b) {
+/**
+ * How well the theatre a post names fits a show's venue: 1 same name, 0.5 one name inside the other ("Southwark
+ * Playhouse Borough"), 0 a different house. One shared word is not enough: the Palace is not the Victoria Palace,
+ * Chichester Festival Theatre is not Pitlochry's, and the Bristol Old Vic is not the Old Vic.
+ */
+function venueFit(named, venue) {
   const words = (v) => meaningfulWords(v).filter((w) => !VENUE_FILLER.has(w));
-  const other = new Set(words(b));
-  return words(a).some((w) => other.has(w));
+  const a = words(named);
+  if (!a.length) return 0;
+  const fit = (v) => {
+    const b = words(v);
+    if (!b.length) return 0;
+    const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+    if (!short.every((w) => long.includes(w))) return 0;
+    return short.length === long.length ? 1 : 0.5;
+  };
+  return Math.max(fit(venue), fit(String(venue).split(',')[0]));
 }
 
 /**
@@ -166,20 +180,23 @@ function sameVenue(a, b) {
  */
 function matchPostToShow(showTitle, shows, opts = {}) {
   let best = null;
+  const metro = opts.venue ? resolveMetroInfo(opts.venue) : null;
+  const outsideLondon = Boolean(metro && metro.country === 'UK');
   for (const s of shows) {
     const london = s.category === 'west-end' || s.category === 'off-west-end';
     if (!london && !(s.category === 'regional' && isUkRegionalVenue(s.venue))) continue;
     const covers = runCovers(s, opts.date);
     if (notOnStage(s, opts.date)) continue;
-    const elsewhere = Boolean(opts.venue && s.venue) && !sameVenue(opts.venue, s.venue);
+    const fit = opts.venue && s.venue ? venueFit(opts.venue, s.venue) : null;
     // A tour plays many theatres, so its dates are enough; a run at one regional house needs that house in the post.
-    if (!london && !(covers && (isUkTourVenue(s.venue) || (opts.venue && !elsewhere)))) continue;
+    if (!london && !(covers && (isUkTourVenue(s.venue) || fit))) continue;
     const full = opts.fullTitle ? titleMatch(opts.fullTitle, s.title || '') : null;
     const r = full && full.matched ? full : titleMatch(showTitle, s.title || '');
     if (!r.matched) continue;
-    const rank = [r.confidence, covers ? 1 : 0, elsewhere ? 0 : 1, london ? 1 : 0];
-    // A tour's stored venue is its first stop, so a different theatre says nothing against it.
-    if (!london && elsewhere) rank[2] = 0.5;
+    // A tour's stored venue is only its first stop, so another theatre in the post says nothing against it. A post
+    // naming a house in another UK city ("Bristol Old Vic") does count against a London run.
+    const house = !london ? Math.max(fit || 0, 0.25) : (fit === null ? 0.5 : (outsideLondon ? 0 : fit));
+    const rank = [r.confidence, covers ? 1 : 0, house, london ? 1 : 0];
     const d = best ? rank.map((v, k) => v - best.rank[k]).find((v) => v !== 0) || 0 : 1;
     if (d > 0) best = { showId: s.id, confidence: r.confidence, rank };
   }
