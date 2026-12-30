@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10189-retire2",
   "planId": "2f035927-604b-4e87-b1d1-2db665fffd77",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T04:13:11.802Z",
   "submitter": {
     "name": null,
@@ -30,5 +30,19 @@
         "reason": "No such tour: the Tours To You page for Fiddler carried The Sound of Music tour's table, and a web search finds no 2025-26 North American Fiddler tour. Added today by plan bro-10189-tours22-b; 0 reviews (BRO-10189)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T04:37:13.382Z",
+  "results": [
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired frozen-tour-2025 (\"Frozen\" @ North American Tour)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired fiddler-on-the-roof-tour-2025 (\"Fiddler on the Roof\" @ North American Tour)"
+    }
+  ],
+  "executedIn": "ci"
 }
