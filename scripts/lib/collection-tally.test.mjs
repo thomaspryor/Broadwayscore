@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { tallyCollection, normalizeTitle, pickPoints } = require('./collection-tally.js');
+const { tallyCollection, normalizeTitle, pickPoints, stripBilling } = require('./collection-tally.js');
 const data = require('../../data/collections.json');
 
 test('counts each list once per show and sorts by count', () => {
@@ -112,4 +112,28 @@ test('a staff list pick earns half an unranked pick and never a rank (owner 2026
   assert.equal(t.staffListCount, 1);
   assert.equal(t.criticListCount, 1);
   assert.equal(pickPoints(1, true), 2.75);
+});
+
+test('a billing line does not make a second show ("The Lost Boys: A New Musical", BRO-10337)', () => {
+  const t = tallyCollection([
+    { id: 'a', outlet: 'A', entries: [{ title: 'The Lost Boys', showId: 'lb' }] },
+    { id: 'b', outlet: 'B', entries: [{ title: 'The Lost Boys: A New Musical', showId: null }] },
+  ]);
+  assert.equal(t.showCount, 1);
+  assert.equal(t.rows[0].count, 2);
+  assert.equal(stripBilling(normalizeTitle('Penelope: An Epic New Musical')), 'penelope');
+  assert.equal(stripBilling(normalizeTitle('Copperfield! The New Musical')), 'copperfield');
+  const mean = normalizeTitle('School Girls; Or, The African Mean Girls Play');
+  assert.equal(stripBilling(mean), mean, 'a real title ending in "play" is untouched');
+});
+
+test('no entry on a real list joins two shows with a slash (BRO-10337)', () => {
+  for (const c of Object.values(data.collections)) {
+    const titles = new Set(c.lists.flatMap(l => l.entries.map(e => stripBilling(normalizeTitle(e.title)))));
+    for (const e of c.lists.flatMap(l => l.entries)) {
+      if (!e.title.includes('/')) continue;
+      const hit = e.title.split('/').find(h => titles.has(stripBilling(normalizeTitle(h))));
+      assert.equal(hit, undefined, `"${e.title}" holds another listed show: "${hit}"`);
+    }
+  }
 });
