@@ -32,6 +32,7 @@ function marketMaps() {
     registeredOutletIds: buildRegisteredOutletIds(registry),
     internationalTradeOutlets: m.internationalTradeOutlets,
     dualMarketOutlets: m.dualMarket,
+    tier12Outlets: m.tier12Outlets,
   };
   return _maps;
 }
@@ -56,6 +57,28 @@ function marketGateHolds(d, show, maps = marketMaps()) {
 /** explainExclusion plus the market gate, which explainExclusion does not know about. */
 function explainWithMarketGate(d, show, filePath) {
   return require('./review-guards').explainExclusion(d, show, filePath) || (marketGateHolds(d, show) ? 'crossMarket' : null);
+}
+
+/**
+ * Would validate-data.js refuse this review as a London paper on a Broadway show? The rebuild keeps such a row when the
+ * content check passed, the data check only accepts allowCrossMarket, so a review a vote had just brought back (Stephen
+ * Collins of BritishTheatre.com on Pippin at the Music Box, 2026-12-30) turned the check red (BRO-9295).
+ */
+function dataCheckRefuses(d, show, maps = marketMaps()) {
+  if (!d || !show) return false;
+  const { normalizeOutlet } = require('./review-normalization');
+  const raw = String(d.outletId || d.outlet || '').toLowerCase();
+  const ids = [...new Set([raw, normalizeOutlet(raw)])];
+  const isDualMarket = ids.some((id) => maps.dualMarketOutlets.has(id));
+  return ids.some((id) => require('./cross-market-guard').classifyReverseCrossMarket({
+    region: maps.outletRegionMap[id], isDualMarket, isTier12: maps.tier12Outlets.has(id),
+    isBroadway: require('./venue-classification').isBroadwayCategory(show), allowCrossMarket: d.allowCrossMarket === true,
+  }).level === 'error');
+}
+
+/** What a "review of this production" vote still has to lift: the rules above, then the data check's own market rule. */
+function explainForVote(d, show, filePath) {
+  return explainWithMarketGate(d, show, filePath) || (dataCheckRefuses(d, show) ? 'crossMarket' : null);
 }
 
 const normName = (s) => ` ${require('./venue-tokens').normalizeForMatch(foldDiacritics(s || '')).replace(/'/g, '').replace(/[^a-z0-9]+/g, ' ').trim()} `;
@@ -89,4 +112,4 @@ function ownRunHold(d, show, rule) {
   return namesOwnRun(d, show) ? kind : null;
 }
 
-module.exports = { marketGateHolds, explainWithMarketGate, namesOwnRun, ownRunHold, marketMaps, MIN_BODY, MIN_CAST };
+module.exports = { marketGateHolds, explainWithMarketGate, explainForVote, namesOwnRun, ownRunHold, marketMaps, MIN_BODY, MIN_CAST };

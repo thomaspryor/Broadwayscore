@@ -434,7 +434,7 @@ test('second round: the note goes before the first PAGE TEXT marker even when th
 });
 
 // ── Class M (BRO-10085): rules that never read the text, on an article that names this run ──────────────────────────
-const { ownRunHold, explainWithMarketGate, namesOwnRun } = require('../../scripts/lib/own-run-holds.js');
+const { ownRunHold, explainWithMarketGate, explainForVote, marketMaps, namesOwnRun } = require('../../scripts/lib/own-run-holds.js');
 const london = { id: 'test-show-west-end-2025', title: 'Test Show', openingDate: '2025-03-01', closingDate: '2025-09-01', status: 'closed', category: 'west-end', venue: "Wyndham's Theatre", cast: [{ name: 'Ada Lovely' }, { name: 'Ben Trovato' }] };
 const usOnLondon = (over = {}) => ({
   ...base(), showId: london.id, outletId: 'nysr', outlet: 'New York Stage Review', criticName: 'Jane Critic', url: 'https://nystagereview.com/2025/03/02/test-show/',
@@ -499,4 +499,27 @@ test('an invented row is released only by class M, whose rows had their byline p
   assert.equal(S.planRow({ cls: 'M', rule: 'fabricatedEntry' }, d).action, 'vote');
   assert.equal(S.planRow({ cls: 'H', rule: 'fabricatedEntry' }, d).action, 'kept-other-rule');
   assert.equal(S.planRow({ cls: 'X', rule: 'fabricatedEntry' }, d).action, 'kept-other-rule');
+});
+
+test('BRO-9295: a vote that brings a London paper back to a Broadway page also satisfies the data check', async () => {
+  const { classifyReverseCrossMarket } = require('../../scripts/lib/cross-market-guard.js');
+  const { clearForTarget } = require('../../scripts/lib/hidden-sibling-refile.js');
+  const maps = marketMaps();
+  const paper = [...maps.tier12Outlets].find((id) => maps.outletRegionMap[id] === 'london' && !maps.dualMarketOutlets.has(id));
+  assert.ok(paper, 'the registry has a London tier 1/2 outlet');
+  const broadway = { ...london, id: 'test-show-2025', category: 'broadway', venue: 'Music Box Theatre' };
+  const file = `/tmp/held-out-settler/test-show-2025/${paper}--jane-critic.json`;
+  const text = 'Test Show, now playing at the Music Box Theatre on Broadway, is a triumph. '.repeat(40);
+  // The content check passed, so the rebuild's own gate lets the row through and nothing asked for the market marker.
+  const d = usOnLondon({ showId: broadway.id, outletId: paper, outlet: paper, url: 'https://example.com/test-show-music-box', fullText: text, wrongProduction: true,
+    contentVerification: { isValid: true, wrongProduction: false, confidence: 'high' } });
+  const passes = (r) => classifyReverseCrossMarket({ region: 'london', isDualMarket: false, isTier12: true, isBroadway: true, allowCrossMarket: r.allowCrossMarket === true }).level !== 'error';
+  const moved = clearForTarget(d, (x) => explainForVote(x, broadway, file), { openai: 'review', gemini: 'review' });
+  assert.equal(moved.held, null);
+  assert.ok(passes(moved.next), 'moved by the hidden-review vote');
+  assert.equal(explainForVote(moved.next, broadway, file), null);
+  const settled = await settleRecord({ cls: 'M' }, d, { show: broadway, filePath: file, explain: explainForVote, voterCount: 2, now: NOW, prompt: () => 'p',
+    castVote: async () => ['a', 'b'].map((model) => ({ model, verdict: 'review' })) });
+  assert.ok(passes(settled.next), settled.action);
+  assert.equal(clearForTarget(d, (x) => explainWithMarketGate(x, broadway, file), {}).next.allowCrossMarket, undefined, 'the old question never asked for it');
 });

@@ -92,7 +92,7 @@ async function main() {
   const APPLY = process.argv.includes('--apply');
   const LIMIT = Number(arg('limit') || 30);
   const MAX_USD = Number(arg('max-usd') || 2);
-  const { explainWithMarketGate } = require('./lib/own-run-holds'); // explainExclusion plus the rebuild's market gate
+  const { explainForVote } = require('./lib/own-run-holds'); // explainExclusion plus the market gates of the rebuild and the data check
   const { safeWriteReview } = require('./lib/review-write-guard');
   const { editsThatDidNotStick } = require('./settle-coverage-holes');
   const { buildVoters, castVote } = require('./lib/model-vote');
@@ -112,7 +112,7 @@ async function main() {
     try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
     const show = showsById[row.show];
     const r = await S.settleRecord(row, d, {
-      show, filePath, explain: explainWithMarketGate, voterCount: voters.length,
+      show, filePath, explain: explainForVote, voterCount: voters.length,
       prompt: () => S.buildPrompt(show, d, S.siblingProductions(show, shows)),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });

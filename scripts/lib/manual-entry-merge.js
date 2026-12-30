@@ -151,7 +151,8 @@ function manualUrlIsAggregatorOverOwn(manual, twin) {
  *   - unbylined manual with a bylined, finite-scored twin of at least the same
  *     content tier → keep the enriched pipeline row (BRO-2919).
  *   - twin has a score → replace it (a human score beats an LLM score).
- *   - no twin at all → append (a genuinely pipeline-less manual review).
+ *   - no twin at all → append (a genuinely pipeline-less manual review); its score follows the printed rating of the
+ *     same article on a same-title show when the two disagree (BRO-10331).
  *
  * @param {object[]} reviews - mutated in place
  * @param {object[]} manualEntries
@@ -167,6 +168,7 @@ function mergeManualEntries(reviews, manualEntries, normalizeUrl, opts = {}) {
   const refusedRoundup = [];
   const unprovenanced = [];
   const held = [];
+  const twinless = [];
   const baseline = opts.baseline || null;
 
   // BRO-7319: rows held on an earlier rebuild (opts.priorHeld, kept in reviews.json _meta) are candidates again, so a
@@ -175,7 +177,8 @@ function mergeManualEntries(reviews, manualEntries, normalizeUrl, opts = {}) {
   const liveKeys = new Set(manualEntries.map(manualEntryKey));
   const candidates = manualEntries.concat((opts.priorHeld || []).filter(r => r && !liveKeys.has(manualEntryKey(r))));
 
-  for (const manual of candidates) {
+  for (const row of candidates) {
+    const manual = typedHandRow(row);
     const twin = findPipelineTwin(manual, reviews, normalizeUrl);
 
     if (twin && twin.review.scoreSource === 'human-review') continue;
@@ -239,12 +242,17 @@ function mergeManualEntries(reviews, manualEntries, normalizeUrl, opts = {}) {
         continue;
       }
       reviews.push(manual);
+      twinless.push(manual);
       preserved++;
       appended++;
     }
     // twin exists but has no score: pipeline knows the slot, manual adds
     // nothing scoreable — appending here would duplicate, so do nothing.
   }
+
+  // After every hand row is placed, so the answer does not depend on their order: a stop page's own hand correction
+  // has replaced its pipeline row by now and no longer lends the printed score.
+  for (const m of twinless) reviews[reviews.indexOf(m)] = followPrintedRatingAcrossShows(m, reviews, normalizeUrl, opts.showById);
 
   const { reprints } = dropHandRowReprints(reviews, opts.showById);
   for (const r of reprints) if (r.manualEntry === true && !held.some(h => manualEntryKey(h) === manualEntryKey(r))) held.push(r);
@@ -279,7 +287,8 @@ function dropHandRowReprints(reviews, showById = null) {
 
 /** A critic can write twice about one show: the printed rating only speaks for the article it was printed on. */
 function sameArticle(manual, twin, normalizeUrl) {
-  return !!manual.url && !!twin.url && normalizeUrl(manual.url) === normalizeUrl(twin.url);
+  const url = manual.url ? normalizeUrl(manual.url) : null;
+  return !!url && !!twin.url && url === normalizeUrl(twin.url);
 }
 
 /** True when the scored twin satisfies its outlet's printed rating and the hand score does not. */
@@ -288,6 +297,42 @@ function contradictsPrintedRating(manual, twin) {
   if (/aggregator|relay/i.test(String(twin.scoreSource || ''))) return false; // a relayed rating is not the outlet's own
   const breaks = (score) => (publishedScoreViolation(twin, score) || {}).kind === 'star-band';
   return breaks(manual.assignedScore) && !breaks(twin.assignedScore);
+}
+
+const SCORE_FIELDS = ['assignedScore', 'bucket', 'thumb', 'verdict', 'originalRating', 'scoreSource'];
+
+/**
+ * BRO-10331: a tour page repeats its stops' reviews as hand rows, so the BRO-10318 rule (which needs a twin on the same
+ * show) never saw its copy: the Chicago stop showed the Sun-Times at 100 (4/4 printed), the tour page still showed 80.
+ * When a pipeline row for the same critic's same article on a same-title show proves the hand score wrong, the copy takes
+ * that row's score. Same title only: one column can rate several shows, and another show's stars say nothing here.
+ * The typed score is kept in `handScore` and judged afresh on every rebuild (each rebuild reads its own last output), so
+ * the copy follows a later correction on the stop page and returns to the typed score when the rating goes away.
+ */
+function followPrintedRatingAcrossShows(manual, reviews, normalizeUrl, showById) {
+  if (hasManualProvenance(manual) || !showById) return manual;
+  const title = (id) => String((showById[id] && showById[id].title) || '').trim().toLowerCase();
+  const own = title(manual.showId);
+  const critic = criticKey(manual.criticName);
+  if (!own || critic === 'unknown') return manual;
+  const source = reviews.find(r => r.manualEntry !== true && r.showId !== manual.showId && title(r.showId) === own
+    && criticKey(r.criticName) === critic && sameArticle(manual, r, normalizeUrl) && contradictsPrintedRating(manual, r));
+  if (!source) return manual;
+  const copy = { ...manual, handScore: {} };
+  for (const k of SCORE_FIELDS) {
+    if (k in manual) copy.handScore[k] = manual[k];
+    if (source[k] != null) copy[k] = source[k]; else delete copy[k];
+  }
+  return copy;
+}
+
+/** The hand row as it was typed, without a score borrowed on an earlier rebuild. */
+function typedHandRow(row) {
+  if (!row.handScore) return row;
+  const { handScore, ...manual } = row;
+  if (hasManualProvenance(manual)) return manual; // re-entered with a reason since: that score is the typed one
+  for (const k of SCORE_FIELDS) { if (k in handScore) manual[k] = handScore[k]; else delete manual[k]; }
+  return manual;
 }
 
 /** Grandfather / report key of a manual row. */
@@ -301,4 +346,4 @@ function loadManualEntryBaseline(root = require('path').join(__dirname, '..', '.
   try { return new Set(JSON.parse(require('fs').readFileSync(require('path').join(root, MANUAL_ENTRY_BASELINE), 'utf8')).keys); } catch (_) { return null; }
 }
 
-module.exports = { dropHandRowReprints, MANUAL_ENTRY_BASELINE, loadManualEntryBaseline, manualEntryKey, hasManualProvenance, isRoundupManualEntry, manualUrlIsAggregatorOverOwn, criticKey, tierRank, isUnknownByline, isMergeFossilAnchor, findPipelineTwin, mergeManualEntries };
+module.exports = { typedHandRow, dropHandRowReprints, MANUAL_ENTRY_BASELINE, loadManualEntryBaseline, manualEntryKey, hasManualProvenance, isRoundupManualEntry, manualUrlIsAggregatorOverOwn, criticKey, tierRank, isUnknownByline, isMergeFossilAnchor, findPipelineTwin, mergeManualEntries };

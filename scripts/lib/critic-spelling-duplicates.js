@@ -100,7 +100,8 @@ function loadShowsById() {
  *
  * @param {{outletId:string, criticName:string, showId:string, file?:string, duplicateOf?:string|null, hidden?:boolean}[]} records - hidden:
  *   left out of the site by a verdict on the review itself (isHiddenFromSite), so it cannot count a critic twice
- * @param {{allow?: Set<string>}} [opts] - allow: set of
+ * @param {{allow?: Set<string>, criticKey?: (name:string)=>string}} [opts] - criticKey: the rebuild's critic identity. Two
+ *   spellings with one key count once: the rebuild keeps one file per outlet and key. allow: set of
  *   "showId::outletId::nameA::nameB" keys (either name order) known-good and
  *   never flagged — e.g. two genuinely different critics who both covered
  *   the same show for the same outlet under close-but-real names.
@@ -132,6 +133,7 @@ function findSpellingDuplicates(records, opts = {}) {
         const allowKeyBA = `${showId}::${outletId}::${b}::${a}`;
         if (allow.has(allowKeyAB) || allow.has(allowKeyBA)) continue;
         if (!isNearDuplicateCriticName(a, b)) continue;
+        if (opts.criticKey && opts.criticKey(a) === opts.criticKey(b)) continue;
         // Already resolved: every file under one spelling is a duplicateOf a file
         // under the other, and nothing points back (a cycle is not an exclusion:
         // the rebuild recovers both members), so the review counts once (BRO-6928).
@@ -161,9 +163,13 @@ function findSpellingDuplicates(records, opts = {}) {
  * list-show-dirs.js).
  *
  * @param {string} reviewTextsDir
- * @param {{allow?: Set<string>, showsById?: Object}} [opts]
+ * BRO-10273: a known alias (data/auto-critic-aliases.json, "Clare Allfree" = "Claire Allfree") is not a finding. The
+ * rebuild already keeps one row for the pair, so the alarm was false each time a review moved next to its twin.
+ *
+ * @param {{allow?: Set<string>, showsById?: Object, criticKey?: (name:string)=>string}} [options]
  */
-function scanReviewTextsForCriticDuplicates(reviewTextsDir, opts = {}) {
+function scanReviewTextsForCriticDuplicates(reviewTextsDir, options = {}) {
+  const opts = { criticKey: require('./review-normalization').normalizeCritic, ...options };
   const records = [];
   const flagged = new Map(); // "showId::file" -> record, for files with a hiding flag
   let scanned = 0;

@@ -27,7 +27,7 @@ const { isUkTourVenue } = require('./lib/market-label');
 const { reviewDateMs, urlKey } = require('./lib/orphan-production-clusters');
 const { isFallbackPublishDate } = require('./lib/fallback-date-source');
 const { normalizeOutlet } = require('./lib/review-normalization');
-const { explainWithMarketGate } = require('./lib/own-run-holds');
+const { explainWithMarketGate, explainForVote } = require('./lib/own-run-holds');
 
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { safeWriteReview, writeReviewFileAtomic } = require('./lib/review-write-guard');
@@ -155,7 +155,7 @@ function releaseOne(row, votes, dir, index = bodyIndex(dir)) {
   const now = countsNow(row, row.host, dir);
   if (now) return now === row.host.id ? 'already-on-that-page' : `already-counts-on ${now}`;
   const file = path.join(dir, row.rel);
-  const { next, held } = R.clearForTarget(readJson(file), (d) => explainWithMarketGate(d, row.host, file), asReviewVotes(votes));
+  const { next, held } = R.clearForTarget(readJson(file), (d) => explainForVote(d, row.host, file), asReviewVotes(votes));
   if (held) return `held-there-by ${held}`;
   next.showId = row.host.id; // some still name the page they were first filed on
   const m = { data: next, from: file, to: file, host: row.host.id };
@@ -165,7 +165,7 @@ function releaseOne(row, votes, dir, index = bodyIndex(dir)) {
   const w = safeWriteReview(file, m.data);
   if (w && w.wrote === false) return `write-refused ${w.skipped || ''}`;
   // The write guard may put a field back. Then the page still hides it, so leave the file as it was.
-  const still = explainWithMarketGate(readJson(file), row.host, file);
+  const still = explainForVote(readJson(file), row.host, file);
   if (still) { writeReviewFileAtomic(file, before); return `held-there-by ${still}`; }
   index.add(row.host.id, next);
   return null;
@@ -179,7 +179,7 @@ function moveOne(row, targetId, votes, shows, dir, index = bodyIndex(dir)) {
   const { moves, skipped } = plan({ [targetId]: [row.rel] }, shows, dir, { allowUndated: new Set([row.rel]), checkBodies: false });
   if (!moves.length) return (skipped[0] || {}).why || 'not-planned';
   const m = moves[0];
-  const { next, held } = R.clearForTarget(m.data, (d) => explainWithMarketGate(d, target, m.to), asReviewVotes(votes));
+  const { next, held } = R.clearForTarget(m.data, (d) => explainForVote(d, target, m.to), asReviewVotes(votes));
   if (held) return `held-there-by ${held}`;
   m.data = next;
   // Checked last, once a parked body is back: the rebuild keeps one copy per text, so a borrowed one could drop a real review.

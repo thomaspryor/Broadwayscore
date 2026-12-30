@@ -95,7 +95,7 @@ test('scanReviewTextsForCriticDuplicates skips _-prefixed holding dirs (BRO-5740
   // A real duplicate in a real show dir is still caught.
   write('show-c', 'timeout-london--andrjez-lukowski.json', 'Andrjez Lukowski');
   write('show-c', 'timeout-london--andrzej-lukowski.json', 'Andrzej Lukowski');
-  const { findings } = scanReviewTextsForCriticDuplicates(root);
+  const { findings } = scanReviewTextsForCriticDuplicates(root, { criticKey: (n) => n }); // Andrjez is a known alias now
   assert.deepEqual(findings.map((f) => f.showId), ['show-c']);
   fs.rmSync(root, { recursive: true, force: true });
 });
@@ -134,10 +134,24 @@ test('BRO-10273: "hidden" is the rebuild\'s own answer, so a flag it overrides s
     const base = { showId: 's', outletId: 'independent', url: 'https://www.independent.co.uk/dear-england-review.html', publishDate: '2023-06-21', fullText: text, contentTier: 'complete', assignedScore: 80 };
     fs.writeFileSync(path.join(root, 's', 'independent--jessie-thompson.json'), JSON.stringify({ ...base, criticName: 'Jessie Thompson' }));
     fs.writeFileSync(path.join(root, 's', 'independent--jessie-thomspon.json'), JSON.stringify({ ...base, criticName: 'Jessie Thomspon', ...over }));
-    return scanReviewTextsForCriticDuplicates(root, { showsById: { s: show } }).findings.length;
+    return scanReviewTextsForCriticDuplicates(root, { showsById: { s: show }, criticKey: (n) => n }).findings.length;
   };
   assert.equal(run({}), 1);
   assert.equal(run({ wrongProduction: true, wrongProductionReason: 'another run' }), 0);
   assert.equal(run({ wrongProduction: true, wrongProductionManualClear: true }), 1, 'cleared flag: shown, so still a double count');
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('BRO-10273: a known alias counts once on the site, so it does not alarm; an unknown spelling still does', () => {
+  const { normalizeCritic } = require('./review-normalization.js');
+  assert.equal(normalizeCritic('Clare Allfree'), normalizeCritic('Claire Allfree'));
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'csd-alias-'));
+  const write = (show, critic) => {
+    fs.mkdirSync(path.join(root, show), { recursive: true });
+    fs.writeFileSync(path.join(root, show, `telegraph--${critic.toLowerCase().replace(/ /g, '-')}.json`), JSON.stringify({ outletId: 'telegraph', criticName: critic }));
+  };
+  for (const c of ['Claire Allfree', 'Clare Allfree']) write('ghosts', c);
+  for (const c of ['Zebulon Quartermain', 'Zebulon Quartermane']) write('other', c);
+  assert.deepEqual(scanReviewTextsForCriticDuplicates(root).findings.map((f) => f.showId), ['other']);
   fs.rmSync(root, { recursive: true, force: true });
 });

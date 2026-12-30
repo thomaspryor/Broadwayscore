@@ -209,7 +209,8 @@ if (fullText) {
 }
 
 if (existingIdx >= 0) {
-  data.reviews[existingIdx] = { ...data.reviews[existingIdx], ...review };
+  // typedHandRow: a printed rating borrowed from another page goes with the score it came with (BRO-10331).
+  data.reviews[existingIdx] = { ...require('./lib/manual-entry-merge').typedHandRow(data.reviews[existingIdx]), ...review };
   console.log(`2. Updated existing review in reviews.json`);
 } else {
   data.reviews.push(review);
