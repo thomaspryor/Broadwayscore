@@ -161,7 +161,40 @@ function fromTimeElement(html, pageUrl, opts) {
   return null;
 }
 
-function fromOutletDateline(html) {
+const WEEKEND_NOTES = {
+  // ">338543 - 2026-10-31 10:07:38<": article number and the time it was created.
+  re: />\s*\d{5,7} - (\d{4})-(\d{2})-(\d{2}) \d{2}:\d{2}:\d{2}\s*</g,
+  read: (m) => ymd(m[1], Number(m[2]) - 1, m[3]),
+};
+const OUTLET_OWN_DATE = {
+  // The issue day, from the page's own archive link.
+  '4columns.org': {
+    re: /class=["']column-date["'][^>]*>\s*<a\b[^>]*\bhref=["'][^"']*[?&]date=(\d{4})-(\d{2})-(\d{2})["']/gi,
+    read: (m) => ymd(m[1], Number(m[2]) - 1, m[3]),
+  },
+  'weekendnotes.co.uk': WEEKEND_NOTES,
+  'weekendnotes.com': WEEKEND_NOTES,
+  // <abbr class="date time published" title="...">Tuesday, 10 February, 2026</abbr>: the printed local day.
+  'musicaltheatrereview.com': {
+    re: /<abbr\b[^>]*\bclass=["']date time published["'][^>]*>\s*(?:[A-Z][a-z]+day,\s*)?(\d{1,2} [A-Z][a-z]+),? (\d{4})\s*<\/abbr>/g,
+    read: (m) => parseWrittenDate(`${m[1]} ${m[2]}`),
+  },
+  // "Posted by <a href=".../user/x/">Across the Arts</a> on October 4, 2026, at 11.40am"
+  'acrossthearts.co.uk': {
+    re: /Posted by\s*<a\b[^>]*\/user\/[^>]*>[^<]{1,60}<\/a>\s*on ([A-Z][a-z]+ \d{1,2}, \d{4}), at \d/g,
+    read: (m) => parseWrittenDate(m[1]),
+  },
+};
+
+function fromOutletDateline(html, pageUrl) {
+  // BRO-9312: outlets that print the day only in their own markup. Scoped to the site, and exactly one match
+  // or null, so a teaser card, a comment or a run date elsewhere is never read.
+  const host = ((String(pageUrl || '').match(/^https?:\/\/(?:www\.)?([^/?#]+)/i) || [])[1] || '').toLowerCase();
+  const own = OUTLET_OWN_DATE[host];
+  if (own) {
+    const found = [...html.matchAll(own.re)];
+    return found.length === 1 ? own.read(found[0]) : null;
+  }
   // The Stage (thestage.co.uk): <span class="aos-ArticleDate...">Dec 1, 2025</span>
   const stage = html.match(/aos-ArticleDate[^>]*>((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*\s+\d{1,2},\s*\d{4})/i);
   return stage ? parseWrittenDate(stage[1]) : null;
@@ -394,7 +427,7 @@ function extractPublishDateDetailed(html, pageUrl) {
   if (!ambiguous && (d = fromJsonLd(html, pageUrl, opts))) return { date: d, method: 'json-ld' };
   if ((d = fromMeta(html, pageUrl, opts))) return { date: d, method: 'meta' };
   if (!ambiguous && (d = fromTimeElement(html, pageUrl, opts))) return { date: d, method: 'time-element' };
-  if ((d = fromOutletDateline(html))) return { date: d, method: 'outlet-dateline' };
+  if ((d = fromOutletDateline(html, pageUrl))) return { date: d, method: 'outlet-dateline' };
   return fromVisibleDateline(html, pageUrl);
 }
 
@@ -437,7 +470,17 @@ function resolveMissingPublishDate({ html, fullText, url, show = null, now = new
   return null;
 }
 
+/**
+ * BRO-9312 class guard: does the page mark a publish date in its own markup? A writer that could not read a date
+ * from such a page has met a shape no reader knows, and says so (review-file-writer.js).
+ */
+const DATE_MARKUP = /article:published_time|["']datePublished["']\s*:\s*["']\d|itemprop=["']datePublished["']|class=["'](?:[^"']*\s)?(?:published|entry-date|post-date|posted-on|column-date)(?:\s[^"']*)?["']|\bPosted by\b[\s\S]{0,200}?\bon [A-Z][a-z]+ \d{1,2}, 20\d\d/i;
+function pageCarriesDate(html) {
+  return typeof html === 'string' && DATE_MARKUP.test(html);
+}
+
 module.exports = {
+  pageCarriesDate,
   resolveMissingPublishDate,
   pageDatePreferringRecord,
   extractPublishDateFromHtml,

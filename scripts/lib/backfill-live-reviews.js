@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const { canonicalReviewUrl } = require('./review-url-clusters');
+const { flaggedOut } = require('./backfill-opened-year');
 const { normCritic, isFileExcluded } = require('./cloned-excerpt-guard');
 
 /**
@@ -36,7 +37,9 @@ function createLiveUndatedFilter(reviews, {
     index.get(k).push(review);
   }
   return (showId, data) => {
-    if (!data || data.publishDate || isFileExcluded(data)) return false;
+    if (!data || data.publishDate) return false;
+    // A flag a person overruled does not exclude the review from the site (BRO-9312, flaggedOut).
+    if (flaggedOut(data) || isFileExcluded({ ...data, wrongProduction: false, wrongShow: false })) return false;
     const rows = index.get(key(showId, data)) || [];
     const url = canonicalReviewUrl(data.url);
     // Rebuild can recover an Unknown source byline. As with applyLiveScores,
