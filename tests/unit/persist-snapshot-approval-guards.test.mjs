@@ -168,8 +168,9 @@ test('a returned page is left alone when the vote no longer speaks for the quote
 });
 
 test('every writer that replaces a review file through writeReviewFileAtomic keeps approved exclusions', () => {
-  // rename-crosswire.js puts back the exact contents it read before a failed rename.
-  const RESTORES_AS_READ = new Set(['scripts/lib/rename-crosswire.js']);
+  // rename-crosswire.js puts back the exact contents it read before a failed rename. settle-hidden-sibling-reviews.js does
+  // the same when a review is still held after the guarded write (BRO-10305); it writes nothing else this way.
+  const RESTORES_AS_READ = new Set(['scripts/lib/rename-crosswire.js', 'scripts/settle-hidden-sibling-reviews.js']);
   const users = [];
   (function walk(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
