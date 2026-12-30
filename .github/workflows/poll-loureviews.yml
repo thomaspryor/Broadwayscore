@@ -13,7 +13,7 @@ on:
       days:
         description: 'Lookback window in days (use a large value to backfill)'
         required: false
-        default: '400'
+        default: '10000'
       redispatched:
         # redispatch-after-hours: 32
         # BRO-9507: GitHub dropped 5 of this daily schedule's 14 runs (2026-12-04..18), so cron-redispatch.yml
@@ -64,7 +64,7 @@ jobs:
         id: poll
         shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
         env:
-          INPUT_DAYS: ${{ inputs.days || '400' }}
+          INPUT_DAYS: ${{ inputs.days || '10000' }}
         run: |
           # BRO-4157 triage: NOT adding pipefail here on purpose. poll-loureviews.js's
           # own docstring is explicit — "Exit 0 always (a poller failure must
@@ -76,13 +76,11 @@ jobs:
           # which caught an earlier draft of this comment overclaiming what
           # pipefail alone could fix). Fixing the swallow would mean reversing
           # that documented design choice, out of scope for this triage.
-          # Wide default (400d ≈ 750 posts, under the poller's 10-page/1000-post cap).
-          # 14d missed MJ The Musical + All My Sons: Louise reviewed them Oct/Nov 2025,
-          # but both shows only entered shows.json on 2026-03-02 — ~4mo later, long
-          # outside a 14d window. A show can join our DB well after its review drops,
-          # so a narrow window permanently blinds the poller to it. Re-scanning the
-          # full recent feed daily is cheap: matching is in-memory and dedup skips
-          # existing files, so only genuinely-new matches trigger extraction/scoring.
+          # The whole blog, every day (39 feed pages in December 2026; the poller stops at 60).
+          # A show can join our data years after its review (older seasons are still being added),
+          # so any shorter window blinds the poller to it for good: 14 days missed MJ The Musical,
+          # and 400 days missed about 160 reviews (BRO-10335). Matching is in memory and posts
+          # already on disk are skipped before their page is fetched, so a quiet day costs only the feed.
           DAYS="${INPUT_DAYS}"
           echo "Polling loureviews.blog (last $DAYS days)..."
           node scripts/poll-loureviews.js --days="$DAYS" | tee /tmp/poll.out

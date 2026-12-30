@@ -85,6 +85,7 @@ function parseReviewPost(rawTitle) {
 
 // An online, cinema or home showing is not the stage run, whatever theatre the post adds.
 const NOT_IN_PERSON = /\b(?:online|stream(?:ed|ing)?|digital|releasing|screening|cinema|encore|live in hd|nt live|theatre live|dvd|bbc|tv|zoom|at home)\b/i;
+const SCREENING_PREFIX = /^(?:nt|national theat(?:re|er)|royal opera|rsc|met(?: opera)?)?\s*(?:live|encore|screening|dvd|cinema)\b[^:]*:/i;
 
 /**
  * The older title style, used until late 2023: "Dreamgirls (Savoy)" or "Review: Lava (Bush Theatre)". Nothing in it
@@ -92,7 +93,7 @@ const NOT_IN_PERSON = /\b(?:online|stream(?:ed|ing)?|digital|releasing|screening
  */
 function parsePlainPost(rawTitle) {
   const m = cleanTitleText(rawTitle).match(/^(?:review:\s*)?(.+)\s\(([^()]+)\)$/i);
-  if (!m || NOT_IN_PERSON.test(m[2]) || /^[a-z@ ]*\b(?:reviews?|previews?|interview|project|festival|focus)\s*:/i.test(m[1])) return null;
+  if (!m || NOT_IN_PERSON.test(m[2]) || SCREENING_PREFIX.test(m[1]) || /^[a-z@ ]*\b(?:reviews?|previews?|interview|project|festival|focus)\s*:/i.test(m[1])) return null;
   return { showTitle: m[1].trim(), strict: true };
 }
 
@@ -169,7 +170,7 @@ function venueFit(named, venue) {
   const a = words(named);
   if (!a.length) return null; // "(London)" names no house
   const fit = (v) => {
-    if (NATIONAL_STAGES.test(v) && a.includes('national')) return 1; // our rows name the stage, posts the building
+    if (NATIONAL_STAGES.test(v) && a.includes('national') && a.every((w) => w === 'national' || NATIONAL_STAGES.test(w))) return 1; // our rows name the stage, posts the building
     const b = words(v);
     if (!b.length) return 0;
     const [short, long] = a.length <= b.length ? [a, b] : [b, a];

@@ -57,6 +57,15 @@ async function fetchJson(url) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
+/** One feed page, three tries. "Past the last page" (HTTP 400) is an answer, not a failure. */
+async function fetchFeedPage(url, get = fetchJson, waitMs = 5000) {
+  for (let attempt = 1; ; attempt++) {
+    try { return await get(url); } catch (e) {
+      if (/HTTP 400/.test(e.message) || attempt === 3) throw e;
+      await new Promise((r) => setTimeout(r, waitMs * attempt));
+    }
+  }
+}
 async function fetchHtml(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(60000), headers: { 'User-Agent': UA }, redirect: 'follow' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -86,9 +95,9 @@ async function main() {
   for (let page = 1; page <= MAX_PAGES; page++) {
     const url = `${WP_BASE}?after=${encodeURIComponent(after)}&per_page=100&page=${page}&orderby=date&order=asc&_fields=id,date,link,title,excerpt`;
     let batch;
-    try { batch = await fetchJson(url); } catch (e) {
+    try { batch = await fetchFeedPage(url); } catch (e) {
       if (/HTTP 400/.test(e.message)) break; // page past the end
-      console.error(`feed fetch error p${page}: ${e.message}`); break;
+      console.log(`::warning:: feed page ${page} failed three times (${e.message}); newer posts were not read this run`); break;
     }
     if (!Array.isArray(batch) || batch.length === 0) break;
     posts = posts.concat(batch);
@@ -154,4 +163,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch((e) => { console.error('poll-loureviews fatal:', e.stack || e.message); console.log('__LOUREVIEWS_NEW__=0'); process.exit(0); });
-module.exports = { postCritic };
+module.exports = { postCritic, fetchFeedPage };

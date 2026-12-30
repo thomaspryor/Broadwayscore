@@ -158,7 +158,8 @@ test('the older "Title (Theatre)" posts match only when theatre and dates both f
   };
   assert.equal(plain('Dreamgirls (Savoy)', '2019-01-09'), 'dreamgirls');
   assert.equal(plain('Jane Eyre (National Theatre)', '2015-09-27'), 'jane-eyre');
-  assert.equal(plain('Dreamgirls (Savoy)', '2023-01-09'), null);
+  assert.equal(plain('Dreamgirls (Savoy)', '2019-03-15'), null); // two months after closing
+  assert.equal(plain('Jane Eyre (National Theatre of Scotland)', '2015-09-27'), null);
   assert.equal(plain('Dreamgirls (Questors)', '2018-01-09'), null);
-  for (const t of ['Review: Cruise (stream.theatre, online)', 'Lockdown review: Talking Heads (BBC)', 'Vault Festival preview: Heroes (Vaults)', 'Interview: Holy Sh*t (Riverside Studios)', 'My favourite musicals']) assert.equal(parsePlainPost(t), null, t);
+  for (const t of ['NT Live: Hedda Gabler (National Theatre)', 'DVD: Hamlet (National Theatre)', 'Review: Cruise (stream.theatre, online)', 'Lockdown review: Talking Heads (BBC)', 'Vault Festival preview: Heroes (Vaults)', 'Interview: Holy Sh*t (Riverside Studios)', 'My favourite musicals']) assert.equal(parsePlainPost(t), null, t);
 });
