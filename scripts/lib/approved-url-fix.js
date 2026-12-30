@@ -13,8 +13,11 @@ function approvedUrlFixListingReason(record, candidateUrl) {
   // production's article. Rating recovery writes through persist-review-snapshot
   // and must reject its whole candidate payload when retrying an approved clear
   // or replacement. A later explicit approval of the URL still wins above.
+  // Same-article cleanups (tracking strips, malformed/relative URL repairs)
+  // do not reject the article or its payload. Lazy require to avoid a cycle.
+  const { urlCanonicallyChanged } = require('./url-change-invariant');
   if (fixes.some(entry => entry.field === 'url' && entry.oldValue === candidateUrl
-    && entry.oldValue !== entry.newValue)) return 'approved-repair-rejected-url';
+    && (entry.newValue === '' || urlCanonicallyChanged(entry.oldValue, entry.newValue)))) return 'approved-repair-rejected-url';
   const reason = listingPageUrlReason(candidateUrl);
   return reason && reason !== 'bare-host' ? reason : null;
 }

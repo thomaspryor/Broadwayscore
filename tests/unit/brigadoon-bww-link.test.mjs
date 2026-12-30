@@ -101,6 +101,26 @@ test('rating recovery rejects the whole previously rejected article payload afte
   }
 });
 
+for (const [label, oldUrl] of [
+  ['tracking-parameter strip', correct + '?via=twitter_page'],
+  ['relative BroadwayWorld path repair', correct.replace('https://www.broadwayworld.com', '')],
+]) {
+  test(`same-article ${label} keeps recovery payloads eligible`, () => {
+    const result = repair(record({ url: oldUrl }));
+    assert.equal(result.ok, true, result.reason);
+    const disk = result.record;
+    assert.equal(disk.approvedFixes.at(-1).oldValue, oldUrl);
+    assert.equal(approvedUrlFixListingReason(disk, oldUrl), null);
+    const candidate = { ...disk, url: oldUrl, originalScore: '4/5',
+      fullText: body + 'More synthetic review text.', pullQuote: 'A lively performance.' };
+    const merged = mergeOntoDisk(disk, candidate, disk);
+    assert.notEqual(merged.droppedUrl, true);
+    for (const key of ['originalScore', 'fullText', 'pullQuote']) {
+      assert.equal(merged.merged[key], candidate[key], key);
+    }
+  });
+}
+
 test('unrelated URLs and later explicit re-approvals remain allowed', () => {
   const disk = record({ url: correct, approvedFixes: [{ field: 'url', oldValue: wrong, newValue: correct }] });
   assert.equal(approvedUrlFixListingReason(disk, 'https://www.broadwayworld.com/article/another-review'), null);
