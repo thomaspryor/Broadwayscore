@@ -726,7 +726,7 @@ function firstPassMisses(grades) {
       if (s.kind === 'hand-step') continue;
       // BRO-8618: the show was not in shows.json when this outlet published; no outlet path could find it.
       if (s.showLate) continue;
-      if (s.soonAfterPosting) continue; // BRO-8035: found before the first pass's next full read was due
+      if (s.soonAfterPosting) continue; // BRO-8035: found within one full-read slot of posting
       let cause = s.cause || null;
       if (COMMIT_SIGNAL_KINDS.has(s.kind) && s.source) cause = causeOfSignal(s);
       else if (s.kind === 'hand-created-file') cause = 'discovery-gap';
