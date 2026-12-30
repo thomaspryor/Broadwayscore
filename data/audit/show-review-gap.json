@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-30T04:34:33.148Z",
+  "generatedAt": "2026-12-30T05:48:22.268Z",
   "windowDays": 1095,
-  "targets": 5,
-  "auditedThisRun": 5,
-  "carriedForward": 3581,
+  "targets": 8,
+  "auditedThisRun": 8,
+  "carriedForward": 3578,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -11067,10 +11067,10 @@
       "candidatesRejected": {
         "count": 506,
         "byReason": {
-          "non-review-host": 69,
-          "aggregator-internal-nav": 308,
           "not-http-url": 93,
+          "aggregator-internal-nav": 308,
           "aggregator-section-root": 13,
+          "non-review-host": 69,
           "production-database-listing": 19,
           "non-stage-review": 4
         }
@@ -11322,7 +11322,7 @@
         "liveCount": 2,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-29T17:08:43.567Z"
+      "computedAt": "2026-12-30T05:48:22.268Z"
     },
     {
       "showId": "a-christmas-carol-regional-2025",
@@ -74629,7 +74629,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-29T17:08:43.567Z"
+      "computedAt": "2026-12-30T05:48:22.268Z"
     },
     {
       "showId": "babe-off-broadway-2024",
@@ -93807,7 +93807,7 @@
         "liveCount": 6,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-29T17:08:43.567Z"
+      "computedAt": "2026-12-30T05:48:22.268Z"
     },
     {
       "showId": "bill-bailey-vaudevillean-off-west-end-2026",
@@ -120720,8 +120720,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -121097,7 +121096,7 @@
         "liveCount": 27,
         "candidateCount": 31
       },
-      "computedAt": "2026-12-29T17:08:43.567Z"
+      "computedAt": "2026-12-30T05:48:22.268Z"
     },
     {
       "showId": "cinderella-chichester-festival-regional-2024",
@@ -303458,7 +303457,7 @@
         "https://www.timeout.com/newyork/theater/kevin",
         "https://oazis.app/en/event/kevin-new-york-2026-12-19"
       ],
-      "dirFiles": 12,
+      "dirFiles": 13,
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [
@@ -303575,10 +303574,10 @@
       "candidatesRejected": {
         "count": 110,
         "byReason": {
-          "non-review-host": 20,
-          "aggregator-internal-nav": 67,
           "not-http-url": 6,
+          "aggregator-internal-nav": 67,
           "aggregator-section-root": 4,
+          "non-review-host": 20,
           "production-database-listing": 11,
           "non-stage-review": 2
         }
@@ -303636,14 +303635,14 @@
           "outletId": "stagebuddy",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "spawnSync node ETIMEDOUT | ⚠️  Playwright failed: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://stagebuddy.com/theater/theater-review/review-kevin\", waiting until \"domcontentloaded\"\n\n⚠️  Scrapingdog failed (dynamic=false, domain=stagebuddy.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=stagebuddy.com): Scrapingdog HTTP 500: {\"messag"
+          "reason": "kevin-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-kevin dated 2016-12-05, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.timeout.com/newyork/theater/kevin",
@@ -303744,7 +303743,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-29T17:08:43.567Z"
+      "computedAt": "2026-12-30T05:48:22.268Z"
     },
     {
       "showId": "kid-victory-off-broadway-2017",
@@ -540789,7 +540788,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-29T17:08:43.567Z"
+      "computedAt": "2026-12-30T05:48:22.268Z"
     },
     {
       "showId": "the-deep-blue-sea-west-end-2025",
@@ -542190,8 +542189,8 @@
     {
       "showId": "the-elaborate-entrance-of-chad-deity-regional-2026",
       "title": "The Elaborate Entrance of Chad Deity",
-      "openingDate": "2026-11-13",
-      "status": "open",
+      "openingDate": "2026-11-07",
+      "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
@@ -542215,87 +542214,17 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Elaborate Entrance of Chad Deity\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Elaborate Entrance of Chad Deity\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Elaborate Entrance of Chad Deity\" review nextstop",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"The Elaborate Entrance of Chad Deity\" Diaz review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Elaborate Entrance of Chad Deity NextStop Theatre, Herndon, VA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Elaborate Entrance of Chad Deity NextStop Theatre, Herndon, VA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Elaborate Entrance of Chad Deity NextStop Theatre, Herndon, VA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 12,
-        "byReason": {
-          "aggregator-internal-nav": 2,
-          "non-review-host": 9,
-          "venue-production-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -542313,7 +542242,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-11-30T04:37:20.858Z"
+      "computedAt": "2026-12-30T05:48:22.268Z"
     },
     {
       "showId": "the-emperor-jones-off-broadway-2017",
@@ -603879,7 +603808,7 @@
       "showId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026",
       "title": "the ripple, the wave that carried me home",
       "openingDate": "2026-11-10",
-      "status": "open",
+      "status": "closed",
       "category": "off-broadway",
       "previewsStartDate": "2026-10-21",
       "aggregatorArticles": [
@@ -603889,11 +603818,11 @@
         "https://culturesauce.com/the-ripple-the-wave-that-carried-me-home-off-broadway-review/",
         "https://www.newyorktheatreguide.com/reviews/the-ripple-the-wave-that-carried-me-home-off-broadway-review",
         "https://exeuntnyc.com/reviews/review-the-ripple-the-wave-that-carried-me-home-at-playwrights-horizons/",
-        "https://www.talkinbroadway.com/page/ob/11_10_26.html",
         "https://newyorktheater.me/2026/11/21/the-ripple-the-wave-that-carried-me-home-review/",
+        "https://www.talkinbroadway.com/page/ob/11_10_26.html",
         "https://www.nytimes.com/2026/11/11/theater/the-ripple-the-wave-that-carried-me-home-review.html"
       ],
-      "dirFiles": 14,
+      "dirFiles": 15,
       "dirClean": 10,
       "inReviewsJson": 10,
       "missing": [],
@@ -603919,79 +603848,23 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"the ripple, the wave that carried me home\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"the ripple, the wave that carried me home\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"the ripple, the wave that carried me home\" review playwrights",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "the ripple, the wave that carried me home Playwrights Horizons/Judith O. Rubin Theater review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "the ripple, the wave that carried me home Playwrights Horizons/Judith O. Rubin Theater review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "the ripple, the wave that carried me home Playwrights Horizons/Judith O. Rubin Theater review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 284,
+        "count": 288,
         "byReason": {
-          "aggregator-internal-nav": 193,
-          "not-http-url": 56,
+          "not-http-url": 49,
+          "aggregator-internal-nav": 209,
           "aggregator-section-root": 4,
-          "non-review-host": 29,
+          "non-review-host": 24,
           "roundup-page": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -604016,16 +603889,16 @@
             "firstSeenAt": "2026-11-14T17:21:53.242Z"
           },
           {
-            "url": "https://www.talkinbroadway.com/page/ob/11_10_26.html",
-            "outletId": "talkinbroadway.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-14T17:21:53.242Z"
-          },
-          {
             "url": "https://newyorktheater.me/2026/11/21/the-ripple-the-wave-that-carried-me-home-review/",
             "outletId": "newyorktheater.me",
             "state": "live",
             "firstSeenAt": "2026-11-25T06:42:33.148Z"
+          },
+          {
+            "url": "https://www.talkinbroadway.com/page/ob/11_10_26.html",
+            "outletId": "talkinbroadway.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-14T17:21:53.242Z"
           },
           {
             "url": "https://www.nytimes.com/2026/11/11/theater/the-ripple-the-wave-that-carried-me-home-review.html",
@@ -604039,7 +603912,7 @@
         "liveCount": 6,
         "candidateCount": 6
       },
-      "computedAt": "2026-11-30T04:37:20.858Z"
+      "computedAt": "2026-12-30T05:48:22.268Z"
     },
     {
       "showId": "the-rise-and-fall-of-little-voice-regional-2026",
@@ -683998,18 +683871,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-30T04:34:33.148Z",
+    "at": "2026-12-30T05:48:22.268Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "thistles-regional-2026"
+      "the-ripple-the-wave-that-carried-me-home-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [],
-    "neverAuditedDueAtStart": 2,
+    "catalogueAttempted": [
+      "awake-and-sing-2026"
+    ],
+    "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "thistles-regional-2026",
+      "showId": "the-elaborate-entrance-of-chad-deity-regional-2026",
       "computedAt": "2026-11-30T04:37:20.858Z",
-      "ageHours": 719.9
+      "ageHours": 721.1
     },
     "oldestDueRowAfterRun": null
   }
