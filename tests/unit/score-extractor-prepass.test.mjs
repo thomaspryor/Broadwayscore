@@ -58,7 +58,7 @@ test('TimeOut "4 out of 5 stars" in body fires word-stars → 80', () => {
 Adam Feldman writes: The Lost Boys arrives on Broadway as a brash, funny, very loud vampire musical, with a soundtrack that lands harder than the bites. The book wobbles in act two but the cast holds the line.`.padEnd(800, ' ');
   const result = runScoreExtractorPrePass(data, { fullText, outletId: 'timeout' });
   assert.ok(result, 'expected extraction to succeed');
-  assert.equal(result.originalScoreNormalized, 80);
+  assert.equal(result.originalScoreNormalized, 100, 'the NY Post rates out of four (BRO-10182)');
   assert.equal('humanReviewScore' in result, false, 'BRO-2882: never a machine score in the human slot');
   // Source can be word-stars / unicode-stars / star-rating / etc — must be trusted.
   assert.ok(
