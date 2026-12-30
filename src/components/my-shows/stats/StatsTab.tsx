@@ -243,6 +243,7 @@ function StatsTabContent({ reviews, seenUnratedIds, showMap }: StatsTabProps) {
 
   if (bundle.allRows.length < MIN_ENTRIES_FOR_STATS) {
     const logged = bundle.allRows.length;
+    const needed = MIN_ENTRIES_FOR_STATS - logged;
     const marked = bundle.seenRows.length - logged;
     return (
       <div className="card px-6 py-10 text-center" data-testid="stats-ghost">
@@ -251,7 +252,10 @@ function StatsTabContent({ reviews, seenUnratedIds, showMap }: StatsTabProps) {
             <div key={i} className="flex-1 rounded-t bg-surface-overlay" style={{ height: `${h * 100}%` }} />
           ))}
         </div>
-        <h3 className="text-lg font-bold text-white">Log {MIN_ENTRIES_FOR_STATS - logged} more to open your Scorecard</h3>
+        <h3 className="text-lg font-bold text-white">
+          {/* Marked shows only need a date or stars, not a new entry. */}
+          {marked > 0 ? `Date or rate ${needed} ${needed === 1 ? 'show' : 'shows'}` : `Log ${needed} more`} to open your Scorecard
+        </h3>
         <p className="text-sm text-gray-400 mt-2">
           Stats need at least {MIN_ENTRIES_FOR_STATS} shows with a date or a rating. You have {logged}{marked > 0 ? `, plus ${marked} marked as seen` : ''}.
         </p>

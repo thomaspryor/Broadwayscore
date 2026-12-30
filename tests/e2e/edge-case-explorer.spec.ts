@@ -380,5 +380,6 @@ test.describe('shows marked as seen without stars', () => {
     be.tables.seen_unrated.push(mark('come-from-away-2017'), mark('hadestown-2019'));
     await page.goto('/my-shows?tab=stats');
     await expect(page.getByTestId('stats-ghost')).toContainText('You have 0, plus 2 marked as seen.', { timeout: 60_000 });
+    await expect(page.getByTestId('stats-ghost')).toContainText('Date or rate 3 shows to open your Scorecard');
   });
 });
