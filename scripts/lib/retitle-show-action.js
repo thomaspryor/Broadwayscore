@@ -92,7 +92,8 @@ function retitleProblem(oldTitle, newTitle, otherTitles = [], sameCityTitles = o
   if (o === n) return null;
   // BRO-10249: a decade printed without its "s" ("The '90 Musical" -> "The '90s Musical"). Only an
   // apostrophe-led two-digit decade qualifies, and nothing else may change.
-  if (/['’]\d0(?![\dsS'’])/.test(oldTitle) && words(oldTitle.replace(/(['’]\d0)(?![\dsS'’])/, '$1s')) === n) return null;
+  if (/['’]\d0(?![\dsS'’])/.test(oldTitle) && words(oldTitle.replace(/(['’]\d0)(?![\dsS'’])/, '$1s')) === n
+    && !sameCityTitles.some(t => words(t) === n)) return null;
   // Theatricalia's "Lend Me a Tenor (musical)" (BRO-6268): the same rule the
   // canonical normaliser applies, so validate-data's expected title has a plan path.
   const genre = GENRE_DISAMBIGUATOR_RE.exec(oldTitle);

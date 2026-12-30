@@ -15,3 +15,7 @@ test('other number or word changes still refuse', () => {
   assert.ok(retitleProblem('Apollo 90', 'Apollo 90s'));
   assert.ok(retitleProblem("The '90 Musical", "The '90s Play"));
 });
+
+test('a same-city row already holding the fixed title refuses (duplicate row)', () => {
+  assert.ok(retitleProblem("The '90 Musical", "The '90s Musical", ["The '90s Musical"]));
+});
