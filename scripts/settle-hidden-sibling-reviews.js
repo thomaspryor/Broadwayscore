@@ -76,7 +76,8 @@ function collectRows(shows, dir, { target = null, ukTours = false, leased = new 
         if (!runs.length || (target && !runs.some((r) => r.id === target)) || (ukTours && !runs.some((r) => isUkTourVenue(r.venue)))) continue;
         if (R.storedBody(d).trim().length < R.MIN_BODY) { skip('no-stored-article'); continue; }
         if (isFallbackPublishDate(d)) { skip('date-is-a-guess'); continue; }
-        if (leased.has(host.id)) { skip('opening-night-lease'); continue; }
+        // Any fitting run under a lease waits as a whole: dropping it would change the question and pay for the vote twice.
+        if (leased.has(host.id) || runs.some((r) => leased.has(r.id))) { skip('opening-night-lease'); continue; }
         // A copy marked as a duplicate of this file would lose its reason not to count here, unless it is hidden itself.
         if (files.get(host.id).some((x) => x.d.duplicateOf === f && (x.d.wrongProduction !== true || laneBypasses(x.d, 'wrongProduction')))) { skip('has-local-copies'); continue; }
         // This article already counts on some run of the title: it has its page.
@@ -84,14 +85,13 @@ function collectRows(shows, dir, { target = null, ukTours = false, leased = new 
         let why = null;
         runs = runs.filter((r) => {
           const there = files.get(r.id);
-          const problem = leased.has(r.id) ? 'opening-night-lease'
-            : R.alreadyCounted(d, countedOn(r), normalizeOutlet) ? 'already-on-that-page'
+          const problem = R.alreadyCounted(d, countedOn(r), normalizeOutlet) ? 'already-on-that-page'
             : listedRehomeProblem(d, r, { destExists: there.some((x) => x.f === f), liveUrlsOnTarget: new Set(there.filter((x) => x.d.url).map((x) => urlKey(x.d.url))), allowUndated: true });
           why = problem || why;
           return !problem;
         });
         if (!runs.length) { skip(why); continue; }
-        if (R.isSettled(d, runs)) { skip('already-asked'); continue; }
+        if (R.isSettled(d, runs, now)) { skip('already-asked'); continue; }
         rows.push({ rel: `${host.id}/${f}`, d, host, runs, group, date: reviewDateMs(d), tour: runs.some((r) => isUkTourVenue(r.venue)), failures: (d[R.STAMP] || {}).failures || 0 });
       }
     }

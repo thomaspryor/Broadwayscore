@@ -41,6 +41,7 @@ function dropBorrowedBodies(moves, dir, showDirs = listShowDirs(dir, { silent: t
   const borrowed = [];
   for (const show of showDirs) {
     const sdir = path.join(dir, show);
+    if (!fs.existsSync(sdir)) continue; // a page added since, with no review yet
     for (const f of fs.readdirSync(sdir)) {
       const file = path.join(sdir, f);
       if (!f.endsWith('.json') || moving.has(file)) continue;

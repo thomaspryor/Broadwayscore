@@ -87,6 +87,11 @@ test('a review moved between pages is undone as a whole when either page is leas
     assert.equal(fs.existsSync(path.join(dir, to, file)), false);
     assert.equal(fs.existsSync(path.join(dir, 'free-show/unrelated.json')), true);
   }
+  // An old page that was edited, not removed, is no half of a move.
+  const dir = repo();
+  fs.writeFileSync(path.join(dir, 'free-show/review.json'), '{"x":1}\n');
+  fs.writeFileSync(path.join(dir, 'held-show/review.json'), JSON.stringify({ reroutedFrom: 'free-show' }));
+  assert.deepEqual(guard.revertLeasedChanges(dir, ['held-show']), ['held-show/review.json']);
 });
 
 test('leaseHeldWrites re-syncs before reading the lease set', () => {

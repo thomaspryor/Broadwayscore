@@ -31,7 +31,8 @@ const review = (over = {}) => ({
 
 function corpus(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'refile-'));
-  for (const s of SHOWS) fs.mkdirSync(path.join(dir, s.id));
+  // Pages with no review yet have no folder, as on the real site.
+  for (const rel of Object.keys(files)) fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
   for (const [rel, d] of Object.entries(files)) fs.writeFileSync(path.join(dir, rel), JSON.stringify(d));
   return dir;
 }
@@ -83,6 +84,11 @@ test('a split, a miss or a single answer moves nothing', async () => {
   await run(dir, naming(TOUR.id, null));
   assert.equal(read(dir, AT_LONDON)[R.STAMP].failures, 1);
   assert.equal(C.collectRows(SHOWS, dir, { now: NOW }).rows.length, 1, 'a failed vote is asked again');
+});
+
+test('a run under an opening-night lease puts the whole question off', () => {
+  const dir = corpus({ [AT_LONDON]: review() });
+  assert.equal(C.collectRows(SHOWS, dir, { now: NOW, leased: new Set([NEW_YORK.id]) }).skipped['opening-night-lease'], 1);
 });
 
 test('two tours of the title: when both models say the tour, the date says which', () => {

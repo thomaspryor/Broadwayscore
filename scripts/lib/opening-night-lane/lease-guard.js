@@ -251,7 +251,7 @@ function leasedChanges(repoDir, shows, { undo: doUndo }) {
   // A review moved between pages is a new file (reroutedFrom: the old page) plus a deletion, which git status lists as two
   // unrelated paths. Undoing one half would lose the review or leave two, so the other half goes too (BRO-10305).
   const undone = new Set(found);
-  const paths = new Set(entries.map((e) => e.slice(3)));
+  const paths = new Set(entries.filter((e) => /^(D.|.D) /.test(e)).map((e) => e.slice(3))); // deletions only
   const movedFrom = (text) => { try { return JSON.parse(text).reroutedFrom || null; } catch { return null; } };
   for (const f of moved) {
     const from = movedFrom(f.text) && `${movedFrom(f.text)}/${f.file.split('/').pop()}`;
