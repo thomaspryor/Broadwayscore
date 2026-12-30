@@ -168,8 +168,8 @@ test('the app-test card is urgent, on its own key, and asks for the two-worker a
   const val = (f) => a[a.indexOf(f) + 1];
   assert.equal(val('--priority'), '1');
   assert.equal(val('--condition-key'), 'mac-app-tests-disk-blocked');
-  assert.equal(appTestNeedGb(), 41);
-  assert.match(val('--notes'), /needs about 41 GiB/);
+  assert.equal(appTestNeedGb(), 34);
+  assert.match(val('--notes'), /needs about 34 GiB \(18 build \+ 2 x 4 worker leases \+ 8 reserve\)/);
   const body = `MAC-ONLY: ${val('--mac-only')}\n\n${val('--notes')}`;
   assert.equal(macLaneVerdict({ title: a[1], description: body }).verdict, 'mac-queue');
   assert.equal(evaluateVerifiability(body, []).cmd, 'node scripts/check-mac-disk-free.js --app-tests');

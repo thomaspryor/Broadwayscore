@@ -17,6 +17,11 @@ import tempfile
 import time
 
 GIB = 1024 ** 3
+# A running job's own start floor (15 GiB for a web job) must not also become the
+# floor of whatever starts beside it: its size is already reserved below, so this
+# only covers unreserved growth (swap, caches). With the full 15 an app test
+# needed 37 GiB beside one web job and could not start all day.
+HELD_FLOOR = 8 * GIB
 STATE = Path.home() / '.bsc-mac-runner-storage' / 'budget-v1'
 PS_ENV = dict(os.environ, TZ='UTC', LC_ALL='C')
 
@@ -113,7 +118,7 @@ def budget(action, path, size, floor, pid=None, token=None):
                 raise RuntimeError('Local storage reservation already has an owner')
             return token
         active = [entry for entry in entries.values() if entry['device'] == device]
-        floor = max([floor, *(entry['floor'] for entry in active)])
+        floor = max([floor, *(min(entry['floor'], HELD_FLOOR) for entry in active)])
         reserved = sum(entry['bytes'] for entry in active)
         fs = os.statvfs(path)
         free = fs.f_bavail * fs.f_frsize

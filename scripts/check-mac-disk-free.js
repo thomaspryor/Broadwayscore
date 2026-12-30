@@ -2,7 +2,7 @@
 'use strict';
 /**
  * check-mac-disk-free.js (BRO-9627): exit 0 when this machine has at least
- * --min-gb free (default readyThresholdGiB(), 41), 1 when it has less. Read-only and spawn-free, so
+ * --min-gb free (default readyThresholdGiB(), 34), 1 when it has less. Read-only and spawn-free, so
  * it can be the VERIFY line of the low-disk card (scripts/lib/low-disk-card.js).
  * Anywhere but a Mac it exits 3, which the nightly acceptance re-check reads as
  * "cannot verify here" (acceptance-check-core.js), not as a failed card.

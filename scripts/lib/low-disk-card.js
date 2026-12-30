@@ -15,7 +15,7 @@
  *
  * Second trigger (BRO-9649): the app repo's heartbeat step "Disk ready for a
  * build" skipped for 60+ minutes. That bar moves with the live storage leases
- * (mac-storage-budget.py: build + leases + highest floor), so free space can sit
+ * (mac-storage-budget.py: build + leases + floor), so free space can sit
  * above --floor-gb while every app test is refused. It files its own urgent card.
  *
  * Either card names the swap size and the biggest process when swap is what fills
@@ -31,7 +31,6 @@ const { execFileSync } = require('child_process');
 const { freeGb } = require('../check-mac-disk-free.js');
 const { SWAP_HOG_GIB, currentSwapUsage, currentTopProcess, swapDiskNote } = require('./swap-pressure.js');
 const { sampleMacMemory, memoryLog, episodeDecision, noticeArgs, growthDecision, growthCapture } = require('./fseventsd-monitor.js');
-const { DEFAULT_DISPATCH_DISK_FLOOR_GB } = require('./dispatch-disk-floor.js');
 const { APP_REPO, READY_STEP, blockedStreak, readHeartbeats, recordHeartbeat } = require('./app-heartbeat.js');
 
 const MIN_LOW_MS = 45 * 60e3; // one hourly run to the next, with slack
@@ -133,7 +132,7 @@ function cardArgs({ free, floorGb, swapNote = '' }) {
 function blockedCardArgs({ free, since, swapNote = '' }) {
   const need = appTestNeedGb();
   const notes = [
-    `The app heartbeat step "${READY_STEP}" has been skipped in every finished run since ${since}, so app simulator tests do not start on the Mac Studio. The usual cause is free disk, but that step also fails for an unsafe runner checkout: read the log first. The Mac has ${free.toFixed(1)} GiB free; with two web workers running a test needs about ${need} GiB (${APP_BUILD_GB} build + 2 x ${WORKER_LEASE_GB} worker leases + ${DEFAULT_DISPATCH_DISK_FLOOR_GB} reserve).`,
+    `The app heartbeat step "${READY_STEP}" has been skipped in every finished run since ${since}, so app simulator tests do not start on the Mac Studio. The usual cause is free disk, but that step also fails for an unsafe runner checkout: read the log first. The Mac has ${free.toFixed(1)} GiB free; with two web workers running a test needs about ${need} GiB (${APP_BUILD_GB} build + 2 x ${WORKER_LEASE_GB} worker leases + ${need - APP_BUILD_GB - 2 * WORKER_LEASE_GB} reserve).`,
     ...(swapNote ? ['', swapNote] : []),
     '',
     '1. The newest skipped run logs what it needed and who held it: `gh run list -R ' + APP_REPO + ' -w mac-runner-heartbeat.yml`, then `gh run view <id> -R ' + APP_REPO + ' --log`.',

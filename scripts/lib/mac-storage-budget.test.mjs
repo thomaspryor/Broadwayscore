@@ -25,16 +25,21 @@ const lowDisk = require('./low-disk-card.js');
 
 const {
   neededGiB, appTestNeedGiB, workerNeedGiB, readyThresholdGiB, keeperFloorGiB,
-  APP_BUILD_GIB, APP_FLOOR_GIB, WORKER_FLOOR_GIB, WORKER_LEASE_GIB,
+  APP_BUILD_GIB, APP_FLOOR_GIB, WORKER_FLOOR_GIB, WORKER_LEASE_GIB, HELD_FLOOR_GIB,
 } = budget;
 
-test('needed = size + highest floor held + sum of live leases', () => {
+test('needed = size + floor + sum of live leases, a live floor counting at most 8', () => {
   assert.equal(neededGiB({ sizeGiB: 18, floorGiB: 5 }), 23);
-  assert.equal(neededGiB({ sizeGiB: 18, floorGiB: 5, leases: [{ sizeGiB: 4, floorGiB: 15 }] }), 18 + 4 + 15);
+  assert.equal(neededGiB({ sizeGiB: 18, floorGiB: 5, leases: [{ sizeGiB: 4, floorGiB: 15 }] }), 18 + 4 + 8);
   // a lower floor never wins over a higher one already held
   assert.equal(neededGiB({ sizeGiB: 4, floorGiB: 15, leases: [{ sizeGiB: 18, floorGiB: 5 }] }), 4 + 18 + 15);
-  // heartbeat 50551938611 (2026-12-19 23:09Z): "39.0 GiB needed (18 this job + 6 other jobs + 15 reserve)"
-  assert.equal(appTestNeedGiB(2, 'slim'), 39);
+  // a running job's floor under the cap still counts in full
+  assert.equal(neededGiB({ sizeGiB: 18, floorGiB: 5, leases: [{ sizeGiB: 4, floorGiB: 7 }] }), 18 + 4 + 7);
+  // Dec 30: 32-36 GiB free all day beside one web job, and 37 was asked
+  assert.equal(appTestNeedGiB(1), 30);
+  // a web job still waits for a running app test, and its own start bar is unchanged
+  assert.equal(workerNeedGiB({ appTest: true }), 4 + 18 + 15);
+  assert.equal(workerNeedGiB({ workers: 1 }), 4 + 4 + 15);
 });
 
 test('constants match the admission callers (bsc-runner.js and the app repo)', () => {
@@ -85,7 +90,7 @@ test('JS mirror agrees with the real mac-storage-budget.py on live leases', { sk
 test('"Disk ready for a build" line = max(app-test need, next-worker need)', () => {
   for (const workers of [0, 1, 2, 3]) {
     for (const mode of ['slim', 'full']) {
-      const app = APP_BUILD_GIB + workers * WORKER_LEASE_GIB[mode] + Math.max(APP_FLOOR_GIB, workers ? WORKER_FLOOR_GIB : 0);
+      const app = APP_BUILD_GIB + workers * WORKER_LEASE_GIB[mode] + Math.max(APP_FLOOR_GIB, workers ? HELD_FLOOR_GIB : 0);
       const worker = WORKER_LEASE_GIB[mode] * (workers + 1) + WORKER_FLOOR_GIB;
       assert.equal(appTestNeedGiB(workers, mode), app);
       assert.equal(workerNeedGiB({ workers, mode }), worker);
@@ -97,10 +102,10 @@ test('"Disk ready for a build" line = max(app-test need, next-worker need)', () 
 });
 
 test('two web workers: hold at least 45 GiB free (18 app + 3 x 4 leases + 15 floor)', () => {
-  // Admission with two full leases is 41. The keeper holds one more full lease
+  // Admission with two full leases is 34. The keeper holds one more full lease
   // above it, because measured free already counts bytes a running job wrote
   // while its lease still reserves them.
-  assert.equal(readyThresholdGiB({ workers: 2 }), 41);
+  assert.equal(readyThresholdGiB({ workers: 2 }), 34);
   assert.equal(keeperFloorGiB(), 18 + 12 + 15);
   assert.equal(keeperFloorGiB(), 45);
   for (const mode of ['slim', 'full']) assert.ok(keeperFloorGiB() > readyThresholdGiB({ workers: 2, mode }));
@@ -135,7 +140,8 @@ test('worker floor follows BSC_DISPATCH_DISK_FLOOR_GB like bsc-runner.js does', 
   try {
     process.env.BSC_DISPATCH_DISK_FLOOR_GB = '25';
     assert.equal(budget.workerFloorGiB(), 25);
-    assert.equal(appTestNeedGiB(2), 18 + 8 + 25);
+    assert.equal(appTestNeedGiB(2), 18 + 8 + HELD_FLOOR_GIB);
+    assert.equal(keeperFloorGiB(), 18 + 12 + 25); // cleaning follows the whole floor
     assert.equal(workerNeedGiB({ workers: 1 }), 8 + 25);
     process.env.BSC_DISPATCH_DISK_FLOOR_GB = 'junk';
     assert.equal(budget.workerFloorGiB(), DEFAULT_DISPATCH_DISK_FLOOR_GB);

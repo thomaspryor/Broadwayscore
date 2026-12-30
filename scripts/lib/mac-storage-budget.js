@@ -7,7 +7,8 @@ const { execFileSync } = require('node:child_process');
 const { DEFAULT_DISPATCH_DISK_FLOOR_GB, parseDispatchFloorGB } = require('./dispatch-disk-floor.js');
 
 // BRO-9649: the admission numbers, in one place. mac-storage-budget.py admits a
-// job when free >= size + highest floor held + sum of live leases. Every caller
+// job when free >= size + floor + sum of live leases, where floor is its own or a
+// running job's (counted up to HELD_FLOOR_GIB), whichever is higher. Every caller
 // that needs to predict that bar (the low-disk card, the hourly keeper's floor)
 // uses these functions instead of its own fixed 23 or 30. Drift guards in
 // mac-storage-budget.test.mjs compare them with the Python budget, bsc-runner.js,
@@ -18,21 +19,23 @@ const WORKER_FLOOR_GIB = DEFAULT_DISPATCH_DISK_FLOOR_GB; // bsc-runner.js dispat
 // The floor workers actually lease with: bsc-runner.js honours BSC_DISPATCH_DISK_FLOOR_GB.
 const workerFloorGiB = (env = process.env) => parseDispatchFloorGB(env.BSC_DISPATCH_DISK_FLOOR_GB, () => {});
 const WORKER_LEASE_GIB = Object.freeze({ slim: 3, full: 4 }); // bsc-runner.js acquireStorage sizeGiB
+const HELD_FLOOR_GIB = 8; // mac-storage-budget.py HELD_FLOOR: the most a running job's floor asks of a new one
 // The hourly keeper (gc-merged-worktrees.sh WORKTREE_GC_HEADROOM_FLOOR_GB) clears
-// space until free reaches this. It must sit above the app-test bar with two web
-// workers holding full leases, plus one more full lease of slack: measured free
+// space until free reaches this: the app build, two full web leases plus one more
+// of slack, and the web jobs' whole start floor. It uses that floor uncapped, so
+// the admission cap above never makes cleaning less eager. Slack: measured free
 // already counts bytes a running job has written while its lease still reserves
 // them, so the keeper has to act before the bar, not on it. Capacity target, not
 // a guarantee: two workers plus a 5 GiB acceptance-check lease need 46. Today
 // mac-job-limit.js runs one web job at a time, so the real bar is lower.
 const KEEPER_WORKERS = 2;
 const keeperFloorGiB = (workers = KEEPER_WORKERS) =>
-  appTestNeedGiB(workers + 1);
+  APP_BUILD_GIB + (workers + 1) * WORKER_LEASE_GIB.full + Math.max(APP_FLOOR_GIB, workerFloorGiB());
 
 /** Pure mirror of mac-storage-budget.py budget(): GiB a new job needs free.
  *  leases = live reservations on the same disk, [{ sizeGiB, floorGiB }]. */
 function neededGiB({ sizeGiB, floorGiB, leases = [] }) {
-  const floor = Math.max(floorGiB, ...leases.map((l) => l.floorGiB));
+  const floor = Math.max(floorGiB, ...leases.map((l) => Math.min(l.floorGiB, HELD_FLOOR_GIB)));
   const reserved = leases.reduce((sum, l) => sum + l.sizeGiB, 0);
   return sizeGiB + floor + reserved;
 }
@@ -90,5 +93,5 @@ function acquireStorage({ directory, sizeGiB, floorGiB }) {
 
 module.exports = {
   acquireStorage, neededGiB, appTestNeedGiB, workerNeedGiB, readyThresholdGiB, keeperFloorGiB,
-  workerFloorGiB, APP_BUILD_GIB, APP_FLOOR_GIB, WORKER_FLOOR_GIB, WORKER_LEASE_GIB, KEEPER_WORKERS,
+  workerFloorGiB, APP_BUILD_GIB, APP_FLOOR_GIB, WORKER_FLOOR_GIB, WORKER_LEASE_GIB, HELD_FLOOR_GIB, KEEPER_WORKERS,
 };

@@ -57,6 +57,18 @@ class StorageTests(unittest.TestCase):
                     worker.kill()
                     worker.join()
 
+    def test_a_running_jobs_floor_is_capped_but_its_own_is_not(self):
+        gib = storage.GIB
+        token = storage.budget('acquire', self.directory, 0, 0, os.getpid())
+        entries = storage.load(storage.STATE / 'leases.json')
+        entries[token].update(bytes=4 * gib, floor=15 * gib)
+        storage.save(storage.STATE / 'leases.json', entries)
+        # An impossible size forces the refusal, whose message carries the sum.
+        with self.assertRaisesRegex(RuntimeError, r'4 other jobs \+ 8 reserve'):
+            storage.budget('peek', self.directory, 10 ** 6 * gib, 5 * gib)
+        with self.assertRaisesRegex(RuntimeError, r'4 other jobs \+ 15 reserve'):
+            storage.budget('peek', self.directory, 10 ** 6 * gib, 15 * gib)
+
     def test_readiness_respects_other_jobs_and_does_not_reserve(self):
         token = storage.budget('acquire', self.directory, 1, 100, os.getpid())
         path = storage.STATE / 'leases.json'
