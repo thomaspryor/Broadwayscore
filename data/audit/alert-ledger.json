@@ -26405,20 +26405,18 @@
       "resolveReason": "job-green"
     },
     "live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs)",
       "firstSeen": "2026-10-24T13:07:31.042Z",
-      "incidentOpenedAt": "2026-12-27T12:41:52.224Z",
+      "incidentOpenedAt": "2026-12-30T04:32:48.237Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T12:41:52.224Z",
-      "lastNotifiedAt": "2026-12-27T12:41:52.224Z",
-      "lastSurfacedAt": "2026-12-27T12:41:52.224Z",
-      "notifyCount": 18,
+      "lastSeen": "2026-12-30T04:32:48.237Z",
+      "lastNotifiedAt": "2026-12-30T04:32:48.237Z",
+      "lastSurfacedAt": "2026-12-30T04:32:48.237Z",
+      "notifyCount": 19,
       "cardId": null,
-      "linearIdentifier": "BRO-9676",
-      "resolvedAt": "2026-12-27T13:50:47.044Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": "BRO-9676"
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -53122,21 +53120,18 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: every national tour has a runtime, or is a documented gap (tests/unit/tour-runtime-coverage.test.mjs)",
       "firstSeen": "2026-11-29T01:27:34.166Z",
-      "incidentOpenedAt": "2026-12-25T01:58:51.890Z",
+      "incidentOpenedAt": "2026-12-30T04:32:51.489Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T13:50:46.876Z",
-      "lastNotifiedAt": "2026-12-27T03:03:07.461Z",
-      "lastSurfacedAt": "2026-12-27T03:03:07.461Z",
-      "notifyCount": 4,
+      "lastSeen": "2026-12-30T04:32:51.489Z",
+      "lastNotifiedAt": "2026-12-30T04:32:51.489Z",
+      "lastSurfacedAt": "2026-12-30T04:32:51.489Z",
+      "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 8,
-      "resolvedAt": "2026-12-27T14:55:14.233Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -55490,13 +55485,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-30T02:35:38.730Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T03:20:51.134Z",
+      "lastSeen": "2026-12-30T04:32:48.203Z",
       "lastNotifiedAt": "2026-12-30T02:35:38.730Z",
       "lastSurfacedAt": "2026-12-30T02:35:38.730Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
@@ -68329,6 +68324,20 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-30T02:37:41.184Z"
+    },
+    "live-data-test:tests/unit/tour-schedule-bro8456.test.mjs::class guard: no open tour is left without any saved schedule": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: class guard: no open tour is left without any saved schedule (tests/unit/tour-schedule-bro8456.test.mjs)",
+      "firstSeen": "2026-12-30T04:32:51.519Z",
+      "incidentOpenedAt": "2026-12-30T04:32:51.519Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-30T04:32:51.519Z",
+      "lastNotifiedAt": "2026-12-30T04:32:51.519Z",
+      "lastSurfacedAt": "2026-12-30T04:32:51.519Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     },
     "land-preexisting:tests/unit/tour-schedule-bro8456.test.mjs::class guard: no open tour is left without any saved sched#f7d76d87a9": {
       "status": "open",

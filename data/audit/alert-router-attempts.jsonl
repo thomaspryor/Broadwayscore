@@ -283,3 +283,4 @@
 {"ts":"2026-12-30T00:08:04.034Z","conditionKey":"corpus-drift:orphaned-wrongprod-provenance","title":"Corpus drift: review files with wrongProduction provenance but the flag dropped (would score silently; baseline-diff)","ok":true,"error":null}
 {"ts":"2026-12-30T00:37:54.675Z","conditionKey":"workflow-alert:ugc-tests-red-on-main","title":"UGC tests are red on main","ok":true,"error":null}
 {"ts":"2026-12-30T04:01:49.331Z","conditionKey":"test-yml:data-validation-red:audit-review-contamination","title":"Data audit failing: Audit review contamination","ok":true,"error":null}
+{"ts":"2026-12-30T04:32:51.451Z","conditionKey":"live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)","title":"Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs)","ok":true,"error":null}
