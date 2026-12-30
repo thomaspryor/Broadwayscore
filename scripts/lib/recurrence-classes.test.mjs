@@ -802,6 +802,21 @@ test('BRO-8797: a miss class needs 28 quiet days AND a graded opening in its mar
   assert.deepEqual(merged.map((o) => o.showId), ['c', 'b']);
 });
 
+test('BRO-8881: a class whose alert keeps firing without a new card is not quiet', () => {
+  const key = 'audit outlet registry gaps';
+  const at = (d) => new Date(Date.now() - d * 864e5).toISOString();
+  const cond = (d) => ({ conditions: { 'test-yml:data-validation-red:audit-outlet-registry-gaps': { status: 'resolved', lastSeen: at(d) }, 'x:unrelated': { lastSeen: at(0) } } });
+  const listed = { complete: true, windowDays: 30, lastSeenByKey: { [key]: at(23) }, knownKeys: [key] };
+  const agedOut = { ...listed, lastSeenByKey: {} };
+  for (const snap of [listed, agedOut]) {
+    assert.equal(det.checkClass('audit-outlet-registry-gaps', true, snap, cond(0)), 1);
+    assert.equal(det.checkClass('audit-outlet-registry-gaps', true, snap, cond(22)), 0);
+    assert.equal(det.checkClass('audit-outlet-registry-gaps', true, snap, { conditions: {} }), 0);
+    const e = det.earliestClassPass('audit-outlet-registry-gaps', snap, Date.now(), cond(1));
+    assert.equal(Math.round((e.atMs - Date.now()) / 864e5), 20);
+  }
+});
+
 test('BRO-8797 ship-check: a miss class quiet past the 30-day window still needs a graded opening since its last case', () => {
   const key = 'missed-at-first-pass:west-end:stage';
   const day = 864e5;

@@ -15,7 +15,7 @@
  *   node scripts/audit-outlet-registry.js --fix         # Audit and fix display name/normalization issues
  *   node scripts/audit-outlet-registry.js --dry-run     # Show what --fix would do
  *   node scripts/audit-outlet-registry.js --update      # Add missing outlets to registry (with confirmation)
- *   node scripts/audit-outlet-registry.js --strict          # Exit 1 on NEW (non-baselined) missing outlets
+ *   node scripts/audit-outlet-registry.js --strict          # Exit 1 on broken registry data (fields, cvStyle, junk ids); new missing outlets are only reported (BRO-8881)
  *   node scripts/audit-outlet-registry.js --check-corpus-freshness  # Fetch data/review-texts first; warn if a local result can't be trusted (BRO-3034)
  *   node scripts/audit-outlet-registry.js --update-baseline # Regenerate the baseline from current scan
  *   node scripts/audit-outlet-registry.js --report-only     # Report without writing the gaps file
@@ -27,8 +27,9 @@
  *
  * Baseline-diff (task #1666), mirrors audit-broadway-category-predicate.js
  * (task #1665): the pre-existing missing-outlet backlog is frozen in
- * data/audit/outlet-registry-baseline.json and never fails CI — only a NEW
- * outletId not in that baseline fails under --strict. Identity is just
+ * data/audit/outlet-registry-baseline.json. An outletId not in it is
+ * reported as new; the daily outlet-registry-baseline-maintenance.yml absorbs it,
+ * or fails when more than 5 appear at once (BRO-8881). Identity is just
  * outletId (a plain Set, not a multiset) — see scripts/lib/outlet-registry-
  * baseline.js for why that's safe here despite the predicate script needing
  * occurrence-count matching.
@@ -46,35 +47,11 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { baselineKeySet, computeNewViolators, partitionAwaitingRebuild, BASELINE_MAINTENANCE_GRACE_MS } = require('./lib/outlet-registry-baseline');
-const REVIEWS_JSON_PATH = path.join(__dirname, '../data/reviews.json');
-
-// When did the rebuild that produced data/reviews.json START scanning
-// review-texts? Prefer _meta.reviewTextsScannedAt (stamped before the scan,
-// BRO-4401); fall back to _meta.lastUpdated (stamped at the end, so a file
-// that landed mid-run reads as older than a rebuild that never saw it — one
-// cycle of false "new", tolerated only for reviews.json files predating the
-// new field). Read only the leading bytes: the file is ~13 MB and _meta sits
-// at the top.
-function lastRebuildMs() {
-  try {
-    const fd = fs.openSync(REVIEWS_JSON_PATH, 'r');
-    const buf = Buffer.alloc(4096);
-    const n = fs.readSync(fd, buf, 0, buf.length, 0);
-    fs.closeSync(fd);
-    const head = buf.toString('utf8', 0, n);
-    const m = head.match(/"reviewTextsScannedAt"\s*:\s*"([^"]+)"/) || head.match(/"lastUpdated"\s*:\s*"([^"]+)"/);
-    return m ? Date.parse(m[1]) : NaN;
-  } catch {
-    return NaN;
-  }
-}
+const { baselineKeySet, computeNewViolators, strictOutcome } = require('./lib/outlet-registry-baseline');
 // BRO-4370 / BRO-4401: ids the rebuild deliberately REFUSED to auto-register
 // (no resolvable domain, critic name, domain collision) are parked in
 // data/audit/outlet-registry-staging.json. They are known gaps awaiting a
-// human, not NEW ones, so --strict reports them separately instead of
-// failing on them — otherwise refusing a domainless row here would just
-// move the red from the null-domain ceiling to this gate.
+// human, not NEW ones, so they are reported separately.
 const { loadStagedOutletIds, STAGING_RELATIVE_PATH: OUTLET_STAGING_PATH } = require('./lib/outlet-auto-register');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard');
 const { outletRegistryAuditExclusionBranch, isQuarantinedDuplicateOfCanonical } = require('./lib/outlet-registry-audit-exclusions');
@@ -133,7 +110,7 @@ const DRY_RUN = args.includes('--dry-run');
 const JSON_OUTPUT = args.includes('--json');
 const UPDATE_MODE = args.includes('--update');
 const AUTO_MODE = args.includes('--auto'); // Skip confirmation prompts (for CI)
-const STRICT = args.includes('--strict'); // Exit 1 on NEW (non-baselined) missing outlets
+const STRICT = args.includes('--strict'); // Exit 1 on broken registry data; see strictOutcome()
 const REPORT_ONLY = args.includes('--report-only');
 const REPO_ROOT = path.join(__dirname, '..');
 const UPDATE_BASELINE = args.includes('--update-baseline');
@@ -413,21 +390,10 @@ function auditOutletRegistry() {
           files: [],
           urls: [],
           shows: new Set(),
-          hasUndatedFile: false, // any file without firstSeenAt => fail closed (BRO-8881)
-          earliestSeenAt: null, // oldest firstSeenAt/textFetchedAt across this outlet's files (BRO-4401 awaiting-rebuild rule)
         });
       }
       const outletData = outletsInReviews.get(reviewOutletId);
       outletData.count++;
-      {
-        // firstSeenAt ONLY (stamped once at file creation, review-file-writer.js).
-        // textFetchedAt is bumped on every re-fetch, so using it here would let
-        // a file the rebuild never registers be deferred on every cycle forever
-        // (review finding). A file with no firstSeenAt is simply never deferred.
-        const seenAt = review.firstSeenAt || null;
-        if (!seenAt) outletData.hasUndatedFile = true;
-        else if (!outletData.earliestSeenAt || Date.parse(seenAt) < Date.parse(outletData.earliestSeenAt)) outletData.earliestSeenAt = seenAt;
-      }
       if (reviewOutlet) outletData.displayNames.push(reviewOutlet);
       outletData.files.push(reviewFile.fullPath);
       if (review.url) outletData.urls.push(review.url);
@@ -518,7 +484,6 @@ function auditOutletRegistry() {
           exampleFile: data.files[0],
           displayNames: [...new Set(data.displayNames)], // Unique display names
           urls: data.urls,
-          earliestSeenAt: data.hasUndatedFile ? null : (data.earliestSeenAt || null), // undated file => never deferred
         });
       }
     }
@@ -1128,22 +1093,15 @@ async function main() {
     const stagedSet = loadStagedOutletIds(path.join(__dirname, '..'));
     const stagedViolators = computeNewViolators(auditResult.findings.missingFromRegistry, baselineSet)
       .filter((m) => stagedSet.has(m.outletId));
-    const { awaitingRebuild, actionable: newViolators } = partitionAwaitingRebuild(
-      computeNewViolators(auditResult.findings.missingFromRegistry, baselineSet).filter((m) => !stagedSet.has(m.outletId)),
-      lastRebuildMs(),
-      { nowMs: Date.now(), graceMs: BASELINE_MAINTENANCE_GRACE_MS },
-    );
+    const newViolators = computeNewViolators(auditResult.findings.missingFromRegistry, baselineSet)
+      .filter((m) => !stagedSet.has(m.outletId));
 
     if (auditResult.findings.missingFromRegistry.length > 0 && !JSON_OUTPUT && !UPDATE_MODE) {
       console.log('\n!!! Outlets missing from registry - add them to data/outlet-registry.json !!!');
-      console.log(`    (${auditResult.findings.missingFromRegistry.length - newViolators.length - stagedViolators.length - awaitingRebuild.length} baselined, ${stagedViolators.length} staged by the rebuild, ${awaitingRebuild.length} awaiting first rebuild / daily baseline run, ${newViolators.length} new)`);
+      console.log(`    (${auditResult.findings.missingFromRegistry.length - newViolators.length - stagedViolators.length} baselined, ${stagedViolators.length} staged by the rebuild, ${newViolators.length} new)`);
       if (stagedViolators.length > 0) {
         console.log(`\n⏸  Staged by the rebuild (refused a domainless / critic-name / colliding registration — resolve in ${OUTLET_STAGING_PATH}):`);
         for (const v of stagedViolators) console.log(`  ${v.outletId} (${v.count} reviews)`);
-      }
-      if (awaitingRebuild.length > 0) {
-        console.log('\n⏳ First seen after the last rebuild (data/reviews.json _meta.lastUpdated) — the next rebuild registers or stages them; not counted as new:');
-        for (const v of awaitingRebuild) console.log(`  ${v.outletId} (${v.count} reviews, first seen ${v.earliestSeenAt})`);
       }
     }
 
@@ -1235,17 +1193,15 @@ async function main() {
       // every key; vanished keys read as "absent", and absent is never
       // "invalid", so findInvalidCvStyles() stays silent through the exact
       // regression it looks like it guards. Only a positive count sees it.
-      const strictFail = badCvStyles.length > 0
-        || armedCvStyles === 0
-        || badRegistryFields.length > 0
-        || newViolators.length > 0
-        || newJunkViolators.length > 0;
+      const strictFail = strictOutcome({
+        badCvStyles, armedCvStyles, badRegistryFields, newJunkViolators, missingOutlets: newViolators,
+      }).failures.length > 0;
       if (newViolators.length > 0 || newJunkViolators.length > 0) {
         if (!JSON_OUTPUT) {
           if (newViolators.length > 0) {
-            console.log(`\n⚠️  NEW outlet(s) missing from registry, not in the baseline (${BASELINE_PATH}):`);
+            console.log(`\nℹ️  New outlet(s) missing from registry, not in the baseline yet (does not fail; the daily baseline run owns these, BRO-8881):`);
             for (const v of newViolators) console.log(`  ${v.outletId} (${v.count} reviews)`);
-            console.log(`\nAdd them to data/outlet-registry.json, or if this is deliberate progress, refresh the baseline:`);
+            console.log(`\nTo clear sooner, add them to data/outlet-registry.json, or refresh the baseline:`);
             console.log(`  node scripts/audit-outlet-registry.js --update-baseline`);
           }
           if (newJunkViolators.length > 0) {
