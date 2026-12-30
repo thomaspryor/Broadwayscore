@@ -97,7 +97,7 @@ const { isNycRoundupExcerptOnLocalShow } = require('./lib/regional-roundup-excer
 const { otherFitsReviewYearBetter, showRunYears } = require('./lib/url-cross-production');
 const { humanClearsWrongProduction, shouldPromoteViaStaleCvReasonFallback, decideEarlyFileExclusion, isRoundupUrl, isLikelyStaleRoundupFlag, isLikelyStaleSuspectedMisattribution, getCriticRegistry, isVenueMismatch, shouldSkipWrongProductionAudit, shouldSkipCrossShowUrlFlag, multiShowSplitGroup, isMultiShowSplitSibling, shouldSkipRoundupAudit, isRoundupPageAsReview, isQuotingRoundupHostUrl, cvBlocksUkWrongProductionAutoClear, buildShowKeywordSet, findShowKeywordInText, checkLlmVerificationAgainstKeywords, pickRerouteTarget, buildMultiProdYearGuard, isIncludableForRebuild, hasIncludableSyndicationPrimary, isRejectedByReasonExclusion, isFullTextWrongAuthorActive, isRejectedAtExclusion, isRegistrationWallStubExclusion, duplicateOfInheritedFlag, duplicateOfRefIsCopy, hasStrongDifferentShowSignal, hasHighConfidenceLlmScore, canonicalizeUrlForDedup, areSameCriticFuzzy, isStaleCvPromotedWrongProduction, isStaleCvPromotedWrongShow, isMisFamilyCvPromotedWrongShow, isStaleGenericHomepageWrongShow, isStaleBulkTitleWrongShow, computeCvIsStale, applyVenueClassificationCarveout, cvWrongProductionIsVenueCarveout, isVenueCarveoutPersistedWrongProduction, isOwnCastEvidencePersistedWrongProduction, isEnsembleCategoryQuibbleRejection, isReviewWithinOwnProductionWindow, isPrematureReviewForUnopenedShow, isNonReviewDemotedByFreshCV, isReviewContentTrustworthy, cvFlagVetoedInWindow, soloVerdictHeld, isNamedNonReviewUrlRecord, isRefusedSubmissionUrlRecord, isCancelledBeforeOpeningShow, isUnverifiableWebSearchRow, isPreviewFirstLookPiece, isCombinedReviewOfOtherMemberOnly, isBodylessAggregatorScoreUncorroborated, cvNonReviewHumanCleared, cvWrongArticleFamily, cvArticleTypeNonReview, cvArticleTypeVerdictIsPartialWindow, cvWrongArticlePromotion, wrongShowCleared, wrongShowExplicitlyCleared, evaluateLateDateGuard, evaluateUrlYearGuard, evaluateDirectorGuard } = require('./lib/review-guards');
 const { venueQuestionSettled } = require('./lib/live-wrong-production-settlement'); // BRO-9400
-const { urlYearsExcludingTitle, urlYearNoteIsShowTitleYear } = require('./lib/show-title-years');
+const { urlYearsExcludingTitle, urlYearFarFromShow, urlYearNoteIsShowTitleYear } = require('./lib/show-title-years');
 const { ownShowTextEvidence } = require('./lib/own-show-text-evidence');
 const { cvWrongProductionPromotion } = require('./lib/cv-wrongproduction-promotion'); // BRO-7894
 const { canonicalizeCritic } = require('./lib/critic-canonicalization');
@@ -5330,26 +5330,24 @@ const processShowBody = (showId) => {
         // title in the slug, not the article's year, so it is skipped.
         {
           const urlYears = urlYearsExcludingTitle(data.url, showById[showId], { min: 1950, max: maxPlausibleYear({ atLeast: 2030 }) });
-          if (urlYears.length > 0) {
-            const closestYear = urlYears.reduce((best, y) =>
-              Math.abs(y - showYear) < Math.abs(best - showYear) ? y : best);
-            if (Math.abs(closestYear - showYear) > 2) {
-              console.log(`  [URL-YEAR STANDALONE] ${showId}/${file}: URL year ${closestYear}, show year ${showYear} — likely wrong production`);
-              logExclusion("skippedUrlYearStandalone", showId, file, data);
-              stats.skippedUrlYearStandalone = (stats.skippedUrlYearStandalone || 0) + 1;
-              // [GUARD:URL-YEAR-STANDALONE-483] The seventh site. Found by
-              // ship-check AFTER the other six shipped — its trigger is
-              // `!data.publishDate`, which is the exact shape of the 204
-              // never-fetched aggregator stubs in the awaiting-refetch set, so
-              // it was the likeliest of all of them to re-redden the gate.
-              if (!skipStaleFlagWrite(data)) {
-                data.wrongProduction = true;
-                invalidateWrongProductionAutoClear(data);
-                data.wrongProductionNote = `URL contains year ${closestYear} but show opens in ${showYear} — likely review of different production`;
-                safeWriteReview(path.join(showDir, file), data);
-              }
-              return;
+          const tourRun = showById[showId]?.market === 'tour' ? showRunYears(showById[showId]) : null;
+          const closestYear = urlYearFarFromShow(urlYears, showYear, tourRun);
+          if (closestYear !== null) {
+            console.log(`  [URL-YEAR STANDALONE] ${showId}/${file}: URL year ${closestYear}, show year ${showYear} — likely wrong production`);
+            logExclusion("skippedUrlYearStandalone", showId, file, data);
+            stats.skippedUrlYearStandalone = (stats.skippedUrlYearStandalone || 0) + 1;
+            // [GUARD:URL-YEAR-STANDALONE-483] The seventh site. Found by
+            // ship-check AFTER the other six shipped — its trigger is
+            // `!data.publishDate`, which is the exact shape of the 204
+            // never-fetched aggregator stubs in the awaiting-refetch set, so
+            // it was the likeliest of all of them to re-redden the gate.
+            if (!skipStaleFlagWrite(data)) {
+              data.wrongProduction = true;
+              invalidateWrongProductionAutoClear(data);
+              data.wrongProductionNote = `URL contains year ${closestYear} but show opens in ${showYear} — likely review of different production`;
+              safeWriteReview(path.join(showDir, file), data);
             }
+            return;
           }
         }
       }

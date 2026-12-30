@@ -97,6 +97,11 @@ test('non-review pages, overseas editions and the Broadway company stay rejected
     ['https://www.broadwayworld.com/chicago/article/InterviewFeature-KINKY-BOOTS-Dancing-in-Heels-Workshop-20260610', 'non-review'],
     ['https://www.broadwayworld.com/chicago/article/KINKY-BOOTS-is-Now-Playing-at-Chicagos-James-M-Nederlander-Theatre-20260609', 'non-review'],
     ['https://www.broadwayworld.com/belgium/article/Review-KINKY-BOOTS-at-Chteau-Du-Karreveld-20260822', 'overseas'],
+    // BRO-10189: Australian city editions, filed on older US tours.
+    ['https://www.broadwayworld.com/sydney/article/Review-KINKY-BOOTS-at-Capitol-Theatre-20190112', 'overseas'],
+    ['https://www.broadwayworld.com/perth/article/Review-KINKY-BOOTS-at-Regal-Theatre-20230512', 'overseas'],
+    ['https://www.broadwayworld.com/australia-melbourne/article/Review-KINKY-BOOTS-at-Her-Majestys-20190816', 'overseas'],
+    ['https://www.broadwayworld.com/westend/article/Review-KINKY-BOOTS-Adelphi-Theatre-20150915', 'overseas'],
     ['http://theater.nytimes.com/2013/04/05/theater/reviews/kinky-boots-the-harvey-fierstein-cyndi-lauper-musical.html', 'broadway-company'],
     ['http://www.vulture.com/2013/04/theater-review-kinky-boots.html', 'broadway-company'],
     ['https://www.broadwayworld.com/article/Review-KINKY-BOOTS-at-The-Al-Hirschfeld-Theatre-20130404', 'broadway-company'],

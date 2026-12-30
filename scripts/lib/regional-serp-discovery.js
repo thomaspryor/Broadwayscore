@@ -103,7 +103,8 @@ const NYC_MARKET_HOSTS = new Set([
 const BWW_NYC_SECTIONS = new Set(['article', 'off-broadway', 'off-off-broadway', 'broadway', 'nyc', 'new-york-city', 'cabaret']);
 // BroadwayWorld editions outside the US, Canada and Mexico (tours play those only).
 const BWW_OVERSEAS_SECTIONS = new Set([
-  'uk', 'uk-regional', 'london', 'west-end', 'belgium', 'australia', 'new-zealand', 'germany', 'france', 'netherlands',
+  'uk', 'uk-regional', 'london', 'west-end', 'westend', 'belgium', 'new-zealand',
+  'australia', 'sydney', 'melbourne', 'brisbane', 'perth', 'adelaide', 'germany', 'france', 'netherlands',
   'spain', 'italy', 'portugal', 'sweden', 'norway', 'denmark', 'finland', 'poland', 'czech', 'hungary', 'greece',
   'ireland', 'austria', 'switzerland', 'russia', 'turkey', 'israel', 'india', 'japan', 'korea', 'china', 'hong-kong',
   'taiwan', 'singapore', 'philippines', 'south-africa', 'brazil', 'argentina', 'chile', 'dubai',
@@ -140,7 +141,7 @@ function tourCandidateVerdict(show, candidate) {
   const isBww = host === 'broadwayworld.com' || host.endsWith('.broadwayworld.com');
   const articleAt = segments.indexOf('article');
   if (isBww) {
-    if (segments.some((seg, i) => i < Math.max(articleAt, 1) && BWW_OVERSEAS_SECTIONS.has(seg.toLowerCase()))) return { ok: false, reason: 'overseas' };
+    if (segments.some((seg, i) => i < Math.max(articleAt, 1) && (BWW_OVERSEAS_SECTIONS.has(seg.toLowerCase()) || /^australia-/i.test(seg)))) return { ok: false, reason: 'overseas' };
     // BroadwayWorld reviews are /<region>/article/Review-<SHOW>-at-<VENUE>-<date>;
     // interviews, "is Now Playing" releases and photo pages share the path shape.
     const slug = articleAt >= 0 ? segments[articleAt + 1] || '' : '';

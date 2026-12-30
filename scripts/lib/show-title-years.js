@@ -100,6 +100,24 @@ function urlYearsExcludingTitle(url, titles, { min = 1950, max = 2030 } = {}) {
 }
 
 /**
+ * The rebuild's dateless URL-year guard: the URL's closest year when every year
+ * in it is more than 2 years from the opening, else null. A national tour plays
+ * for years, so any year it was on the road counts as its own (BRO-10189: 2020
+ * reviews of the 2017 to 2020 Aladdin tour were hidden as another production).
+ * @param {number[]} urlYears
+ * @param {number} openYear
+ * @param {{ from: number, to: number }|null} [tourRun] - pass only for national tours
+ * @returns {number|null}
+ */
+function urlYearFarFromShow(urlYears, openYear, tourRun = null) {
+  if (!urlYears.length) return null;
+  const closest = urlYears.reduce((best, y) => (Math.abs(y - openYear) < Math.abs(best - openYear) ? y : best));
+  if (Math.abs(closest - openYear) <= 2) return null;
+  if (tourRun && urlYears.some(y => y >= tourRun.from && y <= tourRun.to)) return null;
+  return closest;
+}
+
+/**
  * First /YYYY/ path segment that is not a bare title year, or null.
  * Shared by the readers that take "the URL's path year" (review-guards
  * evaluateUrlYearGuard, content-filters isUrlYearOutsideWindow,
@@ -156,6 +174,7 @@ module.exports = {
   isShowTitleYear,
   urlYearNoteIsShowTitleYear,
   urlYearsExcludingTitle,
+  urlYearFarFromShow,
   firstPathYearExcludingTitle,
   compactDateYear,
   followedByMonth,

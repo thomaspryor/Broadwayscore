@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { showTitleYears, isShowTitleYear, urlYearNoteIsShowTitleYear, urlYearsExcludingTitle, firstPathYearExcludingTitle, compactDateYear } = require('./show-title-years.js');
+const { showTitleYears, isShowTitleYear, urlYearNoteIsShowTitleYear, urlYearsExcludingTitle, urlYearFarFromShow, firstPathYearExcludingTitle, compactDateYear } = require('./show-title-years.js');
 const { isUrlYearOutsideWindow } = require('./content-filters.js');
 const { urlPathYear } = require('./other-production-signal.js');
 const fs = require('node:fs');
@@ -161,4 +161,20 @@ test('datedPathYear: only a year/month/day path is a date (BRO-8648)', () => {
   assert.equal(datedPathYear('https://e.com/1984/review'), null, 'title year');
   assert.equal(datedPathYear('https://e.com/r?from=/2021/09/13/'), null, 'query string is not the path');
   assert.equal(datedPathYear('not a url'), null);
+});
+
+// BRO-10189: 2020 reviews of the 2017 to 2020 Aladdin tour were hidden as another production.
+test('a national tour owns every year it was on the road; other shows keep the opening-year rule', () => {
+  const tour = { from: 2017, to: 2020 };
+  assert.equal(urlYearFarFromShow([2020], 2017, tour), null);
+  assert.equal(urlYearFarFromShow([2020], 2017), 2020);
+  assert.equal(urlYearFarFromShow([2014], 2017, tour), 2014);
+  assert.equal(urlYearFarFromShow([2024], 2017, tour), 2024);
+  assert.equal(urlYearFarFromShow([2018], 2017), null);
+  assert.equal(urlYearFarFromShow([], 2017, tour), null);
+});
+
+test('the rebuild passes the run only for national tours', () => {
+  const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'rebuild-all-reviews.js'), 'utf8');
+  assert.match(src, /market === 'tour' \? showRunYears\(showById\[showId\]\) : null;\s*const closestYear = urlYearFarFromShow\(urlYears, showYear, tourRun\)/);
 });
