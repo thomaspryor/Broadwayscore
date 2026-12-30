@@ -106,7 +106,7 @@ test('a slow run ends green with a warning while advisory, and fails once armed'
       env: { ...process.env, UGC_ARMED: armed, STARTED: '0', UGC_SUITE: 'visual', LAND_UGC_ARM_DATE: 'x', RUNNER_TEMP: dir, GITHUB_STEP_SUMMARY: join(dir, 'summary') },
       encoding: 'utf8',
     });
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
     return r;
   };
   const advisory = run('false');
@@ -124,7 +124,7 @@ test('the arm switch is off before the date, on from it, and off with the kill s
       env: { ...process.env, GITHUB_OUTPUT: out, LAND_UGC_ARM_DATE: land.env.LAND_UGC_ARM_DATE, LAND_UGC_BLOCKING_DISABLED: disabled },
     });
     const value = readFileSync(out, 'utf8').trim();
-    rmSync(dirname(out), { recursive: true, force: true });
+    rmSync(dirname(out), { recursive: true, force: true, maxRetries: 5 });
     return value;
   };
   assert.equal(armed('2027-01-07'), 'ugc_armed=false');
@@ -188,7 +188,7 @@ echo '{"gates":["e2e-local"],"sha":"x","root":"${repo}","wallMs":1}' > "$1/meta.
   commit('branch');
   const env = { ...process.env, UGC_SUITE: 'visual', BASE: baseSha, GITHUB_STEP_SUMMARY: '', LAND_STRICT_GATES: '', DEPS_CHANGED: 'false' };
   const r = spawnSync('bash', ['scripts/lib/land-ugc-local.sh', join(dir, 'out')], { cwd: repo, env, encoding: 'utf8' });
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
   return { status: r.status, text: r.stdout + r.stderr };
 }
 
