@@ -69,7 +69,7 @@ jobs:
   # and how long to wait (75 min at most, never past 10:45 UTC): scripts/lib/morning-repairs.js. Never blocks the check.
   # Kill switch: vars.MORNING_REPAIRS_DISABLED=1.
   repairs:
-    if: ${{ vars.MORNING_REPAIRS_DISABLED != '1' && inputs.skip_repairs != 'true' }}
+    if: ${{ inputs.skip_repairs != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -85,6 +85,7 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
       - name: Run the repairs and wait for them
+        if: vars.MORNING_REPAIRS_DISABLED != '1' # on the step: a job-level switch is refused for critical crons
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
