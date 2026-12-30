@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-30T13:12:03.941Z",
-  "processed": 111,
-  "failed": 136,
-  "successRate": "44.9%",
+  "updatedAt": "2026-12-30T13:20:42.114Z",
+  "processed": 124,
+  "failed": 183,
+  "successRate": "40.4%",
   "tierBreakdown": {
-    "playwright": 80,
+    "playwright": 88,
     "amp": 2,
     "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 10,
+    "scrapingdog": 12,
     "scrapingbee": 0,
-    "brightdata": 5,
-    "archiveToday": 17,
-    "archive": 18
+    "brightdata": 6,
+    "archiveToday": 22,
+    "archive": 20
   },
-  "browserbaseSessions": 12,
+  "browserbaseSessions": 13,
   "recentActivity": [
     {
       "t": "2026-12-30T12:09:54.686Z",
@@ -117,6 +117,12 @@
       "t": "2026-12-30T13:11:24.724Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-30T13:15:32.144Z",
+      "event": "bb-session",
+      "session": "2c8459ad",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
     }
   ]
 }
