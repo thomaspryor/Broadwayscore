@@ -5107,5 +5107,51 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T22:31:56.002Z",
+    "completedAt": "2026-12-30T22:36:16.478Z",
+    "totalReviews": 105475,
+    "processed": 393,
+    "skipped": 104364,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 2363378,
+      "output": 130195,
+      "cacheRead": 1450182,
+      "cacheWrite": 67746,
+      "total": 5971940
+    },
+    "costUsd": 2.2831632,
+    "runId": "52851144402",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "freestyle-love-supreme-tour-2022",
+        "outletId": "san-jose-mercury-news",
+        "error": "hallucinated_score: LLM admitted scoring non-review content"
+      }
+    ],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T22:36:37.799Z",
+    "completedAt": "2026-12-30T22:39:56.727Z",
+    "totalReviews": 131,
+    "processed": 131,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 355254,
+      "output": 30469,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 385723
+    },
+    "costUsd": 0.33139329999999995,
+    "runId": "52851144402",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
   }
 ]
