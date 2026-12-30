@@ -4,7 +4,6 @@
 const { calculateDateWindow } = require('./url-discovery');
 const { _parseDomain, lookupOutletForHost } = require('./outlet-canonicalize');
 const { isOverseasHost } = require('./domain-filters');
-const { looksLikeScreenVersion } = require('./tour-stop-discovery');
 const { isUkTourVenue, stripUkTourSuffix } = require('./market-label');
 
 // A show stays in the discovery pool while open, or for ~15 months after
@@ -212,14 +211,16 @@ const REVIEW_WORDING = /review|critic/i;
 /** Why a general-search hit is not a review of this national tour, or null (always null off the tour market). Pure. */
 function tourSerpHitProblem(show, hit) {
   if (!show || show.market !== 'tour' || !hit || !hit.url) return null;
-  const verdict = tourCandidateVerdict(show, hit);
+  // Address and headline only: a Broadway review's summary can mention the tour, and a tour review's the film.
+  const verdict = tourCandidateVerdict(show, { url: hit.url, title: hit.title });
   if (!verdict.ok) return verdict.reason;
   if (looksLikeAggregationOrReaction(hit.url, hit.title, show.title)) return 'non-review';
   const { segments } = hostAndPath(hit.url);
   const text = `${hit.url} ${hit.title || ''}`;
   if (!STAGE_REVIEW_SLUG.test(segments[segments.length - 1] || '')
-    && (SCREEN_SECTION.test(hit.url) || SCREEN_REVIEW.test(text) || looksLikeScreenVersion({ snippet: hit.snippet }))) return 'screen-version';
-  if (!REVIEW_WORDING.test(text) && !TOUR_MARKER.test(text)) return 'no-review-or-tour-wording';
+    && (SCREEN_SECTION.test(hit.url) || SCREEN_REVIEW.test(text))) return 'screen-version';
+  const wording = `${text} ${hit.snippet || ''}`;
+  if (!REVIEW_WORDING.test(wording) && !TOUR_MARKER.test(wording)) return 'no-review-or-tour-wording';
   return null;
 }
 

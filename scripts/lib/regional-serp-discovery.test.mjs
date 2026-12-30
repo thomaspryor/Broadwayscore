@@ -153,6 +153,8 @@ test('tourSerpHitProblem refuses the film, the Broadway run and news on a nation
   assert.equal(tourSerpHitProblem(tour, { url: 'https://www.ocregister.com/2024/07/01/mean-girls-review-segerstrom/', title: 'Review: Mean Girls musical flies higher than the movie' }), null);
   assert.equal(tourSerpHitProblem(tour, { url: 'https://example.com/movies/mean-girls-in-theaters-review-12345/' }), 'screen-version');
   assert.equal(tourSerpHitProblem(tour, { url: 'https://example.com/arts/mean-girls-orpheum/', title: 'Touring Mean Girls hits the Orpheum' }), null);
+  assert.equal(tourSerpHitProblem(tour, { url: 'https://example.com/arts/mean-girls-at-the-orpheum/', title: 'Mean Girls is a riot', snippet: 'Theater review: sharper than any film review of the original suggested' }), null);
+  assert.equal(tourSerpHitProblem(tour, { url: 'https://www.vulture.com/2018/04/theater-review-mean-girls.html', title: 'Theater Review: Mean Girls', snippet: 'Mean Girls is now touring' }), 'broadway-company');
   assert.equal(tourSerpHitProblem(tour, { url: 'https://example.com/arts/mean-girls-100%-fun-review/' }), null, 'a malformed escape does not throw');
   assert.equal(tourSerpHitProblem({ ...tour, market: 'broadway' }, { url: refused[0][0] }), null, 'only national tours are filtered');
 });
