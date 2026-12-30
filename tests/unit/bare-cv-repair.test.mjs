@@ -129,7 +129,7 @@ test('CLI: a --max that is not a whole number is refused, in every mode', () => 
       assert.equal(run('--count', `--max=${bad}`), 2, `--count --max=${bad}`);
       assert.equal(run('--manifest=x.json', '--apply', `--max=${bad}`), 2, `--apply --max=${bad}`);
     }
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }
 });
 
 test('CLI: manifest from full history, applied to a depth-1 clone, touches only the verdict', () => {
@@ -202,5 +202,5 @@ test('CLI: manifest from full history, applied to a depth-1 clone, touches only 
     const again = run(ci, `--manifest=${manifest}`, '--apply', '--max=2');
     assert.equal(again.status, 0);
     assert.match(again.stdout, /0 restored, 2 already restored/);
-  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }
 });
