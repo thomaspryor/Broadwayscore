@@ -26,7 +26,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
-const { normalizeTitle } = require('./lib/collection-tally');
+const { normalizeTitle, stripBilling } = require('./lib/collection-tally');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { rematchEntries, findEntryArt, geminiVerify } = require('./lib/collection-entry-art');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
@@ -64,7 +64,7 @@ function titleVariants(title) {
   const out = new Set([n]);
   out.add(n.replace(/^encores\s+/, ''));
   out.add(n.replace(/^[a-z]+s\s+(?=othello|hamlet|macbeth)/, '')); // "Bedlam's Othello" -> "othello"
-  out.add(n.replace(/\s+(a|the)\s+musical$/, ''));
+  out.add(stripBilling(n)); // "The Lost Boys: A New Musical" -> "lost boys"
   out.add(n.replace(/\s+(on broadway|off broadway)$/, ''));
   return [...new Set([...out].map(v => normalizeTitle(v)))].filter(Boolean);
 }
@@ -452,6 +452,7 @@ Rules:
 - Only lists of the best New York theater (Broadway or Off-Broadway) of ${collection.year} chosen by a named critic at a named publication. Skip worst-of lists, readers' polls, awards, unsigned lists with no names at all, London-only or regional-only lists, and lists from earlier years.
 - The list must rank or name shows. Skip articles about the best performances, performers, moments, songs, albums or designs, even though they name shows.
 - One entry per critic. If a publication has two critics with separate lists, report two lists.
+- When one pick names two separate shows ("Dad Don't Read This/Indian Princesses"), report each show as its own title, in that order. A single show whose title contains a slash ("Kramer/Fauci") stays one title.
 - A staff list is one publication's team list where each pick is credited to a named staff member (e.g. "The best 15 shows of 2026, according to the Playbill team"). Report it once, with "staff": true, "critic": "<Publication> staff" and "ranked": false. Every other list has "staff": false.
 - "entries": the show titles exactly as named, in the page's order. Leave out honorable mentions and "worst" picks.
 - "url": the link to the critic's original article if the page gives one, else the page URL.
