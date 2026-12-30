@@ -1,0 +1,131 @@
+{
+  "issueNumber": "bro-10319-2",
+  "planId": "5a2a5829-b82e-4615-87e2-96b099ec93e3",
+  "status": "pending",
+  "createdAt": "2026-12-30T22:25:01.391Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Put back 4 more real reviews (NBC, The Stage twice, New York Times) and remove a news preview counted as a review",
+    "steps": [
+      "NBC New York's own review, by Dave Quinn; the file it was called a copy of held another outlet's text and is deleted.",
+      "NBC New York's own review, by Dave Quinn; the file it was called a copy of held another outlet's text and is deleted.",
+      "NBC New York's own review, by Dave Quinn; the file it was called a copy of held another outlet's text and is deleted.",
+      "A Variety news preview of the Broadway transfer, not a review.",
+      "A Variety news preview of the Broadway transfer, not a review.",
+      "The Stage notice of the Vaudeville run (Ashpitel and Stephens as Morecambe and Wise); its text never prints the title.",
+      "The Stage notice of Phelim McDermott's Noel Coward Theatre production, 4 stars; its text never prints the title.",
+      "The New York Times review filed under another outlet with an import date; the Times' own file is corrected below.",
+      "Invented row: made-up address (404) and quote from the retired web-search step.",
+      "nytimes.com own article record: \"Seduction by Class Conflict\", by Ben Brantley, October 22, 2009.",
+      "nytimes.com own article record: \"Seduction by Class Conflict\", by Ben Brantley, October 22, 2009.",
+      "nytimes.com own article record: \"Seduction by Class Conflict\", by Ben Brantley, October 22, 2009.",
+      "nytimes.com own article record: \"Seduction by Class Conflict\", by Ben Brantley, October 22, 2009."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-country-house-2014/nbcny--david-quinn.json",
+        "field": "duplicateClearReason",
+        "oldValue": null,
+        "newValue": "auto-cleared at write: sibling nbcny--dave-quinn.json no longer exists",
+        "description": "NBC New York's own review, by Dave Quinn; the file it was called a copy of held another outlet's text and is deleted."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-country-house-2014/nbcny--david-quinn.json",
+        "field": "wrongAttribution",
+        "oldValue": true,
+        "newValue": false,
+        "description": "NBC New York's own review, by Dave Quinn; the file it was called a copy of held another outlet's text and is deleted."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-country-house-2014/nbcny--david-quinn.json",
+        "field": "criticName",
+        "oldValue": "David Quinn",
+        "newValue": "Dave Quinn",
+        "description": "NBC New York's own review, by Dave Quinn; the file it was called a copy of held another outlet's text and is deleted."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oslo-2017/variety--gordon-cox.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): A Variety news preview of the Broadway transfer, not a review.",
+        "description": "A Variety news preview of the Broadway transfer, not a review."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oslo-2017/variety--gordon-cox.json",
+        "field": "isNonReview",
+        "oldValue": false,
+        "newValue": true,
+        "description": "A Variety news preview of the Broadway transfer, not a review."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "eric-and-little-ern-west-end-2013/thestage--tony-cooke.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "The Stage notice of the Vaudeville run (Ashpitel and Stephens as Morecambe and Wise); its text never prints the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-west-end-2015/thestage--mark-shenton.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "The Stage notice of Phelim McDermott's Noel Coward Theatre production, 4 stars; its text never prints the title."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "after-miss-julie-2009/about-entertainment--ben-brantley.json",
+        "description": "The New York Times review filed under another outlet with an import date; the Times' own file is corrected below."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "after-miss-julie-2009/nytimes--ben-brantley.json",
+        "description": "Invented row: made-up address (404) and quote from the retired web-search step."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "after-miss-julie-2009/nytimes--unknown.json",
+        "field": "duplicateClearReason",
+        "oldValue": null,
+        "newValue": "nytimes.com own article record: \"Seduction by Class Conflict\", by Ben Brantley, October 22, 2009.",
+        "description": "nytimes.com own article record: \"Seduction by Class Conflict\", by Ben Brantley, October 22, 2009."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "after-miss-julie-2009/nytimes--unknown.json",
+        "field": "duplicateOf",
+        "oldValue": "about-entertainment--ben-brantley.json",
+        "newValue": null,
+        "description": "nytimes.com own article record: \"Seduction by Class Conflict\", by Ben Brantley, October 22, 2009."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "after-miss-julie-2009/nytimes--unknown.json",
+        "field": "criticName",
+        "oldValue": null,
+        "newValue": "Ben Brantley",
+        "description": "nytimes.com own article record: \"Seduction by Class Conflict\", by Ben Brantley, October 22, 2009."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "after-miss-julie-2009/nytimes--unknown.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2009-10-22",
+        "description": "nytimes.com own article record: \"Seduction by Class Conflict\", by Ben Brantley, October 22, 2009."
+      }
+    ]
+  }
+}
