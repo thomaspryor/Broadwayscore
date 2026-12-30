@@ -1,112 +1,21 @@
 {
-  "updatedAt": "2026-12-30T13:54:54.894Z",
-  "processed": 132,
-  "failed": 183,
-  "successRate": "41.9%",
+  "updatedAt": "2026-12-30T14:02:40.980Z",
+  "processed": 144,
+  "failed": 187,
+  "successRate": "43.5%",
   "tierBreakdown": {
     "playwright": 95,
     "amp": 2,
-    "browserbase": 2,
+    "browserbase": 8,
     "directCookies": 0,
-    "scrapingdog": 12,
+    "scrapingdog": 14,
     "scrapingbee": 0,
-    "brightdata": 6,
-    "archiveToday": 22,
-    "archive": 21
+    "brightdata": 8,
+    "archiveToday": 24,
+    "archive": 25
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-30T12:09:54.686Z",
-      "event": "bb-session",
-      "session": "c3929c81",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=45%20"
-    },
-    {
-      "t": "2026-12-30T12:09:54.970Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-30T12:11:10.764Z",
-      "event": "bb-session",
-      "session": "553eacff",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011431924&html_title="
-    },
-    {
-      "t": "2026-12-30T12:11:11.062Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-30T12:36:09.294Z",
-      "event": "bb-session",
-      "session": "4220cde3",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-30T12:36:09.568Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-30T12:36:23.082Z",
-      "event": "bb-session",
-      "session": "0a242096",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2026-12-30T12:36:40.785Z",
-      "event": "bb-session",
-      "session": "92126dad",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
-    {
-      "t": "2026-12-30T12:37:56.526Z",
-      "event": "bb-session",
-      "session": "c79a0f51",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
-    },
-    {
-      "t": "2026-12-30T12:40:18.880Z",
-      "event": "bb-session",
-      "session": "e8582788",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2026-12-30T12:40:19.184Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2026-12-30T12:40:34.987Z",
-      "event": "bb-session",
-      "session": "8995147d",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2026-12-30T12:40:35.220Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2026-12-30T12:48:02.465Z",
-      "event": "bb-session",
-      "session": "f19dc35a",
-      "url": "https://stagescenela.com/2026/12/the-heiress-3/"
-    },
-    {
-      "t": "2026-12-30T12:51:26.647Z",
-      "event": "bb-session",
-      "session": "5fc58448",
-      "url": "https://stagescenela.com/2026/11/nacho-ate-spiderman"
-    },
-    {
-      "t": "2026-12-30T13:07:55.616Z",
-      "event": "bb-session",
-      "session": "d3ebd8dd",
-      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
-    },
     {
       "t": "2026-12-30T13:11:24.439Z",
       "event": "bb-session",
@@ -123,6 +32,101 @@
       "event": "bb-session",
       "session": "2c8459ad",
       "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    },
+    {
+      "t": "2026-12-30T13:40:04.045Z",
+      "event": "bb-session",
+      "session": "ec852d87",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-30T13:40:04.914Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-30T13:40:21.583Z",
+      "event": "bb-session",
+      "session": "6b529654",
+      "url": "https://www.washingtonpost.com/entertainment/theater/2024/12/10/all-the-devils-a"
+    },
+    {
+      "t": "2026-12-30T13:40:22.369Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-12-30T13:40:41.451Z",
+      "event": "bb-session",
+      "session": "9318046a",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-30T13:41:15.433Z",
+      "event": "bb-session",
+      "session": "17d61838",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-30T13:43:19.440Z",
+      "event": "bb-session",
+      "session": "0d17ed68",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-30T13:46:50.065Z",
+      "event": "bb-session",
+      "session": "d9724b57",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-30T13:46:50.904Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-30T13:47:07.894Z",
+      "event": "bb-session",
+      "session": "75c96f76",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-30T13:47:08.725Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-30T13:48:52.193Z",
+      "event": "bb-session",
+      "session": "5b8b0041",
+      "url": "https://www.nytimes.com/1987/07/01/theater/theater-perfect-crime.html"
+    },
+    {
+      "t": "2026-12-30T13:48:53.499Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-30T13:54:28.868Z",
+      "event": "bb-session",
+      "session": "70ffafd2",
+      "url": "https://www.wsj.com/arts-culture/theater/madama-butterfly-and-nixon-in-china-rev"
+    },
+    {
+      "t": "2026-12-30T13:54:29.744Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-30T13:55:25.912Z",
+      "event": "bb-session",
+      "session": "630ddbf9",
+      "url": "https://www.wsj.com/arts-culture/theater/madama-butterfly-and-nixon-in-china-rev"
+    },
+    {
+      "t": "2026-12-30T13:55:26.854Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
     }
   ]
 }
