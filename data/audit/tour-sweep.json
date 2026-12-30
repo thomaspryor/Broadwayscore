@@ -1,28 +1,64 @@
 {
-  "generatedAt": "2026-12-30T04:43:22.449Z",
-  "moved": 16,
+  "generatedAt": "2026-12-30T05:25:00.847Z",
+  "moved": 1,
   "held": [
     "pretty-woman-the-musical-tour-2021"
   ],
   "repaired": 0,
   "integrity": {
-    "flagged": 4,
-    "held": false,
+    "flagged": 0,
+    "held": true,
     "rows": [
       {
-        "file": "dear-evan-hansen-tour-2024/sunday-times--holly-williams.json",
+        "file": "dear-evan-hansen-tour-2024/times-uk--holly-williams.json",
         "kind": "uk-on-tour"
       },
       {
-        "file": "come-from-away-tour-2023/british-theatre--sally-jack.json",
+        "file": "mean-girls-tour-2023/guardian--unknown.json",
         "kind": "uk-on-tour"
       },
       {
-        "file": "hadestown-tour-2021/london-unattached--dr-adrian-york.json",
+        "file": "rent-tour-2016/times-uk--unknown.json",
         "kind": "uk-on-tour"
       },
       {
-        "file": "jesus-christ-superstar-tour-2019/theatre-south-east--unknown.json",
+        "file": "rent-tour-2021/guardian--unknown.json",
+        "kind": "uk-on-tour"
+      },
+      {
+        "file": "rent-tour-2021/times-uk--unknown.json",
+        "kind": "uk-on-tour"
+      },
+      {
+        "file": "frozen-tour-2019/guardian--unknown.json",
+        "kind": "uk-on-tour"
+      },
+      {
+        "file": "the-bands-visit-tour-2019/guardian--unknown.json",
+        "kind": "uk-on-tour"
+      },
+      {
+        "file": "the-prom-tour-2021/times-uk--unknown.json",
+        "kind": "uk-on-tour"
+      },
+      {
+        "file": "miss-saigon-tour-2018/times-uk--unknown.json",
+        "kind": "uk-on-tour"
+      },
+      {
+        "file": "jesus-christ-superstar-tour-2019/liamrudden--liam-rudden.json",
+        "kind": "uk-on-tour"
+      },
+      {
+        "file": "charlie-and-the-chocolate-factory-tour-2018/times-uk--unknown.json",
+        "kind": "uk-on-tour"
+      },
+      {
+        "file": "my-fair-lady-tour-2019/times-uk--unknown.json",
+        "kind": "uk-on-tour"
+      },
+      {
+        "file": "the-play-that-goes-wrong-tour-2018/times-uk--unknown.json",
         "kind": "uk-on-tour"
       }
     ]
@@ -216,7 +252,6 @@
       "counts": {
         "before-broadway-opening": 1,
         "already-routed": 1,
-        "uk-production": 1,
         "non-review": 1
       }
     },
@@ -595,8 +630,7 @@
       ],
       "held": false,
       "counts": {
-        "uk-production": 1,
-        "before-tour-launch": 1
+        "uk-production": 1
       }
     },
     {
@@ -775,7 +809,6 @@
       ],
       "held": false,
       "counts": {
-        "tour-review": 3,
         "no-tour-evidence": 1
       }
     },
@@ -815,7 +848,6 @@
       "counts": {
         "before-tour-launch": 1,
         "already-routed": 1,
-        "tour-review": 1,
         "non-review": 1
       }
     },
@@ -882,7 +914,6 @@
       "held": false,
       "counts": {
         "undated-before-launch": 2,
-        "tour-review": 3,
         "undated-perennial": 2,
         "duplicate": 2,
         "already-routed": 1
@@ -903,8 +934,7 @@
       ],
       "held": false,
       "counts": {
-        "uk-production": 1,
-        "tour-review": 1
+        "uk-production": 1
       }
     },
     {
@@ -919,9 +949,8 @@
         "non-review": 1,
         "undated-perennial": 6,
         "undated-before-launch": 6,
-        "tour-review": 8,
         "uk-production": 2,
-        "duplicate": 1
+        "duplicate-on-tour": 1
       }
     },
     {
@@ -1036,7 +1065,9 @@
         "aladdin-2014"
       ],
       "held": false,
-      "counts": {}
+      "counts": {
+        "tour-review": 1
+      }
     },
     {
       "tourId": "aladdin-tour-2022",
