@@ -576,6 +576,37 @@
     "queuedAt": "2026-12-30T23:43:09.725Z"
   },
   {
+    "conditionKey": "land:land/bro-10066-star-doubts-repairs-first",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10066-star-doubts-repairs-first",
+    "description": "land.yml did not land land/bro-10066-star-doubts-repairs-first: the unit-tests-node gate went red at 20259287bb. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52861990086",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10066-star-doubts-repairs-first"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "20259287bb3bdb3e60837967fd7a7d44ebcd8164"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52861990086"
+      }
+    ],
+    "queuedAt": "2026-12-30T23:51:37.244Z"
+  },
+  {
     "conditionKey": "land:land/bro-10363-app-test-room",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-10363-app-test-room",
     "description": "land.yml did not land land/bro-10363-app-test-room: the scripts-lib-tests gate went red at 33848aadc8. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52860854756",
