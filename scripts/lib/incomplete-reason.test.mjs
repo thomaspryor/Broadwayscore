@@ -146,6 +146,7 @@ test('the junk label stays when the text is older than the failure, short, or ju
   assert.equal(label({ textFetchedAt: '2026-10-01T00:00:00Z' }), 'scraper_garbage');
   assert.equal(label({ textFetchedAt: undefined }), 'scraper_garbage');
   assert.equal(label({ fullText: 'A fine evening at the theatre.' }), 'scraper_garbage');
+  assert.equal(label({ showId: undefined }), 'scraper_garbage'); // nothing to check the text against
   // a later fetch stored another show's article
   assert.equal(label({ fullText: 'Hamilton at the Victoria Palace is a dazzling musical, and Lin-Manuel Miranda gives the cast plenty to do on a revolving stage. '.repeat(8) }), 'scraper_garbage');
   assert.equal(label({ fullText: `We use cookies to improve your experience. Please disable your ad blocker. ${'Accept all cookies and continue. '.repeat(40)}` }), 'scraper_garbage');

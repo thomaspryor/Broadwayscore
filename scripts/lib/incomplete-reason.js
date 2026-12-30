@@ -55,11 +55,12 @@ function garbageReplacedByGoodText(review, failedFetchEntry) {
   if (!failureSupersededByFetch(review, failedFetchEntry)) return false;
   const text = typeof review.fullText === 'string' ? review.fullText : '';
   if (text.trim().split(/\s+/).length < MIN_REPLACED_WORDS) return false;
-  // 'valid' alone allows one serious issue, and "Show not mentioned" is one: a later fetch can store another show's article.
+  if (!review.showId) return false; // no show to check the text against
+  // 'valid' alone allows one serious issue (another show's article, a page that is not about theater), so ask for none.
   const { quality, issues } = assessTextQuality(text, review.showId || '', review.showTitle || '', {
     url: review.url, publishDate: review.publishDate,
   });
-  return quality === 'valid' && !issues.some((i) => /^Show not mentioned/.test(i));
+  return quality === 'valid' && issues.length === 0;
 }
 
 /**
