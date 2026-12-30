@@ -385,6 +385,62 @@
     "queuedAt": "2026-12-30T14:46:49.569Z"
   },
   {
+    "conditionKey": "land-preexisting:tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves throug#2bdb210a08",
+    "title": "Test red on main: the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries) [testCo (name-slug-redirects.test.ts)",
+    "description": "tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries) [testCodeFailure] fails on origin/main itself (unit-tests-tsx), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10335-lou-reviews. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52768021495",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries)",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-tsx"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries) [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52768021495"
+      }
+    ],
+    "queuedAt": "2026-12-30T14:54:23.266Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/name-slug-redirects.test.ts::lookups fall back through the map (real data through the real build script)",
+    "title": "Test red on main: lookups fall back through the map (real data through the real build script) (name-slug-redirects.test.ts)",
+    "description": "tests/unit/name-slug-redirects.test.ts::lookups fall back through the map (real data through the real build script) fails on origin/main itself (unit-tests-tsx), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10335-lou-reviews. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52768021495",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/name-slug-redirects.test.ts::lookups fall back through the map (real data through the real build script)",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-tsx"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/name-slug-redirects.test.ts::lookups fall back through the map (real data through the real build script)"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52768021495"
+      }
+    ],
+    "queuedAt": "2026-12-30T14:54:23.310Z"
+  },
+  {
     "conditionKey": "job-memory-cap:linear:BRO-10343",
     "title": "Killed runaway worker linear:BRO-10343 (memory cap)",
     "description": "Watchdog killed the headless worker for linear:BRO-10343: memory-cap 8GB (tree memory 12.5GB over 2 consecutive passes; 53 procs, most: node generate.mjs x10 4.9GB, node x21 3.5GB, node rebuild-all-reviews.js x4 2.1GB). It is recorded as a failed job; re-dispatch once the cause is understood.",
