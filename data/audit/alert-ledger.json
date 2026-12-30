@@ -26435,13 +26435,13 @@
       "firstSeen": "2026-10-24T13:07:31.042Z",
       "incidentOpenedAt": "2026-12-30T12:06:14.939Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T14:27:32.595Z",
+      "lastSeen": "2026-12-30T15:07:00.493Z",
       "lastNotifiedAt": "2026-12-30T12:06:14.939Z",
       "lastSurfacedAt": "2026-12-30T12:06:14.939Z",
       "notifyCount": 20,
       "cardId": null,
       "linearIdentifier": "BRO-9676",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -55527,13 +55527,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-30T02:35:38.730Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T14:27:32.559Z",
+      "lastSeen": "2026-12-30T15:07:00.462Z",
       "lastNotifiedAt": "2026-12-30T02:35:38.730Z",
       "lastSurfacedAt": "2026-12-30T02:35:38.730Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
@@ -68604,7 +68604,7 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries) (tests/unit/name-slug-redirects.test.ts)",
       "firstSeen": "2026-12-30T14:27:32.627Z",
@@ -68615,7 +68615,9 @@
       "lastSurfacedAt": "2026-12-30T14:27:32.627Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T15:07:00.552Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-9180-uk-news-not-reviews": {
       "status": "resolved",
@@ -68628,8 +68630,21 @@
       "lastSurfacedAt": "2026-12-30T14:13:16.696Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-30T15:05:15.978Z"
+      "linearIdentifier": null
+    },
+    "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece (tests/unit/revival-promo-older-broadway.test.mjs)",
+      "firstSeen": "2026-12-30T15:07:00.528Z",
+      "incidentOpenedAt": "2026-12-30T15:07:00.528Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-30T15:07:00.528Z",
+      "lastNotifiedAt": "2026-12-30T15:07:00.528Z",
+      "lastSurfacedAt": "2026-12-30T15:07:00.528Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     },
     "land-preexisting:tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves throug#2bdb210a08": {
       "status": "open",

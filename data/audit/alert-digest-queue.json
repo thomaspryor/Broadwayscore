@@ -385,6 +385,21 @@
     "queuedAt": "2026-12-30T14:46:49.569Z"
   },
   {
+    "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece",
+    "title": "Live-data test failing: plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece (tests/unit/revival-promo-older-broadway.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece\" in tests/unit/revival-promo-older-broadway.test.mjs is red against the live corpus.\n\nreview missing or rename ambiguous: macbeth-2008/hollywood-reporter--david-rooney.json",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece",
+    "fields": [],
+    "queuedAt": "2026-12-30T15:07:00.528Z"
+  },
+  {
     "conditionKey": "land-preexisting:tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves throug#2bdb210a08",
     "title": "Test red on main: the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries) [testCo (name-slug-redirects.test.ts)",
     "description": "tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries) [testCodeFailure] fails on origin/main itself (unit-tests-tsx), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10335-lou-reviews. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52768021495",
