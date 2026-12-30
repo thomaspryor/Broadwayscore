@@ -5,9 +5,11 @@
  * `show.synopsis` calls setSynopsis() so `synopsisSource` always travels with
  * the text.
  */
-const SYNOPSIS_SOURCES = ['show-score', 'todaytix', 'wikipedia', 'llm', 'manual', 'discovery', 'venue-page', 'listing'];
+const { textHash } = require('./synopsis-identity');
+const SYNOPSIS_SOURCES = ['show-score', 'todaytix', 'wikipedia', 'llm', 'manual', 'discovery', 'venue-page', 'listing', 'web-check'];
 // 'listing': a regional listing site's own description of the production (theatreinchicago.com
 // and its LA/DC sites, BRO-9410). Separate from 'discovery' so a bad batch can be found and rolled back.
+// 'web-check': rewritten from the show's own pages after two lookups found the old text was another show's (BRO-10303).
 
 // Markup a source page leaves in otherwise good copy (BRO-10025): "&mdash;",
 // TodayTix's __bold__, an emptied pronunciation "()", "The Dog Show , actors".
@@ -25,10 +27,19 @@ function tidySynopsisText(text) {
     .trim();
 }
 
+/** Was this text already found to be about something else on this show's page? (settle-synopsis-identity.js) */
+function isRejectedSynopsis(show, text) {
+  const rejected = show && Array.isArray(show.synopsisRejected) ? show.synopsisRejected : [];
+  return rejected.length > 0 && !!text && [text, tidySynopsisText(text)].some((t) => rejected.includes(textHash(t)));
+}
+
 function setSynopsis(show, text, source) {
   if (!SYNOPSIS_SOURCES.includes(source)) {
     throw new Error(`setSynopsis: unknown synopsis source "${source}" (expected one of ${SYNOPSIS_SOURCES.join(', ')})`);
   }
+  // A text already settled as another show's must not come back from the source that supplied it (BRO-10303).
+  // Writers learn of it earlier, from gateScrapedSynopsis; this is the last stop.
+  if (source !== 'manual' && isRejectedSynopsis(show, text)) return show;
   show.synopsis = source === 'manual' ? text : tidySynopsisText(text);
   if (show.synopsis) show.synopsisSource = source;
   else delete show.synopsisSource;
@@ -57,4 +68,4 @@ function synopsisSourceProblem(show) {
   return null;
 }
 
-module.exports = { SYNOPSIS_SOURCES, tidySynopsisText, setSynopsis, clearSynopsis, synopsisSourceProblem };
+module.exports = { isRejectedSynopsis, SYNOPSIS_SOURCES, tidySynopsisText, setSynopsis, clearSynopsis, synopsisSourceProblem };

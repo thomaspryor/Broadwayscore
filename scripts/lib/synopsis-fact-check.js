@@ -21,7 +21,7 @@
 
 const { SCRAPED_PAGE_CHROME_RE, detectRefusalPattern } = require('./synopsis-validation');
 const { foldDiacritics } = require('./title-match');
-const { tidySynopsisText } = require('./synopsis-source');
+const { isRejectedSynopsis, tidySynopsisText } = require('./synopsis-source');
 
 // Longest alternatives first so "Play Revival" is not read as plain "Play".
 const CATEGORY_SRC =
@@ -353,6 +353,7 @@ function gateScrapedSynopsis(show, candidate, ctx) {
   candidate = tidySynopsisText(candidate);
   const shape = classifyBadSynopsis({ title: show && show.title, synopsis: candidate, status: show && show.status });
   if (shape.bad) return { ok: false, reason: shape.reason };
+  if (isRejectedSynopsis(show, candidate)) return { ok: false, reason: 'already found to be another show\'s text (BRO-10303)' };
   const probe = { ...show, synopsis: candidate };
   const lede = ledeTitleMismatch(probe);
   if (lede) return { ok: false, reason: `text is about "${lede.slice(0, 50)}", not this show` };

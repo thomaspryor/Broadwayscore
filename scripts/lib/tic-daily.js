@@ -473,7 +473,7 @@ function applySynopsisFills(shows, fills) {
     const row = byId.get(f.id);
     if (!row || String(row.synopsis || '').trim()) continue;
     setSynopsis(row, f.text, 'listing');
-    done.push(f.id);
+    if (row.synopsis) done.push(f.id); // refused when already found to be another show's text
   }
   return done;
 }

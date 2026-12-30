@@ -34,7 +34,7 @@ const {
   selectSynopsisTargets,
 } = require('./lib/wikipedia-synopsis-match');
 const { cleanSearchTitle } = require('./lib/title-normalization');
-const { setSynopsis, tidySynopsisText } = require('./lib/synopsis-source');
+const { isRejectedSynopsis, setSynopsis, tidySynopsisText } = require('./lib/synopsis-source');
 const { isValidSynopsis, synopsisAuthorMismatch } = require('./lib/synopsis-validation');
 const { verifyProductionMatch } = require('./lib/synopsis-production-match');
 const { CLAUDE_OPUS } = require('./lib/models');
@@ -303,6 +303,13 @@ async function main() {
     const otherAuthor = synopsisAuthorMismatch({ ...show, synopsis });
     if (otherAuthor) {
       console.log(`rejected (names ${otherAuthor}, not in this row's credits)`);
+      wrongShow++;
+      await new Promise(r => setTimeout(r, 300));
+      continue;
+    }
+
+    if (isRejectedSynopsis(show, synopsis)) {
+      console.log('rejected (already found to be another show\'s text)');
       wrongShow++;
       await new Promise(r => setTimeout(r, 300));
       continue;

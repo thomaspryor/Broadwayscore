@@ -36,6 +36,7 @@ on:
       - 'scripts/settle-page-ratings.js' # BRO-10182: tests/unit/page-rating-reader.test.mjs covers it
       - 'scripts/settle-printed-bylines.js' # BRO-10182: scripts/lib/printed-byline-conflict.test.mjs covers its decisions
       - 'scripts/compare-listing-runtimes.js' # BRO-10182: tests/unit/listing-runtime.test.mjs covers its rules
+      - 'scripts/settle-synopsis-identity.js' # BRO-10303: scripts/lib/synopsis-identity.test.mjs covers it
       - 'scripts/settle-show-types.js' # BRO-10182: tests/unit/show-type-settlement.test.mjs covers its rules
       - 'scripts/audit-scored-absent.js' # BRO-10085: tests/unit/scored-review-drop-reason.test.mjs covers it
       - 'scripts/audit-cross-show-url-flags.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs requires its scan
