@@ -1,103 +1,20 @@
 {
-  "updatedAt": "2026-12-30T06:54:41.072Z",
+  "updatedAt": "2026-12-30T09:20:04.848Z",
   "scanned": 6301,
-  "showsWithViolations": 4,
-  "totalViolations": 4,
-  "newSinceLastRun": 4,
+  "showsWithViolations": 0,
+  "totalViolations": 0,
+  "newSinceLastRun": 0,
   "handled": {
     "not-shipped": 81,
-    "live-vote-kept": 1789,
+    "live-vote-kept": 1841,
     "duplicate-not-shipped": 84,
     "rebuild-skip-audit": 32,
     "manual-clear-reason": 11,
     "self-healed": 75,
-    "temporal-override-low-confidence": 19,
-    "prior-run-or-tour-leg": 62
+    "temporal-override-low-confidence": 18,
+    "prior-run-or-tour-leg": 60
   },
-  "newViolationKeys": [
-    "oliver-west-end-2024::onceaweektheatre--edward-lukes.json",
-    "hercules-west-end-2025::onceaweektheatre--edward-lukes.json",
-    "titanique-west-end-2024::onceaweektheatre--edward-lukes.json",
-    "police-cops-the-musical-off-west-end-2023::londontheatre1--chris-omaweng.json"
-  ],
-  "violationKeys": [
-    "oliver-west-end-2024::onceaweektheatre--edward-lukes.json",
-    "hercules-west-end-2025::onceaweektheatre--edward-lukes.json",
-    "titanique-west-end-2024::onceaweektheatre--edward-lukes.json",
-    "police-cops-the-musical-off-west-end-2023::londontheatre1--chris-omaweng.json"
-  ],
-  "hits": [
-    {
-      "showId": "oliver-west-end-2024",
-      "title": "Oliver!",
-      "openingDate": "2025-01-14",
-      "message": "onceaweektheatre/Edward Lukes (onceaweektheatre--edward-lukes.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: (none) — https://onceaweektheatre.com/oliver-at-the-gielgud-theatre/",
-      "violations": [
-        {
-          "filename": "onceaweektheatre--edward-lukes.json",
-          "url": "https://onceaweektheatre.com/oliver-at-the-gielgud-theatre/",
-          "outletId": "onceaweektheatre",
-          "criticName": "Edward Lukes",
-          "matchedBy": "url",
-          "cvConfidence": "low",
-          "cvReasoning": null,
-          "cvIssues": []
-        }
-      ]
-    },
-    {
-      "showId": "hercules-west-end-2025",
-      "title": "Hercules",
-      "openingDate": "2025-06-24",
-      "message": "onceaweektheatre/Edward Lukes (onceaweektheatre--edward-lukes.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: (none) — https://onceaweektheatre.com/hercules-at-the-theatre-royal-drury-lane/",
-      "violations": [
-        {
-          "filename": "onceaweektheatre--edward-lukes.json",
-          "url": "https://onceaweektheatre.com/hercules-at-the-theatre-royal-drury-lane/",
-          "outletId": "onceaweektheatre",
-          "criticName": "Edward Lukes",
-          "matchedBy": "url",
-          "cvConfidence": "low",
-          "cvReasoning": null,
-          "cvIssues": []
-        }
-      ]
-    },
-    {
-      "showId": "titanique-west-end-2024",
-      "title": "Titanique",
-      "openingDate": "2025-01-08",
-      "message": "onceaweektheatre/Edward Lukes (onceaweektheatre--edward-lukes.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: (none) — https://onceaweektheatre.com/titanique-at-the-criterion-theatre/",
-      "violations": [
-        {
-          "filename": "onceaweektheatre--edward-lukes.json",
-          "url": "https://onceaweektheatre.com/titanique-at-the-criterion-theatre/",
-          "outletId": "onceaweektheatre",
-          "criticName": "Edward Lukes",
-          "matchedBy": "url",
-          "cvConfidence": "low",
-          "cvReasoning": null,
-          "cvIssues": []
-        }
-      ]
-    },
-    {
-      "showId": "police-cops-the-musical-off-west-end-2023",
-      "title": "Police Cops The Musical",
-      "openingDate": "2023-09-18",
-      "message": "londontheatre1/Chris Omaweng (londontheatre1--chris-omaweng.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: (none) — https://www.londontheatre1.com/reviews/police-cops-the-musical-at-southark-playhouse/",
-      "violations": [
-        {
-          "filename": "londontheatre1--chris-omaweng.json",
-          "url": "https://www.londontheatre1.com/reviews/police-cops-the-musical-at-southark-playhouse/",
-          "outletId": "londontheatre1",
-          "criticName": "Chris Omaweng",
-          "matchedBy": "url",
-          "cvConfidence": "low",
-          "cvReasoning": null,
-          "cvIssues": []
-        }
-      ]
-    }
-  ]
+  "newViolationKeys": [],
+  "violationKeys": [],
+  "hits": []
 }

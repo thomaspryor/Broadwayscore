@@ -1,53 +1,10 @@
 {
-  "updatedAt": "2026-12-30T06:54:52.483Z",
+  "updatedAt": "2026-12-30T09:20:16.425Z",
   "scanned": 6301,
-  "showsWithViolations": 767,
-  "totalViolations": 1065,
-  "newSinceLastRun": 42,
-  "newViolationKeys": [
-    "the-people-in-the-picture-2011::backstage--david-sheward.json",
-    "13-2008::nypost--unknown.json",
-    "mj-the-musical-west-end-2024::thestage--sam-marlowe.json",
-    "relics-off-west-end-2026::thestage--neil-norman.json",
-    "springwood-off-west-end-2026::thestage--dave-fargnoli.json",
-    "inter-alia-west-end-2026::thestage--holly-omahony.json",
-    "cloud-9-west-end-2026::thestage--sam-marlowe.json",
-    "the-fantasticks-2026::bobs-theater-blog--unknown.json",
-    "darkling-off-west-end-2026::thestage--holly-omahony.json",
-    "the-urmetazoan-off-west-end-2026::thestage--holly-omahony.json",
-    "hit-machine-off-west-end-2026::thestage--holly-omahony.json",
-    "holy-fool-off-west-end-2026::thestage--holly-omahony.json",
-    "tartuffe-remixed-off-west-end-2026::thestage--neil-norman.json",
-    "a-fine-idea-off-west-end-2026::thestage--dave-fargnoli.json",
-    "chewing-gum-dreams-off-west-end-2026::thestage--dave-fargnoli.json",
-    "de-profundis-off-west-end-2026::thestage--dave-fargnoli.json",
-    "the-tailor-made-man-west-end-2013::thestage--mark-shenton.json",
-    "the-cat-and-the-canary-chichester-festival-regional-2024::thestage--holly-omahony.json",
-    "top-hat-chichester-festival-regional-2025::thestage--paul-vale.json",
-    "contact-oran-mor-regional-2026::thestage--fergus-morgan.json",
-    "the-inquisitor-oran-mor-regional-2025::thestage--fergus-morgan.json",
-    "water-colour-pitlochry-festival-regional-2025::thestage--fergus-morgan.json",
-    "summer-holiday-crucible-regional-2026::thestage--matt-barton.json",
-    "on-the-shore-of-the-wide-world-off-broadway-2017::bobs-theater-blog--robert-sholiton.json",
-    "the-breach-off-west-end-2022::whatsonstage--sarah-crompton.json",
-    "the-false-servant-off-west-end-2022::whatsonstage--alun-hood.json",
-    "the-dance-of-death-off-west-end-2022::whatsonstage--alun-hood.json",
-    "the-shape-of-things-off-west-end-2023::sunday-times--clive-davis.json",
-    "the-arrival-off-west-end-2019::whatsonstage--alex-wood.json",
-    "the-school-for-scandal-off-west-end-2011::times-uk--dominic-maxwell.json",
-    "metamorphoses-off-west-end-2021::times-uk--clive-davis.json",
-    "metamorphoses-off-west-end-2021::whatsonstage--theo-bosanquet.json",
-    "while-the-sun-shines-off-west-end-2021::times-uk--sam-marlowe.json",
-    "the-circle-off-west-end-2023::times-uk--clive-davis.json",
-    "summer-and-smoke-off-broadway-2018::timeout--helen-shaw.json",
-    "hercules-regional-2023::cinema-retro--lee-pfeiffer.json",
-    "paradise-square-regional-2021::around-the-town-chicago--alan-bresloff.json",
-    "paradise-square-regional-2021::third-coast-review--lisa-trifone.json",
-    "jagged-little-pill-regional-2018::boston-herald--jed-gottlieb.json",
-    "jersey-boys-uk-tour-regional-2026::thereviewshub--nick-wayne.json",
-    "pride-and-prejudice-sort-of-uk-tour-regional-2026::fairypoweredproductions--fairypoweredproductions.json",
-    "the-sound-of-music-curve-leicester-regional-2025::thestage--holly-omahony.json"
-  ],
+  "showsWithViolations": 766,
+  "totalViolations": 1064,
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
   "actionableViolations": 6,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -1110,7 +1067,6 @@
     "the-humans-off-broadway-2015::newyorker--unknown.json",
     "a-streetcar-named-desire-off-broadway-2016::guardian--alexis-soloski.json",
     "indecent-off-broadway-2016::act-three-the-reviews--doug-marino.json",
-    "summer-and-smoke-off-broadway-2018::timeout--helen-shaw.json",
     "the-sign-in-sidney-brusteins-window-off-broadway-2023::amny--matt-windman.json",
     "the-sign-in-sidney-brusteins-window-off-broadway-2023::nysr--frank-scheck.json",
     "all-the-devils-are-here-how-shakespeare-invented-the-villain-off-broadway-2023::wsj--charles-isherwood.json",
@@ -23922,30 +23878,6 @@
       ]
     },
     {
-      "showId": "summer-and-smoke-off-broadway-2018",
-      "title": "Summer and Smoke",
-      "openingDate": "2018-05-03",
-      "message": "timeout/Helen Shaw (timeout--helen-shaw.json) SHIPPED but fullText never mentions 'Summer and Smoke' (303 chars): https://www.timeout.com/newyork/theater/summer-and-smoke",
-      "violations": [
-        {
-          "filename": "timeout--helen-shaw.json",
-          "url": "https://www.timeout.com/newyork/theater/summer-and-smoke",
-          "outletId": "timeout",
-          "criticName": "Helen Shaw",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "the-sign-in-sidney-brusteins-window-off-broadway-2023",
       "title": "The Sign in Sidney Brustein's Window",
       "openingDate": "2023-02-27",
@@ -24307,9 +24239,9 @@
     }
   ],
   "triage": {
-    "total": 1065,
+    "total": 1064,
     "counts": {
-      "excerpt": 161,
+      "excerpt": 160,
       "wrong-production": 6,
       "unresolved": 852,
       "truncated": 46
@@ -33444,11 +33376,11 @@
       },
       {
         "outletId": "timeout",
-        "total": 5,
+        "total": 4,
         "counts": {
           "unresolved": 1,
           "truncated": 2,
-          "excerpt": 2
+          "excerpt": 1
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -33486,15 +33418,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "summer-and-smoke-off-broadway-2018/timeout--helen-shaw.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         ]
