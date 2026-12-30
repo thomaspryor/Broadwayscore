@@ -76,6 +76,8 @@ export const mockWatchlist: WatchlistEntry[] = [
 export const mockSeenUnrated: { show_id: string; created_at: string }[] = [
   { show_id: 'hadestown-2019', created_at: '2026-10-04T12:00:00Z' },
 ];
+/** ?mock=large: a this-season opening, for the Stats checklist (BRO-10294). */
+export const mockSeenUnratedLarge = [...mockSeenUnrated, { show_id: 'galileo-2026', created_at: '2026-12-10T12:00:00Z' }];
 
 export const mockLists: UserList[] = [
   {

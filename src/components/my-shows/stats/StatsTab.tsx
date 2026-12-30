@@ -17,6 +17,7 @@ import {
   matchVenueToWestEndHouse,
   theaterKey,
   theaterName,
+  unloggedSeenIds,
   type CanonEntry,
   type HouseVisit,
   type SeasonOpening,
@@ -31,6 +32,7 @@ import {
   computeStatsBundle,
   decodeStatsShowsStrict,
   mergeShows,
+  toDiaryRows,
   type StatsShow,
 } from '@/lib/stats-ui/bundle';
 import { localToday, scopeSuffix, type ScopeOption } from '@/lib/stats-ui/scope';
@@ -52,6 +54,8 @@ import type { DataState } from './primitives';
 
 export interface StatsTabProps {
   reviews: UserReview[];
+  /** Shows marked as seen with no stars and no date (seen_unrated). */
+  seenUnratedIds: readonly string[];
   showMap: Record<string, ShowLookup>;
   isMockMode: boolean;
 }
@@ -118,6 +122,19 @@ const venueKeyFor = (s: StatsShow | undefined) => theaterKey(s?.venue, s?.catego
 
 const byDateDesc = (a: UserReview, b: UserReview) => (b.date_seen ?? '').localeCompare(a.date_seen ?? '');
 
+/** A show marked as seen, as the list row it opens to: "No date", no stars. */
+const markedSeenEntry = (showId: string): UserReview => ({
+  id: `seen-${showId}`,
+  user_id: '',
+  show_id: showId,
+  rating: 0,
+  review_text: null,
+  date_seen: null,
+  visibility: 'private',
+  created_at: '',
+  updated_at: '',
+});
+
 /** Last line of defence: a render bug in one module must not blank My Shows. */
 class StatsErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -151,7 +168,7 @@ export default function StatsTab(props: StatsTabProps) {
 
 const loadState = (l: Load<unknown>): DataState => (l.status === 'ready' ? 'ready' : l.status);
 
-function StatsTabContent({ reviews, showMap }: StatsTabProps) {
+function StatsTabContent({ reviews, seenUnratedIds, showMap }: StatsTabProps) {
   const today = useMemo(() => localToday(), []);
   const [canonLoad, retryCanon] = useStaticJson('/data/stats-canon.json', parseCanon);
   const [reviewsLoad, retryReviews] = useStaticJson('/data/stats-reviews.json', parseReviews);
@@ -175,14 +192,19 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
   const shows = useMemo(() => mergeShows(showMap, catalog ?? []), [showMap, catalog]);
 
   const bundle = useMemo(
-    () => computeStatsBundle({ reviews, shows, canon, statsReviews, scope, today }),
-    [reviews, shows, canon, statsReviews, scope, today],
+    () => computeStatsBundle({ reviews, seenUnratedIds, shows, canon, statsReviews, scope, today }),
+    [reviews, seenUnratedIds, shows, canon, statsReviews, scope, today],
   );
-  const { scope: active, reviewsInScope, diary, theaters } = bundle;
+  const { scope: active, reviewsInScope, diary, notLogged, theaterCounts, theaters } = bundle;
 
   const sortedInScope = useMemo(() => [...reviewsInScope].sort(byDateDesc), [reviewsInScope]);
   /** Lifetime modules (theaters, canon, gold, audience, Aisle Mates) drill into the whole diary. */
   const sortedAll = useMemo(() => [...reviews].sort(byDateDesc), [reviews]);
+  /** sortedAll plus the shows marked as seen without a date, for the lists that count them. */
+  const sortedSeen = useMemo(
+    () => [...sortedAll, ...unloggedSeenIds(toDiaryRows(reviews), seenUnratedIds, today).map(markedSeenEntry)],
+    [sortedAll, reviews, seenUnratedIds, today],
+  );
   const reviewsFor = useCallback(
     (ids: Iterable<string>, from: UserReview[] = sortedInScope) => {
       const wanted = new Set(ids);
@@ -257,15 +279,15 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
     } else if (which === 'theaters') {
       open({
         title: 'Theaters',
-        caption: [`${diary.distinctTheaters} venues${suffix}`, theaterSplit(diary)].filter(Boolean).join(' · '),
-        reviews: sortedInScope,
+        caption: [`${theaterCounts.distinctTheaters} venues${suffix}`, theaterSplit(theaterCounts)].filter(Boolean).join(' · '),
+        reviews: active.kind === 'all' ? sortedSeen : sortedInScope,
         groupByVenue: true,
       });
     } else {
       open({
         title: which === 'period' ? 'Every year you logged' : `Shows${suffix || ', all time'}`,
-        caption: `${diary.total} ${diary.total === 1 ? 'entry' : 'entries'}`,
-        reviews: sortedInScope,
+        caption: `${diary.total} ${diary.total === 1 ? 'entry' : 'entries'}${which === 'shows' && notLogged > 0 ? ` + ${notLogged} not logged` : ''}`,
+        reviews: which === 'shows' && active.kind === 'all' ? sortedSeen : sortedInScope,
       });
     }
   };
@@ -288,7 +310,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
   };
 
   const openHouse = (house: HouseVisit, market: TheaterMarket) => {
-    const rows = sortedAll.filter((r) => houseOf(r.show_id, market) === house.name);
+    const rows = sortedSeen.filter((r) => houseOf(r.show_id, market) === house.name);
     open({
       title: house.name,
       caption: house.visited ? `${house.count} ${house.count === 1 ? 'visit' : 'visits'}${lifetimeSuffix}` : 'You have not been here yet',
@@ -318,7 +340,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
     open({
       title: `${market === 'westEnd' ? 'West End' : 'Broadway'} theaters: ${side.visited} of ${side.operating}`,
       caption: visited.join(' · '),
-      reviews: sortedAll.filter((r) => !!houseOf(r.show_id, market)),
+      reviews: sortedSeen.filter((r) => !!houseOf(r.show_id, market)),
       groupByVenue: true,
     });
   };
@@ -328,7 +350,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
     open({
       title: 'Other venues',
       caption: `${venues.size} beyond Broadway and the West End${lifetimeSuffix}`,
-      reviews: sortedAll.filter((r) => venues.has(venueKeyFor(shows[r.show_id]))),
+      reviews: sortedSeen.filter((r) => venues.has(venueKeyFor(shows[r.show_id]))),
       groupByVenue: true,
     });
   };
@@ -349,7 +371,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
       open({
         title: 'Critical Gold you have seen',
         caption: `${gold.seen} of ${gold.total} open now`,
-        reviews: reviewsFor(gold.seenShowIds, sortedAll),
+        reviews: reviewsFor(gold.seenShowIds, sortedSeen),
       });
     } else {
       open({
@@ -370,7 +392,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
 
   const openReviewer = (who: Reviewer, label: string) => {
     if (!statsReviews) return;
-    const detail = reviewerDetail(bundle.allRows, statsReviews, who);
+    const detail = reviewerDetail(bundle.seenRows, statsReviews, who);
     const scoreOverrides: Record<string, number> = {};
     for (const s of detail.shared) scoreOverrides[s.showId] = s.theirScore;
     for (const u of detail.unseen) scoreOverrides[u.showId] = u.theirScore;
@@ -414,7 +436,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
       caption: `${entries.length} of ${list.total}`,
       reviews: reviewsFor(
         entries.map((e) => e.id),
-        sortedAll,
+        sortedSeen,
       ),
     });
   };
@@ -424,7 +446,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
       open({
         title: entry.t,
         caption: `${entry.season} winner${entry.sawBeforeItWon ? ', and you saw it before it won' : ''}`,
-        reviews: reviewsFor([entry.id], sortedAll),
+        reviews: reviewsFor([entry.id], sortedSeen),
       });
     } else {
       open({
@@ -448,7 +470,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
       open({
         title: 'Seen this season',
         caption: `${season.seen} of ${season.total} openings`,
-        reviews: reviewsFor(season.entries.filter((e) => e.seen).map((e) => e.id), sortedAll),
+        reviews: reviewsFor(season.entries.filter((e) => e.seen).map((e) => e.id), sortedSeen),
         emptyText: 'None yet this season.',
       });
     }
@@ -456,7 +478,7 @@ function StatsTabContent({ reviews, showMap }: StatsTabProps) {
 
   const openSeasonEntry = (entry: SeasonOpening) => {
     const caption = `Opened ${formatPillDate(entry.openingDate, { year: true })}${entry.seen ? '' : ', not seen yet'}`;
-    if (entry.seen) open({ title: entry.title, caption, reviews: reviewsFor([entry.id], sortedAll) });
+    if (entry.seen) open({ title: entry.title, caption, reviews: reviewsFor([entry.id], sortedSeen) });
     else open({ title: entry.title, caption, shows: catalogShows([entry.id]) });
   };
 

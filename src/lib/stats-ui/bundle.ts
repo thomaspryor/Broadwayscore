@@ -23,6 +23,7 @@ import {
   seasonOpenings,
   seasonWindows,
   theaterMarkets,
+  withSeenUnrated,
   type AlignCriticsResult,
   type DiaryRow,
   type HouseIndex,
@@ -187,6 +188,8 @@ const GOLD_CATEGORIES = new Set(['broadway', 'off-broadway']);
 
 export interface StatsBundleInput {
   reviews: UserReview[];
+  /** Shows marked as seen with no stars and no date (seen_unrated). */
+  seenUnratedIds: readonly string[];
   shows: Record<string, StatsShow>;
   canon: StatsCanon;
   statsReviews: StatsReviews | null;
@@ -194,7 +197,7 @@ export interface StatsBundleInput {
   today: string;
 }
 
-export function computeStatsBundle({ reviews, shows, canon, statsReviews, scope, today }: StatsBundleInput) {
+export function computeStatsBundle({ reviews, seenUnratedIds, shows, canon, statsReviews, scope, today }: StatsBundleInput) {
   const showMeta: ShowMetaIndex = {};
   const criticIndex: CriticShowIndex = {};
   for (const s of Object.values(shows)) {
@@ -203,18 +206,23 @@ export function computeStatsBundle({ reviews, shows, canon, statsReviews, scope,
   }
 
   const allRows = toDiaryRows(reviews);
+  // "Have you been?" questions only: checklists, theaters, what is left to see.
+  const seenRows = withSeenUnrated(allRows, seenUnratedIds, today);
   const scopes = buildScopes(allRows, canon, { today });
   const active = scope ?? ALL_TIME;
   const reviewsInScope = filterRows(reviews, active);
   const rows = toDiaryRows(reviewsInScope);
 
   const diary = computeDiaryStats(rows, showMeta, { houseIndex: HOUSE_INDEX, today });
+  // The Theaters tile agrees with the tracker under it: all time counts the
+  // marked shows too; a dated scope cannot, they have no date.
+  const theaterCounts = active.kind === 'all' ? computeDiaryStats(seenRows, showMeta, { houseIndex: HOUSE_INDEX, today }) : diary;
   // Lifetime modules: theaters, canon, gold, audience, Aisle Mates. Under a
   // dated scope their captions say "all time" (iOS build-61 lesson).
-  const theaters = theaterMarkets(allRows, showMeta, THEATER_HOUSES, { houseIndex: HOUSE_INDEX });
+  const theaters = theaterMarkets(seenRows, showMeta, THEATER_HOUSES, { houseIndex: HOUSE_INDEX });
   const windows = seasonWindows(canon, { today });
-  const canonStats = canonProgress(allRows, canon, { windows });
-  const season = seasonOpenings(allRows, Object.values(shows), { seasonStart: seasonStartIso(seasonStartYearOf(today) ?? Number(today.slice(0, 4))), today });
+  const canonStats = canonProgress(seenRows, canon, { windows });
+  const season = seasonOpenings(seenRows, Object.values(shows), { seasonStart: seasonStartIso(seasonStartYearOf(today) ?? Number(today.slice(0, 4))), today });
   const histogram = ratingsHistogram(rows);
   const critics = youVsCritics(rows, criticIndex);
   const audience = audienceVsYou(allRows, criticIndex);
@@ -222,17 +230,19 @@ export function computeStatsBundle({ reviews, shows, canon, statsReviews, scope,
   const openShows = Object.values(shows)
     .filter((s) => (s.status === 'open' || s.status === 'previews') && GOLD_CATEGORIES.has(s.category))
     .map(toCriticMeta);
-  const gold = goldCoverage(allRows, openShows);
+  const gold = goldCoverage(seenRows, openShows);
   const aisleMates: AlignCriticsResult | null = statsReviews ? alignCritics(allRows, statsReviews) : null;
 
   return {
     allRows,
+    seenRows,
     rows,
     reviewsInScope,
     showMeta,
     scopes,
     scope: active,
     diary,
+    theaterCounts,
     theaters,
     canonStats,
     season,
@@ -242,6 +252,8 @@ export function computeStatsBundle({ reviews, shows, canon, statsReviews, scope,
     gold,
     aisleMates,
     distinctShows,
+    /** Marked shows behind the all-time theater count but not in the Shows count. */
+    notLogged: active.kind === 'all' ? seenRows.length - allRows.length : 0,
     /** >25% of entries used the type-default runtime. */
     hoursEstimated: diary.runtimeFallbackShare > 0.25,
   };

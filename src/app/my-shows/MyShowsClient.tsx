@@ -268,7 +268,7 @@ export default function MyShowsClient() {
     import('./__dev-mock-data').then(async mod => {
       if (searchParams.get('mock') === 'large') {
         const large = await import('./__dev-mock-data-large');
-        setMockData({ reviews: large.mockReviewsLarge, watchlist: mod.mockWatchlist, seenUnrated: mod.mockSeenUnrated, showMap: { ...mod.mockShowMap, ...large.mockShowMapLarge } });
+        setMockData({ reviews: large.mockReviewsLarge, watchlist: mod.mockWatchlist, seenUnrated: mod.mockSeenUnratedLarge, showMap: { ...mod.mockShowMap, ...large.mockShowMapLarge } });
         return;
       }
       setMockData({ reviews: mod.mockReviews, watchlist: mod.mockWatchlist, seenUnrated: mod.mockSeenUnrated, showMap: mod.mockShowMap });
@@ -292,6 +292,7 @@ export default function MyShowsClient() {
   const reviews = isMockMode && mockData ? mockData.reviews : realReviews;
   const watchlist = isMockMode && mockData ? mockData.watchlist : realWatchlist;
   const seenUnrated = isMockMode && mockData ? mockData.seenUnrated : realSeenUnrated;
+  const seenUnratedIds = useMemo(() => seenUnrated.map(u => u.show_id), [seenUnrated]);
   // Shows this person added by hand (BRO-10232), laid over the public catalog.
   const showIds = useMemo(() => [...reviews.map(r => r.show_id), ...watchlist.map(w => w.show_id)], [reviews, watchlist]);
   const { map: ownMap, add: addOwnShow, shows: ownShows } = useOwnShows(userId, showIds);
@@ -1375,7 +1376,7 @@ export default function MyShowsClient() {
       {activeTab === 'stats' && (
         <div id="panel-stats" role="tabpanel" aria-labelledby="view-stats">
           <LazyChunkBoundary fallback={TAB_LOAD_FAILED}>
-          <StatsTab reviews={reviews} showMap={showMap} isMockMode={isMockMode} />
+          <StatsTab reviews={reviews} seenUnratedIds={seenUnratedIds} showMap={showMap} isMockMode={isMockMode} />
           </LazyChunkBoundary>
         </div>
       )}
