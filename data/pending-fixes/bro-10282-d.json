@@ -1,0 +1,26 @@
+{
+  "issueNumber": "bro-10282-d",
+  "planId": "e0719b67-fb24-4d67-a7e9-4e1c5843dd04",
+  "status": "pending",
+  "createdAt": "2026-12-30T00:46:36.479Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Restore the starred-out Hitchcock title (BRO-10282)",
+    "steps": [
+      "retitle-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retitle-show",
+        "id": "alfred-hitchc-cks-north-by-northwest-regional-2027",
+        "expectTitle": "Alfred HitchC*CK's North by Northwest",
+        "newTitle": "Alfred Hitchcock's North by Northwest",
+        "reason": "BroadwayWorld's listing starred out letters in the name Hitchcock"
+      }
+    ]
+  }
+}

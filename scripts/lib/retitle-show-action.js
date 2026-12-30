@@ -23,6 +23,7 @@
  *   - or the old title is the new one plus a bare genre disambiguator such as
  *     "(musical)" (BRO-6268, Theatricalia). The row's `type` keeps the genre;
  *     a shared bare title is allowed, as everywhere else in the corpus;
+ *   - or the old title is the new one with letters starred out by a listing site ("HitchC*CK", BRO-10282);
  *   - id and slug never change, so no redirect is needed.
  */
 
@@ -70,6 +71,15 @@ function oneLetterTypo(o, n) {
   return x.length > y.length ? x.slice(i + 1) === y.slice(i) : x.slice(i) === y.slice(i + 1);
 }
 
+/** True when the old title is the new one with letters starred out by a listing site's word filter ("HitchC*CK" -> "Hitchcock", BRO-10282). */
+function starredLettersRestored(oldTitle, newTitle) {
+  const plain = (s) => foldDiacritics(String(s)).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+  const old = plain(oldTitle);
+  if (!/[a-z]\*+[a-z]/.test(old)) return false;
+  const re = old.split(/(?<=[a-z]\**)\*(?=\**[a-z])/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[a-z]');
+  return new RegExp(`^${re}$`).test(plain(newTitle));
+}
+
 /** Why oldTitle -> newTitle is not a cosmetic repair, or null when it is. */
 function retitleProblem(oldTitle, newTitle, otherTitles = [], sameCityTitles = otherTitles, sameMarketTitles = otherTitles) {
   if (typeof newTitle !== 'string' || !newTitle.trim() || newTitle !== newTitle.trim()) return 'newTitle must be a non-empty trimmed string';
@@ -108,6 +118,7 @@ function retitleProblem(oldTitle, newTitle, otherTitles = [], sameCityTitles = o
   // (other productions of the same show in other markets legitimately share it).
   // The plan's reason must cite the source that spells it correctly.
   if (oneLetterTypo(o, n) && !sameCityTitles.some(t => words(t) === n)) return null;
+  if (starredLettersRestored(oldTitle, newTitle) && !sameCityTitles.some(t => words(t) === n)) return null;
   return `"${newTitle}" is not a cosmetic repair of "${oldTitle}" (only case, punctuation, a trailing slug counter, a trailing ' on Broadway' tag or dropped function words may change)`;
 }
 
