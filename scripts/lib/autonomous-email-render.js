@@ -382,17 +382,20 @@ function plainHealthFromMessage(name, message) {
   if (/^Sync: baseline drift/.test(name)) {
     // BRO-10319: say what was lost. "Fewer shows/reviews than yesterday" was printed for one page that lost 5 of 5,
     // on days the site had gained hundreds. The baseline is the last clean data check, not always yesterday.
-    const m = msg.match(/(\d+) show\(s\) lost many of their reviews: ([^;]*)/);
-    if (m) {
-      const list = [...m[2].matchAll(/([a-z0-9-]+) (\d+) to (\d+)/g)].slice(0, 2).map((x) => `${prettyShowSlug(x[1])}, ${x[2]} to ${x[3]}`);
-      if (list.length) return `${m[1] === '1' ? 'One show page' : `${m[1]} show pages`} lost most of ${m[1] === '1' ? 'its' : 'their'} reviews with no recorded reason (${list.join('; ')})`;
-    }
-    const all = msg.match(/Reviews dropped: (\d+) vs baseline (\d+)/);
-    if (all) return `The site has ${Number(all[2]) - Number(all[1])} fewer reviews than at its last clean check`;
+    // health-check.js joins every loss it finds, so say each one: a drop in open shows must not hide behind one page.
+    const said = [];
     const shows = msg.match(/Shows dropped: (\d+) vs baseline (\d+)(?: \((\d+) retired)?/);
-    if (shows) { const n = shows[2] - shows[1] - (shows[3] || 0); return `${n} show page${n === 1 ? '' : 's'} left the site with no recorded reason`; }
+    if (shows) { const n = shows[2] - shows[1] - (shows[3] || 0); said.push(`${n} show page${n === 1 ? '' : 's'} left the site with no recorded reason`); }
     const open = msg.match(/Open shows dropped by (\d+)/);
-    return open ? `${open[1]} shows stopped being listed as playing with no recorded closing` : null;
+    if (open) said.push(`${open[1]} shows stopped being listed as playing with no recorded closing`);
+    const all = msg.match(/Reviews dropped: (\d+) vs baseline (\d+)/);
+    if (all) said.push(`the site has ${Number(all[2]) - Number(all[1])} fewer reviews than at its last clean check`);
+    const m = msg.match(/(\d+) show\(s\) lost many of their reviews: ([^;]*)/);
+    const list = m ? [...m[2].matchAll(/([a-z0-9-]+) (\d+) to (\d+)/g)].slice(0, 2).map((x) => `${prettyShowSlug(x[1])}, ${x[2]} to ${x[3]}`) : [];
+    if (list.length) said.push(`${m[1] === '1' ? 'one show page' : `${m[1]} show pages`} lost most of ${m[1] === '1' ? 'its' : 'their'} reviews with no recorded reason (${list.join('; ')})`);
+    if (!said.length) return null;
+    const line = said.join(', and ');
+    return line.charAt(0).toUpperCase() + line.slice(1);
   }
   if (/^Data quality: cv-wrongproduction lifetime sweep/.test(name)) {
     // Both numbers from the same "(N total across M shows)" scope.

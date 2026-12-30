@@ -25,6 +25,7 @@
  */
 const { getSyndicationPrimaries, isPrimaryFileFor, getSyndicationPrimariesInDir, isBylinelessPortalOutlet, bylinelessPortalPrimaryFiles } = require('./syndication-pairs');
 const { parsePointer } = require('./cross-outlet-cycle');
+const { copyOf } = require('./hidden-sibling-refile');
 
 /**
  * Per-file transactional claims on the dedup maps/sets. begin() at the top of
@@ -183,6 +184,7 @@ function shadowShieldDecision({ targets, released }) {
   return targets.some(t => !released.has(t));
 }
 
+const MIN_COPY_WORDS = 100;
 const UNSIGNED = /^(unknown|unnamed)$/i;
 const isSigned = (d) => !!d && !!String(d.criticName || '').trim() && !UNSIGNED.test(String(d.criticName).trim());
 
@@ -202,15 +204,21 @@ function copyOriginals(data, showId) {
  * BRO-10319: a signed copy must not be skipped for an original that is not on the page.
  * The Times review of My Neighbour Totoro (2022, Clive Davis) was flagged as a copy of an unsigned Sunday Times file.
  * That file was then dropped because the Sunday Times already had a named critic, so the review showed nowhere.
- * An original counts as gone when it won dedup and then died (released, BRO-5901), or was unsigned and gave way to a
- * different critic (shadowed). An original dropped for its content (wrong production, not a review) or as a copy of
- * something else still takes its copies with it. Later dedup gates still stop the same article shipping twice.
- * @param {{data:object, original:string, emitted:Set<string>, released:Set<string>, shadowed:Set<string>}} args
+ * Two ways an original is gone without its article being at fault:
+ *   shadowed  it was unsigned and gave way to its outlet's named critic. Only a copy at another outlet is kept: the
+ *             original's own outlet is on the page already.
+ *   unscored  it had no score, and the copy may have one.
+ * An original dropped for its content (wrong production, tour, not a review) or as a copy of something else still
+ * takes its copies with it. The copy needs a body, and that body must not be on the page under another name.
+ * @param {{data:object, original:string, sameOutlet:boolean, emitted:Set<string>, shadowed:Set<string>,
+ *   unscored:Set<string>, shown:()=>Array<{f:string, d:object}>}} args  shown: the reviews already on this page
  * @returns {boolean}
  */
-function originalIsGone({ data, original, emitted, released, shadowed }) {
+function originalIsGone({ data, original, sameOutlet, emitted, shadowed, unscored, shown }) {
   if (!isSigned(data) || emitted.has(original)) return false;
-  return released.has(original) || shadowed.has(original);
+  if (!unscored.has(original) && !(shadowed.has(original) && !sameOutlet)) return false;
+  if (String(data.fullText || '').trim().split(/\s+/).length < MIN_COPY_WORDS) return false;
+  return !copyOf(data, shown());
 }
 
 module.exports = {

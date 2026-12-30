@@ -133,7 +133,7 @@ test('missing timestamps keep the mismatch (ignore a ledger entry only on positi
 });
 
 // BRO-10319: Eric and Little Ern (The Stage, 2013): junk page logged 2026-10-29, good text fetched 2026-11-25.
-const goodText = `${'This lovingly created tribute delivers a pitch perfect evening of theatre, and the cast and director keep the audience laughing on a bare stage. '.repeat(8)}`;
+const goodText = `${'Eric and Little Ern at the Vaudeville. This lovingly created tribute delivers a pitch perfect evening of theatre, and the cast and director keep the audience laughing on a bare stage. '.repeat(8)}`;
 const oldJunk = { ...garbage, lastFailedAt: '2026-10-29T16:04:12Z' };
 const refetched = { ...base, showId: 'eric-and-little-ern-west-end-2013', url: 'https://www.thestage.co.uk/reviews/eric-and-little-ern-review-at-vaudeville-theatre-london', textFetchedAt: '2026-11-25T10:24:27Z', publishDate: '2013-11-21', fullText: goodText };
 
@@ -146,5 +146,7 @@ test('the junk label stays when the text is older than the failure, short, or ju
   assert.equal(label({ textFetchedAt: '2026-10-01T00:00:00Z' }), 'scraper_garbage');
   assert.equal(label({ textFetchedAt: undefined }), 'scraper_garbage');
   assert.equal(label({ fullText: 'A fine evening at the theatre.' }), 'scraper_garbage');
+  // a later fetch stored another show's article
+  assert.equal(label({ fullText: 'Hamilton at the Victoria Palace is a dazzling musical, and Lin-Manuel Miranda gives the cast plenty to do on a revolving stage. '.repeat(8) }), 'scraper_garbage');
   assert.equal(label({ fullText: `We use cookies to improve your experience. Please disable your ad blocker. ${'Accept all cookies and continue. '.repeat(40)}` }), 'scraper_garbage');
 });

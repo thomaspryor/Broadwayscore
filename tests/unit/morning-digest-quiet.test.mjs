@@ -340,5 +340,8 @@ test('the baseline row says what was lost, never "fewer than yesterday" (BRO-103
   assert.equal(say('Reviews dropped: 57901 vs baseline 58100'), 'The site has 199 fewer reviews than at its last clean check');
   assert.equal(say('Shows dropped: 6517 vs baseline 6520 (2 retired since the baseline)'), '1 show page left the site with no recorded reason');
   assert.equal(say('Open shows dropped by 5 beyond 2 scheduled closing(s): 290 vs baseline 297'), '5 shows stopped being listed as playing with no recorded closing');
+  // every loss is said: 40 closed-looking shows must not hide behind one page
+  assert.equal(say('Open shows dropped by 40 beyond 0 scheduled closing(s): 250 vs baseline 290; 1 show(s) lost many of their reviews: x-2020 5 to 0'),
+    '40 shows stopped being listed as playing with no recorded closing, and one show page lost most of its reviews with no recorded reason (X, 5 to 0)');
   for (const m of ['', undefined, 'No baseline file found']) assert.doesNotMatch(say(m), /yesterday/);
 });

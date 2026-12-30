@@ -210,15 +210,20 @@ test('rebuild: a primary that lost dedup to another copy still shields the Tribu
 
 // ---- BRO-10319: a signed copy whose original is not on the page ------------
 
-test('originalIsGone: only a signed copy, only when the original won and died or gave way to another critic', () => {
+test('originalIsGone: a signed copy with its own body, when the original had no score or gave way at another outlet', () => {
   const none = new Set(); const o = new Set(['sunday-times--unknown.json']);
-  const ask = (over) => originalIsGone({ data: { criticName: 'Clive Davis' }, original: 'sunday-times--unknown.json', emitted: none, released: none, shadowed: none, ...over });
+  const body = Array.from({ length: 150 }, (_, i) => `word${i}`).join(' ');
+  const davis = { criticName: 'Clive Davis', fullText: body };
+  const ask = (over) => originalIsGone({ data: davis, original: 'sunday-times--unknown.json', sameOutlet: false, emitted: none, shadowed: none, unscored: none, shown: () => [], ...over });
   assert.equal(ask({ shadowed: o }), true);
-  assert.equal(ask({ released: o }), true);
-  assert.equal(ask({}), false); // dropped for its content or as a copy: takes its copies with it
+  assert.equal(ask({ unscored: o }), true);
+  assert.equal(ask({ unscored: o, sameOutlet: true }), true); // Pages on Stages, An American Daughter: the scored file is the copy
+  assert.equal(ask({}), false); // dropped for its content (tour, not a review) or as a copy: takes its copies with it
+  assert.equal(ask({ shadowed: o, sameOutlet: true }), false); // its outlet is on the page (Variety, A Little Night Music)
   assert.equal(ask({ shadowed: o, emitted: o }), false);
-  assert.equal(ask({ shadowed: o, data: { criticName: 'Unknown' } }), false);
-  assert.equal(ask({ shadowed: o, data: {} }), false);
+  assert.equal(ask({ shadowed: o, data: { criticName: 'Unknown', fullText: body } }), false);
+  assert.equal(ask({ shadowed: o, data: { criticName: 'Clive Davis' } }), false); // nothing to compare
+  assert.equal(ask({ shadowed: o, shown: () => [{ f: 'x', d: { fullText: `A header. ${body}` } }] }), false); // the same article is on the page
 });
 
 test('copyOriginals: same-show pointers only', () => {

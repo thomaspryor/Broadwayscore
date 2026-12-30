@@ -3436,10 +3436,22 @@ const processShowBody = (showId) => {
   const emittedFiles = new Set();
   const releasedFiles = new Set();
   const shadowedFiles = new Set(); // unsigned files that gave way to another critic at their outlet (BRO-10319)
+  const unscoredFiles = new Set(); // dropped only for having no score (BRO-10319)
+  const keptCopies = new Set();
+  const outletKeyOf = (d) => normalizeOutletCanonical((d && (d.outletId || d.outlet)) || '');
+  // original: a file name or a stored pointer. A pointer into another show's folder is never "gone": its fate is unknown here.
   const originalGone = (data, original, file) => {
-    if (!original || !originalIsGone({ data, original: path.basename(original), emitted: emittedFiles, released: releasedFiles, shadowed: shadowedFiles })) return false;
-    stats.copyKeptOriginalGone = (stats.copyKeptOriginalGone || 0) + 1;
-    console.log(`  [COPY KEPT] ${showId}/${file}: ${original}, which it copies, is not on the page`);
+    const [name] = copyOriginals({ duplicateOf: original }, showId);
+    if (!name || !originalIsGone({
+      data, original: name, sameOutlet: outletKeyOf(data) === outletKeyOf(_loadDupCycleSibling(name)),
+      emitted: emittedFiles, shadowed: shadowedFiles, unscored: unscoredFiles,
+      shown: () => [...emittedFiles].map((f) => ({ f, d: _loadDupCycleSibling(f) || {} })),
+    })) return false;
+    if (!keptCopies.has(file)) {
+      keptCopies.add(file);
+      stats.copyKeptOriginalGone = (stats.copyKeptOriginalGone || 0) + 1;
+      console.log(`  [COPY KEPT] ${showId}/${file}: ${name}, which it copies, is not on the page`);
+    }
     return true;
   };
 
@@ -5708,7 +5720,7 @@ const processShowBody = (showId) => {
             stats.withinShowDupeDetails.push(`${showId}/${file} duplicates ${showId}/${existing.file}`);
             return;
           }
-          if (!existing) {
+          if (!existing || existing.showId === showId) { // same show here: the earlier owner is not on the page (BRO-10319)
             fpRecorder.set(fp, { showId, file, url: data.url, isCombinedReview: data.isCombinedReview, combinedWith: data.combinedWith });
           } else if (existing.showId !== showId && data.isCombinedReview === true) {
             // Kept joint sibling: later copies compare against every sibling, not just the first (BRO-4305).
@@ -6309,6 +6321,7 @@ const processShowBody = (showId) => {
         // read of fields already on `data`) — enough to distinguish "no
         // scoring input existed" from "a single-model LLM score was
         // blocked pending ensemble" without a manual REBUILD_VERBOSE rerun.
+        unscoredFiles.add(file);
         logExclusion("skippedNoScore", showId, file, data, {
           hasOriginalScore: !!data.originalScore,
           hasAggregatorStars: !!data.aggregatorStars,
