@@ -1875,7 +1875,10 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     if (!writeResult || writeResult.wrote === false) {
       return {
         action: 'skipped',
-        reason: (writeResult && writeResult.skipped) || 'write-guard-refused',
+        // BRO-10209: `reason:detail` shape (ingest-skip-classify) names the other run's file.
+        reason: writeResult && writeResult.siblingFile
+          ? `${writeResult.skipped}:${writeResult.siblingFile}`
+          : (writeResult && writeResult.skipped) || 'write-guard-refused',
         // Authoritative refusal signal (Codex ship-check finding): a caller
         // should check THIS, not maintain its own copy of every possible
         // `reason` string — the set of guard reasons can grow independently.

@@ -162,8 +162,8 @@ function saveAggregatorStub(filePath, stub) {
     return false;
   }
   if (!stub.excerptAddedAt) stub.excerptAddedAt = new Date().toISOString(); // BRO-7505: a stub carries no other stamp
-  safeWriteReview(filePath, preserveFlaggedFields(filePath, stub));
-  return true;
+  const res = safeWriteReview(filePath, preserveFlaggedFields(filePath, stub));
+  return !res || res.wrote !== false; // BRO-10209: a refused write is not a stub
 }
 const { domainMatchesExpected, fetchPage, fetchJSON, verifyFetchedUrl, unwrapRedirectUrl } = require('./lib/scraper');
 const { validatePageMatchesShow } = require('./lib/page-validator');

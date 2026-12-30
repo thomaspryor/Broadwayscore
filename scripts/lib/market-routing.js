@@ -922,6 +922,7 @@ function resolveWriteTarget(args) {
 }
 
 module.exports = {
+  isInheritedRun,
   isStrictlyUkUrl,
   classifyMarketRouting,
   resolveWriteTarget,

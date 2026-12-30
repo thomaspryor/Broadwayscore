@@ -156,6 +156,9 @@ const EXPECTED_REJECTION_REASONS = [
   // BRO-4317: the id is not in shows.json, so a new folder for it would never reach
   // the site. Correct to refuse until the show row exists; then the write succeeds.
   'unknown-show-id',
+  // BRO-10209: the excerpt is a quote of another production's review. The listing
+  // says the same thing every run, so refusing it is permanent.
+  'excerpt-other-run',
   // Cross-market guard refused the write. On a genuine cross-market leak this
   // is the right answer forever; counting it as an unresolved conflict re-arms
   // the chronic hourly alarm on every show that legitimately has one.
@@ -349,6 +352,9 @@ function describeSkip(showId, url, { reason, detail }) {
     return `${showId}: ${url} is already owned by ${detail || 'another show'} — one of the two is contaminated. `
       + `Inspect data/review-texts/${detail || '<owner>'}/ for this URL; if that copy is the misfiled one, flag it `
       + `wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here.`;
+  }
+  if (reason === 'excerpt-other-run') {
+    return `${showId}: the excerpt matches a dated review of another production${detail ? ` (data/review-texts/${detail})` : ''}. Expected rejection, no action needed; if this production's review really says the same, ingest it with its full text.`;
   }
   if (reason === 'domain-mismatch') {
     return `${showId}: ${url} was rejected because the resolved outlet's registered domain doesn't match the URL host `

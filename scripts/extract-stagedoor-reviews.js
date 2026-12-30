@@ -91,8 +91,8 @@ function saveReview(review, dir = outputDir) {
   // preserveFlaggedFields keeps the flagged file's own url so the write doesn't
   // trip applyUrlChangeInvariant and strip publishDate along with it.
   review = preserveFlaggedFields(filepath, review);
-  safeWriteReview(filepath, review);
-  return filepath;
+  const res = safeWriteReview(filepath, review);
+  return res && res.wrote === false ? null : filepath;
 }
 
 // Export pure/testable functions for unit testing. Top-level runner below only
@@ -191,7 +191,7 @@ for (const file of files) {
       console.log(`  ${existing ? '🔄' : '🆕'} ${outletId} — ${r.stars}/5 — "${(r.excerpt || '').slice(0, 50)}..."`);
     } else {
       const existing = findExistingReviewFile(path.join(outputDir, showId), outletId, criticName);
-      saveReview(review);
+      if (!saveReview(review)) continue; // BRO-10209: the write guard refused it (and logged why)
       if (existing) { mergedFiles++; } else { newFiles++; }
       console.log(`  ${existing ? '🔄' : '🆕'} ${outletId} — ${r.stars}/5`);
     }
