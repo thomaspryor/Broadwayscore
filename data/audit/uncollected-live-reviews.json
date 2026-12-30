@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-30T03:29:38.488Z",
+  "generatedAt": "2026-12-30T04:35:48.921Z",
   "maxAgeHours": 12,
-  "showsAffected": 0,
-  "strandedFiles": 0,
+  "showsAffected": 1,
+  "strandedFiles": 1,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 19,
-  "agedStubShows": 18,
+  "agedStubFiles": 30,
+  "agedStubShows": 28,
   "agedStubs": [
     {
       "showId": "rodgers-hammersteins-cinderella-2013",
@@ -23,6 +23,24 @@
           "url": "https://www.vulture.com/2013/03/theater-review-rodgers-hammersteins-cinderella.html",
           "outlet": "Vulture",
           "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "amelie-west-end-2021",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "sunday-times--quentin-letts.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/amelie-review-a-sugary-delight-873pj70b7",
+          "outlet": "The Sunday Times",
+          "ageHours": 62.69729777777778
+        },
+        {
+          "file": "whatsonstage--alun-hood.json",
+          "url": "https://www.whatsonstage.com/news/review-amelie-the-musical-criterion-theatre_54176/",
+          "outlet": "WhatsOnStage",
+          "ageHours": 62.697674444444445
         }
       ]
     },
@@ -58,6 +76,30 @@
           "file": "times-uk--ann-treneman.json",
           "url": "https://www.thetimes.com/uk/culture/theatre/article/the-hills-of-california-review-broadhurst-theatre-broadway-lbjr9k6qj",
           "outlet": "the-times-uk",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "oh-mary-2024",
+      "status": "open",
+      "stubs": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-in-oh-mary-cole-escola-is-a-tour-de-farce/",
+          "outlet": "Broadway News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "home-2024",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-home-is-melodious-poetry-in-motion/",
+          "outlet": "Broadway News",
           "ageHours": null
         }
       ]
@@ -99,6 +141,30 @@
       ]
     },
     {
+      "showId": "oklahoma-2019",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "front-row-center--tulis-mccall.json",
+          "url": "https://thefrontrowcenter.com/2019/04/oklahoma/",
+          "outlet": "Front Row Center",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "be-more-chill-2019",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "front-row-center--donna-herman.json",
+          "url": "https://thefrontrowcenter.com/2019/03/be-more-chill-2/",
+          "outlet": "Front Row Center",
+          "ageHours": 7540.173311388889
+        }
+      ]
+    },
+    {
       "showId": "the-nap-2018",
       "status": "closed",
       "stubs": [
@@ -118,6 +184,18 @@
           "file": "vulture--jesse-green.json",
           "url": "https://www.vulture.com/2018/03/theater-review-escape-to-margaritaville.html",
           "outlet": "Vulture",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-cripple-of-inishmaan-2014",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "guardian--jesse-green.json",
+          "url": "https://www.theguardian.com/stage/2014/apr/21/daniel-radcliffe-broadway-the-cripple-of-inishmaan-reviews",
+          "outlet": "The Guardian",
           "ageHours": null
         }
       ]
@@ -195,6 +273,30 @@
       ]
     },
     {
+      "showId": "coming-clean-west-end-2020",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "sunday-times--david-jays.json",
+          "url": "https://www.thetimes.com/culture/article/theatre-reviews-coming-clean-luzia-s0d2wvzdg",
+          "outlet": "The Sunday Times",
+          "ageHours": 64.24661833333333
+        }
+      ]
+    },
+    {
+      "showId": "pinocchio-west-end-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "sunday-times--jane-edwardes.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
+          "outlet": "The Sunday Times",
+          "ageHours": 61.58150888888889
+        }
+      ]
+    },
+    {
       "showId": "a-christmas-carol-off-west-end-2020",
       "status": "closed",
       "stubs": [
@@ -202,7 +304,19 @@
           "file": "dailyinfo--unknown.json",
           "url": "https://www.dailyinfo.co.uk/reviews/a-christmas-carol-the-haunted-service",
           "outlet": "Daily Info",
-          "ageHours": 86.07816305555555
+          "ageHours": 87.1810611111111
+        }
+      ]
+    },
+    {
+      "showId": "metamorphosis-uk-tour-regional-2023",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "times-uk--rachel-halliburton.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/metamorphosis-review-frantic-assembly-and-lemn-sissay-set-kafkas-story-in-the-cost-of-living-crisis-88z8l6j92",
+          "outlet": "The Times (UK)",
+          "ageHours": 63.68287888888889
         }
       ]
     },
@@ -219,6 +333,18 @@
       ]
     },
     {
+      "showId": "hallelujah-baby-off-broadway-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "zeal-nyc--chris-caggiano.json",
+          "url": "https://zealnyc.com/review-hallelujah-baby-is-no-cause-to-celebrate/",
+          "outlet": "Zeal NYC",
+          "ageHours": null
+        }
+      ]
+    },
+    {
       "showId": "the-secret-garden-west-end-2016",
       "status": "closed",
       "stubs": [
@@ -226,7 +352,7 @@
           "file": "everything-theatre--brian-penn.json",
           "url": "https://everything-theatre.co.uk/2016/08/the-secret-garden-ambassadors-theatre-review/",
           "outlet": "Everything Theatre",
-          "ageHours": 48.178378888888886
+          "ageHours": 49.28127694444444
         }
       ]
     }
@@ -274,5 +400,25 @@
       "usable": 1
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "showId": "oh-mary-2024",
+      "title": "Oh, Mary!",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-in-oh-mary-cole-escola-is-a-tour-de-farce/",
+          "outlet": "Broadway News",
+          "ageHours": null
+        }
+      ],
+      "usable": 76,
+      "discovered": 69,
+      "siteCount": 35,
+      "diskNotOnSite": false,
+      "pendingCollection": 0,
+      "totalBlackout": false
+    }
+  ]
 }
