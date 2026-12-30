@@ -1,16 +1,26 @@
 {
-  "generatedAt": "2026-12-30T07:15:55.385Z",
-  "bannerText": "198/225 Done(14d) verified on main · 3 FAILED · 1 vacuous · 10 stuck-but-done · 4 mis-armed, needs re-arming (BRO-10104, BRO-10102, BRO-9886, +1 more)",
+  "generatedAt": "2026-12-30T09:39:45.686Z",
+  "bannerText": "157/174 Done(14d) verified on main · 5 FAILED · 1 vacuous · 7 stuck-but-done · 3 mis-armed, needs re-arming (BRO-9886, BRO-9581, BRO-9523) — PARTIAL RUN: 1 GitHub lookup failed, so these numbers understate the board",
   "items": [
+    {
+      "title": "FAILED BRO-10236 — Heated Rivalry (Off-Broadway) shows no cast; weekly cast search misses casts the press lists",
+      "detail": "❌ ERROR: Found 1 NEW duplicate URL(s) within same show+outlet in reviews.json: | ❌ ERROR: aladdin-tour-2017: metro-weekly vs nysr [CROSS-OUTLET] | https://www.metroweekly.com/2019…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10236/heated-rivalry-off-broadway-shows-no-cast-weekly-cast-search-misses"
+    },
+    {
+      "title": "FAILED BRO-10121 — main test.yml red: Data Validation — awards.json has two unconfirmed Tony ties (1976-77 Best Costume Design, 1979-80 Best Scenic Design)",
+      "detail": "❌ ERROR: Found 1 NEW duplicate URL(s) within same show+outlet in reviews.json: | ❌ ERROR: aladdin-tour-2017: metro-weekly vs nysr [CROSS-OUTLET] | https://www.metroweekly.com/2019…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10121/main-testyml-red-data-validation-awardsjson-has-two-unconfirmed-tony"
+    },
+    {
+      "title": "FAILED BRO-9889 — land-local-check reports unit tests PASS on a dependency-only change without running tests that the bump breaks",
+      "detail": "TAP version 13",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9889/land-local-check-reports-unit-tests-pass-on-a-dependency-only-change"
+    },
     {
       "title": "FAILED BRO-9817 — Missing review from a tracked outlet: cinderella-west-end-2026 — whatsonstage",
       "detail": "[check-alert-condition-absent] FAIL: \"outlet-ground-truth:cinderella-west-end-2026:https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review…",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9817/missing-review-from-a-tracked-outlet-cinderella-west-end-2026"
-    },
-    {
-      "title": "FAILED BRO-9345 — Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-30T06:15:58.323Z (1.1h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9345/corpus-drift-same-title-sibling-review-misrouted-to-the-wrong"
     },
     {
       "title": "FAILED BRO-9103 — SF hub follow-ups: app CITY_MARKETS sf + OTA, review coverage for 41 new SF shows, LA/Boston/San Diego recall",
@@ -18,14 +28,9 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9103/sf-hub-follow-ups-app-city-markets-sf-ota-review-coverage-for-41-new"
     },
     {
-      "title": "STUCK BRO-10308 — Old alert rows can never clear: canceled cards, one-off events, deleted workflows",
+      "title": "STUCK BRO-10305 — UK tour reviews hidden on an older London or New York run of the same title",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10308/old-alert-rows-can-never-clear-canceled-cards-one-off-events-deleted"
-    },
-    {
-      "title": "STUCK BRO-10304 — Count verified previews in unusually busy weeks and distinguish fetched weeks from repaired records",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10304/count-verified-previews-in-unusually-busy-weeks-and-distinguish"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10305/uk-tour-reviews-hidden-on-an-older-london-or-new-york-run-of-the-same"
     },
     {
       "title": "STUCK BRO-10294 — Stats counts shows marked seen without stars as unseen (site and app)",
@@ -36,12 +41,7 @@
       "title": "STUCK BRO-10234 — Test one isolated restore of the expanded reader backup and confirm cleanup",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-10234/test-one-isolated-restore-of-the-expanded-reader-backup-and-confirm"
-    },
-    {
-      "title": "STUCK BRO-10203 — Brigadoon BroadwayWorld review on Regent's Park page links to an unrelated Seattle article",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10203/brigadoon-broadwayworld-review-on-regents-park-page-links-to-an"
     }
   ],
-  "moreCount": 6
+  "moreCount": 5
 }
