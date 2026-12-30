@@ -45,8 +45,8 @@ function failureSupersededByFetch(review, failedFetchEntry) {
 }
 
 /**
- * BRO-10319: a junk page logged BEFORE the stored text was fetched says nothing about that text. Three star-rated
- * Stage notices (Birdland, Eric and Little Ern, Simon Callow's Christmas Carol) stayed off the site because an October
+ * BRO-10319: a junk page logged BEFORE the stored text was fetched says nothing about that text. Three
+ * Stage notices (Birdland, Linda, Simon Callow's Christmas Carol) stayed off the site because an October
  * junk fetch outranked the good text fetched in November. The text must still pass the junk checks itself: this label
  * is what keeps junk away from the scorer.
  */
@@ -57,9 +57,9 @@ function garbageReplacedByGoodText(review, failedFetchEntry) {
   if (text.trim().split(/\s+/).length < MIN_REPLACED_WORDS) return false;
   if (!review.showId) return false; // no show to check the text against
   // 'valid' alone allows one serious issue (another show's article, a page that is not about theater), so ask for none.
-  const { quality, issues } = assessTextQuality(text, review.showId || '', review.showTitle || '', {
-    url: review.url, publishDate: review.publishDate,
-  });
+  // Review files carry no title, and the bare id ("posh-west-end-2012") never appears in a review.
+  const title = review.showTitle || review.showId.replace(/-(?:19|20)\d\d$/, '').replace(/-(?:off-west-end|off-broadway|broadway|west-end|regional|tour)$/, '').replace(/-/g, ' ');
+  const { quality, issues } = assessTextQuality(text, review.showId, title, { url: review.url, publishDate: review.publishDate });
   return quality === 'valid' && issues.length === 0;
 }
 
