@@ -92,7 +92,7 @@ fix-circular-duplicate-pairs.yml  # daily data repair; a missed day leaves rare 
 fix-platform-ticket-links.yml  # weekly SeatPlan + monthly paid link repair; a stale week leaves London shows without SeatPlan links a week longer
 fix-todaytix-links.yml  # weekly link repair; a stale week leaves broken TodayTix links a week longer
 generate-guide-editorials.yml  # weekly editorial refresh; stale copy stays readable
-generate-related-shows.yml  # monthly related-shows refresh; stale lists stay valid
+generate-related-shows.yml  # monthly related-shows refresh plus daily Picked for you matches; stale lists stay valid, a new show just waits for its "because you loved" line
 generate-theater-tips.yml  # quarterly tips refresh; stale tips stay valid
 lighthouse-post-deploy.yml  # daily Lighthouse report; a stale day delays performance findings only
 mirror-data-to-gitlab.yml  # 6-hourly backup mirror; a gap only ages the off-site backup

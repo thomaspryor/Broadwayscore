@@ -131,6 +131,7 @@ const SITE_DATA_FILES = [
   'data/show-score-urls.json',
   'data/slug-redirects-compact.json',
   'data/social-autopost-ledger.json',
+  'data/taste-matches.json', // BRO-10298: Picked for you
   'data/theater-metadata.json',
   'data/todaytix-showtimes.json',
   'data/tony-category-rulings.json', // Tony committee category rulings (BRO-9735)
