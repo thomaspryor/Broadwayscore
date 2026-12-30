@@ -1,10 +1,27 @@
 'use strict';
 
-const { inheritingPriorRuns, isUsVenueString, urlPathGuardTreatsShowAsUk, urlPathOppositeMarketIndicator } = require('./cross-market-guard');
+const { inheritingPriorRuns, isUsVenueString, UK_MARKET_REGIONS, urlPathGuardTreatsShowAsUk, urlPathOppositeMarketIndicator, buildOutletRegionMap } = require('./cross-market-guard');
 const { isStrictlyUkUrl } = require('./market-routing');
+const { lookupOutletForHost } = require('./outlet-canonicalize');
+const { isOfficialBroadwayTheater } = require('./broadway-theaters');
 
-/** UK outlets on a .com host that isStrictlyUkUrl does not know as UK-only. */
-const UK_OUTLET_COM_HOSTS = ['thetimes.com', 'theguardian.com', 'theartsdesk.com', 'whatsonstage.com', 'westendtheatre.com', 'londontheatre1.com'];
+/**
+ * Is this URL a UK outlet's? The outlet registry's region decides (dailymail.com, bbc.com,
+ * britishtheatreguide.info); isStrictlyUkUrl covers unregistered .uk hosts. timeout.com is
+ * shared by three editions, so its path names the edition.
+ */
+function isUkOutletPage(url, host, pathname) {
+  if (isStrictlyUkUrl(url)) return true;
+  if (host === 'timeout.com') return /^\/(?:london|uk)(?:\/|$)/i.test(pathname);
+  const outletId = lookupOutletForHost(host);
+  return !!outletId && UK_MARKET_REGIONS.has(regionMap()[outletId]);
+}
+
+let _regionMap = null;
+function regionMap() {
+  if (!_regionMap) _regionMap = buildOutletRegionMap(require('../../data/outlet-registry.json'));
+  return _regionMap;
+}
 
 /**
  * BRO-9180: is this URL about a US production although the show plays in the UK?
@@ -26,8 +43,8 @@ function isUsProductionUrlForUkShow(show, url) {
   try { parsed = new URL(url); } catch { return false; }
   const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
   if (host === 'broadwayworld.com' || host.endsWith('.broadwayworld.com')) return false;
-  if (isStrictlyUkUrl(url) || UK_OUTLET_COM_HOSTS.some((d) => host === d || host.endsWith(`.${d}`))) return false;
-  if ((inheritingPriorRuns(show.priorRuns) || []).some((r) => isUsVenueString(r && r.venue))) return false;
+  if (isUkOutletPage(url, host, parsed.pathname)) return false;
+  if ((inheritingPriorRuns(show.priorRuns) || []).some((r) => r && r.venue && (isUsVenueString(r.venue) || isOfficialBroadwayTheater(r.venue)))) return false;
   // "/dirty-dancing-broadway.html" ends the slug at the extension, not at a delimiter.
   const urlPath = `${parsed.pathname.toLowerCase().replace(/\.(?:html?|php|aspx?)$/, '').replace(/\/+$/, '')}/`;
   return urlPathOppositeMarketIndicator({ urlPath, oppositeMarket: 'us', showTitle: show.title });

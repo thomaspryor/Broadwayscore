@@ -56,6 +56,30 @@ test('a UK outlet that mentions Broadway, a Broadway show and an inherited US ru
   assert.equal(isUsProductionUrlForUkShow({ ...we, title: 'Chicago' }, 'https://variety.com/2018/legit/reviews/chicago-review-1/'), false);
 });
 
+test('UK outlets on a non-.uk host are never refused on a UK show; Time Out is judged by edition', () => {
+  const we = { title: 'Oh, Mary!', category: 'west-end', venue: 'Trafalgar Theatre' };
+  for (const url of [
+    'https://www.dailymail.com/tvshowbiz/article-1/review-oh-mary-not-glitters-broadway-gold.html',
+    'https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/oh-mary-broadway-hit-review-b1.html',
+    'https://www.britishtheatreguide.info/reviews/oh-mary-broadway-theatre-12345',
+    'https://northwestend.com/oh-mary-on-broadway-tour/',
+    'https://www.bbc.com/news/oh-mary-on-broadway-to-london',
+    'https://broadwaybaby.com/shows/oh-mary-on-broadway-hit/1',
+    'https://www.timeout.com/london/theatre/oh-mary-on-broadway-hit-review',
+  ]) assert.equal(isUsProductionUrlForUkShow(we, url), false, url);
+  assert.equal(isUsProductionUrlForUkShow(we, 'https://www.timeout.com/newyork/theater/oh-mary-on-broadway-review'), true);
+});
+
+test('a British Theatre Guide review from the Broadway Theatre, Catford is kept for the UK tour', () => {
+  const url = 'https://www.britishtheatreguide.info/reviews/dirty-dancing-broadway-theatre-26099';
+  assert.equal(validateSerpCandidate({ show: ukTour, candidate: candidate(url) }).ok, true);
+});
+
+test('a US prior run stored as a bare Broadway house exempts the show', () => {
+  const show = { title: 'X', category: 'west-end', venue: 'Adelphi Theatre', priorRuns: [{ venue: 'Broadhurst Theatre', openingDate: '2025-01-01' }] };
+  assert.equal(isUsProductionUrlForUkShow(show, 'https://variety.com/2025/legit/reviews/x-broadway-review-1/'), false);
+});
+
 test('a UK regional show is a UK target: a Guardian review naming the RSC is kept', () => {
   const show = { id: 'x', title: 'The Constant Wife', category: 'regional', venue: 'Royal Shakespeare Theatre' };
   const url = 'https://www.theguardian.com/stage/2025/jul/02/the-constant-wife-review-swan-theatre-stratford-upon-avon-laura-wade-rsc-rose-leslie';
