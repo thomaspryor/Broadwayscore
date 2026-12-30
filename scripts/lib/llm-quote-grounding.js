@@ -154,6 +154,18 @@ const SHIFTED_TEXT_RE = /\b(?:uif|boe|xjui)\b/i;
 const unshiftLetters = (s) => s.replace(/[a-z]/gi, (c) => (c === 'a' ? 'z' : c === 'A' ? 'Z' : String.fromCharCode(c.charCodeAt(0) - 1)));
 
 /**
+ * Is the stored body unsafe to cut a sentence from: a Theatre Record print
+ * scan never replaced by a page fetch, or a letter-shifted subscriber body?
+ * Judged by where the text came from. A scan that reads across two columns has
+ * ordinary words and punctuation, so no text pattern tells it from clean prose.
+ */
+function isScrambledBody(data) {
+  if (!data || typeof data.fullText !== 'string' || !data.fullText) return false;
+  if (SHIFTED_TEXT_RE.test(data.fullText)) return true;
+  return Boolean(data.source === 'theatre-record' || data.theatreRecordUrl) && !data.fetchMethod && !data.sourceMethod;
+}
+
+/**
  * May this scoring-model phrase be published as the critic's words?
  *
  * @param {string} quote  cleaned keyPhrase / keyQuote
@@ -169,4 +181,4 @@ function isLlmQuoteGrounded(quote, data) {
     || sources.some((t) => wordShareNearby(quote, t) >= MIN_WORD_SHARE);
 }
 
-module.exports = { isLlmQuoteGrounded, wordShareNearby, QUOTE_SOURCE_FIELDS, MIN_WORD_SHARE };
+module.exports = { isLlmQuoteGrounded, isScrambledBody, wordShareNearby, QUOTE_SOURCE_FIELDS, MIN_WORD_SHARE };

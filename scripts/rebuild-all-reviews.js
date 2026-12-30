@@ -59,7 +59,7 @@ function parseReviewFileText(raw) {
   }
 }
 const { decodeHtmlEntities } = require('./lib/text-cleaning');
-const { isLlmQuoteGrounded } = require('./lib/llm-quote-grounding');
+const { isLlmQuoteGrounded, isScrambledBody } = require('./lib/llm-quote-grounding');
 const { createFingerprintMemo } = require('./lib/fingerprint-memo');
 const { resolveRelativeReviewUrl, reverseCrossMarketExclusion } = require('./lib/recovery-exclusions');
 const { buildOutletRegionMap, buildRegisteredOutletIds, evaluateForwardCrossMarketGuard, evaluateReverseLondonCrossMarketGuard, evaluateUrlPathCrossMarketGuard, urlPathOppositeMarketIndicator, urlPathGuardTreatsShowAsUk, evaluateLateDualMarketUkOnBroadway, outletIsUkSideSelfHealRegion, UK_MARKET_REGIONS, outletIsUkMarketRegion, buildCrossMarketCriticIndex, findSiblingInOtherMarket, classifyDualMarketNullUrl, outletRegionExplicitlyNotLondon } = require('./lib/cross-market-guard');
@@ -851,7 +851,7 @@ function selectBestExcerpt(data, showTitle) {
   // article is authoritative (pull-quote-guards.isTrustedContiguitySource) —
   // a quote from past the end of a truncated scrape, or checked against a
   // wrong-show body, is not evidence of splicing.
-  const contiguitySource = isTrustedContiguitySource(data)
+  let contiguitySource = isTrustedContiguitySource(data)
     ? fixMissingPeriods(fixMojibake(decodeHtmlEntities(data.fullText)))
     : null;
   const reviewScore = data.llmScore?.score ?? null;
@@ -1222,10 +1222,14 @@ function selectBestExcerpt(data, showTitle) {
 
   // BRO-10340: the scorer sometimes writes its own sentence instead of copying one. A phrase found in none of the
   // record's own texts is dropped here, whatever state the body is in (Layer 2g only judges a trusted body).
+  // Once a phrase is refused, a print-scan or letter-shifted body may not supply the replacement: no snapping to it and
+  // no body extraction. The review shows an excerpt or no quote. Records with no refusal are untouched.
   let ungroundedLogged = false;
+  let scrambledBodyClosed = false;
   function groundedPhrase(quote, source) {
     const cleaned = cleanExcerpt(quote);
     if (!cleaned || isLlmQuoteGrounded(cleaned, data)) return cleaned;
+    if (isScrambledBody(data)) { scrambledBodyClosed = true; contiguitySource = null; }
     // Reworded from a real sentence of a trusted body: publish that sentence, as Layer 2g does.
     const span = contiguitySource && snapToSourceSpan(cleaned, contiguitySource);
     if (span && !startsWithPageChrome(span)) return span;
@@ -1352,7 +1356,7 @@ function selectBestExcerpt(data, showTitle) {
   //    context/scene-setting, so this is lower priority than aggregator excerpts)
   // A file stored 'truncated' only reaches the body steps when nothing soft-rejected is on hand: its existing quote
   // (a deferred candidate) keeps shipping, as before (BRO-8084). Complete files keep the original priority.
-  const bodyStepsOpen = quoteBody && quoteBody.length > 300 && bodyTextQuotable && !bodyIsSoft404
+  const bodyStepsOpen = !scrambledBodyClosed && quoteBody && quoteBody.length > 300 && bodyTextQuotable && !bodyIsSoft404
     && !(data.textStatus === 'truncated' && deferred.length);
   if (bodyStepsOpen) {
     const extracted = extractExcerptFromFullText(quoteBody, data.showId);

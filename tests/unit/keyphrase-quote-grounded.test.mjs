@@ -49,3 +49,23 @@ test('trusted body: a phrase that dropped the critic\u2019s "not" ships as the r
   assert.equal(selectBestExcerpt({ showId, fullText, textStatus: 'complete', llmScore: phrases(reversed) }, 'Some Show'), real);
   assert.notEqual(selectBestExcerpt({ showId, fullText, textStatus: 'truncated', dtliExcerpt: EXCERPT, llmScore: phrases(reversed) }, 'Some Show'), reversed);
 });
+
+// A two-column scan read straight across, long enough to be a "trusted" body.
+const SCAN = 'The evening is a triumph for its Mr Smith gives a quiet and superb director and thefirst half islimp but turn as the uncle who cannot forget. '.repeat(6);
+const scan = { showId, fullText: SCAN, textStatus: 'complete', source: 'theatre-record', theatreRecordUrl: 'https://example.com/tr' };
+
+test('print scan: a refused phrase gives way to a clean excerpt, else to no quote, never to scan text', () => {
+  assert.equal(selectBestExcerpt({ ...scan, llmScore: phrases(INVENTED) }, 'Some Show'), null);
+  assert.equal(selectBestExcerpt({ ...scan, westEndTheatreExcerpt: EXCERPT, llmScore: phrases(INVENTED) }, 'Some Show'), EXCERPT);
+});
+
+test('print scan: a second, supported phrase ships as written, not snapped to scan text', () => {
+  const supported = 'Mr Smith gives a quiet and superb turn as the uncle who cannot forget.';
+  const llmScore = { score: 81, keyPhrases: [{ quote: INVENTED, sentiment: 'positive' }, { quote: supported, sentiment: 'positive' }] };
+  assert.equal(selectBestExcerpt({ ...scan, llmScore }, 'Some Show'), supported);
+});
+
+test('print scan with no refused phrase, and a fetched page with one, still use the body', () => {
+  assert.ok(selectBestExcerpt({ ...scan, llmScore: { score: 81 } }, 'Some Show'));
+  assert.ok(selectBestExcerpt({ ...scan, fetchMethod: 'playwright', llmScore: phrases(INVENTED) }, 'Some Show'));
+});

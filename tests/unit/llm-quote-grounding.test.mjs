@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { isLlmQuoteGrounded } = require('../../scripts/lib/llm-quote-grounding.js');
+const { isLlmQuoteGrounded, isScrambledBody } = require('../../scripts/lib/llm-quote-grounding.js');
 
 // Made-up prose: no copyrighted review text in this public repo.
 const BODY = 'The revival opens on a bare stage. The company finds a “bruised, stubborn” tenderness in the final act — and it never once begs for tears. Tickets are on sale now.';
@@ -84,4 +84,14 @@ test('telling words match whole words, not pieces of others or of their opposite
   assert.equal(isLlmQuoteGrounded('A cast with fine heart, ease, rage and real play.', { fullText: 'Sweethearts diseased in outrageous surreal displays, finely broadcast.' }), false);
   assert.equal(isLlmQuoteGrounded('An impressive, interesting, convincing evening.', { fullText: 'This was an unimpressive, uninteresting and unconvincing evening.' }), false);
   assert.equal(isLlmQuoteGrounded('Her performance is magnificent, a thunderous evening overall.', { fullText: 'Her perform ance is quite magnificentand a thunderous evening overall.' }), true);
+});
+
+test('isScrambledBody: a print scan or shifted body, not a page fetched since', () => {
+  const tr = { fullText: BODY, source: 'theatre-record', theatreRecordUrl: 'https://example.com/tr' };
+  assert.equal(isScrambledBody(tr), true);
+  assert.equal(isScrambledBody({ ...tr, source: 'show-score-playwright' }), true);
+  assert.equal(isScrambledBody({ ...tr, fetchMethod: 'playwright' }), false);
+  assert.equal(isScrambledBody({ fullText: 'It opens well, cvu uif qmbz jt mpoh.' }), true);
+  assert.equal(isScrambledBody({ fullText: BODY }), false);
+  assert.equal(isScrambledBody({ ...tr, fullText: '' }), false);
 });
