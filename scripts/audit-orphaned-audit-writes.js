@@ -227,6 +227,8 @@ const EXEMPT = {
     "read-only: GAP_AUDIT_PATH and FEED_RECONCILE_PATH are inputs; the only output is coverage-digest-snapshot.json",
   "scripts/produce-coverage-digest-snapshot.js|data/audit/show-review-gap.json":
     "read-only: GAP_AUDIT_PATH and FEED_RECONCILE_PATH are inputs; the only output is coverage-digest-snapshot.json",
+  "scripts/detect-show-changes.js|data/audit/follow-send-checkpoint.json":
+    "read-only: CHECKPOINT_PATH is an input to sendGate; the only output is show-changes-digest.json",
   "scripts/promote-owe-venue-candidates.js|data/audit/reverse-discovery-candidates.json":
     "read-only: stageGuardianRows reads reverseDiscoveryPath and writes candidates to the separate owe-venue-candidates staging file",
   "scripts/record-arm-yield.js|data/audit/arm-yield-ledger.jsonl":

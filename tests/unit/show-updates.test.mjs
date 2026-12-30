@@ -2,7 +2,10 @@
 // guards that keep it honest (count drift, audience grade flicker, big swings).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -17,32 +20,134 @@ const base = {
   audienceGrade: 'B+', audienceScore: 80, audienceReviews: 100, awards: {}, closingDate: null,
 };
 const types = (r) => r.changes.map(c => c.type);
-const rows = (keys) => keys.map(k => ({ outlet: `Outlet ${k}`, publishDate: '2026-12-15' }));
+const found = (...names) => () => { const l = names.map(k => ({ outlet: `Outlet ${k}`, publishDate: '2026-12-15' })); return { fresh: l, recent: l }; };
+const none = found();
 
 test('nothing changed: no news', () => {
-  assert.deepEqual(types(U.diffShowUpdates(base, { ...base }, { now: NOW, newReviews: rows })), []);
+  assert.deepEqual(types(U.diffShowUpdates(base, { ...base }, { now: NOW, newReviews: none })), []);
 });
 
 test('one new review is news and names the outlet', () => {
-  const r = U.diffShowUpdates(base, { ...base, reviewCount: 3, reviewKeys: ['a', 'b', 'c'] }, { now: NOW, newReviews: rows });
+  const r = U.diffShowUpdates(base, { ...base, reviewCount: 3, reviewKeys: ['a', 'b', 'c'] }, { now: NOW, newReviews: found('c') });
   assert.deepEqual(types(r), ['new-reviews']);
   assert.equal(r.changes[0].message, '1 new critic review: Outlet c');
 });
 
 test('review count drifting up with no new review key is not news', () => {
-  const r = U.diffShowUpdates(base, { ...base, reviewCount: 3 }, { now: NOW, newReviews: rows });
+  const r = U.diffShowUpdates(base, { ...base, reviewCount: 3 }, { now: NOW, newReviews: none });
   assert.deepEqual(types(r), []);
 });
 
-test('an old review re-added (finder filters it out) is not news', () => {
-  const r = U.diffShowUpdates(base, { ...base, reviewKeys: ['a', 'b', 'old'] }, { now: NOW, newReviews: () => [] });
-  assert.deepEqual(types(r), []);
+// BRO-10354. The Dec 30 2026 email called 160 reviews new; 57 were already on
+// the page and had only had a critic name filled in, 12 had no date (one was from 2012).
+const PREV_AT = '2026-12-24T19:53:34Z';
+const SENT = new Date('2026-12-30T15:23:49Z');
+const review = (o) => ({ showId: 's', outletId: 'frontmezzjunkies', outlet: 'Front Mezz Junkies', criticName: null, url: 'https://frontmezzjunkies.com/downstate/', publishDate: '2026-12-22', ...o });
+const fresh = (before, after) => U.newlyPublishedReviews(after, U.reviewIdentity(before), { prevAt: PREV_AT, now: SENT });
+
+test('a review already on the page is not new when its critic name is filled in', () => {
+  const r = fresh([review()], [review({ criticName: 'Steven Ross', url: 'http://www.frontmezzjunkies.com/downstate?utm_source=x' })]);
+  assert.deepEqual(r, { fresh: [], recent: [] });
 });
 
-test('first run with no stored review keys reports no reviews', () => {
-  const { reviewKeys, ...noKeys } = base;
-  const r = U.diffShowUpdates(noKeys, { ...base, reviewKeys: ['a', 'b', 'c'] }, { now: NOW, newReviews: rows });
-  assert.deepEqual(types(r), []);
+test('a review already on the page is not new when its link is corrected', () => {
+  const r = fresh([review({ criticName: 'Steven Ross' })], [review({ criticName: 'Steven Ross', url: 'https://frontmezzjunkies.com/other/' })]);
+  assert.deepEqual(r, { fresh: [], recent: [] });
+});
+
+test('new means published since the last email, or up to a week before it', () => {
+  const on = (publishDate) => fresh([], [review({ publishDate })]);
+  assert.equal(on('2026-12-28').fresh.length, 1);
+  assert.equal(on('2026-12-17').fresh.length, 1, 'reached us a few days late');
+  assert.equal(on('2026-12-16').fresh.length, 0);
+  assert.equal(on('2026-12-16').recent.length, 1, 'still explains a score move');
+  assert.equal(on('2026-11-01').recent.length, 0);
+  assert.equal(on(null).recent.length, 0, 'no date: cannot be called new');
+});
+
+test('a last state with no review links stored reports no reviews', () => {
+  const { reviewKeys } = U.reviewIdentity([]);
+  assert.deepEqual(U.newlyPublishedReviews([review()], { reviewKeys }, { prevAt: PREV_AT, now: SENT }), { fresh: [], recent: [] });
+  assert.deepEqual(U.newlyPublishedReviews([review()], { reviewUrls: [] }, { prevAt: PREV_AT, now: SENT }), { fresh: [], recent: [] });
+});
+
+test('links that differ only in a real query value are different reviews', () => {
+  const l = id => U.reviewUrlKey({ url: `https://www.lightingandsoundamerica.com/news/story.asp?ID=${id}` });
+  assert.notEqual(l('-52HWO2'), l('-6YK0P3'));
+  assert.equal(U.reviewUrlKey({ url: null }), null);
+});
+
+test('detect-show-changes: stored state carries links, and a filled-in critic name is no news', () => {
+  const { buildCurrentState, detectChanges } = require(path.join(REPO, 'scripts/detect-show-changes.js'));
+  const shows = { shows: [{ id: 's', status: 'open' }] };
+  const state = reviews => buildCurrentState(shows, { reviews }, null, null, null, null);
+  const before = [review()];
+  const run = (after) => detectChanges(state(after), state(before), { reviews: { reviews: after }, now: SENT, prevAt: PREV_AT }).s || [];
+  assert.deepEqual(run([review({ criticName: 'Steven Ross' })]), []);
+  const extra = review({ outletId: 'blogcritics', outlet: 'Blogcritics', url: 'https://blogcritics.org/x' });
+  assert.deepEqual(run([review({ criticName: 'Steven Ross' }), extra]).map(c => c.message), ['1 new critic review: Blogcritics']);
+});
+
+test('of two unseen reviews by one critic the newer counts, and a future date does not', () => {
+  const r = fresh([], [review({ publishDate: '2026-11-25', url: 'https://a.com/1' }), review({ publishDate: '2026-12-29', url: 'https://a.com/2' })]);
+  assert.deepEqual(r.fresh.map(x => x.publishDate), ['2026-12-29']);
+  assert.equal(fresh([], [review({ publishDate: '2027-03-01' })]).recent.length, 0);
+});
+
+const SENT_AT = '2026-12-30T15:24:28Z';
+const THURSDAY = new Date('2026-12-31T14:00:00Z');
+test('one email a week: the day after a send, a run waits; next Thursday it runs', () => {
+  assert.equal(U.sendGate({ lastSentAt: SENT_AT }, null, THURSDAY), 'wait');
+  assert.equal(U.sendGate({ lastSentAt: SENT_AT }, null, new Date('2027-01-07T14:00:00Z')), 'run');
+  assert.equal(U.sendGate({ lastSentAt: '2026-12-24T19:54:05Z' }, null, THURSDAY), 'run', 'a late send does not eat the next Thursday');
+  assert.equal(U.sendGate({}, null, THURSDAY), 'run');
+});
+
+test('a send that stopped part-way is finished, not started over', () => {
+  const checkpoint = { sent: ['x'], timestamp: SENT_AT };
+  assert.equal(U.sendGate({ lastSentAt: SENT_AT }, checkpoint, THURSDAY), 'retry');
+  assert.equal(U.sendGate({}, checkpoint, THURSDAY), 'retry', 'the run died before saving the digest');
+  assert.equal(U.sendGate({}, checkpoint, new Date('2027-01-07T14:00:00Z')), 'run');
+});
+
+test('any email that went out starts the week, and undelivered news stays', () => {
+  const digest = { changes: { a: [1], b: [1], c: [1] } };
+  const r = U.recordSend(digest, { readersPerShow: { a: 1, b: 2 }, sentPerShow: { a: 1, b: 1 }, alreadyHad: ['c'], sentCount: 1, now: new Date(SENT_AT) });
+  assert.deepEqual([r.delivered, r.allDelivered, Object.keys(digest.changes)], [['a', 'c'], false, ['b']]);
+  assert.equal(Date.parse(digest.lastSentAt), Date.parse(SENT_AT));
+  const quiet = { changes: {} };
+  U.recordSend(quiet, { readersPerShow: {}, sentPerShow: {}, sentCount: 0 });
+  assert.equal(quiet.lastSentAt, undefined);
+});
+
+test('both scripts do nothing the day after a send', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'show-updates-'));
+  const file = path.join(dir, 'show-changes-digest.json');
+  const digest = JSON.stringify({ generatedAt: new Date().toISOString(), lastSentAt: new Date(Date.now() - 86400000).toISOString(), currentState: {}, changes: { s: [{ type: 'new-reviews', message: 'x' }] } });
+  fs.writeFileSync(file, digest);
+  const run = (script) => {
+    // No Supabase keys: past the guard, the sender would stop with an error, never send.
+    const env = { PATH: process.env.PATH, HOME: process.env.HOME, SHOW_UPDATES_AUDIT_DIR: dir, RESEND_API_KEY: 'unused', GITHUB_ACTIONS: 'true' };
+    const r = spawnSync(process.execPath, [path.join(REPO, 'scripts', script)], { env, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /one a week/);
+    assert.equal(fs.readFileSync(file, 'utf8'), digest);
+  };
+  run('detect-show-changes.js');
+  run('send-follow-notifications.js');
+});
+
+test('a merged score line keeps the review behind it', () => {
+  const line = (from, to, recentReview) => ({ type: 'score-change', from, to, recentReview, message: 'x' });
+  assert.equal(U.mergeSameType(line(70, 72, true), line(72, 74, false)).recentReview, true);
+  assert.equal(U.mergeSameType(line(70, 72, false), line(72, 74, false)).recentReview, false);
+});
+
+test('a score move with only an older, late-found review behind it still goes out', () => {
+  const r = U.diffShowUpdates(base, { ...base, criticRounded: 73 }, { now: NOW, newReviews: () => ({ fresh: [], recent: [review()] }) });
+  assert.deepEqual(U.readerNews(r.changes).map(c => c.type), ['score-change']);
+  const cleanup = U.diffShowUpdates(base, { ...base, criticRounded: 73 }, { now: NOW, newReviews: none });
+  assert.deepEqual(U.readerNews(cleanup.changes), []);
 });
 
 test('critic score: whole number change only', () => {

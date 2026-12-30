@@ -6,7 +6,7 @@
  * and calls these; send-follow-notifications.js groups the result per reader.
  *
  * Triggers are Tom's list (Dec 14 2026):
- *   - any new critic review (names the outlets)
+ *   - any newly published critic review (names the outlets)
  *   - the critic score's whole number changes (the number the site shows)
  *   - the audience letter grade changes (or a show gets its first grade)
  *   - previews start, opening night
@@ -25,6 +25,16 @@ const FINAL_WEEKS_DAYS = 14;
 // A show closing in the next couple of days is too late to act on from a weekly email.
 const FINAL_WEEKS_MIN_DAYS = 3;
 const MAX_OUTLETS_NAMED = 3;
+
+// A review is new when it was published since the last email, give or take the
+// week it can take to reach us. Same idea as the app's critic alerts
+// (follow-critics.js): the publish date decides, never the day we found it.
+const REVIEW_CATCH_UP_DAYS = 7;
+const DEFAULT_REVIEW_AGE_DAYS = 14; // no record of when the last email's data was read
+// A critic score move is news only with a review this recent behind it (Tom, Dec 14).
+const SCORE_NEWS_REVIEW_DAYS = 45;
+// One email a week. Shorter than a week so a late send never eats the next Thursday.
+const MIN_DAYS_BETWEEN_SENDS = 4;
 
 // awards.json key -> how a reader says it. Tony and Pulitzer first.
 const AWARD_BODIES = [
@@ -59,6 +69,91 @@ function audienceLetter(score) {
 function reviewKey(r) {
   const raw = `${r.outletId || r.outlet || ''}|${(r.criticName || '').toLowerCase().trim()}`;
   return crypto.createHash('sha1').update(raw).digest('hex').slice(0, 8);
+}
+
+const TRACKING_PARAM_RE = /^(utm_\w+|srsltid|fbclid|gclid|mc_\w+|src|ref|r|showWelcomeOnShare)$/i;
+
+/** Short stable key for a review's link, or null. Survives a corrected critic name. */
+function reviewUrlKey(r) {
+  if (!r.url) return null;
+  let u;
+  try { u = new URL(r.url); } catch { return null; }
+  const query = [...u.searchParams].filter(([k]) => !TRACKING_PARAM_RE.test(k)).map(([k, v]) => `${k}=${v}`).join('&');
+  const raw = `${u.hostname.replace(/^www\./, '')}${u.pathname.replace(/\/+$/, '')}${query ? `?${query}` : ''}`.toLowerCase();
+  return crypto.createHash('sha1').update(raw).digest('hex').slice(0, 8);
+}
+
+/** Sorted, de-duplicated reviewKeys + reviewUrls of one show's reviews, to store in its state. */
+function reviewIdentity(reviews) {
+  const uniq = list => [...new Set(list.filter(Boolean))].sort();
+  return { reviewKeys: uniq(reviews.map(reviewKey)), reviewUrls: uniq(reviews.map(reviewUrlKey)) };
+}
+
+/**
+ * Which of a show's reviews are news.
+ *   fresh:  not on the page last time, and published since the last email
+ *           (plus REVIEW_CATCH_UP_DAYS). These are named in the email.
+ *   recent: not on the page last time, published within SCORE_NEWS_REVIEW_DAYS.
+ *           Enough to explain a critic score move, too old to call new.
+ * "On the page last time" means its outlet + critic OR its link was there. The
+ * critic name alone is not enough: on Dec 30 2026, 57 of the 160 reviews the
+ * email called new were already on the page and had only had a missing critic
+ * name filled in (BRO-10354). A review with no date cannot be called new
+ * either: that email also announced a 2012 Matilda review. A last state with
+ * no links stored cannot tell a renamed review from a new one, so it reports none.
+ */
+function newlyPublishedReviews(reviews, prev, { prevAt = null, now = new Date() } = {}) {
+  if (!prev || !prev.reviewKeys || !prev.reviewUrls) return { fresh: [], recent: [] };
+  const keys = new Set(prev.reviewKeys);
+  const urls = new Set(prev.reviewUrls);
+  const day = ms => new Date(ms).toISOString().slice(0, 10);
+  const last = prevAt ? Date.parse(prevAt) : NaN;
+  const freshFrom = day(Number.isFinite(last) ? last - REVIEW_CATCH_UP_DAYS * 86400000 : now.getTime() - DEFAULT_REVIEW_AGE_DAYS * 86400000);
+  const recentFrom = day(now.getTime() - SCORE_NEWS_REVIEW_DAYS * 86400000);
+  const latest = day(now.getTime() + 86400000); // a day of slack for London and Sydney
+  const taken = new Set();
+  const newestFirst = [...(reviews || [])].sort((a, b) => String(b.publishDate || '').localeCompare(String(a.publishDate || '')));
+  const recent = newestFirst.filter(r => {
+    if (!r.publishDate || r.publishDate < recentFrom || r.publishDate > latest) return false;
+    const key = reviewKey(r);
+    if (keys.has(key) || urls.has(reviewUrlKey(r)) || taken.has(key)) return false;
+    taken.add(key);
+    return true;
+  });
+  return { fresh: recent.filter(r => r.publishDate >= freshFrom), recent };
+}
+
+/**
+ * What a run may do, given the last send. One email a week: the Dec 30 2026
+ * email went out on a Wednesday because the job that replaces dropped
+ * schedules was given an out-of-date run list, and Thursday's would have
+ * followed a day later (BRO-10354).
+ *   'run'    detect this week's news and send it
+ *   'retry'  the last send stopped part-way: finish it from its checkpoint,
+ *            without detecting again (that would reword items already sent)
+ *   'wait'   the last send finished too recently: do nothing
+ */
+function sendGate(digest, checkpoint, now = new Date()) {
+  const unfinished = !!(checkpoint && (checkpoint.sent || []).length);
+  // The checkpoint's time covers a run that died before it could save the digest.
+  const times = [digest && digest.lastSentAt, unfinished && checkpoint.timestamp].map(t => Date.parse(t || '')).filter(Number.isFinite);
+  if (!times.length || now.getTime() - Math.max(...times) >= MIN_DAYS_BETWEEN_SENDS * 86400000) return 'run';
+  return unfinished ? 'retry' : 'wait';
+}
+
+/**
+ * Record a send in the digest (mutates): news leaves only for shows whose every
+ * reader got it, and any email that went out starts the week, even if another
+ * failed. Returns { delivered: [showId], allDelivered }.
+ */
+function recordSend(digest, { readersPerShow, sentPerShow, alreadyHad = [], sentCount, now = new Date() }) {
+  const got = id => (sentPerShow[id] || 0) >= readersPerShow[id];
+  const delivered = Object.keys(readersPerShow).filter(got);
+  // Shows every reader already got on an earlier, partial run.
+  for (const id of new Set(alreadyHad)) if (!readersPerShow[id]) delivered.push(id);
+  for (const id of delivered) delete digest.changes[id];
+  if (sentCount) digest.lastSentAt = now.toISOString();
+  return { delivered, allDelivered: Object.keys(readersPerShow).every(got) };
 }
 
 /** Year an award season ends: "2025-26" -> 2026, a Pulitzer's 2026 -> 2026. */
@@ -174,9 +269,9 @@ function acceptAudienceGrade(prev, cur) {
 
 /**
  * New news for one show, comparing this run's state with the last one.
- * prev/cur fields: status, reviewCount, reviewKeys, criticRounded,
+ * prev/cur fields: status, reviewCount, reviewKeys, reviewUrls, criticRounded,
  * audienceGrade, audienceTrusted, closingDate, finalWeeksFor, awards.
- * ctx.newReviews(keys) -> the review rows behind new keys that count as news.
+ * ctx.newReviews() -> { fresh, recent } (newlyPublishedReviews), most important outlets first.
  * Returns { changes: [...], finalWeeksFor } (finalWeeksFor to store in state).
  */
 function diffShowUpdates(prev, cur, ctx = {}) {
@@ -188,26 +283,17 @@ function diffShowUpdates(prev, cur, ctx = {}) {
     changes.push({ type: 'previews-start', message: 'Previews have started' });
   }
 
-  // Any new review: a review we had not seen last run, published recently.
-  // Keys, not counts: counts drift by one when a review is dropped and
-  // re-added (Oh, Mary!, Hadestown and Aladdin all showed "+1" on Dec 14 with
-  // no new review). An old review coming back is not news either, so
-  // ctx.newReviews() keeps only ones dated within the last 45 days (or undated).
-  // A baseline with no reviewKeys (first run) reports none.
-  if (prev.reviewKeys && !ctx.openingNight) {
-    const prevKeys = new Set(prev.reviewKeys);
-    const fresh = (cur.reviewKeys || []).filter(k => !prevKeys.has(k));
-    const rows = fresh.length && ctx.newReviews ? ctx.newReviews(fresh) : [];
-    if (rows.length) {
-      const outlets = [...new Set(rows.map(r => r.outlet).filter(Boolean))];
-      changes.push({ type: 'new-reviews', count: rows.length, outlets, message: newReviewsMessage(rows.length, outlets) });
-    }
+  // Any newly published review. See newlyPublishedReviews for what counts.
+  const found = !ctx.openingNight && ctx.newReviews ? ctx.newReviews() : { fresh: [], recent: [] };
+  if (found.fresh.length) {
+    const outlets = [...new Set(found.fresh.map(r => r.outlet).filter(Boolean))];
+    changes.push({ type: 'new-reviews', count: found.fresh.length, outlets, message: newReviewsMessage(found.fresh.length, outlets) });
   }
 
   // Critic score: the whole number the site shows.
   if (cur.criticRounded != null && prev.criticRounded != null && cur.criticRounded !== prev.criticRounded && !ctx.openingNight) {
     changes.push({
-      type: 'score-change', from: prev.criticRounded, to: cur.criticRounded,
+      type: 'score-change', from: prev.criticRounded, to: cur.criticRounded, recentReview: found.recent.length > 0,
       message: `Critic score ${cur.criticRounded > prev.criticRounded ? 'up' : 'down'} from ${prev.criticRounded} to ${cur.criticRounded}`,
     });
   }
@@ -264,7 +350,8 @@ function mergeSameType(pending, fresh) {
     // A pending line from before BRO-9318 has no whole-number `from`.
     if (typeof pending.from !== 'number') return fresh;
     if (pending.from === fresh.to) return null;
-    return { ...fresh, from: pending.from, message: `Critic score ${fresh.to > pending.from ? 'up' : 'down'} from ${pending.from} to ${fresh.to}`, detectedAt: pending.detectedAt || fresh.detectedAt };
+    const recentReview = !!(pending.recentReview || fresh.recentReview);
+    return { ...fresh, recentReview, from: pending.from, message: `Critic score ${fresh.to > pending.from ? 'up' : 'down'} from ${pending.from} to ${fresh.to}`, detectedAt: pending.detectedAt || fresh.detectedAt };
   }
   if (fresh.type === 'audience-grade') {
     if (pending.from && pending.from === fresh.to) return null;
@@ -289,7 +376,7 @@ function isReaderNews(c) {
 
 /**
  * The lines a reader sees for one show. A critic score move is news only
- * when a fresh review (published in the last 45 days) came with it. Without
+ * when a review published in the last 45 days came with it. Without
  * one, the move comes from housekeeping: a review removed, rescored,
  * relabeled, or an old one found late (Tom, Dec 14: Maybe Happy Ending went
  * 85 to 86 two years after opening from a 2026 revisit and a relabeled 2024
@@ -298,7 +385,7 @@ function isReaderNews(c) {
 function readerNews(changes) {
   const news = (changes || []).filter(isReaderNews);
   if (news.some(c => c.type === 'new-reviews')) return news;
-  return news.filter(c => c.type !== 'score-change');
+  return news.filter(c => c.type !== 'score-change' || c.recentReview);
 }
 
 /**
@@ -330,6 +417,11 @@ module.exports = {
   AWARD_BODIES,
   audienceLetter,
   reviewKey,
+  reviewUrlKey,
+  reviewIdentity,
+  newlyPublishedReviews,
+  sendGate,
+  recordSend,
   awardCounts,
   diffShowUpdates,
   acceptAudienceGrade,

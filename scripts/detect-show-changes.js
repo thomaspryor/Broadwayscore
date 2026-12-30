@@ -19,19 +19,22 @@ require('./lib/cli-help').exitOnHelp(module);
 const { isStaleBaseline, stampDetectedAt } = require('./lib/follow-digest-prune');
 const { closingAlertChange, holdDeferredClosingDates, prunePendingClosingChanges, isClosingType } = require('./lib/show-change-diff');
 const { getShowConsensusText } = require('./lib/critic-consensus-lookup');
-const { reviewKey, audienceLetter, awardCounts, diffShowUpdates, mergeSameType } = require('./lib/show-updates');
+const { reviewIdentity, newlyPublishedReviews, sendGate, audienceLetter, awardCounts, diffShowUpdates, mergeSameType } = require('./lib/show-updates');
 const { countVisibleAudienceReviews } = require('./lib/audience-review-count');
 const { implausibleAudienceEntry } = require('./newsletter/audience-mover-guard.mjs');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const DIGEST_PATH = path.join(__dirname, '..', 'data', 'audit', 'show-changes-digest.json');
+// SHOW_UPDATES_AUDIT_DIR: tests point this at a scratch folder.
+const AUDIT_DIR = process.env.SHOW_UPDATES_AUDIT_DIR || path.join(__dirname, '..', 'data', 'audit');
+const DIGEST_PATH = path.join(AUDIT_DIR, 'show-changes-digest.json');
+const CHECKPOINT_PATH = path.join(AUDIT_DIR, 'follow-send-checkpoint.json');
 // SHOW_UPDATES_SLIM_DIR: backtests point this at an older copy of the slim files.
 const SLIM_DIR = process.env.SHOW_UPDATES_SLIM_DIR || path.join(__dirname, '..', 'public', 'data', 'shows');
 
 // What counts as news is Tom's trigger list (BRO-9318, Dec 14 2026), in
-// scripts/lib/show-updates.js: any new review, the critic score's whole
+// scripts/lib/show-updates.js: any newly published review, the critic score's whole
 // number, the audience letter grade, previews, opening, final two weeks,
 // awards, lottery/rush, closing news. The old 3-review / 3-6 point / 5 point
 // thresholds sent 2 emails in 30 days and are gone.
@@ -93,9 +96,8 @@ function buildCurrentState(shows, reviews, lotteryRush, commercial, audienceBuzz
     for (const review of reviewsArr) {
       const sid = review.showId;
       if (!sid) continue;
-      if (!reviewsByShow[sid]) reviewsByShow[sid] = { count: 0, keys: [] };
-      reviewsByShow[sid].count++;
-      reviewsByShow[sid].keys.push(reviewKey(review));
+      if (!reviewsByShow[sid]) reviewsByShow[sid] = [];
+      reviewsByShow[sid].push(review);
     }
   }
 
@@ -132,7 +134,7 @@ function buildCurrentState(shows, reviews, lotteryRush, commercial, audienceBuzz
     // Only track open and previews shows (closed shows don't change)
     if (show.status === 'closed') continue;
 
-    const reviewData = reviewsByShow[id] || { count: 0, keys: [] };
+    const reviewData = reviewsByShow[id] || [];
     const score = getCriticScore(id);
     // Audience grade exactly as the site shows it: none below the shared
     // review minimum (src/config/audience-grade.json).
@@ -142,8 +144,8 @@ function buildCurrentState(shows, reviews, lotteryRush, commercial, audienceBuzz
 
     state[id] = {
       status: show.status || 'unknown',
-      reviewCount: reviewData.count,
-      reviewKeys: [...new Set(reviewData.keys)].sort(),
+      reviewCount: reviewData.length,
+      ...reviewIdentity(reviewData),
       score,
       criticRounded: score != null ? Math.round(score) : null,
       audienceGrade: graded ? audienceLetter(buzz.combinedScore) : null,
@@ -162,23 +164,13 @@ function buildCurrentState(shows, reviews, lotteryRush, commercial, audienceBuzz
   return state;
 }
 
-// Reviews behind keys we have not seen before: only recent ones (an old
-// review re-added is not news), most important outlets first, then newest.
-const NEW_REVIEW_MAX_AGE_DAYS = 45;
-function makeNewReviewFinder(showId, allReviews, now) {
-  let byKey = null;
-  return (keys) => {
-    if (!byKey) {
-      byKey = new Map();
-      for (const r of allReviews) if (r.showId === showId) byKey.set(reviewKey(r), r);
-    }
-    const { getOutletTier } = require('./lib/review-normalization');
-    const cutoff = new Date(now.getTime() - NEW_REVIEW_MAX_AGE_DAYS * 86400000).toISOString().slice(0, 10);
-    const rows = keys.map(k => byKey.get(k)).filter(r => r && (!r.publishDate || r.publishDate >= cutoff));
-    rows.sort((a, b) => (getOutletTier(a.outletId) - getOutletTier(b.outletId))
-      || String(b.publishDate || '').localeCompare(String(a.publishDate || '')));
-    return rows;
-  };
+// A show's newly published reviews, most important outlets first, then newest.
+function findNewReviews(showReviews, prev, prevAt, now) {
+  const { getOutletTier } = require('./lib/review-normalization');
+  const found = newlyPublishedReviews(showReviews, prev, { prevAt, now });
+  found.fresh.sort((a, b) => (getOutletTier(a.outletId) - getOutletTier(b.outletId))
+    || String(b.publishDate || '').localeCompare(String(a.publishDate || '')));
+  return found;
 }
 
 function openingMessage(current, show) {
@@ -202,6 +194,11 @@ function detectChanges(currentState, previousState, extras) {
     const reviewsArr = Array.isArray(reviewsList) ? reviewsList : Object.values(reviewsList);
     allReviews.push(...reviewsArr);
   }
+  const reviewsByShow = new Map();
+  for (const r of allReviews) {
+    if (!reviewsByShow.has(r.showId)) reviewsByShow.set(r.showId, []);
+    reviewsByShow.get(r.showId).push(r);
+  }
 
   for (const [showId, current] of Object.entries(currentState)) {
     const prev = previousState[showId];
@@ -212,7 +209,7 @@ function detectChanges(currentState, previousState, extras) {
 
     if (current.status !== prev.status && prev.status === 'previews' && current.status === 'open') {
       openingNight = true;
-      const showReviews = allReviews.filter(r => r.showId === showId && r.assignedScore != null);
+      const showReviews = (reviewsByShow.get(showId) || []).filter(r => r.assignedScore != null);
       const show = showsMap[showId];
       showChanges.push({
         type: 'opening-night',
@@ -243,7 +240,7 @@ function detectChanges(currentState, previousState, extras) {
     const upd = diffShowUpdates(prev, current, {
       now,
       openingNight,
-      newReviews: makeNewReviewFinder(showId, allReviews, now),
+      newReviews: () => findNewReviews(reviewsByShow.get(showId) || [], prev, extras?.prevAt, now),
     });
     // A closing line for the same date already says it; skip "final two weeks".
     const closingLine = showChanges.some(c => isClosingType(c.type) && c.closingDate === current.closingDate);
@@ -279,6 +276,15 @@ function detectChanges(currentState, previousState, extras) {
 function main() {
   console.log('Detecting show changes...\n');
 
+  // Too soon after the last email: leave the digest alone, so next week's run
+  // still compares against the state readers were last told about.
+  const readOrNull = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
+  const lastSentAt = readOrNull(DIGEST_PATH)?.lastSentAt || null;
+  if (sendGate({ lastSentAt }, readOrNull(CHECKPOINT_PATH)) !== 'run') {
+    console.log('The last email went out less than four days ago; one a week, so this week\'s news is not collected yet.');
+    return;
+  }
+
   const dataDir = path.join(__dirname, '..', 'data');
 
   // Load current data
@@ -311,9 +317,11 @@ function main() {
   let previousState = {};
   let prevPendingChanges = {};
   let staleBaseline = false;
+  let prevAt = null;
   try {
     const prevDigest = JSON.parse(fs.readFileSync(DIGEST_PATH, 'utf8'));
     previousState = prevDigest.currentState || {};
+    prevAt = prevDigest.generatedAt || null;
     // A baseline weeks old would re-detect everything since then and email it
     // as news (BRO-4897: the digest sat at 2026-02-09 for eight months).
     staleBaseline = isStaleBaseline(prevDigest.generatedAt);
@@ -331,7 +339,7 @@ function main() {
   // Detect new changes (none on a stale baseline: record today's state only)
   const newChanges = staleBaseline
     ? {}
-    : stampDetectedAt(detectChanges(currentState, previousState, { reviews, consensus, showsMap }));
+    : stampDetectedAt(detectChanges(currentState, previousState, { reviews, consensus, showsMap, prevAt }));
   if (staleBaseline) {
     console.log('Previous digest is a stale baseline — re-baselining, dropping pending changes, nothing will be sent');
     prevPendingChanges = {};
@@ -393,6 +401,7 @@ function main() {
   // Write digest
   const digest = {
     generatedAt: new Date().toISOString(),
+    lastSentAt,
     // A far-off new closing date stays out of the baseline until it is within
     // 60 days, so it is reported then rather than never.
     currentState: staleBaseline ? currentState : holdDeferredClosingDates(currentState, previousState),

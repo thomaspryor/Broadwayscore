@@ -34,7 +34,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { enforceLocalSendGuard } = require('./lib/local-send-guard');
 const { unfollowedShowIds, dropAgedChanges } = require('./lib/follow-digest-prune');
 const { postJSON, sleep, buildUnfollowUrl, buildFromAddress, buildReplyToAddress } = require('./lib/email-templates');
-const { readerNews, groupShowsByReader } = require('./lib/show-updates');
+const { readerNews, groupShowsByReader, sendGate, recordSend } = require('./lib/show-updates');
 const { buildShowUpdatesEmail } = require('./lib/show-updates-email');
 
 // On: Tom approved the design (BRO-9318, Dec 14 2026). Set false to stop
@@ -49,10 +49,12 @@ Usage:
 `;
 
 const ROOT = path.join(__dirname, '..');
-const DIGEST_PATH = path.join(ROOT, 'data', 'audit', 'show-changes-digest.json');
+// SHOW_UPDATES_AUDIT_DIR: tests point this at a scratch folder.
+const AUDIT_DIR = process.env.SHOW_UPDATES_AUDIT_DIR || path.join(ROOT, 'data', 'audit');
+const DIGEST_PATH = path.join(AUDIT_DIR, 'show-changes-digest.json');
 const FOLLOWERS_PATH = path.join(ROOT, 'data', 'followers.json');
 const SHOWS_PATH = path.join(ROOT, 'data', 'shows.json');
-const CHECKPOINT_PATH = path.join(ROOT, 'data', 'audit', 'follow-send-checkpoint.json');
+const CHECKPOINT_PATH = path.join(AUDIT_DIR, 'follow-send-checkpoint.json');
 
 const MAX_SENDS_PER_RUN = 500;
 
@@ -174,6 +176,7 @@ async function main() {
 
   const digest = loadJSON(DIGEST_PATH);
   if (!digest || !digest.changes || !Object.keys(digest.changes).length) { console.log('No news in the digest. Nothing to send.'); return; }
+  if (!LOOK_ONLY && sendGate(digest, loadJSON(CHECKPOINT_PATH)) === 'wait') { console.log(`The last email went out ${digest.lastSentAt}; one a week, so nothing is sent.`); return; }
 
   const followers = (loadJSON(FOLLOWERS_PATH) || {}).followers || {};
   let watchlist = [];
@@ -317,18 +320,13 @@ async function main() {
     return;
   }
 
-  fs.writeFileSync(CHECKPOINT_PATH, JSON.stringify({ sent: [...sent], timestamp: new Date().toISOString() }, null, 2));
+  fs.writeFileSync(CHECKPOINT_PATH, JSON.stringify({ sent: [...sent], timestamp: sentCount ? new Date().toISOString() : (checkpoint?.timestamp || null) }, null, 2));
   console.log(`\nDone: ${sentCount} sent, ${errors} errors`);
 
-  // News leaves the digest only for shows whose every reader got it.
-  const delivered = Object.keys(readersPerShow).filter(id => (sentPerShow[id] || 0) >= readersPerShow[id]);
-  // Shows every reader already got on an earlier, partial run.
-  for (const id of new Set(alreadyHad)) if (!readersPerShow[id]) delivered.push(id);
-  for (const id of delivered) delete digest.changes[id];
+  const { delivered, allDelivered } = recordSend(digest, { readersPerShow, sentPerShow, alreadyHad, sentCount });
   fs.writeFileSync(DIGEST_PATH, JSON.stringify(digest, null, 2));
   console.log(`Removed ${delivered.length} delivered shows from the digest; ${Object.keys(digest.changes).length} still pending`);
 
-  const allDelivered = Object.keys(readersPerShow).every(id => (sentPerShow[id] || 0) >= readersPerShow[id]);
   if (errors === 0 && allDelivered) {
     try { fs.unlinkSync(CHECKPOINT_PATH); } catch { /* ok */ }
   }
