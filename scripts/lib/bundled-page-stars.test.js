@@ -29,3 +29,13 @@ test('a show named only in its own body never takes the next heading\'s stars', 
 test('a single-rating Mail page still reads its star', () => {
   assert.strictEqual(extractScore('', `Bagdad Cafe ★★★☆☆\n\n${'Fine. '.repeat(50)}`, 'mail-on-sunday', 'Bagdad Cafe').originalScore, '3/5 stars');
 });
+
+test('the show named inside another headline or credit line never takes those stars', () => {
+  const kidnap = `Oliver! (Festival Theatre) Verdict: Dickens ★★★★★\n\nBoyband kidnap musical pops with energy\n\nFangirls (Lyric Hammersmith) Verdict: Poppy fun ★★★☆☆\n\n${'Words. '.repeat(40)}`;
+  assert.strictEqual(extractScore('', kidnap, 'daily-mail', 'Kidnap'), null);
+  assert.strictEqual(extractScore('', kidnap, 'daily-mail', 'Fangirls').originalScore, '3/5 stars');
+  // Two shows that happen to share a rating are still two shows.
+  const michael = `The Lion King\nThe Lowry\n★★★★☆\n\nPrudencia Hart\nRoyal Exchange\n★★★★☆\n\nMichael Smith directs. ${'Words. '.repeat(40)}`;
+  assert.strictEqual(extractScore('', michael, 'mail-on-sunday', 'Michael'), null);
+  assert.strictEqual(extractScore('', michael, 'mail-on-sunday', 'Prudencia Hart').originalScore, '4/5 stars');
+});

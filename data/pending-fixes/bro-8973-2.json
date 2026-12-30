@@ -1,0 +1,216 @@
+{
+  "issueNumber": "bro-8973-2",
+  "planId": "0d6e2423-3a89-460c-943e-6b94bd9aed7f",
+  "status": "pending",
+  "createdAt": "2026-12-30T20:41:45.968Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Three Mail on Sunday reviews carried the star rating of the other show on their page; set each to its own. Nineteen old articles filed on announced shows they are not about are marked so they can never be scored.",
+    "steps": [
+      "The page prints two shows; the stored rating is the other show's. This is the rating under this show's own heading.",
+      "The page prints two shows; the stored rating is the other show's. This is the rating under this show's own heading.",
+      "The page prints two shows; the stored rating is the other show's. This is the rating under this show's own heading.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Article from years before this show was announced; it is about another show and only shares a word with the title.",
+      "Review of the September 2024 New York run, not the announced 2026 one.",
+      "Review of the September 2024 New York run, not the announced 2026 one."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "people-places-and-things-west-end-2024/mail-on-sunday--robert-gore-langton.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": "4/5 stars",
+        "description": "The page prints two shows; the stored rating is the other show's. This is the rating under this show's own heading."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rose-west-end-2023/mail-on-sunday--robert-gore-langton.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": "3/5 stars",
+        "description": "The page prints two shows; the stored rating is the other show's. This is the rating under this show's own heading."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mirror-and-the-light-west-end-2021/mail-on-sunday--holly-williams.json",
+        "field": "originalScore",
+        "oldValue": "4/5 stars",
+        "newValue": "3/5 stars",
+        "description": "The page prints two shows; the stored rating is the other show's. This is the rating under this show's own heading."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "brink-off-west-end-2026/daily-mail--patrick-marmion.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "brink-off-west-end-2026/mail-on-sunday--robert-gore-langton.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-of-a-salesman-west-end-2026/daily-mail--shivani-kochhar.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "keith-off-west-end-2026/daily-mail--patrick-marmion.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "keith-off-west-end-2026/mail-on-sunday--chris-hastings.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "kidnap-off-west-end-2026/daily-mail--georgina-brown.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "local-off-west-end-2026/mail-on-sunday--david-mellor.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "major-west-end-2026/daily-mail--patrick-marmion.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "michael-off-west-end-2026/daily-mail--emma-powell.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "michael-off-west-end-2026/mail-on-sunday--holly-williams.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mother-off-west-end-2026/daily-mail--patrick-marmion.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mother-off-west-end-2026/mail-on-sunday--katie-hind.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "plenty-west-end-2026/daily-mail--patrick-marmion.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mother-off-west-end-2026/front-row-center--casey-curtis.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mother-off-west-end-2026/theater-life--david-sheward.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mother-off-west-end-2026/london-box-office--isabella-james.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-odyssey-off-west-end-2026/front-row-center--tulis-mccall.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Article from years before this show was announced; it is about another show and only shares a word with the title."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "counting-and-cracking-off-broadway-2026/front-row-center--david-walters.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Review of the September 2024 New York run, not the announced 2026 one."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "counting-and-cracking-off-broadway-2026/theater-life--samuel-l-leiter.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Review of the September 2024 New York run, not the announced 2026 one."
+      }
+    ]
+  }
+}

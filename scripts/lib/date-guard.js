@@ -210,6 +210,16 @@ function evaluateDatelessRevivalGuard({ hasUsableDate, isMultiProductionTitle, s
   return { flag: true, reason: 'dateless_pre_opening_revival' };
 }
 
+// BRO-8973: an announced show with no dates had no window, so every old article passed. 13 Mail pieces from
+// 2021-2024 were filed on 2026 announcements through a common word ("Michael Fentiman's direction" -> Michael).
+// It has not been staged, so an article older than this cannot review it.
+const UNDATED_SHOW_ARTICLE_DAYS = 180;
+function isBeforeUndatedShow(show, pubDate, now = Date.now()) {
+  if (show.status !== 'announced' || show.openingDate || show.previewsStartDate) return false;
+  if (now - pubDate.getTime() <= UNDATED_SHOW_ARTICLE_DAYS * 86400000) return false;
+  return !isWithinPriorRun(pubDate, show.priorRuns) && !isWithinTourLeg(pubDate, show.tourLegs);
+}
+
 /**
  * True when an externally-fetched article's publication date falls outside THIS
  * production's window (before previews − grace, or after close + grace) and is NOT
@@ -226,10 +236,11 @@ function evaluateDatelessRevivalGuard({ hasUsableDate, isMultiProductionTitle, s
  * @param {string} dateStr - article publication date (YYYY-MM-DD or ISO 8601)
  * @returns {boolean}
  */
-function isArticleOutsideProductionWindow(show, dateStr) {
+function isArticleOutsideProductionWindow(show, dateStr, { now = Date.now() } = {}) {
   if (!show || !dateStr) return false;
   const pubDate = new Date(dateStr);
   if (isNaN(pubDate.getTime())) return false;
+  if (isBeforeUndatedShow(show, pubDate, now)) return true;
   const decision = evaluateDateGuard({ pubDate, show, outletId: 'guardian' });
   if (!decision.flag) return false;
   // priorRun coverage is legitimate same-production history, not contamination.

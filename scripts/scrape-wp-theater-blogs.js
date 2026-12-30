@@ -26,6 +26,7 @@ const { setExtractedScore } = require('./lib/score-routing');
 const { createOrMergeReviewFile } = require('./lib/review-file-writer');
 const { generateReviewFilename } = require('./lib/review-normalization');
 const { sanitizeCriticName } = require('./lib/byline-normalization');
+const { isArticleOutsideProductionWindow } = require('./lib/date-guard');
 const { parseTitleStars, resolveTheaterLifeStars } = require('./lib/theater-life-stars');
 
 // ---------------------------------------------------------------------------
@@ -228,6 +229,9 @@ function extractAuthorFromContent(post) {
 // ---------------------------------------------------------------------------
 // Date validation
 // ---------------------------------------------------------------------------
+
+// An announced show with no dates yet: an old post is about another staging or another show (BRO-8973).
+const isArticleOutsideUndatedShow = (show, postDate) => !show.openingDate && isArticleOutsideProductionWindow(show, postDate);
 
 function isWrongProduction(reviewDate, openingDate) {
   if (!reviewDate || !openingDate) return false;
@@ -453,7 +457,7 @@ async function scrapeSite(site, shows) {
     siteStats.matchedShows++;
 
     // Date validation: skip wrong productions
-    if (isWrongProduction(postDate, show.openingDate)) {
+    if (isWrongProduction(postDate, show.openingDate) || isArticleOutsideUndatedShow(show, postDate)) {
       console.log(`    [SKIP] Wrong production: "${cleanTitle}" (${postDate}) vs opening ${show.openingDate}`);
       siteStats.skippedWrongProduction++;
       continue;

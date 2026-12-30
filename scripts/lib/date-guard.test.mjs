@@ -17,6 +17,7 @@ const require = createRequire(import.meta.url);
 const {
   evaluatePreWindowInclusion,
   evaluateDateGuard,
+  isArticleOutsideProductionWindow,
   PRE_WINDOW_DAYS,
   PRE_WINDOW_DAYS_BROADWAY,
 } = require('./date-guard.js');
@@ -367,4 +368,16 @@ test('prior-runs LLM note shows the same previews-opened window (BRO-8133)', () 
   const { buildPriorRunsNote } = require('./prior-runs-note.js');
   const note = buildPriorRunsNote([{ previewsStartDate: '2026-04-19', openingDate: '2026-05-03', closingDate: '2026-05-31', venue: 'West End Theatre' }]);
   assert.match(note, /review window 2026-04-19 to 2026-06-07/);
+});
+
+test('BRO-8973: an old article is outside an announced show that has no dates', () => {
+  const now = Date.parse('2026-12-30T00:00:00Z');
+  const show = { id: 'michael-off-west-end-2026', title: 'Michael', status: 'announced', market: 'west-end' };
+  assert.equal(isArticleOutsideProductionWindow(show, '2022-01-02', { now }), true);
+  // Recent: the dates may simply not be filled in yet.
+  assert.equal(isArticleOutsideProductionWindow(show, '2026-12-20', { now }), false);
+  // Undated but running, and a declared earlier run, still abstain.
+  assert.equal(isArticleOutsideProductionWindow({ ...show, status: 'open' }, '2022-01-02', { now }), false);
+  const priorRuns = [{ openingDate: '2021-12-20', closingDate: '2022-01-30' }];
+  assert.equal(isArticleOutsideProductionWindow({ ...show, priorRuns }, '2022-01-02', { now }), false);
 });

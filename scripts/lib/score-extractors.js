@@ -1044,6 +1044,9 @@ function hasMultipleStarGroups(text) {
   return typeof text === 'string' && (text.match(ANY_STAR_GLYPH_GROUP_RE) || []).length >= 2;
 }
 
+// Mail on Sunday prints title, venue, and running time on their own lines above the stars.
+const HEADING_LINES = 4;
+
 /** The star group whose lead-in (text since the previous group) names showTitle; null unless exactly one. */
 function pickUnicodeStarsForShow(text, showTitle, { headingOnly = false } = {}) {
   if (!showTitle || !hasMultipleStarGroups(text)) return null;
@@ -1056,7 +1059,12 @@ function pickUnicodeStarsForShow(text, showTitle, { headingOnly = false } = {}) 
   // Scraped headers glue words ("The Front PageThe Broadhurst"): split at lower->Upper so whole-word matching still sees the title.
   const segOf = (m, i) => text.slice(i > 0 ? groups[i - 1].index + groups[i - 1][0].length : 0, m.index).replace(/([a-z])([A-Z])/g, '$1 $2');
   // 1) "Title (★★☆☆☆)" style: exactly one group whose immediate lead-in names the show.
+  // A heading line OPENS with its show's name. "Boyband kidnap musical pops with energy" above "Fangirls (Lyric ...)
+  // ★★★☆☆" gave Kidnap the stars of Fangirls, and "Michael Fentiman's direction" gave Michael another show's (BRO-8973).
+  const opensLine = (seg) => seg.split(/\n+/).map((l) => normalizeShowLabel(l.trim())).filter(Boolean).slice(-HEADING_LINES)
+    .some((l) => wants.some((w) => `${l} `.startsWith(`${w} `)));
   const named = groups.filter((m, i) => {
+    if (headingOnly) return opensLine(segOf(m, i));
     const nb = normalizeShowLabel(segOf(m, i).replace(/\s+/g, ' ').trim().slice(-100));
     return wants.some((w) => countWord(nb, w) > 0);
   });
@@ -1478,7 +1486,7 @@ function extractUKStarRating(html, text, showTitle, opts) {
   // (3/5) the 5/5 of Hymn above it, so disagreeing groups must be attributed by title or not at all.
   // Heading match only: the Mail prints "heading stars body", so counting mentions reads the next show's stars.
   const bundledSource = text || html;
-  const bundled = !!(opts && opts.bundledPage) && hasConflictingStarGroups(bundledSource);
+  const bundled = !!(opts && opts.bundledPage) && hasMultipleStarGroups(bundledSource);
   const bundledMatch = bundled ? pickUnicodeStarsForShow(bundledSource, showTitle, { headingOnly: true }) : null;
   if (bundled && !bundledMatch) return { __skipGeneric: true };
   const unicodeMatch = bundledMatch || (opts && opts.multiShowColumn ? pickUnicodeStarsForShow(text, showTitle) : null) || (opts && opts.multiShowColumn && hasMultipleStarGroups(text) && showTitle ? null : (opts && opts.multiShowColumn ? columnStar(html, text, showTitle) : (text.match(/((?:[★☆]\s*){2,5})/) || html.match(/((?:[★☆]\s*){2,5})/))));
