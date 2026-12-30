@@ -29,51 +29,122 @@ const { fixMojibake } = require('./rebuild-helpers');
 // model's own output (llmScore.*), which would let a phrase ground itself.
 const QUOTE_SOURCE_FIELDS = Object.freeze(['fullText', ...EXCERPT_FIELDS, 'outletStandfirst']);
 
-// Share of the phrase's telling words that must sit close together in one
-// source. Corpus, 2026-12-30: real phrases score 0.75-1.0 (the misses are scan
-// typos), the scorer's inventions and other critics' reviews of the same show
-// almost all score under 0.7.
+// Share of the phrase's telling words (4+ letters) that must sit close
+// together in one source. The misses real phrases have are scan typos.
 const MIN_WORD_SHARE = 0.75;
 const MIN_TELLING_WORDS = 3;
 // "Close together": a stretch this many times the phrase's length (two
 // interleaved columns double it).
 const WINDOW_FACTOR = 4;
+// Words this long may also match inside words a scan glued or split.
+const LONG_WORD = 7;
+// How many words before a word a "not" still applies to it ("not quite the triumph").
+const NEGATION_REACH = 3;
 
-const fold = (s) => foldDiacritics(String(s)).toLowerCase().replace(/['\u2018\u2019\u201b]/g, '');
+const fold = (s) => foldDiacritics(String(s)).toLowerCase().replace(/['`\u00b4\u2018\u2019\u201b\u02bc]/g, '');
 const wordsOf = (s) => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-// Letters and digits only: quote marks, dashes, spacing, line-break hyphens,
-// words a scan glued together and closing punctuation never decide it.
-const squash = (s) => wordsOf(s).join('');
+// After fold(), "isn't" is "isnt".
+const NEGATION_RE = /^(?:not|no|never|cannot|(?:is|are|was|were|do|does|did|has|have|had|ca|wo|would|could|should|might|must|need|ai)nt)$/;
+const GLUED_NEGATION_RE = /(?:not|never)$/;
+const isNegation = (w) => NEGATION_RE.test(w);
 
-/** Are the quote's words, in order, in this text? An ellipsis or a [bracketed insertion] may skip words. */
+/**
+ * Are the quote's words, in order, in this text? Compared as one run of
+ * letters and digits, so quote marks, dashes, spacing, line-break hyphens and
+ * glued words never decide it. An ellipsis or a [bracketed insertion] may skip
+ * words, but not a "not" right before the words it resumes on.
+ */
 function quoteInOrder(quote, text) {
-  const parts = String(quote).split(/(?:\.\s*){3,}|\u2026|\[[^\]]*\]/).map(squash).filter(Boolean);
+  const parts = String(quote).split(/(?:\.\s*){3,}|\u2026|\[[^\]]*\]/).map((p) => wordsOf(p)).filter((p) => p.length);
   if (!parts.length) return false;
-  const hay = squash(text);
+  const words = wordsOf(text);
+  const hay = words.join('');
   let from = 0;
   for (const part of parts) {
-    const at = hay.indexOf(part, from);
+    const run = part.join('');
+    let at = hay.indexOf(run, from);
+    while (at !== -1 && from > 0 && skipsNegation(words, from, at)) at = hay.indexOf(run, at + 1);
     if (at === -1) return false;
-    from = at + part.length;
+    from = at + run.length;
   }
   return true;
 }
 
-/** Best share (0-1) of the quote's telling words found in one stretch of the text. */
+/** Does the skipped part of the text (character offsets from..to in the joined words) end on a negation? */
+function skipsNegation(words, from, to) {
+  const skipped = [];
+  let pos = 0;
+  for (const w of words) {
+    if (pos >= to) break;
+    if (pos >= from) skipped.push(w);
+    pos += w.length;
+  }
+  return skipped.slice(-NEGATION_REACH).some(isNegation);
+}
+
+const isTelling = (w) => w.length >= 4 && !isNegation(w);
+
+/** Is the word at `i` under a "not": one within NEGATION_REACH words before it, or further back with only small words between? */
+function isNegatedAt(words, i) {
+  for (let j = i - 1, onlySmall = true; j >= 0 && (onlySmall || i - j <= NEGATION_REACH); j--) {
+    if (isNegation(words[j])) return true;
+    if (isTelling(words[j])) onlySmall = false;
+  }
+  return false;
+}
+
+/**
+ * Best share (0-1) of the quote's telling words found in one stretch of the
+ * text. 0 for a stretch where a matched word is negated in one and not in the
+ * other. Judged word by word, not by counting: in a scan the neighbouring
+ * column brings its own "not"s.
+ */
 function wordShareNearby(quote, text) {
   const words = wordsOf(quote);
-  const telling = [...new Set(words.filter((w) => w.length >= 4 || w === 'not' || w === 'no'))];
-  if (telling.length < MIN_TELLING_WORDS) return 0;
+  const telling = new Map(); // word -> the negation states it has in the quote
+  words.forEach((w, i) => { if (isTelling(w)) telling.set(w, (telling.get(w) || new Set()).add(isNegatedAt(words, i))); });
+  if (telling.size < MIN_TELLING_WORDS) return 0;
   const hay = wordsOf(text);
   const size = words.length * WINDOW_FACTOR;
   const step = Math.max(1, Math.floor(words.length / 3));
   let best = 0;
   for (let i = 0; i === 0 || i < hay.length; i += step) {
-    const stretch = hay.slice(i, i + size).join('');
-    best = Math.max(best, telling.filter((w) => stretch.includes(w)).length / telling.length);
+    best = Math.max(best, stretchShare(telling, hay, i, Math.min(hay.length, i + size)));
     if (best === 1) break;
   }
   return best;
+}
+
+// Negation is read from the whole text, so a "not" just before the stretch still counts.
+function stretchShare(telling, hay, start, end) {
+  let joined = null;
+  let found = 0;
+  for (const [word, states] of telling) {
+    const at = [];
+    for (let i = start; i < end; i++) if (hay[i] === word) at.push(isNegatedAt(hay, i));
+    if (!at.length && word.length >= LONG_WORD) {
+      // Scan glue ("magnificentand") or a line-break split ("magni ficent"), never the word's own opposite ("unimpressive").
+      const inside = new RegExp(`(?<!un|in|im|ir|il|dis|non)${word}`, 'u');
+      for (let i = start; i < end; i++) {
+        if (inside.test(hay[i])) at.push(GLUED_NEGATION_RE.test(hay[i].slice(0, hay[i].indexOf(word))) || isNegatedAt(hay, i));
+      }
+      if (!at.length) {
+        joined ??= hay.slice(start, end).join('');
+        if (inside.test(joined)) { found++; continue; }
+      }
+    }
+    if (!at.length) {
+      // Just outside the stretch with the opposite "not" is a reversal too, not merely a missing word.
+      const near = [];
+      const margin = end - start;
+      for (let i = Math.max(0, start - margin); i < Math.min(hay.length, end + margin); i++) if (hay[i] === word) near.push(isNegatedAt(hay, i));
+      if (near.length && ![...states].every((s) => near.includes(s))) return 0;
+      continue;
+    }
+    if (![...states].every((s) => at.includes(s))) return 0;
+    found++;
+  }
+  return found / telling.size;
 }
 
 // Newsday and Chicago Tribune hide the subscriber part of a page by moving

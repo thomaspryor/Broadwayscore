@@ -1222,11 +1222,15 @@ function selectBestExcerpt(data, showTitle) {
 
   // BRO-10340: the scorer sometimes writes its own sentence instead of copying one. A phrase found in none of the
   // record's own texts is dropped here, whatever state the body is in (Layer 2g only judges a trusted body).
+  let ungroundedLogged = false;
   function groundedPhrase(quote, source) {
     const cleaned = cleanExcerpt(quote);
     if (!cleaned || isLlmQuoteGrounded(cleaned, data)) return cleaned;
-    if (!stats.ungroundedLlmPhraseRejected) stats.ungroundedLlmPhraseRejected = [];
-    stats.ungroundedLlmPhraseRejected.push({ showId, source, excerpt: cleaned.slice(0, 80) });
+    // Reworded from a real sentence of a trusted body: publish that sentence, as Layer 2g does.
+    const span = contiguitySource && snapToSourceSpan(cleaned, contiguitySource);
+    if (span && !startsWithPageChrome(span)) return span;
+    if (!ungroundedLogged) console.log(`  🚫 [ungrounded-phrase] ${showId}: "${source}" is not in the review's own text`);
+    ungroundedLogged = true; // once per review: both keyPhrase passes and keyQuote come through here
     return null;
   }
 

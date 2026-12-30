@@ -41,3 +41,11 @@ test('a keyPhrase the truncated body does hold still ships ahead of the excerpt'
   const out = selectBestExcerpt({ showId, fullText: `It opened last night. ${real} More to come from`, textStatus: 'truncated', dtliExcerpt: EXCERPT, llmScore: phrases(real) }, 'Some Show');
   assert.equal(out, real);
 });
+
+test('trusted body: a phrase that dropped the critic\u2019s "not" ships as the real sentence, never as the reversed one', () => {
+  const real = 'For all its handsome sets, the revival is not a triumph for the director or her company.';
+  const reversed = 'For all its handsome sets, the revival is a triumph for the director or her company.';
+  const fullText = `The night is a patient one. ${real} ${'The design is handsome in every scene. '.repeat(15)}`;
+  assert.equal(selectBestExcerpt({ showId, fullText, textStatus: 'complete', llmScore: phrases(reversed) }, 'Some Show'), real);
+  assert.notEqual(selectBestExcerpt({ showId, fullText, textStatus: 'truncated', dtliExcerpt: EXCERPT, llmScore: phrases(reversed) }, 'Some Show'), reversed);
+});
