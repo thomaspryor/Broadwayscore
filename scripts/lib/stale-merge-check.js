@@ -198,9 +198,9 @@ function isSameArticleBodyUpgrade(existing, incomingText, opts = {}) {
 }
 
 // BRO-10322: how much of a rejected body must reappear in the fresh fetch, and
-// how much of the fetch must be text the rejected body did not have.
+// how much longer (in words) the fetch must be.
 const REJECTED_BODY_MIN_KEPT = 0.5;
-const REJECTED_BODY_MIN_NEW = 0.1;
+const REJECTED_BODY_MIN_GROWTH = 1.1;
 const REJECTED_BODY_MIN_CHARS = 1000;
 
 /**
@@ -211,9 +211,9 @@ const REJECTED_BODY_MIN_CHARS = 1000;
  * subscription prompts is `complete`. So the clean whole article fetched for a
  * reader's submission was dropped and the rejection kept the review off the site.
  * The caller must have proved both texts come from the same url. At least half
- * of the stored 5-word shingles must reappear and a tenth of the incoming ones
- * must be new: a refetch of the same junk, or a paywall cut of the stored text,
- * changes nothing and must not void the verdict.
+ * of the stored 5-word shingles must reappear and the text must grow by a tenth.
+ * Growth makes it one-way: a refetch of the same junk, a cut copy with a new
+ * promo tail, or two copies alternating can never void the verdict in a loop.
  * A verdict any person has touched is never overruled.
  * @param {object} existing  record on disk
  * @param {string} incomingText
@@ -226,13 +226,15 @@ function isRejectedBodyUpgrade(existing, incomingText) {
   if (require('./contradicted-flag-basis').hasHumanAssertedFlag(existing)) return false;
   const next = typeof incomingText === 'string' ? incomingText.trim() : '';
   if (next.length < REJECTED_BODY_MIN_CHARS) return false;
-  const oldShingles = _shingles(_words(existing.fullText), 5);
-  const newShingles = _shingles(_words(next), 5);
-  if (oldShingles.size < 8 || newShingles.size < 8) return false;
+  const oldWords = _words(existing.fullText);
+  const newWords = _words(next);
+  if (newWords.length < oldWords.length * REJECTED_BODY_MIN_GROWTH) return false;
+  const oldShingles = _shingles(oldWords, 5);
+  const newShingles = _shingles(newWords, 5);
+  if (oldShingles.size < 8) return false;
   let shared = 0;
   for (const s of oldShingles) if (newShingles.has(s)) shared++;
   if (shared / oldShingles.size < REJECTED_BODY_MIN_KEPT) return false;
-  if ((newShingles.size - shared) / newShingles.size < REJECTED_BODY_MIN_NEW) return false;
   return !require('./junk-body').junkBodyReason(next)
     && !require('./content-quality').isGarbageContent(next).isGarbage;
 }

@@ -239,7 +239,9 @@ test('a garbage_text verdict stands when the fetch brings nothing new, another a
   for (const [why, stored, text] of [
     ['same junk again', REJECTED, REJECTED.fullText],
     ['paywall cut of the stored text', REJECTED, PAGE_ONE.slice(0, 1500)],
-    ['different article', REJECTED, ARTICLE],
+    ['shorter cut with a new promo tail', { ...REJECTED, fullText: WHOLE }, `${PAGE_ONE} ${sentences('sidebar', 5)}`],
+    ['same length with a rotated sidebar', { ...REJECTED, fullText: WHOLE }, `${PAGE_ONE} ${sentences('sidebar', 8)}`],
+    ['different article', REJECTED, ARTICLE.repeat(4)],
     ['no rejection', { ...REJECTED, rejectionReason: null, rejectedAt: null, rejectedBy: null }, WHOLE],
     ['semantic rejection', { ...REJECTED, rejectionReason: 'wrong_production' }, WHOLE],
     ['human rejection', { ...REJECTED, rejectedBy: 'manual-triage' }, WHOLE],
@@ -250,4 +252,13 @@ test('a garbage_text verdict stands when the fetch brings nothing new, another a
     assert.equal(d.rejectionReason, stored.rejectionReason, why);
   }
   assert.equal(ingestOver(REJECTED, WHOLE, 'https://www.whatsonstage.com/news/other-show-review_200002/').fullText, REJECTED.fullText, 'different url');
+});
+
+test('a longer copy over a PARTIAL garbage_text body also parks the old score, not just the reason', () => {
+  const partial = { ...REJECTED, fullText: PAGE_ONE.slice(0, 1200), contentTier: 'truncated', llmMetadata: { textSource: { type: 'fullText' } } };
+  const d = ingestOver(partial, WHOLE);
+  assert.equal(d.fullText, WHOLE);
+  assert.equal(d.rejectionReason, null);
+  assert.equal(d.rejectedAt, null);
+  assert.ok(!d.llmScore && d.assignedScore == null, 'old score parked');
 });
