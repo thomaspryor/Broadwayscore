@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-30T15:41:59.273Z",
+  "generatedAt": "2026-12-30T16:01:51.065Z",
   "windowDays": 1095,
-  "targets": 19,
-  "auditedThisRun": 19,
-  "carriedForward": 3567,
+  "targets": 1,
+  "auditedThisRun": 1,
+  "carriedForward": 3585,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -427275,7 +427275,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -427322,7 +427323,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-30T03:27:58.965Z"
+      "computedAt": "2026-12-30T16:01:51.065Z"
     },
     {
       "showId": "pepper-slit-live-in-her-living-room-off-broadway-2026",
@@ -683588,23 +683589,16 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-30T15:41:59.273Z",
+    "at": "2026-12-30T16:01:51.065Z",
     "reserveEvery": 4,
-    "reservedAttempted": [
-      "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "souvenir-regional-2026",
-      "tilt-an-80s-circus-thrill-ride-off-broadway-2026"
-    ],
+    "reservedAttempted": [],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "blue-man-group-a-new-holiday-surprise-2026",
-      "the-conversation-off-broadway-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "harry-potter-2021",
-      "computedAt": "2026-12-22T09:02:41.610Z",
-      "ageHours": 198.4
+      "showId": "peppa-pigs-big-family-show-off-west-end-2026",
+      "computedAt": "2026-12-30T03:27:58.965Z",
+      "ageHours": 12.6
     },
     "oldestDueRowAfterRun": null
   }
