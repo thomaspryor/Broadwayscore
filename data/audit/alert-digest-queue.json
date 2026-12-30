@@ -250,20 +250,6 @@
     "queuedAt": "2026-12-30T16:32:54.963Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-30.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-30T16:32:55.145Z"
-  },
-  {
     "conditionKey": "health-check:Sync: cast coverage",
     "title": "BSC Daily: Sync: cast coverage",
     "description": "2 empty cast: MJ The Musical, Billy Crystal 860\n\nBroadway: node scripts/backfill-cast.js. Others: check the cast on the official page, then write data/cast/<id>.json (source manual-verified)",
@@ -414,5 +400,33 @@
       }
     ],
     "queuedAt": "2026-12-30T19:47:26.396Z"
+  },
+  {
+    "conditionKey": "corpus-drift:missing-earlier-runs",
+    "title": "Corpus drift: held reviews of an earlier or London run that has no page (any year, no baseline)",
+    "description": "check-corpus-drift.js audit \"missing-earlier-runs\" (node scripts/cluster-orphan-productions.js --earlier-runs --gate) has been drifting. Latest output:\n\nFAIL: 8 earlier run(s) with 4+ held reviews, no page and no verdict:\n  tempest|broadway|2015-06 reviews=9 outlets=9 \"The Tempest\" 2015-06-15..2015-07-08 on the-tempest-1995,the-tempest-off-broadway-2023\n  assassins|broadway|2017-07 reviews=5 outlets=4 \"Assassins\" 2017-07-13..2017-07-18 on assassins-off-broadway-2021,assassins-regional-2019\n  chorusline|broadway|2018-11 reviews=4 outlets=4 \"A Chorus Line\" 2018-11-15..2018-11-16 on a-chorus-line-1975,a-chorus-line-2006,a-chorus-line-regional-2021\n  midsummernightsdream|west-end|2016-02 reviews=4 outlets=4 \"A Midsummer Night's Dream\" 2016-02-26..2016-06-08 on a-midsummer-nights-dream-off-west-end-2019,a-midsummer-nights-dream-off-broadway-2015,a-midsummer-nights-dream-globe-off-west-end-2026,a-midsummer-nights-dream-jentes-regional-2026\n  beautyandthebeast|broadway|2018-05 reviews=4 outlets=4 \"Beauty and the Beast\" 2018-05-31..2018-07-24 on beauty-and-the-beast-off-broadway-2014,beauty-and-the-beast-1994\n  evita|broadway|2019-07 reviews=4 outlets=4 \"Evita\" 2019-07-31..2019-11-18 on evita-1979,evita-2012,evita-regional-2023\n  fairview|broadway|2019-06 reviews=4 outlets=4 \"Fairview\" 2019-06-15..2019-06-25 on fairview-off-broadway-2018\n  prom|broadway|2020-12 reviews=4 outlets=4 \"The Prom\" 2020-12-01..2020-12-15 on the-prom-2018,the-prom-tour-2021\nFix: add the run (add-show action) and move its reviews (scripts/rehome-listed-reviews.js), or record why not in data/audit/earlier-run-verdicts.json.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-30T20:59:54.415Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 25 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +19 more). Checked 2026-12-30.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-30T20:59:54.869Z"
   }
 ]
