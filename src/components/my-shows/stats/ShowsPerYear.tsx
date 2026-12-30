@@ -84,6 +84,7 @@ export default function ShowsPerYear({
   // A long history scrolls sideways: open on the latest years, like the app,
   // or a diary from 1996 shows one bar and a row of zeros.
   const scroller = useRef<HTMLDivElement>(null);
+  const locked = diary.dated < MIN_DATED_FOR_YEAR_CHART;
   const [hidesYears, setHidesYears] = useState(false);
   const firstKey = bars[0]?.key;
   useLayoutEffect(() => {
@@ -91,9 +92,9 @@ export default function ShowsPerYear({
     if (!el) return;
     el.scrollLeft = el.scrollWidth;
     setHidesYears(el.scrollWidth > el.clientWidth);
-  }, [bars.length, firstKey]);
+  }, [bars.length, firstKey, locked]);
 
-  if (diary.dated < MIN_DATED_FOR_YEAR_CHART) {
+  if (locked) {
     const need = MIN_DATED_FOR_YEAR_CHART - diary.dated;
     return (
       <ModuleLocked
