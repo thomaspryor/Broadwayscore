@@ -106,7 +106,7 @@ function fixture(t) {
   const notices = [], logs = [];
   t.mock.method(console, 'log', (line) => logs.push(line));
   t.mock.method(console, 'error', (line) => logs.push(line));
-  const run = (measurement, { dry = false, fail = false, free = 47, swap = null, growth = () => 'MAC-MEMORY-GROWTH stub' } = {}) => main([
+  const run = (measurement, { dry = false, fail = false, free = 47, swap = null, growth = () => ({ line: 'MAC-MEMORY-GROWTH stub', complete: true }) } = {}) => main([
     `--repo=${dir}`, `--state=${state}`, ...(dry ? ['--dry-run'] : []),
   ], {
     free: () => free, memory: () => measurement, growth,
@@ -180,36 +180,49 @@ test('recorded incident replay: two high readings warn, recovered baseline does 
 });
 
 // BRO-10180: the Dec 23-28 leak left no record of which app had just started.
-test('growth start is captured once per daemon, long before the 10 GiB warning, and survives a low disk', (t) => {
+test('growth start is captured once per rise, long before the 10 GiB warning, and survives a low disk', (t) => {
   const f = fixture(t);
   const seen = [];
-  const growth = (p) => { seen.push([p.pid, p.gib]); return 'MAC-MEMORY-GROWTH x'; };
-  const at = (gib, pid = 562) => ({ ...sample(gib), fseventsd: { ...sample(gib).fseventsd, gib, pid, uid: 0 } });
-  for (const gib of [0.005, 0.24, 0.3, 0.9, 2]) assert.equal(f.run(at(gib), { growth }), 0);
-  assert.deepEqual(seen, [[562, 0.3]]);
+  let complete = true;
+  const growth = (p) => { seen.push(`${p.pid}@${p.gib}`); return { line: 'MAC-MEMORY-GROWTH x', complete }; };
+  const run = (gib, { pid = 562, ...opts } = {}) => {
+    const s = sample(gib);
+    assert.equal(f.run({ ...s, fseventsd: gib === null ? null : { ...s.fseventsd, gib, pid, uid: 0 } }, { growth, ...opts }), 0);
+  };
+  for (const gib of [0.005, 0.24, 0.3, 0.9, 0.2, 2]) run(gib);
+  run(3, { free: 12 }); // low disk rebuilds the state object
+  run(null); // unreadable sample changes nothing
+  run(3);
+  assert.deepEqual(seen, ['562@0.3']);
   assert.equal(f.notices.length, 0);
-  f.run(at(3), { growth, free: 12 }); // low disk rebuilds the state object
-  assert.equal(seen.length, 1);
-  f.run(at(0.5, 900), { growth }); // a restarted daemon that leaks again is a new event
-  assert.deepEqual(seen[1], [900, 0.5]);
-  f.run({ ...at(1), fseventsd: null }, { growth }); // unreadable sample
-  assert.equal(seen.length, 2);
+  run(0.005); run(0.4); // a blip that went away must not use up the capture
+  assert.deepEqual(seen, ['562@0.3', '562@0.4']);
+  complete = false; // an unreadable log is retried, but not forever
+  for (const gib of [0.5, 0.6, 0.7, 0.8, 0.9]) run(gib, { pid: 900 });
+  assert.deepEqual(seen.slice(2), ['900@0.5', '900@0.6', '900@0.7']);
 });
 
 test('growth capture names recently started apps and groups daemon errors without paths', () => {
   const now = Date.parse('2026-12-23T21:00:00Z');
   const ps = ['73114       56:17 /Applications/ChatGPT.app/Contents/MacOS/ChatGPT', '  631 06-03:14:00 /System/WindowServer',
-    ' 8698    27:18:02 bad', '  999       00:12 /bin/ls', ' 4702 01-00:00:01 /Users/someone/cmux', ' 5000    05:59:00 /Users/someone/My App'].join('\n');
-  const err = '2026-12-23 15:40:00.1 E  fseventsd[562:a1] [com.apple.fsevents:daemon] SLOWDOWN: client 0xab12 (pid 73114) sleeping';
-  const calls = [];
-  const exec = (bin) => { calls.push(bin); return bin === '/bin/ps' ? ps : [err, err.replace('ab12', 'cd34'), 'Timestamp'].join('\n'); };
-  const line = monitor.growthLog({ pid: 562, gib: 0.3 }, now, exec);
-  const out = JSON.parse(line.replace(/^MAC-MEMORY-GROWTH /, ''));
+    '  999       00:12 /bin/ls', ' 4702 01-00:00:01 /Users/someone/cmux', ' 5000    05:59:00 /Users/someone/My App', ' 5001       10:00 /x/My App',
+    ...Array.from({ length: 600 }, (_, i) => `${20000 + i} 10:00 /Library/Developer/CoreSimulator/Volumes/x/daemon${i}`)].join('\n');
+  const line = (text) => `2026-12-23 15:40:00.1 E  fseventsd[562:a1f] ${text}`;
+  const log = ['Timestamp               Ty Process[PID:TID]', line('[com.apple.fsevents:daemon] SLOWDOWN: client 0xab12 (pid 73114) sleeping'), line('uncategorised failure'),
+    ...Array.from({ length: 60 }, (_, i) => line(`[com.apple.fsevents:daemon] fsevent_add_client: no bundle id available for pid ${i + 1}`))].join('\n');
+  const args = [];
+  const got = monitor.growthCapture({ pid: 562, gib: 0.3 }, now, (bin, a) => { args.push(a.join(' ')); return bin === '/bin/ps' ? ps : log; });
+  const out = JSON.parse(got.line.replace(/^MAC-MEMORY-GROWTH /, ''));
+  assert.equal(got.complete, true);
+  assert.match(args[1], /processID == 562 /, 'a replaced daemon must not lend its errors to this one');
   assert.deepEqual(out.started, [
-    { pid: 5000, name: 'My App', at: '2026-12-23T15:01:00.000Z' }, { pid: 73114, name: 'ChatGPT', at: '2026-12-23T20:03:43.000Z' }]);
-  assert.deepEqual(out.errors, [{ n: 2, text: 'SLOWDOWN: client 0x (pid 73114) sleeping' }]);
-  assert.doesNotMatch(line, /Users/);
-  const failed = JSON.parse(monitor.growthLog({ pid: 1, gib: 1 }, now, () => { throw Error('x'); }).replace(/^\S+ /, ''));
-  assert.equal(failed.started, null);
-  assert.equal(failed.errors, null);
+    { name: 'My App', pid: 5000, count: 2, at: '2026-12-23T15:01:00.000Z' },
+    { name: 'ChatGPT', pid: 73114, count: 1, at: '2026-12-23T20:03:43.000Z' }]);
+  assert.equal(out.errors.length, 3, 'many short-lived clients stay one group');
+  assert.equal(out.errors[0].n, 60);
+  assert.deepEqual(out.errors.find((e) => /SLOWDOWN/.test(e.text)), { n: 1, text: 'SLOWDOWN: client 0x (pid N) sleeping', pids: [73114] });
+  assert.doesNotMatch(got.line, /Users/);
+  const failed = monitor.growthCapture({ pid: 1, gib: 1 }, now, () => { throw Error('x'); });
+  assert.equal(failed.complete, false);
+  assert.match(failed.line, /"started":null,"errors":null/);
 });

@@ -30,7 +30,7 @@ const os = require('os');
 const { execFileSync } = require('child_process');
 const { freeGb } = require('../check-mac-disk-free.js');
 const { SWAP_HOG_GIB, currentSwapUsage, currentTopProcess, swapDiskNote } = require('./swap-pressure.js');
-const { sampleMacMemory, memoryLog, episodeDecision, noticeArgs, shouldCaptureGrowth, growthLog } = require('./fseventsd-monitor.js');
+const { sampleMacMemory, memoryLog, episodeDecision, noticeArgs, growthDecision, growthCapture } = require('./fseventsd-monitor.js');
 const { DEFAULT_DISPATCH_DISK_FLOOR_GB } = require('./dispatch-disk-floor.js');
 const { APP_REPO, READY_STEP, blockedStreak, readHeartbeats, recordHeartbeat } = require('./app-heartbeat.js');
 
@@ -91,7 +91,7 @@ function decide({ state, free, floorGb, nowMs, appTestLease }) {
     return { file: false, low: false, state: state || {} };
   }
   const kept = {};
-  for (const k of ['filedAt', 'blockedFiledAt', 'fseventsd', 'fseventsdGrowthPid']) if (state && state[k]) kept[k] = state[k];
+  for (const k of ['filedAt', 'blockedFiledAt', 'fseventsd', 'fseventsdGrowth']) if (state && state[k]) kept[k] = state[k];
   if (free >= floorGb) return { file: false, low: false, state: kept };
   const since = Date.parse(state && state.lowSince);
   const known = Number.isFinite(since) && since <= nowMs;
@@ -157,7 +157,7 @@ function fileCard(repo, args) {
   return id ? id[0] : '(no id in output)';
 }
 
-function main(argv, { file = fileCard, heartbeats = readHeartbeats, free: measure = freeGb, swap = currentSwapUsage, top = currentTopProcess, memory = sampleMacMemory, growth = growthLog, lease = readAppTestLease } = {}) {
+function main(argv, { file = fileCard, heartbeats = readHeartbeats, free: measure = freeGb, swap = currentSwapUsage, top = currentTopProcess, memory = sampleMacMemory, growth = growthCapture, lease = readAppTestLease } = {}) {
   const get = (n) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : ''; };
   const repo = get('repo');
   const stateFile = get('state');
@@ -187,10 +187,14 @@ function main(argv, { file = fileCard, heartbeats = readHeartbeats, free: measur
   if (sample) console.log(memoryLog(sample, free, nowMs));
   if (episode.state) d.state = { ...d.state, fseventsd: episode.state };
   else { d.state = { ...d.state }; delete d.state.fseventsd; }
-  if (shouldCaptureGrowth(state?.fseventsdGrowthPid, sample?.fseventsd)) {
-    console.log(growth(sample.fseventsd, nowMs));
-    d.state.fseventsdGrowthPid = sample.fseventsd.pid;
+  const rise = growthDecision(state?.fseventsdGrowth, sample?.fseventsd);
+  if (rise.capture) {
+    const { line, complete } = growth(sample.fseventsd, nowMs);
+    console.log(line);
+    rise.state.done = complete;
   }
+  if (rise.state) d.state.fseventsdGrowth = rise.state;
+  else delete d.state.fseventsdGrowth;
   if (argv.includes('--dry-run')) {
     console.log(`fseventsd notice (dry-run): would ${episode.notify ? '' : 'not '}file`);
   } else if (episode.notify) {

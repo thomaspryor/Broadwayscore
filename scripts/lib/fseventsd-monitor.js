@@ -45,45 +45,71 @@ function episodeDecision(previous, process) {
 
 // The Dec 23-28 leak could not be pinned on a client afterwards: hourly counts do
 // not say which app had just started, and macOS had already rotated fseventsd's
-// own log (about 10 hours). So record both once per daemon, when growth begins.
+// own log (about 10 hours). So record both once per rise, when growth begins.
 const GROWTH_GIB = 0.25; // idle is about 0.005; the measured leak passed this in under an hour
 const STARTED_WITHIN_S = 6 * 3600;
 
-const shouldCaptureGrowth = (capturedPid, process) => Boolean(process) && process.uid === 0
-  && process.gib >= GROWTH_GIB && process.pid !== capturedPid;
+const GROWTH_OVER_GIB = 0.1; // back under this, a later rise is a new event
+const MAX_TRIES = 3;
 
-/** `ps -axo pid=,etime=,comm=` rows started recently but not just now. Names only, no paths or arguments. */
-function recentStarts(output, nowMs) {
-  return String(output || '').split('\n').flatMap((l) => {
-    const m = /^\s*(\d+)\s+(?:(\d+)-)?(?:(\d+):)?(\d+):(\d+)\s+(.+?)\s*$/.exec(l);
-    if (!m) return [];
-    const age = Number(m[2] || 0) * 86400 + Number(m[3] || 0) * 3600 + Number(m[4]) * 60 + Number(m[5]);
-    if (age < 300 || age > STARTED_WITHIN_S) return [];
-    return [{ pid: Number(m[1]), name: m[6].split('/').pop(), at: new Date(nowMs - age * 1000).toISOString() }];
-  }).sort((a, b) => (a.at < b.at ? -1 : 1)).slice(-150);
+/** Pure. State is {pid, tries, done}; undefined when nothing is growing. */
+function growthDecision(previous, process) {
+  if (!process || process.uid !== 0 || !Number.isFinite(process.gib)) return { state: previous, capture: false };
+  const mine = previous?.pid === process.pid ? previous : undefined;
+  if (process.gib < GROWTH_OVER_GIB) return { state: undefined, capture: false };
+  if (process.gib < GROWTH_GIB || mine?.done || mine?.tries >= MAX_TRIES) return { state: mine, capture: false };
+  return { state: { pid: process.pid, tries: (mine?.tries || 0) + 1 }, capture: true };
 }
 
-/** fseventsd's own errors, grouped, most frequent first. Pids stay: they name the client. */
+/** `ps -axwwo pid=,etime=,comm=` rows started recently but not just now: one entry per
+ *  name, first start first. No paths or arguments. Simulator processes are skipped:
+ *  one boot starts hundreds and would push the app that matters off the list. */
+function recentStarts(output, nowMs) {
+  const byName = new Map();
+  for (const l of String(output || '').split('\n')) {
+    const m = /^\s*(\d+)\s+(?:(\d+)-)?(?:(\d+):)?(\d+):(\d+)\s+(.+?)\s*$/.exec(l);
+    if (!m || m[6].includes('/CoreSimulator/')) continue;
+    const age = Number(m[2] || 0) * 86400 + Number(m[3] || 0) * 3600 + Number(m[4]) * 60 + Number(m[5]);
+    if (age < 300 || age > STARTED_WITHIN_S) continue;
+    const name = m[6].split('/').pop();
+    const seen = byName.get(name);
+    const first = !seen || age > seen.age ? { pid: Number(m[1]), age } : seen;
+    byName.set(name, { ...first, count: (seen?.count || 0) + 1 });
+  }
+  return [...byName].sort((a, b) => b[1].age - a[1].age).slice(0, 300)
+    .map(([name, { pid, age, count }]) => ({ name, pid, count, at: new Date(nowMs - age * 1000).toISOString() }));
+}
+
+/** fseventsd's own errors, most frequent first. Client pids are listed beside the
+ *  text, so many short-lived clients stay one group and cannot hide a rare error. */
 function daemonErrors(output) {
   const seen = new Map();
   for (const l of String(output || '').split('\n')) {
-    const m = /\[com\.apple\.fsevents:daemon\]\s+(.+)$/.exec(l);
+    const m = /\bfseventsd\[\d+:[0-9a-f]+\]\s+(?:\[[^\]]+\]\s+)?(.+)$/.exec(l);
     if (!m) continue;
-    const text = m[1].replace(/0x[0-9a-f]+/gi, '0x').slice(0, 200);
-    seen.set(text, (seen.get(text) || 0) + 1);
+    const text = m[1].replace(/0x[0-9a-f]+/gi, '0x').replace(/\bpid:? \d+/g, 'pid N').slice(0, 200);
+    const g = seen.get(text) || { n: 0, pids: new Set() };
+    g.n += 1;
+    const pid = /\bpid:? (\d+)/.exec(m[1]);
+    if (pid && g.pids.size < 10) g.pids.add(Number(pid[1]));
+    seen.set(text, g);
   }
-  return [...seen].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([text, n]) => ({ n, text }));
+  return [...seen].sort((a, b) => b[1].n - a[1].n).slice(0, 25).map(([text, g]) => ({ n: g.n, text, pids: [...g.pids] }));
 }
 
-function growthLog(process, nowMs, exec = execFileSync) {
+/** I/O. complete=false when either source was unreadable, so the caller tries again. */
+function growthCapture(process, nowMs, exec = execFileSync) {
   const run = (bin, args) => {
     try { return exec(bin, args, { encoding: 'utf8', timeout: 45000, maxBuffer: 32 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); }
     catch { return null; } // null in the log means unreadable, [] means nothing found
   };
-  const ps = run('/bin/ps', ['-axo', 'pid=,etime=,comm=']);
-  const log = run('/usr/bin/log', ['show', '--last', '3h', '--style', 'compact', '--predicate', 'process == "fseventsd" AND messageType == error']);
-  return `MAC-MEMORY-GROWTH ${JSON.stringify({ at: new Date(nowMs).toISOString(), fseventsdGiB: process.gib, fseventsdPid: process.pid,
-    started: ps === null ? null : recentStarts(ps, nowMs), errors: log === null ? null : daemonErrors(log) })}`;
+  const ps = run('/bin/ps', ['-axwwo', 'pid=,etime=,comm=']);
+  // By pid: a daemon that was just replaced must not lend its errors to this one.
+  const log = run('/usr/bin/log', ['show', '--last', '3h', '--style', 'compact', '--predicate',
+    `process == "fseventsd" AND processID == ${process.pid} AND messageType == error`]);
+  return { complete: ps !== null && log !== null, line: `MAC-MEMORY-GROWTH ${JSON.stringify({ at: new Date(nowMs).toISOString(),
+    fseventsdGiB: process.gib, fseventsdPid: process.pid,
+    started: ps === null ? null : recentStarts(ps, nowMs), errors: log === null ? null : daemonErrors(log) })}` };
 }
 
 function noticeArgs(sample) {
@@ -110,4 +136,4 @@ function noticeArgs(sample) {
     ].join('\n')];
 }
 
-module.exports = { sampleMacMemory, memoryLog, episodeDecision, noticeArgs, shouldCaptureGrowth, recentStarts, daemonErrors, growthLog };
+module.exports = { sampleMacMemory, memoryLog, episodeDecision, noticeArgs, growthDecision, recentStarts, daemonErrors, growthCapture };
