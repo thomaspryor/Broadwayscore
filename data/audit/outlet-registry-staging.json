@@ -1,6 +1,6 @@
 {
   "_comment": "Outlets seen on included reviews that the rebuild REFUSED to auto-register (BRO-4370): no resolvable domain, a critic name, or a domain collision. Resolve by adding the outlet to data/outlet-registry.json with a domain, merging it into the right outlet, or fixing the review files; the rebuild prunes resolved rows on its next run.",
-  "updatedAt": "2026-12-30T06:34:06.728Z",
+  "updatedAt": "2026-12-30T08:55:01.337Z",
   "staged": [
     {
       "outletId": "blacktexasmag",
@@ -9,7 +9,7 @@
       "reviewCount": 2,
       "exampleShowId": "dear-evan-hansen-tour-2018",
       "firstSeenAt": "2026-12-30T01:37:26.515Z",
-      "lastSeenAt": "2026-12-30T06:34:06.728Z"
+      "lastSeenAt": "2026-12-30T08:55:01.337Z"
     },
     {
       "outletId": "foxcitiespac",
@@ -21,13 +21,40 @@
       "lastSeenAt": "2026-12-23T01:26:11.199Z"
     },
     {
+      "outletId": "ninertimes",
+      "reason": "name-unresolved",
+      "domainHint": "ninertimes.com",
+      "reviewCount": 1,
+      "exampleShowId": "jesus-christ-superstar-tour-2019",
+      "firstSeenAt": "2026-12-30T08:55:01.337Z",
+      "lastSeenAt": "2026-12-30T08:55:01.337Z"
+    },
+    {
       "outletId": "richmondmagazine",
       "reason": "name-unresolved",
       "domainHint": "richmondmagazine.com",
       "reviewCount": 1,
       "exampleShowId": "hamilton-tour-2017",
       "firstSeenAt": "2026-12-30T01:37:26.515Z",
-      "lastSeenAt": "2026-12-30T06:34:06.728Z"
+      "lastSeenAt": "2026-12-30T08:55:01.337Z"
+    },
+    {
+      "outletId": "smartbitchestrashybooks",
+      "reason": "name-unresolved",
+      "domainHint": "smartbitchestrashybooks.com",
+      "reviewCount": 1,
+      "exampleShowId": "waitress-tour-2017",
+      "firstSeenAt": "2026-12-30T08:55:01.337Z",
+      "lastSeenAt": "2026-12-30T08:55:01.337Z"
+    },
+    {
+      "outletId": "thelantern",
+      "reason": "name-unresolved",
+      "domainHint": "thelantern.com",
+      "reviewCount": 1,
+      "exampleShowId": "fiddler-on-the-roof-tour-2018",
+      "firstSeenAt": "2026-12-30T08:55:01.337Z",
+      "lastSeenAt": "2026-12-30T08:55:01.337Z"
     },
     {
       "outletId": "usmfreepress",
@@ -36,7 +63,16 @@
       "reviewCount": 1,
       "exampleShowId": "mystic-pizza-tour-2026",
       "firstSeenAt": "2026-12-27T11:04:02.741Z",
-      "lastSeenAt": "2026-12-30T06:34:06.728Z"
+      "lastSeenAt": "2026-12-30T08:55:01.337Z"
+    },
+    {
+      "outletId": "writingbookishnotes",
+      "reason": "name-unresolved",
+      "domainHint": "writingbookishnotes.wordpress.com",
+      "reviewCount": 3,
+      "exampleShowId": "aladdin-tour-2022",
+      "firstSeenAt": "2026-12-30T08:55:01.337Z",
+      "lastSeenAt": "2026-12-30T08:55:01.337Z"
     }
   ]
 }
