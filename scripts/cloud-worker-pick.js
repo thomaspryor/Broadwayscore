@@ -38,12 +38,12 @@
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
-if (hasHelpFlag(process.argv)) {
+if (require.main === module && hasHelpFlag(process.argv)) {
   console.log('Usage: node scripts/cloud-worker-pick.js [--list=N]\nPrints {pick, eligible, skipped} for the cloud worker routine, or {picks: [up to N]} with --list (add --codex for the Codex runner filtered, best-suited-first list). While a Codex runner is live the single pick leaves Codex-fit cards to it (--no-codex-first: off). Read-only.');
   process.exit(0);
 }
 
-require('./lib/load-env').loadEnv();
+if (require.main === module) require('./lib/load-env').loadEnv();
 
 const REPO = 'thomaspryor/broadwayscore';
 // Re-runs a Land run cancelled before it did any work (since BRO-5112 a re-run
