@@ -57235,7 +57235,7 @@
       "resolveReason": "absent"
     },
     "cron-fire-rate:weekly-growth-brief.yml": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "weekly-growth-brief.yml is running 25% of the time it should",
       "firstSeen": "2026-12-08T02:23:29.891Z",
@@ -57246,7 +57246,9 @@
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-30T19:48:52.948Z",
+      "resolveReason": "workflow no longer exists"
     },
     "land:land/bro-8908-shipcheck": {
       "status": "resolved",
