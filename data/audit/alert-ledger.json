@@ -40827,22 +40827,20 @@
       "resolvedAt": "2026-11-09T18:54:18.217Z"
     },
     "test-yml:data-validation-red:audit-review-contamination": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Data audit failing: Audit review contamination",
       "firstSeen": "2026-11-09T20:22:26.713Z",
-      "incidentOpenedAt": "2026-12-29T05:15:05.621Z",
+      "incidentOpenedAt": "2026-12-30T04:01:44.457Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T05:15:05.621Z",
-      "lastNotifiedAt": "2026-12-29T05:15:05.621Z",
-      "lastSurfacedAt": "2026-12-29T05:15:05.621Z",
-      "notifyCount": 19,
+      "lastSeen": "2026-12-30T04:01:44.457Z",
+      "lastNotifiedAt": "2026-12-30T04:01:44.457Z",
+      "lastSurfacedAt": "2026-12-30T04:01:44.457Z",
+      "notifyCount": 20,
       "cardId": null,
       "linearIdentifier": "BRO-9677",
       "notifyCountAtRelease": 4,
-      "sweptTracker": "BRO-7500",
-      "resolvedAt": "2026-12-29T05:21:08.486Z",
-      "resolveReason": "step passed"
+      "sweptTracker": "BRO-7500"
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
@@ -67183,13 +67181,13 @@
       "firstSeen": "2026-12-28T20:35:16.789Z",
       "incidentOpenedAt": "2026-12-30T00:03:38.419Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T03:52:48.839Z",
+      "lastSeen": "2026-12-30T04:01:49.378Z",
       "lastNotifiedAt": "2026-12-30T00:03:38.419Z",
       "lastSurfacedAt": "2026-12-30T00:03:38.419Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "land:land/bro-10153-batb": {
       "status": "resolved",
