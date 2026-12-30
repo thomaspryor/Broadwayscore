@@ -43,6 +43,7 @@
 const { resolveShowMatches, extractShowTitlesFromText, labelShowCandidates } = require('./resolve-show.js');
 const { foldDiacritics } = require('./title-match');
 const { factConflicts } = require('./reader-fact-conflicts.js');
+const { parseShowSubmission } = require('../../src/lib/show-submission.js');
 
 /** Workflows this module is allowed to name. Keep in sync with .github/workflows/. */
 const WORKFLOW_IMAGE = 'fetch-all-image-formats.yml';
@@ -212,8 +213,9 @@ const MARKET_WORD_TO_CATEGORY = {
  * back to the whole string as a single untyped title, which is the pre-existing
  * behaviour.
  */
+// A bare word counts only where a title can end: "Broadway Bound" and "Bullets Over Broadway (Regional)" are titles.
 const MARKET_TOKEN_RE =
-  /\s*(?:\((regional|broadway|off[-\s]?broadway|off[-\s]west[-\s]end|west[-\s]?end|tryout|pre[-\s]?broadway|us[-\s]tour|national[-\s]tour)\)|\b(regional|broadway|off[-\s]?broadway|off[-\s]west[-\s]end|west[-\s]?end|pre[-\s]?broadway)\b)/gi;
+  /\s*(?:\((regional|broadway|off[-\s]?broadway|off[-\s]west[-\s]end|west[-\s]?end|tryout|pre[-\s]?broadway|us[-\s]tour|national[-\s]tour)\)|\b(regional|broadway|off[-\s]?broadway|off[-\s]west[-\s]end|west[-\s]?end|pre[-\s]?broadway)\b(?=\s*(?:$|and\b|&|,|;|\/)))/gi;
 
 // Feedback #1192: "I see you have the Dirty Dancing Bway show added ... (same as
 // the tour)" named no market in the form's show field, matched four Dirty
@@ -701,6 +703,9 @@ function planContentRequestActions({
     };
   };
 
+  const submission = parseShowSubmission(message);
+  if (submission) return [planShowSubmission(submission, message, allShows)];
+
   const ukTitle = ukTourOnlyTitle(show, message, allShows);
   if (ukTitle) {
     return [{
@@ -937,7 +942,48 @@ function isBareAskForExisting(message, pinnedBy, show, { titles = [], shows = []
   return true;
 }
 
+// The add-show job confirms these by itself; London, tours and anywhere else go to a worker.
+const AUTO_ADD_KINDS = new Set(['broadway', 'off-broadway', 'regional']);
+
+/**
+ * The one action for a "Submit a show" form (src/lib/show-submission.js). Its answers are separate, so nothing is
+ * guessed from free text: the title may hold a market word, a comma or "at", and the market is what the reader picked. PURE.
+ */
+function planShowSubmission({ title, kind, venue }, message, shows) {
+  const market = kind === 'other' ? null : /tour$/.test(kind) ? 'tour' : kind;
+  const wanted = new Set(venueWords(venue));
+  const sameMarket = resolveShowMatches(title, shows).filter((s) => s && (!market || s.category === market));
+  const sharesVenue = (s) => venueWords(`${s.venue || ''} ${s.city || ''}`).some((w) => wanted.has(w));
+  const have = sameMarket.find((s) => sharesVenue(s) && s.status !== 'closed') || sameMarket.find(sharesVenue)
+    || (wanted.size === 0 || market === 'tour' ? sameMarket.find((s) => s.status !== 'closed') : null);
+  if (have) {
+    const sure = have.status !== 'closed' && sharesVenue(have) && normWords(have.title) === normWords(title)
+      && factConflicts(message, have, [title]).length === 0;
+    return {
+      kind: 'unroutable',
+      reason: sure
+        ? `show "${title}" already in catalog as "${have.title}" and is already live on the site (nothing to add)`
+        : `"${title}" was submitted as a missing show, but we list "${have.title}" at ${have.venue || 'an unnamed theater'}: check whether this is another run or a correction`,
+      showId: have.id,
+      alreadyInCatalog: sure,
+    };
+  }
+  if (!AUTO_ADD_KINDS.has(kind)) {
+    return { kind: 'unroutable', reason: `"${title}" (${kind}) was submitted as a missing show: the router cannot add that kind by itself, so a worker does` };
+  }
+  const venueHint = String(venue || '').split(',')[0].trim();
+  return {
+    kind: 'missing-show',
+    title,
+    market,
+    venueHint,
+    workflow: WORKFLOW_ADD_SHOW,
+    inputs: { title, venue_hint: venueHint, market },
+  };
+}
+
 module.exports = {
+  planShowSubmission,
   factConflicts,
   planContentRequestActions,
   isBareAskForExisting,

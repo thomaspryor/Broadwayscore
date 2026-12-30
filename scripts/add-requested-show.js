@@ -286,8 +286,8 @@ async function main() {
     process.exit(0);
   }
   const { title, venueHint, market, dryRun, planOut, apply } = parseArgs(process.argv.slice(2));
-  if (market && !MARKETS.includes(market)) {
-    console.error(`--market must be one of ${MARKETS.join(', ')}`);
+  if (market && market !== 'regional' && !MARKETS.includes(market)) {
+    console.error(`--market must be one of ${MARKETS.join(', ')}, regional`);
     process.exit(1);
   }
   if (!title) {
@@ -309,11 +309,13 @@ async function main() {
       console.log('--dry-run: Playbill fallback skipped.');
       process.exit(1);
     }
+    // Playbill's pages here are New York productions, never the regional run the reader asked for.
+    if (market === 'regional') process.exit(EXIT_NOT_CONFIRMED);
     process.exit(await playbillFallback({ title, venueHint, market, shows, planOut, apply }));
   };
   // A market-scoped request (the weekly search scan) wants that market's production: the roundup path below
   // promotes regional feeder-venue shows only, so a same-title regional show would be the wrong production.
-  if (market) return refuse(`--market=${market}: skipping the regional roundup path.`);
+  if (market && market !== 'regional') return refuse(`--market=${market}: skipping the regional roundup path.`);
 
   console.log(`Looking for a review roundup for "${title}"${venueHint ? ` (venue hint: "${venueHint}")` : ''} across ${ROUNDUP_SOURCES.length} source(s)...`);
   const found = await findRoundupUrl(title, venueHint, console.log);

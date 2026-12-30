@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, FormEvent } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState, FormEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { getFirstInvalidField } from '@/lib/feedback-form-validation';
 import { useShowThanks } from '@/hooks/useShowThanks';
 import { RUN_KINDS, SHOW_SUBMISSION_FIELDS, toFeedbackFields } from '@/lib/show-submission';
@@ -12,6 +13,13 @@ const EMPTY = { show: '', kind: '', venue: '', when: '', link: '', email: '' };
 
 const inputClasses = 'w-full px-4 py-3 bg-surface-overlay border border-white/10 rounded-lg text-white placeholder:text-fg-muted focus:ring-2 focus:ring-purple-500 focus:border-transparent';
 
+/** Reads ?title= on its own, so the form itself is still in the page before scripts run. */
+function TitleFromUrl({ onTitle }: { onTitle: (title: string) => void }) {
+  const title = useSearchParams()?.get('title')?.trim();
+  useEffect(() => { if (title) onTitle(title); }, [title, onTitle]);
+  return null;
+}
+
 /** "Submit a show": asks for a show we don't list. Goes through /api/feedback, like every reader message. */
 export default function SubmitShowForm() {
   const [values, setValues] = useState<Record<FieldName, string>>(EMPTY);
@@ -22,10 +30,10 @@ export default function SubmitShowForm() {
   const submittingRef = useRef(false);
   const thanksRef = useShowThanks(status === 'success');
 
-  // Search and import link here with what the reader typed, so they don't type it twice.
-  useEffect(() => {
-    const title = new URLSearchParams(window.location.search).get('title');
-    if (title) setValues((v) => (v.show ? v : { ...v, show: title.slice(0, 150) }));
+  // Search links here with what the reader typed, also while this page is already open.
+  const takeTitle = useCallback((title: string) => {
+    setValues((v) => ({ ...v, show: title.slice(0, 150) }));
+    setStatus((s) => (s === 'submitting' ? s : 'idle'));
   }, []);
 
   useEffect(() => {
@@ -67,9 +75,12 @@ export default function SubmitShowForm() {
     }
   }
 
+  const titleFromUrl = <Suspense fallback={null}><TitleFromUrl onTitle={takeTitle} /></Suspense>;
+
   if (status === 'success') {
     return (
       <div className="text-center py-8" role="status">
+        {titleFromUrl}
         <h2 ref={thanksRef} tabIndex={-1} className="text-2xl font-bold text-white mb-2 outline-none">Thank you!</h2>
         <p className="text-gray-400 mb-6">
           We&apos;ll check {values.show.trim()} and add it if we can confirm it.
@@ -109,6 +120,7 @@ export default function SubmitShowForm() {
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
+      {titleFromUrl}
       <div>
         <label htmlFor="show" className={label}>Show name {star}</label>
         <input type="text" required maxLength={150} autoComplete="off" {...field('show')} />

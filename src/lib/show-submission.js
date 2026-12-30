@@ -1,6 +1,8 @@
 const { isEmailFormat } = require('./email-format.js');
 
-/** Kind of run -> what the feedback router reads after the title ("X (UK Tour)"). */
+const OPENING = 'Please add this show.';
+
+/** Kinds of run: the value the router reads and the words the reader sees. */
 const RUN_KINDS = [
   ['broadway', 'Broadway'],
   ['off-broadway', 'Off-Broadway'],
@@ -26,24 +28,37 @@ const MARKET_SUFFIX_RE = /\s*\((?:regional|broadway|off[- ]?broadway|(?:off[- ])
 
 const clean = (v, max) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, max);
 
+/** The title alone; a title that is nothing but a kind of run stays as typed. */
+const cleanTitle = (v) => clean(v, 150).replace(MARKET_SUFFIX_RE, '') || clean(v, 150);
+
 /**
- * The form's answers as the feedback pipeline reads them. The title stays alone in `show`, with the kind of run
- * after it, because the router (scripts/lib/content-request-routing.js) splits that field into title and market.
+ * The form's answers as the feedback pipeline stores them: the message has one labelled line per answer, so
+ * parseShowSubmission can read them back exactly wherever only `show` and `message` survive.
  */
 function toFeedbackFields(values) {
-  const title = clean(values.show, 150).replace(MARKET_SUFFIX_RE, '');
+  const title = cleanTitle(values.show);
   const kind = (RUN_KINDS.find(([k]) => k === values.kind) || [])[1] || '';
-  const named = kind && values.kind !== 'other' ? `${title} (${kind})` : title;
-  const venue = clean(values.venue, 200).replace(/[.\s]+$/, '');
-  const when = clean(values.when, 120).replace(/[.\s]+$/, '');
+  const when = clean(values.when, 120);
   const link = clean(values.link, 500);
   const message = [
-    `Please add ${title}.`,
-    `${named} plays at ${venue}.`,
-    when && `When: ${when}.`,
+    OPENING,
+    `Title: ${title}`,
+    `Where it plays: ${kind}`,
+    `Theater and city: ${clean(values.venue, 200)}`,
+    when && `Dates: ${when}`,
     link && `Link: ${link}`,
-  ].filter(Boolean).join(' ');
-  return { category: 'missing-show', show: named, message, email: clean(values.email, 254) };
+  ].filter(Boolean).join('\n');
+  return { category: 'missing-show', show: `${title} (${kind})`, message, email: clean(values.email, 254) };
 }
 
-module.exports = { RUN_KINDS, SHOW_SUBMISSION_FIELDS, toFeedbackFields };
+const SUBMISSION_RE = new RegExp(
+  `^\\s*${OPENING.replace('.', '\\.')}\\s+Title: (.+?)\\s+Where it plays: (${RUN_KINDS.map(([, label]) => label).join('|')})\\s+Theater and city: (.+?)(?:\\s+Dates: (.+?))?(?:\\s+Link: (\\S+))?\\s*$`);
+
+/** {title, kind, venue, when, link} from a message this form wrote, else null. Line breaks may have been flattened. */
+function parseShowSubmission(message) {
+  const m = SUBMISSION_RE.exec(String(message || ''));
+  if (!m) return null;
+  return { title: m[1], kind: RUN_KINDS.find(([, label]) => label === m[2])[0], venue: m[3], when: m[4] || '', link: m[5] || '' };
+}
+
+module.exports = { RUN_KINDS, SHOW_SUBMISSION_FIELDS, toFeedbackFields, parseShowSubmission };

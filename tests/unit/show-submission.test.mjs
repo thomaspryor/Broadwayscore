@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { RUN_KINDS, SHOW_SUBMISSION_FIELDS, toFeedbackFields } = require('../../src/lib/show-submission.js');
+const { RUN_KINDS, SHOW_SUBMISSION_FIELDS, toFeedbackFields, parseShowSubmission } = require('../../src/lib/show-submission.js');
 const { getFirstInvalidField } = require('../../src/lib/feedback-form-validation.js');
-const { planContentRequestActions } = require('../../scripts/lib/content-request-routing.js');
+const { planContentRequestActions, parseRequestedTitles } = require('../../scripts/lib/content-request-routing.js');
 const { settleItems, workPath } = require('../../scripts/lib/feedback-needs-work.js');
 
 const SHOWS = [
@@ -19,27 +19,52 @@ const route = (values) => {
   return planContentRequestActions({ message: f.message, show: f.show, shows: SHOWS });
 };
 
-test('every kind of run gives one action with the bare title and the theater', () => {
+test('every kind of run gives one action: New York and regional are looked up in that market, the rest go to a worker', () => {
   for (const [kind] of RUN_KINDS) {
     const actions = route({ kind });
     assert.equal(actions.length, 1, `${kind}: ${JSON.stringify(actions)}`);
-    if (kind === 'us-tour' || kind === 'uk-tour') {
-      assert.equal(actions[0].kind, 'unroutable');
+    if (['broadway', 'off-broadway', 'regional'].includes(kind)) {
+      assert.deepEqual(actions[0].inputs, { title: 'Zebra Lamp Opera', venue_hint: 'Guthrie Theater', market: kind });
+    } else {
+      assert.equal(actions[0].kind, 'unroutable', kind);
       assert.match(actions[0].reason, /"Zebra Lamp Opera".*a worker does/);
-      continue;
     }
-    assert.equal(actions[0].kind, 'missing-show', kind);
-    assert.deepEqual(actions[0].inputs, { title: 'Zebra Lamp Opera', venue_hint: 'Guthrie Theater' });
   }
 });
 
-test('a regional run of a show we have on Broadway is still a missing show', () => {
-  assert.equal(route({ show: 'Hamilton' })[0].kind, 'missing-show');
-  assert.equal(route({ show: 'Hamilton', kind: 'broadway', venue: 'Richard Rodgers Theatre' })[0].kind, 'unroutable');
+test('the title and theater survive whole, whatever words they hold', () => {
+  const titles = ['Broadway Bound', 'Bullets Over Broadway', 'West End Girls', 'A Regional Affair', 'The Broadway Boys', 'Me, Myself and Zed',
+    'Two Strangers (Carry a Cake Across New York)', 'Breakfast at Zanzibar', 'Another Zebra', 'Link: The Musical', 'Sense & Sensibility'];
+  const venues = ['St. James Theatre, London', 'A.R.T., Cambridge', 'Broadway Playhouse, Chicago', 'Theatre Royal'];
+  for (const show of titles) for (const venue of venues) for (const [kind] of RUN_KINDS) {
+    const { message } = toFeedbackFields({ ...FORM, show, venue, kind });
+    for (const text of [message, message.replace(/\n/g, ' ')]) {
+      assert.deepEqual(parseShowSubmission(text), { title: show, kind, venue, when: FORM.when, link: FORM.link });
+    }
+    const actions = route({ show, venue, kind });
+    assert.equal(actions.length, 1);
+    if (actions[0].inputs) assert.deepEqual([actions[0].inputs.title, actions[0].inputs.venue_hint], [show, venue.split(',')[0]]);
+  }
+  assert.equal(parseShowSubmission('Please add this show. Hamilton at the Rodgers'), null);
 });
 
-test('a kind of run typed into the title is not doubled', () => {
+test('a show we have is not added twice, and another run of it is still a missing show', () => {
+  assert.equal(route({ show: 'Hamilton' })[0].kind, 'missing-show', 'a regional run');
+  const [live] = route({ show: 'Hamilton', kind: 'broadway', venue: 'Richard Rodgers Theatre, New York', when: '', link: '' });
+  assert.equal(live.alreadyInCatalog, true);
+  const [unsure] = route({ show: 'Hamilton', kind: 'broadway', venue: 'New York', when: '', link: '' });
+  assert.deepEqual([unsure.kind, unsure.alreadyInCatalog], ['unroutable', false]);
+});
+
+test('a kind of run typed into the title is not doubled, and a title of nothing else is kept', () => {
   assert.equal(toFeedbackFields({ ...FORM, show: 'Zebra Lamp Opera (Regional)' }).show, 'Zebra Lamp Opera (Regional)');
+  assert.equal(parseShowSubmission(toFeedbackFields({ ...FORM, show: '(Broadway)' }).message).title, '(Broadway)');
+});
+
+test('the free-text field no longer cuts a title at a market word inside it', () => {
+  assert.deepEqual(parseRequestedTitles('Broadway Bound (Regional)'), [{ title: 'Broadway Bound', market: 'regional' }]);
+  assert.deepEqual(parseRequestedTitles('Bullets Over Broadway (Regional)'), [{ title: 'Bullets Over Broadway', market: 'regional' }]);
+  assert.deepEqual(parseRequestedTitles('Zebra (Off-West End)'), [{ title: 'Zebra', market: 'off-west-end' }]);
 });
 
 test('a submission always starts work unless it is spam', () => {
