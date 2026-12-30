@@ -71,6 +71,16 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // even when setup-local-data.sh found the private core data in a cloud checkout.
 const CORE_DATA_FILES = ['data/shows.json', 'data/reviews.json', 'data/cast-manifest.json', 'data/actor-slugs.json'];
 
+/**
+ * BRO-10124: changed data/ files that land.yml's checkout-core-data overwrites with the private copy
+ * (public-tracked names listed in CORE_FILES, e.g. data/awards.json).
+ */
+function coreOverlaidChanges(changed, { coreFiles } = {}) {
+  let core;
+  try { core = new Set(coreFiles || require('./tracked-and-ignored-guard.js').getShippedCoreFiles()); } catch { return []; }
+  return changed.filter((f) => path.dirname(f) === 'data' && core.has(path.basename(f)));
+}
+
 /** -> list of CORE_DATA_FILES missing under root */
 function missingCoreData(root, exists = fs.existsSync) {
   return CORE_DATA_FILES.filter((f) => !exists(path.join(root, f)));
@@ -817,6 +827,11 @@ function main(argv = process.argv.slice(2)) {
     return 3;
   }
   if (deepened) console.log(`land-local-check: deepened the shallow history ${deepened} time(s) to find the merge-base with origin/main`);
+  const shadowed = coreOverlaidChanges(git('diff', '--name-only', base, head).stdout.split('\n'));
+  if (shadowed.length) {
+    console.error(`land-local-check: WARNING: ${shadowed.join(', ')} is tracked here AND replaced by the private core-data copy in land.yml. `
+      + 'CI will test the private copy, not this branch\'s edit, so a CLEAN result here does not cover it. Change the private copy first (approved-fix plan).');
+  }
   // BRO-9138: the same advisory run-proof check land.yml runs (edited runnable scripts need an EXECUTED: / NO-LIVE-RUN:
   // line in a branch commit message). Printed before the gauntlet so the commit can be amended now; never changes the exit code.
   printRunProof(base, head);
@@ -953,7 +968,7 @@ function main(argv = process.argv.slice(2)) {
   }
 }
 
-module.exports = { localGateEnv, prepareLocalScope, reportScopedDependencyGates, runWithinBudget, LOCAL_BUDGET_MS, printRunProof, deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
+module.exports = { coreOverlaidChanges, localGateEnv, prepareLocalScope, reportScopedDependencyGates, runWithinBudget, LOCAL_BUDGET_MS, printRunProof, deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
 
 module.exports.makeWaiter = makeWaiter;
 module.exports.landColocatedAdvisory = landColocatedAdvisory;

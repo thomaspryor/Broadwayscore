@@ -125,6 +125,56 @@ const SLOW_TESTS = new Set([
 // running the push audits end-to-end, and scripts/hooks/pre-push already runs those audits on
 // every push. land.yml's fast-fail step still runs it first.
 const LOCAL_SKIP = new Set(['scripts/lib/run-push-audits.test.mjs']);
+// BRO-10124: scanners that took 10s+ alone (measured 2026-12-30). Not picked by the tree-scan rule
+// (name/import matching can still pick them); the full gauntlet runs them.
+const SLOW_SCANNERS = new Set([
+  'scripts/lib/acceptance-check-core.test.mjs',
+  'scripts/lib/alert-ledger-commit-check.test.mjs',
+  'scripts/lib/land-local-check.test.mjs',
+  'scripts/lib/land-train.test.mjs',
+  'scripts/lib/merge-post-merge-test-gate.test.mjs',
+  'scripts/lib/reap-temp-checkouts.test.mjs',
+  'scripts/lib/sync-audit-checkout.test.mjs',
+  'scripts/lib/try-file-lock-race.test.mjs',
+  'scripts/setup-local-data.test.mjs',
+  'scripts/tests/cloud-infra-review-hooks.test.mjs',
+  'scripts/tests/mac-master-hooks.test.mjs',
+  'tests/unit/affiliate-anchor.test.mjs',
+  'tests/unit/audit-guard-a-bypass.test.mjs',
+  'tests/unit/chromium-launch-cloud-ready.test.mjs',
+  'tests/unit/gemini-review.test.mjs',
+  'tests/unit/image-optimizer-exposure.test.mjs',
+  'tests/unit/junk-page-split-vote.test.mjs',
+  'tests/unit/model-table-single-source.test.mjs',
+  'tests/unit/needs-rescore-chokepoint.test.mjs',
+  'tests/unit/push-review-texts-owed-commits.test.mjs',
+  'tests/unit/run-budget-coverage-dispatch-graph.test.mjs',
+  'tests/unit/trace-excludes-data-dirs.test.mjs',
+  'tests/unit/trace-excludes-public.test.mjs',
+  'tests/unit/waltz-archive-status.test.mjs',
+  'tests/unit/worktree-gc-salvage.test.mjs',
+]);
+
+/**
+ * BRO-10124: which source trees ('scripts', 'src') a test walks as a whole. Such a test fails on a file it
+ * never names (a new one included), so name and import matching cannot pick it. Needs both a recursive
+ * walk (readdir with recursive:true, git ls-files, or a directory-testing loop that calls a walk function)
+ * and the tree itself as a literal root (not a path deeper inside it).
+ */
+function treeScanRoots(text) {
+  const walks = /readdir(?:Sync)?\([^;\n]*recursive:\s*true/.test(text)
+    || /['"`]ls-files\b/.test(text) || /git ls-files/.test(text)
+    || (/isDirectory\(\)/.test(text) && /\breaddir(?:Sync)?\(/.test(text));
+  if (!walks) return [];
+  return ['scripts', 'src'].filter((d) => {
+    const lit = `['"\`]${d}/?['"\`]`;
+    return new RegExp(`(?:join|resolve)\\([^()\\n]*?,\\s*${lit}\\s*\\)`).test(text)
+      || new RegExp(`(?:DIRS?|ROOTS?|SCAN\\w*)\\b[^=\\n]*=\\s*\\[[^\\]]*${lit}`, 'i').test(text)
+      || new RegExp(`ls-files[^\\n]*['"\`\\s]${d}/?['"\`\\s]`).test(text)
+      || new RegExp(`\\bwalk\\w*\\(\\s*${lit}\\s*[,)]`).test(text);
+  });
+}
+
 const MAX_TARGETED = 40;
 // Tests that name a changed file by its full repo path (tier 0-1) are the ones that assert on that file's
 // text; they are never cut by MAX_TARGETED. 2026-11-16 (BRO-7628): the cap kept the 40 alphabetically-first
@@ -189,7 +239,7 @@ function matchTier(changedFile, testFile, text) {
 // cap would cut anyway: such a branch runs the invariants plus its own changed tests (BRO-7150).
 const MAX_CHANGED_FOR_TARGETING = 300;
 
-function selectFastTests({ changed, universe, readText, invariants = INVARIANT_TESTS, maxTargeted = MAX_TARGETED, maxStrong = MAX_STRONG, slow = SLOW_TESTS, skip = new Set(), maxChanged = MAX_CHANGED_FOR_TARGETING, colocated = [], graph = null, maxGraphDist = MAX_GRAPH_DIST, maxGraphNear = MAX_GRAPH_NEAR, extra = [] }) {
+function selectFastTests({ changed, universe, readText, invariants = INVARIANT_TESTS, maxTargeted = MAX_TARGETED, maxStrong = MAX_STRONG, slow = SLOW_TESTS, skip = new Set(), maxChanged = MAX_CHANGED_FOR_TARGETING, colocated = [], scanTrees = false, graph = null, maxGraphDist = MAX_GRAPH_DIST, maxGraphNear = MAX_GRAPH_NEAR, extra = [] }) {
   const wide = changed.length > maxChanged;
   const all = [...new Set([...universe.nodeSet, ...universe.tsxSet, ...universe.libFiles])].sort();
   const picked = new Map();
@@ -221,6 +271,19 @@ function selectFastTests({ changed, universe, readText, invariants = INVARIANT_T
     if (picked.has(f)) continue;
     const gate = gateFor(f, universe) || (/\.test\.ts$/.test(f) ? GATE_TSX : GATE_NODE);
     picked.set(f, { file: f, gate, why: 'failed in the last refused land run', tier: -1 });
+  }
+  // BRO-10124: a test that walks a whole source tree runs when anything under that tree changes. By rule,
+  // uncapped. Off for the pre-push run (80s phase budget): land-local-check and land.yml use the ci profile.
+  if (scanTrees) {
+    for (const f of all) {
+      if (picked.has(f) || SLOW_SCANNERS.has(f) || slow.has(f) || skip.has(f)) continue;
+      const gate = gateFor(f, universe);
+      if (!gate) continue;
+      let text;
+      try { text = readText(f); } catch { continue; }
+      const root = treeScanRoots(text).find((d) => changed.some((c) => c.startsWith(`${d}/`)));
+      if (root) picked.set(f, { file: f, gate, why: `walks ${root}/`, tier: -1 });
+    }
   }
   // BRO-8562: tests that reach a changed file through imports, nearest first.
   const reached = graph && !wide ? require('./land-import-graph.js').reachedFrom(graph, changed, maxGraphDist) : new Map();
@@ -317,7 +380,7 @@ function selectForTree(root, base, tip, { profile = 'ci', extra = [], includeE2e
   // BRO-9244: a live-world verify-* probe named by a refused run is never re-picked (no runner collects it).
   let liveProbe = () => false;
   try { liveProbe = require(path.join(root, 'scripts/lib/unit-test-collection.js')).isLiveWorldProbe || liveProbe; } catch { /* older tree */ }
-  return { changed, graphMs: graph ? graph.ms : null, ...selectFastTests({ changed, universe, skip, colocated, graph, extra: extra.filter((f) => { if (liveProbe(f)) return false; try { return fs.statSync(path.join(root, f)).isFile(); } catch { return false; } }), readText: (f) => fs.readFileSync(path.join(root, f), 'utf8') }) };
+  return { changed, graphMs: graph ? graph.ms : null, ...selectFastTests({ changed, universe, skip, colocated, scanTrees: profile === 'ci', graph, extra: extra.filter((f) => { if (liveProbe(f)) return false; try { return fs.statSync(path.join(root, f)).isFile(); } catch { return false; } }), readText: (f) => fs.readFileSync(path.join(root, f), 'utf8') }) };
 }
 
 /** BRO-8562: the reverse import graph of this tree's code (tracked files under scripts/ tests/ src/ .claude/), built once per root. */
@@ -595,6 +658,6 @@ async function main(argv = process.argv.slice(2)) {
   return res.status === 'fail' ? 1 : res.status === 'skip' ? 3 : 0;
 }
 
-module.exports = { importGraphFor, depsChangedFiles, MIRRORED_SOURCES, MAX_CHANGED_FOR_TARGETING, LOCAL_SKIP, withWorktree, mirrorLandRegeneration, INVARIANT_TESTS, BROAD_DIRS, SLOW_TESTS, MAX_TARGETED, MAX_STRONG, FAST_GATES, gateFor, matchTier, selectFastTests, universeFor, selectForTree, colocatedTests, writeScopeDir, runFast, runGateFiles, changedFiles, parseArgs };
+module.exports = { treeScanRoots, SLOW_SCANNERS, importGraphFor, depsChangedFiles, MIRRORED_SOURCES, MAX_CHANGED_FOR_TARGETING, LOCAL_SKIP, withWorktree, mirrorLandRegeneration, INVARIANT_TESTS, BROAD_DIRS, SLOW_TESTS, MAX_TARGETED, MAX_STRONG, FAST_GATES, gateFor, matchTier, selectFastTests, universeFor, selectForTree, colocatedTests, writeScopeDir, runFast, runGateFiles, changedFiles, parseArgs };
 
 if (require.main === module) { hookTerm(); main().then((code) => { process.exitCode = code; }); }
