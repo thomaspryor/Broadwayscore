@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10319-2",
   "planId": "5a2a5829-b82e-4615-87e2-96b099ec93e3",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-30T22:25:01.391Z",
   "submitter": {
     "name": null,
@@ -127,5 +127,78 @@
         "description": "nytimes.com own article record: \"Seduction by Class Conflict\", by Ben Brantley, October 22, 2009."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T22:40:51.712Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-country-house-2014/nbcny--david-quinn.json duplicateClearReason: null -> \"auto-cleared at write: sibling nbcny--dave-quinn.json no longer exists\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-country-house-2014/nbcny--david-quinn.json wrongAttribution: true -> false",
+      "reviewUrl": "https://www.nbcnewyork.com/entertainment/the-scene/Review-The-Country-House-Is-No-Vacation-277959711.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-country-house-2014/nbcny--david-quinn.json criticName: \"David Quinn\" -> \"Dave Quinn\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oslo-2017/variety--gordon-cox.json isNonReviewReason: null -> \"manual (not a review): A Variety news preview of the Broadway transfer, not a review.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oslo-2017/variety--gordon-cox.json isNonReview: false -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "eric-and-little-ern-west-end-2013/thestage--tony-cooke.json manualContentTier: null -> \"complete\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-west-end-2015/thestage--mark-shenton.json manualContentTier: null -> \"complete\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted after-miss-julie-2009/about-entertainment--ben-brantley.json",
+      "removed": "after-miss-julie-2009/about-entertainment--ben-brantley.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted after-miss-julie-2009/nytimes--ben-brantley.json",
+      "removed": "after-miss-julie-2009/nytimes--ben-brantley.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "after-miss-julie-2009/nytimes--unknown.json duplicateClearReason: write guard kept \"auto-cleared at write: sibling about-entertainment--ben-brantley.json no longer exists\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "duplicateOf: current value doesn't match expected (data changed since plan was created)",
+      "reviewUrl": "https://theater.nytimes.com/2009/10/23/theater/reviews/23after.html?ref=theater"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "after-miss-julie-2009/nytimes--unknown.json criticName: null -> \"Ben Brantley\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "after-miss-julie-2009/nytimes--unknown.json publishDate: null -> \"2009-10-22\""
+    }
+  ],
+  "executedIn": "ci"
 }
