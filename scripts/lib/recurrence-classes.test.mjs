@@ -815,6 +815,8 @@ test('BRO-8881: a class whose alert keeps firing without a new card is not quiet
     const e = det.earliestClassPass('audit-outlet-registry-gaps', snap, Date.now(), cond(1));
     assert.equal(Math.round((e.atMs - Date.now()) / 864e5), 20);
   }
+  // A colon inside the alert's own name (a real tracked key).
+  assert.equal(det.lastAlertAt('sync baseline drift', { conditions: { 'health-check:Sync: baseline drift': { lastSeen: at(2) } } }).slice(0, 10), at(2).slice(0, 10));
 });
 
 test('BRO-8797 ship-check: a miss class quiet past the 30-day window still needs a graded opening since its last case', () => {

@@ -49,6 +49,7 @@ const fs = require('fs');
 const gitGuard = require('./lib/git-proc-guard.js'); // BRO-7458: network git timeouts kill orphaned helpers
 const path = require('path');
 const rc = require('./lib/recurrence-classes.js');
+const { ledgerIsStale } = require('./lib/earliest-pass.js');
 const { landedShas, CASES_COVERED_BRIEF } = require('./lib/root-cause-cases-covered.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -900,13 +901,14 @@ function checkAll() {
  * BRO-8881: when an alert of this class last fired (ISO), or null. PURE.
  * Classes are counted from filed cards, but the alert router often sends a repeat
  * to the digest with no card: "audit outlet registry gaps" read "quiet for 23 days"
- * while its alert had fired in 5 episodes. Matches on the condition's last segment
- * (test-yml:data-validation-red:audit-outlet-registry-gaps).
+ * while its alert had fired in 5 episodes. Matches the condition key from any colon on:
+ * test-yml:data-validation-red:audit-outlet-registry-gaps, health-check:Sync: baseline drift.
  */
 function lastAlertAt(want, ledger) {
   let best = null;
   for (const [k, c] of Object.entries((ledger && ledger.conditions) || {})) {
-    if (slugOf(k.split(':').pop()) !== slugOf(want)) continue;
+    const parts = k.split(':');
+    if (!parts.some((_, i) => slugOf(parts.slice(i).join(' ')) === slugOf(want))) continue;
     const at = c && (c.lastSeen || c.incidentOpenedAt);
     if (Number.isFinite(Date.parse(at)) && (!best || Date.parse(at) > Date.parse(best))) best = at;
   }
@@ -916,6 +918,7 @@ function lastAlertAt(want, ledger) {
 function checkClass(want, quiet, given = null, ledger = given ? null : readJson(LEDGER)) {
   const { snap, why } = given ? { snap: given, why: null } : loadFreshSnapshot();
   if (!given && !(ledger && ledger.conditions)) { console.log('FAIL: alert-ledger.json is missing or unreadable; cannot tell if this class is quiet'); return 3; }
+  if (!given && ledgerIsStale([{ path: LEDGER, conditions: ledger.conditions }], Date.now())) { console.log('FAIL: alert-ledger.json has had no recent activity; cannot tell if this class is quiet'); return 3; }
   if (why) { console.log(`FAIL: ${why}`); return 3; }
   const keys = Object.keys(snap.lastSeenByKey || {});
   const key = keys.find((k) => k === want || slugOf(k) === slugOf(want));
