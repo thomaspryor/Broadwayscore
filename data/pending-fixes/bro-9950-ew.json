@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-9950-ew",
+  "planId": "e02a5a55-76f1-426c-945d-40aff9c35e62",
+  "status": "pending",
+  "createdAt": "2026-12-30T13:09:22.703Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "EW 2012 Woolf review was flagged wrong-production, but its URL is the 2012 Broadway review (BWW roundup links it) and its DTLI excerpt names that cast; clear the flag",
+    "steps": [
+      "URL is the 2012 Broadway review (BWW review roundup 2012-10-14 links it); DTLI excerpt names the 2012 cast.",
+      "Verified production; stop automatic re-flagging."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "whos-afraid-of-virginia-woolf-2012/ew--thom-geier.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "URL is the 2012 Broadway review (BWW review roundup 2012-10-14 links it); DTLI excerpt names the 2012 cast."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "whos-afraid-of-virginia-woolf-2012/ew--thom-geier.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Verified production; stop automatic re-flagging."
+      }
+    ]
+  }
+}
