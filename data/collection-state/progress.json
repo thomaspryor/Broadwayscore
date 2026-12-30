@@ -43,7 +43,8 @@
     "amp": [],
     "browserbase": [
       "data/review-texts/after-miss-julie-2009/wsj--unknown.json",
-      "after-miss-julie-2009/wsj--unknown.json"
+      "after-miss-julie-2009/wsj--unknown.json",
+      "data/review-texts/one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json"
     ],
     "directCookies": [],
     "scrapingdog": [],
@@ -59,7 +60,7 @@
     ]
   },
   "startTime": "2026-12-30T23:01:06.817Z",
-  "lastProcessed": "monument-west-end-2026/north-west-end--unknown.json",
+  "lastProcessed": "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
   "log": [
     {
       "t": "2026-12-30T23:01:44.723Z",
@@ -71,6 +72,12 @@
       "t": "2026-12-30T23:01:45.235Z",
       "event": "bb-cookie-inject",
       "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-30T23:38:13.067Z",
+      "event": "bb-session",
+      "session": "0a4d9aaa",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ]
 }
