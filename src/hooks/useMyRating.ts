@@ -22,7 +22,7 @@ export const RATINGS_SYNC_EVENT = 'bsc-ratings-sync';
 
 let cache: { userId: string; promise: Promise<Map<string, number>> } | null = null;
 
-async function fetchRatingsMap(userId: string): Promise<Map<string, number>> {
+async function fetchRatingsMap(userId: string, onMarksMissing: () => void): Promise<Map<string, number>> {
   // Explicit user_id filter: RLS already scopes to own rows today, but a future
   // public-reviews policy must not turn other people's ratings into "Your rating"
   // chips. Cap well above any real user's show count.
@@ -32,17 +32,18 @@ async function fetchRatingsMap(userId: string): Promise<Map<string, number>> {
       `user_id=eq.${userId}&select=show_id,rating,created_at&order=created_at.desc&limit=2000`,
     ),
     // Shows marked as seen with no stars and no date. Failing to read them costs
-    // a "Seen" chip, never the ratings.
+    // a "Seen" chip, never the ratings, and is not cached.
     supabaseRestSelect<{ show_id: string }>('seen_unrated', `user_id=eq.${userId}&select=show_id&limit=2000`)
-      .catch(() => ({ data: null, error: null })),
+      .catch(() => ({ data: null, error: { message: 'failed' } })),
   ]);
   if (rated.error) throw new Error(rated.error.message);
+  if (marked.error) onMarksMissing();
   return ratingsByShow(rated.data ?? [], (marked.data ?? []).map(m => m.show_id));
 }
 
 function getRatingsMap(userId: string): Promise<Map<string, number>> {
   if (!cache || cache.userId !== userId) {
-    const promise = fetchRatingsMap(userId).catch(e => {
+    const promise = fetchRatingsMap(userId, () => { if (cache?.promise === promise) cache = null; }).catch(e => {
       // Never cache a failure — one transient blip must not blank the chips
       // for the whole session. Next mount retries.
       if (cache?.promise === promise) cache = null;

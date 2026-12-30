@@ -7,7 +7,7 @@ import { featureFlags } from '@/config/feature-flags';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserReviews } from '@/hooks/useUserReviews';
 import { useWatchlist } from '@/hooks/useWatchlist';
-import { invalidateRatingsCache } from '@/hooks/useMyRating';
+import { invalidateRatingsCache, RATINGS_SYNC_EVENT } from '@/hooks/useMyRating';
 import StarRating from '@/components/user/StarRating';
 import type { RatingEditorSaveData } from '@/components/user/RatingEditor';
 import { supabaseRestInsert, supabaseRestSelect, supabaseRestUpdate } from '@/lib/supabase-rest';
@@ -284,7 +284,13 @@ export default function MyShowsClient() {
     // Start blank, so a switch of account never shows the last person's marks.
     setRealSeenUnrated([]);
   }, [isMockMode, userId]);
+  // Read again whenever a rating or mark is written (here, or by the welcome sheet on top of this page).
   const [marksRead, setMarksRead] = useState(0);
+  useEffect(() => {
+    const onSync = () => setMarksRead(n => n + 1);
+    document.addEventListener(RATINGS_SYNC_EVENT, onSync);
+    return () => document.removeEventListener(RATINGS_SYNC_EVENT, onSync);
+  }, []);
   useEffect(() => {
     if (isMockMode || !userId) return;
     let cancelled = false;
@@ -340,10 +346,9 @@ export default function MyShowsClient() {
     const showId = reviews.find(r => r.id === reviewId)?.show_id;
     try {
       await effectiveDeleteReview(reviewId);
-      // deleteReview also takes off a "seen it" mark for the show: read them again,
-      // so a mark that could not be deleted is still listed.
-      setMarksRead(n => n + 1);
-      invalidateRatingsCache(); // browse-card ★chips must not outlive the rating
+      // deleteReview also takes off a "seen it" mark for the show.
+      setRealSeenUnrated(prev => prev.filter(u => u.show_id !== showId));
+      invalidateRatingsCache(); // browse-card ★chips must not outlive the rating; also re-reads the marks
       trackUgc('rating_deleted', { show_id: showId, source: 'my_shows' });
       showToast?.('Rating deleted.', 'info');
     } catch {
