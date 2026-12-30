@@ -501,5 +501,33 @@
       }
     ],
     "queuedAt": "2026-12-30T21:43:16.688Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-10266",
+    "title": "Watchdog parked #linear:BRO-10266 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Mac Studio is low on disk after the hourly cleanup\" was claimed for redispatch at 2026-12-30T21:54:25.716Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-10266), then re-arm with node scripts/linear-next.js --id BRO-10266 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-30T22:11:24.902Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-10270",
+    "title": "Watchdog parked #linear:BRO-10270 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Unattended board workers cannot land when auto mode refuses the review-pass record\" was claimed for redispatch at 2026-12-30T21:56:18.221Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-10270), then re-arm with node scripts/linear-next.js --id BRO-10270 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-30T22:13:12.206Z"
   }
 ]
