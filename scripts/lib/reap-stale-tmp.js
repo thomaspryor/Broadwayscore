@@ -146,7 +146,7 @@ function isUnusedNoCheckoutClone(repo) {
 /**
  * True when every local tip of a clone made from a repo on this disk
  * (`git clone --shared ~/broadway-review-texts x`) is on that source's own
- * remote-tracking refs, i.e. on GitHub. Any doubt (missing source, a source with
+ * remote-tracking refs (on GitHub) or under a tag the source keeps. Any doubt (missing source, a source with
  * no network remote, a commit the source does not know) is false.
  */
 function pushedViaSource(repo) {
@@ -156,12 +156,14 @@ function pushedViaSource(repo) {
     // Only refs fetched from a network remote prove a commit is off this disk; a path remote's refs do not.
     const remotes = networkRemotes(url);
     if (!remotes.length) return false;
+    // --tags: a clone copies the source's tags, pushed or not, and the source keeps them
+    // (one local-only tag held every review-text clone on the Mac, Dec 30).
     const tips = git(repo, ['rev-parse', 'HEAD', '--branches', '--tags']).split('\n').filter(Boolean);
     // An annotated tag is its own object with its own notes: the source must hold the same one.
     const tagObjects = (r) => git(r, ['for-each-ref', '--format=%(objecttype) %(objectname)', 'refs/tags']).split('\n').filter((l) => l.startsWith('tag '));
     const known = new Set(tagObjects(url));
     if (tagObjects(repo).some((t) => !known.has(t))) return false;
-    return tips.length > 0 && git(url, ['rev-list', '-1', ...new Set(tips), '--not', ...remotes.map((n) => `--remotes=${n}`)]).trim() === '';
+    return tips.length > 0 && git(url, ['rev-list', '-1', ...new Set(tips), '--not', ...remotes.map((n) => `--remotes=${n}`), '--tags']).trim() === '';
   } catch { return false; }
 }
 

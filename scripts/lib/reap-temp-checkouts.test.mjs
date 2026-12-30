@@ -619,6 +619,9 @@ test('BRO-10302 stale tmp: a commit counts as pushed only when the source has it
   g(source, 'commit', '-q', '--allow-empty', '-m', 'unpushed in the source');
   const ahead = clone('s-2');
   assert.equal(S.pushedViaSource(ahead), false, 'source has it but never pushed it');
+  g(source, 'tag', 'kept-here');
+  assert.equal(S.pushedViaSource(clone('s-4')), true, 'a local-only tag the source itself keeps');
+  g(source, 'tag', '-d', 'kept-here');
   g(source, 'remote', 'add', 'local', '/somewhere/else');
   g(source, 'update-ref', 'refs/remotes/local/main', 'HEAD');
   assert.equal(S.pushedViaSource(ahead), false, 'known only to a path remote');
