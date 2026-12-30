@@ -57,6 +57,7 @@ test('applier refuses entries it cannot attribute and builds a compare-and-set i
   assert.equal(entryProblem(ok, show), null);
   assert.match(entryProblem(ok, undefined), /not in shows.json/);
   assert.match(entryProblem(ok, { ...show, category: 'broadway' }), /not regional/);
+  assert.equal(entryProblem(ok, { ...show, category: 'tour' }), null, 'a closed tour takes its presenter page art (BRO-10189)');
   assert.equal(entryProblem(ok, { ...show, category: 'off-broadway' }), null); // BRO-6836
   assert.equal(entryProblem(ok, { ...show, category: 'off-west-end' }), null, 'BRO-8230: off-west-end accepted');
   assert.match(entryProblem({ ...ok, image: 'http://theatre.example/x.jpg' }, show), /https/);

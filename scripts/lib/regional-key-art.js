@@ -87,7 +87,7 @@ async function writeRegionalFormats(sharpLib, buffer, dir, fsImpl = require('fs'
   return null;
 }
 
-const KEY_ART_CATEGORIES = ['regional', 'off-west-end', 'off-broadway'];
+const KEY_ART_CATEGORIES = ['regional', 'off-west-end', 'off-broadway', 'tour'];
 
 /** Why an entry cannot be applied, or null. Pure. */
 function entryProblem(entry, show) {
@@ -96,7 +96,8 @@ function entryProblem(entry, show) {
   // BRO-8230: off-west-end rows (Rose Kingston, fringe) have the same gap as regional ones:
   // no TodayTix/IBDB page, the producer's page is the only source. Same files, same layout.
   // BRO-6836: so do small off-Broadway houses (The Flea's The Master's Tools carried a quote graphic).
-  if (!KEY_ART_CATEGORIES.includes(show.category)) return `${show.id} is ${show.category || 'uncategorised'}, not regional, off-west-end or off-broadway`;
+  // BRO-10189: so do closed tours whose Broadway parent has no art; only a presenter's page still carries it.
+  if (!KEY_ART_CATEGORIES.includes(show.category)) return `${show.id} is ${show.category || 'uncategorised'}, not regional, off-west-end, off-broadway or a tour`;
   for (const k of ['page', 'image']) {
     if (typeof entry[k] !== 'string' || !/^https:\/\/\S+$/i.test(entry[k])) return `${k} must be an https URL`;
   }
