@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9183-e",
   "planId": "bf2b7404-dad2-40b5-a365-148b2515a8e7",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T09:04:16.960Z",
   "submitter": {
     "name": null,
@@ -93,5 +93,74 @@
         "description": "BRO-10309: Signature Theatre production, no page on the site"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T09:53:42.840Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sea-wall-a-life-off-broadway-2019/vulture--jesse-green.json criticName: \"Jesse Green\" -> \"Sara Holdren\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved sea-wall-a-life-off-broadway-2019/vulture--jesse-green.json → sea-wall-a-life-off-broadway-2019/vulture--sara-holdren.json",
+      "cleared": [],
+      "removed": "sea-wall-a-life-off-broadway-2019/vulture--jesse-green.json",
+      "reviewUrl": "https://www.vulture.com/2019/02/theater-review-the-tasteful-goodness-of-sea-wall-and-a-life.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "heathers-the-musical-off-broadway-2025/vulture--jesse-green.json criticName: \"Jesse Green\" -> \"Jackson McHenry\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "heathers-the-musical-off-broadway-2025/vulture--jesse-green.json dtliExcerpt: [sha256 matched] -> null"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved heathers-the-musical-off-broadway-2025/vulture--jesse-green.json → heathers-the-musical-off-broadway-2025/vulture--jackson-mchenry.json",
+      "cleared": [],
+      "removed": "heathers-the-musical-off-broadway-2025/vulture--jesse-green.json",
+      "reviewUrl": "https://www.vulture.com/article/heathers-musical-nyc-revival-new-world-stages.html"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted im-not-running-west-end-2018/daily-mail--quentin-letts.json",
+      "removed": "im-not-running-west-end-2018/daily-mail--quentin-letts.json",
+      "reviewUrl": "https://www.dailymail.com/tvshowbiz/article-6267483/QUENTIN-LETTS-reviews-Im-Not-Running-Royal-National-Theatre.html"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted fiddler-on-the-roof-tour-2025/broadwayworld--unknown.json",
+      "removed": "fiddler-on-the-roof-tour-2025/broadwayworld--unknown.json",
+      "reviewUrl": "https://www.broadwayworld.com/washington-dc/article/Review-FIDDLER-ON-THE-ROOF-at-Signature-Theatre-20251114"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted fiddler-on-the-roof-tour-2025/theatermania--unknown.json",
+      "removed": "fiddler-on-the-roof-tour-2025/theatermania--unknown.json",
+      "reviewUrl": "https://www.theatermania.com/news/douglas-sills-will-star-as-tevye-in-fiddler-on-the-roof-at-signature-theatre_1806444/"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted fiddler-on-the-roof-tour-2025/timeout--unknown.json",
+      "removed": "fiddler-on-the-roof-tour-2025/timeout--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted fiddler-on-the-roof-tour-2025/washpost--unknown.json",
+      "removed": "fiddler-on-the-roof-tour-2025/washpost--unknown.json",
+      "reviewUrl": "https://www.washingtonpost.com/entertainment/theater/2025/11/14/fiddler-on-the-roof-signature-review/"
+    }
+  ],
+  "executedIn": "ci"
 }
