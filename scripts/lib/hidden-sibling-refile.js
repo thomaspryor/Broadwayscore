@@ -10,7 +10,8 @@
  *
  * The question here is "which of these productions did the critic see?", asked of at least two models. A move needs every
  * model that answered (at least two) to name the same production, and the review's date to fall inside that
- * production's run. Anything else leaves the review hidden where it is, which is today's site. The answer is stamped
+ * production's run. When every model names the page it is already on, the flag was wrong and it is brought back there
+ * (9 of 60 sampled on 2026-12-30). Anything else leaves the review hidden where it is, which is today's site. The answer is stamped
  * and bound to the text and to the list of runs that fit the date, so a newly added run re-opens the question.
  *
  * Pure (CLAUDE.md §15): the CLI reads files, casts votes and moves.
@@ -21,6 +22,7 @@ const { BEFORE_DAYS, AFTER_DAYS } = require('./listed-rehome');
 const { buildVenueContext } = require('./venue-aliases');
 const { releasedBodyRestoreVerdict, restoreReleasedBody, restoreDeps } = require('./quarantine-body');
 const { classifyContentTier } = require('./content-quality');
+const { clearHeldReason } = require('./wrong-production-clear');
 const { getMarketLabel, isUkTourVenue, isTourMarket } = require('./market-label');
 
 const STAMP = 'siblingRefile';
@@ -48,7 +50,7 @@ function isHiddenAsOtherRun(d) {
 }
 
 /**
- * Runs of the same title, other than `host`, that were playing (give or take) on the review's date. The stored date
+ * Runs of the same title, other than `host` (null keeps all), that were playing (give or take) on the review's date. The stored date
  * decides (never the address alone); an address that carries another date is a contradiction, so both must fit.
  */
 function runsOnDate(d, host, siblings, now = Date.now()) {
@@ -56,7 +58,7 @@ function runsOnDate(d, host, siblings, now = Date.now()) {
   if (!stored) return [];
   const dates = [stored, reviewDateMs(d)];
   return (siblings || []).filter((s) => {
-    if (!s || !host || s.id === host.id) return false;
+    if (!s || (host && s.id === host.id)) return false;
     const from = parseDate(s.previewsStartDate || s.openingDate);
     if (!from) return false;
     // A closed run with no closing date on file did not play on until today.
@@ -84,12 +86,26 @@ function boundKey(d, runs) {
 }
 
 /** Already answered for this text and these runs (or failed too often to keep paying for). */
-function isSettled(d, runs, now = Date.now()) {
+function isSettled(d, runs, now = Date.now(), host = null) {
   const s = d && d[STAMP];
   if (!s || s.boundTo !== boundKey(d, runs)) return false;
+  if (host && s.verdict === 'other-listed-run' && s.target === host.id) return false; // named its own page before that could be acted on
   if (s.verdict === 'split' && !s.answers) return false; // stamped before the tie-breaker existed
   if (s.verdict === 'split' && Date.parse(s.at) < now - SPLIT_RECHECK_DAYS * DAY) return false;
   return !!s.verdict || (s.failures || 0) >= MAX_FAILURES;
+}
+
+/**
+ * May a vote bring it back on the page it sits on? Not when a person, an earlier vote or a lock put it there: those saw
+ * more than a date rule or one model did.
+ * @returns {string|null} why not
+ */
+function ownPageHold(d) {
+  if (clearHeldReason(d)) return 'approved-fix';
+  const why = [d.wrongProductionReason, d.wrongProductionNote, d.wrongProductionSource].filter(Boolean).join(' ');
+  if (d.humanReviewedWrongProduction || /\bmanual\b|\baudit\b|adjudicated|BRO-\d|model vote/i.test(why)) return 'judged-before';
+  const said = [...Object.values(d.heldOutSettlement || {}), d.liveWrongProductionSettlement].filter(Boolean).map((s) => s.verdict);
+  return said.some((v) => v && v !== 'review') ? 'judged-before' : null;
 }
 
 /** The runs shown to the models: every run that fits the date, the page it sits on, then the nearest others. */
@@ -184,11 +200,13 @@ function openQuestion(votes, listed, runs) {
 
 /**
  * @param {Array<{model:string, verdict:string|null}>} votes
- * @returns {{action:'move'|'keep'|'failed', verdict:string|null, targetId?:string}}
+ * @param {object|null} host  the page it is hidden on, when it may be brought back there
+ * @returns {{action:'move'|'release'|'keep'|'failed', verdict:string|null, targetId?:string}}
  *   move: every answer (at least two) names the same run, or the same kind of tour (sameTour), and that run fits the date.
  *   Of three answers, two for the same run beat one "none of these" (openQuestion).
+ *   release: every answer names the host. No tie-breaker here: something already said it does not belong.
  */
-function decide(votes, listed, runs) {
+function decide(votes, listed, runs, host = null) {
   const valid = (votes || []).filter((v) => v && v.verdict);
   if (valid.length < 2) return { action: 'failed', verdict: null };
   if (valid.some((v) => v.verdict !== valid[0].verdict)) {
@@ -196,12 +214,13 @@ function decide(votes, listed, runs) {
     // The tie-breaker gave no answer: not a split yet, so it is tried again and not shelved for 60 days.
     if (run && valid.length < 3) return { action: 'failed', verdict: null };
     if (run && valid.filter((v) => v.verdict !== OTHER).length >= 2) return { action: 'move', verdict: 'move', targetId: run.id };
-    const tour = sameTour(valid.map((v) => (listed.find((l) => l.letter === v.verdict) || {}).show), runs);
-    return tour ? { action: 'move', verdict: 'move', targetId: tour.id } : { action: 'keep', verdict: 'split' };
+    const tour = sameTour(valid.map((v) => (listed.find((l) => l.letter === v.verdict) || {}).show), host ? [...runs, host] : runs);
+    return tour && tour !== host ? { action: 'move', verdict: 'move', targetId: tour.id } : { action: 'keep', verdict: 'split' };
   }
   const hit = listed.find((l) => l.letter === valid[0].verdict);
   if (!hit) return { action: 'keep', verdict: valid[0].verdict };
   if (runs.some((r) => r.id === hit.show.id)) return { action: 'move', verdict: 'move', targetId: hit.show.id };
+  if (host && hit.show.id === host.id) return { action: 'release', verdict: 'release', targetId: host.id };
   return { action: 'keep', verdict: 'other-listed-run', targetId: hit.show.id };
 }
 
@@ -251,7 +270,7 @@ function clearForTarget(moved, explain, votes, now = Date.now()) {
 }
 
 module.exports = {
-  clearForTarget,
+  clearForTarget, ownPageHold,
   STAMP, MIN_BODY, MAX_FAILURES, OTHER, NOT_REVIEW,
   storedBody, isHiddenAsOtherRun, runsOnDate, alreadyCounted, isSettled, listedRuns, buildPrompt, parseChoice, openQuestion, decide, stampFor, boundKey,
 };

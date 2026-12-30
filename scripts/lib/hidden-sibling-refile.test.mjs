@@ -144,6 +144,39 @@ test('an answered review is not asked again until a new run is added', async () 
   assert.deepEqual(stale[R.STAMP], stamped[R.STAMP]);
 });
 
+test('a review hidden on its own page by mistake comes back there', async () => {
+  const at = `${TOUR.id}/${FILE}`;
+  const own = (over = {}) => review({ showId: 'first-filed-elsewhere', heldOutSettlement: null, ...over });
+  for (const shows of [SHOWS, [TOUR]]) { // a title with one production has no other page, and is still asked
+    const dir = corpus({ [at]: own() });
+    const { results, problems } = await run(dir, naming(TOUR.id, TOUR.id), shows);
+    assert.equal(problems, 0);
+    assert.equal(results[0].action, 'back on its own page');
+    const d = read(dir, at);
+    assert.equal(explainExclusion(d, TOUR, path.join(dir, at)), null);
+    assert.equal(d.fullText, BODY);
+    assert.equal(d.showId, TOUR.id);
+    assert.equal(d.wrongProductionManualClear, true);
+    assert.equal(C.collectRows(shows, dir, { now: NOW }).rows.length, 0);
+  }
+  // Every model must say so: a tie-breaker does not outvote the "none of these" that agrees with the flag.
+  const split = corpus({ [at]: own() });
+  await run(split, naming(TOUR.id, 'other', TOUR.id));
+  assert.equal(read(split, at).wrongProduction, true);
+  assert.equal(read(split, at)[R.STAMP].verdict, 'split');
+  // A person's call, an earlier vote and a review outside the page's dates are not reopened.
+  for (const over of [{ wrongProductionReason: 'manual:2026-05-01 audit' }, { wrongProductionReason: 'BRO-9676 model vote: reviews another production' },
+    { humanReviewedWrongProduction: true }, { heldOutSettlement: { H: { verdict: 'not_review' } } }, { publishDate: '2019-04-01' }]) {
+    assert.equal(C.collectRows([TOUR], corpus({ [at]: own(over) }), { now: NOW }).rows.length, 0, JSON.stringify(over));
+  }
+});
+
+test('a vote that named its own page before that counted is asked again once', () => {
+  const d = review({ showId: TOUR.id });
+  const s = { ...d, [R.STAMP]: R.stampFor(d, [], { verdict: 'other-listed-run', targetId: TOUR.id }, NOW, 2) };
+  assert.deepEqual([R.isSettled(s, [], NOW), R.isSettled(s, [], NOW, TOUR), R.isSettled(s, [], NOW, LONDON)], [true, false, true]);
+});
+
 test('one article hidden on two pages is moved once', async () => {
   const NYC = `${NEW_YORK.id}/loureviews--unknown.json`;
   const dir = corpus({ [AT_LONDON]: review(), [NYC]: review({ showId: NEW_YORK.id, criticName: null, outletId: 'loureviews' }) });

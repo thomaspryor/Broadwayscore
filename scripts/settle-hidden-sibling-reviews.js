@@ -9,7 +9,8 @@
  *
  * Dry run by default (votes are still cast; nothing is written). Asked: hidden reviews with a stored article whose date
  * falls inside another run of the same title that does not count that critic yet. OpenAI and Gemini answer;
- * Claude stands in when one of them does not. All must agree for a move. Runs in enrich-reviews.yml every 6 h.
+ * Claude stands in when one of them does not. All must agree for a move. A review dated inside its own page's run is
+ * asked too, and comes back there when every model names that page. Runs in enrich-reviews.yml every 6 h.
  * Prints file names, verdict words and counts only, never review text (public CI logs).
  * Kill switch: HIDDEN_SIBLING_REFILE_DISABLED=true. Exit 1 when a stamp was refused or the corpus did not load.
  */
@@ -37,7 +38,7 @@ const WORKERS = 6;
 const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
 
 /**
- * Shows grouped by exact title; only titles with two or more productions. Exact on purpose: sameShowTitle() also matches
+ * Shows grouped by exact title. A title with one production has nowhere to move to, only its own page. Exact on purpose: sameShowTitle() also matches
  * prefixes ("Annie" and "Annie Get Your Gun"), fine for a prompt but not for choosing where a review may move.
  */
 function titleGroups(shows) {
@@ -46,7 +47,7 @@ function titleGroups(shows) {
     const k = titleKey(s.title);
     if (k) (by.get(k) || by.set(k, []).get(k)).push(s);
   }
-  return [...by.values()].filter((g) => g.length > 1);
+  return [...by.values()];
 }
 
 /**
@@ -73,7 +74,10 @@ function collectRows(shows, dir, { target = null, ukTours = false, leased = new 
       for (const { f, d } of files.get(host.id)) {
         if (!R.isHiddenAsOtherRun(d)) continue;
         let runs = R.runsOnDate(d, host, group, now);
-        if (!runs.length || (target && !runs.some((r) => r.id === target)) || (ukTours && !runs.some((r) => isUkTourVenue(r.venue)))) continue;
+        // Dated inside its own page's run and not judged before: the flag itself may be the mistake.
+        const own = R.runsOnDate(d, null, [host], now).length && !R.ownPageHold(d) ? host : null;
+        const fits = own ? [...runs, host] : runs;
+        if (!fits.length || (target && !fits.some((r) => r.id === target)) || (ukTours && !fits.some((r) => isUkTourVenue(r.venue)))) continue;
         if (R.storedBody(d).trim().length < R.MIN_BODY) { skip('no-stored-article'); continue; }
         if (isFallbackPublishDate(d)) { skip('date-is-a-guess'); continue; }
         // Any fitting run under a lease waits as a whole: dropping it would change the question and pay for the vote twice.
@@ -90,9 +94,10 @@ function collectRows(shows, dir, { target = null, ukTours = false, leased = new 
           why = problem || why;
           return !problem;
         });
-        if (!runs.length) { skip(why); continue; }
-        if (R.isSettled(d, runs, now)) { skip('already-asked'); continue; }
-        rows.push({ rel: `${host.id}/${f}`, d, host, runs, group, date: reviewDateMs(d), tour: runs.some((r) => isUkTourVenue(r.venue)), failures: (d[R.STAMP] || {}).failures || 0 });
+        const back = own && !R.alreadyCounted(d, countedOn(host), normalizeOutlet) ? host : null;
+        if (!runs.length && !back) { skip(why || 'already-on-that-page'); continue; }
+        if (R.isSettled(d, runs, now, back)) { skip('already-asked'); continue; }
+        rows.push({ rel: `${host.id}/${f}`, d, host, back, runs, group, date: reviewDateMs(d), tour: runs.some((r) => isUkTourVenue(r.venue)), failures: (d[R.STAMP] || {}).failures || 0 });
       }
     }
   }
@@ -112,7 +117,7 @@ async function vote(row, voters, castVote) {
   const first = voters.filter((v) => v.model !== 'claude');
   let votes = await castVote(first, prompt, parse);
   if (votes.filter((v) => v.verdict).length < 2 || R.openQuestion(votes, listed, row.runs)) votes = [...votes, ...await castVote(voters.filter((v) => v.model === 'claude'), prompt, parse)];
-  return { votes, decision: R.decide(votes, listed, row.runs) };
+  return { votes, decision: R.decide(votes, listed, row.runs, row.back) };
 }
 
 const asReviewVotes = (votes) => Object.fromEntries(votes.filter((v) => v.verdict && v.verdict !== R.OTHER).map((v) => [v.model, 'review']));
@@ -135,6 +140,27 @@ function bodyIndex(dir) {
   const add = (id, d) => { const k = bodyKey(d && d.fullText); if (k) (index.get(k) || index.set(k, new Set()).get(k)).add(id); };
   for (const id of listShowDirs(dir, { silent: true })) for (const f of fs.readdirSync(path.join(dir, id))) if (f.endsWith('.json')) add(id, readJson(path.join(dir, id, f)));
   return { add, pages: (d) => [...(index.get(bodyKey(d.fullText)) || [])] };
+}
+
+/** Every model names the page it is hidden on: stop hiding it there. Returns null when done, or why it stayed. */
+function releaseOne(row, votes, dir, index = bodyIndex(dir)) {
+  const now = countsNow(row, row.host, dir);
+  if (now) return now === row.host.id ? 'already-on-that-page' : `already-counts-on ${now}`;
+  const file = path.join(dir, row.rel);
+  const { next, held } = R.clearForTarget(readJson(file), (d) => explainWithMarketGate(d, row.host, file), asReviewVotes(votes));
+  if (held) return `held-there-by ${held}`;
+  next.showId = row.host.id; // some still name the page they were first filed on
+  const m = { data: next, from: file, to: file, host: row.host.id };
+  const borrowed = dropBorrowedBodies([m], dir, [...new Set([row.host.id, ...index.pages(next)])]);
+  if (borrowed.length) return `same-text-as ${borrowed[0].twin}`;
+  const before = fs.readFileSync(file);
+  const w = safeWriteReview(file, m.data);
+  if (w && w.wrote === false) return `write-refused ${w.skipped || ''}`;
+  // The write guard may put a field back. Then the page still hides it, so leave the file as it was.
+  const still = explainWithMarketGate(readJson(file), row.host, file);
+  if (still) { fs.writeFileSync(file, before); return `held-there-by ${still}`; }
+  index.add(row.host.id, next);
+  return null;
 }
 
 /** Move one voted review. Returns null when moved, or why it stayed. */
@@ -170,12 +196,16 @@ async function settle(rows, { shows, dir, voters, castVote, totalUsd = () => 0, 
     let action = decision.verdict || 'failed';
     let stamp = decision;
     // Everything below is synchronous, so two workers never touch the same page at once.
-    if (decision.action === 'move') {
-      const why = apply ? moveOne(row, decision.targetId, votes, shows, dir, index = index || bodyIndex(dir)) : null;
-      action = why ? `kept (${why})` : `move -> ${decision.targetId}`;
+    const acts = decision.action === 'move' || decision.action === 'release';
+    if (acts) {
+      const moving = decision.action === 'move';
+      const why = !apply ? null : moving
+        ? moveOne(row, decision.targetId, votes, shows, dir, index = index || bodyIndex(dir))
+        : releaseOne(row, votes, dir, index = index || bodyIndex(dir));
+      action = why ? `kept (${why})` : moving ? `move -> ${decision.targetId}` : 'back on its own page';
       if (why) stamp = { ...decision, action: 'keep', verdict: `kept: ${why}` };
     }
-    if (apply && !(decision.action === 'move' && stamp === decision)) {
+    if (apply && !(acts && stamp === decision)) {
       const file = path.join(dir, row.rel);
       const w = safeWriteReview(file, { ...readJson(file), [R.STAMP]: R.stampFor(row.d, row.runs, stamp, Date.now(), votes.filter((v) => v.verdict).length) });
       if (w && w.wrote === false) { problems++; action += ` [stamp refused: ${w.skipped || 'unknown'}]`; }
@@ -208,7 +238,7 @@ async function main(argv) {
   const leased = new Set(leaseGuard.writeBlockedShowIds().shows);
   const { rows, scanned, skipped } = collectRows(shows, dir, { target: arg('target'), ukTours: argv.includes('--uk-tours'), leased });
   if (scanned < 100) { console.error(`[hidden-sibling] only ${scanned} review files found; the corpus did not load`); return 1; }
-  console.log(`[hidden-sibling] ${rows.length} hidden review(s) may belong to another run (${rows.filter((r) => r.tour).length} UK tour); not asked: ${Object.entries(skipped).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
+  console.log(`[hidden-sibling] ${rows.length} hidden review(s) may belong to another run or were hidden by mistake (${rows.filter((r) => r.tour).length} UK tour); not asked: ${Object.entries(skipped).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
   if (argv.includes('--count')) return 0;
 
   const { buildVoters, castVote } = require('./lib/model-vote');
@@ -221,7 +251,7 @@ async function main(argv) {
   console.log(`[hidden-sibling] ${line}`);
   if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ apply: APPLY, results, usd: totalUsd() }, null, 2));
   if (process.env.GITHUB_STEP_SUMMARY) {
-    const moved = results.filter((r) => r.action.startsWith('move')).map((r) => `- ${r.file}: ${r.action}`);
+    const moved = results.filter((r) => /^(move|back)/.test(r.action)).map((r) => `- ${r.file}: ${r.action}`);
     try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Hidden reviews moved to the run they review (BRO-10305)\n${line}\n${moved.join('\n')}\n`); } catch { /* cosmetic */ }
   }
   if (results.length && results.every((r) => r.action === 'failed')) { console.error('[hidden-sibling] every vote failed'); return 1; }
@@ -231,4 +261,4 @@ async function main(argv) {
 if (require.main === module) {
   main(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e) => { console.error(`[hidden-sibling] ${e.stack || e.message}`); process.exitCode = 1; });
 }
-module.exports = { collectRows, titleGroups, moveOne, vote, settle };
+module.exports = { collectRows, titleGroups, moveOne, releaseOne, vote, settle };
