@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T09:21:47.564Z",
+  "generatedAt": "2026-12-30T10:19:26.440Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -1105,18 +1105,18 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 471,
-      "root-cause": 126,
-      "system": 247,
+      "total": 472,
+      "root-cause": 125,
+      "system": 249,
       "instance": 98,
       "share": 79.2
     },
     "lastWeek": {
-      "total": 275,
+      "total": 276,
       "root-cause": 58,
-      "system": 136,
+      "system": 137,
       "instance": 81,
-      "share": 70.5
+      "share": 70.7
     }
   },
   "recurringCount": 70,
@@ -2965,10 +2965,10 @@
       "firstSeen": "2026-10-29T21:00:00.000Z",
       "lastSeen": "2026-12-18T22:00:00.000Z",
       "rootCause": "BRO-8035",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "started",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-22T09:47:23.936Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2026-12-30T09:45:48.138Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "londontheatre1 (all markets)",
@@ -4250,10 +4250,10 @@
       "firstSeen": "2026-12-24T09:59:25.034Z",
       "lastSeen": "2026-12-30T05:39:16.281Z",
       "rootCause": "BRO-10316",
-      "rootCauseState": "started",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-30T06:56:52.389Z",
-      "rootCauseStartedAt": "2026-12-30T07:51:12.649Z",
+      "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {
         "2026-12-30 05:39 utc": 1,
@@ -4320,10 +4320,10 @@
       "firstSeen": "2026-12-11T04:55:32.650Z",
       "lastSeen": "2026-12-29T13:04:13.496Z",
       "rootCause": "BRO-10315",
-      "rootCauseState": "started",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-30T06:56:51.901Z",
-      "rootCauseStartedAt": "2026-12-30T07:09:20.655Z",
+      "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
       "example": "UGC tests are red on main",
@@ -7093,9 +7093,9 @@
     "cameBack": 35,
     "cameBackEarly": 19,
     "untested": 0,
-    "tooEarly": 88,
+    "tooEarly": 90,
     "superseded": 31,
-    "noFix": 2,
+    "noFix": 0,
     "cameBackIds": [
       "BRO-8990",
       "BRO-8882",
@@ -7130,7 +7130,7 @@
       "BRO-7117",
       "BRO-7116"
     ],
-    "at": "2026-12-30T09:21:47.564Z"
+    "at": "2026-12-30T10:19:26.440Z"
   },
   "fixOutcomesHistory": [
     {

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-30T09:27:24.722Z",
-  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 177)",
-  "bannerText": "2 errors, 16 warnings",
-  "consecutiveErrorDays": 177,
+  "generatedAt": "2026-12-30T10:26:40.474Z",
+  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 178)",
+  "bannerText": "2 errors, 14 warnings",
+  "consecutiveErrorDays": 178,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3788 left, no net progress in the last day, over the 14-day limit (1170 recovered in 7 days; 1066 more are parked with nothing to try now) (nightly row 1h old)",
+      "message": "FAIL: 3788 left, no net progress in the last day, over the 14-day limit (1170 recovered in 7 days; 1066 more are parked with nothing to try now) (nightly row 2h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
     },
     {
@@ -18,7 +18,7 @@
   "warns": [
     {
       "name": "Quality: star-vs-score mismatch",
-      "message": "5 NEW review(s) whose explicit rating contradicts the score (worst: a-clockwork-orange-a-play-with-music-regional-2026 Around the Town Chicago 2/5 stars→40 vs LLM 77, gap 37)",
+      "message": "1 NEW review(s) whose explicit rating contradicts the score (worst: good-night-oscar-off-west-end-2025 oscar-review 2/5 stars→40 vs LLM 82, gap 42); 1 star-won-hiding",
       "firstSeen": "2026-12-21T08:57:25.599Z"
     },
     {
@@ -32,11 +32,6 @@
       "firstSeen": "1970-01-01T00:00:00.000Z"
     },
     {
-      "name": "Data: uncollected live review strands",
-      "message": "1 discovered review URL(s) across 1 live show(s) were never fetched. First: oh-mary-2024 (1 stranded)",
-      "firstSeen": "2026-12-27T08:54:41.612Z"
-    },
-    {
       "name": "Data: undispatchable Linear backlog cards",
       "message": "1 of 304 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9961 Ship app main 8b64e95 once the full simulator suite passes (held release from BRO-9886)",
       "firstSeen": "1970-01-01T00:00:00.000Z"
@@ -48,13 +43,8 @@
     },
     {
       "name": "Data: review coverage holes",
-      "message": "Unexplained: 0 review(s) with no usable text, 0 rejected although verified as a review, 5 never scored; 12 with a blocked URL (0 published on the site), across 904 current shows",
+      "message": "Unexplained: 0 review(s) with no usable text, 0 rejected although verified as a review, 19 never scored; 12 with a blocked URL (0 published on the site), across 904 current shows",
       "firstSeen": "1970-01-01T00:00:00.000Z"
-    },
-    {
-      "name": "Data: published scores outside the critic's rating",
-      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 66264 checked",
-      "firstSeen": "2026-12-27T08:54:41.612Z"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -68,11 +58,21 @@
     },
     {
       "name": "Infra: notion-schedule-coupling audit",
-      "message": "1 live schedule(s) still reference the frozen Notion mirror (2h ago)",
+      "message": "1 live schedule(s) still reference the frozen Notion mirror (0h ago)",
       "firstSeen": "2026-12-30T07:01:43.928Z"
     }
   ],
   "cleared": {
+    "Data: uncollected live review strands": {
+      "at": "2026-12-30T10:26:39.902Z",
+      "firstSeen": "2026-12-27T08:54:41.612Z",
+      "status": "warn"
+    },
+    "Data: published scores outside the critic's rating": {
+      "at": "2026-12-30T10:26:39.902Z",
+      "firstSeen": "2026-12-27T08:54:41.612Z",
+      "status": "warn"
+    },
     "Data quality: cross-outlet attribution drift": {
       "at": "2026-12-30T09:27:23.079Z",
       "firstSeen": "2026-12-18T08:18:53.089Z",
@@ -234,7 +234,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-30T09:27:23.079Z"
+          "2026-12-30T10:26:39.902Z"
         ]
       ]
     },
@@ -488,7 +488,7 @@
         ],
         [
           "2026-12-29T09:49:50.326Z",
-          "2026-12-30T09:27:23.079Z"
+          "2026-12-30T10:26:39.902Z"
         ]
       ],
       "returnedAt": "2026-12-29T09:49:50.326Z",
@@ -654,7 +654,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-30T09:27:23.079Z"
+          "2026-12-30T10:26:39.902Z"
         ]
       ]
     },
@@ -699,7 +699,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-30T09:27:23.079Z"
+          "2026-12-30T10:26:39.902Z"
         ]
       ]
     },
@@ -708,7 +708,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-30T09:27:23.079Z"
+          "2026-12-30T10:26:39.902Z"
         ]
       ]
     },
@@ -737,7 +737,8 @@
         ]
       ],
       "returnedAt": "2026-12-30T07:01:43.928Z",
-      "reports": true
+      "reports": true,
+      "absentSince": "2026-12-30T10:26:39.902Z"
     },
     "Data: reviewed shows missing from shows.json": {
       "name": "Data: reviewed shows missing from shows.json",
@@ -827,7 +828,7 @@
         ],
         [
           "2026-12-27T08:54:41.612Z",
-          "2026-12-30T09:27:23.079Z"
+          "2026-12-30T10:26:39.902Z"
         ]
       ],
       "returnedAt": "2026-12-30T07:01:43.928Z",
@@ -1022,7 +1023,8 @@
         ]
       ],
       "returnedAt": "2026-12-30T07:01:43.928Z",
-      "reports": true
+      "reports": true,
+      "absentSince": "2026-12-30T10:26:39.902Z"
     },
     "Workflow repeat-failure: Update Reddit Sentiment": {
       "name": "Workflow repeat-failure: Update Reddit Sentiment",
@@ -1305,7 +1307,7 @@
         ],
         [
           "2026-12-27T08:54:41.612Z",
-          "2026-12-30T09:27:23.079Z"
+          "2026-12-30T10:26:39.902Z"
         ]
       ],
       "returnedAt": "2026-12-27T08:54:41.612Z",
@@ -1352,7 +1354,7 @@
         ],
         [
           "2026-12-29T09:49:50.326Z",
-          "2026-12-30T09:27:23.079Z"
+          "2026-12-30T10:26:39.902Z"
         ]
       ],
       "returnedAt": "2026-12-29T09:49:50.326Z",
@@ -1930,7 +1932,7 @@
         ],
         [
           "2026-12-30T07:01:43.928Z",
-          "2026-12-30T09:27:23.079Z"
+          "2026-12-30T10:26:39.902Z"
         ]
       ],
       "reports": true,
@@ -2156,8 +2158,7 @@
       ],
       "returnedAt": "2026-12-11T04:38:09.321Z",
       "absentSince": "2026-12-17T08:30:33.653Z",
-      "reports": true,
-      "silent": true
+      "reports": true
     },
     "Credits: ScrapingDog": {
       "name": "Credits: ScrapingDog",
@@ -2216,7 +2217,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2026-12-30T09:27:23.079Z"
+          "2026-12-30T10:26:39.902Z"
         ]
       ]
     },
@@ -2403,113 +2404,58 @@
       "ep": [
         [
           "2026-12-30T07:01:43.928Z",
-          "2026-12-30T09:27:23.079Z"
+          "2026-12-30T10:26:39.902Z"
         ]
       ]
     }
   },
   "queued": [
     {
-      "conditionKey": "health-check:Data: tour review sweep held",
-      "title": "BSC Daily: Data: tour review sweep held",
-      "description": "The daily tour sweep refused to move reviews for pretty-woman-the-musical-tour-2021: more than it should ever need to, so nothing was moved.\n\nLook at: node scripts/sweep-tour-reviews.js --tour=pretty-woman-the-musical-tour-2021 (dry run). If the moves are right, run it with --execute.",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Data: tour review sweep held"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2026-12-30T07:01:44.258Z"
-    },
-    {
-      "conditionKey": "health-check:Data quality: cross-outlet attribution drift",
-      "title": "BSC Daily: Data quality: cross-outlet attribution drift — already tracked at BRO-9811",
-      "description": "This condition already has an open tracker (BRO-9811); not filing a duplicate. It will go quiet in the digest from here.\n\nUnreviewed cross-outlet attribution suspect(s) found (21h ago)\n\nnode scripts/audit-cross-outlet-attributions.js --json (and --include-fulltext / --playbill-bleed) to triage",
+      "conditionKey": "health-check:Dispatch: owner-judgment cards without owner notification",
+      "title": "BSC Daily: Dispatch: owner-judgment cards without owner notification (still open — BRO-9544)",
+      "description": "Still firing after 10 notifications since it was filed. Tracked at BRO-9544.\n\n4 Todo/Backlog card(s) need human-territory triage or a person's judgment with no check command and no owner-notification route. First: BRO-10014, BRO-9942, BRO-9915\n\nTriage data/audit/card-verifiability-linear.json ownerJudgmentLimbo.cards, one card at a time. First check the card's premise against live state (run the commands, read the code, use the session's tools and keys; never write \"no access\" before trying them). If the work is doable, add a safe-form check line as a comment and do it, or cancel the card with evidence. Only when a real choice remains for the person who runs the site, put a plain-English question on its own line starting with DECISION NEEDED and a colon in the description, with the options and your recommendation (docs/owner-email-guidelines.md). That line is what emails them.",
       "severity": "warning",
       "url": null,
       "decision": false,
       "info": false,
       "decisionPrompt": null,
       "model": null,
-      "tracked": "BRO-9811",
+      "tracked": "BRO-9544",
       "fields": [
         {
           "name": "Check",
-          "value": "Data quality: cross-outlet attribution drift"
+          "value": "Dispatch: owner-judgment cards without owner notification"
         }
       ],
       "testId": null,
-      "queuedAt": "2026-12-30T07:01:44.714Z"
+      "queuedAt": "2026-12-30T09:27:23.502Z"
     },
     {
-      "conditionKey": "health-check:Data: uncollected live review strands",
-      "title": "BSC Daily: Data: uncollected live review strands — still happening after 3 days",
-      "description": "Filed BRO-10317: this has been happening for 3+ days without clearing.\n\n1 discovered review URL(s) across 1 live show(s) were never fetched. First: oh-mary-2024 (1 stranded)\n\ndata/audit/uncollected-live-reviews.json has the per-outlet list. Recover: gh workflow run opening-night-express.yml -f show_id=<id> -f market=<market>.",
+      "conditionKey": "health-check:Data freshness: shows missing poster/synopsis/tickets",
+      "title": "BSC Daily: Data freshness: shows missing poster/synopsis/tickets (still open — BRO-7976)",
+      "description": "Still firing after 13 notifications since it was filed. Tracked at BRO-7976.\n\n2 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines.",
       "severity": "warning",
       "url": null,
       "decision": false,
       "info": false,
       "decisionPrompt": null,
       "model": null,
-      "tracked": "BRO-10317",
+      "tracked": "BRO-7976",
       "fields": [
         {
           "name": "Check",
-          "value": "Data: uncollected live review strands"
+          "value": "Data freshness: shows missing poster/synopsis/tickets"
         }
       ],
       "testId": null,
-      "queuedAt": "2026-12-30T07:01:47.882Z"
-    },
-    {
-      "conditionKey": "health-check:Data: published scores outside the critic's rating",
-      "title": "BSC Daily: Data: published scores outside the critic's rating — still happening after 3 days",
-      "description": "Filed BRO-10318: this has been happening for 3+ days without clearing.\n\n1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 66182 checked\n\nnode scripts/audit-star-band-drift.js --json=/tmp/drift.json lists the rows (publishedOutOfBand); rebuild-reviews clamps model scores into band, so what remains is a human override, an adjudication or a wrong stored rating (BRO-4840).",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-10318",
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Data: published scores outside the critic's rating"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2026-12-30T07:01:50.558Z"
-    },
-    {
-      "conditionKey": "llm-scoring:daily-cost-breach",
-      "title": "LLM scoring daily spend over budget (still open — BRO-10125)",
-      "description": "Still firing after 32 notifications since it was filed. Tracked at BRO-10125.\n\nLLM scoring daily spend over budget: averaging $17.06/day over the last 7 measured days, above the $10 llmScoringDailyUsd line (2026-12-29: $18.18).",
-      "severity": "warning",
-      "url": null,
-      "decision": true,
-      "info": false,
-      "decisionPrompt": "LLM scoring daily spend over budget: about $17.06/day for the last 7 days against a $10/day line. Raise the line to what scoring new reviews really costs, or cut how many reviews get scored each day?",
-      "model": null,
-      "tracked": "BRO-10125",
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2026-12-30T07:11:59.710Z"
+      "queuedAt": "2026-12-30T09:27:23.673Z"
     },
     {
       "conditionKey": "test-yml:data-validation-red:audit-outlet-registry-gaps",
       "title": "Data audit failing: Audit outlet-registry gaps",
       "description": "The \"Audit outlet-registry gaps\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
       "severity": "warning",
-      "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52715653770",
+      "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52721568504",
       "decision": false,
       "info": false,
       "decisionPrompt": null,
@@ -2526,14 +2472,14 @@
         },
         {
           "name": "Run",
-          "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52715653770)"
+          "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52721568504)"
         }
       ],
       "testId": null,
-      "queuedAt": "2026-12-30T09:03:28.185Z"
+      "queuedAt": "2026-12-30T09:37:52.956Z"
     }
   ],
   "autoFixedCount": 0,
-  "passedCount": 145,
-  "totalCount": 168
+  "passedCount": 148,
+  "totalCount": 169
 }

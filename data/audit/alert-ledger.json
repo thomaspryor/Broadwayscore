@@ -282,13 +282,13 @@
       "firstSeen": "2026-07-27T08:00:24.727Z",
       "incidentOpenedAt": "2026-12-27T08:54:41.724Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T09:27:23.172Z",
+      "lastSeen": "2026-12-30T10:26:40.003Z",
       "lastNotifiedAt": "2026-12-27T08:54:41.724Z",
       "lastSurfacedAt": "2026-12-27T08:54:41.724Z",
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-10066",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "health-check:Credits: ScrapingBee": {
       "status": "resolved",
@@ -17202,7 +17202,7 @@
       "firstSeen": "2026-10-13T09:28:34.795Z",
       "incidentOpenedAt": "2026-12-29T09:49:51.151Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T09:27:23.527Z",
+      "lastSeen": "2026-12-30T10:26:40.281Z",
       "lastNotifiedAt": "2026-12-29T09:49:51.151Z",
       "lastSurfacedAt": "2026-12-29T09:49:51.151Z",
       "notifyCount": 10,
@@ -17210,7 +17210,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-309",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "health-check:Data: OB shows no closing signal can detect": {
       "status": "resolved",
@@ -17298,12 +17298,13 @@
       "firstSeen": "2026-10-13T09:28:34.841Z",
       "incidentOpenedAt": "2026-10-13T09:28:34.841Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T09:27:23.551Z",
+      "lastSeen": "2026-12-30T10:26:40.308Z",
       "lastNotifiedAt": "2026-12-30T09:27:23.551Z",
       "lastSurfacedAt": "2026-12-30T09:27:23.551Z",
       "notifyCount": 13,
       "cardId": null,
-      "linearIdentifier": "BRO-7976"
+      "linearIdentifier": "BRO-7976",
+      "silentRefires": 1
     },
     "health-check:Feedback: needs-manual-review backlog": {
       "status": "open",
@@ -29662,13 +29663,13 @@
       "firstSeen": "2026-10-28T08:30:36.400Z",
       "incidentOpenedAt": "2026-12-29T09:49:51.343Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T09:27:24.706Z",
+      "lastSeen": "2026-12-30T10:26:40.449Z",
       "lastNotifiedAt": "2026-12-29T09:49:51.343Z",
       "lastSurfacedAt": "2026-12-29T09:49:51.343Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "review-gap:opening-window:the-revlon-girl-off-west-end-2026": {
       "status": "resolved",
@@ -35421,14 +35422,15 @@
       "firstSeen": "2026-11-01T14:12:22.241Z",
       "incidentOpenedAt": "2026-12-23T08:53:37.334Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T09:27:23.349Z",
+      "lastSeen": "2026-12-30T10:26:40.157Z",
       "lastNotifiedAt": "2026-12-30T09:27:23.349Z",
       "lastSurfacedAt": "2026-12-30T09:27:23.349Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-9544",
       "notifyCountAtRelease": 2,
-      "sweptTracker": "BRO-6969"
+      "sweptTracker": "BRO-6969",
+      "silentRefires": 1
     },
     "coverage-holes:tosca-off-broadway-2026": {
       "status": "resolved",
@@ -43101,7 +43103,7 @@
       "resolveReason": "absent"
     },
     "star-band-drift:published-out-of-band": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Star-band drift: 1 published score outside the critic's own rating",
       "firstSeen": "2026-11-12T10:00:07.652Z",
@@ -43113,7 +43115,9 @@
       "cardId": null,
       "linearIdentifier": "BRO-10065",
       "notifyCountAtRelease": 6,
-      "sweptTracker": "BRO-7956"
+      "sweptTracker": "BRO-7956",
+      "resolvedAt": "2026-12-30T10:20:45.650Z",
+      "resolveReason": "no published score out of band"
     },
     "land:land/job/linear-BRO-7401-mwdddk9w": {
       "status": "resolved",
