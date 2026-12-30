@@ -77,7 +77,10 @@ const CORE_DATA_FILES = ['data/shows.json', 'data/reviews.json', 'data/cast-mani
  */
 function coreOverlaidChanges(changed, { coreFiles } = {}) {
   let core;
-  try { core = new Set(coreFiles || require('./tracked-and-ignored-guard.js').getShippedCoreFiles()); } catch { return []; }
+  try { core = new Set(coreFiles || require('./tracked-and-ignored-guard.js').getShippedCoreFiles()); } catch (e) {
+    console.error(`land-local-check: could not check for data files CI overwrites (${e.message})`);
+    return [];
+  }
   return changed.filter((f) => path.dirname(f) === 'data' && core.has(path.basename(f)));
 }
 

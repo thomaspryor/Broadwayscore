@@ -164,14 +164,16 @@ const SLOW_SCANNERS = new Set([
 function treeScanRoots(text) {
   const walks = /readdir(?:Sync)?\([^;\n]*recursive:\s*true/.test(text)
     || /['"`]ls-files\b/.test(text) || /git ls-files/.test(text)
-    || (/isDirectory\(\)/.test(text) && /\breaddir(?:Sync)?\(/.test(text));
+    || (/isDirectory\(\)/.test(text) && /\breaddir(?:Sync)?\(/.test(text))
+    // A flat listing of a tree, held in a constant named for it (readdirSync(SCRIPTS)).
+    || /\breaddir(?:Sync)?\(\s*(?:SCRIPTS|SRC)\w*\b/.test(text);
   if (!walks) return [];
   return ['scripts', 'src'].filter((d) => {
-    const lit = `['"\`]${d}/?['"\`]`;
-    return new RegExp(`(?:join|resolve)\\([^()\\n]*?,\\s*${lit}\\s*\\)`).test(text)
-      || new RegExp(`(?:DIRS?|ROOTS?|SCAN\\w*)\\b[^=\\n]*=\\s*\\[[^\\]]*${lit}`, 'i').test(text)
-      || new RegExp(`ls-files[^\\n]*['"\`\\s]${d}/?['"\`\\s]`).test(text)
-      || new RegExp(`\\bwalk\\w*\\(\\s*${lit}\\s*[,)]`).test(text);
+    // A join/resolve that goes on past the tree ('scripts', 'lib', ...) names one place inside it.
+    const rest = text.replace(new RegExp(`\\b(?:join|resolve)\\((?:[^()\\n]|\\([^()\\n]*\\))*?['"\`]${d}['"\`]\\s*,\\s*[^\\n]*`, 'g'), '');
+    // The tree itself as a literal: 'scripts', 'src/', '../../src', or an ls-files glob such as 'scripts/*.js'.
+    return new RegExp(`['"\`](?:\\.\\./)*${d}/?(?:\\*[^'"\`\\n]*)?['"\`]`).test(rest)
+      || new RegExp(`ls-files[^\\n'"\`]*\\s${d}(?:[\\s/'"\`]|$)`).test(rest);
   });
 }
 
@@ -274,7 +276,7 @@ function selectFastTests({ changed, universe, readText, invariants = INVARIANT_T
   }
   // BRO-10124: a test that walks a whole source tree runs when anything under that tree changes. By rule,
   // uncapped. Off for the pre-push run (80s phase budget): land-local-check and land.yml use the ci profile.
-  if (scanTrees) {
+  if (scanTrees && changed.some((c) => /^(?:scripts|src)\//.test(c))) {
     for (const f of all) {
       if (picked.has(f) || SLOW_SCANNERS.has(f) || slow.has(f) || skip.has(f)) continue;
       const gate = gateFor(f, universe);

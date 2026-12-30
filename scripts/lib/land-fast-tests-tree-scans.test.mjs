@@ -6,8 +6,11 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const F = require('./land-fast-tests.js');
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const fs = require('node:fs');
+const os = require('node:os');
+const { fileURLToPath } = require('node:url');
+const { execFileSync } = require('node:child_process');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const GUARD = 'tests/unit/entity-decoder-range-guard.test.mjs';
 const pick = (changed, scanTrees = true) => F.selectFastTests({
   changed, scanTrees, universe: F.universeFor(ROOT), invariants: [],
@@ -37,4 +40,28 @@ test('treeScanRoots needs a real walk and the whole tree as root', () => {
 test('a branch edit to a data file CI overwrites is named', () => {
   const { coreOverlaidChanges } = require('./land-local-check.js');
   assert.deepEqual(coreOverlaidChanges(['data/awards.json', 'data/outlet-registry.json', 'scripts/a.js']), ['data/awards.json']);
+});
+
+test('other ways of naming the whole tree count', () => {
+  const walk = 'fs.readdirSync(d); e.isDirectory();';
+  for (const src of [
+    "path.join(process.cwd(), 'scripts')",
+    "['ls-files', 'scripts/*.js']",
+    "['scripts', 'tests'].flatMap(walk)",
+    "new URL('../../scripts/', import.meta.url)",
+  ]) assert.deepEqual(F.treeScanRoots(`${src};\n${walk}`), ['scripts'], src);
+});
+
+test('selectForTree turns the rule on for the ci profile only', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tree-scan-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }));
+  const git = (...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { stdio: 'pipe' });
+  fs.mkdirSync(path.join(dir, 'scripts/lib'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'scripts/lib/walker.test.mjs'), "const DIRS = ['scripts'];\nfs.readdirSync(d, { recursive: true });\n");
+  git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'base');
+  fs.writeFileSync(path.join(dir, 'scripts/lib/zz.js'), '1;\n');
+  git('add', '-A'); git('commit', '-qm', 'new file');
+  const names = (profile) => F.selectForTree(dir, 'HEAD~1', 'HEAD', { profile, useGraph: false }).files.map((f) => f.file);
+  assert.ok(names('ci').includes('scripts/lib/walker.test.mjs'));
+  assert.ok(!names('local').includes('scripts/lib/walker.test.mjs'));
 });
