@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10249-title",
   "planId": "697274c8-19ab-4c40-bf0b-48a3ed122167",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T02:58:44.751Z",
   "submitter": {
     "name": null,
@@ -22,5 +22,14 @@
         "reason": "title typo; reviews print the '90s (BRO-10249)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T03:23:29.498Z",
+  "results": [
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled cruel-intentions-the-90-musical-regional-2022: \"Cruel Intentions: The '90 Musical\" -> \"Cruel Intentions: The '90s Musical\""
+    }
+  ],
+  "executedIn": "ci"
 }
