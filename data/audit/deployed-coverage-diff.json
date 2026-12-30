@@ -1,13 +1,93 @@
 {
-  "generatedAt": "2026-12-30T18:10:55.846Z",
+  "generatedAt": "2026-12-30T19:27:10.453Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 331,
-  "clean": 331,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 327,
+  "defective": 4,
+  "byType": {
+    "missing-from-prod": 4,
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "a-view-from-the-bridge-off-broadway-2026",
+      "title": "A View from the Bridge",
+      "openingDate": "2026-12-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: exeunt-magazine"
+        }
+      ],
+      "missingFromProd": [
+        "exeunt-magazine"
+      ],
+      "localCount": 25,
+      "deployedCount": 24,
+      "firstDefectAt": "2026-12-30T19:27:05.067Z"
+    },
+    {
+      "showId": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "openingDate": "2026-12-09",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: this-week-in-new-york"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 59.81 vs local 59.47 (Δ0.34)"
+        }
+      ],
+      "missingFromProd": [
+        "this-week-in-new-york"
+      ],
+      "localCount": 17,
+      "deployedCount": 16,
+      "firstDefectAt": "2026-12-30T19:27:05.067Z"
+    },
+    {
+      "showId": "matilda-the-musical-west-end-2021",
+      "title": "Matilda The Musical",
+      "openingDate": "2011-11-24",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: international-herald-tribune"
+        }
+      ],
+      "missingFromProd": [
+        "international-herald-tribune"
+      ],
+      "localCount": 22,
+      "deployedCount": 22,
+      "firstDefectAt": "2026-12-30T19:27:05.067Z"
+    },
+    {
+      "showId": "wicked-west-end-2021",
+      "title": "Wicked",
+      "openingDate": "2006-09-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: international-herald-tribune"
+        }
+      ],
+      "missingFromProd": [
+        "international-herald-tribune"
+      ],
+      "localCount": 21,
+      "deployedCount": 21,
+      "firstDefectAt": "2026-12-30T19:27:05.067Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
