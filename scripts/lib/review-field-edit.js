@@ -164,6 +164,10 @@ const REVIEW_TEXT_EDITABLE_FIELDS = [
   // BRO-5995: or to the registry outlet the record's own `outlet` label names, never to a higher tier.
   // BRO-6848: or Guardian-hosted Observer publication/bylines, checked below.
   'outletId',
+  // manualContentTier (BRO-10118): 'complete' ONLY, on a stored body a person read and found whole (a short
+  // review the word-count rule calls truncated). The plan summary must say what was checked. It also stops
+  // refetches of the row, and a plan cannot clear it. See FIELD_VALUE_CHECKS.manualContentTier.
+  'manualContentTier',
 ];
 
 // True when a record's syndication pointer names the record's own file
@@ -295,6 +299,9 @@ function checkedPrintUrlRepair(record, v) {
 }
 
 const FIELD_VALUE_CHECKS = {
+  manualContentTier: (v, record) => (v === 'complete' && record.wrongShow !== true && record.wrongProduction !== true
+    && typeof record.fullText === 'string' && record.fullText.trim().length >= 1000
+    ? null : "manualContentTier may only be set to 'complete', on an unflagged record holding 1000+ chars of text"),
   fullTextWrongAuthor: (v, record) => (v === false && record.fullTextWrongAuthor === true && wrongAuthorFlagEvidenceGone(record)
     ? null : 'fullTextWrongAuthor may only be cleared (false), when the stored fullText (500+ chars) no longer names the author the flag detected'),
   crossOutletVerifiedNote: (v) => (typeof v === 'string' && v.trim().length >= 20

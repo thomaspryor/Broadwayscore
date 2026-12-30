@@ -1,0 +1,90 @@
+{
+  "issueNumber": "bro-10118",
+  "planId": "2264dfba-1fb0-421d-91b1-9d5f961ba742",
+  "status": "pending",
+  "createdAt": "2026-12-30T11:30:48.841Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10118: pin 7 short The Stage reviews as complete. 4 were read logged-in on 2026-12-30 (collect run 52738352469) and the stored prose matched exactly; 3 /reviews/YYYY/ URLs are 404 live and the Wayback copy is read as the whole review. Flag 1 row wrongShow: its URL is the Stage review of Christmas Carol Goes Wrong, not The Play That Goes Wrong",
+    "steps": [
+      "botticelli-in-the-fire-off-west-end-2019/thestage--natasha-tripney.json: manualContentTier",
+      "emilia-west-end-2019/thestage--jn-benjamin.json: manualContentTier",
+      "the-messiah-off-west-end-2018/thestage--tim-bano.json: manualContentTier",
+      "meteor-shower-2017/thestage--mark-shenton.json: manualContentTier",
+      "american-son-2018/thestage--mark-shenton.json: manualContentTier",
+      "prince-of-broadway-2017/thestage--mark-shenton.json: manualContentTier",
+      "hello-dolly-2017/thestage--mark-shenton.json: manualContentTier",
+      "the-play-that-goes-wrong-west-end-2021/thestage--unknown.json: wrongShow"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "botticelli-in-the-fire-off-west-end-2019/thestage--natasha-tripney.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "botticelli-in-the-fire-off-west-end-2019/thestage--natasha-tripney.json: manualContentTier"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "emilia-west-end-2019/thestage--jn-benjamin.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "emilia-west-end-2019/thestage--jn-benjamin.json: manualContentTier"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-messiah-off-west-end-2018/thestage--tim-bano.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "the-messiah-off-west-end-2018/thestage--tim-bano.json: manualContentTier"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "meteor-shower-2017/thestage--mark-shenton.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "meteor-shower-2017/thestage--mark-shenton.json: manualContentTier"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "american-son-2018/thestage--mark-shenton.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "american-son-2018/thestage--mark-shenton.json: manualContentTier"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prince-of-broadway-2017/thestage--mark-shenton.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "prince-of-broadway-2017/thestage--mark-shenton.json: manualContentTier"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hello-dolly-2017/thestage--mark-shenton.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "hello-dolly-2017/thestage--mark-shenton.json: manualContentTier"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-play-that-goes-wrong-west-end-2021/thestage--unknown.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-play-that-goes-wrong-west-end-2021/thestage--unknown.json: wrongShow"
+      }
+    ]
+  }
+}
