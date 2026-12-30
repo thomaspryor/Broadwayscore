@@ -29,7 +29,7 @@ const { normalizeOutlet } = require('./lib/review-normalization');
 const { explainWithMarketGate } = require('./lib/own-run-holds');
 
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { safeWriteReview } = require('./lib/review-write-guard');
+const { safeWriteReview, writeReviewFileAtomic } = require('./lib/review-write-guard');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 
 const ROOT = path.join(__dirname, '..');
@@ -153,12 +153,12 @@ function releaseOne(row, votes, dir, index = bodyIndex(dir)) {
   const m = { data: next, from: file, to: file, host: row.host.id };
   const borrowed = dropBorrowedBodies([m], dir, [...new Set([row.host.id, ...index.pages(next)])]);
   if (borrowed.length) return `same-text-as ${borrowed[0].twin}`;
-  const before = fs.readFileSync(file);
+  const before = fs.readFileSync(file, 'utf8');
   const w = safeWriteReview(file, m.data);
   if (w && w.wrote === false) return `write-refused ${w.skipped || ''}`;
   // The write guard may put a field back. Then the page still hides it, so leave the file as it was.
   const still = explainWithMarketGate(readJson(file), row.host, file);
-  if (still) { fs.writeFileSync(file, before); return `held-there-by ${still}`; }
+  if (still) { writeReviewFileAtomic(file, before); return `held-there-by ${still}`; }
   index.add(row.host.id, next);
   return null;
 }
