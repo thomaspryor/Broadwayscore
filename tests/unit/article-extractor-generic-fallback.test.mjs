@@ -145,3 +145,14 @@ test('generic <article> fallback drops a WordPress entry footer (BRO-9899)', () 
   assert.match(text, /farce rather than satire/);
   assert.doesNotMatch(text, /Armando Iannucci|Noel Coward Theatre/);
 });
+
+test('onceaweektheatre: stops at every booking and website line shape (BRO-9933)', () => {
+  for (const line of ['Booking until March 2025', 'Until January 2026', 'Booking until 13 February 2025', 'www.example.com', 'Photo credit: A Person', '<a href="https://www.example.com">www.example.com</a>']) {
+    const page = wpPage.replace('Until 25 January 2025', line);
+    assert.match(extractArticleText(page, 'onceaweektheatre.com'), /ends up silly\.$/, line);
+  }
+  const prose = wpPage.replace('Until 25 January 2025', 'Until March 2025 it runs, and it should.');
+  assert.match(extractArticleText(prose, 'onceaweektheatre.com'), /and it should\.$/);
+  const captioned = wpPage.replace('<p class="wp-block', `<p class="wp-caption-text">Photo: A Person</p><p>Second half stays.</p><p class="wp-block`);
+  assert.match(extractArticleText(captioned, 'onceaweektheatre.com'), /Second half stays\.$/);
+});

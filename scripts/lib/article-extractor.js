@@ -1284,8 +1284,8 @@ const PATTERNS = [
 
   // Once A Week Theatre (WordPress twentyfourteen). The generic <article> fallback swallowed the tag footer
   // ("Armando Iannucci Giles Terera Noel Coward Theatre ..."), so reviews read as truncated (BRO-9899).
-  // Stop at the booking-date / photo-credit paragraph that follows the prose, else at the end of entry-content.
-  ['onceaweektheatre.com', /<div[^>]+class="[^"]*entry-content[^"]*"[^>]*>([\s\S]*?)(?:<p[^>]*>\s*(?:Until\s+\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+(?:\s+\d{4})?|Photos?\s+by\s[^<]{1,80})\s*<\/p>|<\/div>\s*(?:<!--[^>]*-->\s*)?<footer)/, 300],
+  // Stop at the booking-date / website / photo-credit paragraph (BRO-9933: also "Booking until March 2025") (never an image caption) that follows the prose, else at the end of entry-content.
+  ['onceaweektheatre.com', /<div[^>]+class="[^"]*entry-content[^"]*"[^>]*>([\s\S]*?)(?:<p(?![^>]*caption)[^>]*>\s*(?:(?:Booking\s+)?[Uu]ntil\s+(?:\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+(?:\s+\d{4})?|[A-Z][a-z]+\s+\d{4})|(?:<a[^>]*>\s*)?(?:https?:\/\/)?www\.[^\s<]+(?:\s*<\/a>)?|Photos?(?:\s+by\s|\s+credit\b|:)[^<]{1,80})\s*<\/p>|<\/div>\s*(?:<!--[^>]*-->\s*)?<footer)/, 300],
 
   // Generic fallbacks (any host) — see extractGeneric below for largest-match logic.
   [null, /<article[^>]*>([\s\S]*?)<\/article>/, 300],
