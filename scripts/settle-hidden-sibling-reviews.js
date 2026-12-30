@@ -101,7 +101,8 @@ function collectRows(shows, dir, { target = null, ukTours = false, leased = new 
 }
 
 /**
- * OpenAI and Gemini answer; Claude, the dearest, only stands in when one of them gives no answer. On 60 live reviews
+ * OpenAI and Gemini answer; Claude, the dearest, only stands in when one of them gives no answer, or breaks
+ * the tie when one names a run and the other says none of them. On 60 live reviews
  * whose run is known (2026-12-30) the two sent none to a wrong run, so a third opinion on every move buys little.
  */
 async function vote(row, voters, castVote) {
@@ -110,11 +111,11 @@ async function vote(row, voters, castVote) {
   const parse = (t) => R.parseChoice(t, listed);
   const first = voters.filter((v) => v.model !== 'claude');
   let votes = await castVote(first, prompt, parse);
-  if (votes.filter((v) => v.verdict).length < 2) votes = [...votes, ...await castVote(voters.filter((v) => v.model === 'claude'), prompt, parse)];
+  if (votes.filter((v) => v.verdict).length < 2 || R.openQuestion(votes, listed, row.runs)) votes = [...votes, ...await castVote(voters.filter((v) => v.model === 'claude'), prompt, parse)];
   return { votes, decision: R.decide(votes, listed, row.runs) };
 }
 
-const asReviewVotes = (votes) => Object.fromEntries(votes.filter((v) => v.verdict).map((v) => [v.model, 'review']));
+const asReviewVotes = (votes) => Object.fromEntries(votes.filter((v) => v.verdict && v.verdict !== R.OTHER).map((v) => [v.model, 'review']));
 
 /** The other copy of this article, or this critic, may have been moved a moment ago: read the pages again. */
 function countsNow(row, target, dir) {
@@ -176,7 +177,7 @@ async function settle(rows, { shows, dir, voters, castVote, totalUsd = () => 0, 
     }
     if (apply && !(decision.action === 'move' && stamp === decision)) {
       const file = path.join(dir, row.rel);
-      const w = safeWriteReview(file, { ...readJson(file), [R.STAMP]: R.stampFor(row.d, row.runs, stamp) });
+      const w = safeWriteReview(file, { ...readJson(file), [R.STAMP]: R.stampFor(row.d, row.runs, stamp, Date.now(), votes.filter((v) => v.verdict).length) });
       if (w && w.wrote === false) { problems++; action += ` [stamp refused: ${w.skipped || 'unknown'}]`; }
     }
     results.push({ file: row.rel, action, target: decision.targetId, tour: row.tour, votes: tally, why: votes.map((v) => v.why || v.error) });

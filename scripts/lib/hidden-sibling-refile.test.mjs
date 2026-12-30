@@ -86,6 +86,18 @@ test('a split, a miss or a single answer moves nothing', async () => {
   assert.equal(C.collectRows(SHOWS, dir, { now: NOW }).rows.length, 1, 'a failed vote is asked again');
 });
 
+test('one model names the tour, the other says none of these: a third breaks the tie', async () => {
+  const go = async (...votes) => { const dir = corpus({ [AT_LONDON]: review() }); await run(dir, naming(...votes)); return dir; };
+  const moved = await go(TOUR.id, 'other', TOUR.id);
+  const d = read(moved, `${TOUR.id}/${FILE}`);
+  assert.equal(explainExclusion(d, TOUR, path.join(moved, TOUR.id, FILE)), null);
+  assert.ok(d.approvedFixes.every((a) => !JSON.stringify(a).includes('gemini')), 'the model that said no is not recorded as saying yes');
+  // Third agrees with "none", names another run, or says it is no review: the review stays hidden.
+  for (const third of ['other', NEW_YORK.id, 'not_review']) assert.equal(read(await go(TOUR.id, 'other', third), AT_LONDON)[R.STAMP].verdict, 'split', third);
+  // Two different runs named, or "not a review", is a real disagreement: the third is not even asked.
+  for (const second of [NEW_YORK.id, 'not_review']) assert.equal(read(await go(TOUR.id, second, TOUR.id), AT_LONDON)[R.STAMP].answers, 2);
+});
+
 test('a run under an opening-night lease puts the whole question off', () => {
   const dir = corpus({ [AT_LONDON]: review() });
   assert.equal(C.collectRows(SHOWS, dir, { now: NOW, leased: new Set([NEW_YORK.id]) }).skipped['opening-night-lease'], 1);
@@ -175,8 +187,9 @@ test('the stored date picks the run; the address can only contradict it', () => 
 
 test('a split is asked again after 60 days, a clear answer is not', () => {
   const d = review();
-  const settled = (verdict, days) => R.isSettled({ ...d, [R.STAMP]: R.stampFor(d, [TOUR], { verdict }, NOW - days * 864e5) }, [TOUR], NOW);
+  const settled = (verdict, days, answers = 2) => R.isSettled({ ...d, [R.STAMP]: R.stampFor(d, [TOUR], { verdict }, NOW - days * 864e5, answers) }, [TOUR], NOW);
   assert.deepEqual([settled('split', 10), settled('split', 61), settled('other', 61)], [true, false, true]);
+  assert.equal(settled('split', 1, 0), false, 'a split stamped before the tie-breaker existed is asked once more');
 });
 
 test('what is never asked about', () => {

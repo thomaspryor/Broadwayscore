@@ -87,6 +87,7 @@ function boundKey(d, runs) {
 function isSettled(d, runs, now = Date.now()) {
   const s = d && d[STAMP];
   if (!s || s.boundTo !== boundKey(d, runs)) return false;
+  if (s.verdict === 'split' && !s.answers) return false; // stamped before the tie-breaker existed
   if (s.verdict === 'split' && Date.parse(s.at) < now - SPLIT_RECHECK_DAYS * DAY) return false;
   return !!s.verdict || (s.failures || 0) >= MAX_FAILURES;
 }
@@ -169,14 +170,30 @@ function sameTour(shows, runs) {
 }
 
 /**
+ * One names a run that fits the date and the other says "none of these". That is the usual way a real tour stop splits
+ * (its town is not in the list), so a third model is worth asking. Any other split is a real disagreement.
+ * @returns {object|null} the run named
+ */
+function openQuestion(votes, listed, runs) {
+  const v = (votes || []).filter((x) => x && x.verdict).map((x) => x.verdict);
+  const named = [...new Set(v.filter((x) => x !== OTHER))];
+  if (!v.includes(OTHER) || named.length !== 1) return null;
+  const hit = listed.find((l) => l.letter === named[0]);
+  return (hit && runs.find((r) => r.id === hit.show.id)) || null;
+}
+
+/**
  * @param {Array<{model:string, verdict:string|null}>} votes
  * @returns {{action:'move'|'keep'|'failed', verdict:string|null, targetId?:string}}
- *   move: every answer (at least two) names the same run, or the same kind of tour (sameTour), and that run fits the date
+ *   move: every answer (at least two) names the same run, or the same kind of tour (sameTour), and that run fits the date.
+ *   Of three answers, two for the same run beat one "none of these" (openQuestion).
  */
 function decide(votes, listed, runs) {
   const valid = (votes || []).filter((v) => v && v.verdict);
   if (valid.length < 2) return { action: 'failed', verdict: null };
   if (valid.some((v) => v.verdict !== valid[0].verdict)) {
+    const run = openQuestion(valid, listed, runs);
+    if (run && valid.filter((v) => v.verdict !== OTHER).length >= 2) return { action: 'move', verdict: 'move', targetId: run.id };
     const tour = sameTour(valid.map((v) => (listed.find((l) => l.letter === v.verdict) || {}).show), runs);
     return tour ? { action: 'move', verdict: 'move', targetId: tour.id } : { action: 'keep', verdict: 'split' };
   }
@@ -186,10 +203,11 @@ function decide(votes, listed, runs) {
   return { action: 'keep', verdict: 'other-listed-run', targetId: hit.show.id };
 }
 
-function stampFor(d, runs, decision, now = Date.now()) {
+function stampFor(d, runs, decision, now = Date.now(), answers = 0) {
   const prev = d[STAMP] && d[STAMP].boundTo === boundKey(d, runs) ? d[STAMP].failures || 0 : 0;
   return {
     verdict: decision.verdict, ...(decision.targetId ? { target: decision.targetId } : {}),
+    ...(answers ? { answers } : {}),
     ...(decision.action === 'failed' ? { failures: prev + 1 } : {}),
     boundTo: boundKey(d, runs), at: new Date(now).toISOString(),
   };
@@ -233,5 +251,5 @@ function clearForTarget(moved, explain, votes, now = Date.now()) {
 module.exports = {
   clearForTarget,
   STAMP, MIN_BODY, MAX_FAILURES, OTHER, NOT_REVIEW,
-  storedBody, isHiddenAsOtherRun, runsOnDate, alreadyCounted, isSettled, listedRuns, buildPrompt, parseChoice, decide, stampFor, boundKey,
+  storedBody, isHiddenAsOtherRun, runsOnDate, alreadyCounted, isSettled, listedRuns, buildPrompt, parseChoice, openQuestion, decide, stampFor, boundKey,
 };
