@@ -4917,5 +4917,51 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T18:00:30.803Z",
+    "completedAt": "2026-12-30T18:07:07.317Z",
+    "totalReviews": 105466,
+    "processed": 389,
+    "skipped": 104177,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 2318443,
+      "output": 127921,
+      "cacheRead": 1466731,
+      "cacheWrite": 48925,
+      "total": 5899757
+    },
+    "costUsd": 2.1984609749999997,
+    "runId": "52806516066",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "mean-girls-tour-2023",
+        "outletId": "houston-press",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T18:07:28.628Z",
+    "completedAt": "2026-12-30T18:09:40.306Z",
+    "totalReviews": 171,
+    "processed": 171,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 586182,
+      "output": 47948,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 634130
+    },
+    "costUsd": 0.45287095000000005,
+    "runId": "52806516066",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
   }
 ]
