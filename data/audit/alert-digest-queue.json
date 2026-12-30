@@ -1357,20 +1357,6 @@
     "queuedAt": "2026-12-29T22:29:16.253Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-29.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-29T23:01:17.212Z"
-  },
-  {
     "conditionKey": "land:land/bro-10276-offline-drill",
     "title": "Landing blocked: unit-tests-node red on land/bro-10276-offline-drill",
     "description": "land.yml did not land land/bro-10276-offline-drill: the unit-tests-node gate went red at 9310eb45ac. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52635170625",
@@ -1445,6 +1431,34 @@
       }
     ],
     "queuedAt": "2026-12-29T23:49:25.298Z"
+  },
+  {
+    "conditionKey": "corpus-drift:orphaned-wrongprod-provenance",
+    "title": "Corpus drift: review files with wrongProduction provenance but the flag dropped (would score silently; baseline-diff) — escalated after 19 notifications",
+    "description": "Filed BRO-10292 for owner triage after 19 repeats with no tracker.\n\ncheck-corpus-drift.js audit \"orphaned-wrongprod-provenance\" (node scripts/audit-orphaned-wrongprod-provenance.js --gate) has been drifting. Latest output:\n\nScanned 104341 files: 3 orphaned (0 baselined, 3 NEW, 0 baseline entries now fixed)\nNEW orphaned wrongProduction provenance (flag dropped, file would score):\n  network-west-end-2017/the-spectator-uk--lloyd-evans.json\n  pinocchio-west-end-2017/nytimes--matt-wolf.json\n  quiz-west-end-2018/sunday-express--michael-arditti.json\nFix: restore wrongProduction:true if the detection was right, else delete the wrongProduction* provenance fields.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-10292",
+    "fields": [],
+    "queuedAt": "2026-12-30T00:08:04.035Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-30.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-30T00:08:04.345Z"
   },
   {
     "conditionKey": "land:land/bro-10280-lock-tree",
