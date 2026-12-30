@@ -387,7 +387,7 @@ function plainHealthFromMessage(name, message) {
     const shows = msg.match(/Shows dropped: (\d+) vs baseline (\d+)(?: \((\d+) retired)?/);
     if (shows) { const n = shows[2] - shows[1] - (shows[3] || 0); said.push(`${n} show page${n === 1 ? '' : 's'} left the site with no recorded reason`); }
     const open = msg.match(/Open shows dropped by (\d+)/);
-    if (open) said.push(`${open[1]} shows stopped being listed as playing with no recorded closing`);
+    if (open) said.push(`${open[1]} show${open[1] === '1' ? '' : 's'} stopped being listed as playing with no recorded closing`);
     const all = msg.match(/Reviews dropped: (\d+) vs baseline (\d+)/);
     if (all) said.push(`the site has ${Number(all[2]) - Number(all[1])} fewer reviews than at its last clean check`);
     const m = msg.match(/(\d+) show\(s\) lost many of their reviews: ([^;]*)/);

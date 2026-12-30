@@ -3435,14 +3435,16 @@ const processShowBody = (showId) => {
   const shadowedFiles = new Set(); // unsigned files that gave way to another critic at their outlet (BRO-10319)
   const unscoredFiles = new Set(); // dropped only for having no score (BRO-10319)
   const keptCopies = new Set();
+  const emittedCritics = new Map(); // the byline each emitted row shows, which can differ from the file's
   const outletKeyOf = (d) => normalizeOutletCanonical((d && (d.outletId || d.outlet)) || '');
   // original: a file name or a stored pointer. A pointer into another show's folder is never "gone": its fate is unknown here.
   const originalGone = (data, original, file) => {
     const [name] = copyOriginals({ duplicateOf: original }, showId);
+    const outletKey = outletKeyOf(data);
     if (!name || !originalIsGone({
-      data, original: name, sameOutlet: outletKeyOf(data) === outletKeyOf(_loadDupCycleSibling(name)),
+      data, original: name, sameOutlet: !outletKey || outletKey === 'unknown' || outletKey === outletKeyOf(_loadDupCycleSibling(name)),
       emitted: emittedFiles, shadowed: shadowedFiles, unscored: unscoredFiles,
-      shown: () => [...emittedFiles].map((f) => ({ f, d: _loadDupCycleSibling(f) || {} })),
+      shown: () => [...emittedFiles].map((f) => ({ f, d: { ...(_loadDupCycleSibling(f) || {}), criticName: emittedCritics.get(f) } })),
     })) return false;
     if (!keptCopies.has(file)) {
       keptCopies.add(file);
@@ -6541,6 +6543,7 @@ const processShowBody = (showId) => {
       allReviews.push(review);
       reviewSourceFile.set(review, file);
       emittedFiles.add(file);
+      emittedCritics.set(file, review.criticName);
       ledger.commit();
       if (!/^(unknown|unnamed)$/.test(criticKey)) {
         if (!keptNamedByOutlet.has(outletKey)) keptNamedByOutlet.set(outletKey, []);
