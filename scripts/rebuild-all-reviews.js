@@ -165,7 +165,7 @@ const { safeWriteReview, writeReviewOrThrow, invalidateWrongProductionAutoClear,
 const { KNOWN_SYNDICATION_PAIRS, getSyndicationPrimaries, getSyndicationPrimariesInDir, isBylinelessPortalOutlet, bylinelessPortalPrimaryFiles, hasLiveBylinelessPortalPrimary, hasLiveSyndicationPrimary, hasFullerSecondary, isSyndicatedDuplicateActive } = require('./lib/syndication-pairs');
 const { checkExcerptDuplicate } = require('./lib/excerpt-fingerprint-dedup');
 const { isTrByline, checkTheatreRecordDuplicate } = require('./lib/tr-review-identity');
-const { createClaimLedger, primaryFilesFor, unknownOutletShadowTargets, orderAfterDependencies, syndicationShieldDecision, shadowShieldDecision } = require('./lib/dedup-survivor');
+const { createClaimLedger, primaryFilesFor, unknownOutletShadowTargets, orderAfterDependencies, copyOriginals, originalIsGone, syndicationShieldDecision, shadowShieldDecision } = require('./lib/dedup-survivor');
 const { logExclusion: _sharedLogExclusion } = require('./lib/exclusion-logger');
 const { writeShowExclusionsFile, writeDailyExclusionTotals } = require('./lib/rebuild-exclusion-audit');
 const { isRebuildPaused, readRebuildPause, REBUILD_PAUSE_PATH } = require('./lib/rebuild-pause');
@@ -3383,7 +3383,11 @@ const processShowBody = (showId) => {
   // copy) is processed after it, so the decision below can use what was
   // really emitted instead of guessing from the file on disk.
   const dedupMetaByFile = new Map(bylineRecoveryRecords.map(r => [r.file, { criticName: r.criticName, outletKey: r.outletId }]));
+  // BRO-10319: a flagged copy follows the file it copies, so the copy gates below know whether that one shipped.
+  // A pair pointing at each other keeps its old order (cycle tiebreaks decide it).
+  const originalsByFile = new Map(allJsonFiles.map((f) => [f, copyOriginals(_loadDupCycleSibling(f) || {}, showId)]));
   const files = orderAfterDependencies(allJsonFiles, (f, list) => [
+    ...originalsByFile.get(f).filter((o) => o !== f && originalsByFile.has(o) && !originalsByFile.get(o).includes(f)),
     ...primaryFilesFor(f, dedupMetaByFile.get(f), list, { show: showById[showId] }),
     ...unknownOutletShadowTargets(f, list),
   ]);
@@ -3431,6 +3435,13 @@ const processShowBody = (showId) => {
   const processedFiles = new Set();
   const emittedFiles = new Set();
   const releasedFiles = new Set();
+  const shadowedFiles = new Set(); // unsigned files that gave way to another critic at their outlet (BRO-10319)
+  const originalGone = (data, original, file) => {
+    if (!original || !originalIsGone({ data, original: path.basename(original), emitted: emittedFiles, released: releasedFiles, shadowed: shadowedFiles })) return false;
+    stats.copyKeptOriginalGone = (stats.copyKeptOriginalGone || 0) + 1;
+    console.log(`  [COPY KEPT] ${showId}/${file}: ${original}, which it copies, is not on the page`);
+    return true;
+  };
 
   files.forEach(file => {
     processedFiles.add(file);
@@ -3664,7 +3675,7 @@ const processShowBody = (showId) => {
           inheritedFlag: (d, ref, refPath) => duplicateOfInheritedFlag(d, ref, showById[showId], refPath),
         });
         if (dupe.recovered && dupe.refExcluded) stats.dupeRefExcludedRecovered = (stats.dupeRefExcludedRecovered || 0) + 1;
-        if (dupe.reason) {
+        if (dupe.reason && !(dupe.reason === 'skippedDuplicateOf' && originalGone(data, data.duplicateOf, file))) {
           const details = dupe.reason === 'skippedDuplicateOfInheritedFlag'
             ? { inheritedFrom: data.duplicateOf, inheritedReason: dupe.inheritedReason } : undefined;
           logExclusion(dupe.reason, showId, file, data, details);
@@ -3763,7 +3774,7 @@ const processShowBody = (showId) => {
           logExclusion("skippedDuplicateTextInheritedFlag", showId, file, data, { inheritedFrom: data.duplicateTextOf, inheritedReason: refInheritedFlag });
           stats.skippedDuplicateTextInheritedFlag = (stats.skippedDuplicateTextInheritedFlag || 0) + 1;
           return;
-        } else if (dtoReason === 'skippedDuplicateText') {
+        } else if (dtoReason === 'skippedDuplicateText' && !originalGone(data, data.duplicateTextOf, file)) {
           logExclusion("skippedDuplicateText", showId, file, data);
           stats.skippedDuplicateText = (stats.skippedDuplicateText || 0) + 1;
           return;
@@ -3771,7 +3782,7 @@ const processShowBody = (showId) => {
           logExclusion("skippedCircularDuplicateTiebreak", showId, file, data);
           stats.skippedCircularDuplicateTiebreak = (stats.skippedCircularDuplicateTiebreak || 0) + 1;
           return;
-        } else if (dtoReason) {
+        } else if (dtoReason && dtoReason !== 'skippedDuplicateText') {
           throw new Error(`duplicateTextOfDecision returned an unhandled reason: ${dtoReason}`);
         } else {
           // Circular (kept side), ref excluded, or stale pointer — let through
@@ -5115,7 +5126,7 @@ const processShowBody = (showId) => {
       if (data.crossOutletDuplicate === true && require('./lib/cross-outlet-cycle').excludeAsCrossOutletCopy(
         data, filePath,
         (d, p) => !isIncludableForRebuild(d, showById[showId], p, { ignoreCrossOutletDuplicate: true }),
-      )) {
+      ) && !(copyOriginals({ crossOutletDuplicate: true, crossOutletPrimaryFile: data.crossOutletPrimaryFile }, showId).some((o) => originalGone(data, o, file)))) {
         logExclusion("skippedCrossOutletDupe", showId, file, data);
         stats.skippedCrossOutletDupe = (stats.skippedCrossOutletDupe || 0) + 1;
         return;
@@ -5673,7 +5684,7 @@ const processShowBody = (showId) => {
             stats.crossShowDupeDetails.push(`${showId}/${file} duplicates ${existing.showId}/${existing.file}`);
             return;
           }
-          if (existing && existing.showId === showId) {
+          if (existing && existing.showId === showId && !originalGone(data, existing.file, file)) {
             // Within-show duplicate. Skip the second one — but if the kept copy
             // is the URL-less named twin (e.g. a Theatre Record copy processed
             // first) and THIS copy carries the outlet's own URL, carry the url
@@ -5840,6 +5851,7 @@ const processShowBody = (showId) => {
             if (carry.carry) applyTwinUrlCarry(keptCandidates[carry.index], carry.url, outletKey, `${showId}/${file}`, 'unknownTwinUrlCarried');
           }
           logExclusion("skippedUnknownCriticDedup", showId, file, data);
+          shadowedFiles.add(file);
           stats.skippedUnknownCriticDedup = (stats.skippedUnknownCriticDedup || 0) + 1;
           return;
         }
@@ -7897,6 +7909,7 @@ console.log(`  Skipped (non-review): ${stats.skippedNonReview || 0}`);
 console.log(`  Skipped (syndicated duplicate): ${stats.skippedSyndicated || 0}`);
 console.log(`  Dedup winners dropped later, claims released (BRO-5901): ${stats.dedupClaimsReleased || 0}`);
 console.log(`  Skipped (cross-outlet duplicate): ${stats.skippedCrossOutletDupe || 0}`);
+console.log(`  Copies kept because their original is not on the page: ${stats.copyKeptOriginalGone || 0}`);
 console.log(`  Skipped (previews shows): ${stats.skippedPreviewsShows || 0}`);
 console.log(`  Skipped (upcoming shows): ${stats.skippedUpcomingShows || 0}`);
 console.log(`  Skipped (orphan directories): ${stats.skippedOrphanDirs || 0}`);

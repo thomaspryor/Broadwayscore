@@ -235,7 +235,7 @@ const PLAIN_HEALTH = [
   [/^Workflow repeat-failure: (.+)/, (m) => `The automated "${workflowOnly(m[1])}" job keeps failing`],
   [/^Production page parity/, () => 'Some live show pages do not match their latest critic data'],
   [/^Audience coverage/, () => 'Some shows have audience ratings that never linked up'],
-  [/^Sync: baseline drift/, () => 'The site is showing fewer shows/reviews than yesterday'],
+  [/^Sync: baseline drift/, () => 'Shows or reviews may have left the site with no recorded reason'],
   [/^Sync: cast coverage/, () => 'Some shows are missing cast lists'],
   [/^Quality: opening date vs review dates/, () => 'Some shows have an opening date later than their reviews, hiding those reviews'],
   [/^Quality: closing dates being read/, () => 'Some small-theater shows have no closing date and nobody has looked for one'],
@@ -355,7 +355,7 @@ function humanizeCheckTarget(raw) {
 
 // "midnight-2026" -> "Midnight", "parcel-from-america-2026" -> "Parcel From America".
 function prettyShowSlug(id) {
-  const words = String(id || '').trim().replace(/-(?:19|20)\d\d$/, '').replace(/-(?:broadway|west-end|off-broadway)$/, '').split('-').filter(Boolean);
+  const words = String(id || '').trim().replace(/-(?:19|20)\d\d$/, '').replace(/-(?:off-west-end|off-broadway|broadway|west-end|regional)$/, '').split('-').filter(Boolean);
   return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
 
@@ -378,6 +378,21 @@ function plainHealthFromMessage(name, message) {
   if (/^Data freshness: shows missing poster/.test(name)) {
     const n = Number((msg.match(/^(\d+) open show/) || [])[1]);
     return n > 1 ? `${n} open shows are missing a poster, synopsis, or ticket link` : null;
+  }
+  if (/^Sync: baseline drift/.test(name)) {
+    // BRO-10319: say what was lost. "Fewer shows/reviews than yesterday" was printed for one page that lost 5 of 5,
+    // on days the site had gained hundreds. The baseline is the last clean data check, not always yesterday.
+    const m = msg.match(/(\d+) show\(s\) lost many of their reviews: ([^;]*)/);
+    if (m) {
+      const list = [...m[2].matchAll(/([a-z0-9-]+) (\d+) to (\d+)/g)].slice(0, 2).map((x) => `${prettyShowSlug(x[1])}, ${x[2]} to ${x[3]}`);
+      if (list.length) return `${m[1] === '1' ? 'One show page' : `${m[1]} show pages`} lost most of ${m[1] === '1' ? 'its' : 'their'} reviews with no recorded reason (${list.join('; ')})`;
+    }
+    const all = msg.match(/Reviews dropped: (\d+) vs baseline (\d+)/);
+    if (all) return `The site has ${Number(all[2]) - Number(all[1])} fewer reviews than at its last clean check`;
+    const shows = msg.match(/Shows dropped: (\d+) vs baseline (\d+)(?: \((\d+) retired)?/);
+    if (shows) { const n = shows[2] - shows[1] - (shows[3] || 0); return `${n} show page${n === 1 ? '' : 's'} left the site with no recorded reason`; }
+    const open = msg.match(/Open shows dropped by (\d+)/);
+    return open ? `${open[1]} shows stopped being listed as playing with no recorded closing` : null;
   }
   if (/^Data quality: cv-wrongproduction lifetime sweep/.test(name)) {
     // Both numbers from the same "(N total across M shows)" scope.

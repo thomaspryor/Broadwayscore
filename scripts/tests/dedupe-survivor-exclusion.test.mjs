@@ -25,7 +25,7 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const {
   createClaimLedger, orderAfterDependencies, primaryFilesFor, unknownOutletShadowTargets,
-  syndicationShieldDecision, shadowShieldDecision,
+  syndicationShieldDecision, shadowShieldDecision, copyOriginals, originalIsGone,
 } = require('../lib/dedup-survivor.js');
 const { explainExclusion, hasIncludableSyndicationPrimary } = require('../lib/review-guards.js');
 
@@ -207,3 +207,50 @@ test('rebuild: a primary that lost dedup to another copy still shields the Tribu
   assert.equal(r.included, 1);
   assert.ok(r.excluded.some(e => e.file === 'chicagotribune--chris-jones.json' && e.reason === 'skippedSyndicated'), JSON.stringify(r.excluded));
 });
+
+// ---- BRO-10319: a signed copy whose original is not on the page ------------
+
+test('originalIsGone: only a signed copy, only when the original won and died or gave way to another critic', () => {
+  const none = new Set(); const o = new Set(['sunday-times--unknown.json']);
+  const ask = (over) => originalIsGone({ data: { criticName: 'Clive Davis' }, original: 'sunday-times--unknown.json', emitted: none, released: none, shadowed: none, ...over });
+  assert.equal(ask({ shadowed: o }), true);
+  assert.equal(ask({ released: o }), true);
+  assert.equal(ask({}), false); // dropped for its content or as a copy: takes its copies with it
+  assert.equal(ask({ shadowed: o, emitted: o }), false);
+  assert.equal(ask({ shadowed: o, data: { criticName: 'Unknown' } }), false);
+  assert.equal(ask({ shadowed: o, data: {} }), false);
+});
+
+test('copyOriginals: same-show pointers only', () => {
+  assert.deepEqual(copyOriginals({ duplicateOf: 'a--b.json', duplicateTextOf: 'x/a--b.json' }, 'x'), ['a--b.json']);
+  assert.deepEqual(copyOriginals({ crossOutletDuplicate: true, crossOutletPrimaryFile: 'other-show/a--b.json' }, 'x'), []);
+  assert.deepEqual(copyOriginals({ crossOutletPrimaryFile: 'a--b.json' }, 'x'), []); // pointer left behind, flag gone
+});
+
+// My Neighbour Totoro 2022: Clive Davis (Times) flagged as a copy of an unsigned Sunday Times file, which then lost to
+// Quentin Letts, the Sunday Times's own critic. All three pointer fields had the fault.
+const TEXTS = {
+  Letts: 'The scares come early and often at the August Wilson, where Paranormal Activity turns a suburban staircase into the most dangerous place on Broadway. I jumped twice and swore once. ',
+  Davis: 'What a curious thing it is to be frightened in company. Levi Holloway writes a marriage first and a haunting second, and the director trusts silence more than any illusion in this Broadway version of Paranormal Activity. ',
+};
+const words = (seed) => TEXTS[seed].repeat(8);
+const signed = (critic, outlet, outletId, url, seed) => ({ showId: SHOW, criticName: critic, outlet, outletId, url, publishDate: '2026-08-25', source: 'web-search', fullText: words(seed), assignedScore: 75, llmScore: { score: 75, confidence: 'high' } });
+const LETTS = signed('Quentin Letts', 'The Sunday Times', 'sunday-times', 'https://www.thetimes.com/article/paranormal-letts-aaa111', 'Letts');
+const UNSIGNED = { ...signed('Unknown', 'The Sunday Times', 'sunday-times', 'https://www.thetimes.com/article/paranormal-davis-bbb222', 'Davis') };
+const DAVIS = signed('Clive Davis', 'The Times', 'times-uk', 'https://www.thetimes.com/article/paranormal-davis-bbb222', 'Davis');
+const POINTERS = {
+  duplicateOf: { duplicateOf: 'sunday-times--unknown.json' },
+  duplicateTextOf: { duplicateTextOf: 'sunday-times--unknown.json' },
+  crossOutlet: { crossOutletDuplicate: true, crossOutletPrimaryFile: 'sunday-times--unknown.json' },
+};
+for (const [name, flag] of Object.entries(POINTERS)) {
+  test(`rebuild: a signed copy (${name}) ships when the unsigned file it copies gives way to another critic`, { skip: !haveShow && 'data/shows.json lacks the fixture show' }, () => {
+    const r = rebuild({ 'sunday-times--quentin-letts.json': LETTS, 'sunday-times--unknown.json': UNSIGNED, 'times-uk--clive-davis.json': { ...DAVIS, ...flag } });
+    assert.deepEqual(r.excluded.map((e) => [e.file, e.reason]), [['sunday-times--unknown.json', 'skippedUnknownCriticDedup']]);
+    assert.equal(r.included, 2);
+  });
+  test(`rebuild: the same copy (${name}) stays out while its original is on the page`, { skip: !haveShow && 'data/shows.json lacks the fixture show' }, () => {
+    const r = rebuild({ 'sunday-times--unknown.json': UNSIGNED, 'times-uk--clive-davis.json': { ...DAVIS, ...flag } });
+    assert.equal(r.included, 1);
+  });
+}

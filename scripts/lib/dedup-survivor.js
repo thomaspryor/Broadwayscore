@@ -24,6 +24,7 @@
  *    defers to, so it is skipped only when one of them really survived.
  */
 const { getSyndicationPrimaries, isPrimaryFileFor, getSyndicationPrimariesInDir, isBylinelessPortalOutlet, bylinelessPortalPrimaryFiles } = require('./syndication-pairs');
+const { parsePointer } = require('./cross-outlet-cycle');
 
 /**
  * Per-file transactional claims on the dedup maps/sets. begin() at the top of
@@ -182,6 +183,37 @@ function shadowShieldDecision({ targets, released }) {
   return targets.some(t => !released.has(t));
 }
 
+const UNSIGNED = /^(unknown|unnamed)$/i;
+const isSigned = (d) => !!d && !!String(d.criticName || '').trim() && !UNSIGNED.test(String(d.criticName).trim());
+
+/**
+ * The sibling files a flagged copy names as its original (duplicateOf, duplicateTextOf, crossOutletPrimaryFile).
+ * An original in another show's folder is left out: this show's loop cannot know its fate.
+ * @param {object} data @param {string} showId
+ * @returns {string[]}
+ */
+function copyOriginals(data, showId) {
+  const names = [data.duplicateOf, data.duplicateTextOf, data.crossOutletDuplicate === true ? data.crossOutletPrimaryFile : null]
+    .map(parsePointer).filter((p) => p && (p.showId === null || p.showId === showId)).map((p) => p.file);
+  return [...new Set(names)];
+}
+
+/**
+ * BRO-10319: a signed copy must not be skipped for an original that is not on the page.
+ * The Times review of My Neighbour Totoro (2022, Clive Davis) was flagged as a copy of an unsigned Sunday Times file.
+ * That file was then dropped because the Sunday Times already had a named critic, so the review showed nowhere.
+ * An original counts as gone when it won dedup and then died (released, BRO-5901), or was unsigned and gave way to a
+ * different critic (shadowed). An original dropped for its content (wrong production, not a review) or as a copy of
+ * something else still takes its copies with it. Later dedup gates still stop the same article shipping twice.
+ * @param {{data:object, original:string, emitted:Set<string>, released:Set<string>, shadowed:Set<string>}} args
+ * @returns {boolean}
+ */
+function originalIsGone({ data, original, emitted, released, shadowed }) {
+  if (!isSigned(data) || emitted.has(original)) return false;
+  return released.has(original) || shadowed.has(original);
+}
+
 module.exports = {
+  copyOriginals, originalIsGone,
   createClaimLedger, primaryFilesFor, unknownOutletShadowTargets, orderAfterDependencies, syndicationShieldDecision, shadowShieldDecision,
 };

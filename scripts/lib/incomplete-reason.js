@@ -5,7 +5,7 @@
  * Uses detectPaywall from content-quality.js for paywall text detection.
  */
 
-const { detectPaywall, TRUNCATION_SIGNALS } = require('./content-quality');
+const { detectPaywall, TRUNCATION_SIGNALS, assessTextQuality } = require('./content-quality');
 const { effectiveFailureReason } = require('./failed-fetch-policy');
 
 // Known hard-paywall domains where incomplete content is almost certainly paywall-truncated.
@@ -42,6 +42,22 @@ function failureSupersededByFetch(review, failedFetchEntry) {
   const fetched = Date.parse(review.textFetchedAt || '');
   const failed = Date.parse(failedFetchEntry.lastFailedAt || '');
   return !Number.isNaN(fetched) && !Number.isNaN(failed) && fetched > failed;
+}
+
+/**
+ * BRO-10319: a junk page logged BEFORE the stored text was fetched says nothing about that text. Three star-rated
+ * Stage notices (Birdland, Eric and Little Ern, Simon Callow's Christmas Carol) stayed off the site because an October
+ * junk fetch outranked the good text fetched in November. The text must still pass the junk checks itself: this label
+ * is what keeps junk away from the scorer.
+ */
+const MIN_REPLACED_WORDS = 100;
+function garbageReplacedByGoodText(review, failedFetchEntry) {
+  if (!failureSupersededByFetch(review, failedFetchEntry)) return false;
+  const text = typeof review.fullText === 'string' ? review.fullText : '';
+  if (text.trim().split(/\s+/).length < MIN_REPLACED_WORDS) return false;
+  return assessTextQuality(text, review.showId || '', review.showTitle || '', {
+    url: review.url, publishDate: review.publishDate, useShowEvidence: true,
+  }).quality === 'valid';
 }
 
 /**
@@ -126,7 +142,7 @@ function classifyIncompleteReason(review, failedFetchEntry) {
   }
 
   // Priority 3: Scraper garbage (but reclassify as paywall if garbage reason mentions paywall)
-  if (failureReason === 'garbage_content') {
+  if (failureReason === 'garbage_content' && !garbageReplacedByGoodText(review, failedFetchEntry)) {
     const garbageDetail = failedFetchEntry.garbageReason || 'Unknown garbage';
     if (/paywall|subscribe|login|sign.in|members?\s+only/i.test(garbageDetail)) {
       return { incompleteReason: 'paywall', incompleteDetail: `Garbage classified as paywall: ${garbageDetail}` };
