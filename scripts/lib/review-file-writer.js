@@ -40,7 +40,7 @@ const { findSiblingUrlOwner, currentUrlOfMovedReview } = require('./review-url-c
 const { siblingUrlHolder } = require('./sibling-same-url');
 const { findMergedDuplicateOwner } = require('./merged-duplicate-urls');
 const { isStaleNonReviewSlot, isAggregatorPageUrl, flaggedSlotSupersededBy, priorRunSlotSupersededBy, isNonReviewPieceSlot } = require('./review-slot-guards');
-const { isSameArticleBodyUpgrade } = require('./stale-merge-check');
+const { isSameArticleBodyUpgrade, isRejectedBodyUpgrade } = require('./stale-merge-check');
 const { isShowDirHiddenBySparseCheckout } = require('./sparse-checkout-guard');
 const { validateUrlDomain } = require('./url-discovery');
 const { isUnresolvableRedirectUrl } = require('./unresolvable-url');
@@ -2338,9 +2338,11 @@ function _mergeIntoExisting(filepath, existing, ctx) {
       && (!existing.url || !input.url || require('./review-url-collision').sameArticleUrl(existing.url, input.url))
       && (require('./junk-body').isCleanReplacementForJunk(fullTextBefore, fields.fullText)
         || (existing.url && input.url && require('./review-url-collision').sameArticleUrl(existing.url, input.url)
-          && require('./junk-body').isCleanReplacementForInvalidGarbage(existing, fields.fullText)
+          // BRO-10322: or a body the scoring models rejected as garbage, against a fuller copy of the article.
+          && (require('./junk-body').isCleanReplacementForInvalidGarbage(existing, fields.fullText)
+            || isRejectedBodyUpgrade(existing, fields.fullText))
           && (classifyContentTier({ ...existing, fullText: fields.fullText, contentTier: undefined }) || {}).contentTier === 'complete'))) {
-    console.log(`  ↑ Replacing junk stored body (${require('./junk-body').junkBodyReason(fullTextBefore) || 'invalid garbage'}, ${fullTextBefore.length} chars) with a clean fetch (${fields.fullText.length} chars)`);
+    console.log(`  ↑ Replacing junk stored body (${require('./junk-body').junkBodyReason(fullTextBefore) || (existing.rejectionReason === 'garbage_text' ? 'rejected as garbage' : 'invalid garbage')}, ${fullTextBefore.length} chars) with a clean fetch (${fields.fullText.length} chars)`);
     // The old tier reason described the junk. Overwrite rather than delete it:
     // the write guard restores a deleted contentTierReason from disk.
     if (existing.contentTier === 'invalid' && existing.contentTierReason) existing.contentTierReason = 'junk body replaced by a clean same-url fetch';

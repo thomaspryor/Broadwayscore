@@ -197,4 +197,44 @@ function isSameArticleBodyUpgrade(existing, incomingText, opts = {}) {
   return shared / oldShingles.size >= (multiShowWhole ? 0.8 : 0.5);
 }
 
-module.exports = { findStaleMergeFields, findStaleFieldsAfterUpdate, buildManualIngestIntended, alignLandedPublishDate, isPreExistingContentBad, isSameArticleBodyUpgrade, TEASER_MAX_WORDS };
+// BRO-10322: how much of a rejected body must reappear in the fresh fetch, and
+// how much of the fetch must be text the rejected body did not have.
+const REJECTED_BODY_MIN_KEPT = 0.5;
+const REJECTED_BODY_MIN_NEW = 0.1;
+const REJECTED_BODY_MIN_CHARS = 1000;
+
+/**
+ * BRO-10322: true when the scoring models rejected the stored body as
+ * garbage_text and `incomingText` is a fuller, clean copy of the same article.
+ * isPreExistingContentBad calls such a file good, because contentTier only
+ * measures length and shape: page one of a two-page Times review padded with
+ * subscription prompts is `complete`. So the clean whole article fetched for a
+ * reader's submission was dropped and the rejection kept the review off the site.
+ * The caller must have proved both texts come from the same url. At least half
+ * of the stored 5-word shingles must reappear and a tenth of the incoming ones
+ * must be new: a refetch of the same junk, or a paywall cut of the stored text,
+ * changes nothing and must not void the verdict.
+ * A verdict any person has touched is never overruled.
+ * @param {object} existing  record on disk
+ * @param {string} incomingText
+ * @returns {boolean}
+ */
+function isRejectedBodyUpgrade(existing, incomingText) {
+  if (!existing || existing.rejectionReason !== 'garbage_text') return false;
+  if (existing._locked === true || existing.manualContentTier || existing.multiShowSplitParent === true) return false;
+  if (!require('./stale-automated-text-verdict').isAutomatedRejecter(existing.rejectedBy)) return false;
+  if (require('./contradicted-flag-basis').hasHumanAssertedFlag(existing)) return false;
+  const next = typeof incomingText === 'string' ? incomingText.trim() : '';
+  if (next.length < REJECTED_BODY_MIN_CHARS) return false;
+  const oldShingles = _shingles(_words(existing.fullText), 5);
+  const newShingles = _shingles(_words(next), 5);
+  if (oldShingles.size < 8 || newShingles.size < 8) return false;
+  let shared = 0;
+  for (const s of oldShingles) if (newShingles.has(s)) shared++;
+  if (shared / oldShingles.size < REJECTED_BODY_MIN_KEPT) return false;
+  if ((newShingles.size - shared) / newShingles.size < REJECTED_BODY_MIN_NEW) return false;
+  return !require('./junk-body').junkBodyReason(next)
+    && !require('./content-quality').isGarbageContent(next).isGarbage;
+}
+
+module.exports = { isRejectedBodyUpgrade, findStaleMergeFields, findStaleFieldsAfterUpdate, buildManualIngestIntended, alignLandedPublishDate, isPreExistingContentBad, isSameArticleBodyUpgrade, TEASER_MAX_WORDS };

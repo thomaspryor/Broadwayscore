@@ -206,3 +206,48 @@ test('writer: invalid garbage body is kept when the fetch is not a complete revi
   createOrMergeReviewFile(SHOW, { outletId: 'daily-mail', outlet: 'Daily Mail', criticName: 'Synthetic Critic', url: DMURL, source: 'ingest-urls', replaceBadBody: true, fields: { fullText: TEASER } }, { reviewTextsDir: dir });
   assert.equal(read(dir, name).fullText, WALL, 'a teaser that is not a complete review never replaces it');
 });
+
+// BRO-10322 (reader submission #1268): page one of a two-page Times review plus
+// subscription prompts is contentTier 'complete', so the fuller clean fetch was dropped.
+const sentences = (tag, n) => Array.from({ length: n }, (_, i) =>
+  `In ${tag} scene ${i} the musical finds the actor number ${i * 7} singing about ${tag} matters while the director keeps stage ${i * 3} busy.`).join(' ');
+const PAGE_ONE = sentences('opening', 20);
+const WHOLE = `${PAGE_ONE} ${sentences('closing', 8)}`;
+const REJECTED = {
+  outletId: 'whatsonstage', outlet: 'WhatsOnStage', criticName: 'Jane Doe', url: URL1, publishDate: '2026-03-11',
+  fullText: `Get unlimited access to our site and apps. ${PAGE_ONE} Ticket information and map.`, contentTier: 'complete',
+  textFetchedAt: '2026-02-07T22:40:37.176Z', rejectionReason: 'garbage_text', rejectedAt: '2026-03-03T06:00:06.926Z',
+  rejectedBy: 'ensemble-scoreability-check', llmScore: { score: 81 }, assignedScore: 81,
+};
+function ingestOver(stored, fullText, url = URL1) {
+  const name = 'whatsonstage--jane-doe.json';
+  const dir = setup({ [name]: stored });
+  createOrMergeReviewFile(SHOW, { outletId: 'whatsonstage', outlet: 'WhatsOnStage', criticName: 'Jane Doe', url, source: 'submit-review-form', replaceBadBody: true, fields: { fullText } }, { reviewTextsDir: dir });
+  return read(dir, name);
+}
+
+test('a fuller same-url copy replaces a body rejected as garbage_text, lifts the verdict and queues a rescore', () => {
+  const d = ingestOver(REJECTED, WHOLE);
+  assert.equal(d.fullText, WHOLE);
+  assert.equal(d.rejectionReason, null);
+  assert.equal(d.rejectedAt, null);
+  assert.equal(d.needsRescore, true);
+  assert.ok(!d.llmScore, 'the score read from the old body is parked');
+});
+
+test('a garbage_text verdict stands when the fetch brings nothing new, another article, or a person ruled', () => {
+  for (const [why, stored, text] of [
+    ['same junk again', REJECTED, REJECTED.fullText],
+    ['paywall cut of the stored text', REJECTED, PAGE_ONE.slice(0, 1500)],
+    ['different article', REJECTED, ARTICLE],
+    ['no rejection', { ...REJECTED, rejectionReason: null, rejectedAt: null, rejectedBy: null }, WHOLE],
+    ['semantic rejection', { ...REJECTED, rejectionReason: 'wrong_production' }, WHOLE],
+    ['human rejection', { ...REJECTED, rejectedBy: 'manual-triage' }, WHOLE],
+    ['locked', { ...REJECTED, _locked: true }, WHOLE],
+  ]) {
+    const d = ingestOver(stored, text);
+    assert.equal(d.fullText, stored.fullText, why);
+    assert.equal(d.rejectionReason, stored.rejectionReason, why);
+  }
+  assert.equal(ingestOver(REJECTED, WHOLE, 'https://www.whatsonstage.com/news/other-show-review_200002/').fullText, REJECTED.fullText, 'different url');
+});
