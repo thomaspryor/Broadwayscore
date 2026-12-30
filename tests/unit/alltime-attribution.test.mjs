@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { sharedAllTimeClears, misplacedAllTimeMoves, applyAllTimeAttribution, runCapacity } = require('../../scripts/lib/alltime-attribution.js');
@@ -320,4 +321,19 @@ test('a real BroadwayWorld allTime is never replaced by the new-run fill, and a 
   assert.equal(g['real-2026'].allTimeSource, undefined);
   assert.equal(g.early.allTime.gross, null);
   assert.equal(fills.length, 0);
+});
+
+test('a London entry never keeps an all-time row, even one the Broadway row has outgrown (BRO-10301)', () => {
+  const shows = [bw('wicked', '2003-10-08', null), { id: 'w', slug: 'wicked-west-end', category: 'west-end', market: 'west-end', openingDate: '2006-09-27' }];
+  const g = { wicked: at(1_888_667_652, 9013), 'wicked-west-end': at(1_838_429_124, 8720) };
+  const r = applyAllTimeAttribution(g, shows, { now: NOW });
+  assert.deepEqual(r.clears.map((c) => c.slug), ['wicked-west-end']);
+  assert.equal(g['wicked-west-end'], undefined);
+  assert.equal(g.wicked.allTime.gross, 1_888_667_652);
+});
+
+test('the main-page minimum stays reachable: the page has 100 rows and about 91 match (BRO-10301)', () => {
+  const src = readFileSync(new URL('../../scripts/scrape-alltime.ts', import.meta.url), 'utf8');
+  const min = Number(src.match(/const MIN_SHOWS_MAIN_PAGE = (\d+)/)[1]);
+  assert.ok(min >= 50 && min <= 85, `minimum ${min}`);
 });

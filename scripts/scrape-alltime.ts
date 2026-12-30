@@ -33,7 +33,9 @@ const { pickAllTimeRow } = require('./lib/alltime-row');
 const BASE_URL = 'https://www.broadwayworld.com/grossescumulative.cfm';
 const GROSSES_PATH = path.join(__dirname, '../data/grosses.json');
 const HISTORY_PATH = path.join(__dirname, '../data/grosses-history.json');
-const MIN_SHOWS_MAIN_PAGE = 100; // BWW cumulative page typically lists 500+ shows
+// The main page lists exactly 100 rows and 91-92 match (the rest are medium-confidence, rejected), so the old
+// minimum of 100 aborted every weekly run before its write (BRO-10301). Half a page means the parse broke.
+const MIN_SHOWS_MAIN_PAGE = 60;
 
 interface AllTimeStats {
   gross: number | null;

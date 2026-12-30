@@ -28,11 +28,12 @@
 const fs = require('fs');
 const path = require('path');
 const { checkGrossesIntegrity } = require('./lib/grosses-integrity');
-const { allTimeBelowOwnRows } = require('./lib/alltime-attribution');
+const { allTimeBelowOwnRows, nonBroadwayAllTimeClears } = require('./lib/alltime-attribution');
 
 const ALERT_RULES = new Set([
   'week-key-not-sunday', 'week-missing', 'week-overdue', 'total-mismatch', 'total-matches-prev-week', 'show-dropout', 'gross-outside-run',
   'gross-unplaced', 'duplicate-gross', 'zero-perf-gross', 'negative-value', 'wow-jump', 'alltime-below-weekly-rows',
+  'alltime-not-broadway',
 ]);
 const CONDITION_PREFIX = 'grosses-integrity:';
 const RULE_HINTS = {
@@ -47,6 +48,7 @@ const RULE_HINTS = {
   'zero-perf-gross': 'performances 0 with a gross: the backfill dropped Playbill\'s Previews column. grosses-history-repair.js derivePreviewPerformances() fills provable ones; re-scrape the week otherwise.',
   'negative-value': 'A gross, capacity, ATP or attendance below zero cannot come from the League figures: a parse error. Re-scrape the week from Playbill with --week.',
   'alltime-below-weekly-rows': 'A production\'s all-time gross in grosses.json is below the sum of its own weekly rows (BRO-9396: a stale BroadwayWorld total, or a one-year subtotal). scrape-grosses.ts raises these every run through alltime-attribution.js fillClearedFromHistory(); a row that stays means that step did not run or skipped the show (misfit run dates). Re-run weekly-grosses.yml with force=true and check the run\'s "All-time from weekly rows" line.',
+  'alltime-not-broadway': 'A London, Off-Broadway or regional entry in grosses.json holds an all-time gross, but the table is Broadway-only: it is the Broadway production\'s total. scrape-alltime.ts clears these every run (alltime-attribution.js nonBroadwayAllTimeClears). Dispatch scrape-alltime-grosses.yml with all_years=true (the default; the main page alone can stop at its minimum-shows guard before writing).',
   'wow-jump': 'Gross moved more than 2.5x between two full weeks. Check the row against Playbill for both weeks; a mismatch means a row was matched to the wrong show.',
 };
 
@@ -152,7 +154,10 @@ async function main() {
   // Absent (a checkout without core data) skips the rule and leaves its card alone; unreadable JSON throws.
   const grossesPath = path.join(__dirname, '..', 'data/grosses.json');
   const grosses = fs.existsSync(grossesPath) ? loadJson('data/grosses.json') : null;
-  if (!grosses) unchecked.add('alltime-below-weekly-rows');
+  if (!grosses) { unchecked.add('alltime-below-weekly-rows'); unchecked.add('alltime-not-broadway'); }
+  for (const c of grosses ? nonBroadwayAllTimeClears(grosses.shows || {}, shows) : []) {
+    findings.push({ rule: 'alltime-not-broadway', week: 'all-time', slug: c.slug, detail: c.reason });
+  }
   if (grosses && keys.length) {
     for (const m of allTimeBelowOwnRows(grosses.shows || {}, shows, history)) {
       // A fixed week label keeps one condition (and one card) while any row stays low, instead of a new card each week.

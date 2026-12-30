@@ -175,6 +175,20 @@ function misplacedAllTimeMoves(grossesShows, shows, { now = new Date(), history 
   return moves.sort((x, y) => x.slug.localeCompare(y.slug));
 }
 
+/**
+ * The all-time table is Broadway-only, so a London, Off-Broadway or regional
+ * entry never owns a row. sharedAllTimeClears only sees identical copies: once
+ * the Broadway row grew, eight West End entries kept March totals and the
+ * Compare page printed them in pounds (BRO-10301).
+ * @returns {Array<{slug:string, owner:null, reason:string}>}
+ */
+function nonBroadwayAllTimeClears(grossesShows, shows) {
+  return (shows || [])
+    .filter((s) => s && (s.category || s.market) && !isBroadway(s) && grossesShows?.[s.slug || s.id]?.allTime?.gross)
+    .map((s) => ({ slug: s.slug || s.id, owner: null, reason: `${s.category || s.market} production; the all-time table is Broadway-only` }))
+    .sort((x, y) => x.slug.localeCompare(y.slug));
+}
+
 const EMPTY = () => ({ gross: null, performances: null, attendance: null });
 
 /**
@@ -215,8 +229,12 @@ function applyAllTimeAttribution(grossesShows, shows, opts = {}) {
   }
   const shared = sharedAllTimeClears(grossesShows, shows, opts);
   const sharedSlugs = new Set(shared.map((c) => c.slug));
-  const clears = [...shared, ...unholdableAllTimeClears(grossesShows, shows, opts).filter((c) => !sharedSlugs.has(c.slug))];
+  const notBroadway = nonBroadwayAllTimeClears(grossesShows, shows);
+  const clears = [...shared, ...[...unholdableAllTimeClears(grossesShows, shows, opts), ...notBroadway].filter((c) => !sharedSlugs.has(c.slug))];
   for (const c of clears) grossesShows[c.slug].allTime = EMPTY();
+  // Nothing else will ever fill a non-Broadway entry: drop it, or the Compare
+  // page prints an empty Total Gross row.
+  for (const c of notBroadway) if (!grossesShows[c.slug].thisWeek) delete grossesShows[c.slug];
   // A moved row's source is emptied too (the 2025 Mamma Mia! handed the
   // title's total to the 2001 run), so it is refilled the same way.
   const emptied = [...clears, ...moves.map((m) => ({ slug: m.slug }))];
@@ -505,4 +523,4 @@ function unholdableAllTimeClears(grossesShows, shows, { now = new Date() } = {})
   return clears.sort((x, y) => x.slug.localeCompare(y.slug));
 }
 
-module.exports = { applyAllTimeAttribution, sharedAllTimeClears, misplacedAllTimeMoves, unholdableAllTimeClears, ownRunTotals, fillClearedFromHistory, closedRunsMissingAllTime, allTimeBelowOwnRows, raiseStaleAllTime, runCapacity, constants:{ PERFS_PER_WEEK, FIT_SLACK_RATIO, FIT_SLACK_PERFS, FIT_MIN_SHARE } };
+module.exports = { applyAllTimeAttribution, sharedAllTimeClears, misplacedAllTimeMoves, unholdableAllTimeClears, nonBroadwayAllTimeClears, ownRunTotals, fillClearedFromHistory, closedRunsMissingAllTime, allTimeBelowOwnRows, raiseStaleAllTime, runCapacity, constants:{ PERFS_PER_WEEK, FIT_SLACK_RATIO, FIT_SLACK_PERFS, FIT_MIN_SHARE } };
