@@ -43,9 +43,9 @@
     "via": "model vote"
   },
   "_health": {
-    "at": "2026-12-29T16:13:47.304Z",
+    "at": "2026-12-30T13:49:33.212Z",
     "gateOk": true,
-    "open": 19,
+    "open": 17,
     "splitFinal": 0,
     "rechecksLeft": 0
   },
@@ -412,6 +412,23 @@
   },
   "regional:john-proctor-is-the-villain-regional-2024:john-proctor-is-the-villain-2025": {
     "at": "2026-12-29T16:13:46.129Z",
+    "outcome": "split"
+  },
+  "regional:the-sound-of-music-paper-mill-playhouse-regional-2022:the-sound-of-music-2027": {
+    "at": "2026-12-30T13:49:24.766Z",
+    "outcome": "split"
+  },
+  "regional:chess-regional-2023:chess-2025": {
+    "at": "2026-12-30T13:49:22.633Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "model vote",
+    "distinct": [
+      "chess-regional-2023>chess-2025"
+    ]
+  },
+  "regional:evita-shakespeare-theatre-company-regional-2023:evita-2026": {
+    "at": "2026-12-30T13:49:32.398Z",
     "outcome": "split"
   }
 }
