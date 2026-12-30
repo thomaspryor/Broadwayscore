@@ -472,3 +472,156 @@ test('BRO-10266 git temp packs: only idle, unopened tmp_pack files go; lsof fail
   assert.equal(run().removed, 1);
   assert.deepEqual([dead, held, fresh, real].map((p) => fs.existsSync(p)), [false, true, true, true]);
 });
+
+// BRO-10302: a killed job left 17GB of review-text clones in /private/tmp/bro10343.
+const jobScratch = () => {
+  const base = root();
+  const env = { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
+  const g = (cwd, ...a) => execFileSync('git', ['-C', cwd, ...a], { encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'ignore'] });
+  // The Mac's own checkout: main is on GitHub, tag "local" is not.
+  const source = path.join(base, 'source');
+  fs.mkdirSync(source);
+  g(source, 'init', '-q', '-b', 'main');
+  fs.writeFileSync(path.join(source, 'a.txt'), 'a');
+  g(source, 'add', '.');
+  g(source, 'commit', '-qm', 'one');
+  g(source, 'commit', '-q', '--allow-empty', '-m', 'two');
+  g(source, 'remote', 'add', 'origin', 'https://example.invalid/x.git');
+  g(source, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(base, 'tmp')));
+  const job = path.join(tmp, 'bro10343');
+  fs.mkdirSync(job);
+  // A detached older commit plus a tag: "on no remote" as far as the clone itself knows.
+  const clone = (name, dir = job) => {
+    const c = path.join(dir, name);
+    g(base, 'clone', '-q', '--shared', source, c);
+    g(c, 'tag', 'here');
+    g(c, 'update-ref', '-d', 'refs/remotes/origin/main');
+    return c;
+  };
+  const age = (h) => {
+    const t = Date.now() / 1000 - h * 3600;
+    for (const p of [tmp, ...fs.readdirSync(tmp, { recursive: true }).map((f) => path.join(tmp, f))]) fs.lutimesSync(p, t, t);
+  };
+  const reap = (o = {}) => S.reapStaleTmp({ root: tmp, userTmp: null, snapshotFn: () => [], ...o });
+  return { g, source, tmp, job, clone, age, reap };
+};
+
+test('BRO-10302 stale tmp: clones with nothing unsaved go after 24h, not 7 days', () => {
+  const { job, clone, age, reap } = jobScratch();
+  clone('s-1');
+  age(23);
+  assert.equal(reap().removed, 0, 'inside a day');
+  age(25);
+  assert.equal(reap({ snapshotFn: () => [path.join(job, 's-1', 'a.txt')] }).removed, 0, 'open file');
+  assert.equal(reap().removed, 1);
+  assert.equal(fs.existsSync(job), false);
+});
+
+test('BRO-10302 stale tmp: a sibling with ignored output, hidden edits, a submodule, a borrower or a link is kept', () => {
+  const { g, tmp, job, clone, age, reap } = jobScratch();
+  fs.writeFileSync(path.join(clone('rt'), 'a.txt'), 'edited');
+  const ignored = clone('s-1');
+  fs.appendFileSync(path.join(ignored, '.git', 'info', 'exclude'), 'results.json\n');
+  fs.writeFileSync(path.join(ignored, 'results.json'), '{}');
+  const nested = clone('s-2');
+  fs.appendFileSync(path.join(nested, '.git', 'info', 'exclude'), 'data/\n');
+  fs.mkdirSync(path.join(nested, 'data'));
+  fs.writeFileSync(path.join(clone('data/texts', nested), 'unsaved.json'), '{}');
+  const lender = clone('s-3');
+  const outside = path.join(tmp, 'other');
+  g(tmp, 'clone', '-q', '--shared', lender, outside);
+  fs.writeFileSync(path.join(outside, 'a.txt'), 'edited');
+  const bareLender = clone('s-4');
+  g(tmp, 'clone', '-q', '--shared', '--bare', bareLender, path.join(job, 'b.git'));
+  const linked = clone('s-5');
+  fs.symlinkSync('../s-5', path.join(job, 'rt', 'link'));
+  const hidden = clone('s-6');
+  g(hidden, 'update-index', '--skip-worktree', 'a.txt');
+  fs.writeFileSync(path.join(hidden, 'a.txt'), 'edited');
+  const assumed = clone('s-7');
+  g(assumed, 'update-index', '--assume-unchanged', 'a.txt');
+  fs.writeFileSync(path.join(assumed, 'a.txt'), 'edited');
+  const submodule = clone('s-8');
+  fs.mkdirSync(path.join(submodule, '.git', 'modules', 'sm'), { recursive: true });
+  const github = clone('s-9');
+  g(github, 'remote', 'set-url', 'origin', 'https://example.invalid/x.git');
+  g(github, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const plain = clone('s-0');
+  const all = [ignored, nested, lender, bareLender, linked, hidden, assumed, submodule, github];
+  age(25);
+  assert.equal(reap().removed, 1);
+  assert.equal(fs.existsSync(plain), false, 'the one with nothing special goes');
+  assert.deepEqual(all.filter((p) => !fs.existsSync(p)), []);
+});
+
+test('BRO-10302 stale tmp: a folder with ignored output, hidden edits or a stash keeps the 7-day rule', () => {
+  const { g, job, clone, age, reap } = jobScratch();
+  const c = clone('s-1');
+  const kept = (why) => { age(25); assert.equal(reap().removed, 0, why); assert.equal(fs.existsSync(c), true, why); };
+  fs.appendFileSync(path.join(c, '.git', 'info', 'exclude'), 'results.json\n');
+  fs.writeFileSync(path.join(c, 'results.json'), '{}');
+  kept('ignored output');
+  fs.rmSync(path.join(c, 'results.json'));
+  g(c, 'update-index', '--skip-worktree', 'a.txt');
+  kept('hidden edits');
+  g(c, 'update-index', '--no-skip-worktree', 'a.txt');
+  g(c, 'config', 'user.name', 't'); g(c, 'config', 'user.email', 't@t');
+  fs.writeFileSync(path.join(c, 'a.txt'), 'edited');
+  g(c, 'stash');
+  kept('stash');
+  g(c, 'stash', 'drop');
+  age(25);
+  assert.equal(reap().removed, 1, 'nothing left to lose');
+  assert.equal(fs.existsSync(job), false);
+});
+
+test('BRO-10302 stale tmp: a whole clone is kept while a clone elsewhere borrows its objects', () => {
+  const { g, tmp, clone, age, reap } = jobScratch();
+  const lender = clone('lender', tmp);
+  const other = path.join(tmp, 'other');
+  g(tmp, 'clone', '-q', '--shared', lender, other);
+  fs.writeFileSync(path.join(other, 'a.txt'), 'edited');
+  age(25);
+  assert.equal(reap().kept['another clone borrows its objects'], 1);
+  assert.equal(fs.existsSync(lender), true);
+});
+
+test('BRO-10302 stale tmp: one checkout with local work keeps itself, not its clean siblings', () => {
+  const { g, job, clone, age, reap } = jobScratch();
+  const dirty = clone('rt');
+  fs.writeFileSync(path.join(dirty, 'a.txt'), 'edited');
+  const clean = clone('s-1');
+  const commit = clone('s-2');
+  g(commit, 'config', 'user.name', 't'); g(commit, 'config', 'user.email', 't@t');
+  g(commit, 'commit', '-q', '--allow-empty', '-m', 'only here');
+  const lender = clone('s-3');
+  const borrower = path.join(job, 'z-borrows');
+  g(job, 'clone', '-q', '--shared', lender, borrower);
+  fs.writeFileSync(path.join(borrower, 'a.txt'), 'edited');
+  fs.writeFileSync(path.join(job, 'plan.json'), '{}');
+  age(25);
+  assert.equal(reap({ dryRun: true }).removed, 1);
+  assert.equal(fs.existsSync(clean), true, 'dry run deletes nothing');
+  assert.equal(reap().removed, 1);
+  assert.deepEqual([clean, dirty, commit, lender, borrower, path.join(job, 'plan.json')].map((p) => fs.existsSync(p)),
+    [false, true, true, true, true, true]);
+});
+
+test('BRO-10302 stale tmp: a commit counts as pushed only when the source has it on its own network remote', () => {
+  const { g, source, clone } = jobScratch();
+  const c = clone('s-1');
+  assert.equal(S.pushedViaSource(c), true);
+  const tagged = clone('s-3');
+  g(tagged, 'config', 'user.name', 't'); g(tagged, 'config', 'user.email', 't@t');
+  g(tagged, 'tag', '-a', 'notes', '-m', 'only here');
+  assert.equal(S.pushedViaSource(tagged), false, 'annotated tag with its own notes');
+  g(source, 'commit', '-q', '--allow-empty', '-m', 'unpushed in the source');
+  const ahead = clone('s-2');
+  assert.equal(S.pushedViaSource(ahead), false, 'source has it but never pushed it');
+  g(source, 'remote', 'add', 'local', '/somewhere/else');
+  g(source, 'update-ref', 'refs/remotes/local/main', 'HEAD');
+  assert.equal(S.pushedViaSource(ahead), false, 'known only to a path remote');
+  g(source, 'remote', 'remove', 'origin');
+  assert.equal(S.pushedViaSource(c), false, 'source with no network remote');
+});
