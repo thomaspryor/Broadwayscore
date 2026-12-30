@@ -29,6 +29,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { recordImageSource } = require('./lib/image-sources-store');
 const { sharedArtRefusal } = require('./lib/duplicate-images');
 const { isOwnSiteSource, isShoppingSource } = require('./lib/shared-image-source');
+const { isTodayTixPlaceholder } = require('./lib/image-source-match');
 
 const USAGE = `fetch-square-images.js — Fetches native square (1080x1080) promotional images from Google Images.
 
@@ -294,6 +295,7 @@ async function processShow(show) {
 
         for (const imgUrl of imageUrls) {
           if (isShoppingSource(imgUrl)) continue; // a page can hotlink an agency's preview
+          if (isTodayTixPlaceholder(imgUrl)) continue; // TodayTix's purple title card (BRO-10351)
           const img = await tryDownloadImage(imgUrl, 400);
           if (!img) continue;
 

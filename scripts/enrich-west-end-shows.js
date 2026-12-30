@@ -17,6 +17,7 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { isLondonMarket, sanitizeVenueForWrite } = require('./lib/venue-classification');
 const { isPlaceholderVenue } = require('./audit-placeholder-venues');
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { isTodayTixPlaceholder } = require('./lib/image-source-match');
 
 const USAGE = `enrich-west-end-shows.js — Enrich West End shows with images and venue data from TodayTix London API.
 
@@ -97,6 +98,17 @@ async function downloadImage(url, destPath, download = downloadImageUnchecked) {
   } finally {
     try { fs.unlinkSync(candidate); } catch { /* absent after rename or failed download */ }
   }
+}
+
+/** First real art URL per slot; TodayTix's purple title card is skipped (BRO-10161, BRO-10351). */
+function pickImageUrls(tt) {
+  const media = tt.images?.productMedia;
+  const first = (...urls) => urls.find(u => u && !isTodayTixPlaceholder(u));
+  return {
+    posterUrl: first(media?.posterImage?.file?.url, tt.images?.posterImage?.file?.url, tt.posterImageUrl),
+    heroUrl: first(media?.appHeroImage?.file?.url, media?.headerImage?.file?.url, tt.heroImageUrl),
+    thumbUrl: first(media?.posterImageSquare?.file?.url, tt.images?.posterImageSquare?.file?.url),
+  };
 }
 
 async function fetchAllTodayTixShows() {
@@ -204,10 +216,9 @@ async function main() {
       fs.mkdirSync(imageDir, { recursive: true });
     }
 
+    const { posterUrl, heroUrl, thumbUrl } = pickImageUrls(tt);
+
     // Poster image (480x720 portrait — good for show detail pages)
-    const posterUrl = tt.images?.productMedia?.posterImage?.file?.url
-      || tt.images?.posterImage?.file?.url
-      || tt.posterImageUrl;
     if (posterUrl) {
       const posterPath = path.join(imageDir, 'poster.jpg');
       const posterRelPath = `/images/shows/${showId}/poster.jpg`;
@@ -227,9 +238,6 @@ async function main() {
     }
 
     // Hero image (landscape — for OG tags and headers)
-    const heroUrl = tt.images?.productMedia?.appHeroImage?.file?.url
-      || tt.images?.productMedia?.headerImage?.file?.url
-      || tt.heroImageUrl;
     if (heroUrl) {
       const heroPath = path.join(imageDir, 'hero.jpg');
       const heroRelPath = `/images/shows/${showId}/hero.jpg`;
@@ -249,8 +257,6 @@ async function main() {
     }
 
     // Thumbnail (square — for browse list cards)
-    const thumbUrl = tt.images?.productMedia?.posterImageSquare?.file?.url
-      || tt.images?.posterImageSquare?.file?.url;
     if (thumbUrl) {
       const thumbPath = path.join(imageDir, 'thumbnail.jpg');
       const thumbRelPath = `/images/shows/${showId}/thumbnail.jpg`;
@@ -289,4 +295,4 @@ if (require.main === module) {
   main().catch(e => { console.error(e); process.exit(1); });
 }
 
-module.exports = { decideVenueUpdate, downloadImage };
+module.exports = { decideVenueUpdate, downloadImage, pickImageUrls };

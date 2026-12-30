@@ -16,6 +16,7 @@ const path = require('path');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { isTodayTixPlaceholder } = require('./lib/image-source-match');
 
 const USAGE = `fetch-images.js — Broadway Scorecard Image Fetcher.
 
@@ -259,7 +260,8 @@ function extractImageFromHtml(html) {
   if (twitterMatch && twitterMatch[1].includes('ctfassets.net')) return twitterMatch[1];
 
   // Pattern 3: Any Contentful image URL in the page - PRIORITIZE POSTER IMAGES
-  const ctfMatches = html.match(/https:\/\/images\.ctfassets\.net\/[a-zA-Z0-9]+\/[a-zA-Z0-9]+\/[a-zA-Z0-9]+\/[^"'\s<>]+\.(jpg|jpeg|png|webp)/gi);
+  const ctfMatches = html.match(/https:\/\/images\.ctfassets\.net\/[a-zA-Z0-9]+\/[a-zA-Z0-9]+\/[a-zA-Z0-9]+\/[^"'\s<>]+\.(jpg|jpeg|png|webp)/gi)
+    ?.filter(url => !isTodayTixPlaceholder(url));
   if (ctfMatches && ctfMatches.length > 0) {
     // Prioritize poster/square images over landscape banners
     // Look for images with poster dimensions in filename (480x720, 600x900, etc)
@@ -302,10 +304,11 @@ function formatImageUrls(imageData) {
     imageData = { hero: imageData, poster: null, thumbnail: null };
   }
 
-  // Extract URLs and clean them
-  let heroUrl = imageData.hero ? imageData.hero.split('?')[0] : null;
-  let posterUrl = imageData.poster ? imageData.poster.split('?')[0] : null;
-  let thumbnailUrl = imageData.thumbnail ? imageData.thumbnail.split('?')[0] : null;
+  // Extract URLs and clean them; TodayTix's purple title card is not art (BRO-10351).
+  const clean = (u) => (u && !isTodayTixPlaceholder(u) ? u.split('?')[0] : null);
+  let heroUrl = clean(imageData.hero);
+  let posterUrl = clean(imageData.poster);
+  let thumbnailUrl = clean(imageData.thumbnail);
 
   // Fallback: if we only have one type, use it for all
   const fallbackUrl = heroUrl || posterUrl || thumbnailUrl;
@@ -701,8 +704,12 @@ function listShowUrls() {
   }
 }
 
-if (process.argv.includes('--list')) {
-  listShowUrls();
-} else {
-  main().catch(console.error);
+if (require.main === module) {
+  if (process.argv.includes('--list')) {
+    listShowUrls();
+  } else {
+    main().catch(console.error);
+  }
 }
+
+module.exports = { extractImageFromHtml, formatImageUrls };

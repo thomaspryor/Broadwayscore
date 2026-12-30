@@ -264,7 +264,8 @@ function keepExistingImage(show, format, sources) {
 // TodayTix's catalogue images live in this Contentful space; an image search
 // hit can also be recorded as a todaytix.com show page. The catalogue lists
 // only productions on sale now (BRO-5080).
-const TODAYTIX_ASSET_RE = /^(?:https?:\/\/images\.ctfassets\.net\/6pezt69ih962\/|google-images:https?:\/\/(?:www\.)?todaytix\.com\/)/i;
+// The API also hands out protocol-relative URLs (//images.ctfassets.net/...).
+const TODAYTIX_ASSET_RE = /^(?:(?:https?:)?\/\/images\.ctfassets\.net\/6pezt69ih962\/|google-images:https?:\/\/(?:www\.)?todaytix\.com\/)/i;
 const isTodayTixAsset = (u) => typeof u === 'string' && TODAYTIX_ASSET_RE.test(u);
 function isTodayTixPlaceholder(u) {
   return isTodayTixAsset(u) && TODAYTIX_PLACEHOLDER_FILE_RE.test(u);

@@ -11,6 +11,7 @@ const path = require('path');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { fetchPage, cleanup: cleanupScraper } = require('./lib/scraper');
+const { isTodayTixPlaceholder } = require('./lib/image-source-match');
 
 const SHOWS_JSON_PATH = path.join(__dirname, '..', 'data', 'shows.json');
 
@@ -61,7 +62,8 @@ function extractAllImageFormats(html) {
 
   if (!imageMatches) return null;
 
-  const uniqueImages = [...new Set(imageMatches)];
+  // TodayTix's purple title card is not art (BRO-10161, BRO-10351).
+  const uniqueImages = [...new Set(imageMatches)].filter(u => !isTodayTixPlaceholder(u));
   const result = { square: null, portrait: null, landscape: null };
 
   for (const url of uniqueImages) {
@@ -202,7 +204,11 @@ async function main() {
   }
 }
 
-main().catch(err => {
-  console.error('Fatal error:', err);
-  process.exit(1);
-}).finally(() => cleanupScraper());
+if (require.main === module) {
+  main().catch(err => {
+    console.error('Fatal error:', err);
+    process.exit(1);
+  }).finally(() => cleanupScraper());
+}
+
+module.exports = { extractAllImageFormats };
