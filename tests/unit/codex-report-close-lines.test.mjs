@@ -34,9 +34,22 @@ test('a field the final message already has is not overridden by an older one', 
   assert.doesNotMatch(out, /not yet measured/);
 });
 
-test('a report that already has its lines is left alone', () => {
-  const report = 'ROOT-CAUSE: real\nsee land/<name>';
-  assert.equal(R.recoverCloseLines(report, FULL), report);
+test('a partial final answer still gets the other fields, never a second root-cause answer', () => {
+  const out = R.recoverCloseLines('NO-ROOT-CAUSE: only answered the hook', FULL);
+  assert.match(out, /^COUSINS:/m);
+  assert.doesNotMatch(out, /^ROOT-CAUSE:/m);
+});
+
+test('the partial final message being the last transcript block does not stop the search', () => {
+  const partial = 'ROOT-CAUSE: newest answer';
+  const out = R.recoverCloseLines(partial, `${FULL}\ncodex\n${partial}\n`);
+  assert.match(out, /^COUSINS:/m);
+  assert.equal(out.match(/^ROOT-CAUSE:/gm).length, 1);
+});
+
+test('a truncated recovered section is still stripped', () => {
+  const tailOnly = R.recoverCloseLines(HOOK_ANSWER, 'codex\nROOT-CAUSE: blocked, later date\n').slice(-60);
+  assert.doesNotMatch(R.stripRecovered(`### head\n${tailOnly}`), /blocked|later date/);
 });
 
 test('recovered lines never steer the bounce class or parking, across fix rounds', () => {

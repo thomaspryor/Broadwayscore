@@ -975,14 +975,22 @@ function agentMessages(execOut) {
   return messages;
 }
 
-/** The report, with the newest earlier set of close lines appended when the final message has none. */
+/**
+ * The report, with the fields its final message lacks filled from the newest earlier set. A field the
+ * final message has is never appended: the close parser takes the last value of each.
+ */
 function recoverCloseLines(report, execOut) {
   const text = String(report || '');
-  if (closeLinesOf(text).length) return text;
-  // The close parser takes the last value of a field, so never append one the final message already has.
-  const have = new Set(text.split('\n').map((l) => l.match(CLOSE_LINE_RE)?.[1]).filter(Boolean));
+  const name = (l) => l.match(CLOSE_LINE_RE)?.[1];
+  const have = new Set(text.split('\n').map(name).filter(Boolean));
+  // Each pair answers one question, so either half blocks the other.
+  for (const [a, b] of [['ROOT-CAUSE', 'NO-ROOT-CAUSE'], ['CLASS-GUARD', 'NO-CLASS-GUARD'], ['EFFECT', 'NO-EFFECT-CHECK']]) {
+    if (have.has(a) || have.has(b)) have.add(a).add(b);
+  }
   for (const message of agentMessages(execOut).reverse()) {
-    const lines = closeLinesOf(message).filter((l) => !have.has(l.match(CLOSE_LINE_RE)[1]));
+    const set = closeLinesOf(message);
+    // The final message is in the transcript too: a set with nothing new is passed over, not the answer.
+    const lines = set.filter((l) => !have.has(name(l)));
     if (lines.length) return `${text.trimEnd()}\n\n${RECOVERED_START}\n${lines.join('\n')}\n${RECOVERED_END}`;
   }
   return text;
@@ -990,7 +998,10 @@ function recoverCloseLines(report, execOut) {
 
 /** The report without recovered sections: those are for the close comment, never for routing a bounce. */
 function stripRecovered(report) {
-  return String(report || '').replace(new RegExp(`\\n*${RECOVERED_START}\\n[\\s\\S]*?\\n${RECOVERED_END}`, 'g'), '');
+  const whole = String(report || '').replace(new RegExp(`\\n*${RECOVERED_START}\\n[\\s\\S]*?\\n${RECOVERED_END}`, 'g'), '');
+  // Card comments keep only a report's tail, which can cut a section's start marker off.
+  const end = whole.indexOf(RECOVERED_END);
+  return end < 0 ? whole : whole.slice(end + RECOVERED_END.length);
 }
 
 /**
