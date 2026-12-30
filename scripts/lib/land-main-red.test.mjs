@@ -44,7 +44,7 @@ test('workflow wiring: no sleep-poll admit job; Land needs checks (+dispatch-gua
   assert.ok(!/\n  admit:/.test(y), 'no admit job (BRO-5194)');
   assert.ok(!/land-admit/.test(y));
   // BRO-7324: Land also reads dispatch-guard's shard flag; never checks-shard.
-  assert.match(y, /\n  land:\n    name: Land\n(?:    #[^\n]*\n)*    needs: \[dispatch-guard, checks, e2e-local\]\n    if: \$\{\{ !cancelled\(\) && needs\.checks\.result == 'success' && \(needs\.dispatch-guard\.outputs\.shard != 'true' \|\| needs\.checks\.outputs\.node_shard != '' \|\| needs\.checks\.outputs\.skip_gauntlet == 'true'\) \}\}/);
+  assert.match(y, /\n  land:\n    name: Land\n(?:    #[^\n]*\n)*    needs: \[dispatch-guard, checks, e2e-local, ugc-local\]\n    if: \$\{\{ !cancelled\(\) && needs\.checks\.result == 'success' && \(needs\.dispatch-guard\.outputs\.shard != 'true' \|\| needs\.checks\.outputs\.node_shard != '' \|\| needs\.checks\.outputs\.skip_gauntlet == 'true'\) \}\}/);
   const landJob = y.slice(y.indexOf('\n  land:\n'), y.indexOf('\n  alert-red:\n'));
   assert.ok(!/needs:[^\n]*checks-shard/.test(landJob), 'Land never needs checks-shard (A merges or runs part 2)');
   // Runner B is advisory: its red/cancel must never make the run conclusion red.
@@ -184,10 +184,10 @@ test('workflow wiring: e2e-local verdict gates the land (BRO-7101)', () => {
   const msg = /MSG="([^"]*)"/.exec(gate)[1].replace(/\$BRANCH/g, 'land/x').replace(/\$WHY/g, 'the branch newly breaks 2 browser E2E test(s)');
   assert.equal(causeFromMessage(msg), 'landing refused: e2e-local');
   const alert = landJob.slice(at('Alert — landing refused'), at('Commit alert-router ledger changes'));
-  assert.match(alert, /failure\(\) && \(steps\.e2e_gate\.outcome == 'failure' \|\| steps\.bundle_gate\.outcome == 'failure'\)/);
+  assert.match(alert, /failure\(\) && \(steps\.e2e_gate\.outcome == 'failure' \|\| steps\.bundle_gate\.outcome == 'failure' \|\| steps\.ugc_gate\.outcome == 'failure'\)/);
   assert.match(alert, /steps\.e2e_gate\.outputs\.failed_check/);
   assert.match(alert, /steps\.bundle_gate\.outputs\.failed_check/);
-  assert.match(landJob.slice(at('Notify on failure')), /if: failure\(\) && steps\.refused\.outcome != 'failure' && steps\.e2e_gate\.outcome != 'failure' && steps\.bundle_gate\.outcome != 'failure'\n/);
+  assert.match(landJob.slice(at('Notify on failure')), /if: failure\(\) && steps\.refused\.outcome != 'failure' && steps\.e2e_gate\.outcome != 'failure' && steps\.bundle_gate\.outcome != 'failure' && steps\.ugc_gate\.outcome != 'failure'\n/);
   // BRO-9137: the bundle-size refusal sits between the E2E gate and the mutex,
   // and land-timing-report.js keys its cause the same way.
   const bundle = landJob.slice(at('Refuse on bundle-size breach (BRO-9137)'), at('Wait for the landing mutex'));

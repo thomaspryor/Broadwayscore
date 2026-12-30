@@ -131,13 +131,17 @@ jobs:
             echo "No snapshot changes to commit"
             exit 0
           fi
-          git commit -m "chore: Update UGC visual baselines [skip ci]"
+          # BRO-10315: on a branch (refreshing pictures before landing) no skip
+          # marker, and push to THAT branch: with no argument the helper pushes
+          # HEAD to main, which would land the whole branch unchecked.
+          SKIP=""; if [ "$GITHUB_REF_NAME" = "main" ]; then SKIP=" [skip ci]"; fi
+          git commit -m "chore: Update UGC visual baselines$SKIP"
           # Non-blocking: same main-branch commit-churn race as the Visual
           # Regression job in test.yml (task #353) — a wider retry budget
           # doesn't help (proven: 20 retries/900s lost every attempt in a
           # live test, run 30057838225). The snapshot commit isn't
           # time-sensitive, so a lost race must not redden this job.
-          bash scripts/lib/push-with-retry.sh
+          bash scripts/lib/push-with-retry.sh 7 "$GITHUB_REF_NAME"
 
       - name: Notify on failure
         if: failure()

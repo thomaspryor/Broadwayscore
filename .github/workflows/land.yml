@@ -104,6 +104,10 @@ env:
   # process only, so the unit batches never inherit it. Kill switch: unset
   # repo variable LAND_LIVE_DATA_LANE_BLOCKING.
   LAND_LIVE_DATA_LANE_ARMED: ${{ vars.LAND_LIVE_DATA_LANE_BLOCKING }}
+  # BRO-10315: `ugc-local` only warns before this UTC date and refuses from it
+  # (CLAUDE.md §19; dated so nobody has to remember to arm it). Kill switch:
+  # repo variable LAND_UGC_BLOCKING_DISABLED=true.
+  LAND_UGC_ARM_DATE: '2027-01-08'
 
 jobs:
   # BRO-6276: a hand dispatch while a push run for the same branch is live or
@@ -126,6 +130,8 @@ jobs:
       # BRO-7324: the private core-data main sha both runners check out, so
       # land-shard.js collect sees one data rev. Empty = no pin (A falls back).
       data_rev: ${{ steps.shard.outputs.data_rev }}
+      # BRO-10315: 'true' once `ugc-local` may refuse a land.
+      ugc_armed: ${{ steps.shard.outputs.ugc_armed }}
     steps:
       - name: Checkout the guard
         if: github.event_name == 'workflow_dispatch'
@@ -161,7 +167,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CORE_DATA_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           LAND_NODE_SHARD_DISABLED: ${{ vars.LAND_NODE_SHARD_DISABLED }}
+          LAND_UGC_BLOCKING_DISABLED: ${{ vars.LAND_UGC_BLOCKING_DISABLED }}
         run: |
+          UGC_ARMED=false
+          if [ "$LAND_UGC_BLOCKING_DISABLED" != "true" ] && [[ ! "$(date -u +%F)" < "$LAND_UGC_ARM_DATE" ]]; then UGC_ARMED=true; fi
+          echo "ugc_armed=$UGC_ARMED" >> "$GITHUB_OUTPUT"
           SHARD=true
           if [ "$LAND_NODE_SHARD_DISABLED" = "1" ]; then SHARD=false; echo "node shard off (LAND_NODE_SHARD_DISABLED=1)"; fi
           BASE=""
@@ -1375,7 +1385,8 @@ jobs:
     # BRO-7101: + e2e-local, read by "Refuse on new E2E failures". The if:
     # below never reads its result (a red or timed-out e2e-local does not skip
     # this job; the step judges its outputs instead).
-    needs: [dispatch-guard, checks, e2e-local]
+    # BRO-10315: + ugc-local, read by "Refuse on new UGC test failures" the same way.
+    needs: [dispatch-guard, checks, e2e-local, ugc-local]
     if: ${{ !cancelled() && needs.checks.result == 'success' && (needs.dispatch-guard.outputs.shard != 'true' || needs.checks.outputs.node_shard != '' || needs.checks.outputs.skip_gauntlet == 'true') }}
     runs-on: ubuntu-latest
     # Per branch (BRO-5112): a newer run for the same land/** branch queues
@@ -1596,6 +1607,29 @@ jobs:
           MSG="$BRANCH was NOT landed — e2e-local: $WHY. The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-${{ github.run_id }}). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING."
           echo "$MSG" > /tmp/land.log
           echo "failed_check=e2e-local" >> "$GITHUB_OUTPUT"
+          echo "::error::$MSG"
+          exit 1
+
+      # BRO-10315: before the mutex, like the E2E refusal above.
+      - name: Refuse on new UGC test failures
+        id: ugc_gate
+        if: needs.dispatch-guard.outputs.ugc_armed == 'true' && needs.ugc-local.result != 'success'
+        env:
+          UGC_RESULT: ${{ needs.ugc-local.result }}
+          TIP: ${{ needs.checks.outputs.tip }}
+        run: |
+          # A newer push cancels this run's ugc-local; this tip is never landed
+          # anyway (land.js --expect-tip), so do not page a refusal for it.
+          if [ "$UGC_RESULT" = "cancelled" ]; then
+            NOW=$(git ls-remote origin "refs/heads/$BRANCH" 2>/dev/null | cut -f1)
+            if [ -n "$NOW" ] && [ -n "$TIP" ] && [ "$NOW" != "$TIP" ]; then
+              echo "::notice::ugc-local was cancelled by a newer push (${NOW:0:10} replaced ${TIP:0:10}); land.js --expect-tip refuses this tip"
+              exit 0
+            fi
+          fi
+          MSG="$BRANCH was NOT landed — ugc-local ($UGC_RESULT): the branch newly breaks UGC browser tests that pass on origin/main, or its run did not finish. See the 'UGC tests on a local build' jobs (artifacts ugc-local-*-${{ github.run_id }}). If the screen change is approved and only stored pictures differ: push the branch under a non-land name, run node scripts/cloud-dispatch.js test-ugc.yml -f update_snapshots=true --ref=<that branch> --wait, check a picture commit arrived, pull it and push land/ again. Otherwise fix the page or the spec. Kill switch: repo variable LAND_UGC_BLOCKING_DISABLED=true."
+          echo "$MSG" > /tmp/land.log
+          echo "failed_check=ugc-local" >> "$GITHUB_OUTPUT"
           echo "::error::$MSG"
           exit 1
 
@@ -1910,11 +1944,11 @@ jobs:
 
       - name: Alert — landing refused
         # BRO-7101: also an E2E refusal (the job has already failed by then).
-        if: (success() && steps.land.outputs.landed != 'true') || (failure() && (steps.e2e_gate.outcome == 'failure' || steps.bundle_gate.outcome == 'failure'))
+        if: (success() && steps.land.outputs.landed != 'true') || (failure() && (steps.e2e_gate.outcome == 'failure' || steps.bundle_gate.outcome == 'failure' || steps.ugc_gate.outcome == 'failure'))
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-          GATE: ${{ steps.land.outputs.failed_check || steps.e2e_gate.outputs.failed_check || steps.bundle_gate.outputs.failed_check || 'landing' }}
+          GATE: ${{ steps.land.outputs.failed_check || steps.e2e_gate.outputs.failed_check || steps.ugc_gate.outputs.failed_check || steps.bundle_gate.outputs.failed_check || 'landing' }}
         run: |
           node scripts/land-alert.js --branch "$BRANCH" \
             --gate "$GATE" \
@@ -2096,7 +2130,7 @@ jobs:
         # Skipped for a refused landing (already routed through land-alert.js
         # above — one signal, not two); fires for a genuine job failure
         # (checkout, npm ci, core data, a crashed step).
-        if: failure() && steps.refused.outcome != 'failure' && steps.e2e_gate.outcome != 'failure' && steps.bundle_gate.outcome != 'failure'
+        if: failure() && steps.refused.outcome != 'failure' && steps.e2e_gate.outcome != 'failure' && steps.bundle_gate.outcome != 'failure' && steps.ugc_gate.outcome != 'failure'
         uses: ./.github/actions/notify-failure
         with:
           title: 'Land workflow failed'
@@ -2175,6 +2209,136 @@ jobs:
           else
             echo "No ledger changes to commit."
           fi
+
+  # ── UGC browser suites before landing (BRO-10315) ────────────────────────
+  # test-ugc.yml runs these only once a change is on main, so a stale picture,
+  # a userAccounts build out of memory or a new failing spec was found there and
+  # filed again and again. Same specs (read from test-ugc.yml), same build env,
+  # on the rebased tip, judged against origin/main. Beside Checks, so a green
+  # land waits for nothing extra. Warns until LAND_UGC_ARM_DATE, then refuses.
+  ugc-local:
+    name: UGC tests on a local build
+    needs: dispatch-guard
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: visual
+            supabase_url: ''
+            supabase_key: ''
+          - suite: signed-in
+            supabase_url: 'https://fake-supabase.invalid'
+            supabase_key: 'fake-anon-key'
+    concurrency:
+      group: land-ugc-local-${{ matrix.suite }}-${{ github.event_name }}-${{ github.event.inputs.branch || github.ref_name }}
+      # concurrency-cancel-ok: per-branch group on land/** pushes only (never
+      # main); a report for a superseded tip has no reader.
+      cancel-in-progress: true
+    # ~5 min setup + two runs (tip, and base only when the tip is red).
+    timeout-minutes: 55
+    continue-on-error: ${{ needs.dispatch-guard.outputs.ugc_armed != 'true' }}
+    steps:
+      - name: Checkout the land branch
+        # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.inputs.branch && format('refs/heads/{0}', github.event.inputs.branch) || github.ref }}
+          fetch-depth: 0
+          filter: blob:none
+      - name: Checkout the land branch (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.inputs.branch && format('refs/heads/{0}', github.event.inputs.branch) || github.ref }}
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Rebase onto origin/main
+        id: rebase
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh" 2>/dev/null || git_net() { shift; git "$@"; }
+          git_net 180 fetch origin main
+          BASE=$(git rev-parse origin/main)
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          HELPER="$RUNNER_TEMP/land-rebase"; mkdir -p "$HELPER"
+          for f in land-rebase.sh promisor-fetch-failure.js; do
+            git show "$BASE:scripts/lib/$f" > "$HELPER/$f" 2>/dev/null || git show "HEAD:scripts/lib/$f" > "$HELPER/$f"
+          done
+          BRANCH="$BRANCH" bash "$HELPER/land-rebase.sh" "$BASE" "$BRANCH" || exit $?
+          git diff --name-only "$BASE"...HEAD | node scripts/lib/ugc-land-gate.js relevant | tee -a "$GITHUB_OUTPUT"
+          if git diff --name-only "$BASE"...HEAD -- package.json package-lock.json | grep -q .; then
+            echo "deps_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deps_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: steps.rebase.outputs.relevant == 'true'
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        if: steps.rebase.outputs.relevant == 'true'
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Checkout core data
+        if: steps.rebase.outputs.relevant == 'true'
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Checkout review-texts (private repo)
+        if: steps.rebase.outputs.relevant == 'true'
+        uses: ./.github/actions/checkout-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Setup Playwright
+        if: steps.rebase.outputs.relevant == 'true'
+        uses: ./.github/actions/setup-playwright
+
+      - name: UGC tests on the rebased tip (vs origin/main when red)
+        id: run
+        if: steps.rebase.outputs.relevant == 'true'
+        env:
+          UGC_SUITE: ${{ matrix.suite }}
+          BASE: ${{ steps.rebase.outputs.base }}
+          DEPS_CHANGED: ${{ steps.rebase.outputs.deps_changed }}
+          LAND_STRICT_GATES: ${{ vars.LAND_STRICT_GATES }}
+          UGC_ARMED: ${{ needs.dispatch-guard.outputs.ugc_armed }}
+          # Same build and test env as test-ugc.yml (tests/unit/ugc-preland-guard.test.mjs).
+          E2E_LOCAL_FEATURES: "criticPages,castPages,westEnd,offBroadway,tonyPeople,tonyPredictions,userAccounts"
+          NODE_OPTIONS: "--max-old-space-size=10240"
+          RUN_UGC_TESTS: "1"
+          NEXT_PUBLIC_SUPABASE_URL: ${{ matrix.supabase_url }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ matrix.supabase_key }}
+        run: |
+          rc=0; bash scripts/lib/land-ugc-local.sh "$RUNNER_TEMP/ugc-local" || rc=$?
+          if [ "$rc" = 0 ]; then exit 0; fi
+          if [ "$UGC_ARMED" = "true" ]; then exit "$rc"; fi
+          MSG="UGC $UGC_SUITE tests newly fail on this branch and will turn main red. Not refused until $LAND_UGC_ARM_DATE. Fix before or right after landing."
+          echo "::warning::$MSG"; echo "### $MSG" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the UGC report
+        if: steps.rebase.outputs.relevant == 'true' && !cancelled()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: ugc-local-${{ matrix.suite }}-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/ugc-local/branch
+            ${{ runner.temp }}/ugc-local/branch-test-results
+          retention-days: 7
+          if-no-files-found: ignore
 
   # BRO-7324: runner B of the two-runner split. Runs part 2/2 of the branch
   # gauntlet (scripts/lib/land-shard.js gates 2, with the node unit batch slice
