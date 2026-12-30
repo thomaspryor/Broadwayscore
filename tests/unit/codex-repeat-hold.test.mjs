@@ -230,17 +230,20 @@ test('recurrenceNote is the current failure text, for a repeat rejection only', 
 
 // The alarm's real card sequence (runAlerts) with the router and Linear stubbed.
 function harness({ conditions = {}, cardStates = {}, commentFails = false } = {}) {
-  const calls = { routed: [], resolved: [], comments: [], log: [] };
+  const calls = { routed: [], filed: [], resolved: [], comments: [], log: [] };
   const deps = {
     log: (line) => calls.log.push(line),
     router: {
       loadLedger: () => ({ conditions }),
       resolveCondition: (key) => { calls.resolved.push(key); conditions[key].status = 'resolved'; },
-      // The router's dedupe: an open card that carries the key is reused (silent), else one is filed.
+      // The router: a condition still open is inside its cooldown (silent, whatever its card's state);
+      // a cleared one reuses its open card when there is one (silent), else a card is filed.
       routeAlert: async (a) => {
         calls.routed.push(a);
         const existing = conditions[a.conditionKey];
+        if (existing && existing.status === 'open') return { action: 'silent', linearIdentifier: existing.linearIdentifier };
         const reuse = existing && existing.linearIdentifier && cardStates[existing.linearIdentifier] === 'unstarted';
+        if (!reuse) calls.filed.push(a.conditionKey);
         conditions[a.conditionKey] = { status: 'open', linearIdentifier: reuse ? existing.linearIdentifier : `BRO-new-${calls.routed.length}` };
         return { action: reuse ? 'silent' : 'auto', linearIdentifier: conditions[a.conditionKey].linearIdentifier };
       },
@@ -345,7 +348,7 @@ test('runAlerts: a card closed on its landed fix holds no place while its count 
   const closed = harness({ conditions: { [repeatKey('a')]: open('BRO-a'), [repeatKey('b')]: open('BRO-b'), [repeatKey('c')]: open('BRO-c') }, cardStates: { 'BRO-a': 'completed', 'BRO-b': 'canceled', 'BRO-c': 'completed' } });
   const r = await runAlerts({ mode: 'armed', now, prev: [now], confirmed: [a, b, c, d], handBacks: [], nowMs: NOW, env: {}, deps: closed.deps });
   assert.equal(r.plan.deferred, 0);
-  assert.ok(closed.calls.routed.some((x) => x.conditionKey === repeatKey('d')), 'the fourth check gets its card');
+  assert.deepEqual(closed.calls.filed, [repeatKey('d')], 'the fourth check gets its card, and the three fixed checks get no second one');
   assert.equal(closed.calls.comments.length, 0);
   // The same with the three cards still open: the limit holds, and the warning names open cards only.
   const still = harness({ conditions: { [repeatKey('a')]: open('BRO-a'), [repeatKey('b')]: open('BRO-b'), [repeatKey('c')]: open('BRO-c') }, cardStates: { 'BRO-a': 'unstarted', 'BRO-b': 'started', 'BRO-c': 'unstarted' } });
@@ -374,14 +377,14 @@ test('a check breaching now always finds its open card, however many breach toge
   const full = await ALARM.readHandBacks({ nowMs: NOW, list: async () => Array.from({ length: ALARM.HAND_BACK_MAX }, (_, i) => note(i)) });
   const some = await ALARM.readHandBacks({ nowMs: NOW, list: async () => [note(1), note(2)] });
   assert.deepEqual([full.incomplete, some.incomplete, some.length], [true, false, 2]);
-  assert.match(ALARM_SRC, /handBacks: handBacks && handBacks\.incomplete \? null : handBacks, slug: repeatCheck/);
+  assert.match(ALARM_SRC, /handBacks && handBacks\.incomplete \? \{ clean: false, why:/);
 });
 
 test('runAlerts: a report-only run files nothing and warns; a cleared condition is resolved', async () => {
   const a = repeatBreach('a');
   const h = harness();
   const r = await runAlerts({ mode: 'shadow', now: healthWith([a]), prev: [], confirmed: [a], handBacks: [], nowMs: NOW, env: {}, deps: h.deps });
-  assert.deepEqual([h.calls.routed.length, r.plan], [0, null]);
+  assert.deepEqual([h.calls.routed.length, r.plan, r.dispatchFailed, r.noteFailed], [0, null, false, false]);
   assert.ok(h.calls.log[0].includes('report-only run'));
   const h2 = harness({ conditions: { [repeatKey('a')]: { status: 'open', linearIdentifier: 'BRO-a' } }, cardStates: { 'BRO-a': 'unstarted' } });
   const quiet = healthWith([]);

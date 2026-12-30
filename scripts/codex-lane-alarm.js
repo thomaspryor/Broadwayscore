@@ -156,7 +156,7 @@ async function runAlerts({ mode, now, prev, confirmed, handBacks, nowMs = Date.n
   const log = deps.log || console.log;
   if (mode === 'shadow') {
     for (const b of confirmed) log(`::warning::codex-lane-alarm: ${b.lane}:${b.cls} is confirmed and files no card (report-only run)`);
-    return { dispatchFailed: false, plan: null };
+    return { dispatchFailed: false, noteFailed: false, plan: null };
   }
   let dispatchFailed = false;
   let noteFailed = false;
@@ -265,7 +265,9 @@ async function main() {
   if (handBacks === null) console.error(HAND_BACKS_UNREADABLE);
   // A repeat card's own VERIFY (--repeat-only=<slug>): the check must have been shown clean, not merely aged below the count (BRO-10361).
   const repeatCheck = arg('repeat-only');
-  const shown = repeatCheck ? repeatShownClean({ nowMs: inputs.nowMs, handBacks: handBacks && handBacks.incomplete ? null : handBacks, slug: repeatCheck, landedCount: runnerLandedCards({ nowMs: inputs.nowMs, windowH: FLOORS.repeatCleanWindowH, summaries }) }) : null;
+  const shown = !repeatCheck ? null
+    : handBacks && handBacks.incomplete ? { clean: false, why: `the read of hand-back notes stopped at its ${HAND_BACK_MAX}-note limit, so the last ${FLOORS.repeatCleanWindowH}h may be missing notes` }
+      : repeatShownClean({ nowMs: inputs.nowMs, handBacks, slug: repeatCheck, landedCount: runnerLandedCards({ nowMs: inputs.nowMs, windowH: FLOORS.repeatCleanWindowH, summaries }) });
   if (shown) console.log(`repeat check ${repeatCheck}: ${shown.clean ? 'shown clean' : 'NOT shown clean'}: ${now.repeatOpen.includes(repeatCheck) ? 'still at three or more cards inside 24 hours; ' : ''}${shown.why}`);
   return strictExitCode({ confirmed, unknown: now.unknown, handBacksReadable: handBacks !== null, unknownOk: flag('unknown-ok'), repeatOnly: flag('repeat-only') || !!repeatCheck, repeatOpen: now.repeatOpen, repeatCheck, repeatClean: shown ? shown.clean : null });
 }
