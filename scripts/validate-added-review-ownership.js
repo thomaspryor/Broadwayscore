@@ -104,7 +104,8 @@ function listDeletedReviewUrls(cwd, base) {
       const data = JSON.parse(execSync(`git show "${base}:${rel}"`, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
       // Only a deleted file that carried a review is a move source. A text-less
       // stub deleted beside a re-creation is the --no-renames violator case.
-      if (!data || String(data.fullText || '').trim().length < NEAR_EMPTY_BODY_CHARS) continue;
+      // A hidden review's text is parked in wrongFullText: moving it is a move too (BRO-10305).
+      if (!data || Math.max(...[data.fullText, data.wrongFullText].map((t) => String(t || '').trim().length)) < NEAR_EMPTY_BODY_CHARS) continue;
       const key = data.url ? canonicalArticleKey(data.url) : null;
       if (key) keys.add(key);
     } catch { /* unreadable at base: nothing to protect */ }

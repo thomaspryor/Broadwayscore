@@ -221,6 +221,7 @@ function classifyCrossShowUrlFlag(data, ownShow, otherShow, nowYear) {
 }
 
 module.exports = {
+  titleKey,
   shouldTakeUrlOwnership,
   existingCopyYieldsUrl,
   yearDistance,

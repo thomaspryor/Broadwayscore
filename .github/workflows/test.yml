@@ -30,6 +30,7 @@ on:
       - 'scripts/settle-coverage-holes.js' # BRO-9070: tests/unit/settle-coverage-holes.test.mjs covers it
       - 'scripts/settle-critic-splits.js' # BRO-9550: tests/unit/critic-split-settlement.test.mjs covers it
       - 'scripts/settle-held-out-reviews.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs covers it
+      - 'scripts/settle-hidden-sibling-reviews.js' # BRO-10305: scripts/lib/hidden-sibling-refile.test.mjs covers it
       - 'scripts/settle-junk-page-reviews.js' # BRO-10085: tests/unit/settle-junk-page-reviews.test.mjs covers it
       - 'scripts/settle-opening-dates.js' # BRO-10089: tests/unit/opening-date-settlement.test.mjs covers it
       - 'scripts/settle-missing-closings.js' # BRO-10269: scripts/lib/missing-closing-settler.test.mjs covers its rules

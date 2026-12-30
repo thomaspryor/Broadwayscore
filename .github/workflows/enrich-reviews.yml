@@ -73,6 +73,11 @@ on:
         required: false
         default: 'false'
         type: string
+      sibling_refile_limit:
+        description: 'One-off (BRO-10305): how many hidden reviews to ask about in the "Move hidden reviews" step (digits; blank = the normal 30)'
+        required: false
+        default: ''
+        type: string
       drain_scope:
         description: 'Which shows the _pending no-byline drain covers: open (open/previews — the 6-hourly default), closed-90d (open/previews + shows closed in the last 90 days), all-pending (every show with a _pending dir — the weekly cron scope)'
         required: false
@@ -108,7 +113,7 @@ jobs:
     name: LLM enrichment of review-texts
     runs-on: ubuntu-latest
     # +20 below for the BRO-9893 scheduled all-pending drain (it runs after the open one)
-    timeout-minutes: ${{ inputs.held_out_backfill == 'true' && 252 || 182 }}  # +12 for the BRO-10182 page-rating step, +10 for the BRO-10085 junk-page settler step, +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step
+    timeout-minutes: ${{ (inputs.held_out_backfill == 'true' || inputs.sibling_refile_limit != '') && 294 || 192 }}  # +10 for the BRO-10305 hidden-sibling step, +42 on its backfill; +12 for the BRO-10182 page-rating step, +10 for the BRO-10085 junk-page settler step, +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step
 
     steps:
       - name: Checkout repository
@@ -334,6 +339,30 @@ jobs:
         run: node scripts/settle-unnamed-show-reviews.js --apply 2>&1 | tee -a /tmp/locked-skip.log
         continue-on-error: true
         timeout-minutes: 6
+
+      # BRO-10305: a review of a run we had not listed yet (a UK tour, an older London run)
+      # was filed on another run of the title and hidden there. When its page is added,
+      # nothing looked at it again. The models say which listed run it reviews; only a
+      # unanimous answer that fits the date moves it. New pages re-open the question.
+      # Logs file names and verdicts only. Before the review-texts push below.
+      - name: Move hidden reviews to the run they review (cross-model vote)
+        id: settle-hidden-sibling
+        # lint-allow-swallow: continue-on-error only so a crash cannot skip the steps after it; 'Fail the run if a classifier crashed' below checks this outcome and turns the run red after the pushes (BRO-6261)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HIDDEN_SIBLING_REFILE_DISABLED: ${{ vars.HIDDEN_SIBLING_REFILE_DISABLED }}
+          SIBLING_REFILE_LIMIT: ${{ inputs.sibling_refile_limit }}
+        shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
+        run: |
+          if [[ "${SIBLING_REFILE_LIMIT:-}" =~ ^[1-9][0-9]{0,3}$ ]]; then
+            node scripts/settle-hidden-sibling-reviews.js --apply --limit="$SIBLING_REFILE_LIMIT" --max-usd=12 2>&1 | tee -a /tmp/locked-skip.log
+          else
+            node scripts/settle-hidden-sibling-reviews.js --apply 2>&1 | tee -a /tmp/locked-skip.log
+          fi
+        continue-on-error: true
+        timeout-minutes: ${{ inputs.sibling_refile_limit != '' && 40 || 8 }}
 
       # BRO-10182: a review saved without a star whose own page prints one, at any outlet. Two models must read the same
       # rating off the page (direct requests only); the two star steps below then re-anchor the score. An outlet that
@@ -595,6 +624,7 @@ jobs:
             settle-rating-disputes=${{ steps.settle-rating-disputes.outcome }}
             settle-review-submissions=${{ steps.settle-review-submissions.outcome }}
             settle-unnamed-show=${{ steps.settle-unnamed-show.outcome }}
+            settle-hidden-sibling=${{ steps.settle-hidden-sibling.outcome }}
             settle-page-ratings=${{ steps.settle-page-ratings.outcome }}
         run: |
           crashed=""
