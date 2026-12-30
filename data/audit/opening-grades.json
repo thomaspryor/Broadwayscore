@@ -1,15 +1,15 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-29T22:02:54.244Z",
+  "generatedAt": "2026-12-30T19:58:08.375Z",
   "generator": "scripts/grade-openings.js (BRO-7082)",
-  "from": "2026-12-15",
-  "to": "2026-12-29",
+  "from": "2026-12-16",
+  "to": "2026-12-30",
   "windowHours": {
     "before": 72,
     "after": 168
   },
-  "historyFrom": "2026-12-04T22:01:40.000Z",
-  "commitsScanned": 1983,
+  "historyFrom": "2026-12-05T19:59:15.000Z",
+  "commitsScanned": 2020,
   "summary": {
     "broadway": {
       "openings": 0,
@@ -23,11 +23,11 @@
       "notGradable": 0
     },
     "off-broadway": {
-      "openings": 11,
+      "openings": 10,
       "onItsOwn": 2,
       "neededHands": 0,
       "neededHandsIngestOnly": 0,
-      "incomplete": 3,
+      "incomplete": 2,
       "noReviews": 6,
       "noReviewsClosed": 5,
       "coverageUnknown": 0,
@@ -45,11 +45,11 @@
       "notGradable": 0
     },
     "off-west-end": {
-      "openings": 12,
+      "openings": 10,
       "onItsOwn": 5,
       "neededHands": 1,
       "neededHandsIngestOnly": 0,
-      "incomplete": 5,
+      "incomplete": 3,
       "noReviews": 1,
       "noReviewsClosed": 1,
       "coverageUnknown": 0,
@@ -57,6 +57,49 @@
     }
   },
   "grades": [
+    {
+      "showId": "scrooge-cirque-extravaganza-off-west-end-2026",
+      "title": "Scrooge: Cirque Extravaganza",
+      "category": "off-west-end",
+      "openingDate": "2026-12-23",
+      "embargoAt": "2026-12-23T22:00:00.000Z",
+      "embargoFrom": "22:00 local estimate",
+      "windowEnd": "2026-12-30T22:00:00.000Z",
+      "windowClosed": false,
+      "live": 3,
+      "lateLive": 0,
+      "openingWeekLive": 3,
+      "known": 3,
+      "missing": 0,
+      "censusCandidates": 4,
+      "hoursToLive": null,
+      "verdict": "needed-hands",
+      "onlyIngestDispatches": false,
+      "signals": [
+        {
+          "kind": "hand-step",
+          "at": "2026-12-23T07:17:19.130Z",
+          "file": "scrooge-cirque-extravaganza-off-west-end-2026/theatreandtonic--bella.json",
+          "outletId": "theatreandtonic",
+          "cause": "wrong-label",
+          "steps": [
+            "wrongProductionManualClear"
+          ]
+        }
+      ],
+      "sweepFinds": [
+        {
+          "kind": "sweep-find",
+          "at": "2026-12-30T15:42:23.000Z",
+          "outletId": "broadwayworld",
+          "cause": "discovery-gap",
+          "fileChange": "added",
+          "source": "597fc7bb ingest: audit-aggregator-gap auto-ingested review-texts"
+        }
+      ],
+      "historyCovers": true,
+      "expectedMissing": null
+    },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
       "title": "The Nutcracker Suite: Dorrance Dance",
@@ -159,7 +202,7 @@
       "openingWeekLive": 0,
       "known": 0,
       "missing": 0,
-      "censusCandidates": 5,
+      "censusCandidates": 6,
       "hoursToLive": null,
       "verdict": "no-reviews",
       "onlyIngestDispatches": false,
@@ -223,7 +266,8 @@
           "outletId": "londontheatre1",
           "cause": "discovery-gap",
           "fileChange": "added",
-          "source": "da835254 ingest: audit-aggregator-gap auto-ingested review-texts"
+          "source": "da835254 ingest: audit-aggregator-gap auto-ingested review-texts",
+          "soonAfterPosting": true
         }
       ],
       "historyCovers": true,
@@ -305,7 +349,7 @@
       "openingWeekLive": 9,
       "known": 9,
       "missing": 0,
-      "censusCandidates": 10,
+      "censusCandidates": 11,
       "hoursToLive": 1.4,
       "verdict": "needed-hands",
       "onlyIngestDispatches": false,
@@ -404,7 +448,7 @@
       "openingWeekLive": 14,
       "known": 14,
       "missing": 0,
-      "censusCandidates": 15,
+      "censusCandidates": 16,
       "hoursToLive": null,
       "verdict": "on-its-own",
       "onlyIngestDispatches": false,
@@ -566,12 +610,12 @@
       "embargoFrom": "22:00 local estimate",
       "windowEnd": "2026-12-24T22:00:00.000Z",
       "windowClosed": true,
-      "live": 23,
-      "lateLive": 2,
+      "live": 24,
+      "lateLive": 3,
       "openingWeekLive": 21,
       "known": 21,
       "missing": 0,
-      "censusCandidates": 23,
+      "censusCandidates": 24,
       "hoursToLive": null,
       "verdict": "incomplete",
       "onlyIngestDispatches": false,
@@ -777,228 +821,6 @@
       "verdict": "incomplete",
       "onlyIngestDispatches": false,
       "signals": [],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "cirque-alice-west-end-2026",
-      "title": "Cirque Alice",
-      "category": "off-west-end",
-      "openingDate": "2026-12-15",
-      "embargoAt": "2026-12-15T22:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-12-22T22:00:00.000Z",
-      "windowClosed": true,
-      "live": 25,
-      "lateLive": 2,
-      "openingWeekLive": 23,
-      "known": 23,
-      "missing": 0,
-      "censusCandidates": 25,
-      "hoursToLive": null,
-      "verdict": "incomplete",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-21T06:35:11.000Z",
-          "outletId": "times-uk",
-          "cause": "text-gap",
-          "fileChange": "modified",
-          "source": "0c75deae feat: gap-recovery driver checkpoint 2 - 2 accepted (BRO-7171 Stage 2)"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-20T21:05:42.000Z",
-          "outletId": "thereviewshub",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "1e8cc061 ingest: audit-aggregator-gap auto-ingested review-texts",
-          "showLate": true
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-20T21:05:42.000Z",
-          "outletId": "theupcoming",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "1e8cc061 ingest: audit-aggregator-gap auto-ingested review-texts",
-          "showLate": true
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-20T16:33:01.000Z",
-          "outletId": "a-youngish-perspective",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "83ea04b4 ingest: audit-aggregator-gap auto-ingested review-texts",
-          "showLate": true
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-20T16:33:01.000Z",
-          "outletId": "broadwayworld",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "83ea04b4 ingest: audit-aggregator-gap auto-ingested review-texts",
-          "showLate": true
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-20T16:33:01.000Z",
-          "outletId": "theatre-weekly",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "83ea04b4 ingest: audit-aggregator-gap auto-ingested review-texts",
-          "showLate": true
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-20T16:33:01.000Z",
-          "outletId": "whatsgoodtodo",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "83ea04b4 ingest: audit-aggregator-gap auto-ingested review-texts",
-          "showLate": true
-        }
-      ],
-      "showArrivedLateAt": "2026-12-20T16:01:20.000Z",
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "degenerates-return-off-broadway-2026",
-      "title": "Degenerates",
-      "category": "off-broadway",
-      "openingDate": "2026-12-15",
-      "embargoAt": "2026-12-16T03:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-12-23T03:00:00.000Z",
-      "windowClosed": true,
-      "live": 27,
-      "lateLive": 2,
-      "openingWeekLive": 25,
-      "known": 25,
-      "missing": 0,
-      "censusCandidates": 15,
-      "hoursToLive": null,
-      "verdict": "incomplete",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "sherlocks-last-tape-off-west-end-2026",
-      "title": "Sherlock's Last Tape",
-      "category": "off-west-end",
-      "openingDate": "2026-12-15",
-      "embargoAt": "2026-12-16T21:00:00.000Z",
-      "embargoFrom": "press-night record",
-      "windowEnd": "2026-12-23T21:00:00.000Z",
-      "windowClosed": true,
-      "live": 31,
-      "lateLive": 1,
-      "openingWeekLive": 30,
-      "known": 30,
-      "missing": 0,
-      "censusCandidates": 30,
-      "hoursToLive": -0.4,
-      "verdict": "incomplete",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-22T02:59:39.000Z",
-          "outletId": "fringereview",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "a8835763 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-20T11:18:09.000Z",
-          "outletId": "theatrereviews-design",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "dc2aabd7 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-19T12:24:28.000Z",
-          "outletId": "londongrip",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "463a988a ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-19T12:24:28.000Z",
-          "outletId": "notesfromrowh",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "463a988a ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-19T12:24:28.000Z",
-          "outletId": "theatre-south-east",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "463a988a ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-17T12:51:29.000Z",
-          "outletId": "londonbornandbred",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "4de0ed14 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-17T12:51:29.000Z",
-          "outletId": "musicaltheatremusings",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "4de0ed14 ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "tinderella-off-west-end-2026",
-      "title": "Tinderella",
-      "category": "off-west-end",
-      "openingDate": "2026-12-15",
-      "embargoAt": "2026-12-15T22:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-12-22T22:00:00.000Z",
-      "windowClosed": true,
-      "live": 4,
-      "lateLive": 0,
-      "openingWeekLive": 4,
-      "known": 4,
-      "missing": 0,
-      "censusCandidates": 6,
-      "hoursToLive": null,
-      "verdict": "needed-hands",
-      "onlyIngestDispatches": false,
-      "signals": [
-        {
-          "kind": "hand-step",
-          "at": "2026-12-16T18:28:54.024Z",
-          "file": "tinderella-off-west-end-2026/thestage--paul-vale.json",
-          "outletId": "thestage",
-          "cause": "wrong-label",
-          "steps": [
-            "wrongProductionManualClear"
-          ]
-        }
-      ],
       "historyCovers": true,
       "expectedMissing": null
     }
@@ -5231,17 +5053,6 @@
       "by": "sweep"
     },
     {
-      "category": "off-west-end",
-      "outletId": "londontheatre1",
-      "showId": "dickens-christmas-off-west-end-2026",
-      "title": "A Dickens of a Christmas",
-      "embargoAt": "2026-12-18T22:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-12-19T15:28:55.000Z",
-      "via": "da835254 ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
       "category": "off-broadway",
       "outletId": "aaron-in-nyc",
       "showId": "rowling-in-it-villain-in-progress-off-broadway-2026",
@@ -5261,6 +5072,17 @@
       "cause": "discovery-gap",
       "at": "2026-12-25T01:38:27.000Z",
       "via": "3162c1c6 ingest: audit-aggregator-gap auto-ingested review-texts",
+      "by": "sweep"
+    },
+    {
+      "category": "off-west-end",
+      "outletId": "broadwayworld",
+      "showId": "scrooge-cirque-extravaganza-off-west-end-2026",
+      "title": "Scrooge: Cirque Extravaganza",
+      "embargoAt": "2026-12-23T22:00:00.000Z",
+      "cause": "discovery-gap",
+      "at": "2026-12-30T15:42:23.000Z",
+      "via": "597fc7bb ingest: audit-aggregator-gap auto-ingested review-texts",
       "by": "sweep"
     }
   ]
