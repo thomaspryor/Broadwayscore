@@ -42,7 +42,8 @@ function repoState(root) {
 /** Only the last non-empty line counts, exactly: a verdict quoted mid-answer is not one. */
 function parseVerdict(text) {
   const last = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).pop() || '';
-  const m = VERDICT_LINE_RE.exec(last);
+  // The model may echo the prompt's backticks or bold the line; a missed FIX would leave the tree retryable.
+  const m = VERDICT_LINE_RE.exec(last.replace(/^[`*_]+|[`*_]+$/g, ''));
   return m ? m[1].toLowerCase() : 'none';
 }
 

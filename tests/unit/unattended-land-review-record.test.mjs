@@ -52,6 +52,7 @@ test('a FIX is final for that code, even if a later run says SHIP; the fixed cod
 test('only an exact final line of a complete answer is a verdict', async () => {
   assert.equal(rv.parseVerdict('VERDICT: SHIP\nbut actually there is a bug'), 'none');
   assert.equal(rv.parseVerdict('I would say VERDICT: SHIP'), 'none');
+  assert.equal(rv.parseVerdict('**`VERDICT: FIX`**'), 'fix');
   const { root } = scratch();
   await run(root, answer('VERDICT: SHIP', { finishReason: 'MAX_TOKENS' }));
   assert.equal(rv.checkRecordable(root).ok, false);
