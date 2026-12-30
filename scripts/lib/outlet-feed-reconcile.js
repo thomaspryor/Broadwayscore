@@ -113,17 +113,20 @@ function reconcileFeedItems({ activeShows, targetShows, items, knownUrls = {}, n
     // A headline that explicitly places the review at a known London house is
     // evidence about the production, unlike a venue mentioned in a description.
     const headline = normalizeTitle(String(item.headline || '').replace(/[()[\]]/g, ' '));
-    const londonHouse = (activeShows || []).some((s) => {
+    const londonHouses = new Set((activeShows || []).filter((s) => {
       if (!isLondonMarket(s.category) || !s.venue) return false;
       const venue = normalizeTitle(s.venue).replace(/^the /, '');
       const raw = String(item.headline || '').toLowerCase();
       const escaped = venue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       return venue.length >= 5 && (` ${headline} `.includes(` at ${venue} `) || ` ${headline} `.includes(` at the ${venue} `) || new RegExp(`[,(:]\\s*(?:the\\s+)?${escaped}\\s+(?:review|reviews)\\b`, 'i').test(raw));
-    });
+    }).map((s) => normalizeTitle(s.venue).replace(/^the /, '')));
     const matched = findMatchingShows(item.headline, slugOf(item.url), activeShows, item.description || '', { nowMs, publishDate: item.publishDate });
     const matchedIds = new Set(matched.map((s) => s.id));
     for (const show of targetShows) {
-      if (londonHouse && show.category && !isLondonMarket(show.category)) continue;
+      // London and Broadway share house names (Lyceum, Lyric). A matching
+      // target venue is not evidence that this review belongs to another market.
+      const targetVenue = normalizeTitle(String(show.venue || '')).replace(/^the /, '');
+      if (londonHouses.size && !londonHouses.has(targetVenue) && show.category && !isLondonMarket(show.category)) continue;
       if (known.get(show.id).has(urlKey(item.url))) continue;
       let level = null;
       if (matchedIds.has(show.id)) {
