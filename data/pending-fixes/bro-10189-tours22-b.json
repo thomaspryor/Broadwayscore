@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10189-tours22-b",
   "planId": "d650f5ff-5cc2-4c65-aefe-a94b68422e4a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T03:03:36.844Z",
   "submitter": {
     "name": null,
@@ -194,5 +194,34 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T03:54:22.393Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added oklahoma-tour-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added aladdin-tour-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added aladdin-tour-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added school-of-rock-the-musical-tour-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-play-that-goes-wrong-tour-2018"
+    }
+  ],
+  "executedIn": "ci"
 }
