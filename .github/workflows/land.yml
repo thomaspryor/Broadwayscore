@@ -106,7 +106,7 @@ env:
   LAND_LIVE_DATA_LANE_ARMED: ${{ vars.LAND_LIVE_DATA_LANE_BLOCKING }}
   # BRO-10315: `ugc-local` only warns before this UTC date and refuses from it
   # (CLAUDE.md §19; dated so nobody has to remember to arm it). Kill switch:
-  # repo variable LAND_UGC_BLOCKING_DISABLED=true.
+  # repo variable LAND_UGC_BLOCKING_DISABLED=true (skips the job: no wait).
   LAND_UGC_ARM_DATE: '2027-01-08'
 
 jobs:
@@ -1593,7 +1593,7 @@ jobs:
           # (land.js --expect-tip refuses it), so do not page a refusal for it
           # or burn the branch's alert cooldown (ship-check review, BRO-7101).
           if [ -z "$VERDICT" ] && [ "$E2E_RESULT" = "cancelled" ]; then
-            NOW=$(git ls-remote origin "refs/heads/$BRANCH" 2>/dev/null | cut -f1)
+            NOW=$(git ls-remote origin "refs/heads/$BRANCH" 2>/dev/null | cut -f1 || true)
             if [ -n "$NOW" ] && [ -n "$TIP" ] && [ "$NOW" != "$TIP" ]; then
               echo "::notice::e2e-local was cancelled by a newer push (${NOW:0:10} replaced ${TIP:0:10}); land.js --expect-tip refuses this tip"
               exit 0
@@ -1621,13 +1621,13 @@ jobs:
           # A newer push cancels this run's ugc-local; this tip is never landed
           # anyway (land.js --expect-tip), so do not page a refusal for it.
           if [ "$UGC_RESULT" = "cancelled" ]; then
-            NOW=$(git ls-remote origin "refs/heads/$BRANCH" 2>/dev/null | cut -f1)
+            NOW=$(git ls-remote origin "refs/heads/$BRANCH" 2>/dev/null | cut -f1 || true)
             if [ -n "$NOW" ] && [ -n "$TIP" ] && [ "$NOW" != "$TIP" ]; then
               echo "::notice::ugc-local was cancelled by a newer push (${NOW:0:10} replaced ${TIP:0:10}); land.js --expect-tip refuses this tip"
               exit 0
             fi
           fi
-          MSG="$BRANCH was NOT landed — ugc-local ($UGC_RESULT): the branch newly breaks UGC browser tests that pass on origin/main, or its run did not finish. See the 'UGC tests on a local build' jobs (artifacts ugc-local-*-${{ github.run_id }}). If the screen change is approved and only stored pictures differ: push the branch under a non-land name, run node scripts/cloud-dispatch.js test-ugc.yml -f update_snapshots=true --ref=<that branch> --wait, check a picture commit arrived, pull it and push land/ again. Otherwise fix the page or the spec. Kill switch: repo variable LAND_UGC_BLOCKING_DISABLED=true."
+          MSG="$BRANCH was NOT landed — ugc-local: new UGC test failures vs origin/main, or the run did not finish (job result: ${UGC_RESULT:-unknown}). See the ugc-local jobs (artifacts ugc-local-*-${{ github.run_id }}). Approved picture change: push under a non-land name, run cloud-dispatch.js test-ugc.yml -f update_snapshots=true --ref=<branch>, pull the picture commit, push land/ again. Else fix page or spec. Off: repo var LAND_UGC_BLOCKING_DISABLED=true."
           echo "$MSG" > /tmp/land.log
           echo "failed_check=ugc-local" >> "$GITHUB_OUTPUT"
           echo "::error::$MSG"
@@ -2219,6 +2219,8 @@ jobs:
   ugc-local:
     name: UGC tests on a local build
     needs: dispatch-guard
+    # Kill switch: skipped, so Land (`!cancelled()`) does not wait for it.
+    if: ${{ vars.LAND_UGC_BLOCKING_DISABLED != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -2235,14 +2237,17 @@ jobs:
       # concurrency-cancel-ok: per-branch group on land/** pushes only (never
       # main); a report for a superseded tip has no reader.
       cancel-in-progress: true
-    # ~5 min setup + two runs (tip, and base only when the tip is red).
-    timeout-minutes: 55
+    # Never meant to be reached: a JOB timeout is a cancellation, which
+    # continue-on-error may not absorb. Every step has its own limit and they
+    # add up to less than this (ugc-preland-guard.test.mjs); a step timeout is
+    # an ordinary failure. The run step also ends itself ~40 min after start.
+    timeout-minutes: 80
     continue-on-error: ${{ needs.dispatch-guard.outputs.ugc_armed != 'true' }}
     steps:
       - name: Checkout the land branch
         # BRO-10190: git fetch can hang until the job dies; stop it early, then the next step tries once more.
         id: root_checkout
-        timeout-minutes: 5
+        timeout-minutes: 4
         continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -2251,7 +2256,7 @@ jobs:
           filter: blob:none
       - name: Checkout the land branch (retry)
         if: steps.root_checkout.outcome != 'success'
-        timeout-minutes: 10
+        timeout-minutes: 6
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.inputs.branch && format('refs/heads/{0}', github.event.inputs.branch) || github.ref }}
@@ -2260,8 +2265,10 @@ jobs:
 
       - name: Rebase onto origin/main
         id: rebase
+        timeout-minutes: 3
         shell: bash
         run: |
+          echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh" 2>/dev/null || git_net() { shift; git "$@"; }
@@ -2281,6 +2288,7 @@ jobs:
           fi
 
       - name: Setup Node.js
+        timeout-minutes: 3
         if: steps.rebase.outputs.relevant == 'true'
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -2288,34 +2296,40 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
+        timeout-minutes: 6
         if: steps.rebase.outputs.relevant == 'true'
         run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: Checkout core data
+        timeout-minutes: 5
         if: steps.rebase.outputs.relevant == 'true'
         uses: ./.github/actions/checkout-core-data
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
 
       - name: Checkout review-texts (private repo)
+        timeout-minutes: 5
         if: steps.rebase.outputs.relevant == 'true'
         uses: ./.github/actions/checkout-review-texts
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
 
       - name: Setup Playwright
+        timeout-minutes: 5
         if: steps.rebase.outputs.relevant == 'true'
         uses: ./.github/actions/setup-playwright
 
       - name: UGC tests on the rebased tip (vs origin/main when red)
         id: run
         if: steps.rebase.outputs.relevant == 'true'
+        timeout-minutes: 37
         env:
           UGC_SUITE: ${{ matrix.suite }}
           BASE: ${{ steps.rebase.outputs.base }}
           DEPS_CHANGED: ${{ steps.rebase.outputs.deps_changed }}
           LAND_STRICT_GATES: ${{ vars.LAND_STRICT_GATES }}
           UGC_ARMED: ${{ needs.dispatch-guard.outputs.ugc_armed }}
+          STARTED: ${{ steps.rebase.outputs.started }}
           # Same build and test env as test-ugc.yml (tests/unit/ugc-preland-guard.test.mjs).
           E2E_LOCAL_FEATURES: "criticPages,castPages,westEnd,offBroadway,tonyPeople,tonyPredictions,userAccounts"
           NODE_OPTIONS: "--max-old-space-size=10240"
@@ -2323,13 +2337,19 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ matrix.supabase_url }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ matrix.supabase_key }}
         run: |
-          rc=0; bash scripts/lib/land-ugc-local.sh "$RUNNER_TEMP/ugc-local" || rc=$?
+          # End on our own, before the step limit, so an advisory run that is
+          # too slow finishes green with a warning instead of being killed.
+          BUDGET=$(( 2400 - ($(date +%s) - STARTED) )); [ "$BUDGET" -le 2100 ] || BUDGET=2100
+          [ "$BUDGET" -ge 60 ] || BUDGET=60
+          rc=0; timeout --kill-after=30 "$BUDGET" bash scripts/lib/land-ugc-local.sh "$RUNNER_TEMP/ugc-local" || rc=$?
           if [ "$rc" = 0 ]; then exit 0; fi
           if [ "$UGC_ARMED" = "true" ]; then exit "$rc"; fi
           MSG="UGC $UGC_SUITE tests newly fail on this branch and will turn main red. Not refused until $LAND_UGC_ARM_DATE. Fix before or right after landing."
+          if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then MSG="UGC $UGC_SUITE tests did not finish in ${BUDGET}s, so this branch is not judged. Not refused until $LAND_UGC_ARM_DATE."; fi
           echo "::warning::$MSG"; echo "### $MSG" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the UGC report
+        timeout-minutes: 3
         if: steps.rebase.outputs.relevant == 'true' && !cancelled()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:

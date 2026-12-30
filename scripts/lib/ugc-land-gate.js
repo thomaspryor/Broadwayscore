@@ -10,6 +10,7 @@
 // usage:
 //   git diff --name-only BASE...HEAD | node scripts/lib/ugc-land-gate.js relevant   -> relevant=true|false
 //   node scripts/lib/ugc-land-gate.js specs <suite> [test-ugc.yml]                  -> space-separated specs
+//   node scripts/lib/ugc-land-gate.js complete <report.json>                        -> exit 1 + reason if unjudgeable
 const fs = require('fs');
 
 const WORKFLOW = '.github/workflows/test-ugc.yml';
@@ -18,6 +19,10 @@ const SUITES = { visual: 'ugc-tests', 'signed-in': 'ugc-signed-in-tests' };
 // The gate's own harness: a change to it must exercise it.
 const HARNESS = ['.github/workflows/land.yml', 'scripts/lib/land-ugc-local.sh', 'scripts/lib/ugc-land-gate.js', 'scripts/lib/land-e2e-local.sh'];
 
+// Anything else that changes the built site. Same regex as land.yml's e2e-local
+// job (ugc-preland-guard.test.mjs fails if the two drift).
+const SITE_RE = /^(src\/|tests\/e2e\/|public\/|content\/|next\.config\.|tailwind\.config\.|postcss\.config\.|tsconfig\.json$|vercel\.json$|playwright\.config\.ts$|package(-lock)?\.json$|scripts\/(prebuild|generate-)|scripts\/lib\/land-e2e-local)/;
+
 /** The `on.push.paths` list of test-ugc.yml. */
 function triggerPaths(yml) {
   const m = /\n {4}paths:\n((?: {6}- .*\n)+)/.exec(yml);
@@ -25,10 +30,10 @@ function triggerPaths(yml) {
   return m[1].trim().split('\n').map((l) => l.trim().replace(/^- /, '').replace(/^['"]|['"]$/g, ''));
 }
 
-/** Can this diff change what the UGC suites see? Same paths that trigger them on main. */
+/** Can this diff change what the UGC suites see? Their triggers on main, plus every site input. */
 function relevant(files, yml) {
   const paths = triggerPaths(yml);
-  return files.some((f) => HARNESS.includes(f) || paths.some((p) => (p.endsWith('/**') ? f.startsWith(p.slice(0, -2)) : f === p)));
+  return files.some((f) => HARNESS.includes(f) || SITE_RE.test(f) || paths.some((p) => (p.endsWith('/**') ? f.startsWith(p.slice(0, -2)) : f === p)));
 }
 
 /** Job ids of test-ugc.yml with the text of each. */
@@ -56,6 +61,22 @@ function suiteSpecs(suite, yml) {
   return specs;
 }
 
+/**
+ * Why a RED run's Playwright report cannot be judged test by test, or null. A
+ * global error or an interrupted run hides tests, so "the same test is red on
+ * main" proves nothing about the rest.
+ */
+function incompleteRun(report) {
+  if (!report || !Array.isArray(report.suites)) return 'no readable Playwright report';
+  if (report.errors && report.errors.length) return `Playwright reported ${report.errors.length} error(s) outside any test`;
+  const tests = [];
+  const walk = (s) => { for (const spec of s.specs || []) tests.push(...(spec.tests || [])); (s.suites || []).forEach(walk); };
+  report.suites.forEach(walk);
+  if (tests.some((t) => (t.results || []).some((r) => r.status === 'interrupted'))) return 'the run was interrupted';
+  if (!tests.some((t) => t.status === 'unexpected')) return 'the run is red but no test failed';
+  return null;
+}
+
 function main(argv = process.argv.slice(2)) {
   const [cmd, suite, file = WORKFLOW] = argv;
   if (cmd === 'relevant') {
@@ -63,10 +84,17 @@ function main(argv = process.argv.slice(2)) {
     console.log(`relevant=${relevant(files, fs.readFileSync(WORKFLOW, 'utf8'))}`);
     return 0;
   }
+  if (cmd === 'complete') { // <suite> is the report path here
+    let report = null;
+    try { report = JSON.parse(fs.readFileSync(suite, 'utf8')); } catch { /* reported below */ }
+    const why = incompleteRun(report);
+    if (why) console.log(why);
+    return why ? 1 : 0;
+  }
   if (cmd === 'specs') { console.log(suiteSpecs(suite, fs.readFileSync(file, 'utf8')).join(' ')); return 0; }
-  console.error('usage: ugc-land-gate.js relevant | specs <visual|signed-in> [test-ugc.yml]');
+  console.error('usage: ugc-land-gate.js relevant | specs <visual|signed-in> [test-ugc.yml] | complete <report.json>');
   return 2;
 }
 
-module.exports = { SUITES, triggerPaths, relevant, jobBlocks, jobSpecs, suiteSpecs };
+module.exports = { SUITES, triggerPaths, relevant, jobBlocks, jobSpecs, suiteSpecs, SITE_RE, incompleteRun };
 if (require.main === module) process.exitCode = main();

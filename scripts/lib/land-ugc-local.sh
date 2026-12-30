@@ -60,4 +60,9 @@ INFRA=$(grep -E '^::error::e2e-local gate failed: .+ \(exit [0-9]+\)$' "$OUT/bra
 if [ -n "$INFRA" ]; then
   echo "ugc-local ($UGC_SUITE): the branch's run did not complete (${INFRA#::error::})"; rc=1
 fi
+# Nor is a tip whose report hides tests (global error, interrupted), even when
+# main has a failing test of its own to subtract.
+if ! WHY=$(node "$H/ugc-land-gate.js" complete "$OUT/branch/e2e-local.json"); then
+  echo "ugc-local ($UGC_SUITE): the branch's run is incomplete (${WHY})"; rc=1
+fi
 exit "$rc"
