@@ -106,7 +106,7 @@ function samePlace(page, row) {
 
 /**
  * @param shows   shows.json rows that have a page
- * @param tours   tour-schedules.json `tours`: id -> { stops: [{ city, venue, start, end }] }
+ * @param tours   tour-schedules.json `tours`: id -> { stops: [{ city, venue, start, end }], otherCompany?: same }
  */
 function buildPageMap({ shows, tours = {} }) {
   const group = (rows) => {
@@ -126,10 +126,12 @@ function buildPageMap({ shows, tours = {} }) {
     .filter(p => titleKey(p.title) !== titleKey(row.title) && [titleKey(p.title), titleKey(row.title)].includes(coreKey(row.title)));
   const pageIds = new Set(shows.map(s => s.id));
   const pageById = new Map(shows.map(s => [s.id, s]));
+  /** Everywhere the title played on that tour: the listed route and a second company's stops. */
+  const playedStops = id => [...((tours[id] || {}).stops || []), ...((tours[id] || {}).otherCompany || [])];
   const only = (list, reason) => (list.length === 1 ? { id: list[0].id, reason } : null);
 
   function stopsAt(page, row, t) {
-    return ((tours[page.id] || {}).stops || []).some(s => town(s.city) === town(row.city) && sameBuilding(s.venue, row.venue, null, row.city)
+    return playedStops(page.id).some(s => town(s.city) === town(row.city) && sameBuilding(s.venue, row.venue, null, row.city)
       && t >= time(s.start) - 10 * DAY && t <= time(s.end) + 3 * DAY);
   }
 
@@ -145,7 +147,7 @@ function buildPageMap({ shows, tours = {} }) {
     if (row.category !== 'us-regional' || !row.city || !row.venue) return null;
     // People log every city on one row ("Moulin Rouge, Orpheum, Minneapolis", seen in San Francisco):
     // it is still that tour, if the tour played the row's theatre.
-    return only(open.filter(p => p.category === 'tour' && ((tours[p.id] || {}).stops || [])
+    return only(open.filter(p => p.category === 'tour' && playedStops(p.id)
       .some(s => town(s.city) === town(row.city) && sameBuilding(s.venue, row.venue, null, row.city))), 'tour-out-that-day');
   }
 
@@ -179,7 +181,7 @@ function buildPageMap({ shows, tours = {} }) {
     const open = (pages.get(titleKey(row.title)) || []).filter(p => start(p) <= to && end(p) >= from);
     const here = open.filter(p => !isTour(p) && row.venue && samePlace(p, row) && sameBuilding(p.venue, row.venue, null, row.city));
     const tour = row.category !== 'us-regional' || !row.city || !row.venue ? [] : open.filter(p => p.category === 'tour'
-      && ((tours[p.id] || {}).stops || []).some(s => town(s.city) === town(row.city) && sameBuilding(s.venue, row.venue, null, row.city)
+      && playedStops(p.id).some(s => town(s.city) === town(row.city) && sameBuilding(s.venue, row.venue, null, row.city)
         && time(s.start) <= to && time(s.end) >= from));
     return only([...here, ...tour], 'same-theatre-that-year');
   }

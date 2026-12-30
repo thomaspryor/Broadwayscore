@@ -49,13 +49,16 @@ function usableWindow(row, today, horizonDays = HORIZON_DAYS) {
   return row.end >= today && row.start <= addDays(today, horizonDays);
 }
 
+/** BroadwayWorld's word filter stars out letters inside ordinary names ("HitchC*CK"). Only names it is known to break. */
+const unstarredTitle = (t) => String(t || '').replace(/\bhitchc\*ck/gi, 'Hitchcock').replace(/\bd\*ck (?=whittington|tracy|van dyke)/gi, 'Dick ').replace(/\bmoby[- ]d\*ck\b/gi, 'Moby Dick');
+
 /** BroadwayWorld regional-listing rows -> season rows, allowlisted professional theatres only. */
 function fromBwwRows(rows, city, today, horizonDays = HORIZON_DAYS) {
   const out = [];
   for (const r of rows || []) {
     const t = resolveTheatre(city, r.theatre);
     if (!t || !t.pro || NON_PRODUCTION_RE.test(r.title)) continue;
-    const row = { title: r.title, theatre: t.name, city: t.city || r.city, start: r.start, end: r.end, source: 'broadwayworld-regional-listing', pageUrl: r.bwwUrl, image: r.image || null };
+    const row = { title: unstarredTitle(r.title), theatre: t.name, city: t.city || r.city, start: r.start, end: r.end, source: 'broadwayworld-regional-listing', pageUrl: r.bwwUrl, image: r.image || null };
     if (usableWindow(row, today, horizonDays)) out.push(row);
   }
   return out;

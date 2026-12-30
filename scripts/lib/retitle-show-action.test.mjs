@@ -144,3 +144,13 @@ test('BRO-7256: a one-letter misspelling of a long word is a cosmetic repair, a 
   const dup = [{ id: 'a', title: 'Hangman', city: 'washington-dc' }, { id: 'b', title: 'Hangmen', city: 'washington-dc' }];
   assert.equal(applyRetitleShow(dup, { id: 'a', expectTitle: 'Hangman', newTitle: 'Hangmen', reason: 'x spells it Hangmen' }).ok, false);
 });
+
+test('BRO-10282: letters a listing site starred out are restored; nothing else may change with them', () => {
+  const old = "Alfred HitchC*CK's North by Northwest";
+  assert.equal(retitleProblem(old, "Alfred Hitchcock's North by Northwest"), null);
+  assert.equal(retitleProblem('The F**k House', 'The Fork House'), null, 'one letter per star');
+  assert.match(retitleProblem(old, "Alfred Hitchcock's The Birds"), /not a cosmetic repair/);
+  assert.match(retitleProblem(old, "Alfred Hitchclock's North by Northwest"), /not a cosmetic repair/);
+  assert.match(retitleProblem('Pride and Prejudice* (*sort of)', 'Pride and Prejudice'), /not a cosmetic repair/);
+  assert.match(retitleProblem(old, "Alfred Hitchcock's North by Northwest", ["Alfred Hitchcock's North by Northwest"]), /not a cosmetic repair/, 'a duplicate row is not a typo');
+});

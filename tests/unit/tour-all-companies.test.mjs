@@ -81,3 +81,21 @@ test('day-first and numbered-half dates are read, not dropped', () => {
   assert.equal(d('31 September 2019'), null);
   for (const c of ['April 23–May 5,2019', 'April 23–May 5. 2019', 'April 23–May 5 2019']) assert.equal(d(c), '2019-04-23,2019-05-05');
 });
+
+test('an open tour keeps a second company\'s stops apart, for diary matching only', () => {
+  const rows = [tr('Boston, MA', 'Boston Opera House', 'September 18\u2013October 14, 2018'), tr('Charlotte, NC', 'Belk Theater', 'October 10\u2013November 4, 2018'), tr('Tampa, FL', 'Straz Center', 'October 16-28, 2018')];
+  const open = { ...tour, closingDate: null, status: 'open' };
+  let other = [];
+  const stops = tourStops(open, `<table>${rows.join('')}</table>`, new Date('2018-10-20'), { onOtherCompany: r => { other = r; } });
+  assert.deepEqual(stops.map(s => s.city), ['Boston, MA', 'Tampa, FL']);
+  assert.deepEqual(other.map(s => s.city), ['Charlotte, NC']);
+  // A new company years later, and a run with its own page, are neither.
+  const read = (extra, shows) => { let got = []; tourStops(open, `<table>${rows.join('')}${extra}</table>`, new Date('2026-12-29'), { shows, onOtherCompany: r => { got = r; } }); return got.map(s => s.city); };
+  assert.deepEqual(read(tr('Reno, NV', 'Pioneer Center', 'March 1-6, 2022')), ['Charlotte, NC']);
+  assert.deepEqual(read('', [{ category: 'regional', title: 'Hamilton', venue: 'Belk Theater, Charlotte, NC', openingDate: '2018-10-10', closingDate: '2018-11-04' }]), []);
+  const { buildPageMap } = require('../../scripts/lib/diary-page-map.js');
+  const visit = tours => buildPageMap({ shows: [{ ...open, venue: 'North American Tour' }], tours: { [open.id]: tours } })
+    .pageForVisit({ id: 'x', title: 'Hamilton', venue: 'Belk Theater', city: 'Charlotte', category: 'us-regional', openingDate: null }, '2018-10-20');
+  assert.deepEqual(visit({ stops, otherCompany: other }), { id: open.id, reason: 'tour-out-that-day' });
+  assert.equal(visit({ stops }), null);
+});

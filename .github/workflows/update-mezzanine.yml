@@ -160,14 +160,19 @@ jobs:
           [ "$TEXT_SCOPE" = "none" ] && TEXT_SCOPE=active
           timeout 420 node scripts/collect-audience-text.js --source=mezzanine --scope="$TEXT_SCOPE" --budget-min=6
 
-      - name: Resolve Mezzanine token-expiry condition on success
+      - name: Resolve Mezzanine failure conditions on success
         # Lets the NEXT auth failure page immediately instead of silently
         # waiting out routeAlert's 7-day cooldown (same pattern as #486).
+        # The transient-failure row had no resolve at all and stayed open 11 days (BRO-10243);
+        # only a full run clears it, a dry run or a hand-picked show proves less.
         if: steps.scrape.outcome == 'success'
+        env:
+          FULL_RUN: ${{ !inputs.show && !inputs.shows && !inputs.limit && !inputs.dry_run }}
         run: |
           node -e '
             const { resolveCondition } = require("./scripts/lib/owner-alert-router.js");
             resolveCondition("mezzanine:session-token-expired");
+            if (process.env.FULL_RUN === "true") resolveCondition("mezzanine:transient-failure");
           '
 
       - name: Post the owner's Mezzanine renewal link

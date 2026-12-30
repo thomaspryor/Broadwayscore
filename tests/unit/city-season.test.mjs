@@ -213,3 +213,9 @@ test('one-night events are not productions; a longer page title is the same show
   assert.equal(S.findExisting(row, have).id, 'coriolanus-regional-2027');
   assert.equal(S.findExisting({ ...row, start: '2027-05-31', end: '2027-06-18' }, have), null, 'another run is another show');
 });
+
+test('BRO-10282: a name the listing starred out is imported spelled right; a title that really has stars keeps them', () => {
+  const row = (title) => ({ title, theatre: 'Diversionary Theatre', city: 'San Diego', start: '2026-11-12', end: '2026-12-05', bwwUrl: 'https://www.broadwayworld.com/x' });
+  const out = S.fromBwwRows([row("Alfred HitchC*CK's North by Northwest"), row('The F*ck House')], sd, TODAY);
+  assert.deepEqual(out.map((r) => r.title), ["Alfred Hitchcock's North by Northwest", 'The F*ck House']);
+});

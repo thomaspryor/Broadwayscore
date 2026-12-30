@@ -1603,7 +1603,7 @@ function preserveFlaggedFields(filePath, review) {
     delete adjusted.url;
     delete adjusted.publishDate;
     for (const field of PROTECTED_FIELDS) {
-      if (field in adjusted) delete adjusted[field];
+      if (field in adjusted) delete adjusted[field]; // not-a-clear: safeWriteReview restores the on-disk flag
     }
     return adjusted;
   } catch { /* corrupt file — fall through */ }
@@ -2413,11 +2413,19 @@ function safeWriteReview(filePath, newData, options = {}) {
       // files still merge everything back (lock requires force to clear).
       const mergeLockedOverride = existing._locked === true && !force;
       if (merge) {
+        const mergedBack = new Set();
         for (const [key, val] of Object.entries(existing)) {
           if (newData[key] === undefined) {
             if (!mergeLockedOverride && clearHonored(key)) continue;
             newData[key] = val;
+            mergedBack.add(key);
           }
+        }
+        // BRO-10292: the clear of wrongProduction was honored above, but its trail is not protected and just came
+        // back from disk, so the record would read "flagged, flag lost". A trail the caller sent stays, as does
+        // one kept beside a recorded clear.
+        if (existing.wrongProduction === true && require('./orphaned-wrongprod-provenance').isOrphanedWrongProdProvenance(newData)) {
+          for (const f of require('./wrongproduction-provenance').WRONG_PRODUCTION_PROVENANCE_FIELDS) if (mergedBack.has(f)) delete newData[f];
         }
       }
 

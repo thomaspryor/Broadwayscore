@@ -1,17 +1,12 @@
 {
-  "generatedAt": "2026-12-30T00:27:55.600Z",
+  "generatedAt": "2026-12-30T01:47:30.179Z",
   "moved": 0,
   "held": [],
   "repaired": 0,
   "integrity": {
-    "flagged": 1,
+    "flagged": 0,
     "held": false,
-    "rows": [
-      {
-        "file": "hamilton-tour-2017/guardian--unknown.json",
-        "kind": "uk-on-tour"
-      }
-    ]
+    "rows": []
   },
   "tours": [
     {
@@ -619,7 +614,7 @@
       ],
       "held": false,
       "counts": {
-        "undated-perennial": 1
+        "ambiguous-tour": 1
       }
     },
     {
@@ -722,6 +717,16 @@
       ],
       "held": false,
       "counts": {}
+    },
+    {
+      "tourId": "dear-evan-hansen-tour-2018",
+      "fromIds": [
+        "dear-evan-hansen-2016"
+      ],
+      "held": false,
+      "counts": {
+        "ambiguous-tour": 1
+      }
     }
   ]
 }
