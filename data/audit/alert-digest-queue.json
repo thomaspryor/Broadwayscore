@@ -1844,5 +1844,36 @@
       }
     ],
     "queuedAt": "2026-12-30T06:33:15.788Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10305-hidden-sibling-reviews",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-10305-hidden-sibling-reviews",
+    "description": "land.yml did not land land/bro-10305-hidden-sibling-reviews: the scripts-lib-tests gate went red at 777d3d29ad. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52696422693",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10305-hidden-sibling-reviews"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "777d3d29add432d5db96b98c41610afd76271398"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52696422693"
+      }
+    ],
+    "queuedAt": "2026-12-30T06:52:22.604Z"
   }
 ]
