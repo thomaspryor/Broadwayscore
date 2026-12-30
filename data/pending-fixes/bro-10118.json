@@ -8,11 +8,8 @@
     "email": null
   },
   "plan": {
-    "summary": "BRO-10118: pin 7 short The Stage reviews as complete. 4 were read logged-in on 2026-12-30 (collect run 52738352469) and the stored prose matched exactly; 3 /reviews/YYYY/ URLs are 404 live and the Wayback copy is read as the whole review. Flag 1 row wrongShow: its URL is the Stage review of Christmas Carol Goes Wrong, not The Play That Goes Wrong",
+    "summary": "BRO-10118: pin 4 short The Stage reviews as complete. Meteor Shower was read logged-in on 2026-12-30 (collect run 52738352469) and the prose matched the archive copy; 3 /reviews/YYYY/ URLs are dead and the Wayback copy is read as the whole review. Flag 1 row wrongShow: its URL is the Stage review of Christmas Carol Goes Wrong, not The Play That Goes Wrong",
     "steps": [
-      "botticelli-in-the-fire-off-west-end-2019/thestage--natasha-tripney.json: manualContentTier",
-      "emilia-west-end-2019/thestage--jn-benjamin.json: manualContentTier",
-      "the-messiah-off-west-end-2018/thestage--tim-bano.json: manualContentTier",
       "meteor-shower-2017/thestage--mark-shenton.json: manualContentTier",
       "american-son-2018/thestage--mark-shenton.json: manualContentTier",
       "prince-of-broadway-2017/thestage--mark-shenton.json: manualContentTier",
@@ -21,30 +18,6 @@
     ],
     "riskLevel": "low",
     "actions": [
-      {
-        "type": "review-field-edit",
-        "file": "botticelli-in-the-fire-off-west-end-2019/thestage--natasha-tripney.json",
-        "field": "manualContentTier",
-        "oldValue": null,
-        "newValue": "complete",
-        "description": "botticelli-in-the-fire-off-west-end-2019/thestage--natasha-tripney.json: manualContentTier"
-      },
-      {
-        "type": "review-field-edit",
-        "file": "emilia-west-end-2019/thestage--jn-benjamin.json",
-        "field": "manualContentTier",
-        "oldValue": null,
-        "newValue": "complete",
-        "description": "emilia-west-end-2019/thestage--jn-benjamin.json: manualContentTier"
-      },
-      {
-        "type": "review-field-edit",
-        "file": "the-messiah-off-west-end-2018/thestage--tim-bano.json",
-        "field": "manualContentTier",
-        "oldValue": null,
-        "newValue": "complete",
-        "description": "the-messiah-off-west-end-2018/thestage--tim-bano.json: manualContentTier"
-      },
       {
         "type": "review-field-edit",
         "file": "meteor-shower-2017/thestage--mark-shenton.json",

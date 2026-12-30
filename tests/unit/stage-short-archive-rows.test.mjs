@@ -4,7 +4,7 @@
  *
  * The finding: a ~1600 char Stage review is a whole review. On 2026-12-30 (run 52738352469) the logged-in browser
  * read four of these pages live and the review prose matched the stored archive copy exactly; the only extra text
- * was the author bio, subscribe line and copyright. The /reviews/YYYY/ urls are 404 live, so Wayback is the only copy.
+ * was the author bio, subscribe line and copyright. The 6 dead-url and old-URL rows have only the Wayback copy.
  *
  * The data half needs the private review-texts tree and skips without it. While data/pending-fixes/bro-10118.json
  * is still "pending", its edits are applied in memory first; once it has run, the stored records must hold.
@@ -22,15 +22,16 @@ const { applyReviewFieldEdit } = require('../../scripts/lib/review-field-edit');
 const { classifyContentTier } = require('../../scripts/lib/content-quality');
 
 const LIVE = 'complete: logged-in live page matched the stored prose, run 52738352469';
+const RECOLLECTED = 'complete: run 52738352469 stored the logged-in body, no pin needed';
 const DEAD_WHOLE = 'complete: url is 404 live, the Wayback copy ends the review';
 const DEAD_TERMINAL = 'terminal: url is 404 live, textUnrecoverable NOT_FINDABLE (owner standing answer, 2026-12-30)';
 const OTHER_PRODUCTION = 'rejected: review of another production';
 
 // [show, file, disposition, evidence]
 const ROWS = [
-  ['botticelli-in-the-fire-off-west-end-2019', 'thestage--natasha-tripney', 'complete', LIVE],
-  ['emilia-west-end-2019', 'thestage--jn-benjamin', 'complete', LIVE],
-  ['the-messiah-off-west-end-2018', 'thestage--tim-bano', 'complete', LIVE],
+  ['botticelli-in-the-fire-off-west-end-2019', 'thestage--natasha-tripney', 'complete', RECOLLECTED],
+  ['emilia-west-end-2019', 'thestage--jn-benjamin', 'complete', RECOLLECTED],
+  ['the-messiah-off-west-end-2018', 'thestage--tim-bano', 'complete', RECOLLECTED],
   ['meteor-shower-2017', 'thestage--mark-shenton', 'complete', LIVE],
   ['the-fear-of-13-off-west-end-2024', 'thestage--sam-marlowe', 'complete', 'complete: full 4100 char page read logged-in, run 52254199784'],
   ['american-son-2018', 'thestage--mark-shenton', 'complete', DEAD_WHOLE],
