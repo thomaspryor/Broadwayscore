@@ -1,42 +1,31 @@
 {
-  "updatedAt": "2026-12-30T22:50:15.404Z",
-  "processed": 127,
-  "failed": 190,
-  "successRate": "40.1%",
+  "updatedAt": "2026-12-30T23:02:21.535Z",
+  "processed": 6,
+  "failed": 0,
+  "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 80,
+    "playwright": 2,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 15,
+    "scrapingdog": 0,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 26,
-    "archive": 29
+    "brightdata": 0,
+    "archiveToday": 0,
+    "archive": 3
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-30T21:54:37.241Z",
+      "t": "2026-12-30T23:01:44.723Z",
       "event": "bb-session",
-      "session": "eb861f5f",
-      "url": "https://www.nytimes.com/the-wild-party-review-warren-rogers-pinkins-donica"
+      "session": "c1287c62",
+      "url": "https://online.wsj.com/article/SB10001424052748704597704574485933547494794.html"
     },
     {
-      "t": "2026-12-30T21:54:38.205Z",
+      "t": "2026-12-30T23:01:45.235Z",
       "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-30T22:41:45.069Z",
-      "event": "bb-session",
-      "session": "dcc4b611",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2026-12-30T22:41:46.004Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "domain": "wsj.com"
     }
   ]
 }
