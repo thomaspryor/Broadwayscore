@@ -21,7 +21,6 @@ const HOSTS = {
   'audit-we-closing-dates': ['we-closing-date-discrepancies.json'],
   'audit-opening-dates': ['opening-date-discrepancies.json'],
   'outlet-registry-baseline-maintenance': ['outlet-registry-gaps.json'],
-  'enrich-reviews': ['non-review-classification.json', 'wrong-production-classified.json', 'wrong-show-classified.json'],
   'card-verifiability-audit': ['card-enrichment-log.jsonl'],
   'opening-night-checklist': ['score-history.jsonl'],
   'outlet-listing-poller': ['outlet-poller-rejected-urls.json'],
@@ -48,16 +47,18 @@ test('a persisted URL rejection ages out, and a domain mismatch is never persist
   assert.equal(shouldCacheSkipReason('cross-market'), true);
 });
 
-test('CI keeps card bodies out of the public enrichment log', () => {
+test('CI publishes no card text in the enrichment log, and rearm still recognises its own draft', () => {
   const { logEnrichmentWrite } = require('../../scripts/enrich-card-acceptance.js');
+  const { refuseRearmWrite } = require('../../scripts/lib/card-rearm.js');
   const os = require('node:os');
   const logPath = `${fs.mkdtempSync(`${os.tmpdir()}/enrich-`)}/log.jsonl`;
+  // No later heading, so the acceptance section runs into the decision block.
+  const notes = 'private body\n\n## Acceptance criteria\n`npx tsc --noEmit`\n\nDECISION NEEDED: private question';
   process.env.CARD_ENRICH_LOG_COMPACT = '1';
   try {
-    logEnrichmentWrite({ id: 'a', name: 't', notes: 'private body' }, 'llm-enriched',
-      'private body\n\n## Acceptance criteria\n`npx tsc --noEmit`', logPath, { demotedSpans: ['private'] });
+    logEnrichmentWrite({ id: 'a', name: 'private title', notes: 'private body' }, 'llm-enriched', notes, logPath, { demotedSpans: ['private'] });
   } finally { delete process.env.CARD_ENRICH_LOG_COMPACT; }
-  const entry = JSON.parse(fs.readFileSync(logPath, 'utf8'));
-  assert.doesNotMatch(JSON.stringify(entry), /private/);
-  assert.match(entry.newNotes, /## Acceptance criteria/);
+  assert.doesNotMatch(fs.readFileSync(logPath, 'utf8'), /private|tsc/);
+  assert.equal(refuseRearmWrite({ id: 'a', notes }, { logPath }), null);
+  assert.notEqual(refuseRearmWrite({ id: 'a', notes: notes.replace('tsc', 'other') }, { logPath }), null);
 });

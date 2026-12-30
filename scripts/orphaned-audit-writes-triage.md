@@ -15,10 +15,11 @@ changed. Removing these findings does not repair the remaining persistence gaps.
 ## The 11 retained pairs (closed by BRO-10310)
 
 All are resolved and the baseline is empty. Reports are committed by their own
-best-effort step in the writing workflow. `sweep-we-aggregators.js` no longer
-writes `needs-human-review.json` (it would have replaced the scoring audit's
-queue) and `validate-restaurant-names.js` no longer writes a report. The pairs
-that are not real CI writes are in `EXEMPT` with reasons.
+best-effort step, last in the writing workflow. `sweep-we-aggregators.js` no
+longer writes `needs-human-review.json` (it would have replaced the scoring
+audit's queue) and `validate-restaurant-names.js` no longer writes a report.
+Pairs that are not committed (the three classifier summaries, whose reasoning can
+quote a review, among them) are in `EXEMPT` with reasons.
 
 ## Boundaries checked
 

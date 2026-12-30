@@ -247,7 +247,13 @@ const EXEMPT = {
     "read-only: DEFAULT_LOG is the stage-event input; this script writes time-to-publish-sla.json, already staged by data-health-check.yml",
   "scripts/update-cron-health-state.js|data/audit/cron-health-state.json":
     "staged: check-cron-health.yml lists this file in its for-f loop and git adds \"$f\"",
-  // BRO-10310 (the last baselined pairs that are not real CI writes):
+  // BRO-10310 (the last baselined pairs that are not committed, with reasons):
+  "scripts/classify-non-reviews.js|data/audit/non-review-classification.json":
+    "per-run summary, deliberately not committed: its reasoning text can quote a review and this repo is public; verdicts are stamped on the private review files",
+  "scripts/classify-wrong-production.js|data/audit/wrong-production-classified.json":
+    "per-run summary, deliberately not committed: its reasoning text can quote a review and this repo is public; verdicts are stamped on the private review files",
+  "scripts/classify-wrong-show.js|data/audit/wrong-show-classified.json":
+    "per-run summary, deliberately not committed: its reasoning text can quote a review and this repo is public; verdicts are stamped on the private review files",
   "scripts/classify-non-reviews.js|data/audit/non-review-reclassify-audit.json":
     "written only under --reclassify-flagged, a manual mode no workflow passes",
   "scripts/classify-wrong-production.js|data/audit/pre2005-wrong-production.json":

@@ -186,12 +186,22 @@ jobs:
             bash scripts/lib/push-with-retry.sh
           fi
 
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Outlet Listing Poller Failed'
+          severity: 'warning'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
+          resend_api_key: ${{ secrets.RESEND_API_KEY }}
+          owner_email: ${{ secrets.OWNER_EMAIL }}
+
       # BRO-10310: its own step and commit, so a report that cannot push never holds back
       # anything else (an unregistered audit file disqualifies the whole commit's API fallback).
       - name: Commit rejected-URL cache
         if: always() && github.event.inputs.dry_run != 'true'
-        continue-on-error: true  # lint-allow-swallow: a report that fails to push is rewritten and retried next run
-        timeout-minutes: 5
+        continue-on-error: true  # lint-allow-swallow: a report is diagnostics only, and a failed push must not fail a job whose real work is done
+        timeout-minutes: 3
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
@@ -202,13 +212,3 @@ jobs:
             git commit -m "audit: outlet poller rejected URLs [skip ci]"
             bash scripts/lib/push-with-retry.sh 5 main
           fi
-
-      - name: Notify on failure
-        if: failure()
-        uses: ./.github/actions/notify-failure
-        with:
-          title: 'Outlet Listing Poller Failed'
-          severity: 'warning'
-          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
-          resend_api_key: ${{ secrets.RESEND_API_KEY }}
-          owner_email: ${{ secrets.OWNER_EMAIL }}
