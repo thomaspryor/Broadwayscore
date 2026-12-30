@@ -52,7 +52,7 @@ const isTelling = (w) => w.length >= 4 && !isNegation(w);
 // Where a "not" stops reaching: a sentence end, a blank line, or a comma, colon, dash or bracket ("doesn't succeed, Baker's flair is ...").
 const CLAUSE_END_RE = /(?<=[.!?]["'\u2019\u201d)]*)\s+|\n\s*\n|\.{3}|\u2026|[,;:()\u2013\u2014]|\s--?\s/;
 // "not, alas, a triumph" and "not - or not yet - a triumph" are one clause all the same.
-const NEGATED_ASIDE_RE = /\b(not|never|hardly)\s*[,\u2013\u2014-]\s*((?:[\p{L}'\u2019]+\s+){0,3}[\p{L}'\u2019]+)\s*[,\u2013\u2014-]/giu;
+const NEGATED_ASIDE_RE = /\b(not|never|hardly|[a-z]+n['\u2019]t)\s*[,(\u2013\u2014-]\s*((?:[\p{L}'\u2019]+\s+){0,3}[\p{L}'\u2019]+)\s*[,)\u2013\u2014-]/giu;
 
 // "There is no doubt that it is a triumph" does not deny the triumph.
 const AFFIRMING_NO_RE = /\bno (doubt(?:ing)?|question|denying|wonder)\b/gi;

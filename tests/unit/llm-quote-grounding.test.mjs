@@ -80,6 +80,14 @@ test('an ellipsis may not hide a "not"', () => {
   assert.equal(isLlmQuoteGrounded('The new staging ... a triumph for the director.', { fullText }), false);
 });
 
+test('an aside after the negator does not free the word it denies', () => {
+  for (const fullText of [
+    "This isn't, alas, a triumph for the director and company tonight.",
+    "This wasn't \u2014 sadly \u2014 a triumph for the director and company tonight.",
+    'This is not (quite) a triumph for the director and company tonight.',
+  ]) assert.equal(isLlmQuoteGrounded('A triumph for the director and company tonight.', { fullText }), false, fullText);
+});
+
 test('telling words match whole words, not pieces of others or of their opposites', () => {
   assert.equal(isLlmQuoteGrounded('A cast with fine heart, ease, rage and real play.', { fullText: 'Sweethearts diseased in outrageous surreal displays, finely broadcast.' }), false);
   assert.equal(isLlmQuoteGrounded('An impressive, interesting, convincing evening.', { fullText: 'This was an unimpressive, uninteresting and unconvincing evening.' }), false);
