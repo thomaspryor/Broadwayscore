@@ -172,7 +172,9 @@ function fetchPage(url, retries = MAX_RETRIES) {
   });
 }
 
-function extractImageFromApi(data) {
+function extractImageFromApi(rawData) {
+  // Same card, blanked in API data so a real image beside it can win (BRO-10351).
+  const data = rawData && JSON.parse(JSON.stringify(rawData, (_k, v) => (isTodayTixPlaceholder(v) ? '' : v)));
   // Try different paths in the API response
   // Return an object with separate URLs for different image types when possible
   try {
@@ -249,7 +251,10 @@ function extractImageFromApi(data) {
   return null;
 }
 
-function extractImageFromHtml(html) {
+function extractImageFromHtml(rawHtml) {
+  // Blank out TodayTix's purple title card before any pattern can pick it (BRO-10351).
+  const html = rawHtml.replace(/(?:https?:)?\/\/images\.ctfassets\.net\/[^"'\s<>\\]+/gi,
+    (u) => (isTodayTixPlaceholder(u) ? '' : u));
   // Pattern 1: og:image meta tag
   const ogMatch = html.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i) ||
                   html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*property=["']og:image["']/i);
@@ -260,8 +265,7 @@ function extractImageFromHtml(html) {
   if (twitterMatch && twitterMatch[1].includes('ctfassets.net')) return twitterMatch[1];
 
   // Pattern 3: Any Contentful image URL in the page - PRIORITIZE POSTER IMAGES
-  const ctfMatches = html.match(/https:\/\/images\.ctfassets\.net\/[a-zA-Z0-9]+\/[a-zA-Z0-9]+\/[a-zA-Z0-9]+\/[^"'\s<>]+\.(jpg|jpeg|png|webp)/gi)
-    ?.filter(url => !isTodayTixPlaceholder(url));
+  const ctfMatches = html.match(/https:\/\/images\.ctfassets\.net\/[a-zA-Z0-9]+\/[a-zA-Z0-9]+\/[a-zA-Z0-9]+\/[^"'\s<>]+\.(jpg|jpeg|png|webp)/gi);
   if (ctfMatches && ctfMatches.length > 0) {
     // Prioritize poster/square images over landscape banners
     // Look for images with poster dimensions in filename (480x720, 600x900, etc)
@@ -370,7 +374,8 @@ async function fetchShowImage(showSlug, showInfo) {
     const imageUrl = extractImageFromApi(apiData);
     if (imageUrl) {
       console.log(`   ✓ Found via API v2: ${imageUrl.substring(0, 60)}...`);
-      return formatImageUrls(imageUrl);
+      const formatted = formatImageUrls(imageUrl);
+      if (formatted) return formatted;
     }
   } catch (err) {
     console.log(`   ⚠ API v2 failed: ${err.message}`);
@@ -388,7 +393,8 @@ async function fetchShowImage(showSlug, showInfo) {
     const imageUrl = extractImageFromApi(apiData);
     if (imageUrl) {
       console.log(`   ✓ Found via API v3: ${imageUrl.substring(0, 60)}...`);
-      return formatImageUrls(imageUrl);
+      const formatted = formatImageUrls(imageUrl);
+      if (formatted) return formatted;
     }
   } catch (err) {
     console.log(`   ⚠ API v3 failed: ${err.message}`);
@@ -403,7 +409,8 @@ async function fetchShowImage(showSlug, showInfo) {
     const imageUrl = extractImageFromHtml(html);
     if (imageUrl) {
       console.log(`   ✓ Found via HTML: ${imageUrl.substring(0, 60)}...`);
-      return formatImageUrls(imageUrl);
+      const formatted = formatImageUrls(imageUrl);
+      if (formatted) return formatted;
     }
   } catch (err) {
     console.log(`   ⚠ HTML failed: ${err.message}`);
@@ -418,7 +425,8 @@ async function fetchShowImage(showSlug, showInfo) {
     const imageUrl = extractImageFromApi(altData);
     if (imageUrl) {
       console.log(`   ✓ Found via Content API: ${imageUrl.substring(0, 60)}...`);
-      return formatImageUrls(imageUrl);
+      const formatted = formatImageUrls(imageUrl);
+      if (formatted) return formatted;
     }
   } catch (err) {
     console.log(`   ⚠ Content API failed: ${err.message}`);
@@ -433,7 +441,8 @@ async function fetchShowImage(showSlug, showInfo) {
     const imageUrl = extractImageFromApi(detailsData);
     if (imageUrl) {
       console.log(`   ✓ Found via Details API: ${imageUrl.substring(0, 60)}...`);
-      return formatImageUrls(imageUrl);
+      const formatted = formatImageUrls(imageUrl);
+      if (formatted) return formatted;
     }
   } catch (err) {
     console.log(`   ⚠ Details API failed: ${err.message}`);
@@ -448,7 +457,8 @@ async function fetchShowImage(showSlug, showInfo) {
     const imageUrl = extractImageFromApi(mediaData);
     if (imageUrl) {
       console.log(`   ✓ Found via Media API: ${imageUrl.substring(0, 60)}...`);
-      return formatImageUrls(imageUrl);
+      const formatted = formatImageUrls(imageUrl);
+      if (formatted) return formatted;
     }
   } catch (err) {
     console.log(`   ⚠ Media API failed: ${err.message}`);
@@ -464,7 +474,8 @@ async function fetchShowImage(showSlug, showInfo) {
     const imageUrl = extractImageFromHtml(html);
     if (imageUrl) {
       console.log(`   ✓ Found via Broadway.com: ${imageUrl.substring(0, 60)}...`);
-      return formatImageUrls(imageUrl);
+      const formatted = formatImageUrls(imageUrl);
+      if (formatted) return formatted;
     }
   } catch (err) {
     console.log(`   ⚠ Broadway.com failed: ${err.message}`);
@@ -482,7 +493,8 @@ async function fetchShowImage(showSlug, showInfo) {
     if (imgMatch) {
       const imageUrl = imgMatch[1] || imgMatch[0];
       console.log(`   ✓ Found via Playbill: ${imageUrl.substring(0, 60)}...`);
-      return formatImageUrls(imageUrl);
+      const formatted = formatImageUrls(imageUrl);
+      if (formatted) return formatted;
     }
   } catch (err) {
     console.log(`   ⚠ Playbill failed: ${err.message}`);
@@ -498,7 +510,8 @@ async function fetchShowImage(showSlug, showInfo) {
     const imageUrl = extractImageFromHtml(html);
     if (imageUrl) {
       console.log(`   ✓ Found via TheaterMania: ${imageUrl.substring(0, 60)}...`);
-      return formatImageUrls(imageUrl);
+      const formatted = formatImageUrls(imageUrl);
+      if (formatted) return formatted;
     }
   } catch (err) {
     console.log(`   ⚠ TheaterMania failed: ${err.message}`);
@@ -513,7 +526,8 @@ async function fetchShowImage(showSlug, showInfo) {
     const imageUrl = extractImageFromHtml(html);
     if (imageUrl) {
       console.log(`   ✓ Found via TodayTix ID: ${imageUrl.substring(0, 60)}...`);
-      return formatImageUrls(imageUrl);
+      const formatted = formatImageUrls(imageUrl);
+      if (formatted) return formatted;
     }
   } catch (err) {
     console.log(`   ⚠ TodayTix ID failed: ${err.message}`);
@@ -526,7 +540,8 @@ async function fetchShowImage(showSlug, showInfo) {
     const imageUrl = extractImageFromApi(graphqlData);
     if (imageUrl) {
       console.log(`   ✓ Found via GraphQL: ${imageUrl.substring(0, 60)}...`);
-      return formatImageUrls(imageUrl);
+      const formatted = formatImageUrls(imageUrl);
+      if (formatted) return formatted;
     }
   } catch (err) {
     console.log(`   ⚠ GraphQL failed: ${err.message}`);
@@ -541,7 +556,8 @@ async function fetchShowImage(showSlug, showInfo) {
       return fallback;
     }
     // Otherwise treat as a single URL
-    return formatImageUrls(fallback);
+    const formatted = formatImageUrls(fallback);
+    if (formatted) return formatted;
   }
 
   console.log(`   ✗ No image found from any source`);
@@ -712,4 +728,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { extractImageFromHtml, formatImageUrls };
+module.exports = { extractImageFromApi, extractImageFromHtml, formatImageUrls };

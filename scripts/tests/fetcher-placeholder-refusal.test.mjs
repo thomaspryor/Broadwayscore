@@ -42,6 +42,21 @@ test('fetch-images skips the card in page HTML and API data', () => {
   assert.equal(formatImageUrls({ poster: CARD, hero: HERO_CARD }), null);
 });
 
+test('fetch-images: the card never hides real art from meta tags or API data', () => {
+  const { extractImageFromHtml, extractImageFromApi } = require('../fetch-images');
+  const metas = `<meta property="og:image" content="${CARD}"><meta name="twitter:image" content="${HERO_CARD}">`;
+  assert.equal(extractImageFromHtml(`${metas}<img src="${REAL}">`), REAL);
+  assert.equal(extractImageFromHtml(metas), null);
+  const file = (url) => ({ file: { url } });
+  const api = { data: { images: [{ type: 'POSTER', ...file(CARD) }] } };
+  assert.ok(!JSON.stringify(extractImageFromApi(api) || '').includes('46741'));
+});
+
+test('fetch-square-images filters both the direct hit and page candidates', () => {
+  const src = fs.readFileSync(path.join(SCRIPTS, 'fetch-square-images.js'), 'utf8');
+  assert.equal(src.match(/isTodayTixPlaceholder\(/g)?.length, 2);
+});
+
 // Class guard: a script that reads TodayTix art and writes show images must
 // filter placeholders, itself or through a helper that does.
 test('every script that takes TodayTix art filters the card', () => {
@@ -58,7 +73,8 @@ test('every script that takes TodayTix art filters the card', () => {
   const missing = fs.readdirSync(SCRIPTS)
     .filter((f) => f.endsWith('.js') && !exempt.has(f))
     .filter((f) => {
-      const src = fs.readFileSync(path.join(SCRIPTS, f), 'utf8');
+      // Imports don't count: the filter has to be used.
+      const src = fs.readFileSync(path.join(SCRIPTS, f), 'utf8').replace(/^const .*require\(.*$/gm, '');
       return readsTodayTix.test(src) && writesImages.test(src) && !filters.test(src);
     });
   assert.deepEqual(missing, []);

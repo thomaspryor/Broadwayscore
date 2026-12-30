@@ -282,7 +282,8 @@ async function processShow(show) {
         // Try to get full-size image from the source page
         // Scrapingdog results already carry the full-size image URL: try it
         // before paying for a fetch of the source page (BRO-3377).
-        const direct = result._directUrl && result.imageUrl ? [result.imageUrl] : [];
+        // A placeholder direct hit must not stop the source-page fetch below (BRO-10351).
+        const direct = result._directUrl && result.imageUrl && !isTodayTixPlaceholder(result.imageUrl) ? [result.imageUrl] : [];
         let imageUrls = direct;
         if (direct.length) {
           const first = await tryDownloadImage(direct[0], 400);
