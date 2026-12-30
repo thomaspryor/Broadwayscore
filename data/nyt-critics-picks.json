@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "lastUpdated": "2026-12-29T13:31:01.302Z",
+    "lastUpdated": "2026-12-30T12:28:13.010Z",
     "source": "https://www.nytimes.com/spotlight/theater-critics-picks",
     "count": 133,
-    "lastScrapeCount": 10,
+    "lastScrapeCount": 20,
     "backfill": "Union of all 66 committed versions (2026-04-16..2026-09-25) after the 403 outage emptied the list",
     "pageChecks": {
       "https://www.nytimes.com/2026/12/16/theater/wild-rose-review-madeline-brewer.html": {
@@ -99,8 +99,8 @@
       },
       "https://www.nytimes.com/the-adding-machine-review-daphne-rubin-vega": {
         "checks": 0,
-        "fails": 1,
-        "lastFailedAt": "2026-12-28T13:51:31.708Z"
+        "fails": 2,
+        "lastFailedAt": "2026-12-30T12:28:13.010Z"
       },
       "https://www.nytimes.com/theater/5-shows-new-york-saint-joan-iceman-cometh": {
         "checks": 0,
@@ -124,8 +124,8 @@
       },
       "https://www.nytimes.com/2016/11/22/theater/hamilton-and-history": {
         "checks": 0,
-        "fails": 1,
-        "lastFailedAt": "2026-12-29T13:31:01.302Z"
+        "fails": 2,
+        "lastFailedAt": "2026-12-30T12:28:13.010Z"
       },
       "https://www.nytimes.com/2018/05/30/theater/jagged-little-pill-review-alanis-morissette.html": {
         "checks": 0,
@@ -134,13 +134,27 @@
       },
       "https://www.nytimes.com/2019/05/22/theater/review-we-live-in-cairo.html": {
         "checks": 0,
-        "fails": 1,
-        "lastFailedAt": "2026-12-29T13:31:01.302Z"
+        "fails": 2,
+        "lastFailedAt": "2026-12-30T12:28:13.010Z"
       },
       "https://www.nytimes.com/international/section/theater": {
         "checks": 0,
         "fails": 1,
         "lastFailedAt": "2026-12-29T13:31:01.302Z"
+      },
+      "https://www.nytimes.com/2024/01/11/movies/mean-girls-review.html": {
+        "checks": 1,
+        "lastCheckedAt": "2026-12-30T12:28:13.010Z"
+      },
+      "https://www.nytimes.com/the-wild-party-review-warren-rogers-pinkins-donica": {
+        "checks": 0,
+        "fails": 1,
+        "lastFailedAt": "2026-12-30T12:28:13.010Z"
+      },
+      "https://www.nytimes.com/theater/guys-and-dolls-bridge-theatre-london": {
+        "checks": 0,
+        "fails": 1,
+        "lastFailedAt": "2026-12-30T12:28:13.010Z"
       }
     }
   },
