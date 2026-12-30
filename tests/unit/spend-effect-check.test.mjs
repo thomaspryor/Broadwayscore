@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
-const { createLedgerUnion } = require('../../scripts/spend-effect-check.js');
+const { createLedgerUnion, compare, parseLedger } = require('../../scripts/spend-effect-check.js');
 
 const SCRIPT = fileURLToPath(new URL('../../scripts/spend-effect-check.js', import.meta.url));
 const LEDGER = 'data/audit/scraper-spend-ledger.jsonl';
@@ -33,14 +33,14 @@ const ledgerAt = (at, keepH = 60) => {
   return `${lines.join('\n')}\n`;
 };
 
-function repoWith(t, commitTimes) {
+function repoWith(t, commitTimes, textAt = ledgerAt) {
   const dir = makeTmpDir(t, 'spend-effect-');
   const git = (args, env = {}) => execFileSync('git', args, { cwd: dir, env: { ...ENV, ...env }, stdio: 'pipe' });
   git(['init', '-q', '-b', 'main']);
   for (const [k, v] of [['user.name', 't'], ['user.email', 't@example.com'], ['gc.auto', '0']]) git(['config', k, v]);
   fs.mkdirSync(path.join(dir, path.dirname(LEDGER)), { recursive: true });
   for (const at of commitTimes) {
-    fs.writeFileSync(path.join(dir, LEDGER), ledgerAt(at));
+    fs.writeFileSync(path.join(dir, LEDGER), textAt(at));
     git(['add', LEDGER]);
     const date = new Date(at).toISOString();
     git(['commit', '-q', '-m', 'ledger'], { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date });
@@ -119,4 +119,53 @@ test('union keeps identical rows of one file and drops the overlap between files
   assert.equal(u.add(row(NOW + H)), 'no-progress');
   assert.equal(u.add(row(NOW - 2 * H)), 'hole');
   assert.equal(u.rows.length, 4);
+});
+
+test('rows outside the window are dropped but still count towards coverage', () => {
+  const u = createLedgerUnion({ from: NOW - 10 * H, to: NOW - 5 * H });
+  u.add(ledgerAt(NOW));
+  assert.equal(u.rows.length, 5 * 3);
+  assert.equal(u.coverage().from, NOW - 60 * H);
+  assert.equal(u.coverage().latest, NOW - H / 2);
+});
+
+test('one old straggler row does not hide the gap behind it', (t) => {
+  const straggler = `${row(LAND - 100 * H)}\n`;
+  // Alone it is pending, both in the pure comparison and through the script.
+  const live = straggler + ledgerAt(NOW);
+  assert.equal(compare(parseLedger(live), { since: LAND, until: NOW, windowHours: 72 }).verdict, 'pending');
+  const bare = run(path.join(repoWith(t, [NOW], () => live), LEDGER));
+  assert.equal(bare.result.verdict, 'pending');
+  assert.equal(bare.status, 3);
+  // In an older snapshot it does not extend coverage either.
+  const older = run(path.join(repoWith(t, [NOW - 48 * H, NOW], (at) => straggler + ledgerAt(at)), LEDGER));
+  assert.equal(older.result.verdict, 'pending', older.stderr);
+  assert.equal(older.status, 3);
+  // With real history behind it, the gap is filled and measured.
+  const filled = run(path.join(repoWith(t, everyDay, (at) => (at === NOW ? live : ledgerAt(at))), LEDGER));
+  assert.equal(filled.status, 0, filled.stderr);
+  assert.equal(filled.result.totals.beforeCalls, 72 * 3);
+});
+
+test('a gap inside the after window is pending too', () => {
+  const lines = [...ledgerAt(NOW, 40).split('\n'), ...ledgerAt(NOW - 50 * H, 120).split('\n')];
+  const r = compare(parseLedger(lines.join('\n')), { since: LAND, until: NOW, windowHours: 72 });
+  assert.equal(r.verdict, 'pending');
+});
+
+test('a blob:none clone downloads the snapshots it needs; when it cannot, it says why and how to deepen', (t) => {
+  const origin = repoWith(t, everyDay);
+  execFileSync('git', ['config', 'uploadpack.allowFilter', 'true'], { cwd: origin, env: ENV });
+  const clone = path.join(makeTmpDir(t, 'spend-effect-partial-'), 'clone');
+  execFileSync('git', ['clone', '-q', '--filter=blob:none', '--depth=8', pathToFileURL(origin).href, clone], { env: ENV, stdio: 'pipe' });
+  const away = `${origin}-away`;
+  fs.renameSync(origin, away);
+  let offline;
+  try { offline = run(path.join(clone, LEDGER)); } finally { fs.renameSync(away, origin); }
+  assert.equal(offline.status, 3);
+  assert.match(offline.stderr, /git history is not readable here: \S/);
+  assert.match(offline.stderr, /git fetch --shallow-since=2026-12-14 origin main/);
+  const online = run(path.join(clone, LEDGER));
+  assert.equal(online.status, 0, online.stderr);
+  assert.equal(online.result.totals.beforeCalls, 72 * 3);
 });

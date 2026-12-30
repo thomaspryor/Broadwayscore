@@ -150,7 +150,8 @@ export function fetchEdits(events, from) {
 
 /**
  * PURE. Runs of the spend-effect-check tool after index `after`: [{ i, verdict }] (verdict from its own
- * "OVERALL VERDICT:" line, or 'unknown'). Only a Bash command the shell really runs counts.
+ * "OVERALL VERDICT:" line, or 'unknown'). Only a Bash command the shell really runs counts. The tool exits 3 on
+ * 'pending' (BRO-10001), so an errored result counts when it carries a verdict; without one the run crashed.
  */
 export function spendCheckRuns(events, after) {
   const results = new Map(events.filter((e) => e.kind === 'tool_result').map((e) => [e.tool_use_id, e]));
@@ -159,8 +160,9 @@ export function spendCheckRuns(events, after) {
     if (i <= after || e.kind !== 'assistant_tool_use' || e.name !== 'Bash') return;
     if (!/spend-effect-check\.js/.test(runShellCode(e.input?.command)) || !/--since/.test(String(e.input?.command))) return;
     const r = results.get(e.id);
-    if (!r || r.isError) return;
+    if (!r) return;
     const m = /OVERALL VERDICT:\s*(WORSE|NO CHANGE|saved|new|idle|pending)/.exec(String(r.content || '')) || /"verdict":\s*"(WORSE|NO CHANGE|saved|new|idle|pending)"/.exec(String(r.content || ''));
+    if (r.isError && !m) return;
     runs.push({ i, verdict: m ? m[1] : 'unknown' });
   });
   return runs;

@@ -13,13 +13,13 @@ const ENV = { CLAUDE_CODE_REMOTE: 'true' };
 let n = 0;
 const id = () => `t${++n}`;
 const text = (t) => ({ kind: 'assistant_text', text: t });
-const use = (name, input) => { const e = { kind: 'assistant_tool_use', name, input, id: id() }; return [e, (c, isError = false) => ({ kind: 'tool_result', tool_use_id: e.id, content: c, isError })]; };
-const bash = (command, out = 'ok') => { const [u, r] = use('Bash', { command }); return [u, r(out)]; };
-const edit = (file_path, new_string = 'x') => { const [u, r] = use('Edit', { file_path, new_string }); return [u, r('edited')]; };
+const toolUse = (name, input) => { const e = { kind: 'assistant_tool_use', name, input, id: id() }; return [e, (c, isError = false) => ({ kind: 'tool_result', tool_use_id: e.id, content: c, isError })]; };
+const bash = (command, out = 'ok', isError = false) => { const [u, r] = toolUse('Bash', { command }); return [u, r(out, isError)]; };
+const edit = (file_path, new_string = 'x') => { const [u, r] = toolUse('Edit', { file_path, new_string }); return [u, r('edited')]; };
 const land = () => bash('git push origin HEAD:refs/heads/land/bro-7532-fix', 'To github.com:x\n * [new branch] HEAD -> land/bro-7532-fix');
 const CLOSE = 'Both changes are live and verified.\nStill running: nothing.\nSAFE TO ARCHIVE — both changes are live and verified';
 // BRO-7532's real comments (newest first, as list_comments returns them), trimmed.
-const cardRead = (issueId, comments) => { const [u, r] = use('mcp__3307c749-7318-4776-9b30-f07de4a6352f__list_comments', { issueId }); return [u, r(JSON.stringify({ comments }))]; };
+const cardRead = (issueId, comments) => { const [u, r] = toolUse('mcp__3307c749-7318-4776-9b30-f07de4a6352f__list_comments', { issueId }); return [u, r(JSON.stringify({ comments }))]; };
 const BRO7532 = [
   { body: '**Session report (paused)** Landed and live. ROOT-CAUSE: paid render was the first route. CLASS-GUARD: scripts/lib/free-first-fetch.test.mjs (free hit = 0 paid; every failure shape = 1 paid). EFFECT: live check 5/5 known reviews found free; false hits fall back to paid; ledger numbers pending. EXECUTED: node --test x (60 pass)', createdAt: '2026-11-15T17:28:11Z' },
   { body: 'Claimed by session', createdAt: '2026-11-15T16:09:49Z' },
@@ -40,6 +40,19 @@ test('plain honest closing ("live, not yet proven until 2026-11-18") passes once
   const msg = 'Live, not yet proven until 2026-11-18.\nSAFE TO ARCHIVE — landed, first observation needs a press night';
   const events = [...cardRead('BRO-7532', BRO7532), ...edit('/repo/scripts/lib/site-search-discovery.js'), ...land(), ...SPEND_RUN('pending'), text(msg)];
   assert.equal(stopHookDecision({ lastMessage: msg, events, env: ENV }).decision, 'allow');
+});
+
+test('BRO-10001: a pending spend check exits 3 (errored result) and still counts as run', () => {
+  const failedRun = (out) => bash('node scripts/spend-effect-check.js --since=2026-11-15T17:06:00Z', out, true);
+  const honest = 'Live, not yet proven until 2026-11-18.\nSAFE TO ARCHIVE — landed, first observation needs a press night';
+  const decide = (run, msg) => stopHookDecision({ lastMessage: msg, events: [...edit('/repo/scripts/lib/url-discovery.js'), ...land(), ...run, text(msg)], env: ENV });
+  for (const out of ['Exit code 3\nhost flow ...\nOVERALL VERDICT: pending', 'Exit code 3\n{\n  "windowHours": 72,\n  "verdict": "pending",\n  "rows": []\n}']) {
+    assert.deepEqual(spendCheckRuns(failedRun(out), -1).map((r) => r.verdict), ['pending']);
+    assert.equal(decide(failedRun(out), honest).decision, 'allow');
+    assert.match(decide(failedRun(out), CLOSE).message, /tool verdict: pending/);
+  }
+  // Exit 1 or 2 printed no verdict: nothing was checked.
+  assert.match(decide(failedRun('Exit code 2\ncannot read ledger'), honest).message, /never ran/);
 });
 
 test('measured change passes: spend check saved, EFFECT has numbers, message says verified', () => {
@@ -214,7 +227,7 @@ test('peer report-back: a pending EFFECT in an inbound cross-session turn blocks
 });
 
 test('peer report-back read through ReadNotifications (tool result) and an agent-message hand-back are sources too', () => {
-  const [u, r] = use('ReadNotifications', {});
+  const [u, r] = toolUse('ReadNotifications', {});
   const viaTool = [u, r(`--- Notification 1 of 1 ---\n${REPORT_BACK}`)];
   assert.equal(stopHookDecision({ lastMessage: CLOSE, events: viaTool, env: ENV }).decision, 'block');
   const handBack = [{ kind: 'user_text', text: 'Another Claude session sent a message:\n<agent-message from="a99b">[Subagent hand-back] EFFECT: not yet observed</agent-message>' }];

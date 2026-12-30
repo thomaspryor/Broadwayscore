@@ -13,7 +13,9 @@
 // select them with --hosts=serp. Before = the same-length window ending at --since.
 // Flows (flowOf): press-night-broadway-we, press-night-off-market, other.
 // The live ledger is trimmed to its newest ~2-3 days (scripts/lib/spend-ledger-trim.js), so when it starts after
-// the before window, older committed snapshots of the same file are read from LOCAL git history (never the network).
+// the before window, older committed snapshots of the same file are read from git history. Only commits already in
+// the clone are used (it never deepens a shallow clone itself), but in a blob:none clone git downloads the file
+// contents of those commits from origin.
 //
 // Exit: 0 measured (any verdict but pending, 'idle' included), 1 bad args, 2 ledger missing/unreadable,
 // 3 verdict 'pending': nothing was measured, so a recheck card's VERIFY must not pass on it (BRO-10001).
@@ -21,6 +23,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 
 const DEFAULT_PAID_EXCLUDE = []; // every vendor counts: scrapingdog is 94% of SERP rows, so excluding it hides SERP regressions
 const OFF_MARKET_RE = /-off-(?:broadway|west-end)-/;
@@ -72,70 +75,116 @@ const SNAPSHOT_MAX_BUFFER = 256 * 1024 * 1024;
 // is what proves there is no gap between the two files. The second try covers a stretch with few commits.
 const OVERLAPS_MS = [6 * HOUR, 24 * HOUR];
 
+// Paid calls run around the clock (longest quiet stretch in the 2026-12-26..30 ledger: 66 minutes), so a longer
+// silence than this means rows are missing, e.g. one old straggler row left in front of a trimmed ledger.
+const MAX_GAP_MS = 3 * HOUR;
+
+/** PURE. Sorted times (ms) -> [[from, to]] stretches with no silence longer than MAX_GAP_MS. */
+function stretches(sorted) {
+  const out = [];
+  for (const t of sorted) {
+    const cur = out[out.length - 1];
+    if (cur && t - cur[1] <= MAX_GAP_MS) cur[1] = t;
+    else out.push([t, t]);
+  }
+  return out;
+}
+
 /**
- * PURE. Accumulates ledger files into one set of rows. A line present in several files counts as often as in
- * the file that has it most: overlapping snapshots do not double it, and identical rows inside one file stay.
+ * PURE. Start of the unbroken stretch that runs back from `end`: from the first time at or after `end`, or from
+ * the last time when nothing is that late (compare() then judges whether it is late enough). Infinity if empty.
  */
-function createLedgerUnion() {
-  const counts = new Map();
+function coveredFrom(sorted, end) {
+  if (!sorted.length) return Infinity;
+  const anchor = sorted.find((t) => t >= end) ?? sorted[sorted.length - 1];
+  return stretches(sorted).find(([from, to]) => from <= anchor && anchor <= to)[0];
+}
+
+const byNumber = (a, b) => a - b;
+const lineKey = (line) => createHash('sha1').update(line).digest('base64');
+
+/**
+ * PURE. Accumulates ledger files into the rows of [from, to) (default: all). Files are 26-77MB, so rows outside
+ * the window count towards coverage and are then dropped. A line present in several files counts as often as in
+ * the file that has it most: overlapping snapshots do not double it, and identical rows inside one file stay.
+ * coverage() -> { from, latest }: rows are unbroken from `from` to the window end; `latest` is the newest row.
+ */
+function createLedgerUnion({ from = -Infinity, to = Infinity } = {}) {
+  const counts = new Map(); // hash, not the line: a slice of the text would keep the whole file in memory
   const rows = [];
-  let earliest = Infinity;
+  const known = [];
+  let start = Infinity;
+  let latest = -Infinity;
   return {
     rows,
-    earliest: () => earliest,
-    /** -> 'added' | 'hole' (the file ends before our earliest row) | 'no-progress' (it starts no earlier). */
+    coverage: () => ({ from: start, latest }),
+    /** -> 'added' | 'hole' (the file ends before the covered stretch) | 'no-progress' (it extends nothing). */
     add(text) {
-      const parsed = [];
-      let first = Infinity;
-      let last = -Infinity;
-      for (const line of String(text || '').split('\n')) {
+      const src = String(text || '');
+      const times = [];
+      const inWindow = [];
+      for (let i = 0; i < src.length;) {
+        const nl = src.indexOf('\n', i);
+        const line = src.slice(i, nl < 0 ? src.length : nl);
+        i = nl < 0 ? src.length : nl + 1;
         const row = parseLine(line);
         if (!row) continue;
-        parsed.push([line, row]);
-        first = Math.min(first, row.t);
-        last = Math.max(last, row.t);
+        times.push(row.t);
+        if (row.t >= from && row.t < to) inWindow.push([lineKey(line), row]);
       }
-      if (rows.length && last < earliest) return 'hole';
-      if (first >= earliest) return 'no-progress';
+      if (!times.length) return 'no-progress';
+      times.sort(byNumber);
+      const mine = stretches(times);
+      let reach = start;
+      if (reach === Infinity) reach = coveredFrom(times, to);
+      else {
+        // Files join only where they overlap; a joined file can in turn reach an older stretch of an earlier one.
+        const all = [...known, ...mine];
+        for (let hit; (hit = all.find(([a, b]) => a < reach && b >= reach));) reach = hit[0];
+        if (reach === start) return times[times.length - 1] < start ? 'hole' : 'no-progress';
+      }
+      start = reach;
+      latest = Math.max(latest, times[times.length - 1]);
+      known.push(...mine);
       const seen = new Map();
-      for (const [line, row] of parsed) {
-        const n = (seen.get(line) || 0) + 1;
-        seen.set(line, n);
-        if (n > (counts.get(line) || 0)) {
-          counts.set(line, n);
+      for (const [key, row] of inWindow) {
+        const n = (seen.get(key) || 0) + 1;
+        seen.set(key, n);
+        if (n > (counts.get(key) || 0)) {
+          counts.set(key, n);
           rows.push(row);
         }
       }
-      earliest = first;
       return 'added';
     },
   };
 }
 
-/** Local-only git in `cwd`: no lazy blob fetch, no transport, no inherited GIT_DIR (hooks set it). */
-function localGit(cwd, args) {
-  const env = { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: 'none', GIT_TERMINAL_PROMPT: '0' };
+/** Git in `cwd`, ignoring an inherited GIT_DIR (hooks set it). In a blob:none clone `git show` fetches the blob. */
+function runGit(cwd, args) {
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: '0' };
   for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY', 'GIT_PREFIX']) delete env[k];
-  return execFileSync('git', args, { cwd, env, encoding: 'utf8', maxBuffer: SNAPSHOT_MAX_BUFFER, stdio: ['ignore', 'pipe', 'ignore'] });
+  return execFileSync('git', args, { cwd, env, encoding: 'utf8', maxBuffer: SNAPSHOT_MAX_BUFFER, timeout: 5 * 60000, stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 /**
- * Walk back through committed snapshots of `ledger`, adding them to `union` until it reaches `target` (ms).
- * -> { snapshots, stop, shallow }; stop: 'covered' | 'no-snapshot' | 'hole' | 'no-progress' | 'limit' | 'git-error'
+ * Walk back through committed snapshots of `ledger`, adding them to `union` until it covers `target` (ms).
+ * -> { snapshots, stop, shallow, error }; stop: 'covered' | 'no-snapshot' | 'hole' | 'no-progress' | 'limit' | 'git-error'
  */
-function extendFromHistory(union, ledger, target, { git = localGit, maxSnapshots = MAX_SNAPSHOTS } = {}) {
+function extendFromHistory(union, ledger, target, { git = runGit, maxSnapshots = MAX_SNAPSHOTS } = {}) {
   const cwd = path.dirname(path.resolve(ledger));
   const file = `./${path.basename(ledger)}`;
   let snapshots = 0;
   let shallow = false;
-  const done = (stop) => ({ snapshots, stop, shallow });
+  const covered = () => union.coverage().from;
+  const done = (stop, error = '') => ({ snapshots, stop, shallow, error });
   // One step back: 'added', or why no candidate snapshot extends the rows.
   const step = () => {
     let why = 'no-snapshot';
     let tried = null;
-    if (!Number.isFinite(union.earliest())) return why; // no dated row to overlap with
+    if (!Number.isFinite(covered())) return why; // no dated row to overlap with
     for (const overlap of OVERLAPS_MS) {
-      const before = new Date(union.earliest() + overlap).toISOString().replace(/\.\d+Z$/, 'Z');
+      const before = new Date(covered() + overlap).toISOString().replace(/\.\d+Z$/, 'Z');
       const sha = git(cwd, ['log', '-1', '--format=%H', `--before=${before}`, '--', file]).trim();
       if (!sha || sha === tried) continue;
       tried = sha;
@@ -147,30 +196,32 @@ function extendFromHistory(union, ledger, target, { git = localGit, maxSnapshots
   };
   try {
     shallow = git(cwd, ['rev-parse', '--is-shallow-repository']).trim() === 'true';
-    while (union.earliest() > target) {
+    while (covered() > target) {
       if (snapshots >= maxSnapshots) return done('limit');
       const outcome = step();
       if (outcome !== 'added') return done(outcome);
       snapshots += 1;
     }
     return done('covered');
-  } catch { return done('git-error'); } // not a repo, no git, or the blob is not local
+  } catch (e) { // not a repo, no git, or the blob could not be downloaded
+    return done('git-error', String(e.stderr || e.message).trim().split('\n')[0]);
+  }
 }
 
 /** PURE. What the history walk did, for stderr. */
-function historyNote({ snapshots, stop, shallow }, earliest, target) {
-  const from = Number.isFinite(earliest) ? new Date(earliest).toISOString() : 'no dated row';
-  const read = `Read ${snapshots} older ledger snapshot(s) from local git history; rows now start at ${from}`;
+function historyNote({ snapshots, stop, shallow, error }, coveredSince, target) {
+  const from = Number.isFinite(coveredSince) ? new Date(coveredSince).toISOString() : 'no dated row';
+  const read = `Read ${snapshots} older ledger snapshot(s) from git history; rows are unbroken from ${from}`;
   if (stop === 'covered') return `${read}.`;
   const why = {
     'no-snapshot': 'no older snapshot in local history',
     'no-progress': 'the next snapshot reaches no further back',
     hole: 'the next snapshot ends before that, and a gap cannot count as covered',
     limit: 'snapshot limit reached, use a shorter --window-hours',
-    'git-error': 'git history is not readable here',
+    'git-error': `git history is not readable here: ${error}`,
   }[stop];
   const lines = [`${read}, short of ${new Date(target).toISOString()} (${why}).`];
-  if (shallow && (stop === 'no-snapshot' || stop === 'no-progress')) {
+  if (shallow && ['no-snapshot', 'no-progress', 'git-error'].includes(stop)) {
     lines.push(`This clone is shallow. Deepen it, then re-run: git fetch --shallow-since=${new Date(target).toISOString().slice(0, 10)} origin main`);
   }
   return lines.join('\n');
@@ -208,21 +259,22 @@ function bucketWindow(rows, from, to, { hosts = null, vendors = { exclude: DEFAU
  * Verdict per row is on estimated dollars (calls and credits are shown too): 'saved' (after < 70% of before),
  * 'NO CHANGE' (70-130%), 'WORSE' (>130%), 'new' (before 0, after > 0), 'idle' (no rows either side).
  * Overall `verdict`: 'pending' when the evidence cannot decide (under 15 minutes elapsed, or the ledger does
- * not reach back a full window before `since`), else WORSE > new > NO CHANGE > saved > idle across rows.
+ * not reach back a full window before `since` without a silence longer than MAX_GAP_MS), else WORSE > new > NO CHANGE > saved > idle across rows.
+ * `coverage` (createLedgerUnion) stands in for the rows a caller has dropped; by default it is computed from `rows`.
  * -> { windowHours, baselineComplete, verdict, rows, totals }
  */
-function compare(rows, { since, until = Date.now(), windowHours = 24, hosts = null, vendors } = {}) {
+function compare(rows, { since, until = Date.now(), windowHours = 24, hosts = null, vendors, coverage = null } = {}) {
   const spanH = Math.max(0, (until - since) / 3600000);
   const hours = Math.min(windowHours, spanH);
   const ms = hours * 3600000;
   const opts = { hosts, ...(vendors ? { vendors } : {}) };
   const before = bucketWindow(rows, since - ms, since, opts);
   const after = bucketWindow(rows, since, since + ms, opts);
-  const earliest = rows.reduce((m, r) => Math.min(m, r.t), Infinity);
-  const baselineComplete = hours > 0 && earliest <= since - ms;
+  const times = coverage ? [] : rows.map((r) => r.t).sort(byNumber);
+  const { from: coveredSince, latest } = coverage || { from: coveredFrom(times, since + ms), latest: times.length ? times[times.length - 1] : -Infinity };
+  const baselineComplete = hours > 0 && coveredSince <= since - ms;
   // The ledger is committed by CI: a checkout that has not pulled since the change has before-rows and no
   // after-rows, which would read as "saved". Require rows up to (almost) the end of the after window.
-  const latest = rows.reduce((m, r) => Math.max(m, r.t), -Infinity);
   const afterComplete = hours > 0 && latest >= Math.min(until, since + ms) - Math.min(2 * 3600000, ms / 2);
   const keys = [...new Set([...before.keys(), ...after.keys()])].sort();
   const per = (n) => (hours > 0 ? n / hours : 0);
@@ -250,7 +302,7 @@ function format(result) {
   const lines = [`Paid calls per hour, ${result.windowHours.toFixed(2)}h before vs ${result.windowHours.toFixed(2)}h after the change (est. $ uses plan prices, direction only)`];
   if (result.windowHours <= 0) lines.push('No time has passed since --since: nothing to measure yet. Re-run later; do not call this verified.');
   else if (!result.afterComplete) lines.push('WARNING: the ledger has no rows near the end of the after window (git pull first: CI commits it). Verdicts below are not a measurement.');
-  else if (!result.baselineComplete) lines.push('WARNING: the ledger does not reach back a full window before --since (deepen git history so older snapshots can be read, or shorten --window-hours). Verdicts below are not a baseline comparison.');
+  else if (!result.baselineComplete) lines.push('WARNING: the ledger does not reach back a full window before --since without a gap (deepen git history so older snapshots can be read, or shorten --window-hours). Verdicts below are not a baseline comparison.');
   const pad = (s, n) => String(s).padEnd(n);
   lines.push(`${pad('host', 26)}${pad('flow', 25)}${pad('before/h', 9)}${pad('after/h', 9)}${pad('calls b->a', 12)}${pad('est$ b->a', 16)}verdict`);
   for (const r of result.rows) {
@@ -282,16 +334,16 @@ function main(argv) {
   let text;
   try { text = fs.readFileSync(ledger, 'utf8'); } catch (e) { process.stderr.write(`cannot read ledger ${ledger}: ${e.message}\n`); return 2; }
   const windowHours = Number(arg(argv, 'window-hours')) || 24;
-  const union = createLedgerUnion();
-  union.add(text);
-  const spanMs = Math.min(windowHours * HOUR, until - since);
+  const spanMs = Math.max(0, Math.min(windowHours * HOUR, until - since));
   const target = since - spanMs;
-  if (spanMs > 0 && union.earliest() > target) {
+  const union = createLedgerUnion({ from: target, to: since + spanMs });
+  union.add(text);
+  if (spanMs > 0 && union.coverage().from > target) {
     const history = extendFromHistory(union, ledger, target);
-    process.stderr.write(`${historyNote(history, union.earliest(), target)}\n`);
+    process.stderr.write(`${historyNote(history, union.coverage().from, target)}\n`);
   }
   const result = compare(union.rows, {
-    since, until, windowHours,
+    since, until, windowHours, coverage: union.coverage(),
     hosts: hostsRaw ? hostsRaw.split(',').map((h) => h.trim().toLowerCase()).filter(Boolean) : null,
     vendors: vendorRaw ? { include: vendorRaw.split(',').map((v) => v.trim()).filter(Boolean) } : undefined,
   });
