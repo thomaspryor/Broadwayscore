@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { isLondonMarket } = require('./venue-classification');
+const { getRegionalCountry } = require('./market-label');
 const { UK_SERP_REGIONS } = require('./outlet-region-map');
 const { isInOpeningWindow } = require('./opening-window-backoff');
 
@@ -53,6 +54,9 @@ function reviewSearchKeyword(show) {
   // domain and production date window already constrain these searches.
   if (show.category === 'off-west-end') return 'review';
   if (isLondonMarket(show.category)) return 'West End review';
+  // BRO-9180: a UK tour or regional house asked for "Broadway review" got New York news about the
+  // Broadway run of the same title (Dirty Dancing UK tour, 2026-12-29).
+  if (show.category === 'regional' && getRegionalCountry(show.venue) !== 'US') return 'review';
   return show.category === 'off-broadway' ? 'Off-Broadway review' : 'Broadway review';
 }
 

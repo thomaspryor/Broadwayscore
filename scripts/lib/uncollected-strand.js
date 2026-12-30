@@ -5,6 +5,7 @@ const { toDateMs } = require('./date-utils');
 const { isUncollectableOutlet } = require('./uncollectable-outlets');
 const { isStrictlyUkUrl } = require('./market-routing');
 const { inheritingPriorRuns } = require('./cross-market-guard');
+const { isUsProductionUrlForUkShow } = require('./us-production-url');
 const { findMatchingPriorRun } = require('./wrong-production-autoclear');
 const { textHash } = require('./junk-page-settlement');
 const { evaluateCurrentRunCorroboration } = require('./wrong-production-corroboration');
@@ -214,6 +215,10 @@ function duplicateHasCanonical(review, siblings) {
  *    The Guardian is excluded too: its US critics review New York under /stage.
  *    So is a show with a declared prior run, whose UK reviews may be inherited.
  *
+ *  - on a UK show, rebuild's URL-path flag on a non-UK outlet's URL naming a Broadway/US
+ *    production (BRO-9180, Dirty Dancing UK tour). UK hosts still count: their critics
+ *    write "...arrives-from-broadway" about the London run.
+ *
  * @param {object} show
  * @param {object} review
  * @returns {boolean}
@@ -226,6 +231,7 @@ function isOtherProductionEvidence(show, review) {
   if (show && show.category === 'off-broadway' && !(inheritingPriorRuns(show.priorRuns) || []).length
     && /^Cross-market: London outlet/.test(review.wrongProductionNote || '')
     && isStrictlyUkUrl(review.url) && !/theguardian\.com/i.test(review.url)) return true;
+  if (/^URL-path cross-market:/.test(review.wrongProductionNote || '') && isUsProductionUrlForUkShow(show, review.url)) return true;
   if (publishedLongBeforeRun(show, review)) return true;
   if (!show || (show.market !== 'tour' && show.category !== 'tour')) return false;
   // BRO-7825: the tour-integrity pass flags 'uk-on-tour' on a London/.uk

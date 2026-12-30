@@ -44,7 +44,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const { isLondonMarket, getMarketPool } = require('./venue-classification');
+const { getMarketPool } = require('./venue-classification');
+const { urlPathGuardTreatsShowAsUk } = require('./cross-market-guard');
+const { isUsProductionUrlForUkShow } = require('./us-production-url');
 const { checkGenericTitleCandidate } = require('./generic-title-matching');
 
 let _showsJsonCache = null;
@@ -322,6 +324,15 @@ function validateSerpCandidate({ show, candidate }) {
     return result;
   }
 
+  // ---------- US production named in the URL of a UK show (BRO-9180) ----------
+  // rebuild-all-reviews.js flags these wrongProduction after the fact; until it does, the
+  // stub counts as a discovered review of the show.
+  if (isUsProductionUrlForUkShow(show, url)) {
+    const result = { ok: false, reason: 'cross-market-url', detail: 'URL names a Broadway/US production; target show plays in the UK', confidence: 'high' };
+    _recordResult(false, result.reason);
+    return result;
+  }
+
   // ---------- Cross-market hard markers (URL-domain gated) ----------
   // Reject only when the candidate URL is on a domain in the OPPOSITE market
   // and the text contains a hard marker. This prevents transfer-history
@@ -329,7 +340,9 @@ function validateSerpCandidate({ show, candidate }) {
   // Transfer-aware: also exempt when shows.json has a same-title sibling in
   // the opposite market (Broadway run reviewing a West End-originated show).
   const titleKey = _normalizeTitleForMatch(show.title);
-  const isLondon = isLondonMarket(show.category);
+  // BRO-9180: a UK regional house or UK tour is a UK target too. Read as NYC, a Guardian review of
+  // an RSC Stratford show was refused for naming the RSC.
+  const isLondon = urlPathGuardTreatsShowAsUk(show.category, show.venue);
   const ownPool = isLondon ? 'london' : 'nyc';
   const oppositePool = ownPool === 'nyc' ? 'london' : 'nyc';
   const opposingMarkers = isLondon ? US_HARD_MARKERS : UK_HARD_MARKERS;
