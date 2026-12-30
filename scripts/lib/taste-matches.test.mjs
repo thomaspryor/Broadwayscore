@@ -57,6 +57,9 @@ test('a claim the second look turns down leaves the file, and an unreadable chec
   const kept = dropBad(found, rows, '{"bad":[2, 99, "x"]}');
   assert.deepEqual(kept.a.m.map((x) => x.t), ['Six']);
   assert.equal(kept.b.m.length, 1);
+  assert.equal(kept.b.m[0].why, 'Tudor wit');
+  const said = dropBad(found, rows, '{"bad":[],"say":{"1":"a pop concert with a story.","3":"one two three four five six seven eight nine ten"}}');
+  assert.deepEqual([said.a.m[0].why, said.b.m[0].why], ['A pop concert with a story', 'Tudor wit']); // too long: the first wording stays
   assert.throws(() => dropBad(found, rows, '{}'));
 });
 

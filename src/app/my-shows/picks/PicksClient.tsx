@@ -196,11 +196,17 @@ function Rows({ title, picks, saved, today }: { title: string; picks: Pick[]; sa
   );
 }
 
+/** A few shows only have a square picture; filling a tall frame cuts its title in half, so show all of it. */
+function wholeIfSquare(e: React.SyntheticEvent) {
+  const img = e.target as HTMLImageElement;
+  if (img.naturalWidth > img.naturalHeight * 0.85) img.style.objectFit = 'contain';
+}
+
 function PickRow({ pick: { show, because }, saved, today }: { pick: Pick; saved: boolean; today: string }) {
   const href = `/show/${show.slug}`;
   return (
     <li className="flex items-start gap-2.5 sm:gap-3" data-testid="pick-row">
-      <Link href={href} tabIndex={-1} aria-hidden="true" className="relative flex-shrink-0 w-16 h-24 sm:w-[72px] sm:h-[108px] rounded-lg overflow-hidden bg-surface-overlay">
+      <Link href={href} tabIndex={-1} aria-hidden="true" onLoadCapture={wholeIfSquare} className="relative flex-shrink-0 w-16 h-24 sm:w-[72px] sm:h-[108px] rounded-lg overflow-hidden bg-surface-overlay">
         <Poster url={show.poster} sizes="72px" />
       </Link>
       <div className="flex-1 min-w-0">
@@ -322,7 +328,7 @@ function Starter({ past, taste, loved, onDone }: { past: PastShow[]; taste: Tast
       <p className="text-xs text-fg-muted mt-4">Your taps stay on this device and don’t change your diary.</p>
       <div className="fixed bottom-0 inset-x-0 z-30 bg-surface-raised border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          {loved === 0 && <button type="button" onClick={onDone} className="h-11 text-sm text-left text-gray-300 underline decoration-white/30 underline-offset-4 hover:text-white transition-colors">Just show top-reviewed shows</button>}
+          {loved === 0 && <button type="button" onClick={onDone} className="h-11 text-sm text-left text-gray-300 underline decoration-white/30 underline-offset-4 hover:text-white transition-colors">Just show top shows</button>}
           <span className={`text-sm text-gray-300 ${loved === 0 ? 'sr-only' : ''}`} aria-live="polite">{loved === 0 ? 'Pick at least one' : loved < ENOUGH_LOVED ? `${loved} loved so far. More helps.` : `${loved} loved so far`}</span>
           <button type="button" onClick={onDone} disabled={loved === 0} className="h-11 px-5 shrink-0 whitespace-nowrap rounded-pill bg-brand text-surface font-bold text-sm disabled:bg-white/10 disabled:text-gray-400">Show my picks</button>
         </div>
