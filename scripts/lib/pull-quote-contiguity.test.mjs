@@ -223,7 +223,8 @@ describe('selectBestExcerpt (real cascade)', { skip: NEEDS_REBUILD_DATA }, () =>
 
   it('a contradicting keyPhrase still ships when it is the only candidate', () => {
     const only = 'Adrien Brody, giving a polished and engaging performance as Yarris.';
-    const q = selectBestExcerpt({ ...base, llmScore: { score: 35, keyPhrases: [{ quote: only, sentiment: 'positive' }] } }, 'The Fear of 13');
+    // On file in the review's own (short) text: a phrase found in no source never ships (BRO-10340).
+    const q = selectBestExcerpt({ ...base, fullText: only, llmScore: { score: 35, keyPhrases: [{ quote: only, sentiment: 'positive' }] } }, 'The Fear of 13');
     assert.equal(q, only);
   });
 

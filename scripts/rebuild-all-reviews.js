@@ -59,6 +59,7 @@ function parseReviewFileText(raw) {
   }
 }
 const { decodeHtmlEntities } = require('./lib/text-cleaning');
+const { isLlmQuoteGrounded } = require('./lib/llm-quote-grounding');
 const { createFingerprintMemo } = require('./lib/fingerprint-memo');
 const { resolveRelativeReviewUrl, reverseCrossMarketExclusion } = require('./lib/recovery-exclusions');
 const { buildOutletRegionMap, buildRegisteredOutletIds, evaluateForwardCrossMarketGuard, evaluateReverseLondonCrossMarketGuard, evaluateUrlPathCrossMarketGuard, urlPathOppositeMarketIndicator, urlPathGuardTreatsShowAsUk, evaluateLateDualMarketUkOnBroadway, outletIsUkSideSelfHealRegion, UK_MARKET_REGIONS, outletIsUkMarketRegion, buildCrossMarketCriticIndex, findSiblingInOtherMarket, classifyDualMarketNullUrl, outletRegionExplicitlyNotLondon } = require('./lib/cross-market-guard');
@@ -1219,13 +1220,23 @@ function selectBestExcerpt(data, showTitle) {
     }
   }
 
+  // BRO-10340: the scorer sometimes writes its own sentence instead of copying one. A phrase found in none of the
+  // record's own texts is dropped here, whatever state the body is in (Layer 2g only judges a trusted body).
+  function groundedPhrase(quote, source) {
+    const cleaned = cleanExcerpt(quote);
+    if (!cleaned || isLlmQuoteGrounded(cleaned, data)) return cleaned;
+    if (!stats.ungroundedLlmPhraseRejected) stats.ungroundedLlmPhraseRejected = [];
+    stats.ungroundedLlmPhraseRejected.push({ showId, source, excerpt: cleaned.slice(0, 80) });
+    return null;
+  }
+
   // 1. Try LLM-extracted key phrases (from scoring pipeline)
   if (data.llmScore?.keyPhrases?.length > 0) {
     // Find a positive or descriptive quote
     for (const phrase of data.llmScore.keyPhrases) {
       if (phrase.quote && phrase.quote.length > 30 && phrase.sentiment !== 'negative'
           && !phraseContradictsScore(phrase.sentiment, reviewScore)) {
-        const cleaned = cleanExcerpt(phrase.quote);
+        const cleaned = groundedPhrase(phrase.quote, 'keyPhrase');
         if (cleaned && !isJunkExcerpt(cleaned)) {
           const validated = validateExcerpt(cleaned, 'keyPhrase');
           if (validated) return finish({ rank: EXCERPT_SOURCE_RANK.keyPhrase, excerpt: validated });
@@ -1238,7 +1249,7 @@ function selectBestExcerpt(data, showTitle) {
     // it never outranks another accepted candidate, but still beats no quote.
     for (const phrase of data.llmScore.keyPhrases) {
       if (phrase.quote && phrase.quote.length > 30) {
-        const cleaned = cleanExcerpt(phrase.quote);
+        const cleaned = groundedPhrase(phrase.quote, 'keyPhrase');
         if (cleaned && !isJunkExcerpt(cleaned)) {
           const validated = validateExcerpt(cleaned, 'keyPhrase');
           if (!validated) continue;
@@ -1254,7 +1265,7 @@ function selectBestExcerpt(data, showTitle) {
 
   // 1b. Try V5 keyQuote (single string from V5 scoring, not yet converted to keyPhrases)
   if (data.llmScore?.keyQuote && data.llmScore.keyQuote.length > 30) {
-    const cleaned = cleanExcerpt(data.llmScore.keyQuote);
+    const cleaned = groundedPhrase(data.llmScore.keyQuote, 'keyQuote');
     if (cleaned && !isJunkExcerpt(cleaned)) {
       const validated = validateExcerpt(cleaned, 'keyQuote');
       if (validated) return finish({ rank: EXCERPT_SOURCE_RANK.keyQuote, excerpt: validated });
