@@ -239,6 +239,8 @@
  *     stays green. send-follow-notifications.yml did this: its digest never
  *     saved and one follower got the same Hamilton email 7 Mondays running.
  *     Exempt with `# hygiene-stage-no-commit-ok: <reason>`.
+ * (bro-10307) A step that runs `cd <subdir>`, then a repo-relative scripts/ path.
+ *     Exempt with `# hygiene-cd-script-ok: <reason>`.
  */
 const fs = require('fs');
 const { readWorkflowFilesOrFailClosed } = require('./lib/workflow-glob-guard.js');
@@ -711,6 +713,35 @@ function findRebuildWithoutMemoRestore(raw) {
 }
 
 /**
+ * Rule (bro-10307): `cd <subdir>` followed by a repo-relative `scripts/...`
+ * call in the same run block. The path does not exist there, so the call exits
+ * 127, and continue-on-error hides it: audit-cross-production.yml lost its
+ * weekly commit that way. Subshells `(cd x && ...)` do not match; any later
+ * `cd` to a parent, a variable or an absolute path resets the state.
+ */
+function findCdThenRepoScript(raw) {
+  const hits = [];
+  let dir = null;
+  raw.split('\n').forEach((line, i) => {
+    if (/^\s*#/.test(line)) return;
+    let text = line;
+    if (/^\s*- [\w-]+:/.test(line) || /^\s*run:/.test(line)) {
+      dir = null;
+      const inline = line.match(/^\s*(?:- )?run:\s*(.*)$/);
+      if (!inline) return;
+      text = inline[1];
+    }
+    // `cd x && cmd` on one line: look at each command in turn.
+    for (const cmd of text.split(/&&|;/)) {
+      const cd = cmd.match(/^\s*cd\s+([^\s)]+)/);
+      if (cd) dir = /^["']?(\.\.|-|\/|~|\$)/.test(cd[1]) || cd[1] === '.' ? null : cd[1];
+      else if (dir && /\b(bash|sh|node|source|npx tsx)(\s+-\S+)*\s+(\.\/)?scripts\//.test(cmd)) hits.push({ dir, lineNum: i + 1, text: line.trim() });
+    }
+  });
+  return hits;
+}
+
+/**
  * Rule (p): stage, then push-with-retry.sh, with no commit in between (BRO-4897).
  * Step-scoped, same step parsing as rule (i). Comment lines are ignored.
  */
@@ -1050,6 +1081,7 @@ async function main() {
     dispatchNoActionsWrite: [],
     scriptNoDispatchToken: [],
     stageWithoutCommit: [],
+    cdThenRepoScript: [],
     nodeTeeNoPipefail: [],
     maskedPush: [],
     restFallback: [], // rule (z), warn-only (BRO-3341)
@@ -1277,6 +1309,12 @@ async function main() {
     {
       const hits = findStrictAdvisoryWithoutAlert(raw);
       if (hits.length > 0) violations.strictWithoutAlert.push({ file, hits });
+    }
+
+    // ── Rule (bro-10307): cd into a subfolder, then a repo-relative script ─
+    if (!raw.includes('hygiene-cd-script-ok:')) {
+      const hits = findCdThenRepoScript(raw);
+      if (hits.length > 0) violations.cdThenRepoScript.push({ file, hits });
     }
 
     // ── Rule (p): staged files pushed with no commit in between (BRO-4897) ─
@@ -1547,6 +1585,7 @@ async function main() {
     violations.dispatchNoActionsWrite.length +
     violations.scriptNoDispatchToken.length +
     violations.stageWithoutCommit.length +
+    violations.cdThenRepoScript.length +
     violations.nodeTeeNoPipefail.length +
     violations.maskedPush.length +
     violations.stringInput.length +
@@ -1736,6 +1775,14 @@ async function main() {
     console.error('Exempt (legitimate): add  # hygiene-batch-poll-timeout-ok: <reason>  in the file.\n');
   }
 
+  if (violations.cdThenRepoScript.length) {
+    console.error('❌ A step changes folder, then calls a repo-relative script that is not there (exit 127):\n');
+    for (const { file, hits } of violations.cdThenRepoScript) {
+      for (const h of hits) console.error(`  ${file}:${h.lineNum} after "cd ${h.dir}": ${h.text}`);
+    }
+    console.error('\nDrop the cd and use the full path from the repo root.');
+    console.error('Exempt (legitimate): add  # hygiene-cd-script-ok: <reason>  anywhere in the file.\n');
+  }
   if (violations.stageWithoutCommit.length) {
     console.error('── (p) Staged but never committed before push-with-retry.sh ─');
     console.error('push-with-retry.sh only pushes commits, so files staged here are silently');
@@ -2004,6 +2051,7 @@ module.exports = {
   findPipefailDeadExitCodeEcho,
   findShortPushTimeoutSteps,
   findStageWithoutCommitSteps,
+  findCdThenRepoScript,
   findShortBatchPollTimeoutSteps,
   findShortRebuildTimeoutSteps,
   findRebuildWithoutMemoRestore,

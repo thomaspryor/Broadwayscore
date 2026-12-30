@@ -89,11 +89,14 @@ function sleep(ms) {
  * data/aggregator-archive/stagedoor/ stay intact — the opening-night poller
  * still reads them as historical data.
  *
+ * It asks a listing path: since Dec 2026 the bare domain answers 403, not a
+ * redirect, so the guard passed and each run opened a paid session (BRO-10307).
+ *
  * @returns {Promise<{dead: boolean, location: string|null}>}
  */
 function checkStagedoorAlive() {
   return new Promise((resolve) => {
-    const req = https.request('https://stagedoor.com/', { method: 'HEAD', timeout: 15000 }, (res) => {
+    const req = https.request('https://stagedoor.com/musicals', { method: 'HEAD', timeout: 15000 }, (res) => {
       const loc = res.headers.location || null;
       const offDomain = !!(res.statusCode >= 300 && res.statusCode < 400 && loc && !/(^https?:\/\/)?([\w-]+\.)?stagedoor\.com/i.test(loc));
       res.resume();

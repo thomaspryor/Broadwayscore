@@ -28,6 +28,9 @@ jobs:
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
+          # Ends by pushing an audit commit: a depth-1 clone cannot rebase once
+          # main has moved on (BRO-2388).
+          fetch-depth: 300
 
       - name: Checkout core data
         uses: ./.github/actions/checkout-core-data
@@ -59,13 +62,12 @@ jobs:
         continue-on-error: true # a failed push shows red but does not fail the job; was `|| echo` (BRO-4730)
         if: always()
         run: |
-          cd data/audit
-          if git diff --quiet cross-production-audit.json 2>/dev/null; then
+          if git diff --quiet data/audit/cross-production-audit.json; then
             echo "No changes to audit file"
           else
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add cross-production-audit.json
+            git add data/audit/cross-production-audit.json
             git commit -m "audit: Update cross-production audit results [skip ci]"
             bash scripts/lib/push-with-retry.sh
           fi
