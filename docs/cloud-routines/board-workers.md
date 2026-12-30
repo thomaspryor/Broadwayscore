@@ -143,8 +143,11 @@ For each card:
    the worktree path and these steps, and check its result before step 6. Follow
    CLAUDE.md: tsc/lint/tests for what you touched,
    scoring-delta checks if scoring files change, a review-panelist subagent
-   review with its findings fixed, recorded with
-   `node scripts/lib/review-gate.mjs --query=record --reviewer=second-opinion --result=pass`.
+   review with its findings fixed. Over 30 lines of code: run /ship-check, then
+   commit, `node scripts/gemini/review.js --verdict` until it says SHIP, and
+   `node scripts/lib/review-coverage.mjs --record --from-reviewer` (BRO-10270).
+   Never type a pass yourself (`--result=pass`); if the record is refused,
+   report blocked.
    Shared infrastructure (CLAUDE.md rule 18) needs `--query=record-plan` first.
    Data changes go through approved-fix plans (`data/pending-fixes/`, see
    .claude/CLOUD.md); cloud `data/*.json` are disposable copies, so an edit
