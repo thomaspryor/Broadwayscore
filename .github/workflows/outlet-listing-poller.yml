@@ -1,4 +1,6 @@
 name: Outlet Listing Poller
+# Keep tests out of the live queue and out of the successful-run history used by cron health.
+run-name: "Outlet Listing Poller${{ github.event.inputs.dry_run == 'true' && ' (partial drill)' || '' }}"
 
 on:
   schedule:
@@ -6,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Dry run (log discoveries, no files written)'
+        description: 'Preview free sources only (incomplete coverage, no reviews saved)'
         required: false
         default: false
         type: boolean
@@ -32,7 +34,7 @@ on:
           - west-end
 
 concurrency:
-  group: outlet-listing-poller
+  group: "outlet-listing-poller${{ github.event.inputs.dry_run == 'true' && '-preview' || '' }}"
   cancel-in-progress: false
 
 permissions:
@@ -85,6 +87,8 @@ jobs:
       - name: Poll outlet listings
         id: poll
         env:
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          INPUT_MARKET: ${{ github.event.inputs.market }}
           SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
           SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
           SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
@@ -103,21 +107,25 @@ jobs:
           CENSUS_MAX_ADDS: ${{ vars.CENSUS_MAX_ADDS || '40' }}
           CENSUS_PAID_MAX: ${{ vars.CENSUS_PAID_MAX || '30' }}
         run: |
-          ARGS=""
-          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
-            ARGS="$ARGS --dry-run"
+          case "$INPUT_LOOKBACK_DAYS" in *[!0-9]*) echo "::error::lookback_days must be a whole number"; exit 1;; esac
+          case "$INPUT_MARKET" in ''|all|broadway|off-broadway|west-end) ;; *) echo "::error::invalid market"; exit 1;; esac
+          case "$INPUT_OUTLETS" in -*|*[!a-z0-9,_-]*) echo "::error::outlets must be comma-separated outlet ids"; exit 1;; esac
+          case "$INPUT_DRY_RUN" in true|false) ;; *) echo "::error::invalid dry_run"; exit 1;; esac
+          ARGS=()
+          if [ -n "$INPUT_LOOKBACK_DAYS" ]; then
+            ARGS+=(--lookback-days "$INPUT_LOOKBACK_DAYS")
           fi
-          if [ -n "${INPUT_LOOKBACK_DAYS}" ]; then
-            ARGS="$ARGS --lookback-days ${INPUT_LOOKBACK_DAYS}"
+          if [ -n "$INPUT_MARKET" ] && [ "$INPUT_MARKET" != "all" ]; then
+            ARGS+=(--market "$INPUT_MARKET")
           fi
-          if [ -n "${INPUT_OUTLETS}" ]; then
-            ARGS="$ARGS --outlets ${INPUT_OUTLETS}"
+          if [ -n "$INPUT_OUTLETS" ]; then
+            ARGS+=(--outlets "$INPUT_OUTLETS")
           fi
-          if [ -n "${{ github.event.inputs.market }}" ] && [ "${{ github.event.inputs.market }}" != "all" ]; then
-            ARGS="$ARGS --market ${{ github.event.inputs.market }}"
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
           fi
-          echo "Running: node scripts/outlet-listing-poller.js $ARGS"
-          node scripts/outlet-listing-poller.js $ARGS
+          echo "Running: node scripts/outlet-listing-poller.js ${ARGS[*]}"
+          node scripts/outlet-listing-poller.js "${ARGS[@]}"
 
       - name: Push review-texts to private repo
         if: always() && github.event.inputs.dry_run != 'true'

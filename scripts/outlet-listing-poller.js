@@ -26,7 +26,11 @@
  *   node scripts/outlet-listing-poller.js [options]
  *
  * Options:
- *   --dry-run               Log discoveries without writing files
+ *   --dry-run               Preview free sources only, without saving reviews or feed health
+ *   --allow-paid            With --dry-run only: spend credits on paid pages and searches
+ *                           Daily preview uses normal daily limits. A window cap of 0 always wins.
+ *   --opening-window        Check recently opened shows, without paid search
+ *   --max-paid N            Opening window shared page budget (0 disables reserves too)
  *   --lookback-days N       Days back to check (default 7)
  *   --outlets id1,id2,...   Only run for specific outlet IDs
  *   --market broadway|west-end|off-broadway  Filter active shows to one market
@@ -44,6 +48,7 @@
 
 require('./lib/cli-help').exitOnHelp(module); // BRO-8865: --help ran a real paid poll + wrote review stubs
 const fs = require('fs');
+const { validateArgs } = require('./lib/strict-cli-flags');
 const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publishDate parse
 const path = require('path');
 const https = require('https');
@@ -698,9 +703,26 @@ Object.assign(OUTLET_STRATEGY_CONFIG, dailyLaneFeedConfigs({ ...OUTLET_STRATEGY_
 // CLI args
 // ---------------------------------------------------------------------------
 
+function freePreview(opts) {
+  return opts.dryRun && (!opts.allowPaid || (opts.openingWindow && opts.maxPaid === 0));
+}
+
+function wholeNumber(value, flag) {
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value))) throw new Error(flag + ' requires a nonnegative whole number');
+  return Number(value);
+}
+
 function parseArgs(args = process.argv.slice(2)) {
+  // Validate before consuming values. A missing --outlets value must never swallow --dry-run.
+  const { error, help } = validateArgs(args, {
+    flags: ['--dry-run', '--allow-paid', '--opening-window'],
+    valueFlags: ['--lookback-days', '--outlets', '--market', '--min-show-count', '--max-paid'],
+  });
+  if (error || help) throw new Error('Invalid poller arguments. See --help.');
+  const seen = new Set();
   const opts = {
     dryRun: false,
+    allowPaid: false,
     lookbackDays: 7,
     outlets: null,
     market: null,
@@ -709,16 +731,23 @@ function parseArgs(args = process.argv.slice(2)) {
     maxPaid: ow.DEFAULT_MAX_PAID,
   };
   for (let i = 0; i < args.length; i++) {
-    switch (args[i]) {
+    const flag = args[i];
+    if (seen.has(flag)) throw new Error('Repeated poller option: ' + flag);
+    seen.add(flag);
+    switch (flag) {
       case '--dry-run': opts.dryRun = true; break;
-      case '--lookback-days': opts.lookbackDays = parseInt(args[++i], 10); break;
+      case '--allow-paid': opts.allowPaid = true; break;
+      case '--lookback-days': opts.lookbackDays = wholeNumber(args[++i], flag); break;
       case '--outlets': opts.outlets = args[++i].split(',').map(s => s.trim()); break;
       case '--market': opts.market = args[++i]; break;
-      case '--min-show-count': opts.minShowCount = parseInt(args[++i], 10); break;
+      case '--min-show-count': opts.minShowCount = wholeNumber(args[++i], flag); break;
       case '--opening-window': opts.openingWindow = true; break;
-      case '--max-paid': { const n = parseInt(args[++i], 10); if (Number.isFinite(n) && n >= 0) opts.maxPaid = n; break; }
+      case '--max-paid': opts.maxPaid = wholeNumber(args[++i], flag); break;
     }
   }
+  if (opts.allowPaid && !opts.dryRun) throw new Error('--allow-paid requires --dry-run');
+  if (seen.has('--max-paid') && !opts.openingWindow) throw new Error('--max-paid requires --opening-window');
+  if (freePreview(opts)) opts.maxPaid = 0; // Also passed to reservedFeedOutlets.
   return opts;
 }
 
@@ -782,10 +811,18 @@ async function fetchFreshPlain(url, timeoutMs = 20000, { fetcher = fetchSimpleWi
 let _rejectedCache = null;       // Set<string>: "url|||showId" keys for fast lookup
 let _rejectedCacheList = null;   // Array<{url,showId,outletId,reason,rejectedAt}>: ordered FIFO
 
-// Paid page fetches (fetchPage tiers) go through one budget. Unlimited outside opening-window mode.
-// Counts ATTEMPTS, so a dry run with blank keys still reports the real call pattern (an upper bound).
-let paidBudget = { used: 0, refused: 0, max: Infinity, attempt() { this.used++; return true; } };
+// Count paid page attempts. Uncapped on ordinary daily runs, capped in the opening
+// window and disabled in both modes for previews unless explicitly opted in.
+function runPaidBudget(opts) {
+  if (freePreview(opts)) return ow.createPaidBudget(0);
+  return ow.createPaidBudget(opts.openingWindow ? opts.maxPaid : Infinity);
+}
+
+let paidBudget = ow.createPaidBudget(Infinity);
 // reserveKey (BRO-8742): an outlet id holding a reserved slot (withFeedReserve) spends that slot, not the shared cap.
+// BRO-10231: freePreview sets the budget to zero at this single boundary for XML
+// proxy retries, direct/backup listings, article checks and the census callback.
+// Search uses a different provider and has its own two guards below.
 async function paidFetchPage(url, o, reserveKey) {
   if (!paidBudget.attempt(reserveKey)) {
     const e = new Error('paid fetch budget exhausted');
@@ -820,7 +857,7 @@ function reservedFeedOutlets(runOutlets, previousHealth, { pinned = RESERVED_FEE
 }
 /** One reserved paid attempt per outlet id; anything else (and a second attempt) goes to the budget's own cap. */
 function withFeedReserve(budget, outletIds) {
-  const left = new Set(outletIds || []);
+  const left = new Set(budget.max === 0 ? [] : outletIds || []);
   const shared = budget.attempt.bind(budget);
   budget.reserved = [...left];
   budget.reserveUsed = 0;
@@ -1034,7 +1071,7 @@ async function fetchXmlWithProxyRetry(url, label, isExpected, { proxyRetry = tru
   } catch (err) {
     if (!proxyRetry) throw err;
     if (health) health.directBlocked = true;
-    console.log(`  [${label}] direct fetch failed (${err.message}); retrying via fetchPage`);
+    if (paidBudget.max !== 0) console.log(`  [${label}] direct fetch failed (${err.message}); retrying via fetchPage`);
     const result = await paidFetchPage(url, { renderJs: false, ...(ignoreDomainSkips ? { ignoreDomainSkips } : {}) }, reserveKey);
     if (!isExpected(result && result.content)) {
       throw new Error(`fetchPage returned an unexpected page for ${url}`);
@@ -1267,7 +1304,7 @@ async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetc
     let plainErr = null;
     try { html = await plainFetch(listingUrl, 20000); } catch (e) { plainErr = e; }
     if (!html || html.length < 500) {
-      console.log(`  [listing-html] plain read ${plainErr ? 'failed (' + plainErr.message + ')' : 'too short'}; trying paid fetch`);
+      if (paidBudget.max !== 0) console.log(`  [listing-html] plain read ${plainErr ? 'failed (' + plainErr.message + ')' : 'too short'}; trying paid fetch`);
       try {
         const result = await paidFetch(listingUrl, { timeout: 25000 });
         html = result && typeof result === 'object' ? result.content : result;
@@ -1331,7 +1368,7 @@ async function fetchViaListingConfig(outletId, sc, { listingFetch = fetchViaList
 // opening-window mode, which is free-only) and merges by URL. A failing listing no longer
 // loses the outlet: the SERP half still returns its results.
 async function fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts, win, shows, serp = serpQuery, now = Date.now(), primary = () => fetchViaListingConfig(outletId, sc)) {
-  if (!sc.perShowSerp || win || !domain) return primary();
+  if (!sc.perShowSerp || win || !domain || freePreview(opts)) return primary();
   let listing = [];
   let listingErr = null;
   try { listing = await primary(); } catch (err) { listingErr = err; console.warn(`  ⚠ listing failed (${err.message}); per-show SERP still runs`); }
@@ -1363,6 +1400,7 @@ function onOutletDomain(url, domain) {
   try { const h = new URL(url).hostname.replace(/^www\./, ''); const d = String(domain).replace(/^www\./, ''); return h === d || h.endsWith(`.${d}`); } catch { return false; }
 }
 async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp = serpQuery, now = Date.now(), queryMax = PER_SHOW_SERP_QUERY_MAX) {
+  if (freePreview(opts)) return [];
   const seen = new Map();
   const targets = perShowSerpTargets(shows, undefined, now, outletId);
   let budget = Math.max(queryMax, 0);
@@ -1402,6 +1440,7 @@ async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp =
 }
 
 async function fetchViaSerp(outletId, domain, cutoff, opts) {
+  if (freePreview(opts)) return [];
   // UK outlets (thestage, times-uk) use "theatre" spelling; US outlets use "theater"
   const query = buildSerpQuery(domain);
   const dateRange = { dateMin: cutoff, dateMax: new Date() };
@@ -1563,8 +1602,17 @@ function detectNytCriticsPick(html, url) {
 // Main loop
 // ---------------------------------------------------------------------------
 
+function censusPageFetcher(opts) {
+  return censusListing.makeCensusFetcher({
+    plain: (u) => fetchSimple(u, 20000),
+    paid: async (u) => { const r = await paidFetchPage(u, { timeout: 25000 }); return r && typeof r === 'object' ? r.content : r; },
+    maxPaid: freePreview(opts) ? 0 : Math.max(0, parseInt(process.env.CENSUS_PAID_MAX || '30', 10) || 0),
+  });
+}
+
 async function main() {
   const opts = parseArgs();
+  paidBudget = runPaidBudget(opts);
   const cutoff = new Date(Date.now() - opts.lookbackDays * 24 * 60 * 60 * 1000);
 
   console.log(`\n=== Outlet Listing Poller${opts.openingWindow ? ' (opening window)' : ''} ===`);
@@ -1575,7 +1623,9 @@ async function main() {
     return;
   }
   console.log(`Lookback: ${opts.lookbackDays} days (since ${cutoff.toISOString().slice(0, 10)})`);
-  if (opts.dryRun) console.log('DRY RUN mode — no files written');
+  if (opts.dryRun) console.log(freePreview(opts)
+    ? 'DRY RUN — incomplete coverage: skipping paid searches and paid page fetches. No reviews saved.'
+    : 'DRY RUN — paid providers enabled. Calls can consume credits. No reviews saved.');
 
   // --- Load data ---
   const { shows: allShows } = JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf-8'));
@@ -1600,7 +1650,6 @@ async function main() {
       return;
     }
     console.log(`Window shows: ${activeShows.map(s => `${s.id} (${s.openingDate})`).join(', ')}${lateShows.length ? ` | late-publisher window: ${lateShows.length} show(s)` : ''}`);
-    paidBudget = ow.createPaidBudget(opts.maxPaid);
   }
   if (opts.market) { activeShows = activeShows.filter(s => s.category === opts.market || s.market === opts.market); lateShows = lateShows.filter(s => s.category === opts.market || s.market === opts.market); }
   console.log(`Active shows: ${activeShows.length}${opts.market ? ` (${opts.market})` : ''}`);
@@ -1632,11 +1681,7 @@ async function main() {
   // BRO-7083 write-mode caps: at most CENSUS_MAX_ADDS census files per run (the rest stay
   // would-add), and at most CENSUS_PAID_MAX paid page fetches across all census outlets.
   const CENSUS_MAX_ADDS = Math.max(0, parseInt(process.env.CENSUS_MAX_ADDS || '40', 10) || 0);
-  const censusFetch = censusListing.makeCensusFetcher({
-    plain: (u) => fetchSimple(u, 20000),
-    paid: async (u) => { const r = await paidFetchPage(u, { timeout: 25000 }); return r && typeof r === 'object' ? r.content : r; },
-    maxPaid: Math.max(0, parseInt(process.env.CENSUS_PAID_MAX || '30', 10) || 0),
-  });
+  const censusFetch = censusPageFetcher(opts);
 
   // --- Derive qualifying outlets ---
   let qualifyingOutlets;
@@ -1762,7 +1807,8 @@ async function main() {
           }
         } catch (err) {
           recordFeedFailure(feedHealth, outletId, err);
-          console.warn(`  ⚠ ${sc.strategy} failed (${err.message});${win ? " no SERP in opening-window mode" : " falling back to SERP"}`);
+          const fallback = win ? 'no SERP in opening-window mode' : freePreview(opts) ? 'paid search skipped' : 'falling back to SERP';
+          console.warn(`  ⚠ ${sc.strategy} failed (${err.message}); ${fallback}`);
           if (!win && !censusDisabled && (!domain || sc.laneRules) && censusListing.censusSourceFor(outletId)) {
             outletsFailed++; // BRO-7076: the census source can still cover this outlet (no SERP either way)
           } else if (win || !domain || sc.laneRules) { outletsFailed++; continue; } // lane-derived feeds never fall back to paid SERP (BRO-6965)
@@ -1831,6 +1877,10 @@ async function main() {
 
     if (articles.length === 0) {
       const serpOnly = !WP_API_CONFIG[outletId] && !OUTLET_STRATEGY_CONFIG[outletId] && !censusOnly.has(outletId);
+      if (freePreview(opts)) {
+        console.log('  No free results — paid sources skipped, coverage incomplete');
+        continue;
+      }
       if (serpOnly) serpOnlyEmpty.push(outletId);
       console.log(serpOnly
         ? `  No articles found — SERP-only outlet, so this is unverified (add a feed entry: scripts/probe-outlet-feeds.js --outlets ${outletId})`
@@ -2029,7 +2079,7 @@ function reportFeedHealth(feedHealth, allReviews, opts) {
     }
   }
   if (report.failing.length > 0) {
-    console.warn(`\n⚠ Failing feeds (outlet still publishing, feed fetch failed ${FEED_FAIL_STREAK}+ runs running, SERP fallback used): ${report.failing.join(', ')}`);
+    console.warn(`\n⚠ Failing feeds (outlet still publishing, feed fetch failed ${FEED_FAIL_STREAK}+ consecutive runs): ${report.failing.join(', ')}`);
   }
   if (opts.dryRun) return;
   fs.mkdirSync(path.dirname(FEED_HEALTH_PATH), { recursive: true });
@@ -2051,6 +2101,7 @@ module.exports = {
   rssItemsInWindow, outletCutoff, // BRO-8695
   unlabeledFeedItems, // BRO-8125
   LBB_NOT_REVIEW_HEADLINE, // BRO-9215
+  freePreview, runPaidBudget, fetchViaSerp, fetchArticleHtml, censusPageFetcher,
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },

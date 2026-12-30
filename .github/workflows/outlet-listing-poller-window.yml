@@ -1,4 +1,7 @@
 name: Outlet Listing Poller (Opening Window)
+# Keep tests out of the live queue and out of the successful-run history used by cron health.
+# redispatch-run-title: Outlet Listing Poller (Opening Window)
+run-name: "Outlet Listing Poller (Opening Window)${{ github.event.inputs.dry_run == 'true' && ' (partial drill)' || '' }}"
 
 # BRO-7051: every-3h direct outlet checks for shows 0-3 days past opening. Free feeds / listing
 # pages only (no SERP), paid page fetches capped per run (--max-paid), only outlets that review
@@ -24,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Dry run (log discoveries, no files written, no dispatch)'
+        description: 'Preview free sources only (incomplete coverage, no reviews saved or dispatch)'
         required: false
         default: false
         type: boolean
@@ -62,7 +65,7 @@ on:
         default: 'false'
 
 concurrency:
-  group: outlet-listing-poller-window
+  group: "outlet-listing-poller-window${{ github.event.inputs.dry_run == 'true' && '-preview' || '' }}"
   cancel-in-progress: false
 
 permissions:
@@ -123,21 +126,16 @@ jobs:
           OPENING_WINDOW_DISABLED: ${{ vars.OPENING_WINDOW_DISABLED }}
           INPUT_MAX_PAID: ${{ github.event.inputs.max_paid }}
           INPUT_OUTLETS: ${{ github.event.inputs.outlets }}
-          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
           EVENT_SCHEDULE: ${{ github.event.schedule }}
           REDISPATCHED: ${{ github.event.inputs.redispatched }}
         run: |
           # Inputs arrive via env (no shell interpolation); validate shape so a stray value cannot add flags.
           MAX_PAID="${INPUT_MAX_PAID:-8}"
           case "$MAX_PAID" in ''|*[!0-9]*) echo "::error::max_paid must be a whole number"; exit 1;; esac
-          case "${INPUT_OUTLETS}" in *[!a-z0-9,_-]*) echo "::error::outlets must be comma-separated outlet ids"; exit 1;; esac
-          ARGS="--opening-window --max-paid ${MAX_PAID}"
-          if [ "${INPUT_DRY_RUN}" = "true" ]; then
-            ARGS="$ARGS --dry-run"
-          fi
-          if [ -n "${INPUT_OUTLETS}" ]; then
-            ARGS="$ARGS --outlets ${INPUT_OUTLETS}"
-          fi
+          case "${INPUT_OUTLETS}" in -*|*[!a-z0-9,_-]*) echo "::error::outlets must be comma-separated outlet ids"; exit 1;; esac
+          case "$INPUT_DRY_RUN" in true|false) ;; *) echo "::error::invalid dry_run"; exit 1;; esac
+          case "$REDISPATCHED" in ''|true|false) ;; *) echo "::error::invalid redispatched"; exit 1;; esac
           # BRO-7574: every in-window outlet, not a fixed list. 1 Minute Critic's HOLE! review (2026-12-11 17:18 UTC)
           # sat between the 16:57 and 21:40 full runs while this tick read only nytimes,timeout-london; the sweep
           # found it at 20:28. At --max-paid 0 the run is free (window mode never uses SERP; paid fetches are refused).
@@ -165,13 +163,23 @@ jobs:
           echo "Run mode: ${MODE} (schedule='${EVENT_SCHEDULE}', redispatched=${REDISPATCHED:-false}, earlier full runs this slot=${OTHER_RUNS:-n/a})"
           if [ "${MODE}" = "free" ]; then
             ARGS="--opening-window --max-paid 0"
+          else
+            ARGS="--opening-window --max-paid ${MAX_PAID}"
           fi
-          echo "Running: node scripts/outlet-listing-poller.js $ARGS"
-          node scripts/outlet-listing-poller.js $ARGS
+          # Only the fixed flags and digit-validated cap are split. Never split workflow inputs.
+          read -r -a POLL_ARGS <<< "$ARGS"
+          if [ -n "$INPUT_OUTLETS" ]; then
+            POLL_ARGS+=(--outlets "$INPUT_OUTLETS")
+          fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            POLL_ARGS+=(--dry-run)
+          fi
+          echo "Running: node scripts/outlet-listing-poller.js ${POLL_ARGS[*]}"
+          node scripts/outlet-listing-poller.js "${POLL_ARGS[@]}"
 
       # BRO-8190: marker read by later re-dispatches in the same 3h slot (windowRunMode); runs only after a full poll succeeded.
       - name: Full paid pass
-        if: success() && steps.poll.outputs.mode == 'full'
+        if: success() && steps.poll.outputs.mode == 'full' && github.event.inputs.dry_run != 'true'
         run: echo "full paid pass completed"
 
       - name: Push review-texts to private repo
