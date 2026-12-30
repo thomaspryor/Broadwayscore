@@ -331,7 +331,7 @@ function pickTicketUrl(results, show) {
     const platform = platformForUrl(url);
     if (!platform) continue;
     const regionalVenue = REGIONAL_VENUE_SITES.find((v) => hostMatches(hostOf(url), v.host));
-    if (regionalVenue && !(` ${foldTitle(show.venue)} `).includes(` ${regionalVenue.venue} `)) continue;
+    if (regionalVenue && !venueWithHouse(show.venue).includes(` ${regionalVenue.venue} `)) continue;
     // A same-title production runs on both sides of the Atlantic more often
     // than not at Christmas; title-matching alone cannot tell the storefronts
     // apart. Reject before the title check so a US artist page can never be
@@ -374,9 +374,15 @@ function buildTicketQuery(show) {
 // the pure half; enrich-fallback-ticket-links.js does the fetching.
 // ---------------------------------------------------------------------------
 
+/** A venue as matched against REGIONAL_VENUE_SITES: "Swan Theatre, Stratford" also carries its house, the RSC (BRO-7976). */
+function venueWithHouse(venue) {
+  const house = require('./uk-house-rooms').houseOfRoom(venue);
+  return ` ${foldTitle(venue)} ${house ? `${foldTitle(house.venue)} ` : ''}`;
+}
+
 /** The allowlisted first-party host for this show's venue, or null. */
 function venueHostForShow(show) {
-  const venue = ` ${foldTitle(show && show.venue)} `;
+  const venue = venueWithHouse(show && show.venue);
   const hit = REGIONAL_VENUE_SITES.find((v) => venue.includes(` ${v.venue} `));
   return hit ? hit.host : null;
 }

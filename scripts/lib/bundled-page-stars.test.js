@@ -45,3 +45,11 @@ test('a bundled page that arrives as raw HTML still finds each heading', () => {
   assert.strictEqual(extractScore(html, '', 'daily-mail', 'Hamlet').originalScore, '4/5 stars');
   assert.strictEqual(extractScore(html, '', 'daily-mail', 'Othello').originalScore, '2/5 stars');
 });
+
+test('the last words of one review are not the next one\'s heading', () => {
+  const page = `Alpha (Lyric) Verdict: good ★★★★☆\n\nWords words.\n\nMichael Smith directs with flair.\n\nBravo (Old Vic) Verdict: weak ★★☆☆☆\n\n${'Words. '.repeat(40)}`;
+  assert.strictEqual(extractScore('', page, 'daily-mail', 'Michael'), null);
+  assert.strictEqual(extractScore('', page, 'daily-mail', 'Bravo').originalScore, '2/5 stars');
+  const oliver = `Alpha\nLyric\n★★★★☆\n\nWords.\n\nOliver!\nFestival Theatre\n★★★★★\n\n${'Words. '.repeat(40)}`;
+  assert.strictEqual(extractScore('', oliver, 'mail-on-sunday', 'Oliver!').originalScore, '5/5 stars');
+});

@@ -1061,8 +1061,13 @@ function pickUnicodeStarsForShow(text, showTitle, { headingOnly = false } = {}) 
   // 1) "Title (★★☆☆☆)" style: exactly one group whose immediate lead-in names the show.
   // A heading line OPENS with its show's name. "Boyband kidnap musical pops with energy" above "Fangirls (Lyric ...)
   // ★★★☆☆" gave Kidnap the stars of Fangirls, and "Michael Fentiman's direction" gave Michael another show's (BRO-8973).
-  const opensLine = (seg) => seg.split(/\n+/).map((l) => normalizeShowLabel(l.trim())).filter(Boolean).slice(-HEADING_LINES)
-    .some((l) => wants.some((w) => `${l} `.startsWith(`${w} `)));
+  // An earlier line that ends like a sentence is the previous review's last words, unless it is a title ("Oliver!").
+  const opensLine = (seg) => seg.split(/\n+/).map((l) => l.trim()).filter((l) => normalizeShowLabel(l)).slice(-HEADING_LINES)
+    .some((raw, i, all) => {
+      const l = normalizeShowLabel(raw);
+      if (i < all.length - 1 && /[.!?]["'’”)]*$/.test(raw) && !wants.includes(l)) return false;
+      return wants.some((w) => `${l} `.startsWith(`${w} `));
+    });
   const named = groups.filter((m, i) => {
     if (headingOnly) return opensLine(segOf(m, i));
     const nb = normalizeShowLabel(segOf(m, i).replace(/\s+/g, ' ').trim().slice(-100));
@@ -1486,7 +1491,8 @@ function extractUKStarRating(html, text, showTitle, opts) {
   // (3/5) the 5/5 of Hymn above it, so disagreeing groups must be attributed by title or not at all.
   // Heading match only: the Mail prints "heading stars body", so counting mentions reads the next show's stars.
   // Raw HTML glues tags to the title ("<p>Hamlet"), so block ends become lines before headings are matched.
-  const bundledSource = text || String(html || '').replace(/<(?:br|\/?(?:p|div|h[1-6]|li|section|article))\b[^>]*>/gi, '\n').replace(/<[^>]+>/g, ' ');
+  const { decodeHtmlEntities } = require('./text-cleaning');
+  const bundledSource = text || decodeHtmlEntities(String(html || '').replace(/<(?:br|\/?(?:p|div|h[1-6]|li|section|article))\b[^>]*>/gi, '\n').replace(/<[^>]+>/g, ' '));
   const bundled = !!(opts && opts.bundledPage) && hasMultipleStarGroups(bundledSource);
   const bundledMatch = bundled ? pickUnicodeStarsForShow(bundledSource, showTitle, { headingOnly: true }) : null;
   if (bundled && !bundledMatch) return { __skipGeneric: true };

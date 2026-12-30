@@ -66,7 +66,8 @@ function ukFlagshipVenueFor({ tags = [], slug = '' } = {}) {
     const aliases = (v.aliases && v.aliases.length ? v.aliases : [v.match]).map(norm);
     const hit = (h) => aliases.some((a) => new RegExp(`(^| )${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( |$)`).test(h));
     // The review's own words name the theatre: "...-review-minerva-theatre-chichester" is not the Festival Theatre (BRO-7976).
-    const room = roomNamedIn(v, slugText) || roomNamedIn(v, tagTexts.join(' | '));
+    // Only the part after "review": a play can be called The Other Place.
+    const room = roomNamedIn(v, slugText.split(/\breview\b/).slice(1).join(' ')) || roomNamedIn(v, tagTexts.join(' | '));
     return { hit, result: { venue: room ? room.venue : v.venue || v.match, city: v.city, match: v.match, domain: v.domain } };
   };
   // Slug first across every house: a slug naming the Playhouse beats an

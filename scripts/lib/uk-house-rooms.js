@@ -1,4 +1,5 @@
 'use strict';
+// venue-write-guard-ok: names come from the checked-in data/uk-regional-venues.json table; shows.json writes go through sanitizeVenueForWrite in uk-regional-add-plan.js and promote-ob-venue-candidates.js.
 /**
  * uk-house-rooms.js (BRO-7976): the separate theatres a UK regional house runs, from `rooms` in
  * data/uk-regional-venues.json. "Swan theatre, Stratford" is listed as an alias so the house is recognised, but every
@@ -26,14 +27,9 @@ function roomNamedIn(house, text) {
 
 /** The house whose room `venue` is ("Swan Theatre, Stratford-upon-Avon"), or undefined. The town is required: there are other Swans. */
 function houseOfRoom(venue) {
-  const v = norm(venue);
-  const row = HOUSES.find((h) => v.includes(` ${norm(h.house.city).trim().split(' ')[0]} `) && h.rooms.some((r) => v.startsWith(r.key) || v.startsWith(norm(r.name))));
+  const v = norm(venue).replace(/^ the /, ' ');
+  const row = HOUSES.find((h) => v.includes(` ${norm(h.house.city).trim().split(' ')[0]} `) && h.rooms.some((r) => [r.key, norm(r.name)].some((k) => v.startsWith(k.replace(/^ the /, ' ')))));
   return row && row.house;
 }
 
-/** Name groups for one house: the house and its rooms, with and without the town. */
-const roomAliasGroups = () => HOUSES.map(({ house, rooms }) => [
-  house.venue, `${house.venue}, ${house.city}`, ...rooms.map((r) => r.venue),
-]);
-
-module.exports = { roomNamedIn, houseOfRoom, roomAliasGroups };
+module.exports = { roomNamedIn, houseOfRoom, UK_HOUSES: UK_VENUES };

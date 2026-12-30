@@ -214,15 +214,15 @@ const VENUE_ALIAS_EXTRA = [
   ['Atlantic Theater Company', 'Linda Gross Theater'],
   ['Tony Kiser Theatre', 'Second Stage Theater'],
   ['Susan & Ronald Frankel Theater', 'MCC Theater Space', 'MCC Theater'],
-  // The RSC's Swan, Chichester's Minerva, Bath's Ustinov: critics name the house, the room, or both (BRO-7976).
-  ...require('./uk-house-rooms').roomAliasGroups(),
 ];
 function venueAliases(venue) {
   const k = normTitle(venue);
   const extra = VENUE_ALIAS_EXTRA.find((g) => g.some((v) => normTitle(v) === k)) || [];
   let cq = [];
   try { cq = require('./content-quality').getVenueAliasGroup(venue) || []; } catch (_) { /* optional */ }
-  return [venue, ...extra, ...cq];
+  // The RSC's Swan, Chichester's Minerva: critics may name only the house. One way, so the house gains no room's words (BRO-7976).
+  const house = require('./uk-house-rooms').houseOfRoom(venue);
+  return [venue, ...extra, ...cq, ...(house ? [house.venue] : [])];
 }
 // Words that mark another version of a work in a subtitle ("It's A Wonderful Life: The Musical", "...: Film Review").
 // A billed-title headline's colon is usually a critic's deck ("Hay Fever: Richard E. Grant hams it up"), so only these count.
@@ -249,7 +249,8 @@ function otherProductionCue(text, aka, show, opts = {}) {
   const own = (show && show.title) || '';
   const venues = [...(show && show.venue ? [show.venue] : []), ...pressVenuesForTitle(own)].flatMap(venueAliases);
   const billed = !!opts.billed; // a billed or main title matched: only cues that name a company or another version
-  const venueW = new Set(venues.flatMap((v) => sigWords(v)).filter((w) => !VENUE_GENERIC.has(w)));
+  // "The Other Place" is a theatre, but its words are in half of all headlines.
+  const venueW = new Set(venues.flatMap((v) => sigWords(v)).filter((w) => !VENUE_GENERIC.has(w) && w !== 'other' && w !== 'place'));
   const textW = new Set(normTitle(raw).split(' '));
   if (textW.has('broadway') || textW.has('broadways') || [...venueW].some((w) => textW.has(w))) return null;
   if (opts.film !== false && FILM_CUE_RE.test(raw)) return 'film';

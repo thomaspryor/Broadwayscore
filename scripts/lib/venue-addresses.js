@@ -63,6 +63,9 @@ const VENUE_ADDRESSES = {
   // game-of-thrones-the-mad-king-regional-2026.
   'Royal Shakespeare Theatre': 'Royal Shakespeare Theatre, Waterside, Stratford-upon-Avon, Warwickshire CV37 6BB',
   'Royal Shakespeare Theatre, Stratford-upon-Avon': 'Royal Shakespeare Theatre, Waterside, Stratford-upon-Avon, Warwickshire CV37 6BB',
+  'Swan Theatre, Stratford-upon-Avon': 'Swan Theatre, Waterside, Stratford-upon-Avon, Warwickshire CV37 6BB',
+  'The Other Place, Stratford-upon-Avon': 'The Other Place, Southern Lane, Stratford-upon-Avon, Warwickshire CV37 6BH',
+  'Minerva Theatre, Chichester': 'Minerva Theatre, Oaklands Park, Chichester, West Sussex PO19 6AP',
   'Chichester Festival Theatre': 'Chichester Festival Theatre, Oaklands Park, Chichester, West Sussex PO19 6AP',
   'Chichester Festival Theatre, Chichester': 'Chichester Festival Theatre, Oaklands Park, Chichester, West Sussex PO19 6AP',
   'Royal Exchange Theatre': 'Royal Exchange Theatre, St Ann\'s Square, Manchester M2 7DH',

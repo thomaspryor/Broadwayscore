@@ -21,6 +21,7 @@ const { applyAddShow } = require('./add-show-action');
 const { sanitizeVenueForWrite } = require('./venue-classification');
 const UK_REGIONAL_VENUES = require('../../data/uk-regional-venues.json');
 const { roomNamedIn } = require('./uk-house-rooms');
+const { ukVenueEntry } = require('./uk-regional-guardian');
 
 // Same test as isUkRegionalShow (src/lib/market-utils.ts): a venue the site does not
 // recognise lands on the Pre-Broadway shelf instead of Beyond London.
@@ -106,6 +107,8 @@ function buildAction(row, shows) {
   // Spaces are dropped too: one outlet writes "Robinredbreast", another "Robin Red Breast" (BRO-6692).
   const loose = (s) => norm(s).replace(/\b(?:and|the)\b/g, ' ').replace(/\s+/g, '');
   const lt = loose(title);
+  // One company, one production: a row stored at the RSC's Swan is the show a review files under the RSC (BRO-7976).
+  const house = ukVenueEntry(venue);
   const reviewed = Date.parse(row.date);
   // The run the review covers opened up to ~6 months before it (a revival a year on is new).
   const sameRun = (s) => {
@@ -116,7 +119,7 @@ function buildAction(row, shows) {
   };
   const dup = shows.find((s) => s.id === id
     || (s.city === info.slug && norm(s.title) === t && String(s.openingDate || '').slice(0, 4) === year)
-    || (lt && s.venue === venue && loose(s.title) === lt && sameRun(s)));
+    || (lt && (s.venue === venue || (house && s.category === 'regional' && ukVenueEntry(s.venue) === house)) && loose(s.title) === lt && sameRun(s)));
   if (dup) return { skip: `exists as ${dup.id}` };
   // Same guards CI applies, run here so a bad row never reaches a plan.
   const trial = applyAddShow(shows.map((s) => ({ ...s })), { type: 'add-show', show });
