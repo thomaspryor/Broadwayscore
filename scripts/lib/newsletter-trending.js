@@ -4,7 +4,8 @@ const MIN_THIS_WEEK_VIEWS = 30;
 const PRIOR_FLOOR = 5;
 const MIN_GROWTH = 1.5;
 
-function rankTrendingShowPages(rows, { limit = 5, excludeDirect = true } = {}) {
+// slugMap (currentRunSlugs): an earlier run's or renamed page's views count for the run playing now.
+function rankTrendingShowPages(rows, { limit = 5, excludeDirect = true, slugMap = null } = {}) {
   const showRe = /^\/show\/([a-z0-9-]+)\/?$/i;
   const bySlug = new Map();
   for (const row of rows) {
@@ -16,7 +17,8 @@ function rankTrendingShowPages(rows, { limit = 5, excludeDirect = true } = {}) {
     if (!m) continue;
     const views = parseInt(row.metricValues?.[0]?.value || '0', 10);
     if (!Number.isFinite(views) || views < 0) continue;
-    const slug = m[1];
+    const page = m[1].toLowerCase();
+    const slug = (slugMap && slugMap.get(page)) || page;
     if (!bySlug.has(slug)) bySlug.set(slug, { slug, views: 0, prior: 0 });
     const entry = bySlug.get(slug);
     // Each channel (and trailing-slash variant) contributes to the same show.

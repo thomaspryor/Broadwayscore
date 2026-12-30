@@ -11,6 +11,8 @@
  */
 const { getGaClient } = require('./lib/ga4-client');
 const { rankTrendingShowPages, directShareOfShowViews } = require('./lib/newsletter-trending');
+const { currentRunSlugs } = require('./lib/current-run');
+const showsData = require('../data/shows.json');
 
 async function main() {
   const propertyId = process.env.GA4_PROPERTY_ID;
@@ -31,9 +33,11 @@ async function main() {
   if (res.rowCount > rows.length) throw new Error('incomplete show-page channel report');
   const { total, direct, share } = directShareOfShowViews(rows);
   console.log(`/show/ page views, last ${days}d: ${total} total, ${direct} Direct (${share === null ? 'n/a' : (share * 100).toFixed(1) + '%'})`);
+  const slugMap = currentRunSlugs(showsData.shows || showsData);
   const fmt = (list) => list.map((r) => `${r.slug} (${r.views} views, ${r.growth.toFixed(1)}x)`).join('; ') || '(none)';
-  console.log('Trending, Direct included :', fmt(rankTrendingShowPages(rows, { excludeDirect: false })));
-  console.log('Trending, Direct excluded :', fmt(rankTrendingShowPages(rows, { excludeDirect: true })));
+  console.log('Trending, Direct included :', fmt(rankTrendingShowPages(rows, { excludeDirect: false, slugMap })));
+  console.log('Direct excluded, runs split:', fmt(rankTrendingShowPages(rows, { excludeDirect: true })));
+  console.log('Trending, Direct excluded :', fmt(rankTrendingShowPages(rows, { excludeDirect: true, slugMap })));
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1); });

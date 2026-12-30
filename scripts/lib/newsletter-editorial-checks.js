@@ -20,6 +20,7 @@
 
 const { foldDiacritics } = require('./title-match');
 const { isReturnRun, venueKey } = require('./return-run');
+const { currentRunSlugs } = require('./current-run');
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -185,6 +186,32 @@ function returnRunFindings({ meta, shows, decisions }) {
   return [`Says Opened, but an earlier run closed within about a year: ${asks.join(', ')}. Add each to the "reopened" list in scripts/newsletter/editorial-overrides.json as {showId, reopened, approvedBy}: true if the same production came back, false for a transfer or a new staging.`];
 }
 
+/**
+ * A link to a run that has closed while the same production is playing now
+ * (Dec 29 2026: Trending sent readers to the fall Degenerates page, BRO-10355).
+ */
+function closedRunLinkFindings({ html, shows }) {
+  const slugs = (shows || []).map((s) => s && s.slug);
+  const live = new Set(slugs);
+  const current = currentRunSlugs(shows);
+  const linked = new Set([...String(html || '').matchAll(/\/show\/([a-z0-9-]+)/gi)].map((m) => m[1].toLowerCase()));
+  const bad = [...linked].filter((slug) => live.has(slug) && current.has(slug));
+  if (!bad.length) return [];
+  return [`Links to an earlier run that has closed, while the show is playing now: ${bad.map((s) => `/show/${s} (should be /show/${current.get(s)})`).join(', ')}`];
+}
+
+/**
+ * Two labels with nothing between them. They look separate on screen, but the
+ * plain-text copy, screen readers and inbox previews read one word,
+ * "PLAYREOPENED" (BRO-10355).
+ */
+function joinedLabelFindings(html) {
+  const label = '<span[^>]*\\bclass="[^"]*\\b[mg]p\\b[^"]*"[^>]*>([^<]*)</span>';
+  const joined = new Set([...String(html || '').matchAll(new RegExp(`${label}(?=${label})`, 'g'))].map((m) => `${m[1]}${m[2]}`));
+  if (!joined.size) return [];
+  return [`Labels run together with no space in the plain-text copy: ${[...joined].join(', ')}. Build the row with pillRow() in scripts/newsletter/pill-row.mjs.`];
+}
+
 function addDays(ymd, n) {
   const d = new Date(`${ymd}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
@@ -280,6 +307,8 @@ module.exports = {
   quoteCompletenessFindings,
   missingStoryFindings,
   returnRunFindings,
+  closedRunLinkFindings,
+  joinedLabelFindings,
   subjectLeadFindings,
   weekReviewCounts,
 };

@@ -48,7 +48,7 @@ function loadEnv(repo) {
 // and the section silently empties. Anchoring makes a delayed run produce the
 // same Trending list an on-time run would have. When `asOf` is omitted the
 // original run-date-relative window is used.
-export async function fetchTrendingShowPages({ repo, days = 7, limit = 5, asOf = null } = {}) {
+export async function fetchTrendingShowPages({ repo, days = 7, limit = 5, asOf = null, slugMap = null } = {}) {
   loadEnv(repo);
   const propertyId = process.env.GA4_PROPERTY_ID;
   if (!propertyId) return null;
@@ -128,7 +128,7 @@ export async function fetchTrendingShowPages({ repo, days = 7, limit = 5, asOf =
     return null;
   }
 
-  return rankTrendingShowPages(res.rows || [], { limit });
+  return rankTrendingShowPages(res.rows || [], { limit, slugMap });
 }
 
 // Backwards-compatible alias — generator imports `fetchPopularShowPages`.
