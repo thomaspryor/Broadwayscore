@@ -79,7 +79,7 @@ test('the rejection file is skipped by the rebuild (underscore prefix, like _blo
 test('poll-loureviews checks the rejection record before fetching and never files a refusal as existing', () => {
   const src = fs.readFileSync(path.join(HERE, 'poll-loureviews.js'), 'utf8');
   const check = src.indexOf('isDurablyRejected(showDir, p.link)');
-  const fetch = src.indexOf('fetchHtml(p.link)');
+  const fetch = src.indexOf('fetchPatiently(p.link, fetchHtml)');
   assert.ok(check > 0 && fetch > 0 && check < fetch, 'durable-rejection check must run before the fetch');
   assert.match(src, /bucketWriteResult\(result\)/);
   assert.match(src, /recordDurableRejection\(showDir/);
@@ -104,11 +104,41 @@ test('a post the writer re-routed to a sibling show counts as on disk (BRO-5261)
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test('a feed page is retried twice, and "past the last page" is not', async () => {
-  const { fetchFeedPage } = createRequire(import.meta.url)('./poll-loureviews.js');
+test('a failed fetch is retried twice, a plain "no" is not, and Retry-After is honoured', async () => {
+  const waits = [];
+  const wait = async (ms) => { waits.push(ms); };
+  const { fetchPatiently, httpError } = createRequire(import.meta.url)('./poll-loureviews.js');
+  const refuse = (status, after) => { throw httpError(new Response('', { status, headers: after ? { 'retry-after': after } : {} })); };
   let n = 0;
-  assert.deepEqual(await fetchFeedPage('u', async () => { if (++n < 3) throw new Error('HTTP 503'); return [1]; }, 0), [1]);
+  assert.deepEqual(await fetchPatiently('u', async () => (++n < 3 ? refuse(429) : [1]), wait), [1]);
+  assert.deepEqual(waits.splice(0), [20000, 40000]);
   n = 0;
-  await assert.rejects(fetchFeedPage('u', async () => { n++; throw new Error('HTTP 400'); }, 0));
-  assert.equal(n, 1);
+  await fetchPatiently('u', async () => (++n < 3 ? refuse(429, '7') : [1]), wait);
+  assert.deepEqual(waits.splice(0), [7000, 7000]);
+  n = 0;
+  await assert.rejects(fetchPatiently('u', async () => { n++; refuse(503); }, wait), /HTTP 503/);
+  assert.equal(n, 3);
+  for (const status of [400, 404, 410]) {
+    n = 0;
+    await assert.rejects(fetchPatiently('u', async () => { n++; refuse(status); }, wait));
+    assert.equal(n, 1);
+  }
+  assert.throws(() => refuse(429, '7'), { retryMs: 7000 });
+  assert.throws(() => refuse(429, '3600'), { retryMs: 60000 });
+  assert.throws(() => refuse(429), { retryMs: null });
+});
+
+test('new posts are read before the backlog, and the run stops before the job is killed', () => {
+  const { newPostsFirst, outOfTime } = createRequire(import.meta.url)('./poll-loureviews.js');
+  const now = Date.parse('2026-12-30T00:00:00');
+  const posts = ['2012-01-01', '2020-01-01', '2026-12-01', '2026-12-29'].map((d) => ({ date: `${d}T09:00:00` }));
+  assert.deepEqual(newPostsFirst(posts, now).map((p) => p.date.slice(0, 10)), ['2026-12-01', '2026-12-29', '2012-01-01', '2020-01-01']);
+  assert.equal(outOfTime(0, 11 * 60000), false);
+  assert.equal(outOfTime(0, 13 * 60000), true);
+});
+
+test('articles are fetched one at a time with a pause, retries and a time limit', () => {
+  const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'poll-loureviews.js'), 'utf8');
+  assert.match(src, /await sleep\(ARTICLE_GAP_MS\);\s*const html = await fetchPatiently\(p\.link, fetchHtml\)/);
+  assert.match(src, /for \(const p of newPostsFirst\(posts\)\) \{[^}]*?if \(outOfTime\(startedAt\)\)/s);
 });

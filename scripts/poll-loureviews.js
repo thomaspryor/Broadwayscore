@@ -54,21 +54,29 @@ const hasFlag = (n) => process.argv.slice(2).includes(`--${n}`);
 
 async function fetchJson(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(60000), headers: { 'User-Agent': UA, Accept: 'application/json' }, redirect: 'follow' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw httpError(res);
   return res.json();
 }
-/** One feed page, three tries. "Past the last page" (HTTP 400) is an answer, not a failure. */
-async function fetchFeedPage(url, get = fetchJson, waitMs = 5000) {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const ARTICLE_GAP_MS = 2000; // the fourth back-to-back article of a run was refused with HTTP 429 (BRO-10335)
+const RUN_BUDGET_MS = 12 * 60000; // the job is killed at 20 minutes, and a killed job saves nothing
+/** An HTTP failure, carrying the wait the site asked for (Retry-After in seconds, capped at a minute). */
+function httpError(res) {
+  const secs = Number(res.headers.get('retry-after'));
+  return Object.assign(new Error(`HTTP ${res.status}`), { status: res.status, retryMs: secs > 0 ? Math.min(secs, 60) * 1000 : null });
+}
+/** Three tries. A plain "no" (400 past the last feed page, 404, 410) is an answer, not a failure. */
+async function fetchPatiently(url, get, wait = sleep) {
   for (let attempt = 1; ; attempt++) {
     try { return await get(url); } catch (e) {
-      if (/HTTP 400/.test(e.message) || attempt === 3) throw e;
-      await new Promise((r) => setTimeout(r, waitMs * attempt));
+      if ([400, 404, 410].includes(e.status) || attempt === 3) throw e;
+      await wait(e.retryMs || (e.status === 429 ? 20000 : 5000) * attempt);
     }
   }
 }
 async function fetchHtml(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(60000), headers: { 'User-Agent': UA }, redirect: 'follow' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw httpError(res);
   return res.text();
 }
 
@@ -84,7 +92,15 @@ function dateFloor() {
 
 const MAX_PAGES = 60; // the whole blog was 39 pages in December 2026
 
+/** The last 60 days first, so older posts that keep failing can never use up the time a new review needs. */
+function newPostsFirst(posts, now = Date.now()) {
+  const isNew = (p) => now - Date.parse(p.date) < 60 * 86400000;
+  return [...posts.filter(isNew), ...posts.filter((p) => !isNew(p))];
+}
+const outOfTime = (startedAt, now = Date.now()) => now - startedAt > RUN_BUDGET_MS;
+
 async function main() {
+  const startedAt = Date.now();
   const dryRun = hasFlag('dry-run');
   const limit = parseInt(arg('limit', '0'), 10) || Infinity;
   const after = dateFloor();
@@ -95,8 +111,8 @@ async function main() {
   for (let page = 1; page <= MAX_PAGES; page++) {
     const url = `${WP_BASE}?after=${encodeURIComponent(after)}&per_page=100&page=${page}&orderby=date&order=asc&_fields=id,date,link,title,excerpt`;
     let batch;
-    try { batch = await fetchFeedPage(url); } catch (e) {
-      if (/HTTP 400/.test(e.message)) break; // page past the end
+    try { batch = await fetchPatiently(url, fetchJson); } catch (e) {
+      if (e.status === 400) break; // page past the end
       console.log(`::warning:: feed page ${page} failed three times (${e.message}); newer posts were not read this run`); break;
     }
     if (!Array.isArray(batch) || batch.length === 0) break;
@@ -108,8 +124,9 @@ async function main() {
 
   const summary = { matched: 0, ingested: 0, skippedExisting: 0, rejected: 0, refused: 0, collisions: 0, weak: 0, errors: 0 };
   const onDisk = loureviewsUrlsOnDisk(REVIEW_TEXTS_DIR);
-  for (const p of posts) {
+  for (const p of newPostsFirst(posts)) {
     if (summary.ingested >= limit) break;
+    if (outOfTime(startedAt)) { console.log('::notice::time budget reached; the next run picks up the remaining posts'); break; }
     const parsed = parseReviewPost(p.title && p.title.rendered) || parsePlainPost(p.title && p.title.rendered);
     if (!parsed) continue;
     // venue-write-guard-ok: the theatre named in the post is only compared with ours, never saved
@@ -125,7 +142,8 @@ async function main() {
     // check above never skips it; without this it is re-fetched every poll.
     if (isDurablyRejected(showDir, p.link)) { summary.rejected++; continue; }
     try {
-      const html = await fetchHtml(p.link);
+      await sleep(ARTICLE_GAP_MS);
+      const html = await fetchPatiently(p.link, fetchHtml);
       const text = extractArticleTextFromUrl(html, p.link);
       if (!text || text.length < 300) { summary.weak++; console.log(`  weak-extract ${m.showId} (${text ? text.length : 0}c)`); continue; }
       const publishDate = (p.date || '').slice(0, 10) || extractPublishDate(html, p.link) || null;
@@ -164,4 +182,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch((e) => { console.error('poll-loureviews fatal:', e.stack || e.message); console.log('__LOUREVIEWS_NEW__=0'); process.exit(0); });
-module.exports = { postCritic, fetchFeedPage };
+module.exports = { postCritic, fetchPatiently, httpError, newPostsFirst, outOfTime };
