@@ -13,19 +13,13 @@
 #   add_repo: denied only for thomaspryor/Broadwayscore when the session's
 #     project checkout already is that repo. Every other repo passes through.
 #   list_sessions: always denied; get_session by id is pre-approved.
+#   PushNotification: scripts/lib/push-notification-gate.js denies "nothing needed" pushes (BRO-10338).
 #   create_session: allowed (BRO-5040, owner 2026-10-11: "Trigger sessions
-#     yourself"). It was denied 2026-10-05 (BRO-4664) in favour of START-NOW
-#     cards, but the board worker takes one card per firing and its queue ran
-#     ~100-200 cards deep, so important work waited weeks. The owner accepts
-#     one approval tap per started session. How to start and follow one:
-#     .claude/CLOUD.md "Starting a worker session". Denied for a misspelled Broadwayscore
+#     yourself"); the owner accepts one approval tap per started session. How to
+#     start and follow one: .claude/CLOUD.md "Starting a worker session". Denied for a misspelled Broadwayscore
 #     source_url: it starts in /home/user without project commands or hooks (BRO-5068); and with no `BUDGET: <1-12>h` prompt line (BRO-5673: ran 8-28 h uncapped) or `REPORT-BACK:` line (BRO-5781).
 #     All create_session rules live in scripts/lib/create-session-gate.js and are reported together (BRO-8239);
 #     `node scripts/session-model.js BRO-N --create-args` prints a payload that passes them.
-#   PushNotification: denied when a scheduled run's summary, or any message that says
-#     nothing is needed, names no owner action (BRO-10338, owner 2026-12-30: "Why do I
-#     keep getting many of these notifications"). The task's own notification setting
-#     does not cover this call. A push that names a real ask passes.
 # Fails open (exit 0, no decision) on missing jq or unparseable input.
 # Kill switch: REMOTE_TOOL_BLOCKER_DISABLE=1.
 
@@ -45,22 +39,7 @@ deny() {
 
 case "$tool" in
   PushNotification)
-    # "quiet" phrases are removed before looking for an ask, so "ACTION NEEDED: none" is not one
-    # and "ACTION NEEDED: approve the send. Nothing else needed." still is.
-    verdict="$(printf '%s' "$input" | jq -r '
-      (.tool_input.message // "" | tostring | ascii_downcase | gsub("’"; "\u0027") | gsub("\\*"; "")) as $m
-      | ([ "(action|decision|input|reply|approval)s? (needed|required)( from you)? *[:–—-]+ *(none|nothing)\\b",
-           "you need to( do)?: *(none|nothing)\\b",
-           "(nothing|no (further |other )?(action|decision|input|reply|approval)s?)( else)?( is| are| was)? (needed|required)( from (you|the owner)| on your (end|side|part))?( (right now|now|at this time|today|tonight))?(?= *([.!,;:<)–—-]|$))",
-           "(nothing|no action) for you to do", "nothing( else)? (that )?you need to do", "you (don\u0027t|do not) (need|have) to do anything",
-           "no need to do anything", "nothing( is)? waiting (on|for) you", "nothing needs you\\b", "none needs? (you\\b|your [a-z]+)" ] | join("|")) as $quiet
-      | ($m | test("<routine_summary\\b")) as $routine
-      | ($m | gsub($quiet; " ")) as $rest
-      | ($rest | test("(action|decision|input|reply|approval) (needed|required)|needs? you\\b|you need to|waiting (on|for) you|your (yes|ok|approval|answer|decision|reply)|please (approve|reply|answer|choose|pick|confirm|check|sign)")) as $ask
-      | if ($routine or $rest != $m) and ($ask | not) then "deny" else "pass" end' 2>/dev/null)"
-    [ "$verdict" = deny ] || exit 0
-    deny "Blocked: this would ping the owner's phone to say nothing is needed (BRO-10338, owner 2026-12-30: \"Why do I keep getting many of these notifications every day on my phone. They're annoying.\"). If nothing is needed from the owner, do not reword it or retry: put the result in your final reply and end the turn without a push. An ordinary question goes on its Linear card as DECISION NEEDED. Only if something urgent really needs the owner now, send once more starting \"ACTION NEEDED: <what to do>\", which passes."
-    ;;
+    printf '%s' "$input" | node "$(dirname "$0")/../../scripts/lib/push-notification-gate.js" 2>/dev/null ;;
   mcp__Claude_Code_Remote__create_session|mcp__claude-code-remote__create_session)
     # BRO-8239: every create_session rule (model BRO-5228, source_url BRO-5068, BUDGET BRO-5673, REPORT-BACK BRO-5781,
     # Opus cap + card policy BRO-6684) is checked in one pass by scripts/lib/create-session-gate.js, which lists every
