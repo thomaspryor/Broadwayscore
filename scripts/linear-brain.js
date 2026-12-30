@@ -1008,8 +1008,10 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   // BRO-6130/BRO-6151: dated logs go to the local ledger and its durable parent-card comments.
   // LINEAR_ROUTINE_LOG_DIVERT=0 files it as a card again.
   const rlog = require('./lib/routine-log-ledger');
-  // An audit with a not-PASS press-night record is a warning the owner must see: it stays a card.
-  if (rlog.isRoutineLogTitle(title) && !pressNight.changed && process.env.LINEAR_ROUTINE_LOG_DIVERT !== '0') {
+  // An audit with a FAIL or UNKNOWN press-night record is a warning the owner must see: it stays a card. A night that is
+  // only UNMEASURABLE goes to the ledger with its verdict on top: nothing is left to fix (BRO-9868: 3 worker claims).
+  const auditNeedsCard = pressNight.changed && require('./lib/press-night-audit-note').needsAuditCard(pressNight.notPassing);
+  if (rlog.isRoutineLogTitle(title) && !auditNeedsCard && process.env.LINEAR_ROUTINE_LOG_DIVERT !== '0') {
     let record = null;
     try {
       record = await rlog.recordRoutineLog({ title, notes, source: typeof args.source === 'string' ? args.source : undefined }, { getIssue: getIssueFn, createComment: createCommentFn });

@@ -8,4 +8,6 @@ The record's assumed embargo is 21:00 UTC on December 23. The +2h reference capt
 - **same-night-completeness:** UNKNOWN because the recorded review files were live in time, but the missing +2h census prevents checking them against the aggregator's listings. The December 24 audit comment checked two live reviews, but that later check cannot establish the historical listing.
 - **coverage-end:** UNKNOWN and informational because the end capture likewise has no census denominator. The probe stopped at approximately +6h; it did not measure +24h coverage.
 
-The historical check remains UNKNOWN. A later census cannot by itself establish what an aggregator listed at +2h, and setting these gates to PASS would manufacture evidence. The acceptance command therefore still exits 1; correcting its requirement to pass needs a card or verification change outside this worker's permissions.
+The three gates stay UNKNOWN: a later census cannot by itself establish what an aggregator listed at +2h, and setting them to PASS would manufacture evidence. The night is not logged as clean.
+
+**Update 2026-12-30.** Since BRO-10002 (commit 667c7f5027) the acceptance command reports the night as UNMEASURABLE and exits 0: the probe window is over and the only required gaps are missing census evidence, so there is nothing left to repair. `scripts/linear-brain.js create` now records an audit whose only open nights are UNMEASURABLE in the routine-log ledger (BRO-6130) instead of filing a work card; FAIL and UNKNOWN nights still get a card.

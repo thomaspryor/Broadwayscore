@@ -101,6 +101,15 @@ function annotateAuditCard(title, text, root, opts = {}) {
   }
 }
 
+/**
+ * PURE. Whether a not-passing night still needs its own Linear card (BRO-9868). FAIL and UNKNOWN can be explained or
+ * repaired. A night whose every gap is terminal (UNMEASURABLE, BRO-10002) leaves a worker nothing to do, so
+ * linear-brain.js records the annotated note in the routine-log ledger instead of filing it.
+ */
+function needsAuditCard(notPassing) {
+  return (notPassing || []).some((r) => r.verdict !== 'UNMEASURABLE');
+}
+
 const RANK = { FAIL: 4, UNKNOWN: 3, UNMEASURABLE: 2, 'EMBARGO-LATER': 1, PASS: 0 };
 
 function formatSummary(results) {
@@ -115,4 +124,4 @@ function formatSummary(results) {
   return lines.join('\n');
 }
 
-module.exports = { formatSummary, auditDateFromTitle, auditNights, pressNightResults, annotateAuditText, annotateAuditCard, MARKER };
+module.exports = { formatSummary, auditDateFromTitle, auditNights, pressNightResults, annotateAuditText, annotateAuditCard, needsAuditCard, MARKER };
