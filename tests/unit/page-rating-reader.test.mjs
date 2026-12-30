@@ -249,6 +249,7 @@ test('"⭐⭐⭐ 1/2 STARS" is never one star (Always... Patsy Cline)', () => {
   assert.equal(extractScore('', '3/4 stars', 'some-blog', 'X')?.originalScore, '3/4');
   assert.equal(extractScore('', 'Two and 1/2 stars from some, but mine is 3/4 stars', 'some-blog', 'X')?.originalScore, '3/4');
   for (const t of ['⭐⭐⭐ 1/20/2026 Review', '⭐⭐⭐ 1/25 A fine night', '⭐⭐⭐ 1/2/2026']) assert.equal(extractScore('', t, 'some-blog', 'X')?.originalScore, '3/5 stars', t);
+  for (const [t, want] of [['⭐⭐⭐⭐ Until 4/5/2026 at the Goodman', '4/4 stars'], [`${'A fine night. '.repeat(16)}⭐⭐⭐⭐ Rating: 3.5 out of 5. More`, '3.5/5 stars'], ['⭐⭐⭐⭐ out of five', '4/5 stars'], ['⭐ 3/5 stars', '3/5 stars']]) assert.equal(extractScore('', t, 'letsplaytheatricalreview', 'X')?.originalScore, want, t);
   const { findPublishedStarInText } = require('../../scripts/lib/published-star-capture.js');
   const saved = { outletId: 'letsplaytheatricalreview', showId: 'x-off-west-end-2026', url: 'https://example.com/x', fullText: `⭐⭐⭐ 1/2 STARS ${'A fine evening at the theatre. '.repeat(40)}` };
   assert.equal(findPublishedStarInText(saved, { show: { title: 'X' } })?.originalScore, '3.5/4 stars');

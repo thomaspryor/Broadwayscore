@@ -1624,9 +1624,7 @@ function extractUSATodayScore(html, text) {
  */
 /** The star-emoji verdict at the head of a review, on the outlet's own scale when `outletId` is given. */
 function extractLeadEmojiStars(text, outletId = null) {
-  const found = leadEmojiStars(text);
-  if (found && /(?:\/|\bof)\s*(?:5|five)\b/i.test(String(text).slice(0, 200))) scaleShown.add(found);
-  return onOutletScale(found, outletId);
+  return onOutletScale(leadEmojiStars(text), outletId);
 }
 
 function leadEmojiStars(text) {
@@ -1647,11 +1645,13 @@ function leadEmojiStars(text) {
     // The half star is an image, so the label is the emoji count or half a star
     // under it; a label that disagrees with the stars is not this block.
     if (rating >= 0.5 && rating <= 5 && Math.abs(rating - emojiCount) <= 0.5) {
-      return {
+      const labelled = {
         originalScore: `${rating}/5 stars`,
         normalizedScore: starsToNumeric(rating, 5),
         source: 'unicode-stars',
       };
+      scaleShown.add(labelled);
+      return labelled;
     }
   }
   let count = (run[0].match(/⭐/gu) || []).length;
@@ -1661,11 +1661,14 @@ function leadEmojiStars(text) {
     count = Number(num[1]);
   } else if (count < 5 && /^\s*(?:½|1\/2(?!\s*[\d/]|\s*(?:hours?|price)\b))/i.test(String(text).slice(run.index + run[0].length))) count += 0.5;
   if (count < 1 || count > 5) return null;
-  return {
+  const result = {
     originalScore: `${count}/5 stars`,
     normalizedScore: starsToNumeric(count, 5),
     source: 'unicode-stars',
   };
+  // Five is stated only right beside the stars; a date further on ("until 4/5") says nothing.
+  if (/^\s*(?:(?:Rating:?\s*)?\d(?:\.\d)?\s*(?:stars?\s*)?)?\(?\s*(?:out\s+of|\/|of)\s*(?:5|five)\b(?![/.]\d)/i.test(String(text).slice(run.index + run[0].length))) scaleShown.add(result);
+  return result;
 }
 
 /** The scale written right after a rating: "out of 4", "(out of a possible four)", "/5", "of 5"; null when none is. */
