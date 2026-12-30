@@ -1,47 +1,47 @@
 {
-  "generatedAt": "2026-12-29T10:03:15.894Z",
-  "bannerText": "184/232 Done(14d) verified on main · 9 FAILED · 1 vacuous · 8 stuck-but-done · 7 mis-armed, needs re-arming (BRO-9886, BRO-9882, BRO-9675, +4 more)",
+  "generatedAt": "2026-12-30T07:15:55.385Z",
+  "bannerText": "198/225 Done(14d) verified on main · 3 FAILED · 1 vacuous · 10 stuck-but-done · 4 mis-armed, needs re-arming (BRO-10104, BRO-10102, BRO-9886, +1 more)",
   "items": [
     {
-      "title": "FAILED BRO-10055 — Review submission #1255: needs a manual check",
-      "detail": "OPEN: could not read issue 1255",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10055/review-submission-1255-needs-a-manual-check"
-    },
-    {
-      "title": "FAILED BRO-10016 — Reader request #1254: User reports that Hamilton (UK Tour), running Nov 11 2023 –",
-      "detail": "OPEN: could not read issue 1254",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10016/reader-request-1254-user-reports-that-hamilton-uk-tour-running-nov-11"
-    },
-    {
-      "title": "FAILED BRO-9567 — WE closing date audit: 1 show need review (2026-12-18)",
-      "detail": "not ok: BRO-3792: one-night WE show is closed with closingDate (not… | first failure: Expected values to be strictly equal:",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9567/we-closing-date-audit-1-show-need-review-2026-12-18"
+      "title": "FAILED BRO-9817 — Missing review from a tracked outlet: cinderella-west-end-2026 — whatsonstage",
+      "detail": "[check-alert-condition-absent] FAIL: \"outlet-ground-truth:cinderella-west-end-2026:https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9817/missing-review-from-a-tracked-outlet-cinderella-west-end-2026"
     },
     {
       "title": "FAILED BRO-9345 — Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-29T09:51:24.047Z (0.3h ago, within 168h)",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-30T06:15:58.323Z (1.1h ago, within 168h)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9345/corpus-drift-same-title-sibling-review-misrouted-to-the-wrong"
     },
     {
-      "title": "FAILED BRO-5823 — Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:outlet-identity-hygiene\" still firing — open, last fired 2026-12-29T09:51:24.321Z (0.3h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5823/corpus-drift-live-reviews-on-look-alikeblocked-hosts-look-alike"
+      "title": "FAILED BRO-9103 — SF hub follow-ups: app CITY_MARKETS sf + OTA, review coverage for 41 new SF shows, LA/Boston/San Diego recall",
+      "detail": "Regional image coverage: 14 unresolved scored show(s). - frankenstein-leeds-regional-2024 (Frankenstein), reviewCount=3 - henry-v-royal-shakespeare-regional-2026 (Henry V), review…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9103/sf-hub-follow-ups-app-city-markets-sf-ota-review-coverage-for-41-new"
     },
     {
-      "title": "FAILED BRO-10179 — Board Worker Wake has failed every run since 2026-12-27 10:55 UTC",
-      "detail": "gh not authenticated and public API fallback failed: GET https://api.github.com/repos/thomaspryor/Broadwayscore/actions/workflows/board-worker-wake.yml/runs?per_page=12&branch=mai…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10179/board-worker-wake-has-failed-every-run-since-2026-12-27-1055-utc"
+      "title": "STUCK BRO-10308 — Old alert rows can never clear: canceled cards, one-off events, deleted workflows",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10308/old-alert-rows-can-never-clear-canceled-cards-one-off-events-deleted"
     },
     {
-      "title": "FAILED BRO-10176 — Feedback #1264: Harry Potter and the Cursed Child",
-      "detail": "OPEN: could not read issue 1264",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10176/feedback-1264-harry-potter-and-the-cursed-child"
+      "title": "STUCK BRO-10304 — Count verified previews in unusually busy weeks and distinguish fetched weeks from repaired records",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10304/count-verified-previews-in-unusually-busy-weeks-and-distinguish"
     },
     {
-      "title": "FAILED BRO-10168 — Feedback #1262: Suffs",
-      "detail": "OPEN: could not read issue 1262",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10168/feedback-1262-suffs"
+      "title": "STUCK BRO-10294 — Stats counts shows marked seen without stars as unseen (site and app)",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10294/stats-counts-shows-marked-seen-without-stars-as-unseen-site-and-app"
+    },
+    {
+      "title": "STUCK BRO-10234 — Test one isolated restore of the expanded reader backup and confirm cleanup",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10234/test-one-isolated-restore-of-the-expanded-reader-backup-and-confirm"
+    },
+    {
+      "title": "STUCK BRO-10203 — Brigadoon BroadwayWorld review on Regent's Park page links to an unrelated Seattle article",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10203/brigadoon-broadwayworld-review-on-regents-park-page-links-to-an"
     }
   ],
-  "moreCount": 10
+  "moreCount": 6
 }
