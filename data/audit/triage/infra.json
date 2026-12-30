@@ -1,7 +1,7 @@
 {
   "system": "infra",
   "status": "warn",
-  "lastChecked": "2026-12-30T07:01:43.937Z",
+  "lastChecked": "2026-12-30T09:27:23.084Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Infra: disk space",
       "status": "ok",
-      "message": "78GB free (46% used)"
+      "message": "79GB free (46% used)"
     },
     {
       "name": "Infra: notion-schedule-coupling audit",
       "status": "warn",
-      "message": "1 live schedule(s) still reference the frozen Notion mirror (21h ago)"
+      "message": "1 live schedule(s) still reference the frozen Notion mirror (2h ago)"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "system": "data",
-  "status": "error",
-  "lastChecked": "2026-12-30T07:01:43.933Z",
+  "status": "warn",
+  "lastChecked": "2026-12-30T09:27:23.083Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -33,8 +33,8 @@
     },
     {
       "name": "Data: tour review sweep held",
-      "status": "error",
-      "message": "The daily tour sweep refused to move reviews for pretty-woman-the-musical-tour-2021: more than it should ever need to, so nothing was moved."
+      "status": "pass",
+      "message": "The daily tour sweep held nothing back"
     },
     {
       "name": "Data: tour dates need a look",
@@ -94,22 +94,22 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 0 review(s) with no usable text, 0 rejected although verified as a review, 1 never scored; 12 with a blocked URL (0 published on the site), across 904 current shows"
+      "message": "Unexplained: 0 review(s) with no usable text, 0 rejected although verified as a review, 5 never scored; 12 with a blocked URL (0 published on the site), across 904 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "warn",
-      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 66182 checked"
+      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 66264 checked"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "6 early publish date(s) awaiting recheck (limit 40); 298 already attempted and not yet confirmed"
+      "message": "5 early publish date(s) awaiting recheck (limit 40); 298 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 8920 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 9118 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",

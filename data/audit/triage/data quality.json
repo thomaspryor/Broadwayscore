@@ -1,7 +1,7 @@
 {
   "system": "data quality",
-  "status": "warn",
-  "lastChecked": "2026-12-30T07:01:43.934Z",
+  "status": "pass",
+  "lastChecked": "2026-12-30T09:27:23.083Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,22 +9,22 @@
     {
       "name": "Data quality: provider spend ledger",
       "status": "pass",
-      "message": "Newest entry (day=2026-12-28) 1d past its end-of-day"
+      "message": "Newest entry (day=2026-12-29) 9h past its end-of-day"
     },
     {
       "name": "Data quality: cross-outlet attribution drift",
-      "status": "warn",
-      "message": "Unreviewed cross-outlet attribution suspect(s) found (21h ago)"
+      "status": "pass",
+      "message": "No unreviewed suspects (2h ago)"
     },
     {
       "name": "Data quality: cv-wrongproduction lifetime sweep",
-      "status": "warn",
-      "message": "4 NEW unhandled CV.wrongProduction review(s) since last run (4 total across 4 show(s), 0h ago)"
+      "status": "pass",
+      "message": "No new unhandled violations since last run (0 known baseline across 6301 show(s), 0h ago)"
     },
     {
       "name": "Data quality: fulltext-mentions-show lifetime sweep",
       "status": "pass",
-      "message": "No open violations with contamination evidence (1065 known baseline across 6301 show(s); 42 new hit(s) with no contamination evidence added to the backlog, 0h ago)"
+      "message": "No open violations with contamination evidence (1064 known baseline across 6301 show(s), 0h ago)"
     },
     {
       "name": "Data quality: slug-mismatch lifetime sweep",
@@ -44,12 +44,12 @@
     {
       "name": "Data quality: missed opening-night broadcasts",
       "status": "pass",
-      "message": "No qualifying show was missed (5 reached subscribers via a weekly round-up rather than their own email; 2 more past the two-day alert window were not sent on their own, per owner policy (the Sunday round-up carries them), 21h ago)"
+      "message": "No qualifying show was missed (5 reached subscribers via a weekly round-up rather than their own email; 2 more past the two-day alert window were not sent on their own, per owner policy (the Sunday round-up carries them), 2h ago)"
     },
     {
       "name": "Data quality: stale announced shows",
       "status": "pass",
-      "message": "No stale 'announced' shows (7 silenced by contamination, 21h ago)"
+      "message": "No stale 'announced' shows (8 silenced by contamination, 2h ago)"
     }
   ]
 }
