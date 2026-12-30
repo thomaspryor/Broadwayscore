@@ -1,71 +1,13 @@
 {
-  "generatedAt": "2026-12-30T20:27:31.446Z",
+  "generatedAt": "2026-12-30T21:53:30.918Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 331,
-  "clean": 328,
-  "defective": 3,
-  "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 3
-  },
-  "shows": [
-    {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "title": "The King’s Ransom",
-      "openingDate": "2026-12-16",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: sierz-co-uk"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 52.86 vs local 53.36 (Δ0.5)"
-        }
-      ],
-      "missingFromProd": [
-        "sierz-co-uk"
-      ],
-      "localCount": 23,
-      "deployedCount": 22,
-      "firstDefectAt": "2026-12-30T20:27:24.565Z"
-    },
-    {
-      "showId": "pride-and-prejudice-sort-of-uk-tour-regional-2026",
-      "title": "Pride and Prejudice* (*sort of)",
-      "openingDate": "2026-09-11",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 86.31 vs local 86.71 (Δ0.4)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 7,
-      "deployedCount": 7,
-      "firstDefectAt": "2026-12-30T20:27:24.565Z"
-    },
-    {
-      "showId": "the-other-side-of-murder-uk-tour-regional-2026",
-      "title": "The Other Side of Murder",
-      "openingDate": "2026-09-04",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 73.19 vs local 73.94 (Δ0.75)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 7,
-      "deployedCount": 7,
-      "firstDefectAt": "2026-12-30T20:27:24.565Z"
-    }
-  ],
+  "clean": 331,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
