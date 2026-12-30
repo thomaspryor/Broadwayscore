@@ -3650,5 +3650,56 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T01:16:50.475Z",
+    "completedAt": "2026-12-30T01:23:16.424Z",
+    "totalReviews": 78,
+    "processed": 65,
+    "skipped": 6,
+    "errors": 2,
+    "tokensUsed": {
+      "input": 451749,
+      "output": 22433,
+      "cacheRead": 262683,
+      "cacheWrite": 3807,
+      "total": 1104309
+    },
+    "costUsd": 0.8350492500000001,
+    "runId": "52652319439",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "hamilton-tour-2017",
+        "outletId": "blogto",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "hamilton-tour-2017",
+        "outletId": "san-jose-mercury-news",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T01:28:14.632Z",
+    "completedAt": "2026-12-30T01:28:14.638Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "52652319439",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
   }
 ]
