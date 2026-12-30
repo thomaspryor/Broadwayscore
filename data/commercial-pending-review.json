@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T15:23:19.684Z",
+  "generatedAt": "2026-12-30T14:39:34.634Z",
   "shows": {
     "parade-2023": {
       "capitalization": 7000000,
@@ -99,6 +99,82 @@
         "reason": "grosses through the recoup month are 0.00x capitalization, under 1.5x",
         "round": 1
       }
+    },
+    "10-things-i-hate-about-you-on-broadway": {
+      "capitalization": 18000000,
+      "capitalizationSource": "SEC EDGAR Form D (Oct 30, 2026): \"The minimum capitalization is $16,000,000. The maximum capitalization is $18,000,000.\" https://www.sec.gov/Archives/edgar/data/2161511/000216151126000001/xslFormDX01/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": "sec-filing",
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Upcoming production scheduled to begin Broadway performances August 17, 2027. SEC filing reports a $16 million minimum and $18 million maximum capitalization; $18 million is recorded as the maximum capitalization. No verified weekly running cost is public.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2161511/000216151126000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-10-30"
+        },
+        {
+          "type": "manual",
+          "url": "https://10thingsbroadway.com/privacy-policy/",
+          "date": "2026-08-17"
+        },
+        {
+          "type": "manual",
+          "url": "https://10thingsbroadway.com/",
+          "date": null
+        }
+      ],
+      "title": "10 Things I Hate About You",
+      "slug": "10-things-i-hate-about-you-on-broadway",
+      "openingDate": null,
+      "status": "upcoming",
+      "researchedAt": "2026-12-30T14:37:31.548Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
+    },
+    "evita": {
+      "capitalization": 16000000,
+      "capitalizationSource": "SEC Form D (Jun 26, 2026): \"The maximum capitalization is $16,000,000. The minimum capitalization is $13,000,000.\" https://www.sec.gov/Archives/edgar/data/2139502/000213950226000001/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": "sec-filing",
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "The SEC figure is the maximum capitalization; the filing also states a $13 million minimum. An Equity audition notice connects Star Quality NY Limited Partnership to this Evita production. The production is upcoming, so no recoupment determination is possible.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2139502/000213950226000001/primary_doc.xml",
+          "date": "2026-06-26"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/EVITA-Star-Quality-NY-Limited-Partnership--2026-50797",
+          "date": "2026-05-04"
+        },
+        {
+          "type": "manual",
+          "url": "https://playbill.com/production/evita-broadway-winter-garden-theatre-2027",
+          "date": null
+        }
+      ],
+      "title": "Evita",
+      "slug": "evita",
+      "openingDate": "2027-03-25",
+      "status": "upcoming",
+      "researchedAt": "2026-12-30T14:39:34.634Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "manual"
     }
   },
   "lastUpdated": "2026-12-29T17:23:44.747Z"
