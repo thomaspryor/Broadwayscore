@@ -4447,5 +4447,71 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T12:18:32.794Z",
+    "completedAt": "2026-12-30T12:22:46.749Z",
+    "totalReviews": 105140,
+    "processed": 396,
+    "skipped": 103985,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 2278524,
+      "output": 130006,
+      "cacheRead": 1479089,
+      "cacheWrite": 37659,
+      "total": 5842699
+    },
+    "costUsd": 2.148234925,
+    "runId": "52746523463",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "malory-towers-royal-bath-regional-2026",
+        "outletId": "mail-on-sunday",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T12:31:04.732Z",
+    "completedAt": "2026-12-30T12:52:33.165Z",
+    "totalReviews": 105140,
+    "processed": 11,
+    "skipped": 101299,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 59658,
+      "output": 3769,
+      "cacheRead": 22572,
+      "cacheWrite": 18811,
+      "total": 155830
+    },
+    "costUsd": 0.17735465,
+    "runId": "52746523463",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T12:52:35.279Z",
+    "completedAt": "2026-12-30T13:13:07.769Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 246948,
+      "output": 21004,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 267952
+    },
+    "costUsd": 0.31673035,
+    "runId": "52746523463",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
   }
 ]
