@@ -548,6 +548,9 @@ test('BRO-10302 stale tmp: a sibling with ignored output, hidden edits, a submod
   g(github, 'remote', 'set-url', 'origin', 'https://example.invalid/x.git');
   g(github, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   const plain = clone('s-0');
+  // The real layout (Dec 30): a loose code export linking to its clone, which must not hold it.
+  fs.mkdirSync(path.join(job, 's-0-code', 'data'), { recursive: true });
+  fs.symlinkSync('../../s-0', path.join(job, 's-0-code', 'data', 'review-texts'));
   const all = [ignored, nested, lender, bareLender, linked, hidden, assumed, submodule, github];
   age(25);
   assert.equal(reap().removed, 1);
@@ -621,6 +624,7 @@ test('BRO-10302 stale tmp: a commit counts as pushed only when the source has it
   assert.equal(S.pushedViaSource(ahead), false, 'source has it but never pushed it');
   g(source, 'tag', 'kept-here');
   assert.equal(S.pushedViaSource(clone('s-4')), true, 'a local-only tag the source itself keeps');
+  assert.equal(S.pushedViaSource(clone('s-5'), path.dirname(source)), false, 'but not a source that is itself temporary');
   g(source, 'tag', '-d', 'kept-here');
   g(source, 'remote', 'add', 'local', '/somewhere/else');
   g(source, 'update-ref', 'refs/remotes/local/main', 'HEAD');
