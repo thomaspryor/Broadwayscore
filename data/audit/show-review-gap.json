@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-30T08:36:21.293Z",
+  "generatedAt": "2026-12-30T09:44:41.174Z",
   "windowDays": 1095,
-  "targets": 17,
-  "auditedThisRun": 17,
-  "carriedForward": 3569,
+  "targets": 6,
+  "auditedThisRun": 6,
+  "carriedForward": 3580,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 748,
+    "withGap": 747,
     "missingCurrentRun": 1970,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 913,
+    "totalFlaggedMisses": 912,
     "totalRecoverable": 43,
     "totalRecovered": 286,
-    "humanExcluded": 70,
+    "humanExcluded": 69,
     "automatedExcluded": 942,
     "automatedExcludedListed": 741,
-    "priorProductionCitations": 10771
+    "priorProductionCitations": 10778
   },
   "results": [
     {
@@ -36091,12 +36091,13 @@
       "aggregatorListedUrls": [
         "https://stageraw.com/stage-raw-review-a-wonderful-life",
         "https://www.theatreinla.com/a-wonderful-life",
-        "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
+        "https://www.discoverhollywood.com/this-wonderful-life-review",
         "https://stageraw.com/stage-raw-review-a-wonderful-life/",
+        "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
         "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
-        "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
         "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://alangodwin.substack.com/a-wonderful-life",
+        "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
         "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
         "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
         "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
@@ -36433,10 +36434,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 6,
             "accepted": 0,
             "error": null,
-            "hidden": 5
+            "hidden": 4
           },
           {
             "arm": "naive-p1",
@@ -36444,10 +36445,10 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 0,
             "error": null,
-            "hidden": 6
+            "hidden": 8
           },
           {
             "arm": "naive-p2",
@@ -36455,10 +36456,10 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
-            "accepted": 0,
+            "results": 6,
+            "accepted": 1,
             "error": null,
-            "hidden": 5
+            "hidden": 4
           }
         ],
         "queriesOk": 5,
@@ -36467,17 +36468,24 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 14,
+        "count": 11,
         "byReason": {
           "live-under-other-show": 3,
           "non-review-host": 6,
-          "roundup-page": 1,
-          "bare-host": 1,
-          "show-listing-page": 1,
-          "no-review-evidence": 2
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.discoverhollywood.com/this-wonderful-life-review",
+          "host": "discoverhollywood.com",
+          "knownOutletId": "discoverhollywood",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2021-12-23"
+        }
+      ],
       "automatedExcludedListed": 8,
       "unextractable": [],
       "weIngestBlocked": [
@@ -36731,11 +36739,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.discoverhollywood.com/this-wonderful-life-review",
+            "host": "discoverhollywood.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 1,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-29T21:04:51.958Z"
+      "computedAt": "2026-12-30T09:44:41.174Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -115736,78 +115750,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 4
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Charles Dickens’ “A Christmas Carol”\" review commonwealth",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 0
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "non-review-host": 9,
-          "show-hub": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -115822,7 +115770,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T09:44:41.174Z"
     },
     {
       "showId": "charles-dickens-a-christmas-carol-tour-2026",
@@ -329336,42 +329284,116 @@
       "category": "broadway",
       "previewsStartDate": "2025-10-07",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-BEAR-RIDGE-ROAD-Opens-On-Broadway-with-Laurie-MetcalfandMicah-Stock-Star-20251030"
+        "https://playbill.com/article/reviews-are-in-for-little-bear-ridge-road-on-broadway",
+        "https://playbill.com/article/reviews-critics-sound-off-on-steppenwolfs-little-bear-ridge-road"
       ],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2025/10/30/theater/little-bear-ridge-road-review-metcalf.html",
-        "https://www.thedailybeast.com/obsessed/review-a-towering-laurie-metcalf-unsettlesand-dazzlesin-little-bear-ridge/",
-        "https://www.wsj.com/articles/little-bear-ridge-road-and-endgame-review-a-tale-of-two-samuels-e3a727bb",
-        "https://www.hollywoodreporter.com/lifestyle/arts/little-bear-ridge-road-review-laurie-metcalf-broadway-1236414531/",
-        "https://www.timeout.com/newyork/theater/little-bear-ridge-road-broadway-review-laurie-metcalf-micah-stock-samuel-hunter",
-        "https://nypost.com/2025/10/30/entertainment/little-bear-ridge-road-review-laurie-metcalf-bares-her-soul-in-moving-broadway-play/",
-        "https://www.vulture.com/article/theater-review-samuel-hunter-laurie-metcalf-little-bear-ridge-road.html",
-        "https://www.thewrap.com/little-bear-ridge-road-broadway-review-laurie-metcalf-micah-stock/",
-        "https://variety.com/2025/legit/reviews/little-bear-ridge-road-laurie-metcalf-review-1236562382/",
-        "https://www.nydailynews.com/2025/10/30/broadway-review-little-bear-ridge-road-laurie-metcalf/",
         "https://1minutecritic.com/laurie-metcalf-micah-stock-little-bear-ridge-road-broadway-review/",
-        "https://www.newyorktheatreguide.com/reviews/little-bear-ridge-road-broadway-review-laurie-metcalf",
-        "https://nystagereview.com/2025/10/30/little-bear-ridge-road-destination-uncertain/",
-        "https://nystagereview.com/2025/10/30/little-bear-ridge-road-small-lives-writ-large/",
-        "https://newyorktheater.me/2025/10/30/little-bear-ridge-road-broadway-review/",
         "https://cititour.com/NYC_Broadway/Little-Bear-Ridge-Road/1333",
-        "https://www.theatrely.com/post/little-bear-ridge-road-samuel-d-hunters-existential-idahoans-make-it-to-broadway-review",
-        "https://www.newyorker.com/magazine/2025/11/10/little-bear-ridge-road-theatre-review-the-bride-and-the-goodnight-cinderella",
-        "https://www.washingtonpost.com/entertainment/theater/2025/10/30/little-bear-ridge-road-broadway-review/",
+        "https://culturesauce.com/2025/10/30/laurie-metcalf-little-bear-ridge-road-broadway-review/",
+        "https://www.thedailybeast.com/obsessed/review-a-towering-laurie-metcalf-unsettlesand-dazzlesin-little-bear-ridge/",
+        "https://www.hollywoodreporter.com/lifestyle/arts/little-bear-ridge-road-review-laurie-metcalf-broadway-1236414531/",
+        "https://www.nydailynews.com/2025/10/30/broadway-review-little-bear-ridge-road-laurie-metcalf/",
+        "https://nypost.com/2025/10/30/entertainment/little-bear-ridge-road-review-laurie-metcalf-bares-her-soul-in-moving-broadway-play/",
+        "https://nystagereview.com/2025/10/30/little-bear-ridge-road-small-lives-writ-large/",
+        "https://nystagereview.com/2025/10/30/little-bear-ridge-road-destination-uncertain/",
+        "https://www.newyorktheatreguide.com/reviews/little-bear-ridge-road-broadway-review-laurie-metcalf",
+        "https://newyorktheater.me/2025/10/30/little-bear-ridge-road-broadway-review/",
+        "https://www.nytimes.com/2025/07/07/theater/laurie-metcalf-broadway-little-bear-ridge-road.html",
         "https://www.theatermania.com/news/review-little-bear-ridge-road-samuel-d-hunters-must-see-broadway-debut_1809721/",
+        "https://www.theatrely.com/post/little-bear-ridge-road-samuel-d-hunters-existential-idahoans-make-it-to-broadway-review",
+        "https://www.timeout.com/newyork/theater/little-bear-ridge-road-broadway-review-laurie-metcalf-micah-stock-samuel-hunter",
+        "https://variety.com/2025/legit/reviews/little-bear-ridge-road-laurie-metcalf-review-1236562382/",
+        "https://www.vulture.com/article/theater-review-samuel-hunter-laurie-metcalf-little-bear-ridge-road.html",
+        "https://www.washingtonpost.com/entertainment/theater/2025/10/30/little-bear-ridge-road-broadway-review/",
+        "https://www.wsj.com/articles/little-bear-ridge-road-and-endgame-review-a-tale-of-two-samuels-e3a727bb",
+        "https://www.thewrap.com/little-bear-ridge-road-broadway-review-laurie-metcalf-micah-stock/",
+        "https://chicago.suntimes.com/theater/2024/06/24/little-bear-ridge-road-review-steppenwolf-theatre-laurie-metcalf-joe-mantello-micah-stock-in-world-premiere-chicago",
+        "https://chicagoreader.com/arts-culture/theater/theater-review/little-bear-ridge-road-steppenwolf-theatre/",
+        "https://www.broadwayworld.com/chicago/article/Review-LITTLE-BEAR-RIDGE-ROAD-at-Steppenwolf-Theatre-Company-20240624",
+        "https://aroundthetownchicago.com/theatre-reviews/little-bear-ridge-road/",
+        "https://www.chicagotribune.com/2024/06/24/review-in-compelling-little-bear-ridge-road-at-steppenwolf-theatre-laurie-metcalf-meets-her-match/",
+        "https://thirdcoastreview.com/2024/06/26/stages-review-steppenwolf-little-bear-ridge-road",
+        "https://www.nytimes.com/2025/10/30/theater/little-bear-ridge-road-review-metcalf.html",
+        "https://www.newyorker.com/magazine/2025/11/10/little-bear-ridge-road-theatre-review-the-bride-and-the-goodnight-cinderella",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=-OGYGC1",
         "https://www.talkinbroadway.com/page/world/LittleBearRidgeRoad.html",
         "https://www.theaterscene.net/plays/broadway-plays/little-bear-ridge-road/samuel-l-leiter/",
         "https://www.theatrereviews.com/broadway-review-little-bear-ridge-road-at-the-booth-theatre-through-sunday-february-8-2026/",
-        "https://culturesauce.com/2025/10/30/laurie-metcalf-little-bear-ridge-road-broadway-review/",
         "https://pagesonstages.com/2025/11/01/little-bear-ridge-road/",
         "https://www.interestedbystander.com/2025/12/reviews-catching-up-on-theater.html",
         "https://lavocedinewyork.com/en/new-york/2025/11/16/little-bear-ridge-road-characters-refuse-connection-and-crave-it/"
       ],
       "dirFiles": 40,
-      "dirClean": 32,
-      "inReviewsJson": 31,
-      "missing": [],
+      "dirClean": 33,
+      "inReviewsJson": 33,
+      "missing": [
+        {
+          "url": "https://chicagoreader.com/arts-culture/theater/theater-review/little-bear-ridge-road-steppenwolf-theatre/",
+          "host": "chicagoreader.com",
+          "knownOutletId": "chicago-reader",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-steppenwolfs-little-bear-ridge-road"
+            }
+          ]
+        },
+        {
+          "url": "https://www.broadwayworld.com/chicago/article/Review-LITTLE-BEAR-RIDGE-ROAD-at-Steppenwolf-Theatre-Company-20240624",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-steppenwolfs-little-bear-ridge-road"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://aroundthetownchicago.com/theatre-reviews/little-bear-ridge-road/",
+          "host": "aroundthetownchicago.com",
+          "knownOutletId": "around-the-town-chicago",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-steppenwolfs-little-bear-ridge-road"
+            }
+          ]
+        },
+        {
+          "url": "https://www.chicagotribune.com/2024/06/24/review-in-compelling-little-bear-ridge-road-at-steppenwolf-theatre-laurie-metcalf-meets-her-match/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-steppenwolfs-little-bear-ridge-road"
+            }
+          ]
+        },
+        {
+          "url": "https://thirdcoastreview.com/2024/06/26/stages-review-steppenwolf-little-bear-ridge-road",
+          "host": "thirdcoastreview.com",
+          "knownOutletId": "third-coast-review",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-steppenwolfs-little-bear-ridge-road"
+            }
+          ]
+        }
+      ],
       "dirOnly": [
         {
           "host": "thefrontrowcenter.com",
@@ -329396,9 +329418,9 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://www.wsj.com/articles/little-bear-ridge-road-and-endgame-review-a-tale-of-two-samuels-e3a727bb",
-          "host": "wsj.com",
-          "knownOutletId": "wsj",
+          "url": "https://www.nytimes.com/2025/07/07/theater/laurie-metcalf-broadway-little-bear-ridge-road.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
           "recoverable": false,
           "recoverableFile": null,
           "recoverableOutletId": null,
@@ -329406,19 +329428,51 @@
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "wsj--charles-isherwood.json",
-              "flag": "clean",
-              "urlInDir": "https://www.wsj.com/articles/little-bear-ridge-road-and-endgame-review-a-tale-of-two-samuels-e3a727bb?gaa_at=eafs&gaa_n=AWEtsqfozJfYV2g3QTN_NNzs5HPVgEY1a2dANkmvms-GwUEE1sYYz3bvaVzf&gaa_ts=6996538c&gaa_sig=ILet274eClcZwsXyT7QKq4C78HRHL7iD5b_jARI9yvnwYDDaEWbQ9_UpePzh0KkawhWLPpIQrZRXsQOX39l4jg%3D%3D"
+              "file": "nytimes--michael-paulson.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.nytimes.com/2025/07/07/theater/laurie-metcalf-broadway-little-bear-ridge-road.html"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:2025-07-07",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-are-in-for-little-bear-ridge-road-on-broadway"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://chicago.suntimes.com/theater/2024/06/24/little-bear-ridge-road-review-steppenwolf-theatre-laurie-metcalf-joe-mantello-micah-stock-in-world-premiere-chicago",
+          "host": "suntimes.com",
+          "knownOutletId": "chicago-sun-times",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "chicago-sun-times--steven-oxman.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://chicago.suntimes.com/theater/2024/06/24/little-bear-ridge-road-review-steppenwolf-theatre-laurie-metcalf-joe-mantello-micah-stock-in-world-premiere-chicago"
             }
           ],
           "exclusion": "humanExcluded",
           "basis": [
-            "rejectionReason"
+            "wrongProduction"
           ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LITTLE-BEAR-RIDGE-ROAD-Opens-On-Broadway-with-Laurie-MetcalfandMicah-Stock-Star-20251030"
+              "sourceUrl": "https://playbill.com/article/reviews-critics-sound-off-on-steppenwolfs-little-bear-ridge-road"
             }
           ],
           "reverify": false
@@ -329431,26 +329485,85 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 303,
+        "count": 202,
         "byReason": {
-          "not-http-url": 70,
-          "non-review-host": 28,
-          "aggregator-internal-nav": 196,
-          "aggregator-section-root": 4,
-          "podcast-episode": 5
+          "non-review-host": 41,
+          "not-http-url": 10,
+          "production-database-listing": 22,
+          "aggregator-section-root": 8,
+          "aggregator-internal-nav": 117,
+          "non-stage-review": 4
         }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-critics-sound-off-on-steppenwolfs-little-bear-ridge-road",
+          "publishDate": "2024-06-26"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://chicagoreader.com/arts-culture/theater/theater-review/little-bear-ridge-road-steppenwolf-theatre/",
+          "host": "chicagoreader.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.broadwayworld.com/chicago/article/Review-LITTLE-BEAR-RIDGE-ROAD-at-Steppenwolf-Theatre-Company-20240624",
+          "host": "broadwayworld.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://aroundthetownchicago.com/theatre-reviews/little-bear-ridge-road/",
+          "host": "aroundthetownchicago.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.chicagotribune.com/2024/06/24/review-in-compelling-little-bear-ridge-road-at-steppenwolf-theatre-laurie-metcalf-meets-her-match/",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://thirdcoastreview.com/2024/06/26/stages-review-steppenwolf-little-bear-ridge-road",
+          "host": "thirdcoastreview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.nytimes.com/2025/10/30/theater/little-bear-ridge-road-review-metcalf.html",
-            "outletId": "nytimes.com",
+            "url": "https://1minutecritic.com/laurie-metcalf-micah-stock-little-bear-ridge-road-broadway-review/",
+            "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://cititour.com/NYC_Broadway/Little-Bear-Ridge-Road/1333",
+            "outletId": "cititour.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://culturesauce.com/2025/10/30/laurie-metcalf-little-bear-ridge-road-broadway-review/",
+            "outletId": "culturesauce.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
@@ -329467,56 +329580,14 @@
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
           {
-            "url": "https://www.timeout.com/newyork/theater/little-bear-ridge-road-broadway-review-laurie-metcalf-micah-stock-samuel-hunter",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://nypost.com/2025/10/30/entertainment/little-bear-ridge-road-review-laurie-metcalf-bares-her-soul-in-moving-broadway-play/",
-            "outletId": "nypost.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://www.vulture.com/article/theater-review-samuel-hunter-laurie-metcalf-little-bear-ridge-road.html",
-            "outletId": "vulture.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://www.thewrap.com/little-bear-ridge-road-broadway-review-laurie-metcalf-micah-stock/",
-            "outletId": "thewrap.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://variety.com/2025/legit/reviews/little-bear-ridge-road-laurie-metcalf-review-1236562382/",
-            "outletId": "variety.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
             "url": "https://www.nydailynews.com/2025/10/30/broadway-review-little-bear-ridge-road-laurie-metcalf/",
             "outletId": "nydailynews.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T08:02:50.456Z"
           },
           {
-            "url": "https://1minutecritic.com/laurie-metcalf-micah-stock-little-bear-ridge-road-broadway-review/",
-            "outletId": "1minutecritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/little-bear-ridge-road-broadway-review-laurie-metcalf",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://nystagereview.com/2025/10/30/little-bear-ridge-road-destination-uncertain/",
-            "outletId": "nystagereview.com",
+            "url": "https://nypost.com/2025/10/30/entertainment/little-bear-ridge-road-review-laurie-metcalf-bares-her-soul-in-moving-broadway-play/",
+            "outletId": "nypost.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
@@ -329527,16 +329598,28 @@
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
           {
+            "url": "https://nystagereview.com/2025/10/30/little-bear-ridge-road-destination-uncertain/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/little-bear-ridge-road-broadway-review-laurie-metcalf",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
             "url": "https://newyorktheater.me/2025/10/30/little-bear-ridge-road-broadway-review/",
             "outletId": "newyorktheater.me",
             "state": "live",
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
           {
-            "url": "https://cititour.com/NYC_Broadway/Little-Bear-Ridge-Road/1333",
-            "outletId": "cititour.com",
+            "url": "https://www.theatermania.com/news/review-little-bear-ridge-road-samuel-d-hunters-must-see-broadway-debut_1809721/",
+            "outletId": "theatermania.com",
             "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+            "firstSeenAt": "2026-11-17T23:39:11.103Z"
           },
           {
             "url": "https://www.theatrely.com/post/little-bear-ridge-road-samuel-d-hunters-existential-idahoans-make-it-to-broadway-review",
@@ -329545,8 +329628,20 @@
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
           {
-            "url": "https://www.newyorker.com/magazine/2025/11/10/little-bear-ridge-road-theatre-review-the-bride-and-the-goodnight-cinderella",
-            "outletId": "newyorker.com",
+            "url": "https://www.timeout.com/newyork/theater/little-bear-ridge-road-broadway-review-laurie-metcalf-micah-stock-samuel-hunter",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://variety.com/2025/legit/reviews/little-bear-ridge-road-laurie-metcalf-review-1236562382/",
+            "outletId": "variety.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://www.vulture.com/article/theater-review-samuel-hunter-laurie-metcalf-little-bear-ridge-road.html",
+            "outletId": "vulture.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
@@ -329557,10 +329652,28 @@
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
           {
-            "url": "https://www.theatermania.com/news/review-little-bear-ridge-road-samuel-d-hunters-must-see-broadway-debut_1809721/",
-            "outletId": "theatermania.com",
+            "url": "https://www.wsj.com/articles/little-bear-ridge-road-and-endgame-review-a-tale-of-two-samuels-e3a727bb",
+            "outletId": "wsj.com",
             "state": "live",
-            "firstSeenAt": "2026-11-17T23:39:11.103Z"
+            "firstSeenAt": "2026-12-30T09:44:41.174Z"
+          },
+          {
+            "url": "https://www.thewrap.com/little-bear-ridge-road-broadway-review-laurie-metcalf-micah-stock/",
+            "outletId": "thewrap.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://www.nytimes.com/2025/10/30/theater/little-bear-ridge-road-review-metcalf.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://www.newyorker.com/magazine/2025/11/10/little-bear-ridge-road-theatre-review-the-bride-and-the-goodnight-cinderella",
+            "outletId": "newyorker.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
           {
             "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=-OGYGC1",
@@ -329587,12 +329700,6 @@
             "firstSeenAt": "2026-11-02T10:12:55.183Z"
           },
           {
-            "url": "https://culturesauce.com/2025/10/30/laurie-metcalf-little-bear-ridge-road-broadway-review/",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
             "url": "https://pagesonstages.com/2025/11/01/little-bear-ridge-road/",
             "outletId": "pagesonstages.com",
             "state": "live",
@@ -329612,17 +329719,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.wsj.com/articles/little-bear-ridge-road-and-endgame-review-a-tale-of-two-samuels-e3a727bb",
-            "host": "wsj.com",
-            "reason": "collected-and-excluded"
-          }
-        ],
-        "liveCount": 26,
-        "candidateCount": 26
+        "excluded": [],
+        "liveCount": 27,
+        "candidateCount": 27
       },
-      "computedAt": "2026-12-16T09:03:04.085Z"
+      "computedAt": "2026-12-30T09:44:41.174Z"
     },
     {
       "showId": "little-bear-ridge-road-regional-2024",
@@ -611971,10 +612072,10 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.mirror.co.uk/lifestyle/going-out/smartest-giant-town-review-west-38007634",
-        "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review",
         "https://www.camdennewjournal.co.uk/article/review-the-smartest-giant-in-town-at-st-martins-theatre",
         "https://hitthetheatre.co.uk/london/shows/the-smartest-giant-in-town",
         "https://www.primarytimes.co.uk/west_london/listings/the-smartest-giant-in-town-605378",
+        "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review",
         "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre",
         "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre/"
       ],
@@ -612155,82 +612256,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"The Smartest Giant in Town\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Smartest Giant in Town\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Smartest Giant in Town\" review martin",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Smartest Giant in Town St. Martin's Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Smartest Giant in Town St. Martin's Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Smartest Giant in Town St. Martin's Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 14,
-        "byReason": {
-          "non-review-host": 4,
-          "no-review-evidence": 3,
-          "ticketing-listing": 4,
-          "ticket-seller-product-page": 1,
-          "review-hub-page": 1,
-          "ticketing-reseller": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 3,
@@ -612380,7 +612411,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-29T21:04:51.958Z"
+      "computedAt": "2026-12-30T09:44:41.174Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -638817,8 +638848,8 @@
         "count": 10,
         "byReason": {
           "non-review-host": 7,
-          "bare-host": 1,
           "no-review-evidence": 1,
+          "bare-host": 1,
           "static-asset": 1
         }
       },
@@ -638918,7 +638949,7 @@
         "liveCount": 8,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T09:44:41.174Z"
     },
     {
       "showId": "tituba-regional-2026-court-theatre",
@@ -669737,8 +669768,10 @@
       "category": "off-west-end",
       "previewsStartDate": "2026-12-20",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
+      "aggregatorListedUrls": [
+        "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church"
+      ],
+      "dirFiles": 1,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
@@ -669760,8 +669793,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -669785,17 +669817,100 @@
             "passive": true
           }
         },
-        "allSourcesFailed": false
+        "allSourcesFailed": false,
+        "currentRunRows": 0,
+        "corroborated": 0,
+        "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"West End Does: Christmas 2026\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"West End Does: Christmas 2026\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"West End Does: Christmas 2026\" review marylebone",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 2
+          },
+          {
+            "arm": "naive-p0",
+            "query": "West End Does: Christmas 2026 St Marylebone Church review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "West End Does: Christmas 2026 St Marylebone Church review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "West End Does: Christmas 2026 St Marylebone Church review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 14,
+        "byReason": {
+          "non-review-host": 7,
+          "no-review-evidence": 2,
+          "ticketing-listing": 2,
+          "write-path-blocked": 2,
+          "ticket-seller-product-page": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church",
+          "host": "bestoftheatre.co.uk",
+          "knownOutletId": "bestoftheatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-09-23"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
       "censusVerdict": {
@@ -669804,11 +669919,17 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church",
+            "host": "bestoftheatre.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T09:44:41.174Z"
     },
     {
       "showId": "west-side-story-paper-mill-playhouse-regional-2026",
@@ -684360,22 +684481,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-30T08:36:21.292Z",
+    "at": "2026-12-30T09:44:41.174Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "a-midsummer-nights-dream-harman-regional-2026",
-      "its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026",
-      "fourteen-again-off-west-end-2026"
+      "little-bear-ridge-road-2025"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "flying-monkeys-regional-2026"
+      "the-smartest-giant-in-town-west-end-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-importance-of-being-earnest-west-end-2024",
-      "computedAt": "2026-12-16T07:55:34.655Z",
-      "ageHours": 336.6
+      "showId": "little-bear-ridge-road-2025",
+      "computedAt": "2026-12-16T09:03:04.085Z",
+      "ageHours": 336.7
     },
     "oldestDueRowAfterRun": null
   }
