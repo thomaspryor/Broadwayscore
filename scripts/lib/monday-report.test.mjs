@@ -384,3 +384,16 @@ test('a page changed lately is shown as changed, not as work to do; a page judge
   const again = build({ search: search({ under: [{ page: 'https://broadwayscorecard.com/show/dolly', clicks: 3, expected: 80, beyondChance: true, changedOn: '2026-11-20', since: '2026-11-23' }] }) });
   assert.match(again.worth, /It got 3 clicks since Nov 23 where our other pages at that position would get about 80\. We last changed it on Nov 20, and that was not enough\./);
 });
+
+test('a holiday in last week is named beside the numbers, one in the comparison weeks is not (BRO-10215)', () => {
+  const { calendarContext, lastFullWeek } = require('./weekly-extras.js');
+  const xmas = calendarContext(lastFullWeek(new Date('2026-12-28T12:00:00Z')));
+  assert.match(build({ calendar: xmas }).html({}), /Last week included Christmas/);
+  const base = calendarContext(lastFullWeek(new Date('2026-12-07T12:00:00Z')));
+  assert.doesNotMatch(build({ calendar: base }).html({}), /comparison weeks included/);
+});
+
+test('the traffic email hands the holiday calendar to the Monday report (BRO-10215)', () => {
+  const src = require('node:fs').readFileSync(new URL('./traffic-report-email.js', import.meta.url), 'utf8');
+  assert.match(src, /buildMondayReport\(\{[^}]*calendar: extras\.calendar/);
+});
