@@ -1,7 +1,4 @@
-# BRO-9323 state (2026-12-14 ~14:10)
-DONE: fix + tests committed (urlPlaceHeld marker; shouldStampUrlPlaceHeld; full-body hash), ship-check run (Claude + Codex reviewers), 12/12 tests pass, red-then-green verified.
-NOT DONE: landing on main. land.yml checks + E2E pass, but the final "Land" job (queue admission) was cancelled 3 times by landing-queue churn.
-NEXT: git fetch origin main; if `git log origin/main..HEAD` is non-empty, re-create the ref:
-  git push origin --delete land/job-linear-BRO-9323-mxnjpd0s; git push origin HEAD:refs/heads/land/job-linear-BRO-9323-mxnjpd0s
-  then scripts/lib/wait-for-run.sh <land run id> 9
-AFTER LAND: node scripts/linear-session.js report --issue=BRO-9323 --status=paused (RECHECK-AFTER land+21d), Outcome with ROOT-CAUSE/CLASS-GUARD scripts/lib/url-place-included.test.mjs/RED-THEN-GREEN/COUSINS/EFFECT (2 unjudged -> 0 after next Sunday drain marks the 2 held rows).
+BRO-8881: all code is on origin land/bro-8881-registry-gaps (39b01a9a6cb). Land run 52660800579: checks green, Land step hit merged-tree-tests ETIMEDOUT, failed jobs rerun at 02:54 UTC.
+Next: 1) scripts/lib/wait-for-run.sh 52660800579 (if refused again: gh run rerun 52660800579 --failed)
+2) once on main: gh workflow run outlet-registry-baseline-maintenance.yml --ref main, confirm success
+3) node scripts/linear-session.js report --issue=BRO-8881 --status=paused with RECHECK-AFTER: 21 days after landing (do not land this STATE.md)
