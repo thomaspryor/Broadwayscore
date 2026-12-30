@@ -67,6 +67,11 @@ const DEFAULT_MAX_AGE_HOURS = 12;
  * looked at and judged, which is a decision, not a strand. Only 'not_attempted'
  * means nothing ever tried.
  *
+ * BRO-10317: unless the file itself says it was fetched. The junk-page vote sets a
+ * fetched page aside (wrongFullText) and scores the listed quote, and the tier pass
+ * then reads the empty fullText as 'not_attempted' (Oh, Mary!, Broadway News). A
+ * file still marked needsRefetch has a fetch owed and stays reported.
+ *
  * @param {object} review parsed review-text JSON
  * @returns {boolean}
  */
@@ -74,7 +79,13 @@ function isNeverAttempted(review) {
   if (!review || typeof review !== 'object') return false;
   if (!review.url) return false;
   if ((review.fullText || '').length > 0) return false;
+  if (fetchedThenSetAside(review)) return false;
   return review.incompleteReason === 'not_attempted';
+}
+
+/** BRO-10317: the junk-page vote's settled end state: page fetched, judged, set aside, no refetch owed. */
+function fetchedThenSetAside(review) {
+  return !!review.junkPageSetAside && (review.wrongFullText || '').length > 0 && review.needsRefetch !== true;
 }
 
 /**

@@ -41,6 +41,8 @@ const { detectBandFromReviewFile, isUncorroboratedGenericStar } = require('./sta
 const { getSyndicationPrimaries, getSyndicationPrimariesInDir } = require('./syndication-pairs');
 const { isGalleryCounterRating } = require('./gallery-counter');
 const { isHumanVerifiedRating } = require('./verified-original-score');
+const { SOURCE: PAGE_VOTE_SOURCE } = require('./page-rating-policy');
+const { validateShowMentioned } = require('./content-quality');
 
 // A gap this large between an explicit critic rating and the site's independent
 // read almost always means the rating was mis-extracted (wrong show in a combined
@@ -138,6 +140,15 @@ function isShieldedSyndicatedCopy(review, filePath, show) {
   } catch { return false; }
 }
 
+// BRO-10066 (2026-12-30): two models read this star off the outlet's own page (settle-page-ratings.js), and the rebuild
+// serves it at once; the stored llm/assigned scores lag until the queued rescore, so 4 of that day's 5 rows were noise.
+// The 5th was real: the Daily Mail's I'm Not Running file held Letts's review of The Height of the Storm. So the star
+// is trusted only while the stored text is about this show; text naming another show keeps alerting.
+function isPageVotedRatingOnOwnText(review) {
+  if (review.originalScoreSource !== PAGE_VOTE_SOURCE || !review.fullText) return false;
+  return validateShowMentioned(review.fullText, review.showTitle, review.showId).valid === true;
+}
+
 /**
  * Evaluate a single review for a star-vs-score contradiction.
  *
@@ -168,6 +179,7 @@ function evaluateReview(review, opts = {}) {
   // BRO-10066: a star read by hand on the outlet's own page is not a misread. The rebuild serves it, and the
   // stored llm/assigned scores only lag until the queued re-score (4 of the 10 rows on 2026-12-27).
   if (isHumanVerifiedRating(review)) return null;
+  if (isPageVotedRatingOnOwnText(review)) return null;
   // Rebuild P0a can serve an adjudicatedScore next to a dropped star. Skip
   // unless that adjudication sided with the junk star (then the served score
   // is the star's, and the LLM contradiction is still worth a look).

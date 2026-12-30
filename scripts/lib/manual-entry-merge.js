@@ -31,6 +31,7 @@
 const { isPlaceholderByline } = require('./placeholder-byline');
 const { isRoundupUrl, isQuotingRoundupHostUrl, isRoundupPageAsReview } = require('./review-guards');
 const { getSyndicationPrimaries } = require('./syndication-pairs');
+const { publishedScoreViolation } = require('./published-score-star-band');
 
 /**
  * BRO-7080 (BRO-4875 class): a manual entry whose URL is a multi-outlet roundup
@@ -191,6 +192,13 @@ function mergeManualEntries(reviews, manualEntries, normalizeUrl, opts = {}) {
       }
     }
 
+    // BRO-10318: grandfathering keeps an unexplained hand score only while the outlet's own printed rating allows it.
+    // The Sun-Times prints 4/4 for Paranormal Activity; an old hand row kept showing 80. Held, so --reason restores it.
+    if (twin && !hasManualProvenance(manual) && contradictsPrintedRating(manual, twin.review)) {
+      if (!held.some(h => manualEntryKey(h) === manualEntryKey(manual))) held.push(manual);
+      continue;
+    }
+
     if (twin && isUnknownByline(manual.criticName)
       && isMergeFossilAnchor(twin.review) && Number.isFinite(twin.review.assignedScore)
       && tierRank(twin.review) >= tierRank(manual)) continue;
@@ -267,6 +275,14 @@ function dropHandRowReprints(reviews, showById = null) {
   }
   for (const r of reprints) reviews.splice(reviews.indexOf(r), 1);
   return { reprints: [...reprints] };
+}
+
+/** True when the scored twin satisfies its outlet's printed rating and the hand score does not. */
+function contradictsPrintedRating(manual, twin) {
+  if (!twin.originalRating || !Number.isFinite(twin.assignedScore)) return false;
+  if (/aggregator|relay/i.test(String(twin.scoreSource || ''))) return false; // a relayed rating is not the outlet's own
+  const breaks = (score) => (publishedScoreViolation(twin, score) || {}).kind === 'star-band';
+  return breaks(manual.assignedScore) && !breaks(twin.assignedScore);
 }
 
 /** Grandfather / report key of a manual row. */

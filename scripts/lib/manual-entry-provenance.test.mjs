@@ -88,3 +88,20 @@ test('legacy path (no baseline) holds nothing and drops nothing', () => {
   const r = mergeManualEntries(reviews, [hand()], norm, {});
   assert.deepEqual(r.held, []);
 });
+
+// BRO-10318: a grandfathered hand score that contradicts the outlet's printed rating (Chicago Sun-Times prints 4/4 for
+// Paranormal Activity; the unexplained hand row kept publishing 80, band 91-100).
+const sunTimes = (extra = {}) => ({ showId: 'paranormal-activity-chicago-regional-2025', outletId: 'chicago-sun-times', outlet: 'Chicago Sun-Times', criticName: 'Steven Oxman', assignedScore: 100, scoreSource: 'originalScore-priority0', originalRating: '4/4 stars', url: 'https://chicago.suntimes.com/x', ...extra });
+const oxmanHand = (extra = {}) => ({ ...sunTimes(), assignedScore: 80, scoreSource: 'human-review', originalRating: undefined, manualEntry: true, ...extra });
+const mergeOxman = (hand, twin) => { const reviews = [twin]; const r = mergeManualEntries(reviews, [hand], norm, { baseline: new Set([manualEntryKey(hand)]) }); return { reviews, r }; };
+test('a grandfathered, unexplained hand score outside the printed rating loses and is held', () => {
+  const { reviews, r } = mergeOxman(oxmanHand(), sunTimes());
+  assert.equal(reviews[0].assignedScore, 100);
+  assert.equal(r.held.length, 1);
+});
+test('the hand score still wins when it fits the rating, has a reason, or the rating is only relayed', () => {
+  assert.equal(mergeOxman(oxmanHand({ assignedScore: 95 }), sunTimes()).reviews[0].assignedScore, 95);
+  assert.equal(mergeOxman(oxmanHand({ manualEntryReason: 'print edition ran three stars' }), sunTimes()).reviews[0].assignedScore, 80);
+  assert.equal(mergeOxman(oxmanHand(), sunTimes({ scoreSource: 'aggregatorStars-relay' })).reviews[0].assignedScore, 80);
+  assert.equal(mergeOxman(oxmanHand(), sunTimes({ originalRating: null })).reviews[0].assignedScore, 80);
+});

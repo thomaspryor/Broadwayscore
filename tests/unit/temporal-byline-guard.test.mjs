@@ -20,6 +20,14 @@ test('Isherwood at WSJ before his tenure is blocked; after it, and at other outl
   assert.equal(validateTemporalAttribution('Charles Isherwood', '2019-11-28').ok, true, 'no outlet, no tenure check');
 });
 
+test('BRO-9183: Jesse Green at Vulture after he left for the Times is blocked; before, and at the Times, is fine', () => {
+  const r = validateTemporalAttribution('Jesse Green', 'February 15th, 2019', 'vulture');
+  assert.equal(r.hardBlock, true, 'Sea Wall/A Life, written by Sara Holdren');
+  assert.match(r.reason, /left vulture by 2017-05-31/);
+  assert.equal(validateTemporalAttribution('Jesse Green', '2017-04-28', 'vulture').ok, true);
+  assert.equal(validateTemporalAttribution('Jesse Green', '2019-02-14', 'nytimes').ok, true);
+});
+
 test('the retired-critic rule is unchanged', () => {
   assert.equal(validateTemporalAttribution('Terry Teachout', '2022-03-01', 'wsj').hardBlock, true);
   assert.equal(validateTemporalAttribution('Terry Teachout', '2019-11-28', 'wsj').ok, true);

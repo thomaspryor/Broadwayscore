@@ -144,3 +144,13 @@ test('a short excerpt sibling (<=200 chars, never fetched from the outlet) does 
   ], { nowMs });
   assert.equal(r.stranded.length, 1);
 });
+
+// BRO-10317: Oh, Mary!'s Broadway News page was fetched, voted junk and set aside; the quote scores the review.
+test('a page fetched and set aside by the junk-page vote is not a strand; one owed a refetch still is', () => {
+  const aside = { junkPageSetAside: { at: '2026-12-30T03:06:02Z', rule: 'nonReview' }, wrongFullText: 'Good morning, and welcome to a roundup', needsRefetch: false };
+  const run = (extra) => assessShow(show, [{ file: 'broadwaynews--brittani-samuel.json', review: stub(extra) }], { nowMs }).stranded.length;
+  assert.equal(run(aside), 0);
+  assert.equal(run({ ...aside, needsRefetch: true }), 1);
+  assert.equal(run({ ...aside, wrongFullText: '' }), 1);
+  assert.equal(run({ wrongFullText: 'some other quarantine' }), 1);
+});

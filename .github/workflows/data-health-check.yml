@@ -467,7 +467,7 @@ jobs:
       # lifetime digest rows read the same run's snapshot, not the previous run's (the rows
       # lagged a day behind their fixes). The commit stays directly after the sweeps and
       # before any other push-with-retry.sh call (BRO-472, below). wrong-article-adjudicated.json
-      # and cross-outlet-attribution-drift.json are written later and ride the bulk
+      # is written later and rides the bulk
       # "Commit health check audit snapshots (apiFallbackSafe)" step. Guard: tests/unit/lifetime-sweep-before-health-check.test.mjs.
       # Commit the 5 lifetime-sweep snapshots (BRO-472) IMMEDIATELY after the
       # 5 sweep steps above write them, in their own isolated step — same
@@ -686,6 +686,96 @@ jobs:
         timeout-minutes: 1
         run: node scripts/audit-early-unmarked-publish-dates.js --counts=data/audit/early-publish-dates.json
 
+      # BRO-9811: the next four steps write snapshots Run health check reads, so they run before it. They used to run
+      # after it, and the digest reported the previous day's snapshot (a drift fixed on Dec 28 came back on Dec 30).
+      # Their files ride "Commit digest + coverage snapshots (apiFallbackSafe)", with no push in between.
+      # Guard: tests/unit/lifetime-sweep-before-health-check.test.mjs.
+      # Cross-outlet attribution drift check (card #1550, Notion 3bd637c5-416f-81b0):
+      # audit-cross-outlet-attributions.test.mjs's four acceptance assertions were
+      # only CI-gated when someone edited the audited script itself (test.yml
+      # path-trigger) — new review-texts from opening-night pollers/discovery never
+      # got diffed against them, so the count silently drifted from 0 to 11 suspects
+      # between two manual recheck sessions (task #1006). Runs here because this job
+      # already checks out data/review-texts (required — the test self-skips
+      # otherwise) and commits data/audit snapshots. SHADOW MODE: writes a snapshot,
+      # never fails the step or reopens anything — drift is expected as new reviews
+      # arrive, so a hard CI gate would redden main on legitimate data, not a
+      # regression. The digest check in health-check.js is what surfaces it to a
+      # human. continue-on-error + timeout: a hang here must never block the commit.
+      - name: Cross-outlet attribution drift check (shadow mode)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node scripts/check-cross-outlet-attribution-drift.js
+
+      # Stale announced-shows audit (BRO-2620, BRO-93). audit-stale-announced-
+      # shows.js catches a show still marked status='announced' after it has
+      # demonstrably already opened (Sherlock Holmes WE ran and closed entirely
+      # in 'announced' status, scoring nothing — see that script's own header).
+      # Nothing ran this in CI before now: it appeared in test.yml only as a
+      # push-path trigger for its own unit test, and that Unit Tests job has no
+      # data/review-texts checkout, so even the test's review-texts-driven
+      # signal was vacuous there. This job is the right home because it already
+      # checks out data/review-texts (private repo) above, giving the audit its
+      # full signal. SHADOW MODE like every other sweep in this job: writes a
+      # snapshot, never fails the step — a hard CI gate would have turned main
+      # red on real, still-open true positives the day this landed (BRO-2611
+      # already discounts wrong-show/wrong-production contamination out of
+      # flaggedCount via silencedByContamination; a gate would still be wrong
+      # to trip on the rest). The digest check in health-check.js surfaces
+      # flaggedCount and silencedByContaminationCount; --fail-on-gap is for
+      # manual/local triage runs, not this cron.
+      # Not shadow mode, unlike the sweeps above: this one pages. Those measure
+      # populations of unknown precision; this one reports a binary, verifiable
+      # fact (a show qualified to broadcast and no email exists), and nothing
+      # retries it automatically — opening-night-broadcast.yml only ever looks
+      # at shows opened within the last 2 days, so once a show ages out of that
+      # window the owner acting on this alert is the ONLY remaining path to the
+      # send. Exits non-zero only on missing/empty core data (a cheerful zero
+      # read off a partial checkout would be worse than a crash); the alert
+      # itself is routed, not thrown, so a real finding never fails the job.
+      - name: Missed opening-night broadcast sweep
+        if: always()
+        # BRO-9811: now ahead of Run health check, which has no if:, so a step timeout here must not skip the digest.
+        # lint-allow-swallow: the health-check row errors when this snapshot is older than 48h
+        continue-on-error: true
+        # BRO-6261: non-blocking, surfaced (inner timeout below the step backstop).
+        timeout-minutes: 2
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          DISCORD_WEBHOOK_ALERTS: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: |
+          rc=0
+          timeout -k 5 110 node scripts/check-missed-broadcasts.js || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "::warning::check-missed-broadcasts.js exited $rc (non-blocking; 124 = timed out)"
+            echo "- WARNING: \`check-missed-broadcasts.js\` exited $rc (non-blocking; 124 = timed out)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Stale announced shows audit (shadow mode)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node scripts/audit-stale-announced-shows.js
+
+      # Notion-schedule-coupling audit (BRO-3431 reopen). The four schedules
+      # named in BRO-3431 all shared one shape: a LIVE schedule (a loaded
+      # launchd plist, or a schedule:-cron'd workflow) running a script that
+      # read the frozen Notion task mirror as if it were a current work
+      # source. The owner's real question was "are there other gaps like
+      # this?" — this sweeps every cron'd workflow in this repo (the launchd
+      # half is Mac-only and self-reports skipped here, same restriction as
+      # check-hook-liveness.js) so the answer is a command, not a four-hour
+      # manual audit. SHADOW MODE like every sweep above: report-only, never
+      # fails the step on a finding.
+      - name: Notion-schedule-coupling audit (shadow mode)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node scripts/audit-notion-schedule-coupling.js
+
       - name: Run health check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -840,6 +930,11 @@ jobs:
           git add data/audit/duplicate-unknown-keeper-baseline.json 2>/dev/null || true
           git add data/audit/url-place-included.json 2>/dev/null || true
           git add data/audit/early-publish-dates.json 2>/dev/null || true
+          # BRO-9811: written before the health check now (they rode the later bulk commit).
+          git add data/audit/cross-outlet-attribution-drift.json 2>/dev/null || true
+          git add data/audit/stale-announced-shows.json 2>/dev/null || true
+          git add data/audit/notion-schedule-coupling.json 2>/dev/null || true
+          git add data/audit/missed-broadcasts.json 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "No digest/coverage snapshot changes"
           else
@@ -1675,24 +1770,6 @@ jobs:
             bash scripts/lib/push-with-retry.sh 25 main
           fi
 
-      # Cross-outlet attribution drift check (card #1550, Notion 3bd637c5-416f-81b0):
-      # audit-cross-outlet-attributions.test.mjs's four acceptance assertions were
-      # only CI-gated when someone edited the audited script itself (test.yml
-      # path-trigger) — new review-texts from opening-night pollers/discovery never
-      # got diffed against them, so the count silently drifted from 0 to 11 suspects
-      # between two manual recheck sessions (task #1006). Runs here because this job
-      # already checks out data/review-texts (required — the test self-skips
-      # otherwise) and commits data/audit snapshots. SHADOW MODE: writes a snapshot,
-      # never fails the step or reopens anything — drift is expected as new reviews
-      # arrive, so a hard CI gate would redden main on legitimate data, not a
-      # regression. The digest check in health-check.js is what surfaces it to a
-      # human. continue-on-error + timeout: a hang here must never block the commit.
-      - name: Cross-outlet attribution drift check (shadow mode)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 3
-        run: node scripts/check-cross-outlet-attribution-drift.js
-
       # BRO-5561: roundup / Playbill Verdict review links we hold nowhere (BRO-5557
       # audit). Advisory first (CLAUDE.md §19): no --strict and continue-on-error,
       # so a wrong-production archive page shows in the log without reddening the cron.
@@ -1809,71 +1886,6 @@ jobs:
           rc=0; node scripts/audit-wrong-article.js || rc=$?
           [ "$rc" -eq 2 ] && echo "::error title=wrong-article audit crashed::scripts/audit-wrong-article.js exited 2"
           exit "$rc"
-
-      # Stale announced-shows audit (BRO-2620, BRO-93). audit-stale-announced-
-      # shows.js catches a show still marked status='announced' after it has
-      # demonstrably already opened (Sherlock Holmes WE ran and closed entirely
-      # in 'announced' status, scoring nothing — see that script's own header).
-      # Nothing ran this in CI before now: it appeared in test.yml only as a
-      # push-path trigger for its own unit test, and that Unit Tests job has no
-      # data/review-texts checkout, so even the test's review-texts-driven
-      # signal was vacuous there. This job is the right home because it already
-      # checks out data/review-texts (private repo) above, giving the audit its
-      # full signal. SHADOW MODE like every other sweep in this job: writes a
-      # snapshot, never fails the step — a hard CI gate would have turned main
-      # red on real, still-open true positives the day this landed (BRO-2611
-      # already discounts wrong-show/wrong-production contamination out of
-      # flaggedCount via silencedByContamination; a gate would still be wrong
-      # to trip on the rest). The digest check in health-check.js surfaces
-      # flaggedCount and silencedByContaminationCount; --fail-on-gap is for
-      # manual/local triage runs, not this cron.
-      # Not shadow mode, unlike the sweeps above: this one pages. Those measure
-      # populations of unknown precision; this one reports a binary, verifiable
-      # fact (a show qualified to broadcast and no email exists), and nothing
-      # retries it automatically — opening-night-broadcast.yml only ever looks
-      # at shows opened within the last 2 days, so once a show ages out of that
-      # window the owner acting on this alert is the ONLY remaining path to the
-      # send. Exits non-zero only on missing/empty core data (a cheerful zero
-      # read off a partial checkout would be worse than a crash); the alert
-      # itself is routed, not thrown, so a real finding never fails the job.
-      - name: Missed opening-night broadcast sweep
-        if: always()
-        # BRO-6261: non-blocking, surfaced (inner timeout below the step backstop).
-        timeout-minutes: 2
-        env:
-          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
-          DISCORD_WEBHOOK_ALERTS: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-        run: |
-          rc=0
-          timeout -k 5 110 node scripts/check-missed-broadcasts.js || rc=$?
-          if [ "$rc" -ne 0 ]; then
-            echo "::warning::check-missed-broadcasts.js exited $rc (non-blocking; 124 = timed out)"
-            echo "- WARNING: \`check-missed-broadcasts.js\` exited $rc (non-blocking; 124 = timed out)" >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-      - name: Stale announced shows audit (shadow mode)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 3
-        run: node scripts/audit-stale-announced-shows.js
-
-      # Notion-schedule-coupling audit (BRO-3431 reopen). The four schedules
-      # named in BRO-3431 all shared one shape: a LIVE schedule (a loaded
-      # launchd plist, or a schedule:-cron'd workflow) running a script that
-      # read the frozen Notion task mirror as if it were a current work
-      # source. The owner's real question was "are there other gaps like
-      # this?" — this sweeps every cron'd workflow in this repo (the launchd
-      # half is Mac-only and self-reports skipped here, same restriction as
-      # check-hook-liveness.js) so the answer is a command, not a four-hour
-      # manual audit. SHADOW MODE like every sweep above: report-only, never
-      # fails the step on a finding.
-      - name: Notion-schedule-coupling audit (shadow mode)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 3
-        run: node scripts/audit-notion-schedule-coupling.js
 
       # Trunk status snapshot (task #1003) — is test.yml green on main, for
       # how long has it been red, and which files are named in the failures.
@@ -2127,17 +2139,13 @@ jobs:
           git add data/audit/linear-archive-done.jsonl 2>/dev/null || true
           git add data/audit/trunk-status-snapshot.json 2>/dev/null || true
           # BRO-9783: written after the lifetime-sweep commit moved ahead of Run health check
-          # (was staged by that commit); same later-bulk-commit class as the drift file above.
+          # (was staged by that commit); (The cross-outlet drift file and three more moved to the digest commit, BRO-9811.)
           git add data/audit/wrong-article-adjudicated.json 2>/dev/null || true
-          git add data/audit/cross-outlet-attribution-drift.json 2>/dev/null || true
           # cv-wrongproduction-lifetime.json, fulltext-mentions-show-lifetime.json,
           # slug-mismatch-lifetime.json, roundup-url-mismatch-lifetime.json,
           # revival-unverified-lifetime.json moved to their own earlier
           # "Commit lifetime sweep snapshots (apiFallbackSafe)" step (BRO-472)
           # — no longer added here.
-          git add data/audit/stale-announced-shows.json 2>/dev/null || true
-          git add data/audit/notion-schedule-coupling.json 2>/dev/null || true
-          git add data/audit/missed-broadcasts.json 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "No health check audit snapshot changes"
           else

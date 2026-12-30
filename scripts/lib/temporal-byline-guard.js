@@ -50,9 +50,13 @@ const RETIRED_CRITICS = [
 // cannot have written its reviews before then. The legacy LLM web-search step
 // credited Terry Teachout's WSJ reviews (2017-2021) to his successor; 3 showed
 // under Isherwood's name on the live site and one invented row double-counted
-// WSJ. outletId is the canonical id (normalizeOutlet).
+// WSJ. outletId is the canonical id (normalizeOutlet). lastActiveDate is the
+// other end (BRO-9183): a critic who left. Vulture's Sea Wall/A Life (2019, by
+// Sara Holdren) and Heathers (2025, by Jackson McHenry) stayed credited to Jesse
+// Green, who had moved to the Times, so he showed twice on one show.
 const OUTLET_TENURES = [
   { name: 'Charles Isherwood', outletId: 'wsj', firstActiveDate: '2022-01-14', reason: "succeeded Terry Teachout as WSJ critic after Teachout's death on 2022-01-13" },
+  { name: 'Jesse Green', outletId: 'vulture', lastActiveDate: '2017-05-31', reason: 'left New York Magazine/Vulture for The New York Times, May 2017' },
 ];
 
 const _retiredIndex = (() => {
@@ -79,11 +83,18 @@ function validateTemporalAttribution(criticName, publishDate, outletId = null) {
   if (outletId) {
     const name = String(criticName).toLowerCase();
     const tenure = OUTLET_TENURES.find((t) => t.outletId === outletId && t.name.toLowerCase() === name);
-    if (tenure && pubIso < tenure.firstActiveDate) {
+    if (tenure && tenure.firstActiveDate && pubIso < tenure.firstActiveDate) {
       return {
         ok: false,
         hardBlock: true,
         reason: `${criticName} joined ${outletId} on ${tenure.firstActiveDate} (${tenure.reason}). Article publishDate ${pubIso} cannot be authored by them there.`,
+      };
+    }
+    if (tenure && tenure.lastActiveDate && pubIso > tenure.lastActiveDate) {
+      return {
+        ok: false,
+        hardBlock: true,
+        reason: `${criticName} left ${outletId} by ${tenure.lastActiveDate} (${tenure.reason}). Article publishDate ${pubIso} cannot be authored by them there.`,
       };
     }
   }
@@ -113,7 +124,8 @@ function _toIso(d) {
   if (!d) return null;
   const s = String(d);
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-  const t = Date.parse(s);
+  // "February 15th, 2019" (Show Score's form) does not parse; without this the guard passed every such date (BRO-9183).
+  const t = Date.parse(s.replace(/\b(\d{1,2})(?:st|nd|rd|th)\b/i, '$1'));
   if (!isNaN(t)) return new Date(t).toISOString().slice(0, 10);
   return null;
 }

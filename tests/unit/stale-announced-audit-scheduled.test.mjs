@@ -59,8 +59,8 @@ test('workflow: that step is shadow-mode (never fails the job)', () => {
 });
 
 test('workflow: the apiFallbackSafe commit step stages data/audit/stale-announced-shows.json', () => {
-  const stepMatch = workflowText.match(/name:\s*Commit health check audit snapshots \(apiFallbackSafe\)[\s\S]*?(?=\n {6}- name:|\n {4}- name:|$)/);
-  assert.ok(stepMatch, 'could not locate the "Commit health check audit snapshots (apiFallbackSafe)" step body');
+  const stepMatch = workflowText.match(/name:\s*Commit digest \+ coverage snapshots \(apiFallbackSafe\)[\s\S]*?(?=\n {6}- name:|\n {4}- name:|$)/);
+  assert.ok(stepMatch, 'could not locate the "Commit digest + coverage snapshots (apiFallbackSafe)" step body');
   assert.match(
     stepMatch[0],
     /git add data\/audit\/stale-announced-shows\.json/,
