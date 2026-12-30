@@ -24261,7 +24261,7 @@
       "resolveReason": "absent"
     },
     "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Live-data test failing: live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
       "firstSeen": "2026-10-22T11:49:37.833Z",
@@ -24273,7 +24273,9 @@
       "notifyCount": 19,
       "cardId": null,
       "linearIdentifier": "BRO-10273",
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-30T14:27:32.655Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-5325-wsj-section": {
       "status": "resolved",
@@ -26433,13 +26435,13 @@
       "firstSeen": "2026-10-24T13:07:31.042Z",
       "incidentOpenedAt": "2026-12-30T12:06:14.939Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T13:39:31.705Z",
+      "lastSeen": "2026-12-30T14:27:32.595Z",
       "lastNotifiedAt": "2026-12-30T12:06:14.939Z",
       "lastSurfacedAt": "2026-12-30T12:06:14.939Z",
       "notifyCount": 20,
       "cardId": null,
       "linearIdentifier": "BRO-9676",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -55525,13 +55527,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-30T02:35:38.730Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T13:39:31.674Z",
+      "lastSeen": "2026-12-30T14:27:32.559Z",
       "lastNotifiedAt": "2026-12-30T02:35:38.730Z",
       "lastSurfacedAt": "2026-12-30T02:35:38.730Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
@@ -68586,7 +68588,7 @@
       "silentRefires": 1
     },
     "live-data-test:tests/unit/stage-short-archive-rows.test.mjs::each stored row is complete or terminal": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: each stored row is complete or terminal (tests/unit/stage-short-archive-rows.test.mjs)",
       "firstSeen": "2026-12-30T13:39:31.760Z",
@@ -68595,6 +68597,22 @@
       "lastSeen": "2026-12-30T13:39:31.760Z",
       "lastNotifiedAt": "2026-12-30T13:39:31.760Z",
       "lastSurfacedAt": "2026-12-30T13:39:31.760Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T14:27:32.685Z",
+      "resolveReason": "live-data test green"
+    },
+    "live-data-test:tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries)": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries) (tests/unit/name-slug-redirects.test.ts)",
+      "firstSeen": "2026-12-30T14:27:32.627Z",
+      "incidentOpenedAt": "2026-12-30T14:27:32.627Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-30T14:27:32.627Z",
+      "lastNotifiedAt": "2026-12-30T14:27:32.627Z",
+      "lastSurfacedAt": "2026-12-30T14:27:32.627Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
