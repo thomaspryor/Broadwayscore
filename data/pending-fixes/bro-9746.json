@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9746",
   "planId": "df88bba1-e5f1-4dad-af7b-bd7f2e8edadb",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T10:57:36.619Z",
   "submitter": {
     "name": null,
@@ -21,5 +21,14 @@
         "args": "--manifest=data/audit/bare-cv-repair-manifest.json --apply --max=109"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T12:03:11.782Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran repair-bare-cv-verdicts.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
