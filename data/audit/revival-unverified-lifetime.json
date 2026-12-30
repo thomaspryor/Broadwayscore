@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-30T16:15:05.389Z",
-  "scanned": 6296,
-  "showsWithViolations": 13,
-  "totalViolations": 13,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-30T23:43:03.925Z",
+  "scanned": 6305,
+  "showsWithViolations": 14,
+  "totalViolations": 14,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "hamilton-2015"
+  ],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -12,6 +14,7 @@
   "actionableOpen": {},
   "actionableKeys": [],
   "violationKeys": [
+    "hamilton-2015",
     "book-of-mormon-2011",
     "galileo-2026",
     "matthew-bournes-cinderella-off-west-end-2026",
@@ -27,6 +30,18 @@
     "the-other-cinderella-regional-2026"
   ],
   "hits": [
+    {
+      "showId": "hamilton-2015",
+      "title": "Hamilton",
+      "openingDate": "2015-08-06",
+      "message": "hamilton-2015 review text mentions \"revival\" 5x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 5
+        }
+      ]
+    },
     {
       "showId": "book-of-mormon-2011",
       "title": "The Book of Mormon",
@@ -54,7 +69,7 @@
     {
       "showId": "matthew-bournes-cinderella-off-west-end-2026",
       "title": "Matthew Bourne's Cinderella",
-      "openingDate": "2026-12-10",
+      "openingDate": "2026-12-08",
       "message": "matthew-bournes-cinderella-off-west-end-2026 review text mentions \"revival\" 11x but isRevival is not true — verify and set isRevival if this is a revival",
       "violations": [
         {
@@ -139,11 +154,11 @@
       "showId": "rent-san-regional-2026",
       "title": "Rent",
       "openingDate": "2026-12-11",
-      "message": "rent-san-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "message": "rent-san-regional-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
       "violations": [
         {
           "titleMatch": false,
-          "mentionCount": 3
+          "mentionCount": 4
         }
       ]
     },
