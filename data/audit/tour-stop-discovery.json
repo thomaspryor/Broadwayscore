@@ -25651,8 +25651,8 @@
     "hamilton-tour-2017|2017-08-11|Los Angeles": {
       "at": "2026-12-30",
       "done": false,
-      "attempts": 2,
-      "candidates": 7,
+      "attempts": 3,
+      "candidates": 6,
       "ingested": 2
     },
     "hamilton-tour-2017|2017-03-10|San Francisco": {
@@ -40658,9 +40658,9 @@
     },
     "fiddler-on-the-roof-tour-2018|2018-11-13|Baltimore": {
       "at": "2026-12-30",
-      "done": false,
-      "attempts": 2,
-      "candidates": 6,
+      "done": true,
+      "attempts": 3,
+      "candidates": 0,
       "ingested": 0
     },
     "school-of-rock-the-musical-tour-2017|2018-11-13|Kansas City": {
@@ -40854,10 +40854,10 @@
     },
     "miss-saigon-tour-2018|2018-10-09|San Francisco": {
       "at": "2026-12-30",
-      "done": false,
-      "attempts": 2,
+      "done": true,
+      "attempts": 3,
       "candidates": 4,
-      "ingested": 0
+      "ingested": 1
     },
     "school-of-rock-the-musical-tour-2017|2018-10-09|Memphis": {
       "at": "2026-12-30",
@@ -41909,216 +41909,21 @@
     "https://www.daytonlocal.com/theatre/school-of-rock-the-musical": "2026-12-30"
   },
   "lastRun": {
-    "at": "2026-12-30T07:50:23.929Z",
-    "searched": 54,
-    "ingested": 16,
+    "at": "2026-12-30T07:56:20.335Z",
+    "searched": 3,
+    "ingested": 1,
     "outOfWindow": 0,
     "stops": [
       {
-        "key": "waitress-tour-2017|2018-01-09|Cincinnati",
+        "key": "miss-saigon-tour-2018|2018-10-09|San Francisco",
         "why": "backfill",
         "searched": true,
-        "query": "\"Waitress\" review Cincinnati",
+        "query": "\"Miss Saigon\" review San Francisco",
         "candidates": 4,
         "ingested": [
           {
-            "url": "https://www.cincinnati.com/story/entertainment/theater/2018/01/10/review-waitress-big-hearted-grown-up-oddball-like-real-life/1021309001/",
-            "outletId": null,
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "waitress-tour-2017|2018-01-02|Milwaukee",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Waitress\" review Milwaukee",
-        "candidates": 3,
-        "ingested": [
-          {
-            "url": "https://www.jsonline.com/story/entertainment/arts/2018/01/03/soulful-sisterhood-baked-into-musical-waitress/999343001/",
-            "outletId": "milwaukee-journal-sentinel",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "waitress-tour-2017|2017-12-19|Denver",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Waitress\" review Denver",
-        "candidates": 3,
-        "ingested": [
-          {
-            "url": "https://metawitches.com/2017/12/23/theatre-review-waitress-national-tour-in-denver/",
-            "outletId": null,
-            "action": "new"
-          },
-          {
-            "url": "https://www.denverpost.com/2017/12/21/theater-review-with-extra-sugar-and-dashes-of-darkness-waitress-has-its-pie-and-eats-it-too/",
-            "outletId": "denver-post",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "waitress-tour-2017|2017-12-05|Des Moines",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Waitress\" review Des Moines",
-        "candidates": 4,
-        "ingested": [
-          {
-            "url": "https://www.desmoinesregister.com/story/entertainment/arts/review/2017/12/06/des-moines-civic-center-waitress-offers-heart-and-soul-and-plenty-pie/927296001/",
-            "outletId": "desmoinesregister",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "waitress-tour-2017|2017-11-28|Appleton",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Waitress\" review Appleton",
-        "candidates": 3,
-        "ingested": [
-          {
-            "url": "https://www.postcrescent.com/story/entertainment/2017/11/24/waitress-fox-cities-pac-5-key-ingredients-make-musical-treat/882002001/",
-            "outletId": "post-crescent",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "waitress-tour-2017|2017-11-21|Minneapolis",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Waitress\" review Minneapolis",
-        "candidates": 5,
-        "ingested": [
-          {
-            "url": "https://twincitiesarts.com/2017/11/22/review-waitress-the-musical-serves-something-different-orpheum-theatre/",
-            "outletId": "twin-cities-arts-reader",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "aladdin-tour-2017|2017-11-01|San Francisco",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Aladdin\" review San Francisco",
-        "candidates": 7,
-        "ingested": [
-          {
-            "url": "https://www.mercurynews.com/2017/11/03/review-wishing-for-a-more-magical-aladdin/",
-            "outletId": "san-jose-mercury-news",
-            "action": "new"
-          },
-          {
-            "url": "https://medium.com/she-said-she-said/a-review-of-aladdin-in-san-francisco-b6ab8b504ce9",
-            "outletId": "medium",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "aladdin-tour-2017|2017-10-12|Seattle",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Aladdin\" review Seattle",
-        "candidates": 4,
-        "ingested": [
-          {
-            "url": "https://www.seattletimes.com/entertainment/theater/theater-review-aladdin-dazzles-at-the-paramount/",
-            "outletId": "seattle-times",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "rent-tour-2016|2017-06-06|Minneapolis",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Rent\" review Minneapolis",
-        "candidates": 3,
-        "ingested": [
-          {
-            "url": "https://www.twincities.com/2017/06/07/rent-review-minneapolis-mn-orpheum-theater-musical-still-has-a-powerful-lease-on-life/",
-            "outletId": "pioneer-press",
-            "action": "new"
-          },
-          {
-            "url": "https://playoffthepage.com/2017/06/review-of-rent-20th-anniversary-tour-at-the-orpheum-in-minneapolis/",
-            "outletId": "playoffthepage",
-            "action": "new"
-          },
-          {
-            "url": "https://twincitiesarts.com/2017/06/07/review-rent-keeps-on-rocking-hard-htt",
-            "outletId": "twin-cities-arts-reader",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "aladdin-tour-2017|2017-04-11|Chicago",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Aladdin\" review Chicago",
-        "candidates": 5,
-        "ingested": [
-          {
-            "url": "https://www.newcitystage.com/2017/04/20/a-magical-ride-a-review-of-aladdin-at-broadway-in-chicago/",
-            "outletId": "new-city-stage",
-            "action": "new"
-          },
-          {
-            "url": "https://www.picturethispost.com/broadway-chicago-aladdin-review",
-            "outletId": "picture-this-post",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "rent-tour-2016|2017-02-21|Seattle",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Rent\" review Seattle",
-        "candidates": 2,
-        "ingested": [
-          {
-            "url": "https://equality365.com/david-merino-new-angel-for-rent-seattle",
-            "outletId": "equality365",
+            "url": "https://www.sfchronicle.com/entertainment/theater/article/q-a-should-we-keep-producing-miss-saigon-21173998.php",
+            "outletId": "san-francisco-chronicle",
             "action": "new"
           }
         ],
