@@ -87,6 +87,10 @@ test('another critic, a thin archive copy and a round-up are not stored; an unna
   assert.deepEqual(await kinds({}, by('Pat Hale')), ['another-critic', false]);
   assert.deepEqual(await kinds({}, by('Jo Bloggs')), ['ok', true]);
   assert.deepEqual(await kinds({ criticName: 'Unknown' }, by('Pat Hale')), ['ok', true]);
+  for (const [stored, printed] of [['Liam Odell', 'Liam O’Dell'], ['Lee Lenker', 'Maureen Lee Lenker'], ['LouReviews', 'Pat Hale'], ['LouReviews North West', 'Pat Hale']]) {
+    assert.deepEqual(await kinds({ criticName: stored }, by(printed)), ['ok', true], stored);
+  }
+  for (const [stored, printed] of [['Ian Ross', 'Brian Ross'], ['Lou', 'Pat Hale']]) assert.deepEqual(await kinds({ criticName: stored }, by(printed)), ['another-critic', false], stored);
   const short = page(Array.from({ length: 5 }, () => `<p>${PARA}</p>`).join(''));
   assert.deepEqual([await kinds({}, short, 'archive'), await kinds({}, short, 'live'), await kinds({}, GOOD, 'archive')], [['thin-archive-copy', false], ['ok', true], ['ok', true]]);
   assert.deepEqual(await kinds({ url: 'https://playbill.com/article/glass-harbour-reviews-what-do-critics-think' }, GOOD), ['round-up', false]);

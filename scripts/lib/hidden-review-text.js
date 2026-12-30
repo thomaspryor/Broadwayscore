@@ -18,6 +18,17 @@ const { pageMentionsShowTitle } = require('./submission-show-match');
 const { urlKey } = require('./orphan-production-clusters');
 const { MIN_BODY, FETCH_STAMP } = require('./hidden-sibling-refile');
 
+// "Liam O’Dell" is "Liam Odell", "Maureen Lee Lenker" is "Lee Lenker", and "The Stage" filed as the critic names no one.
+const words = (s) => String(s || '').normalize('NFD').replace(/[^a-z\s-]/gi, '').toLowerCase().split(/[\s-]+/).filter(Boolean);
+const endsWith = (long, short) => short.length > 1 && short.join() === long.slice(-short.length).join();
+const samePerson = (a, b) => { const [x, y] = [words(a), words(b)]; return x.join('') === y.join('') || endsWith(x, y) || endsWith(y, x) || matchesCritic(a, b); };
+const bare = (s) => words(s).join('').replace(/^the/, '');
+/** The stored critic is no person: nobody, or the site's own name (with or without a region after it). */
+const namesNobody = (critic, outletId) => {
+  const [c, o] = [bare(critic), bare(outletId)];
+  return !c || c === 'unknown' || c === o || (o.length > 5 && c.startsWith(o));
+};
+
 /**
  * @param {{html:string|null, via:string|null}} page  from fetchWithArchiveFallback
  * @returns {{text?:string, why:string}} why 'ok', or why the page holds no usable article
@@ -33,10 +44,10 @@ function readArticle({ html, via }, { url, critic, title, outletId }) {
   if (!pageMentionsShowTitle(text, title)) return { why: 'never-names-the-show' };
   if (archiveCopyDisposition({ viaArchive: via === 'archive', textLength: text.length }) !== 'ok') return { why: 'thin-archive-copy' };
   // An address can come to hold another critic's review of the same title.
-  if (critic && !/^unknown$/i.test(critic)) {
+  if (!namesNobody(critic, outletId)) {
     const page = readPageByline({ html, text, url, outletId });
     const section = sectionCriticFor(url, iso, page.bylineConflict ? null : page.criticName);
-    if (section.criticName ? !matchesCritic(section.criticName, critic) : section.creditsSection) return { why: 'another-critic' };
+    if (section.criticName ? !samePerson(section.criticName, critic) : section.creditsSection) return { why: 'another-critic' };
   }
   return { why: 'ok', text };
 }
