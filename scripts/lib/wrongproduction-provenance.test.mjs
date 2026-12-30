@@ -200,3 +200,20 @@ _test7575('BRO-7575: error-page void leaves no orphan (provenance nulled with th
   _assert7575.ok(kinds.includes('wrongProduction'), 'fixture must exercise the wrongProduction void');
   _assert7575.equal(_orphan7575.isOrphanedWrongProdProvenance(d), false);
 });
+
+_test7575('BRO-10292: lint catches a list-loop clear (inline, named, multi-line, forEach)', () => {
+  const scan = (s) => _prov7575.scanFileForOrphaningClears(s, 'x.js').length;
+  _assert7575.equal(scan("for (const k of ['wrongShow', 'wrongProduction',\n  'rejectedAt']) delete merged[k];\n"), 1);
+  _assert7575.equal(scan("const CLEAR = ['wrongProduction', 'rejectedAt'];\nfor (const f of CLEAR) {\n  delete d[f];\n}\n"), 1);
+  _assert7575.equal(scan("['wrongProduction', 'x'].forEach((k) => { delete d[k]; });\n"), 1);
+  _assert7575.equal(scan("const FLAGS = ['wrongProduction'];\nFLAGS.forEach(function (k) { delete d[k]; });\n"), 1);
+  _assert7575.equal(scan("for (const k of ['wrongProduction', // see [x]\n  'y']) delete d[k];\n"), 1);
+  // Settled, the trail in the list itself, reads only, comments, and the CV sub-object are fine.
+  _assert7575.equal(scan("for (const k of ['wrongProduction']) delete merged[k];\ndropWrongProductionProvenance(merged);\n"), 0);
+  _assert7575.equal(scan("for (const k of ['wrongProduction', 'wrongProductionProvenance']) delete d[k];\n"), 0);
+  _assert7575.equal(scan("for (const k of ['wrongProduction', 'wrongShow']) if (d[k]) n++;\n"), 0);
+  _assert7575.equal(scan("// for (const k of ['wrongProduction']) delete d[k];\n"), 0);
+  _assert7575.equal(scan("for (const k of ['wrongProduction']) delete d.contentVerification[k];\n"), 0);
+  _assert7575.equal(scan("for (const k of ['wrongProduction']) delete d[k]; // not-a-clear: restored from disk\n"), 0);
+  _assert7575.equal(scan("for (const k of ['wrongProduction']) delete d[k]; // not-a-clear:\n"), 1);
+});

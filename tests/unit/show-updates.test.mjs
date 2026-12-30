@@ -98,9 +98,9 @@ test('previews start and final two weeks (once per closing date)', () => {
 
 test('award nominations and wins', () => {
   const prev = { ...base, awards: { tony: { n: 0, w: 0 } } };
-  const nom = U.diffShowUpdates(prev, { ...base, awards: { tony: { n: 6, w: 0 } } }, { now: NOW });
+  const nom = U.diffShowUpdates(prev, { ...base, awards: { tony: { n: 6, w: 0, y: 2027 } } }, { now: NOW });
   assert.equal(nom.changes[0].message, 'Nominated for 6 Tony Awards');
-  const win = U.diffShowUpdates({ ...base, awards: { tony: { n: 6, w: 0 } } }, { ...base, awards: { tony: { n: 6, w: 1 } } }, { now: NOW });
+  const win = U.diffShowUpdates({ ...base, awards: { tony: { n: 6, w: 0, y: 2027 } } }, { ...base, awards: { tony: { n: 6, w: 1, y: 2027 } } }, { now: NOW });
   assert.equal(win.changes[0].message, 'Won 1 Tony Award');
 });
 

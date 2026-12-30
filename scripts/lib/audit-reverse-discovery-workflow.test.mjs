@@ -37,8 +37,8 @@ test('push-core-data is gated on validate success', () => {
   assert.match(b, /if:\s*inputs\.dry_run != true && steps\.validate\.outcome == 'success'\s*$/m);
 });
 
-test('a validate failure raises an alert (not a silent skip)', () => {
-  const b = step('Alert on core-data validation failure').body;
+test('a validate failure raises an alert (not a silent skip), and a pass clears it', () => {
+  const b = step('Raise or clear the core-data validation alert').body;
   assert.match(b, /steps\.validate\.outcome == 'failure'/);
   // notify-failure only acts on severity 'critical' (action.yml policy step),
   // and this run is green, so only the owner-alert-router digest path alerts.
@@ -46,4 +46,7 @@ test('a validate failure raises an alert (not a silent skip)', () => {
   assert.match(b, /routeAlert/);
   assert.match(b, /disposition:'digest'/);
   assert.match(b, /alert-ledger\.json/);
+  // BRO-10243: with no resolve on a passing run, the alert (and its card) stayed open for good.
+  assert.match(b, /steps\.validate\.outcome == 'success'/);
+  assert.match(b, /resolve-open-conditions\.js audit-reverse-discovery:validate-failed /);
 });

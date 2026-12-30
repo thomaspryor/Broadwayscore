@@ -93,24 +93,29 @@ function main() {
   let base;
   let result;
   try {
-    ours = parse(fs.readFileSync(oursFile, 'utf8'), format);
-    remote = parse(fs.readFileSync(remoteFile, 'utf8'), format);
-    base = baseFile ? parse(fs.readFileSync(baseFile, 'utf8'), format) : undefined;
-    result = entry.merge(ours, remote, base);
-    // BRO-5589: the local flow runs restore_protected_fields() after its
-    // rebase, which routes outlet-registry.json through
-    // reconcileOutletRegistry (human-curated multiAuthor/defaultCritic and
-    // aliases). mergeOutletRegistry lets OUR whole entry win when we changed
-    // it, so a concurrent writer's curated field on that entry was dropped on
-    // this path only. Same reconciler, same direction (fill missing only),
-    // but fed only what the REMOTE changed since base (review MEDIUM): the
-    // local flow runs it only after a conflicting rebase, while this path runs
-    // every attempt, so a field or alias OUR commit deliberately removed would
-    // otherwise come back from the remote's unchanged base copy every time.
-    if (/(^|\/)outlet-registry\.json$/.test(path) && result && result.merged && remote) {
-      const { reconcileOutletRegistry } = require('./restore-protected-fields');
-      const { notes } = reconcileOutletRegistry(result.merged, remoteChangesSinceBase(remote, base));
-      if (notes.length) result.stats = { ...(result.stats || {}), protectedRestored: notes };
+    if (entry.mergeText) {
+      // Raw-text merger (BRO-9632): base is not read, these unions ignore it.
+      result = entry.mergeText(fs.readFileSync(oursFile, 'utf8'), fs.readFileSync(remoteFile, 'utf8'));
+    } else {
+      ours = parse(fs.readFileSync(oursFile, 'utf8'), format);
+      remote = parse(fs.readFileSync(remoteFile, 'utf8'), format);
+      base = baseFile ? parse(fs.readFileSync(baseFile, 'utf8'), format) : undefined;
+      result = entry.merge(ours, remote, base);
+      // BRO-5589: the local flow runs restore_protected_fields() after its
+      // rebase, which routes outlet-registry.json through
+      // reconcileOutletRegistry (human-curated multiAuthor/defaultCritic and
+      // aliases). mergeOutletRegistry lets OUR whole entry win when we changed
+      // it, so a concurrent writer's curated field on that entry was dropped on
+      // this path only. Same reconciler, same direction (fill missing only),
+      // but fed only what the REMOTE changed since base (review MEDIUM): the
+      // local flow runs it only after a conflicting rebase, while this path runs
+      // every attempt, so a field or alias OUR commit deliberately removed would
+      // otherwise come back from the remote's unchanged base copy every time.
+      if (/(^|\/)outlet-registry\.json$/.test(path) && result && result.merged && remote) {
+        const { reconcileOutletRegistry } = require('./restore-protected-fields');
+        const { notes } = reconcileOutletRegistry(result.merged, remoteChangesSinceBase(remote, base));
+        if (notes.length) result.stats = { ...(result.stats || {}), protectedRestored: notes };
+      }
     }
   } catch (e) {
     console.error(`push-via-git-api-merge: '${path}' failed to parse or merge (${String(e && e.message || e).slice(0, 200)})`);
@@ -123,7 +128,7 @@ function main() {
 
   let out;
   try {
-    out = entry.serialize ? entry.serialize(result.merged) : serialize(result.merged, format, entry.newline);
+    out = entry.mergeText ? result.merged : entry.serialize ? entry.serialize(result.merged) : serialize(result.merged, format, entry.newline);
   } catch (e) {
     console.error(`push-via-git-api-merge: '${path}' failed to serialize merged output (${String(e && e.message || e).slice(0, 200)})`);
     process.exit(1);

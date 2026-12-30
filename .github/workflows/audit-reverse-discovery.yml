@@ -156,31 +156,40 @@ jobs:
       # 'critical'), and this run is green, so check-cron-health cannot see it
       # either. routeAlert(digest) is the supported path: it lands in the daily
       # digest and self-escalates to a Linear card if the failure persists.
-      - name: Alert on core-data validation failure
-        if: steps.validate.outcome == 'failure'
+      # A passing run clears the alert (BRO-10243): nothing else ever resolved it,
+      # so its card stayed open after the data was fixed. No open row = no commit.
+      - name: Raise or clear the core-data validation alert
+        if: steps.validate.outcome == 'failure' || steps.validate.outcome == 'success'
         continue-on-error: true
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          VALIDATE_OUTCOME: ${{ steps.validate.outcome }}
         run: |
-          echo "::warning::validate-data.js failed; date backfill NOT pushed. Audit candidates and evidence were already committed."
-          echo "> Core-data validation failed: date backfill not pushed (audit output unaffected)." >> "$GITHUB_STEP_SUMMARY"
-          node -e "
-            const {routeAlert}=require('./scripts/lib/owner-alert-router.js');
-            routeAlert({
-              conditionKey:'audit-reverse-discovery:validate-failed',
-              title:'Reverse Discovery Audit: core-data validation failed, date backfill not pushed',
-              description:'validate-data.js failed in the scheduled run. The audit candidates and review evidence were still committed; only the roundup date backfill was skipped. Persistent failures repeat every 6 hours.',
-              hint:'Open the Validate core data step in the latest Reverse Discovery Audit run, fix the show entry it names.',
-              severity:'warning',
-              disposition:'digest',
-              cooldownHours:24,
-            }).then(r=>{console.log('routeAlert ->',r.action);process.exit(0);}).catch(e=>{console.error('routeAlert failed:',e.message);process.exit(0);});
-          " || true
+          if [ "$VALIDATE_OUTCOME" = "success" ]; then
+            node scripts/lib/resolve-open-conditions.js audit-reverse-discovery:validate-failed "core data validation passed" || echo "::warning::could not resolve the validate-failed alert"
+          else
+            echo "::warning::validate-data.js failed; date backfill NOT pushed. Audit candidates and evidence were already committed."
+            echo "> Core-data validation failed: date backfill not pushed (audit output unaffected)." >> "$GITHUB_STEP_SUMMARY"
+            node -e "
+              const {routeAlert}=require('./scripts/lib/owner-alert-router.js');
+              routeAlert({
+                conditionKey:'audit-reverse-discovery:validate-failed',
+                title:'Reverse Discovery Audit: core-data validation failed, date backfill not pushed',
+                description:'validate-data.js failed in the scheduled run. The audit candidates and review evidence were still committed; only the roundup date backfill was skipped. Persistent failures repeat every 6 hours.',
+                hint:'Open the Validate core data step in the latest Reverse Discovery Audit run, fix the show entry it names.',
+                severity:'warning',
+                disposition:'digest',
+                cooldownHours:24,
+              }).then(r=>{console.log('routeAlert ->',r.action);process.exit(0);}).catch(e=>{console.error('routeAlert failed:',e.message);process.exit(0);});
+            " || true
+          fi
           bash scripts/lib/git-add-existing.sh data/audit/alert-digest-queue.json data/audit/alert-ledger.json data/audit/alert-router-attempts.jsonl
           if ! git diff --cached --quiet; then
             git config --local user.email "github-actions[bot]@users.noreply.github.com"
             git config --local user.name "github-actions[bot]"
-            git commit -m "audit: reverse-discovery validate-failed alert [skip ci]
+            git commit -m "audit: reverse-discovery validate alert ledger [skip ci]
 
           Co-Authored-By: github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
             bash scripts/lib/push-with-retry.sh

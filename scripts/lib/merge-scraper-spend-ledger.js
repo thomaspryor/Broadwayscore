@@ -102,4 +102,34 @@ function mergeScraperSpendLedgerCapped(oursEntries, remoteEntries) {
   };
 }
 
-module.exports = { mergeScraperSpendLedger, mergeScraperSpendLedgerCapped, keyOf };
+/**
+ * The same capped union on raw JSONL text, for the API fallback (BRO-9632).
+ * There the merge runs inside the window where a lost ref race costs the whole
+ * attempt, and parsing and re-serializing 150,000 rows took ~4s of an ~11s
+ * attempt. Rows are written by JSON.stringify, so the line IS the key; each is
+ * parsed once, only to fail closed on a torn line as the parsed path does.
+ * Validation runs before the trim, so a torn line cannot be dropped silently.
+ * @returns {{merged: string, stats: object}}
+ */
+function mergeScraperSpendLedgerText(oursText, remoteText) {
+  const split = (t) => String(t || '').split(/\r?\n/).filter((l) => l.trim());
+  const lines = split(oursText);
+  const seen = new Set(lines);
+  let added = 0;
+  let kept = 0;
+  for (const l of split(remoteText)) {
+    if (seen.has(l)) { kept++; continue; }
+    seen.add(l);
+    lines.push(l);
+    added++;
+  }
+  for (const l of seen) JSON.parse(l);
+  const out = trimLedgerLines(lines);
+  const trimmed = lines.length - out.length;
+  return {
+    merged: out.length ? out.join('\n') + '\n' : '',
+    stats: { added, kept, total: out.length, ...(trimmed ? { trimmed } : {}) },
+  };
+}
+
+module.exports = { mergeScraperSpendLedger, mergeScraperSpendLedgerCapped, mergeScraperSpendLedgerText, keyOf };

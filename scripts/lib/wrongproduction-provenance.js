@@ -334,10 +334,47 @@ function hasNearbyClearSettlement(content, lineNumber, windowLines = CLEAR_WINDO
   return CLEAR_SETTLED_RE.test(window);
 }
 
+// BRO-10292: the same clear written as a list loop, `for (const k of ['wrongShow',
+// 'wrongProduction', ...]) delete d[k];`, names no `.wrongProduction`, so CLEAR_RE
+// never saw it. Lists may be inline or a same-file `const NAME = [...]`, looped
+// with for...of or .forEach. A loop that drops the field so another copy's value is
+// restored is not a clear: end its delete line with `// not-a-clear: <why>`.
+const LIST_NAMES_FLAG_RE = /['"]wrongProduction['"]/;
+const LIST_NAMES_TRAIL_RE = /['"]wrongProductionProvenance['"]|WRONG_PRODUCTION_PROVENANCE_FIELDS/;
+const LIST_LOOP_RES = [
+  /\bfor\s*\(\s*(?:const|let|var)\s+([\w$]+)\s+of\s+(\[[^\]]*\]|[\w$]+)\s*\)/g,
+  /(\[[^\]]*\]|\b[\w$]+)\.forEach\(\s*(?:function\s*)?\(?\s*([\w$]+)\s*\)?\s*(?:=>|\{)/g,
+];
+const LIST_LOOP_BODY_CHARS = 300;
+
+function findWrongProductionListClears(content) {
+  // Blank out comments (same length, so offsets and line numbers hold); a `]` in one would end the list early.
+  const blank = (t) => ' '.repeat(t.length);
+  const code = content.split('\n').map((l) => (isCommentLine(l) ? blank(l) : l.replace(/(^|[\s,;{}])\/\/.*$/, blank))).join('\n');
+  const named = new Map();
+  for (const m of code.matchAll(/\bconst\s+([\w$]+)\s*=\s*(?:Object\.freeze\(\s*|new Set\(\s*)?(\[[^\]]*\])/g)) named.set(m[1], m[2]);
+  const hits = [];
+  LIST_LOOP_RES.forEach((re, i) => {
+    for (const m of code.matchAll(re)) {
+      const [loopVar, source] = i === 0 ? [m[1], m[2]] : [m[2], m[1]];
+      const list = source.startsWith('[') ? source : named.get(source);
+      if (!list || !LIST_NAMES_FLAG_RE.test(list) || LIST_NAMES_TRAIL_RE.test(list)) continue;
+      const bodyAt = m.index + m[0].length;
+      const del = new RegExp(`\\bdelete\\s+([\\w$.]+)\\[\\s*${loopVar.replace(/\$/g, '\\$')}\\s*\\]`).exec(code.slice(bodyAt, bodyAt + LIST_LOOP_BODY_CHARS));
+      if (!del || CV_PATH_RE.test(del[1])) continue;
+      const line = code.slice(0, bodyAt + del.index).split('\n').length;
+      const text = content.split('\n')[line - 1].trim();
+      if (/\/\/ not-a-clear: \S/.test(text)) continue;
+      hits.push({ line, text });
+    }
+  });
+  return hits;
+}
+
 /** Every flag-delete with no provenance cleanup / recorded clear nearby. */
 function scanFileForOrphaningClears(content, relPath) {
   const violations = [];
-  for (const hit of findWrongProductionClears(content)) {
+  for (const hit of [...findWrongProductionClears(content), ...findWrongProductionListClears(content)]) {
     if (!hasNearbyClearSettlement(content, hit.line)) {
       violations.push({ file: relPath, line: hit.line, text: hit.text });
     }
@@ -349,6 +386,7 @@ module.exports = {
   dropWrongProductionProvenance,
   scanFileForOrphaningClears,
   findWrongProductionClears,
+  findWrongProductionListClears,
   hasNearbyClearSettlement,
   PROVENANCE_VALUES,
   WRONG_PRODUCTION_PROVENANCE_FIELDS,

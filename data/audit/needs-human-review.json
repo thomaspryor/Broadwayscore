@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-30T01:08:12.427Z",
-    "totalFlagged": 26,
+    "generatedAt": "2026-12-30T02:33:48.490Z",
+    "totalFlagged": 35,
     "reasons": {
       "aggregator-thumb-contradicts-llm": 9,
-      "originalScore-llm-conflict": 6,
+      "originalScore-llm-conflict": 15,
       "venue-url-mismatch": 8,
       "possible-tour-fulltext": 1,
       "borderline-rave": 1,
@@ -24,7 +24,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T00:59:29.009Z"
+      "flaggedAt": "2026-12-30T02:25:47.077Z"
     },
     {
       "showId": "a-night-with-janis-joplin-2013",
@@ -38,7 +38,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T00:59:40.602Z"
+      "flaggedAt": "2026-12-30T02:25:57.997Z"
     },
     {
       "showId": "all-new-people-off-broadway-2011",
@@ -52,7 +52,35 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T00:59:52.300Z"
+      "flaggedAt": "2026-12-30T02:26:09.014Z"
+    },
+    {
+      "showId": "an-officer-and-a-gentleman-uk-tour-regional-2024",
+      "outletId": "west-end-best-friend",
+      "criticName": "James Edge",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 68 (bucket=mixed, conf=medium) [HIGH-reliability: undefined — kept]",
+      "llmScore": 68,
+      "llmBucket": "Mixed",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-30T02:26:15.972Z"
+    },
+    {
+      "showId": "are-you-now-or-have-you-ever-been-regional-2026",
+      "outletId": "metro-weekly",
+      "criticName": "André Hereford",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 74 (bucket=positive, conf=high) [HIGH-reliability: undefined — kept]",
+      "llmScore": 74,
+      "llmBucket": "Positive",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-30T02:26:23.232Z"
     },
     {
       "showId": "blackbird-2016",
@@ -66,7 +94,21 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:00:26.733Z"
+      "flaggedAt": "2026-12-30T02:26:41.837Z"
+    },
+    {
+      "showId": "bug-2026",
+      "outletId": "front-row-center",
+      "criticName": "Nicole Itkin",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"75%\" (=75, bucket=positive) vs LLM 48 (bucket=mixed, conf=medium) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 48,
+      "llmBucket": "Negative",
+      "llmConfidence": "medium",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-30T02:26:49.670Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -80,7 +122,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-30T01:00:43.368Z"
+      "flaggedAt": "2026-12-30T02:26:56.968Z"
     },
     {
       "showId": "cymbeline-off-broadway-2015",
@@ -94,7 +136,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:01:01.408Z"
+      "flaggedAt": "2026-12-30T02:27:13.229Z"
     },
     {
       "showId": "design-for-living-2001",
@@ -108,7 +150,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:01:11.866Z"
+      "flaggedAt": "2026-12-30T02:27:23.401Z"
     },
     {
       "showId": "dinner-at-eight-2002",
@@ -122,7 +164,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:01:13.171Z"
+      "flaggedAt": "2026-12-30T02:27:24.637Z"
     },
     {
       "showId": "dracula-west-end-2025",
@@ -136,7 +178,49 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:01:18.594Z"
+      "flaggedAt": "2026-12-30T02:27:29.817Z"
+    },
+    {
+      "showId": "hole-off-west-end-2026",
+      "outletId": "london-box-office",
+      "criticName": "Eve Jawara",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"3/5 stars\" (=60, bucket=mixed) vs LLM 87 (bucket=positive, conf=high) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 87,
+      "llmBucket": "Rave",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-30T02:28:26.870Z"
+    },
+    {
+      "showId": "im-every-woman-off-west-end-2026",
+      "outletId": "west-end-best-friend",
+      "criticName": "Alexandra Tullah",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"2/5 stars\" (=40, bucket=negative) vs LLM 74 (bucket=positive, conf=high) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 74,
+      "llmBucket": "Positive",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-30T02:28:33.519Z"
+    },
+    {
+      "showId": "just-desserts-a-musical-bake-off-off-broadway-2026",
+      "outletId": "front-row-center",
+      "criticName": "Sarah Downs",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"70%\" (=70, bucket=positive) vs LLM 44 (bucket=mixed, conf=high) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 44,
+      "llmBucket": "Negative",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-30T02:28:52.553Z"
     },
     {
       "showId": "noises-off-west-end-2023",
@@ -150,7 +234,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:03:51.617Z"
+      "flaggedAt": "2026-12-30T02:29:55.473Z"
     },
     {
       "showId": "oh-hello-on-broadway-2016",
@@ -164,7 +248,21 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:03:55.080Z"
+      "flaggedAt": "2026-12-30T02:29:59.005Z"
+    },
+    {
+      "showId": "pre-existing-condition-off-broadway-2026",
+      "outletId": "bobs-theater-blog",
+      "criticName": "Robert Sholiton",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"B-\" (=72, bucket=positive) vs LLM 43 (bucket=mixed, conf=high) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 43,
+      "llmBucket": "Negative",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-30T02:30:24.957Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -178,7 +276,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:04:28.983Z"
+      "flaggedAt": "2026-12-30T02:30:31.008Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -192,7 +290,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:04:28.992Z"
+      "flaggedAt": "2026-12-30T02:30:31.017Z"
     },
     {
       "showId": "romeo-juliet-2024",
@@ -206,7 +304,7 @@
       "dtliThumb": "Up",
       "bwwThumb": "Up",
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:04:42.999Z"
+      "flaggedAt": "2026-12-30T02:30:43.778Z"
     },
     {
       "showId": "rosencrantz-and-guildenstern-are-dead-west-end-2011",
@@ -220,7 +318,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:04:44.096Z"
+      "flaggedAt": "2026-12-30T02:30:44.738Z"
     },
     {
       "showId": "something-rotten-2015",
@@ -234,7 +332,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:05:05.067Z"
+      "flaggedAt": "2026-12-30T02:31:02.949Z"
     },
     {
       "showId": "south-pacific-off-west-end-2022",
@@ -248,7 +346,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:05:06.826Z"
+      "flaggedAt": "2026-12-30T02:31:04.437Z"
     },
     {
       "showId": "sweat-2017",
@@ -262,7 +360,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:05:20.823Z"
+      "flaggedAt": "2026-12-30T02:31:16.850Z"
     },
     {
       "showId": "the-addams-family-2010",
@@ -276,7 +374,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-30T01:05:28.518Z"
+      "flaggedAt": "2026-12-30T02:31:23.943Z"
     },
     {
       "showId": "the-devil-wears-prada-west-end-2024",
@@ -290,7 +388,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:05:50.683Z"
+      "flaggedAt": "2026-12-30T02:31:43.225Z"
     },
     {
       "showId": "the-heiress-2012",
@@ -304,7 +402,21 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": 9,
-      "flaggedAt": "2026-12-30T01:06:06.280Z"
+      "flaggedAt": "2026-12-30T02:31:57.223Z"
+    },
+    {
+      "showId": "the-house-of-the-negro-insane-off-broadway-2026",
+      "outletId": "front-row-center",
+      "criticName": "Tulis McCall",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"70%\" (=70, bucket=positive) vs LLM 44 (bucket=mixed, conf=high) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 44,
+      "llmBucket": "Negative",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-30T02:31:59.178Z"
     },
     {
       "showId": "the-look-of-love-2003",
@@ -318,7 +430,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:06:24.297Z"
+      "flaggedAt": "2026-12-30T02:32:13.121Z"
     },
     {
       "showId": "the-one-off-west-end-2018",
@@ -332,7 +444,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:06:35.025Z"
+      "flaggedAt": "2026-12-30T02:32:22.706Z"
     },
     {
       "showId": "the-outsiders-2024",
@@ -346,7 +458,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:06:36.705Z"
+      "flaggedAt": "2026-12-30T02:32:23.866Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -360,7 +472,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:06:39.913Z"
+      "flaggedAt": "2026-12-30T02:32:26.709Z"
     },
     {
       "showId": "the-producers-west-end-2025",
@@ -374,7 +486,21 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T01:06:45.492Z"
+      "flaggedAt": "2026-12-30T02:32:31.663Z"
+    },
+    {
+      "showId": "the-receptionist-off-broadway-2026",
+      "outletId": "front-row-center",
+      "criticName": "Kendra Jones",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"70%\" (=70, bucket=positive) vs LLM 44 (bucket=mixed, conf=high) [HIGH-reliability: llm-v6 — kept]",
+      "llmScore": 44,
+      "llmBucket": "Negative",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-30T02:32:33.359Z"
     }
   ]
 }

@@ -3650,5 +3650,96 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T01:16:50.475Z",
+    "completedAt": "2026-12-30T01:23:16.424Z",
+    "totalReviews": 78,
+    "processed": 65,
+    "skipped": 6,
+    "errors": 2,
+    "tokensUsed": {
+      "input": 451749,
+      "output": 22433,
+      "cacheRead": 262683,
+      "cacheWrite": 3807,
+      "total": 1104309
+    },
+    "costUsd": 0.8350492500000001,
+    "runId": "52652319439",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "hamilton-tour-2017",
+        "outletId": "blogto",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "hamilton-tour-2017",
+        "outletId": "san-jose-mercury-news",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T01:28:14.632Z",
+    "completedAt": "2026-12-30T01:28:14.638Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "52652319439",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T01:40:03.793Z",
+    "completedAt": "2026-12-30T01:43:08.910Z",
+    "totalReviews": 39,
+    "processed": 30,
+    "skipped": 1,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 237346,
+      "output": 11462,
+      "cacheRead": 140859,
+      "cacheWrite": 3807,
+      "total": 586432
+    },
+    "costUsd": 0.44045154999999997,
+    "runId": "52655634888",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-30T01:48:04.800Z",
+    "completedAt": "2026-12-30T01:48:04.802Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "52655634888",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-28T00:00:00.000Z"
   }
 ]
