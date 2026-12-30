@@ -734,37 +734,6 @@
     "queuedAt": "2026-12-29T12:55:01.629Z"
   },
   {
-    "conditionKey": "land:land/bro-10236-cast",
-    "title": "Landing blocked: unit-tests-node red on land/bro-10236-cast",
-    "description": "land.yml did not land land/bro-10236-cast: the unit-tests-node gate went red at f2c7f2f806. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52523680545",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10236-cast"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "f2c7f2f806955aa2db3e332b6fb9c41d70bbd433"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52523680545"
-      }
-    ],
-    "queuedAt": "2026-12-29T13:02:43.389Z"
-  },
-  {
     "conditionKey": "land:land/bro-10233-compact-listings",
     "title": "Landing blocked: unit-tests-node red on land/bro-10233-compact-listings",
     "description": "land.yml did not land land/bro-10233-compact-listings: the unit-tests-node gate went red at 70c87efb95. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52523289452",
@@ -1686,5 +1655,36 @@
       }
     ],
     "queuedAt": "2026-12-30T01:58:57.714Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10236-cast",
+    "title": "Landing blocked: rebase red on land/bro-10236-cast",
+    "description": "land.yml did not land land/bro-10236-cast: the rebase gate went red at 03b91b04e8. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52527383723",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10236-cast"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "03b91b04e85f7ed6bce1b23e26c6b72b020bea29"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52527383723"
+      }
+    ],
+    "queuedAt": "2026-12-30T02:00:35.906Z"
   }
 ]
