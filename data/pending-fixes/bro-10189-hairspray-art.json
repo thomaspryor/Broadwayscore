@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10189-hairspray-art",
   "planId": "d8db871b-b257-484e-a4af-94f89c770713",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T04:15:57.190Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,14 @@
         "description": "hairspray-tour-2021: key art from the production's own page (presenter page for the tour's Purdue stop), BRO-7265"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T05:11:27.242Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for hairspray-tour-2021"
+    }
+  ],
+  "executedIn": "ci"
 }
