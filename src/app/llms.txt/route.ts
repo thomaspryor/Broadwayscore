@@ -78,6 +78,7 @@ ${topShows.map((s, i) => `${i + 1}. **${s.title}** - Score: ${Math.round(s.criti
 - [Find the Best](${BASE_URL}/rankings): Browse all rankings by audience, genre, discount tickets, timing
 - [How Scoring Works](${BASE_URL}/methodology): Our complete scoring methodology explained
 - [Submit a Review](${BASE_URL}/submit-review): Help us add missing reviews
+- [Submit a Show](${BASE_URL}/submit-show): Ask us to add a show, tour or regional run
 - [Send Feedback](${BASE_URL}/feedback): Report issues or suggest improvements
 
 ### Browse by Category

@@ -191,6 +191,9 @@ const MARKET_WORD_TO_CATEGORY = {
   'off broadway': 'off-broadway',
   'west-end': 'west-end',
   'west end': 'west-end',
+  'off-west-end': 'off-west-end',
+  'us-tour': 'tour',
+  'national-tour': 'tour',
 };
 
 /**
@@ -210,7 +213,7 @@ const MARKET_WORD_TO_CATEGORY = {
  * behaviour.
  */
 const MARKET_TOKEN_RE =
-  /\s*(?:\((regional|broadway|off[-\s]?broadway|west[-\s]?end|tryout|pre[-\s]?broadway)\)|\b(regional|broadway|off[-\s]?broadway|west[-\s]?end|pre[-\s]?broadway)\b)/gi;
+  /\s*(?:\((regional|broadway|off[-\s]?broadway|off[-\s]west[-\s]end|west[-\s]?end|tryout|pre[-\s]?broadway|us[-\s]tour|national[-\s]tour)\)|\b(regional|broadway|off[-\s]?broadway|off[-\s]west[-\s]end|west[-\s]?end|pre[-\s]?broadway)\b)/gi;
 
 // Feedback #1192: "I see you have the Dirty Dancing Bway show added ... (same as
 // the tour)" named no market in the form's show field, matched four Dirty
@@ -811,6 +814,14 @@ function planContentRequestActions({
           `(${candidateTitles.join(', ')}); ambiguous, so it is not treated as a missing show ` +
           `(process-feedback asks a model to pick one first)`,
         candidateIds,
+      });
+      continue;
+    }
+    if (!existing && market === 'tour') {
+      // add-requested-show looks for one theatre's production; a US tour's row comes from its schedule.
+      actions.push({
+        kind: 'unroutable',
+        reason: `"${requestedTitle}" (US tour): the router cannot add a tour by itself, so a worker does`,
       });
       continue;
     }

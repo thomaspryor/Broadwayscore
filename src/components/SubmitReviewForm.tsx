@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, FormEvent } from 'react';
+import { useShowThanks } from '@/hooks/useShowThanks';
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -9,6 +10,7 @@ const REVIEW_URL_ERROR = 'Please enter a valid review URL (starting with http://
 
 export default function SubmitReviewForm({ endpoint }: { endpoint: string }) {
   const [status, setStatus] = useState<FormStatus>('idle');
+  const thanksRef = useShowThanks(status === 'success');
   const [errorMessage, setErrorMessage] = useState('');
   const [urlError, setUrlError] = useState('');
   const [shouldFocusUrl, setShouldFocusUrl] = useState(false);
@@ -79,7 +81,7 @@ export default function SubmitReviewForm({ endpoint }: { endpoint: string }) {
     return (
       <div className="text-center py-12">
         <div className="text-5xl mb-4">&#10003;</div>
-        <h3 className="text-2xl font-bold text-white mb-2">Review Submitted!</h3>
+        <h3 ref={thanksRef} tabIndex={-1} className="outline-none text-2xl font-bold text-white mb-2">Review Submitted!</h3>
         <p className="text-gray-400 mb-2">
           Thank you for helping expand our database.
         </p>

@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState, FormEvent } from 'react';
+import { useShowThanks } from '@/hooks/useShowThanks';
 import { getFirstInvalidField } from '@/lib/feedback-form-validation';
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
 
 export default function FeedbackForm({ endpoint }: { endpoint: string }) {
   const [status, setStatus] = useState<FormStatus>('idle');
+  const thanksRef = useShowThanks(status === 'success');
   const [errorMessage, setErrorMessage] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [focusField, setFocusField] = useState<string | null>(null);
@@ -95,7 +97,7 @@ export default function FeedbackForm({ endpoint }: { endpoint: string }) {
     return (
       <div className="text-center py-12">
         <div className="text-5xl mb-4">&#10003;</div>
-        <h3 className="text-2xl font-bold text-white mb-2">Thank You!</h3>
+        <h3 ref={thanksRef} tabIndex={-1} className="outline-none text-2xl font-bold text-white mb-2">Thank You!</h3>
         <p className="text-gray-400 mb-6">
           Your feedback has been received. We appreciate you helping improve Broadway Scorecard.
         </p>
