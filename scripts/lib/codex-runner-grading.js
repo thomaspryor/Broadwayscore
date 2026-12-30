@@ -94,7 +94,7 @@ function runnerSummaryText({ heading, stats, worked, skipped, picks, stop, setti
     ...stats.recoveredStops.map((details) => `- Recovered stopped session: ${details}`),
     ...(stats.carried.length ? [`- SHIP-WITH-FIXES, fix round carried to the next run: ${list(stats.carried)}`] : []),
     ...(stats.outOfTime.length ? [`- Out of time before review, not judged (back to Todo): ${list(stats.outOfTime)}`] : []),
-    ...(stats.notCompared && stats.notCompared.length ? [`- Land checks could not be compared with fresh main, not judged (back to Todo, change kept): ${list(stats.notCompared)}`] : []),
+    ...(stats.notCompared && stats.notCompared.length ? [`- Land checks could not be compared with fresh main, not judged (back to Todo; the change is carried on the card for up to two runs): ${list(stats.notCompared)}`] : []),
     ...(stats.wouldLand.length ? [`- Passed, not landed (--no-land): ${list(stats.wouldLand)}`] : []),
     settingsLine,
     `- Codex weekly allowance used: ${weeklyPct ?? 'unknown'}%`,

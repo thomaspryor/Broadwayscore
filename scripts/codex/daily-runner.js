@@ -906,6 +906,9 @@ function isolatedBranchRuns(D, red, branch) {
   }
   return out;
 }
+// BRO-10360: red gates that fresh main gave a usable result for, this process. The slot loop reads it:
+// only a card that got a real comparison shows the comparison works (R.stopReason's not-compared streak).
+const baseComparisons = { usable: 0 };
 function landFailuresWith(D, gauntlet) {
   requireSandbox();
   for (const d of R.DATA_DIRS) R.dropDataDir(path.join(WT, 'data', d), WT); // the link, or a dir a test made
@@ -965,6 +968,7 @@ function landFailuresWith(D, gauntlet) {
           : { exit: 0, text: '', root: BASE_WT };
       } else base = timings.time('base', () => b.run(BASE_WT), b.gate);
       const d = D.decideGateDelta({ gate: b.gate, base, branch: br });
+      if (!d.baseUnusable) baseComparisons.usable += 1;
       if (d.verdict === 'pass') continue;
       // BRO-10360: say why the base gave nothing to compare with (until now nothing recorded it).
       if (d.baseUnusable) log(`land checks: ${b.gate} could not be compared with fresh main (base exit ${base && base.exit}): ${tail(R.redactSecrets(String((base && base.text) || ''), process.env), 400) || 'no output'}`);
@@ -1460,7 +1464,7 @@ async function workCard(pick, stats, inFlight) {
       try { landFails = c.hasDiff ? throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks')) : null; } catch (e) { ({ outOfTime, notCompared } = unjudgedBy(e)); break; }
       if (landFails && execFits()) {
         log(`${id}: attempt ${attempt} land checks red, back to Codex`);
-        const fx = await exec(prompt(`${onMain}\n\nYour change is committed on this branch, but the checks land runs found failures it adds over fresh main. Fix them (or, if one is not caused by your change, show the evidence in your report), then report as before:\n${fence(landFails)}${check ? `\n\nThe reviewer's earlier findings still apply:\n${fence(check.text)}` : ''}`));
+        const fx = await exec(prompt(`${onMain}\n\nYour change is committed on this branch, but the checks land runs found failures it adds over fresh main. Fix them (or, if one is not caused by your change, show the evidence in your report), then report as before:${R.landMixedNote(landFails) ? ` ${R.landMixedNote(landFails)}` : ''}\n${fence(landFails)}${check ? `\n\nThe reviewer's earlier findings still apply:\n${fence(check.text)}` : ''}`));
         if (fx.code !== 0) { abort = failed(fx); break; }
         report = `${report}\n\n--- after fixing the land-check failures ---\n${fx.report}`;
         c = commitAttempt(card, attempt);
@@ -1497,7 +1501,7 @@ async function workCard(pick, stats, inFlight) {
       envBlocked = null;
       if (landFails) {
         // landFailures: the full list of failing checks, for the note's codex-land-failures line (BRO-10027).
-        check = { verdict: 'REJECT', text: `The checks land runs (node unit batch, scripts/lib tests, lint-workflows audits) ${R.LAND_CHECKS_HEADING}:\n${landFails}`, landFailures: R.landFailureNamesIn(landFails) };
+        check = { verdict: 'REJECT', text: `The checks land runs (node unit batch, scripts/lib tests, lint-workflows audits) ${R.LAND_CHECKS_HEADING}:${R.landMixedNote(landFails) ? ` (${R.landMixedNote(landFails)})` : ''}\n${landFails}`, landFailures: R.landFailureNamesIn(landFails) };
         log(`${id}: attempt ${attempt} land checks red`);
         step = R.nextStep({ verdict: 'REJECT', hasDiff: true, attempt });
       } else if (buildFail) {
@@ -2225,7 +2229,8 @@ async function runLocked(startedMs) {
     if (!stop && stats.aborted) stop = stats.aborted;
     // Launch-wide: a broken reviewer/gate, or a full disk (the slots share it). Two runner errors
     // in a row stop only this slot: they can be this slot's cards.
-    if (stop && (stats.aborted || stats.doneRefusals || diskLow)) stopAllSlots(stop);
+    // BRO-10360: so is a fresh-main comparison that gave nothing usable for two cards in a row (main and the machine, not the cards).
+    if (stop && (stats.aborted || stats.doneRefusals || diskLow || stats.notComparedStreak >= 2)) stopAllSlots(stop);
     if (!stop) { const other = runStop(); if (other) stop = `another slot stopped this launch (${other})`; }
     if (!stop && !fitsBeforeHardStop(R.cardStartMs(landChecksMs, { laterCard: worked > 0 }))) stop = `under ${Math.round((R.cardStartMs(landChecksMs, { laterCard: worked > 0 }) + WRAP_UP_MS) / 60_000)} min left before the ${OPTS.hardStopMinutes}-min hard stop (a card's exec, land checks and review would not fit)`;
     let held = true;
@@ -2234,12 +2239,12 @@ async function runLocked(startedMs) {
     if (stop) { log(`stopping: ${stop}`); break; }
     try {
       const crashedBefore = stats.crashed.length;
-      const notComparedBefore = stats.notCompared.length;
+      const comparedBefore = baseComparisons.usable;
       const outcome = await workCard(pick, stats, inFlight);
       if (outcome === 'done') worked += 1;
       else if (outcome === 'skip') skipped += 1;
       if (stats.crashed.length === crashedBefore) stats.crashStreak = 0;
-      if (outcome === 'done' && stats.notCompared.length === notComparedBefore) stats.notComparedStreak = 0; // a card that got a real comparison (or needed none)
+      if (baseComparisons.usable > comparedBefore) stats.notComparedStreak = 0; // BRO-10360: fresh main compared for this card, so the comparison works
     } catch (e) {
       log(`${pick.identifier}: error ${e && e.message ? e.message : e}`);
     }

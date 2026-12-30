@@ -128,6 +128,35 @@ test('a not-compared card keeps Codex\'s finished change: the next run re-applie
   assert.match(oot({}), /^## Codex runner: out of time, unjudged change carried to the next run$/m);
 });
 
+test('a resumed not-compared card hands on Codex\'s report, not the last run\'s failures', () => {
+  const seen = '```\nLand checks not judged (...): scripts-lib-tests: no base result to diff against\n  scripts/lib/a.test.mjs::x (not compared)\n```';
+  const at = (ms, body) => ({ createdAt: new Date(ms).toISOString(), body });
+  const now = Date.parse('2026-12-31T02:00:00Z');
+  const first = R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the land checks', hardStopMinutes: 112, report: '```\ndid it\n```', notCompared: seen });
+  const carry1 = R.parseSwfCarry([at(now, first)], now + 1);
+  assert.match(carry1.findings, /did it/);
+  assert.doesNotMatch(carry1.findings, /not compared|not judged|a\.test\.mjs/, 'the reviewer of the resumed run never sees stale failures');
+  // The second run resumes, is not compared again, and writes its own note from what it was handed.
+  const report2 = `(Resumed: ...)\n${carry1.findings}`;
+  const second = R.outOfTimeBody({ attempt: carry1.attempt, patch: PATCH, outOfTime: 'the land checks', hardStopMinutes: 112, report: report2, notCompared: seen, priorUnjudged: carry1.unjudgedRuns });
+  assert.equal(second.split(R.NOT_COMPARED_HEADING).length, 2, 'one record of the land checks, this run\'s');
+  const carry2 = R.parseSwfCarry([at(now, first), at(now + 10, second)], now + 11);
+  assert.ok(carry2.unjudged && carry2.unjudgedRuns === 2 && carry2.patch === PATCH);
+  assert.doesNotMatch(carry2.findings, /not compared|not judged/);
+  // An out-of-time carry is read as before.
+  const oot = R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the review', hardStopMinutes: 112, report: '```\ndid it\n```' });
+  assert.match(R.parseSwfCarry([at(now, oot)], now + 1).findings, /^### Codex report\n```\ndid it\n```$/);
+});
+
+test('a mixed report says which gates are confirmed; any other report adds nothing', () => {
+  const compared = { text: R.landGateReport({ gate: GATE, decision: decide({ exit: 0, text: '' }) }), baseUnusable: false };
+  const not = { text: R.landGateReport({ gate: 'scripts-lib-tests', decision: decide({ exit: null, text: '' }) }), baseUnusable: true };
+  assert.match(R.landMixedNote(R.landReport([compared, not])), /Only the gates without a "not compared" mark are confirmed as new over fresh main/);
+  assert.equal(R.landMixedNote(R.landReport([compared])), '');
+  assert.equal(R.landMixedNote(R.landReport([not])), '', 'a not-judged report is never a REJECT');
+  assert.equal(R.landMixedNote(null), '');
+});
+
 test('a comparison that stays broken is bounded: two carries, then a note that names no check and counts toward the cap', () => {
   const seen = '```\nLand checks not judged (...): x\n  - scripts/lib/a.test.mjs::looks like a name\n```';
   const body = (o) => R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the land checks', hardStopMinutes: 112, notCompared: seen, ...o });
@@ -135,7 +164,9 @@ test('a comparison that stays broken is bounded: two carries, then a note that n
   const plain = body({ priorUnjudged: R.UNJUDGED_CARRY_MAX });
   assert.ok(plain.startsWith(R.BOUNCED_MARKER));
   assert.match(plain, /^## Codex runner: land checks could not be compared with fresh main$/m);
-  assert.match(plain, /3 runs in a row/);
+  assert.match(plain, /the card's 3 runs in a row without a verdict/, 'counts unjudged runs of either kind, not comparison failures');
+  assert.match(plain, /carried 2 times and is not carried again, so whoever takes the card redoes it/, 'the note does not pretend the change is kept');
+  assert.equal(R.decodeCarriedPatch(plain), null);
   assert.doesNotMatch(plain, /hard stop/);
   assert.equal(R.bounceClassOf(plain), R.OUT_OF_TIME_CLASS, 'unjudged work: no 14-day wait, counts toward the cap');
   assert.deepEqual([R.landFailureNames(plain), R.landFailureNames(plain, { legacy: true })], [[], []]);
@@ -150,10 +181,11 @@ test('two not-compared cards in a row stop the slot, and the run summary names t
   assert.equal(R.stopReason({ ...base, notComparedStreak: 1 }), null);
   assert.match(R.stopReason({ ...base, notComparedStreak: 2 }), /could not be compared with fresh main on 2 cards in a row/);
   assert.equal(R.stopReason(base), null);
-  const G = require('../../scripts/lib/codex-runner-grading.js');
-  const src = require('node:fs').readFileSync(require.resolve('../../scripts/lib/codex-runner-grading.js'), 'utf8');
-  assert.match(src, /stats\.notCompared && stats\.notCompared\.length \? \[`- Land checks could not be compared with fresh main, not judged \(back to Todo, change kept\): \$\{list\(stats\.notCompared\)\}`\]/);
-  assert.ok(G, 'the grading module loads');
+  const empty = { landed: [], landedPartial: [], alreadyFixed: [], bounced: [], inReview: [], landFailed: [], crashed: [], recoveredStops: [], carried: [], outOfTime: [], wouldLand: [] };
+  const summary = (stats) => R.runnerSummaryText({ heading: 'h', stats, worked: 0, skipped: 0, picks: [], stop: null, settingsLine: '', weeklyPct: null, checkCount: 0, checkSpentUsd: 0, checkByModel: {} });
+  assert.match(summary({ ...empty, notCompared: ['BRO-1', 'BRO-2'] }), /^- Land checks could not be compared with fresh main, not judged \(back to Todo; the change is carried on the card for up to two runs\): BRO-1, BRO-2$/m);
+  assert.doesNotMatch(summary({ ...empty, notCompared: [] }), /could not be compared/);
+  assert.doesNotMatch(summary(empty), /could not be compared/, 'a tally without the list (an older caller) still prints');
 });
 
 test('the runner wires it: every land-check call can throw not-judged, a card carries it, a pull request reports an error', () => {
@@ -172,7 +204,14 @@ test('the runner wires it: every land-check call can throw not-judged, a card ca
   assert.match(block, /R\.carryPatch\(WT, cardBase\)/);
   assert.match(block, /notCompared: notCompared \? fence\(tail\(R\.redactSecrets\(notCompared, process\.env\), 600\)\) : null/);
   assert.match(RUNNER_SRC, /notComparedStreak: stats\.notComparedStreak,/);
-  assert.match(RUNNER_SRC, /if \(outcome === 'done' && stats\.notCompared\.length === notComparedBefore\) stats\.notComparedStreak = 0;/);
+  // The streak ends only when fresh main really compared for a card; a green, held or timed-out card proves nothing.
+  assert.match(RUNNER_SRC, /const comparedBefore = baseComparisons\.usable;/);
+  assert.match(RUNNER_SRC, /if \(baseComparisons\.usable > comparedBefore\) stats\.notComparedStreak = 0;/);
+  assert.doesNotMatch(RUNNER_SRC, /stats\.notComparedStreak = 0;[^\n]*\n[^\n]*stats\.notComparedStreak = 0;/);
+  assert.match(RUNNER_SRC, /if \(!d\.baseUnusable\) baseComparisons\.usable \+= 1;\n\s+if \(d\.verdict === 'pass'\) continue;/, 'counted before a passing gate is skipped');
+  assert.match(RUNNER_SRC, /if \(stop && \(stats\.aborted \|\| stats\.doneRefusals \|\| diskLow \|\| stats\.notComparedStreak >= 2\)\) stopAllSlots\(stop\);/, 'every slot of the launch shares fresh main');
+  // A mixed report keeps the words around it true, at the fix prompt and in the REJECT.
+  assert.equal((RUNNER_SRC.match(/R\.landMixedNote\(landFails\) \? /g) || []).length, 2);
   // The pull-request path has nothing to carry: the throw reaches its catch, which reports an error (retried), never "rejected".
   const pr = RUNNER_SRC.indexOf("const landFails = throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks'));");
   const prCatch = RUNNER_SRC.indexOf("say('error', { details: e && e.message ? e.message : String(e) });", pr);

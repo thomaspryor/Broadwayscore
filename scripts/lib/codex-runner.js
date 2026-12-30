@@ -672,6 +672,13 @@ function landReport(blocks) {
   const text = list.map((b) => b.text).join('\n\n');
   return list.every((b) => b.baseUnusable) ? `${LAND_NOT_JUDGED_LINE}\n\n${text}` : text;
 }
+/**
+ * For a report that mixes compared and uncompared gates (a REJECT on the compared ones): the sentence
+ * that keeps the surrounding words ("failures it adds over fresh main") true. '' for any other report.
+ */
+const landMixedNote = (text) => (String(text || '').includes(LAND_NOT_COMPARED_MARK) && !landNotJudged(text)
+  ? 'Only the gates without a "not compared" mark are confirmed as new over fresh main. For a marked gate fresh main gave no usable result, so nothing shows whether this change causes its failures.'
+  : '');
 /** True for a land-check report in which no failing gate could be compared with fresh main (landReport). */
 const landNotJudged = (text) => String(text || '').startsWith(LAND_NOT_JUDGED_LINE);
 /** -> the "<file>::<name>" names in a land-check report built from landFailureLine, in order, each once. */
@@ -1673,16 +1680,17 @@ function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudged
  * not lift it. Carry notes stay outside the bounce history. `comments` is the card's history, so
  * the note says truthfully which of the two it is.
  */
+const NOT_COMPARED_HEADING = '### Land checks (not compared with fresh main)'; // BRO-10360: one run's record, never part of Codex's report
 const UNJUDGED_CARRY_MAX = 2; // a card that times out this many times in a row is redone, not resumed again
 function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = '', priorUnjudged = 0, comments = [], nowMs = Date.now(), notCompared = null }) {
   // BRO-10360: notCompared (the fenced not-judged text) is the other way a change goes unjudged: the
   // land checks failed and fresh main gave nothing to compare them with. Same carry, same limit, and
   // the plain note is filed under the same class (no 14-day wait, counts toward BOUNCE_CAP); only
   // the words differ, and the note names no check (it has no codex-land-failures line).
-  const seen = notCompared ? `\n\n### Land checks (not compared with fresh main)\n${notCompared}` : '';
+  const seen = notCompared ? `\n\n${NOT_COMPARED_HEADING}\n${notCompared}` : '';
   if (patch && priorUnjudged < UNJUDGED_CARRY_MAX) return swfCarryBody({ attempt, patch, summary: `### Codex report\n${report}${seen}`, unjudgedBefore: outOfTime, unjudgedRuns: priorUnjudged + 1, notCompared });
   const note = (next) => (notCompared
-    ? `${BOUNCED_MARKER}\n## Codex runner: land checks could not be compared with fresh main\n${bounceClassLine(OUT_OF_TIME_CLASS)}\n\nThe land checks failed, but the comparison run on fresh main gave no usable result${priorUnjudged ? `, ${priorUnjudged + 1} runs in a row` : ''}, so nothing shows whether the change causes the failures. Codex's change was not judged and nothing was landed. ${next}${seen}`
+    ? `${BOUNCED_MARKER}\n## Codex runner: land checks could not be compared with fresh main\n${bounceClassLine(OUT_OF_TIME_CLASS)}\n\nThe land checks failed, but the comparison run on fresh main gave no usable result, so nothing shows whether the change causes the failures. Codex's change was not judged and nothing was landed${priorUnjudged ? ` (the card's ${priorUnjudged + 1} runs in a row without a verdict)` : ''}. ${patch && priorUnjudged >= UNJUDGED_CARRY_MAX ? `The change was carried ${UNJUDGED_CARRY_MAX} times and is not carried again, so whoever takes the card redoes it. ` : ''}${next}${seen}`
     : `${BOUNCED_MARKER}\n## Codex runner: out of time before ${outOfTime}\n${bounceClassLine(OUT_OF_TIME_CLASS)}\n\nThe run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged and nothing was landed. ${next}`);
   const free = 'The card is free for any worker, Codex included.';
   const capped = codexBounceCapped([...(Array.isArray(comments) ? comments : []), { createdAt: new Date(nowMs).toISOString(), body: note(free) }], nowMs);
@@ -1709,7 +1717,9 @@ function parseSwfCarry(comments, nowMs) {
   const unjudgedRuns = km ? Number(km[1]) || 1 : 0;
   const patch = decodeCarriedPatch(body);
   const after = body.split(/^attempt: \d+$/m)[1] || '';
-  const findings = after.split(`\n${SWF_PATCH_LABEL}`)[0].trim();
+  // BRO-10360: a not-compared carry records what that run's land checks showed. It is no finding and no
+  // part of Codex's report: a resumed run that handed it on would have the reviewer read stale failures.
+  const findings = after.split(`\n${SWF_PATCH_LABEL}`)[0].split(`\n${NOT_COMPARED_HEADING}`)[0].trim();
   return { attempt, patch, findings, unjudged, unjudgedRuns };
 }
 
@@ -2709,6 +2719,8 @@ module.exports = {
   landGateReport,
   landReport,
   landNotJudged,
+  landMixedNote,
+  NOT_COMPARED_HEADING,
   LAND_NOT_JUDGED_LINE,
   LAND_NOT_COMPARED_MARK,
   landFailureNamesIn,
