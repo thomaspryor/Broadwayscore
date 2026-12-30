@@ -217,7 +217,11 @@ test('BRO-10066: a page-voted star on this show\'s own text is not a misread; on
   const own = "David Hare's I'm Not Running at the National is a long evening about a doctor who might lead a party. ".repeat(3);
   const other = 'Eileen Atkins and Jonathan Pryce play an elderly French couple, married for decades, in a house near Paris. '.repeat(3);
   assert.equal(evaluateReview({ ...base, fullText: own }), null);
+  assert.equal(evaluateReview({ ...base, showTitle: 'Elf', fullText: 'This production of Elf is by no means perfect.' }), null);
+  assert.equal(evaluateReview({ ...base, showTitle: 'Six', fullText: 'A cast of six plays the whole village.' }).worstGap, 37);
   assert.equal(evaluateReview({ ...base, fullText: other }).worstGap, 37);
+  const passing = 'The theatre audience watched the stage while the cast kept the play running, a performance and a production of pace. '.repeat(35);
+  assert.equal(evaluateReview({ ...base, fullText: passing }).worstGap, 37, 'one word of the title in a long text is no proof');
   assert.equal(evaluateReview({ ...base }).worstGap, 37, 'no text: nothing confirms the page is this show');
   assert.equal(evaluateReview({ ...base, fullText: own, originalScoreSource: 'html-pattern' }).worstGap, 37);
 });

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const { assessShow, hasTerminalVerdict } = createRequire(import.meta.url)('./uncollected-strand.js');
+const { textHash } = createRequire(import.meta.url)('./junk-page-settlement.js');
 
 const nowMs = Date.parse('2026-10-15T18:00:00Z');
 const show = { id: 's', status: 'open', openingDate: '2026-09-01' };
@@ -147,10 +148,13 @@ test('a short excerpt sibling (<=200 chars, never fetched from the outlet) does 
 
 // BRO-10317: Oh, Mary!'s Broadway News page was fetched, voted junk and set aside; the quote scores the review.
 test('a page fetched and set aside by the junk-page vote is not a strand; one owed a refetch still is', () => {
-  const aside = { junkPageSetAside: { at: '2026-12-30T03:06:02Z', rule: 'nonReview' }, wrongFullText: 'Good morning, and welcome to a roundup', needsRefetch: false };
+  const page = 'Good morning, and welcome to a roundup';
+  const aside = { junkPageSetAside: { at: '2026-12-30T03:06:02Z', rule: 'nonReview', textHash: textHash(page) }, wrongFullText: page, needsRefetch: false };
   const run = (extra) => assessShow(show, [{ file: 'broadwaynews--brittani-samuel.json', review: stub(extra) }], { nowMs }).stranded.length;
   assert.equal(run(aside), 0);
   assert.equal(run({ ...aside, needsRefetch: true }), 1);
   assert.equal(run({ ...aside, wrongFullText: '' }), 1);
   assert.equal(run({ wrongFullText: 'some other quarantine' }), 1);
+  assert.equal(run({ ...aside, wrongFullText: 'a different page quarantined later' }), 1);
+  assert.equal(run({ ...aside, junkUrl: 'https://old.example/removed' }), 1, 'link replaced since the vote');
 });

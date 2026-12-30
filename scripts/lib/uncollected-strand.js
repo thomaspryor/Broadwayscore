@@ -6,6 +6,7 @@ const { isUncollectableOutlet } = require('./uncollectable-outlets');
 const { isStrictlyUkUrl } = require('./market-routing');
 const { inheritingPriorRuns } = require('./cross-market-guard');
 const { findMatchingPriorRun } = require('./wrong-production-autoclear');
+const { textHash } = require('./junk-page-settlement');
 const { evaluateCurrentRunCorroboration } = require('./wrong-production-corroboration');
 
 /** A flagged file published this many days before the run's first performance reviews another run (BRO-9665). */
@@ -85,7 +86,11 @@ function isNeverAttempted(review) {
 
 /** BRO-10317: the junk-page vote's settled end state: page fetched, judged, set aside, no refetch owed. */
 function fetchedThenSetAside(review) {
-  return !!review.junkPageSetAside && (review.wrongFullText || '').length > 0 && review.needsRefetch !== true;
+  const aside = review.junkPageSetAside;
+  if (!aside || !aside.textHash || review.needsRefetch === true) return false;
+  if (review.junkUrl) return false; // the judged link was removed, so the present one was never fetched
+  // the text on file must still be the page the vote judged, as setAsidePageConfirmsByline checks (cross-outlet-triage.js)
+  return !!review.wrongFullText && textHash(review.wrongFullText) === aside.textHash;
 }
 
 /**

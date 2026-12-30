@@ -42,7 +42,7 @@ const { getSyndicationPrimaries, getSyndicationPrimariesInDir } = require('./syn
 const { isGalleryCounterRating } = require('./gallery-counter');
 const { isHumanVerifiedRating } = require('./verified-original-score');
 const { SOURCE: PAGE_VOTE_SOURCE } = require('./page-rating-policy');
-const { validateShowMentioned } = require('./content-quality');
+const { containsTitlePhrase } = require('./title-phrase');
 
 // A gap this large between an explicit critic rating and the site's independent
 // read almost always means the rating was mis-extracted (wrong show in a combined
@@ -146,7 +146,11 @@ function isShieldedSyndicatedCopy(review, filePath, show) {
 // is trusted only while the stored text is about this show; text naming another show keeps alerting.
 function isPageVotedRatingOnOwnText(review) {
   if (review.originalScoreSource !== PAGE_VOTE_SOURCE || !review.fullText) return false;
-  return validateShowMentioned(review.fullText, review.showTitle, review.showId).valid === true;
+  // The full title, not validateShowMentioned: "running" alone passes that for I'm Not Running.
+  // Titles under 4 letters (Elf, Six) must also match in the title's own case.
+  const title = String(review.showTitle || '').trim();
+  return containsTitlePhrase(review.fullText, title, { minLength: 2 })
+    && (title.length >= 4 || review.fullText.split(/[^\p{L}\p{N}]+/u).includes(title));
 }
 
 /**

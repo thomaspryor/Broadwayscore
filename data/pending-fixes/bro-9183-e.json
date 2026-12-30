@@ -1,22 +1,21 @@
 {
   "issueNumber": "bro-9183-e",
-  "planId": "ece715f5-80a2-4395-8622-9e6853a03624",
+  "planId": "bf2b7404-dad2-40b5-a365-148b2515a8e7",
   "status": "pending",
-  "createdAt": "2026-12-30T08:53:16.387Z",
+  "createdAt": "2026-12-30T09:04:16.960Z",
   "submitter": {
     "name": null,
     "email": null
   },
   "plan": {
-    "summary": "Correct two Vulture reviewer names, remove another show's review text, delete leads for a tour that does not exist",
+    "summary": "Correct two Vulture reviewer names, clear another play's text before re-collecting a review, delete leads for a tour that does not exist",
     "steps": [
       "BRO-9183: the live Vulture page credits Sara Holdren",
       "BRO-9183: file name follows the corrected critic",
       "BRO-9183: the live Vulture page credits Jackson McHenry",
       "BRO-9183: quote from the critic's 2014 review of another production",
-      "BRO-9183: unpublished duplicate (same url and text) that holds the corrected file's name",
-      "BRO-9183: file name follows the corrected critic",
-      "BRO-10066: the stored text is the critic's review of The Height of the Storm, kept on that show's own file",
+      "BRO-9183: file name follows the corrected critic; replaces an unpublished duplicate with the same url and text",
+      "BRO-10066: the link and the 2/5 are right but the stored text is another play's review; ingest-urls.yml collects the real page straight after (dry run stored 7,332 characters that name the show)",
       "BRO-10309: lead for a tour that does not exist (retired id); the page is a Signature Theatre production",
       "BRO-10309: casting news, not a review",
       "BRO-10309: a 1968 clip, not a review",
@@ -57,22 +56,17 @@
       },
       {
         "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "heathers-the-musical-off-broadway-2025/vulture--jackson-mchenry.json",
-        "description": "BRO-9183: unpublished duplicate (same url and text) that holds the corrected file's name"
-      },
-      {
-        "type": "review-file-op",
         "operation": "move",
         "sourcePath": "heathers-the-musical-off-broadway-2025/vulture--jesse-green.json",
         "destPath": "heathers-the-musical-off-broadway-2025/vulture--jackson-mchenry.json",
-        "description": "BRO-9183: file name follows the corrected critic"
+        "description": "BRO-9183: file name follows the corrected critic; replaces an unpublished duplicate with the same url and text",
+        "overwrite": true
       },
       {
         "type": "review-file-op",
         "operation": "delete",
         "sourcePath": "im-not-running-west-end-2018/daily-mail--quentin-letts.json",
-        "description": "BRO-10066: the stored text is the critic's review of The Height of the Storm, kept on that show's own file"
+        "description": "BRO-10066: the link and the 2/5 are right but the stored text is another play's review; ingest-urls.yml collects the real page straight after (dry run stored 7,332 characters that name the show)"
       },
       {
         "type": "review-file-op",

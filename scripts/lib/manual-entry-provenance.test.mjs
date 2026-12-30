@@ -104,4 +104,5 @@ test('the hand score still wins when it fits the rating, has a reason, or the ra
   assert.equal(mergeOxman(oxmanHand({ manualEntryReason: 'print edition ran three stars' }), sunTimes()).reviews[0].assignedScore, 80);
   assert.equal(mergeOxman(oxmanHand(), sunTimes({ scoreSource: 'aggregatorStars-relay' })).reviews[0].assignedScore, 80);
   assert.equal(mergeOxman(oxmanHand(), sunTimes({ originalRating: null })).reviews[0].assignedScore, 80);
+  assert.equal(mergeOxman(oxmanHand({ url: 'https://chicago.suntimes.com/second-visit' }), sunTimes()).reviews[0].assignedScore, 80, 'another article');
 });

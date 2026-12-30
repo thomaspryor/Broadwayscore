@@ -194,7 +194,7 @@ function mergeManualEntries(reviews, manualEntries, normalizeUrl, opts = {}) {
 
     // BRO-10318: grandfathering keeps an unexplained hand score only while the outlet's own printed rating allows it.
     // The Sun-Times prints 4/4 for Paranormal Activity; an old hand row kept showing 80. Held, so --reason restores it.
-    if (twin && !hasManualProvenance(manual) && contradictsPrintedRating(manual, twin.review)) {
+    if (twin && !hasManualProvenance(manual) && sameArticle(manual, twin.review, normalizeUrl) && contradictsPrintedRating(manual, twin.review)) {
       if (!held.some(h => manualEntryKey(h) === manualEntryKey(manual))) held.push(manual);
       continue;
     }
@@ -275,6 +275,11 @@ function dropHandRowReprints(reviews, showById = null) {
   }
   for (const r of reprints) reviews.splice(reviews.indexOf(r), 1);
   return { reprints: [...reprints] };
+}
+
+/** A critic can write twice about one show: the printed rating only speaks for the article it was printed on. */
+function sameArticle(manual, twin, normalizeUrl) {
+  return !!manual.url && !!twin.url && normalizeUrl(manual.url) === normalizeUrl(twin.url);
 }
 
 /** True when the scored twin satisfies its outlet's printed rating and the hand score does not. */
