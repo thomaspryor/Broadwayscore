@@ -73,13 +73,18 @@ Work landing (step 2) does not mean the right work: from 2026-09-19 to
 Backlog where the picker could not reach them, and this check read healthy
 (BRO-5360). Run the picker read-only and keep only its counts:
 
-    node scripts/cloud-worker-pick.js 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const p=JSON.parse(s);console.log(JSON.stringify({eligible:p.eligible,skipped:p.skipped,historySkipped:p.historySkipped}))})"
+    node scripts/cloud-worker-pick.js 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const p=JSON.parse(s);console.log(JSON.stringify({eligible:p.eligible,skipped:p.skipped,historySkipped:p.historySkipped,dailyClaims:p.breaker&&p.breaker.dailyClaims,dailyCap:p.breaker&&p.breaker.dailyCap}))})"
 
 Unhealthy if `skipped["parked-or-backlog"]` is 15 or more: that many urgent
 cards are parked where no worker can take them. Name the count and the top
 skip reasons in the finding. Most such cards should come back on their own
 (a paused card returns after its cooldown), so a high count means a new way
 of parking cards that the picker does not know about.
+
+Also unhealthy if `dailyClaims` is 1.5 times `dailyCap` or more (84 against 56):
+something outside the routine is starting workers. A normal day is 52 to 55, so a
+count just over the cap is not a finding, and the picker files no card for it
+while the cap is advisory (BRO-9874). Never change the cap or turn it on.
 
 ## 3d. Do the provider keys still do their jobs?
 

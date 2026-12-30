@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
 const { isLikelyWrongProduction, isLikelyTourReview } = require('./lib/review-guards');
 const { isWithinPriorRun, isWithinTourLeg } = require('./lib/wrong-production-autoclear');
 const { isLateTheatreRecordReviewOfBroadwayShow } = require('./lib/tr-late-review-guard');
-const { normalizeOutlet, normalizeCritic, generateReviewFilename, findExistingReviewFile, getOutletDisplayName: getRegistryDisplayName } = require('./lib/review-normalization');
+const { normalizeCritic, generateReviewFilename, findExistingReviewFile, getOutletDisplayName: getRegistryDisplayName } = require('./lib/review-normalization');
 const { splitOutletForLabel } = require('./lib/outlet-mismatch-heal');
 const { findHeldUnderRelatedOutlet } = require('./lib/tr-held-review');
 const { safeWriteReview } = require('./lib/review-write-guard');
@@ -185,6 +185,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SHOWS_FILE = path.join(ROOT, 'data', 'shows.json');
 const REVIEWS_FILE = path.join(ROOT, 'data', 'reviews.json');
 const REVIEW_TEXTS_DIR = path.join(ROOT, 'data', 'review-texts');
+const { theatreRecordOutletId } = require('./lib/theatre-record-outlet');
 // outlet-registry.json is now loaded via shared normalizeOutlet() from review-normalization.js
 
 // CLI args
@@ -225,16 +226,8 @@ const TR_PASSWORD = process.env.TR_PASSWORD || '';
 // Load data
 const showsData = JSON.parse(fs.readFileSync(SHOWS_FILE, 'utf8'));
 
-// TR-specific overrides where the generic name is ambiguous
-// (TR only covers London/WE productions)
-const TR_MARKET_OVERRIDES = {
-  'timeout': 'timeout-london',  // "Time Out" in TR is always London
-};
-
-function getOutletId(trName) {
-  const id = normalizeOutlet(trName);
-  return TR_MARKET_OVERRIDES[id] || id;
-}
+// TR-specific overrides where the generic name is ambiguous live in lib/theatre-record-outlet.js.
+const getOutletId = theatreRecordOutletId;
 
 function getOutletDisplayName(trName) {
   const id = getOutletId(trName);

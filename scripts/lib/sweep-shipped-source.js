@@ -10,6 +10,7 @@ const {
   canonicalizeUrlForDedup, areSameCriticFuzzy, textsConfirmedDifferent, ownCvAffirmsReview,
 } = require('./review-guards');
 const { foldDiacritics } = require('./url-slug');
+const { votedReviewOfThisRun, approvedFixBinding } = require('./approved-fix-flag');
 
 /** The canonical exclusion verdict, with duplicate pointers read the way the rebuild reads them. */
 const exclusionReason = (file, show) => explainExclusion(file.data, show, file.filePath || '', { alignDuplicateOfWithRebuild: true });
@@ -113,6 +114,21 @@ function excerptRowOwner(sibling, file, rows) {
 }
 
 /**
+ * BRO-10241 (Dracula, Financial Times, 2026-12-30): one article saved twice under one byline. A single model had called
+ * it another production; the model vote then read the live copy's text and put it back, and the leftover copy kept its
+ * old flag. The vote is about the same article, so the old flag is answered. A bare clear is not enough (it does not say
+ * what was read), and the live copy's own verification must agree.
+ */
+function votedRowOwner(sibling, file, rows) {
+  // A copy that holds other words may be another article under the same address: that hit stays.
+  const words = String(file.data.fullText || file.data.wrongFullText || '').trim();
+  const sameWords = !words || approvedFixBinding({ ...file.data, fullText: words }).contentHash === approvedFixBinding(sibling.data).contentHash;
+  return file.data.duplicateOf === sibling.filename && sameWords && file.data.wrongShow !== true
+    && votedReviewOfThisRun(sibling.data) && ownCvAffirmsReview(sibling.data)
+    && rows.length > 0 && rows.every((r) => r.outletId === sibling.data.outletId && sameByline(r.criticName, sibling.data.criticName));
+}
+
+/**
  * True when the rebuild leaves `file` out because of its own content and
  * there is positive evidence that another file with the same URL, which the
  * rebuild includes, is the live row. Any doubt returns false: the hit stays.
@@ -129,7 +145,7 @@ function shippedByAnotherFile(file, saved, show, shippedReviews) {
   if (siblings.length === 0 || !UNUSABLE_COPY_REASONS.has(exclusionReason(file, show))) return false;
   const rows = shippedReviews.filter((r) => canonicalizeUrlForDedup(r.url) === url);
   return siblings.some((s) => exclusionReason(s, show) === null
-    && (isLiveRowOwner(s, file, rows) || excerptRowOwner(s, file, rows)));
+    && (isLiveRowOwner(s, file, rows) || excerptRowOwner(s, file, rows) || votedRowOwner(s, file, rows)));
 }
 
 module.exports = { standingFlags, shippedByAnotherFile };

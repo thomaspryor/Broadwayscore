@@ -87,6 +87,16 @@ test('failed daily read (null) fails open; the per-card cap still applies', () =
   assert.equal(brk.breakerDecision({ issue: P1, dailyClaims: null, cardAttempts: 9, config: ENFORCE }).reason, 'breaker-card-attempts');
 });
 
+test('BRO-9874: an advisory trip files no card, an enforced one does; both still read as reached', () => {
+  const cap = brk.DEFAULT_DAILY_CAP;
+  assert.equal(brk.dailyCapReached(cap, ADVISORY), true, 'the pick JSON still shows it');
+  assert.equal(brk.dailyCapAlertDue(cap, ADVISORY), false);
+  assert.equal(brk.dailyCapAlertDue(cap * 3, ADVISORY), false);
+  assert.equal(brk.dailyCapAlertDue(cap, ENFORCE), true);
+  assert.equal(brk.dailyCapAlertDue(cap - 1, ENFORCE), false);
+  assert.equal(brk.dailyCapAlertDue(null, ENFORCE), false);
+});
+
 test('trip alert: one stable conditionKey, auto card, title names the mode; only an enforced trip asks the owner (BRO-5371)', async () => {
   const a = brk.tripAlert({ dailyClaims: 41, config: ADVISORY });
   const e = brk.tripAlert({ dailyClaims: 41, config: ENFORCE });

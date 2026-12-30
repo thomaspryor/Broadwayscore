@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-10066-stars",
+  "planId": "400ee129-a41c-47ab-8fbf-faf7bf5ac405",
+  "status": "pending",
+  "createdAt": "2026-12-30T17:03:38.184Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Two reviews scored against a rating the critic never gave",
+    "steps": [
+      "the-gershwins-porgy-and-bess-2012/ew--thom-geier.json: adjudicatedScore",
+      "fool-for-love-2015/exeunt-magazine--tom-wicker.json: originalScore"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-gershwins-porgy-and-bess-2012/ew--thom-geier.json",
+        "field": "adjudicatedScore",
+        "oldValue": 75,
+        "newValue": null,
+        "description": "the-gershwins-porgy-and-bess-2012/ew--thom-geier.json: adjudicatedScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fool-for-love-2015/exeunt-magazine--tom-wicker.json",
+        "field": "originalScore",
+        "oldValue": "D",
+        "newValue": null,
+        "description": "fool-for-love-2015/exeunt-magazine--tom-wicker.json: originalScore"
+      }
+    ]
+  }
+}

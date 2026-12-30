@@ -91,7 +91,8 @@ test('one model names the tour, the other says none of these: a third breaks the
   const moved = await go(TOUR.id, 'other', TOUR.id);
   const d = read(moved, `${TOUR.id}/${FILE}`);
   assert.equal(explainExclusion(d, TOUR, path.join(moved, TOUR.id, FILE)), null);
-  assert.ok(d.approvedFixes.every((a) => !JSON.stringify(a).includes('gemini')), 'the model that said no is not recorded as saying yes');
+  assert.ok(d.approvedFixes.every((a) => a.votes.gemini === 'other'), 'the model that said no is on record as saying no');
+  assert.equal(require('./approved-fix-flag.js').votedReviewOfThisRun(d, TOUR.id), false, 'two to one does not outrank the date rule');
   // Third agrees with "none", names another run, or says it is no review: the review stays hidden.
   for (const third of ['other', NEW_YORK.id, 'not_review']) assert.equal(read(await go(TOUR.id, 'other', third), AT_LONDON)[R.STAMP].verdict, 'split', third);
   // No third answer (down, or out of budget) is not a verdict: it is asked again.
@@ -358,4 +359,19 @@ test('a review with a date goes first, even one whose vote failed before', () =>
   const failed = review(); failed[R.STAMP] = { verdict: null, failures: 1, boundTo: 'x' };
   const dir = corpus({ [AT_LONDON]: failed, [`${LONDON.id}/x--a-b.json`]: review({ publishDate: null, outletId: 'x', criticName: 'A B', url: 'https://x.example/a' }) });
   assert.deepEqual(C.collectRows(SHOWS, dir, { now: NOW }).rows.map((r) => r.undated), [false, true]);
+});
+
+test('a vote for a run with no known end, dated like a later run, moves nothing (The Constant Wife, BRO-9676)', async () => {
+  const stratford = { id: 'glass-harbour-stratford-regional-2025', title: 'Glass Harbour', category: 'regional', venue: 'Swan Theatre, Stratford-upon-Avon', openingDate: '2025-07-01', closingDate: null, status: 'closed' };
+  const york = { ...TOUR, id: 'glass-harbour-york-regional-2026', venue: 'York Theatre Royal, York', openingDate: '2026-01-27', closingDate: null };
+  const stratfordVote = ['openai', 'gemini'].map((model) => ({ model, ask: async (prompt) => JSON.stringify({ verdict: prompt.split('\n').find((l) => l.includes('Swan Theatre'))[0] }) }));
+  const go = async (over) => {
+    const dir = corpus({ [AT_LONDON]: review({ publishDate: '2026-02-15', url: 'https://loureviews.example/glass-harbour/' }) });
+    const { results } = await run(dir, stratfordVote, [LONDON, { ...stratford, ...over }, york]);
+    return { dir, action: results[0].action };
+  };
+  const held = await go({});
+  assert.equal(held.action, 'kept (dated-like-another-run)');
+  assert.equal(read(held.dir, AT_LONDON).wrongProduction, true);
+  assert.equal((await go({ closingDate: '2026-03-01' })).action, `move -> ${stratford.id}`, 'inside a run whose end is known the vote decides');
 });

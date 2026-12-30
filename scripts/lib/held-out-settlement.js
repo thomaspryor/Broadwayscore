@@ -198,7 +198,7 @@ function applyPlan(d, plan, now = Date.now()) {
     const entries = Object.entries(plan.edits || {}).map(([field, newValue]) => ({
       fixId: `${SETTLER}-${at.slice(0, 10)}`, field, newValue, at, by: SETTLER,
       reason: `model vote: a review of this production (released ${plan.approvedFix.rule})`, ...(plan.votes ? { votes: plan.votes } : {}),
-      boundTo: approvedFixBinding(d),
+      boundTo: approvedFixBinding(d), ...(plan.judgedShowId ? { judgedShowId: plan.judgedShowId } : {}),
     }));
     d.approvedFixes = [...(Array.isArray(d.approvedFixes) ? d.approvedFixes : []), ...entries];
   }
@@ -244,7 +244,7 @@ async function settleRecord(row, d, { show, filePath, explain, castVote, prompt,
       }
     }
   }
-  let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
+  let next = applyPlan(JSON.parse(JSON.stringify(d)), { ...plan, judgedShowId: show && show.id }, now);
   if (plan.action !== 'release') return { action: plan.action, changed: JSON.stringify(next) !== JSON.stringify(d), next, votes };
   let still = explain(next, show, filePath);
   if (still === rule) {
@@ -255,7 +255,7 @@ async function settleRecord(row, d, { show, filePath, explain, castVote, prompt,
   const released = [rule];
   for (let i = 1; still && still !== 'fabricatedEntry' && i < MAX_RELEASE_STEPS && releaseEdits(still, next); i++) {
     const before = JSON.parse(JSON.stringify(next));
-    next = applyPlan(next, { edits: releaseEdits(still, next), approvedFix: { rule: still }, votes: plan.votes }, now);
+    next = applyPlan(next, { edits: releaseEdits(still, next), approvedFix: { rule: still }, votes: plan.votes, judgedShowId: show && show.id }, now);
     const after = explain(next, show, filePath);
     if (after === still) { next = before; break; } // that marker did not lift it: keep only what worked
     released.push(still);

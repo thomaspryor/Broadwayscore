@@ -181,3 +181,23 @@ test('roundup-url-mismatch: a flagged copy is not reported as SHIPPED, the live 
   const real = run(t, { 'variety--real-critic.json': live({ bwwRoundupUrl: other }) }, roundup);
   assert.equal(real.severity, 'error');
 });
+
+test('BRO-10241 (dracula): a leftover flagged copy of the article the model vote put back does not alarm', (t) => {
+  const { approvedFixBinding } = require('../../scripts/lib/approved-fix-flag.js');
+  const text = `Synthetic Title is a triumph. ${body('same')}`;
+  const pair = (liveOver = {}, copyOver = {}, vote = {}) => {
+    const main = live({ fullText: text, contentVerification: CV_OK, wrongProduction: false, wrongProductionManualClear: true, ...liveOver });
+    main.approvedFixes = [{ field: 'wrongProduction', newValue: false, by: 'held-out-settler', votes: { openai: 'review', gemini: 'review' }, boundTo: approvedFixBinding(main), ...vote }];
+    return {
+      'variety--real-critic.json': main,
+      'variety--reel-critic.json': flagged({ criticName: 'Real Critic', fullText: null, wrongFullText: text, bwwExcerpt: body('quote'), duplicateOf: 'variety--real-critic.json', contentVerification: CV_WRONG, ...copyOver }),
+    };
+  };
+  assert.deepEqual(evidence(run(t, pair())), []);
+  const copy = ['variety--reel-critic.json'];
+  assert.deepEqual(evidence(run(t, pair({}, {}, { boundTo: { url: 'x', contentHash: 'y' } }))), copy, 'the vote read another text');
+  assert.deepEqual(evidence(run(t, pair({}, {}, { by: 'someone' }))), copy, 'a clear is not a vote');
+  assert.deepEqual(evidence(run(t, pair({ contentVerification: CV_WRONG }))), copy, 'its own check disagrees');
+  assert.deepEqual(evidence(run(t, pair({}, { duplicateOf: undefined }))), copy, 'not known to be a copy of the live file');
+  assert.deepEqual(evidence(run(t, pair({}, { wrongFullText: `Another article. ${body('other')}` }))), copy, 'its own words differ: maybe another article at that address');
+});

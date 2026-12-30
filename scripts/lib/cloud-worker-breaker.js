@@ -20,7 +20,7 @@
  *     comes back once its old attempts age out). A card that keeps getting claimed and not
  *     closed (paused with a bot "answer", blocked, reclaimed) burns a session each time;
  *     MAX_PAUSES only counts pauses. A card-cap skip is quiet (stderr and the pick JSON); only
- *     the daily cap alerts the owner.
+ *     the daily cap alerts the owner, and only when enforced (dailyCapAlertDue).
  * Only claims with a sonnet/opus "Worker model:" line count, the same rule as
  * worker-firing-stats.js: a session's own `linear-brain.js create --self` claim has no model line
  * and Codex claims are a separate lane with its own budget.
@@ -124,6 +124,16 @@ function dailyCapReached(dailyClaims, config) {
 }
 
 /**
+ * PURE. True when the picker should file the daily-cap card: enforce mode only. An advisory trip skips nothing and a
+ * normal day sits at 52 to 55 of 56, and its card could never close, because the picker's alert ledger is a temp file
+ * (BRO-9874). The daily worker check reads the same count from the pick JSON and reports a runaway
+ * (docs/cloud-routines/cloud-worker-check.md, 3c).
+ */
+function dailyCapAlertDue(dailyClaims, config) {
+  return dailyCapReached(dailyClaims, config) && config.mode === 'enforce';
+}
+
+/**
  * PURE. routeAlert() options for a daily-cap trip. 'auto' files one Linear card, deduped on the
  * conditionKey by the router's Linear search, so it holds from an ephemeral cloud container.
  * VERIFY: owner-judgment because the call (raise the cap, find the runaway, flip enforce) is the
@@ -162,5 +172,5 @@ function tripAlert({ dailyClaims, config }) {
 
 module.exports = {
   DAY_MS, CARD_WINDOW_MS, DEFAULT_DAILY_CAP, DEFAULT_CARD_ATTEMPT_CAP, CONDITION_KEY, CLAUDE_LANE_MODELS,
-  breakerConfig, isClaudeLaneClaim, countDailyClaims, cardAttempts, breakerDecision, dailyCapReached, tripAlert,
+  breakerConfig, isClaudeLaneClaim, countDailyClaims, cardAttempts, breakerDecision, dailyCapReached, dailyCapAlertDue, tripAlert,
 };

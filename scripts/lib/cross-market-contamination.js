@@ -128,6 +128,7 @@ function isUkTourStopReview(pubDate, show, parseDate) {
  */
 function isClassAExempt(show, pubDate, parseDate, { data = null, shows = null } = {}) {
   if (!classAApplies(show) || isUkTourStopReview(pubDate, show, parseDate)) return true;
+  if (data && isVotedOwnRunReview({ ...data, publishDate: pubDate }, show, parseDate)) return true;
   if (!data || !shows || !namesOwnVenueInOwnRun({ ...data, publishDate: pubDate }, show, parseDate)) return false;
   const title = normalizeShowTitle(show.title);
   const pub = toEpoch(parseDate(pubDate));
@@ -199,7 +200,7 @@ function namesOwnVenueInOwnRun(data, show, parseDate) {
  * strict verdict (a wrong closingDate on a same-venue annual show must still trip it).
  */
 function isVerifiedOwnRunReview(data, show, sibling, parseDate) {
-  if (isNewYorkOwnRunReview(data, show, sibling, parseDate)) return true;
+  if (isNewYorkOwnRunReview(data, show, sibling, parseDate) || isVotedOwnRunReview(data, show, parseDate)) return true;
   const cv = data && data.contentVerification;
   if (!cv || cv.isValid !== true || cv.confidence !== 'high' || cv.wrongProduction !== false
     || cv.wrongArticle === true || !cv.reviewedVenue) return false;
@@ -214,6 +215,20 @@ function isVerifiedOwnRunReview(data, show, sibling, parseDate) {
   if (!(pub >= start && pub <= end)) return false; // NaN on either side fails closed
   const { venuesMatch } = require('./deduplication');
   return venuesMatch(cv.reviewedVenue, show.venue) && !venuesMatch(cv.reviewedVenue, sibling.venue);
+}
+
+/**
+ * BRO-9676 (2026-12-30): the model vote read the article and put it on this page (settle-hidden-sibling-reviews.js,
+ * settle-held-out-reviews.js), and the date rule then called three of its answers leaks. A vote about this exact url
+ * and text beats a date coincidence, but only inside a run whose end is known: The Constant Wife was voted onto the
+ * RSC's Stratford page, which has no closing date, when the reviews were of the later tour.
+ */
+function isVotedOwnRunReview(data, show, parseDate) {
+  if (!show || !require('./approved-fix-flag').votedReviewOfThisRun(data, show.id)) return false;
+  const pub = toEpoch(parseDate(data.publishDate));
+  const start = toEpoch(parseDate(show.previewsStartDate || show.openingDate));
+  const end = show.closingDate ? toEpoch(parseDate(show.closingDate)) + MS_PER_DAY : (show.status === 'open' ? Infinity : NaN);
+  return pub >= start && pub < end;
 }
 
 /**
@@ -370,6 +385,7 @@ module.exports = {
   makeClassAVeto,
   isVerifiedOwnRunReview,
   isNewYorkOwnRunReview,
+  isVotedOwnRunReview,
   siblingCoversDeclaredRun,
   isSupersededPriorRunClear,
   shouldFlagClassALeak,

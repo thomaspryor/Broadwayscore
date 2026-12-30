@@ -69,4 +69,25 @@ function hasApprovedClear(record, field) {
       && approvedFixStillBound(f, record));
 }
 
-module.exports = { hasApprovedFlag, hasApprovedClear, approvedFixBinding, approvedFixStillBound };
+/**
+ * The held-out settler's model vote (settle-held-out-reviews.js, settle-hidden-sibling-reviews.js) read exactly this
+ * url and text and every answer said "a review of this production", and nothing has changed the flag since. Stronger
+ * than a bare clear, which does not say what was read (BRO-9676, BRO-10241). Needs the binding, unlike a legacy entry.
+ * A vote about another page does not travel with a later refile: `judgedShowId` is recorded since 2026-12-30.
+ */
+function votedReviewOfThisRun(record, showId = null) {
+  if (!record || !record.fullText || record.wrongProduction === true) return false;
+  const last = (record.approvedFixes || []).filter((f) => f && f.field === 'wrongProduction').pop();
+  if (!last || last.by !== 'held-out-settler' || last.newValue !== false || !last.boundTo || !approvedFixStillBound(last, record)) return false;
+  if (showId && last.judgedShowId && last.judgedShowId !== showId) return false;
+  // Two shapes on file: {openai: 'review', gemini: 'review'} and the older tally {review: 3}.
+  let yes = 0;
+  for (const [k, v] of Object.entries(last.votes || {})) {
+    if (v === 'review') yes += 1;
+    else if (k === 'review' && Number(v) > 0) yes += Number(v);
+    else return false;
+  }
+  return yes >= 2;
+}
+
+module.exports = { votedReviewOfThisRun, hasApprovedFlag, hasApprovedClear, approvedFixBinding, approvedFixStillBound };

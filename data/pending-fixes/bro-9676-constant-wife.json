@@ -1,0 +1,110 @@
+{
+  "issueNumber": "bro-9676-constant-wife",
+  "planId": "935f2909-7a41-4afc-8904-05fdee35ed48",
+  "status": "pending",
+  "createdAt": "2026-12-30T17:04:01.905Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "The Constant Wife 2026 page covers the whole UK tour; two tour reviews move to it and two return",
+    "steps": [
+      "shows.json: the-constant-wife-york-royal-regional-2026.venue",
+      "shows.json: the-constant-wife-york-royal-regional-2026.city",
+      "shows.json: the-constant-wife-york-royal-regional-2026.openingDate",
+      "shows.json: the-constant-wife-york-royal-regional-2026.closingDate",
+      "reviews the 2026 UK tour with Kara Tointon, not the 2025 Stratford run",
+      "reviews the 2026 UK tour with Kara Tointon, not the 2025 Stratford run",
+      "a stop of the same 2026 UK tour, which this page now covers",
+      "a stop of the same 2026 UK tour, which this page now covers",
+      "a stop of the same 2026 UK tour, which this page now covers",
+      "a stop of the same 2026 UK tour, which this page now covers"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-constant-wife-york-royal-regional-2026",
+        "field": "venue",
+        "oldValue": "York Theatre Royal, York",
+        "newValue": "Grand Theatre, Blackpool (UK Tour)",
+        "description": "shows.json: the-constant-wife-york-royal-regional-2026.venue"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-constant-wife-york-royal-regional-2026",
+        "field": "city",
+        "oldValue": "york-uk",
+        "newValue": "blackpool-uk",
+        "description": "shows.json: the-constant-wife-york-royal-regional-2026.city"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-constant-wife-york-royal-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-01-27",
+        "newValue": "2026-01-16",
+        "description": "shows.json: the-constant-wife-york-royal-regional-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-constant-wife-york-royal-regional-2026",
+        "field": "closingDate",
+        "oldValue": null,
+        "newValue": "2026-05-16",
+        "description": "shows.json: the-constant-wife-york-royal-regional-2026.closingDate"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-constant-wife-royal-shakespeare-regional-2025/british-theatre--shiroma-silva.json",
+        "destPath": "the-constant-wife-york-royal-regional-2026/british-theatre--shiroma-silva.json",
+        "description": "reviews the 2026 UK tour with Kara Tointon, not the 2025 Stratford run"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-constant-wife-royal-shakespeare-regional-2025/londontheatre1--john-groves.json",
+        "destPath": "the-constant-wife-york-royal-regional-2026/londontheatre1--john-groves.json",
+        "description": "reviews the 2026 UK tour with Kara Tointon, not the 2025 Stratford run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-constant-wife-york-royal-regional-2026/on-magazine--steve-crabtree.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "a stop of the same 2026 UK tour, which this page now covers"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-constant-wife-york-royal-regional-2026/on-magazine--steve-crabtree.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "a stop of the same 2026 UK tour, which this page now covers"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-constant-wife-york-royal-regional-2026/thereviewshub--ron-simpson.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "a stop of the same 2026 UK tour, which this page now covers"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-constant-wife-york-royal-regional-2026/thereviewshub--ron-simpson.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "a stop of the same 2026 UK tour, which this page now covers"
+      }
+    ]
+  }
+}

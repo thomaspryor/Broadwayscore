@@ -29,6 +29,8 @@ const { isFallbackPublishDate } = require('./lib/fallback-date-source');
 const { normalizeOutlet } = require('./lib/review-normalization');
 const { explainWithMarketGate, explainForVote } = require('./lib/own-run-holds');
 
+const { makeClassAVeto } = require('./lib/cross-market-contamination');
+const { parseDate } = require('./lib/date-utils');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { safeWriteReview, writeReviewFileAtomic } = require('./lib/review-write-guard');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
@@ -128,7 +130,8 @@ async function vote(row, voters, castVote) {
   return { votes, decision };
 }
 
-const asReviewVotes = (votes) => Object.fromEntries(votes.filter((v) => v.verdict && v.verdict !== R.OTHER).map((v) => [v.model, 'review']));
+// A "none of these" stays on record: a two-to-one move is not the unanimous vote that outranks the date rule (votedReviewOfThisRun).
+const asReviewVotes = (votes) => Object.fromEntries(votes.filter((v) => v.verdict).map((v) => [v.model, v.verdict === R.OTHER ? 'other' : 'review']));
 
 /** The other copy of this article, or this critic, may have been moved a moment ago: read the pages again. */
 function countsNow(row, target, dir) {
@@ -160,13 +163,20 @@ function bodyIndex(dir) {
   return { add, pages: (d) => [...(index.get(bodyKey(d.fullText)) || [])] };
 }
 
+/**
+ * Would the site's zero-tolerance date rule still call this another run's review on that page? The vote outranks the rule
+ * inside a run whose end is known (isVotedOwnRunReview); past that, showing it only trips the alarm (BRO-9676).
+ */
+const datedLikeAnotherRun = (next, show, group) => makeClassAVeto(group, parseDate)(next, show);
+
 /** Every model names the page it is hidden on: stop hiding it there. Returns null when done, or why it stayed. */
 function releaseOne(row, votes, dir, index = bodyIndex(dir)) {
   const now = countsNow(row, row.host, dir);
   if (now) return now === row.host.id ? 'already-on-that-page' : `already-counts-on ${now}`;
   const file = path.join(dir, row.rel);
-  const { next, held } = R.clearForTarget(readJson(file), (d) => explainForVote(d, row.host, file), asReviewVotes(votes));
+  const { next, held } = R.clearForTarget(readJson(file), (d) => explainForVote(d, row.host, file), asReviewVotes(votes), Date.now(), row.host.id);
   if (held) return `held-there-by ${held}`;
+  if (datedLikeAnotherRun(next, row.host, row.group)) return 'dated-like-another-run';
   next.showId = row.host.id; // some still name the page they were first filed on
   const m = { data: next, from: file, to: file, host: row.host.id };
   const borrowed = dropBorrowedBodies([m], dir, [...new Set([row.host.id, ...index.pages(next)])]);
@@ -191,8 +201,9 @@ function moveOne(row, targetId, votes, shows, dir, index = bodyIndex(dir)) {
   const { moves, skipped } = plan({ [targetId]: [row.rel] }, shows, dir, { allowUndated: new Set([row.rel]), checkBodies: false });
   if (!moves.length) return (skipped[0] || {}).why || 'not-planned';
   const m = moves[0];
-  const { next, held } = R.clearForTarget(m.data, (d) => explainForVote(d, target, m.to), asReviewVotes(votes));
+  const { next, held } = R.clearForTarget(m.data, (d) => explainForVote(d, target, m.to), asReviewVotes(votes), Date.now(), targetId);
   if (held) return `held-there-by ${held}`;
+  if (datedLikeAnotherRun(next, target, row.group)) return 'dated-like-another-run';
   m.data = next;
   // Checked last, once a parked body is back: the rebuild keeps one copy per text, so a borrowed one could drop a real review.
   const borrowed = dropBorrowedBodies([m], dir, [...new Set([row.host.id, targetId, ...index.pages(next)])]);

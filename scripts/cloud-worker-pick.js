@@ -334,7 +334,7 @@ async function cloudBreaker(nowMs) {
     return true;
   };
   const alert = async () => {
-    if (!brk.dailyCapReached(report.dailyClaims, config)) return;
+    if (!brk.dailyCapAlertDue(report.dailyClaims, config)) return;
     // Off a runner the router's ledger, attempt log and digest queue default to a home-dir file
     // and tracked repo files; neither survives (or belongs in) a cloud worker checkout. The Linear search on
     // the conditionKey is the dedupe that holds here.

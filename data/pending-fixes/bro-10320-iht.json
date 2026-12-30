@@ -1,0 +1,231 @@
+{
+  "issueNumber": "bro-10320-iht",
+  "planId": "19071252-2906-4c0f-a363-8bef32086538",
+  "status": "pending",
+  "createdAt": "2026-12-30T17:03:32.813Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "London reviews reprinted in Theatre Record belong to the International Herald Tribune, not the Sarasota Herald-Tribune (part 1 of 2)",
+    "steps": [
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review",
+      "file name follows the outlet",
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review",
+      "file name follows the outlet",
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review",
+      "file name follows the outlet",
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review",
+      "file name follows the outlet",
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review",
+      "file name follows the outlet",
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review",
+      "file name follows the outlet",
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review",
+      "file name follows the outlet",
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review",
+      "file name follows the outlet",
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review",
+      "file name follows the outlet",
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review",
+      "file name follows the outlet",
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review",
+      "file name follows the outlet",
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review",
+      "file name follows the outlet",
+      "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "butley-1972/sarasota-herald-tribune--matt-wolf.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "butley-1972/sarasota-herald-tribune--matt-wolf.json",
+        "destPath": "butley-1972/international-herald-tribune--matt-wolf.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "butley-2006/sarasota-herald-tribune--matt-wolf.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "butley-2006/sarasota-herald-tribune--matt-wolf.json",
+        "destPath": "butley-2006/international-herald-tribune--matt-wolf.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "butley-west-end-2011/sarasota-herald-tribune--matt-wolf.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "butley-west-end-2011/sarasota-herald-tribune--matt-wolf.json",
+        "destPath": "butley-west-end-2011/international-herald-tribune--matt-wolf.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "damned-by-despair-west-end-2012/sarasota-herald-tribune--matt-wolf.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "damned-by-despair-west-end-2012/sarasota-herald-tribune--matt-wolf.json",
+        "destPath": "damned-by-despair-west-end-2012/international-herald-tribune--matt-wolf.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamlet-west-end-2010/sarasota-herald-tribune--matt-wolf.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "hamlet-west-end-2010/sarasota-herald-tribune--matt-wolf.json",
+        "destPath": "hamlet-west-end-2010/international-herald-tribune--matt-wolf.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "lost-in-yonkers-1991/sarasota-herald-tribune--sheridan-moriey.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "lost-in-yonkers-1991/sarasota-herald-tribune--sheridan-moriey.json",
+        "destPath": "lost-in-yonkers-1991/international-herald-tribune--sheridan-moriey.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "matilda-the-musical-west-end-2021/sarasota-herald-tribune--matt-wolf.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "matilda-the-musical-west-end-2021/sarasota-herald-tribune--matt-wolf.json",
+        "destPath": "matilda-the-musical-west-end-2021/international-herald-tribune--matt-wolf.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "one-flew-over-the-cuckoos-nest-2001/sarasota-herald-tribune--matt-wolf.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "one-flew-over-the-cuckoos-nest-2001/sarasota-herald-tribune--matt-wolf.json",
+        "destPath": "one-flew-over-the-cuckoos-nest-2001/international-herald-tribune--matt-wolf.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "proof-2000/sarasota-herald-tribune--sheridan-morley.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "proof-2000/sarasota-herald-tribune--sheridan-morley.json",
+        "destPath": "proof-2000/international-herald-tribune--sheridan-morley.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rock-of-ages-west-end-2011/sarasota-herald-tribune--matt-wolf.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "rock-of-ages-west-end-2011/sarasota-herald-tribune--matt-wolf.json",
+        "destPath": "rock-of-ages-west-end-2011/international-herald-tribune--matt-wolf.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "singin-in-the-rain-west-end-2012/sarasota-herald-tribune--matt-wolf.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "singin-in-the-rain-west-end-2012/sarasota-herald-tribune--matt-wolf.json",
+        "destPath": "singin-in-the-rain-west-end-2012/international-herald-tribune--matt-wolf.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "six-degrees-of-separation-1990/sarasota-herald-tribune--matt-wolf.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "six-degrees-of-separation-1990/sarasota-herald-tribune--matt-wolf.json",
+        "destPath": "six-degrees-of-separation-1990/international-herald-tribune--matt-wolf.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "someone-wholl-watch-over-me-1992/sarasota-herald-tribune--matt-wolf.json",
+        "field": "outletId",
+        "oldValue": "sarasota-herald-tribune",
+        "newValue": "international-herald-tribune",
+        "description": "Theatre Record reprints the International Herald Tribune; the Florida paper never ran this London review"
+      }
+    ]
+  }
+}

@@ -315,6 +315,8 @@ const FIELD_VALUE_CHECKS = {
     // fallback for historic aggregator/SERP rows. Market tier policy is separate.
     if (v === 'observer' && record.outletId === 'guardian'
         && require('./guardian-publication').guardianReviewOutletId(record) === 'observer') return null;
+    // BRO-10320: a Theatre Record reprint credited to the Florida paper is the International Herald Tribune.
+    if (v === 'international-herald-tribune' && record.outletId === 'sarasota-herald-tribune' && record.source === 'theatre-record' && !record.url) return null;
     if (v === 'ap') {
       const { AP_WIRE_URL } = require('./ap-wire-detect');
       let pathname = null;

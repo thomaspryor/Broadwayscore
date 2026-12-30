@@ -355,7 +355,7 @@ const NOT_OURS = new Set(['fabricatedEntry', 'nonReview', 'cvWrongArticleHighCon
  * @param {(d:object) => (string|null)} explain  the rule excluding a record from the target page, or null
  * @returns {{next:object, held:string|null, released:string[]}}  held: a rule the vote may not lift (do not move)
  */
-function clearForTarget(moved, explain, votes, now = Date.now()) {
+function clearForTarget(moved, explain, votes, now = Date.now(), judgedShowId = null) {
   let next = structuredClone(moved);
   for (const f of HOST_STAMPS) delete next[f];
   // The article the vote read goes back first, so each fix below is bound to the text it is about.
@@ -369,7 +369,7 @@ function clearForTarget(moved, explain, votes, now = Date.now()) {
     const edits = released.includes(rule) || NOT_OURS.has(rule) || released.length >= MAX_RELEASES
       ? null : releaseEdits(rule, next);
     if (!edits || !Object.keys(edits).length) return { next, held: rule, released };
-    next = applyPlan(next, { edits, approvedFix: { rule }, votes }, now);
+    next = applyPlan(next, { edits, approvedFix: { rule }, votes, judgedShowId }, now);
     released.push(rule);
   }
   return { next, held: null, released };
