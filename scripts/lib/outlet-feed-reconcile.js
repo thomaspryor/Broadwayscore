@@ -28,6 +28,7 @@ const { findMatchingShows } = require('./outlet-listing-helpers');
 const { normalizeTitle } = require('./title-match');
 const { normalizeUrl } = require('./url-utils');
 const { toDateMs } = require('./date-utils');
+const { isLondonMarket } = require('./venue-classification');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_WINDOW_DAYS = 7;
@@ -107,9 +108,22 @@ function reconcileFeedItems({ activeShows, targetShows, items, knownUrls = {}, n
   const seen = new Set();
   for (const item of items || []) {
     if (!item || !item.url) continue;
+    // Q&A announcements are events, even when their title matches a show.
+    if (/\bpost[ -]show\s+(?:q\s*&\s*a|questions?\s+and\s+answers?)\b/i.test(item.headline || '')) continue;
+    // A headline that explicitly places the review at a known London house is
+    // evidence about the production, unlike a venue mentioned in a description.
+    const headline = normalizeTitle(String(item.headline || '').replace(/[()[\]]/g, ' '));
+    const londonHouse = (activeShows || []).some((s) => {
+      if (!isLondonMarket(s.category) || !s.venue) return false;
+      const venue = normalizeTitle(s.venue).replace(/^the /, '');
+      const raw = String(item.headline || '').toLowerCase();
+      const escaped = venue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return venue.length >= 5 && (` ${headline} `.includes(` at ${venue} `) || ` ${headline} `.includes(` at the ${venue} `) || new RegExp(`[,(:]\\s*(?:the\\s+)?${escaped}\\s+(?:review|reviews)\\b`, 'i').test(raw));
+    });
     const matched = findMatchingShows(item.headline, slugOf(item.url), activeShows, item.description || '', { nowMs, publishDate: item.publishDate });
     const matchedIds = new Set(matched.map((s) => s.id));
     for (const show of targetShows) {
+      if (londonHouse && show.category && !isLondonMarket(show.category)) continue;
       if (known.get(show.id).has(urlKey(item.url))) continue;
       let level = null;
       if (matchedIds.has(show.id)) {
