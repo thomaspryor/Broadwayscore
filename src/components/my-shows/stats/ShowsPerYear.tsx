@@ -112,7 +112,7 @@ export default function ShowsPerYear({
     <StatsCard>
       <ModuleHeader
         title={byMonths ? 'Month by month' : 'Shows per year'}
-        caption={byMonths ? scope.label : 'Click a year to scope everything below'}
+        caption={byMonths ? scope.label : `Click a year to scope everything below${scrolls ? '. Scroll back for earlier years.' : ''}`}
       />
       <div ref={scroller} className={scrolls ? 'overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0' : ''}>
         <div className="flex items-end gap-1 sm:gap-2" style={scrolls ? { minWidth: bars.length * 34 } : undefined} role="list">
