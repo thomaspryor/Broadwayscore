@@ -62,7 +62,7 @@ jobs:
     # BRO-9865: 110->118 (archive heal: 180s cap + 5 min push cap).
     # BRO-9345: 104->110 (sibling-misroute heal: 300s cap + one review-texts push).
     # BRO-9657: 92->104 (orphan auto-draft step: 600s cap + two data pushes + ledger commit).
-    timeout-minutes: 153 # BRO-10271: +15 (four more baselines pruned). BRO-10134: +20. BRO-9550: 86->92 (split vote). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit), real runs reached the live-data step at 29m10s (Deepen 13m + monitor 6.5m), leaving no room for routing; BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
+    timeout-minutes: 153 # BRO-10271: +15. BRO-10134: +20. BRO-9550: 86->92 (split vote). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit); BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
 
     steps:
       - name: Checkout repository

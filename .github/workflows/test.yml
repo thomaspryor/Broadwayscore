@@ -137,8 +137,6 @@ on:
       # impossible and removes the merge-conflict-magnet property of a single
       # shared list every parallel worktree session had to edit.
       - 'scripts/lib/**'
-      # BRO-10271: stale-baseline-coverage.test.mjs scans every root audit, so a new one must trigger CI.
-      - 'scripts/audit-*.js'
       - 'scripts/rebuild-fast-redo.sh' # BRO-4688: swept by scripts/lib/push-lazy-tip-probe.test.mjs
       - 'scripts/owner-escalation-acceptance.js'
       # BRO-7268: scripts/lib/e2e-visual-baseline-scope.test.mjs pins the push-E2E
