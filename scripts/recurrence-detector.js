@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 // secret-optional: OPENAI_API_KEY only the weekly grading sample uses it and skips the sample without it; --check-class and earliestPassForArgv never read it (BRO-8426).
-// secret-optional: RESEND_API_KEY, OWNER_EMAIL reached only through earliest-pass.js requires; this script calls just its pure ledgerIsStale() and sends no email (BRO-8881).
 /**
  * Recurrence detector (BRO-7103): notices when we keep spot-fixing the same
  * problem and turns the problem CLASS into one root-cause card.
@@ -50,7 +49,7 @@ const fs = require('fs');
 const gitGuard = require('./lib/git-proc-guard.js'); // BRO-7458: network git timeouts kill orphaned helpers
 const path = require('path');
 const rc = require('./lib/recurrence-classes.js');
-const { ledgerIsStale } = require('./lib/earliest-pass.js');
+const { ledgerIsStale } = require('./lib/alert-ledger-age.js');
 const { landedShas, CASES_COVERED_BRIEF } = require('./lib/root-cause-cases-covered.js');
 
 const ROOT = path.join(__dirname, '..');
