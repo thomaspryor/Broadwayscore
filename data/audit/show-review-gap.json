@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-30T19:25:10.977Z",
+  "generatedAt": "2026-12-30T20:25:21.189Z",
   "windowDays": 1095,
-  "targets": 11,
-  "auditedThisRun": 11,
-  "carriedForward": 3575,
+  "targets": 5,
+  "auditedThisRun": 5,
+  "carriedForward": 3581,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -16,7 +16,7 @@
     "humanExcluded": 70,
     "automatedExcluded": 932,
     "automatedExcludedListed": 733,
-    "priorProductionCitations": 10787
+    "priorProductionCitations": 10789
   },
   "results": [
     {
@@ -97680,37 +97680,146 @@
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
-      "dirClean": 0,
-      "inReviewsJson": 0,
+      "aggregatorListedUrls": [
+        "https://www.discoverhollywood.com/bobs-holiday-office-party-zephyr-theatre/",
+        "https://stageraw.com/bobs-holiday-office-party-6/",
+        "https://stageraw.com/bobs-holiday-office-party-5",
+        "https://lajournal.co/l-a-play-review-bobs-holiday-office-party"
+      ],
+      "dirFiles": 2,
+      "dirClean": 2,
+      "inReviewsJson": 2,
       "missing": [],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Bob's Holiday Office Party\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Bob's Holiday Office Party\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Bob's Holiday Office Party\" review zephyr",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null,
+            "hidden": 4
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 1,
+            "error": null,
+            "hidden": 3
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 10,
+        "byReason": {
+          "non-review-host": 4,
+          "aggregator-internal-nav": 2,
+          "roundup-page": 3,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://lajournal.co/l-a-play-review-bobs-holiday-office-party",
+          "host": "lajournal.co",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2022-12-07"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "no-census-yet",
+        "verdict": "complete",
         "missing": [],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://www.discoverhollywood.com/bobs-holiday-office-party-zephyr-theatre/",
+            "outletId": "discoverhollywood.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-30T20:25:21.189Z"
+          },
+          {
+            "url": "https://stageraw.com/bobs-holiday-office-party-6/",
+            "outletId": "stageraw.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-30T20:25:21.189Z"
+          },
+          {
+            "url": "https://stageraw.com/bobs-holiday-office-party-5",
+            "outletId": "stageraw.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-30T20:25:21.189Z"
+          }
+        ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 0,
-        "candidateCount": 0
+        "excluded": [
+          {
+            "url": "https://lajournal.co/l-a-play-review-bobs-holiday-office-party",
+            "host": "lajournal.co",
+            "reason": "page-date-before-run"
+          }
+        ],
+        "liveCount": 2,
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-30T00:08:53.280Z"
+      "computedAt": "2026-12-30T20:25:21.189Z"
     },
     {
       "showId": "body-count-off-broadway-2026",
@@ -286442,12 +286551,79 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Jacob Mosley: One Night\" review reverie",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Jacob Mosley: One Night Reverie Room review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 2
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Jacob Mosley: One Night Reverie Room review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Jacob Mosley: One Night Reverie Room review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 12,
+        "byReason": {
+          "non-review-host": 9,
+          "aggregator-internal-nav": 2,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -286462,7 +286638,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-30T00:08:53.280Z"
+      "computedAt": "2026-12-30T20:25:21.189Z"
     },
     {
       "showId": "jagged-little-pill-regional-2026",
@@ -490826,12 +491002,80 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Standing On the Corner\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Standing On the Corner\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Standing On the Corner\" review cherry",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Standing On the Corner Cherry Lane Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null,
+            "hidden": 4
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Standing On the Corner Cherry Lane Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Standing On the Corner Cherry Lane Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 4,
+          "non-stage-review": 1,
+          "census-junk-host": 1,
+          "show-listing-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -490888,7 +491132,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-30T00:08:53.280Z"
+      "computedAt": "2026-12-30T20:25:21.189Z"
     },
     {
       "showId": "stargazers-off-broadway-2024",
@@ -491737,7 +491981,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-30T00:08:53.280Z"
+      "computedAt": "2026-12-30T20:25:21.189Z"
     },
     {
       "showId": "stephane-wrembels-django-a-gogo-off-broadway-2026",
@@ -577192,7 +577436,8 @@
       "category": "regional",
       "aggregatorArticles": [
         "https://playbill.com/article/reviews-what-do-critics-think-of-the-little-mermaid-live-action-remake",
-        "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
+        "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc",
+        "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
       ],
       "aggregatorListedUrls": [
         "https://apnews.com/article/little-mermaid-halle-movie-review-0c1f706c41049400684c4c7bbaa51594",
@@ -577231,10 +577476,11 @@
         "https://www.nytimes.com/2019/11/06/arts/television/review-the-little-mermaid-live-disney.html",
         "https://www.usatoday.com/story/entertainment/tv/2019/11/05/little-mermaid-live-review-abc-terrible-musical-not-live-enough/4166621002/",
         "https://variety.com/2019/tv/reviews/the-little-mermaid-live-review-1203394692/",
+        "https://www.indiewire.com/2019/11/the-little-mermaid-live-review-abc-best-worst-1202187491/",
+        "https://tvline.com/2019/11/05/little-mermaid-live-review-aulii-cravalho-queen-latifah/",
         "https://www.broadwayworld.com/houston/article/Review-THE-LITTLE-MERMAID-at-THEATRE-UNDER-THE-STARS-20261211",
-        "https://www.littlerocksoiree.com/review-the-reps-little-mermaid-proves-life-is-hotter-under-the-water/",
-        "https://www.themetroland.com/blog-main/the-little-mermaid-psc-01",
-        "https://hotchka.com/tobys-dinner-theatre-the-little-mermaid-review",
+        "https://www.suitcaseandchardonnay.co.za/review-the-little-mermaid/",
+        "https://vnews.com/northern-stage-s-little-mermaid-a-big-success-13854798",
         "https://walnut.macaronikid.com/articles/59672d2b1a241554d41885bc/our-review-of-disneys-the-little-mermaid-at-curtis-theatre",
         "https://redwoodgigantea.com/redwoods-musical-review-the-little-mermaid",
         "https://suzzisspotlight.com/2026/11/13/review-disneys-the-little-mermaid-allegro",
@@ -577644,6 +577890,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
             }
           ],
           "priorRun": true,
@@ -577657,6 +577907,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
             }
           ],
           "priorRun": true,
@@ -577670,6 +577924,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
             }
           ],
           "priorRun": true,
@@ -577683,6 +577941,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
             }
           ],
           "priorRun": true,
@@ -577696,6 +577958,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
             }
           ],
           "priorRun": true,
@@ -577709,6 +577975,36 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.indiewire.com/2019/11/the-little-mermaid-live-review-abc-best-worst-1202187491/",
+          "host": "indiewire.com",
+          "knownOutletId": "indiewire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://tvline.com/2019/11/05/little-mermaid-live-review-aulii-cravalho-queen-latifah/",
+          "host": "tvline.com",
+          "knownOutletId": "tv-line",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106"
             }
           ],
           "priorRun": true,
@@ -577850,10 +578146,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 1,
             "error": null,
-            "hidden": 7
+            "hidden": 8
           },
           {
             "arm": "scoped1",
@@ -577861,15 +578157,26 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
-            "accepted": 0,
+            "results": 3,
+            "accepted": 1,
             "error": null,
-            "hidden": 0
+            "hidden": 7
           },
           {
             "arm": "naive-p0",
             "query": "The Little Mermaid North Coast Repertory Theatre, Solana Beach, CA review",
             "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Little Mermaid North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 1,
             "geo": "us",
             "ok": true,
             "results": 4,
@@ -577878,42 +578185,31 @@
             "hidden": 6
           },
           {
-            "arm": "naive-p1",
-            "query": "The Little Mermaid North Coast Repertory Theatre, Solana Beach, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
             "arm": "naive-p2",
             "query": "The Little Mermaid North Coast Repertory Theatre, Solana Beach, CA review",
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 6,
-            "accepted": 3,
+            "results": 5,
+            "accepted": 0,
             "error": null,
-            "hidden": 4
+            "hidden": 5
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 4,
+        "resultCount": 3,
         "error": null
       },
       "candidatesRejected": {
-        "count": 230,
+        "count": 514,
         "byReason": {
-          "not-http-url": 11,
+          "non-review-host": 74,
+          "non-stage-review": 4,
+          "not-http-url": 57,
           "production-database-listing": 26,
-          "aggregator-section-root": 8,
-          "aggregator-internal-nav": 134,
-          "non-review-host": 47,
-          "non-stage-review": 4
+          "aggregator-section-root": 12,
+          "aggregator-internal-nav": 341
         }
       },
       "dedupedVariants": [],
@@ -577925,32 +578221,28 @@
         {
           "url": "https://playbill.com/article/read-reviews-for-the-little-mermaid-live-on-abc",
           "publishDate": "2019-11-06"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-LITTLE-MERMAID-LIVE-What-Did-the-Critics-Think-20191106",
+          "publishDate": "2019-11-06"
         }
       ],
       "nonReviewCandidates": [
         {
-          "url": "https://www.littlerocksoiree.com/review-the-reps-little-mermaid-proves-life-is-hotter-under-the-water/",
-          "host": "littlerocksoiree.com",
+          "url": "https://www.suitcaseandchardonnay.co.za/review-the-little-mermaid/",
+          "host": "suitcaseandchardonnay.co.za",
           "knownOutletId": null,
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2015-12-07"
+          "nonReviewDetail": "2023-05-23"
         },
         {
-          "url": "https://www.themetroland.com/blog-main/the-little-mermaid-psc-01",
-          "host": "themetroland.com",
-          "knownOutletId": "themetroland",
+          "url": "https://vnews.com/northern-stage-s-little-mermaid-a-big-success-13854798",
+          "host": "vnews.com",
+          "knownOutletId": null,
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-07-25"
-        },
-        {
-          "url": "https://hotchka.com/tobys-dinner-theatre-the-little-mermaid-review",
-          "host": "hotchka.com",
-          "knownOutletId": "hotchka",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2018-12-01"
+          "nonReviewDetail": "2017-11-28"
         }
       ],
       "automatedExcludedListed": 2,
@@ -578209,6 +578501,20 @@
           "censusGateOn": true
         },
         {
+          "url": "https://www.indiewire.com/2019/11/the-little-mermaid-live-review-abc-best-worst-1202187491/",
+          "host": "indiewire.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://tvline.com/2019/11/05/little-mermaid-live-review-aulii-cravalho-queen-latifah/",
+          "host": "tvline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "https://walnut.macaronikid.com/articles/59672d2b1a241554d41885bc/our-review-of-disneys-the-little-mermaid-at-curtis-theatre",
           "host": "macaronikid.com",
           "priorRun": false,
@@ -578364,25 +578670,20 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.littlerocksoiree.com/review-the-reps-little-mermaid-proves-life-is-hotter-under-the-water/",
-            "host": "littlerocksoiree.com",
+            "url": "https://www.suitcaseandchardonnay.co.za/review-the-little-mermaid/",
+            "host": "suitcaseandchardonnay.co.za",
             "reason": "page-date-before-run"
           },
           {
-            "url": "https://www.themetroland.com/blog-main/the-little-mermaid-psc-01",
-            "host": "themetroland.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://hotchka.com/tobys-dinner-theatre-the-little-mermaid-review",
-            "host": "hotchka.com",
+            "url": "https://vnews.com/northern-stage-s-little-mermaid-a-big-success-13854798",
+            "host": "vnews.com",
             "reason": "page-date-before-run"
           }
         ],
         "liveCount": 0,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-30T00:08:53.280Z"
+      "computedAt": "2026-12-30T20:25:21.189Z"
     },
     {
       "showId": "the-little-mermaid-the-musical-off-broadway-2026",
@@ -683465,21 +683766,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-30T19:25:10.977Z",
+    "at": "2026-12-30T20:25:21.189Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "dickens-christmas-off-west-end-2026",
-      "inspecting-carol-regional-2026"
+      "the-little-mermaid-regional-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "les-miserables-west-end-2021"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "les-miserables-west-end-2021",
-      "computedAt": "2026-12-23T18:18:31.396Z",
-      "ageHours": 169
+      "showId": "standing-on-the-corner-off-broadway-2026",
+      "computedAt": "2026-12-30T00:08:53.280Z",
+      "ageHours": 20.2
     },
     "oldestDueRowAfterRun": null
   }
