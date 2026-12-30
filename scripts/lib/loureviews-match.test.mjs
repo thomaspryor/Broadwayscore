@@ -142,6 +142,8 @@ test('matchPostToShow: one shared word does not make two theatres the same', () 
     ['Play review: Hamlet at Arts Theatre', [run('we', 'Hamlet', 'west-end', 'Arts Theatre'), run('tour', 'Hamlet', 'regional', 'Theatre Royal, Bath (UK Tour)')], 'we'],
     ['Play review: Hamlet at Southwark Playhouse Borough', [run('we', 'Hamlet', 'off-west-end', 'Southwark Playhouse'), run('tour', 'Hamlet', 'regional', 'Theatre Royal, Bath (UK Tour)')], 'we'],
     ['Play review: As You Like It at Royal Shakespeare Theatre', [run('globe', 'As You Like It', 'off-west-end', "Shakespeare's Globe"), run('rsc', 'As You Like It', 'regional', 'Royal Shakespeare Theatre, Stratford-upon-Avon')], 'rsc'],
+    ['Play review: Hamlet (London)', [run('we', 'Hamlet', 'west-end', 'Arts Theatre'), run('tour', 'Hamlet', 'regional', 'Theatre Royal, Bath (UK Tour)')], 'we'],
+    ['Play review: Pride and Prejudice* (*sort of)', [run('we', 'Pride and Prejudice* (*sort of)', 'west-end', 'Criterion Theatre'), run('tour', 'Pride and Prejudice* (*sort of)', 'regional', 'Theatre Royal, Bath (UK Tour)')], 'we'],
   ];
   for (const [title, shows, want] of cases) assert.equal(pick(title, '2026-06-01', shows), want, title);
 });

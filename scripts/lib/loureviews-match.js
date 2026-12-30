@@ -80,7 +80,7 @@ function parseReviewPost(rawTitle) {
     .trim();
   if (!show || show.length < 2) return null;
   // "Pride and Prejudice* (*sort of) at Richmond Theatre": a bracket before the theatre can be part of the title.
-  return beforeVenue !== show && beforeVenue !== m[2].trim() ? { showTitle: show, fullTitle: beforeVenue } : { showTitle: show };
+  return beforeVenue !== show ? { showTitle: show, fullTitle: beforeVenue } : { showTitle: show };
 }
 
 /** The theatre a post title names: "... at Richmond Theatre", or a closing "(Richmond Theatre)"; '' when neither. */
@@ -146,13 +146,14 @@ function notOnStage(show, date) {
 
 /**
  * How well the theatre a post names fits a show's venue: 1 same name, 0.5 one name inside the other ("Southwark
- * Playhouse Borough"), 0 a different house. One shared word is not enough: the Palace is not the Victoria Palace,
+ * Playhouse Borough"), 0 a different house, null when
+ * the post names none. One shared word is not enough: the Palace is not the Victoria Palace,
  * Chichester Festival Theatre is not Pitlochry's, and the Bristol Old Vic is not the Old Vic.
  */
 function venueFit(named, venue) {
   const words = (v) => meaningfulWords(v).filter((w) => !VENUE_FILLER.has(w));
   const a = words(named);
-  if (!a.length) return 0;
+  if (!a.length) return null; // "(London)" names no house
   const fit = (v) => {
     const b = words(v);
     if (!b.length) return 0;
@@ -187,7 +188,9 @@ function matchPostToShow(showTitle, shows, opts = {}) {
     if (!london && !(s.category === 'regional' && isUkRegionalVenue(s.venue))) continue;
     const covers = runCovers(s, opts.date);
     if (notOnStage(s, opts.date)) continue;
-    const fit = opts.venue && s.venue ? venueFit(opts.venue, s.venue) : null;
+    // A closing bracket can be the show's own title ("Pride and Prejudice* (*sort of)"), not a theatre.
+    const named = opts.venue && !normalizeTitle(s.title).includes(normalizeTitle(opts.venue));
+    const fit = named && s.venue ? venueFit(opts.venue, s.venue) : null;
     // A tour plays many theatres, so its dates are enough; a run at one regional house needs that house in the post.
     if (!london && !(covers && (isUkTourVenue(s.venue) || fit))) continue;
     const full = opts.fullTitle ? titleMatch(opts.fullTitle, s.title || '') : null;
