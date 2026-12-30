@@ -61,7 +61,24 @@ function reviewKey(r) {
   return crypto.createHash('sha1').update(raw).digest('hex').slice(0, 8);
 }
 
-/** { [awardKey]: { n: nominations, w: wins } } for one awards.json show entry. */
+/** Year an award season ends: "2025-26" -> 2026, a Pulitzer's 2026 -> 2026. */
+function awardSeasonEnd(c) {
+  const m = /^(\d{4})(-\d{2})?$/.exec(String(c.season || c.year || ''));
+  return m ? Number(m[1]) + (m[2] ? 1 : 0) : null;
+}
+
+/**
+ * Is a changed award count news? Only during its season, or until the end of
+ * the August after it. awards.json is also corrected for past years, and those
+ * corrections are not news: on Dec 30 2026 followers were about to be told
+ * Hamilton had "Won 7 Olivier Awards" (2018), one of 61 such lines (BRO-10296).
+ * No season on record means we cannot say it is new, so it is not sent.
+ */
+function isRecentAward(seasonEnd, now) {
+  return Number.isInteger(seasonEnd) && now.getTime() < Date.UTC(seasonEnd, 8, 1);
+}
+
+/** { [awardKey]: { n: nominations, w: wins, y: season end year } } for one awards.json show entry. */
 function awardCounts(entry) {
   const out = {};
   if (!entry) return out;
@@ -72,7 +89,7 @@ function awardCounts(entry) {
     const n = key === 'pulitzer'
       ? w + (Array.isArray(c.finalist) ? c.finalist.length : 0)
       : (typeof c.nominations === 'number' ? c.nominations : (c.nominatedFor || []).length);
-    if (n || w) out[key] = { n: Math.max(n, w), w };
+    if (n || w) out[key] = { n: Math.max(n, w), w, y: awardSeasonEnd(c) };
   }
   return out;
 }
@@ -207,11 +224,11 @@ function diffShowUpdates(prev, cur, ctx = {}) {
     }
   }
 
-  // Awards: more nominations or more wins for a body.
+  // Awards: more nominations or more wins for a body, from a recent ceremony.
   if (prev.awards) {
     for (const [key, label] of AWARD_BODIES) {
       const c = (cur.awards || {})[key];
-      if (!c) continue;
+      if (!c || !isRecentAward(c.y, now)) continue;
       const p = prev.awards[key] || { n: 0, w: 0 };
       if (c.w > p.w) {
         changes.push({ type: `award-win:${key}`, body: key, count: c.w, message: `Won ${plural(c.w, label)}` });
