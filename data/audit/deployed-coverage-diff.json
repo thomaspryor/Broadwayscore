@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-30T09:45:58.198Z",
+  "generatedAt": "2026-12-30T09:56:05.620Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 331,
-  "clean": 330,
-  "defective": 1,
+  "clean": 322,
+  "defective": 9,
   "byType": {
-    "missing-from-prod": 1,
+    "missing-from-prod": 9,
     "score-drift": 1
   },
   "shows": [
@@ -32,6 +32,165 @@
       "localCount": 28,
       "deployedCount": 27,
       "firstDefectAt": "2026-12-30T09:45:50.607Z"
+    },
+    {
+      "showId": "the-mousetrap-uk-tour-regional-2026",
+      "title": "The Mousetrap",
+      "openingDate": "2026-09-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: north-west-end"
+        }
+      ],
+      "missingFromProd": [
+        "north-west-end"
+      ],
+      "localCount": 5,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-30T09:56:00.513Z"
+    },
+    {
+      "showId": "heathers-uk-tour-regional-2026",
+      "title": "Heathers",
+      "openingDate": "2026-08-26",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: allthingstheatre, north-west-end"
+        }
+      ],
+      "missingFromProd": [
+        "allthingstheatre",
+        "north-west-end"
+      ],
+      "localCount": 11,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-30T09:56:00.513Z"
+    },
+    {
+      "showId": "mrs-doubtfire-uk-tour-regional-2026",
+      "title": "Mrs. Doubtfire",
+      "openingDate": "2026-08-20",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: enjoy-things"
+        }
+      ],
+      "missingFromProd": [
+        "enjoy-things"
+      ],
+      "localCount": 4,
+      "deployedCount": 3,
+      "firstDefectAt": "2026-12-30T09:56:00.513Z"
+    },
+    {
+      "showId": "burlesque-the-musical-uk-tour-regional-2026",
+      "title": "Burlesque The Musical",
+      "openingDate": "2026-08-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "3 scored outlet(s) absent from the deployed payload: a-youngish-perspective, jackstage, north-west-end"
+        }
+      ],
+      "missingFromProd": [
+        "a-youngish-perspective",
+        "jackstage",
+        "north-west-end"
+      ],
+      "localCount": 6,
+      "deployedCount": 3,
+      "firstDefectAt": "2026-12-30T09:56:00.513Z"
+    },
+    {
+      "showId": "jersey-boys-uk-tour-regional-2026",
+      "title": "Jersey Boys",
+      "openingDate": "2026-06-17",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "4 scored outlet(s) absent from the deployed payload: fairypoweredproductions, mixuptheatre, musical-theatre-review, north-west-end"
+        }
+      ],
+      "missingFromProd": [
+        "fairypoweredproductions",
+        "mixuptheatre",
+        "musical-theatre-review",
+        "north-west-end"
+      ],
+      "localCount": 8,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-30T09:56:00.513Z"
+    },
+    {
+      "showId": "annie-uk-tour-regional-2026",
+      "title": "Annie",
+      "openingDate": "2026-05-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: corrblimey"
+        }
+      ],
+      "missingFromProd": [
+        "corrblimey"
+      ],
+      "localCount": 7,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-30T09:56:00.513Z"
+    },
+    {
+      "showId": "operation-mincemeat-uk-tour-regional-2026",
+      "title": "Operation Mincemeat",
+      "openingDate": "2026-02-24",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "5 scored outlet(s) absent from the deployed payload: adventuresintheatreland, elementaltheatre, jackstage, londontheatre1, north-west-end"
+        }
+      ],
+      "missingFromProd": [
+        "adventuresintheatreland",
+        "elementaltheatre",
+        "jackstage",
+        "londontheatre1",
+        "north-west-end"
+      ],
+      "localCount": 14,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-30T09:56:00.513Z"
+    },
+    {
+      "showId": "mamma-mia-uk-tour-regional-2025",
+      "title": "Mamma Mia!",
+      "openingDate": "2025-10-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "6 scored outlet(s) absent from the deployed payload: a-youngish-perspective, east-midlands-theatre, fairypoweredproductions, harry-theatre-life, musical-theatre-review, north-west-end"
+        }
+      ],
+      "missingFromProd": [
+        "a-youngish-perspective",
+        "east-midlands-theatre",
+        "fairypoweredproductions",
+        "harry-theatre-life",
+        "musical-theatre-review",
+        "north-west-end"
+      ],
+      "localCount": 10,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-30T09:56:00.513Z"
     }
   ],
   "persistentDefective": 0,

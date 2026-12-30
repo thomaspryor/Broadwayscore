@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-30T09:44:41.174Z",
+  "generatedAt": "2026-12-30T09:54:53.585Z",
   "windowDays": 1095,
-  "targets": 6,
-  "auditedThisRun": 6,
-  "carriedForward": 3580,
+  "targets": 0,
+  "auditedThisRun": 0,
+  "carriedForward": 3586,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -684481,21 +684481,13 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-30T09:44:41.174Z",
+    "at": "2026-12-30T09:54:53.585Z",
     "reserveEvery": 4,
-    "reservedAttempted": [
-      "little-bear-ridge-road-2025"
-    ],
+    "reservedAttempted": [],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "the-smartest-giant-in-town-west-end-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
-    "oldestDueRowAtStart": {
-      "showId": "little-bear-ridge-road-2025",
-      "computedAt": "2026-12-16T09:03:04.085Z",
-      "ageHours": 336.7
-    },
+    "oldestDueRowAtStart": null,
     "oldestDueRowAfterRun": null
   }
 }
