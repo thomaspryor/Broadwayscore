@@ -195,6 +195,7 @@ function ukShowsLabelledUs(shows, reviews) {
   for (const r of reviews || []) if (UK_ONLY_OUTLETS.has(r.outletId)) hits.set(r.showId, (hits.get(r.showId) || 0) + 1);
   return (shows || [])
     .filter((s) => s.category === 'regional' && s.venue && getRegionalCountry(s.venue) === 'US' && ((hits.get(s.id) || 0) >= 2 || /-uk$/.test(s.city || '')))
+    // venue-write-guard-ok: this file only reads shows; the list feeds a warning, nothing is saved
     .map((s) => ({ id: s.id, venue: s.venue }));
 }
 

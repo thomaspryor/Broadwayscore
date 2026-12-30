@@ -112,6 +112,7 @@ async function main() {
     if (summary.ingested >= limit) break;
     const parsed = parseReviewPost(p.title && p.title.rendered) || parsePlainPost(p.title && p.title.rendered);
     if (!parsed) continue;
+    // venue-write-guard-ok: the theatre named in the post is only compared with ours, never saved
     const m = matchPostToShow(parsed.showTitle, shows, { date: p.date, venue: postVenue(p.title.rendered), fullTitle: parsed.fullTitle, strict: parsed.strict });
     if (!m) continue;
     summary.matched++;
