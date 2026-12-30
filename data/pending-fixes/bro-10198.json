@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10198",
   "planId": "4b0c60f1-8e4a-43e3-8bc5-e381539c6ddc",
-  "status": "partial",
+  "status": "superseded",
   "createdAt": "2026-12-30T17:42:55.832703Z",
   "submitter": {
     "name": null,
@@ -30,5 +30,7 @@
       "reason": "Script strip-script-residue.js failed: Command failed: node scripts/strip-script-residue.js --apply --expect=37"
     }
   ],
-  "executedIn": "ci"
+  "executedIn": "ci",
+  "supersededAt": "2026-12-30",
+  "supersededReason": "Applied nothing: 40 rows found, 37 expected (3 new Metro Weekly reviews). Replaced by bro-10198-b (BRO-10198)."
 }
