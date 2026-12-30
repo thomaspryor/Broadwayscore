@@ -1652,7 +1652,7 @@ function extractLeadEmojiStars(text) {
     const num = /^\s*([1-5])(?:\.0)?\s*(?:\/\s*5\s*)?stars?\b/i.exec(lead.slice(run.index + run[0].length));
     if (!num) return null;
     count = Number(num[1]);
-  }
+  } else if (count < 5 && /^\s*(?:½|1\/2)/.test(String(text).slice(run.index + run[0].length))) count += 0.5;
   if (count < 1 || count > 5) return null;
   return {
     originalScore: `${count}/5 stars`,
@@ -1754,6 +1754,8 @@ function extractGenericStarRating(html, text) {
       } else {
         const rating = parseFloat(match[1]);
         if (rating >= 1 && rating <= 5) {
+          // "⭐⭐⭐ 1/2 STARS" is a half star after drawn ones, not one out of anything.
+          if (/\/\s*[1-3](?!\d)/.test(match[0])) continue;
           return ratingOnPrintedScale(match, rating);
         }
       }

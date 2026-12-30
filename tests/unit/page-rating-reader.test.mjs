@@ -232,3 +232,19 @@ test('a half star in an image name is read as a half only where ratings are out 
   assert.equal(P.halfStarNames('⟦img=4-Star-Rating.png⟧', 4), '⟦img=4-Star-Rating.png⟧');
   assert.equal(P.halfStarNames('⟦img=3-5-stars.png⟧', undefined), '⟦img=3-5-stars.png⟧');
 });
+
+test('one five among many does not make a four-star critic a five-star one (Let\'s Play Theatrical Review)', () => {
+  const c = (rating) => ({ outletId: 'x', pageRatingCheck: { result: 'rating', rating, at: '2026-12-30' } });
+  const many = Array.from({ length: 24 }, (_, i) => c(i % 2 ? 4 : 3));
+  const old = { outletId: 'x', originalScore: '4/5 stars', originalScoreSource: 'text-pattern' };
+  assert.equal(P.outletScale(P.outletStats([old, old, ...many, c(5)]).x, undefined), null, 'held, not assumed');
+  assert.equal(P.outletScale(P.outletStats([old, old, ...many, c(5), c(4.5)]).x, undefined), 5);
+});
+
+test('"⭐⭐⭐ 1/2 STARS" is never one star (Always... Patsy Cline)', () => {
+  const { extractScore } = require('../../scripts/lib/score-extractors.js');
+  assert.equal(extractScore('', '⭐⭐⭐ 1/2 STARS Drury Lane', 'some-blog', 'X')?.originalScore, '3.5/5 stars');
+  assert.equal(extractScore('', '⭐⭐⭐ 1/2 STARS Drury Lane', 'letsplaytheatricalreview', 'X')?.originalScore, '3.5/4 stars');
+  assert.equal(extractScore('', `${'A fine evening. '.repeat(30)}⭐⭐⭐ 1/2 STARS Drury Lane`, 'some-blog', 'X'), null);
+  assert.equal(extractScore('', '3/4 stars', 'some-blog', 'X')?.originalScore, '3/4');
+});

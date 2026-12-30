@@ -23,7 +23,7 @@ function outletStats(files) {
   const stats = {};
   for (const d of files) {
     if (!d || !d.outletId) continue;
-    const s = stats[d.outletId] || (stats[d.outletId] = { read: 0, printed: 0, lastRead: 0, scales: {}, top: 0, iconValues: new Set() });
+    const s = stats[d.outletId] || (stats[d.outletId] = { read: 0, printed: 0, lastRead: 0, scales: {}, top: 0, above4: 0, iconValues: new Set() });
     const own = /^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+)/.exec(String(d.originalScore ?? ''));
     if (own && [4, 5, 10, 100].includes(Number(own[2])) && d.originalScoreSource !== SOURCE) s.scales[own[2]] = (s.scales[own[2]] || 0) + 1;
     const c = d.pageRatingCheck;
@@ -32,7 +32,10 @@ function outletStats(files) {
     if (c.result !== 'rating' && c.result !== 'unproven') continue;
     s.printed++;
     if (c.shownScale) s.scales[c.shownScale] = (s.scales[c.shownScale] || 0) + 1;
-    if (typeof c.rating === 'number' && c.rating <= 5) s.top = Math.max(s.top, c.rating);
+    if (typeof c.rating === 'number' && c.rating <= 5) {
+      s.top = Math.max(s.top, c.rating);
+      if (c.rating > 4) s.above4++;
+    }
     if (c.iconsOnly) s.iconValues.add(c.rating);
   }
   return stats;
@@ -138,7 +141,8 @@ function outletScale(stat, registryScale) {
   if (!stat) return null;
   const four = stat.scales[4] || 0;
   const five = stat.scales[5] || 0;
-  const above4 = stat.top > 4 && stat.top <= 5;
+  // One "5 Stars" among 124 was a critic's flourish: Let's Play Theatrical Review's own key stops at four (BRO-10182).
+  const above4 = stat.top > 4 && stat.top <= 5 && !(stat.printed >= 20 && stat.above4 === 1);
   // One page's word is not enough for five: the Daily Herald never goes above four, and one stray "3/5" made it a five.
   // Eight ratings and never above four: likely a four-star paper whose few stored "/5"s are wrong (Third Coast Review).
   if (stat.printed >= 8 && !above4) return four > 0 && four >= 4 * five ? 4 : null;
