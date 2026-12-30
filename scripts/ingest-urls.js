@@ -25,7 +25,7 @@ const { createOrMergeReviewFile, classifyHeldOut } = require('./lib/review-file-
 const { applyMultiShowFanoutToFile } = require('./lib/multi-show-review-fanout');
 const { findExistingReviewFile } = require('./lib/review-normalization');
 const { findStaleFieldsAfterUpdate } = require('./lib/stale-merge-check');
-const { extractArticleTextFromUrl, extractPublishDate } = require('./lib/article-extractor');
+const { extractArticleTextFromUrl, extractPublishDate, extractPublishedAt } = require('./lib/article-extractor');
 const { wpRestPublishDate } = require('./lib/wp-rest-publish-date');
 const { unwrapWaybackUrl } = require('./lib/unwrap-wayback-url');
 const { parseIngestLine, chooseIngestByline } = require('./lib/ingest-url-line');
@@ -392,6 +392,9 @@ async function main() {
     }
     // A date read off an archive.org copy is not trusted over a live page date (BRO-7147, as ingest-review-from-url).
     if (publishDate && htmlDateSourceFor(fetchMethod) === 'html-archive') input.fields.dateSource = 'html-archive';
+    // BRO-8035: exact post time, live pages only (paywallHtml is the page the stored text and date came from).
+    const pagePublishedAt = paywallHtml && !archiveSnapshot ? extractPublishedAt(paywallHtml, url) : null;
+    if (pagePublishedAt) input.fields.pagePublishedAt = pagePublishedAt;
     if (fullText && archiveSnapshot) input.fields.archiveSnapshot = archiveSnapshot;
     // BRO-7131: a rescue retry exists to replace a bad stored body (a teaser or block page left by the fetch that
     // was abandoned). Without this the merge only fills blank fields and the retry ends in "Stale merge".

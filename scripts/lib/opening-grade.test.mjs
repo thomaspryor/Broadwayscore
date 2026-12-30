@@ -494,3 +494,28 @@ test('BRO-8618 review: rejected files, renamed-in folders and text fixes never m
   assert.ok(g.showArrivedLateAt);
   for (const s of [...(g.sweepFinds || []), ...g.signals]) if (s.cause === 'text-gap') assert.notEqual(s.showLate, true, JSON.stringify(s));
 });
+
+// BRO-8035: londontheatre1's four "first-pass misses", with the site's own post times and the real sweep times.
+test('BRO-8035: a sweep find within one full-read slot of posting is not a first-pass miss; a 20h one is', () => {
+  const cases = [
+    ['the-lives-of-others-west-end-2026', 'west-end', '2026-10-29', '2026-11-02T00:07:49.000Z', '2026-11-02T20:36:11Z', '2026-11-02T20:39:54Z', 1],
+    ['the-moth-off-west-end-2026', 'off-west-end', '2026-10-30', '2026-11-02T00:12:06.000Z', '2026-11-02T02:51:22Z', '2026-11-02T03:05:21Z', 0],
+    ['the-bridge-off-west-end-2026', 'off-west-end', '2026-11-03', '2026-11-04T14:14:45.000Z', '2026-11-04T17:02:29Z', '2026-11-04T17:07:27Z', 0],
+    ['dickens-christmas-off-west-end-2026', 'off-west-end', '2026-12-18', '2026-12-19T13:29:39.000Z', '2026-12-19T15:06:57Z', '2026-12-19T15:28:55Z', 0],
+  ];
+  const reads = og.firstPassOutletsOf([{ _file: 'other-show/londontheatre1--x.json', source: 'outlet-listing-poller' }]);
+  const misses = ([id, category, openingDate, posted, seen, at], { outlets = reads, patch = {} } = {}) => {
+    const path = `${id}/londontheatre1--x.json`;
+    const file = { _file: path, outletId: 'londontheatre1', publishDate: posted.slice(0, 10), pagePublishedAt: posted, firstSeenAt: seen, contentTier: 'complete', fullText: 'A thoughtful and well acted evening at the theatre. '.repeat(30), ...patch };
+    const c = { sha: 'da835254aa', at, author: 'github-actions[bot]', email: 'github-actions[bot]@users.noreply.github.com', subject: 'ingest: audit-aggregator-gap auto-ingested review-texts', files: [path], added: [path], deleted: [] };
+    const g = og.gradeOpening({ show: { id, title: id, category, openingDate }, files: [file], commits: [c], firstPassOutlets: outlets, nowMs: Date.parse(at) + 14 * 86400000 });
+    assert.equal((g.sweepFinds || []).length, 1, 'the find stays visible on the grade');
+    return og.firstPassMisses([g]).length;
+  };
+  for (const c of cases) assert.equal(misses(c), c[6], c[0]);
+  const dickens = cases[3];
+  assert.equal(misses(dickens, { patch: { pagePublishedAt: undefined } }), 1, 'unknown post time still counts');
+  assert.equal(misses(dickens, { patch: { pagePublishedAt: '2026-12-19T16:00:00Z' } }), 1, 'a post time after the find proves nothing');
+  assert.equal(misses(dickens, { outlets: new Set(['timeout']) }), 1, 'an outlet the first pass never files from still counts');
+  assert.equal(misses(dickens, { outlets: null }), 1);
+});

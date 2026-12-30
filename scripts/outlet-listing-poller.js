@@ -838,11 +838,18 @@ async function paidFetchPage(url, o, reserveKey) {
 // aggregator-gap sweep (Rope, Ms. Blakk for President, Inter Alia). Each known-blocked feed now holds one
 // reserved paid slot for its primary feed read, outside the shared cap. Owner chose this (Option A) over
 // raising max_paid for everyone. Pinned outlets first, then any rss feed the last health snapshot saw blocked.
-// Cost: at most min(FEED_RESERVE_MAX, maxPaid) extra paid calls per window run (8 blocked feeds on 2026-12-11,
+// Cost (rss feeds): at most min(FEED_RESERVE_MAX, maxPaid) extra paid calls per window run (8 blocked feeds on 2026-12-11,
 // ~8 window runs/day while a show is in the window: ~1.9k calls/month, ~$3 worst case at $1.50/1k).
 // maxPaid 0 (the hourly tick, or a no-spend dispatch) reserves nothing.
 const RESERVED_FEED_OUTLETS = ['new-york-notebook', 'slantmagazine', 'front-row-center'];
 const FEED_RESERVE_MAX = 8;
+// BRO-8035: the three WordPress outlets on SiteGround share one runner-IP bot check: they all answer HTTP 202 (or time
+// out) together, on 17 of 90 window runs (2026-12-26..30). The WP read never passed its reserve key, so on the 9 blocked
+// full runs openingnight was refused by the spent shared cap 9 times and times-square-chronicles 7; londontheatre1 got
+// through only because it is read earlier. The block follows the runner, not the outlet, so last run's health cannot
+// predict it: these are pinned, on top of FEED_RESERVE_MAX so no blocked rss feed loses its slot. A slot costs nothing
+// unless the direct read fails: about 3 calls on 1 full run in 5 (~180 calls/month, ~$0.27). maxPaid 0 still reserves nothing.
+const RESERVED_WP_OUTLETS = ['londontheatre1', 'openingnight', 'times-square-chronicles'];
 function reservedFeedOutlets(runOutlets, previousHealth, { pinned = RESERVED_FEED_OUTLETS, maxPaid = Infinity } = {}) {
   const max = Math.max(0, Math.min(FEED_RESERVE_MAX, Number.isFinite(maxPaid) ? maxPaid : FEED_RESERVE_MAX));
   const inRun = new Set(runOutlets || []);
@@ -853,6 +860,7 @@ function reservedFeedOutlets(runOutlets, previousHealth, { pinned = RESERVED_FEE
     if (out.length >= max) break;
     if (inRun.has(id) && !out.includes(id)) out.push(id);
   }
+  if (max > 0) out.push(...RESERVED_WP_OUTLETS.filter(id => inRun.has(id) && !out.includes(id)));
   return out;
 }
 /** One reserved paid attempt per outlet id; anything else (and a second attempt) goes to the budget's own cap. */
@@ -1243,7 +1251,7 @@ async function fetchViaWpApi(outletId, config, cutoff) {
   // A bot challenge in place of the JSON (t2conline.com's SiteGround "sg-captcha"
   // answers Node's TLS client with HTTP 202 while curl gets 200) retries through
   // fetchPage, like the RSS and sitemap strategies.
-  const json = await fetchXmlWithProxyRetry(url, 'wp-api', looksLikeWpPostList);
+  const json = await fetchXmlWithProxyRetry(url, 'wp-api', looksLikeWpPostList, { reserveKey: outletId });
   const posts = JSON.parse(json);
   if (!Array.isArray(posts)) return [];
   let items = parseWpApiPosts(posts, cutoff);
@@ -2103,7 +2111,7 @@ module.exports = {
   LBB_NOT_REVIEW_HEADLINE, // BRO-9215
   freePreview, runPaidBudget, fetchViaSerp, fetchArticleHtml, censusPageFetcher,
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
-  configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
+  configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS, RESERVED_WP_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
   SKIP_OUTLETS, WINDOW_SKIP_OUTLETS, BWW_WESTEND_REVIEW_URL_FILTER, resolveGoogleNewsArticles, hasFiledArticle, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)

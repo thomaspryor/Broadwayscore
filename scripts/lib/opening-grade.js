@@ -229,6 +229,32 @@ function sweepReAddedRenamedPath(p, atMs, commits, showId, outletId) {
 // caught its miss (2026-11-11 data: 68 of 194 finds were pre-embargo).
 const SWEEP_GRACE_H = 6;
 
+// BRO-8035: the window poller does one full (paid) read of every outlet per FULL_RUN_SLOT_HOURS slot; the free reads in
+// between fail whenever the runner's IP is blocked. A sweep find made sooner than that after the review was posted beat
+// the first pass by minutes, it did not catch a miss: 3 of londontheatre1's 4 "misses" were found 1.6 to 2.8 h after
+// posting (The Moth, The Bridge, A Dickens of a Christmas); The Lives of Others, found after 20.5 h, was a real one.
+// Needs the page's own post time (pagePublishedAt) and proof the first pass reads this outlet at all
+// (firstPassOutlets), so an hourly sweep can never hide an outlet the poller is blind to. Either unknown: counted.
+const POSTED_GRACE_H = require('./outlet-opening-window').FULL_RUN_SLOT_HOURS;
+function foundSoonAfterPosting(addedPaths, files, atMs) {
+  if (atMs == null || !addedPaths.length) return false;
+  return addedPaths.every((p) => {
+    const f = (files || []).find((x) => x && x._file === p) || (files || []).find((x) => x && x._renamedFrom && x._renamedFrom.file === p);
+    const posted = f ? toMs(f.pagePublishedAt) : null;
+    if (posted == null) return false;
+    // The commit lands up to 25 min after the sweep wrote the file; firstSeenAt is when it was found.
+    const seen = toMs(f.firstSeenAt);
+    const found = seen != null && seen < atMs && atMs - seen < HOUR ? seen : atMs;
+    return found >= posted && found - posted < POSTED_GRACE_H * HOUR;
+  });
+}
+
+/** Outlets the listing poller itself filed a review for among these files: proof the first pass can read them. */
+function firstPassOutletsOf(files) {
+  return new Set((files || []).filter((f) => f && f._file && (f.source === 'outlet-listing-poller' || f.ingestOriginBy === 'source:outlet-listing-poller'))
+    .map((f) => outletIdFromFile(f._file, String(f._file).split('/')[0])).filter(Boolean));
+}
+
 // BRO-8618: a show added to shows.json days after it opened cannot be found by any first-pass outlet path
 // (the poller only reads for shows in its pool). Cirque Alice (Off-West End, opened 2026-12-15) was added
 // on 2026-12-20 at 15:53 UTC; the aggregator-gap sweep filed its theatre-weekly review 38 min later, and
@@ -379,7 +405,7 @@ const median = (a) => {
  *   when there is no audit row
  * @param {number} p.nowMs
  */
-function gradeOpening({ show, files = [], publishedReviews = null, commits = [], pathHistory = null, historyFromMs = null, showFirstFileMs = null, pressNight = null, gapResult = null, missingCited = null, rtDir = null, expectedMissing = null, nowMs = Date.now() }) {
+function gradeOpening({ show, files = [], publishedReviews = null, commits = [], pathHistory = null, historyFromMs = null, showFirstFileMs = null, pressNight = null, gapResult = null, missingCited = null, rtDir = null, expectedMissing = null, firstPassOutlets = null, nowMs = Date.now() }) {
   const { embargoMs, lo, hi } = openingWindow(show, pressNight);
   const inWin = (t) => t != null && t >= lo && t <= hi;
 
@@ -535,7 +561,8 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
         const pool = present.length ? present : files.filter((f) => outletIdFromFile(f._file, show.id) === o);
         if (!pool.some((f) => isLiveFile(f, show, rtDir))) continue;
       }
-      sweepFinds.push({ kind: 'sweep-find', at: new Date(at).toISOString(), outletId: o, cause: 'discovery-gap', fileChange: 'added', source: `${String(c.sha).slice(0, 8)} ${String(c.subject).slice(0, 120)}` });
+      const soon = firstPassOutlets && firstPassOutlets.has(o) && foundSoonAfterPosting(mine.filter((p) => outletIdFromFile(p, show.id) === o && c.added.includes(p)), files, at);
+      sweepFinds.push({ kind: 'sweep-find', at: new Date(at).toISOString(), outletId: o, cause: 'discovery-gap', fileChange: 'added', source: `${String(c.sha).slice(0, 8)} ${String(c.subject).slice(0, 120)}`, ...(soon ? { soonAfterPosting: true } : {}) });
     }
   }
   // BRO-8618: finds that came with a show added late are the show's miss, not the outlet's.
@@ -699,6 +726,7 @@ function firstPassMisses(grades) {
       if (s.kind === 'hand-step') continue;
       // BRO-8618: the show was not in shows.json when this outlet published; no outlet path could find it.
       if (s.showLate) continue;
+      if (s.soonAfterPosting) continue; // BRO-8035: found before the first pass's next full read was due
       let cause = s.cause || null;
       if (COMMIT_SIGNAL_KINDS.has(s.kind) && s.source) cause = causeOfSignal(s);
       else if (s.kind === 'hand-created-file') cause = 'discovery-gap';
@@ -853,5 +881,5 @@ function renderOpeningGradesBlock(snapshot, { esc = defaultEsc, nowMs = Date.now
 
 module.exports = {
   MARKETS, MARKET_LABEL, BEFORE_H, AFTER_H, SWEEP_SHOWS, SWEEP_CEILING, STALE_AUDIT_H, isLiveFile, isSweepCommit, isAutomatedRecoveryCommit, AUTOMATED_RECOVERY_SUBJECT, isAutomatedMaintenanceCommit, MODEL_VOTE_SETTLERS, openingWindow, showArrivedLateAt, SHOW_LATE_H,
-  estimateEmbargoMs, selectOpenings, CAUSE_LABEL, causeOfFields, causeOfSubject, causeOfSignal, firstPassMisses, mergeMissHistory, MISS_HISTORY_DAYS, outletOfFile, causeSummary, pickPressNight, showsTouched, isExcludedFile, gradeOpening, gradeLine, summarize, tallyLine, renderOpeningGradesBlock, ATTACHED_REPORT_POINTER,
+  estimateEmbargoMs, selectOpenings, CAUSE_LABEL, causeOfFields, causeOfSubject, causeOfSignal, firstPassMisses, firstPassOutletsOf, mergeMissHistory, MISS_HISTORY_DAYS, outletOfFile, causeSummary, pickPressNight, showsTouched, isExcludedFile, gradeOpening, gradeLine, summarize, tallyLine, renderOpeningGradesBlock, ATTACHED_REPORT_POINTER,
 };

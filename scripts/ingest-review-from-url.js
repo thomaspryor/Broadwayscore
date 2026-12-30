@@ -786,6 +786,9 @@ if (!show) {
     operatorTrust: false,
   });
   if (viaArchiveSnapshot) fields.archiveSnapshot = viaArchiveSnapshot;
+  // BRO-8035: when the page went up, to the minute, so opening-grade.js can tell a find made right after posting from a miss.
+  const pagePublishedAt = viaArchiveSnapshot || archiveSnapshotArg ? null : require('./lib/article-extractor').extractPublishedAt(html, url);
+  if (pagePublishedAt) fields.pagePublishedAt = pagePublishedAt;
   if (fallbackDateSource) fields.dateSource = fallbackDateSource;
   else if (lsaListingDate) fields.dateSource = 'lsa-listing'; // trusted: the site's own listing date, not the venue guess
   else if (resolvedDate.dateSource) fields.dateSource = resolvedDate.dateSource;

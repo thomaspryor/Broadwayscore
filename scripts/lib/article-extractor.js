@@ -1789,6 +1789,30 @@ function entitySelfUrls(entity) {
 }
 
 /**
+ * BRO-8035: the exact instant a page says it was posted (ISO UTC), or null. Only the page's own metadata counts
+ * (article:published_time, or the JSON-LD article that names this page), and only a stamp with a clock time and an
+ * explicit offset: "2026-12-19", a midnight filler or an offset-less time cannot say how long ago it went up.
+ * When the stamps disagree the EARLIEST wins, so a republished page never looks newer than it is.
+ */
+function extractPublishedAt(html, url, { nowMs = Date.now() } = {}) {
+  if (!html || typeof html !== 'string') return null;
+  const raws = [(html.match(/<meta[^>]+property=["']article:published_time["'][^>]+content=["']([^"']+)["']/i)
+    || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']article:published_time["']/i) || [])[1]];
+  const canonical = pageCanonicalUrl(html, url);
+  for (const m of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    const entities = [];
+    try { collectArticleEntities(JSON.parse(m[1].trim()), entities); } catch { continue; }
+    for (const e of entities) if (canonical && entitySelfUrls(e).includes(canonical)) raws.push(e.datePublished);
+  }
+  const instants = raws.filter((r) => typeof r === 'string')
+    .map((r) => r.trim().match(/^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2}(?::\d{2})?)(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/))
+    .filter((m) => m && !/^00:00(:00)?$/.test(m[1]))
+    .map((m) => Date.parse(m[0].replace(/([+-]\d{2})(\d{2})$/, '$1:$2')))
+    .filter((t) => Number.isFinite(t) && t <= nowMs);
+  return instants.length ? new Date(Math.min(...instants)).toISOString() : null;
+}
+
+/**
  * Extract a review's publish date from page metadata, normalized to YYYY-MM-DD.
  * Priority (deliberately scoped to the MAIN article — see 2026-07-11 fix below):
  *   1. <meta property="article:published_time">  (OpenGraph — always page-level,
@@ -1977,4 +2001,4 @@ function isExclusiveExtractorHost(urlOrHost) {
   return /(?:^|\.)(?:theartsdesk\.com|weekendnotes\.com|weekendnotes\.co\.uk|frontmezzjunkies\.com)$/i.test(h);
 }
 
-module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, stripHtml, stripHtmlKeepParagraphs, stripTags, stripImgTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };
+module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, extractPublishedAt, stripHtml, stripHtmlKeepParagraphs, stripTags, stripImgTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };

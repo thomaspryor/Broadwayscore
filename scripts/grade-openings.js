@@ -161,13 +161,18 @@ function main() {
   // BRO-7166: usual critics still missing per opening (search-free, from reviews.json + the registry's standing sets).
   const expectedGaps = expectedCriticGaps(openings, nowMs);
 
-  const grades = openings.map((show) => { const files = loadFiles(rtDir, show.id); const pn = og.pickPressNight(records, show); const hi = og.openingWindow(show, pn).hi; return og.gradeOpening({
+  // BRO-8035: outlets the first pass demonstrably reads, over every opening graded here.
+  const filesByShow = new Map(openings.map((s) => [s.id, loadFiles(rtDir, s.id)]));
+  const firstPassOutlets = og.firstPassOutletsOf([...filesByShow.values()].flat());
+
+  const grades = openings.map((show) => { const files = filesByShow.get(show.id); const pn = og.pickPressNight(records, show); const hi = og.openingWindow(show, pn).hi; return og.gradeOpening({
     show,
     files,
     publishedReviews,
     rtDir,
     commits,
     pathHistory,
+    firstPassOutlets,
     historyFromMs: hist,
     showFirstFileMs: firstFiles.get(show.id) ?? null,
     pressNight: pn,

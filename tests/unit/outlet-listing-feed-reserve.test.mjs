@@ -17,7 +17,8 @@ const FEED = `<?xml version="1.0"?><rss version="2.0"><channel><title>New York N
 </channel></rss>`;
 const realFetchPage = scraper.fetchPage;
 after(() => { scraper.fetchPage = realFetchPage; });
-scraper.fetchPage = async (url) => { paidCalls.push(url); return { content: FEED, source: 'stub' }; };
+const FEED_OVERRIDE = { body: null };
+scraper.fetchPage = async (url) => { paidCalls.push(url); return { content: FEED_OVERRIDE.body || FEED, source: 'stub' }; };
 const poller = require('../../scripts/outlet-listing-poller.js');
 const { createPaidBudget } = require('../../scripts/lib/outlet-opening-window.js');
 
@@ -63,4 +64,25 @@ test('an outlet without a reserved slot still stops at the shared cap', async ()
   paidCalls.length = 0;
   await assert.rejects(poller.fetchViaRss('new-york-notebook', CFG, CUTOFF, {}), /paid fetch budget exhausted/);
   assert.equal(paidCalls.length, 0);
+});
+
+// BRO-8035: a blocked runner IP makes all three SiteGround WordPress sites answer HTTP 202 at once. On 2026-12-26..30
+// the 9 blocked full runs read openingnight 0 times and times-square-chronicles 2 times: the shared cap was spent.
+test('a bot-checked WordPress outlet is read through its own slot after the shared cap is spent', async () => {
+  const wp = ['londontheatre1', 'openingnight', 'times-square-chronicles'];
+  const blockedRss = Object.fromEntries('abcdefgh'.split('').map((id) => [id, { strategy: 'rss', directBlocked: true }]));
+  const run = [...Object.keys(blockedRss), ...wp];
+  const ids = poller.reservedFeedOutlets(run, { outlets: blockedRss }, { maxPaid: 8 });
+  assert.deepEqual(ids, run, 'the WordPress slots never push a blocked rss feed out');
+  assert.deepEqual(poller.reservedFeedOutlets(run, { outlets: blockedRss }, { maxPaid: 0 }), [], 'free tick spends nothing');
+  poller._setPaidBudgetForTest(poller.withFeedReserve(spentBudget(), ids));
+  const POSTS = JSON.stringify([{ link: 'https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre/', date: '2026-12-19T13:29:39', date_gmt: '2026-12-19T13:29:39', title: { rendered: 'A Dickens of a Christmas | Park Theatre' } }]);
+  FEED_OVERRIDE.body = POSTS;
+  try {
+    for (const id of wp) {
+      const items = await poller.fetchViaWpApi(id, { apiBase: 'http://127.0.0.1:1/posts', params: 'per_page=50' }, CUTOFF);
+      assert.equal(items.length, 1, `${id} is read`);
+    }
+    await assert.rejects(poller.fetchViaWpApi('nysr', { apiBase: 'http://127.0.0.1:1/posts', params: 'per_page=50' }, CUTOFF), /paid fetch budget exhausted/);
+  } finally { FEED_OVERRIDE.body = null; }
 });

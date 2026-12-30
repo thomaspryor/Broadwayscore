@@ -99,6 +99,8 @@ const URL_DERIVED_FIELDS = Array.from(new Set([
   // any later correction. Cleared here (when carried over), re-derived by
   // collect-review-texts from the new URL's page.
   'publishDate', 'publishDateVerified', 'publishDateSource',
+  // Exact post time read off the OLD url's page (BRO-8035).
+  'pagePublishedAt',
   // Dedup pointers key on URL (duplicateOf) or on fullText fingerprint
   // (duplicateTextOf) — both are old-URL-derived. duplicateClearReason is set
   // alongside so the push-restore exception breadcrumb machinery honors it.
