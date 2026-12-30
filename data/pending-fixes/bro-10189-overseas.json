@@ -1,0 +1,54 @@
+{
+  "issueNumber": "bro-10189-overseas",
+  "planId": "8ae237d7-ffa2-404c-9f39-21c323ddc1eb",
+  "status": "pending",
+  "createdAt": "2026-12-30T08:12:29.716Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Set aside a Glasgow Waitress review and a Sydney Back to the Future review filed on US tour pages",
+    "steps": [
+      "waitress-tour-2026/broadwayworld--natalie-odonoghue.json: wrongProduction",
+      "waitress-tour-2026/broadwayworld--natalie-odonoghue.json: wrongProductionReason",
+      "back-to-the-future-tour-2024/broadwayworld--jade-kops.json: wrongProduction",
+      "back-to-the-future-tour-2024/broadwayworld--jade-kops.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2026/broadwayworld--natalie-odonoghue.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2026/broadwayworld--natalie-odonoghue.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2026/broadwayworld--natalie-odonoghue.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews an overseas production, not the North American tour",
+        "description": "waitress-tour-2026/broadwayworld--natalie-odonoghue.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "back-to-the-future-tour-2024/broadwayworld--jade-kops.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "back-to-the-future-tour-2024/broadwayworld--jade-kops.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "back-to-the-future-tour-2024/broadwayworld--jade-kops.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews an overseas production, not the North American tour",
+        "description": "back-to-the-future-tour-2024/broadwayworld--jade-kops.json: wrongProductionReason"
+      }
+    ]
+  }
+}

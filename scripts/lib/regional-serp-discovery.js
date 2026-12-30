@@ -103,7 +103,7 @@ const NYC_MARKET_HOSTS = new Set([
 const BWW_NYC_SECTIONS = new Set(['article', 'off-broadway', 'off-off-broadway', 'broadway', 'nyc', 'new-york-city', 'cabaret']);
 // BroadwayWorld editions outside the US, Canada and Mexico (tours play those only).
 const BWW_OVERSEAS_SECTIONS = new Set([
-  'uk', 'uk-regional', 'london', 'west-end', 'westend', 'belgium', 'new-zealand',
+  'uk', 'uk-regional', 'scotland', 'london', 'west-end', 'westend', 'belgium', 'new-zealand',
   'australia', 'sydney', 'melbourne', 'brisbane', 'perth', 'adelaide', 'germany', 'france', 'netherlands',
   'spain', 'italy', 'portugal', 'sweden', 'norway', 'denmark', 'finland', 'poland', 'czech', 'hungary', 'greece',
   'ireland', 'austria', 'switzerland', 'russia', 'turkey', 'israel', 'india', 'japan', 'korea', 'china', 'hong-kong',
