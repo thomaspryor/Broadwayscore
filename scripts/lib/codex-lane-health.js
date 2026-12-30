@@ -58,6 +58,10 @@ const FLOORS = Object.freeze({
   // to 2.3 cards a day, so 48 clean hours of normal running happen by chance about 1 time in 30.
   repeatCleanWindowH: 48,
   repeatCleanMinLanded: 10,
+  // BRO-10361: a card that stays open after its condition cleared keeps one of the three slots for
+  // this long, then stops blocking new checks: three forgotten cards must not silence the alarm
+  // for good. A worker is started at filing, so three days is ample for a fix to land.
+  repeatRetainedSlotH: 72,
   // Before this time it is reported as a fact only: the two checks behind BRO-10027 were fixed in
   // the same change, and their last pre-fix notes must age out before the alarm may file a card.
   repeatRejectLiveFromMs: Date.parse('2026-12-28T00:00:00Z'),
@@ -194,7 +198,9 @@ function alarmMode({ armed = false, alert = false, env = {} } = {}) {
  *  retainedOpenKeys (BRO-10361): repeat-rejection keys whose condition has cleared but whose card
  *    is still open (the card is not cancelled when the count ages out). Such a check already has
  *    its card, and the card still holds one of the three slots; without this the limit counted
- *    ledger conditions, which clear by themselves, and six cards could sit open.
+ *    ledger conditions, which clear by themselves, and six cards could sit open. The caller
+ *    passes the cards cleared inside repeatRetainedSlotH and those of checks breaching now
+ *    (clearedRepeatCards), so a forgotten card stops blocking new checks after that time.
  */
 function alertPlan({ mode, confirmed = [], liveKeys = new Set(), conditions = {}, keyPrefix, sourceReadable = () => false, retainedOpenKeys = new Set() }) {
   if (mode === 'shadow') return { toResolve: [], toFile: [], watchOnly: [...confirmed], deferred: 0 };
@@ -222,15 +228,18 @@ function liveConditionKeys({ now, prev = [], keyPrefix }) {
 }
 
 /**
- * BRO-10361. PURE. Repeat-rejection conditions that have cleared and name a card: the alarm reads
- * each card's state to learn which are still open (alertPlan retainedOpenKeys). Newest cleared
- * first, at most `max`. -> [{ key, identifier }]
+ * BRO-10361. PURE. Repeat-rejection conditions that have cleared and name a card, whose card
+ * state the alarm must read (alertPlan retainedOpenKeys): those cleared inside holdH (an open
+ * card holds a slot that long), and any in alsoKeys (a check breaching again must find its own
+ * open card however old). Newest cleared first, at most `max`. -> [{ key, identifier }]
  */
-function clearedRepeatCards(conditions = {}, keyPrefix, max = 20) {
+function clearedRepeatCards(conditions = {}, keyPrefix, { nowMs = Date.now(), holdH = FLOORS.repeatRetainedSlotH, alsoKeys = new Set(), max = 20 } = {}) {
   return Object.keys(conditions || {})
     .filter((k) => k.startsWith(keyPrefix) && isRepeatRejectionKey(k) && conditions[k] && conditions[k].status !== 'open' && conditions[k].linearIdentifier)
-    .map((k) => ({ key: k, identifier: String(conditions[k].linearIdentifier), at: Date.parse(conditions[k].resolvedAt) || 0 }))
-    .sort((a, b) => b.at - a.at || (a.key < b.key ? -1 : 1))
+    .map((k) => ({ key: k, identifier: String(conditions[k].linearIdentifier), at: Date.parse(conditions[k].resolvedAt) }))
+    .filter((c) => alsoKeys.has(c.key) || (Number.isFinite(c.at) && nowMs - c.at <= holdH * HOUR))
+    // A check breaching now is never cut by `max`.
+    .sort((a, b) => (alsoKeys.has(b.key) - alsoKeys.has(a.key)) || (b.at || 0) - (a.at || 0) || (a.key < b.key ? -1 : 1))
     .slice(0, max)
     .map(({ key, identifier }) => ({ key, identifier }));
 }
@@ -238,11 +247,10 @@ function clearedRepeatCards(conditions = {}, keyPrefix, max = 20) {
 /**
  * BRO-10361. PURE. The comment for a card that stayed open after its condition cleared, when its
  * check turns cards back again. The router finds the open card and files nothing, so without this
- * the card would still describe the earlier burst only. Once per re-opening: wasOpen is the ledger
- * condition's state before this run. -> string | null
+ * the card would still describe the earlier burst only. -> string | null (not a repeat rejection)
  */
-function recurrenceNote({ breach, wasOpen, routed } = {}) {
-  if (!breach || !isRepeatRejection(breach) || wasOpen || !routed || routed.action !== 'silent' || !routed.linearIdentifier) return null;
+function recurrenceNote(breach) {
+  if (!breach || !isRepeatRejection(breach)) return null;
   return `The alarm had cleared for this check (fewer than three cards inside 24 hours) and this card stayed open. The check is turning Codex cards back again. Now: ${breach.why}.`;
 }
 
@@ -267,6 +275,10 @@ function runnerLandedCards({ nowMs, windowH, summaries = null }) {
  * being at three cards inside 24 hours is not that: the count drops by itself as notes age. Clean
  * means no card turned back by any test of the check across repeatCleanWindowH, while at least
  * repeatCleanMinLanded Codex cards landed in that time (a stopped runner turns nothing back).
+ * This is evidence, not proof: the landings are not known to have run this check (a check that
+ * only runs for some paths can stay broken while other work lands). It is as strong as the alarm
+ * itself, which fires on a check that refused three unrelated cards in a day. The card says so,
+ * and a landed fix with its own test is the better way to close.
  * handBacks: the notes of at least that window. landedCount: runnerLandedCards. -> { clean, why }
  */
 function repeatShownClean({ nowMs, handBacks, landedCount = null, slug, floors = FLOORS }) {

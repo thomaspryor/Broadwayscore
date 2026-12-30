@@ -14,7 +14,7 @@ import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const H = require('../../scripts/lib/codex-lane-health.js');
 const S = require('../../scripts/lib/resolved-alert-card-sweep.js');
-const { alertCard, readRetainedRepeatKeys } = require('../../scripts/codex-lane-alarm.js');
+const { alertCard, readRetainedRepeatCards, runAlerts } = require('../../scripts/codex-lane-alarm.js');
 const { buildCardNotes } = require('../../scripts/lib/owner-alert-router.js');
 const { DISPATCH_AT_FILING_MARKER } = require('../../scripts/lib/linear-drain-parked.js');
 
@@ -183,48 +183,150 @@ test('the three-card limit counts cards that are still open, not only ledger con
   assert.deepEqual(both.toFile, []);
 });
 
-test('which cards are still open is read from the cards, and an unreadable card counts as open', async () => {
+test('which cards are still open is read from the cards: unreadable counts as open, deleted as gone', async () => {
   const key = (n) => `${KEY_PREFIX}codex:${H.REPEAT_REJECTION}check-${n}`;
+  const nowMs = at('2026-12-29T12:00:00Z');
   const conditions = {
     [key('open')]: { status: 'resolved', linearIdentifier: 'BRO-1', resolvedAt: '2026-12-28T08:37:00.000Z' },
     [key('done')]: { status: 'resolved', linearIdentifier: 'BRO-2', resolvedAt: '2026-12-28T09:37:00.000Z' },
     [key('gone')]: { status: 'resolved', linearIdentifier: 'BRO-3', resolvedAt: '2026-12-28T10:37:00.000Z' },
     [key('down')]: { status: 'resolved', linearIdentifier: 'BRO-4', resolvedAt: '2026-12-28T11:37:00.000Z' },
+    [key('old')]: { status: 'resolved', linearIdentifier: 'BRO-7', resolvedAt: '2026-12-20T11:37:00.000Z' },
     [key('live')]: { status: 'open', linearIdentifier: 'BRO-5' },
-    [key('nocard')]: { status: 'resolved' },
-    [`${KEY_PREFIX}cloud:no-run`]: { status: 'resolved', linearIdentifier: 'BRO-6' },
+    [key('nocard')]: { status: 'resolved', resolvedAt: '2026-12-28T11:37:00.000Z' },
+    [`${KEY_PREFIX}cloud:no-run`]: { status: 'resolved', linearIdentifier: 'BRO-6', resolvedAt: '2026-12-28T11:37:00.000Z' },
   };
-  assert.deepEqual(H.clearedRepeatCards(conditions, KEY_PREFIX).map((c) => c.identifier), ['BRO-4', 'BRO-3', 'BRO-2', 'BRO-1'], 'cleared repeat conditions with a card, newest first');
-  assert.deepEqual(H.clearedRepeatCards(conditions, KEY_PREFIX, 2).map((c) => c.identifier), ['BRO-4', 'BRO-3']);
+  const ids = (opts) => H.clearedRepeatCards(conditions, KEY_PREFIX, { nowMs, ...opts }).map((c) => c.identifier);
+  assert.deepEqual(ids(), ['BRO-4', 'BRO-3', 'BRO-2', 'BRO-1'], 'cleared repeat conditions with a card, inside the three days a card holds its place, newest first');
+  // A card whose alarm cleared nine days ago no longer holds a place, unless its own check is breaching now.
+  assert.deepEqual(ids({ alsoKeys: new Set([key('old')]) }), ['BRO-7', 'BRO-4', 'BRO-3', 'BRO-2', 'BRO-1']);
+  assert.deepEqual(ids({ alsoKeys: new Set([key('old')]), max: 2 }), ['BRO-7', 'BRO-4'], 'the breaching check is never the one cut');
+  assert.deepEqual(ids({ holdH: 26 }), ['BRO-4', 'BRO-3']);
   const asked = [];
   const origError = console.error; console.error = () => {};
-  let keys;
+  let cards;
   try {
-    keys = await readRetainedRepeatKeys(conditions, { query: async (_q, { id }) => {
+    cards = await readRetainedRepeatCards(conditions, { nowMs, query: async (_q, { id }) => {
       asked.push(id);
       if (id === 'BRO-1') return { issue: { archivedAt: null, trashed: false, state: { type: 'unstarted' } } };
       if (id === 'BRO-2') return { issue: { archivedAt: null, trashed: false, state: { type: 'completed' } } };
-      if (id === 'BRO-3') return { issue: null };
+      // What Linear really answers for a deleted id (linear-client.js isIssueMissingOnRead).
+      if (id === 'BRO-3') throw Object.assign(new Error('Linear GraphQL error'), { linearErrors: [{ message: 'Entity not found: Issue - Could not find referenced Issue.' }] });
       throw new Error('Linear is down');
     } });
   } finally { console.error = origError; }
   assert.deepEqual(asked.sort(), ['BRO-1', 'BRO-2', 'BRO-3', 'BRO-4']);
-  assert.deepEqual([...keys].sort(), [key('down'), key('open')].sort());
+  assert.deepEqual([...cards].sort(), [[key('down'), 'BRO-4'], [key('open'), 'BRO-1']].sort());
 });
 
-test('a card that stayed open is told when its check turns cards back again, once', () => {
+test('recurrenceNote is the current failure text, for a repeat rejection only', () => {
   const b = { lane: 'codex', cls: `${H.REPEAT_REJECTION}x-12345678`, why: '3 different cards in the last 24h were turned back by the same check, tests/unit/x.test.mjs (cards D, E, F; newest 0.5h ago)' };
-  const routed = { action: 'silent', linearIdentifier: 'BRO-9' };
-  assert.match(H.recurrenceNote({ breach: b, wasOpen: false, routed }), /turning Codex cards back again\. Now: 3 different cards .*cards D, E, F/);
-  assert.equal(H.recurrenceNote({ breach: b, wasOpen: true, routed }), null, 'already open: the cooldown path, said once already');
-  assert.equal(H.recurrenceNote({ breach: b, wasOpen: false, routed: { action: 'auto', linearIdentifier: 'BRO-10' } }), null, 'a newly filed card carries the text itself');
-  assert.equal(H.recurrenceNote({ breach: b, wasOpen: false, routed: { action: 'silent' } }), null);
-  assert.equal(H.recurrenceNote({ breach: { lane: 'cloud', cls: 'no-run', why: 'x' }, wasOpen: false, routed }), null);
+  assert.match(H.recurrenceNote(b), /turning Codex cards back again\. Now: 3 different cards .*cards D, E, F/);
+  assert.equal(H.recurrenceNote({ lane: 'cloud', cls: 'no-run', why: 'x' }), null);
+  assert.equal(H.recurrenceNote(null), null);
 });
 
-test('isRepeatRejectionKey reads the class out of a ledger key', () => {
-  assert.equal(H.isRepeatRejectionKey('codex-lane:codex:repeat-rejection:tests-unit-x-12345678'), true);
-  assert.equal(H.isRepeatRejectionKey('codex-lane:cloud:landed-none'), false);
-  assert.equal(H.isRepeatRejectionKey('repeat-rejection'), false);
-  assert.equal(H.isRepeatRejectionKey(null), false);
+// The alarm's real card sequence (runAlerts) with the router and Linear stubbed.
+function harness({ conditions = {}, cardStates = {}, commentFails = false } = {}) {
+  const calls = { routed: [], resolved: [], comments: [], log: [] };
+  const deps = {
+    log: (line) => calls.log.push(line),
+    router: {
+      loadLedger: () => ({ conditions }),
+      resolveCondition: (key) => { calls.resolved.push(key); conditions[key].status = 'resolved'; },
+      // The router's dedupe: an open card that carries the key is reused (silent), else one is filed.
+      routeAlert: async (a) => {
+        calls.routed.push(a);
+        const existing = conditions[a.conditionKey];
+        const reuse = existing && existing.linearIdentifier && cardStates[existing.linearIdentifier] === 'unstarted';
+        conditions[a.conditionKey] = { status: 'open', linearIdentifier: reuse ? existing.linearIdentifier : `BRO-new-${calls.routed.length}` };
+        return { action: reuse ? 'silent' : 'auto', linearIdentifier: conditions[a.conditionKey].linearIdentifier };
+      },
+    },
+    query: async (_q, { id }) => ({ issue: { archivedAt: null, trashed: false, state: { type: cardStates[id] || 'completed' } } }),
+    createComment: async (id, body) => { if (commentFails) throw new Error('Linear is down'); calls.comments.push({ id, body }); },
+  };
+  return { calls, deps, conditions };
+}
+const repeatKey = (n) => `${KEY_PREFIX}codex:${H.REPEAT_REJECTION}check-${n}`;
+const repeatBreach = (n) => ({ lane: 'codex', cls: `${H.REPEAT_REJECTION}check-${n}`, why: `3 different cards in the last 24h were turned back by the same check, check ${n} (cards A, B, C; newest 0.5h ago)` });
+const healthWith = (breaches) => ({ breaches, unknown: [], repeatOpen: breaches.map((b) => b.cls.slice(H.REPEAT_REJECTION.length)) });
+const NOW = at('2026-12-29T12:00:00Z');
+const clearedCard = (id, when = '2026-12-28T12:00:00.000Z') => ({ status: 'resolved', linearIdentifier: id, resolvedAt: when });
+
+test('runAlerts: three open cards hold the limit, and the check left without a card is said loudly', async () => {
+  const h = harness({
+    conditions: { [repeatKey('a')]: clearedCard('BRO-a'), [repeatKey('b')]: clearedCard('BRO-b'), [repeatKey('c')]: clearedCard('BRO-c') },
+    cardStates: { 'BRO-a': 'unstarted', 'BRO-b': 'started', 'BRO-c': 'unstarted' },
+  });
+  const d = repeatBreach('d');
+  const now = healthWith([d]);
+  const r = await runAlerts({ mode: 'armed', now, prev: [now], confirmed: [d], handBacks: [], nowMs: NOW, env: {}, deps: h.deps });
+  assert.equal(h.calls.routed.length, 0, 'no fourth card');
+  assert.equal(r.dispatchFailed, false);
+  const warning = h.calls.log.find((l) => l.startsWith('::warning::'));
+  assert.match(warning, /1 check\(s\) confirmed turning back Codex cards got no card \(check-d\): 3 such cards are already open \(BRO-a, BRO-b, BRO-c\)/);
+  // One of the three is closed: the place is free and the card is filed.
+  const h2 = harness({
+    conditions: { [repeatKey('a')]: clearedCard('BRO-a'), [repeatKey('b')]: clearedCard('BRO-b'), [repeatKey('c')]: clearedCard('BRO-c') },
+    cardStates: { 'BRO-a': 'unstarted', 'BRO-b': 'completed', 'BRO-c': 'unstarted' },
+  });
+  await runAlerts({ mode: 'armed', now, prev: [now], confirmed: [d], handBacks: [], nowMs: NOW, env: {}, deps: h2.deps });
+  assert.deepEqual(h2.calls.routed.map((a) => a.conditionKey), [repeatKey('d')]);
+  assert.match(h2.calls.routed[0].verify.line, /^VERIFY: node --test --test-name-pattern=check-d tests\/live\/codex-repeat-rejection-clean\.test\.mjs$/);
+  assert.match(h2.calls.routed[0].verify.note, /passes only when this check has turned back no Codex card for 48 hours while at least 10 Codex cards landed/);
+  // Three cards whose alarms cleared more than three days ago no longer hold the limit.
+  const old = '2026-12-25T12:00:00.000Z';
+  const h3 = harness({
+    conditions: { [repeatKey('a')]: clearedCard('BRO-a', old), [repeatKey('b')]: clearedCard('BRO-b', old), [repeatKey('c')]: clearedCard('BRO-c', old) },
+    cardStates: { 'BRO-a': 'unstarted', 'BRO-b': 'unstarted', 'BRO-c': 'unstarted' },
+  });
+  await runAlerts({ mode: 'armed', now, prev: [now], confirmed: [d], handBacks: [], nowMs: NOW, env: {}, deps: h3.deps });
+  assert.deepEqual(h3.calls.routed.map((a) => a.conditionKey), [repeatKey('d')], 'forgotten cards do not silence the alarm for good');
+});
+
+test('runAlerts: a card that stayed open is told once when its check turns cards back again', async () => {
+  const h = harness({ conditions: { [repeatKey('a')]: clearedCard('BRO-a', '2026-12-20T12:00:00.000Z') }, cardStates: { 'BRO-a': 'unstarted' } });
+  const a = repeatBreach('a');
+  const now = healthWith([a]);
+  const run = () => runAlerts({ mode: 'armed', now, prev: [now], confirmed: [a], handBacks: [], nowMs: NOW, env: {}, deps: h.deps });
+  await run();
+  assert.deepEqual(h.calls.comments.map((c) => c.id), ['BRO-a'], 'its own card is found however long ago the alarm cleared');
+  assert.match(h.calls.comments[0].body, /Now: 3 different cards .* check a /);
+  assert.deepEqual(h.calls.routed.map((x) => x.conditionKey), [repeatKey('a')], 'then routed, which re-opens the ledger condition on the same card');
+  assert.equal(h.conditions[repeatKey('a')].linearIdentifier, 'BRO-a');
+  await run();
+  assert.equal(h.calls.comments.length, 1, 'the next run does not say it again');
+  // A new card (nothing open for the check) carries the text itself: no comment.
+  const fresh = harness();
+  await runAlerts({ mode: 'armed', now, prev: [now], confirmed: [a], handBacks: [], nowMs: NOW, env: {}, deps: fresh.deps });
+  assert.equal(fresh.calls.comments.length, 0);
+  assert.equal(fresh.calls.routed.length, 1);
+});
+
+test('runAlerts: a comment that fails is tried again on the next run, and is not reported as a missing card', async () => {
+  const h = harness({ conditions: { [repeatKey('a')]: clearedCard('BRO-a') }, cardStates: { 'BRO-a': 'unstarted' }, commentFails: true });
+  const a = repeatBreach('a');
+  const now = healthWith([a]);
+  const r = await runAlerts({ mode: 'armed', now, prev: [now], confirmed: [a], handBacks: [], nowMs: NOW, env: {}, deps: h.deps });
+  assert.equal(h.calls.routed.length, 0, 'not routed, so the ledger condition stays cleared and the next run tries again');
+  assert.equal(h.conditions[repeatKey('a')].status, 'resolved');
+  assert.equal(r.dispatchFailed, false);
+  assert.ok(h.calls.log.some((l) => /^::warning::.*could not tell BRO-a/.test(l)));
+});
+
+test('runAlerts: a report-only run files nothing and warns; a cleared condition is resolved', async () => {
+  const a = repeatBreach('a');
+  const h = harness();
+  const r = await runAlerts({ mode: 'shadow', now: healthWith([a]), prev: [], confirmed: [a], handBacks: [], nowMs: NOW, env: {}, deps: h.deps });
+  assert.deepEqual([h.calls.routed.length, r.plan], [0, null]);
+  assert.ok(h.calls.log[0].includes('report-only run'));
+  const h2 = harness({ conditions: { [repeatKey('a')]: { status: 'open', linearIdentifier: 'BRO-a' } }, cardStates: { 'BRO-a': 'unstarted' } });
+  const quiet = healthWith([]);
+  await runAlerts({ mode: 'armed', now: quiet, prev: [quiet], confirmed: [], handBacks: [], nowMs: NOW, env: {}, deps: h2.deps });
+  assert.deepEqual(h2.calls.resolved, [repeatKey('a')]);
+  // Notes nobody could read never clear a repeat condition.
+  const h3 = harness({ conditions: { [repeatKey('a')]: { status: 'open', linearIdentifier: 'BRO-a' } }, cardStates: { 'BRO-a': 'unstarted' } });
+  await runAlerts({ mode: 'armed', now: quiet, prev: [quiet], confirmed: [], handBacks: null, nowMs: NOW, env: {}, deps: h3.deps });
+  assert.deepEqual(h3.calls.resolved, []);
 });
