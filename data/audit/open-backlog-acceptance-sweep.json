@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-30T09:39:28.215Z",
+  "generatedAt": "2026-12-30T10:38:42.339Z",
   "shadow": true,
-  "checkoutSha": "3846f827ec60f724359098bd7ea8e58ea148863b",
-  "totalCandidates": 299,
+  "checkoutSha": "36aeaebd43f4bf6741d6703ae045529b96662d01",
+  "totalCandidates": 296,
   "eligibleCandidates": 202,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
     "pass": 1,
-    "fail": 1,
-    "unverifiable": 28,
+    "fail": 2,
+    "unverifiable": 27,
     "generic": 0,
     "prepassed": 0
   },
@@ -26,6 +26,9 @@
   "failing": [
     {
       "id": "BRO-10316"
+    },
+    {
+      "id": "BRO-10315"
     }
   ],
   "unverifiable": [
@@ -109,9 +112,6 @@
     },
     {
       "id": "BRO-10268"
-    },
-    {
-      "id": "BRO-10261"
     }
   ],
   "landedButOpen": [
