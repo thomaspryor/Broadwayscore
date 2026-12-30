@@ -24267,12 +24267,13 @@
       "firstSeen": "2026-10-22T11:49:37.833Z",
       "incidentOpenedAt": "2026-12-30T11:07:02.244Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T11:07:02.244Z",
+      "lastSeen": "2026-12-30T12:06:15.469Z",
       "lastNotifiedAt": "2026-12-30T11:07:02.244Z",
       "lastSurfacedAt": "2026-12-30T11:07:02.244Z",
       "notifyCount": 19,
       "cardId": null,
-      "linearIdentifier": "BRO-10273"
+      "linearIdentifier": "BRO-10273",
+      "silentRefires": 1
     },
     "land:land/bro-5325-wsj-section": {
       "status": "resolved",
@@ -26426,21 +26427,18 @@
       "resolveReason": "job-green"
     },
     "live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs)",
       "firstSeen": "2026-10-24T13:07:31.042Z",
-      "incidentOpenedAt": "2026-12-30T04:32:48.237Z",
+      "incidentOpenedAt": "2026-12-30T12:06:14.939Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T06:37:32.538Z",
-      "lastNotifiedAt": "2026-12-30T04:32:48.237Z",
-      "lastSurfacedAt": "2026-12-30T04:32:48.237Z",
-      "notifyCount": 19,
+      "lastSeen": "2026-12-30T12:06:14.939Z",
+      "lastNotifiedAt": "2026-12-30T12:06:14.939Z",
+      "lastSurfacedAt": "2026-12-30T12:06:14.939Z",
+      "notifyCount": 20,
       "cardId": null,
-      "linearIdentifier": "BRO-9676",
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-30T11:07:06.207Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": "BRO-9676"
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -55527,13 +55525,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-30T02:35:38.730Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T11:07:02.201Z",
+      "lastSeen": "2026-12-30T12:06:14.908Z",
       "lastNotifiedAt": "2026-12-30T02:35:38.730Z",
       "lastSurfacedAt": "2026-12-30T02:35:38.730Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
