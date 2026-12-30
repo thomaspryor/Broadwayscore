@@ -1,0 +1,254 @@
+name: Backup Restore Drill
+# A manual offline:daily/YYYY-MM-DD/run-ID-ATTEMPT:sha256 checks only the
+# archive in memory. No delivery, provider sign-in or native storage tests.
+run-name: Backup Restore Drill${{ inputs.hosted_target && ' (partial drill)' || '' }}
+
+# BRO-5963: monthly proof that the backups can actually be restored. Downloads the
+# newest complete weekly git-bundle set (r2-cold-backup.yml) and the newest complete
+# daily Supabase export (supabase-backup.yml), checks every sha256, decrypts, clones
+# each bundle (bare, one at a time, runner disk is ~14GB) and checks main resolves and
+# the object graph is connected, then recounts the Supabase export against its manifest.
+# Logs print file names, ref names and row counts only, never row contents or secrets.
+# Read-only against R2. The alarm is staleness in check-cron-health.yml (warning
+# severity sends nothing by itself).
+# BRO-9944: dispatching with hosted_target=<ref of a temporary restore-drill-* branch>
+# skips the hour of git bundles and imports the daily export into that branch instead. The
+# script refuses the live project and anything that is not such a branch. Create the branch
+# and its schema first for that rows-only mode, WITHOUT triggers and with
+# money_welcome_kick_config empty, and delete the branch afterwards, all by hand. The run
+# title ends "(partial drill)" so check-cron-health.yml does not count it as a monthly pass.
+
+# For the full snapshot mode use the verified daily run's encrypted digest and prefix
+# in hosted_target: snapshot:daily/YYYY-MM-DD/run-ID-ATTEMPT:sha256
+# Create ONE blank, unseeded restore-drill-snapshot-ID-ATTEMPT preview first.
+# Do not create the schema, turn on providers or reuse the ordinary branch option.
+# Remain present and delete the branch after any outcome, including cancellation.
+# Confirm deletion independently. Never point this job at an existing project.
+on:
+  schedule:
+    - cron: '23 9 2 * *'  # 2nd of each month, 09:23 UTC
+  workflow_dispatch:
+    inputs:
+      hosted_target:
+        description: 'Temporary branch ref for rows, or snapshot:daily/YYYY-MM-DD/run-ID-ATTEMPT:sha256 for a new blank preview. Use offline: instead of snapshot: for a networkless compatibility check. Blank runs the normal drill.'
+        required: false
+        default: ''
+
+concurrency:
+  group: backup-restore-drill
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: backup
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: https://${{ secrets.BACKUP_R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_BUCKET: broadwayscorecard-cold-backup
+      GPG_PASSPHRASE: ${{ secrets.BACKUP_GPG_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          sparse-checkout: |
+            scripts/backup-restore-drill.js
+            scripts/lib/backup-drill.js
+            scripts/lib/hosted-snapshot.js
+            scripts/lib/offline-snapshot.js
+            scripts/lib/offline-replay.sh
+            scripts/lib/offline-restore-db.js
+            scripts/lib/hosted-snapshot-sql.js
+            scripts/lib/supabase-schema-snapshot.js
+            scripts/lib/supabase-backup-files.js
+            scripts/lib/supabase-restore-plan.js
+            scripts/lib/supabase-backup-core.js
+            scripts/supabase-backup-restore.js
+            scripts/lib/cli-help.js
+            scripts/lib/discord-notify.js
+            .github/actions/notify-failure
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+
+      - name: Validate required secrets present
+        run: |
+          missing=0
+          for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY GPG_PASSPHRASE; do
+            if [ -z "${!v}" ]; then echo "::error::Missing required secret: $v"; missing=1; fi
+          done
+          if [ -z "${{ secrets.BACKUP_R2_ACCOUNT_ID }}" ]; then echo "::error::Missing required secret: BACKUP_R2_ACCOUNT_ID"; missing=1; fi
+          [ "$missing" -eq 0 ]
+
+      - name: Free runner disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h / | tail -1
+
+      - name: Prepare isolated database engine (manual offline test only)
+        if: startsWith(inputs.hosted_target, 'offline:')
+        env:
+          SELECTOR: ${{ inputs.hosted_target }}
+        run: |
+          set -eu
+          [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]
+          [[ "$SELECTOR" =~ ^offline:daily/[0-9]{4}-[0-9]{2}-[0-9]{2}/run-[0-9]+-[0-9]+:[0-9a-f]{64}$ ]]
+          # No npm install or package scripts. Verify the module and the
+          # digest-pinned base, and run a networkless self-test before decrypting.
+          E="$RUNNER_TEMP/drill/engine"
+          mkdir -p "$E/node_modules/@electric-sql/pglite"
+          cp scripts/lib/{offline-restore-db,hosted-snapshot-sql,supabase-schema-snapshot}.js "$E/"
+          env -i PATH="$PATH" curl -fsS --retry 2 --max-time 90 \
+            https://registry.npmjs.org/@electric-sql/pglite/-/pglite-0.6.4.tgz -o "$E/module.tgz"
+          echo "d148a7fdf80d9268334514679fb33dda91e3c7e6693bbedc4475e26b4e5da855  $E/module.tgz" | sha256sum -c -
+          tar -xzf "$E/module.tgz" --strip-components=1 -C "$E/node_modules/@electric-sql/pglite"
+          rm "$E/module.tgz"
+          env -i PATH="$PATH" RUNNER_TEMP="$RUNNER_TEMP" bash scripts/lib/offline-replay.sh prepare
+
+      - name: Pick latest complete sets
+        run: |
+          D="$RUNNER_TEMP/drill"; mkdir -p "$D"
+          aws s3 ls "s3://${R2_BUCKET}/weekly/" --recursive --endpoint-url "$R2_ENDPOINT" > "$D/weekly.list"
+          aws s3 ls "s3://${R2_BUCKET}/daily/" --recursive --endpoint-url "$R2_ENDPOINT" > "$D/daily.list"
+          WEEKLY=$(node scripts/backup-restore-drill.js pick weekly "$D/weekly.list")
+          DAILY=$(node scripts/backup-restore-drill.js pick daily "$D/daily.list")
+          echo "WEEKLY_PREFIX=$WEEKLY" >> "$GITHUB_ENV"
+          echo "DAILY_PREFIX=$DAILY" >> "$GITHUB_ENV"
+          echo "weekly set: $WEEKLY"
+          echo "daily set:  $DAILY"
+
+      - name: Restore weekly git bundles (download, sha256, decrypt, clone, check main)
+        if: inputs.hosted_target == ''
+        run: |
+          W="$RUNNER_TEMP/drill/weekly"; mkdir -p "$W"; cd "$W"
+          aws s3 cp "s3://${R2_BUCKET}/${WEEKLY_PREFIX}/MANIFEST.sha256" MANIFEST.sha256 --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          for name in broadwayscore-web broadway-review-texts broadway-scorecard-data broadwayscorecard-app; do
+            f="${name}.bundle.gpg"
+            echo "== $name"
+            aws s3 cp "s3://${R2_BUCKET}/${WEEKLY_PREFIX}/${f}" "$f" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+            # The manifest lists all four files, so check this one line only.
+            grep " ${f}\$" MANIFEST.sha256 > "${f}.sha" || { echo "::error::${f} missing from MANIFEST.sha256"; exit 1; }
+            sha256sum -c "${f}.sha"
+            gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+              --output "${name}.bundle" --decrypt "$f"
+            rm -f "$f"
+            # git bundle verify needs a repository; the bare clone below checks the pack itself
+            git clone --bare --quiet "${name}.bundle" "${name}.git"
+            rm -f "${name}.bundle"
+            git -C "${name}.git" rev-parse --verify --quiet "refs/heads/main^{commit}" > /dev/null \
+              || { echo "::error::${name}: refs/heads/main does not resolve to a commit"; exit 1; }
+            echo "main -> $(git -C "${name}.git" rev-parse --short refs/heads/main), $(git -C "${name}.git" for-each-ref | wc -l) refs"
+            git -C "${name}.git" fsck --connectivity-only --no-progress > fsck.log 2>&1 \
+              || { tail -5 fsck.log; echo "::error::${name}: git fsck found a broken object graph"; exit 1; }
+            rm -f fsck.log
+            rm -rf "${name}.git"
+            df -h / | tail -1
+          done
+
+      - name: Restore daily Supabase export (download, sha256, decrypt, recount)
+        env:
+          HOSTED_TARGET: ${{ inputs.hosted_target }}
+        run: |
+          set -euo pipefail
+          if [[ "$HOSTED_TARGET" == offline:* ]]; then
+            # Same prefix and digest checks as a hosted snapshot. Only this
+            # shell sees a normalized copy. Suppress raw archive diagnostics.
+            HOSTED_TARGET="snapshot:${HOSTED_TARGET#offline:}"
+            exec >/dev/null 2>&1
+          fi
+          S="$RUNNER_TEMP/drill/supabase"; mkdir -p "$S/data"; cd "$S"
+          for f in supabase-data.tar.gz.gpg MANIFEST.sha256 BACKUP_MANIFEST.json; do
+            aws s3 cp "s3://${R2_BUCKET}/${DAILY_PREFIX}/${f}" "$f" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          done
+          if [[ "$HOSTED_TARGET" == snapshot:* ]]; then
+            # Bind the exact encrypted bytes to the daily set verified by the operator.
+            # Stop even if the new set's replacement checksum is internally consistent.
+            digest=$(sha256sum supabase-data.tar.gz.gpg | cut -d' ' -f1)
+            [[ "$HOSTED_TARGET" == "snapshot:${DAILY_PREFIX}:$digest" ]] || {
+              echo "::error::Snapshot differs from the verified daily set"; exit 1
+            }
+          fi
+          sha256sum -c MANIFEST.sha256
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+            --output supabase-data.tar.gz --decrypt supabase-data.tar.gz.gpg
+          tar -C data -xzf supabase-data.tar.gz
+          if [[ "$HOSTED_TARGET" == snapshot:* ]]; then
+            tar --compare -C data -zf supabase-data.tar.gz >/dev/null 2>&1 || {
+              echo "::error::Extracted snapshot does not match archive"; exit 1
+            }
+          fi
+          cd "$GITHUB_WORKSPACE"
+          node scripts/backup-restore-drill.js supabase "$S/data" "$S/BACKUP_MANIFEST.json"
+
+      - name: Check the offline import plan (advisory)
+        shell: bash
+        continue-on-error: true
+        run: |
+          # Only check listed records. A pass cannot verify omitted tables, live
+          # configuration or sign-in. A resource limit also means unconfirmed.
+          if ulimit -c 0 && env -i PATH="$PATH" RUNNER_TEMP="$RUNNER_TEMP" \
+            timeout --kill-after=5s 90s node --max-old-space-size=768 \
+            scripts/backup-restore-drill.js plan >/dev/null 2>&1; then
+            echo "::notice::Offline planner accepted the listed records. Exclude private integration settings before import. Database import and sign-in remain untested."
+          else
+            echo "::warning::Offline import plan unconfirmed. Check export compatibility and resource limits before recovery."
+          fi
+
+      - name: Restore application rows and photos in memory
+        if: startsWith(inputs.hosted_target, 'offline:')
+        env:
+          HOSTED_TARGET: ${{ inputs.hosted_target }}
+        run: |
+          set -eu
+          ulimit -c 0
+          env -i PATH="$PATH" RUNNER_TEMP="$RUNNER_TEMP" DAILY_PREFIX="$DAILY_PREFIX" \
+            GITHUB_ACTIONS="$GITHUB_ACTIONS" GITHUB_REF="$GITHUB_REF" GITHUB_EVENT_NAME="$GITHUB_EVENT_NAME" \
+            HOSTED_TARGET="$HOSTED_TARGET" timeout -k 5s 180s node --max-old-space-size=1536 \
+            scripts/lib/offline-snapshot.js stage >/dev/null 2>&1 || { echo "::error::Snapshot staging failed"; exit 1; }
+          status=0
+          env -i PATH="$PATH" RUNNER_TEMP="$RUNNER_TEMP" bash scripts/lib/offline-replay.sh run || status=$?
+          env -i PATH="$PATH" RUNNER_TEMP="$RUNNER_TEMP" node scripts/lib/offline-snapshot.js report "$status"
+          test "$status" = 0
+
+      - name: Import into the temporary branch (manual drill only)
+        if: inputs.hosted_target != '' && !startsWith(inputs.hosted_target, 'offline:')
+        env:
+          HOSTED_TARGET: ${{ inputs.hosted_target }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: node scripts/backup-restore-drill.js hosted "$RUNNER_TEMP/drill/supabase/data" "$HOSTED_TARGET"
+
+      - name: Remove decrypted data
+        if: always()
+        env:
+          OFFLINE: ${{ startsWith(inputs.hosted_target, 'offline:') }}
+        run: |
+          set -eu
+          status=0
+          if [[ "$OFFLINE" == true ]]; then
+            env -i PATH="$PATH" RUNNER_TEMP="$RUNNER_TEMP" bash scripts/lib/offline-replay.sh clean || status=$?
+          fi
+          rm -rf "$RUNNER_TEMP/drill"
+          test ! -e "$RUNNER_TEMP/drill"
+          if [[ "$status" != 0 ]]; then
+            # Only the launch tag remains. Fail unless absence is confirmed.
+            env -i PATH="$PATH" RUNNER_TEMP="$RUNNER_TEMP" bash scripts/lib/offline-replay.sh clean
+          fi
+
+      - name: Notify on failure
+        # BRO-3707: a job-timeout hit reports "cancelled", which a bare failure() skips.
+        if: (failure() || cancelled()) && !startsWith(inputs.hosted_target, 'offline:')
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Backup Restore Drill Failed'
+          description: 'A backup set could not be restored end to end. Backups may be unusable; see the run log.'
+          severity: 'warning'
+          email: 'false'
+          resend_api_key: ${{ secrets.RESEND_API_KEY }}
+          owner_email: ${{ secrets.OWNER_EMAIL }}
