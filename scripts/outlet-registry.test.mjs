@@ -320,68 +320,35 @@ describe('isExcludedFromOutletRegistryAudit branch 6 (BRO-4401): unscored files,
   });
 });
 
-describe('partitionAwaitingRebuild (BRO-4401): files newer than the last rebuild are reported, not failed', () => {
-  const { partitionAwaitingRebuild } = require(resolve(ROOT, 'scripts/lib/outlet-registry-baseline.js'));
-  const rebuiltAt = Date.parse('2026-09-30T00:10:52.114Z');
+describe('strictOutcome (BRO-8881): corpus drift is reported, only broken registry data fails a push', () => {
+  const { strictOutcome } = require(resolve(ROOT, 'scripts/lib/outlet-registry-baseline.js'));
+  const healthy = { badCvStyles: [], armedCvStyles: 6, badRegistryFields: [], newJunkViolators: [] };
 
-  test('a violator first seen after the rebuild is deferred; one seen before stays actionable', () => {
-    const { awaitingRebuild, actionable } = partitionAwaitingRebuild(
-      [
-        { outletId: 'ourquadcities', earliestSeenAt: '2026-09-30T01:05:00.000Z' },
-        { outletId: 'old-gap', earliestSeenAt: '2026-09-20T01:05:00.000Z' },
-      ],
-      rebuiltAt,
-    );
-    assert.deepEqual(awaitingRebuild.map((v) => v.outletId), ['ourquadcities']);
-    assert.deepEqual(actionable.map((v) => v.outletId), ['old-gap']);
+  test('the 7 outlets behind the 5 red episodes of Dec 14-29 fail nothing', () => {
+    // First five had no firstSeenAt; the last two were weeks old and newly in scope.
+    const missingOutlets = ['metrolondon', 'eveningstandard', 'jewishchronicle', 'sunday-time', 'broadway-world-dc', 'usmfreepress', 'charged-fm']
+      .map((outletId) => ({ outletId, count: 1 }));
+    const r = strictOutcome({ ...healthy, missingOutlets });
+    assert.deepEqual(r.failures, []);
+    assert.equal(r.advisory.length, 7);
   });
 
-  test('unknown rebuild time or missing earliestSeenAt → nothing is deferred (old behaviour)', () => {
-    const rows = [{ outletId: 'a', earliestSeenAt: '2026-09-30T01:05:00.000Z' }, { outletId: 'b' }];
-    assert.equal(partitionAwaitingRebuild(rows, NaN).awaitingRebuild.length, 0);
-    assert.equal(partitionAwaitingRebuild(rows, null).actionable.length, 2);
-    assert.deepEqual(partitionAwaitingRebuild(rows, rebuiltAt).actionable.map((v) => v.outletId), ['b']);
-  });
-});
-
-describe('partitionAwaitingRebuild grace window (BRO-8881): corpus drift must not fail pushes before the daily baseline run', () => {
-  const { partitionAwaitingRebuild, BASELINE_MAINTENANCE_GRACE_MS } = require(resolve(ROOT, 'scripts/lib/outlet-registry-baseline.js'));
-  const now = Date.parse('2026-11-23T15:00:00.000Z');
-  const rebuiltAt = Date.parse('2026-11-23T14:30:00.000Z');
-  const hoursAgo = (h) => new Date(now - h * 3600e3).toISOString();
-
-  test('grace covers a full daily maintenance cycle plus cron lateness', () => {
-    assert.ok(BASELINE_MAINTENANCE_GRACE_MS >= 26 * 3600e3);
+  test('each kind of broken registry data still fails, and an unknown cvStyle count fails closed', () => {
+    assert.deepEqual(strictOutcome({ ...healthy, badCvStyles: [{}] }).failures, ['invalid-cv-style']);
+    assert.deepEqual(strictOutcome({ ...healthy, armedCvStyles: 0 }).failures, ['cv-style-disarmed']);
+    assert.deepEqual(strictOutcome({ ...healthy, badRegistryFields: ['x'] }).failures, ['invalid-registry-field']);
+    assert.deepEqual(strictOutcome({ ...healthy, newJunkViolators: [{}] }).failures, ['junk-registry-entry']);
+    assert.deepEqual(strictOutcome({}).failures, ['cv-style-disarmed']);
   });
 
-  test('a new outlet first seen 20h ago (before the last rebuild, before the daily run) is deferred, not failed', () => {
-    const rows = [{ outletId: 'fresh', earliestSeenAt: hoursAgo(20) }];
-    const r = partitionAwaitingRebuild(rows, rebuiltAt, { nowMs: now, graceMs: BASELINE_MAINTENANCE_GRACE_MS });
-    assert.deepEqual(r.actionable, []);
-    assert.deepEqual(r.awaitingRebuild.map((v) => v.outletId), ['fresh']);
-    // without the grace option it is the old behaviour (fails): proves the guard is load-bearing
-    assert.deepEqual(partitionAwaitingRebuild(rows, rebuiltAt).actionable.map((v) => v.outletId), ['fresh']);
-  });
-
-  test('a gap older than the grace (maintenance broken / burst guard tripped) still fails; no firstSeenAt still fails', () => {
-    const rows = [{ outletId: 'stale', earliestSeenAt: hoursAgo(48) }, { outletId: 'undated' }];
-    const r = partitionAwaitingRebuild(rows, rebuiltAt, { nowMs: now, graceMs: BASELINE_MAINTENANCE_GRACE_MS });
-    assert.deepEqual(r.actionable.map((v) => v.outletId), ['stale', 'undated']);
-  });
-
-  test('future-dated stamps and stalled-rebuild stale gaps are never deferred in grace mode', () => {
-    const opts = { nowMs: now, graceMs: BASELINE_MAINTENANCE_GRACE_MS };
-    const future = [{ outletId: 'future', earliestSeenAt: new Date(now + 365 * 86400e3).toISOString() }];
-    assert.deepEqual(partitionAwaitingRebuild(future, rebuiltAt, opts).actionable.map((v) => v.outletId), ['future']);
-    const staleRebuild = Date.parse('2026-11-20T00:00:00Z'); // rebuild stalled 3 days
-    const stale = [{ outletId: 'stale', earliestSeenAt: hoursAgo(48) }];
-    assert.deepEqual(partitionAwaitingRebuild(stale, staleRebuild, opts).actionable.map((v) => v.outletId), ['stale']);
-  });
-
-  test('audit script passes the grace option (not just the lib)', async () => {
+  test('wiring: the script exits on strictOutcome alone, and the daily job fails on a burst', async () => {
     const { readFileSync } = await import('node:fs');
     const src = readFileSync(resolve(ROOT, 'scripts/audit-outlet-registry.js'), 'utf8');
-    assert.match(src, /graceMs:\s*BASELINE_MAINTENANCE_GRACE_MS/);
+    assert.match(src, /const strictFail = strictOutcome\(\{[^}]*\}\)\.failures\.length > 0;/);
+    const yml = readFileSync(resolve(ROOT, '.github/workflows/outlet-registry-baseline-maintenance.yml'), 'utf8');
+    const burst = yml.slice(yml.indexOf('if [ -f /tmp/skip-baseline-update ]'));
+    assert.match(burst.slice(0, burst.indexOf('\n          fi')), /\n\s+exit 1$/);
+    assert.match(yml, /if: failure\(\)\n\s+uses: \.\/\.github\/actions\/notify-failure/);
   });
 });
 

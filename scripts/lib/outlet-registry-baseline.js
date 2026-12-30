@@ -34,50 +34,25 @@ function computeNewViolators(missingOutlets, baselineSet) {
   return (missingOutlets || []).filter(m => !baselineSet.has(m.outletId));
 }
 
-// BRO-4401: test.yml runs --strict on every push, but a review file only
-// gets its outlet registered (or staged, see outlet-auto-register.js) by the
-// NEXT rebuild. A file that landed in review-texts after the last rebuild
-// therefore reads as a "NEW outlet missing from registry" for up to one
-// rebuild cycle (~30 min) through no fault of anyone — 2026-09-30 01:32:
-// goodstoriespodcast / ourquadcities / crisesnotes, all first seen after the
-// 00:10 rebuild reviews.json carried. Split those off: they are reported,
-// not failed; once a rebuild has seen them they are either registered
-// (domain), staged (known) or genuinely missing (fail).
+// What fails `audit-outlet-registry.js --strict` (test.yml, every push).
 //
-// violators: { outletId, earliestSeenAt } rows from computeNewViolators().
-// rebuiltAtMs: epoch ms of the rebuild that produced data/reviews.json
-// (its _meta.lastUpdated), or null/NaN when unknown — then nothing is
-// deferred, which is the old behaviour.
+// BRO-8881: a new outlet missing from the registry is NOT on this list. It comes
+// from the bot-written review corpus, never from the push under test, and
+// outlet-registry-baseline-maintenance.yml absorbs it daily (and fails itself when
+// more than 5 appear at once). Failing pushes on it went red until that job ran:
+// 25 alerts Nov 10 - Dec 29. Two rounds of "defer it while the file is young"
+// (BRO-4401, then a 30h grace) both leaked, because the file's firstSeenAt says
+// nothing about when its outlet came into scope: writers left it unstamped, and
+// weeks-old files enter the scan the day they are scored or un-flagged.
 //
-// BRO-8881 (3 cards in 30 days: BRO-7383, BRO-8142, BRO-8847): the rebuild
-// cutoff only covers the ~30 min before a rebuild. A genuinely new outlet
-// arriving any other time still failed every push until the DAILY
-// outlet-registry-baseline-maintenance.yml run (19:xx UTC) absorbed it, so
-// unrelated code pushes went red on pure corpus drift. `opts.graceMs` also
-// defers anything first seen within that window of `opts.nowMs`: the gate
-// only fails on a gap that outlived the maintenance cadence (maintenance
-// broken, or burst-guard tripped >5 new in one run and waiting for a human).
-function partitionAwaitingRebuild(violators, rebuiltAtMs, opts = {}) {
-  const awaitingRebuild = [];
-  const actionable = [];
-  const cutoff = Number.isFinite(rebuiltAtMs) ? rebuiltAtMs : null;
-  const graceFloor = Number.isFinite(opts.graceMs) && Number.isFinite(opts.nowMs) ? opts.nowMs - opts.graceMs : null;
-  const futureCeiling = graceFloor !== null ? opts.nowMs + 10 * 60 * 1000 : null; // 10 min clock skew
-  for (const v of violators || []) {
-    const seen = v && v.earliestSeenAt ? Date.parse(v.earliestSeenAt) : NaN;
-    // Grace mode (BRO-8881): a future-dated stamp, or one older than the grace,
-    // is never deferred — a hard age ceiling over BOTH deferral branches, so a
-    // stalled rebuild or bad stamp cannot hide a gap indefinitely.
-    const inWindow = graceFloor === null || (seen > graceFloor && seen <= futureCeiling);
-    if (!inWindow) actionable.push(v);
-    else if (cutoff !== null && Number.isFinite(seen) && seen > cutoff) awaitingRebuild.push(v);
-    else if (graceFloor !== null && Number.isFinite(seen)) awaitingRebuild.push(v);
-    else actionable.push(v);
-  }
-  return { awaitingRebuild, actionable };
+// missingOutlets is accepted so the rule is visible, and returned as `advisory`.
+function strictOutcome({ badCvStyles = [], armedCvStyles, badRegistryFields = [], newJunkViolators = [], missingOutlets = [] } = {}) {
+  const failures = [];
+  if (badCvStyles.length > 0) failures.push('invalid-cv-style');
+  if (!(armedCvStyles > 0)) failures.push('cv-style-disarmed');
+  if (badRegistryFields.length > 0) failures.push('invalid-registry-field');
+  if (newJunkViolators.length > 0) failures.push('junk-registry-entry');
+  return { failures, advisory: missingOutlets.map((m) => m.outletId) };
 }
 
-// Daily maintenance cadence (24h) + slack for a late GHA cron (feedback_github_cron_delays).
-const BASELINE_MAINTENANCE_GRACE_MS = 30 * 3600 * 1000;
-
-module.exports = { BASELINE_MAINTENANCE_GRACE_MS, baselineKeySet, computeNewViolators, partitionAwaitingRebuild };
+module.exports = { baselineKeySet, computeNewViolators, strictOutcome };

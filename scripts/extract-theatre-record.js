@@ -27,6 +27,7 @@ const { normalizeOutlet, normalizeCritic, generateReviewFilename, findExistingRe
 const { splitOutletForLabel } = require('./lib/outlet-mismatch-heal');
 const { findHeldUnderRelatedOutlet } = require('./lib/tr-held-review');
 const { safeWriteReview } = require('./lib/review-write-guard');
+const { stampFirstSeen } = require('./lib/review-file-writer');
 const { checkWrongShowMentionGuard, checkFilmTvGuard, isCorroboratedByRoundup } = require('./lib/tr-wrongshow-guard');
 const { pickTrProduction, trTitleMatches } = require('./lib/tr-production-pick');
 const { candidateIssueLinks, loadAzSamples, isInPressWindow } = require('./lib/tr-issue-estimate');
@@ -832,6 +833,8 @@ async function main() {
       } else if (dryRun) {
         console.log(`    NEW: ${filename} (${review.fullText.length} chars, ${reviewData.textWordCount} words${target.variantPath ? `; not merged into ${path.basename(target.variantPath)}: ${target.reason}` : ''})`);
       } else {
+        // Creation clock (BRO-8881): this path skipped it, so 1,020 of 1,031 files had no firstSeenAt.
+        if (!fs.existsSync(filepath)) stampFirstSeen(reviewData, fetchedAt);
         const writeRes = safeWriteReview(filepath, reviewData);
         if (writeRes && writeRes.wrote === false) {
           // BRO-7204: refused (wrong-show tombstone, quarantine): nothing was saved.

@@ -896,8 +896,26 @@ function checkAll() {
   return 0;
 }
 
-function checkClass(want, quiet, given = null) {
+/**
+ * BRO-8881: when an alert of this class last fired (ISO), or null. PURE.
+ * Classes are counted from filed cards, but the alert router often sends a repeat
+ * to the digest with no card: "audit outlet registry gaps" read "quiet for 23 days"
+ * while its alert had fired in 5 episodes. Matches on the condition's last segment
+ * (test-yml:data-validation-red:audit-outlet-registry-gaps).
+ */
+function lastAlertAt(want, ledger) {
+  let best = null;
+  for (const [k, c] of Object.entries((ledger && ledger.conditions) || {})) {
+    if (slugOf(k.split(':').pop()) !== slugOf(want)) continue;
+    const at = c && (c.lastSeen || c.incidentOpenedAt);
+    if (Number.isFinite(Date.parse(at)) && (!best || Date.parse(at) > Date.parse(best))) best = at;
+  }
+  return best;
+}
+
+function checkClass(want, quiet, given = null, ledger = given ? null : readJson(LEDGER)) {
   const { snap, why } = given ? { snap: given, why: null } : loadFreshSnapshot();
+  if (!given && !(ledger && ledger.conditions)) { console.log('FAIL: alert-ledger.json is missing or unreadable; cannot tell if this class is quiet'); return 3; }
   if (why) { console.log(`FAIL: ${why}`); return 3; }
   const keys = Object.keys(snap.lastSeenByKey || {});
   const key = keys.find((k) => k === want || slugOf(k) === slugOf(want));
@@ -910,6 +928,7 @@ function checkClass(want, quiet, given = null) {
     // A slug no run has ever seen is a typo in a VERIFY line, not a quiet class.
     const known = (snap.knownKeys || []).some((k) => slugOf(k) === slugOf(want));
     if (!known) { console.log(`FAIL: "${want}" is not a class the detector has ever reported`); return 1; }
+    if (alertStillFiring(want, ledger, quietDaysFor(want))) return 1;
     const missKey = Object.keys(snap.missLastSeenByKey || {}).find((k) => slugOf(k) === slugOf(want));
     if (missKey && openingsSince(snap, missKey, snap.missLastSeenByKey[missKey]) === 0) {
       console.log(`NO-OPPORTUNITY: no case of "${missKey}" in the last ${snap.windowDays} days, but no ${marketOfMissKey(missKey)} opening has been graded since its last case (${snap.missLastSeenByKey[missKey].slice(0, 10)}), so the fix has not been tested yet`);
@@ -922,6 +941,7 @@ function checkClass(want, quiet, given = null) {
   const need = quietDaysFor(key);
   const quietFor = Math.floor((Date.now() - Date.parse(last)) / DAY);
   if (quietFor >= need) {
+    if (alertStillFiring(want, ledger, need)) return 1;
     const chances = openingsSince(snap, key, last);
     if (chances === 0) {
       console.log(`NO-OPPORTUNITY: "${key}" quiet for ${quietFor} days, but no ${marketOfMissKey(key)} opening has been graded since its last case (${last.slice(0, 10)}), so the fix has not been tested yet`);
@@ -933,6 +953,14 @@ function checkClass(want, quiet, given = null) {
   if (!quiet) console.log(`FAIL: "${key}" had a new case ${quietFor} day(s) ago (${last.slice(0, 10)}); needs ${need} quiet days`);
   else console.log(`FAIL: last case ${quietFor}d ago, needs ${need}`);
   return 1;
+}
+
+function alertStillFiring(want, ledger, need) {
+  const at = lastAlertAt(want, ledger);
+  const ago = at ? Math.floor((Date.now() - Date.parse(at)) / DAY) : Infinity;
+  if (ago >= need) return false;
+  console.log(`FAIL: last case ${ago}d ago, needs ${need} (its alert fired ${at.slice(0, 10)} without a new card)`);
+  return true;
 }
 
 const marketOfMissKey = (key) => { const c = String(key).split(':')[1] || '*'; return c === '*' ? 'any-market' : c; };
@@ -1167,17 +1195,19 @@ function gradedOpeningsFrom(gradesDoc, prevOpenings, nowMs) {
  * 2026-11-28 with its last case on 11-23, so 12-14 at the earliest.
  * @returns {null | { atMs: number, why: string }} null = no future window known.
  */
-function earliestClassPass(want, given = null, nowMs = Date.now()) {
+function earliestClassPass(want, given = null, nowMs = Date.now(), ledger = given ? null : readJson(LEDGER)) {
   const { snap, why } = given ? { snap: given, why: null } : loadFreshSnapshot();
   if (why || !snap) return null;
   const key = Object.keys(snap.lastSeenByKey || {}).find((k) => k === want || slugOf(k) === slugOf(want));
-  if (!key) return null;
-  const last = Date.parse(snap.lastSeenByKey[key]);
+  const alertAt = Date.parse(lastAlertAt(want, ledger) || '');
+  if (!key && !Number.isFinite(alertAt)) return null;
+  const cardAt = key ? Date.parse(snap.lastSeenByKey[key]) : NaN;
+  const last = Math.max(...[cardAt, alertAt].filter(Number.isFinite));
   if (!Number.isFinite(last)) return null;
-  const need = quietDaysFor(key);
+  const need = quietDaysFor(key || want);
   const atMs = last + need * DAY;
   if (atMs <= nowMs) return null;
-  return { atMs, why: `"${key}" last had a case ${snap.lastSeenByKey[key].slice(0, 10)} and needs ${need} quiet days` };
+  return { atMs, why: `"${key || want}" last had a case ${new Date(last).toISOString().slice(0, 10)} and needs ${need} quiet days` };
 }
 
 /** earliestClassPass for this script's own argv (scripts/lib/recheck-earliest-pass.js). */
@@ -1327,4 +1357,4 @@ module.exports = {
   oneTicketPlan, writeCovers,
   fixOutcomes, failedFixHandbacks, handBackFailedFixes, fixAttemptTimes, caseTimesFrom, addRowReturns, quietDaysForSlug, withFixOutcomesHistory, fetchRootCardsWithComments,
   earlySnapshot, applyRefusal, fetchCards, fetchRootCards, loadFilesById, fixCardFiles, ROOT_LOOKUP_SINCE,
-  sample, alreadyNoted, freshCaseIds, loadSubjects, retiredRootKeys, readableName, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv, QUIET_DAYS_BY_CLASS, quietDaysFor, openingsSince, gradedOpeningsFrom };
+  sample, alreadyNoted, freshCaseIds, loadSubjects, retiredRootKeys, readableName, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, lastAlertAt, checkAll, earliestClassPass, earliestPassForArgv, QUIET_DAYS_BY_CLASS, quietDaysFor, openingsSince, gradedOpeningsFrom };
