@@ -223,7 +223,7 @@ async function main() {
       if (check.result === 'nopage' && refusals[h] === P.REFUSALS) console.log(`[page-ratings] ${h} is refusing us; its other pages wait for another run`);
       planned[o]--;
       const s = P.outletStats([{ outletId: o, pageRatingCheck: check }])[o];
-      stats[o].read += s.read; stats[o].printed += s.printed; stats[o].lastRead = Math.max(stats[o].lastRead, s.lastRead);
+      stats[o].read += s.read; stats[o].printed += s.printed; stats[o].above4 += s.above4; stats[o].lastRead = Math.max(stats[o].lastRead, s.lastRead);
       stats[o].top = Math.max(stats[o].top, s.top);
       for (const [k, n] of Object.entries(s.scales)) stats[o].scales[k] = (stats[o].scales[k] || 0) + n;
       for (const v of s.iconValues) stats[o].iconValues.add(v);

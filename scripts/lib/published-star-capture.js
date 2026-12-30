@@ -79,7 +79,7 @@ function findPublishedStarInText(data, ctx = {}) {
   // A star-emoji verdict under the headline ("⭐⭐⭐⭐") is deliberate at any outlet, so it is read
   // even where the outlet has no extractor and is not a known star outlet (Staged Theatre,
   // Pink Prince Theatre, Reviews Gate: ~100 files were scored with no star anchor).
-  const emoji = extractLeadEmojiStars(text);
+  const emoji = extractLeadEmojiStars(text, outletId);
   if (emoji) {
     return {
       originalScore: emoji.originalScore,

@@ -1622,7 +1622,14 @@ function extractUSATodayScore(html, text) {
  * A second separate run in the lead (a quoted rating of another show) is ambiguous: null.
  * @returns {{originalScore: string, normalizedScore: number, source: string} | null}
  */
-function extractLeadEmojiStars(text) {
+/** The star-emoji verdict at the head of a review, on the outlet's own scale when `outletId` is given. */
+function extractLeadEmojiStars(text, outletId = null) {
+  const found = leadEmojiStars(text);
+  if (found && /(?:\/|\bof)\s*(?:5|five)\b/i.test(String(text).slice(0, 200))) scaleShown.add(found);
+  return onOutletScale(found, outletId);
+}
+
+function leadEmojiStars(text) {
   if (!text) return null;
   const lead = String(text).slice(0, 300);
   const re = /(?:⭐️?[\s\u00a0]*){1,6}/gu;
@@ -1652,7 +1659,7 @@ function extractLeadEmojiStars(text) {
     const num = /^\s*([1-5])(?:\.0)?\s*(?:\/\s*5\s*)?stars?\b/i.exec(lead.slice(run.index + run[0].length));
     if (!num) return null;
     count = Number(num[1]);
-  } else if (count < 5 && /^\s*(?:½|1\/2)/.test(String(text).slice(run.index + run[0].length))) count += 0.5;
+  } else if (count < 5 && /^\s*(?:½|1\/2(?!\s*[\d/]|\s*(?:hours?|price)\b))/i.test(String(text).slice(run.index + run[0].length))) count += 0.5;
   if (count < 1 || count > 5) return null;
   return {
     originalScore: `${count}/5 stars`,
@@ -1697,14 +1704,12 @@ function onOutletScale(result, outletId) {
 
 function extractGenericStarRating(html, text) {
   const emojiLead = extractLeadEmojiStars(text);
-  if (emojiLead) {
-    if (/(?:\/|\bof)\s*(?:5|five)\b/i.test(String(text).slice(0, 200))) scaleShown.add(emojiLead);
-    return emojiLead;
-  }
+  if (emojiLead) return emojiLead;
   // "X stars" and "X out of 5" are unambiguous — try them first
   const unambiguousPatterns = [
     // "4/5 stars" or "4.0/5.0 stars" — X/Y stars format, unambiguous with "stars" keyword
-    /(?<!\d|\d\.)(\d(?:\.\d)?)\s*\/\s*\d(?:\.\d)?\s*stars?\b/i,
+    // (never "⭐⭐⭐ 1/2 STARS", a half star after drawn ones)
+    /(?<!\d|\d\.)(\d(?:\.\d)?)\s*\/\s*[4-9](?:\.\d)?\s*stars?\b/i,
     // "4 out of 5" — explicit wording, safe. Tried BEFORE the bare "N stars"
     // form: in "4.0 out of 5.0 stars" the bare form would read the trailing
     // "5.0 stars" as the rating (shinylife served 5/5 for a 4.0 review).
@@ -1754,8 +1759,6 @@ function extractGenericStarRating(html, text) {
       } else {
         const rating = parseFloat(match[1]);
         if (rating >= 1 && rating <= 5) {
-          // "⭐⭐⭐ 1/2 STARS" is a half star after drawn ones, not one out of anything.
-          if (/\/\s*[1-3](?!\d)/.test(match[0])) continue;
           return ratingOnPrintedScale(match, rating);
         }
       }
