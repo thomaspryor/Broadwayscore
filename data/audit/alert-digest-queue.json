@@ -338,5 +338,19 @@
       }
     ],
     "queuedAt": "2026-12-30T16:25:16.496Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-10343",
+    "title": "Watchdog parked #linear:BRO-10343 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Check Corpus Drift has failed every run since 2026-12-30 03:47 UTC\" was claimed for redispatch at 2026-12-30T16:43:46.713Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-10343), then re-arm with node scripts/linear-next.js --id BRO-10343 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-30T16:59:40.379Z"
   }
 ]
