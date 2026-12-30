@@ -643,6 +643,7 @@ async function main(argv) {
         process.stderr.write(`review-coverage: NOT recording a pass: ${v.reason}\n`);
         return 3;
       }
+      cov.evidence.checks.push('reviewer-verdict ship');
     }
     // BRO-7839: stamp the Review-Receipt trailer here, BEFORE the verdict records HEAD (amending after would leave the
     // recorded head off HEAD's ancestry). Before this, `review-receipt.js stamp` was a separate step almost no session

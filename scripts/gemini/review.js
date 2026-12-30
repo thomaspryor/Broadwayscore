@@ -206,8 +206,12 @@ async function main() {
 
   if (verdictMode) {
     const path = require('path');
+    const root = path.resolve(__dirname, '..', '..');
+    let here = '';
+    try { here = require('child_process').execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim(); } catch { /* not a checkout */ }
+    if (!here || fs.realpathSync(here) !== fs.realpathSync(root)) return done(1, `FAILED: --verdict reviews the checkout that holds this script (${root}); run it from there`);
     const out = await require('../lib/reviewer-verdict').runVerdictReview({
-      root: path.resolve(__dirname, '..', '..'),
+      root,
       rules: reviewRulesFor(caller, __dirname).text,
       buildBundle,
       ask: (text) => review({ text: redactSecretDiffs(text).text, model, key, deadline: Date.now() + 900 * 1000, thinking, onFailedCall }),

@@ -14,12 +14,21 @@
  */
 'use strict';
 const fs = require('fs');
+const { createHash } = require('crypto');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
 const VERDICT_FILE = 'reviewer-verdicts.jsonl';
 const MAX_DIFF_CHARS = 400_000;
 const VERDICT_LINE_RE = /^VERDICT: (SHIP|FIX)$/;
+
+// A picture or font the reviewer cannot read is not code; anything else it cannot be shown blocks.
+const ASSET_RE = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf)$/i;
+// data/audit holds run ledgers that sessions commit; they are not code under review.
+const REVIEWED_PATHS = ['--', '.', ':(exclude)data/audit'];
+const reviewedDiff = (root, base) => git(root, ['diff', '--no-ext-diff', '--no-color', base, 'HEAD', ...REVIEWED_PATHS]);
+/** Identifies the change itself, so a ledger commit or a merge of main cannot turn a FIX into a fresh roll. */
+const changeId = (diff) => createHash('sha256').update(diff.split('\n').filter((l) => !/^index /.test(l)).map((l) => l.replace(/^@@ .*? @@.*$/, '@@')).join('\n')).digest('hex');
 
 const git = (root, args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
 
@@ -31,10 +40,12 @@ function verdictPath(root) {
 
 function repoState(root) {
   const one = (args) => git(root, args).trim();
+  const base = one(['merge-base', 'origin/main', 'HEAD']);
   return {
     commit: one(['rev-parse', 'HEAD']),
     tree: one(['rev-parse', 'HEAD^{tree}']),
-    base: one(['merge-base', 'origin/main', 'HEAD']),
+    base,
+    change: changeId(reviewedDiff(root, base)),
     dirty: one(['status', '--porcelain', '--untracked-files=no']) !== '',
   };
 }
@@ -43,6 +54,9 @@ function repoState(root) {
 function parseVerdict(text) {
   const last = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).pop() || '';
   // The model may echo the prompt's backticks or bold the line; a missed FIX would leave the tree retryable.
+  // FIX is read loosely (any of the last lines, any suffix) and SHIP strictly: a doubt never passes.
+  const tail = String(text || '').split('\n').map((l) => l.replace(/[`*_]/g, '').trim()).filter(Boolean).slice(-8);
+  if (tail.some((l) => /^VERDICT:\s*FIX\b/i.test(l))) return 'fix';
   const m = VERDICT_LINE_RE.exec(last.replace(/^[`*_]+|[`*_]+$/g, ''));
   return m ? m[1].toLowerCase() : 'none';
 }
@@ -56,8 +70,9 @@ function readVerdicts(root) {
 /** PURE. -> { ok, reason } */
 function evaluateVerdicts({ entries, state, baseCovers }) {
   if (state.dirty) return { ok: false, reason: 'tracked files have uncommitted edits: commit, then run the reviewer again' };
-  const mine = (entries || []).filter((e) => e && e.tree === state.tree && baseCovers(e.base));
-  if (mine.some((e) => e.verdict === 'fix')) return { ok: false, reason: 'the reviewer said FIX on this exact code: fix the findings, commit, run the reviewer again' };
+  const all = (entries || []).filter(Boolean);
+  const mine = all.filter((e) => e.tree === state.tree && baseCovers(e.base));
+  if (all.some((e) => e.verdict === 'fix' && (e.tree === state.tree || e.change === state.change))) return { ok: false, reason: 'the reviewer said FIX on this exact code: fix the findings, commit, run the reviewer again' };
   if (!mine.some((e) => e.verdict === 'ship')) return { ok: false, reason: 'no reviewer SHIP verdict for this exact code: commit, then run `node scripts/gemini/review.js --verdict`' };
   return { ok: true, reason: 'reviewer SHIP on this exact code' };
 }
@@ -98,13 +113,12 @@ function buildPrompt({ rules, diff, context }) {
 async function runVerdictReview({ root, rules = '', buildBundle, ask, now = new Date() }) {
   const before = repoState(root);
   if (before.dirty) return { fail: 'tracked files have uncommitted edits: commit first, the verdict is bound to the commit' };
-  // data/audit holds run ledgers that sessions commit; they are not code under review.
-  const diff = git(root, ['diff', '--no-ext-diff', '--no-color', before.base, 'HEAD', '--', '.', ':(exclude)data/audit']);
+  const diff = reviewedDiff(root, before.base);
   if (!diff.trim()) return { fail: 'nothing to review against origin/main' };
   if (diff.length > MAX_DIFF_CHARS) return { fail: `the diff is ${diff.length} characters (limit ${MAX_DIFF_CHARS}): split the change` };
   const bundle = buildBundle({ cwd: root, base: before.base });
   if (bundle.error) return { fail: `could not build the review bundle: ${bundle.error}` };
-  const unseen = bundle.omitted.filter((o) => !/^untracked/.test(o.why) && !/^(data\/|\()/.test(o.path));
+  const unseen = bundle.omitted.filter((o) => !/^untracked/.test(o.why) && !(o.why === 'binary' && ASSET_RE.test(o.path)) && !/^(data\/|\()/.test(o.path));
   if (unseen.length) return { fail: `the reviewer could not be shown ${unseen.map((o) => `${o.path} (${o.why})`).slice(0, 5).join(', ')}: no verdict on a partial view` };
 
   const r = await ask(buildPrompt({ rules, diff, context: bundle.text }));
@@ -113,7 +127,7 @@ async function runVerdictReview({ root, rules = '', buildBundle, ask, now = new 
   if (after.dirty || after.tree !== before.tree) return { fail: 'the code changed while the reviewer was reading it: run it again' };
 
   const verdict = r.parsed.finishReason === 'MAX_TOKENS' ? 'none' : parseVerdict(r.parsed.text);
-  const entry = { ts: now.toISOString(), verdict, commit: before.commit, tree: before.tree, base: before.base };
+  const entry = { ts: now.toISOString(), verdict, commit: before.commit, tree: before.tree, change: before.change, base: before.base };
   fs.appendFileSync(verdictPath(root), JSON.stringify(entry) + '\n');
   return { entry, text: r.parsed.text, reads: bundle.given.length + bundle.partial.length, partial: bundle.partial.length, omitted: bundle.omitted.length, usage: r.parsed.usage };
 }

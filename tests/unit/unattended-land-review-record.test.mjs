@@ -49,6 +49,17 @@ test('a FIX is final for that code, even if a later run says SHIP; the fixed cod
   assert.equal(rv.checkRecordable(root).ok, true);
 });
 
+test('a FIX survives a ledger commit, and a FIX with trailing words or notes still counts', async () => {
+  const { root, git } = scratch();
+  assert.equal(rv.parseVerdict('VERDICT: FIX. Two bugs.\nNOT CHECKED: nothing'), 'fix');
+  await run(root, answer('VERDICT: FIX'));
+  fs.mkdirSync(path.join(root, 'data/audit'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'data/audit/x.jsonl'), '{}\n');
+  git('add', '.'); git('commit', '-qm', 'ledger');
+  await run(root, answer('VERDICT: SHIP'));
+  assert.match(rv.checkRecordable(root).reason, /said FIX/);
+});
+
 test('only an exact final line of a complete answer is a verdict', async () => {
   assert.equal(rv.parseVerdict('VERDICT: SHIP\nbut actually there is a bug'), 'none');
   assert.equal(rv.parseVerdict('I would say VERDICT: SHIP'), 'none');
