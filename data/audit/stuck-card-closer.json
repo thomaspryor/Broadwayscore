@@ -1,30 +1,17 @@
 {
-  "generatedAt": "2026-12-30T07:22:44.286Z",
+  "generatedAt": "2026-12-30T09:47:57.528Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-30T07:15:55.385Z",
+  "auditGeneratedAt": "2026-12-30T09:39:45.686Z",
   "counts": {
     "skip:command-multi-file-test": 2,
-    "bounced": 1,
-    "recent-activity": 8,
+    "recent-activity": 5,
     "sweep:eligible": 1,
     "sweep:recheck-after-pending": 1,
-    "backlog:skip:not-a-single-test-file": 2,
-    "backlog:recent-activity": 1
+    "backlog:skip:not-a-single-test-file": 1
   },
   "rows": [
     {
-      "id": "BRO-10201",
-      "state": "In Review",
-      "action": "bounced"
-    },
-    {
-      "id": "BRO-10308",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-10304",
+      "id": "BRO-10305",
       "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
@@ -37,18 +24,6 @@
     },
     {
       "id": "BRO-10203",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-10202",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-10180",
       "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
@@ -70,13 +45,7 @@
       "state": "In Review",
       "action": "sweep-leave",
       "reason": "recheck-after-pending"
-    },
-    {
-      "id": "BRO-10244",
-      "state": "Todo",
-      "action": "backlog-leave",
-      "reason": "recent-activity"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-30T07:15:48.318Z"
+  "backlogSweepGeneratedAt": "2026-12-30T09:39:28.215Z"
 }
