@@ -3,6 +3,28 @@
 // site import it (through closing-label.ts) and the Node scripts that send
 // emails require() the same functions, so both always say the same thing.
 
+// Closing dates and extension events are calendar days. A timestamp or an
+// impossible date should never turn an extension into a confirmed closing.
+/** @param {unknown} value @returns {string | null} */
+function closingDay(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const d = new Date(value);
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value ? value : null;
+}
+
+// The writer appends in order. Never search back for an obsolete final event.
+function confirmedEnd(show) {
+  const last = Array.isArray(show?.closingExtensions) && show.closingExtensions.at(-1);
+  if (!last) return null;
+  const to = closingDay(last.to);
+  const close = closingDay(show.closingDate);
+  if (!close || !to) return null;
+  if (close < to) return 'cut-short';
+  if (close !== to || last.isFinal !== true || typeof last.source !== 'string' || !last.source.trim()) return null;
+  const announced = closingDay(last.announcedAt);
+  return announced && announced <= to ? 'final' : null;
+}
+
 /**
  * True when the run was extended and later cut back: its closing date is now
  * earlier than the last extension announced. Downstate (Dec 2026): extended to
@@ -12,18 +34,17 @@
  * @returns {boolean}
  */
 function isExtensionCutShort(show) {
-  const list = show && Array.isArray(show.closingExtensions) ? show.closingExtensions : [];
-  const last = list[list.length - 1];
-  return !!(last && typeof last.to === 'string' && show && show.closingDate && show.closingDate.slice(0, 10) < last.to);
+  return confirmedEnd(show) === 'cut-short';
 }
 
 /**
- * How many times the current run has been extended; 0 once an extension was cut short.
+ * Effective count for labels and Closing Watch, zero for an announced end.
+ * The historical count and full timeline on the show stay intact.
  * @param {{ closingDate?: string | null, closingExtensions?: ReadonlyArray<unknown> | null, closingExtensionCount?: number | null } | null | undefined} show
  * @returns {number}
  */
 function getClosingExtensionCount(show) {
-  if (!show || isExtensionCutShort(show)) return 0;
+  if (!show || confirmedEnd(show)) return 0;
   const fromList = Array.isArray(show.closingExtensions) ? show.closingExtensions.length : 0;
   const n = show.closingExtensionCount;
   return Math.max(fromList, typeof n === 'number' && n > 0 ? Math.floor(n) : 0);
@@ -38,4 +59,4 @@ function closingPrefix(extensionCount) {
   return extensionCount >= 1 ? 'Extended through' : 'Closes';
 }
 
-module.exports = { isExtensionCutShort, getClosingExtensionCount, closingPrefix };
+module.exports = { closingDay, isExtensionCutShort, getClosingExtensionCount, closingPrefix };

@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Module from 'node:module';
+import { getClosingLabel } from '../../src/lib/closing-label';
+import { splitStruggling } from '../../src/lib/closing-watch';
 import type { RawShow } from '../../src/lib/engine';
 import type { ShowCommercial } from '../../src/lib/data-types';
 
@@ -22,7 +24,7 @@ const cases = {
 };
 const shows = Object.keys(cases).map(slug => ({
   id: slug, slug, title: slug, category: 'broadway', status: slug === 'previews' ? 'previews' : 'open', type: 'play', venue: 'Test Theatre',
-  openingDate: day(-400), previewsStartDate: slug === 'revival' ? day(-1) : day(-410),
+  closingDate: null, openingDate: day(-400), previewsStartDate: slug === 'revival' ? day(-1) : day(-410),
 })) as RawShow[];
 const records = Object.fromEntries(Object.keys(cases).map(slug => [slug, {
   designation: 'TBD', recouped: false, capitalization: 10_000,
@@ -94,4 +96,51 @@ test('health weeks preserve calendar gaps and scope revivals and conversions', (
   assert.equal(rows('conversion').length, 2);
   assert.deepEqual(rows('undated-conversion'), []);
   assert.equal(rows('full').length, dates.length);
+});
+
+test('final extensions stay announced through the last New York evening on cards and season rows', (t) => {
+  const final = shows.find(s => s.slug === 'full')!;
+  const ordinary = shows.find(s => s.slug === 'dark')!;
+  const date = day(0);
+  const earlier = { announcedAt: day(-45), from: day(-30), to: day(-14), source: 'Press' };
+  const last = { announcedAt: day(-20), from: earlier.to, to: date, source: 'Producer' };
+  const midnight = Date.parse(date + 'T00:00:00Z');
+  t.mock.timers.enable({ apis: ['Date'], now: midnight });
+  t.after(() => {
+    final.category = 'broadway';
+    for (const s of [final, ordinary]) {
+      s.closingDate = null;
+      delete s.closingExtensions;
+      delete s.closingExtensionCount;
+    }
+  });
+  Object.assign(final, { closingDate: date, closingExtensions: [earlier, { ...last, isFinal: true }], closingExtensionCount: 3 });
+  Object.assign(ordinary, { closingDate: date, closingExtensions: [earlier, last], closingExtensionCount: 5 });
+  for (const hour of [1, 18, 26]) {
+    // Prior evening, closing afternoon, then 10pm or 9pm on closing night in New York.
+    t.mock.timers.setTime(midnight + hour * 3_600_000);
+    const rows = data.getShowsAtRisk();
+    const closing = rows.find(r => r.slug === 'full')!;
+    const extending = rows.find(r => r.slug === 'dark')!;
+    assert.equal(closing.closingDate, date);
+    assert.equal(extending.closingDate, date);
+    assert.deepEqual(splitStruggling(rows), { closing: [closing], atRisk: [extending] });
+    // AtRiskCard has already formatted the date and passes only the extension fields.
+    const label = ({ closingExtensions, closingExtensionCount }: typeof closing) =>
+      getClosingLabel({ closingExtensions, closingExtensionCount }, 'today').text;
+    assert.equal(label(closing), 'Closes today');
+    assert.equal(label(extending), 'Extended through today (5th extension)');
+    assert.deepEqual(extending.closingExtensions, [earlier, last]);
+    assert.equal(data.getAllOpenShowsWithCommercial().find(r => r.slug === 'full')?.closingDate, date);
+    assert.ok(!data.getClosingWatch().some(s => s.slug === 'full'));
+    assert.deepEqual(data.getUpcomingClosings().map(s => s.slug), ['full']);
+  }
+  // At 02:00 UTC the same closing day is already over in London.
+  final.category = 'west-end';
+  assert.ok(!data.getUpcomingClosings().some(s => s.slug === 'full'));
+  final.category = 'broadway';
+  t.mock.timers.setTime(midnight + 36 * 3_600_000);
+  assert.deepEqual(data.getUpcomingClosings(), []);
+  assert.equal(data.getShowsAtRisk().find(r => r.slug === 'full')?.closingDate, null);
+  assert.equal(data.getAllOpenShowsWithCommercial().find(r => r.slug === 'full')?.closingDate, null);
 });

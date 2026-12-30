@@ -8,8 +8,8 @@
 // unit-tested with fixtures; this module only feeds them data.
 
 import type { RawShow } from './engine';
-import { isRepeatedlyExtended } from './closing-label';
-import { isExtensionCutShort } from './closing-extensions';
+import { getClosingExtensionCount, isRepeatedlyExtended } from './closing-label';
+import { closingDay } from './closing-extensions';
 import type {
   ShowCommercial,
   SeasonStats,
@@ -767,6 +767,7 @@ export function getShowsAtRisk(): AtRiskShow[] {
       continue;
     }
 
+    const extensionCount = getClosingExtensionCount(show);
     results.push({
       slug,
       title: show.title,
@@ -780,10 +781,11 @@ export function getShowsAtRisk(): AtRiskShow[] {
       // The card prints this instead of the %: a fresh trade report wins over the model (BRO-9399).
       modelHoldLabel: (rr ? reportedReturnLabel(rr) : null) ?? getModelHoldLabel({ ...data, status: show.status }),
       trend: getRecoupmentTrend(slug),
-      closingDate: isFutureDate(show.closingDate) ? show.closingDate ?? null : null,
-      // AtRiskCard labels from these two alone, so an extension that was cut short is dropped here (BRO-9894).
-      closingExtensions: isExtensionCutShort(show) ? null : show.closingExtensions ?? null,
-      closingExtensionCount: isExtensionCutShort(show) ? null : show.closingExtensionCount ?? null,
+      closingDate: displayedClosingDate(show),
+      // AtRiskCard formats without a date. Omit the history only for a
+      // confirmed end, so the card and Closing Watch use the same count.
+      closingExtensions: extensionCount ? show.closingExtensions ?? null : null,
+      closingExtensionCount: extensionCount ? show.closingExtensionCount ?? null : null,
     });
   }
 
@@ -1057,18 +1059,12 @@ export function getRecentClosings(months: number = 6): RecentClosing[] {
  */
 export function getUpcomingClosings(): UpcomingClosing[] {
   const results: UpcomingClosing[] = [];
-  const now = new Date();
   const twoMonthsOut = new Date();
   twoMonthsOut.setMonth(twoMonthsOut.getMonth() + 2);
 
   for (const show of rawShows) {
-    if (show.status !== 'open' || !show.closingDate) continue;
-    // BRO-7252: a run that keeps extending has no announced closing.
-    if (isRepeatedlyExtended(show)) continue;
-
-    const closingDate = new Date(show.closingDate);
-    if (isNaN(closingDate.getTime())) continue;
-    if (closingDate <= now || closingDate > twoMonthsOut) continue;
+    if (show.status !== 'open' || !show.closingDate || !displayedClosingDate(show)) continue;
+    if (isRepeatedlyExtended(show) || new Date(show.closingDate) > twoMonthsOut) continue;
 
     const data = commercial.shows[show.slug];
     if (!data) continue;
@@ -1086,7 +1082,13 @@ export function getUpcomingClosings(): UpcomingClosing[] {
   });
 }
 
-/** True for an ISO day after today: a closing date that has passed on a still-open show is not "announced". */
+/** Keep a final performance visible through its local day, just like Closing Watch. */
+function displayedClosingDate(show: RawShow): string | null {
+  const date = closingDay(show.closingDate);
+  return date && date >= getMarketDate(show.category) ? date : null;
+}
+
+/** Keep the existing cut-off for the financial window independent of display dates. */
 function isFutureDate(date: string | null | undefined): boolean {
   return !!date && /^\d{4}-\d{2}-\d{2}/.test(date) && date.slice(0, 10) > new Date().toISOString().slice(0, 10);
 }
@@ -1142,11 +1144,11 @@ function toCommercialShowRow(slug: string, show: RawShow, data: ShowCommercial):
   const grossData = getShowGrosses(slug);
   const running = isRunningStatus(show.status);
   const weeks = recoupWeeks(slug, data, show);
-  const upcomingClose = running && isFutureDate(show.closingDate);
+  const upcomingClose = running ? displayedClosingDate(show) : null;
   return {
     slug,
     title: show.title,
-    closingDate: upcomingClose ? show.closingDate ?? null : null,
+    closingDate: upcomingClose,
     closingExtensions: upcomingClose ? show.closingExtensions ?? null : null,
     closingExtensionCount: upcomingClose ? show.closingExtensionCount ?? null : null,
     status: show.status,

@@ -20,7 +20,11 @@ import {
 import { getShowDateLineSegments, formatDateLineString } from '../../src/lib/show-date-line';
 
 const require = createRequire(import.meta.url);
-const { writeClosingDate, recordClosingExtension } = require('../../scripts/lib/closing-date-guard.js');
+const { writeClosingDate, recordClosingExtension, extendPinnedClosingDate, shortenPinnedClosingDate } = require('../../scripts/lib/closing-date-guard.js');
+const { isExtensionCutShort } = require('../../src/lib/closing-extensions.js');
+const { closingExtensionsValueProblem } = require('../../scripts/lib/feedback-pipeline-fields.js');
+const { closingLine } = require('../../scripts/lib/closing-line.js');
+const { hasAnnouncedClosing, isOnClosingWatch, splitStruggling } = require('../../src/lib/closing-watch.ts');
 
 const ext = (n) => Array.from({ length: n }, (_, i) => ({
   announcedAt: `2026-0${(i % 9) + 1}-01`, from: `2026-0${(i % 9) + 1}-15`, to: `2026-0${(i % 9) + 1}-28`, source: 'press',
@@ -177,4 +181,97 @@ test('class guard: nobody counts extensions by hand outside closing-extensions.j
     readFileSync(file, 'utf8').split('\n').forEach((l, i) => { if (BY_HAND.test(l)) offenders.push(`${file}:${i + 1}`); });
   }
   assert.deepEqual(offenders, [], 'Use getClosingExtensionCount from src/lib/closing-extensions.js');
+});
+
+// BRO-10336: an announced final extension supersedes the usual tentative date.
+const finalEvent = { from: '2027-01-03', to: '2027-04-11', announcedAt: '2026-12-01', source: 'Producer', isFinal: true };
+const finalShow = { status: 'open', closingDate: finalEvent.to, closingExtensionCount: 6, closingExtensions: [...ext(2), finalEvent] };
+
+test('a final extension keeps the log, but is a closing on the site, in Watch and in mail', () => {
+  const before = structuredClone(finalShow);
+  assert.equal(getClosingExtensionCount(finalShow), 0);
+  assert.equal(isExtensionCutShort(finalShow), false);
+  assert.equal(formatClosingLabel(finalShow, 'Apr 11, 2027'), 'Closes Apr 11, 2027');
+  assert.equal(formatClosingLabelCompact(finalShow, 'Apr 11'), 'Closes Apr 11');
+  assert.equal(closingLine(finalShow, [], new Date('2027-01-05T12:00:00Z')), 'Closes Apr 11, 2027');
+  assert.equal(hasAnnouncedClosing({ ...finalShow, today: '2027-04-11' }), true);
+  assert.equal(hasAnnouncedClosing({ ...finalShow, today: '2027-04-12' }), false);
+  assert.deepEqual(splitStruggling([finalShow]), { closing: [finalShow], atRisk: [] });
+  const low = { ...finalShow, today: '2027-01-03', designation: 'TBD', limitedRun: false, avgGross: 80, breakEven: 100, adjustedRatio: 0.8 };
+  assert.equal(isOnClosingWatch(low), false);
+  assert.equal(isOnClosingWatch({ ...low, closingExtensions: ext(2) }), true);
+  assert.deepEqual(finalShow, before);
+});
+
+test('only a sourced true flag on the exact latest extension qualifies', () => {
+  const count = (event, closingDate = finalEvent.to) =>
+    getClosingExtensionCount({ ...finalShow, closingDate, closingExtensions: [finalEvent, event] });
+  assert.equal(count({ ...finalEvent, announcedAt: finalEvent.to }), 0);
+  assert.equal(count(finalEvent, '2027-04-11T23:30:00-04:00'), 6, 'require a plain show date');
+  assert.equal(count(finalEvent, '2027-04-11T04:00:00+05:30'), 6);
+  for (const e of [null, {}, { isFinal: false }, { isFinal: 'true' }, { isFinal: 1 },
+    { isFinal: undefined, source: 'Third and final extension' }, { source: '  ' }, { source: null },
+    { announcedAt: null }, { announcedAt: '2026-02-30' }, { announcedAt: '2027-04-12' },
+    { announcedAt: '2026-12-01T00:00:00Z' }, { to: 'not a date' }, { to: '2027-04-11T00:00:00Z' }]) {
+    const event = e && Object.keys(e).length ? { ...finalEvent, ...e } : e;
+    assert.equal(count(event), 6, JSON.stringify(e));
+  }
+  for (const day of [null, '', 7, '2027-04-12', '2027-04-11junk', '2027-02-30', '2027-04-10T44:90:00Z']) {
+    assert.equal(count(finalEvent, day), 6, String(day));
+  }
+  assert.equal(count({ ...finalEvent, to: '2027-02-29' }, '2027-02-29'), 6);
+  assert.equal(count(finalEvent, '2027-04-10'), 0, 'earlier closing still wins');
+});
+
+test('a reprieve after an announced cut does not revive a stale final marker', () => {
+  const show = structuredClone(finalShow);
+  const opts = { todayStr: '2027-01-11', log() {} };
+  assert.ok(shortenPinnedClosingDate(show, '2027-03-28', 'Early notice', opts));
+  assert.ok(isExtensionCutShort(show));
+  assert.ok(extendPinnedClosingDate(show, finalEvent.to, 'Reprieve', opts));
+  assert.equal(getClosingExtensionCount(show), 7);
+  assert.equal(show.closingExtensions.at(-1).isFinal, undefined);
+  assert.equal(closingExtensionsValueProblem(show.closingExtensions), null);
+  assert.equal(extendPinnedClosingDate(show, finalEvent.to, 'Repeat', opts), false);
+  assert.equal(hasAnnouncedClosing({ ...show, today: '2027-02-01' }), false);
+  assert.equal(getClosingExtensionCount({ ...show, closingExtensions: undefined }), 7);
+});
+
+test('an announced reprieve before a pending confirmation makes the old edit stale', () => {
+  const { applyDataEdit } = require('../../scripts/lib/data-edit-action.js');
+  const show = structuredClone({ ...finalShow, id: 'pending' });
+  delete show.closingExtensions.at(-1).isFinal;
+  const edit = {
+    file: 'shows.json', showId: show.id, field: 'closingExtensions',
+    oldValue: structuredClone(show.closingExtensions), newValue: structuredClone(finalShow.closingExtensions),
+  };
+  const opts = { todayStr: '2027-01-11', log() {} };
+  assert.ok(shortenPinnedClosingDate(show, '2027-03-28', 'Early notice', opts));
+  assert.ok(extendPinnedClosingDate(show, finalEvent.to, 'New announcement', opts));
+  const restored = structuredClone(show);
+  assert.equal(applyDataEdit({ shows: [show] }, edit).ok, false);
+  assert.deepEqual(show, restored);
+  assert.equal(getClosingExtensionCount(show), 7);
+  assert.equal(show.closingExtensions.at(-1).source, 'New announcement');
+  assert.equal(closingExtensionsValueProblem(show.closingExtensions), null);
+  assert.equal(extendPinnedClosingDate(show, finalEvent.to, 'Repeat', opts), false);
+  assert.equal(closingLine(show, [], new Date('2027-01-12T12:00:00Z')), 'Extended through Apr 11, 2027');
+});
+
+test('an ordinary date correction that repeats an extension is still deduplicated', () => {
+  const show = structuredClone(finalShow);
+  delete show.closingExtensions.at(-1).isFinal;
+  show.closingDate = '2027-03-28';
+  assert.equal(recordClosingExtension(show, finalEvent.to, 'Same listing'), null);
+  assert.equal(show.closingExtensions.length, 3);
+  assert.equal(show.closingExtensionCount, 6);
+});
+
+test('guarded edits require a boolean and dated evidence for a final extension', () => {
+  const check = patch => closingExtensionsValueProblem([{ ...finalEvent, ...patch }]);
+  assert.equal(check({}), null);
+  assert.equal(check({ isFinal: false, announcedAt: null, source: null }), null);
+  for (const bad of [{ isFinal: null }, { isFinal: 'true' }, { extra: true }, { source: '' },
+    { source: ' ' }, { announcedAt: null }, { announcedAt: '2026-02-29' },
+    { announcedAt: '2027-04-12' }, { to: '2027-02-29' }]) assert.ok(check(bad), JSON.stringify(bad));
 });

@@ -205,6 +205,13 @@ function applyDataEdit(data, action, { root = ROOT, today = new Date().toISOStri
       const { closingExtensionsValueProblem } = require('./feedback-pipeline-fields.js');
       const problem = closingExtensionsValueProblem(newValue);
       if (problem) return { ok: false, reason: problem };
+      // A cutback may change closingDate without changing the timeline.
+      // Check both before confirming a new final, even after oldValue matched.
+      const last = newValue.at(-1);
+      const prior = Array.isArray(currentVal) ? currentVal.at(-1) : null;
+      if (last?.isFinal && !(prior?.isFinal && prior.to === last.to) && last.to !== shows[idx].closingDate) {
+        return { ok: false, reason: 'closingExtensions: final extension must match the current closingDate' };
+      }
     }
 
     if (field === 'runtime' && newValue != null) {
