@@ -284,3 +284,5 @@
 {"ts":"2026-12-30T04:01:49.331Z","conditionKey":"test-yml:data-validation-red:audit-review-contamination","title":"Data audit failing: Audit review contamination","ok":true,"error":null}
 {"ts":"2026-12-30T04:32:51.451Z","conditionKey":"live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)","title":"Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs)","ok":true,"error":null}
 {"ts":"2026-12-30T06:16:00.280Z","conditionKey":"corpus-drift:orphan-review-folders","title":"Corpus drift: data/review-texts folder whose name is not a shows.json id (rebuild skips every review in it)","ok":true,"error":null}
+{"ts":"2026-12-30T07:01:47.882Z","conditionKey":"health-check:Data: uncollected live review strands","title":"BSC Daily: Data: uncollected live review strands","ok":true,"error":null}
+{"ts":"2026-12-30T07:01:50.557Z","conditionKey":"health-check:Data: published scores outside the critic's rating","title":"BSC Daily: Data: published scores outside the critic's rating","ok":true,"error":null}
