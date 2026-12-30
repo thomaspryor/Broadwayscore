@@ -200,3 +200,9 @@ test('mirror case: an upstream human override (score, note, manual clear) keeps 
   // Mirror inputs through the shared rule: whitespace-only upstream text change still deletes.
   assert.equal(resolveModifyDelete({ baseRaw: base, oursRaw: rev({ fullText: '  Body. ' }) }), 'delete');
 });
+
+test('a hidden review with its text parked in wrongFullText is a review: a move away from its page stands (BRO-10305)', () => {
+  const parked = (over = {}) => JSON.stringify({ showId: 'a', fullText: null, wrongFullText: 'The band plays with real bite.', ...over });
+  assert.equal(resolveModifyDelete({ baseRaw: parked(), oursRaw: parked({ wrongProduction: true }) }), 'delete');
+  assert.equal(resolveModifyDelete({ baseRaw: parked(), oursRaw: parked({ wrongFullText: 'Another article.' }) }), 'keep');
+});

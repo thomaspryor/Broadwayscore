@@ -27,6 +27,7 @@ const STAMP = 'siblingRefile';
 const MIN_BODY = 600;
 const MAX_TEXT = 12000;
 const MAX_LISTED = 8;
+const SPLIT_RECHECK_DAYS = 60; // models change; a clear answer stays, a split is asked again
 const MAX_FAILURES = 9; // failed votes on one text before it is left alone (a new text or run re-opens it)
 const OTHER = 'other';
 const NOT_REVIEW = 'not_review';
@@ -46,16 +47,21 @@ function isHiddenAsOtherRun(d) {
   return !d.rejectionReason || d.rejectionReason === 'wrong_production';
 }
 
-/** Runs of the same title, other than `host`, that were playing (give or take) on the review's date. */
+/**
+ * Runs of the same title, other than `host`, that were playing (give or take) on the review's date. The stored date
+ * decides (never the address alone); an address that carries another date is a contradiction, so both must fit.
+ */
 function runsOnDate(d, host, siblings, now = Date.now()) {
-  const ms = reviewDateMs(d);
-  if (!ms) return [];
+  const stored = parseDate(d && d.publishDate);
+  if (!stored) return [];
+  const dates = [stored, reviewDateMs(d)];
   return (siblings || []).filter((s) => {
     if (!s || !host || s.id === host.id) return false;
     const from = parseDate(s.previewsStartDate || s.openingDate);
     if (!from) return false;
-    const to = parseDate(s.closingDate);
-    return ms >= from - BEFORE_DAYS * DAY && ms <= (to ? to + AFTER_DAYS * DAY : now + DAY);
+    // A closed run with no closing date on file did not play on until today.
+    const to = parseDate(s.closingDate) || (s.status === 'closed' ? from + 365 * DAY : null);
+    return dates.every((ms) => ms >= from - BEFORE_DAYS * DAY && ms <= (to ? to + AFTER_DAYS * DAY : now + DAY));
   });
 }
 
@@ -78,9 +84,10 @@ function boundKey(d, runs) {
 }
 
 /** Already answered for this text and these runs (or failed too often to keep paying for). */
-function isSettled(d, runs) {
+function isSettled(d, runs, now = Date.now()) {
   const s = d && d[STAMP];
   if (!s || s.boundTo !== boundKey(d, runs)) return false;
+  if (s.verdict === 'split' && Date.parse(s.at) < now - SPLIT_RECHECK_DAYS * DAY) return false;
   return !!s.verdict || (s.failures || 0) >= MAX_FAILURES;
 }
 
@@ -175,6 +182,9 @@ function stampFor(d, runs, decision, now = Date.now()) {
 /** Every settler verdict on the old page; none of them is about the new one. */
 const HOST_STAMPS = ['heldOutSettlement', 'liveWrongProductionSettlement', 'showMentionSettlement', 'coverageHoleSettlement', STAMP];
 const MAX_RELEASES = 5;
+// Not this vote's to lift: it asked which production the text is about, not whether the text is a review, belongs to this
+// address, or was made up.
+const NOT_OURS = new Set(['fabricatedEntry', 'nonReview', 'cvWrongArticleHighConfidence', 'wrongShow']);
 
 /**
  * The moved record, cleared for its new page. The vote read the text and named this production, so each rule still
@@ -195,7 +205,7 @@ function clearForTarget(moved, explain, votes, now = Date.now()) {
   }
   const released = [];
   for (let rule = 'wrongProduction'; rule; rule = explain(next)) {
-    const edits = released.includes(rule) || rule === 'fabricatedEntry' || rule === 'nonReview' || released.length >= MAX_RELEASES
+    const edits = released.includes(rule) || NOT_OURS.has(rule) || released.length >= MAX_RELEASES
       ? null : releaseEdits(rule, next);
     if (!edits || !Object.keys(edits).length) return { next, held: rule, released };
     next = applyPlan(next, { edits, approvedFix: { rule }, votes }, now);

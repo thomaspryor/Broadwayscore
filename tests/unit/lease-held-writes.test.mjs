@@ -74,6 +74,21 @@ test('a rename from a free show into a leased show is undone on both sides (no s
   assert.equal(git('status', '--porcelain').toString(), '');
 });
 
+test('a review moved between pages is undone as a whole when either page is leased (BRO-10305)', () => {
+  // The mover rewrites the record, so git sees an unrelated new file and a deletion. Half an undo lost the review.
+  for (const [from, to] of [['free-show', 'held-show'], ['held-show', 'free-show']]) {
+    const dir = repo();
+    const file = from === 'free-show' ? 'review.json' : 'vulture.json';
+    fs.rmSync(path.join(dir, from, file));
+    fs.writeFileSync(path.join(dir, to, file), JSON.stringify({ reroutedFrom: from, fullText: 'x'.repeat(500) }));
+    fs.writeFileSync(path.join(dir, 'free-show/unrelated.json'), JSON.stringify({ reroutedFrom: 'elsewhere' }));
+    assert.deepEqual(guard.revertLeasedChanges(dir, ['held-show']).sort(), [`${from}/${file}`, `${to}/${file}`].sort());
+    assert.equal(fs.existsSync(path.join(dir, from, file)), true);
+    assert.equal(fs.existsSync(path.join(dir, to, file)), false);
+    assert.equal(fs.existsSync(path.join(dir, 'free-show/unrelated.json')), true);
+  }
+});
+
 test('leaseHeldWrites re-syncs before reading the lease set', () => {
   const dir = repo();
   const order = [];

@@ -234,6 +234,9 @@ function leasedChanges(repoDir, shows, { undo: doUndo }) {
     found.push(f);
   };
   const entries = run(['status', '--porcelain', '-z', '--untracked-files=all']).split('\0').filter(Boolean);
+  // Read before anything is undone: the undo deletes a new file.
+  const moved = entries.filter((e) => /^(\?\?|A.) .*\.json$/.test(e)).map((e) => e.slice(3))
+    .map((file) => { try { return { file, text: fs.readFileSync(path.join(repoDir, file), 'utf8') }; } catch { return { file, text: '' }; } });
   for (let i = 0; i < entries.length; i++) {
     const status = entries[i].slice(0, 2);
     const file = entries[i].slice(3);
@@ -244,6 +247,16 @@ function leasedChanges(repoDir, shows, { undo: doUndo }) {
       undo(file);
       if (source) undo(source);
     }
+  }
+  // A review moved between pages is a new file (reroutedFrom: the old page) plus a deletion, which git status lists as two
+  // unrelated paths. Undoing one half would lose the review or leave two, so the other half goes too (BRO-10305).
+  const undone = new Set(found);
+  const paths = new Set(entries.map((e) => e.slice(3)));
+  const movedFrom = (text) => { try { return JSON.parse(text).reroutedFrom || null; } catch { return null; } };
+  for (const f of moved) {
+    const from = movedFrom(f.text) && `${movedFrom(f.text)}/${f.file.split('/').pop()}`;
+    if (!from || !paths.has(from) || undone.has(f.file) === undone.has(from)) continue;
+    undo(undone.has(f.file) ? from : f.file);
   }
   return [...new Set(found)];
 }

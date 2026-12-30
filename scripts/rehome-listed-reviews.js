@@ -26,8 +26,11 @@ function readJson(p) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } ca
 // Cheap key to find candidates; the rebuild's own fingerprint (slow) then decides.
 const bodyKey = (t) => (typeof t === 'string' && t.length > 200 ? t.slice(0, 1000).toLowerCase().replace(/\s+/g, '').slice(0, 300) : null);
 
-/** Set aside the body of every moved review whose text already counts for a different review elsewhere. */
-function dropBorrowedBodies(moves, dir) {
+/**
+ * Set aside the body of every moved review whose text already counts for a different review elsewhere.
+ * @param {string[]} [showDirs]  only these pages (a caller that indexed the bodies); default every page
+ */
+function dropBorrowedBodies(moves, dir, showDirs = listShowDirs(dir, { silent: true })) {
   const want = new Map();
   for (const m of moves) {
     if (m.data.allowCrossShowDuplicate || m.data.isCombinedReview) continue; // one article about several shows
@@ -36,7 +39,7 @@ function dropBorrowedBodies(moves, dir) {
   }
   const moving = new Set(moves.map((m) => m.from));
   const borrowed = [];
-  for (const show of listShowDirs(dir, { silent: true })) {
+  for (const show of showDirs) {
     const sdir = path.join(dir, show);
     for (const f of fs.readdirSync(sdir)) {
       const file = path.join(sdir, f);
@@ -57,7 +60,7 @@ function dropBorrowedBodies(moves, dir) {
   return borrowed;
 }
 
-function plan(spec, shows, dir, { allowUndated = new Set() } = {}) {
+function plan(spec, shows, dir, { allowUndated = new Set(), checkBodies = true } = {}) {
   const byId = new Map(shows.map((s) => [s.id, s]));
   const moves = [];
   const skipped = [];
@@ -93,7 +96,7 @@ function plan(spec, shows, dir, { allowUndated = new Set() } = {}) {
       moves.push({ from, to, host, target, wasLive: !heldAsOtherProduction(j), data: rehomedReview(j, target, host) });
     }
   }
-  return { moves, skipped, borrowed: moves.length ? dropBorrowedBodies(moves, dir) : [] };
+  return { moves, skipped, borrowed: checkBodies && moves.length ? dropBorrowedBodies(moves, dir) : [] };
 }
 
 /** All or nothing: every new copy is written before any old one is removed, and a failure puts the old state back. */
@@ -141,4 +144,4 @@ function main(argv) {
 }
 
 if (require.main === module) require('./lib/exit-flushed.js').exitFlushed(main(process.argv.slice(2)));
-module.exports = { plan, applyMoves };
+module.exports = { plan, applyMoves, bodyKey, dropBorrowedBodies };

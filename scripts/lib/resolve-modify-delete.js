@@ -47,10 +47,12 @@ function _parse(raw) {
     return d && typeof d === 'object' && !Array.isArray(d) ? d : null;
   } catch { return null; }
 }
-const _hasFullText = (d) => !!d && typeof d.fullText === 'string';
+// A hidden review's text can be parked in wrongFullText with fullText null (quarantine-body.js); it is still the text (BRO-10305).
+const _text = (d) => (typeof d.fullText === 'string' && d.fullText.trim() ? d.fullText : typeof d.wrongFullText === 'string' ? d.wrongFullText : d.fullText);
+const _hasFullText = (d) => !!d && typeof _text(d) === 'string';
 function _fullText(raw) {
   const d = _parse(raw);
-  return _hasFullText(d) ? d.fullText.replace(/\s+/g, ' ').trim() : '';
+  return _hasFullText(d) ? _text(d).replace(/\s+/g, ' ').trim() : '';
 }
 
 /**

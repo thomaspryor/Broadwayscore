@@ -20,13 +20,14 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const R = require('./lib/hidden-sibling-refile');
 const { titleKey } = require('./lib/url-cross-production');
 const { listedRehomeProblem } = require('./lib/listed-rehome');
-const { plan, applyMoves } = require('./rehome-listed-reviews');
+const { plan, applyMoves, bodyKey, dropBorrowedBodies } = require('./rehome-listed-reviews');
 const { isUkTourVenue } = require('./lib/market-label');
 const { reviewDateMs, urlKey } = require('./lib/orphan-production-clusters');
 const { isFallbackPublishDate } = require('./lib/fallback-date-source');
 const { normalizeOutlet } = require('./lib/review-normalization');
 const { explainWithMarketGate } = require('./lib/own-run-holds');
 
+const { listShowDirs } = require('./lib/list-show-dirs');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 
@@ -127,19 +128,30 @@ function countsNow(row, target, dir) {
   return null;
 }
 
+/** Which pages hold each stored text, so a move compares its own against a few pages and not all 6,000 (6 s each). */
+function bodyIndex(dir) {
+  const index = new Map();
+  const add = (id, d) => { const k = bodyKey(d && d.fullText); if (k) (index.get(k) || index.set(k, new Set()).get(k)).add(id); };
+  for (const id of listShowDirs(dir, { silent: true })) for (const f of fs.readdirSync(path.join(dir, id))) if (f.endsWith('.json')) add(id, readJson(path.join(dir, id, f)));
+  return { add, pages: (d) => [...(index.get(bodyKey(d.fullText)) || [])] };
+}
+
 /** Move one voted review. Returns null when moved, or why it stayed. */
-function moveOne(row, targetId, votes, shows, dir) {
+function moveOne(row, targetId, votes, shows, dir, index = bodyIndex(dir)) {
   const target = shows.find((s) => s.id === targetId);
   const now = countsNow(row, target, dir);
   if (now) return now === targetId ? 'already-on-that-page' : `already-counts-on ${now}`;
-  const { moves, skipped, borrowed } = plan({ [targetId]: [row.rel] }, shows, dir, { allowUndated: new Set([row.rel]) });
+  const { moves, skipped } = plan({ [targetId]: [row.rel] }, shows, dir, { allowUndated: new Set([row.rel]), checkBodies: false });
   if (!moves.length) return (skipped[0] || {}).why || 'not-planned';
-  if (borrowed.length) return `same-text-as ${borrowed[0].twin}`;
   const m = moves[0];
   const { next, held } = R.clearForTarget(m.data, (d) => explainWithMarketGate(d, target, m.to), asReviewVotes(votes));
   if (held) return `held-there-by ${held}`;
   m.data = next;
+  // Checked last, once a parked body is back: the rebuild keeps one copy per text, so a borrowed one could drop a real review.
+  const borrowed = dropBorrowedBodies([m], dir, [...new Set([row.host.id, targetId, ...index.pages(next)])]);
+  if (borrowed.length) return `same-text-as ${borrowed[0].twin}`;
   applyMoves([m]);
+  index.add(targetId, next);
   return null;
 }
 
@@ -147,6 +159,7 @@ function moveOne(row, targetId, votes, shows, dir) {
 async function settle(rows, { shows, dir, voters, castVote, totalUsd = () => 0, maxUsd = Infinity, apply = false }) {
   const results = [];
   let problems = 0;
+  let index = null;
   const done = await pool(rows, WORKERS, async (row) => {
     if (totalUsd() >= maxUsd) { results.push({ file: row.rel, action: 'deferred' }); return; }
     const { votes, decision } = await vote(row, voters, castVote);
@@ -157,7 +170,7 @@ async function settle(rows, { shows, dir, voters, castVote, totalUsd = () => 0, 
     let stamp = decision;
     // Everything below is synchronous, so two workers never touch the same page at once.
     if (decision.action === 'move') {
-      const why = apply ? moveOne(row, decision.targetId, votes, shows, dir) : null;
+      const why = apply ? moveOne(row, decision.targetId, votes, shows, dir, index = index || bodyIndex(dir)) : null;
       action = why ? `kept (${why})` : `move -> ${decision.targetId}`;
       if (why) stamp = { ...decision, action: 'keep', verdict: `kept: ${why}` };
     }

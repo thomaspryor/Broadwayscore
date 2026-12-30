@@ -129,6 +129,39 @@ test('the push gate sees a moved review whose text was parked as a move', () => 
   assert.equal(listDeletedReviewUrls(dir, 'HEAD~1').size, 1);
 });
 
+test('a review whose text belongs to another review stays put, parked text included', async () => {
+  // Rejected, not "Wrong production": its text only comes back while the page is being cleared, after the usual check.
+  const other = { showId: OTHER_TITLE.id, outletId: 'x', criticName: 'Y', url: 'https://x.example/nights', publishDate: '2026-04-01', source: 'manual', fullText: BODY, contentTier: 'complete' };
+  for (const over of [{}, { tierReason: 'Rejected' }]) {
+    const dir = corpus({ [AT_LONDON]: review(over), [`${OTHER_TITLE.id}/x--y.json`]: other });
+    const { results } = await run(dir, naming(TOUR.id, TOUR.id));
+    assert.equal(results[0].action, `kept (same-text-as ${OTHER_TITLE.id}/x--y.json)`);
+    assert.equal(read(dir, AT_LONDON).wrongFullText, BODY);
+  }
+});
+
+test('only the holds this vote answers are lifted', () => {
+  const at = (rule) => { let first = true; return R.clearForTarget(review({ fullText: BODY, wrongFullText: null }), () => { const r = first ? rule : null; first = false; return r; }, { openai: 'review', gemini: 'review' }).held; };
+  assert.equal(at('crossMarket'), null);
+  for (const rule of ['cvWrongArticleHighConfidence', 'nonReview', 'wrongShow', 'fabricatedEntry']) assert.equal(at(rule), rule);
+});
+
+test('the stored date picks the run; the address can only contradict it', () => {
+  const ids = (over, shows = SHOWS) => R.runsOnDate(review(over), LONDON, shows, NOW).map((s) => s.id);
+  assert.ok(ids({}).includes(TOUR.id));
+  assert.deepEqual(ids({ publishDate: null }), []);
+  assert.deepEqual(ids({ url: 'https://loureviews.example/2021/04/01/a/' }), []);
+  const undated = { ...TOUR, openingDate: '2019-01-10', closingDate: null };
+  assert.deepEqual(ids({}, [LONDON, undated]), [], 'a closed run with no closing date did not play on until now');
+  assert.deepEqual(ids({}, [LONDON, { ...undated, status: 'open' }]), [TOUR.id]);
+});
+
+test('a split is asked again after 60 days, a clear answer is not', () => {
+  const d = review();
+  const settled = (verdict, days) => R.isSettled({ ...d, [R.STAMP]: R.stampFor(d, [TOUR], { verdict }, NOW - days * 864e5) }, [TOUR], NOW);
+  assert.deepEqual([settled('split', 10), settled('split', 61), settled('other', 61)], [true, false, true]);
+});
+
 test('what is never asked about', () => {
   const none = (over, extra = {}, shows = SHOWS) => {
     const dir = corpus({ [AT_LONDON]: review(over), ...extra });
