@@ -209,7 +209,7 @@ function copyOriginals(data, showId) {
  *             original's own outlet is on the page already.
  *   unscored  it had no score, and the copy may have one.
  * An original dropped for its content (wrong production, tour, not a review) or as a copy of something else still
- * takes its copies with it. The copy needs a body, and that body must not be on the page under another name.
+ * takes its copies with it. The copy needs a body, and neither that body nor its critic may be on the page already.
  * @param {{data:object, original:string, sameOutlet:boolean, emitted:Set<string>, shadowed:Set<string>,
  *   unscored:Set<string>, shown:()=>Array<{f:string, d:object}>}} args  shown: the reviews already on this page
  * @returns {boolean}
@@ -218,7 +218,11 @@ function originalIsGone({ data, original, sameOutlet, emitted, shadowed, unscore
   if (!isSigned(data) || emitted.has(original)) return false;
   if (!unscored.has(original) && !(shadowed.has(original) && !sameOutlet)) return false;
   if (String(data.fullText || '').trim().split(/\s+/).length < MIN_COPY_WORDS) return false;
-  return !copyOf(data, shown());
+  const page = shown();
+  // The same critic already on the page is the same notice, even when that row holds no text to compare.
+  const critic = String(data.criticName).trim().toLowerCase();
+  if (page.some(({ d }) => String((d && d.criticName) || '').trim().toLowerCase() === critic)) return false;
+  return !copyOf(data, page);
 }
 
 /**

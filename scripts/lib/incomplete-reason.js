@@ -58,7 +58,9 @@ function garbageReplacedByGoodText(review, failedFetchEntry) {
   if (!review.showId) return false; // no show to check the text against
   // 'valid' alone allows one serious issue (another show's article, a page that is not about theater), so ask for none.
   // Review files carry no title, and the bare id ("posh-west-end-2012") never appears in a review.
-  const title = review.showTitle || review.showId.replace(/-(?:19|20)\d\d$/, '').replace(/-(?:off-west-end|off-broadway|broadway|west-end|regional|tour)$/, '').replace(/-/g, ' ');
+  const title = review.showId.replace(/-(?:19|20)\d\d$/, '').replace(/-(?:off-west-end|off-broadway|broadway|west-end|regional|tour)$/, '').replace(/-/g, ' ');
+  // A one-word title is also found inside other words ("home" in "homes"), so it must stand alone with a capital.
+  if (!title.includes(' ') && !new RegExp(`\\b(?:${title[0].toUpperCase()}${title.slice(1)}|${title.toUpperCase()})\\b`).test(text)) return false;
   const { quality, issues } = assessTextQuality(text, review.showId, title, { url: review.url, publishDate: review.publishDate });
   return quality === 'valid' && issues.length === 0;
 }

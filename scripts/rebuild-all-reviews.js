@@ -6318,7 +6318,7 @@ const processShowBody = (showId) => {
         // read of fields already on `data`) — enough to distinguish "no
         // scoring input existed" from "a single-model LLM score was
         // blocked pending ensemble" without a manual REBUILD_VERBOSE rerun.
-        unscoredFiles.add(file);
+        if (!data._urlChangedClear) unscoredFiles.add(file); // url-wipe-hold puts such a row back below
         logExclusion("skippedNoScore", showId, file, data, {
           hasOriginalScore: !!data.originalScore,
           hasAggregatorStars: !!data.aggregatorStars,

@@ -149,5 +149,7 @@ test('the junk label stays when the text is older than the failure, short, or ju
   assert.equal(label({ showId: undefined }), 'scraper_garbage'); // nothing to check the text against
   // a later fetch stored another show's article
   assert.equal(label({ fullText: 'Hamilton at the Victoria Palace is a dazzling musical, and Lin-Manuel Miranda gives the cast plenty to do on a revolving stage. '.repeat(8) }), 'scraper_garbage');
+  // "Home" (2025) is not named by an article that only says "homes"
+  assert.equal(label({ showId: 'home-west-end-2025', fullText: 'Hamilton at the Victoria Palace is a dazzling musical about homes and hopes, and the cast get plenty to do on a revolving stage. '.repeat(8) }), 'scraper_garbage');
   assert.equal(label({ fullText: `We use cookies to improve your experience. Please disable your ad blocker. ${'Accept all cookies and continue. '.repeat(40)}` }), 'scraper_garbage');
 });

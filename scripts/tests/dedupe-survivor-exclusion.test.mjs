@@ -223,6 +223,7 @@ test('originalIsGone: a signed copy with its own body, when the original had no 
   assert.equal(ask({ shadowed: o, emitted: o }), false);
   assert.equal(ask({ shadowed: o, data: { criticName: 'Unknown', fullText: body } }), false);
   assert.equal(ask({ shadowed: o, data: { criticName: 'Clive Davis' } }), false); // nothing to compare
+  assert.equal(ask({ shadowed: o, shown: () => [{ f: 'x', d: { criticName: 'Clive Davis' } }] }), false); // already shown, as an excerpt
   assert.equal(ask({ shadowed: o, shown: () => [{ f: 'x', d: { fullText: `A header. ${body}` } }] }), false); // the same article is on the page
 });
 
