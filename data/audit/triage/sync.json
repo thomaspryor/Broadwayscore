@@ -1,7 +1,7 @@
 {
   "system": "sync",
-  "status": "pass",
-  "lastChecked": "2026-12-30T10:26:39.906Z",
+  "status": "warn",
+  "lastChecked": "2026-12-30T16:25:15.337Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Sync: review-texts vs reviews.json",
       "status": "pass",
-      "message": "105097 files, 68857 reviews (surplus: 36240)"
+      "message": "105397 files, 69837 reviews (surplus: 35560)"
     },
     {
       "name": "Sync: open show coverage",
@@ -23,13 +23,13 @@
     },
     {
       "name": "Sync: cast coverage",
-      "status": "pass",
-      "message": "38 active Broadway shows all have cast data; no other open show has an app cast missing from its page"
+      "status": "warn",
+      "message": "2 empty cast: MJ The Musical, Billy Crystal 860"
     },
     {
       "name": "Sync: baseline drift",
       "status": "pass",
-      "message": "7589 shows, 306 open, 68857 reviews (no loss against the baseline; 13 scheduled closing(s) since the baseline)"
+      "message": "7589 shows, 302 open, 69837 reviews (no loss against the baseline)"
     },
     {
       "name": "Sync: grosses weekEnding",

@@ -1,15 +1,15 @@
 {
   "system": "dispatch",
-  "status": "warn",
-  "lastChecked": "2026-12-30T10:26:39.913Z",
+  "status": "pass",
+  "lastChecked": "2026-12-30T16:25:15.343Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Dispatch: owner-judgment cards without owner notification",
-      "status": "warn",
-      "message": "4 Todo/Backlog card(s) need human-territory triage or a person's judgment with no check command and no owner-notification route. First: BRO-10014, BRO-9942, BRO-9915"
+      "status": "pass",
+      "message": "No unarmed human-territory or owner-judgment-only card lacks an owner-notification route (122 checked)."
     }
   ]
 }

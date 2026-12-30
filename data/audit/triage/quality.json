@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-30T10:26:39.907Z",
+  "lastChecked": "2026-12-30T16:25:15.338Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,37 +9,37 @@
     {
       "name": "Quality: opening date vs review dates",
       "status": "pass",
-      "message": "No opening date contradicts its reviews (1 acked); advisory, 1 show(s) reviewed 3+ days before the stored opening: the-rocky-horror-show-west-end-2015 (stored 2015-09-11, first review 2015-08-26); advisory, 37 stored date(s) look too early: calf-scramble-off-broadway-2026 (stored 2026-03-10, first review 2026-03-15); kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); the-car-man-off-west-end-2026 (stored 2026-07-28, first review 2026-08-07)"
+      "message": "No opening date contradicts its reviews (1 acked); advisory, 2 show(s) reviewed 3+ days before the stored opening: total-immediate-collective-imminent-terrestrial-salvation-west-end-2019 (stored 2019-09-05, first review 2019-08-08); the-rocky-horror-show-west-end-2015 (stored 2015-09-11, first review 2015-08-26); advisory, 37 stored date(s) look too early: calf-scramble-off-broadway-2026 (stored 2026-03-10, first review 2026-03-15); kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); the-car-man-off-west-end-2026 (stored 2026-07-28, first review 2026-08-07)"
     },
     {
       "name": "Quality: closing dates being read",
-      "status": "pass",
-      "message": "Every Off-Broadway, Off-West End and regional show without a closing date was read on schedule"
+      "status": "warn",
+      "message": "1 show(s) without a closing date have not been read on schedule: dick-whittington-and-his-cat-off-west-end-2026"
     },
     {
       "name": "Quality: star-vs-score mismatch",
       "status": "warn",
-      "message": "1 NEW review(s) whose explicit rating contradicts the score (worst: good-night-oscar-off-west-end-2025 oscar-review 2/5 stars→40 vs LLM 82, gap 42); 1 star-won-hiding"
+      "message": "4 NEW review(s) whose explicit rating contradicts the score (worst: macbeth-ethel-barrymore-2013 Time Out New York 1/5→20 vs LLM 34, gap 42); 2 star-won-hiding"
     },
     {
       "name": "Quality: extractor vs hand-corrected ratings",
       "status": "pass",
-      "message": "Extractor never contradicts the 560 hand-corrected ratings (482 abstain, 0 unreadable)"
+      "message": "Extractor never contradicts the 561 hand-corrected ratings (483 abstain, 0 unreadable)"
     },
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.1% scored (68857/70200)"
+      "message": "97.5% scored (69837/71609)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "34 audit(s) drifting, each reported on its own card or the digest FYI line (4h ago)"
+      "message": "35 audit(s) drifting, each reported on its own card or the digest FYI line (2h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "35027 messages, 10 auth failures (p=reject)"
+      "message": "35986 messages, 10 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -59,22 +59,22 @@
     {
       "name": "Quality: Show Score unmapped",
       "status": "pass",
-      "message": "No Show Score era Broadway show is stalled (9 closed Broadway show(s) have no page yet but the monthly retry is working them; 630 off-Broadway still unmapped and 2 closed shows mapped but scoreless; the weekly run works through them, each retried monthly)"
+      "message": "No Show Score era Broadway show is stalled (9 closed Broadway show(s) have no page yet but the monthly retry is working them; 629 off-Broadway still unmapped and 2 closed shows mapped but scoreless; the weekly run works through them, each retried monthly)"
     },
     {
       "name": "Quality: Show Score closed shows",
       "status": "pass",
-      "message": "2 closed show(s) with their own Show Score page and no rating, 11 with a rating never re-read after closing; 13 of them not tried this month (the weekly run takes them in batches)"
+      "message": "2 closed show(s) with their own Show Score page and no rating, 19 with a rating never re-read after closing; 21 of them not tried this month (the weekly run takes them in batches)"
     },
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2056 outlet(s), 104589 review(s)"
+      "message": "No broken-extractor signature in 2055 outlet(s), 104889 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2056 outlet(s), 104589 review(s)"
+      "message": "No broken-extractor signature in 2055 outlet(s), 104889 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",

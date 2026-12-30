@@ -1,7 +1,7 @@
 {
   "system": "commercial",
-  "status": "pass",
-  "lastChecked": "2026-12-30T10:26:39.908Z",
+  "status": "warn",
+  "lastChecked": "2026-12-30T16:25:15.339Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -13,8 +13,8 @@
     },
     {
       "name": "Commercial: season share cards",
-      "status": "pass",
-      "message": "All 27 commercial seasons have custom share cards"
+      "status": "warn",
+      "message": "Missing custom share cards for 1/28 commercial seasons: season-2027-2028.png"
     }
   ]
 }
