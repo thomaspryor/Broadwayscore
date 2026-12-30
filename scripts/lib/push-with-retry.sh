@@ -655,8 +655,13 @@ _redact_creds() {
 # succeed (card-verifiability-audit run 36999684962 lost 5/5 attempts,
 # opening-night-express run 37190310392 lost 7/7). On that exact error, drop
 # the phantom entries (heal-phantom-shallow.sh) and retry this fetch once.
+#
+# Sets _FETCH_STALLED=true when the last fetch's stderr shows a transfer that
+# stopped moving or was cut, as opposed to a refusal by the server (BRO-9632).
+_FETCH_STALLED=false
 _fetch_with_captured_stderr() {
   local errfile
+  _FETCH_STALLED=false
   errfile=$(mktemp 2>/dev/null || echo "/tmp/push-retry-fetch-err.$$.$RANDOM")
   chmod 600 "$errfile" 2>/dev/null || true
   git_fetch "$@" 2>"$errfile"
@@ -671,6 +676,9 @@ _fetch_with_captured_stderr() {
         echo "  fetch stderr (after heal): $(tail -c 800 "$errfile" | _redact_creds | tr '\n' ' ')"
       fi
     fi
+  fi
+  if [ "$rc" -ne 0 ] && grep -qiE 'operation too slow|curl (18|28|56|92)|timed out|early EOF|unexpected disconnect|connection reset|recv failure|returned error: 5|gnutls recv|ssl_read' "$errfile" 2>/dev/null; then
+    _FETCH_STALLED=true
   fi
   rm -f "$errfile" 2>/dev/null || true
   return $rc
@@ -2665,7 +2673,10 @@ for i in $(seq 1 "$MAX_RETRIES"); do
     # (137), or git's own low-speed abort ended a stall (rc 128 after
     # GIT_LOW_SPEED_TIME). Read as a refusal, a stall would buy a second full
     # fetch now and the wide --deepen=2000 for the rest of the run (BRO-9632).
-    if [ "$explicit_fetch_rc" -eq 137 ] || [ $((SECONDS - fetch_start)) -ge "$GIT_LOW_SPEED_TIME" ] 2>/dev/null; then
+    # Elapsed time alone is not proof: a refusal that merely arrived late still
+    # needs the bare form and the wider bound, so git's own text must say so.
+    if [ "$explicit_fetch_rc" -eq 137 ] \
+       || { [ "$_FETCH_STALLED" = "true" ] && [ $((SECONDS - fetch_start)) -ge "$GIT_LOW_SPEED_TIME" ] 2>/dev/null; }; then
       explicit_fetch_rc=124
     fi
     echo "  fetch(explicit-refspec) FAILED in $((SECONDS - fetch_start))s (rc=$explicit_fetch_rc)"

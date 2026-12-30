@@ -78,6 +78,30 @@ test('the API-fallback merge CLI writes a capped file', () => {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+// BRO-9632: the raw-text twin exists only to be faster, so its output must be
+// what the parsed merger writes, byte for byte.
+test('the raw-text merge equals the parsed merge, and refuses a torn line', () => {
+  const entry = apiFallbackMergerFor(LEDGER);
+  assert.equal(typeof entry.mergeText, 'function', 'the API fallback uses the fast path');
+  const text = (rows) => rows.map((e) => JSON.stringify(e)).join('\n') + (rows.length ? '\n' : '');
+  const range = (from, n, f = row) => Array.from({ length: n }, (_, i) => f(from + i));
+  const cases = {
+    plain: [range(0, 50), range(20, 60)],
+    'remote repeats a row': [range(0, 3), [...range(5, 3), row(5)]],
+    'ours empty': [[], range(0, 5)],
+    'remote empty': [range(0, 5), []],
+    'over the byte cap': [range(0, 7000, fat), range(3500, 7000, fat)],
+  };
+  for (const [name, [ours, remote]] of Object.entries(cases)) {
+    const parsed = entry.merge(ours, remote);
+    const raw = entry.mergeText(text(ours), text(remote));
+    assert.ok(raw.merged === text(parsed.merged), name);
+    assert.deepEqual(raw.stats, parsed.stats, name);
+  }
+  assert.throws(() => entry.mergeText('{"ts":"2026', text([row(1)])));
+  assert.throws(() => entry.mergeText(text([row(1)]), '{"ts":"2026'));
+});
+
 test('the Mac flush stays under the cap and does not publish rows the cap drops', () => {
   const { mergeForOrigin } = require('./scraper-spend-local-flush');
   const text = (ns) => ns.map((n) => JSON.stringify(row(n))).join('\n') + '\n';

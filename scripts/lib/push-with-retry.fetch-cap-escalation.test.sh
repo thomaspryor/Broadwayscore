@@ -23,7 +23,7 @@ gitc() { git -C "$1" "${@:2}"; }
 mkdir -p "$TMP/fakebin"
 cat > "$TMP/fakebin/git" <<WRAPPER
 #!/usr/bin/env bash
-for a in "\$@"; do [ "\$a" = fetch ] && { sleep 4; [ -n "\${FAKE_STALL:-}" ] && exit 128; break; }; done
+for a in "\$@"; do [ "\$a" = fetch ] && { sleep 4; [ -n "\${FAKE_FETCH_ERR:-}" ] && { echo "\$FAKE_FETCH_ERR" >&2; exit 128; }; break; }; done
 exec "$(command -v git)" "\$@"
 WRAPPER
 chmod +x "$TMP/fakebin/git"
@@ -54,10 +54,22 @@ check "both commits are on origin" 'git -C "$TMP/origin.git" show main:data.json
 
 # A stall ended by git's low-speed abort (rc 128) is a timeout too: no bare-form
 # second fetch, no switch to the wide bound.
-out=$(cd "$TMP/runner" && git fetch -q origin && git reset -q --hard origin/main~1 && printf '{"r":2}\n' > d2.json && git add -A && git commit -qm two \
-  && PATH="$TMP/fakebin:$PATH" FAKE_STALL=1 GITHUB_ACTIONS=true PUSH_API_FALLBACK_DISABLE=1 PUSH_RESCUE_DISABLE=1 PUSH_SKIP_LEDGER=1 \
+slow_failure() {  # slow_failure <git stderr>: every fetch fails after 4s, low-speed limit 3s
+  (cd "$TMP/shallow" && PATH="$TMP/fakebin:$PATH" FAKE_FETCH_ERR="$1" GITHUB_ACTIONS=true PUSH_API_FALLBACK_DISABLE=1 PUSH_RESCUE_DISABLE=1 PUSH_SKIP_LEDGER=1 \
   GIT_LOW_SPEED_TIME=3 GIT_NET_TIMEOUT_SEC=20 PUSH_DEADLINE_SEC=60 bash "$PUSH_SCRIPT" 1 main 2>&1)
+}
+git clone -q --depth=1 --branch main "file://$TMP/origin.git" "$TMP/shallow"
+printf '{"c":2}\n' > "$TMP/seed/other2.json"
+gitc "$TMP/seed" pull -q --rebase "$TMP/origin.git" main
+gitc "$TMP/seed" add -A; gitc "$TMP/seed" commit -q -m concurrent2; gitc "$TMP/seed" push -q "$TMP/origin.git" main
+printf '{"r":2}\n' > "$TMP/shallow/d2.json"; gitc "$TMP/shallow" add -A; gitc "$TMP/shallow" commit -q -m two
+
+out=$(slow_failure "error: RPC failed; curl 28 Operation too slow. Less than 1000 bytes/sec transferred the last 3 seconds")
 check "a low-speed stall is handled as a timeout" 'grep -q "Skipping bare-form fallback fetch" <<<"$out" && ! grep -q "fetch(bare-form fallback)\|Escalating to" <<<"$out"'
+
+# A refusal that arrives late is still a refusal: bare form, then the wider bound.
+out=$(slow_failure "fatal: no commits selected for shallow requests")
+check "a slow refusal is not handled as a timeout" 'grep -q "fetch(bare-form fallback)" <<<"$out" && grep -q "Escalating to" <<<"$out" && ! grep -q "Skipping bare-form fallback fetch" <<<"$out"'
 
 [ "$fail" = 0 ] || sed 's/^/    /' <<<"$out"
 exit "$fail"

@@ -127,6 +127,7 @@ const API_FALLBACK_MERGE = apiFallbackMergeEntriesFor('public-repo').map((e) => 
   merge: e.merge,
   ...(e.format === 'jsonl' || e.format === 'text' ? { format: e.format } : { newline: e.newline }),
   ...(e.serialize ? { serialize: e.serialize } : {}),
+  ...(e.mergeText ? { mergeText: e.mergeText } : {}),
 }));
 
 /** Pure: pick the merger for a path (exported so the test does not shell out). */
