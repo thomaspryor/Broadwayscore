@@ -113,7 +113,8 @@ jobs:
     name: LLM enrichment of review-texts
     runs-on: ubuntu-latest
     # +20 below for the BRO-9893 scheduled all-pending drain (it runs after the open one)
-    timeout-minutes: ${{ (inputs.held_out_backfill == 'true' || inputs.sibling_refile_limit != '') && 294 || 192 }}  # +10 for the BRO-10305 hidden-sibling step, +42 on its backfill; +12 for the BRO-10182 page-rating step, +10 for the BRO-10085 junk-page settler step, +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step
+    # +10 for the hidden-sibling step, +42 more on its backfill (BRO-10305).
+    timeout-minutes: ${{ (inputs.held_out_backfill == 'true' || inputs.sibling_refile_limit != '') && 294 || 192 }}  # +12 for the BRO-10182 page-rating step, +10 for the BRO-10085 junk-page settler step, +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step
 
     steps:
       - name: Checkout repository
