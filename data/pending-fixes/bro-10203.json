@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10203",
   "planId": "9447f99b-6b38-4981-b9f8-1ad00ab04cc7",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T04:22:53.284Z",
   "submitter": {
     "name": null,
@@ -41,5 +41,24 @@
         "description": "BRO-10203: the card review confirmed this is the Chichester article, not the stored 2016 Savoy print review. Clear the wrong link while retaining print text; no verified replacement URL was found."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T14:25:13.256Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "brigadoon-off-west-end-2025/broadwayworld--aliya-al-hassan.json url: \"https://www.broadwayworld.com/seattle/article/Review-BRIGADOON-at-Village-Theatre-20250921\" -> \"https://www.broadwayworld.com/article/Review-BRIGADOON-Regents-Park-Open-Air-Theatre-20250812\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "guys-and-dolls-west-end-2016/daily-mail--quentin-letts.json originalScore: \"4/5 stars\" -> null (retracted needsRescore, originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, rescoreFlaggedAt, rescoreReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "guys-and-dolls-west-end-2016/daily-mail--quentin-letts.json url: \"https://www.dailymail.com/tvshowbiz/article-2731371/Sexy-No-Dolls-delightful-QUENTIN-LETTS-reviews-Guys-Dolls-Chichester.html\" -> \"\""
+    }
+  ],
+  "executedIn": "ci"
 }
