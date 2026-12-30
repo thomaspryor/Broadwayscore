@@ -1,6 +1,6 @@
 {
   "_comment": "Outlets seen on included reviews that the rebuild REFUSED to auto-register (BRO-4370): no resolvable domain, a critic name, or a domain collision. Resolve by adding the outlet to data/outlet-registry.json with a domain, merging it into the right outlet, or fixing the review files; the rebuild prunes resolved rows on its next run.",
-  "updatedAt": "2026-12-30T04:11:42.956Z",
+  "updatedAt": "2026-12-30T05:15:40.091Z",
   "staged": [
     {
       "outletId": "blacktexasmag",
@@ -9,7 +9,7 @@
       "reviewCount": 2,
       "exampleShowId": "dear-evan-hansen-tour-2018",
       "firstSeenAt": "2026-12-30T01:37:26.515Z",
-      "lastSeenAt": "2026-12-30T04:11:42.955Z"
+      "lastSeenAt": "2026-12-30T05:15:40.091Z"
     },
     {
       "outletId": "broadway-world-dc",
@@ -30,13 +30,22 @@
       "lastSeenAt": "2026-12-23T01:26:11.199Z"
     },
     {
+      "outletId": "liamrudden",
+      "reason": "name-unresolved",
+      "domainHint": "liamrudden.substack.com",
+      "reviewCount": 1,
+      "exampleShowId": "jesus-christ-superstar-tour-2019",
+      "firstSeenAt": "2026-12-30T05:15:40.091Z",
+      "lastSeenAt": "2026-12-30T05:15:40.091Z"
+    },
+    {
       "outletId": "richmondmagazine",
       "reason": "name-unresolved",
       "domainHint": "richmondmagazine.com",
       "reviewCount": 1,
       "exampleShowId": "hamilton-tour-2017",
       "firstSeenAt": "2026-12-30T01:37:26.515Z",
-      "lastSeenAt": "2026-12-30T04:11:42.955Z"
+      "lastSeenAt": "2026-12-30T05:15:40.091Z"
     },
     {
       "outletId": "usmfreepress",
@@ -45,7 +54,7 @@
       "reviewCount": 1,
       "exampleShowId": "mystic-pizza-tour-2026",
       "firstSeenAt": "2026-12-27T11:04:02.741Z",
-      "lastSeenAt": "2026-12-30T04:11:42.955Z"
+      "lastSeenAt": "2026-12-30T05:15:40.091Z"
     }
   ]
 }
