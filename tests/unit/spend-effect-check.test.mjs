@@ -40,7 +40,7 @@ function repoWith(t, commitTimes, textAt = ledgerAt) {
   for (const [k, v] of [['user.name', 't'], ['user.email', 't@example.com'], ['gc.auto', '0']]) git(['config', k, v]);
   fs.mkdirSync(path.join(dir, path.dirname(LEDGER)), { recursive: true });
   for (const at of commitTimes) {
-    fs.writeFileSync(path.join(dir, LEDGER), textAt(at));
+    fs.writeFileSync(path.join(dir, LEDGER), textAt(at)); // test-data-write-guard-allow: dir is a makeTmpDir() throwaway repo
     git(['add', LEDGER]);
     const date = new Date(at).toISOString();
     git(['commit', '-q', '-m', 'ledger'], { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date });

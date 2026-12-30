@@ -15,9 +15,9 @@ path triggers do not count as wiring.
 
 | Population | Count |
 | --- | --- |
-| `scripts/audit-*.js` files | 284 |
+| `scripts/audit-*.js` files | 285 |
 | Referenced by workflow/action/package or other non-test code (bucket c) | 192 |
-| Unreferenced and retained in the baseline | 92 |
+| Unreferenced and retained in the baseline | 93 |
 | Bucket a: alertable, awaiting wiring | 33 |
 | Bucket b: manual, one-shot, local-only or already covered by tests | 59 |
 | Bucket u: untriaged | 0 |
@@ -83,7 +83,7 @@ completed independently.
 Items 9 to 12 (`flagged-file-contamination`, `stale-review-texts`, `shared-url-quote`,
 `form-d-capitalization`) follow the same recipe after the top 8 have a clean baseline.
 
-## Bucket (b): intentionally manual, one-shot, local-only or redundant in CI (58)
+## Bucket (b): intentionally manual, one-shot, local-only or redundant in CI (59)
 
 The original 20 below are diagnostics, sprint-scoped checks, or need a local environment
 (worktrees, the iOS repo, an image archive, a pasted input). The additional 37 decisions
@@ -95,6 +95,7 @@ review-texts finds hits, promote that script to (a).
 | --- | --- |
 | `audit-same-title-works.js` | BRO-7429 manual audit of same-title groups (work identity); the leak check also runs as a test in `scripts/lib/work-identity.test.mjs` |
 | `audit-always-commit-after-validate.js` | advisory workflow linter (BRO-5293); exits 0 by design, rule 19 forbids arming it |
+| `audit-placeholder-card-images.js` | BRO-10161 card check over served image sources; reads core data, run by the card's VERIFY; the fetchers' refusal of placeholder cards is pinned by scripts/tests/audit-placeholder-card-images.test.mjs |
 | `audit-page-furniture.js` | BRO-7171 read-only furniture survey of the private review-texts corpus and local raw-page archives; the CI class guard is `tests/unit/page-furniture-extractors.test.mjs`, so this stays a manual diagnostic |
 | `audit-pull-quote-other-show.js` | BRO-8326 corpus sweep for stored quotes from another show's passage; needs the private review-texts corpus; the CI class guard is `scripts/lib/pull-quote-other-show.test.mjs`, and the rebuild enforces the rule itself, so this stays a manual measurement |
 | `audit-cast-matching.js` | one-shot re-evaluation of cast files against new IBDB matching rules |

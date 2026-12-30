@@ -51,6 +51,11 @@
       "rank": 10,
       "reason": "stale manual-clear reasons hiding genuinely wrong texts (BRO-2395); only a test.yml path trigger; needs review-texts"
     },
+    "audit-placeholder-card-images.js": {
+      "bucket": "b",
+      "rank": 0,
+      "reason": "BRO-10161 card check over served image sources; reads core data, run by the card's VERIFY; the fetchers' refusal of placeholder cards is pinned by scripts/tests/audit-placeholder-card-images.test.mjs"
+    },
     "audit-page-furniture.js": {
       "bucket": "b",
       "rank": 0,
