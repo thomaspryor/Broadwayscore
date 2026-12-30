@@ -1262,13 +1262,21 @@ function throwIfDisk(text, where) {
 }
 /**
  * BRO-10360. Land checks where no failing gate could be compared with fresh main (the base run gave
- * no usable result) are the runner's problem, like a full disk: throw, so the card goes back
- * unmarked as a runner error instead of a REJECT that blames the change and every check it names.
- * The note keeps the last 600 characters of the error, so the lead comes first and the tail is short.
+ * no usable result) judge nothing: neither a REJECT that blames the change and every check it names,
+ * nor a pass. Thrown as LandNotJudged. A card keeps Codex's finished change and goes back unjudged
+ * (the out-of-time carry, R.outOfTimeBody), so the next run re-applies it and compares again; a
+ * Codex cloud PR, which carries nothing, reports a runner error and is retried.
  */
+class LandNotJudged extends Error {}
 function throwIfNotJudged(text) {
-  if (R.landNotJudged(text)) throw new Error(`Land checks not judged (the base run on fresh main gave no usable result; a runner problem until shown otherwise, not a verdict on the change): ${tail(String(text), 380)}`);
+  if (R.landNotJudged(text)) throw new LandNotJudged(`Land checks not judged (the base run on fresh main gave no usable result; a runner problem until shown otherwise, not a verdict on the change): ${tail(String(text).slice(R.LAND_NOT_JUDGED_LINE.length).trim(), 380)}`);
   return text;
+}
+/** What an error from a card's land checks leaves unjudged: { outOfTime, notCompared? }. Any other error is rethrown. */
+function unjudgedBy(e) {
+  if (e instanceof LandWaitTimeout) return { outOfTime: 'the land checks', notCompared: null };
+  if (e instanceof LandNotJudged) return { outOfTime: 'the land checks', notCompared: e.message };
+  throw e;
 }
 
 async function pickCards() {
@@ -1398,13 +1406,14 @@ async function workCard(pick, stats, inFlight) {
         : carry.patch ? 'An earlier run\'s attempt at this card no longer applies to main, so redo it on this branch.'
           : 'An earlier run\'s attempt at this card was too large to carry over, so redo it on this branch.';
       if (carry.unjudged) {
-        extra = `${onMain}\n\n${where} The earlier run ran out of time before the checks and the independent review, so it was never judged. ${committed ? 'Verify the change against the card, finish anything missing, and' : 'Do the card, then'} report as before.`;
+        extra = `${onMain}\n\n${where} The earlier run could not finish the checks and the independent review, so it was never judged. ${committed ? 'Verify the change against the card, finish anything missing, and' : 'Do the card, then'} report as before.`;
       } else extra = `${onMain}\n\n${where} The independent reviewer judged it SHIP-WITH-FIXES (the approach is right, specific fixes are needed). Fix every blocking issue below (or, if a finding is wrong, show the evidence in your report):\n${fence(carry.findings || 'See the newest card comment ("fix round carried to the next run").')}`;
     }
     // Set when the hard stop leaves no room for the land checks or the review: the work is
     // unjudged, so the card goes back outside the REJECT streak. R.outOfTimeBody writes the note: a
     // carry while there is a change to resume, else an out-of-time bounce that counts toward BOUNCE_CAP.
     let outOfTime = null;
+    let notCompared = null; // BRO-10360: the land checks failed but fresh main gave nothing to compare them with (the LandNotJudged text)
     let rejectOutOfTime = null; // BRO-8857: the verdict whose fix round did not fit before the run's end
     // One Codex exec, retried (from the same commit) when it failed for a provider reason such as
     // "Selected model is at capacity" (BRO-5287, 2026-10-13 06:55), at most twice, while it fits.
@@ -1448,7 +1457,7 @@ async function workCard(pick, stats, inFlight) {
       if (c.hasDiff && !fitsBeforeHardStop(landChecksMs + REVIEW_RESERVE_MS)) { outOfTime = 'the land checks and the review'; break; }
       keepLock(MAX_STAMP_GAP_MS, 'land-checks');
       let landFails;
-      try { landFails = c.hasDiff ? throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks')) : null; } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
+      try { landFails = c.hasDiff ? throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks')) : null; } catch (e) { ({ outOfTime, notCompared } = unjudgedBy(e)); break; }
       if (landFails && execFits()) {
         log(`${id}: attempt ${attempt} land checks red, back to Codex`);
         const fx = await exec(prompt(`${onMain}\n\nYour change is committed on this branch, but the checks land runs found failures it adds over fresh main. Fix them (or, if one is not caused by your change, show the evidence in your report), then report as before:\n${fence(landFails)}${check ? `\n\nThe reviewer's earlier findings still apply:\n${fence(check.text)}` : ''}`));
@@ -1458,7 +1467,7 @@ async function workCard(pick, stats, inFlight) {
         if (c.blocked) { check = { verdict: 'REJECT', text: `Blocked before review: ${c.blocked}.` }; step = 'bounce'; break; }
         if (c.hasDiff && (held = heldChange(id))) { check = { verdict: 'REJECT', text: held.checkText }; step = 'bounce'; break; }
         keepLock(MAX_STAMP_GAP_MS, 'land-checks');
-        try { landFails = throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks')); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
+        try { landFails = throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks')); } catch (e) { ({ outOfTime, notCompared } = unjudgedBy(e)); break; }
       }
       // BRO-7636: the site build, for src/ diffs, before the paid review. A failure goes back to Codex once.
       let buildFail = null;
@@ -1478,7 +1487,7 @@ async function workCard(pick, stats, inFlight) {
           if (c.hasDiff && (held = heldChange(id))) { check = { verdict: 'REJECT', text: held.checkText }; step = 'bounce'; break; }
           keepLock(MAX_STAMP_GAP_MS, 'land-checks');
           // The fix changed the branch: the land checks and the build both run again before the review.
-          try { landFails = throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks')); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
+          try { landFails = throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks')); } catch (e) { ({ outOfTime, notCompared } = unjudgedBy(e)); break; }
           if (!landFails) {
             if (!siteBuildFitsNow()) { outOfTime = 'the site build and the review'; break; }
             try { buildFail = throwIfDisk(siteBuildFailure(), 'the site build'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the site build and the review'; break; } throw e; }
@@ -1542,11 +1551,21 @@ async function workCard(pick, stats, inFlight) {
       return 'done';
     }
     if (outOfTime) {
-      log(`${id}: no time left before the hard stop for ${outOfTime}; handed back unjudged`);
-      stats.outOfTime.push(id);
+      if (notCompared) {
+        // BRO-10360: not out of time. Counted apart, and two in a row stop the slot (R.stopReason):
+        // a comparison that is broken for every card must not walk through the queue.
+        log(`${id}: the land checks could not be compared with fresh main; handed back unjudged, the change stays on the card`);
+        stats.notCompared.push(id);
+        stats.notComparedStreak = (stats.notComparedStreak || 0) + 1;
+      } else {
+        log(`${id}: no time left before the hard stop for ${outOfTime}; handed back unjudged`);
+        stats.outOfTime.push(id);
+      }
       // BRO-8497: keep Codex's committed change on the card so the next attempt resumes it, not redoes it.
       const patch = lastHasDiff ? R.carryPatch(WT, cardBase) : '';
-      const body = R.outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes: OPTS.hardStopMinutes, report: fence(tail(report, 1500)), priorUnjudged: carry ? carry.unjudgedRuns : 0, comments, nowMs: Date.now() });
+      const body = R.outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes: OPTS.hardStopMinutes, report: fence(tail(report, 1500)),
+        notCompared: notCompared ? fence(tail(R.redactSecrets(notCompared, process.env), 600)) : null,
+        priorUnjudged: carry ? carry.unjudgedRuns : 0, comments, nowMs: Date.now() });
       // Not stats.carried: that list is the SHIP-WITH-FIXES line of the run summary, and an unjudged
       // change was never reviewed (BRO-8838: six out-of-time runs read as "SHIP-WITH-FIXES" on 2026-12-06).
       handedBack = (await moveCard(id, 'Todo', body)).code === 0;
@@ -2170,7 +2189,7 @@ async function recoverOrphans(stats) {
 }
 
 async function runLocked(startedMs) {
-  const stats = { claimed: [], landed: [], landedPartial: [], alreadyFixed: [], bounced: [], inReview: [], landFailed: [], crashed: [], recoveredStops: [], outOfTime: [], carried: [], wouldLand: [], rejectStreak: 0, doneRefusals: 0 };
+  const stats = { claimed: [], landed: [], landedPartial: [], alreadyFixed: [], bounced: [], inReview: [], landFailed: [], crashed: [], recoveredStops: [], outOfTime: [], notCompared: [], notComparedStreak: 0, carried: [], wouldLand: [], rejectStreak: 0, doneRefusals: 0 };
   // Tidying an earlier run's cards needs only git and Linear, so it runs even without a Codex login.
   // reconcileLanded scans every runner commit on main, so one slot does it (two would settle a card twice).
   if (!OPTS.dryRun) { if (SLOT === 0) await reconcileLanded(stats); else if (SLOT === R.LANES[OPTS.lane].base) await reconcileLanded(stats, { onlyDeferred: true }); await recoverOrphans(stats); }
@@ -2202,7 +2221,7 @@ async function runLocked(startedMs) {
     let freeDiskBytes = freeDisk();
     if (freeDiskBytes != null && freeDiskBytes < R.MIN_FREE_DISK_BYTES) { pruneDisk(); freeDiskBytes = freeDisk(); }
     const diskLow = freeDiskBytes != null && freeDiskBytes < R.MIN_FREE_DISK_BYTES;
-    stop = R.stopReason({ startedMs, nowMs: Date.now(), maxMinutes: OPTS.maxMinutes, weeklyPct: weeklyPct(), maxWeeklyPct: OPTS.maxWeeklyPct, rejectStreak: stats.rejectStreak, doneRefusals: stats.doneRefusals, checkSpentUsd, checkBudgetUsd: OPTS.checkBudgetUsd, crashStreak: stats.crashStreak, lastCrash: stats.lastCrash, freeDiskBytes });
+    stop = R.stopReason({ startedMs, nowMs: Date.now(), maxMinutes: OPTS.maxMinutes, weeklyPct: weeklyPct(), maxWeeklyPct: OPTS.maxWeeklyPct, rejectStreak: stats.rejectStreak, doneRefusals: stats.doneRefusals, checkSpentUsd, checkBudgetUsd: OPTS.checkBudgetUsd, crashStreak: stats.crashStreak, lastCrash: stats.lastCrash, notComparedStreak: stats.notComparedStreak, freeDiskBytes });
     if (!stop && stats.aborted) stop = stats.aborted;
     // Launch-wide: a broken reviewer/gate, or a full disk (the slots share it). Two runner errors
     // in a row stop only this slot: they can be this slot's cards.
@@ -2215,10 +2234,12 @@ async function runLocked(startedMs) {
     if (stop) { log(`stopping: ${stop}`); break; }
     try {
       const crashedBefore = stats.crashed.length;
+      const notComparedBefore = stats.notCompared.length;
       const outcome = await workCard(pick, stats, inFlight);
       if (outcome === 'done') worked += 1;
       else if (outcome === 'skip') skipped += 1;
       if (stats.crashed.length === crashedBefore) stats.crashStreak = 0;
+      if (outcome === 'done' && stats.notCompared.length === notComparedBefore) stats.notComparedStreak = 0; // a card that got a real comparison (or needed none)
     } catch (e) {
       log(`${pick.identifier}: error ${e && e.message ? e.message : e}`);
     }

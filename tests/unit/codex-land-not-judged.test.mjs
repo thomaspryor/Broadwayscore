@@ -3,7 +3,8 @@
 // codex-land-failures line and counted by the lane alarm against the check (BRO-10310 named 20
 // checks that way on Dec 30 2026). Now the comparison function marks those results, the runner's
 // report lists them in a form no name is read from, and a result where no gate could be compared
-// is a runner error, not a REJECT.
+// goes back unjudged with Codex's finished change kept on the card (the out-of-time carry), not as a
+// REJECT and not as a runner error that throws the work away.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -77,28 +78,109 @@ test('the whole report is "not judged" only when no failing gate was compared', 
   assert.equal(R.landNotJudged(`quoted later: ${R.LAND_NOT_JUDGED_LINE}`), false, 'only as the first line');
 });
 
-test('the runner throws a not-judged result as a runner error at every land-check call, and builds the report one way', () => {
+const PATCH = 'diff --git a/a.txt b/a.txt\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-a\n+b\n';
+const notJudgedReport = () => R.landReport([{ text: R.landGateReport({ gate: 'scripts-lib-tests', decision: decide({ exit: null, text: '' }) }), baseUnusable: true }]);
+/** The runner's own throwIfNotJudged and unjudgedBy, run from its source. */
+function runnerErrors() {
+  const start = RUNNER_SRC.indexOf('class LandNotJudged extends Error {}');
+  const endAt = RUNNER_SRC.indexOf('function unjudgedBy(e) {');
+  const src = RUNNER_SRC.slice(start, RUNNER_SRC.indexOf('\n}\n', endAt) + 3);
+  return require('node:vm').runInNewContext(`class LandWaitTimeout extends Error {}\n${src}\n({ throwIfNotJudged, unjudgedBy, LandNotJudged, LandWaitTimeout })`,
+    { R, tail: (t, n) => (t.length > n ? `...${t.slice(-n)}` : t) });
+}
+
+test('the real throwIfNotJudged and unjudgedBy: not judged is its own error, and a card treats it like running out of time', () => {
+  const E = runnerErrors();
+  let thrown = null;
+  try { E.throwIfNotJudged(notJudgedReport()); } catch (e) { thrown = e; }
+  assert.ok(thrown instanceof E.LandNotJudged);
+  assert.match(thrown.message, /^Land checks not judged/);
+  assert.ok(thrown.message.length <= 600 && thrown.message.includes('(not compared)'));
+  const judged = R.landReport([{ text: R.landGateReport({ gate: GATE, decision: decide({ exit: 0, text: '' }) }), baseUnusable: false }]);
+  assert.equal(E.throwIfNotJudged(judged), judged);
+  assert.equal(E.throwIfNotJudged(null), null);
+  // What the card path does with each error from its land checks.
+  const u = E.unjudgedBy(thrown);
+  assert.deepEqual([u.outOfTime, u.notCompared], ['the land checks', thrown.message]);
+  const t = E.unjudgedBy(new E.LandWaitTimeout('no time'));
+  assert.deepEqual([t.outOfTime, t.notCompared], ['the land checks', null]);
+  const other = new Error('No space left on device');
+  assert.throws(() => E.unjudgedBy(other), (e) => e === other, 'any other error is still a runner error');
+});
+
+test('a not-compared card keeps Codex\'s finished change: the next run re-applies it and skips the Codex pass', () => {
+  const seen = '```\nLand checks not judged (...): scripts-lib-tests: no base result to diff against\n  scripts/lib/a.test.mjs::x (not compared)\n```';
+  const body = R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the land checks', hardStopMinutes: 112, report: '```\ndid it\n```', notCompared: seen });
+  assert.ok(body.startsWith(R.SWF_CARRY_MARKER));
+  assert.match(body, /^## Codex runner: land checks not compared, unjudged change carried to the next run$/m);
+  assert.doesNotMatch(body, /hard stop|out of time/, 'it did not run out of time, and the note does not say so');
+  assert.match(body, /nothing shows whether the change causes the failures/);
+  assert.ok(body.includes('### Land checks (not compared with fresh main)') && body.includes('(not compared)'), 'what failed is on the card');
+  const carry = R.parseSwfCarry([{ createdAt: new Date().toISOString(), body }], Date.now());
+  assert.ok(carry && carry.unjudged && carry.unjudgedRuns === 1 && carry.patch === PATCH);
+  assert.equal(R.resumeSkipsExec({ carry, committed: true }), true);
+  // Not a Codex bounce, and no check is named for the alarm (either reader).
+  assert.equal(R.isCodexBounce(body), false);
+  assert.deepEqual([R.landFailureNames(body), R.landFailureNames(body, { legacy: true })], [[], []]);
+  // The out-of-time carry is unchanged by the new argument.
+  const oot = (o) => R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the review', hardStopMinutes: 112, report: 'r', ...o });
+  assert.equal(oot({ notCompared: null }), oot({}));
+  assert.match(oot({}), /^## Codex runner: out of time, unjudged change carried to the next run$/m);
+});
+
+test('a comparison that stays broken is bounded: two carries, then a note that names no check and counts toward the cap', () => {
+  const seen = '```\nLand checks not judged (...): x\n  - scripts/lib/a.test.mjs::looks like a name\n```';
+  const body = (o) => R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the land checks', hardStopMinutes: 112, notCompared: seen, ...o });
+  assert.ok(body({ priorUnjudged: 1 }).startsWith(R.SWF_CARRY_MARKER), 'the second carry');
+  const plain = body({ priorUnjudged: R.UNJUDGED_CARRY_MAX });
+  assert.ok(plain.startsWith(R.BOUNCED_MARKER));
+  assert.match(plain, /^## Codex runner: land checks could not be compared with fresh main$/m);
+  assert.match(plain, /3 runs in a row/);
+  assert.doesNotMatch(plain, /hard stop/);
+  assert.equal(R.bounceClassOf(plain), R.OUT_OF_TIME_CLASS, 'unjudged work: no 14-day wait, counts toward the cap');
+  assert.deepEqual([R.landFailureNames(plain), R.landFailureNames(plain, { legacy: true })], [[], []]);
+  const now = Date.parse('2026-12-31T02:00:00Z');
+  assert.equal(R.codexBouncedRecently([{ createdAt: '2026-12-31T01:00:00Z', body: plain }], now), false);
+  // Mixed with running out of time, the carries are counted together.
+  assert.ok(R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the review', hardStopMinutes: 112, priorUnjudged: R.UNJUDGED_CARRY_MAX }).startsWith(R.BOUNCED_MARKER));
+});
+
+test('two not-compared cards in a row stop the slot, and the run summary names them', () => {
+  const base = { startedMs: 0, nowMs: 1, maxMinutes: 300, weeklyPct: 10, maxWeeklyPct: 85, rejectStreak: 0, doneRefusals: 0 };
+  assert.equal(R.stopReason({ ...base, notComparedStreak: 1 }), null);
+  assert.match(R.stopReason({ ...base, notComparedStreak: 2 }), /could not be compared with fresh main on 2 cards in a row/);
+  assert.equal(R.stopReason(base), null);
+  const G = require('../../scripts/lib/codex-runner-grading.js');
+  const src = require('node:fs').readFileSync(require.resolve('../../scripts/lib/codex-runner-grading.js'), 'utf8');
+  assert.match(src, /stats\.notCompared && stats\.notCompared\.length \? \[`- Land checks could not be compared with fresh main, not judged \(back to Todo, change kept\): \$\{list\(stats\.notCompared\)\}`\]/);
+  assert.ok(G, 'the grading module loads');
+});
+
+test('the runner wires it: every land-check call can throw not-judged, a card carries it, a pull request reports an error', () => {
   const calls = RUNNER_SRC.match(/newLandFailures\(\)/g) || [];
   // One definition ("function newLandFailures() {") and four calls.
   assert.equal(calls.length, 5);
   assert.equal((RUNNER_SRC.match(/throwIfNotJudged\(throwIfDisk\(newLandFailures\(\), 'the land checks'\)\)/g) || []).length, 4);
-  assert.match(RUNNER_SRC, /function throwIfNotJudged\(text\) \{\n\s+if \(R\.landNotJudged\(text\)\) throw new Error\(/);
+  // The three card-path calls hand their error to unjudgedBy; none still treats only a timeout as unjudged.
+  assert.equal((RUNNER_SRC.match(/throwIfNotJudged\(throwIfDisk\(newLandFailures\(\), 'the land checks'\)\)( : null)?; \} catch \(e\) \{ \(\{ outOfTime, notCompared \} = unjudgedBy\(e\)\); break; \}/g) || []).length, 3);
+  assert.doesNotMatch(RUNNER_SRC, /catch \(e\) \{ if \(e instanceof LandWaitTimeout\) \{ outOfTime = 'the land checks'; break; \} throw e; \}/);
+  // The hand-back: counted apart from out of time, the change kept, the note told why.
+  const start = RUNNER_SRC.indexOf('if (outOfTime) {');
+  const block = RUNNER_SRC.slice(start, RUNNER_SRC.indexOf('\n    }\n', start));
+  assert.ok(block.includes('stats.notCompared.push(id)') && block.includes('stats.notComparedStreak = (stats.notComparedStreak || 0) + 1'));
+  assert.ok(block.indexOf('stats.notCompared.push(id)') < block.indexOf('} else {') && block.indexOf('} else {') < block.indexOf('stats.outOfTime.push(id)'), 'one list or the other');
+  assert.match(block, /R\.carryPatch\(WT, cardBase\)/);
+  assert.match(block, /notCompared: notCompared \? fence\(tail\(R\.redactSecrets\(notCompared, process\.env\), 600\)\) : null/);
+  assert.match(RUNNER_SRC, /notComparedStreak: stats\.notComparedStreak,/);
+  assert.match(RUNNER_SRC, /if \(outcome === 'done' && stats\.notCompared\.length === notComparedBefore\) stats\.notComparedStreak = 0;/);
+  // The pull-request path has nothing to carry: the throw reaches its catch, which reports an error (retried), never "rejected".
+  const pr = RUNNER_SRC.indexOf("const landFails = throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks'));");
+  const prCatch = RUNNER_SRC.indexOf("say('error', { details: e && e.message ? e.message : String(e) });", pr);
+  assert.ok(pr > 0 && prCatch > pr && !RUNNER_SRC.slice(pr, prCatch).includes('\nasync function '), 'same function');
+  // One way to build the report.
   assert.match(RUNNER_SRC, /blocks\.push\(\{ text: R\.landGateReport\(/);
   assert.match(RUNNER_SRC, /const report = R\.landReport\(blocks\);/);
   assert.doesNotMatch(RUNNER_SRC, /d\.newFailures\.map\(R\.landFailureLine\)/, 'no second way to write failure lines');
-  // The error text leads with what happened: the card note keeps only the last 600 characters of it.
-  const lead = /throw new Error\(`(Land checks not judged[^$]*)\$\{tail\(String\(text\), (\d+)\)\}`\)/.exec(RUNNER_SRC);
+  const lead = /throw new LandNotJudged\(`(Land checks not judged[^$]*)\$\{tail\(String\(text\)\.slice\(R\.LAND_NOT_JUDGED_LINE\.length\)\.trim\(\), (\d+)\)\}`\)/.exec(RUNNER_SRC);
   assert.ok(lead && lead[1].length + Number(lead[2]) <= 600, 'lead plus tail fits the note');
 });
-
-test('the real throwIfNotJudged: a not-judged report throws with the lead first, any other text passes through', () => {
-  const start = RUNNER_SRC.indexOf('function throwIfNotJudged(');
-  const src = RUNNER_SRC.slice(start, RUNNER_SRC.indexOf('\n}', start) + 2);
-  const throwIfNotJudged = require('node:vm').runInNewContext(`${src}\nthrowIfNotJudged`, { R, tail: (t, n) => (t.length > n ? `...${t.slice(-n)}` : t) });
-  const not = R.landReport([{ text: R.landGateReport({ gate: 'scripts-lib-tests', decision: decide({ exit: null, text: '' }) }), baseUnusable: true }]);
-  assert.throws(() => throwIfNotJudged(not), (e) => /^Land checks not judged/.test(e.message) && e.message.length <= 600 && e.message.includes('(not compared)'));
-  const judged = R.landReport([{ text: R.landGateReport({ gate: GATE, decision: decide({ exit: 0, text: '' }) }), baseUnusable: false }]);
-  assert.equal(throwIfNotJudged(judged), judged);
-  assert.equal(throwIfNotJudged(null), null);
-});
-

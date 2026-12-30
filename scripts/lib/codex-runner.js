@@ -655,7 +655,7 @@ const LAND_FAILURE_LINE_RE = /^- (\S+?)::(.+?)(?: \[[A-Za-z]+\])?\s*$/;
  * subtracted, so every line is indented and marked: landFailureNamesIn reads no name from the
  * block (not from a payload line either), and no check is counted for it.
  */
-const LAND_NOT_COMPARED_MARK = '[not compared with fresh main: not the change\'s to fix, and not counted against any check]';
+const LAND_NOT_COMPARED_MARK = '[not compared with fresh main, so nothing shows whether the change causes these; not counted against any check]';
 function landGateReport({ gate, decision, branchTail = '' }) {
   const lines = decision.newFailures.map(landFailureLine);
   if (!decision.baseUnusable) return `${gate}: ${decision.reason}\n${lines.join('\n') || branchTail}`;
@@ -1633,11 +1633,16 @@ function decodeCarriedPatch(body, label = SWF_PATCH_LABEL, { maxBytes } = {}) {
   const m = String(body || '').match(carriedBlockRe(label, ''));
   return m ? inflateCarried(m[1], maxBytes) : null;
 }
-function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudgedRuns = 1 }) {
+function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudgedRuns = 1, notCompared = null }) {
   const block = encodeCarriedPatch(patch);
   const carried = !!block;
   // BRO-8497: an out-of-time hand-back carries the same way, but nobody has judged the change yet.
-  const head = unjudgedBefore
+  // BRO-10360: the same carry when the land checks failed but fresh main gave nothing to compare them with.
+  const next = carried ? 'The next Codex run re-applies the change below and finishes it first (it skips the Codex pass and goes straight to the land checks and the review).' : 'The change was too large to carry, so the next Codex run redoes it.';
+  const head = notCompared
+    ? ['## Codex runner: land checks not compared, unjudged change carried to the next run', '',
+      `The land checks failed, but the comparison run on fresh main gave no usable result, so nothing shows whether the change causes the failures. The change was not judged and nothing was landed. ${next}`]
+    : unjudgedBefore
     ? ['## Codex runner: out of time, unjudged change carried to the next run', '',
       `The run reached its hard stop before ${unjudgedBefore} could run, so the change was not judged and nothing was landed. ${carried ? 'The next Codex run re-applies the change below and finishes it first (it skips the Codex pass and goes straight to the land checks and the review).' : 'The change was too large to carry, so the next Codex run redoes it.'}`]
     : ['## Codex runner: SHIP-WITH-FIXES, fix round carried to the next run', '',
@@ -1646,7 +1651,7 @@ function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudged
     SWF_CARRY_MARKER,
     ...head,
     '',
-    ...(unjudgedBefore ? [`kind: unjudged ${Number(unjudgedRuns) || 1}`, ''] : []),
+    ...(unjudgedBefore || notCompared ? [`kind: unjudged ${Number(unjudgedRuns) || 1}`, ''] : []),
     `attempt: ${Number(attempt) || 1}`,
     '',
     summary || '',
@@ -1669,9 +1674,16 @@ function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudged
  * the note says truthfully which of the two it is.
  */
 const UNJUDGED_CARRY_MAX = 2; // a card that times out this many times in a row is redone, not resumed again
-function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = '', priorUnjudged = 0, comments = [], nowMs = Date.now() }) {
-  if (patch && priorUnjudged < UNJUDGED_CARRY_MAX) return swfCarryBody({ attempt, patch, summary: `### Codex report\n${report}`, unjudgedBefore: outOfTime, unjudgedRuns: priorUnjudged + 1 });
-  const note = (next) => `${BOUNCED_MARKER}\n## Codex runner: out of time before ${outOfTime}\n${bounceClassLine(OUT_OF_TIME_CLASS)}\n\nThe run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged and nothing was landed. ${next}`;
+function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = '', priorUnjudged = 0, comments = [], nowMs = Date.now(), notCompared = null }) {
+  // BRO-10360: notCompared (the fenced not-judged text) is the other way a change goes unjudged: the
+  // land checks failed and fresh main gave nothing to compare them with. Same carry, same limit, and
+  // the plain note is filed under the same class (no 14-day wait, counts toward BOUNCE_CAP); only
+  // the words differ, and the note names no check (it has no codex-land-failures line).
+  const seen = notCompared ? `\n\n### Land checks (not compared with fresh main)\n${notCompared}` : '';
+  if (patch && priorUnjudged < UNJUDGED_CARRY_MAX) return swfCarryBody({ attempt, patch, summary: `### Codex report\n${report}${seen}`, unjudgedBefore: outOfTime, unjudgedRuns: priorUnjudged + 1, notCompared });
+  const note = (next) => (notCompared
+    ? `${BOUNCED_MARKER}\n## Codex runner: land checks could not be compared with fresh main\n${bounceClassLine(OUT_OF_TIME_CLASS)}\n\nThe land checks failed, but the comparison run on fresh main gave no usable result${priorUnjudged ? `, ${priorUnjudged + 1} runs in a row` : ''}, so nothing shows whether the change causes the failures. Codex's change was not judged and nothing was landed. ${next}${seen}`
+    : `${BOUNCED_MARKER}\n## Codex runner: out of time before ${outOfTime}\n${bounceClassLine(OUT_OF_TIME_CLASS)}\n\nThe run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged and nothing was landed. ${next}`);
   const free = 'The card is free for any worker, Codex included.';
   const capped = codexBounceCapped([...(Array.isArray(comments) ? comments : []), { createdAt: new Date(nowMs).toISOString(), body: note(free) }], nowMs);
   return note(capped
@@ -2343,7 +2355,7 @@ function orphanAction({ stateName, startedAtMs, lockMs, onMain, landRefMs }) {
 // A card's worktrees, data copies, unit batches and Codex session logs; below this a card can
 // fail half-way with "No space left on device".
 const MIN_FREE_DISK_BYTES = 3e9;
-function stopReason({ startedMs, nowMs, maxMinutes, weeklyPct, maxWeeklyPct, rejectStreak, doneRefusals, checkSpentUsd = 0, checkBudgetUsd = null, crashStreak = 0, lastCrash = '', freeDiskBytes = null }) {
+function stopReason({ startedMs, nowMs, maxMinutes, weeklyPct, maxWeeklyPct, rejectStreak, doneRefusals, checkSpentUsd = 0, checkBudgetUsd = null, crashStreak = 0, lastCrash = '', freeDiskBytes = null, notComparedStreak = 0 }) {
   if (checkBudgetUsd != null && checkSpentUsd >= checkBudgetUsd) return `Claude check spend $${checkSpentUsd.toFixed(2)} reached the run cap of $${checkBudgetUsd}`;
   if (maxMinutes && nowMs - startedMs > maxMinutes * 60_000) return `time budget of ${maxMinutes} min used`;
   if (weeklyPct != null && maxWeeklyPct != null && weeklyPct >= maxWeeklyPct) return `Codex weekly allowance at ${weeklyPct}% (cap ${maxWeeklyPct}%)`;
@@ -2352,6 +2364,9 @@ function stopReason({ startedMs, nowMs, maxMinutes, weeklyPct, maxWeeklyPct, rej
   // Runner errors in a row mean the machine is broken (disk full, lost lock), not the cards:
   // stop instead of crashing through the queue (17 cards in 2 min on 2026-10-15, BRO-5287).
   if (crashStreak >= 2) return `${crashStreak} runner errors in a row (the last: ${String(lastCrash || '').slice(0, 160)})`;
+  // BRO-10360: the comparison run on fresh main is what tells a new failure from an old one. Broken
+  // for two cards in a row, it is the runner's, not the cards': stop instead of carrying the queue.
+  if (notComparedStreak >= 2) return `the land checks could not be compared with fresh main on ${notComparedStreak} cards in a row (the base run gave no usable result)`;
   if (freeDiskBytes != null && freeDiskBytes < MIN_FREE_DISK_BYTES) return `only ${(freeDiskBytes / 1e9).toFixed(1)} GB of disk left (needs ${MIN_FREE_DISK_BYTES / 1e9} GB to start a card)`;
   return null;
 }

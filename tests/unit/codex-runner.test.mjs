@@ -1675,7 +1675,9 @@ test('land-check mutex wait: giving up via onWait leaves the held lock alone; th
   // BRO-9921: the wait gives up on what the waiter needs. The land checks by default; the site build passes its own fit.
   assert.match(src, /const withLandMutex = \(fn, fits = \(\) => fitsBeforeHardStop\(landChecksMs\)\) => \{/);
   assert.match(src, /if \(!fits\(\)\) throw new LandWaitTimeout/);
-  assert.equal((src.match(/instanceof LandWaitTimeout\) \{ outOfTime = 'the land checks'; break; \}/g) || []).length, 3); // BRO-7636: the build-retry path re-runs the land checks too
+  // BRO-7636: the build-retry path re-runs the land checks too. BRO-10360: unjudgedBy names what the error leaves unjudged.
+  assert.equal((src.match(/catch \(e\) \{ \(\{ outOfTime, notCompared \} = unjudgedBy\(e\)\); break; \}/g) || []).length, 3);
+  assert.match(src, /if \(e instanceof LandWaitTimeout\) return \{ outOfTime: 'the land checks', notCompared: null \};/);
 });
 
 // BRO-6236: pinned model + high/xhigh effort A/B (default-off).
