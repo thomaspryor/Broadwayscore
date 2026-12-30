@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10303-f",
   "planId": "dd0e5022-2d70-495c-9199-39f6174adaf0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T07:51:01.087Z",
   "submitter": {
     "name": null,
@@ -60,5 +60,19 @@
         "description": "shows.json: fourteen-again-off-west-end-2026.cast"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T08:03:37.810Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for otello-off-broadway-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for fourteen-again-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
