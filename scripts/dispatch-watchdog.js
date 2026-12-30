@@ -610,6 +610,17 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true, laneTookSl
     console.error('[watchdog] holding dispatch: kernel memory pressure not normal');
     pageOwner({ conditionKey: 'dispatch-memory-pressure', title: 'Dispatch paused: Mac memory pressure', description: 'The kernel reports memory pressure above normal, so every new worker launch is refused and the watchdog is holding redispatches until it recovers. If this persists with few workers running, another app is using the memory (BSC_DISPATCH_MEM_GUARD=0 turns the check off).', cooldownHours: 6 });
   }
+  // BRO-10323: the sweep that raises the two pressure alerts also clears them.
+  // Margin: the runner reserves up to 4 GiB above the disk floor.
+  try {
+    const runner = require('./lib/bsc-runner.js');
+    require('./lib/pressure-alert-recovery.js').resolveRecoveredPressure({
+      freeGB: flags.diskPressure ? null : runner.freeDiskGB(runner.REPO),
+      floorGB: runner.parseDispatchFloorGB(process.env.BSC_DISPATCH_DISK_FLOOR_GB),
+      marginGB: 4,
+      memVerdict: flags.memoryPressure ? null : runner.currentMemoryVerdict(),
+    });
+  } catch (e) { console.error(`[watchdog] pressure-alert recovery failed: ${e.message}`); }
   // BRO-8846: the refusal-streak hold is a policy pause (no stall page), so it
   // raises its own cooldown-gated page, like the disk and memory holds above.
   if (flags.refusalStreak) {

@@ -142,7 +142,7 @@ test('disabled or unknown pressure measurements and Linux cannot clear alerts', 
   for (const options of [
     { floor: '0', memory: null },
     { floor: '0', memory: { level: 'normal', critical: false }, memoryGuard: '0' },
-    { floor: '0', memory: { level: 'warning', critical: false } },
+    { floor: '0', memory: { level: 'critical', critical: true } },
     { floor: '1', memory: { level: 'normal', critical: false }, platform: 'linux' },
   ]) {
     await t.test(JSON.stringify(options), async child => {

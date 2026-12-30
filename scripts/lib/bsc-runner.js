@@ -478,16 +478,10 @@ async function runJob(opts) {
     return { ok: false, jobId, stage: 'memory-pressure', sessionId: null, resultText: '', logFile: null, cwd: null, keptWorktree: false };
   }
 
-  // BRO-9331: a fail-open measurement or disabled guard is not evidence of
-  // recovery. Only the Mac that raised these alerts can clear them.
-  const resolveRecovered = (key) => {
-    if (process.platform !== 'darwin') return;
-    try { require('./owner-alert-router.js').resolveCondition(key, { reason: 'Mac admission measurement recovered' }); }
-    catch (error) { console.error(`[bsc-runner] Could not resolve ${key}: ${error.message}`); }
-  };
-  if (String(process.env.BSC_DISPATCH_MEM_GUARD || '').trim() !== '0' && memVerdict?.level === 'normal' && memVerdict.critical === false) {
-    resolveRecovered('dispatch-memory-pressure');
-  }
+  // BRO-9331: clear the memory alert once pressure is gone (BRO-10323: shared
+  // with the watchdog sweep). Disk is cleared below, after the space reservation.
+  const { resolveRecoveredPressure } = require('./pressure-alert-recovery.js');
+  resolveRecoveredPressure({ memVerdict });
 
   // BRO-9199: after a worker died on a login error, prove the login works before
   // spending the next card on it. ABANDONED for the same reason as disk-pressure.
@@ -545,9 +539,7 @@ async function runJob(opts) {
     }
     // Only after the space reservation succeeds: free space just above the floor
     // can still be refused here, and that refusal does not raise the alert again.
-    if (dispatchFloorGB > 0 && Number.isFinite(freeGB) && freeGB >= dispatchFloorGB) {
-      resolveRecovered('bsc-runner:disk-pressure');
-    }
+    resolveRecoveredPressure({ freeGB, floorGB: dispatchFloorGB });
     if (isolate && !resumeSessionId) {
       try {
         wtPath = provisionJobWorktree(jobId, opts.worktreeMode);
