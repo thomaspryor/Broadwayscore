@@ -7016,8 +7016,9 @@ jobs:
         # Baseline-diff (task #1666, mirrors #1665/audit-broadway-category-predicate.js):
         # the pre-existing 182-outlet backlog is frozen in
         # data/audit/outlet-registry-baseline.json. New missing outlets are corpus
-        # drift: reported here, owned by outlet-registry-baseline-maintenance.yml
-        # (BRO-8881). Only broken registry data fails this step.
+        # drift: reported here, absorbed by outlet-registry-baseline-maintenance.yml.
+        # Fails on broken registry data, more than 5 at once, or an established
+        # outlet dropped from the registry (BRO-8881).
 
       - name: Audit Broadway-category predicate re-derivations
         # KEPT on push (BRO-3535 ship-check catch, Codex): unlike the other

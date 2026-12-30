@@ -85,7 +85,11 @@ test('an invalid field is part of the registration gate --strict FAILURE set, no
   const after = src.slice(start);
   const consumer = after.indexOf('if (strictFail');
   const window = consumer === -1 ? after.slice(0, 1000) : after.slice(0, consumer);
-  assert.match(window, /badRegistryFields\.length > 0/,
+  assert.match(window, /\bbadRegistryFields\b/,
+    'the strictFail composition must include invalid registry fields');
+  // BRO-8881: the rule itself lives in strictFailures(); check it, not its spelling.
+  const { strictFailures } = require('./outlet-registry-baseline.js');
+  assert.deepEqual(strictFailures({ armedCvStyles: 1, badRegistryFields: ['x: bad'] }), ['invalid-registry-field'],
     'invalid registry fields must make --strict exit non-zero');
 });
 

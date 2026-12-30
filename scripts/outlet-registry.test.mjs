@@ -320,35 +320,41 @@ describe('isExcludedFromOutletRegistryAudit branch 6 (BRO-4401): unscored files,
   });
 });
 
-describe('strictOutcome (BRO-8881): corpus drift is reported, only broken registry data fails a push', () => {
-  const { strictOutcome } = require(resolve(ROOT, 'scripts/lib/outlet-registry-baseline.js'));
+describe('strictFailures (BRO-8881): corpus drift is reported; bursts, dropped outlets and broken data fail', () => {
+  const { strictFailures } = require(resolve(ROOT, 'scripts/lib/outlet-registry-baseline.js'));
   const healthy = { badCvStyles: [], armedCvStyles: 6, badRegistryFields: [], newJunkViolators: [] };
+  const rows = (ids, count = 1) => ids.map((outletId) => ({ outletId, count }));
 
-  test('the 7 outlets behind the 5 red episodes of Dec 14-29 fail nothing', () => {
-    // First five had no firstSeenAt; the last two were weeks old and newly in scope.
-    const missingOutlets = ['metrolondon', 'eveningstandard', 'jewishchronicle', 'sunday-time', 'broadway-world-dc', 'usmfreepress', 'charged-fm']
-      .map((outletId) => ({ outletId, count: 1 }));
-    const r = strictOutcome({ ...healthy, missingOutlets });
-    assert.deepEqual(r.failures, []);
-    assert.equal(r.advisory.length, 7);
+  test('none of the 5 red episodes of Dec 14-29 fails, dated files or not', () => {
+    for (const newOutlets of [
+      [...rows(['metrolondon'], 3), ...rows(['eveningstandard', 'jewishchronicle'])], // undated (Theatre Record)
+      rows(['sunday-time']),
+      rows(['usmfreepress']), // weeks old, scored late
+      rows(['charged-fm', 'usmfreepress']), // weeks old, un-flagged late
+      rows(['broadway-world-dc', 'city-journal', 'a', 'b', 'c']), // 5 at once on Dec 29
+    ]) assert.deepEqual(strictFailures({ ...healthy, newOutlets }), []);
+  });
+
+  test('a burst or a dropped established outlet still fails', () => {
+    assert.deepEqual(strictFailures({ ...healthy, newOutlets: rows(['a', 'b', 'c', 'd', 'e', 'f']) }), ['burst-of-new-outlets']);
+    assert.deepEqual(strictFailures({ ...healthy, newOutlets: rows(['variety'], 900) }), ['established-outlet-missing']);
   });
 
   test('each kind of broken registry data still fails, and an unknown cvStyle count fails closed', () => {
-    assert.deepEqual(strictOutcome({ ...healthy, badCvStyles: [{}] }).failures, ['invalid-cv-style']);
-    assert.deepEqual(strictOutcome({ ...healthy, armedCvStyles: 0 }).failures, ['cv-style-disarmed']);
-    assert.deepEqual(strictOutcome({ ...healthy, badRegistryFields: ['x'] }).failures, ['invalid-registry-field']);
-    assert.deepEqual(strictOutcome({ ...healthy, newJunkViolators: [{}] }).failures, ['junk-registry-entry']);
-    assert.deepEqual(strictOutcome({}).failures, ['cv-style-disarmed']);
+    assert.deepEqual(strictFailures({ ...healthy, badCvStyles: [{}] }), ['invalid-cv-style']);
+    assert.deepEqual(strictFailures({ ...healthy, armedCvStyles: 0 }), ['cv-style-disarmed']);
+    assert.deepEqual(strictFailures({ ...healthy, badRegistryFields: ['x'] }), ['invalid-registry-field']);
+    assert.deepEqual(strictFailures({ ...healthy, newJunkViolators: [{}] }), ['junk-registry-entry']);
+    assert.deepEqual(strictFailures({}), ['cv-style-disarmed']);
   });
 
-  test('wiring: the script exits on strictOutcome alone, and the daily job fails on a burst', async () => {
+  test('wiring: the script exits on strictFailures alone, and the daily job refuses by the same rule', async () => {
     const { readFileSync } = await import('node:fs');
     const src = readFileSync(resolve(ROOT, 'scripts/audit-outlet-registry.js'), 'utf8');
-    assert.match(src, /const strictFail = strictOutcome\(\{[^}]*\}\)\.failures\.length > 0;/);
+    assert.match(src, /const strictFail = strictFailures\(\{[^}]*newOutlets: newViolators,\s*\}\)\.length > 0;/);
     const yml = readFileSync(resolve(ROOT, '.github/workflows/outlet-registry-baseline-maintenance.yml'), 'utf8');
-    const burst = yml.slice(yml.indexOf('if [ -f /tmp/skip-baseline-update ]'));
-    assert.match(burst.slice(0, burst.indexOf('\n          fi')), /\n\s+exit 1$/);
-    assert.match(yml, /if: failure\(\)\n\s+uses: \.\/\.github\/actions\/notify-failure/);
+    assert.match(yml, /const reasons = notDriftReasons\(/);
+    assert.match(yml, /if \(reasons\.length > 0\) \{[^}]*\}[^}]*\}[^}]*skip-baseline-update/);
   });
 });
 

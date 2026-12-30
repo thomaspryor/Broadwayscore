@@ -34,25 +34,39 @@ function computeNewViolators(missingOutlets, baselineSet) {
   return (missingOutlets || []).filter(m => !baselineSet.has(m.outletId));
 }
 
-// What fails `audit-outlet-registry.js --strict` (test.yml, every push).
+// BRO-8881: a few new outlets missing from the registry never fail anything.
+// They come from the bot-written review corpus, not from the push under test, and
+// outlet-registry-baseline-maintenance.yml absorbs them daily. Failing pushes on
+// them went red until that job ran: 25 alerts Nov 10 - Dec 29. Two rounds of "defer
+// it while the file is young" (BRO-4401, then a 30h grace) both leaked, because the
+// file's firstSeenAt says nothing about when its outlet came into scope: writers left
+// it unstamped, and weeks-old files enter the scan the day they are scored or un-flagged.
 //
-// BRO-8881: a new outlet missing from the registry is NOT on this list. It comes
-// from the bot-written review corpus, never from the push under test, and
-// outlet-registry-baseline-maintenance.yml absorbs it daily (and fails itself when
-// more than 5 appear at once). Failing pushes on it went red until that job ran:
-// 25 alerts Nov 10 - Dec 29. Two rounds of "defer it while the file is young"
-// (BRO-4401, then a 30h grace) both leaked, because the file's firstSeenAt says
-// nothing about when its outlet came into scope: writers left it unstamped, and
-// weeks-old files enter the scan the day they are scored or un-flagged.
-//
-// missingOutlets is accepted so the rule is visible, and returned as `advisory`.
-function strictOutcome({ badCvStyles = [], armedCvStyles, badRegistryFields = [], newJunkViolators = [], missingOutlets = [] } = {}) {
-  const failures = [];
+// Two shapes are NOT drift. --strict fails on them and the daily job refuses to absorb
+// them, through this one function, so neither can hide what the other reports:
+//   - a burst: more than 5 at once (1 of 115 daily updates to 2026-12-29), an id bug;
+//   - an established outlet (10+ reviews; 97% of files are at one): new outlets arrive
+//     with 1-3 reviews, so this one was dropped from the registry or lost an alias.
+const NEW_OUTLET_BURST = 5;
+const ESTABLISHED_OUTLET_REVIEWS = 10;
+
+// newOutlets: { outletId, count } rows not in the baseline and not staged.
+function notDriftReasons(newOutlets) {
+  const rows = newOutlets || [];
+  const reasons = [];
+  if (rows.length > NEW_OUTLET_BURST) reasons.push('burst-of-new-outlets');
+  if (rows.some((m) => m.count >= ESTABLISHED_OUTLET_REVIEWS)) reasons.push('established-outlet-missing');
+  return reasons;
+}
+
+// Every reason `audit-outlet-registry.js --strict` (test.yml, every push) exits 1.
+function strictFailures({ badCvStyles = [], armedCvStyles, badRegistryFields = [], newJunkViolators = [], newOutlets = [] } = {}) {
+  const failures = notDriftReasons(newOutlets);
   if (badCvStyles.length > 0) failures.push('invalid-cv-style');
   if (!(armedCvStyles > 0)) failures.push('cv-style-disarmed');
   if (badRegistryFields.length > 0) failures.push('invalid-registry-field');
   if (newJunkViolators.length > 0) failures.push('junk-registry-entry');
-  return { failures, advisory: missingOutlets.map((m) => m.outletId) };
+  return failures;
 }
 
-module.exports = { baselineKeySet, computeNewViolators, strictOutcome };
+module.exports = { baselineKeySet, computeNewViolators, notDriftReasons, strictFailures };
