@@ -1593,5 +1593,36 @@
       }
     ],
     "queuedAt": "2026-12-30T00:06:57.255Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10189-deh",
+    "title": "Landing blocked: node-shard red on land/bro-10189-deh",
+    "description": "land.yml did not land land/bro-10189-deh: the node-shard gate went red at 40a6d87f82. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52637442865",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10189-deh"
+      },
+      {
+        "name": "gate",
+        "value": "node-shard"
+      },
+      {
+        "name": "tip",
+        "value": "40a6d87f8201204aa7c5d5e4e042b0d36b7bf376"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52637442865"
+      }
+    ],
+    "queuedAt": "2026-12-30T00:25:48.855Z"
   }
 ]
