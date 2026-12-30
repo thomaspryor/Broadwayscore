@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-30T13:07:09.719Z",
-  "processed": 65,
-  "failed": 80,
-  "successRate": "44.8%",
+  "updatedAt": "2026-12-30T13:12:03.941Z",
+  "processed": 111,
+  "failed": 136,
+  "successRate": "44.9%",
   "tierBreakdown": {
-    "playwright": 46,
+    "playwright": 80,
     "amp": 2,
-    "browserbase": 1,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 10,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 8,
-    "archive": 11
+    "brightdata": 5,
+    "archiveToday": 17,
+    "archive": 18
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 12,
   "recentActivity": [
     {
       "t": "2026-12-30T12:09:54.686Z",
@@ -66,6 +66,57 @@
       "event": "bb-session",
       "session": "c79a0f51",
       "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-30T12:40:18.880Z",
+      "event": "bb-session",
+      "session": "e8582788",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-30T12:40:19.184Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-30T12:40:34.987Z",
+      "event": "bb-session",
+      "session": "8995147d",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-30T12:40:35.220Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-30T12:48:02.465Z",
+      "event": "bb-session",
+      "session": "f19dc35a",
+      "url": "https://stagescenela.com/2026/12/the-heiress-3/"
+    },
+    {
+      "t": "2026-12-30T12:51:26.647Z",
+      "event": "bb-session",
+      "session": "5fc58448",
+      "url": "https://stagescenela.com/2026/11/nacho-ate-spiderman"
+    },
+    {
+      "t": "2026-12-30T13:07:55.616Z",
+      "event": "bb-session",
+      "session": "d3ebd8dd",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-30T13:11:24.439Z",
+      "event": "bb-session",
+      "session": "9c7256d8",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-30T13:11:24.724Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
