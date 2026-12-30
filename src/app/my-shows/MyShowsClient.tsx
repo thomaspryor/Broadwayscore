@@ -95,6 +95,22 @@ function PlanTripLink({ className }: { className: string }) {
   );
 }
 
+/** Opens "Picked for you" (BRO-10298), below the trip link and in the same shape. */
+function PicksLink({ className }: { className: string }) {
+  return (
+    <Link href="/my-shows/picks" data-testid="picks-link" className={`toolbar-control w-full !justify-start !h-11 ${className}`}>
+      <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
+      </svg>
+      <span className="shrink-0">Picked for you</span>
+      <span className="min-w-0 truncate text-sm font-normal text-fg-muted">From shows you loved</span>
+      <svg className="w-4 h-4 shrink-0 ml-auto text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </Link>
+  );
+}
+
 type Tab = 'diary' | 'feed' | 'stats' | 'watchlist' | 'lists';
 const DIARY_GROUP: Tab[] = ['diary', 'feed', 'stats'];
 type DiarySort = 'date-desc' | 'date-asc' | 'rating-desc';
@@ -754,6 +770,7 @@ export default function MyShowsClient() {
               ))}
             </div>
             <PlanTripLink className="mt-4" />
+            <PicksLink className="mt-2" />
           </section>
         )}
         <div className={`text-center max-w-sm mx-auto ${deviceSavedShows.length > 0 ? 'pt-8 pb-12' : 'py-12'}`}>
@@ -1006,7 +1023,8 @@ export default function MyShowsClient() {
         </div>
       )}
 
-      {activeTab === 'watchlist' && watchlist.length > 0 && <PlanTripLink className="mb-3" />}
+      {activeTab === 'watchlist' && watchlist.length > 0 && <PlanTripLink className="mb-2" />}
+      {activeTab === 'watchlist' && <PicksLink className="mb-3" />}
 
       {/* Diary tab */}
       {activeTab === 'diary' && (

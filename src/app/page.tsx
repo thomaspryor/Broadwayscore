@@ -14,6 +14,8 @@ import { BASE_URL, generateHomepageFAQSchema } from '@/lib/seo';
 import PosterPreload from '@/components/PosterPreload';
 import HomePageClient from '@/components/HomePageClient';
 import type { HomepageShow } from '@/components/HomePageClient';
+import PickedForYouRow from '@/components/PickedForYouRow';
+import { PICKS_SLOT_SCRIPT } from '@/lib/picks-device';
 import FeaturedRowServer from '@/components/FeaturedRowServer';
 import FeaturedSpotSlim from '@/components/FeaturedSpotSlim';
 import { getTonyTrackRecord, getTonySeasonWindow, isTonyPromoActive, isBtcPromoActive, currentCeremonyShortDate } from '@/lib/data-tony-predictions';
@@ -177,6 +179,8 @@ export default async function HomePage() {
             trackingId="homepage_above_fold_tony_predictions"
           />
         )}
+        <PickedForYouRow />
+        <script dangerouslySetInnerHTML={{ __html: PICKS_SLOT_SCRIPT }} />
         <FeaturedRowServer shows={bestRecentShows} title="Best Recent Shows" viewAllHref="/browse/best-recent-shows" />
       </div>
       <Suspense>
