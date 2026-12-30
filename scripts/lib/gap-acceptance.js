@@ -534,7 +534,7 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
   // as a 12,877-char complete review of An Ark.
   {
     const sig = require('./serp-non-review-url').interviewTextSignals(text);
-    const humanSaysReview = existing.isNonReview === false || existing.nonReviewManualClear === true;
+    const humanSaysReview = (existing.isNonReview === false && !existing.nonReviewSelfHealed) || existing.nonReviewManualClear === true;
     if (sig.interview && !humanSaysReview) return refuse('non_review_text', `text reads as an interview/feature, not a review (${sig.markers.join(', ')})`);
     // BRO-8647: a news story / preview feature (lawsuit, closing-night crew piece, rehearsal) has no critic voice.
     const news = require('./serp-non-review-url').newsFeatureTextSignals(text, newUrl);

@@ -3249,6 +3249,9 @@ function isStaleCvPromotedNonReview(data) {
   if (data.manualReviewedBy || data.manualNonReviewSet === true || data.manualNonReviewBy
     || data.nonReviewOverride || data._locked === true || data.manualContentTier) return false;
   if (require('./guardian-publication').isPublisherTaggedNonReview(data)) return false;
+  // classify-non-reviews.js flags without a reason and a later CV pre-pass fills the empty field with its own
+  // prefix, so the prefix alone would let this clear the classifier's independent verdict.
+  if (data.nonReviewClassifiedBy) return false;
   if (data.rejectedAt || (data.rejectionReason && data.rejectionReason !== 'not_a_review')) return false;
   if (require('./wrong-production-autoclear').hasEnsembleConsensus(data, 'not_a_review')) return false;
   if (data.wrongShow === true || data.wrongProduction === true || data.isRoundupArticle === true) return false;

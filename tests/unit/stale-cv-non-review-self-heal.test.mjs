@@ -33,6 +33,7 @@ test('manual, ensemble and other-guard rejections stay', () => {
     { isNonReviewReason: 'manual (not a review): forum thread' },
     { isNonReviewReason: undefined },
     { manualReviewedBy: 'owner' },
+    { nonReviewClassifiedBy: 'gemini' },
     { manualNonReviewSet: true },
     { _locked: true },
     { rejectedAt: '2026-12-01T00:00:00Z' },
