@@ -263,5 +263,36 @@
       }
     ],
     "queuedAt": "2026-12-30T12:54:09.482Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10335-lou-tours",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10335-lou-tours",
+    "description": "land.yml did not land land/bro-10335-lou-tours: the unit-tests-node gate went red at 4f141c61d7. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52753631622",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10335-lou-tours"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "4f141c61d7168c9ee0dc8590a7767c46d5115997"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52753631622"
+      }
+    ],
+    "queuedAt": "2026-12-30T12:58:22.945Z"
   }
 ]
