@@ -979,8 +979,10 @@ function agentMessages(execOut) {
 function recoverCloseLines(report, execOut) {
   const text = String(report || '');
   if (closeLinesOf(text).length) return text;
+  // The close parser takes the last value of a field, so never append one the final message already has.
+  const have = new Set(text.split('\n').map((l) => l.match(CLOSE_LINE_RE)?.[1]).filter(Boolean));
   for (const message of agentMessages(execOut).reverse()) {
-    const lines = closeLinesOf(message);
+    const lines = closeLinesOf(message).filter((l) => !have.has(l.match(CLOSE_LINE_RE)[1]));
     if (lines.length) return `${text.trimEnd()}\n\n${RECOVERED_START}\n${lines.join('\n')}\n${RECOVERED_END}`;
   }
   return text;
@@ -1160,7 +1162,7 @@ function codexFoundBlocked(comments, nowMs = Date.now()) {
   const cls = bounceClassOf(body);
   // The heading, the runner's why line and the head of Codex's report (its verdict), not the report's tail.
   const [before, after = ''] = body.split('### Independent check')[0].split('### Codex report');
-  const report = `${before}\n${after.slice(0, 700)}`;
+  const report = `${before}\n${stripRecovered(after).slice(0, 700)}`;
   if (cls !== 'blocked-no-change' && !NO_CHANGE_RE.test(report)) return null;
   if (raw.slice(last + 1).some((c) => CODEX_OK_RE.test(String(c.body || '')) || (isPersonComment(c.body) && !isAutomatedRetryNote(c.body)))) return null;
   const tagged = /^BLOCKED: (.+)$/m.exec(body);

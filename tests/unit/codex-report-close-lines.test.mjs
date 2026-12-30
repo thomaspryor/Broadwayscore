@@ -28,6 +28,12 @@ test('a prompt that quotes the template does not count, nor does a placeholder',
   assert.equal(R.recoverCloseLines(HOOK_ANSWER, 'codex\nROOT-CAUSE: <why>\n'), HOOK_ANSWER);
 });
 
+test('a field the final message already has is not overridden by an older one', () => {
+  const out = R.recoverCloseLines('EFFECT: measured 0 of 16', 'codex\nROOT-CAUSE: real\nEFFECT: not yet measured\n');
+  assert.match(out, /^ROOT-CAUSE: real$/m);
+  assert.doesNotMatch(out, /not yet measured/);
+});
+
 test('a report that already has its lines is left alone', () => {
   const report = 'ROOT-CAUSE: real\nsee land/<name>';
   assert.equal(R.recoverCloseLines(report, FULL), report);
