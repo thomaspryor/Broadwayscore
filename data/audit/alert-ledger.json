@@ -41839,12 +41839,13 @@
       "firstSeen": "2026-11-10T15:36:09.363Z",
       "incidentOpenedAt": "2026-12-30T21:37:24.436Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T21:37:24.436Z",
+      "lastSeen": "2026-12-30T21:57:38.430Z",
       "lastNotifiedAt": "2026-12-30T21:37:24.436Z",
       "lastSurfacedAt": "2026-12-30T21:37:24.436Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "test-yml:data-validation-red:run-bro-3092-addams-wsj-dedup-acceptance-test-needs-review-texts": {
       "status": "resolved",
@@ -41902,7 +41903,7 @@
       "firstSeen": "2026-11-10T15:36:09.494Z",
       "incidentOpenedAt": "2026-12-30T09:37:52.956Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T21:37:24.502Z",
+      "lastSeen": "2026-12-30T21:57:38.460Z",
       "lastNotifiedAt": "2026-12-30T09:37:52.956Z",
       "lastSurfacedAt": "2026-12-30T09:37:52.956Z",
       "notifyCount": 27,
@@ -41910,7 +41911,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 20,
       "sweptTracker": "BRO-8847",
-      "silentRefires": 24
+      "silentRefires": 25
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
@@ -67223,7 +67224,7 @@
       "resolvedAt": "2026-12-28T21:10:29.038Z"
     },
     "test-yml:data-validation-red:audit-cast-contamination": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Audit cast contamination",
       "firstSeen": "2026-12-28T20:35:16.789Z",
@@ -67235,7 +67236,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 22,
+      "resolvedAt": "2026-12-30T21:57:38.391Z",
+      "resolveReason": "step passed"
     },
     "land:land/bro-10153-batb": {
       "status": "resolved",
