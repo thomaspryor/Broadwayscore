@@ -91,6 +91,7 @@ const SHOW_ID_KEYED_FILES = [
   { repo: 'web', path: 'data/related-shows.json', shape: 'map', keyPath: ['shows'] },
   { repo: 'web', path: 'data/related-shows.json', shape: 'id-values', keyPath: ['shows', '*', 'relatedIds'] },
   { repo: 'web', path: 'data/related-shows.json', shape: 'id-values', keyPath: ['shows', '*', 'relatedOpenIds'] },
+  { repo: 'web', path: 'data/taste-matches.json', shape: 'map', keyPath: ['shows'] },
   { repo: 'web', path: 'data/gold-lists-computed.json', shape: 'map', keyPath: ['memberships'], generated: 'node scripts/compute-gold-lists.js' },
   { repo: 'web', path: 'data/gold-lists-computed.json', shape: 'records', keyPath: ['lists', '*', '*'], idField: 'showId', slugField: 'slug', generated: 'node scripts/compute-gold-lists.js' },
   { repo: 'web', path: 'data/lottery-rush.json', shape: 'map', keyPath: ['shows'] },
