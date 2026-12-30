@@ -45,6 +45,7 @@ const {
   countSwappedNames,
   countPeople,
   GATE_SIGNALS,
+  columnHeaderRows,
 } = require('./cast-contamination-gate');
 
 const ROOT = path.join(__dirname, '../..');
@@ -117,7 +118,7 @@ function audit({ castDir = CAST_DIR, showsFile = SHOWS_FILE } = {}) {
     const swapped = countSwappedNames(orphans, KNOWN_SWAP_SURNAMES);
     if (swapped >= 2) flags.push(`NAME_SWAP:${swapped}`);
 
-    const colHits = orphans.filter(m => m.role && COLUMN_HEADER_RE.test(m.role.trim()));
+    const colHits = columnHeaderRows(orphans, COLUMN_HEADER_RE, all);
     if (colHits.length >= 1) flags.push(`ROLE_IS_COLUMN_HEADER:${colHits.length}`);
 
     if (d.sourceUrl) {

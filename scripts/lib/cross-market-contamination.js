@@ -122,9 +122,72 @@ function isUkTourStopReview(pubDate, show, parseDate) {
   return pub >= toEpoch(parseDate(show.openingDate)) && pub < toEpoch(parseDate(show.closingDate)) + MS_PER_DAY;
 }
 
-/** The one exemption question. Every caller of classifyClassAContamination asks it, or it hides tour reviews. */
-function isClassAExempt(show, pubDate, parseDate) {
-  return !classAApplies(show) || isUkTourStopReview(pubDate, show, parseDate);
+/**
+ * The one exemption question. Every caller of classifyClassAContamination asks it, or it hides tour reviews.
+ * Callers that hold the review itself pass `{ data, shows }` so a New York re-review is recognised too.
+ */
+function isClassAExempt(show, pubDate, parseDate, { data = null, shows = null } = {}) {
+  if (!classAApplies(show) || isUkTourStopReview(pubDate, show, parseDate)) return true;
+  if (!data || !shows || !namesOwnVenueInOwnRun({ ...data, publishDate: pubDate }, show, parseDate)) return false;
+  const title = normalizeShowTitle(show.title);
+  const pub = toEpoch(parseDate(pubDate));
+  let near = null, best = Infinity;
+  for (const s of shows) {
+    if (!s || s.id === show.id || normalizeShowTitle(s.title) !== title) continue;
+    const diff = Math.abs(pub - toEpoch(parseDate(s.openingDate)));
+    if (diff < best) { best = diff; near = s; }
+  }
+  return isNewYorkOwnRunReview({ ...data, publishDate: pubDate }, show, near, parseDate);
+}
+
+/**
+ * BRO-9677: New York Stage Review re-reviewed Anastasia and Come From Away on Broadway in the
+ * weeks their national tours opened elsewhere. Adding the tour pages turned both real Broadway
+ * reviews into "the tour's review" and hid them. A national tour or a regional run opening
+ * during a long Broadway run is a coincidence when the review says where it was seen, so this
+ * needs all of: a New York outlet, a date inside this Broadway run, this theater named as the
+ * place in the text, no talk of a tour, and nothing naming the other run's theater or city.
+ * Broadway and London pairs never qualify: London reviews routinely name the Broadway house.
+ */
+function isNewYorkOwnRunReview(data, show, sibling, parseDate) {
+  if (!sibling || !['tour', 'regional'].includes(sibling.category)) return false;
+  if (!namesOwnVenueInOwnRun(data, show, parseDate)) return false;
+  const text = String(data.fullText);
+  if (/\btour(s|ing)?\b|\bon the road\b/i.test(text)) return false;
+  // "Curran Theatre, San Francisco, CA" -> the theater and the city. A tour's venue is only a label.
+  const places = String(sibling.venue || '').split(',').map(p => baseVenue(p).trim()).filter(p => p.length > 3);
+  if (sibling.category === 'regional' && !places.length) return false;
+  return !places.some(p => text.toLowerCase().includes(p.toLowerCase()));
+}
+
+let newYorkOutlets = null;
+/** Outlets whose standing beat is Broadway. Lazy; an unreadable registry means no exemption. */
+function isNewYorkOutlet(outletId) {
+  if (!newYorkOutlets) {
+    try {
+      const reg = require('../../data/outlet-registry.json');
+      newYorkOutlets = new Set(require('./standing-outlets').standingOutletIds(reg.outlets || reg, 'broadway'));
+    } catch (e) {
+      console.warn(`[class-a] outlet registry unreadable, New York re-reviews not recognised: ${e.message}`);
+      newYorkOutlets = new Set();
+    }
+  }
+  return newYorkOutlets.has(outletId);
+}
+
+function namesOwnVenueInOwnRun(data, show, parseDate) {
+  if (!data || !data.fullText || !show || show.category !== 'broadway' || !isNewYorkOutlet(data.outletId)) return false;
+  const pub = toEpoch(parseDate(data.publishDate));
+  const start = toEpoch(parseDate(show.previewsStartDate || show.openingDate));
+  // No closing date is an open-ended run only while the show is actually open.
+  const end = show.closingDate ? toEpoch(parseDate(show.closingDate)) + MS_PER_DAY : (show.status === 'open' ? Infinity : NaN);
+  if (!(pub >= start && pub < end)) return false;
+  const venue = String(show.venue || '').trim();
+  if (baseVenue(venue).length < 4 || /^(the )?broadway\b/i.test(venue)) return false; // "Broadway Theatre" is not a place name in prose
+  // "Studio 54" has no Theatre to look for; every other name must be followed by it.
+  const suffix = baseVenue(venue) === venue ? '' : '\\s+(?:Theatre|Theater)';
+  const name = baseVenue(venue).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`\\bat (?:the )?(?:Broadway['’]s )?${name}${suffix}\\b`, 'i').test(String(data.fullText));
 }
 
 /**
@@ -136,6 +199,7 @@ function isClassAExempt(show, pubDate, parseDate) {
  * strict verdict (a wrong closingDate on a same-venue annual show must still trip it).
  */
 function isVerifiedOwnRunReview(data, show, sibling, parseDate) {
+  if (isNewYorkOwnRunReview(data, show, sibling, parseDate)) return true;
   const cv = data && data.contentVerification;
   if (!cv || cv.isValid !== true || cv.confidence !== 'high' || cv.wrongProduction !== false
     || cv.wrongArticle === true || !cv.reviewedVenue) return false;
@@ -305,6 +369,7 @@ const CLASS_A_FLAG_REASON = 'class-a-sibling-run';
 module.exports = {
   makeClassAVeto,
   isVerifiedOwnRunReview,
+  isNewYorkOwnRunReview,
   siblingCoversDeclaredRun,
   isSupersededPriorRunClear,
   shouldFlagClassALeak,

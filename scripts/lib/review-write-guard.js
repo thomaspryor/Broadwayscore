@@ -2207,7 +2207,7 @@ function safeWriteReview(filePath, newData, options = {}) {
         if (!alreadyFlaggedThisWrite && newData && newData.publishDate && !newData._auditAllowCrossMarket && !(onDiskRecord && onDiskRecord._auditAllowCrossMarket)) {
           const sibOpenings = _getSiblingOpenings(parentDirName);
           const cm = require('./cross-market-contamination');
-          if (sibOpenings.length && !cm.isClassAExempt(show, newData.publishDate, _dayMs)) {
+          if (sibOpenings.length && !cm.isClassAExempt(show, newData.publishDate, _dayMs, { data: { ...(onDiskRecord || {}), ...newData }, shows: [..._showsByIdCache.values()] })) {
             const { classifyClassAContamination } = require('./cross-market-contamination');
             const xv = classifyClassAContamination(
               new Date(require('./date-utils').toDateMs(newData.publishDate)),
@@ -4502,14 +4502,14 @@ function flagSiblingEraDateOnPersist(filePath, priorRecord, record) {
   if (!show || !show.openingDate) return none;
   const { classifyClassAContamination, isClassAExempt } = require('./cross-market-contamination');
   // Same exemption as the audit: tour stops legitimately carry dates near a sibling's opening (BRO-6114).
-  if (isClassAExempt(show, record.publishDate, _dayMs)) return none;
+  if (isClassAExempt(show, record.publishDate, _dayMs, { data: record, shows: [..._showsByIdCache.values()] })) return none;
   const sibOpenings = _getSiblingOpenings(parentDirName);
   if (!sibOpenings.length) return none;
   const { toDateMs } = require('./date-utils');
   const classify = (d) => classifyClassAContamination(new Date(toDateMs(d)), new Date(show.openingDate), sibOpenings);
   const xv = classify(record.publishDate);
   if (!xv.isClassA) return none;
-  if (priorRecord && priorRecord.publishDate && !isClassAExempt(show, priorRecord.publishDate, _dayMs) && classify(priorRecord.publishDate).isClassA) return none;
+  if (priorRecord && priorRecord.publishDate && !isClassAExempt(show, priorRecord.publishDate, _dayMs, { data: priorRecord, shows: [..._showsByIdCache.values()] }) && classify(priorRecord.publishDate).isClassA) return none;
   if (laneBypasses(record, 'wrongProduction', show || {})) return none;
   const detail = `publishDate ${record.publishDate} is ${Math.round(xv.sibDiff)}d from a same-title sibling production's opening but ${Math.round(xv.thisDiff)}d from this show's, so it belongs to the sibling`;
   record.wrongProduction = true;

@@ -64,4 +64,18 @@ function countSwappedNames(members, surnames) {
   return hits.size;
 }
 
-module.exports = { shouldBlockCastContaminationGate, countSwappedNames, countPeople, GATE_SIGNALS };
+/**
+ * PURE. Rows whose role is a stray table heading. "Ensemble" and "Swing" are also real credits: in a
+ * cast that names at least 3 other roles they are kept (Legally Blonde tour, 9 ensemble and 2 swings
+ * after 12 named parts, reddened the trunk on a correct cast). "Original" or "Replacement" never is.
+ */
+function columnHeaderRows(members, headerRe, wholeCast = members) {
+  const isHeader = (m) => headerRe.test(m.role.trim());
+  const withRole = (list) => (list || []).filter((m) => m && m.role);
+  const headers = withRole(members).filter(isHeader);
+  const namedRoles = new Set(withRole(wholeCast).filter((m) => !isHeader(m)).map((m) => m.role.trim().toLowerCase()));
+  if (namedRoles.size < 3) return headers;
+  return headers.filter((m) => !/^(ensemble|swing)$/i.test(m.role.trim()));
+}
+
+module.exports = { columnHeaderRows, shouldBlockCastContaminationGate, countSwappedNames, countPeople, GATE_SIGNALS };

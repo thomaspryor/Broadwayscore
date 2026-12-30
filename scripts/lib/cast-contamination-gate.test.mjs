@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { shouldBlockCastContaminationGate, countSwappedNames, countPeople, GATE_SIGNALS } = require('./cast-contamination-gate.js');
+const { columnHeaderRows, shouldBlockCastContaminationGate, countSwappedNames, countPeople, GATE_SIGNALS } = require('./cast-contamination-gate.js');
 
 test('passes when no wrong-show cast contamination (floor 0, the steady state)', () => {
   assert.equal(shouldBlockCastContaminationGate({ gateHits: 0 }), false);
@@ -39,4 +39,15 @@ test('BRO-9295: one person listed in both cast arrays is one swapped name, not t
 test('BRO-9295: the opera/TV role signals also count people, not rows', () => {
   assert.equal(countPeople([{ name: 'A B', role: 'Carmen' }, { name: 'a b', role: 'Carmen' }]), 1);
   assert.equal(countPeople([{ name: 'A B' }, { name: 'C D' }]), 2);
+});
+
+test('Ensemble and Swing are real credits in a cast with named roles, headings are not (BRO-9677)', () => {
+  const re = require('./cast-extraction-guards').COLUMN_HEADER_RE;
+  const tour = [{ name: 'A', role: 'Elle Woods' }, { name: 'B', role: 'Emmett' }, { name: 'C', role: 'Callahan' },
+    { name: 'D', role: 'Ensemble' }, { name: 'E', role: 'Swing' }];
+  assert.equal(columnHeaderRows(tour, re).length, 0);
+  assert.equal(columnHeaderRows([...tour, { name: 'F', role: 'Original' }], re).length, 1);
+  assert.equal(columnHeaderRows(tour.slice(3), re, tour).length, 0, 'leads already linked elsewhere still count as named roles');
+  assert.deepEqual(require('./cast-extraction-guards').validateCastExtraction(tour, {}).cleaned, tour, 'and they survive extraction');
+  assert.equal(columnHeaderRows(tour.slice(2), re).length, 2, 'a table read as roles still trips');
 });

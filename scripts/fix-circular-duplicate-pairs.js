@@ -587,7 +587,7 @@ function showsDataAvailable() {
  */
 function isClassAContaminated(data, showId) {
   if (!data || data._auditAllowCrossMarket) return false;
-  if (isClassAExempt(_showById(showId) || {}, data.publishDate, parseDate)) return false; // tour stops, as in the audit
+  if (isClassAExempt(_showById(showId) || {}, data.publishDate, parseDate, { data, shows: [..._showByIdCache.values()] })) return false; // tour stops, as in the audit
   return classifyClassAContamination(
     parseDate(data.publishDate),
     _showOpening(showId),

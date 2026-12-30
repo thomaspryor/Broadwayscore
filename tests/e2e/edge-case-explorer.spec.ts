@@ -176,6 +176,9 @@ test.describe('a show no catalog has (BRO-10232)', () => {
   const ownRows = (be: FakeBackend) => be.tables.user_own_shows ?? [];
 
   async function openSheet(page: Page, trigger: string, query: string) {
+    // Empty catalogs, so "no catalog has it" stays true. The real ones match loosely ("zzyzx follies"
+    // finds "Broadway Follies"), and when they finish loading the button below vanishes (BRO-10245).
+    for (const file of ['search-shows', 'diary-search']) await page.route(`**/data/${file}.json*`, route => route.fulfill({ json: [] }));
     await page.route('**/functions/v1/mezzanine-search', route => route.fulfill({
       status: 200, contentType: 'application/json',
       headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },

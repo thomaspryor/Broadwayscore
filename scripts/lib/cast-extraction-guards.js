@@ -23,7 +23,7 @@ const TV_PATTERNS = [
 
 const COLUMN_HEADER_RE = /^(original|replacement|standby|alternate|swing|ensemble|covering)$/i;
 
-const { countSwappedNames, countPeople } = require('./cast-contamination-gate');
+const { countSwappedNames, countPeople, columnHeaderRows } = require('./cast-contamination-gate');
 
 const KNOWN_SWAP_SURNAMES = new Set([
   'jenkins', 'williams', 'smith', 'brown', 'jones', 'morgan',
@@ -441,8 +441,9 @@ function validateCastExtraction(cast, showTitle) {
   // Safe-to-strip: column-header roles ("Original", "Standby") — drop the role
   // field, keep the name. The LLM grabbed a table column header instead of a
   // character name; the name itself is usually correct.
+  const headerRows = new Set(columnHeaderRows(cast, COLUMN_HEADER_RE));
   const cleaned = cast.map(m => {
-    if (m.role && COLUMN_HEADER_RE.test(m.role.trim())) {
+    if (headerRows.has(m)) {
       const { role, ...rest } = m;
       return rest;
     }
