@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-30T18:01:11.233Z",
+  "generatedAt": "2026-12-30T18:31:18.395Z",
   "totalScanned": 105423,
   "totalExcluded": 33687,
   "ruleCounts": {
-    "wrongProduction": 21357,
+    "wrongProduction": 21354,
     "duplicateOf": 2937,
-    "rejectionReason": 1795,
-    "wrongShow": 1636,
+    "rejectionReason": 1800,
+    "wrongShow": 1638,
     "noTextOrScoreSignal": 1121,
     "nonReview": 980,
     "unverifiableWebSearchRow": 843,
@@ -16,7 +16,7 @@
     "crossOutletDuplicate": 308,
     "isSyndicatedDuplicate": 242,
     "blockedReviewUrl": 237,
-    "cvWrongArticleHighConfidence": 203,
+    "cvWrongArticleHighConfidence": 199,
     "listingPageUrl": 185,
     "namedNonReviewUrl": 134,
     "previewPlaceholder": 114,
@@ -43,22 +43,23 @@
     "urlYearReroute": 1
   },
   "ruleDeltas": {
-    "rejectionReason": -1,
-    "nonReview": 3,
-    "cvWrongArticleHighConfidence": 5
+    "wrongProduction": -3,
+    "rejectionReason": 5,
+    "wrongShow": 2,
+    "cvWrongArticleHighConfidence": -4
   },
-  "previousGeneratedAt": "2026-12-30T17:37:54.306Z",
+  "previousGeneratedAt": "2026-12-30T18:01:11.233Z",
   "mirror": {
     "comparedShows": 6261,
     "comparedFiles": 104743,
-    "agreeExcluded": 34870,
-    "agreeIncluded": 69542,
-    "mirrorOnly": 102,
-    "rebuildOnly": 229,
-    "disagreements": 331,
-    "disagreementRate": 0.0032,
+    "agreeExcluded": 34652,
+    "agreeIncluded": 69763,
+    "mirrorOnly": 100,
+    "rebuildOnly": 228,
+    "disagreements": 328,
+    "disagreementRate": 0.0031,
     "mirrorOnlyByRule": {
-      "cvWrongArticleHighConfidence": 76,
+      "cvWrongArticleHighConfidence": 74,
       "contentTierInvalid": 12,
       "previewPlaceholder": 12,
       "noTextOrScoreSignal": 2
@@ -67,8 +68,8 @@
       "skippedShowNotMentioned": 80,
       "skippedDuplicate": 44,
       "skippedCrossMarket": 34,
-      "skippedListingPage": 17,
       "skippedScraperGarbage": 17,
+      "skippedListingPage": 16,
       "skippedCrossOutletDuplicateUrl": 10,
       "skippedInvalidUrl": 8,
       "skippedOutletAsCriticDedup": 5,
@@ -85,7 +86,7 @@
     "notComparedShows": 40,
     "notComparedFiles": 680
   },
-  "previousDisagreementRate": 0.0031,
+  "previousDisagreementRate": 0.0032,
   "reasonlessWrongAttribution": 51,
   "previousReasonlessWrongAttribution": 51
 }
