@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10198",
   "planId": "4b0c60f1-8e4a-43e3-8bc5-e381539c6ddc",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-30T17:42:55.832703Z",
   "submitter": {
     "name": null,
@@ -21,5 +21,14 @@
         "args": "--apply --expect=37"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T19:31:36.215Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": false,
+      "reason": "Script strip-script-residue.js failed: Command failed: node scripts/strip-script-residue.js --apply --expect=37"
+    }
+  ],
+  "executedIn": "ci"
 }
