@@ -224,7 +224,7 @@ jobs:
       - name: Commit closing-date report
         if: always() && github.event.inputs.dry_run != 'true'
         continue-on-error: true  # lint-allow-swallow: a report is diagnostics only, and a failed push must not fail a job whose real work is done
-        timeout-minutes: 3
+        timeout-minutes: 6
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
