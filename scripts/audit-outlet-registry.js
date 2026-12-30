@@ -85,6 +85,7 @@ const REVIEW_TEXTS_DIR = path.join(__dirname, '../data/review-texts');
 const AUDIT_OUTPUT_PATH = path.join(__dirname, '../data/audit/outlet-registry-gaps.json');
 const NORMALIZATION_PATH = path.join(__dirname, './lib/review-normalization.js');
 const { computeStaleBaselineKeys, runStaleModes } = require('./lib/stale-baseline');
+const { corpusDirProblem } = require('./lib/list-show-dirs');
 const BASELINE_PATH = path.join(__dirname, '../data/audit/outlet-registry-baseline.json');
 // Separate baseline for pre-existing exact-sentinel registry entries (task
 // #1783). Same reasoning as BASELINE_PATH: a handful of these (e.g.
@@ -1048,6 +1049,9 @@ async function main() {
       process.exit(1);
     }
 
+  // A half-synced corpus makes nearly every entry look stale: never prune from one.
+  const partial = args.includes('--prune-stale') && corpusDirProblem(REVIEW_TEXTS_DIR, 1000);
+  if (partial) { console.error(`refusing to prune: ${partial}`); process.exit(2); }
     if (STALE_MODE) {
       for (const [label, file, load, live] of [
         ['outlet-registry', BASELINE_PATH, loadBaseline, auditResult.findings.missingFromRegistry],

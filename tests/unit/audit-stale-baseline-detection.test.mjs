@@ -144,6 +144,11 @@ const AUDITS = [
   { script: 'audit-data-gate-heal-paths.js' },
   { script: 'audit-alert-senders.js' },
   { script: 'audit-orphaned-audit-writes.js' },
+  // Pruned by check-corpus-drift.yml just before this lane, so red here means the prune did not land.
+  { script: 'audit-help-flag-safety.js' },
+  { script: 'audit-critic-outlets.js', skip: !CORPUS && 'review-texts corpus absent' },
+  { script: 'audit-critic-splits.js', skip: !hasFile('data/reviews.json') && 'core data absent' },
+  { script: 'audit-orphaned-wrongprod-provenance.js', skip: !CORPUS && 'review-texts corpus absent' },
   { script: 'check-bundle-size.js' }, // static: baseline pages vs src/app routes, no build
   { script: 'audit-show-score-urls.js', skip: !(hasFile('data/show-score-urls.json') && hasFile('data/shows.json')) && 'core data absent' },
   { script: 'audit-cv-flag-contradiction.js', skip: !CORPUS && 'review-texts corpus absent' },

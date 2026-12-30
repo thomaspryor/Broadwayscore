@@ -236,7 +236,8 @@ if (require.main === module) {
   const reviews = readJson(REVIEWS, null);
   if (!reviews || !Array.isArray(reviews.reviews)) {
     console.log('data/reviews.json missing; nothing to audit (core data not attached).');
-    process.exit(0);
+    // A stale check that could not look must not pass.
+    process.exit(argv.includes('--check-stale') || argv.includes('--prune-stale') ? 2 : 0);
   }
   const distinct = loadDistinct();
   const pairs = findSplitPairs(buildPages(reviews.reviews), { distinct });

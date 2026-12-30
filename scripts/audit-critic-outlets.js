@@ -36,6 +36,7 @@ const fs = require('fs');
 const path = require('path');
 const { flagKey, baselineKeySet, computeNewViolators } = require('./lib/critic-outlets-baseline');
 const { computeStaleBaselineKeys, runStaleModes, pruneStaleEntries } = require('./lib/stale-baseline');
+const { corpusDirProblem } = require('./lib/list-show-dirs');
 const { assertCorpusScanned, exitIfCorpusNotScanned } = require('./lib/corpus-scan-guard');
 const { findTenureFlags, describeTenureFlag } = require('./lib/critic-tenure');
 const { findAffiliationFlags } = require('./lib/critic-affiliations');
@@ -271,6 +272,9 @@ function main() {
 
   const keyOfEntry = (e) => flagKey(e.showId, e.file);
   const oldBaseline = loadBaseline();
+  // A half-synced corpus makes nearly every entry look stale: never prune from one.
+  const partial = args.includes('--prune-stale') && corpusDirProblem(REVIEW_TEXTS_DIR, 1000);
+  if (partial) { console.error(`refusing to prune: ${partial}`); process.exit(2); }
   runStaleModes(args, {
     stale: computeStaleBaselineKeys((oldBaseline.flags || []).map(keyOfEntry), flaggedReviews.map(keyOfEntry)),
     label: 'critic-outlets',
