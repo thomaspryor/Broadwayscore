@@ -10,7 +10,7 @@ const key = 'dispatch-launch-refusals';
 
 // Exercise the real runner and alert persistence. Only the process launch,
 // storage admission and dispatch journal are faked; no worker is started.
-function fixture(t, { spawn = true, storageError = false, resolveError = false, conditions, platform = 'darwin' } = {}) {
+function fixture(t, { spawn = true, storageError = false, resolveError = false, conditions, platform = 'darwin', floor = '0', memory = { critical: false }, memoryGuard = '1' } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'launch-recovery-'));
   const ledgerPath = path.join(root, 'alerts.json');
   const initial = conditions || {
@@ -21,7 +21,7 @@ function fixture(t, { spawn = true, storageError = false, resolveError = false, 
   const savedEnv = new Map();
   for (const [name, value] of Object.entries({
     ALERT_LEDGER_PATH: ledgerPath, BSC_RUNNER_DISABLED: '0',
-    BSC_DISPATCH_DISK_FLOOR_GB: '0', BSC_MAC_MAX_JOBS: '0',
+    BSC_DISPATCH_DISK_FLOOR_GB: floor, BSC_DISPATCH_MEM_GUARD: memoryGuard, BSC_MAC_MAX_JOBS: '0',
   })) {
     savedEnv.set(name, process.env[name]);
     process.env[name] = value;
@@ -67,7 +67,7 @@ function fixture(t, { spawn = true, storageError = false, resolveError = false, 
   const { runJob } = require('../../scripts/lib/bsc-runner.js');
   return {
     run: () => runJob({ taskId: 'test:launch-recovery', prompt: 'fixture', isolate: false,
-      memoryPressureFn: () => ({ critical: false }), jobToWaitForFn: () => null }),
+      memoryPressureFn: () => memory, jobToWaitForFn: () => null }),
     read: () => JSON.parse(fs.readFileSync(ledgerPath)).conditions,
     initial, events,
   };
@@ -121,4 +121,42 @@ test('BRO-9331: alert persistence failure does not interrupt a spawned worker', 
   assert.equal((await f.run()).stage, 'error');
   assert.deepEqual(f.read(), f.initial);
   assert.ok(errors.some(message => /fixture write failure/.test(message)));
+});
+
+
+test('pressure alerts resolve on measured Mac recovery, preserving other alerts', async t => {
+  const conditions = {
+    'bsc-runner:disk-pressure': { status: 'open' },
+    'dispatch-memory-pressure': { status: 'open' },
+    unrelated: { status: 'open' },
+  };
+  const f = fixture(t, { conditions, floor: '1', memory: { level: 'normal', critical: false } });
+  await f.run();
+  const after = f.read();
+  assert.equal(after['bsc-runner:disk-pressure'].status, 'resolved');
+  assert.equal(after['dispatch-memory-pressure'].status, 'resolved');
+  assert.deepEqual(after.unrelated, conditions.unrelated);
+});
+
+test('disabled or unknown pressure measurements and Linux cannot clear alerts', async t => {
+  for (const options of [
+    { floor: '0', memory: null },
+    { floor: '0', memory: { level: 'normal', critical: false }, memoryGuard: '0' },
+    { floor: '0', memory: { level: 'warning', critical: false } },
+    { floor: '1', memory: { level: 'normal', critical: false }, platform: 'linux' },
+  ]) {
+    await t.test(JSON.stringify(options), async child => {
+      const conditions = { 'bsc-runner:disk-pressure': { status: 'open' }, 'dispatch-memory-pressure': { status: 'open' } };
+      const f = fixture(child, { ...options, conditions });
+      await f.run();
+      assert.deepEqual(f.read(), conditions);
+    });
+  }
+});
+
+test('a refused space reservation leaves the disk alert open', async t => {
+  const conditions = { 'bsc-runner:disk-pressure': { status: 'open' } };
+  const f = fixture(t, { conditions, floor: '1', storageError: true });
+  await f.run();
+  assert.deepEqual(f.read(), conditions);
 });
