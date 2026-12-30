@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-30T05:55:21.254Z",
-  "totalScanned": 104812,
-  "totalExcluded": 34966,
+  "generatedAt": "2026-12-30T06:17:00.391Z",
+  "totalScanned": 104863,
+  "totalExcluded": 34964,
   "ruleCounts": {
-    "wrongProduction": 22546,
+    "wrongProduction": 22545,
     "duplicateOf": 2923,
     "rejectionReason": 1818,
     "wrongShow": 1633,
-    "noTextOrScoreSignal": 1232,
+    "noTextOrScoreSignal": 1230,
     "nonReview": 953,
     "unverifiableWebSearchRow": 844,
-    "knownSyndicationSecondary": 391,
+    "knownSyndicationSecondary": 392,
     "isRoundupArticle": 354,
     "wrongAttribution": 318,
     "crossOutletDuplicate": 304,
@@ -43,17 +43,15 @@
     "urlYearReroute": 1
   },
   "ruleDeltas": {
-    "wrongProduction": 5,
-    "duplicateOf": 2,
-    "noTextOrScoreSignal": -10,
-    "nonReview": 4,
-    "suspectedMisattribution": -5
+    "wrongProduction": -1,
+    "noTextOrScoreSignal": -2,
+    "knownSyndicationSecondary": 1
   },
-  "previousGeneratedAt": "2026-12-30T05:34:37.708Z",
+  "previousGeneratedAt": "2026-12-30T05:55:21.254Z",
   "mirror": {
     "comparedShows": 6255,
-    "comparedFiles": 104132,
-    "agreeExcluded": 35478,
+    "comparedFiles": 104183,
+    "agreeExcluded": 35529,
     "agreeIncluded": 68342,
     "mirrorOnly": 99,
     "rebuildOnly": 213,
