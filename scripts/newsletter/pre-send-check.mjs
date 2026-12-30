@@ -10,7 +10,8 @@
 //   SOFT (warning banner injected into draft HTML): owner sees issues in the
 //     preview email and decides whether to fix before broadcasting
 //     - Non-empty <title> tag
-//     - Pill spans missing inline margin-right
+//     - Two label pills with no space between them (joinedLabelFindings)
+//     - A link to a closed run whose show is playing now (closedRunLinkFindings)
 //     - Subject too long / contains em dash / has banned prefix
 //     - Lede contains em dash
 //     - Too few sections fired / no opening section
@@ -36,7 +37,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { findCopyBanViolations, findBlankImageTiles } from './copy-bans.mjs';
-import { clipCheck, effectiveStyle } from './compact-html.mjs';
+import { clipCheck } from './compact-html.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require_ = createRequire(import.meta.url);
@@ -241,14 +242,6 @@ if (titleMatch && titleMatch[1].trim()) {
   softIssues.push(`<title> is non-empty ("${titleMatch[1].trim()}") — Gmail renders it as visible text`);
 }
 
-// ── SOFT: pill inline styles ──────────────────────────────────────────────────
-const pillSpans = html.match(/<span class="gp[" ][^>]*>/g) || [];
-// effectiveStyle: compact-html.mjs may have hoisted the margin into a class.
-const pillsMissingMargin = pillSpans.filter(s => !effectiveStyle(html, s).includes('margin-right'));
-if (pillsMissingMargin.length > 0) {
-  softIssues.push(`${pillsMissingMargin.length} pill span(s) missing inline margin-right — PLAY+REVIVAL will squish`);
-}
-
 // ── Gmail clip (BRO-9314) ─────────────────────────────────────────────────────
 // Gmail cuts any email over 102 KB as received, after Resend's click-tracking
 // rewrites. Hard only when the HTML alone is over; the estimate is a note.
@@ -427,6 +420,7 @@ if (process.env.NEWSLETTER_SKIP_IMAGE_FETCH !== '1' && hardFailures.length === 0
 if (process.env.NEWSLETTER_EDITORIAL_CHECKS_DISABLED !== '1') {
   const ed = require_('../lib/newsletter-editorial-checks.js');
   for (const v of ed.quoteCompletenessFindings(html)) softIssues.push(v);
+  for (const v of ed.joinedLabelFindings(html)) softIssues.push(v);
   try {
     const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(repoRoot, rel), 'utf8'));
     const rj = readJson('data/reviews.json');
@@ -439,6 +433,7 @@ if (process.env.NEWSLETTER_EDITORIAL_CHECKS_DISABLED !== '1') {
     for (const v of ed.missingStoryFindings({ meta: metaForChecks, reviews: reviewsAll, shows: showsAll, scoreOf })) softIssues.push(v);
     const { loadReopened } = await import('./editorial-overrides.mjs');
     for (const v of ed.returnRunFindings({ meta: metaForChecks, shows: showsAll, decisions: loadReopened() })) softIssues.push(v);
+    for (const v of ed.closedRunLinkFindings({ html, shows: showsAll })) softIssues.push(v);
     for (const v of ed.subjectLeadFindings({ meta: metaForChecks, reviews: reviewsAll, shows: showsAll, scoreOf })) softIssues.push(v);
   } catch (e) {
     softIssues.push(`Editorial checks (missing stories, subject lead) could not run: ${String(e.message).replace(/</g, '&lt;')}`);

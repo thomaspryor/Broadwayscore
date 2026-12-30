@@ -244,11 +244,23 @@ function sameProblem(a, b) {
   for (const w of A) if (B.has(w)) both++;
   return both / lo >= 0.6;
 }
+// BRO-10355 (Dec 30 digest): "PLAYREOPENED" was listed twice, worded two ways. Two findings that cite the same
+// line of the report and both quote the same all-capitals label from it are one problem. The same line alone, or the
+// show's title in quotes, is not enough: a wrong score and a wrong venue can share a row.
+const quoteKey = (p) => String((p && p.evidence) || '').toLowerCase().replace(/\s+/g, ' ').trim();
+function sameFinding(a, b) {
+  if (sameProblem(a.text, b.text)) return true;
+  const q = quoteKey(a);
+  if (!q || q !== quoteKey(b)) return false;
+  const quoted = (p) => (String(p.text).match(/(?<!\w)['"\u2018\u201c]([^'"\u2018\u2019\u201c\u201d]{6,})['"\u2019\u201d](?!\w)/g) || []).map((s) => s.slice(1, -1)).filter((s) => !/[a-z]/.test(s) && q.includes(s.toLowerCase()));
+  const inA = new Set(quoted(a));
+  return quoted(b).some((s) => inA.has(s));
+}
 // Keeps one of each problem, preferring the copy that has a fix card linked.
 function dedupeProblems(list) {
   const out = [];
   for (const p of list) {
-    const i = out.findIndex((q) => sameProblem(q.text, p.text));
+    const i = out.findIndex((q) => sameFinding(q, p));
     if (i < 0) out.push(p);
     else if (!out[i].card && p.card) out[i] = p;
   }
@@ -314,7 +326,7 @@ function renderInner(data, { esc, now, readFailed, cardStates }) {
     const e = data.earlier;
     const eDay = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long' }).format(new Date(e.at));
     const rows = dedupeProblems(e.problems.filter((p) => p.status !== 'handled' && p.status !== 'open').map((p) => ({ ...p, text: showText(p) })).filter((p) => p.text))
-      .filter((p) => ![...shown, ...inHand].some((q) => sameProblem(q.text, p.text)));
+      .filter((p) => ![...shown, ...inHand].some((q) => sameFinding({ ...q, text: showText(q) }, p)));
     if (rows.length || e.fixed.length) {
       out.push(P(`<b>From the check on ${esc(etWhen(new Date(e.at)))} ET</b>, which no digest had shown yet`));
       out.push(ul([...rows.map((p) => li(`${esc(p.text)}<br><span style="color:#444;">${esc(statusText(p, { ranToday: false, day: eDay, cardStates }))}</span>${p.card ? ` <a href="${esc(LINEAR_ISSUE_URL + p.card)}" style="color:#1d4ed8;">Details</a>` : ''}`)),

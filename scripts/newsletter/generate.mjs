@@ -17,6 +17,7 @@ import { compactEmailHtml } from './compact-html.mjs';
 const BEYOND_NYC_MAX = 5;
 import { pickAudienceSnapshot } from './audience-snapshot-pick.mjs';
 import { hasFreshRunReview, freshCutoffFor } from './fresh-run-reviews.mjs';
+import { pillRow } from './pill-row.mjs';
 import { loadOverrides, loadReopened, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix, applyReopened } from './editorial-overrides.mjs';
 import { createCompositeScoreLoader, createReviewScoresLoader, createPublishedReviewsLoader } from './composite-score.mjs';
 
@@ -103,6 +104,7 @@ const weekEndDate = new Date(argDate + 'T12:00:00'); weekEndDate.setDate(weekEnd
 const weekEndStr = weekEndDate.toISOString().slice(0, 10);
 // Openings the data has not dated yet (BRO-9727): in memory only.
 const { isReturnRun } = cjsRequire(path.join(repo, 'scripts/lib/return-run'));
+const { currentRunSlugs } = cjsRequire(path.join(repo, 'scripts/lib/current-run'));
 const { classifyGenre, isEventShow } = cjsRequire(path.join(repo, 'scripts/lib/genre-classification'));
 for (const s of shows) if (s.status !== 'closed' && !s.genre && (s.category === 'west-end' || s.category === 'off-west-end') && classifyGenre(s) === 'dance') s.genre = 'dance'; // so a ballet is not tagged PLAY
 const { fillOpeningDatesFromReviews } = await import('./opening-gaps.mjs');
@@ -123,10 +125,12 @@ const IS_WE = EDITION === 'west-end';
 const PRIMARY = IS_WE ? ['west-end', 'off-west-end'] : ['broadway', 'off-broadway'];
 // Owner-approved one-week exceptions (BRO-7547): scoped to this weekStart + edition.
 const _editorialOverrides = activeOverrides(loadOverrides(), { weekStart: weekStartStr, edition: EDITION });
-// Display title applies in memory only (shows.json is never written here) so the
-// card, alt text, lede, subject facts and meta all agree on one name.
+// Before the title edits below: runs are matched by their stored titles.
+const _currentRunSlugs = currentRunSlugs(shows);
 const _reopened = loadReopened();
 for (const sh of shows) applyReopened(_reopened, sh);
+// Display title applies in memory only (shows.json is never written here) so the
+// card, alt text, lede, subject facts and meta all agree on one name.
 for (const sh of shows) sh.title = displayTitleFor(_editorialOverrides, sh.id, stripVenueSuffix(sh.title, sh.venue));
 const cardTitle = (show) => show.title;
 const isPrimaryMarket = (s) => s && PRIMARY.includes(s.category);
@@ -663,7 +667,7 @@ function marketPill(category) {
 }
 
 function pill(label, color = '#c084fc', bg = 'rgba(168,85,247,0.15)') {
-  return `<span class="gp" style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;line-height:1.5;vertical-align:middle;margin-right:4px;white-space:nowrap;background:${bg};color:${color}">${label}</span>`;
+  return `<span class="gp" style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;line-height:1.5;vertical-align:middle;white-space:nowrap;background:${bg};color:${color}">${label}</span>`;
 }
 
 // Neutral tile for a show with no picture (the owner bans the theater masks
@@ -816,7 +820,7 @@ function showRow(show, opts = {}) {
     posterHtml: posterOrThumb({ ...show, title: cardTitle(show) }, POSTER_W, POSTER_H),
     infoHtml: `
         <div style="font-size:${cardTitleFontSize(cardTitle(show))}px;font-weight:700;color:#fff;line-height:1.25;">${showLink(show, cardTitle(show))}</div>
-        <div style="margin-top:5px;line-height:1.75;">${marketTag}${formatPill}${revivalPill}${reopenPill}</div>
+        <div style="margin-top:5px;line-height:1.75;">${pillRow(marketTag, formatPill, revivalPill, reopenPill)}</div>
         <div style="font-size:13px;color:#9ca3af;margin-top:4px;line-height:1.25;">${metaDate}</div>
         <div style="font-size:${cardVenueFontSize(metaVenue)}px;color:#9ca3af;margin-top:1px;line-height:1.25;">${metaVenue}</div>${closing ? `
         <div style="font-size:13px;font-weight:600;color:${CLOSING_COLOR};margin-top:1px;line-height:1.25;">${closingLineHtml(closing)}</div>` : ''}${freshNote ? `
@@ -1092,7 +1096,7 @@ function upcomingOpeningsSection() {
     return `<tr>
       <td valign="middle" width="72" style="padding:${i===0?'14':'10'}px 0 ${isLast?'14':'10'}px 16px;">${thumb(s, 56)}</td>
       <td valign="middle" style="padding:${i===0?'14':'10'}px 8px ${isLast?'14':'10'}px 12px;">
-        <div style="font-size:16px;font-weight:700;color:#fff;line-height:1.25;">${showLink(s, s.title)} ${marketPill(s.category)} ${formatPill}${revivalPill}</div>
+        <div style="font-size:16px;font-weight:700;color:#fff;line-height:1.25;">${showLink(s, s.title)} ${pillRow(marketPill(s.category), formatPill, revivalPill)}</div>
         <div style="font-size:13px;color:#9ca3af;margin-top:6px;line-height:1.4;">
           ${it.eventLabel} ${dayOf(it.eventDate)} ${fmt(it.eventDate)}${venue ? ` · ${venue}` : ''}
         </div>
@@ -2932,7 +2936,7 @@ const { fetchPopularShowPages } = await import('./popular-pages.mjs');
 // window slides off the issue's week and the section empties (post-Tony-spike
 // collapse was the trigger). See popular-pages.mjs.
 const _trendingAsOf = (() => { const d = new Date(weekStartStr + 'T12:00:00'); d.setDate(d.getDate() + 5); return d.toISOString().slice(0, 10); })();
-const popularList = await fetchPopularShowPages({ repo, days: 7, limit: 8, asOf: _trendingAsOf });
+const popularList = await fetchPopularShowPages({ repo, days: 7, limit: 8, asOf: _trendingAsOf, slugMap: _currentRunSlugs });
 const popular = sections.run('most-read-pages', () => mostReadSection(popularList));
 
 // Season standing renders one card per qualifying BW opening (not strictly
@@ -3823,7 +3827,7 @@ const html = `<!DOCTYPE html>
      on Gmail clipping in newsletter-drafts. */
   /* Unified pill box model — market (.mp) and format/production (.gp) pills
      render at identical height so REVIVAL never sits taller than OFF-BWAY. */
-  .mp,.gp{display:inline-block;white-space:nowrap;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;line-height:1.5;vertical-align:middle;margin-right:4px}
+  .mp,.gp{display:inline-block;white-space:nowrap;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;line-height:1.5;vertical-align:middle}
   .tdec{text-decoration:none;display:inline-block}
   .cardbg{background:#1a1a24;border-radius:16px;border:1px solid rgba(255,255,255,.05)}
   .showttl{margin:0;font-size:16px;font-weight:600;color:#fff;letter-spacing:-.01em}
