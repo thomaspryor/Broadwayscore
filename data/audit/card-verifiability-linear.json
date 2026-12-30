@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-30T15:23:19.173Z",
-  "total": 292,
-  "armedCount": 290,
+  "generatedAt": "2026-12-30T15:56:26.607Z",
+  "total": 290,
+  "armedCount": 288,
   "refusedCount": 2,
   "byKind": {
     "shape": 1,
@@ -46,15 +46,6 @@
       "cmd": "node --test tests/unit/stripStagePageTail.test.mjs",
       "missingPaths": [
         "tests/unit/stripStagePageTail.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10340",
-      "name": "Fix: site can show a model-written key phrase as a critic's pull quote",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10340/fix-site-can-show-a-model-written-key-phrase-as-a-critics-pull-quote",
-      "cmd": "node --test tests/unit/keyphrase-quote-grounded.test.mjs",
-      "missingPaths": [
-        "tests/unit/keyphrase-quote-grounded.test.mjs"
       ]
     },
     {
@@ -145,15 +136,6 @@
       "cmd": "node --test tests/unit/cloud-worker-pick-unreachable-repo.test.mjs",
       "missingPaths": [
         "tests/unit/cloud-worker-pick-unreachable-repo.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10324",
-      "name": "Real reviews hidden as another production's: 323 leads dated in the show's own run and naming its theater",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10324/real-reviews-hidden-as-another-productions-323-leads-dated-in-the",
-      "cmd": "node --test scripts/lib/hidden-own-run-scan.test.mjs",
-      "missingPaths": [
-        "scripts/lib/hidden-own-run-scan.test.mjs"
       ]
     },
     {
