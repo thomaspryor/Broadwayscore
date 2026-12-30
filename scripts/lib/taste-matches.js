@@ -104,7 +104,7 @@ function mergeMatches(existing, fresh, shows) {
     .filter(([id]) => current.has(id)).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-const CHECK_SYSTEM = `You fact-check one-line claims about theater. Each row names two shows, A and B, and a claim about both. Bad = the claim is false or a stretch for A or for B, or so general that it fits most shows (large scale, dramatic, ensemble, "drives the show"). When you do not know a show well, trust its synopsis if one is given. JSON: {"bad":[row numbers]}`;
+const CHECK_SYSTEM = `You check show recommendations for theatergoers. Each row says: someone who loved B is being told to see A, because of the claim, which must be true of both. Mark a row bad if ANY of these holds: the claim is false or a stretch for A or for B; it is so general that it fits most shows (large scale, dramatic, ensemble, "drives the show"); or it is only a plot coincidence between very different nights out, so a fan of B would be surprised or upset by A (a bleak play about crime for a fan of a sweeping musical, a raunchy club show for a fan of a family musical). When you do not know a show well, trust its synopsis if one is given. When in doubt, mark it bad. JSON: {"bad":[row numbers]}`;
 
 /** Every match of a batch as numbered rows, for a second look by the model. */
 function buildCheck(found, synopses = {}) {
