@@ -26,7 +26,9 @@ function resolveRecoveredPressure(reading, { router, now = Date.now(), platform 
       const alerts = router || require('./owner-alert-router.js');
       const row = alerts.loadLedger().conditions[key];
       if (!row || row.status !== 'open') continue;
-      if (now - Date.parse(row.lastNotifiedAt) < COOLDOWN_HOURS * 3600 * 1000) continue;
+      // No readable time means the cooldown cannot be checked: leave it open.
+      const notifiedAt = Date.parse(row.lastNotifiedAt || row.lastSeen);
+      if (!Number.isFinite(notifiedAt) || now - notifiedAt < COOLDOWN_HOURS * 3600 * 1000) continue;
       if (alerts.resolveCondition(key, { reason: 'Mac admission measurement recovered' })) resolved.push(key);
     } catch (error) {
       console.error(`[pressure-alert-recovery] Could not resolve ${key}: ${error.message}`);

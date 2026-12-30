@@ -126,8 +126,8 @@ test('BRO-9331: alert persistence failure does not interrupt a spawned worker', 
 
 test('pressure alerts resolve on measured Mac recovery, preserving other alerts', async t => {
   const conditions = {
-    'bsc-runner:disk-pressure': { status: 'open' },
-    'dispatch-memory-pressure': { status: 'open' },
+    'bsc-runner:disk-pressure': { status: 'open', lastNotifiedAt: '2026-01-01T00:00:00Z' },
+    'dispatch-memory-pressure': { status: 'open', lastNotifiedAt: '2026-01-01T00:00:00Z' },
     unrelated: { status: 'open' },
   };
   const f = fixture(t, { conditions, floor: '1', memory: { level: 'normal', critical: false } });
@@ -146,7 +146,7 @@ test('disabled or unknown pressure measurements and Linux cannot clear alerts', 
     { floor: '1', memory: { level: 'normal', critical: false }, platform: 'linux' },
   ]) {
     await t.test(JSON.stringify(options), async child => {
-      const conditions = { 'bsc-runner:disk-pressure': { status: 'open' }, 'dispatch-memory-pressure': { status: 'open' } };
+      const conditions = { 'bsc-runner:disk-pressure': { status: 'open', lastNotifiedAt: '2026-01-01T00:00:00Z' }, 'dispatch-memory-pressure': { status: 'open', lastNotifiedAt: '2026-01-01T00:00:00Z' } };
       const f = fixture(child, { ...options, conditions });
       await f.run();
       assert.deepEqual(f.read(), conditions);
@@ -155,7 +155,7 @@ test('disabled or unknown pressure measurements and Linux cannot clear alerts', 
 });
 
 test('a refused space reservation leaves the disk alert open', async t => {
-  const conditions = { 'bsc-runner:disk-pressure': { status: 'open' } };
+  const conditions = { 'bsc-runner:disk-pressure': { status: 'open', lastNotifiedAt: '2026-01-01T00:00:00Z' } };
   const f = fixture(t, { conditions, floor: '1', storageError: true });
   await f.run();
   assert.deepEqual(f.read(), conditions);

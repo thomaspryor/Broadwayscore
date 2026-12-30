@@ -588,7 +588,7 @@ function macLaneTookSlot(plan, onTick) {
   });
 }
 
-async function executeSweep(plan, { dryRun = false, heartbeat = true, laneTookSlot = macLaneTookSlot, memoryPass = memoryCapPass } = {}) {
+async function executeSweep(plan, { dryRun = false, heartbeat = true, laneTookSlot = macLaneTookSlot, memoryPass = memoryCapPass, recoverPressure = require('./lib/pressure-alert-recovery.js').resolveRecoveredPressure } = {}) {
   const results = { dispatched: [], failed: [], parked: [] };
   const hb = extra => { if (heartbeat && !dryRun) writeHeartbeat({ mode: 'sweep', ...summarize(plan), ...extra }); };
   hb({});
@@ -611,13 +611,16 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true, laneTookSl
     pageOwner({ conditionKey: 'dispatch-memory-pressure', title: 'Dispatch paused: Mac memory pressure', description: 'The kernel reports memory pressure above normal, so every new worker launch is refused and the watchdog is holding redispatches until it recovers. If this persists with few workers running, another app is using the memory (BSC_DISPATCH_MEM_GUARD=0 turns the check off).', cooldownHours: 6 });
   }
   // BRO-10323: the sweep that raises the two pressure alerts also clears them.
-  // Margin: the runner reserves up to 4 GiB above the disk floor.
+  // Reservations stack on the disk floor, so the sweep asks for room for a new
+  // worker beside a running one and an app test. The runner clears it sooner,
+  // after a real reservation.
   try {
     const runner = require('./lib/bsc-runner.js');
-    require('./lib/pressure-alert-recovery.js').resolveRecoveredPressure({
+    const floorGB = runner.parseDispatchFloorGB(process.env.BSC_DISPATCH_DISK_FLOOR_GB);
+    recoverPressure({
       freeGB: flags.diskPressure ? null : runner.freeDiskGB(runner.REPO),
-      floorGB: runner.parseDispatchFloorGB(process.env.BSC_DISPATCH_DISK_FLOOR_GB),
-      marginGB: 4,
+      floorGB,
+      marginGB: require('./lib/mac-storage-budget.js').workerNeedGiB({ workers: 1, appTest: true }) - floorGB,
       memVerdict: flags.memoryPressure ? null : runner.currentMemoryVerdict(),
     });
   } catch (e) { console.error(`[watchdog] pressure-alert recovery failed: ${e.message}`); }
