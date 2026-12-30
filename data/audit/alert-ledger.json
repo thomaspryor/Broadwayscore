@@ -63288,7 +63288,7 @@
       "resolvedAt": "2026-12-19T14:34:07.134Z"
     },
     "audit-reverse-discovery:validate-failed": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Reverse Discovery Audit: core-data validation failed, date backfill not pushed",
       "firstSeen": "2026-12-19T15:33:06.947Z",
@@ -63298,7 +63298,9 @@
       "lastSurfacedAt": "2026-12-29T12:55:00.160Z",
       "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": "BRO-10243"
+      "linearIdentifier": "BRO-10243",
+      "resolvedAt": "2026-12-30T02:30:53.279Z",
+      "resolveReason": "core data validation passed"
     },
     "live-data-test:tests/unit/critic-author-page-discovery.test.mjs::real active target-outlet critics have author-page overrides": {
       "status": "resolved",
