@@ -41906,7 +41906,7 @@
       "firstSeen": "2026-11-10T15:36:09.494Z",
       "incidentOpenedAt": "2026-12-30T09:37:52.956Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T10:02:09.211Z",
+      "lastSeen": "2026-12-30T10:24:24.692Z",
       "lastNotifiedAt": "2026-12-30T09:37:52.956Z",
       "lastSurfacedAt": "2026-12-30T09:37:52.956Z",
       "notifyCount": 27,
@@ -41914,7 +41914,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 20,
       "sweptTracker": "BRO-8847",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
@@ -67228,21 +67228,18 @@
       "resolvedAt": "2026-12-28T21:10:29.038Z"
     },
     "test-yml:data-validation-red:audit-cast-contamination": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Data audit failing: Audit cast contamination",
       "firstSeen": "2026-12-28T20:35:16.789Z",
-      "incidentOpenedAt": "2026-12-30T00:03:38.419Z",
+      "incidentOpenedAt": "2026-12-30T10:24:24.660Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T05:42:35.809Z",
-      "lastNotifiedAt": "2026-12-30T00:03:38.419Z",
-      "lastSurfacedAt": "2026-12-30T00:03:38.419Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-30T10:24:24.660Z",
+      "lastNotifiedAt": "2026-12-30T10:24:24.660Z",
+      "lastSurfacedAt": "2026-12-30T10:24:24.660Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 15,
-      "resolvedAt": "2026-12-30T05:53:20.638Z",
-      "resolveReason": "step passed"
+      "linearIdentifier": null
     },
     "land:land/bro-10153-batb": {
       "status": "resolved",
