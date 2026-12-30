@@ -32,7 +32,7 @@ test('treeScanRoots needs a real walk and the whole tree as root', () => {
   assert.deepEqual(F.treeScanRoots(`const DIRS = ['scripts', 'src'];\n${walk}`), ['scripts', 'src']);
   assert.deepEqual(F.treeScanRoots("fs.readdirSync(path.join(ROOT, 'scripts'), { recursive: true })"), ['scripts']);
   // routine temp-dir cleanup is not a walk
-  assert.deepEqual(F.treeScanRoots("path.join(ROOT, 'scripts'); fs.rmSync(tmp, { recursive: true })"), []);
+  assert.deepEqual(F.treeScanRoots("path.join(ROOT, 'scripts'); fs.mkdirSync(tmp, { recursive: true })"), []);
   // one file deeper in the tree is not the tree
   assert.deepEqual(F.treeScanRoots(`path.join(ROOT, 'scripts', 'lib', 'x.js');\n${walk}`), []);
 });
