@@ -149,7 +149,7 @@ function isUnusedNoCheckoutClone(repo) {
  * remote-tracking refs (on GitHub) or under a tag the source keeps. Any doubt (missing source, a source with
  * no network remote, a commit the source does not know) is false.
  */
-function pushedViaSource(repo) {
+function pushedViaSource(repo, root = null) {
   try {
     const url = git(repo, ['config', '--get', 'remote.origin.url']).trim().replace(/^file:\/\//, '');
     if (!path.isAbsolute(url) || !fs.existsSync(url)) return false;
@@ -157,13 +157,13 @@ function pushedViaSource(repo) {
     const remotes = networkRemotes(url);
     if (!remotes.length) return false;
     // --tags: a clone copies the source's tags, pushed or not, and the source keeps them
-    // (one local-only tag held every review-text clone on the Mac, Dec 30).
+    // (one local-only tag held every review-text clone on the Mac, Dec 30). Not when the source is itself temporary.
     const tips = git(repo, ['rev-parse', 'HEAD', '--branches', '--tags']).split('\n').filter(Boolean);
     // An annotated tag is its own object with its own notes: the source must hold the same one.
     const tagObjects = (r) => git(r, ['for-each-ref', '--format=%(objecttype) %(objectname)', 'refs/tags']).split('\n').filter((l) => l.startsWith('tag '));
     const known = new Set(tagObjects(url));
     if (tagObjects(repo).some((t) => !known.has(t))) return false;
-    return tips.length > 0 && git(url, ['rev-list', '-1', ...new Set(tips), '--not', ...remotes.map((n) => `--remotes=${n}`), '--tags']).trim() === '';
+    return tips.length > 0 && git(url, ['rev-list', '-1', ...new Set(tips), '--not', ...remotes.map((n) => `--remotes=${n}`), ...(root && isUnder(safeRealpath(url) || url, root) ? [] : ['--tags'])]).trim() === '';
   } catch { return false; }
 }
 
@@ -321,24 +321,26 @@ function isBorrowed(dir, stores) {
  * with nothing lost: no local work, ignored output, hidden edits
  * (skip-worktree / assume-unchanged), submodules, nested repos or worktrees.
  */
-function isDisposableClone(repo) {
+function isDisposableClone(repo, root) {
   try {
     const dot = path.join(repo, '.git');
     if (!fs.lstatSync(dot).isDirectory() || ['worktrees', 'modules'].some((d) => fs.existsSync(path.join(dot, d)))) return false;
     try { git(repo, ['rev-parse', '-q', '--verify', 'refs/stash']); return false; } catch { /* no stash */ }
-    return pushedViaSource(repo)
+    return pushedViaSource(repo, root)
       && git(repo, ['status', '--porcelain', '--ignored', '--untracked-files=normal']).trim() === ''
       && !/^[a-zS] /m.test(git(repo, ['ls-files', '-v']));
   } catch { return false; }
 }
 
-/** Disposable clones directly inside a folder another checkout keeps, minus any still borrowed from or symlinked to. */
-function cleanSiblingClones(dir, repos, stores) {
-  const clean = repos.filter((r) => path.dirname(r) === dir && isDisposableClone(r) && !isBorrowed(r, stores));
+/** Disposable clones directly inside a folder another checkout keeps, minus any still
+ * borrowed from, or linked to from a checkout. A link in a loose folder (a job's exported code) does not hold
+ * its clone: that folder is as idle as the clone, which can be made again. */
+function cleanSiblingClones(root, dir, repos, stores) {
+  const clean = repos.filter((r) => path.dirname(r) === dir && isDisposableClone(r, root) && !isBorrowed(r, stores));
   if (!clean.length) return clean;
   let links;
   try { links = execFileSync('find', [dir, '-name', '.git', '-prune', '-o', '-type', 'l', '-print'], { encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 }).split('\n').filter(Boolean); } catch { return []; }
-  return clean.filter((r) => !links.some((l) => !isUnder(l, r) && isUnder(safeRealpath(l) || l, safeRealpath(r) || r)));
+  return clean.filter((r) => !links.some((l) => !isUnder(l, r) && repos.some((c) => isUnder(l, c)) && isUnder(safeRealpath(l) || l, safeRealpath(r) || r)));
 }
 
 /** Pure-ish decision for one top-level entry. Never deletes. */
@@ -360,9 +362,10 @@ function decideEntry(root, name, { now = Date.now(), maxAgeH = MAX_AGE_H, openNa
   // counted) = a cheap lower bound on freed space.
   const acc = { bytes: (st.blocks || 0) * 512 };
   if (!isDir) return { reap: true, path: p, isDir, cutoff, bytes: acc.bytes, reason: `idle >${ageH}h, nothing open` };
-  const walk = walkAge(p, cutoff, WALK_LIMIT, acc);
-  if (walk === 'recent') return { reap: false, reason: `something inside changed within ${ageH}h` };
   const repos = findGitRepos(p);
+  // Five clones took 792k of the 1M entries on Dec 30: a folder of clones gets more room, loose files do not.
+  const walk = walkAge(p, cutoff, repos.length > 1 ? 3 * WALK_LIMIT : WALK_LIMIT, acc);
+  if (walk === 'recent') return { reap: false, reason: `something inside changed within ${ageH}h` };
   if (walk === 'limit' && !(repos.length === 1 && repos[0] === p)) return { reap: false, reason: 'too big to judge (walk limit), not a clean checkout' };
   const longCutoff = now - LONG_AGE_H * 3600 * 1000;
   // mkdtemp-named entry = made by a program; its checkouts with no network
@@ -375,13 +378,13 @@ function decideEntry(root, name, { now = Date.now(), maxAgeH = MAX_AGE_H, openNa
     if (isLockedWorktree(repo)) return { reap: false, reason: 'locked git worktree' };
     if (mkdtempNamed && !hasNetworkRemote(repo)) continue;
     const work = gitLocalWork(repo);
-    if (!work || isDisposableClone(repo)) continue;
+    if (!work || isDisposableClone(repo, root)) continue;
     // Unreadable status (fake .git fixture, orphaned worktree, timeout) gets
     // the same 7d grace as real local work, not forever.
     if (st.mtimeMs > longCutoff || newestLocalWorkMs(repo, work) > longCutoff) dirty = true;
   }
   if (dirty) {
-    const siblings = walk === 'idle' ? cleanSiblingClones(p, repos, storesFn()) : [];
+    const siblings = walk === 'idle' ? cleanSiblingClones(root, p, repos, storesFn()) : [];
     return { reap: false, reason: 'git checkout with local work, younger than 7d',
       siblings: siblings.map((c) => ({ path: c, sibling: true, isDir: true, cutoff, bytes: 0, reason: `clean clone in a kept folder, idle >${ageH}h, nothing open` })) };
   }
@@ -456,7 +459,7 @@ function reapStaleTmp({ root = process.env.TMP_REAP_ROOT || DEFAULT_ROOT, maxAge
         if (now2 > d.cutoff) { summary.kept['touched since scan'] = (summary.kept['touched since scan'] || 0) + 1; continue; }
         const kb = measure && d.isDir ? duKb(d.path) : Math.ceil(d.bytes / 1024);
         // A sibling clone sits beside work in progress: prove it is still idle and clean.
-        if (d.sibling && (touchedSince(d.path, d.cutoff) || !isDisposableClone(d.path) || isBorrowed(d.path, freshStores))) { summary.kept['touched since scan'] = (summary.kept['touched since scan'] || 0) + 1; continue; }
+        if (d.sibling && (touchedSince(d.path, d.cutoff) || !isDisposableClone(d.path, real) || isBorrowed(d.path, freshStores))) { summary.kept['touched since scan'] = (summary.kept['touched since scan'] || 0) + 1; continue; }
         if (dryRun) { summary.removed++; summary.freedKb += kb; continue; }
         try {
           fs.rmSync(d.path, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
