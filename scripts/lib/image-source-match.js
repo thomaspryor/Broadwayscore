@@ -170,6 +170,15 @@ function theatrEligible(show, candidate, allShows) {
 const sourceBase = (u) => String(u || '').split('?')[0]
   .replace(/^https?:\/\/(?:d4ov6iqsvotvt|dalyklerwhmui)\.cloudfront\.net\/uploads\/show\//i, 'showscore:/uploads/show/');
 
+/** Null the slots of a fetched candidate that hold a TodayTix placeholder card (mutates). */
+function dropPlaceholderSlots(images) {
+  if (!images) return images;
+  for (const k of ['thumbnail', 'poster', 'hero']) {
+    if (isTodayTixPlaceholder(images[k]) || isTodayTixPlaceholder((images._fileSources || {})[k])) images[k] = null;
+  }
+  return images;
+}
+
 /** Image source URLs a person rejected for this show (show.rejectedImageUrls), or a stock-photo agency's, refused for every show. */
 function isRejectedImage(images, show) {
   if (images && isStockPhotoSource(images.thumbnail, images.poster, images.hero)) return true;
@@ -514,6 +523,7 @@ module.exports = {
   isRejectedImage,
   isTodayTixAsset,
   isTodayTixPlaceholder,
+  dropPlaceholderSlots,
   wrongEraTodayTixReason,
   refusedSourceReason,
   missingFileRedownload,

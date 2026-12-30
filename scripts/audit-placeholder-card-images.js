@@ -10,7 +10,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { isTodayTixPlaceholder, recordedSourceFor } = require('./lib/image-source-match');
+const { isTodayTixPlaceholder, recordedSourceFor, imagePathOwner } = require('./lib/image-source-match');
 
 function placeholderImages(shows, sources) {
   const hits = [];
@@ -18,7 +18,9 @@ function placeholderImages(shows, sources) {
     for (const format of ['poster', 'thumbnail', 'hero']) {
       const served = show.images && show.images[format];
       if (!served) continue;
-      const source = /^https?:/.test(served) ? served : recordedSourceFor(show, format, sources);
+      const owner = imagePathOwner(served);
+      const source = /^https?:/.test(served) ? served
+        : recordedSourceFor(show, format, sources) || (owner && (sources[owner] || {})[`${format}CroppedFrom`]);
       if (isTodayTixPlaceholder(source)) hits.push({ id: show.id, format, served, source });
     }
   }

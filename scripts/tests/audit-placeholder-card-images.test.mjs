@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { isTodayTixPlaceholder, isRejectedImage, refusedSourceReason } = require('../lib/image-source-match');
+const { isTodayTixPlaceholder, dropPlaceholderSlots, isRejectedImage, refusedSourceReason } = require('../lib/image-source-match');
 const { isPlaceholderUrl, archivedUnreferenced } = require('../lib/tour-art');
 const { placeholderImages } = require('../audit-placeholder-card-images');
 
@@ -39,4 +39,10 @@ test('audit resolves borrowed files to their owner and lists only cards', () => 
   ];
   const sources = { t: { poster: CARD }, p: { thumbnail: REAL } };
   assert.deepEqual(placeholderImages(shows, sources).map((h) => `${h.id}:${h.format}`), ['t:poster', 'u:poster']);
+});
+
+test('a card costs only its own slot, and a cropped card is still audited', () => {
+  assert.deepEqual(dropPlaceholderSlots({ poster: CARD, thumbnail: REAL }), { poster: null, thumbnail: REAL });
+  const shows = [{ id: 'c', images: { thumbnail: '/images/shows/c/thumbnail.webp' } }];
+  assert.equal(placeholderImages(shows, { c: { thumbnailCroppedFrom: CARD } }).length, 1);
 });

@@ -40,7 +40,7 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { getMarketSearchKeyword } = require('./lib/market-label');
 const { todaytixMarket, todaytixSearchUrl, extractTodaytixShowLink, todaytixSerpQuery, todaytixShowUrl } = require('./lib/todaytix-market');
 const { unconfirmedArtReason } = require('./lib/unconfirmed-art-policy');
-const { pinnedListingConflict, normalizeMezzTitle, buildMezzIndex, pickMezzanineCandidate, theatrEligible, isRejectedImage, thumbnailFallbackAction, ibdbEligible, venuesMatch, buildVenueCityIndex, keepExistingImage, clearStockPhotos, refusedSourceReason, freshSourceFor, fileSourceUrls, recordFileSources, recordedSourceFor, imagePathOwner } = require('./lib/image-source-match');
+const { pinnedListingConflict, normalizeMezzTitle, buildMezzIndex, pickMezzanineCandidate, theatrEligible, isRejectedImage, thumbnailFallbackAction, ibdbEligible, venuesMatch, buildVenueCityIndex, keepExistingImage, clearStockPhotos, dropPlaceholderSlots, refusedSourceReason, freshSourceFor, fileSourceUrls, recordFileSources, recordedSourceFor, imagePathOwner } = require('./lib/image-source-match');
 const { findContentOwner } = require('./lib/duplicate-images');
 const { isStrictGoogleShow, noArtOutcome, buildNoReliableArtMarker } = require('./lib/no-reliable-art');
 const { selectShowsToFetch, restrictToHero, todaytixApiArtEligible } = require('./lib/image-fetch-selection');
@@ -1973,6 +1973,8 @@ async function verifyGooglePoster(googleImages, show, verifyCtx) {
 // Returns { images, verifyResult, url, tierName, score } for candidate collection,
 // or null if rejected.
 async function verifyAndCollect(images, show, tierName, verifyCtx) {
+  // A placeholder card costs only its own slot: the real art fetched beside it stays (BRO-10161).
+  dropPlaceholderSlots(images);
   // Local-write tiers carry the downloaded URL in _fileSources, not in images.
   if (isRejectedImage(images, show) || isRejectedImage(fileSourceUrls(images), show)) {
     console.log(`   ✗ ${tierName}: image is in this show's rejectedImageUrls — skipping`);

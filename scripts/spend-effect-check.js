@@ -22,7 +22,7 @@
 // Pure helpers are exported for the tests.
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { runGitOrThrow } = require('./lib/git-proc-guard');
 const { createHash } = require('node:crypto');
 
 const DEFAULT_PAID_EXCLUDE = []; // every vendor counts: scrapingdog is 94% of SERP rows, so excluding it hides SERP regressions
@@ -164,7 +164,7 @@ function createLedgerUnion({ from = -Infinity, to = Infinity } = {}) {
 function runGit(cwd, args) {
   const env = { ...process.env, GIT_TERMINAL_PROMPT: '0' };
   for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY', 'GIT_PREFIX']) delete env[k];
-  return execFileSync('git', args, { cwd, env, encoding: 'utf8', maxBuffer: SNAPSHOT_MAX_BUFFER, timeout: 5 * 60000, stdio: ['ignore', 'pipe', 'pipe'] });
+  return runGitOrThrow(args, { cwd, env, encoding: 'utf8', maxBuffer: SNAPSHOT_MAX_BUFFER, timeout: 5 * 60000, stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 /**
