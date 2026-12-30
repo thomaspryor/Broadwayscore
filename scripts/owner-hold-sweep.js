@@ -64,6 +64,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   const plan = sweep.planSweep(issues, { now, secret, releaseCap, questionCap, questions });
   const realBlockCap = intFlag(args['real-block-cap'], sweep.REAL_BLOCK_QUESTION_CAP);
   const realBlock = sweep.planRealBlockQuestions(issues, { now, secret, cap: realBlockCap });
+  const overdueDefaults = require('./lib/owner-default-apply.js').findOverdueDefaults(issues, now);
 
   let model = null;
   if (args['model-questions']) {
@@ -79,6 +80,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   show('needs a written question', plan.needsQuestion);
   show('leave', plan.leave);
   show('deferred', plan.deferred);
+  show('advisory overdue default', overdueDefaults);
   show(apply ? 'ask (real block)' : 'would ask (real block)', realBlock.questions);
   show('real block skipped', realBlock.skipped);
   if (model) {
@@ -121,7 +123,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   const summary = {
     mode: apply ? 'apply' : 'dry-run', held: plan.held,
     release: plan.releases.length, ask: plan.questions.length, needsQuestion: plan.needsQuestion.length,
-    staleLabels: staleLabels.length, leave: plan.leave.length, deferred: plan.deferred.length, realBlockAsk: realBlock.questions.length, realBlockDeferred: realBlock.deferred.length, ...(apply ? { done } : {}),
+    overdueDefaults: overdueDefaults.length, staleLabels: staleLabels.length, leave: plan.leave.length, deferred: plan.deferred.length, realBlockAsk: realBlock.questions.length, realBlockDeferred: realBlock.deferred.length, ...(apply ? { done } : {}),
     ...(model ? { model: { wouldAsk: model.wouldAsk.length, rejected: model.rejected.length, notHeld: model.notHeld.length, parseError: model.parseError } } : {}),
   };
   console.log(args.json ? JSON.stringify(summary) : `owner-hold-sweep: ${JSON.stringify(summary)}`);
