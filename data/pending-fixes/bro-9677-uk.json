@@ -1,0 +1,216 @@
+{
+  "issueNumber": "bro-9677-uk",
+  "planId": "241aa9ac-7d35-425f-af3b-f06879ba48f7",
+  "status": "pending",
+  "createdAt": "2026-12-30T06:00:06.315Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Flag 11 UK or film articles filed on North American tour pages (held by the tour integrity cap)",
+    "steps": [
+      "mean-girls-tour-2023/guardian--unknown.json: wrongProduction",
+      "mean-girls-tour-2023/guardian--unknown.json: wrongProductionReason",
+      "rent-tour-2016/times-uk--unknown.json: wrongProduction",
+      "rent-tour-2016/times-uk--unknown.json: wrongProductionReason",
+      "rent-tour-2021/guardian--unknown.json: wrongProduction",
+      "rent-tour-2021/guardian--unknown.json: wrongProductionReason",
+      "rent-tour-2021/times-uk--unknown.json: wrongProduction",
+      "rent-tour-2021/times-uk--unknown.json: wrongProductionReason",
+      "frozen-tour-2019/guardian--unknown.json: wrongProduction",
+      "frozen-tour-2019/guardian--unknown.json: wrongProductionReason",
+      "the-bands-visit-tour-2019/guardian--unknown.json: wrongProduction",
+      "the-bands-visit-tour-2019/guardian--unknown.json: wrongProductionReason",
+      "the-prom-tour-2021/times-uk--unknown.json: wrongProduction",
+      "the-prom-tour-2021/times-uk--unknown.json: wrongProductionReason",
+      "miss-saigon-tour-2018/times-uk--unknown.json: wrongProduction",
+      "miss-saigon-tour-2018/times-uk--unknown.json: wrongProductionReason",
+      "jesus-christ-superstar-tour-2019/liamrudden--liam-rudden.json: wrongProduction",
+      "jesus-christ-superstar-tour-2019/liamrudden--liam-rudden.json: wrongProductionReason",
+      "charlie-and-the-chocolate-factory-tour-2018/times-uk--unknown.json: wrongProduction",
+      "charlie-and-the-chocolate-factory-tour-2018/times-uk--unknown.json: wrongProductionReason",
+      "my-fair-lady-tour-2019/times-uk--unknown.json: wrongProduction",
+      "my-fair-lady-tour-2019/times-uk--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/guardian--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/guardian--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/guardian--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "UK or overseas production reviewed, not the North American tour; tour integrity (BRO-4656)",
+        "description": "mean-girls-tour-2023/guardian--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/times-uk--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "rent-tour-2016/times-uk--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/times-uk--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "UK or overseas production reviewed, not the North American tour; tour integrity (BRO-4656)",
+        "description": "rent-tour-2016/times-uk--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2021/guardian--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "rent-tour-2021/guardian--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2021/guardian--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "UK or overseas production reviewed, not the North American tour; tour integrity (BRO-4656)",
+        "description": "rent-tour-2021/guardian--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2021/times-uk--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "rent-tour-2021/times-uk--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2021/times-uk--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "UK or overseas production reviewed, not the North American tour; tour integrity (BRO-4656)",
+        "description": "rent-tour-2021/times-uk--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/guardian--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-tour-2019/guardian--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/guardian--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "UK or overseas production reviewed, not the North American tour; tour integrity (BRO-4656)",
+        "description": "frozen-tour-2019/guardian--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/guardian--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-bands-visit-tour-2019/guardian--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/guardian--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "UK or overseas production reviewed, not the North American tour; tour integrity (BRO-4656)",
+        "description": "the-bands-visit-tour-2019/guardian--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-prom-tour-2021/times-uk--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-prom-tour-2021/times-uk--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-prom-tour-2021/times-uk--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "UK or overseas production reviewed, not the North American tour; tour integrity (BRO-4656)",
+        "description": "the-prom-tour-2021/times-uk--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "miss-saigon-tour-2018/times-uk--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "miss-saigon-tour-2018/times-uk--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "miss-saigon-tour-2018/times-uk--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "UK or overseas production reviewed, not the North American tour; tour integrity (BRO-4656)",
+        "description": "miss-saigon-tour-2018/times-uk--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/liamrudden--liam-rudden.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jesus-christ-superstar-tour-2019/liamrudden--liam-rudden.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/liamrudden--liam-rudden.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "UK or overseas production reviewed, not the North American tour; tour integrity (BRO-4656)",
+        "description": "jesus-christ-superstar-tour-2019/liamrudden--liam-rudden.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/times-uk--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "charlie-and-the-chocolate-factory-tour-2018/times-uk--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/times-uk--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "UK or overseas production reviewed, not the North American tour; tour integrity (BRO-4656)",
+        "description": "charlie-and-the-chocolate-factory-tour-2018/times-uk--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/times-uk--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "my-fair-lady-tour-2019/times-uk--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/times-uk--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "UK or overseas production reviewed, not the North American tour; tour integrity (BRO-4656)",
+        "description": "my-fair-lady-tour-2019/times-uk--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}

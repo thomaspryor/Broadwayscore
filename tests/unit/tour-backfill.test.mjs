@@ -29,6 +29,15 @@ test('files that are not tour-flagged, already routed, or unusable stay put', ()
   assert.equal(classifyTourBackfill({ ...tourFlag, wrongShow: true }).reason, 'wrong-show');
 });
 
+// BRO-9677: the guard's note carries the sibling's id, which contains the word "tour".
+test('a class-A date flag is not tour evidence; the review still moves on its own words', () => {
+  const flag = { wrongProduction: true, wrongProductionReason: 'class-a-sibling-run', publishDate: '2018-10-10', url: 'https://nystagereview.com/x',
+    wrongProductionNote: "Class-A sibling-run guard: review 2018-10-10 is 534d from this production's opening but 1d from anastasia-tour-2018's, that run's review" };
+  const ctx = { tourLaunchDate: '2018-10-09', broadwayOpeningDate: '2017-04-24' };
+  assert.equal(classifyTourBackfill({ ...flag, fullText: 'Now at the Broadhurst Theatre, a second look.' }, ctx).reason, 'flag-not-tour');
+  assert.equal(classifyTourBackfill({ ...flag, fullText: 'The national tour of Anastasia opened in Schenectady.' }, ctx).reason, 'tour-review');
+});
+
 test('pre-Broadway tryouts and UK productions are not the North American tour', () => {
   assert.equal(classifyTourBackfill({ ...tourFlag, wrongProductionReason: 'Tour review | pre-Broadway tryout at Emerson Colonial' }).reason, 'tryout');
   assert.equal(classifyTourBackfill({ ...tourFlag, wrongFullText: 'The pre-Broadway tryout in Boston is a delight.' }).reason, 'tryout');

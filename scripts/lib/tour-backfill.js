@@ -19,6 +19,7 @@
 const { isLikelyTourReview } = require('./review-guards');
 const { WRONG_PRODUCTION_PROVENANCE_FIELDS } = require('./wrongproduction-provenance');
 const { isOverseasHost } = require('./domain-filters');
+const { CLASS_A_FLAG_REASON } = require('./cross-market-contamination');
 
 const TOUR_REASON_RE = /\btour(?:ing)?\b|national-tour|BWW regional\/tour/i;
 // Pre-Broadway tryouts are their own production (regional), not the post-Broadway tour.
@@ -112,6 +113,9 @@ function venueNamed(text, venue) {
 }
 
 function reasonText(data) {
+  // The class-A date guard names the sibling run's id ("anastasia-tour-2018"), which is a guess from
+  // dates and no evidence of a tour: it moved two Broadway re-reviews onto tour pages (BRO-9677).
+  if (data.wrongProductionReason === CLASS_A_FLAG_REASON) return '';
   return [data.wrongProductionReason, data.wrongProductionNote, data.wrongProductionDetail]
     .filter(Boolean).join(' | ');
 }
