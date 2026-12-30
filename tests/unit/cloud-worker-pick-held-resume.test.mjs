@@ -45,6 +45,27 @@ test('a failed card read keeps the entry', async () => {
   assert.equal(await run({ getIssue: async () => { throw new Error('linear down'); } }), null);
 });
 
+test('the pick falls through a held resume to the next entry', async () => {
+  const linear = require('../../scripts/lib/linear-client.js');
+  const { firstUnpaused } = require('../../scripts/cloud-worker-pick.js');
+  const real = linear.getIssue;
+  const prevEnv = process.env.CLAIM_HOLDER_EVIDENCE_DISABLED;
+  process.env.CLAIM_HOLDER_EVIDENCE_DISABLED = '1';
+  const claim = { body: `Claimed by ${HOLDER} at ${new Date().toISOString()}.`, createdAt: new Date().toISOString() };
+  linear.getIssue = async (identifier) => ({ identifier, comments: { nodes: [claim] } });
+  try {
+    const held = { issue: { identifier: 'BRO-1', priority: 2, comments: { nodes: [claim] } }, resume: {}, tier: 'p0p1' };
+    const next = { issue: { identifier: 'BRO-2', priority: 2, state: { name: 'Todo', type: 'unstarted' }, comments: { nodes: [] } }, resume: null, tier: 'p0p1' };
+    const skipped = {};
+    assert.equal(await firstUnpaused([held, next], Date.now(), skipped), next);
+    assert.equal(skipped['held-by-live-session'], 1);
+  } finally {
+    linear.getIssue = real;
+    if (prevEnv === undefined) delete process.env.CLAIM_HOLDER_EVIDENCE_DISABLED;
+    else process.env.CLAIM_HOLDER_EVIDENCE_DISABLED = prevEnv;
+  }
+});
+
 test('pick and claim share the decision', () => {
   const src = (f) => readFileSync(new URL(`../../scripts/${f}`, import.meta.url), 'utf8');
   assert.match(src('cloud-worker-pick.js'), /resumeHolder\(\{/);

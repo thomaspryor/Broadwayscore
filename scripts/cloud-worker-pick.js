@@ -450,7 +450,11 @@ function pickJson(chosen, nowMs, verifyCommand, isStartNow, modelOf) {
   };
 }
 
-main().catch((err) => {
-  console.error(`[cloud-worker-pick] ${err && err.message ? err.message : err}`);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(`[cloud-worker-pick] ${err && err.message ? err.message : err}`);
+    process.exit(1);
+  });
+}
+
+module.exports = { firstUnpaused };
