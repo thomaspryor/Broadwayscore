@@ -58,6 +58,8 @@ const HUB_REGIONS = Object.freeze({
   // BRO-10073: hubs that arrived with the UK tour gathers (Miss Saigon in Gothenburg, Legally Blonde in
   // Singapore, 9 to 5 in Florida): each is another production, so on a UK tour row it must read as a mismatch.
   'ft-myers-naples': ['FL'], singapore: ['SG'], sweden: ['SE'],
+  // BRO-10343: Hamilton at the Altria (Richmond, VA) and My Fair Lady at the Regal (Perth, Western Australia).
+  norfolk: ['VA', 'NC'], perth: ['AU'],
 });
 // Topical hubs (a genre or a borough, not a place): never a city verdict.
 const TOPICAL_HUBS = new Set(['off-broadway', 'off-off-broadway', 'cabaret', 'bwwtv', 'bwwdance', 'bwwopera']);

@@ -5,10 +5,11 @@
 // inside it), so a change to the markup handling is tested against real shapes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { extractTourRuntime, parseIntermissions, titleKey, pageIsTour, candidateUrls, shouldEnrichTourRuntime, tourRuntimePatch } = require('./tour-runtime.js');
+const { extractTourRuntime, statesUnreadRuntime, creationRuntimePatch, parseIntermissions, titleKey, pageIsTour, candidateUrls, shouldEnrichTourRuntime, tourRuntimePatch } = require('./tour-runtime.js');
 const { applyTourInheritance } = require('./tour-family.js');
 
 const DOUBTFIRE = '<ul><li><strong>Runtime</strong>: 2 hours 35 minutes</li><li><strong>Intermissions</strong>: 1</li><li><strong>Age Recommendation</strong>: 8+</li></ul>';
@@ -20,6 +21,40 @@ test('colon outside the <strong>: runtime and intermissions read', () => {
 
 test('colon inside the <strong>: same result (the Waitress page shape)', () => {
   assert.deepEqual(extractTourRuntime(`<div>${WAITRESS}</div>`), { minutes: 150, runtime: '2h 30m', intermissions: 1 });
+});
+
+// The South Pacific page, 2026-12-30: no <strong> anywhere. It read as "no runtime published" and
+// tour-runtime-coverage.test.mjs turned Check Corpus Drift red.
+const SOUTH_PACIFIC = '<ul><li>Runtime: 2 hours 30 minutes</li><li>Intermissions: 1</li><li>Age Recommendation: 8+</li></ul>';
+
+test('BRO-10343: a plain list with no <strong> reads the same', () => {
+  assert.deepEqual(extractTourRuntime(`<div>${SOUTH_PACIFIC}</div>`), { minutes: 150, runtime: '2h 30m', intermissions: 1 });
+  assert.equal(extractTourRuntime('<ul><li>\n Runtime: 2 hours</li><li>\n Intermissions: 1</li></ul>').intermissions, 1, 'space after <li>');
+  assert.equal(extractTourRuntime('<ul><li>Runtime: TBA</li></ul>'), null);
+  assert.equal(extractTourRuntime('<ul><li>Runtime questions answered in 2 hours</li></ul>'), null, 'the colon is required');
+  assert.equal(extractTourRuntime('<ul><li>Runtime: 2 hours</li></ul><ul><li>Runtime: 2.5 hours</li></ul>'), null, 'an unreadable figure beside a readable one');
+  assert.equal(extractTourRuntime(`${SOUTH_PACIFIC}${DOUBTFIRE}`), null, 'mixed shapes that disagree still fail closed');
+});
+
+test('BRO-10343: a page that states a runtime we cannot read is told apart from one that states none', () => {
+  assert.equal(statesUnreadRuntime('<p><b>Runtime</b>: 2 hours 30 minutes</p>'), true);
+  assert.equal(statesUnreadRuntime('<ul><li><strong>Runtime</strong>: 2.5 hours</li></ul>'), true);
+  assert.equal(statesUnreadRuntime(SOUTH_PACIFIC), false, 'read');
+  assert.equal(statesUnreadRuntime('<ul><li>Runtime: TBA</li></ul>'), false);
+  assert.equal(statesUnreadRuntime('<script>var runtime: 3</script><p>Hi</p>'), false);
+  assert.equal(statesUnreadRuntime(null), false);
+});
+
+test('BRO-10343: a tour is created with the runtime its schedule page states', () => {
+  const url = 'https://tourstoyou.org/shows/south-pacific/';
+  const html = `<title>South Pacific &#8211; Tours To You</title>${SOUTH_PACIFIC}`;
+  const entry = { title: 'South Pacific', category: 'tour', runtime: '2h 50m' };
+  assert.deepEqual(creationRuntimePatch(entry, html, url), { runtime: '2h 30m', runtimeSource: url, intermissions: 1 });
+  assert.equal(creationRuntimePatch({ ...entry, title: 'Six' }, html, url), null, 'another show\'s page');
+  assert.equal(creationRuntimePatch(entry, '<title>South Pacific &#8211; Tours To You</title>', url), null);
+  assert.equal(creationRuntimePatch(entry, html, null), null);
+  assert.match(fs.readFileSync(new URL('../create-tour-entries.js', import.meta.url), 'utf8'),
+    /Object\.assign\(built\.entry, creationRuntimePatch\(built\.entry, html, scheduleUrl\)/, 'the creator uses it');
 });
 
 test('the list repeated for desktop and mobile (identical blocks) still reads once', () => {

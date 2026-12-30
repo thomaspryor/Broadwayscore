@@ -37,7 +37,7 @@ const NATIONAL = 'august-osage-county-national-theatre-west-end-2008';
 
 const { explainExclusion, getWrongProductionReasonFromUrl } = require('../../scripts/lib/review-guards.js');
 const { applyReviewFieldEdit } = require('../../scripts/lib/review-field-edit.js');
-const { resolveReviewAssertionPath } = require('../../scripts/lib/review-assertion-path.js');
+const { resolveReviewAssertionPath, reroutedReviewPath } = require('../../scripts/lib/review-assertion-path.js');
 
 const probe = path.join(TEXTS, 'private-lives-2002', 'vulture--scott-brown.json');
 const SKIP = !fs.existsSync(SHOWS) ? 'data/shows.json absent'
@@ -255,10 +255,11 @@ test('URL year that matches the production raises no wrong-production verdict; a
 
 // Plan -e: other-production reviews the sibling-cast audit and a re-read of the Osage page still found counted.
 test('plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece', { skip: SKIP }, () => {
-  for (const rel of [
-    'macbeth-2008/hollywood-reporter--david-rooney.json',
-    'august-osage-county-2007/nytimes--charles-isherwood.json',
+  for (const [rel, url] of [
+    ['macbeth-2008/hollywood-reporter--david-rooney.json', 'http://www.hollywoodreporter.com/review/alan-cumming-macbeth-good-wife-346374'],
+    ['august-osage-county-2007/nytimes--charles-isherwood.json', 'http://theater.nytimes.com/2008/07/16/theater/reviews/16osag.html'],
   ]) {
+    if (reroutedReviewPath(TEXTS, rel, url)) continue; // moved to the production it reviews, so not counted here
     assert.ok(verdict(rel, withPlanD(rel, PLAN_E)), `${rel} would still be counted`);
   }
 });

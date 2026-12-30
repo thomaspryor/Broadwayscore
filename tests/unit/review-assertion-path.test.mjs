@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { resolveReviewAssertionPath } = require('../../scripts/lib/review-assertion-path.js');
+const { resolveReviewAssertionPath, reroutedReviewPath } = require('../../scripts/lib/review-assertion-path.js');
 const { safeRenameReview } = require('../../scripts/lib/review-write-guard.js');
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const SHOW = 'august-osage-county-national-theatre-west-end-2008';
@@ -66,6 +66,29 @@ test('ambiguous successors and reviews in another show fail closed', (t) => {
   assert.equal(resolveReviewAssertionPath(root, OLD), null);
   write(NEW, { ...data, showId: 'another-show' });
   assert.equal(resolveReviewAssertionPath(root, OLD), null);
+});
+
+test('BRO-10343: a review moved to another production is found by its reroute breadcrumb only', (t) => {
+  const { root, record, write } = fixture(t);
+  const there = 'august-osage-county-2007/independent--michaelcoveney.json';
+  const moved = { ...record, showId: 'august-osage-county-2007', reroutedFrom: SHOW };
+  assert.throws(() => reroutedReviewPath(path.join(root, 'absent'), OLD, record.url));
+  write(there, moved);
+  assert.equal(reroutedReviewPath(root, OLD, record.url), path.join(root, there));
+  assert.equal(resolveReviewAssertionPath(root, OLD), null, 'the in-show resolver still never leaves the show');
+  for (const bad of [{ reroutedFrom: undefined }, { reroutedFrom: 'evita-2012' }, { showId: SHOW }, { url: '' }, { url: 'https://example.com/another-review' }]) {
+    write(there, { ...moved, ...bad });
+    assert.equal(reroutedReviewPath(root, OLD, record.url), null, JSON.stringify(bad));
+  }
+  write(there, moved);
+  write('evita-2012/independent--michaelcoveney.json', { ...moved, showId: 'evita-2012' });
+  assert.equal(reroutedReviewPath(root, OLD, record.url), null, 'two destinations are ambiguous');
+  fs.rmSync(path.join(root, 'evita-2012'), { recursive: true });
+  write(`${SHOW}/the-independent--michael-coveney.json`);
+  assert.equal(reroutedReviewPath(root, OLD, record.url), null, 'the same article is back on the old page under another name');
+  fs.rmSync(path.join(root, SHOW), { recursive: true });
+  write(OLD);
+  assert.equal(reroutedReviewPath(root, OLD, record.url), null, 'still on the old page: not moved');
 });
 
 test('sidecars and paths outside a show cannot stand in for a review', (t) => {

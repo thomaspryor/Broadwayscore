@@ -31,6 +31,13 @@ test('no verdict for unknown hub, unknown show city, topical hub or a non-region
   assert.equal(h.hubCityMatchesShow('https://www.broadwayworld.com/off-broadway/article/x', watertown).verdict, 'unknown');
   assert.equal(h.hubCityMatchesShow(PS, { ...watertown, market: 'broadway', category: 'broadway' }).verdict, 'unknown');
 });
+test('BRO-10343: the Norfolk hub covers Virginia and the Perth hub is Australia', () => {
+  const at = (hub, city) => h.hubCityMatchesShow(`https://www.broadwayworld.com/${hub}/article/x`, { market: 'regional', city }).verdict;
+  assert.equal(at('norfolk', 'richmond-va'), 'match');
+  assert.equal(at('norfolk', 'boston-ma'), 'mismatch');
+  assert.equal(at('perth', 'perth-au'), 'match');
+  assert.equal(at('perth', 'dundee-uk'), 'mismatch');
+});
 test('UK and venue-text fallbacks', () => {
   assert.equal(h.showRegionCode({ city: 'glasgow-uk' }), 'GB');
   assert.equal(h.showRegionCode({ venue: 'Gem Theatre, Garden Grove, CA' }), 'CA');

@@ -6,7 +6,9 @@
  * production:
  *   <li><strong>Runtime</strong>: 2 hours 35 minutes</li>
  *   <li><strong>Intermissions</strong>: 1</li>
- * Pages differ in where the colon sits (inside or outside the <strong>), and
+ * Pages differ in where the colon sits (inside or outside the <strong>), some
+ * have no <strong> at all (south-pacific: <li>Runtime: 2 hours 30 minutes</li>,
+ * BRO-10343), and
  * most pages repeat the list once per layout (desktop and mobile), so a page
  * has one or two identical blocks.
  *
@@ -27,12 +29,12 @@ const { parseRunTimeDisplay } = require('./todaytix-runtime');
 const { foldDiacritics } = require('./title-match');
 const { scheduleSlugs } = require('./tour-schedule');
 
-// <strong>Runtime</strong>: text   |   <strong>Runtime:</strong> text
-const RUNTIME_RE = /<strong>\s*Runtime\s*:?\s*<\/strong>\s*:?\s*([^<]*)<\/li>/gi;
+// <strong>Runtime</strong>: text  |  <strong>Runtime:</strong> text  |  <li>Runtime: text (no <strong>, colon required)
+const RUNTIME_RE = /(?:<strong>\s*Runtime\s*:?\s*<\/strong>\s*:?|<li>\s*Runtime\s*:)\s*([^<]*)<\/li>/gi;
 // "2 hours 35 minutes", "1 hour 40 minutes", "2 hours", "90 minutes" (case and spacing free).
 const RUNTIME_TEXT = /^\s*(?:\d+\s*hours?(?:\s*(?:and\s+)?\d+\s*minutes?)?|\d+\s*minutes?)\s*$/i;
 // The Intermissions item that follows a Runtime item in the same list.
-const INTERMISSIONS_RE = /<strong>\s*Intermissions?\s*:?\s*<\/strong>\s*:?\s*([^<]*)<\/li>/i;
+const INTERMISSIONS_RE = /(?:<strong>\s*Intermissions?\s*:?\s*<\/strong>\s*:?|Intermissions?\s*:)\s*([^<]*)<\/li>/i;
 
 /** "1"/"One" -> 1, "None"/"No intermission"/"0" -> 0, anything else -> null. */
 function parseIntermissions(text) {
@@ -57,12 +59,13 @@ function extractTourRuntime(html) {
     // Only the plain shapes the site uses. The shared parser also accepts looser
     // text, and misreads some of it ("2.5 hours" as 5h, "2 hrs. 35 mins." as 2h),
     // so anything else fails closed here.
-    if (!RUNTIME_TEXT.test(m[1])) continue;
-    const parsed = parseRunTimeDisplay(m[1]);
+    const parsed = RUNTIME_TEXT.test(m[1]) ? parseRunTimeDisplay(m[1]) : null;
+    // A block that states a figure we cannot read may disagree with one we can: no single number is honest.
+    if (!parsed && /\d/.test(m[1])) return null;
     if (!parsed) continue;
     // Only the list item right after this Runtime item can be its Intermissions.
     const tail = html.slice(m.index + m[0].length, m.index + m[0].length + 200);
-    const im = tail.match(new RegExp('^\\s*<li>' + INTERMISSIONS_RE.source, 'i'));
+    const im = tail.match(new RegExp('^\\s*<li>\\s*' + INTERMISSIONS_RE.source, 'i'));
     found.push({ minutes: parsed.minutes, runtime: parsed.runtime, intermissions: im ? parseIntermissions(im[1]) : null });
   }
   if (!found.length) return null;
@@ -71,6 +74,16 @@ function extractTourRuntime(html) {
   if (new Set(found.map(f => f.minutes)).size > 1) return null;
   const counts = new Set(found.map(f => f.intermissions));
   return { minutes: found[0].minutes, runtime: found[0].runtime, intermissions: counts.size === 1 ? found[0].intermissions : null };
+}
+
+/**
+ * True when the page's text states a runtime in figures ("Runtime: 2 hours"). With a null
+ * extractTourRuntime this means a page shape we cannot read, not a tour without a runtime
+ * (BRO-10343: south-pacific logged "no runtime published" while its page said 2 hours 30 minutes). Pure.
+ */
+function statesUnreadRuntime(html) {
+  const text = String(html || '').replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ');
+  return /\brun(?:ning)?\s?time\s*:?\s*(?:approx\w*\.?\s*|about\s*)?\d/i.test(text) && !extractTourRuntime(html);
 }
 
 /** Letters and digits only, lowercased, "the musical"/"the" noise dropped. Pure. */
@@ -131,4 +144,14 @@ function tourRuntimePatch(tour, found) {
   return patch;
 }
 
-module.exports = { extractTourRuntime, parseIntermissions, titleKey, pageIsTour, candidateUrls, shouldEnrichTourRuntime, tourRuntimePatch };
+/**
+ * The runtime for a tour being created, read from the schedule page its dates came from, so a new
+ * tour does not sit without one until the next daily run (BRO-10343). Same rules as the daily job. Pure.
+ */
+function creationRuntimePatch(entry, html, url) {
+  if (!url || !pageIsTour(html, entry)) return null;
+  const found = extractTourRuntime(html);
+  return found && tourRuntimePatch(entry, { url, ...found });
+}
+
+module.exports = { creationRuntimePatch, statesUnreadRuntime, extractTourRuntime, parseIntermissions, titleKey, pageIsTour, candidateUrls, shouldEnrichTourRuntime, tourRuntimePatch };

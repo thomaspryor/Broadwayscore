@@ -38,7 +38,7 @@ const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { politeFetchText, looksLikeShowPage } = require('./lib/tours-to-you');
-const { extractTourRuntime, pageIsTour, candidateUrls, shouldEnrichTourRuntime, tourRuntimePatch } = require('./lib/tour-runtime');
+const { extractTourRuntime, statesUnreadRuntime, pageIsTour, candidateUrls, shouldEnrichTourRuntime, tourRuntimePatch } = require('./lib/tour-runtime');
 const { createRunBudget } = require('./lib/run-budget');
 
 const SCHEDULES_PATH = path.join(__dirname, '..', 'data', 'tour-schedules.json');
@@ -59,10 +59,11 @@ async function main() {
   // tries at most 3 pages, 2s apart; 5 minutes leaves room for 429 backoffs
   // without eating the job's timeout (the tour-art step after this needs up to 30).
   const budget = createRunBudget(5);
-  let filled = 0, noRuntime = 0, notFetched = 0;
+  let filled = 0, noRuntime = 0, unread = 0, notFetched = 0;
   for (const [i, tour] of targets.entries()) {
     if (budget.exceeded()) { console.log(`Time budget reached; ${targets.length - i} tour(s) wait until tomorrow`); break; }
     let found = null;
+    let unreadUrl = null;
     // The site answered (a page, or a plain 404 for a slug guess). Only a network
     // error, a 5xx or a 429 that outlasted its retries counts as "could not fetch":
     // a closed tour whose page was removed is "no page", not a dead source.
@@ -78,8 +79,11 @@ async function main() {
       if (!pageIsTour(html, tour)) { console.log(`  ${tour.id}: ${url} is a different show's page; skipped`); continue; }
       const rt = extractTourRuntime(html);
       if (rt) { found = { url, ...rt }; break; }
+      // Not a tour without a runtime: a page shape tour-runtime.js cannot read (BRO-10343).
+      if (statesUnreadRuntime(html)) unreadUrl = url;
     }
     if (!reached) { notFetched++; console.log(`${tour.id}: no page could be fetched`); continue; }
+    if (!found && unreadUrl) { unread++; console.log(`::warning::${tour.id}: ${unreadUrl} states a runtime that scripts/lib/tour-runtime.js could not read`); continue; }
     if (!found) { noRuntime++; console.log(`${tour.id}: no runtime published`); continue; }
     const patch = tourRuntimePatch(tour, found);
     if (!patch) continue;
@@ -90,7 +94,7 @@ async function main() {
   }
 
   if (filled && !dryRun) saveShows(data);
-  console.log(`${filled} filled, ${noRuntime} publish no runtime, ${notFetched} not fetched, of ${targets.length}`);
+  console.log(`${filled} filled, ${noRuntime} publish no runtime, ${unread} unreadable, ${notFetched} not fetched, of ${targets.length}`);
   // A dead source, not one missing page: at least 3 tours unreachable and more than half.
   if (notFetched >= 3 && notFetched / targets.length > 0.5) {
     console.error(`::error::${notFetched}/${targets.length} tour pages could not be fetched from Tours To You`);

@@ -51,6 +51,7 @@ const { writeClosingDate } = require('./lib/closing-date-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { STANDALONE_CAP_SKIP, openTourCandidates, recordTourCandidates, candidateParentId, sortForCreate, applyTourCreationResults } = require('./lib/tour-roundup-candidate');
 const { buildTourEntry, scheduleSlugOf } = require('./lib/tour-entry');
+const { creationRuntimePatch } = require('./lib/tour-runtime');
 const { newRowDuplicate } = require('./lib/add-show-action');
 const { decideTourCreation, candidateRoundupUrl, isParentPinned, isStandalonePinned } = require('./lib/tour-create-decision');
 const { loadTourPageClasses } = require('./lib/tour-page-class');
@@ -219,6 +220,8 @@ async function main() {
         record({ skip: `exists as ${duplicate.existing.id}` });
         continue;
       }
+      // The page is already in hand: read the runtime now, or the tour has none until the next daily run (BRO-10343).
+      Object.assign(built.entry, creationRuntimePatch(built.entry, html, scheduleUrl) || {});
     }
     if (built.skip) console.log(`  stays a suggestion: ${built.skip}`);
     else console.log(`  ${write && (!standalone || standaloneMode === 'write') ? 'creating' : 'would create'} ${built.entry.id} (${built.entry.openingDate}..${built.entry.closingDate || 'running'})${standalone ? ' [standalone]' : ''}`);
