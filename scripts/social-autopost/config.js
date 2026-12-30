@@ -195,7 +195,7 @@ const BACKFILL = {
 // the repo variable SOCIAL_AI_CAPTIONS_DISABLED=true stops it without a commit.
 const AI_CAPTIONS = {
   enabled: true,
-  aboutLine: false, // a second paragraph with the most interesting thing about the show (about-line.js, BRO-7244); off until the owner approves it. Needs data/review-texts in the workflow
+  aboutLine: true, // a second paragraph with the most interesting thing about the show (about-line.js, BRO-7244); owner approved 2026-12-30. Reads data/review-texts, which the workflow checks out
   runBudgetMs: 8 * 60e3, // all drafts in one run; after this every show gets the template
 };
 

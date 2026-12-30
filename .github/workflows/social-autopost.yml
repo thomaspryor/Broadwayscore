@@ -127,6 +127,21 @@ jobs:
         if: steps.check.outputs.render != '0' && steps.check.outputs.render != ''
         uses: ./.github/actions/setup-playwright
 
+      # BRO-7244: the "about" paragraph takes the show's hook from its reviews (about-line.js). Optional: a failed
+      # or slow clone (normally ~50s) must never hold a post, so the post then goes out without the paragraph.
+      - name: Checkout review-texts
+        id: review-texts
+        if: steps.check.outputs.render != '0' && steps.check.outputs.render != ''
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: ./.github/actions/checkout-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Drop partial review-texts checkout
+        if: steps.review-texts.outcome != 'success' && steps.review-texts.outcome != 'skipped'
+        run: rm -rf data/review-texts
+
       - name: Post and verify
         if: steps.check.outputs.due != '0' && steps.check.outputs.due != ''
         env:

@@ -983,7 +983,7 @@ async function main() {
         // The post still goes out (template wording), but a missing key or a failing API would otherwise
         // turn the AI writer off unnoticed: put it in the digest. Refused drafts are normal and stay quiet.
         if (live && AI_CAPTIONS.enabled && (writer.outage || /API_KEY/.test(aiOff || ''))) problems.push(`${ev.show.id}: AI writer unavailable, posted the template wording (${writer.fallback})`);
-        if (live && AI_CAPTIONS.aboutLine && !fs.existsSync(path.join(ROOT, 'data', 'review-texts'))) problems.push(`${ev.show.id}: no review texts in this run, so no about paragraph`);
+        if (live && AI_CAPTIONS.aboutLine && !fs.existsSync(path.join(ROOT, 'data', 'review-texts', ev.show.id))) problems.push(`${ev.show.id}: no review texts in this run, so no about paragraph`);
         if (live && writer.aboutOutage && !writer.reused) problems.push(`${ev.show.id}: about paragraph unavailable, posted without it (${writer.aboutLine})`);
         console.log(`  writer: ${writer.writer}${writer.lead ? ` (lead: ${writer.lead})` : ''}${writer.fallback ? ` (template because: ${writer.fallback})` : ''}`);
         console.log(`  X: ${captions.twitter.replace(/\n/g, ' | ')}`);
