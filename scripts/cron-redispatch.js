@@ -24,7 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, redispatchRunTitle, lastRunCreatedAt, isScheduleDead, SCHEDULE_DEAD_DAYS, LATE_SCHEDULE_DEAD_DAYS } = require('./lib/re-dispatcher');
+const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, redispatchRunTitle, lastRunCreatedAt, missedRun, isScheduleDead, SCHEDULE_DEAD_DAYS, LATE_SCHEDULE_DEAD_DAYS } = require('./lib/re-dispatcher');
 
 const USAGE = 'usage: node scripts/cron-redispatch.js [--dry-run] [--no-throttle]';
 const argv = process.argv.slice(2);
@@ -104,8 +104,25 @@ function main() {
     }
   }
 
-  const { dispatch, skipped } = decideRedispatches({ entries, lastRuns, workflowYaml, states });
   const lines = [`## Cron re-dispatch sweep (${entries.length} critical crons)`, ''];
+  // The list above can be days out of date (BRO-10354). Look again for a newer
+  // run of everything that seems overdue, then decide on the corrected times:
+  // a newer run may itself be overdue, and a false alarm must not use up the cap.
+  for (const d of decideRedispatches({ entries, lastRuns, workflowYaml, states, maxPerSweep: Infinity }).dispatch) {
+    const last = lastRuns[d.workflow].lastCreatedAt;
+    try {
+      const title = redispatchRunTitle(workflowYaml[d.workflow]);
+      const runs = ghJson(`repos/${repo}/actions/workflows/${d.workflow}/runs?branch=main&created=${encodeURIComponent(`>${last}`)}&per_page=${title ? 100 : 5}`).workflow_runs || [];
+      const newer = missedRun(runs, last, title);
+      if (!newer) continue;
+      lastRuns[d.workflow] = { lastCreatedAt: newer };
+      lines.push(`- run list out of date for ${d.name} (${d.workflow}): it said ${last}, the newest run is ${newer}`);
+    } catch (e) {
+      // Unconfirmed is not a reason to leave a dropped run dropped.
+      lines.push(`- could not double-check ${d.workflow}: ${String(e.message).split('\n')[0]}`);
+    }
+  }
+  const { dispatch, skipped } = decideRedispatches({ entries, lastRuns, workflowYaml, states });
   if (!dispatch.length) lines.push('Nothing overdue.');
   let failed = 0;
   const dead = [];

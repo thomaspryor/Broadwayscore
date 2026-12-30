@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, acceptsRedispatch, redispatchBandHours, redispatchRunTitle, lateRule, lastRunCreatedAt, isScheduleDead, LATE_SCHEDULE_DEAD_DAYS, DEFAULT_MAX_PER_SWEEP } = require('./re-dispatcher.js');
+const { parseCriticalCronEntries, decideRedispatches, shouldThrottle, acceptsRedispatch, redispatchBandHours, redispatchRunTitle, lateRule, lastRunCreatedAt, missedRun, isScheduleDead, LATE_SCHEDULE_DEAD_DAYS, DEFAULT_MAX_PER_SWEEP } = require('./re-dispatcher.js');
 
 const { extractCrons } = require('./cron-coverage.js');
 
@@ -318,4 +320,41 @@ test('BRO-9749: a weekly cron that fired on time last week is not a dead schedul
   const now = Date.parse('2026-12-28T10:35:00Z');
   assert.equal(isScheduleDead('2026-12-21T09:31:00Z', now, null, LATE_SCHEDULE_DEAD_DAYS), false);
   assert.equal(isScheduleDead('2026-12-14T09:31:00Z', now, null, LATE_SCHEDULE_DEAD_DAYS), true);
+});
+
+test('BRO-10354: a run the first list left out stops the re-dispatch', () => {
+  const run = (h, display_title) => ({ created_at: hoursAgo(h), display_title });
+  assert.equal(missedRun([run(139)], hoursAgo(289)), hoursAgo(139));
+  assert.equal(missedRun([], hoursAgo(289)), null, 'really missed');
+  assert.equal(missedRun([run(289)], hoursAgo(289)), null, 'the run already known');
+  assert.equal(missedRun([run(1, 'other job')], hoursAgo(9), 'watched job'), null, 'only the watched job counts');
+  assert.equal(missedRun([run(1)], null), null);
+});
+
+test('BRO-10354: a sweep given an out-of-date run list decides on the corrected times', () => {
+  // A stand-in gh: the plain list says every job last ran 40 days ago, the date-filtered one says an hour ago.
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'gh-'));
+  const at = (h) => new Date(Date.now() - h * 3600000).toISOString();
+  const wf = path.join(ROOT, '.github/workflows');
+  const titles = fs.readdirSync(wf).filter((f) => f.endsWith('.yml')).map((f) => redispatchRunTitle(fs.readFileSync(path.join(wf, f), 'utf8')));
+  const allRan = (h) => [...new Set(titles)].map((display_title) => ({ created_at: at(h), display_title }));
+  const sweep = (confirmed) => {
+    fs.writeFileSync(path.join(bin, 'runs.json'), JSON.stringify({ workflow_runs: confirmed }));
+    fs.writeFileSync(path.join(bin, 'gh'), `#!/bin/bash\ncase "$2" in *created=*) cat '${bin}/runs.json';; */runs*) echo '{"workflow_runs":[{"created_at":"${at(960)}"}]}';; *) echo '{"workflows":[]}';; esac\n`, { mode: 0o755 });
+    return execFileSync(process.execPath, [path.join(ROOT, 'scripts/cron-redispatch.js'), '--dry-run', '--no-throttle'], { encoding: 'utf8', env: { PATH: `${bin}:${process.env.PATH}` } });
+  };
+  try {
+    const dispatched = (out) => out.split('\n').filter((l) => l.startsWith('- would dispatch:'));
+    const really = sweep([]);
+    assert.equal(dispatched(really).length, DEFAULT_MAX_PER_SWEEP, 'really missed: still replaced');
+    const fresh = sweep(allRan(0.01));
+    assert.deepEqual(dispatched(fresh), []);
+    assert.match(fresh, /run list out of date for/);
+    assert.match(fresh, /Nothing overdue/);
+    assert.doesNotMatch(fresh, /over per-sweep cap/, 'false alarms leave the cap free');
+    // The newer run is itself 30 days old: still overdue, on the corrected time.
+    const old = dispatched(sweep(allRan(720)));
+    assert.equal(old.length, DEFAULT_MAX_PER_SWEEP);
+    assert.ok(old.every((l) => !/960h/.test(l)), old.join('\n'));
+  } finally { fs.rmSync(bin, { recursive: true, force: true }); }
 });

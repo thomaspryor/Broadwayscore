@@ -135,6 +135,22 @@ function lastRunCreatedAt(runs, title = null) {
   return hit ? hit.created_at : null;
 }
 
+/**
+ * The run list GitHub returns is sometimes hours or days out of date: on Dec 30
+ * 2026, 18 of 123 re-dispatches replaced a run that had not been missed, and one
+ * sent the weekly reader email a day early (BRO-10354). So everything that seems
+ * overdue gets a second, date-filtered query for runs since the last one seen.
+ * @param {Array<{created_at:string, display_title?:string}>} recentRuns  answer to that query
+ * @param {string} lastCreatedAt  newest run the first list showed
+ * @returns {string|null} created_at of a run the first list left out, or null
+ */
+function missedRun(recentRuns, lastCreatedAt, title = null) {
+  const since = Date.parse(lastCreatedAt || '');
+  if (!Number.isFinite(since)) return null;
+  const hit = (recentRuns || []).find((r) => Date.parse(r.created_at) > since && (!title || r.display_title === title));
+  return hit ? hit.created_at : null;
+}
+
 function inSeason(months, month) {
   if (!months) return true;
   return month >= months[0] && month <= months[1];
@@ -238,6 +254,7 @@ function isScheduleDead(lastScheduleCreatedAt, now = Date.now(), workflowCreated
 }
 
 module.exports = {
+  missedRun,
   parseCriticalCronEntries,
   hasDispatchTrigger,
   acceptsRedispatch,
