@@ -75,6 +75,7 @@ test('a bot-checked WordPress outlet is read through its own slot after the shar
   const ids = poller.reservedFeedOutlets(run, { outlets: blockedRss }, { maxPaid: 8 });
   assert.deepEqual(ids, run, 'the WordPress slots never push a blocked rss feed out');
   assert.deepEqual(poller.reservedFeedOutlets(run, { outlets: blockedRss }, { maxPaid: 0 }), [], 'free tick spends nothing');
+  assert.equal(poller.reservedFeedOutlets(wp, {}, { maxPaid: 1 }).length, 1, 'a small --max-paid dispatch keeps a small reserve');
   poller._setPaidBudgetForTest(poller.withFeedReserve(spentBudget(), ids));
   const POSTS = JSON.stringify([{ link: 'https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre/', date: '2026-12-19T13:29:39', date_gmt: '2026-12-19T13:29:39', title: { rendered: 'A Dickens of a Christmas | Park Theatre' } }]);
   FEED_OVERRIDE.body = POSTS;

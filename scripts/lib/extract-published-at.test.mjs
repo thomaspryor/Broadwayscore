@@ -31,3 +31,11 @@ test('the post time goes when the review moves to another url', () => {
   assert.ok(applyUrlChangeInvariant(old, merged).cleared.includes('pagePublishedAt'));
   assert.equal(merged.pagePublishedAt, undefined);
 });
+test('a refused url replacement takes its post time back out', () => {
+  const { revertBodyFromRefusedUrl } = require('./review-file-writer.js');
+  const before = { url: 'https://x.com/a' };
+  const incoming = { pagePublishedAt: '2026-12-19T13:29:39.000Z' };
+  const merged = { ...before, ...incoming };
+  assert.ok(revertBodyFromRefusedUrl(before, merged, { url: 'https://x.com/b' }, incoming).includes('pagePublishedAt'));
+  assert.equal(merged.pagePublishedAt, undefined);
+});

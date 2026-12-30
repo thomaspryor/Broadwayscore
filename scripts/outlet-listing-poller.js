@@ -860,7 +860,7 @@ function reservedFeedOutlets(runOutlets, previousHealth, { pinned = RESERVED_FEE
     if (out.length >= max) break;
     if (inRun.has(id) && !out.includes(id)) out.push(id);
   }
-  if (max > 0) out.push(...RESERVED_WP_OUTLETS.filter(id => inRun.has(id) && !out.includes(id)));
+  out.push(...RESERVED_WP_OUTLETS.filter(id => inRun.has(id) && !out.includes(id)).slice(0, max));
   return out;
 }
 /** One reserved paid attempt per outlet id; anything else (and a second attempt) goes to the budget's own cap. */

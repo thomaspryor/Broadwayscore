@@ -392,8 +392,8 @@ async function main() {
     }
     // A date read off an archive.org copy is not trusted over a live page date (BRO-7147, as ingest-review-from-url).
     if (publishDate && htmlDateSourceFor(fetchMethod) === 'html-archive') input.fields.dateSource = 'html-archive';
-    // BRO-8035: exact post time, live pages only (paywallHtml is the page the stored text and date came from).
-    const pagePublishedAt = paywallHtml && !archiveSnapshot ? extractPublishedAt(paywallHtml, url) : null;
+    // BRO-8035: exact post time, live pages only, never an archive.org copy (fallback or a pasted Wayback url).
+    const pagePublishedAt = paywallHtml && fetchMethod !== 'archive' && fetchUrl === unwrappedUrl ? extractPublishedAt(paywallHtml, url) : null;
     if (pagePublishedAt) input.fields.pagePublishedAt = pagePublishedAt;
     if (fullText && archiveSnapshot) input.fields.archiveSnapshot = archiveSnapshot;
     // BRO-7131: a rescue retry exists to replace a bad stored body (a teaser or block page left by the fetch that
