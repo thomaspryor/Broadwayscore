@@ -1,0 +1,43 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { MAX_PER_LOVED, defaultPickCity, lovedCount, pickFor, type PickShow, type PicksCityFile, type Taste } from '../../src/lib/picks';
+import { parsePicksDevice, togglePick } from '../../src/lib/picks-device';
+
+// The iPhone app runs the same cases against its copy of the rule (BRO-10298).
+const { file, today, cases } = JSON.parse(readFileSync(path.join(__dirname, 'fixtures/picks-cases.json'), 'utf8')) as {
+  file: PicksCityFile; today: string;
+  cases: { name: string; ratings?: Record<string, number>; loved?: string[]; dismissed?: string[]; saved?: string[]; matched: [string, string][]; more: string[] }[];
+};
+
+for (const c of cases) {
+  test(c.name, () => {
+    const taste: Taste = { ratings: new Map(Object.entries(c.ratings ?? {})), loved: c.loved ?? [], dismissed: c.dismissed ?? [], saved: new Set(c.saved ?? []) };
+    const got = pickFor(file, taste, today);
+    assert.deepEqual(got.matched.map((p) => [p.show.id, p.because!.title]), c.matched);
+    assert.deepEqual(got.more.map((p) => p.show.id), c.more);
+  });
+}
+
+test('one loved show never explains more than the limit', () => {
+  const shows: PickShow[] = Array.from({ length: 6 }, (_, i) => ({ ...file.shows[0], id: `s${i}`, same: undefined, closingDate: undefined, m: [[0, 3, 'Same thing']] }));
+  assert.equal(pickFor({ ...file, shows }, { ratings: new Map([[file.past[0].ids[0], 5]]), loved: [], dismissed: [], saved: new Set() }, today).matched.length, MAX_PER_LOVED);
+});
+
+test('loved count: four stars and up, plus taps that have no rating', () => {
+  assert.equal(lovedCount({ ratings: new Map([['a', 4], ['b', 3.5], ['c', 0]]), loved: ['a', 'c', 'd'] }), 2);
+});
+
+test('opens in the city where they saw more', () => {
+  const ldn = { ...file, city: 'london' as const, past: [{ title: 'X', ids: ['x-l', 'x-n'], here: ['x-l'] }] };
+  const ny = { ...file, past: [{ title: 'X', ids: ['x-l', 'x-n'], here: ['x-n'] }] };
+  assert.equal(defaultPickCity({ 'new-york': ny, london: ldn }, ['x-l']), 'london');
+  assert.equal(defaultPickCity({ 'new-york': ny, london: ldn }, []), 'new-york');
+});
+
+test('device storage: bad data is empty, a second tap takes the first back', () => {
+  for (const raw of [null, '', '{', '[]', '"x"', '{"loved":[1,null,"a","a"]}']) assert.deepEqual(parsePicksDevice(raw).loved, raw?.includes('loved') ? ['a'] : []);
+  const on = togglePick({ loved: [], dismissed: [] }, 'loved', 'a', true);
+  assert.deepEqual(togglePick(on, 'loved', 'a', false).loved, []);
+});
