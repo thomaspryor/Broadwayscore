@@ -193,6 +193,8 @@ function decide(votes, listed, runs) {
   if (valid.length < 2) return { action: 'failed', verdict: null };
   if (valid.some((v) => v.verdict !== valid[0].verdict)) {
     const run = openQuestion(valid, listed, runs);
+    // The tie-breaker gave no answer: not a split yet, so it is tried again and not shelved for 60 days.
+    if (run && valid.length < 3) return { action: 'failed', verdict: null };
     if (run && valid.filter((v) => v.verdict !== OTHER).length >= 2) return { action: 'move', verdict: 'move', targetId: run.id };
     const tour = sameTour(valid.map((v) => (listed.find((l) => l.letter === v.verdict) || {}).show), runs);
     return tour ? { action: 'move', verdict: 'move', targetId: tour.id } : { action: 'keep', verdict: 'split' };

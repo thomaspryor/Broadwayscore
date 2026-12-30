@@ -73,7 +73,7 @@ test('a unanimous vote moves the review to the tour page and it counts there', a
 });
 
 test('a split, a miss or a single answer moves nothing', async () => {
-  for (const [voters, verdict] of [[naming(TOUR.id, 'other'), 'split'], [naming('other', 'other'), 'other'], [naming('not_review', 'not_review'), 'not_review'], [naming(TOUR.id, NEW_YORK.id), 'split']]) {
+  for (const [voters, verdict] of [[naming('other', 'other'), 'other'], [naming('not_review', 'not_review'), 'not_review'], [naming(TOUR.id, NEW_YORK.id), 'split']]) {
     const dir = corpus({ [AT_LONDON]: review() });
     await run(dir, voters);
     const d = read(dir, AT_LONDON);
@@ -94,6 +94,10 @@ test('one model names the tour, the other says none of these: a third breaks the
   assert.ok(d.approvedFixes.every((a) => !JSON.stringify(a).includes('gemini')), 'the model that said no is not recorded as saying yes');
   // Third agrees with "none", names another run, or says it is no review: the review stays hidden.
   for (const third of ['other', NEW_YORK.id, 'not_review']) assert.equal(read(await go(TOUR.id, 'other', third), AT_LONDON)[R.STAMP].verdict, 'split', third);
+  // No third answer (down, or out of budget) is not a verdict: it is asked again.
+  const down = await go(TOUR.id, 'other', null);
+  assert.equal(read(down, AT_LONDON)[R.STAMP].failures, 1);
+  assert.equal(C.collectRows(SHOWS, down, { now: NOW }).rows.length, 1);
   // Two different runs named, or "not a review", is a real disagreement: the third is not even asked.
   for (const second of [NEW_YORK.id, 'not_review']) assert.equal(read(await go(TOUR.id, second, TOUR.id), AT_LONDON)[R.STAMP].answers, 2);
 });
@@ -109,7 +113,7 @@ test('two tours of the title: when both models say the tour, the date says which
   const d = (a, b, runs) => R.decide([{ model: 'openai', verdict: a }, { model: 'gemini', verdict: b }], listed, runs);
   assert.deepEqual(d('C', 'B', [TOUR, NEW_YORK]), { action: 'move', verdict: 'move', targetId: TOUR.id });
   assert.equal(d('C', 'A', [TOUR]).verdict, 'split', 'the London run is not a tour');
-  assert.equal(d('C', 'other', [TOUR]).verdict, 'split');
+  assert.equal(d('C', 'other', [TOUR]).action, 'failed', 'waits for the tie-breaker');
   assert.equal(d('C', 'B', [TOUR, { ...OLD, id: 'x' }]).verdict, 'split', 'two tours were playing then');
   assert.equal(d('B', 'B', [TOUR]).action, 'keep', 'neither named the one playing then');
 });
