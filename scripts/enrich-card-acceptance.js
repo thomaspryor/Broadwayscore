@@ -79,6 +79,7 @@ const { execFileSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { redactEmails } = require('./lib/pii-scan.js');
 const { FOOTER_RE } = require('./lib/card-dedupe.js');
+const { acceptanceSectionOf } = require('./lib/card-rearm.js');
 const { evaluateVerifiability, isSafeCheckCommand, candidatesFrom, SECTION_RE, OWNER_JUDGMENT_RE } = (() => {
   const gate = require('./lib/verify-gate.js');
   const { SECTION_RE } = require('./lib/autonomous-verify-cmd.js');
@@ -744,6 +745,10 @@ const ENRICHMENT_LOG_PATH = path.join(REPO, 'data', 'audit', 'card-enrichment-lo
 function logEnrichmentWrite(card, action, newNotes, logPath = ENRICHMENT_LOG_PATH, extra = {}) {
   try {
     fs.mkdirSync(path.dirname(logPath), { recursive: true });
+    // BRO-10310: CI commits this log to the public repo every day, so there it
+    // keeps only the drafted acceptance section (what card-rearm compares), never
+    // the card body. Linear keeps its own description history for rollback.
+    const compact = process.env.CARD_ENRICH_LOG_COMPACT === '1';
     const entry = {
       ts: new Date().toISOString(), id: card.id,
       // Redacted (BRO-3866 ship-check, Codex adversarial finding): the FIRST
@@ -764,7 +769,8 @@ function logEnrichmentWrite(card, action, newNotes, logPath = ENRICHMENT_LOG_PAT
       // redactEmails) — this JSONL is committed to the PUBLIC repo, and card
       // notes routinely quote forwarded emails whose headers carry the
       // owner's/a submitter's real address verbatim.
-      previousNotes: redactEmails(extra.previousNotes != null ? extra.previousNotes : (card.notes || '')), newNotes: redactEmails(newNotes),
+      previousNotes: compact ? '' : redactEmails(extra.previousNotes != null ? extra.previousNotes : (card.notes || '')),
+      newNotes: redactEmails(compact ? acceptanceSectionOf(newNotes) : newNotes),
       // Guardrail-3 demotions, in full. The console line slices detail to 100
       // chars, so it truncates these to uselessness ("demoted 3 ... : pub");
       // this JSONL entry is the durable, greppable record of what the
@@ -772,7 +778,7 @@ function logEnrichmentWrite(card, action, newNotes, logPath = ENRICHMENT_LOG_PAT
       // healthy sweep from a prompt regression spraying script names into
       // every draft — which is exactly the blind spot that made the
       // guardrail's real false-positive rate unmeasurable before now.
-      demotedSpans: (extra.demotedSpans || []).map((s) => redactEmails(s)),
+      demotedSpans: compact ? [] : (extra.demotedSpans || []).map((s) => redactEmails(s)),
     };
     fs.appendFileSync(logPath, JSON.stringify(entry) + '\n');
   } catch (e) {

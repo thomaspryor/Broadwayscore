@@ -227,6 +227,23 @@ jobs:
             bash scripts/lib/push-with-retry.sh
           fi
 
+      # BRO-10310: its own step and commit, so a report that cannot push never holds back
+      # anything else (an unregistered audit file disqualifies the whole commit's API fallback).
+      - name: Commit URL-guess counts
+        if: always() && inputs.dry_run != true
+        continue-on-error: true  # lint-allow-swallow: a report that fails to push is rewritten and retried next run
+        timeout-minutes: 5
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          bash scripts/lib/git-add-existing.sh data/audit/url-guess-hits.json
+          if git diff --staged --quiet; then
+            echo "No report changes to commit"
+          else
+            git commit -m "audit: URL-guess hit counts [skip ci]"
+            bash scripts/lib/push-with-retry.sh 5 main
+          fi
+
       # always-commit-ok: private-repo checkpoint push; partial scrape/collection progress must be kept even when the soft validate step fails. validate-data.js is not a publication gate for review-texts today (the deploy gate is pre-deploy-check.js count floors) (BRO-5591)
       - name: Push review-texts to private repo
         if: always() && inputs.dry_run != true

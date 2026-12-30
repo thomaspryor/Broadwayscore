@@ -127,4 +127,10 @@ function refuseRearmWrite(card, opts = {}) {
   return "card's acceptance criteria carries no 'auto-enriched' marker or matching logged draft (looks human-written); refusing to rewrite without --allow-human-written";
 }
 
-module.exports = { isAutoEnrichedTag, selectRearmCandidates, refuseRearmWrite, linearIssueNumber };
+/** The "## Acceptance criteria" section matchesLoggedAcceptance compares, or ''. */
+function acceptanceSectionOf(notes) {
+  const m = SECTION_RE.exec(notes || '');
+  return m ? m[0] : '';
+}
+
+module.exports = { acceptanceSectionOf, isAutoEnrichedTag, selectRearmCandidates, refuseRearmWrite, linearIssueNumber };

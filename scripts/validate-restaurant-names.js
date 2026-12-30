@@ -11,7 +11,7 @@
  *   node scripts/validate-restaurant-names.js [--sample N]
  *
  * Default: spot-checks 10 random restaurants across all theaters.
- * Outputs: validation report to stdout + data/audit/restaurant-validation.json
+ * Outputs: validation report to stdout (nothing read the old report file, BRO-10310)
  */
 
 const fs = require('fs');
@@ -19,7 +19,6 @@ const path = require('path');
 const https = require('https');
 
 const DRAFT_FILE = path.join(__dirname, '..', 'data', 'theater-tips-draft.json');
-const AUDIT_FILE = path.join(__dirname, '..', 'data', 'audit', 'restaurant-validation.json');
 
 const API_KEY = process.env.GOOGLE_PLACES_API_KEY;
 
@@ -142,18 +141,6 @@ async function main() {
   if (notFound + closed > 0) {
     console.log(`\n⚠️  ${notFound + closed} restaurant(s) may need replacement.`);
   }
-
-  // Save audit
-  const auditDir = path.dirname(AUDIT_FILE);
-  if (!fs.existsSync(auditDir)) fs.mkdirSync(auditDir, { recursive: true });
-  fs.writeFileSync(AUDIT_FILE, JSON.stringify({
-    checkedAt: new Date().toISOString(),
-    sampleSize: sample.length,
-    totalRestaurants: allNames.length,
-    found, notFound, closed, errors,
-    results,
-  }, null, 2));
-  console.log(`Audit saved: ${AUDIT_FILE}`);
 }
 
 main().catch(err => {

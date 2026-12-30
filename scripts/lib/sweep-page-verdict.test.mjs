@@ -61,7 +61,7 @@ test('a poisoned cached page is moved out of the audited .html set', () => {
 test('sweep-we-aggregators.js gates its pages through sweepPageVerdict', () => {
   const src = fs.readFileSync(new URL('../sweep-we-aggregators.js', import.meta.url), 'utf8')
     .replace(/^\s*\/\/.*$/gm, '');
-  const fn = src.slice(src.indexOf('function verifyPage('), src.indexOf('function appendNeedsHumanReview('));
+  const fn = src.slice(src.indexOf('function verifyPage('), src.indexOf('async function serpDiscoverAggregator('));
   assert.match(fn, /sweepPageVerdict\(\{[\s\S]*siblingCategoriesByShowId\(\)\[show\.id\][\s\S]*if \(!verdict\.ok\)[\s\S]*return false/);
   assert.match(fn, /cachedPath && !DRY_RUN\) \{\s*quarantineArchive\(cachedPath\)/);
   assert.equal((src.match(/cachedPath: archivePath/g) || []).length, 2, 'both cache reads must name the cached file');
