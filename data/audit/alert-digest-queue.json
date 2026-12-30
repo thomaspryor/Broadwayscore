@@ -1,36 +1,5 @@
 [
   {
-    "conditionKey": "land:land/bro-10279-visual",
-    "title": "Landing blocked: rebase red on land/bro-10279-visual",
-    "description": "land.yml did not land land/bro-10279-visual: the rebase gate went red at 07d80656eb. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52642054377",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10279-visual"
-      },
-      {
-        "name": "gate",
-        "value": "rebase"
-      },
-      {
-        "name": "tip",
-        "value": "07d80656ebd71f128d8df9eab7f55165ab795025"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52642054377"
-      }
-    ],
-    "queuedAt": "2026-12-30T00:06:57.255Z"
-  },
-  {
     "conditionKey": "land:land/bro-10189-deh",
     "title": "Landing blocked: node-shard red on land/bro-10189-deh",
     "description": "land.yml did not land land/bro-10189-deh: the node-shard gate went red at 40a6d87f82. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52637442865",
@@ -62,214 +31,42 @@
     "queuedAt": "2026-12-30T00:25:48.855Z"
   },
   {
-    "conditionKey": "land:land/bro-8881-registry-gaps",
-    "title": "Landing blocked: unit-tests-node red on land/bro-8881-registry-gaps",
-    "description": "land.yml did not land land/bro-8881-registry-gaps: the unit-tests-node gate went red at bb5c0fc4b0. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52654061879",
-    "severity": "error",
+    "conditionKey": "health-check:Dispatch: owner-judgment cards without owner notification",
+    "title": "BSC Daily: Dispatch: owner-judgment cards without owner notification (still open — BRO-9544)",
+    "description": "Still firing after 10 notifications since it was filed. Tracked at BRO-9544.\n\n4 Todo/Backlog card(s) need human-territory triage or a person's judgment with no check command and no owner-notification route. First: BRO-10014, BRO-9942, BRO-9915\n\nTriage data/audit/card-verifiability-linear.json ownerJudgmentLimbo.cards, one card at a time. First check the card's premise against live state (run the commands, read the code, use the session's tools and keys; never write \"no access\" before trying them). If the work is doable, add a safe-form check line as a comment and do it, or cancel the card with evidence. Only when a real choice remains for the person who runs the site, put a plain-English question on its own line starting with DECISION NEEDED and a colon in the description, with the options and your recommendation (docs/owner-email-guidelines.md). That line is what emails them.",
+    "severity": "warning",
     "url": null,
     "decision": false,
     "info": false,
     "decisionPrompt": null,
     "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-8881-registry-gaps"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "bb5c0fc4b0c7ae8db830e01b4c634499776dde19"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52654061879"
-      }
-    ],
-    "queuedAt": "2026-12-30T01:31:46.880Z"
-  },
-  {
-    "conditionKey": "land:land/bro-10303-description-check",
-    "title": "Landing blocked: unit-tests-node red on land/bro-10303-description-check",
-    "description": "land.yml did not land land/bro-10303-description-check: the unit-tests-node gate went red at 32e86b8ca0. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52693587753",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10303-description-check"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "32e86b8ca0db62afdb325c9f066ccf55b007ab2b"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52693587753"
-      }
-    ],
-    "queuedAt": "2026-12-30T06:33:15.788Z"
-  },
-  {
-    "conditionKey": "land:land/bro-10305-hidden-sibling-reviews",
-    "title": "Landing blocked: scripts-lib-tests red on land/bro-10305-hidden-sibling-reviews",
-    "description": "land.yml did not land land/bro-10305-hidden-sibling-reviews: the scripts-lib-tests gate went red at 777d3d29ad. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52696422693",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10305-hidden-sibling-reviews"
-      },
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "tip",
-        "value": "777d3d29add432d5db96b98c41610afd76271398"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52696422693"
-      }
-    ],
-    "queuedAt": "2026-12-30T06:52:22.604Z"
-  },
-  {
-    "conditionKey": "health-check:Data: tour review sweep held",
-    "title": "BSC Daily: Data: tour review sweep held",
-    "description": "The daily tour sweep refused to move reviews for pretty-woman-the-musical-tour-2021: more than it should ever need to, so nothing was moved.\n\nLook at: node scripts/sweep-tour-reviews.js --tour=pretty-woman-the-musical-tour-2021 (dry run). If the moves are right, run it with --execute.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
+    "tracked": "BRO-9544",
     "fields": [
       {
         "name": "Check",
-        "value": "Data: tour review sweep held"
+        "value": "Dispatch: owner-judgment cards without owner notification"
       }
     ],
-    "queuedAt": "2026-12-30T07:01:44.258Z"
+    "queuedAt": "2026-12-30T09:27:23.502Z"
   },
   {
-    "conditionKey": "health-check:Data quality: cross-outlet attribution drift",
-    "title": "BSC Daily: Data quality: cross-outlet attribution drift — already tracked at BRO-9811",
-    "description": "This condition already has an open tracker (BRO-9811); not filing a duplicate. It will go quiet in the digest from here.\n\nUnreviewed cross-outlet attribution suspect(s) found (21h ago)\n\nnode scripts/audit-cross-outlet-attributions.js --json (and --include-fulltext / --playbill-bleed) to triage",
+    "conditionKey": "health-check:Data freshness: shows missing poster/synopsis/tickets",
+    "title": "BSC Daily: Data freshness: shows missing poster/synopsis/tickets (still open — BRO-7976)",
+    "description": "Still firing after 13 notifications since it was filed. Tracked at BRO-7976.\n\n2 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines.",
     "severity": "warning",
     "url": null,
     "decision": false,
     "info": false,
     "decisionPrompt": null,
     "model": null,
-    "tracked": "BRO-9811",
+    "tracked": "BRO-7976",
     "fields": [
       {
         "name": "Check",
-        "value": "Data quality: cross-outlet attribution drift"
+        "value": "Data freshness: shows missing poster/synopsis/tickets"
       }
     ],
-    "queuedAt": "2026-12-30T07:01:44.714Z"
-  },
-  {
-    "conditionKey": "health-check:Data: uncollected live review strands",
-    "title": "BSC Daily: Data: uncollected live review strands — still happening after 3 days",
-    "description": "Filed BRO-10317: this has been happening for 3+ days without clearing.\n\n1 discovered review URL(s) across 1 live show(s) were never fetched. First: oh-mary-2024 (1 stranded)\n\ndata/audit/uncollected-live-reviews.json has the per-outlet list. Recover: gh workflow run opening-night-express.yml -f show_id=<id> -f market=<market>.",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-10317",
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Data: uncollected live review strands"
-      }
-    ],
-    "queuedAt": "2026-12-30T07:01:47.882Z"
-  },
-  {
-    "conditionKey": "health-check:Data: published scores outside the critic's rating",
-    "title": "BSC Daily: Data: published scores outside the critic's rating — still happening after 3 days",
-    "description": "Filed BRO-10318: this has been happening for 3+ days without clearing.\n\n1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 66182 checked\n\nnode scripts/audit-star-band-drift.js --json=/tmp/drift.json lists the rows (publishedOutOfBand); rebuild-reviews clamps model scores into band, so what remains is a human override, an adjudication or a wrong stored rating (BRO-4840).",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-10318",
-    "fields": [
-      {
-        "name": "Check",
-        "value": "Data: published scores outside the critic's rating"
-      }
-    ],
-    "queuedAt": "2026-12-30T07:01:50.558Z"
-  },
-  {
-    "conditionKey": "llm-scoring:daily-cost-breach",
-    "title": "LLM scoring daily spend over budget (still open — BRO-10125)",
-    "description": "Still firing after 32 notifications since it was filed. Tracked at BRO-10125.\n\nLLM scoring daily spend over budget: averaging $17.06/day over the last 7 measured days, above the $10 llmScoringDailyUsd line (2026-12-29: $18.18).",
-    "severity": "warning",
-    "url": null,
-    "decision": true,
-    "info": false,
-    "decisionPrompt": "LLM scoring daily spend over budget: about $17.06/day for the last 7 days against a $10/day line. Raise the line to what scoring new reviews really costs, or cut how many reviews get scored each day?",
-    "model": null,
-    "tracked": "BRO-10125",
-    "fields": [],
-    "queuedAt": "2026-12-30T07:11:59.710Z"
-  },
-  {
-    "conditionKey": "test-yml:data-validation-red:audit-outlet-registry-gaps",
-    "title": "Data audit failing: Audit outlet-registry gaps",
-    "description": "The \"Audit outlet-registry gaps\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
-    "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52715653770",
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Job",
-        "value": "Data Validation"
-      },
-      {
-        "name": "Step",
-        "value": "Audit outlet-registry gaps"
-      },
-      {
-        "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52715653770)"
-      }
-    ],
-    "queuedAt": "2026-12-30T09:03:28.185Z"
+    "queuedAt": "2026-12-30T09:27:23.673Z"
   },
   {
     "conditionKey": "test-yml:data-validation-red:run-data-validation",
