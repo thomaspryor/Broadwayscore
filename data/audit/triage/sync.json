@@ -1,7 +1,7 @@
 {
   "system": "sync",
-  "status": "warn",
-  "lastChecked": "2026-12-29T09:49:50.331Z",
+  "status": "pass",
+  "lastChecked": "2026-12-30T07:01:43.933Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Sync: review-texts vs reviews.json",
       "status": "pass",
-      "message": "103383 files, 67425 reviews (surplus: 35958)"
+      "message": "104962 files, 68683 reviews (surplus: 36279)"
     },
     {
       "name": "Sync: open show coverage",
@@ -28,13 +28,13 @@
     },
     {
       "name": "Sync: baseline drift",
-      "status": "warn",
-      "message": "1 show(s) lost many of their reviews: the-robber-bridegroom-1976 5 to 0"
+      "status": "pass",
+      "message": "7589 shows, 306 open, 68683 reviews (no loss against the baseline; 13 scheduled closing(s) since the baseline)"
     },
     {
       "name": "Sync: grosses weekEnding",
       "status": "pass",
-      "message": "weekEnding 12/20/2026 (9d ago)"
+      "message": "weekEnding 12/27/2026 (3d ago)"
     }
   ]
 }

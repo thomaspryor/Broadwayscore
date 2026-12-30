@@ -1,7 +1,7 @@
 {
   "system": "infra",
-  "status": "pass",
-  "lastChecked": "2026-12-29T09:49:50.345Z",
+  "status": "warn",
+  "lastChecked": "2026-12-30T07:01:43.937Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Infra: disk space",
       "status": "ok",
-      "message": "73GB free (50% used)"
+      "message": "78GB free (46% used)"
     },
     {
       "name": "Infra: notion-schedule-coupling audit",
-      "status": "pass",
-      "message": "No live schedules coupled to the frozen Notion mirror (23h ago) — GitHub workflow schedules only; Mac launchd agents not scanned on this host"
+      "status": "warn",
+      "message": "1 live schedule(s) still reference the frozen Notion mirror (21h ago)"
     }
   ]
 }

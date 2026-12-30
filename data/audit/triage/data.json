@@ -1,7 +1,7 @@
 {
   "system": "data",
-  "status": "warn",
-  "lastChecked": "2026-12-29T09:49:50.331Z",
+  "status": "error",
+  "lastChecked": "2026-12-30T07:01:43.933Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -33,8 +33,8 @@
     },
     {
       "name": "Data: tour review sweep held",
-      "status": "pass",
-      "message": "The daily tour sweep held nothing back"
+      "status": "error",
+      "message": "The daily tour sweep refused to move reviews for pretty-woman-the-musical-tour-2021: more than it should ever need to, so nothing was moved."
     },
     {
       "name": "Data: tour dates need a look",
@@ -73,8 +73,8 @@
     },
     {
       "name": "Data: uncollected live review strands",
-      "status": "pass",
-      "message": "Every discovered review URL for live shows was fetched"
+      "status": "warn",
+      "message": "1 discovered review URL(s) across 1 live show(s) were never fetched. First: oh-mary-2024 (1 stranded)"
     },
     {
       "name": "Data: armed-but-vacuous backlog cards",
@@ -84,32 +84,32 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "4 of 291 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9977 Send only the fields used on seven ticket and box office tables"
+      "message": "1 of 304 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9961 Ship app main 8b64e95 once the full simulator suite passes (held release from BRO-9886)"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-27"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-29"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 2 review(s) with no usable text, 15 rejected although verified as a review, 4 never scored; 12 with a blocked URL (0 published on the site), across 897 current shows"
+      "message": "Unexplained: 0 review(s) with no usable text, 0 rejected although verified as a review, 1 never scored; 12 with a blocked URL (0 published on the site), across 904 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
-      "status": "pass",
-      "message": "No published review score contradicts the critic's rating (64813 checked)"
+      "status": "warn",
+      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 66182 checked"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "27 early publish date(s) awaiting recheck (limit 40); 293 already attempted and not yet confirmed"
+      "message": "6 early publish date(s) awaiting recheck (limit 40); 298 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
-      "status": "warn",
-      "message": "2 unexplained approved-fix drift(s) across 8534 files with approvals"
+      "status": "pass",
+      "message": "0 unexplained approved-fix drift(s) across 8920 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -119,7 +119,7 @@
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 412 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 410 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",
