@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-30T22:42:46.034Z",
-    "totalFlagged": 38,
+    "generatedAt": "2026-12-30T22:57:25.385Z",
+    "totalFlagged": 39,
     "reasons": {
       "aggregator-thumb-contradicts-llm": 10,
-      "originalScore-llm-conflict": 18,
+      "originalScore-llm-conflict": 19,
       "venue-url-mismatch": 8,
       "possible-tour-fulltext": 1,
       "aggregatorStars-excerpt-mismatch": 1
@@ -107,7 +107,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-30T22:38:11.178Z"
+      "flaggedAt": "2026-12-30T22:54:07.242Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -121,7 +121,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-30T22:38:11.256Z"
+      "flaggedAt": "2026-12-30T22:54:07.294Z"
     },
     {
       "showId": "cymbeline-off-broadway-2015",
@@ -135,7 +135,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T22:38:22.695Z"
+      "flaggedAt": "2026-12-30T22:54:12.400Z"
     },
     {
       "showId": "design-for-living-2001",
@@ -177,7 +177,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T22:38:35.187Z"
+      "flaggedAt": "2026-12-30T22:54:19.242Z"
     },
     {
       "showId": "elf-2010",
@@ -205,7 +205,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 7,
-      "flaggedAt": "2026-12-30T22:39:33.905Z"
+      "flaggedAt": "2026-12-30T22:54:53.060Z"
     },
     {
       "showId": "king-lear-west-end-2014",
@@ -219,7 +219,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T22:39:42.989Z"
+      "flaggedAt": "2026-12-30T22:54:59.279Z"
     },
     {
       "showId": "mr-wolf-regional-2025",
@@ -261,7 +261,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T22:40:23.854Z"
+      "flaggedAt": "2026-12-30T22:55:31.278Z"
     },
     {
       "showId": "pre-existing-condition-off-broadway-2026",
@@ -275,7 +275,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T22:23:58.835Z"
+      "flaggedAt": "2026-12-30T22:55:45.521Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -304,6 +304,20 @@
       "bwwThumb": null,
       "bwwScore": null,
       "flaggedAt": "2026-12-30T22:24:04.757Z"
+    },
+    {
+      "showId": "rose-west-end-2023",
+      "outletId": "mail-on-sunday",
+      "criticName": "Robert Gore-Langton",
+      "reason": "originalScore-llm-conflict",
+      "detail": "originalScore \"3/5 stars\" (=60, bucket=mixed) vs LLM 93 (bucket=positive, conf=high) [HIGH-reliability: manual-verified — kept]",
+      "llmScore": 93,
+      "llmBucket": "Rave",
+      "llmConfidence": "high",
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-30T22:55:53.546Z"
     },
     {
       "showId": "rosencrantz-and-guildenstern-are-dead-west-end-2011",
@@ -345,7 +359,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T22:41:01.527Z"
+      "flaggedAt": "2026-12-30T22:56:00.697Z"
     },
     {
       "showId": "sweat-2017",
@@ -359,7 +373,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T22:41:10.308Z"
+      "flaggedAt": "2026-12-30T22:56:07.170Z"
     },
     {
       "showId": "the-addams-family-2010",
@@ -387,7 +401,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T22:41:22.105Z"
+      "flaggedAt": "2026-12-30T22:56:18.919Z"
     },
     {
       "showId": "the-gershwins-porgy-and-bess-2012",
@@ -443,7 +457,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T22:25:43.281Z"
+      "flaggedAt": "2026-12-30T22:56:32.739Z"
     },
     {
       "showId": "the-one-off-west-end-2018",
@@ -471,7 +485,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T22:41:41.876Z"
+      "flaggedAt": "2026-12-30T22:56:37.719Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -485,7 +499,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T22:41:44.592Z"
+      "flaggedAt": "2026-12-30T22:56:40.007Z"
     },
     {
       "showId": "the-producers-west-end-2025",
@@ -527,7 +541,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-30T22:42:16.256Z"
+      "flaggedAt": "2026-12-30T22:57:01.783Z"
     },
     {
       "showId": "white-rooster-regional-2026",
