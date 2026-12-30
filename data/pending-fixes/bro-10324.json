@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-10324",
+  "planId": "3bbfd8f5-1f4f-4b72-8b01-52a50209fb49",
+  "status": "pending",
+  "createdAt": "2026-12-30T08:22:58.012Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Un-hide 42 real reviews wrongly marked as another production's (BRO-10324) (part 1 of 4)",
+    "steps": [
+      "two-strangers-bway-2025/front-row-center--david-walters.json: wrongProductionManualClear",
+      "two-strangers-bway-2025/front-row-center--david-walters.json: wrongProduction",
+      "days-of-wine-and-roses-2024/front-row-center--betsyann-faiella.json: wrongProductionManualClear",
+      "days-of-wine-and-roses-2024/front-row-center--betsyann-faiella.json: wrongProduction",
+      "and-juliet-2022/cititour--brian-scott-lipton.json: wrongProductionManualClear",
+      "and-juliet-2022/cititour--brian-scott-lipton.json: wrongProduction",
+      "the-minutes-2022/theater-life--isa-goldberg.json: wrongProductionManualClear",
+      "the-minutes-2022/theater-life--isa-goldberg.json: wrongProduction",
+      "the-minutes-2022/theater-life--paulanne-simmons.json: wrongProductionManualClear",
+      "the-minutes-2022/theater-life--paulanne-simmons.json: wrongProduction",
+      "the-little-prince-2022/theater-life--alix-cohen.json: wrongProductionManualClear",
+      "the-little-prince-2022/theater-life--alix-cohen.json: wrongProduction",
+      "the-lifespan-of-a-fact-2018/newyorker--alexandra-schwartz.json: wrongProductionManualClear",
+      "the-lifespan-of-a-fact-2018/newyorker--alexandra-schwartz.json: wrongProduction",
+      "angels-in-america-2018/nysr--elysa-gardner.json: wrongProductionManualClear",
+      "angels-in-america-2018/nysr--elysa-gardner.json: wrongProduction",
+      "latin-history-for-morons-2017/times-square-chronicles--suzanna-bowling.json: wrongProductionManualClear",
+      "latin-history-for-morons-2017/times-square-chronicles--suzanna-bowling.json: wrongProduction",
+      "sweat-2017/showbiz411--regina-weinreich.json: wrongProductionManualClear",
+      "sweat-2017/showbiz411--regina-weinreich.json: wrongProduction",
+      "sweat-2017/showbiz411--regina-weinreich.json: rejectionReason",
+      "significant-other-2017/theater-life--lauren-yarger.json: wrongProductionManualClear",
+      "significant-other-2017/theater-life--lauren-yarger.json: wrongProduction",
+      "she-loves-me-2016/broadway-blog--matthew-wexler.json: wrongProductionManualClear",
+      "she-loves-me-2016/broadway-blog--matthew-wexler.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "two-strangers-bway-2025/front-row-center--david-walters.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "two-strangers-bway-2025/front-row-center--david-walters.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "two-strangers-bway-2025/front-row-center--david-walters.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "two-strangers-bway-2025/front-row-center--david-walters.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "days-of-wine-and-roses-2024/front-row-center--betsyann-faiella.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "days-of-wine-and-roses-2024/front-row-center--betsyann-faiella.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "days-of-wine-and-roses-2024/front-row-center--betsyann-faiella.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "days-of-wine-and-roses-2024/front-row-center--betsyann-faiella.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "and-juliet-2022/cititour--brian-scott-lipton.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "and-juliet-2022/cititour--brian-scott-lipton.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "and-juliet-2022/cititour--brian-scott-lipton.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "and-juliet-2022/cititour--brian-scott-lipton.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-minutes-2022/theater-life--isa-goldberg.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-minutes-2022/theater-life--isa-goldberg.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-minutes-2022/theater-life--isa-goldberg.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-minutes-2022/theater-life--isa-goldberg.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-minutes-2022/theater-life--paulanne-simmons.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-minutes-2022/theater-life--paulanne-simmons.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-minutes-2022/theater-life--paulanne-simmons.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-minutes-2022/theater-life--paulanne-simmons.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-little-prince-2022/theater-life--alix-cohen.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-little-prince-2022/theater-life--alix-cohen.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-little-prince-2022/theater-life--alix-cohen.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-little-prince-2022/theater-life--alix-cohen.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lifespan-of-a-fact-2018/newyorker--alexandra-schwartz.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-lifespan-of-a-fact-2018/newyorker--alexandra-schwartz.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lifespan-of-a-fact-2018/newyorker--alexandra-schwartz.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-lifespan-of-a-fact-2018/newyorker--alexandra-schwartz.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "angels-in-america-2018/nysr--elysa-gardner.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "angels-in-america-2018/nysr--elysa-gardner.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "angels-in-america-2018/nysr--elysa-gardner.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "angels-in-america-2018/nysr--elysa-gardner.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "latin-history-for-morons-2017/times-square-chronicles--suzanna-bowling.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "latin-history-for-morons-2017/times-square-chronicles--suzanna-bowling.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "latin-history-for-morons-2017/times-square-chronicles--suzanna-bowling.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "latin-history-for-morons-2017/times-square-chronicles--suzanna-bowling.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sweat-2017/showbiz411--regina-weinreich.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "sweat-2017/showbiz411--regina-weinreich.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sweat-2017/showbiz411--regina-weinreich.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "sweat-2017/showbiz411--regina-weinreich.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sweat-2017/showbiz411--regina-weinreich.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "sweat-2017/showbiz411--regina-weinreich.json: rejectionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "significant-other-2017/theater-life--lauren-yarger.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "significant-other-2017/theater-life--lauren-yarger.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "significant-other-2017/theater-life--lauren-yarger.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "significant-other-2017/theater-life--lauren-yarger.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "she-loves-me-2016/broadway-blog--matthew-wexler.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "she-loves-me-2016/broadway-blog--matthew-wexler.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "she-loves-me-2016/broadway-blog--matthew-wexler.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "she-loves-me-2016/broadway-blog--matthew-wexler.json: wrongProduction"
+      }
+    ]
+  }
+}

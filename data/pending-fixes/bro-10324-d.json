@@ -1,0 +1,180 @@
+{
+  "issueNumber": "bro-10324-d",
+  "planId": "94fdd4fb-122a-4a72-b26c-a74f9bc4475f",
+  "status": "pending",
+  "createdAt": "2026-12-30T08:22:58.012Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Un-hide 42 real reviews wrongly marked as another production's (BRO-10324) (part 4 of 4)",
+    "steps": [
+      "waiting-in-the-wings-regional-2026/broadwayworld--amanda-callas.json: wrongProductionManualClear",
+      "waiting-in-the-wings-regional-2026/broadwayworld--amanda-callas.json: wrongProduction",
+      "dracula-a-comedy-of-terrors-regional-2026/boston-globe--unknown.json: wrongProductionManualClear",
+      "dracula-a-comedy-of-terrors-regional-2026/boston-globe--unknown.json: wrongProduction",
+      "dracula-a-comedy-of-terrors-regional-2026/wbur--jacquinn-sinclair.json: wrongProductionManualClear",
+      "dracula-a-comedy-of-terrors-regional-2026/wbur--jacquinn-sinclair.json: wrongProduction",
+      "a-midsummer-nights-dream-off-west-end-2025/observer--unknown.json: wrongProductionManualClear",
+      "a-midsummer-nights-dream-off-west-end-2025/observer--unknown.json: wrongProduction",
+      "august-in-england-off-west-end-2023/guardian--chris-wiegand.json: wrongProductionManualClear",
+      "august-in-england-off-west-end-2023/guardian--chris-wiegand.json: wrongProduction",
+      "the-chairs-off-west-end-2022/shinylife--unknown.json: wrongProductionManualClear",
+      "the-chairs-off-west-end-2022/shinylife--unknown.json: wrongProduction",
+      "bloody-difficult-women-off-west-end-2022/liamodell--liam-odell.json: wrongProductionManualClear",
+      "bloody-difficult-women-off-west-end-2022/liamodell--liam-odell.json: wrongProduction",
+      "bloody-difficult-women-off-west-end-2022/sierz-co-uk--aleks-sierz.json: wrongProductionManualClear",
+      "bloody-difficult-women-off-west-end-2022/sierz-co-uk--aleks-sierz.json: wrongProduction",
+      "titanic-off-broadway-2024/theater-scene--deirdre-donovan.json: wrongProductionManualClear",
+      "titanic-off-broadway-2024/theater-scene--deirdre-donovan.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "waiting-in-the-wings-regional-2026/broadwayworld--amanda-callas.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waiting-in-the-wings-regional-2026/broadwayworld--amanda-callas.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waiting-in-the-wings-regional-2026/broadwayworld--amanda-callas.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "waiting-in-the-wings-regional-2026/broadwayworld--amanda-callas.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dracula-a-comedy-of-terrors-regional-2026/boston-globe--unknown.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dracula-a-comedy-of-terrors-regional-2026/boston-globe--unknown.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dracula-a-comedy-of-terrors-regional-2026/boston-globe--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "dracula-a-comedy-of-terrors-regional-2026/boston-globe--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dracula-a-comedy-of-terrors-regional-2026/wbur--jacquinn-sinclair.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dracula-a-comedy-of-terrors-regional-2026/wbur--jacquinn-sinclair.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dracula-a-comedy-of-terrors-regional-2026/wbur--jacquinn-sinclair.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "dracula-a-comedy-of-terrors-regional-2026/wbur--jacquinn-sinclair.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-midsummer-nights-dream-off-west-end-2025/observer--unknown.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "a-midsummer-nights-dream-off-west-end-2025/observer--unknown.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-midsummer-nights-dream-off-west-end-2025/observer--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "a-midsummer-nights-dream-off-west-end-2025/observer--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "august-in-england-off-west-end-2023/guardian--chris-wiegand.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "august-in-england-off-west-end-2023/guardian--chris-wiegand.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "august-in-england-off-west-end-2023/guardian--chris-wiegand.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "august-in-england-off-west-end-2023/guardian--chris-wiegand.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-chairs-off-west-end-2022/shinylife--unknown.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-chairs-off-west-end-2022/shinylife--unknown.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-chairs-off-west-end-2022/shinylife--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-chairs-off-west-end-2022/shinylife--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bloody-difficult-women-off-west-end-2022/liamodell--liam-odell.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "bloody-difficult-women-off-west-end-2022/liamodell--liam-odell.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bloody-difficult-women-off-west-end-2022/liamodell--liam-odell.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "bloody-difficult-women-off-west-end-2022/liamodell--liam-odell.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bloody-difficult-women-off-west-end-2022/sierz-co-uk--aleks-sierz.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "bloody-difficult-women-off-west-end-2022/sierz-co-uk--aleks-sierz.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bloody-difficult-women-off-west-end-2022/sierz-co-uk--aleks-sierz.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "bloody-difficult-women-off-west-end-2022/sierz-co-uk--aleks-sierz.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "titanic-off-broadway-2024/theater-scene--deirdre-donovan.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "titanic-off-broadway-2024/theater-scene--deirdre-donovan.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "titanic-off-broadway-2024/theater-scene--deirdre-donovan.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "titanic-off-broadway-2024/theater-scene--deirdre-donovan.json: wrongProduction"
+      }
+    ]
+  }
+}
