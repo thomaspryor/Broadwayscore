@@ -228,6 +228,7 @@ function buildPlans(id, summary, actions, { risk = 'low', max = MAX_PLAN_ACTIONS
         planId: uuid(),
         status: 'pending',
         createdAt: now,
+        ...(i > 0 && { afterPlan: splitName(id, i - 1) }), // BRO-10225: the executor holds this part until that one finished
         submitter: { name: null, email: null },
         plan: {
           summary: total > 1 ? `${summary} (part ${i + 1} of ${total})` : summary,
@@ -352,7 +353,7 @@ function main(argv) {
   if (failed) { console.error(`Preflight failed; ${written.length} file(s) written but not staged. Fix and re-run with --force.`); return 1; }
 
   execFileSync('git', ['add', '-f', ...written], { cwd: ROOT, stdio: 'inherit' });
-  console.log(`\nStaged ${written.map((f) => path.relative(ROOT, f)).join(', ')}. Land it, then apply each plan:`);
+  console.log(`\nStaged ${written.map((f) => path.relative(ROOT, f)).join(', ')}. Land it, then apply each plan${plans.length > 1 ? ', one at a time in this order' : ''}:`);
   for (const p of plans) {
     console.log(`  node scripts/cloud-dispatch.js execute-approved-fix.yml -f issue_number=${p.name} -f plan_id=${p.plan.planId} -f mode=apply --wait`);
   }

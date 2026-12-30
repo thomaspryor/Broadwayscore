@@ -63,7 +63,7 @@ test('cardPlanFiles: the card own plan and its split parts only', () => {
     'bro-61-b-c.json', 'data/pending-fixes/bro-61-2-b.json', 'bro-61-2-c.json',
     'bro-610-2-b.json', 'bro-61--b.json', 'bro-61-2-.json', 'bro-61-.json', 'notes.md'];
   assert.deepEqual(DF.cardPlanFiles(names, 'BRO-61'), [
-    'bro-61-2-b.json', 'bro-61-2-c.json', 'bro-61-b-c.json', 'bro-61-b.json', 'bro-61.json',
+    'bro-61.json', 'bro-61-b.json', 'bro-61-b-c.json', 'bro-61-2-b.json', 'bro-61-2-c.json',
   ]);
   assert.deepEqual(DF.cardPlanFiles(names, 'x'), []);
 });

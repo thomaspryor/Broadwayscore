@@ -39,7 +39,20 @@ function cardPlanFiles(names, cardId) {
   const id = String(cardId || '').toLowerCase();
   if (!/^bro-\d+$/.test(id)) return [];
   const re = new RegExp(`^${id}(?:-[a-z0-9]+)*\\.json$`);
-  return (names || []).map((n) => String(n).replace(/^.*\//, '')).filter((n) => re.test(n)).sort();
+  return (names || []).map((n) => String(n).replace(/^.*\//, '')).filter((n) => re.test(n)).sort(byApplyOrder);
+}
+
+// Base plan, then its parts (b, c), then retries (-2, -2-b). A plain sort put "-b.json" ahead of ".json", so part b
+// was applied first (BRO-10225).
+function byApplyOrder(a, b) {
+  const key = (n) => {
+    const t = n.replace(/\.json$/, '').split('-').slice(2);
+    const retry = /^\d+$/.test(t[0] || '') ? Number(t.shift()) : 1;
+    return { retry, part: t.join('-') };
+  };
+  const x = key(a);
+  const y = key(b);
+  return x.retry - y.retry || (x.part < y.part ? -1 : x.part > y.part ? 1 : 0);
 }
 
 /** -> null when the runner may apply this plan unattended, else why not. */

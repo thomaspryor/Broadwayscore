@@ -331,7 +331,9 @@ function buildAddShowPlans(name, season, entries, uuid) {
   for (let i = 0; i * MAX_PLAN_ACTIONS < entries.length; i++) {
     const part = splitName(name, i);
     const slice = entries.slice(i * MAX_PLAN_ACTIONS, (i + 1) * MAX_PLAN_ACTIONS);
-    plans.push({ name: part, entries: slice, plan: buildAddShowPlan(part, season, slice, uuid()) });
+    const plan = buildAddShowPlan(part, season, slice, uuid());
+    if (i > 0) plan.afterPlan = splitName(name, i - 1); // BRO-10225
+    plans.push({ name: part, entries: slice, plan });
   }
   return plans;
 }

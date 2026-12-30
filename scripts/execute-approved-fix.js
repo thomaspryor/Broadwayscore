@@ -579,6 +579,14 @@ async function main() {
     return;
   }
 
+  // BRO-10225: a split part must not run before the part ahead of it has pushed.
+  const orderProblem = require('./lib/plan-part-order').partOrderProblem(planData, PLANS_DIR);
+  if (orderProblem) {
+    console.error(`Refusing plan: ${orderProblem}`);
+    output('result', 'error');
+    return;
+  }
+
   // BRO-4216: plans can now be written by sessions, not only by the feedback
   // pipeline. Cap the blast radius of any single plan.
   if ((planData.plan.actions || []).length > MAX_PLAN_ACTIONS) {
