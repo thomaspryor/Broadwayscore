@@ -43,7 +43,7 @@
     "via": "model vote"
   },
   "_health": {
-    "at": "2026-12-30T13:49:33.212Z",
+    "at": "2026-12-30T15:50:27.224Z",
     "gateOk": true,
     "open": 17,
     "splitFinal": 0,
@@ -429,6 +429,26 @@
   },
   "regional:evita-shakespeare-theatre-company-regional-2023:evita-2026": {
     "at": "2026-12-30T13:49:32.398Z",
+    "outcome": "split"
+  },
+  "regional:dreamgirls-regional-2022:dreamgirls-2026": {
+    "at": "2026-12-30T15:50:16.923Z",
+    "outcome": "split"
+  },
+  "regional:the-heart-regional-2025:the-heart-2027": {
+    "at": "2026-12-30T15:50:12.312Z",
+    "outcome": "decided",
+    "answer": "the-heart-2027",
+    "via": "model vote"
+  },
+  "recheck:the-heart-regional-2025>the-heart-2027": {
+    "at": "2026-12-30T15:50:12.312Z",
+    "outcome": "decided",
+    "answer": "same",
+    "via": "model vote"
+  },
+  "london:macbeth-off-west-end-2025:macbeth-west-end-2024": {
+    "at": "2026-12-30T15:50:26.260Z",
     "outcome": "split"
   }
 }
