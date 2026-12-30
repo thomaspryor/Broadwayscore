@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabaseRestSelect } from '@/lib/supabase-rest';
-import { isRated } from '@/lib/unrated';
+import { ratingsByShow } from '@/lib/unrated';
 
 /**
  * Shared show_id → latest-rating map for the signed-in user.
@@ -23,24 +23,21 @@ export const RATINGS_SYNC_EVENT = 'bsc-ratings-sync';
 let cache: { userId: string; promise: Promise<Map<string, number>> } | null = null;
 
 async function fetchRatingsMap(userId: string): Promise<Map<string, number>> {
-  const map = new Map<string, number>();
   // Explicit user_id filter: RLS already scopes to own rows today, but a future
   // public-reviews policy must not turn other people's ratings into "Your rating"
   // chips. Cap well above any real user's show count.
-  const { data, error } = await supabaseRestSelect<{ show_id: string; rating: number }>(
-    'reviews',
-    `user_id=eq.${userId}&select=show_id,rating,created_at&order=created_at.desc&limit=2000`,
-  );
-  if (error) throw new Error(error.message);
-  for (const row of data ?? []) {
-    // Latest RATED row wins (rows arrive newest first). A show with only
-    // seen-but-unrated rows (rating 0, BRO-7628) maps to 0: still "seen", so
-    // cards show a Seen chip instead of offering "Add to To See".
-    const prev = map.get(row.show_id);
-    if (prev === undefined) map.set(row.show_id, isRated(row.rating) ? row.rating : 0);
-    else if (!isRated(prev) && isRated(row.rating)) map.set(row.show_id, row.rating);
-  }
-  return map;
+  const [rated, marked] = await Promise.all([
+    supabaseRestSelect<{ show_id: string; rating: number }>(
+      'reviews',
+      `user_id=eq.${userId}&select=show_id,rating,created_at&order=created_at.desc&limit=2000`,
+    ),
+    // Shows marked as seen with no stars and no date. Failing to read them costs
+    // a "Seen" chip, never the ratings.
+    supabaseRestSelect<{ show_id: string }>('seen_unrated', `user_id=eq.${userId}&select=show_id&limit=2000`)
+      .catch(() => ({ data: null, error: null })),
+  ]);
+  if (rated.error) throw new Error(rated.error.message);
+  return ratingsByShow(rated.data ?? [], (marked.data ?? []).map(m => m.show_id));
 }
 
 function getRatingsMap(userId: string): Promise<Map<string, number>> {

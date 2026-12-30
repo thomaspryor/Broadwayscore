@@ -329,3 +329,56 @@ test.describe('trip planner (BRO-10206)', () => {
     await expect(page.locator('[data-testid="trip-day"] h2').last()).toBeFocused();
   });
 });
+
+/**
+ * Shows marked as seen with no stars and no date (seen_unrated, BRO-10294).
+ * Every screen that asks "have you seen this?" must count them, and deleting
+ * a rating must take the mark off wherever it is deleted from.
+ */
+test.describe('shows marked as seen without stars', () => {
+  const mark = (show_id: string) => ({ user_id: USER_ID, show_id, created_at: '2026-01-01T00:00:00.000Z' });
+
+  test('the show page poster says Seen', async ({ page }) => {
+    const be = await setup(page);
+    be.tables.seen_unrated.push(mark('come-from-away-2017'));
+    await page.goto('/show/come-from-away');
+    await expect(page.getByTestId('seen-chip').first()).toBeVisible({ timeout: 60_000 });
+  });
+
+  test('a critics\' list counts it', async ({ page }) => {
+    const be = await setup(page);
+    await page.goto('/collections/best-of-2026');
+    const top = page.getByTestId('seen-count');
+    await expect(top).toContainText(/seen0\/\d+/, { timeout: 60_000 });
+    // Mark the whole catalog, so the test holds whatever this year's top ten is.
+    const lookup: { id: string }[] = await (await page.request.get('/data/show-lookup.json')).json();
+    be.tables.seen_unrated.push(...lookup.map(s => mark(s.id)));
+    await page.reload();
+    await expect(top).toContainText(/seen[1-9]\d*\/\d+/, { timeout: 60_000 });
+  });
+
+  test('deleting the rating on the show page takes the mark off too', async ({ page }) => {
+    const be = await setup(page);
+    be.tables.seen_unrated.push(mark('come-from-away-2017'));
+    be.tables.reviews.push({
+      id: '00000000-0000-4000-9000-000000000001', user_id: USER_ID, show_id: 'come-from-away-2017', rating: 4,
+      review_text: null, date_seen: '2019-03-02', visibility: 'private', created_at: '2026-01-02T00:00:00.000Z', updated_at: '2026-01-02T00:00:00.000Z',
+    });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/show/come-from-away?edit=1');
+    const editor = page.locator('[data-testid="rating-editor"]');
+    await editor.getByRole('button', { name: /delete/i }).click({ timeout: 60_000 });
+    await editor.getByRole('button', { name: /delete/i }).last().click();
+    await expect(editor).not.toBeVisible({ timeout: 15_000 });
+    expect(reviews(be)).toHaveLength(0);
+    expect(be.tables.seen_unrated).toHaveLength(0);
+    await expect(page.getByTestId('seen-chip')).toHaveCount(0);
+  });
+
+  test('Stats with nothing logged says the marked shows are known', async ({ page }) => {
+    const be = await setup(page);
+    be.tables.seen_unrated.push(mark('come-from-away-2017'), mark('hadestown-2019'));
+    await page.goto('/my-shows?tab=stats');
+    await expect(page.getByTestId('stats-ghost')).toContainText('You have 0, plus 2 marked as seen.', { timeout: 60_000 });
+  });
+});

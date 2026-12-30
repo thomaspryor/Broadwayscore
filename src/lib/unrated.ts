@@ -16,6 +16,23 @@ export function formatUserRating(rating: number | null | undefined): string {
   return isRated(rating) ? rating.toFixed(1) : NOT_RATED_LABEL;
 }
 
+/**
+ * show_id -> the person's rating, for the poster corner and "how many have you
+ * seen". Rows arrive newest first; the latest RATED row wins. 0 means seen
+ * without stars: an unrated entry (BRO-7628) or a show only marked as seen
+ * (seen_unrated, BRO-10294).
+ */
+export function ratingsByShow(reviews: { show_id: string; rating: number }[], markedSeenIds: Iterable<string>): Map<string, number> {
+  const map = new Map<string, number>();
+  for (const row of reviews) {
+    const prev = map.get(row.show_id);
+    if (prev === undefined) map.set(row.show_id, isRated(row.rating) ? row.rating : UNRATED_RATING);
+    else if (!isRated(prev) && isRated(row.rating)) map.set(row.show_id, row.rating);
+  }
+  for (const id of Array.from(markedSeenIds)) if (!map.has(id)) map.set(id, UNRATED_RATING);
+  return map;
+}
+
 interface ReviewRow { id: string; show_id: string; rating: number; date_seen: string | null; created_at?: string }
 
 /**

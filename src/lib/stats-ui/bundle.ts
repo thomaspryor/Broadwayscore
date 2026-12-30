@@ -197,7 +197,7 @@ export interface StatsBundleInput {
   today: string;
 }
 
-export function computeStatsBundle({ reviews, seenUnratedIds, shows, canon, statsReviews, scope, today }: StatsBundleInput) {
+export function computeStatsBundle({ reviews: allReviews, seenUnratedIds, shows, canon, statsReviews, scope, today }: StatsBundleInput) {
   const showMeta: ShowMetaIndex = {};
   const criticIndex: CriticShowIndex = {};
   for (const s of Object.values(shows)) {
@@ -205,6 +205,8 @@ export function computeStatsBundle({ reviews, seenUnratedIds, shows, canon, stat
     criticIndex[s.id] = toCriticMeta(s);
   }
 
+  // An entry dated after today is a plan, not a show seen (the app drops them too).
+  const reviews = allReviews.filter((r) => !(r.date_seen && r.date_seen.slice(0, 10) > today));
   const allRows = toDiaryRows(reviews);
   // "Have you been?" questions only: checklists, theaters, what is left to see.
   const seenRows = withSeenUnrated(allRows, seenUnratedIds, today);
@@ -234,6 +236,8 @@ export function computeStatsBundle({ reviews, seenUnratedIds, shows, canon, stat
   const aisleMates: AlignCriticsResult | null = statsReviews ? alignCritics(allRows, statsReviews) : null;
 
   return {
+    /** Every entry seen by today, the rows behind allRows. */
+    pastReviews: reviews,
     allRows,
     seenRows,
     rows,
