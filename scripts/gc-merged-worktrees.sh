@@ -1601,7 +1601,20 @@ run_headroom_tiers() {
 }
 run_headroom_tiers
 
-total_freed_kb=$((floor_freed_kb + strip_freed_kb + orphan_freed_kb + removed_freed_kb + headroom_freed_kb))
+# BRO-9627: still under the floor after the caches = remove big idle clones in
+# /private/tmp that hold nothing but copies (reap-idle-tmp-clones.js), instead
+# of waiting out reap-stale-tmp.js's 24h. Off: TMP_REAP_DISABLED=1.
+clones_freed_kb=0
+if [ "$HEADROOM_BELOW" = "1" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ -f "$SCRIPT_DIR/lib/reap-idle-tmp-clones.js" ]; then
+  _rtc_args=(--floor-gb="$HEADROOM_FLOOR_GB")
+  [ "$DRY_RUN" = "1" ] && _rtc_args+=(--dry-run)
+  while IFS= read -r _rtc_line; do
+    [[ "$_rtc_line" =~ ^TMP-CLONES.*\ freed_kb=([0-9]+) ]] && clones_freed_kb="${BASH_REMATCH[1]}"
+    log "$_rtc_line"
+  done < <(node "$SCRIPT_DIR/lib/reap-idle-tmp-clones.js" ${_rtc_args[@]+"${_rtc_args[@]}"} 2>&1)
+fi
+
+total_freed_kb=$((floor_freed_kb + strip_freed_kb + orphan_freed_kb + removed_freed_kb + headroom_freed_kb + clones_freed_kb))
 log "DONE  removed=$removed kept=$kept skipped=$skipped freed=$(human_kb "$total_freed_kb") (dry_run=$DRY_RUN)"
 if [ "$clone_dedupe_mib" -gt 0 ]; then
   if [ "$DRY_RUN" = "1" ]; then log "CLONE-DEDUPE  total ${clone_dedupe_mib}MiB of worktree files would be cloned from the main checkout (dry_run=1)"

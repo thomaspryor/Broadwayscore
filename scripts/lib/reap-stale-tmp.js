@@ -85,7 +85,7 @@ const PRUNE_DIRS = new Set(['node_modules', 'objects']);
 // No index refresh write (would reset the idle clock); drop inherited repo
 // pointers so `git -C` always inspects the checkout it is given.
 const GIT_ENV = (() => {
-  const e = { ...process.env, GIT_OPTIONAL_LOCKS: '0' };
+  const e = { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_NO_LAZY_FETCH: '1' };
   for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY']) delete e[k];
   return e;
 })();
@@ -143,6 +143,20 @@ function isUnusedNoCheckoutClone(repo) {
   } catch { return false; }
 }
 
+/** Commits named by a clone's own reflogs: one left by a reset or a detached HEAD is on no ref (BRO-9627). */
+function reflogTips(repo) {
+  if (fs.existsSync(path.join(repo, '.git', 'reftable'))) throw new Error('reflogs not in files');
+  const out = [];
+  const visit = (p) => {
+    let st;
+    try { st = fs.statSync(p); } catch (e) { if (e.code === 'ENOENT') return; throw e; }
+    if (st.isDirectory()) { for (const n of fs.readdirSync(p)) visit(path.join(p, n)); return; }
+    for (const l of fs.readFileSync(p, 'utf8').split('\n').filter(Boolean)) out.push(...l.split(' ', 2));
+  };
+  for (const l of ['HEAD', 'refs/heads']) visit(path.join(repo, '.git', 'logs', l));
+  return out.filter((sha) => !/^0+$/.test(sha));
+}
+
 /**
  * True when every local tip of a clone made from a repo on this disk
  * (`git clone --shared ~/broadway-review-texts x`) is on that source's own
@@ -158,7 +172,7 @@ function pushedViaSource(repo, root = null) {
     if (!remotes.length) return false;
     // --tags: a clone copies the source's tags, pushed or not, and the source keeps them
     // (one local-only tag held every review-text clone on the Mac, Dec 30). Not when the source is itself temporary.
-    const tips = git(repo, ['rev-parse', 'HEAD', '--branches', '--tags']).split('\n').filter(Boolean);
+    const tips = [...git(repo, ['rev-parse', 'HEAD', '--branches', '--tags']).split('\n').filter(Boolean), ...reflogTips(repo)];
     // An annotated tag is its own object with its own notes: the source must hold the same one.
     const tagObjects = (r) => git(r, ['for-each-ref', '--format=%(objecttype) %(objectname)', 'refs/tags']).split('\n').filter((l) => l.startsWith('tag '));
     const known = new Set(tagObjects(url));
@@ -515,7 +529,7 @@ function formatSummary(s, dryRun) {
   return `STALE-TMP-REAP scanned=${s.scanned} ${dryRun ? 'would_remove' : 'removed'}=${s.removed} freed=${gb}GB (${Math.round(s.freedKb / 1024)}MB)${s.skipped ? ` skipped=${s.skipped}` : ''} kept: ${kept || 'none'}`;
 }
 
-module.exports = { pushedViaSource, isMaestroLeftover, rootsToReap, userTmpRoot, WALK_LIMIT, hasNetworkRemote, DEFAULT_ROOT, MAX_AGE_H, SHORT_AGE_H, LONG_AGE_H, ageTierH, gitHasLocalWork, gitLocalWork, findGitRepos, walkAge, isProtectedName, openTopNames, touchedSince, decideEntry, reapStaleTmp, formatSummary };
+module.exports = { git, isUnusedNoCheckoutClone, isDisposableClone, borrowedStores, isBorrowed, pushedViaSource, isMaestroLeftover, rootsToReap, userTmpRoot, WALK_LIMIT, hasNetworkRemote, DEFAULT_ROOT, MAX_AGE_H, SHORT_AGE_H, LONG_AGE_H, ageTierH, gitHasLocalWork, gitLocalWork, findGitRepos, walkAge, isProtectedName, openTopNames, touchedSince, decideEntry, reapStaleTmp, formatSummary };
 
 // CLI: node scripts/lib/reap-stale-tmp.js [--dry-run] [--root DIR] [--max-age-h N] [--budget-min N] [--no-measure]
 if (require.main === module) {
