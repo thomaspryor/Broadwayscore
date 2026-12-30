@@ -67,9 +67,6 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          # BRO-10203: a run queued by the concurrency group must read main's tip, not the
-          # dispatch-time commit, or it cannot see the plan status the run before it wrote.
-          ref: main
           fetch-depth: 300
 
 

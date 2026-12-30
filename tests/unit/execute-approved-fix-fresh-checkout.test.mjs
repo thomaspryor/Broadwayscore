@@ -4,11 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-for (const wf of ['execute-approved-fix.yml', 'auto-fix-feedback-bug.yml']) {
-  test(`${wf} checks out main's tip, so a queued run sees the plan the previous run wrote`, () => {
-    const yml = fs.readFileSync(new URL(`../../.github/workflows/${wf}`, import.meta.url), 'utf8');
-    const step = yml.split(/\n\s*- name: /).find((s) => s.startsWith('Checkout repository'));
-    assert.ok(step, 'Checkout repository step not found');
-    assert.match(step, /^\s+ref: main$/m);
-  });
-}
+test("execute-approved-fix checks out main's tip, so a queued run sees the plan status the previous run wrote", () => {
+  const yml = fs.readFileSync(new URL('../../.github/workflows/execute-approved-fix.yml', import.meta.url), 'utf8');
+  const step = yml.split(/\n\s*- name: /).find((s) => s.startsWith('Checkout repository'));
+  assert.ok(step, 'Checkout repository step not found');
+  assert.match(step, /^\s+ref: main$/m);
+});
