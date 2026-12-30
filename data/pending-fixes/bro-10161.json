@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10161",
   "planId": "26da0722-9737-4feb-8241-3233954809e2",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T15:17:48.234Z",
   "submitter": {
     "name": null,
@@ -140,5 +140,44 @@
         "description": "clue-tour-2025: replace TodayTix placeholder card art (BRO-10161)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T18:00:52.300Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for hamilton-tour-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for operation-mincemeat-tour-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for just-in-time-tour-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for hadestown-tour-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for the-notebook-tour-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for oh-mary-tour-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for clue-tour-2025"
+    }
+  ],
+  "executedIn": "ci"
 }
