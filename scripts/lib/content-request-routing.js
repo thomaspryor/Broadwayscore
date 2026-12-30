@@ -43,6 +43,7 @@
 const { resolveShowMatches, extractShowTitlesFromText, labelShowCandidates } = require('./resolve-show.js');
 const { foldDiacritics } = require('./title-match');
 const { factConflicts } = require('./reader-fact-conflicts.js');
+const { parseShowSubmission } = require('../../src/lib/show-submission.js');
 
 /** Workflows this module is allowed to name. Keep in sync with .github/workflows/. */
 const WORKFLOW_IMAGE = 'fetch-all-image-formats.yml';
@@ -191,6 +192,9 @@ const MARKET_WORD_TO_CATEGORY = {
   'off broadway': 'off-broadway',
   'west-end': 'west-end',
   'west end': 'west-end',
+  'off-west-end': 'off-west-end',
+  'us-tour': 'tour',
+  'national-tour': 'tour',
 };
 
 /**
@@ -209,8 +213,9 @@ const MARKET_WORD_TO_CATEGORY = {
  * back to the whole string as a single untyped title, which is the pre-existing
  * behaviour.
  */
+// A bare word counts only where a title can end: "Broadway Bound" and "Bullets Over Broadway (Regional)" are titles.
 const MARKET_TOKEN_RE =
-  /\s*(?:\((regional|broadway|off[-\s]?broadway|west[-\s]?end|tryout|pre[-\s]?broadway)\)|\b(regional|broadway|off[-\s]?broadway|west[-\s]?end|pre[-\s]?broadway)\b)/gi;
+  /\s*(?:\((regional|broadway|off[-\s]?broadway|off[-\s]west[-\s]end|west[-\s]?end|tryout|pre[-\s]?broadway|us[-\s]tour|national[-\s]tour)\)|\b(regional|broadway|off[-\s]?broadway|off[-\s]west[-\s]end|west[-\s]?end|pre[-\s]?broadway)\b(?=\s*(?:$|and\b|&|,|;|\/)))/gi;
 
 // Feedback #1192: "I see you have the Dirty Dancing Bway show added ... (same as
 // the tour)" named no market in the form's show field, matched four Dirty
@@ -698,6 +703,9 @@ function planContentRequestActions({
     };
   };
 
+  const submission = parseShowSubmission(message);
+  if (submission) return [planShowSubmission(submission, message, allShows)];
+
   const ukTitle = ukTourOnlyTitle(show, message, allShows);
   if (ukTitle) {
     return [{
@@ -814,6 +822,14 @@ function planContentRequestActions({
       });
       continue;
     }
+    if (!existing && market === 'tour') {
+      // add-requested-show looks for one theatre's production; a US tour's row comes from its schedule.
+      actions.push({
+        kind: 'unroutable',
+        reason: `"${requestedTitle}" (US tour): the router cannot add a tour by itself, so a worker does`,
+      });
+      continue;
+    }
     if (!existing) {
       const venueHint = extractVenueHintFor(requestedTitle, message, requestedTitles)
         // Only fall back to the message-wide hint for a single-title request,
@@ -926,7 +942,66 @@ function isBareAskForExisting(message, pinnedBy, show, { titles = [], shows = []
   return true;
 }
 
+/** Words that tell one theater from another: a shared city is not a shared theater. */
+function theaterWords(venue, city) {
+  const cityWords = new Set(venueWords(cityName(city)));
+  return venueWords(venue).filter((w) => !cityWords.has(w));
+}
+/** Could these two names be the same theater? PURE. */
+function sharesVenueWord(asked, venue, city) {
+  const own = new Set(theaterWords(venue, city));
+  const [name, ours] = [asked, String(venue || '').split(',')[0]].map(normWords);
+  if (name.trim() && name === ours) return true; // "City Center": filler words only, yet the same name
+  return theaterWords(asked, city).some((w) => own.has(w));
+}
+
+// The add-show job confirms these by itself; London, tours and anywhere else go to a worker.
+const AUTO_ADD_KINDS = new Set(['broadway', 'off-broadway', 'regional']);
+
+/**
+ * The one action for a "Submit a show" form (src/lib/show-submission.js). Its answers are separate, so nothing is
+ * guessed from free text: the title may hold a market word, a comma or "at", and the market is what the reader picked. PURE.
+ */
+function planShowSubmission({ title, kind, venue }, message, shows) {
+  const market = kind === 'other' ? null : /tour$/.test(kind) ? 'tour' : kind;
+  // Narrowed before the title is matched: a better title match in another market must not hide this market's run.
+  const sameMarket = resolveShowMatches(title, shows.filter((s) => s && (!market || s.category === market)));
+  const theater = String(venue || '').split(',')[0];
+  const at = sameMarket.filter((s) => sharesVenueWord(theater, s.venue, s.city));
+  const running = (s) => s.status !== 'closed';
+  // A run elsewhere is another show only when the reader named a theater. New York has one run of a title at a time,
+  // and a tour one row, so a running one there is checked first rather than looked up again.
+  const have = at.find(running) || at[0]
+    || (market !== 'regional' || !theaterWords(theater, sameMarket[0] && sameMarket[0].city).length ? sameMarket.find(running) : null);
+  if (have) {
+    const sure = running(have) && at.includes(have) && normWords(have.title) === normWords(title)
+      && factConflicts(message, have, [title]).length === 0;
+    return {
+      kind: 'unroutable',
+      reason: sure
+        ? `show "${title}" already in catalog as "${have.title}" and is already live on the site (nothing to add)`
+        : `"${title}" was submitted as a missing show, but we list "${have.title}" at ${have.venue || 'an unnamed theater'}: check whether this is another run or a correction`,
+      showId: have.id,
+      alreadyInCatalog: sure,
+    };
+  }
+  if (!AUTO_ADD_KINDS.has(kind)) {
+    return { kind: 'unroutable', reason: `"${title}" (${kind}) was submitted as a missing show: the router cannot add that kind by itself, so a worker does` };
+  }
+  const venueHint = String(venue || '').split(',')[0].trim();
+  return {
+    kind: 'missing-show',
+    title,
+    market,
+    venueHint,
+    workflow: WORKFLOW_ADD_SHOW,
+    inputs: { title, venue_hint: venueHint, market },
+  };
+}
+
 module.exports = {
+  planShowSubmission,
+  sharesVenueWord,
   factConflicts,
   planContentRequestActions,
   isBareAskForExisting,

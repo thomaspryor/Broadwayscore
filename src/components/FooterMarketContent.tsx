@@ -164,12 +164,18 @@ export default function FooterMarketContent({ totalReviews, featureFlags }: Foot
       {/* Community Links */}
       <div className="mb-8 pb-8 border-b border-white/5 text-center">
         <p className="text-sm font-semibold text-white mb-3">Help improve {siteName}™</p>
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/submit-review"
             className="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-white border border-white/15 rounded-lg hover:bg-white/5 transition-colors"
           >
             Submit a Review
+          </Link>
+          <Link
+            href="/submit-show"
+            className="inline-flex items-center px-5 py-2.5 text-sm font-semibold text-white border border-white/15 rounded-lg hover:bg-white/5 transition-colors"
+          >
+            Submit a Show
           </Link>
           <Link
             href="/feedback"

@@ -72,6 +72,13 @@ export default function FeedbackPage() {
                   <p className="text-sm text-gray-400">Thoughts, praise, or suggestions</p>
                 </div>
               </div>
+              <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 p-4 bg-surface-overlay border border-white/10 rounded-lg">
+                <div>
+                  <h3 className="font-semibold text-white">Missing a Show?</h3>
+                  <p className="text-sm text-gray-400">A show, tour or regional run we don&apos;t have</p>
+                </div>
+                <Link href="/submit-show" className="btn-secondary inline-flex items-center text-sm">Submit a show</Link>
+              </div>
             </div>
           </section>
 

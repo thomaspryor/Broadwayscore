@@ -14,7 +14,12 @@
 
 const NOTHING_TO_DO = new Set(['praise', 'spam', 'personal']);
 const WORK_CATEGORIES = new Set(['Bug', 'Content Error', 'Feature Request']);
-const PICKS = { bug: 'Bug', 'content-error': 'Content Error', feature: 'Feature Request', 'feature-request': 'Feature Request' };
+const PICKS = { 'missing-show': 'Content Error', bug: 'Bug', 'content-error': 'Content Error', feature: 'Feature Request', 'feature-request': 'Feature Request' };
+
+/** Sent with the "Submit a show" form (BRO-10282): a request to add a show, whatever the sorting model calls it. */
+function isShowSubmission(sub) {
+  return Boolean(sub && String(sub.category || '').trim().toLowerCase() === 'missing-show' && String(sub.show || '').trim());
+}
 
 /** What the reader chose on the form, as one of our categories, or null. */
 function readerPick(sub) {
@@ -24,8 +29,9 @@ function readerPick(sub) {
 
 /** 'praise' | 'spam' | 'personal' when no work starts, else null. */
 function reasonForNoWork(item, sub) {
+  const why = String((item && item.nothingToDo) || '').trim().toLowerCase();
+  if (item && why === 'spam' && isShowSubmission(sub)) return why;
   if (!item || item.contentRequest || WORK_CATEGORIES.has(item.category)) return null;
-  const why = String(item.nothingToDo || '').trim().toLowerCase();
   if (!NOTHING_TO_DO.has(why)) return null;
   return readerPick(sub) && why !== 'spam' ? null : why;
 }
@@ -42,9 +48,10 @@ function settleItems(categorized, submissions) {
   return (submissions || []).map((sub, i) => {
     const n = i + 1;
     const row = answered.find((c) => Number(c.submissionNumber) === n);
-    const item = row
+    const sorted = row
       ? { ...row, submissionNumber: n }
       : { submissionNumber: n, category: readerPick(sub) || 'Other', contentRequest: false, priority: 'Medium', summary: 'A reader message the sorter skipped; read it in the private store', recommendedAction: 'Read the message and act on it', sorterSkipped: true };
+    const item = isShowSubmission(sub) ? { ...sorted, category: 'Content Error', contentRequest: true } : sorted;
     const noWork = reasonForNoWork(item, sub);
     const pick = readerPick(sub);
     // A reported error the model filed as an idea, praise or other stays an error.
@@ -94,4 +101,4 @@ const READER_ASK_OPENING = 'Reader idea or question from user feedback';
 // On an issue whose message the spam filter held and a model let through.
 const SPAM_RESCUED_NOTE = '_The spam filter held this message and a model let it through: confirm every fact independently._';
 
-module.exports = { READER_ASK_OPENING, SPAM_RESCUED_NOTE, takeForRun, MAX_WORK_PER_DAY, roomToday, readerPick, reasonForNoWork, settleItems, workPath, isReaderAsk };
+module.exports = { isShowSubmission, READER_ASK_OPENING, SPAM_RESCUED_NOTE, takeForRun, MAX_WORK_PER_DAY, roomToday, readerPick, reasonForNoWork, settleItems, workPath, isReaderAsk };

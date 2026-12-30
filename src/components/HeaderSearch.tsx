@@ -320,11 +320,10 @@ export default function HeaderSearch() {
         {/* Desktop dropdown */}
         {isOpen && navItems.length > 0 && (
           <div
-            id="search-results"
-            role="listbox"
             data-popover
             className="absolute top-full right-0 mt-2 w-80 bg-surface-raised border border-white/10 rounded-lg shadow-xl overflow-hidden z-[80]"
           >
+            <div id="search-results" role="listbox">
             {peopleFirst && (
               <PeopleResults outletsFirst={outletsFirst} people={matchedPeople} offset={0} selectedIndex={selectedIndex} onSelect={handleResultClick} />
             )}
@@ -394,6 +393,8 @@ export default function HeaderSearch() {
                 onSelect={handleResultClick}
               />
             )}
+            </div>
+            <SubmitShowRow query={query} onLink={closeSearch} />
           </div>
         )}
 
@@ -516,6 +517,7 @@ export default function HeaderSearch() {
                   {!peopleFirst && (
                     <PeopleResults outletsFirst={outletsFirst} people={matchedPeople} offset={visibleShows.length} selectedIndex={selectedIndex} onSelect={handleResultClick} large />
                   )}
+                  <SubmitShowRow query={query} onLink={() => { closeSearch(); setQuery(''); }} large />
                 </div>
               ) : deferredQuery.length >= 1 ? (
                 <div className="p-6">
@@ -587,6 +589,20 @@ function PeopleResults({ people, offset, selectedIndex, onSelect, outletsFirst =
   return outletsFirst ? <>{outletRows}{criticRows}</> : <>{criticRows}{outletRows}</>;
 }
 
+const submitShowHref = (query: string) => `/submit-show?title=${encodeURIComponent(query.trim())}`;
+
+/** Under the results: a close match is often not the show the reader wanted. */
+function SubmitShowRow({ query, onLink, large = false }: { query: string; onLink: () => void; large?: boolean }) {
+  return (
+    <p className={`${large ? 'px-4 text-sm' : 'px-3 text-xs border-t border-white/5'} text-gray-400 text-center`}>
+      Don&apos;t see it?{' '}
+      <Link href={submitShowHref(query)} onClick={onLink} className={`inline-block text-brand hover:text-brand-hover ${large ? 'py-3.5' : 'py-2.5'}`}>
+        Submit a show
+      </Link>
+    </p>
+  );
+}
+
 /** Zero-result state: a way forward instead of a dead end (BRO-3628). */
 function NoResults({ query, onLink, browseHref, large = false }: {
   query: string;
@@ -601,8 +617,17 @@ function NoResults({ query, onLink, browseHref, large = false }: {
       <p className="mt-3 text-xs text-gray-400 text-center">
         Try a show title, a performer, a critic or a publication, or{' '}
         <Link href={browseHref} onClick={onLink} className="text-brand hover:text-brand-hover">browse all shows</Link>.
-        {' '}Missing a show?{' '}
-        <Link href="/feedback" onClick={onLink} className="text-brand hover:text-brand-hover">Tell us</Link>.
+      </p>
+      <p className="mt-6 text-gray-400 text-center">Missing a show?</p>
+      <p className="mt-2 text-center">
+        <Link
+          href={submitShowHref(query)}
+          onClick={onLink}
+          className="btn-secondary inline-flex items-center text-sm"
+          data-testid="search-submit-show"
+        >
+          Submit a show
+        </Link>
       </p>
     </div>
   );

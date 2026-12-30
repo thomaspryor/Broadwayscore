@@ -962,7 +962,7 @@ export default function ImportShows({
                   </ul>
                   <p className="text-xs text-fg-muted mt-2">
                     Try the <span className="text-gray-300">Add show</span> search (spellings sometimes differ), or{' '}
-                    <a href="/feedback" className="text-brand hover:underline">ask us to add them</a>.
+                    <a href="/submit-show" className="text-brand hover:underline">submit the missing show</a>.
                   </p>
                 </div>
               )}
