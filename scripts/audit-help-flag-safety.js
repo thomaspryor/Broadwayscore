@@ -68,6 +68,7 @@ Usage:
 if (hasHelpFlag(process.argv.slice(2))) { console.log(USAGE); process.exit(0); }
 
 const SCRIPTS_DIR = __dirname;
+const { computeStaleBaselineKeys, runStaleModes } = require('./lib/stale-baseline');
 const BASELINE_PATH = path.join(SCRIPTS_DIR, '.help-flag-safety-baseline.json');
 const EXEMPTION = 'hygiene-help-flag-ok';
 
@@ -608,6 +609,13 @@ function main() {
   const ruleBAll = findings.filter((f) => f.rule === 'B');
   const ruleBNew = ruleBAll.filter((f) => !baseline.has(f.file));
   const ruleBBaselined = ruleBAll.filter((f) => baseline.has(f.file));
+
+  runStaleModes(process.argv, {
+    stale: computeStaleBaselineKeys(baseline, ruleBAll.map((x) => x.file)),
+    label: 'help-flag-safety',
+    updateCmd: 'node scripts/audit-help-flag-safety.js --prune-stale',
+    prune: (stale) => fs.writeFileSync(BASELINE_PATH, JSON.stringify([...baseline].filter((x) => !stale.includes(x)).sort(), null, 2) + '\n'),
+  });
 
   if (updateBaseline) {
     const newBaseline = ruleBAll.map((f) => f.file).sort();

@@ -142,6 +142,8 @@ const AUDITS = [
   { script: 'audit-direct-provider-calls.js' },
   { script: 'audit-venue-write-guard.js' },
   { script: 'audit-data-gate-heal-paths.js' },
+  { script: 'audit-alert-senders.js' },
+  { script: 'audit-orphaned-audit-writes.js' },
   { script: 'check-bundle-size.js' }, // static: baseline pages vs src/app routes, no build
   { script: 'audit-show-score-urls.js', skip: !(hasFile('data/show-score-urls.json') && hasFile('data/shows.json')) && 'core data absent' },
   { script: 'audit-cv-flag-contradiction.js', skip: !CORPUS && 'review-texts corpus absent' },

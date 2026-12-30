@@ -34,7 +34,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { baselineKeySet, computeNewViolators } = require('./lib/critic-outlets-baseline');
+const { flagKey, baselineKeySet, computeNewViolators } = require('./lib/critic-outlets-baseline');
+const { computeStaleBaselineKeys, runStaleModes, pruneStaleEntries } = require('./lib/stale-baseline');
 const { assertCorpusScanned, exitIfCorpusNotScanned } = require('./lib/corpus-scan-guard');
 const { findTenureFlags, describeTenureFlag } = require('./lib/critic-tenure');
 const { findAffiliationFlags } = require('./lib/critic-affiliations');
@@ -233,6 +234,7 @@ function main() {
   const jsonOutput = args.includes('--json');
   const STRICT = args.includes('--strict');
   const UPDATE_BASELINE = args.includes('--update-baseline');
+  const STALE_MODE = args.includes('--check-stale') || args.includes('--prune-stale');
 
   console.log('Scanning review-texts for critic-outlet affinities...');
   const { critics, totalFiles, skippedFiles } = scanReviewTexts();
@@ -243,7 +245,7 @@ function main() {
   // --update-baseline would otherwise report a vacuous "0 flagged" instead
   // of failing closed.
   try {
-    assertCorpusScanned(totalFiles, { gate: STRICT || UPDATE_BASELINE });
+    assertCorpusScanned(totalFiles, { gate: STRICT || UPDATE_BASELINE || STALE_MODE });
   } catch (e) {
     exitIfCorpusNotScanned(e, { prefix: '❌ ' }); // BRO-3549: exit 2 (could not run), not 1 (drift)
   }
@@ -266,6 +268,15 @@ function main() {
       console.log(`    Primary: ${flag.primaryOutlet} (${flag.primaryShare}%), total: ${flag.totalReviews} reviews`);
     }
   }
+
+  const keyOfEntry = (e) => flagKey(e.showId, e.file);
+  const oldBaseline = loadBaseline();
+  runStaleModes(args, {
+    stale: computeStaleBaselineKeys((oldBaseline.flags || []).map(keyOfEntry), flaggedReviews.map(keyOfEntry)),
+    label: 'critic-outlets',
+    updateCmd: 'node scripts/audit-critic-outlets.js --prune-stale',
+    prune: (stale) => fs.writeFileSync(BASELINE_PATH, JSON.stringify({ ...oldBaseline, flags: pruneStaleEntries(oldBaseline.flags, keyOfEntry, stale) }, null, 2) + '\n'),
+  });
 
   // Tenure check (BRO-5222): advisory only, never affects the exit code or
   // the baseline (CLAUDE.md 19). Unknown critics never reach `critics`.

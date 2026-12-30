@@ -84,6 +84,7 @@ const REGISTRY_PATH = path.join(__dirname, '../data/outlet-registry.json');
 const REVIEW_TEXTS_DIR = path.join(__dirname, '../data/review-texts');
 const AUDIT_OUTPUT_PATH = path.join(__dirname, '../data/audit/outlet-registry-gaps.json');
 const NORMALIZATION_PATH = path.join(__dirname, './lib/review-normalization.js');
+const { computeStaleBaselineKeys, runStaleModes } = require('./lib/stale-baseline');
 const BASELINE_PATH = path.join(__dirname, '../data/audit/outlet-registry-baseline.json');
 // Separate baseline for pre-existing exact-sentinel registry entries (task
 // #1783). Same reasoning as BASELINE_PATH: a handful of these (e.g.
@@ -114,6 +115,7 @@ const STRICT = args.includes('--strict'); // see strictFailures()
 const REPORT_ONLY = args.includes('--report-only');
 const REPO_ROOT = path.join(__dirname, '..');
 const UPDATE_BASELINE = args.includes('--update-baseline');
+const STALE_MODE = args.includes('--check-stale') || args.includes('--prune-stale');
 
 function loadBaseline() {
   try {
@@ -1039,11 +1041,27 @@ async function main() {
     // empty and both --strict and --update-baseline would otherwise report a
     // vacuous "0 missing outlets" instead of failing closed.
     try {
-      assertCorpusScanned(auditResult.totalReviewFiles, { gate: STRICT || UPDATE_BASELINE });
+      assertCorpusScanned(auditResult.totalReviewFiles, { gate: STRICT || UPDATE_BASELINE || STALE_MODE });
     } catch (e) {
       if (!(e instanceof CorpusNotScannedError)) throw e;
       console.error(`\n❌ ${e.message}`);
       process.exit(1);
+    }
+
+    if (STALE_MODE) {
+      for (const [label, file, load, live] of [
+        ['outlet-registry', BASELINE_PATH, loadBaseline, auditResult.findings.missingFromRegistry],
+        ['outlet-registry-junk', JUNK_BASELINE_PATH, loadJunkBaseline, auditResult.findings.junkEntriesInRegistry],
+      ]) {
+        const old = load();
+        runStaleModes(args, {
+          stale: computeStaleBaselineKeys(old.outletIds || [], live.map((x) => x.outletId)),
+          label, updateCmd: 'node scripts/audit-outlet-registry.js --prune-stale',
+          prune: (stale) => fs.writeFileSync(file, JSON.stringify({ ...old, outletIds: old.outletIds.filter((x) => !stale.includes(x)) }, null, 2) + '\n'),
+          exit: (code) => { if (code) process.exitCode = code; }, // both baselines get checked
+        });
+      }
+      return;
     }
 
     // --update-baseline: regenerate the baseline from the current scan and exit,

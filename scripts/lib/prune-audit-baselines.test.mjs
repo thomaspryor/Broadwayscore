@@ -19,6 +19,7 @@ function fixture(files) {
 const full = {
   'data/shows.json': '{}',
   'data/show-score-urls.json': '{}',
+  'data/reviews.json': '{}',
   'data/review-texts/show-a/x--y.json': '{}',
   'data/review-texts/show-b/x--y.json': '{}',
   'data/audit/aggregator-archive-integrity-baseline.json': JSON.stringify({ knownBad: ['dtli/show-a'] }),
@@ -32,7 +33,8 @@ test('complete inputs: every data-driven baseline is pruned', () => {
 
 test('a partial review corpus skips the corpus audits, so hits are not pruned as stale', () => {
   assert.deepEqual(skipped(fixture(full), { minShowDirs: 3 }),
-    ['audit-cv-flag-contradiction.js', 'audit-duplicate-shows.js', 'audit-sibling-title-misroute.js']);
+    ['audit-cv-flag-contradiction.js', 'audit-duplicate-shows.js', 'audit-sibling-title-misroute.js',
+      'audit-critic-outlets.js', 'audit-orphaned-wrongprod-provenance.js']);
 });
 
 test('a missing archive source that the baseline names skips the archive audit', () => {
@@ -40,9 +42,14 @@ test('a missing archive source that the baseline names skips the archive audit',
   assert.deepEqual(skipped(fixture(rest)), ['audit-aggregator-archive-integrity.js']);
 });
 
-test('refused core data prunes nothing', () => {
+test('no reviews.json: the split-pair baseline is not pruned', () => {
+  const { ['data/reviews.json']: _, ...rest } = full;
+  assert.deepEqual(skipped(fixture(rest)), ['audit-critic-splits.js']);
+});
+
+test('refused core data prunes nothing that reads data', () => {
   const root = fixture({ ...full, 'tmp/.skip-push-core-data': '' });
-  assert.equal(skipped(root, { runnerTemp: path.join(root, 'tmp') }).length, 5);
+  assert.equal(skipped(root, { runnerTemp: path.join(root, 'tmp') }).length, 8); // all but the code-only help-flag audit
 });
 
 test('check-corpus-drift.yml runs the prune before the live-data assertions', () => {

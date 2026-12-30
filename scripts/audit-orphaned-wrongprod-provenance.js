@@ -24,6 +24,7 @@ const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 const { isOrphanedWrongProdProvenance } = require('./lib/orphaned-wrongprod-provenance');
 
 const REVIEW_TEXTS_DIR = resolveReviewTextsDir();
+const { computeStaleBaselineKeys, runStaleModes } = require('./lib/stale-baseline');
 const BASELINE_PATH = path.join(__dirname, '..', 'data', 'audit', 'orphaned-wrongprod-provenance-baseline.json');
 // Corpus is ~46k files; a half-synced checkout must not pass vacuously.
 const MIN_FILES = 30000;
@@ -72,6 +73,16 @@ function main() {
     console.error(`✗ ${scanned} review files scanned (${unparseable} unparseable) from ${REVIEW_TEXTS_DIR}; refusing to pass on a partial/corrupt checkout`);
     process.exit(2);
   }
+
+  runStaleModes(ARGV, {
+    stale: computeStaleBaselineKeys(loadBaseline(), orphans),
+    label: 'orphaned-wrongprod-provenance',
+    updateCmd: 'node scripts/audit-orphaned-wrongprod-provenance.js --prune-stale',
+    prune: (stale) => {
+      const raw = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
+      fs.writeFileSync(BASELINE_PATH, JSON.stringify({ ...raw, files: raw.files.filter((x) => !stale.includes(x)) }, null, 2) + '\n');
+    },
+  });
 
   if (UPDATE_BASELINE) {
     fs.writeFileSync(BASELINE_PATH, JSON.stringify({

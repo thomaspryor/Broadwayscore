@@ -251,6 +251,7 @@ const EXEMPT = {
 
 // Remaining reviewed persistence gaps (BRO-5316). --check fails on NEW
 // orphans; --update-baseline must remove resolved gaps in the same change.
+const { computeStaleBaselineKeys, runStaleModes } = require('./lib/stale-baseline');
 const BASELINE_PATH = path.join(__dirname, '.orphaned-audit-writes-baseline.json');
 const keyOf = (o) => `${o.script}|${o.file}`;
 
@@ -291,10 +292,17 @@ function run(root = path.join(__dirname, '..')) {
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv.slice(2))) {
-    console.log('usage: node scripts/audit-orphaned-audit-writes.js [--json] [--check] [--strict] [--update-baseline]');
+    console.log('usage: node scripts/audit-orphaned-audit-writes.js [--json] [--check] [--strict] [--update-baseline] [--check-stale] [--prune-stale]');
     process.exit(0);
   }
   const orphans = run();
+  const base = loadBaseline();
+  runStaleModes(process.argv, {
+    stale: computeStaleBaselineKeys(base, orphans.map(keyOf)),
+    label: 'orphaned-audit-writes',
+    updateCmd: 'node scripts/audit-orphaned-audit-writes.js --prune-stale',
+    prune: (stale) => fs.writeFileSync(BASELINE_PATH, JSON.stringify([...base].filter((k) => !stale.includes(k)), null, 2) + '\n'),
+  });
   if (process.argv.includes('--json')) console.log(JSON.stringify(orphans, null, 2));
   else {
     console.log(`[audit-orphaned-audit-writes] ${orphans.length} orphaned audit write(s)`);
@@ -305,7 +313,6 @@ if (require.main === module) {
     console.log(`baseline written: ${orphans.length} entries`);
   }
   if (process.argv.includes('--check')) {
-    const base = loadBaseline();
     const fresh = orphans.filter((o) => !base.has(keyOf(o)));
     for (const o of fresh) console.error(`NEW orphan: ${o.script} writes ${o.file} but ${o.workflows.join(', ')} never git-adds it`);
     if (fresh.length) process.exit(1);

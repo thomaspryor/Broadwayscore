@@ -29,7 +29,9 @@ const { newSplitPairs, triageSplitPairs } = require('./lib/critic-split-resoluti
 const ROOT = path.join(__dirname, '..');
 const REVIEWS = path.join(ROOT, 'data', 'reviews.json');
 const DISTINCT = path.join(ROOT, 'data', 'audit', 'critic-distinct-people.json');
+const { computeStaleBaselineKeys, runStaleModes } = require('./lib/stale-baseline');
 const BASELINE = path.join(ROOT, 'data', 'audit', 'critic-splits-baseline.json');
+const MIN_REVIEWS_FOR_STALE = 1000;
 const VOTES = path.join(ROOT, 'data', 'audit', 'critic-split-votes.json'); // written by settle-critic-splits.js
 
 function readJson(p, fallback) {
@@ -228,7 +230,7 @@ function applyMerges(pairs, aliasPath = path.join(ROOT, 'data', 'auto-critic-ali
 if (require.main === module) {
   const argv = process.argv.slice(2);
   if (hasHelpFlag(argv)) {
-    console.log('Usage: node scripts/audit-critic-splits.js [--json] [--strict] [--update-baseline] [--apply]\nFinds critic pages split by byline spelling variants (BRO-6928).');
+    console.log('Usage: node scripts/audit-critic-splits.js [--json] [--strict] [--update-baseline] [--check-stale] [--prune-stale] [--apply]\nFinds critic pages split by byline spelling variants (BRO-6928).');
     process.exit(0);
   }
   const reviews = readJson(REVIEWS, null);
@@ -238,6 +240,18 @@ if (require.main === module) {
   }
   const distinct = loadDistinct();
   const pairs = findSplitPairs(buildPages(reviews.reviews), { distinct });
+  // A truncated reviews.json would make every baselined pair look stale.
+  if ((argv.includes('--check-stale') || argv.includes('--prune-stale')) && reviews.reviews.length < MIN_REVIEWS_FOR_STALE) {
+    console.error(`only ${reviews.reviews.length} reviews; refusing to judge stale entries on partial data.`);
+    process.exit(2);
+  }
+  const base = loadBaseline();
+  runStaleModes(argv, {
+    stale: computeStaleBaselineKeys(base, pairs.map(p => p.key)),
+    label: 'critic-splits',
+    updateCmd: 'node scripts/audit-critic-splits.js --prune-stale',
+    prune: (stale) => fs.writeFileSync(BASELINE, JSON.stringify({ ...readJson(BASELINE, {}), pairs: [...base].filter(k => !stale.includes(k)) }, null, 2) + '\n'),
+  });
   if (argv.includes('--update-baseline')) {
     fs.mkdirSync(path.dirname(BASELINE), { recursive: true });
     fs.writeFileSync(BASELINE, JSON.stringify({ pairs: pairs.map(p => p.key).sort() }, null, 2) + '\n');

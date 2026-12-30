@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Drop stale entries from the DATA-driven audit baselines (BRO-10134).
+ * Drop stale entries from the DATA-driven audit baselines (BRO-10134), plus the
+ * help-flag one (hundreds of entries, so any script fix leaves one stale).
  *
  * A data fix removes a violation, nobody prunes data/audit/*-baseline.json, and
  * the stale-baseline live-data test goes red and files a card. check-corpus-drift.yml
@@ -50,12 +51,17 @@ function planPrune(root, { minShowDirs = MIN_SHOW_DIRS, runnerTemp = process.env
   const shows = has('data/shows.json') ? refused : 'data/shows.json absent';
   const corpus = shows || corpusDirProblem(path.join(root, 'data/review-texts'), minShowDirs);
   const missing = shows ? [] : missingArchiveSources(root);
+  const reviews = shows || (has('data/reviews.json') ? null : 'data/reviews.json absent');
   return [
     { script: 'audit-cv-flag-contradiction.js', skip: corpus },
     { script: 'audit-duplicate-shows.js', skip: corpus },
     { script: 'audit-sibling-title-misroute.js', skip: corpus },
     { script: 'audit-show-score-urls.js', skip: shows || (has('data/show-score-urls.json') ? null : 'data/show-score-urls.json absent') },
     { script: 'audit-aggregator-archive-integrity.js', skip: shows || (missing.length ? `archive sources absent: ${missing.join(', ')}` : null) },
+    { script: 'audit-critic-outlets.js', skip: corpus },
+    { script: 'audit-critic-splits.js', skip: reviews },
+    { script: 'audit-orphaned-wrongprod-provenance.js', skip: corpus },
+    { script: 'audit-help-flag-safety.js', skip: null }, // reads scripts/ only; removal-only
   ];
 }
 

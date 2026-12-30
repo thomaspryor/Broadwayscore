@@ -430,6 +430,7 @@ function scanFile(absPath, relPath) {
   return findings;
 }
 
+const { computeStaleBaselineKeys, runStaleModes } = require('./lib/stale-baseline');
 const BASELINE_PATH = path.join(__dirname, '.alert-sender-baseline.json');
 const HUMAN_DIGEST_BASELINE_PATH = path.join(__dirname, '.human-caller-digest-baseline.json');
 
@@ -565,6 +566,32 @@ function runCheck() {
   process.exitCode = 1;
 }
 
+/** Counts of {file: n} as the key→count Map the stale helpers take. */
+const asCounts = (o) => new Map(Object.entries(o || {}).filter(([, v]) => Number.isInteger(v) && v >= 0));
+
+/** A {file: count} baseline with its stale copies removed: counts only go down, never up. */
+function lowerCounts(baseline, stale) {
+  const out = { ...baseline };
+  for (const f of stale) if (--out[f] <= 0) delete out[f];
+  return out;
+}
+
+function staleModes(argv) {
+  const all = collectFindings();
+  for (const [label, file, load, live] of [
+    ['alert-senders', BASELINE_PATH, loadBaseline, buildDirectCounts(all)],
+    ['human-caller-digest', HUMAN_DIGEST_BASELINE_PATH, loadHumanDigestBaseline, buildHumanDigestCounts(all)],
+  ]) {
+    const stale = computeStaleBaselineKeys(asCounts(load()), asCounts(live));
+    // exit is deferred so the second baseline is checked too.
+    runStaleModes(argv, {
+      stale, label, updateCmd: 'node scripts/audit-alert-senders.js --prune-stale',
+      prune: (keys) => fs.writeFileSync(file, JSON.stringify(lowerCounts(load(), keys), null, 2) + '\n'),
+      exit: (code) => { if (code) process.exitCode = code; },
+    });
+  }
+}
+
 function updateBaseline() {
   const all = collectFindings();
   const counts = buildDirectCounts(all);
@@ -594,6 +621,7 @@ function main() {
   if (hasHelpFlag(process.argv.slice(2))) { console.log(USAGE); return; }
   if (process.argv.includes('--check')) return runCheck();
   if (process.argv.includes('--update-baseline')) return updateBaseline();
+  if (process.argv.includes('--check-stale') || process.argv.includes('--prune-stale')) return staleModes(process.argv);
 
   const all = collectFindings();
 
@@ -642,6 +670,7 @@ module.exports = {
   buildDirectCounts,
   buildHumanDigestCounts,
   compareToBaseline,
+  lowerCounts,
   DIGEST_OR_REVIEWED,
   scanHumanDispositionCaller,
 };
