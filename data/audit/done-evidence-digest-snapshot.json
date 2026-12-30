@@ -1,7 +1,17 @@
 {
-  "generatedAt": "2026-12-30T10:38:57.863Z",
-  "bannerText": "159/173 Done(14d) verified on main · 2 FAILED · 1 vacuous · 8 stuck-but-done · 3 mis-armed, needs re-arming (BRO-9886, BRO-9581, BRO-9523)",
+  "generatedAt": "2026-12-30T16:36:57.415Z",
+  "bannerText": "169/185 Done(14d) verified on main · 4 FAILED · 1 vacuous · 8 stuck-but-done · 3 mis-armed, needs re-arming (BRO-9886, BRO-9581, BRO-9523)",
   "items": [
+    {
+      "title": "FAILED BRO-9889 — land-local-check reports unit tests PASS on a dependency-only change without running tests that the bump breaks",
+      "detail": "TAP version 13",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9889/land-local-check-reports-unit-tests-pass-on-a-dependency-only-change"
+    },
+    {
+      "title": "FAILED BRO-9865 — Recheck 2026-12-24: 1 done claim no longer hold on main",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:aggregator-archive-integrity\" still firing — open, last fired 2026-12-30T16:32:54.715Z (0.2h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9865/recheck-2026-12-24-1-done-claim-no-longer-hold-on-main"
+    },
     {
       "title": "FAILED BRO-9817 — Missing review from a tracked outlet: cinderella-west-end-2026 — whatsonstage",
       "detail": "[check-alert-condition-absent] FAIL: \"outlet-ground-truth:cinderella-west-end-2026:https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review…",
@@ -9,13 +19,18 @@
     },
     {
       "title": "FAILED BRO-9103 — SF hub follow-ups: app CITY_MARKETS sf + OTA, review coverage for 41 new SF shows, LA/Boston/San Diego recall",
-      "detail": "Regional image coverage: 14 unresolved scored show(s). - frankenstein-leeds-regional-2024 (Frankenstein), reviewCount=3 - henry-v-royal-shakespeare-regional-2026 (Henry V), review…",
+      "detail": "Regional image coverage: 17 unresolved scored show(s). - frankenstein-leeds-regional-2024 (Frankenstein), reviewCount=3 - henry-v-royal-shakespeare-regional-2026 (Henry V), review…",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9103/sf-hub-follow-ups-app-city-markets-sf-ota-review-coverage-for-41-new"
     },
     {
-      "title": "STUCK BRO-10320 — Default-critic diversity: 5 outlets credit blank bylines to one of several critics",
+      "title": "STUCK BRO-10345 — CANARY: touch data/audit/canary-2026-12-30.marker",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10320/default-critic-diversity-5-outlets-credit-blank-bylines-to-one-of"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10345/canary-touch-dataauditcanary-2026-12-30marker"
+    },
+    {
+      "title": "STUCK BRO-10336 — Honor an explicitly announced final extension in Closing Watch and profitability dates",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10336/honor-an-explicitly-announced-final-extension-in-closing-watch-and"
     },
     {
       "title": "STUCK BRO-10305 — UK tour reviews hidden on an older London or New York run of the same title",
@@ -26,22 +41,7 @@
       "title": "STUCK BRO-10234 — Test one isolated restore of the expanded reader backup and confirm cleanup",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-10234/test-one-isolated-restore-of-the-expanded-reader-backup-and-confirm"
-    },
-    {
-      "title": "STUCK BRO-10203 — Brigadoon BroadwayWorld review on Regent's Park page links to an unrelated Seattle article",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10203/brigadoon-broadwayworld-review-on-regents-park-page-links-to-an"
-    },
-    {
-      "title": "STUCK BRO-10023 — Reader feedback: start work by itself, one useful email per report; fix #1254, #1215 and other dead ends",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10023/reader-feedback-start-work-by-itself-one-useful-email-per-report-fix"
-    },
-    {
-      "title": "STUCK BRO-9925 — Codex cloud firing landed nothing: cards take 35 to 110 minutes to reach a land-check verdict",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9925/codex-cloud-firing-landed-nothing-cards-take-35-to-110-minutes-to"
     }
   ],
-  "moreCount": 3
+  "moreCount": 5
 }
