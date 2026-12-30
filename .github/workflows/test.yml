@@ -3855,6 +3855,8 @@ on:
       - 'scripts/prune-stale-land-refs.js'
       # BRO-10134: imported by scripts/lib/prune-audit-baselines.test.mjs
       - 'scripts/prune-audit-baselines.js'
+      # BRO-9746: tests/unit/bare-cv-repair.test.mjs requires it
+      - 'scripts/repair-bare-cv-verdicts.js'
   pull_request:
     branches: [main]
   schedule:
