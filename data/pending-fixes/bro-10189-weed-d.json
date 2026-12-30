@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10189-weed-d",
+  "planId": "9850384e-3b63-4a73-91e5-2a61d8cdc04b",
+  "status": "pending",
+  "createdAt": "2026-12-30T08:04:06.734Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Set aside film, Broadway, UK, Australian and interview pages filed on 28 older US tour pages, and restore 4 real tour reviews (part 4 of 12)",
+    "steps": [
+      "waitress-tour-2019/theatermania--unknown.json: wrongProduction",
+      "waitress-tour-2019/theatermania--unknown.json: wrongProductionReason",
+      "waitress-tour-2019/nytimes--michael-paulson.json: wrongProduction",
+      "waitress-tour-2019/nytimes--michael-paulson.json: wrongProductionReason",
+      "waitress-tour-2019/theatrely--unknown.json: wrongProduction",
+      "waitress-tour-2019/theatrely--unknown.json: wrongProductionReason",
+      "hadestown-tour-2021/nytimes--maya-phillips.json: wrongProduction",
+      "hadestown-tour-2021/nytimes--maya-phillips.json: wrongProductionReason",
+      "hadestown-tour-2021/nytimes--jesse-green.json: wrongProduction",
+      "hadestown-tour-2021/nytimes--jesse-green.json: wrongProductionReason",
+      "hadestown-tour-2021/the-spokesman-review--carolyn-lamberson.json: wrongProduction",
+      "hadestown-tour-2021/the-spokesman-review--carolyn-lamberson.json: wrongProductionReason",
+      "hadestown-tour-2021/tampa-bay-times--myriam-warren.json: wrongProduction",
+      "hadestown-tour-2021/tampa-bay-times--myriam-warren.json: wrongProductionReason",
+      "hello-dolly-tour-2018/mgrhs--alex-wilson.json: wrongProduction",
+      "hello-dolly-tour-2018/mgrhs--alex-wilson.json: wrongProductionReason",
+      "hello-dolly-tour-2018/oc-register--jordan-riefe.json: wrongProduction",
+      "hello-dolly-tour-2018/oc-register--jordan-riefe.json: wrongProductionReason",
+      "hello-dolly-tour-2018/orlando-sentinel--matthew-j-palm.json: wrongProduction",
+      "hello-dolly-tour-2018/orlando-sentinel--matthew-j-palm.json: wrongProductionReason",
+      "hello-dolly-tour-2018/wmuk--unknown.json: wrongProduction",
+      "hello-dolly-tour-2018/wmuk--unknown.json: wrongProductionReason",
+      "frozen-tour-2019/billboard--unknown.json: wrongProduction",
+      "frozen-tour-2019/billboard--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/theatermania--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2019/theatermania--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/theatermania--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2019/theatermania--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/nytimes--michael-paulson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2019/nytimes--michael-paulson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/nytimes--michael-paulson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2019/nytimes--michael-paulson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/theatrely--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2019/theatrely--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/theatrely--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2019/theatrely--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/nytimes--maya-phillips.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hadestown-tour-2021/nytimes--maya-phillips.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/nytimes--maya-phillips.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hadestown-tour-2021/nytimes--maya-phillips.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/nytimes--jesse-green.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hadestown-tour-2021/nytimes--jesse-green.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/nytimes--jesse-green.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hadestown-tour-2021/nytimes--jesse-green.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/the-spokesman-review--carolyn-lamberson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hadestown-tour-2021/the-spokesman-review--carolyn-lamberson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/the-spokesman-review--carolyn-lamberson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hadestown-tour-2021/the-spokesman-review--carolyn-lamberson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/tampa-bay-times--myriam-warren.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hadestown-tour-2021/tampa-bay-times--myriam-warren.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/tampa-bay-times--myriam-warren.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hadestown-tour-2021/tampa-bay-times--myriam-warren.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hello-dolly-tour-2018/mgrhs--alex-wilson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hello-dolly-tour-2018/mgrhs--alex-wilson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hello-dolly-tour-2018/mgrhs--alex-wilson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "hello-dolly-tour-2018/mgrhs--alex-wilson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hello-dolly-tour-2018/oc-register--jordan-riefe.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hello-dolly-tour-2018/oc-register--jordan-riefe.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hello-dolly-tour-2018/oc-register--jordan-riefe.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hello-dolly-tour-2018/oc-register--jordan-riefe.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hello-dolly-tour-2018/orlando-sentinel--matthew-j-palm.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hello-dolly-tour-2018/orlando-sentinel--matthew-j-palm.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hello-dolly-tour-2018/orlando-sentinel--matthew-j-palm.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hello-dolly-tour-2018/orlando-sentinel--matthew-j-palm.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hello-dolly-tour-2018/wmuk--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hello-dolly-tour-2018/wmuk--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hello-dolly-tour-2018/wmuk--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "hello-dolly-tour-2018/wmuk--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/billboard--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-tour-2019/billboard--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/billboard--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "frozen-tour-2019/billboard--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}

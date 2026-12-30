@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10189-weed-b",
+  "planId": "d1a233a3-f180-44e3-8bb9-3936307e1a98",
+  "status": "pending",
+  "createdAt": "2026-12-30T08:04:06.734Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Set aside film, Broadway, UK, Australian and interview pages filed on 28 older US tour pages, and restore 4 real tour reviews (part 2 of 12)",
+    "steps": [
+      "mean-girls-tour-2023/kansan--michael-r-mendoza.json: wrongProduction",
+      "mean-girls-tour-2023/kansan--michael-r-mendoza.json: wrongProductionReason",
+      "mean-girls-tour-2023/nytimes--maya-phillips.json: wrongProduction",
+      "mean-girls-tour-2023/nytimes--maya-phillips.json: wrongProductionReason",
+      "mean-girls-tour-2023/lwlies--hannah-strong.json: wrongProduction",
+      "mean-girls-tour-2023/lwlies--hannah-strong.json: wrongProductionReason",
+      "mean-girls-tour-2023/refinery29--mekita-rivas.json: wrongProduction",
+      "mean-girls-tour-2023/refinery29--mekita-rivas.json: wrongProductionReason",
+      "mean-girls-tour-2023/theforestscout--cassidy-gorham.json: wrongProduction",
+      "mean-girls-tour-2023/theforestscout--cassidy-gorham.json: wrongProductionReason",
+      "mean-girls-tour-2023/latimes--justin-chang.json: wrongProduction",
+      "mean-girls-tour-2023/latimes--justin-chang.json: wrongProductionReason",
+      "mean-girls-tour-2023/thelibertylivewire--addison-pirkl.json: wrongProduction",
+      "mean-girls-tour-2023/thelibertylivewire--addison-pirkl.json: wrongProductionReason",
+      "mean-girls-tour-2023/timeout--alice-saville.json: wrongProduction",
+      "mean-girls-tour-2023/timeout--alice-saville.json: wrongProductionReason",
+      "come-from-away-tour-2018/cbsnews--libby-smith.json: wrongProduction",
+      "come-from-away-tour-2018/cbsnews--libby-smith.json: wrongProductionReason",
+      "mean-girls-tour-2023/thebadgeronline--unknown.json: wrongProduction",
+      "mean-girls-tour-2023/thebadgeronline--unknown.json: wrongProductionReason",
+      "come-from-away-tour-2018/hotchka--unknown.json: wrongProduction",
+      "come-from-away-tour-2018/hotchka--unknown.json: wrongProductionReason",
+      "come-from-away-tour-2018/the-kalamazoo-gazette--unknown.json: wrongProduction",
+      "come-from-away-tour-2018/the-kalamazoo-gazette--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/kansan--michael-r-mendoza.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/kansan--michael-r-mendoza.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/kansan--michael-r-mendoza.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/kansan--michael-r-mendoza.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/nytimes--maya-phillips.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/nytimes--maya-phillips.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/nytimes--maya-phillips.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/nytimes--maya-phillips.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/lwlies--hannah-strong.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/lwlies--hannah-strong.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/lwlies--hannah-strong.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/lwlies--hannah-strong.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/refinery29--mekita-rivas.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/refinery29--mekita-rivas.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/refinery29--mekita-rivas.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2023/refinery29--mekita-rivas.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/theforestscout--cassidy-gorham.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/theforestscout--cassidy-gorham.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/theforestscout--cassidy-gorham.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/theforestscout--cassidy-gorham.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/latimes--justin-chang.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/latimes--justin-chang.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/latimes--justin-chang.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/latimes--justin-chang.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/thelibertylivewire--addison-pirkl.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/thelibertylivewire--addison-pirkl.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/thelibertylivewire--addison-pirkl.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "mean-girls-tour-2023/thelibertylivewire--addison-pirkl.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/timeout--alice-saville.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/timeout--alice-saville.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/timeout--alice-saville.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/timeout--alice-saville.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/cbsnews--libby-smith.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2018/cbsnews--libby-smith.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/cbsnews--libby-smith.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2018/cbsnews--libby-smith.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/thebadgeronline--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/thebadgeronline--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/thebadgeronline--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/thebadgeronline--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/hotchka--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2018/hotchka--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/hotchka--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "come-from-away-tour-2018/hotchka--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/the-kalamazoo-gazette--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2018/the-kalamazoo-gazette--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/the-kalamazoo-gazette--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2018/the-kalamazoo-gazette--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10189-weed-c",
+  "planId": "74af2b35-254b-46e5-907b-2bb2ee82dcc9",
+  "status": "pending",
+  "createdAt": "2026-12-30T08:04:06.734Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Set aside film, Broadway, UK, Australian and interview pages filed on 28 older US tour pages, and restore 4 real tour reviews (part 3 of 12)",
+    "steps": [
+      "come-from-away-tour-2023/gephardt-daily--daisy-blake.json: wrongProduction",
+      "come-from-away-tour-2023/gephardt-daily--daisy-blake.json: wrongProductionReason",
+      "come-from-away-tour-2023/theatermania--linda-buchwald.json: wrongProduction",
+      "come-from-away-tour-2023/theatermania--linda-buchwald.json: wrongProductionReason",
+      "come-from-away-tour-2023/theatrely--unknown.json: wrongProduction",
+      "come-from-away-tour-2023/theatrely--unknown.json: wrongProductionReason",
+      "rent-tour-2016/equality365--earle-dutton.json: wrongProduction",
+      "rent-tour-2016/equality365--earle-dutton.json: wrongProductionReason",
+      "rent-tour-2016/hollywood-reporter--unknown.json: wrongProduction",
+      "rent-tour-2016/hollywood-reporter--unknown.json: wrongProductionReason",
+      "rent-tour-2016/indiewire--unknown.json: wrongProduction",
+      "rent-tour-2016/indiewire--unknown.json: wrongProductionReason",
+      "waitress-tour-2017/billboard--unknown.json: wrongProduction",
+      "waitress-tour-2017/billboard--unknown.json: wrongProductionReason",
+      "waitress-tour-2017/post-crescent--shane-nyman.json: wrongProduction",
+      "waitress-tour-2017/post-crescent--shane-nyman.json: wrongProductionReason",
+      "waitress-tour-2017/the-cap-times--lindsay-christians.json: wrongProduction",
+      "waitress-tour-2017/the-cap-times--lindsay-christians.json: wrongProductionReason",
+      "waitress-tour-2017/vulture--jackson-mchenry.json: wrongProduction",
+      "waitress-tour-2017/vulture--jackson-mchenry.json: wrongProductionReason",
+      "waitress-tour-2019/musical-theatre-review--unknown.json: wrongProduction",
+      "waitress-tour-2019/musical-theatre-review--unknown.json: wrongProductionReason",
+      "waitress-tour-2019/outinjersey--marc-regen.json: wrongProduction",
+      "waitress-tour-2019/outinjersey--marc-regen.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2023/gephardt-daily--daisy-blake.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2023/gephardt-daily--daisy-blake.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2023/gephardt-daily--daisy-blake.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2023/gephardt-daily--daisy-blake.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2023/theatermania--linda-buchwald.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2023/theatermania--linda-buchwald.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2023/theatermania--linda-buchwald.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2023/theatermania--linda-buchwald.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2023/theatrely--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2023/theatrely--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2023/theatrely--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2023/theatrely--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/equality365--earle-dutton.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "rent-tour-2016/equality365--earle-dutton.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/equality365--earle-dutton.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "rent-tour-2016/equality365--earle-dutton.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/hollywood-reporter--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "rent-tour-2016/hollywood-reporter--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/hollywood-reporter--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "rent-tour-2016/hollywood-reporter--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/indiewire--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "rent-tour-2016/indiewire--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/indiewire--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "rent-tour-2016/indiewire--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/billboard--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2017/billboard--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/billboard--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2017/billboard--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/post-crescent--shane-nyman.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2017/post-crescent--shane-nyman.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/post-crescent--shane-nyman.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2017/post-crescent--shane-nyman.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/the-cap-times--lindsay-christians.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2017/the-cap-times--lindsay-christians.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/the-cap-times--lindsay-christians.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2017/the-cap-times--lindsay-christians.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/vulture--jackson-mchenry.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2017/vulture--jackson-mchenry.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/vulture--jackson-mchenry.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2017/vulture--jackson-mchenry.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/musical-theatre-review--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2019/musical-theatre-review--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/musical-theatre-review--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2019/musical-theatre-review--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/outinjersey--marc-regen.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2019/outinjersey--marc-regen.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/outinjersey--marc-regen.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2019/outinjersey--marc-regen.json: wrongProductionReason"
+      }
+    ]
+  }
+}

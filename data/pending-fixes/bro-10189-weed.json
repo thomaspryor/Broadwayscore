@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10189-weed",
+  "planId": "364fe22e-fc20-46c1-8177-9c0e52c61fbd",
+  "status": "pending",
+  "createdAt": "2026-12-30T08:04:06.734Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Set aside film, Broadway, UK, Australian and interview pages filed on 28 older US tour pages, and restore 4 real tour reviews (part 1 of 12)",
+    "steps": [
+      "mean-girls-tour-2019/deadline--anthony-dalessandro.json: wrongProduction",
+      "mean-girls-tour-2019/deadline--anthony-dalessandro.json: wrongProductionReason",
+      "mean-girls-tour-2019/purewow--nakeisha-campbell.json: wrongProduction",
+      "mean-girls-tour-2019/purewow--nakeisha-campbell.json: wrongProductionReason",
+      "mean-girls-tour-2019/the-spokesman-review--carolyn-lamberson.json: wrongProduction",
+      "mean-girls-tour-2019/the-spokesman-review--carolyn-lamberson.json: wrongProductionReason",
+      "mean-girls-tour-2019/tv-and-city--elazar-abrahams.json: wrongProduction",
+      "mean-girls-tour-2019/tv-and-city--elazar-abrahams.json: wrongProductionReason",
+      "mean-girls-tour-2019/washpost--peter-marks.json: wrongProduction",
+      "mean-girls-tour-2019/washpost--peter-marks.json: wrongProductionReason",
+      "mean-girls-tour-2023/collider--chris-mcpherson.json: wrongProduction",
+      "mean-girls-tour-2023/collider--chris-mcpherson.json: wrongProductionReason",
+      "mean-girls-tour-2019/theatermania--unknown.json: wrongProduction",
+      "mean-girls-tour-2019/theatermania--unknown.json: wrongProductionReason",
+      "mean-girls-tour-2023/ew--unknown.json: wrongProduction",
+      "mean-girls-tour-2023/ew--unknown.json: wrongProductionReason",
+      "mean-girls-tour-2023/falconsfocus--abbie-simpson.json: wrongProduction",
+      "mean-girls-tour-2023/falconsfocus--abbie-simpson.json: wrongProductionReason",
+      "mean-girls-tour-2023/fictionmachine--grant-watson.json: wrongProduction",
+      "mean-girls-tour-2023/fictionmachine--grant-watson.json: wrongProductionReason",
+      "mean-girls-tour-2023/hollywood-reporter--david-rooney.json: wrongProduction",
+      "mean-girls-tour-2023/hollywood-reporter--david-rooney.json: wrongProductionReason",
+      "mean-girls-tour-2023/indiewire--unknown.json: wrongProduction",
+      "mean-girls-tour-2023/indiewire--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/deadline--anthony-dalessandro.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/deadline--anthony-dalessandro.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/deadline--anthony-dalessandro.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2019/deadline--anthony-dalessandro.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/purewow--nakeisha-campbell.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/purewow--nakeisha-campbell.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/purewow--nakeisha-campbell.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2019/purewow--nakeisha-campbell.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/the-spokesman-review--carolyn-lamberson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/the-spokesman-review--carolyn-lamberson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/the-spokesman-review--carolyn-lamberson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2019/the-spokesman-review--carolyn-lamberson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/tv-and-city--elazar-abrahams.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/tv-and-city--elazar-abrahams.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/tv-and-city--elazar-abrahams.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "mean-girls-tour-2019/tv-and-city--elazar-abrahams.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/washpost--peter-marks.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/washpost--peter-marks.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/washpost--peter-marks.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "mean-girls-tour-2019/washpost--peter-marks.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/collider--chris-mcpherson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/collider--chris-mcpherson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/collider--chris-mcpherson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2023/collider--chris-mcpherson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/theatermania--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/theatermania--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/theatermania--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2019/theatermania--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/ew--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/ew--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/ew--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/ew--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/falconsfocus--abbie-simpson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/falconsfocus--abbie-simpson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/falconsfocus--abbie-simpson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/falconsfocus--abbie-simpson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/fictionmachine--grant-watson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/fictionmachine--grant-watson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/fictionmachine--grant-watson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/fictionmachine--grant-watson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/hollywood-reporter--david-rooney.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/hollywood-reporter--david-rooney.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/hollywood-reporter--david-rooney.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/hollywood-reporter--david-rooney.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/indiewire--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/indiewire--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/indiewire--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/indiewire--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}

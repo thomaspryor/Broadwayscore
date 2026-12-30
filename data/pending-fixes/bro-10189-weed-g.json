@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10189-weed-g",
+  "planId": "3fe5683d-cb3c-486d-b17d-70f6aa0b3ead",
+  "status": "pending",
+  "createdAt": "2026-12-30T08:04:06.734Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Set aside film, Broadway, UK, Australian and interview pages filed on 28 older US tour pages, and restore 4 real tour reviews (part 7 of 12)",
+    "steps": [
+      "pretty-woman-the-musical-tour-2021/theatermania--unknown.json: wrongProduction",
+      "pretty-woman-the-musical-tour-2021/theatermania--unknown.json: wrongProductionReason",
+      "charlie-and-the-chocolate-factory-tour-2018/broadwayworld--josh-stent.json: wrongProduction",
+      "charlie-and-the-chocolate-factory-tour-2018/broadwayworld--josh-stent.json: wrongProductionReason",
+      "charlie-and-the-chocolate-factory-tour-2018/broadwayworld--jade-kops.json: wrongProduction",
+      "charlie-and-the-chocolate-factory-tour-2018/broadwayworld--jade-kops.json: wrongProductionReason",
+      "charlie-and-the-chocolate-factory-tour-2018/tothotornot--joyce-watts.json: wrongProduction",
+      "charlie-and-the-chocolate-factory-tour-2018/tothotornot--joyce-watts.json: wrongProductionReason",
+      "charlie-and-the-chocolate-factory-tour-2018/willamette-week--elise-herron.json: wrongProduction",
+      "charlie-and-the-chocolate-factory-tour-2018/willamette-week--elise-herron.json: wrongProductionReason",
+      "hairspray-tour-2021/san-jose-mercury-news--jim-harrington.json: wrongProduction",
+      "hairspray-tour-2021/san-jose-mercury-news--jim-harrington.json: wrongProductionReason",
+      "my-fair-lady-tour-2019/broadwayworld--david-bravos.json: wrongProduction",
+      "my-fair-lady-tour-2019/broadwayworld--david-bravos.json: wrongProductionReason",
+      "aladdin-tour-2017/cottonwoodheightsjournal--unknown.json: wrongProduction",
+      "aladdin-tour-2017/cottonwoodheightsjournal--unknown.json: wrongProductionReason",
+      "aladdin-tour-2017/la-dance-chronicle--celine-kiner.json: wrongProduction",
+      "aladdin-tour-2017/la-dance-chronicle--celine-kiner.json: wrongProductionReason",
+      "aladdin-tour-2017/nysr--elysa-gardner.json: wrongProduction",
+      "aladdin-tour-2017/nysr--elysa-gardner.json: wrongProductionReason",
+      "aladdin-tour-2017/rachelsreviews--unknown.json: wrongProduction",
+      "aladdin-tour-2017/rachelsreviews--unknown.json: wrongProductionReason",
+      "aladdin-tour-2022/hartford-courant--christopher-arnott.json: wrongProduction",
+      "aladdin-tour-2022/hartford-courant--christopher-arnott.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-tour-2021/theatermania--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "pretty-woman-the-musical-tour-2021/theatermania--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-tour-2021/theatermania--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "pretty-woman-the-musical-tour-2021/theatermania--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/broadwayworld--josh-stent.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "charlie-and-the-chocolate-factory-tour-2018/broadwayworld--josh-stent.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/broadwayworld--josh-stent.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "charlie-and-the-chocolate-factory-tour-2018/broadwayworld--josh-stent.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/broadwayworld--jade-kops.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "charlie-and-the-chocolate-factory-tour-2018/broadwayworld--jade-kops.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/broadwayworld--jade-kops.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "charlie-and-the-chocolate-factory-tour-2018/broadwayworld--jade-kops.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/tothotornot--joyce-watts.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "charlie-and-the-chocolate-factory-tour-2018/tothotornot--joyce-watts.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/tothotornot--joyce-watts.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "charlie-and-the-chocolate-factory-tour-2018/tothotornot--joyce-watts.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/willamette-week--elise-herron.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "charlie-and-the-chocolate-factory-tour-2018/willamette-week--elise-herron.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/willamette-week--elise-herron.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "charlie-and-the-chocolate-factory-tour-2018/willamette-week--elise-herron.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hairspray-tour-2021/san-jose-mercury-news--jim-harrington.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hairspray-tour-2021/san-jose-mercury-news--jim-harrington.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hairspray-tour-2021/san-jose-mercury-news--jim-harrington.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hairspray-tour-2021/san-jose-mercury-news--jim-harrington.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/broadwayworld--david-bravos.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "my-fair-lady-tour-2019/broadwayworld--david-bravos.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/broadwayworld--david-bravos.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "my-fair-lady-tour-2019/broadwayworld--david-bravos.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/cottonwoodheightsjournal--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "aladdin-tour-2017/cottonwoodheightsjournal--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/cottonwoodheightsjournal--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "aladdin-tour-2017/cottonwoodheightsjournal--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/la-dance-chronicle--celine-kiner.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "aladdin-tour-2017/la-dance-chronicle--celine-kiner.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/la-dance-chronicle--celine-kiner.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "aladdin-tour-2017/la-dance-chronicle--celine-kiner.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/nysr--elysa-gardner.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "aladdin-tour-2017/nysr--elysa-gardner.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/nysr--elysa-gardner.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "aladdin-tour-2017/nysr--elysa-gardner.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/rachelsreviews--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "aladdin-tour-2017/rachelsreviews--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/rachelsreviews--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "aladdin-tour-2017/rachelsreviews--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2022/hartford-courant--christopher-arnott.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "aladdin-tour-2022/hartford-courant--christopher-arnott.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2022/hartford-courant--christopher-arnott.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "aladdin-tour-2022/hartford-courant--christopher-arnott.json: wrongProductionReason"
+      }
+    ]
+  }
+}

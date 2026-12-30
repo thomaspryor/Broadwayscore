@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10189-weed-e",
+  "planId": "d2f7d087-dda8-4482-a702-cd707c41df09",
+  "status": "pending",
+  "createdAt": "2026-12-30T08:04:06.734Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Set aside film, Broadway, UK, Australian and interview pages filed on 28 older US tour pages, and restore 4 real tour reviews (part 5 of 12)",
+    "steps": [
+      "frozen-tour-2019/chicagotribune--unknown.json: wrongProduction",
+      "frozen-tour-2019/chicagotribune--unknown.json: wrongProductionReason",
+      "frozen-tour-2019/columbus-dispatch--michael-grossberg.json: wrongProduction",
+      "frozen-tour-2019/columbus-dispatch--michael-grossberg.json: wrongProductionReason",
+      "frozen-tour-2019/jenieats--jeni.json: wrongProduction",
+      "frozen-tour-2019/jenieats--jeni.json: wrongProductionReason",
+      "frozen-tour-2019/playbill--andrew-gans.json: wrongProduction",
+      "frozen-tour-2019/playbill--andrew-gans.json: wrongProductionReason",
+      "the-bands-visit-tour-2019/maryland-theatre-guide--unknown.json: wrongProduction",
+      "the-bands-visit-tour-2019/maryland-theatre-guide--unknown.json: wrongProductionReason",
+      "the-bands-visit-tour-2019/chicago-sun-times--catey-sullivan.json: wrongProduction",
+      "the-bands-visit-tour-2019/chicago-sun-times--catey-sullivan.json: wrongProductionReason",
+      "the-bands-visit-tour-2019/washpost--unknown.json: wrongProduction",
+      "the-bands-visit-tour-2019/washpost--unknown.json: wrongProductionReason",
+      "cats-tour-2019/san-jose-mercury-news--sam-hurwitt.json: wrongProduction",
+      "cats-tour-2019/san-jose-mercury-news--sam-hurwitt.json: wrongProductionReason",
+      "cats-tour-2019/nypost--unknown.json: wrongProduction",
+      "cats-tour-2019/nypost--unknown.json: wrongProductionReason",
+      "miss-saigon-tour-2018/san-francisco-chronicle--lily-janiak.json: wrongProduction",
+      "miss-saigon-tour-2018/san-francisco-chronicle--lily-janiak.json: wrongProductionReason",
+      "jesus-christ-superstar-tour-2019/drama-in-the-hood--marie-bonfils.json: wrongProduction",
+      "jesus-christ-superstar-tour-2019/drama-in-the-hood--marie-bonfils.json: wrongProductionReason",
+      "jesus-christ-superstar-tour-2019/maryland-theatre-guide--unknown.json: wrongProduction",
+      "jesus-christ-superstar-tour-2019/maryland-theatre-guide--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/chicagotribune--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-tour-2019/chicagotribune--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/chicagotribune--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "frozen-tour-2019/chicagotribune--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/columbus-dispatch--michael-grossberg.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-tour-2019/columbus-dispatch--michael-grossberg.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/columbus-dispatch--michael-grossberg.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "frozen-tour-2019/columbus-dispatch--michael-grossberg.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/jenieats--jeni.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-tour-2019/jenieats--jeni.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/jenieats--jeni.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "frozen-tour-2019/jenieats--jeni.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/playbill--andrew-gans.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-tour-2019/playbill--andrew-gans.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/playbill--andrew-gans.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "frozen-tour-2019/playbill--andrew-gans.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/maryland-theatre-guide--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-bands-visit-tour-2019/maryland-theatre-guide--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/maryland-theatre-guide--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-bands-visit-tour-2019/maryland-theatre-guide--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/chicago-sun-times--catey-sullivan.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-bands-visit-tour-2019/chicago-sun-times--catey-sullivan.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/chicago-sun-times--catey-sullivan.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-bands-visit-tour-2019/chicago-sun-times--catey-sullivan.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/washpost--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-bands-visit-tour-2019/washpost--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/washpost--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-bands-visit-tour-2019/washpost--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/san-jose-mercury-news--sam-hurwitt.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/san-jose-mercury-news--sam-hurwitt.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/san-jose-mercury-news--sam-hurwitt.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "cats-tour-2019/san-jose-mercury-news--sam-hurwitt.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/nypost--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/nypost--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/nypost--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "cats-tour-2019/nypost--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "miss-saigon-tour-2018/san-francisco-chronicle--lily-janiak.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "miss-saigon-tour-2018/san-francisco-chronicle--lily-janiak.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "miss-saigon-tour-2018/san-francisco-chronicle--lily-janiak.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "miss-saigon-tour-2018/san-francisco-chronicle--lily-janiak.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/drama-in-the-hood--marie-bonfils.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jesus-christ-superstar-tour-2019/drama-in-the-hood--marie-bonfils.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/drama-in-the-hood--marie-bonfils.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "jesus-christ-superstar-tour-2019/drama-in-the-hood--marie-bonfils.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/maryland-theatre-guide--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jesus-christ-superstar-tour-2019/maryland-theatre-guide--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/maryland-theatre-guide--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "jesus-christ-superstar-tour-2019/maryland-theatre-guide--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}

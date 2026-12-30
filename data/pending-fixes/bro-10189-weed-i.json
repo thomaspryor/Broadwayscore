@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10189-weed-i",
+  "planId": "576f6ad5-f42e-47e0-9e7f-5db3301cf9b1",
+  "status": "pending",
+  "createdAt": "2026-12-30T08:04:06.734Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Set aside film, Broadway, UK, Australian and interview pages filed on 28 older US tour pages, and restore 4 real tour reviews (part 9 of 12)",
+    "steps": [
+      "mean-girls-tour-2019/theatrely--unknown.json: wrongProduction",
+      "mean-girls-tour-2019/theatrely--unknown.json: wrongProductionReason",
+      "mean-girls-tour-2019/thewrap--unknown.json: wrongProduction",
+      "mean-girls-tour-2019/thewrap--unknown.json: wrongProductionReason",
+      "mean-girls-tour-2019/vulture--sara-holdren.json: wrongProduction",
+      "mean-girls-tour-2019/vulture--sara-holdren.json: wrongProductionReason",
+      "mean-girls-tour-2023/amny--matt-windman.json: wrongProduction",
+      "mean-girls-tour-2023/amny--matt-windman.json: wrongProductionReason",
+      "mean-girls-tour-2023/billboard--unknown.json: wrongProduction",
+      "mean-girls-tour-2023/billboard--unknown.json: wrongProductionReason",
+      "mean-girls-tour-2023/dailybeast--unknown.json: wrongProduction",
+      "mean-girls-tour-2023/dailybeast--unknown.json: wrongProductionReason",
+      "mean-girls-tour-2023/theatermania--unknown.json: wrongProduction",
+      "mean-girls-tour-2023/theatermania--unknown.json: wrongProductionReason",
+      "mean-girls-tour-2023/thewrap--unknown.json: wrongProduction",
+      "mean-girls-tour-2023/thewrap--unknown.json: wrongProductionReason",
+      "come-from-away-tour-2018/theatermania--unknown.json: wrongProduction",
+      "come-from-away-tour-2018/theatermania--unknown.json: wrongProductionReason",
+      "rent-tour-2016/nytg--unknown.json: wrongProduction",
+      "rent-tour-2016/nytg--unknown.json: wrongProductionReason",
+      "rent-tour-2016/timeout--unknown.json: wrongProduction",
+      "rent-tour-2016/timeout--unknown.json: wrongProductionReason",
+      "rent-tour-2016/variety--unknown.json: wrongProduction",
+      "rent-tour-2016/variety--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/theatrely--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/theatrely--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/theatrely--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "mean-girls-tour-2019/theatrely--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/thewrap--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/thewrap--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/thewrap--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "mean-girls-tour-2019/thewrap--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/vulture--sara-holdren.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/vulture--sara-holdren.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/vulture--sara-holdren.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "mean-girls-tour-2019/vulture--sara-holdren.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/amny--matt-windman.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/amny--matt-windman.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/amny--matt-windman.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "mean-girls-tour-2023/amny--matt-windman.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/billboard--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/billboard--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/billboard--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "mean-girls-tour-2023/billboard--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/dailybeast--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/dailybeast--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/dailybeast--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "mean-girls-tour-2023/dailybeast--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/theatermania--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/theatermania--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/theatermania--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "mean-girls-tour-2023/theatermania--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/thewrap--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/thewrap--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/thewrap--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "mean-girls-tour-2023/thewrap--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/theatermania--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2018/theatermania--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/theatermania--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "come-from-away-tour-2018/theatermania--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/nytg--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "rent-tour-2016/nytg--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/nytg--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "rent-tour-2016/nytg--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/timeout--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "rent-tour-2016/timeout--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/timeout--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "rent-tour-2016/timeout--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/variety--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "rent-tour-2016/variety--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/variety--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "rent-tour-2016/variety--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}

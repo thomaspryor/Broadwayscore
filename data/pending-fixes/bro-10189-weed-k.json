@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10189-weed-k",
+  "planId": "e5661b2f-15d2-4ed5-915f-d07168d5d240",
+  "status": "pending",
+  "createdAt": "2026-12-30T08:04:06.734Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Set aside film, Broadway, UK, Australian and interview pages filed on 28 older US tour pages, and restore 4 real tour reviews (part 11 of 12)",
+    "steps": [
+      "frozen-tour-2019/usatoday--unknown.json: wrongProduction",
+      "frozen-tour-2019/usatoday--unknown.json: wrongProductionReason",
+      "the-bands-visit-tour-2019/broadwaynews--unknown.json: wrongProduction",
+      "the-bands-visit-tour-2019/broadwaynews--unknown.json: wrongProductionReason",
+      "the-bands-visit-tour-2019/variety--unknown.json: wrongProduction",
+      "the-bands-visit-tour-2019/variety--unknown.json: wrongProductionReason",
+      "cats-tour-2019/usatoday--unknown.json: wrongProduction",
+      "cats-tour-2019/usatoday--unknown.json: wrongProductionReason",
+      "the-prom-tour-2021/newyorker--unknown.json: wrongProduction",
+      "the-prom-tour-2021/newyorker--unknown.json: wrongProductionReason",
+      "the-prom-tour-2021/theatermania--unknown.json: wrongProduction",
+      "the-prom-tour-2021/theatermania--unknown.json: wrongProductionReason",
+      "miss-saigon-tour-2018/dailybeast--unknown.json: wrongProduction",
+      "miss-saigon-tour-2018/dailybeast--unknown.json: wrongProductionReason",
+      "miss-saigon-tour-2018/nytimes--unknown.json: wrongProduction",
+      "miss-saigon-tour-2018/nytimes--unknown.json: wrongProductionReason",
+      "fiddler-on-the-roof-tour-2018/culturesauce--unknown.json: wrongProduction",
+      "fiddler-on-the-roof-tour-2018/culturesauce--unknown.json: wrongProductionReason",
+      "fiddler-on-the-roof-tour-2018/newyorker--unknown.json: wrongProduction",
+      "fiddler-on-the-roof-tour-2018/newyorker--unknown.json: wrongProductionReason",
+      "charlie-and-the-chocolate-factory-tour-2018/dailybeast--unknown.json: wrongProduction",
+      "charlie-and-the-chocolate-factory-tour-2018/dailybeast--unknown.json: wrongProductionReason",
+      "charlie-and-the-chocolate-factory-tour-2020/theatermania--unknown.json: wrongProduction",
+      "charlie-and-the-chocolate-factory-tour-2020/theatermania--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/usatoday--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-tour-2019/usatoday--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/usatoday--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "frozen-tour-2019/usatoday--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/broadwaynews--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-bands-visit-tour-2019/broadwaynews--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/broadwaynews--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "the-bands-visit-tour-2019/broadwaynews--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/variety--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-bands-visit-tour-2019/variety--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/variety--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "the-bands-visit-tour-2019/variety--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/usatoday--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/usatoday--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/usatoday--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "cats-tour-2019/usatoday--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-prom-tour-2021/newyorker--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-prom-tour-2021/newyorker--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-prom-tour-2021/newyorker--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "the-prom-tour-2021/newyorker--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-prom-tour-2021/theatermania--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-prom-tour-2021/theatermania--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-prom-tour-2021/theatermania--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "the-prom-tour-2021/theatermania--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "miss-saigon-tour-2018/dailybeast--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "miss-saigon-tour-2018/dailybeast--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "miss-saigon-tour-2018/dailybeast--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "miss-saigon-tour-2018/dailybeast--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "miss-saigon-tour-2018/nytimes--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "miss-saigon-tour-2018/nytimes--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "miss-saigon-tour-2018/nytimes--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "miss-saigon-tour-2018/nytimes--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiddler-on-the-roof-tour-2018/culturesauce--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "fiddler-on-the-roof-tour-2018/culturesauce--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiddler-on-the-roof-tour-2018/culturesauce--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "fiddler-on-the-roof-tour-2018/culturesauce--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiddler-on-the-roof-tour-2018/newyorker--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "fiddler-on-the-roof-tour-2018/newyorker--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiddler-on-the-roof-tour-2018/newyorker--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "fiddler-on-the-roof-tour-2018/newyorker--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/dailybeast--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "charlie-and-the-chocolate-factory-tour-2018/dailybeast--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/dailybeast--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "charlie-and-the-chocolate-factory-tour-2018/dailybeast--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2020/theatermania--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "charlie-and-the-chocolate-factory-tour-2020/theatermania--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2020/theatermania--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "General search result about the film, the Broadway run or news, not the North American tour",
+        "description": "charlie-and-the-chocolate-factory-tour-2020/theatermania--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}
