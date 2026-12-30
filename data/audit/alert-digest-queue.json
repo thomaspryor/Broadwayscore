@@ -337,5 +337,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-30T14:04:39.480Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9180-uk-news-not-reviews",
+    "title": "Landing blocked: lint-workflows red on land/bro-9180-uk-news-not-reviews",
+    "description": "land.yml did not land land/bro-9180-uk-news-not-reviews: the lint-workflows gate went red at 9076ba3e96. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52762497742",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9180-uk-news-not-reviews"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "9076ba3e96f8452630733104bd238a1e872e07ca"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52762497742"
+      }
+    ],
+    "queuedAt": "2026-12-30T14:13:16.697Z"
   }
 ]
