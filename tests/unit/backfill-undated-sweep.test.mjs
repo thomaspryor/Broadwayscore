@@ -73,12 +73,12 @@ test('an attempt made before the readers learned a new page shape is tried again
   assert.ok(Date.parse(READER_SINCE) <= Date.now(), 'READER_SINCE in the future would retry every page every day');
 });
 
-test('a free-only failure on the old paid marker blocks neither run for good', () => {
+test('a free-only failure on the old paid marker does not block the free run for good', () => {
   const now = Date.parse('2026-12-20T00:00:00Z');
   const readerSince = '2026-01-01T00:00:00Z';
   const legacy = { dateBackfillAttempted: '2026-08-19T17:25:01Z', dateBackfillAttemptReason: 'no-free-source' };
   assert.equal(attemptBlocksSweep(legacy, { freeOnly: true, now, readerSince }), false);
-  assert.equal(attemptBlocksSweep(legacy, { freeOnly: false, now, readerSince }), false);
+  assert.equal(attemptBlocksSweep(legacy, { freeOnly: false, now, readerSince }), true);
   assert.equal(attemptBlocksSweep({ ...legacy, dateBackfillFreeAttempted: '2026-12-16T00:00:00Z' }, { freeOnly: true, now, readerSince }), true);
   // A real paid failure still blocks; only a free run re-reads a page an older reader found no date on.
   const paid = { dateBackfillAttempted: '2026-11-09T00:00:00Z', dateBackfillAttemptReason: 'no-date-in-html' };

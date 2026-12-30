@@ -5,7 +5,8 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { extractPublishDateFromHtml, pageCarriesDate } = require('../../scripts/lib/html-publish-date.js');
 
-const page = (body) => `<html><body>${body}</body></html>`;
+// Padded past the reader's 100-character floor.
+const page = (body) => `<html><body><p>${"Theatre prose. ".repeat(8)}</p>${body}</body></html>`;
 const SHAPES = [
   ['https://musicaltheatrereview.com/x/', '<span class=small>on</span> <abbr class="date time published" title="2026-02-10T17:49:52+0000">Tuesday, 10 February, 2026</abbr>', '2026-02-10'],
   ['https://www.acrossthearts.co.uk/x/', 'Posted by <a href="/news/artsblog/user/michaelcox/">Across the Arts</a> on December 15, 2026, at 9.49am', '2026-12-15'],

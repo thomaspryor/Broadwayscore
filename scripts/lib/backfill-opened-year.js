@@ -33,7 +33,7 @@ function freeAttemptFresh(iso, now = Date.now(), readerSince = READER_SINCE) {
 /**
  * Should the undated sweep pass over this file because of an earlier failed attempt?
  *   - 'no-free-source' was stamped by free-only runs on the PAID marker until 2026-12-15 (110 files): it is a free
- *     attempt, so it never blocks a paid run and a free run retries it like any other free attempt.
+ *     attempt, so a free run retries it like any other free attempt. A paid run is still blocked, as before.
  *   - 'no-date-in-html' from before READER_SINCE: a free run reads the page again, a paid run does not.
  */
 function attemptBlocksSweep(data, { freeOnly = false, now = Date.now(), readerSince = READER_SINCE } = {}) {
@@ -43,7 +43,8 @@ function attemptBlocksSweep(data, { freeOnly = false, now = Date.now(), readerSi
     const oldReader = data.dateBackfillAttemptReason === 'no-date-in-html' && Date.parse(at) < Date.parse(readerSince);
     if (!freeOnly || !oldReader) return true;
   }
-  if (!freeOnly) return false;
+  // A paid run never re-buys a page on the old marker: it records no failure, so it would pay every time.
+  if (!freeOnly) return !!at;
   return freeAttemptFresh(data.dateBackfillFreeAttempted, now, readerSince) || (wasFree && freeAttemptFresh(at, now, readerSince));
 }
 
