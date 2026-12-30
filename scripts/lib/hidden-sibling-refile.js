@@ -40,12 +40,17 @@ function storedBody(d) {
   return live.trim().length >= MIN_BODY ? live : String((d && d.wrongFullText) || '');
 }
 
+// Written on the same flag when a person or an approved fix set the page aside as no review at all: moving it would only
+// put an essay or an interview on another run's page (hadestown-tour-2021 / nytimes--maya-phillips, 2026-12-30).
+const NOT_A_REVIEW_REASON = /^(?:interview|feature article|news item|scraping artifact)\b|\bpre-opening piece\b/i;
+
 /** Hidden because it reviews another production, and nothing else is wrong with it. */
 function isHiddenAsOtherRun(d) {
   if (!d || d._locked) return false;
   if (d.wrongProduction !== true && d.rejectionReason !== 'wrong_production') return false;
   if (d.wrongShow || d.duplicateOf || d.isRoundupArticle || d.isCombinedReview || d.allowCrossShowDuplicate || d.fabricatedEntry) return false;
   if (d.isNonReview === true || d.isNotReview === true) return false;
+  if ([d.wrongProductionReason, d.wrongProductionNote].some((r) => r && NOT_A_REVIEW_REASON.test(String(r).trim()))) return false;
   return !d.rejectionReason || d.rejectionReason === 'wrong_production';
 }
 

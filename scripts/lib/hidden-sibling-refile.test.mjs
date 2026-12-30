@@ -173,6 +173,14 @@ test('a review hidden on its own page by mistake comes back there', async () => 
   }
 });
 
+test('a page set aside as no review at all is never moved', () => {
+  const hidden = (wrongProductionReason) => R.isHiddenAsOtherRun({ wrongProduction: true, wrongProductionReason });
+  assert.equal(hidden('Interview, preview or news item, not a review of the tour'), false);
+  assert.equal(hidden('feature article (LLM ensemble identified as feature/profile/interview, not a review)'), false);
+  assert.equal(hidden('UK or overseas production reviewed, not the North American tour'), true);
+  assert.equal(hidden('Haiku reverify: a legitimate theater review (not preview/interview/news) of a later revival'), true);
+});
+
 test('only a reason an automatic rule writes may be overturned on its own page', () => {
   for (const r of ['other-production-url', 'Date guard: review 2026-01-22 is 12d after 2026-01-10', 'Collector LLM: wrong production (high) — x',
     'Cross-market: London outlet "express-uk" reviewing broadway show', undefined]) assert.equal(R.ownPageHold({ wrongProduction: true, wrongProductionReason: r }), null, r);

@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-10305-hadestown",
+  "planId": "05ee8056-d7e1-406f-9f11-21c8e060c165",
+  "status": "pending",
+  "createdAt": "2026-12-30T10:51:06.318Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Set aside a New York Times essay comparing Hadestown with an opera: it is no review and was moved to the Broadway page by mistake",
+    "steps": [
+      "hadestown-2019/nytimes--maya-phillips.json: isNonReviewReason",
+      "hadestown-2019/nytimes--maya-phillips.json: isNonReview"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-2019/nytimes--maya-phillips.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): essay comparing Hadestown with the opera Eurydice",
+        "description": "hadestown-2019/nytimes--maya-phillips.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-2019/nytimes--maya-phillips.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hadestown-2019/nytimes--maya-phillips.json: isNonReview"
+      }
+    ]
+  }
+}
