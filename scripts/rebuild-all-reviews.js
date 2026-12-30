@@ -4043,7 +4043,16 @@ const processShowBody = (showId) => {
           data.nonReviewSelfHealed = true;
           data.nonReviewSelfHealReason = `current CV (${cv.verifiedBy || 'cv'}, ${cv.confidence}) says it is a review — cleared stale CV-promoted not-a-review flag`;
           stats.cvStaleNonReviewSelfHealed = (stats.cvStaleNonReviewSelfHealed || 0) + 1;
-          if (isStaleScoreInput(data, showById[showId], path.join(showDir, file))) {
+          // The incompleteReason pass above ran while the flag was still set.
+          if (data.incompleteReason === 'non_review') {
+            const reasonResult = classifyIncompleteReason(data, hotInputs.failedFetchFor(`${showId}/${file}`));
+            data.incompleteReason = reasonResult ? reasonResult.incompleteReason : null;
+            data.incompleteDetail = reasonResult ? reasonResult.incompleteDetail : null;
+          }
+          // A score older than the current body read a different page.
+          const scoredAt = Date.parse((data.llmMetadata && data.llmMetadata.scoredAt) || '');
+          if ((data.llmScore && scoredAt < Date.parse(data.textFetchedAt || ''))
+              || isStaleScoreInput(data, showById[showId], path.join(showDir, file))) {
             markRescoreNeeded(data, 'non-review CV self-heal cleared a stale promotion');
           }
           try { safeWriteReview(path.join(showDir, file), data); } catch (e) {}

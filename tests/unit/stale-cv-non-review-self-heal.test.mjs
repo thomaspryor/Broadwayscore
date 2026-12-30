@@ -28,12 +28,19 @@ test('a newer clean re-check clears a CV-promoted not-a-review flag', () => {
   assert.equal(isStaleCvPromotedNonReview(stale({ isNonReview: false })), true, 'leftover rejectionReason only');
 });
 
+test('a human wrong-production clear does not block the heal', () => {
+  assert.equal(isStaleCvPromotedNonReview(stale({ humanReviewedWrongProduction: true, wrongProductionManualClear: true })), true);
+});
+
 test('manual, ensemble and other-guard rejections stay', () => {
   for (const over of [
     { isNonReviewReason: 'manual (not a review): forum thread' },
     { isNonReviewReason: undefined },
     { manualReviewedBy: 'owner' },
     { nonReviewClassifiedBy: 'gemini' },
+    { rejectedBy: 'manual-review' },
+    { nonReviewMethod: 'manual-verified' },
+    { needsRefetch: true },
     { manualNonReviewSet: true },
     { _locked: true },
     { rejectedAt: '2026-12-01T00:00:00Z' },
@@ -48,7 +55,7 @@ test('a weak, refused or outdated re-check does not clear', () => {
   for (const cv of [
     { confidence: 'medium' }, { articleTypeConfidence: 'medium' }, { articleType: 'preview' },
     { wrongArticle: true }, { isValid: false }, { clearRefusal: 'roundup' },
-    { contentHash: 'other' }, { contentHash: undefined }, { verifiedAt: '2026-12-27T00:00:00Z' },
+    { contentHash: 'other' }, { wrongArticle: undefined }, { wrongProduction: undefined }, { contentHash: undefined }, { verifiedAt: '2026-12-27T00:00:00Z' },
   ]) assert.equal(isStaleCvPromotedNonReview(stale({}, cv)), false, JSON.stringify(cv));
 });
 

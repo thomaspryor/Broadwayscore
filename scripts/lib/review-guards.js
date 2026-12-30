@@ -3252,12 +3252,18 @@ function isStaleCvPromotedNonReview(data) {
   // classify-non-reviews.js flags without a reason and a later CV pre-pass fills the empty field with its own
   // prefix, so the prefix alone would let this clear the classifier's independent verdict.
   if (data.nonReviewClassifiedBy) return false;
+  // Human assertions that this is NOT a review. Not flagged-miss-basis's broad helper: it also counts a person's
+  // wrong-production fields, which say nothing against the piece being a review.
+  if (require('./stale-automated-text-verdict').isHumanRejecter(data.rejectedBy) || data.isNotReview === true
+    || data.isNonReviewManual === true || /^(manual|human)/i.test(String(data.nonReviewMethod || ''))) return false;
+  // A corrected url awaiting its refetch: the body and its verdict still describe the old page.
+  if (data.needsRefetch === true || require('./wrong-production-autoclear').isTextStaleRelativeToUrlRewrite(data)) return false;
   if (data.rejectedAt || (data.rejectionReason && data.rejectionReason !== 'not_a_review')) return false;
   if (require('./wrong-production-autoclear').hasEnsembleConsensus(data, 'not_a_review')) return false;
   if (data.wrongShow === true || data.wrongProduction === true || data.isRoundupArticle === true) return false;
   const cv = data.contentVerification;
   if (!cv || cv.clearRefusal) return false;
-  if (cv.isValid !== true || cv.wrongArticle === true || cv.wrongProduction === true || cv.isFilmTv === true) return false;
+  if (cv.isValid !== true || cv.wrongArticle !== false || cv.wrongProduction !== false || cv.isFilmTv === true) return false;
   if (cv.confidence !== 'high' || cv.articleType !== 'review' || (cv.articleTypeConfidence || 'high') !== 'high') return false;
   return !computeCvIsStale(data) && cvSameVerdictWindow(data);
 }
