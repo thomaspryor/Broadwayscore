@@ -560,5 +560,19 @@
       }
     ],
     "queuedAt": "2026-12-30T23:21:17.520Z"
+  },
+  {
+    "conditionKey": "ugc:signup-source-drop:menu",
+    "title": "Sign-ups from \"Menu\" fell by more than half — still happening after 7 days",
+    "description": "Filed BRO-10364: this has been happening for 7+ days without clearing.\n\n2 people finished signing up from \"Menu\" in the last 7 days, against an average of 5.8 a week over the 4 weeks before. Check what changed there recently (a moved or removed sign-in prompt, a new condition before it shows).",
+    "severity": "error",
+    "url": "https://broadwayscorecard.com/admin/accounts",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-10364",
+    "fields": [],
+    "queuedAt": "2026-12-30T23:43:09.725Z"
   }
 ]
