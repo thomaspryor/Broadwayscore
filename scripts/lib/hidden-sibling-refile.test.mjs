@@ -166,9 +166,17 @@ test('a review hidden on its own page by mistake comes back there', async () => 
   assert.equal(read(split, at)[R.STAMP].verdict, 'split');
   // A person's call, an earlier vote and a review outside the page's dates are not reopened.
   for (const over of [{ wrongProductionReason: 'manual:2026-05-01 audit' }, { wrongProductionReason: 'BRO-9676 model vote: reviews another production' },
-    { humanReviewedWrongProduction: true }, { heldOutSettlement: { H: { verdict: 'not_review' } } }, { publishDate: '2019-04-01' }]) {
+    { humanReviewedWrongProduction: true }, { heldOutSettlement: { H: { verdict: 'not_review' } } }, { publishDate: '2019-04-01' },
+    { wrongProductionDetectedBy: 'manual-audit-2026-12-13' }, { wrongProductionFlaggedBy: 'audit-triage-2026-04-15' }, { wrongProductionReviewNote: 'BRO-4385 clear revoked' },
+    { wrongProductionRestoredNote: 'restored: unanimous ensemble rejection' }, { wrongProductionReason: 'National Theatre production, not the New Wimbledon tour' }]) {
     assert.equal(C.collectRows([TOUR], corpus({ [at]: own(over) }), { now: NOW }).rows.length, 0, JSON.stringify(over));
   }
+});
+
+test('only a reason an automatic rule writes may be overturned on its own page', () => {
+  for (const r of ['other-production-url', 'Date guard: review 2026-01-22 is 12d after 2026-01-10', 'Collector LLM: wrong production (high) — x',
+    'Cross-market: London outlet "express-uk" reviewing broadway show', undefined]) assert.equal(R.ownPageHold({ wrongProduction: true, wrongProductionReason: r }), null, r);
+  assert.equal(R.ownPageHold({ wrongProduction: true, wrongProductionNote: 'West End transfer, not the original' }), 'judged-before');
 });
 
 test('a vote that named its own page before that counted is asked again once', () => {

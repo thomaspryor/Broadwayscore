@@ -95,6 +95,11 @@ function isSettled(d, runs, now = Date.now(), host = null) {
   return !!s.verdict || (s.failures || 0) >= MAX_FAILURES;
 }
 
+// How the automatic rules start the reason they write. A reason that matches none of these was written by a person or a
+// one-off audit, and is left alone: a new rule has to be added here before a vote may undo it.
+const AUTOMATIC_REASON = /^(?:[a-z0-9]+(?:[-_][a-z0-9]+)+$|Collector LLM:|Date guard:|CV-|Cross-market:|URL-path cross-market:|Retroactive LLM verify:|Review published \d+ days before|URL contains year|URL year \d{4} vs|Venue guard:|Late UK review:|Auto-flagged:|Same URL exists in |Regional venue mismatch:)/;
+const JUDGED = /\bmanual|\baudit|adjudicated|BRO-\d|model vote|unanimous|\bowner\b/i;
+
 /**
  * May a vote bring it back on the page it sits on? Not when a person, an earlier vote or a lock put it there: those saw
  * more than a date rule or one model did.
@@ -102,8 +107,10 @@ function isSettled(d, runs, now = Date.now(), host = null) {
  */
 function ownPageHold(d) {
   if (clearHeldReason(d)) return 'approved-fix';
-  const why = [d.wrongProductionReason, d.wrongProductionNote, d.wrongProductionSource].filter(Boolean).join(' ');
-  if (d.humanReviewedWrongProduction || /\bmanual\b|\baudit\b|adjudicated|BRO-\d|model vote/i.test(why)) return 'judged-before';
+  const by = [d.wrongProductionSource, d.wrongProductionDetectedBy, d.wrongProductionFlaggedBy, d.wrongProductionReviewNote, d.wrongProductionRestoredNote, d.wrongProductionOverrideSetBy];
+  const reasons = [d.wrongProductionReason, d.wrongProductionNote].filter(Boolean).map(String);
+  if (d.humanReviewedWrongProduction || by.concat(reasons).some((s) => s && JUDGED.test(String(s)))) return 'judged-before';
+  if (reasons.some((s) => !AUTOMATIC_REASON.test(s.trim()))) return 'judged-before';
   const said = [...Object.values(d.heldOutSettlement || {}), d.liveWrongProductionSettlement].filter(Boolean).map((s) => s.verdict);
   return said.some((v) => v && v !== 'review') ? 'judged-before' : null;
 }
