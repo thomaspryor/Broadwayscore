@@ -1,18 +1,20 @@
 {
-  "generatedAt": "2026-12-30T16:19:25.144Z",
-  "awaiting": 32,
+  "generatedAt": "2026-12-30T23:46:27.293Z",
+  "awaiting": 39,
   "attempted": 297,
   "max": 40,
   "bySource": {
+    "theatre-record": 4,
     "loureviews-poller": 10,
     "submit-review-form": 8,
-    "theatre-record": 2,
-    "thestage-roundup": 3,
-    "serp-discovery": 3,
+    "thestage-roundup": 2,
+    "serp-discovery": 4,
     "lbo-individual": 2,
-    "ingest-urls": 3,
-    "show-score-playwright": 1
+    "ingest-urls": 5,
+    "outlet-listing-poller": 2,
+    "show-score-playwright": 1,
+    "serp-discovery-per-critic": 1
   },
-  "previousAwaiting": 7,
-  "previousGeneratedAt": "2026-12-30T10:21:32.448Z"
+  "previousAwaiting": 32,
+  "previousGeneratedAt": "2026-12-30T16:19:25.144Z"
 }

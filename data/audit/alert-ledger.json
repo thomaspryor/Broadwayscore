@@ -282,13 +282,13 @@
       "firstSeen": "2026-07-27T08:00:24.727Z",
       "incidentOpenedAt": "2026-12-27T08:54:41.724Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T16:25:15.515Z",
+      "lastSeen": "2026-12-30T23:52:10.303Z",
       "lastNotifiedAt": "2026-12-27T08:54:41.724Z",
       "lastSurfacedAt": "2026-12-27T08:54:41.724Z",
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-10066",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "health-check:Credits: ScrapingBee": {
       "status": "resolved",
@@ -17199,7 +17199,7 @@
       "firstSeen": "2026-10-13T09:28:34.795Z",
       "incidentOpenedAt": "2026-12-29T09:49:51.151Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T16:25:16.529Z",
+      "lastSeen": "2026-12-30T23:52:12.717Z",
       "lastNotifiedAt": "2026-12-29T09:49:51.151Z",
       "lastSurfacedAt": "2026-12-29T09:49:51.151Z",
       "notifyCount": 10,
@@ -17207,7 +17207,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-309",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "health-check:Data: OB shows no closing signal can detect": {
       "status": "resolved",
@@ -17242,20 +17242,18 @@
       "resolveReason": "health-check row passing"
     },
     "health-check:Data: closed national tour lists new dates": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "BSC Daily: Data: closed national tour lists new dates",
       "firstSeen": "2026-10-13T09:28:34.818Z",
-      "incidentOpenedAt": "2026-10-13T09:28:34.818Z",
+      "incidentOpenedAt": "2026-12-30T23:52:12.752Z",
       "deferredAuto": true,
-      "lastSeen": "2026-10-17T06:59:30.483Z",
-      "lastNotifiedAt": "2026-10-17T06:59:30.483Z",
-      "lastSurfacedAt": "2026-10-17T06:59:30.483Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-30T23:52:12.752Z",
+      "lastNotifiedAt": "2026-12-30T23:52:12.752Z",
+      "lastSurfacedAt": "2026-12-30T23:52:12.752Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-5451",
-      "resolvedAt": "2026-10-21T07:39:58.119Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": null
     },
     "health-check:Commercial model drift": {
       "status": "resolved",
@@ -35305,37 +35303,32 @@
       "resolveReason": "absent"
     },
     "health-check:Quality: outlet feed staleness": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "BSC Daily: Quality: outlet feed staleness",
       "firstSeen": "2026-11-01T09:17:30.958Z",
-      "incidentOpenedAt": "2026-11-01T09:17:30.958Z",
+      "incidentOpenedAt": "2026-12-30T23:52:10.480Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-09T09:53:13.586Z",
-      "lastNotifiedAt": "2026-11-04T01:48:41.395Z",
-      "lastSurfacedAt": "2026-11-04T01:48:41.395Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-30T23:52:10.480Z",
+      "lastNotifiedAt": "2026-12-30T23:52:10.480Z",
+      "lastSurfacedAt": "2026-12-30T23:52:10.480Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-6953",
-      "silentRefires": 5,
-      "resolvedAt": "2026-11-14T09:07:36.589Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": null
     },
     "health-check:Data: UK regional opening dates": {
-      "status": "resolved",
-      "disposition": "digest",
+      "status": "open",
+      "disposition": "auto",
       "title": "BSC Daily: Data: UK regional opening dates",
       "firstSeen": "2026-11-01T09:17:31.009Z",
-      "incidentOpenedAt": "2026-12-26T08:46:14.862Z",
+      "incidentOpenedAt": "2026-12-30T23:52:10.515Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T08:46:14.862Z",
-      "lastNotifiedAt": "2026-12-26T08:46:14.862Z",
-      "lastSurfacedAt": "2026-12-26T08:46:14.862Z",
-      "notifyCount": 7,
+      "lastSeen": "2026-12-30T23:52:10.515Z",
+      "lastNotifiedAt": "2026-12-30T23:52:10.515Z",
+      "lastSurfacedAt": "2026-12-30T23:52:10.515Z",
+      "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-30T09:27:23.133Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": "BRO-10365"
     },
     "coverage-holes:a-few-good-men-2026": {
       "status": "resolved",
@@ -66121,7 +66114,7 @@
       "resolvedAt": "2026-12-26T16:10:31.862Z"
     },
     "feedback-outcomes:2026-12-26T17:18:37.447343+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 of 1 needs you",
@@ -66132,7 +66125,9 @@
       "lastSurfacedAt": "2026-12-26T17:21:13.256Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T23:52:12.780Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-9989-critic-names": {
       "status": "resolved",
