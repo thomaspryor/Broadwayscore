@@ -3,14 +3,14 @@
 // unanimous vote moves it and it counts there, a split or a run outside its dates does not, a newly added run re-opens
 // the question, and one article hidden on two pages is moved once.
 import { execFileSync } from 'node:child_process';
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const LONDON = { id: 'glass-harbour-west-end-2014', title: 'Glass Harbour', category: 'west-end', venue: 'Harold Pinter Theatre', openingDate: '2014-10-28', closingDate: '2015-10-24', status: 'closed' };
 const TOUR = { id: 'glass-harbour-uk-tour-regional-2025', title: 'Glass Harbour', category: 'regional', venue: 'Palace Theatre, Manchester (UK Tour)', openingDate: '2025-09-20', closingDate: '2026-05-30', status: 'closed' };
 const NEW_YORK = { id: 'glass-harbour-2025', title: 'Glass Harbour', category: 'broadway', venue: 'Imperial Theatre', openingDate: '2025-11-01', closingDate: '2026-06-30', status: 'closed' };
@@ -30,7 +30,7 @@ const review = (over = {}) => ({
 });
 
 function corpus(files) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'refile-'));
+  const dir = makeTmpDir(after, 'refile-');
   // Pages with no review yet have no folder, as on the real site.
   for (const rel of Object.keys(files)) fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
   for (const [rel, d] of Object.entries(files)) fs.writeFileSync(path.join(dir, rel), JSON.stringify(d));
