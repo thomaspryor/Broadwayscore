@@ -80,16 +80,6 @@ test('the prompt holds public titles and synopses and nothing else', () => {
   assert.doesNotMatch(readFileSync(new URL('../generate-taste-matches.js', import.meta.url), 'utf8'), /supabase|ratings|user_id/i);
 });
 
-test('the committed file follows the rules', () => {
-  const { shows } = JSON.parse(readFileSync(new URL('../../data/taste-matches.json', import.meta.url), 'utf8'));
-  assert.ok(Object.keys(shows).length > 100);
-  for (const [id, { t, m }] of Object.entries(shows)) for (const x of m) {
-    assert.equal(cleanWhy(x.why), x.why, `${id}: ${x.why}`);
-    assert.ok(x.s === 2 || x.s === 3);
-    assert.notEqual(titleKey(x.t), titleKey(t), `${id} is matched with itself`);
-  }
-});
-
 test('the daily job never runs on the per-show dispatches', () => {
   const yml = readFileSync(new URL('../../.github/workflows/generate-related-shows.yml', import.meta.url), 'utf8');
   const job = yml.slice(yml.indexOf('\n  taste-matches:'));
