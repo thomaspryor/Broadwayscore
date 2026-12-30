@@ -71,6 +71,7 @@ test('prose is never cut on a guess', () => {
 
 test('an unclosed or repetitive tag cannot hang the scan', () => {
   // CPU time: on a busy CI runner the wall clock also counts other test files (7.8s on a loaded machine for 1.3s of CPU).
+  // Load inflates CPU time too: 1.8s alone was over 4s in a full landing run (refused land 52860854756). Without the scan caps it is 12s or more.
   const t0 = process.cpuUsage();
   strip('<img ' + 'a="x" '.repeat(40000));
   strip('<img alt="' + '" x'.repeat(40000));
@@ -78,7 +79,7 @@ test('an unclosed or repetitive tag cannot hang the scan', () => {
   strip('<img src="x" '.repeat(5000));
   const { user, system } = process.cpuUsage(t0);
   const ms = Math.round((user + system) / 1000);
-  assert.ok(ms < 4000, `took ${ms}ms of CPU`);
+  assert.ok(ms < 9000, `took ${ms}ms of CPU`);
 });
 
 const rec = () => ({
