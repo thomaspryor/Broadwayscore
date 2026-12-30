@@ -58,6 +58,33 @@
     "queuedAt": "2026-12-30T10:24:24.662Z"
   },
   {
+    "conditionKey": "test-yml:data-validation-red:audit-review-contamination",
+    "title": "Data audit failing: Audit review contamination — already tracked at BRO-9677",
+    "description": "This condition already has an open tracker (BRO-9677); not filing a duplicate. It will go quiet in the digest from here.\n\nThe \"Audit review contamination\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52731985298",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9677",
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Audit review contamination"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52731985298)"
+      }
+    ],
+    "queuedAt": "2026-12-30T10:42:37.575Z"
+  },
+  {
     "conditionKey": "corpus-drift:self-contradictory-clears",
     "title": "Corpus drift: a review asserting an exclusion flag AND its own retraction breadcrumb at once (baseline-diff)",
     "description": "check-corpus-drift.js audit \"self-contradictory-clears\" (node scripts/audit-self-contradictory-clears.js --gate --baseline) has been drifting. Latest output:\n\nSelf-contradictory clear sweep: 104632 review file(s) scanned, 31 contradiction(s).\n    31 | wrongShow + contentVerificationPromoted (#1022)\n         a-streetcar-named-desire-off-broadway-2016/theater-life--david-sheward.json\n         american-utopia-2019/the-globe-and-mail--barry-hertz.json\n         anansi-the-spider-off-west-end-2026/london-box-office--shehrazade-zafar-arif.json\n         angry-alan-off-broadway-2025/one-minute-critic--bobby-mcguire.json\n         art-west-end-2016/artshub--gina-fairley.json\n         … and 26 more\n\nBaseline 11 (±15) — now 31 (+20).\n\nFAIL: 31 self-contradictory clear(s) is 20 over the committed baseline of 11 (tolerance ±15).\nThis is a REGRESSION: something started writing an exclusion flag alongside its own\nclear breadcrumb. Find the writer — do NOT re-record the baseline to make this pass,\nand do NOT bulk-run --fix (it excludes scored reviews; see the comment in this file).",

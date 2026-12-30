@@ -40861,23 +40861,20 @@
       "resolvedAt": "2026-11-09T18:54:18.217Z"
     },
     "test-yml:data-validation-red:audit-review-contamination": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Data audit failing: Audit review contamination",
       "firstSeen": "2026-11-09T20:22:26.713Z",
-      "incidentOpenedAt": "2026-12-30T05:34:23.262Z",
+      "incidentOpenedAt": "2026-12-30T10:42:37.173Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T07:45:05.247Z",
-      "lastNotifiedAt": "2026-12-30T05:34:23.262Z",
-      "lastSurfacedAt": "2026-12-30T05:34:23.262Z",
-      "notifyCount": 21,
+      "lastSeen": "2026-12-30T10:42:37.173Z",
+      "lastNotifiedAt": "2026-12-30T10:42:37.173Z",
+      "lastSurfacedAt": "2026-12-30T10:42:37.173Z",
+      "notifyCount": 22,
       "cardId": null,
       "linearIdentifier": "BRO-9677",
       "notifyCountAtRelease": 4,
-      "sweptTracker": "BRO-7500",
-      "silentRefires": 9,
-      "resolvedAt": "2026-12-30T08:15:00.069Z",
-      "resolveReason": "step passed"
+      "sweptTracker": "BRO-7500"
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
@@ -41914,7 +41911,7 @@
       "firstSeen": "2026-11-10T15:36:09.494Z",
       "incidentOpenedAt": "2026-12-30T09:37:52.956Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T10:24:24.692Z",
+      "lastSeen": "2026-12-30T10:42:37.628Z",
       "lastNotifiedAt": "2026-12-30T09:37:52.956Z",
       "lastSurfacedAt": "2026-12-30T09:37:52.956Z",
       "notifyCount": 27,
@@ -41922,7 +41919,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 20,
       "sweptTracker": "BRO-8847",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
@@ -67244,12 +67241,13 @@
       "firstSeen": "2026-12-28T20:35:16.789Z",
       "incidentOpenedAt": "2026-12-30T10:24:24.660Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T10:24:24.660Z",
+      "lastSeen": "2026-12-30T10:42:37.604Z",
       "lastNotifiedAt": "2026-12-30T10:24:24.660Z",
       "lastSurfacedAt": "2026-12-30T10:24:24.660Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-10153-batb": {
       "status": "resolved",
