@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { LANDED_LOG_FORMAT, parseAuthMeta, BOUNCED_MARKER, landFailureNames } = require('./lib/codex-runner.js');
-const { codexLandedEvents, confirmedBreaches, FLOORS, REPEAT_REJECTION, isRepeatRejection, isArmedClass, conditionSourceReadable, strictExitCode, alarmMode, alertPlan, NO_SOURCE_READABLE, HAND_BACKS_UNREADABLE } = require('./lib/codex-lane-health.js');
+const { codexLandedEvents, confirmedBreaches, FLOORS, REPEAT_REJECTION, isRepeatRejection, isArmedClass, conditionSourceReadable, strictExitCode, alarmMode, alertPlan, liveConditionKeys, clearedRepeatCards, recurrenceNote, runnerLandedCards, repeatShownClean, NO_SOURCE_READABLE, HAND_BACKS_UNREADABLE } = require('./lib/codex-lane-health.js');
 
 const KEY_PREFIX = 'codex-lane:';
 const VERIFY = 'VERIFY: node --test tests/live/codex-lane-alarm-clean.test.mjs';
@@ -73,14 +73,43 @@ function readRuns() {
   } catch { return null; }
 }
 
-/** The runner's hand-back notes of the last 48h -> [{ ms, card, names }], or null when unreadable. */
+/**
+ * The runner's hand-back notes of the last 48h -> [{ ms, card, names }], or null when unreadable.
+ * The window is the one a repeat card's VERIFY judges (FLOORS.repeatCleanWindowH), never shorter
+ * than the alarm's own 24h count needs with its hour-ago evaluation.
+ */
+const HAND_BACK_WINDOW_H = Math.max(48, FLOORS.repeatCleanWindowH, FLOORS.repeatRejectWindowH + 2);
 async function readHandBacks({ nowMs = Date.now(), list = null } = {}) {
   try {
     const read = list || require('./lib/linear-client.js').listRecentCommentsContaining;
-    const rows = await read({ sinceIso: new Date(nowMs - 48 * 3600_000).toISOString(), text: BOUNCED_MARKER, max: 1000 });
+    const rows = await read({ sinceIso: new Date(nowMs - HAND_BACK_WINDOW_H * 3600_000).toISOString(), text: BOUNCED_MARKER, max: 1000 });
     return rows.map((c) => ({ ms: Date.parse(c.createdAt), card: (c.issue && c.issue.identifier) || '?', names: landFailureNames(c.body) }))
       .filter((h) => Number.isFinite(h.ms));
   } catch { return null; }
+}
+
+/**
+ * BRO-10361. Which cleared repeat-rejection conditions still have their card open -> Set of ledger
+ * keys. A card that cannot be read counts as open: the three-card limit then errs toward filing
+ * fewer cards, never more.
+ */
+async function readRetainedRepeatKeys(conditions, { query = null } = {}) {
+  const { TERMINAL_STATE_TYPES } = require('./lib/linear-state-types.js');
+  const keys = new Set();
+  const cleared = clearedRepeatCards(conditions, KEY_PREFIX);
+  if (!cleared.length) return keys;
+  const run = query || require('./lib/linear-client.js').graphql;
+  for (const { key, identifier } of cleared) {
+    let open = true;
+    try {
+      const d = await run('query($id: String!) { issue(id: $id) { archivedAt trashed state { type } } }', { id: identifier });
+      const issue = d && d.issue;
+      // A deleted card (null) holds no slot; an archived or trashed one is closed for this purpose.
+      open = !!issue && !issue.archivedAt && !issue.trashed && !TERMINAL_STATE_TYPES.includes(issue.state && issue.state.type);
+    } catch (e) { console.error(`[alert] could not read ${identifier} for the open-card count (counted as open): ${e.message}`); }
+    if (open) keys.add(key);
+  }
+  return keys;
 }
 
 /** PURE. The card a confirmed breach files: { title, description, hint }. */
@@ -88,7 +117,7 @@ function alertCard(b) {
   if (isRepeatRejection(b)) {
     return {
       title: `Codex runner: one check keeps turning back different cards: ${b.why.replace(/^.*?by the same check, /, '').slice(0, 110)}`,
-      description: `Seen on two hourly checks in a row in the runner's hand-back notes. ${b.why}.\n\nThe lane is running; this is one land check refusing card after card. When several unrelated cards fail the same named check, the cause is usually the check or a rule Codex was never given, not the cards (BRO-10027 found both: a unit test that failed only inside the runner's own worktree, and the live-data marker rule missing from the runner prompt).\n\nTechnical: scripts/lib/codex-lane-health.js repeatRejections via scripts/codex-lane-alarm.js, names parsed by landFailureNames in scripts/lib/codex-runner.js. Read one of the named cards' "Codex runner: not landed" notes for the failure text.\n\nThis card is not cancelled when the alarm clears. The alarm clears once fewer than three different cards were turned back inside 24 hours, which also happens by itself as the notes age, so a passing VERIFY alone does not show a fix: close on the landed fix, or on proof that other work already fixed the check.`,
+      description: `Seen on two hourly checks in a row in the runner's hand-back notes. ${b.why}.\n\nThe lane is running; this is one land check refusing card after card. When several unrelated cards fail the same named check, the cause is usually the check or a rule Codex was never given, not the cards (BRO-10027 found both: a unit test that failed only inside the runner's own worktree, and the live-data marker rule missing from the runner prompt).\n\nTechnical: scripts/lib/codex-lane-health.js repeatRejections via scripts/codex-lane-alarm.js, names parsed by landFailureNames in scripts/lib/codex-runner.js. Read one of the named cards' "Codex runner: not landed" notes for the failure text.\n\nThis card is not cancelled when the alarm clears. The alarm clears once fewer than three different cards were turned back inside 24 hours, which also happens by itself as the notes age, so that alone shows no fix. The VERIFY below asks for more: ${FLOORS.repeatCleanWindowH} hours with no Codex card turned back by this check while at least ${FLOORS.repeatCleanMinLanded} Codex cards landed. It cannot pass in the first ${FLOORS.repeatCleanWindowH} hours after a fix, so close on the landed fix, or on the passing VERIFY when other work already fixed the check.`,
       hint: 'First run the named check on fresh main inside a worktree at .claude/worktrees/codex-runner and in any other checkout: if it differs, fix the check so it does not depend on where it runs. If it is the same in both, Codex is breaking a rule it is not told: add the rule and its self-check command to scripts/codex/runner-prompt.md. Do not raise repeatRejectMinCards to silence this.',
     };
   }
@@ -148,13 +177,14 @@ async function main() {
   if (mode !== 'shadow') {
     const { routeAlert, resolveCondition, loadLedger } = require('./lib/owner-alert-router');
     // Resolve only after two clean evaluations in a row (a condition hovering at a floor must not close a card mid-fix).
-    const live = new Set([...now.breaches, ...prev.flatMap((p) => p.breaches)].map((b) => `${KEY_PREFIX}${b.lane}:${b.cls}`));
-    // A repeat-rejection card stays open while its check is still at the card count inside the
-    // window: a few quiet hours (usage limit, empty queue) are not a fix.
-    for (const slug of now.repeatOpen) live.add(`${KEY_PREFIX}codex:${REPEAT_REJECTION}${slug}`);
+    const live = liveConditionKeys({ now, prev, keyPrefix: KEY_PREFIX });
     const ledger = loadLedger();
+    const conditions = (ledger && ledger.conditions) || {};
+    // BRO-10361: a repeat card outlives its condition (the count clears by ageing), so the
+    // three-card limit and "this check already has a card" read the cards, not only the ledger.
+    const retainedOpenKeys = await readRetainedRepeatKeys(conditions);
     const plan = alertPlan({
-      mode, confirmed, liveKeys: live, conditions: (ledger && ledger.conditions) || {}, keyPrefix: KEY_PREFIX,
+      mode, confirmed, liveKeys: live, conditions, keyPrefix: KEY_PREFIX, retainedOpenKeys,
       // Only close a card when the source that raised it was readable and clean; unknown never resolves.
       sourceReadable: (key) => conditionSourceReadable(key, { unknown: now.unknown, handBacksReadable: handBacks !== null }),
     });
@@ -166,16 +196,21 @@ async function main() {
     for (const b of plan.watchOnly) console.log(`::warning::codex-lane-alarm: ${b.lane}:${b.cls} is confirmed and files no card (${isArmedClass(b.cls) ? 'the armed classes are switched off' : 'watch-only class'})`);
     for (const b of plan.toFile) {
       const key = `${KEY_PREFIX}${b.lane}:${b.cls}`;
+      const wasOpen = !!conditions[key] && conditions[key].status === 'open';
       try {
         const r = await routeAlert({
           conditionKey: key,
           ...alertCard(b),
           severity: 'error', disposition: 'auto', cardAction: 'Fix', dispatchAtFiling,
           verify: isRepeatRejection(b)
-            ? { line: verifyRepeat(b.cls.slice(REPEAT_REJECTION.length)), note: 'passes when this check is no longer at three different cards inside 24 hours; that also happens by itself as the notes age, so close on the landed fix, not on this passing alone' }
+            ? { line: verifyRepeat(b.cls.slice(REPEAT_REJECTION.length)), note: `passes only when this check has turned back no Codex card for ${FLOORS.repeatCleanWindowH} hours while at least ${FLOORS.repeatCleanMinLanded} Codex cards landed; dropping below three cards inside 24 hours does not pass it, because that happens by itself as the notes age` }
             : { line: VERIFY, note: 'passes only when no lane:class is confirmed breached on two consecutive hourly checks' },
         });
         console.log(`   [alert] ${key} -> ${r.action}${r.linearIdentifier ? ` (${r.linearIdentifier})` : ''}`);
+        const again = recurrenceNote({ breach: b, wasOpen, routed: r });
+        if (again) {
+          try { await require('./lib/linear-client.js').createComment(r.linearIdentifier, again); console.log(`   [alert] ${r.linearIdentifier}: noted that the check is turning cards back again`); } catch (e) { dispatchFailed = true; console.error(`[alert] could not comment on ${r.linearIdentifier}: ${e.message}`); }
+        }
         if (r.dispatchOk === false || ((r.action === 'auto' || r.action === 'silent') && !r.linearIdentifier)) dispatchFailed = true;
       } catch (e) { dispatchFailed = true; console.error(`[alert] routeAlert threw for ${key}: ${e.message}`); }
     }
@@ -185,8 +220,12 @@ async function main() {
   if (dispatchFailed) return 3;
   if (!flag('strict')) return 0;
   if (handBacks === null) console.error(HAND_BACKS_UNREADABLE);
-  return strictExitCode({ confirmed, unknown: now.unknown, handBacksReadable: handBacks !== null, unknownOk: flag('unknown-ok'), repeatOnly: flag('repeat-only') || !!arg('repeat-only'), repeatOpen: now.repeatOpen, repeatCheck: arg('repeat-only') });
+  // A repeat card's own VERIFY (--repeat-only=<slug>): the check must have been shown clean, not merely aged below the count (BRO-10361).
+  const repeatCheck = arg('repeat-only');
+  const shown = repeatCheck ? repeatShownClean({ nowMs: inputs.nowMs, handBacks, slug: repeatCheck, landedCount: runnerLandedCards({ nowMs: inputs.nowMs, windowH: FLOORS.repeatCleanWindowH, summaries }) }) : null;
+  if (shown) console.log(`repeat check ${repeatCheck}: ${shown.clean ? 'shown clean' : 'NOT shown clean'}: ${now.repeatOpen.includes(repeatCheck) ? 'still at three or more cards inside 24 hours; ' : ''}${shown.why}`);
+  return strictExitCode({ confirmed, unknown: now.unknown, handBacksReadable: handBacks !== null, unknownOk: flag('unknown-ok'), repeatOnly: flag('repeat-only') || !!repeatCheck, repeatOpen: now.repeatOpen, repeatCheck, repeatClean: shown ? shown.clean : null });
 }
 
 if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e.stack || e.message); process.exit(2); });
-module.exports = { toGhRuns, readSummaries, readRuns, readLogin, readHandBacks, alertCard };
+module.exports = { toGhRuns, readSummaries, readRuns, readLogin, readHandBacks, readRetainedRepeatKeys, alertCard };

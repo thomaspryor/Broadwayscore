@@ -119,13 +119,16 @@ test('strictExitCode --repeat-only: a repeat card verifies on its own check and 
   assert.equal(H.strictExitCode({ ...base, confirmed: [LANDED_NONE], repeatOnly: true }), 0, 'another class being breached does not keep a fixed check red');
   assert.equal(H.strictExitCode({ ...base, confirmed: [LANDED_NONE, REPEAT], repeatOnly: true }), 1);
   assert.equal(H.strictExitCode({ ...base, confirmed: [], repeatOnly: true, repeatOpen: [B] }), 1, 'quiet for a few hours but still at the card count: not shown fixed');
-  assert.equal(H.strictExitCode({ ...base, confirmed: [], repeatOnly: true, repeatOpen: [B], repeatCheck: A }), 0, "check A's card verifies while check B still refuses cards");
-  assert.equal(H.strictExitCode({ ...base, confirmed: [], repeatOnly: true, repeatOpen: [A, B], repeatCheck: A }), 1);
+  assert.equal(H.strictExitCode({ ...base, confirmed: [], repeatOnly: true, repeatOpen: [B], repeatCheck: A, repeatClean: true }), 0, "check A's card verifies while check B still refuses cards");
+  assert.equal(H.strictExitCode({ ...base, confirmed: [], repeatOnly: true, repeatOpen: [A, B], repeatCheck: A, repeatClean: true }), 1);
+  // BRO-10361: leaving the count is not a pass (it happens by itself as notes age); the check must be shown clean.
+  assert.equal(H.strictExitCode({ ...base, confirmed: [], repeatOnly: true, repeatOpen: [B], repeatCheck: A, repeatClean: false }), 1);
+  assert.equal(H.strictExitCode({ ...base, confirmed: [], repeatOnly: true, repeatOpen: [B], repeatCheck: A }), 1, 'a caller that never asked whether it was shown clean does not pass');
   assert.equal(H.strictExitCode({ confirmed: [], handBacksReadable: false, repeatOnly: true, repeatCheck: A }), 1, 'never verified on notes nobody read');
   assert.equal(H.strictExitCode({ ...base, confirmed: [LANDED_NONE] }), 1, 'the lane-wide verify is unchanged');
 });
 
-test('a filed repeat card stays open, and its verify red, until its check drops below the card count', () => {
+test('a repeat condition stays open until its check drops below the card count (the card and its verify outlast that: BRO-10361)', () => {
   const nowMs = Date.parse('2026-12-30T12:00:00Z');
   const name = 'tests/unit/x.test.mjs::first';
   // Three cards turned back 8 to 10 hours ago, then nothing (usage limit, empty queue): no breach now...
@@ -137,8 +140,13 @@ test('a filed repeat card stays open, and its verify red, until its check drops 
   const later = H.codexLaneHealth({ nowMs: nowMs + 17 * 3600e3, handBacks });
   assert.deepEqual(later.repeatOpen, [], 'a day after the notes, with no new one, it clears');
   assert.deepEqual(H.codexLaneHealth({ nowMs, handBacks: null }).repeatOpen, []);
+  // The alarm counts those as live before it resolves anything.
+  const slugKey = `${PREFIX}codex:${H.REPEAT_REJECTION}${H.checkSlug('tests/unit/x.test.mjs')}`;
+  assert.ok(H.liveConditionKeys({ now, prev: [], keyPrefix: PREFIX }).has(slugKey), 'not breached now, still live');
+  assert.equal(H.liveConditionKeys({ now: later, prev: [], keyPrefix: PREFIX }).has(slugKey), false);
+  assert.ok(H.liveConditionKeys({ now: later, prev: [now], keyPrefix: PREFIX }).has(`${PREFIX}codex:landed-low`), 'a class breached an hour ago is still live');
   const src = readFileSync(join(ROOT, 'scripts/codex-lane-alarm.js'), 'utf8');
-  assert.match(src, /for \(const slug of now\.repeatOpen\) live\.add\(/, 'the alarm counts those as live before it resolves anything');
+  assert.match(src, /const live = liveConditionKeys\(\{ now, prev, keyPrefix: KEY_PREFIX \}\);/);
 });
 
 test('tests of one file share a card, but each must reach the card count on its own', () => {
@@ -203,6 +211,7 @@ test('the alarm script takes its mode and plan from the health module and gives 
   assert.match(src, /alarmMode\(\{ armed: flag\('armed'\), alert: flag\('alert'\), env: process\.env \}\)/);
   assert.match(src, /alertPlan\(\{/);
   assert.match(src, /repeatOnly: flag\('repeat-only'\)/);
+  assert.match(src, /repeatClean: shown \? shown\.clean : null/, 'and one check passes only when shown clean (BRO-10361)');
   const verify = /const verifyRepeat = \(slug\) => `VERIFY: node --test --test-name-pattern=\$\{slug\} ([^`]+)`/.exec(src);
   assert.ok(verify && existsSync(join(ROOT, verify[1])), 'the repeat cards\' VERIFY file exists');
   const live = readFileSync(join(ROOT, verify[1]), 'utf8');
