@@ -10,6 +10,7 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 const { composeDigestEmail } = require('../../scripts/send-morning-digest.js');
 const { buildOwnerView, renderOwnerTopBlock, plainHealthLine, prettyShowSlug } = require('../../scripts/lib/autonomous-email-render.js');
+const { updateRowHistory } = require('../../scripts/lib/health-row-history.js');
 
 const NOW = new Date('2026-11-06T12:00:00Z'); // Friday
 const MONDAY = new Date('2026-11-09T12:00:00Z');
@@ -18,8 +19,8 @@ const NO_CFG = '/nonexistent/morning-digest-quiet-config.json';
 
 const SHOW_SCORE_MSG = '2 opened show(s) have a cached Show Score URL but no Show Score audience score (midnight-2026, parcel-from-america-2026)';
 
-function healthWith({ warns = [], errors = [], cleared = {} } = {}) {
-  return { generatedAt: NOW.toISOString(), errors, warns, queued: [], cleared };
+function healthWith({ warns = [], errors = [], cleared = {}, rowHistory } = {}) {
+  return { generatedAt: NOW.toISOString(), errors, warns, queued: [], cleared, ...(rowHistory ? { rowHistory } : {}) };
 }
 // BRO-7075: what the inbox shows (bodyHtml) and the attachment (reportHtml). `html` is every section together.
 function mail(health, { now = NOW, sections = {} } = {}) {
@@ -73,9 +74,35 @@ test('plain wording: the two rows from 2026-11-05 no longer show their raw check
 
 test('cleared line: shown for a warning that outlasted the hold, not for one that cleared inside it', () => {
   const shown = healthWith({ cleared: { 'Revenue: affiliate health': { at: iso(2), firstSeen: iso(100), status: 'warn' } } });
-  assert.match(html(shown), /Gone since yesterday, not counted as fixed yet:<\/b> Ticket-link click numbers look unusual/);
+  assert.match(html(shown), /Gone since yesterday:<\/b> Ticket-link click numbers look unusual/);
   const quiet = healthWith({ cleared: { 'Revenue: affiliate health': { at: iso(2), firstSeen: iso(20), status: 'warn' } } });
   assert.doesNotMatch(html(quiet), /Gone since yesterday|Cleared since yesterday/);
+});
+
+test('compares with yesterday in numbers and names, and never tells the owner to wait (BRO-10359)', () => {
+  const at = (n) => new Date(NOW.getTime() - n * 86400000).toISOString();
+  const row = (name, status) => ({ name, status, message: 'x' });
+  const [CAST, STAR, GAP, AFF] = ['Sync: cast coverage', 'Quality: star-vs-score mismatch', 'Quality: Show Score gap', 'Revenue: affiliate health'];
+  const run = (h, daysAgo, open) => updateRowHistory(h, [CAST, STAR, GAP, AFF].map((n) => row(n, open.includes(n) ? 'warn' : 'ok')), at(daysAgo));
+  let h = run(null, 20, [AFF]);
+  h = run(h, 1.2, [CAST, STAR, GAP]); // an earlier run the same day does not count
+  h = run(h, 1, [CAST, STAR]);
+  const today = run(h, 0, [CAST, AFF]);
+  const out = html(healthWith({ rowHistory: today }));
+  assert.match(out, /Problems on the site the checks found: 2 yesterday, 2 today\./);
+  assert.match(out, /Gone:<\/b> [^<]*star/i);
+  assert.match(out, /Back after being gone:<\/b> Ticket-link/);
+  assert.doesNotMatch(out, /days without coming back|not counted as fixed|New:<\/b>/);
+  assert.match(html(healthWith({ rowHistory: run(h, 0, [CAST, STAR, 'x', GAP]) })), /2 yesterday, 3 today\./);
+  assert.match(html(healthWith({ rowHistory: updateRowHistory(h, [row('Sync: closing dates', 'warn')], at(0)) })), /New:<\/b>/);
+  const unread = updateRowHistory(updateRowHistory(run(null, 5, [CAST]), [{ name: CAST, status: 'ok', message: 'Skipped (no data here)' }], at(1)), [row(CAST, 'warn')], at(0));
+  const o = html(healthWith({ rowHistory: unread }));
+  assert.match(o, /Not checked yesterday, still there:<\/b>/);
+  assert.doesNotMatch(o, /Back after being gone/, 'a row nobody checked yesterday did not come back');
+  const second = run(run(null, 1, [CAST]), 0, [CAST]);
+  const held = html(healthWith({ rowHistory: second, warns: [{ name: CAST, message: 'x', firstSeen: iso(26) }] }));
+  assert.match(held, /1 yesterday, 1 today\.<\/b> <b>Here since yesterday, too new for the list:<\/b> /, 'a held row is named, not only counted');
+  assert.doesNotMatch(html(healthWith({ rowHistory: h })), /yesterday, \d+ today/, 'checks that last ran yesterday say nothing about today');
 });
 
 test('board stats, spend and technical details ride in the attachment, not the email body (BRO-7075)', () => {

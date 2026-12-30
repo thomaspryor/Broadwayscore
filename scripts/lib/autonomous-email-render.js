@@ -22,7 +22,7 @@
 const { CHECK_NAME: AUTOFIX_EFFECTIVENESS_CHECK_NAME } = require('./autofix-effectiveness.js');
 const { BSC_DAILY_TITLE_PREFIX } = require('./autofix-filed-marker.js');
 const { splitHealthByAudience, classifyHealthCheck } = require('./digest-audience.js');
-const { rowRecord, justConfirmed, QUIET_DAYS } = require('./health-row-history.js');
+const { rowRecord, dayOverDay } = require('./health-row-history.js');
 const { isSettling, SETTLE_HOURS, LEGACY_SEED, reportableCleared } = require('./health-first-seen.js');
 
 function esc(s) {
@@ -239,7 +239,7 @@ const PLAIN_HEALTH = [
   [/^Sync: cast coverage/, () => 'Some shows are missing cast lists'],
   [/^Quality: opening date vs review dates/, () => 'Some shows have an opening date later than their reviews, hiding those reviews'],
   [/^Quality: closing dates being read/, () => 'Some small-theater shows have no closing date and nobody has looked for one'],
-  [/^Quality: star-vs-score mismatch/, () => 'A few review scores contradict the critic\u2019s own star rating'],
+  [/^Quality: star-vs-score mismatch/, () => 'A few reviews have a star that does not match what the critic wrote, and the automatic check could not settle them'],
   [/^Quality: extractor vs hand-corrected ratings/, () => 'Our star reader still gets wrong some ratings that were already corrected once'],
   [/^Quality: corpus drift/, () => 'Some data-quality checks are drifting from their baselines'],
   [/^Commercial model drift/, () => 'The commercial (recoupment) model\u2019s estimates shifted'],
@@ -853,6 +853,7 @@ function buildOwnerView({
   // BRO-7040: a WARNING stays out of the email until it has lasted
   // SETTLE_HOURS (errors never wait; a row with no first-seen date is shown).
   let settling = 0;
+  const settlingNames = [];
   // BRO-9530: every still-open row by its message-free line, so a row whose open text is built from
   // its message (critic names, counts) still blocks a same-name sibling from "cleared".
   const openStatic = new Set();
@@ -861,7 +862,7 @@ function buildOwnerView({
   for (const [severity, list] of [['error', split.visitors.errors], ['warn', split.visitors.warns]]) {
     for (const r of list) {
       openStatic.add(plainHealthLine(r.name));
-      if (isSettling(r, severity, nowMs)) { settling++; continue; }
+      if (isSettling(r, severity, nowMs)) { settling++; settlingNames.push(r.name); continue; }
       const plain = plainHealthLine(r.name, r.message);
       // BRO-5669: an expired login can only be fixed by the owner, so no
       // autofix row may ever demote it to "handled" ("all with automation").
@@ -900,18 +901,12 @@ function buildOwnerView({
     if (byPlain.has(plain) || openStatic.has(plainHealthLine(c.name)) || clearedNames.includes(plain)) continue;
     clearedNames.push(plain);
   }
-  // BRO-9840: rows whose quiet wait ended in the last day.
-  const confirmedFixed = [];
-  for (const v of Object.values((health && health.rowHistory) || {})) {
-    if (!v || !v.name || !justConfirmed(health.rowHistory, v.name, nowMs)) continue;
-    const plain = plainHealthLine(v.name);
-    if (!byPlain.has(plain) && !openStatic.has(plain) && !confirmedFixed.includes(plain)) confirmedFixed.push(plain);
-  }
   return {
     siteState,
     settling,
+    settlingNames,
     cleared: clearedNames,
-    confirmedFixed,
+    dayOverDay: health && health.rowHistory ? dayOverDay(health.rowHistory, nowMs) : null,
     isMonday: isMondayET(nowMs),
     visitorItems,
     visitorHandled: handledItems.length,
@@ -1041,6 +1036,23 @@ function infoLines(view) {
   return lines;
 }
 
+/** Yesterday against today in numbers and names (BRO-10359). HTML, '' when there is nothing to compare. */
+function dayOverDayLine(view) {
+  const d = view.dayOverDay;
+  if (!d) {
+    const gone = view.cleared || [];
+    return gone.length ? `<b>Gone since yesterday:</b> ${listNames(gone)}.` : '';
+  }
+  const plain = (names) => [...new Set(names.map((n) => plainHealthLine(n)))];
+  // A warning is held off the list below for 2 days; on its second day it is no longer new, so it is named here.
+  const named = new Set([...d.fresh, ...d.back, ...d.checkedAgain]);
+  const held = (view.settlingNames || []).filter((n) => !named.has(n));
+  const parts = [['Gone', d.gone], ['New', d.fresh], ['Back after being gone', d.back], ['Not checked yesterday, still there', d.checkedAgain], ['Here since yesterday, too new for the list', held], ['Not checked today', d.unmeasured]]
+    .filter(([, names]) => names.length).map(([label, names]) => `<b>${label}:</b> ${listNames(plain(names))}.`);
+  return `<b>Problems on the site the checks found: ${d.before} yesterday, ${d.now} today.</b>${parts.length ? ` ${parts.join(' ')}` : ''}`;
+}
+const listNames = (names) => `${esc(names.slice(0, 4).join('; '))}${names.length > 4 ? ` (+${names.length - 4} more)` : ''}`;
+
 // The top of the email: site status for visitors, owner decisions, one line
 // of what the automation did, one neutral "Behind the scenes" line.
 // `decisionBlocksHtml` is pre-rendered by the caller (Needs your attention
@@ -1068,16 +1080,10 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
     parts.push(`<p style="font-size:13px;color:#666;margin:0 0 12px;">The overnight site check did not report in, so site status is unknown this morning.</p>`);
   }
 
-  // BRO-7040: one line for what cleared (only things this email could have
-  // shown), and one small line for warnings still inside the 48h hold.
-  if (view.cleared && view.cleared.length) {
-    // BRO-9840: gone for a morning is not fixed. Each counts only after QUIET_DAYS without coming back.
-    parts.push(`<p style="font-size:13px;color:#444;margin:0 0 6px;"><b>Gone since yesterday, not counted as fixed yet:</b> ${esc(view.cleared.slice(0, 4).join('; '))}${view.cleared.length > 4 ? ` (+${view.cleared.length - 4} more)` : ''}. A problem counts as fixed after ${QUIET_DAYS} days without coming back.</p>`);
-  }
-  if (view.confirmedFixed && view.confirmedFixed.length) {
-    parts.push(`<p style="font-size:13px;color:#15803d;margin:0 0 6px;"><b>Fixed, ${QUIET_DAYS} days without coming back:</b> ${esc(view.confirmedFixed.slice(0, 4).join('; '))}${view.confirmedFixed.length > 4 ? ` (+${view.confirmedFixed.length - 4} more)` : ''}.</p>`);
-  }
-  if (view.settling > 0) {
+  // BRO-10359: judged against yesterday, every day. "Fixed after 21 days" told the owner to wait for an answer.
+  const versus = dayOverDayLine(view);
+  if (versus) parts.push(`<p style="font-size:13px;color:#444;margin:0 0 6px;">${versus}</p>`);
+  if (view.settling > 0 && !view.dayOverDay) { // with a comparison, the line above names them
     parts.push(`<p style="font-size:12px;color:#555;margin:0 0 12px;">${esc(settlingLine(view.settling))}</p>`);
   }
 
@@ -1112,7 +1118,6 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
   // "Overnight: N new shows added" sentence); escape it here.
   const did = [];
   if (overnightLine) did.push(String(overnightLine));
-  // BRO-9840: "repaired", because "fixed" in this email means 21 days without coming back.
   if (view.autoFixed) did.push(`${view.autoFixed} problem${view.autoFixed === 1 ? ' was' : 's were'} repaired automatically overnight.`);
   if (did.length) parts.push(`<p style="font-size:12px;color:#444;margin:0 0 8px;">${esc(did.join(' '))}</p>`);
 

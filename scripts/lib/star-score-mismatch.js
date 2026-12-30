@@ -43,6 +43,7 @@ const { isGalleryCounterRating } = require('./gallery-counter');
 const { isHumanVerifiedRating } = require('./verified-original-score');
 const { SOURCE: PAGE_VOTE_SOURCE } = require('./page-rating-policy');
 const { containsTitlePhrase } = require('./title-phrase');
+const { starDoubtSettled, openReason } = require('./star-doubt-settlement');
 
 // A gap this large between an explicit critic rating and the site's independent
 // read almost always means the rating was mis-extracted (wrong show in a combined
@@ -184,6 +185,8 @@ function evaluateReview(review, opts = {}) {
   // stored llm/assigned scores only lag until the queued re-score (4 of the 10 rows on 2026-12-27).
   if (isHumanVerifiedRating(review)) return null;
   if (isPageVotedRatingOnOwnText(review)) return null;
+  // The models already judged this very star against this very text (settle-star-doubts.js).
+  if (starDoubtSettled(review)) return null;
   // Rebuild P0a can serve an adjudicatedScore next to a dropped star. Skip
   // unless that adjudication sided with the junk star (then the served score
   // is the star's, and the LLM contradiction is still worth a look).
@@ -261,6 +264,17 @@ function reviewTimestamp(r) {
   return null;
 }
 
+/** When the star, the text or the score last changed: the newest date on the record, or null when it has none. */
+function lastChangedAt(r) {
+  const at = [r.scoreRecoveredAt, r.firstSeenAt, r.collectedAt, r.textFetchedAt, r.scoredAt, r.llmMetadata && r.llmMetadata.scoredAt, r.pageRatingCheck && r.pageRatingCheck.at]
+    .map((v) => Date.parse(v || '')).filter((t) => !Number.isNaN(t));
+  return at.length ? Math.max(...at) : null;
+}
+
+/** Older than two vote runs (enrich-reviews.yml, every 6 h) and still unsettled: the vote could not settle it, or is not running. */
+const VOTE_GRACE_MS = 13 * 3600 * 1000;
+const isOverdue = (finding, now = Date.now()) => finding.changedAt == null || now - finding.changedAt > VOTE_GRACE_MS;
+
 /**
  * Scan a review-texts root directory for star-vs-score mismatches.
  * Shared by the CLI (scripts/audit-star-score-mismatch.js) and the daily
@@ -309,7 +323,7 @@ function scanReviewTexts(rootDir, opts = {}) {
         const ts = reviewTimestamp(r);
         if (ts === null || ts < cutoff) continue;
       }
-      const full = { showId, file: f, outlet: r.outlet || '', url: r.url || '', ...finding };
+      const full = { showId, file: f, outlet: r.outlet || '', url: r.url || '', changedAt: lastChangedAt(r), openReason: r._locked === true ? 'the file is locked by hand, so the vote leaves it alone' : openReason(r), ...finding };
       if (baseline && baseline.has(keyOf(full))) { baselinedCount++; continue; }
       findings.push(full);
     }
@@ -329,4 +343,6 @@ module.exports = {
   keyOf,
   scanReviewTexts,
   isShieldedSyndicatedCopy,
+  lastChangedAt,
+  isOverdue,
 };

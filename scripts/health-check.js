@@ -1362,11 +1362,8 @@ function checkQuality() {
     // A review's EXPLICIT critic rating (5-star rave) that ends up scored as a
     // pan means the rating was mis-extracted — classically, the wrong show's
     // star grabbed off a combined multi-show review column (Theater Life), then
-    // winning score-routing. Alerts only on findings NOT in the committed
-    // baseline (data/audit/star-score-mismatch-baseline.json) so the known
-    // backlog stays quiet and a genuinely NEW mismatch surfaces the day it
-    // appears — a time window would miss slow-burn cases (Birthright's bad
-    // extraction predated the user report by 19 days). `/^Quality:/` playbook
+    // winning score-routing. The model vote settles rows every 6 h (BRO-10066);
+    // this alerts only on rows it left open. `/^Quality:/` playbook
     // route = this-week warn, not a page.
     // BRO-5156: a stored openingDate later than the review cluster makes the
     // ingest anticipatory gate drop real first-night reviews as "pre-opening
@@ -1413,40 +1410,30 @@ function checkQuality() {
     }),
 
     runCheck('Quality: star-vs-score mismatch', () => {
-      const { scanReviewTexts } = require('./lib/star-score-mismatch');
+      const { scanReviewTexts, isOverdue } = require('./lib/star-score-mismatch');
       const rtDir = path.join(DATA_DIR, 'review-texts');
       const rtSkip = reviewTextsSkipReason();
       if (rtSkip) {
         return { name: 'Quality: star-vs-score mismatch', status: 'pass', message: `Skipped (${rtSkip})` };
       }
-      // BRO-3364: acks expire after 90 days (scripts/lib/baseline-ttl.js).
-      const { activeBaselineKeys, describeExpiry } = require('./lib/baseline-ttl');
-      let baselineKeys = new Set();
-      let expiryNote = '';
-      try {
-        const b = readJSON(path.join(AUDIT_DIR, 'star-score-mismatch-baseline.json'));
-        if (b && Array.isArray(b.keys)) {
-          baselineKeys = activeBaselineKeys(b);
-          expiryNote = describeExpiry(b, Date.now(), { renewCommand: '`node scripts/audit-star-score-mismatch.js --renew-baseline`' });
-        }
-      } catch { /* no baseline yet — everything is "new" */ }
       let showsById = null;
       try {
         const sd = readJSON(path.join(DATA_DIR, 'shows.json'));
         showsById = new Map((Array.isArray(sd) ? sd : (sd?.shows || [])).map((s) => [s.id, s]));
       } catch { /* shield check falls back to show-less exclusion rules */ }
-      const { findings, baselinedCount } = scanReviewTexts(rtDir, { baselineKeys, showsById });
-      if (findings.length === 0) {
-        return { name: 'Quality: star-vs-score mismatch', status: 'pass', message: `No new star/score contradictions (${baselinedCount} known/baselined)${expiryNote}` };
+      // BRO-10066: the model vote (settle-star-doubts.js, every 6 h) settles each row or notes why it can't, so only a
+      // row two votes have passed over is a problem. No ack list: a muted row came back when its ack ran out.
+      const { findings } = scanReviewTexts(rtDir, { showsById });
+      const open = findings.filter((f) => isOverdue(f));
+      if (open.length === 0) {
+        return { name: 'Quality: star-vs-score mismatch', status: 'pass', message: `No unsettled star/score contradictions${findings.length ? ` (${findings.length} from the last few hours go to the next model vote)` : ''}` };
       }
-      const worst = findings[0];
-      const hidden = findings.filter(f => f.starWonHidingContradiction).length;
-      const counters = findings.filter(f => f.galleryCounter).length;
+      const worst = open[0];
       return {
         name: 'Quality: star-vs-score mismatch',
         status: 'warn',
-        message: `${findings.length} NEW review(s) whose explicit rating contradicts the score (worst: ${worst.showId} ${worst.outlet} ${worst.originalRating}→${worst.expected} vs LLM ${worst.llm}, gap ${worst.worstGap})${hidden ? `; ${hidden} star-won-hiding` : ''}${counters ? `; ${counters} gallery-counter "1/N" read as a rating` : ''}${expiryNote}`,
-        hint: 'Run `node scripts/audit-star-score-mismatch.js` — likely a mis-extracted star (wrong show in a combined review column). Fix originalScore in review-texts + rescore, then `--write-baseline` to ack (acks expire after 90 days; `--renew-baseline=<key>` re-acks one key, bare `--renew-baseline` every listed key).',
+        message: `${open.length} review(s) whose star contradicts their text are still open after the automatic vote: ${worst.showId} ${worst.outlet} (${worst.originalRating}, gap ${worst.worstGap}): ${worst.openReason || 'not voted on yet, so check that the vote step ran'}`,
+        hint: 'The "Settle stars far from the text" step in enrich-reviews.yml settles these; `node scripts/settle-star-doubts.js --show=ID` shows the votes for one show without writing.',
       };
     }),
 
@@ -6841,6 +6828,12 @@ async function main() {
   purgeOldExclusionLogs();
 
   const allResults = await computeCoreHealthResults(isCI);
+
+  // BRO-10359: the `repairs` job ran the repair workflows first; a row they cover that still warns says so.
+  if (process.env.MORNING_REPAIRS_REPORT) {
+    try { require('./lib/morning-repairs').annotate(allResults, JSON.parse(fs.readFileSync(process.env.MORNING_REPAIRS_REPORT, 'utf8'))); }
+    catch (err) { console.log(`[repairs] no report to read: ${err.message}`); }
+  }
 
   // BRO-7308: daily production HTML versus the reference shipped by its build.
   // The probe owns one deduplicated alert condition; do not re-route its findings

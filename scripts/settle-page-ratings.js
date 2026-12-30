@@ -84,8 +84,6 @@ async function readPage(file, show, voters, starScale) {
 
 async function readPageOnce(file, show, voters, starScale) {
   const { fetchPage } = require('./lib/scraper');
-  const { castVote } = require('./lib/model-vote');
-  const { ratingView } = require('./lib/page-rating-view');
   const { pageIsAboutShow } = require('./lib/submission-show-match');
   const { pageIsAnotherCriticsReview } = require('./lib/page-critic-mismatch');
   const { findPublishedStarInPage } = require('./lib/published-star-capture');
@@ -96,14 +94,20 @@ async function readPageOnce(file, show, voters, starScale) {
   if (!pageIsAboutShow(html, d.fullText || '', show.title) || pageIsAnotherCriticsReview(d, html)) return { ...base, result: 'noview' };
   const own = findPublishedStarInPage(d, html, { show, filePath: file.filePath });
   if (own) return { ...base, result: 'rating', own };
-  const v = ratingView(html, show.title);
-  if (!v) return { ...base, result: 'noview' };
+  return { ...base, ...await voteOnPage(html, d, show, voters, starScale) };
+}
+
+/** What the models agree the page prints for this show: {result, rating?, shownScale?, iconsOnly?, evidence?}. */
+async function voteOnPage(html, d, show, voters, starScale) {
+  const { castVote } = require('./lib/model-vote');
+  const v = require('./lib/page-rating-view').ratingView(html, show.title);
+  if (!v) return { result: 'noview' };
   v.view = P.halfStarNames(v.view, starScale);
   const votes = await castVote(voters, V.buildPrompt({ title: show.title, outlet: d.outlet || d.outletId, critic: d.criticName, view: v.view }), V.parseReply);
   const got = V.decide(votes.map((x) => x.verdict), v.view);
-  if (got.result !== 'rating') return { ...base, result: got.result };
+  if (got.result !== 'rating') return { result: got.result };
   const shown = P.shownScale(got.scale, got.evidence, v.view, got.rating);
-  return { ...base, result: 'rating', rating: got.rating, ...(shown ? { shownScale: shown } : {}), ...(P.iconsOnly(got.evidence, shown) ? { iconsOnly: true } : {}), evidence: got.evidence.slice(0, 60) };
+  return { result: 'rating', rating: got.rating, ...(shown ? { shownScale: shown } : {}), ...(P.iconsOnly(got.evidence, shown) ? { iconsOnly: true } : {}), evidence: got.evidence.slice(0, 60) };
 }
 
 async function main() {
@@ -252,6 +256,6 @@ async function main() {
   if (refused) { console.error(`[page-ratings] ${refused} write(s) refused`); process.exitCode = 1; }
 }
 
-module.exports = { isUnrated };
+module.exports = { isUnrated, voteOnPage };
 
 if (require.main === module) main().catch((err) => { console.error(`[page-ratings] ${err.stack || err.message}`); process.exitCode = 1; });

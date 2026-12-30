@@ -520,6 +520,10 @@
     "audit-feed-urlfilter-recall.js": {
       "bucket": "b",
       "reason": "BRO-9430 advisory: runs every first-pass outlet urlFilter over that outlet's stored reviews in reviews.json (needs core data); run by hand when an outlet is a recurring first-pass miss. Logic covered by scripts/audit-feed-urlfilter-recall.test.mjs, which CI runs."
+    },
+    "audit-star-score-mismatch.js": {
+      "bucket": "b",
+      "reason": "BRO-10066: lists stored stars far from how the models read the text; read-only, by hand. The daily check and the settler (scripts/settle-star-doubts.js) call the same scan in scripts/lib/star-score-mismatch.js. Covered by scripts/audit-star-score-mismatch.test.mjs, which CI runs."
     }
   }
 }

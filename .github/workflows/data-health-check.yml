@@ -38,6 +38,11 @@ on:
         required: false
         default: 'false'
         type: string
+      skip_repairs:
+        description: 'Check at once, without running the repair jobs first (BRO-10359)'
+        required: false
+        default: 'false'
+        type: string
 
 # Ship-check finding (card #374): a manual workflow_dispatch overlapping the
 # 02:15 cron would let two runs read-modify-write data/audit/alert-router-attempts.jsonl
@@ -59,6 +64,39 @@ permissions:
   pull-requests: write
 
 jobs:
+  # BRO-10359: run the jobs that repair the check's rows BEFORE the check, so the morning email lists what a repair could
+  # not fix, not what no repair had reached yet (Dec 30: check at 09:49, its repairs between 13:43 and 21:16). Which jobs,
+  # and how long to wait (75 min at most, never past 10:45 UTC): scripts/lib/morning-repairs.js. Never blocks the check.
+  # Kill switch: vars.MORNING_REPAIRS_DISABLED=1.
+  repairs:
+    if: ${{ vars.MORNING_REPAIRS_DISABLED != '1' && inputs.skip_repairs != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: write # starts and reads the repair workflows
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Run the repairs and wait for them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/morning-repairs.js --out=morning-repairs.json
+      - name: Hand the result to the health check
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: morning-repairs-${{ github.run_id }}
+          path: morning-repairs.json
+          if-no-files-found: ignore
+          retention-days: 14
+
   # BRO-7139 Step 2: the board dispatcher, REPORT-ONLY for now. It reads the open
   # Linear board, records which scheduled job owns each card and which cards
   # nothing owns, and appends one row to data/audit/board-dispatch.jsonl. It never
@@ -215,6 +253,8 @@ jobs:
           workflow-name: data-health-check-board-dispatch
 
   health-check:
+    needs: repairs
+    if: ${{ !cancelled() }} # a failed or skipped repairs job never stops the check
     runs-on: ubuntu-latest
     # Raised 10->15 (task #695 ship-check finding): adding the "Acceptance
     # recheck" step below without more headroom risked GitHub Actions killing
@@ -366,6 +406,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          ref: main # not the commit this run started on: the repairs above have pushed since
           # BRO-2388 (task #466 class): depth 1000 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 374-min job's final ledger commit; depth-1 aborted when churn outran it.
           fetch-depth: 1000
@@ -776,8 +817,18 @@ jobs:
         timeout-minutes: 3
         run: node scripts/audit-notion-schedule-coupling.js
 
+      - name: What the repairs did (written by the repairs job)
+        if: always()
+        # lint-allow-swallow: advisory; without the report the rows simply say nothing about a repair
+        continue-on-error: true
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: morning-repairs-${{ github.run_id }}
+          path: ${{ runner.temp }}
+
       - name: Run health check
         env:
+          MORNING_REPAIRS_REPORT: ${{ runner.temp }}/morning-repairs.json
           GH_TOKEN: ${{ github.token }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}

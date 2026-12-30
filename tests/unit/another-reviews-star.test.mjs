@@ -12,6 +12,7 @@ const { extractScore, stripRelatedReviewItems } = require('../../scripts/lib/sco
 const { findPublishedStarInText, findPublishedStarInPage } = require('../../scripts/lib/published-star-capture.js');
 const { pageIsAnotherCriticsReview, pageAuthors, sharedWordShare } = require('../../scripts/lib/page-critic-mismatch.js');
 const { evaluateReview } = require('../../scripts/lib/star-score-mismatch.js');
+const { outletReaderSeesStar } = require('../../scripts/settle-star-doubts.js');
 
 const PROSE = 'The cast is lively and the staging is clever, though the second act drags in places. '.repeat(6);
 const GALLERY = "Latest theatre reviews 1/3 Company ★★★★★ 'Nothing short of a triumph' Read our review "
@@ -55,6 +56,14 @@ test('the critic\'s own page still gives its star', () => {
   assert.equal(findPublishedStarInPage(norman(), page('Neil Norman', NORMAN, 3), { show: SHOW })?.originalScore, '3/5 stars');
   // Own page, but the stored print text was cut or garbled: the byline is enough.
   assert.equal(pageIsAnotherCriticsReview(norman(), page('Neil Norman', ARDITTI)), false);
+});
+
+test('a doubted star is not cleared as "the page prints none" when the outlet\'s own reader sees one', () => {
+  const doubted = norman({ originalScore: '5/5 stars' });
+  assert.equal(outletReaderSeesStar(doubted, page('Neil Norman', NORMAN, 5), { show: SHOW }), true);
+  const bare = page('Neil Norman', NORMAN).replace(/,"reviewRating":\{[^}]*\}/, '');
+  assert.equal(outletReaderSeesStar(doubted, bare, { show: SHOW }), false, 'a page with no rating in it');
+  assert.equal(doubted.originalScore, '5/5 stars', 'the record itself is untouched');
 });
 
 test('no refusal without a named other person, or when the stored text is the page\'s text', () => {

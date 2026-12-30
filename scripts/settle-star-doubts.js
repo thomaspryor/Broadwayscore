@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * settle-star-doubts.js (BRO-10066): settles every review whose stored star sits far from how the models read its text
+ * (star-score-mismatch.js), the same day it appears. Is the critic kinder than their words, or is it another review's
+ * star? Rules: scripts/lib/star-doubt-settlement.js. Runs in enrich-reviews.yml every 6 h, after the steps that store
+ * stars, so a star is judged before it can raise the morning alarm.
+ *
+ *   node scripts/settle-star-doubts.js [--apply] [--show=ID] [--limit=40] [--max-usd=1] [--time-budget-min=N]
+ *
+ * Dry run by default (votes are cast, nothing is written). Prints file names, verdicts and vote counts only, never
+ * review text (public CI logs). Exit 1 only when a write was refused.
+ */
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
+require('./lib/llm-usage-install');
+const { hasHelpFlag } = require('./lib/cli-help.js');
+if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
+  console.log(require('fs').readFileSync(__filename, 'utf8').split('*/')[0]);
+  process.exit(0);
+}
+const fs = require('fs');
+const path = require('path');
+const S = require('./lib/star-doubt-settlement');
+const V = require('./lib/rating-vote-settlement');
+
+const ROOT = path.join(__dirname, '..');
+const REVIEW_DIR = path.join(ROOT, 'data', 'review-texts');
+
+/** Does the outlet's own star reader find a rating the models' plain view of the page lacks? Then "prints none" is not proven. */
+function outletReaderSeesStar(d, html, ctx) {
+  // That reader skips any record that already has a rating, so it gets this one without its doubted star.
+  const bare = { ...d, originalScore: null, originalScoreCleared: undefined };
+  return !!require('./lib/published-star-capture').findPublishedStarInPage(bare, html, ctx);
+}
+
+/**
+ * What the live page prints, by model vote (never the outlet's star reader, which may be what misread it). Free fetch
+ * first; the paid chain only on the last try.
+ */
+async function readPage(d, show, voters, starScale, { lastTry = false, filePath } = {}) {
+  const { fetchPage } = require('./lib/scraper');
+  const { pageIsAboutShow } = require('./lib/submission-show-match');
+  const { pageIsAnotherCriticsReview } = require('./lib/page-critic-mismatch');
+  const P = require('./lib/page-rating-policy');
+  if (!/^https?:/.test(d.url || '') || !show) return { unreachable: true };
+  let html;
+  try { html = (await fetchPage(d.url, { directOnly: !lastTry, source: 'settle-star-doubts' })).content; } catch { /* below */ }
+  if (!html) return { unreachable: true };
+  try {
+    if (!pageIsAboutShow(html, d.fullText || '', show.title) || pageIsAnotherCriticsReview(d, html)) return { unclear: true };
+    const got = await require('./settle-page-ratings').voteOnPage(html, d, show, voters, starScale);
+    if (got.result === 'none') return outletReaderSeesStar(d, html, { show, filePath }) ? { unclear: true } : { none: true };
+    if (got.result === 'failed') return null;
+    if (got.result !== 'rating') return { unclear: true };
+    // One page can't show whether its outlet's icons ever vary, so icons alone need the outlet's registered scale.
+    const store = P.storable({ ...got, iconsOnly: got.iconsOnly && !starScale }, null, starScale);
+    return store.value ? { rating: store.value } : { unclear: true };
+  } catch { return null; }
+}
+
+/** One review through the three questions. Returns { verdict, tally }. `io` = { ask(prompt, parse), page() }. */
+async function judge(d, title, io) {
+  const tallies = [];
+  if (S.ratingsConflict(d)) return { verdict: { result: 'conflict', reason: 'two stored ratings disagree with each other' }, tally: '' };
+  if (!d.fullText) return { verdict: S.quoteOnlyVerdict(d, await io.page()), tally: 'no full text' };
+  const vote = async (prompt, parse, show) => {
+    const votes = await io.ask(prompt, parse);
+    tallies.push(votes.map((v) => `${v.model}=${v.verdict ? show(v.verdict) : 'err'}`).join(' '));
+    return votes;
+  };
+  const texts = await vote(V.buildPrompt(d, title), V.parseReply, (v) => v.rating || 'none');
+  let verdict = S.textVerdict(d, texts);
+  if (!verdict) {
+    const doubts = await vote(S.buildPrompt(d, title), S.parseReply, (v) => `${v.about ? '' : 'other-show,'}${v.fits ? 'fits' : 'no'}`);
+    verdict = S.doubtVerdict(doubts) || S.pageVerdict(d, doubts, await io.page());
+  }
+  return { verdict, tally: tallies.join(' | ') };
+}
+
+async function main() {
+  const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
+  const APPLY = process.argv.includes('--apply');
+  const LIMIT = Number(arg('limit') || 40);
+  const MAX_USD = Number(arg('max-usd') || 1);
+  const { buildVoters, castVote } = require('./lib/model-vote');
+  const { safeWriteReview } = require('./lib/review-write-guard');
+  const { assertCorpusScanned } = require('./lib/corpus-scan-guard');
+  const { scanReviewTexts, evaluateReview } = require('./lib/star-score-mismatch');
+
+  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
+  const shows = new Map((Array.isArray(raw) ? raw : raw.shows).map((s) => [s.id, s]));
+  const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'outlet-registry.json'), 'utf8')).outlets;
+  const { findings, scanned } = scanReviewTexts(REVIEW_DIR, { showsById: shows, ...(arg('show') ? { shows: [arg('show')] } : {}) });
+  assertCorpusScanned(scanned, { gate: !arg('show') });
+  const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
+  console.log(`[star-doubts] ${findings.length} star(s) far from the models' reading; voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
+  if (voters.length < 2) { console.log('[star-doubts] a vote needs 2 model keys; nothing settled'); return; }
+
+  const { createRunBudget, parseTimeBudgetMin } = require('./lib/run-budget');
+  const budget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
+  let writeProblems = 0;
+  const tally = {};
+  // Rows no vote has looked at come first, so rows that stay open cannot use up the limit.
+  findings.sort((a, b) => Number(!!a.openReason) - Number(!!b.openReason));
+  for (const row of findings.slice(0, LIMIT)) {
+    if (budget.exceeded()) { console.log('[star-doubts] out of time; the rest wait for the next run'); break; }
+    if (totalUsd() >= MAX_USD) { console.log(`[star-doubts] spend cap $${MAX_USD} reached; the rest wait for the next run`); break; }
+    const rel = `${row.showId}/${row.file}`;
+    const filePath = path.join(REVIEW_DIR, rel);
+    let d;
+    try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { continue; }
+    if (d._locked === true) { console.log(`[star-doubts] ${rel}: left alone (locked)`); tally['left alone'] = (tally['left alone'] || 0) + 1; continue; }
+    const show = shows.get(row.showId);
+    const scale = (registry[d.outletId] || {}).starScale;
+    const { verdict, tally: votes } = await judge(d, show && show.title, { ask: (p, parse) => castVote(voters, p, parse), page: () => readPage(d, show, voters, scale, { lastTry: S.isLastTry(d), filePath }) });
+    let note = '';
+    if (APPLY) {
+      // Re-read just before the write: another job may have changed the text or the star while the models answered.
+      let fresh = null;
+      try { fresh = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* gone */ }
+      if (!fresh || V.bindingKey(fresh) !== V.bindingKey(d) || S.doubtedRating(fresh) !== S.doubtedRating(d) || !evaluateReview(fresh)) note = ' [skipped: file changed during the vote]';
+      else {
+        const before = JSON.stringify(fresh);
+        const next = S.applyVerdict(fresh, verdict, { votes });
+        if (JSON.stringify(next) !== before) {
+          const w = safeWriteReview(filePath, next);
+          if (!w || w.wrote === false) { note = ` [write refused: ${(w && w.skipped) || 'unknown'}]`; writeProblems++; }
+        }
+      }
+    }
+    tally[verdict.result] = (tally[verdict.result] || 0) + 1;
+    console.log(`[star-doubts] ${rel}: ${verdict.result} (stored ${row.originalRating}; ${verdict.reason}) (${votes})${note}`);
+  }
+  if (findings.length > LIMIT) console.log(`[star-doubts] ${findings.length - LIMIT} row(s) left for the next run (--limit=${LIMIT})`);
+  const line = Object.entries(tally).map(([k, n]) => `${k} ${n}`).join(', ') || 'nothing to settle';
+  console.log(`[star-doubts] ${line}; model spend ~$${totalUsd().toFixed(3)}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Stars far from the text, settled by model vote (BRO-10066)\n${line}\n`); } catch { /* cosmetic */ }
+  }
+  if (writeProblems) { console.error(`[star-doubts] ${writeProblems} write(s) refused`); process.exitCode = 1; }
+}
+
+module.exports = { judge, outletReaderSeesStar };
+
+if (require.main === module) {
+  main().catch((err) => { console.error(`[star-doubts] ${err.stack || err.message}`); process.exitCode = 1; });
+}

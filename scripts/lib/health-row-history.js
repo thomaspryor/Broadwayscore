@@ -17,6 +17,7 @@
  *   absentSince  first run that MEASURED it gone; unset while it is open
  *   returnedAt   last time it came back after any measured absence, even one under a day (a fix failed)
  *   reports      it also emits a pass when healthy, so a run without the row at all did not measure it
+ *   days         { 'YYYY-MM-DD': 'listed' | 'gone' | 'unmeasured' }: what that day's last run said, newest 3 days
  *   silent       the newest run did not measure it: neither present nor gone, so it cannot count as fixed
  * A row with no record was not listed in KEEP_MS, so nothing is owed.
  * Only CI writes it, so rows only the owner's Mac can fully measure (rowRequiresLive) are exempt, and --live reads one up to a
@@ -81,6 +82,8 @@ function updateRowHistory(prev, results, nowIso) {
     const unmeasured = !open.has(key) && !passed.has(key) && (silent.has(key) || v.reports === true);
     if (unmeasured) v.silent = true; else delete v.silent;
     if (!open.has(key) && !unmeasured && !v.absentSince) v.absentSince = nowIso;
+    v.days = { ...v.days, [nowIso.slice(0, 10)]: open.has(key) ? 'listed' : unmeasured ? 'unmeasured' : 'gone' };
+    for (const d of Object.keys(v.days).sort().slice(0, -3)) delete v.days[d];
     v.ep = v.ep.filter((e) => now - Date.parse(e[1]) <= KEEP_MS);
     if (!v.ep.length) delete out[key];
   }
@@ -154,8 +157,32 @@ function oldProblemsLine(history, nowMs = Date.now()) {
   return `Old problems still showing up: ${now} in the week of ${isoDay(last)}${counts.length ? ` (${counts.length === 1 ? 'the week' : `the ${counts.length} weeks`} before: ${counts.join(', ')})` : ''}. It should fall.`;
 }
 
+/**
+ * PURE (BRO-10359, Tom: "why can't you test if it worked better today based on your changes from yesterday?"). Today's
+ * newest run against the last run of the day before, visitor rows only: which are gone, new, or back after being gone.
+ * null when either day has no recorded run (an email built on yesterday's checks must not say "today").
+ */
+function dayOverDay(history, nowMs = Date.now()) {
+  const rows = Object.values(history || {}).filter((v) => v && v.days && Array.isArray(v.ep) && v.ep.length && quietRuleApplies(v.name));
+  const [today, yesterday] = [isoDay(nowMs), isoDay(nowMs - DAY_MS)];
+  if (![today, yesterday].every((d) => rows.some((v) => v.days[d]))) return null;
+  const names = (test) => rows.filter(test).map((v) => v.name);
+  const was = (v) => v.days[yesterday] === 'listed';
+  const is = (v) => v.days[today] === 'listed';
+  const isNew = (v) => v.ep[0][0].slice(0, 10) >= today;
+  const unread = (v) => v.days[yesterday] === 'unmeasured'; // not gone yesterday, only not checked
+  return {
+    before: names(was).length, now: names(is).length,
+    gone: names((v) => was(v) && v.days[today] === 'gone'),
+    unmeasured: names((v) => was(v) && v.days[today] === 'unmeasured'),
+    fresh: names((v) => is(v) && !was(v) && isNew(v)),
+    back: names((v) => is(v) && !was(v) && !isNew(v) && !unread(v)),
+    checkedAgain: names((v) => is(v) && unread(v)),
+  };
+}
+
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 /** First stamp day (midnight UTC) on which the check can pass. */
 const recheckDay = (rec) => isoDay(rec.quietUntilMs + DAY_MS);
 
-module.exports = { QUIET_DAYS, NEW_EPISODE_GAP_MS, SEED_FILE, historyKey, historyOf, updateRowHistory, rowRecord, quietRuleApplies, quietWait, justConfirmed, recheckDay, isoDay, oldProblemsInWeek, oldProblemsLine };
+module.exports = { QUIET_DAYS, NEW_EPISODE_GAP_MS, SEED_FILE, historyKey, historyOf, updateRowHistory, rowRecord, quietRuleApplies, quietWait, justConfirmed, recheckDay, isoDay, oldProblemsInWeek, oldProblemsLine, dayOverDay };
