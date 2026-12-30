@@ -52,3 +52,18 @@ test('a fix plan that sets cast warns unless the page file has one', () => {
   assert.equal(castEditWarnings([{ type: 'add-show', show: { id: 'b', cast } }], () => null).length, 1);
   assert.equal(castEditWarnings([edit('cast', []), edit('venue', 'X')], () => null).length, 0);
 });
+
+test('a cast the description check called wrong is read again, once, and never swapped for a shorter one (BRO-10303)', () => {
+  const { castRecheckDue, recheckReplaces } = createRequire(import.meta.url)('./cast-page-gaps.js');
+  const now = Date.parse('2026-12-31T10:41:00Z');
+  const bad = show('fourteen-again', { synopsisCheck: { at: '2026-12-30', result: 'people' } });
+  const file = { source: 'web-search', scrapedAt: '2026-12-21T19:15:22.877Z', openingNightCast: cast, currentCast: cast };
+  assert.equal(castRecheckDue(bad, file, now), true);
+  assert.equal(castRecheckDue(bad, { ...file, scrapedAt: '2026-12-31T10:00:00Z' }, now), false, 'already read again');
+  assert.equal(castRecheckDue(bad, { ...file, source: 'manual-verified' }, now), false, 'typed in by hand');
+  assert.equal(castRecheckDue({ ...bad, status: 'closed' }, file, now), false);
+  assert.equal(castRecheckDue({ ...bad, synopsisCheck: { at: '2026-12-30', result: 'stands' } }, file, now), false);
+  assert.equal(castRecheckDue(bad, file, now + 20 * 864e5), false, 'gives up after two weeks');
+  assert.equal(recheckReplaces(file, []), false);
+  assert.equal(recheckReplaces(file, cast), true);
+});

@@ -43,6 +43,22 @@ const GAP_SLOTS = 15; // of the weekly 40, so gap shows never crowd out the norm
 // production's cast (backfill-cast-web.yml), so those gaps go to the health row, not this job.
 const RETRY_CATEGORIES = new Set(['off-broadway', 'west-end', 'off-west-end']);
 
+const RECHECK_DAYS = 14; // then the daily job stops asking pages that still list fewer people
+
+/** BRO-10303: the daily description check found this show's stored people wrong, and its cast has not been read since. */
+function castRecheckDue(show, castFile, now = Date.now()) {
+  const c = show && show.synopsisCheck;
+  if (!c || c.result !== 'people' || (show.status !== 'open' && show.status !== 'previews')) return false;
+  if (!RETRY_CATEGORIES.has(show.category) || !pageHasCast(castFile) || String(castFile.source || '').startsWith('manual')) return false;
+  return String(castFile.scrapedAt || '').slice(0, 10) < c.at && now - Date.parse(c.at) < RECHECK_DAYS * 864e5;
+}
+
+/** A re-read may replace a stored cast only when it lists at least as many people. */
+function recheckReplaces(castFile, next) {
+  const held = nonEmpty(castFile.currentCast) ? castFile.currentCast : castFile.openingNightCast;
+  return next.length >= (held || []).length;
+}
+
 /** Put the gap shows due a retry first (at most GAP_SLOTS), rotating when there are more. */
 function gapShowsFirst(queue, allShows, readCastFile, { step = 0, now = Date.now(), slots = GAP_SLOTS } = {}) {
   const due = (allShows || []).filter((s) => RETRY_CATEGORIES.has(s.category) && shouldRetryCastPageGap(s, readCastFile(s.id), now));
@@ -79,4 +95,4 @@ function castEditWarnings(actions, readCastFile) {
   return out;
 }
 
-module.exports = { pageHasCast, isCastPageGap, shouldRetryCastPageGap, findCastPageGaps, castEditWarnings, gapShowsFirst, overdueCastPageGaps, GAP_RETRY_DAYS, GAP_SLOTS, GAP_REPORT_DAYS };
+module.exports = { castRecheckDue, recheckReplaces, pageHasCast, isCastPageGap, shouldRetryCastPageGap, findCastPageGaps, castEditWarnings, gapShowsFirst, overdueCastPageGaps, GAP_RETRY_DAYS, GAP_SLOTS, GAP_REPORT_DAYS };

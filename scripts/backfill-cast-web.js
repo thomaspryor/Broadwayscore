@@ -52,6 +52,7 @@ const { crossCheckCast, loadEvidenceTexts } = require('./lib/cast-review-crossch
 const { cleanRole } = require('./lib/cast-role');
 const { tourCastFromHtml, tourCastUrl, tourCastDue, tourCastChanged, isOtherCompany } = require('./lib/tour-cast');
 const { directCastPages, isStoredOwnSite, namesPrintedIn, tidyKnownCast, betterCast, knownPagePrompt, isLongRun } = require('./lib/cast-direct-sources');
+const { castRecheckDue, recheckReplaces } = require('./lib/cast-page-gaps');
 const { geminiThinkingOff } = require('./lib/llm-batch.js'); // 2.x: thinkingBudget 0, 3.x: thinkingLevel minimal (BRO-7511)
 
 const SHOWS_FILE = path.join(__dirname, '..', 'data', 'shows.json');
@@ -560,7 +561,7 @@ async function main() {
   if (directOnly) {
     // Unlike the search run, an old "nothing found" stamp does not hold a show back here.
     const { pageHasCast } = require('./lib/cast-page-gaps');
-    shows = shows.filter(s => (tourCastDue(s, readCastFile(s.id)) && !CAST_NOT_APPLICABLE_SHOW_IDS.has(s.id)) || (s.status === 'open' || s.status === 'previews')
+    shows = shows.filter(s => (tourCastDue(s, readCastFile(s.id)) && !CAST_NOT_APPLICABLE_SHOW_IDS.has(s.id)) || castRecheckDue(s, readCastFile(s.id)) || (s.status === 'open' || s.status === 'previews')
       && ['off-broadway', 'west-end', 'off-west-end'].includes(s.category)
       && !CAST_NOT_APPLICABLE_SHOW_IDS.has(s.id) && !pageHasCast(readCastFile(s.id)) && mayOverwrite(s.id));
   }
@@ -746,8 +747,11 @@ async function main() {
         && JSON.stringify(readCastFile(show.id)) === castBefore;
       if (tourRefresh && !tourCastChanged(readCastFile(show.id), result.cast.map(m => ({ name: m.name, role: cleanRole(m.role) })))) { console.log('  Same company as before'); skipped++; continue; }
 
+      const recheck = directOnly && castRecheckDue(show, readCastFile(show.id)) && JSON.stringify(readCastFile(show.id)) === castBefore;
+      if (recheck && !recheckReplaces(readCastFile(show.id), result.cast)) { console.log('  Page lists fewer people than we hold; leaving it alone'); skipped++; continue; }
+
       // Another job may have written this show's cast since selection (BRO-7381): never overwrite it.
-      if (!force && !tourRefresh && !mayOverwrite(show.id)) { console.log('  Cast file changed during the run; leaving it alone'); skipped++; continue; }
+      if (!force && !tourRefresh && !recheck && !mayOverwrite(show.id)) { console.log('  Cast file changed during the run; leaving it alone'); skipped++; continue; }
 
       // Today's page of a long run lists tonight's cast, not the opening night one.
       const onStage = show.status === 'open' || show.status === 'previews';
