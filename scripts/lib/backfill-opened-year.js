@@ -21,7 +21,7 @@ const FREE_RETRY_DAYS = 30;
  * attempt from before this says nothing about today's reader, so free runs try the page again. Move it forward
  * whenever a reader learns a shape; without that the pages it can now read wait up to FREE_RETRY_DAYS.
  */
-const READER_SINCE = '2026-12-30T21:00:00Z';
+const READER_SINCE = '2026-12-30T20:00:00Z';
 
 /** True when a free-only run failed on this file less than FREE_RETRY_DAYS ago, with today's reader (BRO-9312). Paid runs ignore it. */
 function freeAttemptFresh(iso, now = Date.now(), readerSince = READER_SINCE) {
