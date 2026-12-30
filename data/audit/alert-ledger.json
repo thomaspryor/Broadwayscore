@@ -806,13 +806,13 @@
       "title": "Time-to-publish SLA cannot be measured — only 0 review(s) in scope (need 5)",
       "firstSeen": "2026-08-08T11:39:46.729Z",
       "incidentOpenedAt": "2026-10-27T08:11:38.216Z",
-      "lastSeen": "2026-12-29T10:17:23.299Z",
+      "lastSeen": "2026-12-30T07:27:14.706Z",
       "lastNotifiedAt": "2026-12-24T09:14:49.771Z",
       "lastSurfacedAt": "2026-12-24T09:14:49.771Z",
       "notifyCount": 20,
       "cardId": null,
       "linearIdentifier": "BRO-7661",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "affiliate:bot-divergence": {
       "status": "resolved",
@@ -66009,7 +66009,7 @@
       "silentRefires": 2
     },
     "aggregator-health:thestage-roundups:workflow-stale:scrape-thestage-roundups.yml": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "The Stage roundups: scrape-thestage-roundups.yml last succeeded 27 days ago",
       "firstSeen": "2026-12-26T09:05:22.869Z",
@@ -66019,7 +66019,9 @@
       "lastSurfacedAt": "2026-12-29T10:14:36.572Z",
       "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T07:24:43.651Z",
+      "resolveReason": "finding cleared"
     },
     "land-preexisting:scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json [testCodeFailure]": {
       "status": "resolved",
