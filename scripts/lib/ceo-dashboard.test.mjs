@@ -40,7 +40,8 @@ test('iPhone reports follow merged people through sign-in, including the owner a
     assert.match(sql, /person_id NOT IN \(SELECT person_id FROM events.*user_id\) IN \('owner'\)/);
   }
   for (const sql of [q.days, q.counts, q.launch]) assert.doesNotMatch(sql, /\bdistinct_id\b/);
-  assert.equal(q.cold.match(/PARTITION BY distinct_id, properties\.\$device_name, properties\.\$device_id ORDER BY/g)?.length, 2);
+  // Every "previous event" window in the launch query (BRO-10306) stays per phone.
+  assert.equal(q.cold.match(/PARTITION BY distinct_id, properties\.\$device_name, properties\.\$device_id ORDER BY/g)?.length, q.cold.match(/PARTITION BY/g).length);
   assert.match(q.days, /DISTINCT person_id AS id.*JOIN \(SELECT person_id AS id.*GROUP BY person_id/);
   assert.match(q.counts, /count\(DISTINCT person_id\)/);
   assert.doesNotMatch(S.appQueries(END, []).days, /user_id/);
