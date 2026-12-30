@@ -15,7 +15,7 @@
  *   6. Bright Data zone status ($BRIGHTDATA_ZONE / web_unlocker2 active/disabled)
  *   7. Private repo PAT (API call to private repo)
  *   7. Vercel token (get user info)
- *   8. Sentry auth token (get project)
+ *   8. Sentry auth token (read project and organization sessions)
  *   9. Resend API key (list domains)
  *
  * Exit code: 0 = all pass, 1 = failures detected
@@ -441,16 +441,12 @@ async function checkVercel() {
 }
 
 async function checkSentry() {
-  const token = process.env.SENTRY_AUTH_TOKEN;
-  if (!token) return { name: 'Sentry', status: 'skip', message: 'Token not set' };
-
-  const res = await httpsGet('https://sentry.io/api/0/projects/broadway-scorecard/broadway-scorecard/', {
-    'Authorization': `Bearer ${token}`,
+  const { checkSentryAccess } = require('./lib/sentry-health');
+  return checkSentryAccess({
+    token: process.env.SENTRY_AUTH_TOKEN,
+    org: process.env.SENTRY_ORG || 'broadway-scorecard',
+    httpsGet,
   });
-
-  if (res.status === 200) return { name: 'Sentry', status: 'pass', message: 'Token valid' };
-  if (res.status === 401) return { name: 'Sentry', status: 'fail', message: 'Token invalid or expired' };
-  return { name: 'Sentry', status: 'warn', message: `Unexpected status ${res.status}` };
 }
 
 async function checkResend() {
