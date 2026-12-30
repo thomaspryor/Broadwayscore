@@ -85,7 +85,7 @@ export default function PickedForYouRow() {
             {picks.map(({ show, because }) => (
               <div key={show.id} className="flex-shrink-0 w-28 sm:w-32">
                 <MiniShowCard show={pickAsCard(show)} eager />
-                <p className="text-xs text-fg-muted leading-snug mt-1 line-clamp-3">{because ? <>Because you loved <span className="font-semibold text-gray-200">{because.title}</span></> : 'Top reviewed'}</p>
+                <p className="text-xs text-fg-muted leading-snug mt-1 line-clamp-3 break-words">{because ? <>Because you loved <span className="font-semibold text-gray-200">{because.title}</span></> : 'Top reviewed'}</p>
               </div>
             ))}
           </ScrollRow>
