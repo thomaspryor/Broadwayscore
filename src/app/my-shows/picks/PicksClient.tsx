@@ -316,7 +316,7 @@ function Starter({ past, taste, loved, onDone }: { past: PastShow[]; taste: Tast
                     </span>
                   )}
                 </span>
-                <span className="block mt-1.5 text-sm font-semibold text-white leading-tight line-clamp-2 break-words">{p.title}</span>
+                <span className="mt-1.5 text-sm font-semibold text-white leading-tight line-clamp-2 break-words">{p.title}</span>
                 {stars > 0 && <span className="block text-xs text-fg-muted">You gave it {stars}★</span>}
               </button>
             </li>
