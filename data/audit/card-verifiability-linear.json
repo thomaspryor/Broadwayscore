@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-30T13:01:44.191Z",
-  "total": 299,
-  "armedCount": 297,
+  "generatedAt": "2026-12-30T15:23:19.173Z",
+  "total": 292,
+  "armedCount": 290,
   "refusedCount": 2,
   "byKind": {
     "shape": 1,
@@ -33,12 +33,30 @@
     "BRO-4745"
   ],
   "ownerJudgmentLimbo": {
-    "total": 126,
-    "checked": 126,
+    "total": 122,
+    "checked": 122,
     "complete": true,
     "cards": []
   },
   "missingCheckPaths": [
+    {
+      "id": "BRO-10342",
+      "name": "The Stage live reads keep the author bio, subscribe line and copyright in the review text",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10342/the-stage-live-reads-keep-the-author-bio-subscribe-line-and-copyright",
+      "cmd": "node --test tests/unit/stripStagePageTail.test.mjs",
+      "missingPaths": [
+        "tests/unit/stripStagePageTail.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10340",
+      "name": "Fix: site can show a model-written key phrase as a critic's pull quote",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10340/fix-site-can-show-a-model-written-key-phrase-as-a-critics-pull-quote",
+      "cmd": "node --test tests/unit/keyphrase-quote-grounded.test.mjs",
+      "missingPaths": [
+        "tests/unit/keyphrase-quote-grounded.test.mjs"
+      ]
+    },
     {
       "id": "BRO-10339",
       "name": "Fetch the text of hidden reviews dated inside their own show's run, so the 6-hourly vote can judge them",
@@ -100,15 +118,6 @@
       "cmd": "node --test tests/unit/critic-name-not-show-title.test.mjs",
       "missingPaths": [
         "tests/unit/critic-name-not-show-title.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10331",
-      "name": "Tour page keeps an old hand score for a review its stop page now shows right",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10331/tour-page-keeps-an-old-hand-score-for-a-review-its-stop-page-now-shows",
-      "cmd": "node --test tests/unit/manual-entry-cross-show-rating.test.mjs",
-      "missingPaths": [
-        "tests/unit/manual-entry-cross-show-rating.test.mjs"
       ]
     },
     {
@@ -463,15 +472,6 @@
       ]
     },
     {
-      "id": "BRO-10208",
-      "name": "A newer 'this is a review' re-check does not clear an older 'not a review' rejection",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10208/a-newer-this-is-a-review-re-check-does-not-clear-an-older-not-a-review",
-      "cmd": "node --test tests/unit/stale-cv-non-review-self-heal.test.mjs",
-      "missingPaths": [
-        "tests/unit/stale-cv-non-review-self-heal.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-10201",
       "name": "Data Validation is red on main: the cast check counts one performer twice",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-10201/data-validation-is-red-on-main-the-cast-check-counts-one-performer",
@@ -532,15 +532,6 @@
       "cmd": "node --test scripts/tests/affiliate-click-tracking.test.mjs",
       "missingPaths": [
         "scripts/tests/affiliate-click-tracking.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10154",
-      "name": "Homepage 'All' filter button rage-clicked — appears broken",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10154/homepage-all-filter-button-rage-clicked-appears-broken",
-      "cmd": "node --test tests/unit/homepage-all-filter.test.mjs",
-      "missingPaths": [
-        "tests/unit/homepage-all-filter.test.mjs"
       ]
     },
     {
