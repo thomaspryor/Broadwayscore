@@ -1643,20 +1643,6 @@
     "queuedAt": "2026-12-30T02:35:38.732Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-30.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-30T04:11:02.533Z"
-  },
-  {
     "conditionKey": "live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)",
     "title": "Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs) — escalated after 19 notifications",
     "description": "Filed BRO-9676 for owner triage after 19 repeats with no tracker.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"no class-A cross-market leaks (a show showing another production's reviews)\" in scripts/verify-contamination-gate.test.mjs is red against the live corpus.\n\n2 cross-market leak(s) — a user is being shown another production's reviews. Run `node scripts/audit-review-contamination.js --gate` and read the A_cross_market block.\n\n2 !== 0\n",
@@ -1785,5 +1771,47 @@
       }
     ],
     "queuedAt": "2026-12-30T05:34:23.782Z"
+  },
+  {
+    "conditionKey": "corpus-drift:orphan-review-folders",
+    "title": "Corpus drift: data/review-texts folder whose name is not a shows.json id (rebuild skips every review in it) — escalated after 20 notifications",
+    "description": "Filed BRO-10309 for owner triage after 20 repeats with no tracker.\n\ncheck-corpus-drift.js audit \"orphan-review-folders\" (node scripts/report-orphan-review-folders.js --strict) has been drifting. Latest output:\n\nOrphan review-text folders: 1 (4 files)\n  no-date: 4\n  of which retired ids (stranded by a retirement): 1 folders, 4 files\n  RETIRED fiddler-on-the-roof-tour-2025 (4) No such tour: the Tours To You page for Fiddler carried The Sound of Music tour's table, and a web s\n  fiddler-on-the-roof-tour-2025 (4)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-10309",
+    "fields": [],
+    "queuedAt": "2026-12-30T06:16:00.281Z"
+  },
+  {
+    "conditionKey": "corpus-drift:award-category-coverage",
+    "title": "Corpus drift: award category we do not collect or score, or an award article that could not be read",
+    "description": "check-corpus-drift.js audit \"award-category-coverage\" (node scripts/audit-award-category-coverage.js) has been drifting. Latest output:\n\nDrama Desk: 49 categories listed\nDrama League: 2 categories listed\nOlivier: 43 categories listed\nTony: 35 categories listed\n86 source pages looked up\n1 award category problem(s):\n  awards.json was not made by the current rules: run update-precursor-awards.yml",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-30T06:16:00.341Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-30.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-30T06:16:00.357Z"
   }
 ]
