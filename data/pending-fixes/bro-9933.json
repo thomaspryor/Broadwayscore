@@ -1,9 +1,12 @@
 {
   "issueNumber": "bro-9933",
   "planId": "35644ca6-8a94-4902-865f-1a5a2e6a1676",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T04:56:08.000Z",
-  "submitter": { "name": null, "email": null },
+  "submitter": {
+    "name": null,
+    "email": null
+  },
   "plan": {
     "summary": "BRO-9933: cut the booking line, website, photo credit and tag list from the end of 21 stored onceaweektheatre review texts and re-grade the tier",
     "steps": [
@@ -18,5 +21,14 @@
         "args": "--apply --expect=21"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T05:17:15.345Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran strip-onceaweek-footer.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
