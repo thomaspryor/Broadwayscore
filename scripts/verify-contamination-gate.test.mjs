@@ -29,6 +29,8 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+const { classASample } = createRequire(import.meta.url)('./lib/contamination-gate.js');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.join(__dirname, '..');
@@ -63,11 +65,13 @@ function parseGate(out) {
 const corpusPresent = fs.existsSync(CORPUS) && fs.readdirSync(CORPUS).length > 10;
 
 test('no class-A cross-market leaks (a show showing another production\'s reviews)', { skip: !corpusPresent && 'review-texts corpus not checked out' }, () => {
-  const g = parseGate(runGate());
+  const output = runGate();
+  const g = parseGate(output);
   assert.ok(g, 'could not parse the GATE line from audit-review-contamination --gate');
   assert.equal(g.leaks, 0,
     `${g.leaks} cross-market leak(s) — a user is being shown another production's reviews. ` +
-    'Run `node scripts/audit-review-contamination.js --gate` and read the A_cross_market block.');
+    `Potentially live examples from the first five class-A samples: ${classASample(output).join('; ') || 'none in sample'}. ` +
+    'Run `node scripts/audit-review-contamination.js --gate` for the full audit.');
 });
 
 test('strict contamination hits are at or under GATE_FLOOR', { skip: !corpusPresent && 'review-texts corpus not checked out' }, () => {

@@ -145,7 +145,21 @@ function countLiveCrossMarketLeaks(classAHits) {
   return (classAHits || []).filter((h) => h && h.live !== false).length;
 }
 
+// Only identifiers from the audit's first five class-A samples, never review text.
+function classASample(output) {
+  const block = String(output).split('--- A_cross_market ---')[1]?.split(/\n--- /)[0];
+  if (!block) return [];
+  return block.split('\n').flatMap((line) => {
+    try {
+      const hit = JSON.parse(line.trim());
+      if (hit.live === false || !hit.showId || !hit.file || !hit.sibId) return [];
+      return [`${hit.showId}/${hit.file} (vs ${hit.sibId})`];
+    } catch { return []; }
+  });
+}
+
 module.exports = {
+  classASample,
   isClassAPossiblyLive,
   countLiveCrossMarketLeaks,
   shouldBlockContaminationGate, STRICT_CLASSES, countStrictHits, isAlreadyExcludedFromScoring,
