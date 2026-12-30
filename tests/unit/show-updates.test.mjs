@@ -3,7 +3,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +10,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const { makeTmpDir } = require(path.join(REPO, 'scripts/lib/tmpdir-for-tests.js'));
 const U = require(path.join(REPO, 'scripts/lib/show-updates.js'));
 const { buildShowUpdatesEmail } = require(path.join(REPO, 'scripts/lib/show-updates-email.js'));
 
@@ -120,8 +120,8 @@ test('any email that went out starts the week, and undelivered news stays', () =
   assert.equal(quiet.lastSentAt, undefined);
 });
 
-test('both scripts do nothing the day after a send', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'show-updates-'));
+test('both scripts do nothing the day after a send', (t) => {
+  const dir = makeTmpDir(t, 'show-updates-');
   const file = path.join(dir, 'show-changes-digest.json');
   const digest = JSON.stringify({ generatedAt: new Date().toISOString(), lastSentAt: new Date(Date.now() - 86400000).toISOString(), currentState: {}, changes: { s: [{ type: 'new-reviews', message: 'x' }] } });
   fs.writeFileSync(file, digest);
