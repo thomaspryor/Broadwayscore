@@ -40,6 +40,8 @@ const { nonReviewClearPlanChecks } = require('./non-review-clear-plan-checks');
 
 const { followedSource } = require('./review-file-op');
 
+const { applyAddShow } = require('./add-show-action');
+const { loadRetiredIds } = require('./retired-show-ids');
 const ROOT = path.join(__dirname, '..', '..');
 
 /**
@@ -107,7 +109,7 @@ function pickCoreDataDir(candidates = [
   return path.join(ROOT, 'data');
 }
 
-// Action types this script does not replay, and the core data files each may change.
+// Action types this script does not replay (an add-show only when shows.json is missing), and the core data files each may change.
 const DATA_FILES = ['shows.json', 'commercial.json', 'audience-buzz.json'];
 function filesChangedByUnreplayed(a) {
   switch (a && a.type) {
@@ -210,6 +212,19 @@ function preflight(planPaths, { reviewTextsDir = pickReviewTextsTree(), coreData
           if (res.ok) { ok++; continue; }
           if (stale.has(a.file)) log(`  WARN ${id} ${a.file} ${a.showSlug || a.showId}.${a.field}: ${res.reason} (an earlier unreplayed action changes ${a.file}; re-check after it applies)`);
           else { failed++; log(`  FAIL ${id} ${a.file} ${a.showSlug || a.showId}.${a.field}: ${res.reason}`); }
+          continue;
+        }
+        // BRO-10189: a new show the executor refuses (a field off its allowlist, a duplicate) used to pass here unread.
+        if (a.type === 'add-show' && showsList()) {
+          const listPath = path.join(coreDataDir, 'retired-show-ids.json'); // the core data copy's, like shows.json
+          const retiredEntries = fs.existsSync(listPath) ? loadRetiredIds({ listPath }) : [];
+          const res = applyAddShow(showsList(), a, { root: ROOT, retiredEntries, isRetired: (sid) => retiredEntries.some((e) => e.id === sid) });
+          if (res.ok) { ok++; continue; }
+          const label = `${id} add-show ${a.show && a.show.id}: ${res.reason}`;
+          // Off the field list is refused whatever shows.json holds by then.
+          if (stale.has('shows.json') && !/fields not allowed|missing required field/.test(res.reason)) log(`  WARN ${label} (an earlier unreplayed action changes shows.json; re-check after it applies)`);
+          else { failed++; log(`  FAIL ${label}`); }
+          stale.add('shows.json');
           continue;
         }
         if (a.type !== 'review-field-edit') {

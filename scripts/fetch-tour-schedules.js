@@ -136,6 +136,11 @@ function tourStops(tour, html, now = new Date(), opts = {}) {
   // a stop twice in error (Outsiders: DC and Chicago both Aug 2026) leave
   // overlapping rows; keep the single path from the launch stop (BRO-4723).
   const { kept: rows, dropped } = singleCompanyPath(inRange, pool === segment.rows ? undefined : (opts.maxLayoffDays || MAX_LAYOFF_DAYS));
+  // Another company's stops are real shows people saw (Hamilton, San Francisco, Nov 2024): kept apart,
+  // for matching diary visits only (BRO-10189). Only rows playing while this one played: a row after a
+  // long gap is a later production, and a run with its own page belongs to that page.
+  const alongside = dropped.filter(r => rows.some(k => k.start <= r.end && r.start <= k.end) && !hasOwnPage(r, tour, opts.shows));
+  if (opts.onOtherCompany && alongside.length) opts.onOtherCompany(alongside.map(r => ({ city: r.city, venue: r.venue, start: iso(r.start), end: iso(r.end) })));
   for (const r of dropped) console.log(`::warning::${tour.id}: dropped overlapping stop ${r.city} ${iso(r.start)}..${iso(r.end)}`);
   return rows.length ? rows.map(r => ({ city: r.city, venue: r.venue, start: iso(r.start), end: iso(r.end) })) : null;
 }
@@ -200,7 +205,8 @@ async function main() {
     if (budget.exceeded()) { console.log(`Time budget reached; ${targets.length - i} tour(s) keep their saved stops until tomorrow`); break; }
     if (i > 0) await sleep(PAUSE_MS);
     const { url, html } = await fetchSchedule(tour, null, { budget });
-    const read = url ? tourStops(tour, html, new Date(), { maxLayoffDays: layoffFor(overrides.layoffAllowances, tour.id), shows, allCompanies: isAllCompanies(overrides, tour.id), latestEra: (overrides.latestEraTours || []).some(x => x.tourId === tour.id) }) : null;
+    let otherCompany = [];
+    const read = url ? tourStops(tour, html, new Date(), { onOtherCompany: rows => { otherCompany = rows; }, maxLayoffDays: layoffFor(overrides.layoffAllowances, tour.id), shows, allCompanies: isAllCompanies(overrides, tour.id), latestEra: (overrides.latestEraTours || []).some(x => x.tourId === tour.id) }) : null;
     const raw = read && withAddedStops(tour.id, read, overrides.addStops);
     const stops = fetchedStops(tour, raw, overrides.overrides, { report: reportOverride, onDrop: warnDropped });
     if (!stops) { failed++; console.log(`${tour.id}: no schedule (kept ${out.tours[tour.id] ? 'previous' : 'none'})`); continue; }
@@ -223,8 +229,8 @@ async function main() {
       }
     }
     const prev = out.tours[tour.id];
-    if (prev && !companyRuleChanged(overrides, tour, prev) && prev.source === url && JSON.stringify(prev.stops) === JSON.stringify(stops)) { console.log(`${tour.id}: unchanged`); continue; }
-    out.tours[tour.id] = { source: url, updatedAt: new Date().toISOString(), ...(isAllCompanies(overrides, tour.id) ? { allCompanies: true } : {}), stops };
+    if (prev && !companyRuleChanged(overrides, tour, prev) && prev.source === url && JSON.stringify(prev.stops) === JSON.stringify(stops) && JSON.stringify(prev.otherCompany || []) === JSON.stringify(otherCompany)) { console.log(`${tour.id}: unchanged`); continue; }
+    out.tours[tour.id] = { source: url, updatedAt: new Date().toISOString(), ...(isAllCompanies(overrides, tour.id) ? { allCompanies: true } : {}), stops, ...(otherCompany.length ? { otherCompany } : {}) };
     changed++;
     console.log(`${tour.id}: ${stops.length} stops, ${stops[0].city} ${stops[0].start} .. ${stops[stops.length - 1].city} ${stops[stops.length - 1].end}`);
   }

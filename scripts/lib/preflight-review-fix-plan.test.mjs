@@ -6,6 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([])); // add-show's checks read the live list otherwise
 const { copyUrlOwnerFolder, preflight, filesChangedByUnreplayed } = require('./preflight-review-fix-plan.js');
 
 // BRO-3065: a url repair proven by another show's folder holding the url must
@@ -66,7 +68,7 @@ test('preflight() reports a missing review-file-op source as a FAIL against a gi
     { type: 'review-file-op', operation: 'move', sourcePath: 'show-a/gone.json', destPath: 'show-b/gone.json' },
   ] } }));
   const lines = [];
-  const { failed } = preflight([planPath], { reviewTextsDir: tree, log: (l) => lines.push(l) });
+  const { failed } = preflight([planPath], { reviewTextsDir: tree, coreDataDir: tree, log: (l) => lines.push(l) });
   assert.equal(failed, 1);
   assert.ok(lines.some((l) => /FAIL bro-x move show-a\/gone\.json: Source not found/.test(l)));
 });
@@ -134,7 +136,7 @@ test('preflight() fails a run-script action whose args the executor would refuse
     { type: 'run-script', script: 'validate-data.js', args: '--a', arguments: ['--b'] },
   ] } }));
   const lines = [];
-  const { failed } = preflight([planPath], { reviewTextsDir: tree, log: (l) => lines.push(l) });
+  const { failed } = preflight([planPath], { reviewTextsDir: tree, coreDataDir: tree, log: (l) => lines.push(l) });
   assert.equal(failed, 1);
   assert.ok(lines.some((l) => /FAIL bro-y run-script validate-data\.js: .*both args and arguments/.test(l)));
 });
@@ -174,6 +176,20 @@ test('preflight FAILs a stale data-edit oldValue and a field off the allowlist',
   assert.ok(lines.some((l) => /FAIL p2 shows.json a-2026.venue/.test(l)));
 });
 
+test('preflight FAILs an add-show the executor would refuse, and passes one it takes (BRO-10189)', () => {
+  const { core, rt, write } = dataEditFixture();
+  const show = { id: 'zed-tour-2018', slug: 'zed-tour-2018', title: 'Zed', venue: 'North American Tour', status: 'closed', type: 'musical', category: 'tour', market: 'tour',
+    tourScheduleSlug: 'zed', openingDate: '2018-09-25', closingDate: '2023-07-02' };
+  const run = (name, actions) => { const lines = []; return { ...preflight([write(name, actions)], { reviewTextsDir: rt, coreDataDir: core, log: (l) => lines.push(l) }), lines }; };
+  const good = run('p8', [{ type: 'add-show', show }]);
+  assert.equal(good.failed, 0, good.lines.join('\n'));
+  const bad = run('p9', [{ type: 'add-show', show: { ...show, synopsisSource: 'x' } }]);
+  assert.equal(bad.failed, 1, bad.lines.join('\n'));
+  assert.ok(bad.lines.some((l) => /FAIL p9 add-show zed-tour-2018: .*synopsisSource/.test(l)));
+  const behind = run('p10', [{ type: 'retitle-show', showId: 'a-2026' }, { type: 'add-show', show: { ...show, synopsisSource: 'x' } }]);
+  assert.equal(behind.failed, 1, 'an unreplayed action before it does not excuse a field off the list');
+});
+
 test('a data-edit after an unreplayed change to the same file is a WARN, not a FAIL', () => {
   const { core, rt, write } = dataEditFixture();
   const lines = [];
@@ -203,7 +219,7 @@ test('preflight FAILs a handoff encrypted to a stale key and passes one for the 
     fs.writeFileSync(p, JSON.stringify({ issueNumber: 'bro-1', status: 'pending', plan: { actions: [h.buildAction({ showId: 'show-a', url, html, publicKeyPem: pub })] } }));
     return p;
   };
-  const run = (p, pem = pemPath) => { const lines = []; const r = preflight([p], { reviewTextsDir: tree, log: (l) => lines.push(l), htmlHandoffPublicKeyPath: pem }); return { r, out: lines.join('\n') }; };
+  const run = (p, pem = pemPath) => { const lines = []; const r = preflight([p], { reviewTextsDir: tree, coreDataDir: tree, log: (l) => lines.push(l), htmlHandoffPublicKeyPath: pem }); return { r, out: lines.join('\n') }; };
   assert.doesNotMatch(run(plan(committed.publicKey)).out, /FAIL/);
   assert.match(run(plan(stale.publicKey)).out, /FAIL .*committed key/);
   assert.match(run(plan(committed.publicKey), path.join(dir, 'missing.pem')).out, /FAIL .*dispatch html-handoff-key/);
@@ -211,11 +227,11 @@ test('preflight FAILs a handoff encrypted to a stale key and passes one for the 
 
 // BRO-6182: an add-commercial-entry behind an unreplayed add-show only WARNed, so a field the
 // executor refuses (humanReviewedDesignation) failed in CI after the land.
-test('preflight() fails an add-commercial-entry with a disallowed field even behind an unreplayed add-show', () => {
+test('preflight() fails an add-commercial-entry with a disallowed field even behind an unreplayed action', () => {
   const { core, rt, write } = dataEditFixture();
   fs.writeFileSync(path.join(core, 'commercial.json'), JSON.stringify({ shows: {} }));
   const entry = { designation: 'Windfall', humanReviewedDesignation: true };
-  const addShow = { type: 'add-show', show: { id: 'n-2009', slug: 'n-2009' } };
+  const addShow = { type: 'retitle-show', showId: 'n-2009' };
   const bad = write('bad', [addShow, { type: 'add-commercial-entry', slug: 'n-2009', entry }]);
   const lines = [];
   assert.equal(preflight([bad], { reviewTextsDir: rt, coreDataDir: core, log: (l) => lines.push(l) }).failed, 1);
