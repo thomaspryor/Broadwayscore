@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-30T07:05:42.003Z",
+  "generatedAt": "2026-12-30T08:36:21.293Z",
   "windowDays": 1095,
-  "targets": 19,
-  "auditedThisRun": 19,
-  "carriedForward": 3567,
+  "targets": 17,
+  "auditedThisRun": 17,
+  "carriedForward": 3569,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 748,
-    "missingCurrentRun": 1972,
+    "missingCurrentRun": 1970,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 913,
     "totalRecoverable": 43,
-    "totalRecovered": 287,
+    "totalRecovered": 286,
     "humanExcluded": 70,
     "automatedExcluded": 942,
     "automatedExcludedListed": 741,
-    "priorProductionCitations": 10769
+    "priorProductionCitations": 10771
   },
   "results": [
     {
@@ -709,11 +709,11 @@
       "candidatesRejected": {
         "count": 98,
         "byReason": {
-          "non-review-host": 20,
           "not-http-url": 5,
-          "aggregator-internal-nav": 54,
+          "aggregator-internal-nav": 56,
           "aggregator-section-root": 4,
-          "non-stage-review": 4,
+          "non-review-host": 20,
+          "non-stage-review": 2,
           "production-database-listing": 10,
           "bare-host": 1
         }
@@ -857,7 +857,7 @@
         "liveCount": 6,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "1536-off-west-end-2026",
@@ -24132,13 +24132,13 @@
       "candidatesRejected": {
         "count": 287,
         "byReason": {
-          "non-review-host": 28,
-          "census-junk-host": 1,
           "not-http-url": 44,
           "aggregator-internal-nav": 208,
           "aggregator-section-root": 4,
+          "non-review-host": 28,
           "no-review-evidence": 1,
-          "non-stage-review": 1
+          "non-stage-review": 1,
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [],
@@ -24314,7 +24314,7 @@
         "liveCount": 3,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "a-midsummer-nights-dream-jentes-regional-2026",
@@ -37834,7 +37834,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "act-of-god-off-west-end-2026",
@@ -56553,7 +56553,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "an-oak-tree-off-west-end-2025",
@@ -202997,7 +202997,7 @@
         "liveCount": 6,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "follow-the-signs-tobacco-factory-regional-2024",
@@ -204729,7 +204729,7 @@
         "liveCount": 17,
         "candidateCount": 20
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "frankenstein-leeds-regional-2024",
@@ -283804,7 +283804,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-2026",
@@ -315350,7 +315350,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "kinky-boots-the-musical-west-end-2026",
@@ -368880,7 +368880,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -369083,7 +369084,7 @@
         "liveCount": 19,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-regional-2023",
@@ -432898,7 +432899,6 @@
       "previewsStartDate": "2026-11-28",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
         "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
         "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
         "https://southlondon.co.uk/area/southwark/review-pinocchio-at-the-globe/",
@@ -432918,19 +432918,6 @@
       "dirClean": 16,
       "inReviewsJson": 16,
       "missing": [
-        {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
-          "host": "thetimes.com",
-          "knownOutletId": "sunday-times",
-          "priorRun": true,
-          "priorRunSource": "pending-file-date:2017-12-24",
-          "sources": [
-            {
-              "source": "cross-show-url-drop",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
           "host": "timewellspentmag.com",
@@ -433165,13 +433152,6 @@
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
-          "host": "thetimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
           "url": "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
           "host": "timewellspentmag.com",
           "priorRun": false,
@@ -433270,7 +433250,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -454412,10 +454392,10 @@
       "candidatesRejected": {
         "count": 506,
         "byReason": {
-          "non-review-host": 72,
           "not-http-url": 78,
           "aggregator-internal-nav": 319,
           "aggregator-section-root": 13,
+          "non-review-host": 72,
           "non-stage-review": 4,
           "production-database-listing": 19,
           "bare-host": 1
@@ -454713,7 +454693,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://mountainx.com/arts/theater/review_of_rent/",
@@ -454897,7 +454877,7 @@
         "liveCount": 2,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "rent-west-end-2026",
@@ -473137,12 +473117,6 @@
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
-        "https://fringereview.co.uk/review/fringereview-uk/2026/the-last-sherlock-tapes/",
-        "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape",
-        "https://notesfromrowh.com/review-sherlocks-last-tape-at-the-southwark-playhouse",
-        "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
-        "https://clarissas-corner.co.uk/sherlocks-last-tape-review/",
         "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
         "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
         "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
@@ -473165,6 +473139,7 @@
         "https://liamodell.com/2026/12/18/sherlocks-last-tape-review-southwark-playhouse-borough/",
         "https://theatrereviews.design/sherlocks-last-tape/",
         "https://firstnightmagazine.com/2026/12/17/review-of-sherlocks-last-tape-b-side-police-detective-thriller-doesnt-have-a-clue-what-its-doing/",
+        "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
         "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
         "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/",
         "https://www.londontheatrereviews.co.uk/post.cfm?p=30105",
@@ -473172,37 +473147,24 @@
         "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/"
       ],
       "dirFiles": 37,
-      "dirClean": 31,
-      "inReviewsJson": 30,
-      "missing": [
-        {
-          "url": "https://fringereview.co.uk/review/fringereview-uk/2026/the-last-sherlock-tapes/",
-          "host": "fringereview.co.uk",
-          "knownOutletId": "fringereview",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://clarissas-corner.co.uk/sherlocks-last-tape-review/",
-          "host": "clarissas-corner.co.uk",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "dirClean": 32,
+      "inReviewsJson": 31,
+      "missing": [],
       "dirOnly": [
         {
+          "host": "fringereview.co.uk",
+          "count": 1
+        },
+        {
+          "host": "londongrip.co.uk",
+          "count": 1
+        },
+        {
           "host": "onin.london",
+          "count": 1
+        },
+        {
+          "host": "partially-obstructed-view.blogspot.com",
           "count": 1
         },
         {
@@ -473298,7 +473260,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -473337,143 +473300,22 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Sherlock's Last Tape\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Sherlock's Last Tape\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Sherlock's Last Tape\" review southwark",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Sherlock's Last Tape Southwark Playhouse review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Sherlock's Last Tape Southwark Playhouse review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Sherlock's Last Tape Southwark Playhouse review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 3,
-            "error": null,
-            "hidden": 4
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 7,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 14,
+        "count": 2,
         "byReason": {
-          "non-review-host": 8,
-          "tag-index-page": 2,
-          "census-junk-host": 1,
-          "write-path-blocked": 3
+          "write-path-blocked": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://clarissas-corner.co.uk/sherlocks-last-tape-review/",
-          "host": "clarissas-corner.co.uk",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [
-        {
-          "url": "https://fringereview.co.uk/review/fringereview-uk/2026/the-last-sherlock-tapes/",
-          "host": "fringereview.co.uk",
-          "outletId": "fringereview",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        }
-      ],
-      "ingestSkippedByCap": [],
-      "recoveryResults": [
-        {
-          "url": "http://partially-obstructed-view.blogspot.com/2026/12/theatre-review-sherlocks-last-tape.html",
-          "host": "partially-obstructed-view.blogspot.com",
-          "file": "partially-obstructed-view--unknown.json",
-          "recovered": true,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": null,
-          "recoveryCount": 0,
-          "uncited": true
-        }
-      ],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "fringereview",
-            "outlet": "fringereview",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://fringereview.co.uk/review/fringereview-uk/2026/the-last-sherlock-tapes/"
-          },
-          {
-            "outletId": "clarissas-corner.co.uk",
-            "outlet": "clarissas-corner.co.uk",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://clarissas-corner.co.uk/sherlocks-last-tape-review/"
-          },
           {
             "outletId": "oazis",
             "outlet": "oazis",
@@ -473484,30 +473326,6 @@
         ],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
-            "outletId": "londongrip.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-29T19:42:16.332Z"
-          },
-          {
-            "url": "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape",
-            "outletId": "ayoungishperspective.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-29T19:42:16.332Z"
-          },
-          {
-            "url": "https://notesfromrowh.com/review-sherlocks-last-tape-at-the-southwark-playhouse",
-            "outletId": "notesfromrowh.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-29T19:42:16.332Z"
-          },
-          {
-            "url": "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
-            "outletId": "britishtheatreguide.info",
-            "state": "live",
-            "firstSeenAt": "2026-12-17T12:51:15.400Z"
-          },
           {
             "url": "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
             "outletId": "londonbornandbred.co.uk",
@@ -473629,6 +473447,12 @@
             "firstSeenAt": "2026-12-20T11:17:49.786Z"
           },
           {
+            "url": "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
+            "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-12-17T12:51:15.400Z"
+          },
+          {
             "url": "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
             "outletId": "notesfromrowh.com",
             "state": "live",
@@ -473659,20 +473483,6 @@
             "firstSeenAt": "2026-12-26T04:12:07.403Z"
           },
           {
-            "url": "https://fringereview.co.uk/review/fringereview-uk/2026/the-last-sherlock-tapes/",
-            "outletId": "fringereview",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-29T19:42:16.332Z"
-          },
-          {
-            "url": "https://clarissas-corner.co.uk/sherlocks-last-tape-review/",
-            "outletId": "clarissas-corner.co.uk",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-29T19:42:16.332Z"
-          },
-          {
             "url": "https://oazis.app/en/event/sherlock-s-last-tape",
             "outletId": "oazis",
             "state": "GAP",
@@ -473688,10 +473498,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 27,
-        "candidateCount": 30
+        "liveCount": 26,
+        "candidateCount": 27
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "shhhh-off-broadway-2022",
@@ -496156,8 +495966,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -496425,7 +496234,7 @@
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "stiletto-off-west-end-2025",
@@ -563254,9 +563063,14 @@
       "status": "closed",
       "category": "west-end",
       "previewsStartDate": "2024-11-20",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-THE-IMPORTANCE-OF-BEING-EARNEST-Opens-in-the-West-End-20150701"
+      ],
       "aggregatorListedUrls": [
+        "http://www.telegraph.co.uk/culture/theatre/theatre-reviews/11711048/The-Importance-of-Being-Earnest-Vaudeville-Theatre-review-a-trial.html",
         "http://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/the-importance-of-being-earnest-vaudeville-theatre-review-david-suchet-shines-as-lady-bracknell-10358976.html",
+        "https://www.theguardian.com/stage/2015/jul/01/david-suchet-importance-earnest-lady-bracknell-oscar-wilde",
+        "https://www.thestage.co.uk/reviews/2015/importance-earnest/",
         "https://www.theguardian.com/culture/2024/nov/29/the-importance-of-being-earnest-review-national-theatre-lyttelton-ncuti-gatwa",
         "https://www.broadwayworld.com/westend/article/Review-THE-IMPORTANCE-OF-BEING-EARNEST-National-Theatre-20241129",
         "https://www.allthatdazzles.co.uk/post/review-the-importance-of-being-earnest-lyttlelton-theatre",
@@ -563274,10 +563088,49 @@
         "https://www.saga.co.uk/magazine/entertainment/the-importance-of-being-earnest-review",
         "https://theatre.reviews/review/ncuti-gatwa-importance-of-being-earnest-national-review/"
       ],
-      "dirFiles": 35,
-      "dirClean": 25,
-      "inReviewsJson": 28,
+      "dirFiles": 36,
+      "dirClean": 27,
+      "inReviewsJson": 29,
       "missing": [
+        {
+          "url": "http://www.telegraph.co.uk/culture/theatre/theatre-reviews/11711048/The-Importance-of-Being-Earnest-Vaudeville-Theatre-review-a-trial.html",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-IMPORTANCE-OF-BEING-EARNEST-Opens-in-the-West-End-20150701"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2015/jul/01/david-suchet-importance-earnest-lady-bracknell-oscar-wilde",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-IMPORTANCE-OF-BEING-EARNEST-Opens-in-the-West-End-20150701"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/2015/importance-earnest/",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-IMPORTANCE-OF-BEING-EARNEST-Opens-in-the-West-End-20150701"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.saga.co.uk/magazine/entertainment/the-importance-of-being-earnest-review",
           "host": "saga.co.uk",
@@ -563325,15 +563178,19 @@
           "count": 1
         },
         {
+          "host": "dailymail.com",
+          "count": 1
+        },
+        {
           "host": "mrcarlwoodward.com",
           "count": 1
         },
         {
-          "host": "standard.co.uk",
+          "host": "onceaweektheatre.com",
           "count": 1
         },
         {
-          "host": "telegraph.co.uk",
+          "host": "standard.co.uk",
           "count": 1
         },
         {
@@ -563357,8 +563214,13 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 276,
+        "byReason": {
+          "not-http-url": 40,
+          "aggregator-internal-nav": 208,
+          "aggregator-section-root": 4,
+          "non-review-host": 24
+        }
       },
       "dedupedVariants": [
         {
@@ -563376,9 +563238,36 @@
           "reason": "same outlet \"independent\" already held at the-independent.com; independent.co.uk is a registered alias of it"
         }
       ],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-IMPORTANCE-OF-BEING-EARNEST-Opens-in-the-West-End-20150701",
+          "publishDate": "2015-07-01"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "http://www.telegraph.co.uk/culture/theatre/theatre-reviews/11711048/The-Importance-of-Being-Earnest-Vaudeville-Theatre-review-a-trial.html",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2015/jul/01/david-suchet-importance-earnest-lady-bracknell-oscar-wilde",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/2015/importance-earnest/",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.saga.co.uk/magazine/entertainment/the-importance-of-being-earnest-review",
           "host": "saga.co.uk",
@@ -563396,6 +563285,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -563526,7 +563416,7 @@
         "liveCount": 14,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-16T07:55:34.655Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "the-importance-of-being-earnest-west-end-2025",
@@ -575625,8 +575515,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -575682,19 +575571,19 @@
       ],
       "ingestResults": [
         {
-          "url": "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554",
-          "host": "edinburghguide.com",
-          "outletId": "edinburgh-guide",
+          "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
+          "host": "theguardian.com",
+          "outletId": "guardian",
           "provisional": false,
           "ok": false,
-          "noop": true,
+          "noop": false,
           "conflict": false,
           "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
+          "expected": false,
+          "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-little-match-girl-off-west-end-2026: https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554 dated 2011-11-23, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
@@ -575709,7 +575598,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-little-match-girl",
@@ -575724,7 +575613,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
@@ -575739,7 +575628,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.theguardian.com/music/nov/little-match-girl-passion-review",
@@ -575759,9 +575648,9 @@
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://www.theguardian.com/the-little-match-girl-review-sadlers-wells-arthur-pita",
-          "host": "theguardian.com",
-          "outletId": "guardian"
+          "url": "https://edinburghguide.com/reviews/film/the-little-match-girl-passion-traverse-review-9554",
+          "host": "edinburghguide.com",
+          "outletId": "edinburgh-guide"
         }
       ],
       "listedGapSince": {},
@@ -575983,7 +575872,7 @@
         "liveCount": 11,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "the-little-mermaid-bristol-old-vic-regional-2025",
@@ -591075,7 +590964,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "the-party-girls-uk-tour-regional-2025",
@@ -679200,7 +679089,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -679255,7 +679144,7 @@
         "liveCount": 4,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-29T19:42:16.332Z"
+      "computedAt": "2026-12-30T08:36:21.293Z"
     },
     {
       "showId": "windfall-regional-2026",
@@ -684471,22 +684360,21 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-30T07:05:42.002Z",
+    "at": "2026-12-30T08:36:21.292Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "dickens-christmas-off-west-end-2026",
-      "the-paddington-bear-experience-off-west-end-2026",
-      "father-christmas-needs-a-wee-off-west-end-2026"
+      "a-midsummer-nights-dream-harman-regional-2026",
+      "its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026",
+      "fourteen-again-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "we-live-in-cairo-off-broadway-2024",
-      "inspecting-carol-regional-2026"
+      "flying-monkeys-regional-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "we-live-in-cairo-off-broadway-2024",
-      "computedAt": "2026-12-16T06:19:10.399Z",
+      "showId": "the-importance-of-being-earnest-west-end-2024",
+      "computedAt": "2026-12-16T07:55:34.655Z",
       "ageHours": 336.6
     },
     "oldestDueRowAfterRun": null
