@@ -262,7 +262,7 @@ test('a company tag on a tour date is not proof of the house; the house city or 
     link: 'https://www.theguardian.com/stage/2026/oct/04/antigone-exits-review-minerva-theatre-chichester-nina-segal',
     categories: ['Theatre', 'Chichester Festival theatre'],
   });
-  assert.equal(chi.venue, 'Chichester Festival Theatre');
+  assert.equal(chi.venue, 'Minerva Theatre, Chichester');
   // The live RSC As You Like It item (company tag, slug names no venue) still routes.
   assert.equal(extractGuardianReview(RSC_AYLI_ITEM).venue, 'Royal Shakespeare Theatre');
 });

@@ -627,7 +627,7 @@ function buildRegionalShowEntry(candidate) {
   // would show a closed production as running (Millions @ Alliance test seed,
   // 2026-07-09). closingDate stays null either way (unknown).
   const ageDays = openingDate ? (Date.now() - new Date(openingDate).getTime()) / 86400000 : 0;
-  const venue = sanitizedVenue ? (city ? `${sanitizedVenue}, ${city}` : sanitizedVenue) : null;
+  const venue = sanitizedVenue ? (city && !sanitizedVenue.endsWith(`, ${city}`) ? `${sanitizedVenue}, ${city}` : sanitizedVenue) : null;
   return {
     id,
     title: candidate.title,

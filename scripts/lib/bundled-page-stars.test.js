@@ -39,3 +39,9 @@ test('the show named inside another headline or credit line never takes those st
   assert.strictEqual(extractScore('', michael, 'mail-on-sunday', 'Michael'), null);
   assert.strictEqual(extractScore('', michael, 'mail-on-sunday', 'Prudencia Hart').originalScore, '4/5 stars');
 });
+
+test('a bundled page that arrives as raw HTML still finds each heading', () => {
+  const html = `<p class="x">Hamlet (Old Vic) Verdict: fine ★★★★☆</p><p>${'Words. '.repeat(40)}</p><p>Othello (Globe) Verdict: dull ★★☆☆☆</p>`;
+  assert.strictEqual(extractScore(html, '', 'daily-mail', 'Hamlet').originalScore, '4/5 stars');
+  assert.strictEqual(extractScore(html, '', 'daily-mail', 'Othello').originalScore, '2/5 stars');
+});

@@ -1,0 +1,248 @@
+{
+  "issueNumber": "bro-7976-t1230-b",
+  "planId": "6338a4e7-7283-4b79-a4b1-60a6690b2d2c",
+  "status": "pending",
+  "createdAt": "2026-12-30T20:50:58.111Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "42 UK shows listed a company's main theatre although they played its second theatre (RSC, Chichester, Bath); each now names the one it played. Also Middlemarch's description and ticket link, and Mary Poppins' ticket link. (part 2 of 2)",
+    "steps": [
+      "the-cat-and-the-canary-chichester-festival-regional-2024: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "the-unlikely-pilgrimage-of-harold-fry-chichester-festival-regional-2025: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "the-promise-chichester-festival-regional-2024: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "atlantis-chichester-festival-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "the-caretaker-chichester-festival-regional-2024: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "peak-stuff-chichester-festival-regional-2024: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "the-house-party-chichester-festival-regional-2024: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "being-mr-wickham-chichester-festival-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "the-spy-who-came-in-from-the-cold-chichester-festival-regional-2024: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "endgame-royal-bath-regional-2025: its reviews name Ustinov Studio; the stored theatre was the house's main one.",
+      "hedda-royal-bath-regional-2025: its reviews name Ustinov Studio; the stored theatre was the house's main one.",
+      "the-lover-the-collection-royal-bath-regional-2024: its reviews name Ustinov Studio; the stored theatre was the house's main one.",
+      "the-birthday-party-royal-bath-regional-2024: its reviews name Ustinov Studio; the stored theatre was the house's main one.",
+      "echo-and-narcissus-royal-bath-regional-2024: its reviews name Ustinov Studio; the stored theatre was the house's main one.",
+      "jeeves-takes-charge-royal-bath-regional-2024: its reviews name Ustinov Studio; the stored theatre was the house's main one.",
+      "the-little-prince-royal-bath-regional-2024: its reviews name Egg Theatre; the stored theatre was the house's main one.",
+      "the-secret-garden-royal-bath-regional-2026: its reviews name Egg Theatre; the stored theatre was the house's main one.",
+      "doubt-ustinov-regional-2025: its reviews name Ustinov Studio; the stored theatre was the house's main one.",
+      "Own-words description; the last one was cleared because it named the Swan Theatre while the page had the wrong theatre.",
+      "The company's own page, which books both parts.",
+      "The show page, in place of the company front page.",
+      "The theatre's own show page; runs to January 3, 2027."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-cat-and-the-canary-chichester-festival-regional-2024",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "the-cat-and-the-canary-chichester-festival-regional-2024: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-unlikely-pilgrimage-of-harold-fry-chichester-festival-regional-2025",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "the-unlikely-pilgrimage-of-harold-fry-chichester-festival-regional-2025: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-promise-chichester-festival-regional-2024",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "the-promise-chichester-festival-regional-2024: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "atlantis-chichester-festival-regional-2026",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "atlantis-chichester-festival-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-caretaker-chichester-festival-regional-2024",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "the-caretaker-chichester-festival-regional-2024: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "peak-stuff-chichester-festival-regional-2024",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "peak-stuff-chichester-festival-regional-2024: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-house-party-chichester-festival-regional-2024",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "the-house-party-chichester-festival-regional-2024: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "being-mr-wickham-chichester-festival-regional-2026",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "being-mr-wickham-chichester-festival-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-spy-who-came-in-from-the-cold-chichester-festival-regional-2024",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "the-spy-who-came-in-from-the-cold-chichester-festival-regional-2024: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "endgame-royal-bath-regional-2025",
+        "field": "venue",
+        "oldValue": "Theatre Royal Bath, Bath",
+        "newValue": "Ustinov Studio, Bath",
+        "description": "endgame-royal-bath-regional-2025: its reviews name Ustinov Studio; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hedda-royal-bath-regional-2025",
+        "field": "venue",
+        "oldValue": "Theatre Royal Bath, Bath",
+        "newValue": "Ustinov Studio, Bath",
+        "description": "hedda-royal-bath-regional-2025: its reviews name Ustinov Studio; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-lover-the-collection-royal-bath-regional-2024",
+        "field": "venue",
+        "oldValue": "Theatre Royal Bath, Bath",
+        "newValue": "Ustinov Studio, Bath",
+        "description": "the-lover-the-collection-royal-bath-regional-2024: its reviews name Ustinov Studio; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-birthday-party-royal-bath-regional-2024",
+        "field": "venue",
+        "oldValue": "Theatre Royal Bath, Bath",
+        "newValue": "Ustinov Studio, Bath",
+        "description": "the-birthday-party-royal-bath-regional-2024: its reviews name Ustinov Studio; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "echo-and-narcissus-royal-bath-regional-2024",
+        "field": "venue",
+        "oldValue": "Theatre Royal Bath, Bath",
+        "newValue": "Ustinov Studio, Bath",
+        "description": "echo-and-narcissus-royal-bath-regional-2024: its reviews name Ustinov Studio; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jeeves-takes-charge-royal-bath-regional-2024",
+        "field": "venue",
+        "oldValue": "Theatre Royal Bath, Bath",
+        "newValue": "Ustinov Studio, Bath",
+        "description": "jeeves-takes-charge-royal-bath-regional-2024: its reviews name Ustinov Studio; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-little-prince-royal-bath-regional-2024",
+        "field": "venue",
+        "oldValue": "Theatre Royal Bath, Bath",
+        "newValue": "Egg Theatre, Bath",
+        "description": "the-little-prince-royal-bath-regional-2024: its reviews name Egg Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-secret-garden-royal-bath-regional-2026",
+        "field": "venue",
+        "oldValue": "Theatre Royal Bath, Bath",
+        "newValue": "Egg Theatre, Bath",
+        "description": "the-secret-garden-royal-bath-regional-2026: its reviews name Egg Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "doubt-ustinov-regional-2025",
+        "field": "venue",
+        "oldValue": "Ustinov, Bath",
+        "newValue": "Ustinov Studio, Bath",
+        "description": "doubt-ustinov-regional-2025: its reviews name Ustinov Studio; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "middlemarch-rsc-regional-2026",
+        "field": "synopsis",
+        "oldValue": "",
+        "newValue": "Nina Raine adapts George Eliot's novel in two parts. In 1832, as reform unsettles a Midlands town, idealistic Dorothea Brooke marries a much older scholar, ambitious young doctor Tertius Lydgate arrives with plans to change medicine, and the town's money, secrets and marriages pull them off course.",
+        "description": "Own-words description; the last one was cleared because it named the Swan Theatre while the page had the wrong theatre."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "middlemarch-rsc-regional-2026",
+        "field": "ticketLinks",
+        "oldValue": null,
+        "newValue": [
+          {
+            "platform": "Royal Shakespeare Company",
+            "url": "https://www.rsc.org.uk/middlemarch"
+          }
+        ],
+        "description": "The company's own page, which books both parts."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "middlemarch-rsc-regional-2026",
+        "field": "officialUrl",
+        "oldValue": "https://rsc.org.uk/",
+        "newValue": "https://www.rsc.org.uk/middlemarch",
+        "description": "The show page, in place of the company front page."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mary-poppins-regional-2026",
+        "field": "ticketLinks",
+        "oldValue": null,
+        "newValue": [
+          {
+            "platform": "Paper Mill Playhouse",
+            "url": "https://papermill.org/mary-poppins/"
+          }
+        ],
+        "description": "The theatre's own show page; runs to January 3, 2027."
+      }
+    ]
+  }
+}

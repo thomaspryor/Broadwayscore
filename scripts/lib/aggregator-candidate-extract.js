@@ -37,6 +37,7 @@ const { stripPvHead } = require('./show-matching');
 const { jsonLdItems } = require('./jsonld');
 const { slugify, levenshteinDistance, venuesMatch } = require('./deduplication');
 const { normalizeTitle } = require('./title-match');
+const { houseOfRoom } = require('./uk-house-rooms');
 const { normalizeOutlet, isRegisteredOutlet, resolveOutletFromUrl } = require('./review-normalization');
 
 // Aggregator-infrastructure URLs that land in the unmatched audit but are not
@@ -1148,7 +1149,7 @@ const REGIONAL_CITY_SLUG_LEAD_RE = (() => {
 /** City string for a Broadway-feeder regional venue, or null if not one. */
 function feederVenueCity(venue) {
   if (!venue) return null;
-  const hit = REGIONAL_FEEDER_VENUES.find(v => v.re.test(venue));
+  const hit = REGIONAL_FEEDER_VENUES.find(v => v.re.test(venue)) || houseOfRoom(venue);
   return hit ? hit.city : null;
 }
 

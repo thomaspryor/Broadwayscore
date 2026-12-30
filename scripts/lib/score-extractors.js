@@ -1485,7 +1485,8 @@ function extractUKStarRating(html, text, showTitle, opts) {
   // BRO-8973: the Mail bundles several reviews on one page. Taking the first group gave Bagdad Cafe
   // (3/5) the 5/5 of Hymn above it, so disagreeing groups must be attributed by title or not at all.
   // Heading match only: the Mail prints "heading stars body", so counting mentions reads the next show's stars.
-  const bundledSource = text || html;
+  // Raw HTML glues tags to the title ("<p>Hamlet"), so block ends become lines before headings are matched.
+  const bundledSource = text || String(html || '').replace(/<(?:br|\/?(?:p|div|h[1-6]|li|section|article))\b[^>]*>/gi, '\n').replace(/<[^>]+>/g, ' ');
   const bundled = !!(opts && opts.bundledPage) && hasMultipleStarGroups(bundledSource);
   const bundledMatch = bundled ? pickUnicodeStarsForShow(bundledSource, showTitle, { headingOnly: true }) : null;
   if (bundled && !bundledMatch) return { __skipGeneric: true };

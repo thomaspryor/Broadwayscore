@@ -59,3 +59,19 @@ for (const [signal, reason, first, second] of [
     assert.equal(blocked, true);
   });
 }
+
+// BRO-10201: "El ultimo sueno de Frida y Diego" is a Met opera whose id never says so, and its opera source failed the gate.
+test('an opera source is fine for a show typed opera, and still blocks a play', t => {
+  const run = (type) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cast-opera-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+    const castDir = path.join(dir, 'cast');
+    fs.mkdirSync(castDir);
+    const showsFile = path.join(dir, 'shows.json');
+    fs.writeFileSync(showsFile, JSON.stringify({ shows: [{ id: 'fixture-sueno', type, venue: 'Metropolitan Opera House' }] }));
+    fs.writeFileSync(path.join(castDir, 'fixture-sueno.json'), JSON.stringify({ showId: 'fixture-sueno', sourceUrl: 'https://www.metopera.org/season/2025-26-season/fixture-sueno/', openingNightCast: [{ name: 'A Singer', role: 'Frida' }] }));
+    return audit({ castDir, showsFile }).flatMap(i => i.flags).includes('SRC_URL_OPERA_DOMAIN');
+  };
+  assert.equal(run('opera'), false);
+  assert.equal(run('play'), true);
+});

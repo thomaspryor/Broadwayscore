@@ -369,6 +369,7 @@ const AMBIGUOUS_VENUE_WORDS = new Set([
 // never derived, because short initials collide ("nt", "met").
 const VENUE_ALIASES = [
   ['royal-shakespeare', ['rsc']],
+  ['other-place', ['rsc']],
 ];
 // "rsc" names the company, which brands its transfers too: an RSC production at the
 // Barbican (its London home) is "...-rsc-review" as well, so on a show at one of these
@@ -390,6 +391,8 @@ function venuePhrases(venue) {
   const slugOf = str => str.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const stripped = slugOf(base.replace(/\s+(theatre|theater|playhouse)\s*$/, ''));
   const raw = slugOf(base);
+  // The RSC's Swan: "swan" alone is too short a word, so only the full name or the company counts.
+  if (raw === 'swan-theatre' && /stratford/i.test(venue)) return ['swan-theatre', 'rsc'];
   if (stripped.length < VENUE_PHRASE_MIN_LEN || GENERIC_VENUE_SLUGS.has(stripped) || GENERIC_VENUE_SLUGS.has(raw)) return [];
   const words = stripped.split('-');
   if (words.every(w => VENUE_STOPWORDS.has(w) || GENERIC_VENUE_SLUGS.has(w))) return [];

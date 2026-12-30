@@ -1,0 +1,268 @@
+{
+  "issueNumber": "bro-7976-t1230",
+  "planId": "f69995ab-3efe-4680-baf3-90b48b02e262",
+  "status": "pending",
+  "createdAt": "2026-12-30T20:50:58.111Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "42 UK shows listed a company's main theatre although they played its second theatre (RSC, Chichester, Bath); each now names the one it played. Also Middlemarch's description and ticket link, and Mary Poppins' ticket link. (part 1 of 2)",
+    "steps": [
+      "the-resistible-rise-of-arturo-ui-royal-shakespeare-regional-2026: its reviews name Swan Theatre; the stored theatre was the house's main one.",
+      "ben-and-imo-royal-shakespeare-regional-2024: its reviews name Swan Theatre; the stored theatre was the house's main one.",
+      "edward-ii-royal-shakespeare-regional-2025: its reviews name Swan Theatre; the stored theatre was the house's main one.",
+      "fat-ham-royal-shakespeare-regional-2025: its reviews name Swan Theatre; the stored theatre was the house's main one.",
+      "the-boy-who-harnessed-the-wind-royal-shakespeare-regional-2026: its reviews name Swan Theatre; the stored theatre was the house's main one.",
+      "the-buddha-of-suburbia-royal-shakespeare-regional-2024: its reviews name Swan Theatre; the stored theatre was the house's main one.",
+      "the-cherry-orchard-royal-shakespeare-regional-2026: its reviews name Swan Theatre; the stored theatre was the house's main one.",
+      "the-constant-wife-royal-shakespeare-regional-2025: its reviews name Swan Theatre; the stored theatre was the house's main one.",
+      "the-forsyte-saga-parts-1-and-2-royal-shakespeare-regional-2025: its reviews name Swan Theatre; the stored theatre was the house's main one.",
+      "the-red-shoes-royal-shakespeare-regional-2024: its reviews name Swan Theatre; the stored theatre was the house's main one.",
+      "titus-andronicus-royal-shakespeare-regional-2025: its reviews name Swan Theatre; the stored theatre was the house's main one.",
+      "middlemarch-rsc-regional-2026: its reviews name Swan Theatre; the stored theatre was the house's main one.",
+      "all-is-but-fantasy-royal-shakespeare-regional-2026: its reviews name The Other Place; the stored theatre was the house's main one.",
+      "driftwood-royal-shakespeare-regional-2026: its reviews name The Other Place; the stored theatre was the house's main one.",
+      "macbeth-royal-shakespeare-regional-2025: its reviews name The Other Place; the stored theatre was the house's main one.",
+      "the-new-real-royal-shakespeare-regional-2024: its reviews name The Other Place; the stored theatre was the house's main one.",
+      "the-two-gentlemen-of-verona-royal-shakespeare-regional-2025: its reviews name The Other Place; the stored theatre was the house's main one.",
+      "antigone-exits-chichester-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "45-years-chichester-festival-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "a-small-and-quiet-light-chichester-festival-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "choir-chichester-festival-regional-2025: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "eclipse-chichester-festival-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "hamlet-chichester-festival-regional-2025: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "it-walks-around-the-house-at-night-chichester-festival-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one.",
+      "safe-space-chichester-festival-regional-2025: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-resistible-rise-of-arturo-ui-royal-shakespeare-regional-2026",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "Swan Theatre, Stratford-upon-Avon",
+        "description": "the-resistible-rise-of-arturo-ui-royal-shakespeare-regional-2026: its reviews name Swan Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ben-and-imo-royal-shakespeare-regional-2024",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "Swan Theatre, Stratford-upon-Avon",
+        "description": "ben-and-imo-royal-shakespeare-regional-2024: its reviews name Swan Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "edward-ii-royal-shakespeare-regional-2025",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "Swan Theatre, Stratford-upon-Avon",
+        "description": "edward-ii-royal-shakespeare-regional-2025: its reviews name Swan Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "fat-ham-royal-shakespeare-regional-2025",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "Swan Theatre, Stratford-upon-Avon",
+        "description": "fat-ham-royal-shakespeare-regional-2025: its reviews name Swan Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-boy-who-harnessed-the-wind-royal-shakespeare-regional-2026",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "Swan Theatre, Stratford-upon-Avon",
+        "description": "the-boy-who-harnessed-the-wind-royal-shakespeare-regional-2026: its reviews name Swan Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-buddha-of-suburbia-royal-shakespeare-regional-2024",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "Swan Theatre, Stratford-upon-Avon",
+        "description": "the-buddha-of-suburbia-royal-shakespeare-regional-2024: its reviews name Swan Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-cherry-orchard-royal-shakespeare-regional-2026",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "Swan Theatre, Stratford-upon-Avon",
+        "description": "the-cherry-orchard-royal-shakespeare-regional-2026: its reviews name Swan Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-constant-wife-royal-shakespeare-regional-2025",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "Swan Theatre, Stratford-upon-Avon",
+        "description": "the-constant-wife-royal-shakespeare-regional-2025: its reviews name Swan Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-forsyte-saga-parts-1-and-2-royal-shakespeare-regional-2025",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "Swan Theatre, Stratford-upon-Avon",
+        "description": "the-forsyte-saga-parts-1-and-2-royal-shakespeare-regional-2025: its reviews name Swan Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-red-shoes-royal-shakespeare-regional-2024",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "Swan Theatre, Stratford-upon-Avon",
+        "description": "the-red-shoes-royal-shakespeare-regional-2024: its reviews name Swan Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "titus-andronicus-royal-shakespeare-regional-2025",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "Swan Theatre, Stratford-upon-Avon",
+        "description": "titus-andronicus-royal-shakespeare-regional-2025: its reviews name Swan Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "middlemarch-rsc-regional-2026",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "Swan Theatre, Stratford-upon-Avon",
+        "description": "middlemarch-rsc-regional-2026: its reviews name Swan Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "all-is-but-fantasy-royal-shakespeare-regional-2026",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "The Other Place, Stratford-upon-Avon",
+        "description": "all-is-but-fantasy-royal-shakespeare-regional-2026: its reviews name The Other Place; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "driftwood-royal-shakespeare-regional-2026",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "The Other Place, Stratford-upon-Avon",
+        "description": "driftwood-royal-shakespeare-regional-2026: its reviews name The Other Place; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "macbeth-royal-shakespeare-regional-2025",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "The Other Place, Stratford-upon-Avon",
+        "description": "macbeth-royal-shakespeare-regional-2025: its reviews name The Other Place; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-new-real-royal-shakespeare-regional-2024",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "The Other Place, Stratford-upon-Avon",
+        "description": "the-new-real-royal-shakespeare-regional-2024: its reviews name The Other Place; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-two-gentlemen-of-verona-royal-shakespeare-regional-2025",
+        "field": "venue",
+        "oldValue": "Royal Shakespeare Theatre, Stratford-upon-Avon",
+        "newValue": "The Other Place, Stratford-upon-Avon",
+        "description": "the-two-gentlemen-of-verona-royal-shakespeare-regional-2025: its reviews name The Other Place; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "antigone-exits-chichester-regional-2026",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "antigone-exits-chichester-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "45-years-chichester-festival-regional-2026",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "45-years-chichester-festival-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-small-and-quiet-light-chichester-festival-regional-2026",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "a-small-and-quiet-light-chichester-festival-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "choir-chichester-festival-regional-2025",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "choir-chichester-festival-regional-2025: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "eclipse-chichester-festival-regional-2026",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "eclipse-chichester-festival-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hamlet-chichester-festival-regional-2025",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "hamlet-chichester-festival-regional-2025: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "it-walks-around-the-house-at-night-chichester-festival-regional-2026",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "it-walks-around-the-house-at-night-chichester-festival-regional-2026: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "safe-space-chichester-festival-regional-2025",
+        "field": "venue",
+        "oldValue": "Chichester Festival Theatre, Chichester",
+        "newValue": "Minerva Theatre, Chichester",
+        "description": "safe-space-chichester-festival-regional-2025: its reviews name Minerva Theatre; the stored theatre was the house's main one."
+      }
+    ]
+  }
+}

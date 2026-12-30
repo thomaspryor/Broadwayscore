@@ -214,6 +214,8 @@ const VENUE_ALIAS_EXTRA = [
   ['Atlantic Theater Company', 'Linda Gross Theater'],
   ['Tony Kiser Theatre', 'Second Stage Theater'],
   ['Susan & Ronald Frankel Theater', 'MCC Theater Space', 'MCC Theater'],
+  // The RSC's Swan, Chichester's Minerva, Bath's Ustinov: critics name the house, the room, or both (BRO-7976).
+  ...require('./uk-house-rooms').roomAliasGroups(),
 ];
 function venueAliases(venue) {
   const k = normTitle(venue);

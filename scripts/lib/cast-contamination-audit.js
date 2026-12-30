@@ -68,6 +68,15 @@ function loadShowVenues(showsFile = SHOWS_FILE) {
   }
 }
 
+/** Ids shows.json types as an opera: the id alone misses "El ultimo sueno de Frida y Diego" at the Met (BRO-10201). */
+function loadOperaIds(showsFile = SHOWS_FILE) {
+  try {
+    return new Set(JSON.parse(fs.readFileSync(showsFile, 'utf-8')).shows.filter(s => s.type === 'opera' || s.genre === 'opera').map(s => s.id));
+  } catch {
+    return new Set();
+  }
+}
+
 function titleTokensFromShowId(showId) {
   return showId
     .replace(/-(off-)?(broadway|west-end)-(20\d{2})$/, '')
@@ -91,6 +100,7 @@ function urlCarriesShowSlug(lowerUrl, showId) {
 function audit({ castDir = CAST_DIR, showsFile = SHOWS_FILE } = {}) {
   const showIds = loadShowIds(showsFile);
   const showVenues = loadShowVenues(showsFile);
+  const operaIds = loadOperaIds(showsFile);
   const files = fs.readdirSync(castDir).filter(f => f.endsWith('.json'));
   const issues = [];
 
@@ -134,7 +144,7 @@ function audit({ castDir = CAST_DIR, showsFile = SHOWS_FILE } = {}) {
 
       // Opera-publication source for a non-opera show. Showing this as a
       // distinct signal lets future contamination be triaged faster.
-      const showIsOpera = /\bopera\b|the met\b/.test(showId.toLowerCase());
+      const showIsOpera = operaIds.has(showId) || /\bopera\b|the met\b/.test(showId.toLowerCase());
       if (!showIsOpera && isOperaSourceUrl(d.sourceUrl)) flags.push('SRC_URL_OPERA_DOMAIN');
 
       // Another venue's own site (e.g. rsc.org.uk for a Globe show). Soft

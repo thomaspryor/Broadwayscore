@@ -25,6 +25,7 @@
 const UK_VENUES = require('../../data/uk-regional-venues.json');
 const { foldDiacritics } = require('./title-match');
 const { slugify } = require('./deduplication');
+const { roomNamedIn, houseOfRoom } = require('./uk-house-rooms');
 
 const norm = (s) => foldDiacritics(String(s || ''))
   .toLowerCase()
@@ -64,7 +65,9 @@ function ukFlagshipVenueFor({ tags = [], slug = '' } = {}) {
   const entry = (v) => {
     const aliases = (v.aliases && v.aliases.length ? v.aliases : [v.match]).map(norm);
     const hit = (h) => aliases.some((a) => new RegExp(`(^| )${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( |$)`).test(h));
-    return { hit, result: { venue: v.venue || v.match, city: v.city, match: v.match, domain: v.domain } };
+    // The review's own words name the theatre: "...-review-minerva-theatre-chichester" is not the Festival Theatre (BRO-7976).
+    const room = roomNamedIn(v, slugText) || roomNamedIn(v, tagTexts.join(' | '));
+    return { hit, result: { venue: room ? room.venue : v.venue || v.match, city: v.city, match: v.match, domain: v.domain } };
   };
   // Slug first across every house: a slug naming the Playhouse beats an
   // earlier house's tag ("Liverpool Everyman and Playhouse").
@@ -86,7 +89,7 @@ function ukFlagshipVenueFor({ tags = [], slug = '' } = {}) {
 /** The table entry for `venue` (as stored on a candidate or show), or undefined. */
 function ukVenueEntry(venue) {
   const v = norm(venue);
-  return v ? UK_VENUES.find((e) => v.includes(norm(e.match))) : undefined;
+  return v ? UK_VENUES.find((e) => v.includes(norm(e.match))) || houseOfRoom(venue) : undefined;
 }
 
 /** True when `venue` (as stored on a candidate or show) is one of the flagship UK houses. */

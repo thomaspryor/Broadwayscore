@@ -20,6 +20,7 @@ const { resolveMetroInfo, norm, TABLE } = require('./venue-metro');
 const { applyAddShow } = require('./add-show-action');
 const { sanitizeVenueForWrite } = require('./venue-classification');
 const UK_REGIONAL_VENUES = require('../../data/uk-regional-venues.json');
+const { roomNamedIn } = require('./uk-house-rooms');
 
 // Same test as isUkRegionalShow (src/lib/market-utils.ts): a venue the site does not
 // recognise lands on the Pre-Broadway shelf instead of Beyond London.
@@ -49,7 +50,9 @@ function canonicalVenue(raw, info) {
       .map(([p]) => p).sort((a, b) => b.length - a.length)[0];
     if (town && !norm(city).startsWith(norm(town))) city = town;
     const name = hit.v.venue.split(',')[0].trim();
-    return { venue: sanitizeVenueForWrite(`${name}, ${city}`), houseKey: hit.v.idKey || kebab(name.replace(/^the /i, '').replace(/\b(theatre|theatres|playhouse)\b/gi, '')) || kebab(name) };
+    // A house with several theatres keeps the one the review names; the id still carries the house (BRO-7976).
+    const room = roomNamedIn(UK_REGIONAL_VENUES.find((e) => e.venue === hit.v.venue), raw);
+    return { venue: sanitizeVenueForWrite(room ? room.venue : `${name}, ${city}`), houseKey: hit.v.idKey || kebab(name.replace(/^the /i, '').replace(/\b(theatre|theatres|playhouse)\b/gi, '')) || kebab(name) };
   }
   const parts = String(raw).split(',').map((p) => p.trim()).filter(Boolean);
   const head = parts[0].replace(/\btheatre\b/g, 'Theatre');
