@@ -68,6 +68,8 @@ const BENIGN_STAND_DOWN = new Set(['lock-held', 'login-refresh']);
 /** A stable, short key for a check name: readable start plus a hash of the whole name. */
 const REPEAT_REJECTION = 'repeat-rejection:';
 const isRepeatRejection = (b) => String(b && b.cls).startsWith(REPEAT_REJECTION);
+/** PURE. Is this alert-ledger key a repeat-rejection condition (`<prefix><lane>:repeat-rejection:<slug>`)? */
+const isRepeatRejectionKey = (key) => String(key).includes(`:${REPEAT_REJECTION}`);
 
 /**
  * PURE. Which confirmed breaches the alarm may card this run. Every other class: all of them. A
@@ -88,7 +90,7 @@ function repeatRejectionCardCap(confirmed, isOpen, openCount = 0, max = FLOORS.r
  * hand-back notes: it closes on them alone, since an open one holds a slot a new check may need.
  */
 function conditionSourceReadable(key, { unknown = [], handBacksReadable = false } = {}) {
-  return String(key).includes(`:${REPEAT_REJECTION}`) ? !!handBacksReadable : unknown.length === 0;
+  return isRepeatRejectionKey(key) ? !!handBacksReadable : unknown.length === 0;
 }
 
 /**
@@ -187,7 +189,7 @@ function alertPlan({ mode, confirmed = [], liveKeys = new Set(), conditions = {}
   const fileable = mode === 'all' ? [...confirmed]
     : mode === 'armed' ? confirmed.filter((b) => isArmedClass(b.cls))
       : mode === 'all-but-armed' ? confirmed.filter((b) => !isArmedClass(b.cls)) : [];
-  const openRepeats = Object.keys(conditions).filter((k) => k.startsWith(keyPrefix) && k.includes(`:${REPEAT_REJECTION}`) && isOpen(k)).length;
+  const openRepeats = Object.keys(conditions).filter((k) => k.startsWith(keyPrefix) && isRepeatRejectionKey(k) && isOpen(k)).length;
   const toFile = repeatRejectionCardCap(fileable, (b) => isOpen(keyOf(b)), openRepeats);
   return { toResolve, toFile, watchOnly: confirmed.filter((b) => !fileable.includes(b)), deferred: fileable.length - toFile.length };
 }
@@ -233,7 +235,11 @@ function checkGroup(name) {
  * check's group (checkGroup), names the tests in it that each reached the card count. Every one
  * is a breach: the cap on cards is the alarm's (repeatRejectionCardCap), so a filed card is never
  * closed by a busier check. fresh:false drops the newest-note age test: what is still counting
- * inside the window, which is what keeps a filed card open and its VERIFY red.
+ * inside the window, which is what keeps the ledger condition open and the card's VERIFY red.
+ * That count drops by itself when the oldest note leaves the window, with nothing fixed (replay,
+ * Dec 27 2026: filed 23:37Z, cleared 08:37Z, cause fixed a day later), so clearing only lets a new
+ * burst file again; the card itself is never cancelled on it (resolved-alert-card-sweep.js
+ * clearsByAgeing, BRO-10361).
  */
 function repeatRejections({ nowMs, handBacks, floors = FLOORS, fresh = true }) {
   const by = new Map();
@@ -441,4 +447,4 @@ function confirmedBreaches(inputs, { consecutive = 2 } = {}) {
   return { now, prev, confirmed };
 }
 
-module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, checkGroup, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder, conditionSourceReadable, strictExitCode, strictRunCannotTell, NO_SOURCE_READABLE, HAND_BACKS_UNREADABLE, ARMED_CLASSES, WATCH_ONLY_CLASSES, isArmedClass, alarmMode, alertPlan };
+module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, checkGroup, REPEAT_REJECTION, isRepeatRejectionKey, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder, conditionSourceReadable, strictExitCode, strictRunCannotTell, NO_SOURCE_READABLE, HAND_BACKS_UNREADABLE, ARMED_CLASSES, WATCH_ONLY_CLASSES, isArmedClass, alarmMode, alertPlan };

@@ -88,7 +88,7 @@ function alertCard(b) {
   if (isRepeatRejection(b)) {
     return {
       title: `Codex runner: one check keeps turning back different cards: ${b.why.replace(/^.*?by the same check, /, '').slice(0, 110)}`,
-      description: `Seen on two hourly checks in a row in the runner's hand-back notes. ${b.why}.\n\nThe lane is running; this is one land check refusing card after card. When several unrelated cards fail the same named check, the cause is usually the check or a rule Codex was never given, not the cards (BRO-10027 found both: a unit test that failed only inside the runner's own worktree, and the live-data marker rule missing from the runner prompt).\n\nTechnical: scripts/lib/codex-lane-health.js repeatRejections via scripts/codex-lane-alarm.js, names parsed by landFailureNames in scripts/lib/codex-runner.js. Read one of the named cards' "Codex runner: not landed" notes for the failure text.`,
+      description: `Seen on two hourly checks in a row in the runner's hand-back notes. ${b.why}.\n\nThe lane is running; this is one land check refusing card after card. When several unrelated cards fail the same named check, the cause is usually the check or a rule Codex was never given, not the cards (BRO-10027 found both: a unit test that failed only inside the runner's own worktree, and the live-data marker rule missing from the runner prompt).\n\nTechnical: scripts/lib/codex-lane-health.js repeatRejections via scripts/codex-lane-alarm.js, names parsed by landFailureNames in scripts/lib/codex-runner.js. Read one of the named cards' "Codex runner: not landed" notes for the failure text.\n\nThis card is not cancelled when the alarm clears. The alarm clears once fewer than three different cards were turned back inside 24 hours, which also happens by itself as the notes age, so a passing VERIFY alone does not show a fix: close on the landed fix, or on proof that other work already fixed the check.`,
       hint: 'First run the named check on fresh main inside a worktree at .claude/worktrees/codex-runner and in any other checkout: if it differs, fix the check so it does not depend on where it runs. If it is the same in both, Codex is breaking a rule it is not told: add the rule and its self-check command to scripts/codex/runner-prompt.md. Do not raise repeatRejectMinCards to silence this.',
     };
   }
@@ -172,7 +172,7 @@ async function main() {
           ...alertCard(b),
           severity: 'error', disposition: 'auto', cardAction: 'Fix', dispatchAtFiling,
           verify: isRepeatRejection(b)
-            ? { line: verifyRepeat(b.cls.slice(REPEAT_REJECTION.length)), note: 'passes only when this check is no longer at three different cards inside 24 hours' }
+            ? { line: verifyRepeat(b.cls.slice(REPEAT_REJECTION.length)), note: 'passes when this check is no longer at three different cards inside 24 hours; that also happens by itself as the notes age, so close on the landed fix, not on this passing alone' }
             : { line: VERIFY, note: 'passes only when no lane:class is confirmed breached on two consecutive hourly checks' },
         });
         console.log(`   [alert] ${key} -> ${r.action}${r.linearIdentifier ? ` (${r.linearIdentifier})` : ''}`);
