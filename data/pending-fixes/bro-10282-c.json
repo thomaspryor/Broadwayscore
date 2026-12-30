@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10282-c",
   "planId": "c87fbc47-e1dd-4297-8433-1b313f8d9356",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-29T21:38:57.104Z",
   "submitter": {
     "name": null,
@@ -102,5 +102,54 @@
         "reason": "the listing site censored the name"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T00:42:52.782Z",
+  "results": [
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired unhappily-married-in-valencia-regional-2027 (\"Unhappily Married in Valencia\" @ Magic Theatre, San Francisco, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired the-music-of-mothers-regional-2027 (\"The Music of Mothers\" @ Magic Theatre, San Francisco, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired the-arrangement-regional-2027 (\"The Arrangement\" @ Magic Theatre, San Francisco, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired houdinis-last-escape-regional-2027 (\"Houdini's Last Escape\" @ Magic Theatre, San Francisco, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired the-garbologists-regional-2027 (\"The Garbologists\" @ Moxie Theatre, San Diego, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired seven-realms-of-attar-regional-2027 (\"Seven Realms of Attar\" @ American Conservatory Theater, San Francisco, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired the-art-of-the-oud-regional-2027 (\"The Art of the Oud\" @ The Freight, Berkeley, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired the-legend-of-john-lally-regional-2027 (\"The Legend of John Lally\" @ The Company Theatre, Norwell, MA)"
+    },
+    {
+      "action": "retitle-show",
+      "ok": false,
+      "reason": "retitle-show alfred-hitchc-cks-north-by-northwest-regional-2027: \"Alfred Hitchcock's North by Northwest\" is not a cosmetic repair of \"Alfred HitchC*CK's North by Northwest\" (only case, punctuation, a trailing slug counter, a trailing ' on Broadway' tag or dropped function words may change)"
+    }
+  ],
+  "executedIn": "ci"
 }
