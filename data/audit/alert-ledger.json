@@ -40119,23 +40119,20 @@
       "resolvedAt": "2026-11-09T02:23:27.087Z"
     },
     "test-yml:data-validation-red:run-data-validation": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Data audit failing: Run data validation",
       "firstSeen": "2026-11-09T03:33:12.490Z",
-      "incidentOpenedAt": "2026-12-29T13:56:32.452Z",
+      "incidentOpenedAt": "2026-12-30T09:21:58.749Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T17:12:43.126Z",
-      "lastNotifiedAt": "2026-12-29T13:02:11.241Z",
-      "lastSurfacedAt": "2026-12-29T13:02:11.241Z",
-      "notifyCount": 39,
+      "lastSeen": "2026-12-30T09:21:58.749Z",
+      "lastNotifiedAt": "2026-12-30T09:21:58.749Z",
+      "lastSurfacedAt": "2026-12-30T09:21:58.749Z",
+      "notifyCount": 40,
       "cardId": null,
       "linearIdentifier": "BRO-9295",
       "notifyCountAtRelease": 16,
-      "sweptTracker": "BRO-8225",
-      "silentRefires": 5,
-      "resolvedAt": "2026-12-29T17:50:17.635Z",
-      "resolveReason": "step passed"
+      "sweptTracker": "BRO-8225"
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -41895,7 +41892,7 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Audit outlet-registry gaps",
       "firstSeen": "2026-11-10T15:36:09.494Z",
@@ -41908,7 +41905,9 @@
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 20,
-      "sweptTracker": "BRO-8847"
+      "sweptTracker": "BRO-8847",
+      "resolvedAt": "2026-12-30T09:21:58.703Z",
+      "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
