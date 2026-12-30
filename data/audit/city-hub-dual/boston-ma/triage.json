@@ -83,6 +83,18 @@
       "status": "fixed",
       "item": "review:frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/30/heritage-proves-you-can-do-frozen-small-review|",
       "reason": "Utah Heritage Theatre review misfiled on the Norwell MA show; file deleted via plan bro-9772 (applied, run 51238229922). BRO-9772."
+    },
+    "show:mexodus-regional-2026:venue": {
+      "verdict": "false-positive",
+      "status": "",
+      "item": "show:mexodus-regional-2026:venue",
+      "reason": "Loeb Drama Center is the home of American Repertory Theater in Cambridge, the same venue named in our record. A.R.T. production page https://americanrepertorytheater.org/shows-events/mexodus/; same convention as Rhinoceros triage. BRO-10252."
+    },
+    "show:peter-pan-goes-wrong-regional-2026:opening-date": {
+      "verdict": "false-positive",
+      "status": "",
+      "item": "show:peter-pan-goes-wrong-regional-2026:opening-date",
+      "reason": "The source page lists remaining performances, not opening night. WBUR reviewed this production on November 20, before the December 29 date inferred by both models: https://www.wbur.org/news/2026/11/20/lyric-stage-peter-pan-goes-wrong-review. This does not verify our November 13 date; an independent account reports opening weekend cancellations. BRO-10252."
     }
   }
 }
