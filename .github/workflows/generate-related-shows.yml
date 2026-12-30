@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   generate:
-    if: github.event_name != 'schedule' || github.event.schedule == '0 3 1 * *'
+    if: (github.event_name != 'schedule' && !inputs.taste_all) || github.event.schedule == '0 3 1 * *'
     runs-on: ubuntu-latest
     timeout-minutes: 90
 

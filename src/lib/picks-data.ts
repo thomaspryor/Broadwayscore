@@ -2,7 +2,10 @@ import { getAllLondonShows, getAllShows, getBroadwayShows, getOffBroadwayShows }
 import { getAudienceBuzz, getAudienceGrade, hasEnoughAudienceReviews, hasFullConfidenceAudienceReviews } from '@/lib/data-audience';
 import { getClosingExtensionCount } from '@/lib/closing-label';
 import { displaysCriticScore } from '@/lib/critic-score-display';
-import type { PastShow, PickCity, PickShow, PicksCityFile } from '@/lib/picks';
+import { getMarketDate } from '@/lib/date-utils';
+import { belongsOnWestEndListing } from '@/lib/genre';
+import { addDays } from '@/lib/whats-playing';
+import { MIN_DAYS_LEFT, type PastShow, type PickCity, type PickShow, type PicksCityFile } from '@/lib/picks';
 import { chooseAnchors, LONDON, NY, titleKey } from '../../scripts/lib/taste-matches';
 import { versionedImagePath } from '../../scripts/lib/versioned-image-path';
 import tasteMatches from '../../data/taste-matches.json';
@@ -15,6 +18,11 @@ export const SEARCHABLE = 320;
 const STARTERS = 24;
 /** An unreviewed audience side counts as an average one. */
 const TYPICAL_AUDIENCE = 82;
+
+/** A score from a handful of critics moves toward this one in the order, as if this many more had given it. The page shows the real score. */
+const TYPICAL_CRITICS = 76;
+const TYPICAL_REVIEWS = 4;
+const rankedCritics = (score: number, reviews: number) => (score * reviews + TYPICAL_CRITICS * TYPICAL_REVIEWS) / (reviews + TYPICAL_REVIEWS);
 
 const matches = (tasteMatches as unknown as { shows: Record<string, { m: { t: string; s: number; why: string }[] }> }).shows;
 const posterOf = (s: { images?: { poster?: string; thumbnail?: string } }) => {
@@ -44,11 +52,17 @@ export function buildPicksCityFile(city: PickCity, generatedAt = new Date().toIS
       ranked: hasFullConfidenceAudienceReviews(buzz) ? buzz.combinedScore : TYPICAL_AUDIENCE,
     };
   };
-  const running = (city === 'london' ? getAllLondonShows() : [...getBroadwayShows(), ...getOffBroadwayShows()])
-    .filter((s) => (s.status === 'open' || s.status === 'previews') && displaysCriticScore(s) && (s.criticScore?.score ?? 0) >= MIN_SCORE)
-    .map((s) => ({ s, heard: audience(s.id) }))
-    // Critics and audiences count the same.
-    .sort((a, b) => (b.s.criticScore!.score! + b.heard.ranked) - (a.s.criticScore!.score! + a.heard.ranked) || a.s.title.localeCompare(b.s.title));
+  // Closing too soon to suggest (picks.ts drops these too, but only after one production has stood in for the rest).
+  const lastDay = addDays(getMarketDate(city === 'london' ? 'west-end' : 'broadway'), MIN_DAYS_LEFT);
+  // London's parties, circus and concerts have their own section on the site, so they are not theater picks here either.
+  const running = (city === 'london' ? getAllLondonShows().filter(belongsOnWestEndListing) : [...getBroadwayShows(), ...getOffBroadwayShows()])
+    .filter((s) => (s.status === 'open' || s.status === 'previews') && displaysCriticScore(s) && (s.criticScore?.score ?? 0) >= MIN_SCORE && !(s.closingDate && s.closingDate < lastDay))
+    .map((s) => {
+      const heard = audience(s.id);
+      // Critics and audiences count the same.
+      return { s, heard, order: rankedCritics(s.criticScore!.score!, s.criticScore!.reviewCount ?? 0) + heard.ranked };
+    })
+    .sort((a, b) => b.order - a.order || a.s.title.localeCompare(b.s.title));
 
   // The best known titles, plus any older title a running show is matched with.
   const known = chooseAnchors(all, Object.fromEntries(all.map((s) => [s.id, getAudienceBuzz(s.id)])), searchable);
@@ -65,7 +79,7 @@ export function buildPicksCityFile(city: PickCity, generatedAt = new Date().toIS
     // A tap has to lead somewhere, and the poster has to be one this city saw.
     const starter = starters < STARTERS && matchedKeys.has(key) && here.some(posterOf);
     if (starter) starters++;
-    return { title: (face ?? list[0]).title, ids: list.map((s) => s.id), here: here.map((s) => s.id), poster: face && posterOf(face), ...(starter ? { starter: true as const } : {}) };
+    return { title: list.reduce((a, b) => (b.title.length < a.length ? b.title : a), list[0].title), ids: list.map((s) => s.id), here: here.map((s) => s.id), poster: face && posterOf(face), ...(starter ? { starter: true as const } : {}) };
   });
 
   const index = new Map(keys.map((k, i) => [k, i]));

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { MAX_PER_LOVED, defaultPickCity, lovedCount, pickFor, type PickShow, type PicksCityFile, type Taste } from '../../src/lib/picks';
+import { MAX_PER_LOVED, defaultPickCity, inSentence, lovedCount, pickFor, type PickShow, type PicksCityFile, type Taste } from '../../src/lib/picks';
 import { parsePicksDevice, togglePick } from '../../src/lib/picks-device';
 
 // The iPhone app runs the same cases against its copy of the rule (BRO-10298).
@@ -26,7 +26,20 @@ test('one loved show never explains more than the limit', () => {
 });
 
 test('loved count: four stars and up, plus taps that have no rating', () => {
-  assert.equal(lovedCount({ ratings: new Map([['a', 4], ['b', 3.5], ['c', 0]]), loved: ['a', 'c', 'd'] }), 2);
+  assert.equal(lovedCount({ ratings: new Map([['a', 4], ['b', 3.5], ['c', 0]]), loved: ['a', 'c', 'd'] }), 3);
+});
+
+test('a low rating for one production outranks a tap on another', () => {
+  const [bw, we] = file.past[0].ids;
+  const shows: PickShow[] = [{ ...file.shows[0], id: 's', same: undefined, closingDate: undefined, m: [[0, 3, 'Same thing']] }];
+  const look = (ratings: [string, number][]) => pickFor({ ...file, shows }, { ratings: new Map(ratings), loved: [bw], dismissed: [], saved: new Set() }, today).matched.length;
+  assert.equal(look([]), 1);
+  assert.equal(look([[we, 2]]), 0);
+  assert.equal(look([[bw, 0]]), 1); // seen, no stars: the tap is all there is
+});
+
+test('a shared quality reads on after "Both:"', () => {
+  assert.deepEqual(['Dark comedy', 'ABBA songs', 'Greek myth', 'Irish family', 'Broad farce'].map(inSentence), ['dark comedy', 'ABBA songs', 'Greek myth', 'Irish family', 'broad farce']);
 });
 
 test('opens in the city where they saw more', () => {

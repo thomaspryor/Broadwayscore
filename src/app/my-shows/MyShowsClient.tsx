@@ -103,7 +103,7 @@ function PicksLink({ className }: { className: string }) {
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
       </svg>
       <span className="shrink-0">Picked for you</span>
-      <span className="min-w-0 truncate text-sm font-normal text-fg-muted">From shows you loved</span>
+      <span className="min-w-0 truncate text-sm font-normal text-fg-muted">What to see next</span>
       <svg className="w-4 h-4 shrink-0 ml-auto text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
       </svg>
@@ -803,6 +803,7 @@ export default function MyShowsClient() {
             }}
           />
           <p className="mt-5 text-xs text-fg-muted">By signing in, you agree to our Terms of Service and Privacy Policy.</p>
+          {deviceSavedShows.length === 0 && <PicksLink className="mt-8" />}
         </div>
       </div>
     );

@@ -12,7 +12,7 @@ import { useTaste } from '@/hooks/useTaste';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { getClosingLabel } from '@/lib/closing-label';
 import { getMarketDate } from '@/lib/date-utils';
-import { PICK_CITIES, defaultPickCity, lovedCount, pickFor, type PastShow, type Pick, type PickCity, type PickShow, type PicksCityFile, type Taste } from '@/lib/picks';
+import { LOVED_FROM, PICK_CITIES, defaultPickCity, inSentence, lovedCount, pickFor, ratedStars, type PastShow, type Pick, type PickCity, type PickShow, type PicksCityFile, type Taste } from '@/lib/picks';
 import { setPick } from '@/lib/picks-device';
 import { safeReplaceState } from '@/lib/safe-replace-state';
 import { trackUgc } from '@/lib/ugc-analytics';
@@ -36,8 +36,6 @@ const cityToday = (city: PickCity) => getMarketDate(city === 'london' ? 'west-en
 const shortDay = (day: string, today: string) => new Date(`${day.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', {
   month: 'short', day: 'numeric', timeZone: 'UTC', ...(Date.parse(day) - Date.parse(today) > 300 * 86400000 ? { year: 'numeric' as const } : {}),
 }).replace(' ', '\u00a0');
-/** "Both: high-stakes courtroom drama"; a name or an initialism keeps its capital. */
-const inSentence = (s: string) => (/^([A-Z][a-z]+-[A-Z]|[A-Z]{2,})/.test(s) ? s : s[0].toLowerCase() + s.slice(1));
 
 type Files = Partial<Record<PickCity, PicksCityFile>>;
 
@@ -82,6 +80,10 @@ export default function PicksClient() {
   const ready = taste !== null && taste !== 'failed' ? taste : null;
   // Shows saved before this visit are not news. One saved from this page stays, with its button filled in.
   const savedBefore = useRef<ReadonlySet<string> | null>(null);
+  // Signing in from the header changes whose lists these are, without a reload.
+  const { user } = useAuth();
+  const person = useRef(user?.id);
+  if (person.current !== user?.id) { person.current = user?.id; savedBefore.current = null; }
   if (ready && !savedBefore.current) savedBefore.current = ready.saved;
 
   const loadedCount = Object.keys(files).length;
@@ -91,9 +93,10 @@ export default function PicksClient() {
   }, [ready, choosing, loved, loadedCount]);
 
   useEffect(() => {
-    if (city || !ready || loadedCount < PICK_CITIES.length) return;
-    setCity(defaultPickCity(files, [...ready.ratings.keys(), ...ready.loved]));
-  }, [city, ready, files, loadedCount]);
+    if (city || !ready || loadedCount === 0) return;
+    if (loadedCount === PICK_CITIES.length) setCity(defaultPickCity(files, [...ready.ratings.keys(), ...ready.loved]));
+    else if (failed) setCity(Object.keys(files)[0] as PickCity); // one city would not load: open the other
+  }, [city, ready, files, loadedCount, failed]);
 
   useEffect(() => {
     if (!city) return;
@@ -132,6 +135,7 @@ export default function PicksClient() {
       <span aria-hidden="true" className="text-gray-400">›</span>
     </button>
   );
+  const skipped = file && ready ? file.shows.filter((s) => ready.dismissed.includes(s.id)) : [];
   const loadFailed = taste === 'failed' || (failed && (loadedCount === 0 || (!!city && !file)));
 
   return (
@@ -139,7 +143,7 @@ export default function PicksClient() {
       <Breadcrumb className="mb-3" items={[{ label: 'To See', href: '/my-shows?tab=watchlist' }, { label: 'Picked for you' }]} />
       <h1 className="text-3xl sm:text-4xl leading-tight font-bold text-white mb-1">Picked for you</h1>
       <p className="text-sm text-gray-400 mb-4">
-        {choosing ? 'Tell us a few shows you loved and we’ll find what to see next.' : 'Well-reviewed shows you haven’t seen, matched to the ones you loved.'}
+        {choosing ? 'Tell us a few shows you loved and we’ll find what to see next.' : loved > 0 ? 'Well-reviewed shows you haven’t seen, matched to the ones you loved.' : 'Well-reviewed shows you haven’t seen.'}
       </p>
       <div className="mb-4">
         <ToggleBar variant="pill" size="compact" ariaLabel="City" options={PICK_CITIES as { value: PickCity; label: string }[]} value={city ?? 'new-york'} onChange={setCity} />
@@ -164,10 +168,15 @@ export default function PicksClient() {
           {picks.matched.length + picks.more.length === 0 && (
             <div className="card p-5 text-center">
               <p className="text-base font-semibold text-white mb-1">You’re all caught up here</p>
-              <p className="text-sm text-gray-400">You’ve seen or saved every well-reviewed show in this city. New ones appear as they open.</p>
+              <p className="text-sm text-gray-400">You’ve seen, saved or skipped every well-reviewed show in this city. New ones appear as they open.</p>
             </div>
           )}
           {loved >= ENOUGH_LOVED && addLoved}
+          {skipped.length > 0 && (
+            <button type="button" onClick={() => skipped.forEach((s) => setPick('dismissed', s.id, false))} className="block mx-auto h-11 px-4 text-sm text-gray-400 underline decoration-white/30 underline-offset-4 hover:text-white transition-colors">
+              Bring back what you skipped ({skipped.length})
+            </button>
+          )}
         </>
       )}
     </div>
@@ -256,7 +265,7 @@ function PickActions({ show, saved }: { show: PickShow; saved: boolean }) {
         <svg className="w-3.5 h-3.5" fill={saved ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 3h12v18l-6-4.5L6 21z" /></svg>
         To See
       </button>
-      <Link href={`/show/${show.slug}?rate=1`} aria-label={`Seen it: rate ${show.title}`} className={`${CHIP} ${CHIP_OFF}`}>Seen it</Link>
+      <Link href={`/show/${show.slug}${isAuthenticated ? '?rate=1' : ''}`} aria-label={`Seen it: rate ${show.title}`} className={`${CHIP} ${CHIP_OFF}`}>Seen it</Link>
       <button type="button" aria-label={`Skip ${show.title}: not for me`} onClick={dismiss} className="tap-compact h-8 px-1 text-sm text-gray-400 underline decoration-white/30 underline-offset-4 hover:text-white transition-colors whitespace-nowrap">Skip</button>
     </div>
   );
@@ -280,18 +289,18 @@ function Starter({ past, taste, loved, onDone }: { past: PastShow[]; taste: Tast
         aria-label="Search well-known shows"
         className="w-full h-11 px-4 mb-3 rounded-xl bg-surface-raised border border-white/10 text-base text-white placeholder:text-fg-muted focus:outline-none focus:border-brand"
       />
-      {list.length === 0 && <p className="text-sm text-gray-400 mb-3" role="status">No match. Try another show, or a shorter part of the name.</p>}
+      {list.length === 0 && <p className="text-sm text-gray-400 mb-3" role="status">Not one of the well-known shows we can match. Try another.</p>}
       <ul className="grid grid-cols-3 sm:grid-cols-5 gap-x-2 gap-y-3">
         {list.map((p) => {
           const id = p.here[0] ?? p.ids[0];
-          const on = p.ids.some((x) => tapped.has(x) || (taste.ratings.get(x) ?? 0) >= 4);
-          const rated = p.ids.some((x) => taste.ratings.has(x));
+          const stars = ratedStars(p, taste.ratings);
+          const on = stars ? stars >= LOVED_FROM : p.ids.some((x) => tapped.has(x));
           return (
             <li key={id}>
               <button
                 type="button"
                 aria-pressed={on}
-                disabled={rated}
+                disabled={stars > 0}
                 onClick={() => { (on ? p.ids.filter((x) => tapped.has(x)) : [id]).forEach((x) => setPick('loved', x, !on)); }}
                 className="w-full text-left group"
               >
@@ -304,6 +313,7 @@ function Starter({ past, taste, loved, onDone }: { past: PastShow[]; taste: Tast
                   )}
                 </span>
                 <span className="block mt-1.5 text-sm font-semibold text-white leading-tight line-clamp-2 break-words">{p.title}</span>
+                {stars > 0 && <span className="block text-xs text-fg-muted">You gave it {stars}★</span>}
               </button>
             </li>
           );
@@ -312,8 +322,9 @@ function Starter({ past, taste, loved, onDone }: { past: PastShow[]; taste: Tast
       <p className="text-xs text-fg-muted mt-4">Your taps stay on this device and don’t change your diary.</p>
       <div className="fixed bottom-0 inset-x-0 z-30 bg-surface-raised border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <span className="text-sm text-gray-300" aria-live="polite">{loved === 0 ? 'Pick at least one' : loved < ENOUGH_LOVED ? `${loved} loved so far. More helps.` : `${loved} loved so far`}</span>
-          <button type="button" onClick={onDone} disabled={loved === 0} className="h-11 px-5 rounded-pill bg-brand text-surface font-bold text-sm disabled:bg-white/10 disabled:text-gray-400">Show my picks</button>
+          {loved === 0 && <button type="button" onClick={onDone} className="h-11 text-sm text-left text-gray-300 underline decoration-white/30 underline-offset-4 hover:text-white transition-colors">Just show top-reviewed shows</button>}
+          <span className={`text-sm text-gray-300 ${loved === 0 ? 'sr-only' : ''}`} aria-live="polite">{loved === 0 ? 'Pick at least one' : loved < ENOUGH_LOVED ? `${loved} loved so far. More helps.` : `${loved} loved so far`}</span>
+          <button type="button" onClick={onDone} disabled={loved === 0} className="h-11 px-5 shrink-0 whitespace-nowrap rounded-pill bg-brand text-surface font-bold text-sm disabled:bg-white/10 disabled:text-gray-400">Show my picks</button>
         </div>
       </div>
     </section>

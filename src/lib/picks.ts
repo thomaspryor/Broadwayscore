@@ -96,12 +96,18 @@ export interface Picks {
 
 const TAPPED_STARS = 4.5;
 
+/** Their best star rating for any production of a title; 0 when they gave none. It outranks an earlier tap. */
+export function ratedStars(p: PastShow, ratings: Taste['ratings']): number {
+  return Math.max(0, ...p.ids.map((id) => ratings.get(id) ?? 0));
+}
+
 /** Best rating per past title, for the titles the person loved. */
 function lovedPast(past: readonly PastShow[], taste: Taste): Map<number, number> {
   const tapped = new Set(taste.loved);
   const out = new Map<number, number>();
   past.forEach((p, i) => {
-    const stars = Math.max(...p.ids.map((id) => taste.ratings.get(id) ?? (tapped.has(id) ? TAPPED_STARS : 0)));
+    const given = ratedStars(p, taste.ratings);
+    const stars = given || (p.ids.some((id) => tapped.has(id)) ? TAPPED_STARS : 0);
     if (stars >= LOVED_FROM) out.set(i, stars);
   });
   return out;
@@ -109,7 +115,7 @@ function lovedPast(past: readonly PastShow[], taste: Taste): Map<number, number>
 
 /** How many shows we know they loved, which decides between the starter and the list. */
 export function lovedCount(taste: { ratings: Taste['ratings']; loved: Taste['loved'] }): number {
-  const ids = new Set(taste.loved.filter((id) => !taste.ratings.has(id)));
+  const ids = new Set(taste.loved.filter((id) => !taste.ratings.get(id)));
   taste.ratings.forEach((stars, id) => { if (stars >= LOVED_FROM) ids.add(id); });
   return ids.size;
 }
@@ -141,3 +147,6 @@ export function defaultPickCity(files: Partial<Record<PickCity, PicksCityFile>>,
   const count = (city: PickCity) => (files[city]?.past ?? []).filter((p) => p.here.some((id) => ids.has(id))).length;
   return count('london') > count('new-york') ? 'london' : 'new-york';
 }
+
+/** "Both: high-stakes courtroom drama"; a name, a nationality or an initialism keeps its capital. */
+export const inSentence = (s: string): string => (/^([A-Z][a-z]+-[A-Z]|[A-Z]{2,}|(American|Black|British|Broadway|Christmas|Dickensian|Disney|Fosse|Greek|Irish|Jewish|Latin[ao]?|Miller|Puerto|Scottish|Shakespearean?|Victorian)\b)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));

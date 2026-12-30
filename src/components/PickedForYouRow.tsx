@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import ScrollRow from '@/components/ScrollRow';
 import { MiniShowCard } from '@/components/show-cards';
 import { useTaste } from '@/hooks/useTaste';
 import { getMarketDate } from '@/lib/date-utils';
 import { MIN_HOME_PICKS, lovedCount, pickFor, type PickShow, type PicksCityFile } from '@/lib/picks';
-import { PICKS_SLOT_ID, rememberPicksRow } from '@/lib/picks-device';
+import { PICKS_SLOT_ID, holdPicksRow, rememberPicksRow } from '@/lib/picks-device';
 import { trackUgc } from '@/lib/ugc-analytics';
 
 /** Matched shows lead; top-reviewed ones they haven't seen fill the row up to this many. */
@@ -41,6 +41,9 @@ export default function PickedForYouRow() {
       .then((f) => { if (live) setFile(f); }, () => { if (live) setFile('failed'); });
     return () => { live = false; };
   }, [wanted]);
+
+  // The page's own script holds the space on a full load; moving here from another page does not run it.
+  useLayoutEffect(holdPicksRow, []);
 
   // Saved before this visit: left out. One bookmarked in this row keeps its card.
   const savedBefore = useRef<ReadonlySet<string> | null>(null);

@@ -12,6 +12,8 @@ const batch = [{ id: 'a', title: 'The Six', type: 'musical', synopsis: 'x' }, { 
 
 test('one key per title across productions and spellings', () => {
   assert.equal(titleKey('The Outsiders'), titleKey('Outsiders'));
+  for (const [a, b] of [['SIX the Musical', 'SIX'], ['Cabaret at the Kit Kat Club', 'Cabaret'], ['Harry Potter And The Cursed Child: Both Parts', 'Harry Potter and the Cursed Child'], ['School of Rock – The Musical', 'School of Rock']]) assert.equal(titleKey(a), titleKey(b), a);
+  assert.notEqual(titleKey('High School Musical'), titleKey('High School'));
   assert.equal(titleKey('Les Misérables'), titleKey('Les Miserables'));
   assert.equal(titleKey('& Juliet'), titleKey('And Juliet'));
   assert.equal(titleKey(null), '');
@@ -41,6 +43,11 @@ test('the best-known titles are asked about on their own and added to the rest',
   assert.ok(buildMessages(batch, anchors)[1].content.includes('FAMOUS: Hadestown | Six'));
   const got = parseMatches(JSON.stringify({ r: [{ id: 'b', m: [{ t: 'Six', s: 2, why: 'Pop concert' }], f: [{ t: 'Hadestown', s: 3, why: 'Doomed love' }, { t: 'Six', s: 3, why: 'Again' }] }] }), batch, anchors);
   assert.deepEqual(got.b.m, [{ t: 'Hadestown', s: 3, why: 'Doomed love' }, { t: 'Six', s: 2, why: 'Pop concert' }]);
+});
+
+test('a show is never matched with its own spin-off', () => {
+  const party = [{ id: 'p', title: 'Hadestown Live in Concert', synopsis: 's' }];
+  assert.deepEqual(parseMatches(JSON.stringify({ r: [{ id: 'p', m: [{ t: 'Hadestown', s: 3, why: 'Same songs' }] }] }), party, anchors).p.m, []);
 });
 
 test('a claim the second look turns down leaves the file, and an unreadable check stops the batch', () => {

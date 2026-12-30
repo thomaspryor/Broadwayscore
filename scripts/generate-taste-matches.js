@@ -62,8 +62,9 @@ async function main() {
   const { shows } = readJson(path.join(ROOT, 'data', 'shows.json'));
   const buzz = readJson(path.join(ROOT, 'data', 'audience-buzz.json')).shows;
   const existing = fs.existsSync(OUT) ? readJson(OUT).shows || {} : {};
+  const all = args.includes('--all');
   const anchors = chooseAnchors(shows, buzz);
-  const todo = showsToMatch(shows, existing, { all: args.includes('--all') }).slice(0, limit);
+  const todo = showsToMatch(shows, existing, { all }).slice(0, limit);
   console.log(`${anchors.length} past titles; ${Object.keys(existing).length} shows already matched; ${todo.length} to ask about`);
   if (args.includes('--dry-run')) return;
 
@@ -93,6 +94,7 @@ async function main() {
         used.out += usage.completion_tokens || 0;
       } catch (e) {
         failed++;
+        if (all) for (const s of b) delete existing[s.id]; // no entry, so tomorrow's run asks again
         console.error(`batch failed, will retry next run (${b.map((s) => s.id).join(', ')}): ${e.message}`);
       }
     }

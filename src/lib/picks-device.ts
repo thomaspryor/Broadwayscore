@@ -9,6 +9,13 @@ export const PICKS_ROW_KEY = 'bsc_picks_row';
 export const PICKS_SLOT_ID = 'picks-row-slot';
 /** Runs as the home page is read, before it paints: holds the row's space when it showed last time, so nothing jumps. */
 export const PICKS_SLOT_SCRIPT = `try{if(localStorage.getItem('${PICKS_ROW_KEY}'))document.getElementById('${PICKS_SLOT_ID}').style.minHeight='300px'}catch(e){}`;
+/** The same as PICKS_SLOT_SCRIPT, for a visitor who moves to the home page from another page. */
+export function holdPicksRow(): void {
+  try {
+    const slot = document.getElementById(PICKS_SLOT_ID);
+    if (slot && localStorage.getItem(PICKS_ROW_KEY)) slot.style.minHeight = '300px';
+  } catch { /* nothing held */ }
+}
 const SYNC = 'bsc-picks-sync';
 const MAX = 300;
 

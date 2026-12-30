@@ -18,9 +18,12 @@ const FAMOUS_COUNT = 45;
 const MAX_FAMOUS = 4;
 const MAX_WHY_WORDS = 9;
 
+/** What some productions add to a title without being another show: "SIX the Musical", "Cabaret at the Kit Kat Club". */
+const EXTRA = /\s*[:,-]?\s+(the musical|a new musical|both parts|parts? one( (and|&) two)?|at the kit kat club)$/;
+
 /** One key per title, whatever the production: "The Outsiders" and "Outsiders" are the same. */
 const titleKey = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .replace(/&/g, 'and').replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
+  .trim().replace(EXTRA, '').replace(/&/g, 'and').replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
 
 const buzzVolume = (buzz) => Object.values(buzz?.sources || {})
   .reduce((n, s) => n + (s && !s.suppressed ? Number(s.reviewCount) || 0 : 0), 0);
@@ -60,6 +63,9 @@ function buildMessages(batch, anchors) {
   ];
 }
 
+/** "Mamma Mia!" and "Mamma Mia! The Party": loving one is no news about the other. */
+const isSpinOff = (a, b) => Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a));
+
 /** A clean "why", or null when it breaks the rules the page relies on. */
 function cleanWhy(why) {
   const t = String(why || '').replace(/\s*[\u2013\u2014]\s*/g, ', ').replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim();
@@ -86,7 +92,7 @@ function parseMatches(content, batch, anchors) {
       for (const x of Array.isArray(list) ? list : []) {
         const key = titleKey(x?.t);
         const why = cleanWhy(x?.why);
-        if (m.length === max || !byKey.has(key) || used.has(key) || !why || !(x.s === 2 || x.s === 3)) continue;
+        if (m.length === max || !byKey.has(key) || used.has(key) || isSpinOff(key, titleKey(show.title)) || !why || !(x.s === 2 || x.s === 3)) continue;
         used.add(key);
         m.push({ t: byKey.get(key), s: x.s, why });
       }
@@ -104,7 +110,7 @@ function mergeMatches(existing, fresh, shows) {
     .filter(([id]) => current.has(id)).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-const CHECK_SYSTEM = `You check show recommendations for theatergoers. Each row says: someone who loved B is being told to see A, because of the claim, which must be true of both. Mark a row bad if ANY of these holds: the claim is false or a stretch for A or for B; it is so general that it fits most shows (large scale, dramatic, ensemble, "drives the show"); or it is only a plot coincidence between very different nights out, so a fan of B would be surprised or upset by A (a bleak play about crime for a fan of a sweeping musical, a raunchy club show for a fan of a family musical). When you do not know a show well, trust its synopsis if one is given. When in doubt, mark it bad. JSON: {"bad":[row numbers]}`;
+const CHECK_SYSTEM = `You check show recommendations for theatergoers. Each row says: someone who loved B is being told to see A, because of the claim, which must be true of both. Mark a row bad if ANY of these holds: the claim is false, a stretch, or not supported by what is known of A or of B; it makes light of a grave subject (genocide, AIDS, abuse, racism) or pins one on a show that is not about it, satire included; it is so general that it fits most shows (large scale, dramatic, ensemble, "drives the show"); or it is only a plot coincidence between very different nights out, so a fan of B would be surprised or upset by A (a bleak play about crime for a fan of a sweeping musical, a raunchy club show for a fan of a family musical). When you do not know a show well, trust its synopsis if one is given. When in doubt, mark it bad. JSON: {"bad":[row numbers]}`;
 
 /** Every match of a batch as numbered rows, for a second look by the model. */
 function buildCheck(found, synopses = {}) {
