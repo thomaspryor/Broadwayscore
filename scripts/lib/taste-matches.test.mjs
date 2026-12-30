@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { titleKey, chooseAnchors, showsToMatch, buildMessages, cleanWhy, parseMatches, mergeMatches } = require('./taste-matches.js');
+const { titleKey, chooseAnchors, showsToMatch, buildMessages, cleanWhy, parseMatches, buildCheck, dropBad, mergeMatches } = require('./taste-matches.js');
 
 const anchors = [{ key: 'hadestown', title: 'Hadestown' }, { key: 'six', title: 'Six' }];
 const batch = [{ id: 'a', title: 'The Six', type: 'musical', synopsis: 'x' }, { id: 'b', title: 'B', synopsis: 'y' }];
@@ -35,6 +35,22 @@ test('parse drops unknown titles, itself, weak ones, duplicates and wordy reason
   assert.deepEqual(got, { a: { t: 'The Six', m: [{ t: 'Hadestown', s: 2, why: 'Mythic stories, sung' }] }, b: { t: 'B', m: [] } });
   assert.throws(() => parseMatches('{}', batch, anchors));
   assert.equal(cleanWhy(''), null);
+});
+
+test('the best-known titles are asked about on their own and added to the rest', () => {
+  assert.ok(buildMessages(batch, anchors)[1].content.includes('FAMOUS: Hadestown | Six'));
+  const got = parseMatches(JSON.stringify({ r: [{ id: 'b', m: [{ t: 'Six', s: 2, why: 'Pop concert' }], f: [{ t: 'Hadestown', s: 3, why: 'Doomed love' }, { t: 'Six', s: 3, why: 'Again' }] }] }), batch, anchors);
+  assert.deepEqual(got.b.m, [{ t: 'Hadestown', s: 3, why: 'Doomed love' }, { t: 'Six', s: 2, why: 'Pop concert' }]);
+});
+
+test('a claim the second look turns down leaves the file, and an unreadable check stops the batch', () => {
+  const found = { a: { t: 'A', m: [{ t: 'Six', s: 3, why: 'Pop concert' }, { t: 'Hadestown', s: 2, why: 'Real queens' }] }, b: { t: 'B', m: [{ t: 'Six', s: 2, why: 'Tudor wit' }] } };
+  const { rows, messages } = buildCheck(found, { a: 'syn' });
+  assert.match(messages[1].content, /2\. A: A \| B: Hadestown \| claim: Real queens/);
+  const kept = dropBad(found, rows, '{"bad":[2, 99, "x"]}');
+  assert.deepEqual(kept.a.m.map((x) => x.t), ['Six']);
+  assert.equal(kept.b.m.length, 1);
+  assert.throws(() => dropBad(found, rows, '{}'));
 });
 
 test('only running shows with a synopsis and no entry are asked about; closed ones leave the file', () => {

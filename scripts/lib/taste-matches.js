@@ -13,6 +13,9 @@ const LONDON = ['west-end', 'off-west-end'];
 const CATEGORIES = new Set([...NY, ...LONDON]);
 const ANCHOR_COUNT = 320;
 const MAX_MATCHES = 6;
+/** The titles most people have loved, asked about on their own: left to choose freely, the model reaches past them and "I loved Wicked" leads nowhere. */
+const FAMOUS_COUNT = 45;
+const MAX_FAMOUS = 4;
 const MAX_WHY_WORDS = 9;
 
 /** One key per title, whatever the production: "The Outsiders" and "Outsiders" are the same. */
@@ -48,12 +51,12 @@ function showsToMatch(shows, existing, { all = false } = {}) {
   return shows.filter((s) => isCurrent(s) && s.synopsis && (all || !existing[s.id]));
 }
 
-const SYSTEM = `You match theater shows by taste. For each CURRENT show, choose from the PAST list up to ${MAX_MATCHES} shows whose fans would most likely enjoy it. Judge the experience in the room: kind of story, tone, music style, form. Never match on theater, city, dates, awards, both being famous, or both being musicals. strength 3 = a fan would say "of course", 2 = clear shared quality, 1 = weak. Leave out weak ones. why = the quality both shows really share, max 7 words, plain, sentence case, no final period, no praise, true of BOTH. Never pick the same title. Empty list if nothing fits. JSON: {"r":[{"id":"","m":[{"t":"exact past title","s":3,"why":""}]}]}`;
+const SYSTEM = `You match theater shows by taste. For each CURRENT show, choose from the PAST list up to ${MAX_MATCHES} shows whose fans would most likely enjoy it. Judge the experience in the room: kind of story, tone, music style, form. Never match on theater, city, dates, awards, both being famous, or both being musicals. strength 3 = a fan would say "of course", 2 = clear shared quality, 1 = weak. Leave out weak ones. why = the quality both shows really share, max 7 words, plain, sentence case, no final period, no praise, true of BOTH. Never pick the same title. Empty list if nothing fits. Then, separately, f = up to ${MAX_FAMOUS} from the FAMOUS list by the same rules, even when other titles fit better, but only with a real shared quality of strength 2 or 3; empty list if none. JSON: {"r":[{"id":"","m":[{"t":"exact past title","s":3,"why":""}],"f":[{"t":"exact famous title","s":2,"why":""}]}]}`;
 
 function buildMessages(batch, anchors) {
   return [
     { role: 'system', content: SYSTEM },
-    { role: 'user', content: `PAST: ${anchors.map((a) => a.title).join(' | ')}\n\nCURRENT:\n${batch.map((s) => `${s.id}: ${s.title} (${s.type || 'show'}). ${s.synopsis}`).join('\n')}` },
+    { role: 'user', content: `PAST: ${anchors.map((a) => a.title).join(' | ')}\n\nFAMOUS: ${anchors.slice(0, FAMOUS_COUNT).map((a) => a.title).join(' | ')}\n\nCURRENT:\n${batch.map((s) => `${s.id}: ${s.title} (${s.type || 'show'}). ${s.synopsis}`).join('\n')}` },
   ];
 }
 
@@ -78,15 +81,18 @@ function parseMatches(content, batch, anchors) {
     const show = wanted.get(row?.id);
     if (!show || !Array.isArray(row.m)) continue;
     const used = new Set([titleKey(show.title)]);
-    const m = [];
-    for (const x of row.m) {
-      const key = titleKey(x?.t);
-      const why = cleanWhy(x?.why);
-      if (!byKey.has(key) || used.has(key) || !why || !(x.s === 2 || x.s === 3)) continue;
-      used.add(key);
-      m.push({ t: byKey.get(key), s: x.s, why });
-    }
-    out[show.id] = { t: show.title, m: m.sort((a, b) => b.s - a.s).slice(0, MAX_MATCHES) };
+    const take = (list, max) => {
+      const m = [];
+      for (const x of Array.isArray(list) ? list : []) {
+        const key = titleKey(x?.t);
+        const why = cleanWhy(x?.why);
+        if (m.length === max || !byKey.has(key) || used.has(key) || !why || !(x.s === 2 || x.s === 3)) continue;
+        used.add(key);
+        m.push({ t: byKey.get(key), s: x.s, why });
+      }
+      return m;
+    };
+    out[show.id] = { t: show.title, m: [...take(row.m, MAX_MATCHES), ...take(row.f, MAX_FAMOUS)].sort((a, b) => b.s - a.s) };
   }
   return out;
 }
@@ -98,4 +104,21 @@ function mergeMatches(existing, fresh, shows) {
     .filter(([id]) => current.has(id)).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-module.exports = { ANCHOR_COUNT, NY, LONDON, titleKey, buzzVolume, chooseAnchors, isCurrent, showsToMatch, buildMessages, cleanWhy, parseMatches, mergeMatches };
+const CHECK_SYSTEM = `You fact-check one-line claims about theater. Each row names two shows, A and B, and a claim about both. Bad = the claim is false or a stretch for A or for B, or so general that it fits most shows (large scale, dramatic, ensemble, "drives the show"). When you do not know a show well, trust its synopsis if one is given. JSON: {"bad":[row numbers]}`;
+
+/** Every match of a batch as numbered rows, for a second look by the model. */
+function buildCheck(found, synopses = {}) {
+  const rows = Object.entries(found).flatMap(([id, e]) => e.m.map((x) => ({ id, t: x.t, line: `A: ${e.t} | B: ${x.t} | claim: ${x.why}` })));
+  const facts = Object.entries(found).map(([id, e]) => `${e.t}: ${String(synopses[id] || '').slice(0, 300)}`);
+  return { rows, messages: [{ role: 'system', content: CHECK_SYSTEM }, { role: 'user', content: `SYNOPSES\n${facts.join('\n')}\n\nROWS\n${rows.map((r, i) => `${i + 1}. ${r.line}`).join('\n')}` }] };
+}
+
+/** The batch without the claims the second look turned down. Throws on an answer it cannot read, so nothing goes in unchecked. */
+function dropBad(found, rows, content) {
+  const { bad } = JSON.parse(content);
+  if (!Array.isArray(bad)) throw new Error('no "bad" list in the check');
+  const out = new Set(bad.map((n) => rows[Number(n) - 1]).filter(Boolean).map((r) => `${r.id}|${r.t}`));
+  return Object.fromEntries(Object.entries(found).map(([id, e]) => [id, { ...e, m: e.m.filter((x) => !out.has(`${id}|${x.t}`)) }]));
+}
+
+module.exports = { ANCHOR_COUNT, NY, LONDON, titleKey, buzzVolume, chooseAnchors, isCurrent, showsToMatch, buildMessages, cleanWhy, parseMatches, buildCheck, dropBad, mergeMatches };
