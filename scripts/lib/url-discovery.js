@@ -254,6 +254,7 @@ function getShowInfo(showId) {
         title: showEntry.title,
         year: (showEntry.openingDate || '').substring(0, 4),
         category: showEntry.category || 'broadway',
+        isNationalTour: showEntry.market === 'tour',
         openingDate: showEntry.openingDate || null,
         closingDate: showEntry.closingDate || null,
         previewsStartDate: showEntry.previewsStartDate || null,
@@ -1898,6 +1899,15 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     if (!candValidation.ok) {
       log(`    ✗ ${candValidation.reason}: ${candValidation.detail} — ${url.substring(0, 80)}`);
       continue;
+    }
+
+    // BRO-10189: on a national tour the title alone also finds the film, the Broadway run and news items.
+    if (showInfo.isNationalTour) {
+      const problem = require('./regional-serp-discovery').tourSerpHitProblem({ market: 'tour', title: showInfo.title }, { url, title: result.title, snippet: result.snippet });
+      if (problem) {
+        log(`    ✗ Not a review of this tour (${problem}): ${url.substring(0, 80)}`);
+        continue;
+      }
     }
 
     // BRO-4409: non-review shapes / different work sharing a title token.

@@ -4,7 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 const { looksLikeAggregationOrReaction, selectDiscoveryShows, buildDiscoveryQuery, buildDiscoveryDateRange, tourCandidateIsTour, tourCandidateVerdict, tourSerpHitProblem } = require('./regional-serp-discovery.js');
@@ -135,7 +138,7 @@ test('tourSerpHitProblem refuses the film, the Broadway run and news on a nation
   const refused = [
     ['https://www.hollywoodreporter.com/movies/movie-reviews/mean-girls-review-tina-fey-musical-remake-1235784164/', 'screen-version'],
     ['https://www.indiewire.com/criticism/movies/mean-girls-film-review-2024-musical-remake-1234941564/', 'screen-version'],
-    ['https://www.theguardian.com/film/2024/jan/10/mean-girls-review-high-school-sadism-comedy', 'screen-version'],
+    ['https://www.theguardian.com/film/2024/jan/10/mean-girls-review-high-school-sadism-comedy', 'broadway-company'],
     ['https://www.amny.com/entertainment/mean-girls-review-1-17922529/', 'broadway-company'],
     ['https://www.billboard.com/culture/lifestyle/sabrina-carpenter-broadway-debut-mean-girls-8550731/', 'no-review-or-tour-wording'],
   ];
@@ -144,12 +147,34 @@ test('tourSerpHitProblem refuses the film, the Broadway run and news on a nation
     'https://www.inquirer.com/arts/mean-girls-academy-of-music-philadelphia-broadway-dates-review-20191120.html',
     'https://stageandcinema.com/2025/10/02/theater-review-suffs-national-tour/',
     'https://www.broadwayworld.com/phoenix/article/Review-SUFFS-at-ASU-Gammage-20251015',
+    'https://www.hollywoodreporter.com/movies/movie-reviews/hamilton-theater-2-1030489/',
   ]) assert.equal(tourSerpHitProblem(tour, { url }), null, url);
+  // A tour of a film-based musical is often compared with the film; a film opening "in theaters" is still a film.
+  assert.equal(tourSerpHitProblem(tour, { url: 'https://www.ocregister.com/2024/07/01/mean-girls-review-segerstrom/', title: 'Review: Mean Girls musical flies higher than the movie' }), null);
+  assert.equal(tourSerpHitProblem(tour, { url: 'https://example.com/movies/mean-girls-in-theaters-review-12345/' }), 'screen-version');
+  assert.equal(tourSerpHitProblem(tour, { url: 'https://example.com/arts/mean-girls-orpheum/', title: 'Touring Mean Girls hits the Orpheum' }), null);
+  assert.equal(tourSerpHitProblem(tour, { url: 'https://example.com/arts/mean-girls-100%-fun-review/' }), null, 'a malformed escape does not throw');
   assert.equal(tourSerpHitProblem({ ...tour, market: 'broadway' }, { url: refused[0][0] }), null, 'only national tours are filtered');
 });
 
-test('both general outlet searches ask tourSerpHitProblem before keeping a hit (BRO-10189)', () => {
-  for (const f of ['gather-reviews.js', 'collect-outlet-reviews.js']) {
-    assert.match(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /= tourSerpHitProblem\(/, f);
-  }
+test('a tour search skips the film and keeps the tour review listed below it (BRO-10189)', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tour-serp-'));
+  const showsPath = path.join(tmp, 'shows.json');
+  const show = { title: 'Mean Girls', openingDate: '2023-10-24', closingDate: '2025-06-29', venue: 'North American Tour' };
+  fs.writeFileSync(showsPath, JSON.stringify({ shows: [
+    { ...show, id: 'mg-tour', market: 'tour', category: 'tour' }, { ...show, id: 'mg-regional', market: 'regional', category: 'regional' }] }));
+  const env = { SHOWS_JSON_PATH: showsPath, SCRAPINGDOG_API_KEY: 'sd-test-only', SCRAPER_USE_SCRAPINGDOG: '1', BD_SERP_CACHE_DISABLED: '1',
+    SCRAPER_SPEND_LEDGER_PATH: path.join(tmp, 'ledger.jsonl'), SD_CAPS_DISABLED: '1', SB_CAPS_DISABLED: '1', BD_CAPS_DISABLED: '1' };
+  const script = `
+    const axios = require('axios'); const scraper = require('./scripts/lib/scraper.js');
+    scraper.checkScrapingdogQuotaOnce = () => {}; scraper.checkScrapingBeeCredits = () => {};
+    const film = 'https://example.com/movies/mean-girls-review-1/', tour = 'https://example.com/arts/mean-girls-tour-review-2/';
+    axios.get = async () => ({ data: { organic_results: [{ link: film, title: 'Mean Girls review' }, { link: tour, title: 'Mean Girls tour review' }] } });
+    axios.post = async () => { throw new Error('Unexpected POST'); };
+    const { discoverCorrectUrl } = require('./scripts/lib/url-discovery.js');
+    const find = (showId) => discoverCorrectUrl({ showId, outletId: 'Guardian', url: '' }, 'sb-test-only', { domainOverride: 'example.com', forceHistorical: true, log: () => {} });
+    (async () => { console.log('FOUND ' + JSON.stringify([await find('mg-tour'), await find('mg-regional')])); process.exit(0); })();`;
+  const out = execFileSync(process.execPath, ['-e', script], { cwd: new URL('../../', import.meta.url), env: { ...process.env, ...env }, encoding: 'utf8' });
+  fs.rmSync(tmp, { recursive: true, force: true });
+  assert.deepEqual(JSON.parse(out.match(/FOUND (.*)/)[1]), ['https://example.com/arts/mean-girls-tour-review-2/', 'https://example.com/movies/mean-girls-review-1/']);
 });

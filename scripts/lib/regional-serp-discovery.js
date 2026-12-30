@@ -94,7 +94,9 @@ const TOUR_MARKER = /\btour(s|ing|ed)?\b|national[-\s]tour/i;
 const NYC_MARKET_HOSTS = new Set([
   'nytimes.com', 'vulture.com', 'nymag.com', 'newyorker.com', 'variety.com', 'nypost.com', 'nydailynews.com',
   'amny.com', 'newsday.com', 'broadway.com', 'newyorkstagereview.com', 'newyorktheatreguide.com',
-  'talkinbroadway.com', 'broadwaynews.com', 'wsj.com',
+  'talkinbroadway.com', 'broadwaynews.com', 'wsj.com', 'nystagereview.com',
+  // British papers: a page with no tour word is the London or UK production's (BRO-10189).
+  'thetimes.com', 'theguardian.com',
 ]);
 // (TheaterMania, Hollywood Reporter, Deadline and Playbill are left out on purpose:
 // they also review tour stops, e.g. a TheaterMania review of Hell's Kitchen at the Pantages.)
@@ -179,7 +181,8 @@ const NON_REVIEW_MARKERS = /\b(review roundup|critics? sound off|read the review
 const FEATURE_MARKERS = /\b(first[- ]look|production[- ]images|photos?|interview|in[- ]rehearsals?|cast[- ](?:announced|revealed)|full[- ]cast)\b/i;
 
 function looksLikeAggregationOrReaction(url, title, showTitle) {
-  const u = decodeURIComponent(url || '');
+  let u = url || '';
+  try { u = decodeURIComponent(u); } catch { /* malformed escape: judge the raw address */ }
   if (NON_REVIEW_MARKERS.test(title || '') || NON_REVIEW_MARKERS.test(u)) return true;
   if (/review/i.test(`${u} ${title || ''}`)) return false;
   // The show's own title can carry a marker ("Murdoch: The Final Interview"), so it is cut out first.
@@ -196,11 +199,15 @@ function resolveRegisteredOutlet(url) {
   return lookupOutletForHost(domain, { exactOnly: true });
 }
 
-// The general outlet searches (gather-reviews.js, collect-outlet-reviews.js) ask for the title alone, so on a
-// national tour they return the film, the Broadway run and news items: 36 of the 52 pages they filed on 28 older
-// tours (BRO-10189). A stop's own reviews come from discover-tour-stop-reviews.js, which searches by city and date.
-const SCREEN_URL = /\/movie-reviews\/|film-review|\/tv-film\/|-movie-|\/movies?\//i;
-const REVIEW_OR_TOUR = /review|\btour\b|critic/i;
+// The general outlet searches (discoverCorrectUrl) ask for the title alone, so on a national tour they return the
+// film, the Broadway run and news items: 36 of the 52 pages they filed on 28 older tours (BRO-10189).
+// A stop's own reviews come from discover-tour-stop-reviews.js, which searches by city and date.
+// Only wording that names a screen review counts: tours of film-based musicals are often compared with "the movie".
+const SCREEN_SECTION = /\/(?:movies?|films?|movie-reviews|film-reviews|tv-film|streaming)\//i;
+const SCREEN_REVIEW = /\b(?:movie|film)[-\s]+(?:review|remake|adaptation)\b|\breview[-\s:]+(?:the[-\s]+)?(?:new[-\s]+)?(?:movie|film)\b/i;
+// The Hollywood Reporter files stage reviews under /movies/movie-reviews/hamilton-theater-2-1030489/.
+const STAGE_REVIEW_SLUG = /(?:^|-)theat(?:er|re)-(?:review|\d)(?:-|\d|$)|(?:^|-)review-theat(?:er|re)(?:-|$)|national-tour/i;
+const REVIEW_WORDING = /review|critic/i;
 
 /** Why a general-search hit is not a review of this national tour, or null (always null off the tour market). Pure. */
 function tourSerpHitProblem(show, hit) {
@@ -209,9 +216,10 @@ function tourSerpHitProblem(show, hit) {
   if (!verdict.ok) return verdict.reason;
   if (looksLikeAggregationOrReaction(hit.url, hit.title, show.title)) return 'non-review';
   const { segments } = hostAndPath(hit.url);
-  const stageSlug = /theat(?:er|re)/i.test(segments[segments.length - 1] || '');
-  if (!stageSlug && (looksLikeScreenVersion(hit) || SCREEN_URL.test(hit.url))) return 'screen-version';
-  if (!REVIEW_OR_TOUR.test(`${hit.url} ${hit.title || ''}`)) return 'no-review-or-tour-wording';
+  const text = `${hit.url} ${hit.title || ''}`;
+  if (!STAGE_REVIEW_SLUG.test(segments[segments.length - 1] || '')
+    && (SCREEN_SECTION.test(hit.url) || SCREEN_REVIEW.test(text) || looksLikeScreenVersion({ snippet: hit.snippet }))) return 'screen-version';
+  if (!REVIEW_WORDING.test(text) && !TOUR_MARKER.test(text)) return 'no-review-or-tour-wording';
   return null;
 }
 
