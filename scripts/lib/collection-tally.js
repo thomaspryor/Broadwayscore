@@ -20,6 +20,14 @@ function normalizeTitle(title) {
 }
 
 /**
+ * The title without a billing line: "The Lost Boys: A New Musical" is The Lost Boys
+ * (BRO-10337: Mashable's spelling counted as a second show). Input is normalized.
+ */
+function stripBilling(normalized) {
+  return normalized.replace(/\s+(a|an|the)\s+((new|epic|broadway)\s+){0,3}(musical|play)$/, '') || normalized;
+}
+
+/**
  * List points (owner 2026-12-11, "some kind of weighted score"): on a ranked
  * list No. 1 earns 10 down to 1 for No. 10 and below; an unranked pick earns
  * 5.5, the average of 1..10, so a critic who declines to rank neither helps
@@ -41,7 +49,7 @@ function pickPoints(rank, staff = false) {
 }
 
 function entryKey(entry) {
-  return entry.showId ? `id:${entry.showId}` : `t:${normalizeTitle(entry.title)}`;
+  return entry.showId ? `id:${entry.showId}` : `t:${stripBilling(normalizeTitle(entry.title))}`;
 }
 
 /**
@@ -54,14 +62,15 @@ function tallyCollection(lists) {
   const idByTitle = new Map();
   for (const list of lists || []) {
     for (const e of list.entries || []) {
-      if (e.showId && !idByTitle.has(normalizeTitle(e.title))) idByTitle.set(normalizeTitle(e.title), e.showId);
+      const t = stripBilling(normalizeTitle(e.title));
+      if (e.showId && !idByTitle.has(t)) idByTitle.set(t, e.showId);
     }
   }
   const byKey = new Map();
   for (const list of lists || []) {
     const seenInList = new Set();
     (list.entries || []).forEach((raw, i) => {
-      const entry = raw.showId ? raw : { ...raw, showId: idByTitle.get(normalizeTitle(raw.title)) || null };
+      const entry = raw.showId ? raw : { ...raw, showId: idByTitle.get(stripBilling(normalizeTitle(raw.title))) || null };
       const key = entryKey(entry);
       if (seenInList.has(key)) return; // a list naming a show twice counts once
       seenInList.add(key);
@@ -97,4 +106,4 @@ function tallyCollection(lists) {
   return { rows, tiedAtTop, listCount: (lists || []).length, criticListCount: (lists || []).length - staffListCount, staffListCount, outletCount: outlets.size, showCount: rows.length };
 }
 
-module.exports = { tallyCollection, normalizeTitle, entryKey, pickPoints, UNRANKED_POINTS, STAFF_POINTS };
+module.exports = { tallyCollection, normalizeTitle, stripBilling, entryKey, pickPoints, UNRANKED_POINTS, STAFF_POINTS };
