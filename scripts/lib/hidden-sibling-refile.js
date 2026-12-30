@@ -144,6 +144,33 @@ function alreadyCounted(d, counted, normalizeOutlet) {
     || (normalizeOutlet(t.outletId || t.outlet || '') === outlet && (!c || !critic(t) || critic(t) === c)));
 }
 
+const COPY_SHARE = 0.55; // of the review's own words. Half is one real review with another pasted after it (Independent, Ocean 2021).
+const RUN_OF = 8;
+
+function wordRuns(text) {
+  const w = String(text || '').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').split(/\s+/).filter(Boolean);
+  const out = new Set();
+  for (let i = 0; i + RUN_OF <= w.length; i++) out.add(w.slice(i, i + RUN_OF).join(' '));
+  return out;
+}
+
+/**
+ * The review on the page this one repeats, or null. The body fingerprint only reads the opening, so a header on one copy
+ * hides the match: a paper's Wicked tour review was stored under Gizmodo's address (BRO-10305), and either could be the one kept.
+ * @param {Array<{f:string, d:object}>} counted
+ */
+function copyOf(d, counted) {
+  const own = wordRuns(d.fullText);
+  if (own.size < 30) return null;
+  for (const c of counted || []) {
+    const theirs = wordRuns(c.d.fullText);
+    let same = 0;
+    for (const r of own) if (theirs.has(r)) same++;
+    if (same / own.size >= COPY_SHARE) return c.f;
+  }
+  return null;
+}
+
 function boundKey(d, runs) {
   return `${binding({ ...d, fullText: storedBody(d) })}|${runs.map((r) => r.id).sort().join(',')}${isUndated(d) ? '|undated' : ''}`; // a date found later re-opens it
 }
@@ -154,7 +181,8 @@ function isSettled(d, runs, now = Date.now(), host = null) {
   if (!s || s.boundTo !== boundKey(d, runs)) return false;
   if (host && s.verdict === 'other-listed-run' && s.target === host.id) return false; // named its own page before that could be acted on
   if (s.verdict === 'split' && !s.answers) return false; // stamped before the tie-breaker existed
-  if (s.verdict === 'split' && Date.parse(s.at) < now - SPLIT_RECHECK_DAYS * DAY) return false;
+  // A copy waits on the review it repeats, and that one can leave the page later.
+  if ((s.verdict === 'split' || /^kept: same-text-as /.test(s.verdict || '')) && Date.parse(s.at) < now - SPLIT_RECHECK_DAYS * DAY) return false;
   return !!s.verdict || (s.failures || 0) >= MAX_FAILURES;
 }
 
@@ -350,5 +378,5 @@ function clearForTarget(moved, explain, votes, now = Date.now()) {
 module.exports = {
   clearForTarget, ownPageHold,
   STAMP, NO_PROOF, MIN_BODY, MAX_FAILURES, OTHER, NOT_REVIEW,
-  storedBody, isHiddenAsOtherRun, runsOnDate, isUndated, runsForUndated, textNamesRun, BEFORE_TRANSFER, FILMED, MAX_UNDATED_RUNS, alreadyCounted, isSettled, listedRuns, buildPrompt, parseChoice, openQuestion, decide, stampFor, boundKey,
+  storedBody, isHiddenAsOtherRun, runsOnDate, isUndated, runsForUndated, textNamesRun, BEFORE_TRANSFER, FILMED, MAX_UNDATED_RUNS, alreadyCounted, copyOf, isSettled, listedRuns, buildPrompt, parseChoice, openQuestion, decide, stampFor, boundKey,
 };

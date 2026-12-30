@@ -222,6 +222,27 @@ test('a review whose text belongs to another review stays put, parked text inclu
   }
 });
 
+test('a review the page already carries under another name stays hidden, whatever sits above the copy', async () => {
+  const twin = (over = {}) => ({ showId: TOUR.id, outletId: 'greenpaper', outlet: 'Green Paper', criticName: 'Pat Hale', url: 'https://greenpaper.example/glass-harbour', publishDate: '2026-04-02',
+    source: 'manual', fullText: `Arts and Culture Powerful Glass Harbour soars at Richmond Review Pat Hale ${BODY}`, contentTier: 'complete', ...over });
+  const at = `${TOUR.id}/${FILE}`;
+  for (const [from, own] of [[AT_LONDON, {}], [at, { showId: TOUR.id, heldOutSettlement: null }]]) { // moved there, or released there
+    const dir = corpus({ [from]: review(own), [`${TOUR.id}/green--pat-hale.json`]: twin() });
+    const { results } = await run(dir, naming(TOUR.id, TOUR.id));
+    assert.equal(results[0].action, `kept (same-text-as ${TOUR.id}/green--pat-hale.json)`);
+    assert.equal(read(dir, from).wrongProduction, true);
+    assert.equal(C.collectRows(SHOWS, dir, { now: Date.now() }).rows.length, 0);
+    assert.equal(C.collectRows(SHOWS, dir, { now: Date.now() + 61 * 864e5 }).rows.length, 1, 'asked again: the other copy may have gone');
+  }
+  // A copy that is itself off the page takes nobody's place.
+  const alone = corpus({ [AT_LONDON]: review(), [`${TOUR.id}/green--pat-hale.json`]: twin({ wrongShow: true }) });
+  assert.equal((await run(alone, naming(TOUR.id, TOUR.id))).results[0].action, `move -> ${TOUR.id}`);
+  // Two reviews in one body: half of it is new, so it is no copy.
+  const words = (tag, n) => Array.from({ length: n }, (_, i) => `${tag}${i}`).join(' ');
+  assert.equal(R.copyOf({ fullText: `${words('own', 120)} ${words('shared', 100)}` }, [{ f: 'b.json', d: { fullText: words('shared', 100) } }]), null);
+  assert.equal(R.copyOf({ fullText: words('shared', 100) }, [{ f: 'b.json', d: { fullText: `${words('head', 200)} ${words('shared', 100)}` } }]), 'b.json');
+});
+
 test('only the holds this vote answers are lifted', () => {
   const at = (rule) => { let first = true; return R.clearForTarget(review({ fullText: BODY, wrongFullText: null }), () => { const r = first ? rule : null; first = false; return r; }, { openai: 'review', gemini: 'review' }).held; };
   assert.equal(at('crossMarket'), null);

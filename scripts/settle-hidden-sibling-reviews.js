@@ -142,6 +142,16 @@ function countsNow(row, target, dir) {
   return null;
 }
 
+/** The review already counted on that page that this one repeats, read again so a move made a moment ago is seen. */
+function copyThere(next, row, show, dir) {
+  const folder = path.join(dir, show.id);
+  let files = [];
+  try { files = fs.readdirSync(folder).filter((f) => f.endsWith('.json')); } catch { return null; }
+  const counted = files.map((f) => ({ f, d: readJson(path.join(folder, f)) }))
+    .filter(({ f, d }) => d && `${show.id}/${f}` !== row.rel && !d.duplicateOf && !explainWithMarketGate(d, show, path.join(folder, f)));
+  return R.copyOf(next, counted);
+}
+
 /** Which pages hold each stored text, so a move compares its own against a few pages and not all 6,000 (6 s each). */
 function bodyIndex(dir) {
   const index = new Map();
@@ -161,6 +171,8 @@ function releaseOne(row, votes, dir, index = bodyIndex(dir)) {
   const m = { data: next, from: file, to: file, host: row.host.id };
   const borrowed = dropBorrowedBodies([m], dir, [...new Set([row.host.id, ...index.pages(next)])]);
   if (borrowed.length) return `same-text-as ${borrowed[0].twin}`;
+  const copy = copyThere(m.data, row, row.host, dir);
+  if (copy) return `same-text-as ${row.host.id}/${copy}`;
   const before = fs.readFileSync(file, 'utf8');
   const w = safeWriteReview(file, m.data);
   if (w && w.wrote === false) return `write-refused ${w.skipped || ''}`;
@@ -185,6 +197,8 @@ function moveOne(row, targetId, votes, shows, dir, index = bodyIndex(dir)) {
   // Checked last, once a parked body is back: the rebuild keeps one copy per text, so a borrowed one could drop a real review.
   const borrowed = dropBorrowedBodies([m], dir, [...new Set([row.host.id, targetId, ...index.pages(next)])]);
   if (borrowed.length) return `same-text-as ${borrowed[0].twin}`;
+  const copy = copyThere(m.data, row, target, dir);
+  if (copy) return `same-text-as ${targetId}/${copy}`;
   applyMoves([m]);
   index.add(targetId, next);
   return null;
