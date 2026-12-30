@@ -223,7 +223,8 @@ test('reviewerDetail: shared vs unseen, closest call and biggest fight, outlet b
   const outlet = reviewerDetail(rows, reviews, { kind: 'outlet', name: 'The Paper' });
   // s2 has two Paper reviews (one byline-less): averaged.
   assert.deepEqual(outlet.shared.find((s) => s.showId === 's2'), { showId: 's2', theirScore: 40 });
-  assert.deepEqual(outlet.unseen, [{ showId: 's4', theirScore: 70 }]);
+  // s4 is in the diary without stars: seen, so never one of "their picks you haven't seen".
+  assert.deepEqual(outlet.unseen, []);
 
   // The byline-less (-1) review never matches a critic lookup.
   assert.equal(reviewerDetail(rows, reviews, { kind: 'critic', index: -1 }).shared.length, 0);
@@ -335,7 +336,7 @@ const SHOWS = mergeShows(
 );
 
 test('computeStatsBundle: empty diary is a well-formed zero bundle', () => {
-  const b = computeStatsBundle({ reviews: [], shows: SHOWS, canon: CANON, statsReviews: null, scope: null, today: TODAY });
+  const b = computeStatsBundle({ reviews: [], seenUnratedIds: [], shows: SHOWS, canon: CANON, statsReviews: null, scope: null, today: TODAY });
   assert.equal(b.allRows.length, 0);
   assert.equal(b.diary.total, 0);
   assert.equal(b.diary.minutesInSeat, 0);
@@ -352,7 +353,7 @@ test('computeStatsBundle: empty diary is a well-formed zero bundle', () => {
 test('computeStatsBundle: below the minimum the bundle still computes (the view shows the ghost)', () => {
   const reviews = [review('open-show', 4, '2025-07-01'), review('diary-only', 0, null)];
   assert.ok(reviews.length < MIN_ENTRIES_FOR_STATS);
-  const b = computeStatsBundle({ reviews, shows: SHOWS, canon: CANON, statsReviews: null, scope: null, today: TODAY });
+  const b = computeStatsBundle({ reviews, seenUnratedIds: [], shows: SHOWS, canon: CANON, statsReviews: null, scope: null, today: TODAY });
   assert.equal(b.allRows.length, 2);
   assert.equal(b.diary.unrated, 1);
   assert.equal(b.diary.undated, 1);
@@ -368,7 +369,7 @@ test('computeStatsBundle: unrated, undated and unknown shows never crash and lan
     review('gold-unseen', 0, '2026-03-03'), // seen but unrated
   ];
   const statsReviews = { critics: ['Pat'], outlets: [['The Paper', 1]], shows: { 'open-show': [[0, 0, 85]] } };
-  const b = computeStatsBundle({ reviews, shows: SHOWS, canon: CANON, statsReviews, scope: null, today: TODAY });
+  const b = computeStatsBundle({ reviews, seenUnratedIds: [], shows: SHOWS, canon: CANON, statsReviews, scope: null, today: TODAY });
 
   assert.equal(b.diary.total, 6);
   assert.equal(b.diary.unrated, 2);
@@ -388,7 +389,7 @@ test('computeStatsBundle: unrated, undated and unknown shows never crash and lan
 
   // A year scope drops the undated row and keeps the lifetime modules lifetime.
   const y2025 = b.scopes.find((s) => s.kind === 'year' && s.year === 2025);
-  const scoped = computeStatsBundle({ reviews, shows: SHOWS, canon: CANON, statsReviews, scope: y2025, today: TODAY });
+  const scoped = computeStatsBundle({ reviews, seenUnratedIds: [], shows: SHOWS, canon: CANON, statsReviews, scope: y2025, today: TODAY });
   assert.equal(scoped.diary.total, 2);
   assert.deepEqual(scoped.reviewsInScope.map((r) => r.show_id).sort(), ['not-in-any-lookup', 'open-show']);
   assert.equal(scoped.theaters.broadway.visited, 3, 'theaters are lifetime');
@@ -397,7 +398,7 @@ test('computeStatsBundle: unrated, undated and unknown shows never crash and lan
 
 test('computeStatsBundle: no catalog and no canon (both fetches failed) still computes', () => {
   const reviews = [review('open-show', 4, '2025-07-01'), review('lyceum-show', 3, '2024-03-10'), review('x', 2, null)];
-  const b = computeStatsBundle({ reviews, shows: mergeShows(LOOKUP, []), canon: EMPTY_CANON, statsReviews: null, scope: null, today: TODAY });
+  const b = computeStatsBundle({ reviews, seenUnratedIds: [], shows: mergeShows(LOOKUP, []), canon: EMPTY_CANON, statsReviews: null, scope: null, today: TODAY });
   assert.equal(b.diary.total, 3);
   assert.equal(b.critics.comparable, 0);
   assert.equal(b.canonStats.bestMusical.total, 0);

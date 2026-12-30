@@ -5,14 +5,14 @@
  */
 
 import type { StatsBundle } from '@/lib/stats-ui/bundle';
-import { theaterSplit, wholeHours } from '@/lib/stats-ui/format';
+import { showsSublabel, theaterSplit, wholeHours } from '@/lib/stats-ui/format';
 import { periodTileLabel } from '@/lib/stats-ui/scope';
 import { ModuleHeader, StatTile, StatsCard } from './primitives';
 
 export type HeroTile = 'shows' | 'hours' | 'theaters' | 'period';
 
 export default function HeroTiles({ bundle, onOpen }: { bundle: StatsBundle; onOpen: (which: HeroTile) => void }) {
-  const { diary, distinctShows, scope, hoursEstimated } = bundle;
+  const { diary, theaterCounts, distinctShows, notLogged, scope, hoursEstimated } = bundle;
   const showPeriod = scope.kind === 'all';
 
   return (
@@ -23,7 +23,7 @@ export default function HeroTiles({ bundle, onOpen }: { bundle: StatsBundle; onO
           testId="stats-tile-shows"
           value={String(distinctShows)}
           label={distinctShows === 1 ? 'Show' : 'Shows'}
-          sublabel={diary.total > distinctShows ? `${diary.total} entries` : undefined}
+          sublabel={showsSublabel(diary.total, distinctShows, notLogged)}
           onClick={() => onOpen('shows')}
         />
         <StatTile
@@ -36,9 +36,9 @@ export default function HeroTiles({ bundle, onOpen }: { bundle: StatsBundle; onO
         <div className={showPeriod ? 'contents' : 'col-span-2 sm:col-span-1 grid'}>
           <StatTile
             testId="stats-tile-theaters"
-            value={String(diary.distinctTheaters)}
-            label={diary.distinctTheaters === 1 ? 'Theater' : 'Theaters'}
-            sublabel={theaterSplit(diary) || undefined}
+            value={String(theaterCounts.distinctTheaters)}
+            label={theaterCounts.distinctTheaters === 1 ? 'Theater' : 'Theaters'}
+            sublabel={theaterSplit(theaterCounts) || undefined}
             onClick={() => onOpen('theaters')}
           />
         </div>

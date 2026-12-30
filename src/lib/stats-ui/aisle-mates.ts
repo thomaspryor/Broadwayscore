@@ -42,7 +42,9 @@ function matches(row: [number, number, number], reviews: StatsReviews, who: Revi
 
 export function reviewerDetail(rows: DiaryRow[], reviews: StatsReviews, who: Reviewer): ReviewerDetail {
   const userRatings = new Map<string, number[]>();
+  const seenIds = new Set<string>();
   for (const row of rows) {
+    seenIds.add(row.show_id);
     const r = parseRating(row.rating);
     if (r === null) continue;
     const list = userRatings.get(row.show_id);
@@ -63,7 +65,8 @@ export function reviewerDetail(rows: DiaryRow[], reviews: StatsReviews, who: Rev
     const theirScore = mean(theirScores);
     const yourScores = userRatings.get(showId);
     if (!yourScores) {
-      unseen.push({ showId, theirScore });
+      // Seen but not rated: nothing to compare, and not a show to suggest.
+      if (!seenIds.has(showId)) unseen.push({ showId, theirScore });
       continue;
     }
     shared.push({ showId, theirScore });

@@ -128,6 +128,12 @@ export function initials(name: string): string {
   return (first + last).toUpperCase();
 }
 
+/** Line under the Shows tile. "+ 3 not logged" is why there can be more theaters than shows. Breaks only between the two parts. */
+export function showsSublabel(entries: number, shows: number, notLogged: number): string | undefined {
+  const parts = [entries > shows ? `${entries} entries` : '', notLogged > 0 ? `+\u00a0${notLogged}\u00a0not\u00a0logged` : ''].filter(Boolean);
+  return parts.length ? parts.join(' ') : undefined;
+}
+
 /**
  * "18 Broadway, 6 West End, 7 other": the parts always add up to the total
  * above them. A part with none is left out; '' when there is nothing to split.
