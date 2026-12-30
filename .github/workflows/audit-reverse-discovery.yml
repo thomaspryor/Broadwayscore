@@ -163,6 +163,8 @@ jobs:
         continue-on-error: true
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           VALIDATE_OUTCOME: ${{ steps.validate.outcome }}
         run: |
           if [ "$VALIDATE_OUTCOME" = "success" ]; then

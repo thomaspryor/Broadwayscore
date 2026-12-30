@@ -3,12 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 const require = createRequire(import.meta.url);
 const { mergeTheatreRecordIntoExisting, isRunOnTailCut } = require('./review-text-identity.js');
 const { isIntentionalClear, safeWriteReview } = require('./review-write-guard.js');
 const { isOrphanedWrongProdProvenance } = require('./orphaned-wrongprod-provenance.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
 // Invented prose: a review of this production that runs on into the next one's pages.
 const own = 'This production of the play is taut and finely judged, with a lead performance of rare control. '.repeat(5).trim();
@@ -87,8 +87,8 @@ test('BRO-10292 the lift drops the wrong-production trail with the flag', () => 
   assert.equal(isOrphanedWrongProdProvenance(out), false);
 });
 
-test('BRO-10292 the trail stays dropped after the merge-mode save, and an unlifted flag keeps its trail', () => {
-  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bro10292-')), 'some-show-2017');
+test('BRO-10292 the trail stays dropped after the merge-mode save, and an unlifted flag keeps its trail', (t) => {
+  const dir = path.join(makeTmpDir(t, 'bro10292-'), 'some-show-2017');
   fs.mkdirSync(dir);
   const save = (name, next) => {
     const file = path.join(dir, name);
