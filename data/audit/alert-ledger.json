@@ -68546,7 +68546,7 @@
       "resolvedAt": "2026-12-30T12:36:12.271Z"
     },
     "land:land/bro-10298-picked-for-you": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10298-picked-for-you",
       "firstSeen": "2026-12-30T12:25:19.852Z",
@@ -68557,7 +68557,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-30T15:31:18.370Z"
     },
     "land:land/bro-10338-quiet-push": {
       "status": "resolved",
@@ -68652,13 +68653,13 @@
       "title": "Test red on main: the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries) [testCo (name-slug-redirects.test.ts)",
       "firstSeen": "2026-12-30T14:54:23.265Z",
       "incidentOpenedAt": "2026-12-30T14:54:23.265Z",
-      "lastSeen": "2026-12-30T15:05:16.133Z",
+      "lastSeen": "2026-12-30T15:31:18.526Z",
       "lastNotifiedAt": "2026-12-30T14:54:23.265Z",
       "lastSurfacedAt": "2026-12-30T14:54:23.265Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land-preexisting:tests/unit/name-slug-redirects.test.ts::lookups fall back through the map (real data through the real build script)": {
       "status": "open",
@@ -68666,13 +68667,13 @@
       "title": "Test red on main: lookups fall back through the map (real data through the real build script) (name-slug-redirects.test.ts)",
       "firstSeen": "2026-12-30T14:54:23.310Z",
       "incidentOpenedAt": "2026-12-30T14:54:23.310Z",
-      "lastSeen": "2026-12-30T15:05:16.178Z",
+      "lastSeen": "2026-12-30T15:31:18.572Z",
       "lastNotifiedAt": "2026-12-30T14:54:23.310Z",
       "lastSurfacedAt": "2026-12-30T14:54:23.310Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     }
   }
 }
