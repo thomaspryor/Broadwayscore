@@ -1,4 +1,4 @@
-# hygiene-push-ok: git push inside if-then-break retry loops (two jobs, push-with-retry.sh not applicable to per-job checkpointing pattern)
+# hygiene-push-ok: git push inside the if-then-break retry loop of discover-dtli-slugs (dtli-slug-map.json is committed by no other workflow)
 name: Scrape DTLI & Show Score Pages
 
 on:
@@ -378,39 +378,17 @@ jobs:
       - name: Commit and push
         if: always()
         run: |
-          # BRO-6029: git_net caps each fetch/pull/push so a hung transfer fails that attempt instead of waiting for the job timeout.
-          . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh" 2>/dev/null || git_net() { shift; git "$@"; }
           git add data/audit/
           git add data/show-score-urls.json 2>/dev/null || true
           git diff --staged --quiet && echo "No changes to commit" && exit 0
 
           git commit -m "data: Extract + rebuild after DTLI/Show Score scrape"
 
-          MAX_RETRIES=5
-          RETRY_COUNT=0
-          while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-            echo "Push attempt $((RETRY_COUNT + 1)) of $MAX_RETRIES"
-            git checkout -- . 2>/dev/null || true
-            git clean -fd 2>/dev/null || true
-            if git_net 300 -c "merge.ours.driver=bash '$GITHUB_WORKSPACE/scripts/lib/merge-keep-run.sh' B %O %A %B %P" pull --rebase -X theirs origin main; then
-              if git_net 180 push origin main; then
-                echo "Successfully pushed changes"
-                exit 0
-              fi
-            else
-              echo "Rebase failed, aborting and retrying..."
-              git rebase --abort 2>/dev/null || true
-            fi
-            RETRY_COUNT=$((RETRY_COUNT + 1))
-            if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
-              WAIT_TIME=$((10 + RANDOM % 20))
-              echo "Waiting $WAIT_TIME seconds before retry..."
-              sleep $WAIT_TIME
-              git_net 180 fetch origin main
-            fi
-          done
-          echo "Failed to push after $MAX_RETRIES attempts"
-          exit 1
+          git checkout -- . 2>/dev/null || true
+          git clean -fd 2>/dev/null || true
+          # BRO-10166: the shared helper re-merges show-score-urls.json and the
+          # audit ledgers after its rebase; a raw "-X theirs" loop dropped other runs' links.
+          bash scripts/lib/push-with-retry.sh
 
 
       - name: Push core data to private repo

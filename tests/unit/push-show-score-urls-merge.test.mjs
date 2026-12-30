@@ -70,12 +70,13 @@ for (const [name, lookup] of [['local reconcile', explicitMergerFor], ['API fall
   });
 }
 
-test('local reconcile preserves the rebased shared values and refuses additions without a readable base', () => {
+test('local reconcile takes one-sided remote edits and changes nothing without a readable base', () => {
   const merge = explicitMergerFor(file).merge;
   const local = doc('local');
   assert.deepEqual(merge(local, doc('remote'), undefined).merged, local);
   const remote = Object.fromEntries(maps.map((key) => [key, { local: 'changed remotely' }]));
-  assert.deepEqual(merge(local, remote, doc('local')).merged, local);
+  assert.deepEqual(merge(local, remote, doc('local')).merged, remote);
+  assert.deepEqual(merge(local, doc(), doc('local')).merged, doc());
   assert.equal(merge.requiresTrueBase, true);
 });
 
