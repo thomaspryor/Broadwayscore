@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-30T14:21:08.602Z",
+  "generatedAt": "2026-12-30T20:49:17.799Z",
   "summary": {
-    "totalShows": 7589,
-    "openShows": 302,
-    "closedShows": 6710
+    "totalShows": 7595,
+    "openShows": 304,
+    "closedShows": 6709
   },
   "grosses": {
     "lastUpdated": "2026-12-30T05:05:15.357Z",
@@ -1099,6 +1099,20 @@
         ]
       },
       {
+        "id": "los-soles-truncos-off-broadway-2025",
+        "title": "Los soles truncos",
+        "issues": [
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          },
+          {
+            "type": "no_closing_date",
+            "severity": "info"
+          }
+        ]
+      },
+      {
         "id": "drunk-romeo-and-juliet-off-broadway-2025",
         "title": "Drunk Romeo & Juliet",
         "issues": [
@@ -1373,6 +1387,24 @@
           {
             "type": "missing_age_rec",
             "severity": "low"
+          }
+        ]
+      },
+      {
+        "id": "the-magicians-table-off-west-end-2026",
+        "title": "The Magicians Table",
+        "issues": [
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          },
+          {
+            "type": "no_closing_date",
+            "severity": "info"
           }
         ]
       },
@@ -3677,6 +3709,10 @@
             "severity": "medium"
           },
           {
+            "type": "missing_synopsis",
+            "severity": "high"
+          },
+          {
             "type": "tickets_official_site_only",
             "severity": "medium"
           },
@@ -5656,6 +5692,7 @@
         "Wanted",
         "Singfeld! A Musical About Nothing",
         "Friends The Musical Parody",
+        "Los soles truncos",
         "La Breve y Maravillosa Vida de Oscar Wao",
         "The Book of Mormon",
         "Les Misérables",
@@ -5665,6 +5702,7 @@
         "Chamber Magic",
         "58th Street",
         "ABBA Voyage",
+        "The Magicians Table",
         "The Traitors: Live Experience",
         "Come Alive! The Greatest Showman Circus Spectacular",
         "Harry Potter and the Cursed Child",
@@ -5722,6 +5760,7 @@
         "Murder, She Didn't Write",
         "The Snowman",
         "58th Street",
+        "The Magicians Table",
         "La Bohème",
         "Tosca",
         "The Traitors: Live Experience",
@@ -5809,6 +5848,7 @@
         "Matilda The Musical"
       ],
       "missing_age_rec": [
+        "Los soles truncos",
         "Masquerade",
         "La Breve y Maravillosa Vida de Oscar Wao",
         "The Dead, 1904",
@@ -5821,6 +5861,7 @@
         "58th Street",
         "ABBA Voyage",
         "Robin Hood and the Merry Mandem",
+        "The Magicians Table",
         "The Jungle Book",
         "Heated Rivalry: The Unauthorized Musical Parody",
         "A Christmas Carol",
@@ -6307,6 +6348,9 @@
         "The Mousetrap",
         "Back to the Future: The Musical",
         "Cats"
+      ],
+      "missing_synopsis": [
+        "Middlemarch"
       ],
       "missing_tickets": [
         "Mary Poppins"
