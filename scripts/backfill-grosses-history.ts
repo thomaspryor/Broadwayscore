@@ -44,7 +44,7 @@ import * as path from 'path';
 
 // Use shared show-matching library (260+ aliases, market filtering, era preference)
 const { matchTitleToShow } = require('./lib/show-matching');
-const { repairGrossesHistory, findPreviewPerfWeeks, patchPreviewPerformances } = require('./lib/grosses-history-repair');
+const { repairGrossesHistory, findPreviewPerfWeeks, previewRefill } = require('./lib/grosses-history-repair');
 const { recordPublishedTotal, reconcilePublishedTotal, checkWeekTotals, sundayOf } = require('./lib/grosses-integrity');
 const { historicalGrossesProduction } = require('./lib/grosses-run-window');
 const { fetchPage, cleanup: cleanupScraper } = require('./lib/scraper');
@@ -292,11 +292,19 @@ async function backfillHistory(): Promise<void> {
     return;
   }
 
-  const save = () => {
-    if (dryRun) return;
-    repairGrossesHistory(history, { shows: allShows });
+  const batch = refillPreviewPerfs ? previewRefill(history.weeks, weeksToDo, dryRun) : null;
+  let wrote = false;
+  const write = () => {
     history._meta.lastUpdated = new Date().toISOString();
     fs.writeFileSync(HISTORY_PATH, JSON.stringify(history, null, 2) + '\n');
+    wrote = true;
+  };
+  const save = () => {
+    if (dryRun) return;
+    // A source-only refill must not move rows or infer counts elsewhere.
+    if (batch) return batch.flush(write);
+    repairGrossesHistory(history, { shows: allShows });
+    write();
   };
 
   let successCount = 0;
@@ -309,16 +317,11 @@ async function backfillHistory(): Promise<void> {
 
     for (let attempt = 1; attempt <= MAX_RETRIES && !succeeded; attempt++) {
       if (attempt > 1) console.log(`  Retry ${attempt}/${MAX_RETRIES} for week ${weekDate}...`);
+      let previewRows: Record<string, HistoryEntry> | undefined;
       try {
         const { snapshot, matched, rows, weekTotalGross, tableGross } = await scrapeWeek(weekDate);
-        if (refillPreviewPerfs) {
-          const patched: string[] = patchPreviewPerformances(history.weeks[weekDate], snapshot);
-          console.log(`  ✓ ${weekDate}: patched ${patched.length} rows${patched.length ? ` (${patched.join(', ')})` : ''}`);
-          if (patched.length === 0) console.warn(`::warning::backfill-grosses-history: week ${weekDate}: Playbill gave no matching perf count for its 0-performance rows; left as stored.`);
-          console.log(`RESUME_AFTER=${weekDate}`);
-          successCount++;
-          succeeded = true;
-          if (successCount % 3 === 0) save();
+        if (batch) {
+          previewRows = snapshot;
         } else if (recheckTotals) {
           const { action, before, after, dropped } = reconcilePublishedTotal(history, weekDate, {
             snapshot, rowCount: rows, printedGross: weekTotalGross, tableGross, source: 'playbill',
@@ -376,6 +379,17 @@ async function backfillHistory(): Promise<void> {
         }
       }
 
+      // Retry the fetch only. Never retry a partial mutation or a local write error.
+      if (batch && previewRows) {
+        const { patched, missing } = batch.apply(weekDate, previewRows);
+        console.log(`  ${weekDate}: ${dryRun ? 'would patch' : 'patched'} ${patched.length} rows${patched.length ? ` (${patched.join(', ')})` : ''}`);
+        if (missing) console.warn(`::warning::backfill-grosses-history: week ${weekDate}: ${missing} unconfirmed preview count(s) left as stored.`);
+        console.log(`RESUME_AFTER=${weekDate}`);
+        successCount++;
+        succeeded = true;
+        if (successCount % 3 === 0) save();
+      }
+
       // Delay between requests (longer on retry)
       const delay = succeeded ? 2000 : (attempt < MAX_RETRIES ? 5000 : 2000);
       await new Promise(resolve => setTimeout(resolve, delay));
@@ -386,9 +400,15 @@ async function backfillHistory(): Promise<void> {
   save();
 
   console.log(`\n=== Backfill Complete ===`);
-  console.log(`Success: ${successCount}, Failed: ${failCount}`);
+  if (batch) {
+    const { patched, remaining } = batch.tally();
+    console.log(`Weeks fetched: ${successCount}, failed: ${failCount}`);
+    console.log(`Selected preview rows ${dryRun ? 'that would be patched' : 'patched'}: ${patched}, unresolved: ${remaining}`);
+  } else {
+    console.log(`Success: ${successCount}, Failed: ${failCount}`);
+  }
   console.log(`Total weeks in history: ${Object.keys(history.weeks).length}`);
-  console.log(dryRun ? '[DRY RUN] Nothing written.' : `Saved to ${HISTORY_PATH}`);
+  console.log(dryRun ? '[DRY RUN] Nothing written.' : wrote ? `Saved to ${HISTORY_PATH}` : 'No changes. Nothing written.');
 }
 
 backfillHistory()

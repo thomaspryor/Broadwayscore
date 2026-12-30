@@ -17,6 +17,7 @@ const {
   repairGrossesHistory,
   findPreviewPerfWeeks,
   patchPreviewPerformances,
+  previewRefill,
 } = require('../../scripts/lib/grosses-history-repair.js');
 
 test('weekKeyFor snaps a date to its week-ending Sunday', () => {
@@ -160,5 +161,84 @@ test('the backfill script wires --refill-preview-perfs to the repair helpers', a
   assert.match(src, /--after/); // resume cursor: unsettled weeks must not block later ones
   assert.match(src, /positive integer/);
   assert.match(src, /findPreviewPerfWeeks\(history\)/);
-  assert.match(src, /patchPreviewPerformances\(history\.weeks\[weekDate\], snapshot\)/);
+  assert.match(src, /previewRefill\(history\.weeks, weeksToDo, dryRun\)/);
+  assert.match(src, /batch\.apply\(weekDate, previewRows\)/);
+  assert.ok(src.indexOf('batch.apply(') > src.indexOf('catch (error: any)', src.indexOf('await scrapeWeek(weekDate)')));
+  assert.match(src, /Weeks fetched:/);
+  assert.match(src, /unresolved: \$\{remaining\}/);
+});
+
+test('direct preview counts can exceed ten without loosening inference or replacing sales', () => {
+  const regular = { performances: 8, seatsOffered: 8000 };
+  for (const n of [1, 10, 11, 12, 15, 16]) {
+    const initial = { performances: 0, gross: 500000, attendance: n * 839, capacity: 83.9 };
+    const stored = { holiday: { ...initial } };
+    const snapshot = { holiday: { ...initial, gross: 500001, performances: n, seatsOffered: n * 1000 } };
+    if (n > 10) assert.equal(derivePreviewPerformances(initial, [regular, regular]), null);
+    assert.deepEqual(patchPreviewPerformances(stored, snapshot), ['holiday']);
+    assert.deepEqual(stored.holiday, { ...initial, performances: n, seatsOffered: n * 1000 });
+    assert.deepEqual(patchPreviewPerformances(stored, snapshot), []);
+  }
+});
+
+test('a busy week must agree with the published attendance, capacity and seats', () => {
+  const row = { gross: 500000, attendance: 8800, capacity: 80, performances: 0 };
+  const source = { ...row, performances: 11, seatsOffered: 11000 };
+  for (const change of [
+    { gross: 500002 }, { gross: NaN }, { attendance: 8799 }, { attendance: null },
+    { capacity: NaN }, { capacity: 80.06 }, { seatsOffered: null }, { seatsOffered: 10999 },
+    { seatsOffered: 22000 }, ...[0, -1, 1.5, '9', 17, Infinity].map(performances => ({ performances })),
+  ]) {
+    const week = { a: { ...row } };
+    assert.deepEqual(patchPreviewPerformances(week, { a: { ...source, ...change } }), []);
+    assert.deepEqual(week.a, row);
+  }
+  for (const change of [{ attendance: 0 }, { capacity: null }, { capacity: NaN },
+    { gross: Infinity }, { seatsOffered: 22000 }, { capacity: 79.94 }]) {
+    assert.deepEqual(patchPreviewPerformances({ a: { ...row, ...change } }, { a: source }), []);
+  }
+  // Both reports must agree with the seat total. Don't stack two 0.05-point margins.
+  const drifted = { ...row, capacity: 79.92 };
+  assert.deepEqual(patchPreviewPerformances({ a: drifted }, { a: { ...source, capacity: 79.96 } }), []);
+  const stored = { a: { ...row, attendance: 15990, seatsOffered: 20000 } };
+  const edge = { ...source, attendance: 15990, performances: 16, capacity: 79.95, seatsOffered: 20000 };
+  assert.deepEqual(patchPreviewPerformances(stored, { a: edge }), ['a']);
+  assert.equal(stored.a.seatsOffered, 20000);
+});
+
+test('preview refill handles partial and failed weeks, checkpoints, retries and isolated dry runs', () => {
+  const gap = () => ({ gross: 1000, performances: 0 });
+  const weeks = {
+    first: { a: gap(), b: gap(), c: { gross: 0, performances: 0 } },
+    failed: { d: gap() }, later: { e: gap() },
+  };
+  const before = structuredClone(weeks);
+  const selected = ['first', 'failed'];
+  const match = { gross: 1000, performances: 7 };
+  const source = { a: match, b: { ...match, gross: 100 } };
+  const preview = previewRefill(weeks, selected, true);
+  assert.deepEqual(preview.apply('first', source), { patched: ['a'], missing: 1 });
+  assert.deepEqual(preview.tally(), { patched: 1, remaining: 2 });
+  assert.equal(preview.flush(() => assert.fail('dry run wrote data')), false);
+  assert.deepEqual(weeks, before);
+
+  let saves = 0;
+  const save = () => { saves++; };
+  const batch = previewRefill(weeks, selected, false);
+  assert.throws(() => batch.apply('later', { e: match }));
+  assert.deepEqual(batch.apply('first', source), { patched: ['a'], missing: 1 });
+  assert.throws(() => batch.flush(() => { throw Error('disk full'); }), /disk full/);
+  assert.equal(batch.flush(save), true);
+  assert.deepEqual(batch.tally(), { patched: 1, remaining: 2 });
+  // A conflicting repeat cannot replace an already accepted count or create a second write.
+  assert.deepEqual(batch.apply('first', { a: { ...match, performances: 9 } }).patched, []);
+  assert.equal(weeks.first.a.performances, 7);
+  assert.deepEqual(batch.tally(), { patched: 1, remaining: 2 });
+  assert.equal(batch.flush(save), false);
+  batch.apply('failed', { d: match });
+  assert.deepEqual(batch.tally(), { patched: 2, remaining: 1 });
+  assert.equal(batch.flush(save), true);
+  assert.equal(saves, 2);
+  assert.deepEqual(weeks.later, before.later);
+  assert.deepEqual(weeks.first.b, before.first.b);
 });

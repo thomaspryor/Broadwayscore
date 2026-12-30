@@ -30,7 +30,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // A regular week this many weeks either side may lend its seats per performance.
 const NEIGHBOUR_WEEKS = 5;
 const WHOLE_COUNT_TOLERANCE = 0.01;
-const MAX_WEEKLY_PERFORMANCES = 10;
+const MAX_INFERRED_PERFORMANCES = 10;
+// The weekly table and its parser also cover holiday runs with extra performances.
+const MAX_PUBLISHED_PERFORMANCES = 16;
 
 const isoToMs = (iso) => Date.parse(`${iso}T00:00:00Z`);
 const msToIso = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -133,7 +135,7 @@ function derivePreviewPerformances(entry, neighbours) {
   if (!perPerf) return null;
   const n = offered / perPerf;
   const count = Math.round(n);
-  if (count < 1 || count > MAX_WEEKLY_PERFORMANCES || Math.abs(n - count) > WHOLE_COUNT_TOLERANCE) return null;
+  if (count < 1 || count > MAX_INFERRED_PERFORMANCES || Math.abs(n - count) > WHOLE_COUNT_TOLERANCE) return null;
   return count;
 }
 
@@ -315,6 +317,49 @@ function isPreviewZeroRow(row) {
   return !!row && row.gross > 0 && row.performances === 0;
 }
 
+// Count only active rows in the selected Sundays, including failed fetches.
+// Parked rows have no confirmed production. A dry run owns its own rows.
+function previewRefill(weeks, selected, dryRun) {
+  const entries = new Map(selected.map(k => [k, dryRun ? structuredClone(weeks[k]) : weeks[k]]));
+  const gaps = rows => Object.values(rows).filter(isPreviewZeroRow).length;
+  const count = () => [...entries.values()].reduce((n, rows) => n + gaps(rows), 0);
+  const initial = count();
+  let dirty = false;
+  return {
+    apply(week, snapshot) {
+      if (!entries.has(week)) throw new Error('Week outside selected preview batch');
+      const rows = entries.get(week);
+      const slugs = patchPreviewPerformances(rows, snapshot);
+      if (slugs.length) dirty = true;
+      return { patched: slugs, missing: gaps(rows) };
+    },
+    flush(write) {
+      if (dryRun || !dirty) return false;
+      write();
+      dirty = false;
+      return true;
+    },
+    tally() {
+      const remaining = count();
+      return { patched: initial - remaining, remaining };
+    },
+  };
+}
+
+// Above the ordinary limit require the two reports to agree on attendance,
+// occupancy and the house size. Never infer the performance count from seats.
+function confirmedBusyWeek(row, fresh) {
+  if (!hasCountData(row) || !hasCountData(fresh) ||
+      !Number.isSafeInteger(fresh.attendance) || row.attendance !== fresh.attendance ||
+      Math.abs(row.capacity - fresh.capacity) > 0.05 + 1e-9) return false;
+  const seats = fresh.seatsOffered;
+  if (!Number.isSafeInteger(seats) || seats <= 0 || seats % fresh.performances !== 0 ||
+      (row.seatsOffered != null && row.seatsOffered !== seats)) return false;
+  const occupancy = fresh.attendance * 100 / seats;
+  return [row.capacity, fresh.capacity].every(cap =>
+    Math.abs(occupancy - cap) <= Math.min(0.05, capacityHalfStep(cap)) + 1e-9);
+}
+
 /**
  * Patch ONLY performances (Perfs + Previews as Playbill publishes it) and a
  * missing seatsOffered on the stored perf-0 rows of one week, from a fresh
@@ -328,8 +373,11 @@ function patchPreviewPerformances(weekRows, snapshot) {
   for (const [slug, row] of Object.entries(weekRows || {})) {
     if (!isPreviewZeroRow(row)) continue;
     const fresh = snapshot && snapshot[slug];
-    if (!fresh || !(fresh.performances > 0) || !(fresh.performances <= MAX_WEEKLY_PERFORMANCES)) continue;
-    if (!Number.isFinite(fresh.gross) || Math.abs(fresh.gross - row.gross) > 1) continue;
+    if (!Number.isInteger(fresh?.performances) || fresh.performances < 1 ||
+        fresh.performances > MAX_PUBLISHED_PERFORMANCES) continue;
+    if (!Number.isFinite(row.gross) || !Number.isFinite(fresh.gross) || fresh.gross <= 0 ||
+        Math.abs(fresh.gross - row.gross) > 1) continue;
+    if (fresh.performances > MAX_INFERRED_PERFORMANCES && !confirmedBusyWeek(row, fresh)) continue;
     row.performances = fresh.performances;
     if (row.seatsOffered == null && fresh.seatsOffered != null) row.seatsOffered = fresh.seatsOffered;
     patched.push(slug);
@@ -348,4 +396,5 @@ module.exports = {
   repairGrossesHistory,
   findPreviewPerfWeeks,
   patchPreviewPerformances,
+  previewRefill,
 };
