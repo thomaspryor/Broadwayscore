@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-30T07:38:25.587Z",
-  "totalScanned": 105024,
-  "totalExcluded": 34885,
+  "generatedAt": "2026-12-30T07:55:02.067Z",
+  "totalScanned": 105085,
+  "totalExcluded": 34859,
   "ruleCounts": {
-    "wrongProduction": 22561,
-    "duplicateOf": 2923,
+    "wrongProduction": 22563,
+    "duplicateOf": 2924,
     "rejectionReason": 1818,
     "wrongShow": 1633,
-    "noTextOrScoreSignal": 1154,
+    "noTextOrScoreSignal": 1129,
     "nonReview": 953,
     "unverifiableWebSearchRow": 844,
     "knownSyndicationSecondary": 392,
@@ -20,7 +20,7 @@
     "listingPageUrl": 187,
     "namedNonReviewUrl": 134,
     "previewPlaceholder": 114,
-    "bodylessAggregatorScoreUncorroborated": 100,
+    "bodylessAggregatorScoreUncorroborated": 96,
     "scoreStatusToBeCalculated": 63,
     "roundupPageAsReview": 61,
     "submissionRefusedUrl": 52,
@@ -43,19 +43,20 @@
     "urlYearReroute": 1
   },
   "ruleDeltas": {
-    "wrongProduction": 13,
-    "noTextOrScoreSignal": -26,
-    "bodylessAggregatorScoreUncorroborated": -19
+    "wrongProduction": 2,
+    "duplicateOf": 1,
+    "noTextOrScoreSignal": -25,
+    "bodylessAggregatorScoreUncorroborated": -4
   },
-  "previousGeneratedAt": "2026-12-30T07:17:17.137Z",
+  "previousGeneratedAt": "2026-12-30T07:38:25.587Z",
   "mirror": {
     "comparedShows": 6256,
-    "comparedFiles": 104344,
-    "agreeExcluded": 35651,
-    "agreeIncluded": 68381,
+    "comparedFiles": 104405,
+    "agreeExcluded": 35704,
+    "agreeIncluded": 68388,
     "mirrorOnly": 99,
-    "rebuildOnly": 213,
-    "disagreements": 312,
+    "rebuildOnly": 214,
+    "disagreements": 313,
     "disagreementRate": 0.003,
     "mirrorOnlyByRule": {
       "cvWrongArticleHighConfidence": 74,
@@ -74,12 +75,12 @@
       "skippedSyndicated": 4,
       "skippedPreOpening": 3,
       "skippedCvWrongProductionHeld": 2,
+      "skippedWrongShow": 2,
       "skippedDuplicateOfInheritedFlag": 1,
       "skippedGarbage": 1,
       "skippedOutletAsCriticDedup": 1,
       "skippedUrlPathCrossMarket": 1,
-      "skippedUrlYearStandalone": 1,
-      "skippedWrongShow": 1
+      "skippedUrlYearStandalone": 1
     },
     "rebuildEntriesUnscanned": 0,
     "notComparedShows": 41,
