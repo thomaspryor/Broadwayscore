@@ -135,6 +135,7 @@ function isSameRunMovingOn(show, sibling, run) {
   if (Math.abs(years) <= VENUE_RUN_MAX_YEARS && require('./market-routing').isInheritedRun(run, sibling)) return true;
   // Off-Broadway to Broadway transfer with no priorRuns (Cats, Suffs, Hadestown):
   // critics republish their earlier review. One direction only.
+  // Intentionally NOT isBroadwayCategory: only a move from Off-Broadway to Broadway proper counts as a transfer.
   return sibling.category === 'off-broadway' && show.category === 'broadway'
     && years > 0 && years <= TRANSFER_MAX_YEARS;
 }
