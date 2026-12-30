@@ -248,3 +248,34 @@ test('BRO-9345: a title word, "washington" or "musical" in the URL is not anothe
   assert.equal(at('San Diego Musical Theatre', 'https://x.com/tuck-everlasting-musical-review/', 'Tuck Everlasting'), false);
   assert.equal(at('Royal Shakespeare Theatre, Stratford-upon-Avon', 'https://x.com/arturo-ui-swan-stratford-upon-avon/', 'Arturo Ui'), true);
 });
+
+test('BRO-10335: a link naming the theatre it is filed under, dated during that run, is not moved by dates', () => {
+  const mr = createRequire(import.meta.url)('./market-routing.js');
+  const shows = [
+    { id: 'guys-and-dolls-off-west-end-2023', title: 'Guys and Dolls', category: 'off-west-end', venue: 'Bridge Theatre', previewsStartDate: '2023-03-03', openingDate: '2023-03-14', closingDate: '2025-01-04' },
+    { id: 'guys-and-dolls-regional-2024', title: 'Guys and Dolls', category: 'regional', city: 'chicago-il', venue: 'Drury Lane- Oakbrook, Oakbrook Terrace, IL', openingDate: '2024-04-19', closingDate: '2024-06-09' },
+  ];
+  const route = (url, publishDate) => mr.classifyMarketRouting({ showId: shows[0].id, url, publishDate, category: 'off-west-end', siblingIndex: mr.buildSiblingIndex(shows) }).action;
+  assert.equal(route('https://loureviews.blog/2024/03/12/theatre-review-guys-and-dolls-bridge-theatre/', '2024-03-12'), 'accept');
+  assert.equal(route('https://example.com/2024/04/20/guys-and-dolls-review/', '2024-04-20'), 'reroute', 'no theatre named: dates still decide');
+  assert.equal(route('https://example.com/guys-and-dolls-bridge-theatre/', '2025-06-01'), 'accept');
+  const crucible = { title: 'The Crucible', venue: 'Crucible Theatre, Sheffield', openingDate: new Date('2024-03-08'), closingDate: null };
+  for (const slug of ['the-crucible-review-globe', 'crucible-review-globe', 'crucible-national-theatre-review']) {
+    assert.equal(mr.namesOwnVenueDuringRun(crucible, `https://x.co/${slug}`, '2025-05-22'), false, 'the play, not the theatre');
+  }
+  // One house, two runs, and the first has no recorded closing date: the link cannot tell them apart, so dates still decide.
+  const tosca = [
+    { id: 'tosca-off-broadway-2017', title: 'Tosca', category: 'off-broadway', venue: 'Metropolitan Opera House', openingDate: '2017-12-31' },
+    { id: 'tosca-off-broadway-2026', title: 'Tosca', category: 'off-broadway', venue: 'Metropolitan Opera House', openingDate: '2026-11-01' },
+  ];
+  assert.equal(mr.classifyMarketRouting({ showId: tosca[0].id, url: 'https://x.co/review-tosca-metropolitan-opera-house/', publishDate: '2026-11-02', category: 'off-broadway', siblingIndex: mr.buildSiblingIndex(tosca) }).targetShowId, tosca[1].id);
+  // "Theatre Royal" in the link may be another Theatre Royal: that sibling keeps its vote.
+  const royal = [
+    { id: 'x-show-west-end-2022', title: 'X Show', category: 'west-end', venue: 'Theatre Royal, Bath', openingDate: '2022-01-01' },
+    { id: 'x-show-west-end-2026', title: 'X Show', category: 'west-end', venue: 'Theatre Royal Drury Lane', openingDate: '2026-03-01' },
+  ];
+  assert.equal(mr.classifyMarketRouting({ showId: royal[0].id, url: 'https://x.co/x-show-theatre-royal-drury-lane/', publishDate: '2026-03-02', category: 'west-end', siblingIndex: mr.buildSiblingIndex(royal) }).targetShowId, royal[1].id);
+  const bridge = { title: 'Guys and Dolls', venue: 'Bridge Theatre', openingDate: new Date('2023-03-14'), closingDate: new Date('2025-01-04') };
+  assert.equal(mr.namesOwnVenueDuringRun(bridge, 'https://x.co/guys-and-dolls-bridge-theatre', '2025-06-01'), false, 'after the run');
+  assert.equal(mr.namesOwnVenueDuringRun(bridge, 'https://x.co/guys-and-dolls-at-the-bridge', '2024-03-12'), false, 'a bare common word is not enough');
+});

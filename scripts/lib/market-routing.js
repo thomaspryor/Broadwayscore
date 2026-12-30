@@ -642,6 +642,34 @@ function siblingNotStarted(sibData, sib, reviewDate) {
   return reviewDate >= sibData.openingDate && (!sibData.closingDate || reviewDate <= sibData.closingDate);
 }
 
+/** A venue's own name (first comma part, no leading "The") as a hyphen-padded slug. */
+const houseSlug = venue => urlPathSlug(foldDiacritics(String(venue || '')).split(/[,;\/()]|\s[-–—]\s/)[0].replace(/^\s*the\s+/i, ''));
+/** The link cannot tell two runs apart when their houses share a name: the same theatre, or "Theatre Royal" and "Theatre Royal Drury Lane". */
+function shareHouseName(a, b) {
+  const [x, y] = [houseSlug(a), houseSlug(b)];
+  return x.length > 2 && y.length > 2 && (x.includes(y) || y.includes(x));
+}
+
+/**
+ * BRO-10335: the link names the theatre of the show it is filed under, and that run was playing on the
+ * review date, so no date vote may move it to another house. A LouReviews post on the Bridge Theatre's Guys and Dolls, a year
+ * into its run, went to an Illinois production that opened 38 days later. The name counts in full
+ * ("bridge-theatre") even where its bare word is too common to search for ("bridge").
+ */
+function namesOwnVenueDuringRun(sibData, url, publishDate) {
+  const start = sibData && (sibData.previewsStartDate || sibData.openingDate);
+  const pub = parseDate(typeof publishDate === 'string' ? publishDate : null);
+  if (!url || !start || !pub || pub < start || (sibData.closingDate && pub > sibData.closingDate)) return false;
+  const path = urlPathSlug(url);
+  const title = urlPathSlug(sibData.title);
+  const phrases = venuePhrases(sibData.venue);
+  const full = houseSlug(sibData.venue);
+  const words = full.split('-').filter(Boolean);
+  if (words.length > 1 && !GENERIC_VENUE_SLUGS.has(words.join('-')) && !words.every(w => VENUE_STOPWORDS.has(w) || GENERIC_VENUE_SLUGS.has(w))) phrases.push(words.join('-'));
+  // "crucible-review" names the play, not Sheffield's Crucible Theatre (BRO-8555).
+  return phrases.some(p => !title.includes(`-${p}-`) && urlNamesPhrase(path, p));
+}
+
 /** Why a writer must set wrongProduction on a review it stores after classifyMarketRouting's accept-with-flag. null when there is no flag. */
 function routingFlagFields(decision) {
   if (!decision || decision.action !== 'accept' || decision.flag !== 'wrongProduction') return null;
@@ -704,9 +732,10 @@ function classifyMarketRouting(args) {
   const londonSectionOrUk = londonReview && (/\/(london|west-end)\//i.test(url) || isStrictlyUkUrl(url));
   const isOtherSideOfOcean = s => londonSectionOrUk && getShowMarketPool(s) !== 'london'
     && !urlPathSlug(url).includes('-broadway-');
+  const atOwnVenue = namesOwnVenueDuringRun(sibData, url, publishDate);
   const dateSibData = sibData && {
     ...sibData,
-    siblings: sibData.siblings.filter(s => !isInheritedRun(sibData, s) && !isTourOverlapOnly(s) && !isOtherSideOfOcean(s)),
+    siblings: sibData.siblings.filter(s => !(atOwnVenue && s.venue && !shareHouseName(s.venue, sibData.venue)) && !isInheritedRun(sibData, s) && !isTourOverlapOnly(s) && !isOtherSideOfOcean(s)),
   };
 
   // --- Sibling venue named in the URL (BRO-5386): deterministic, so before the date votes ---
@@ -922,6 +951,7 @@ function resolveWriteTarget(args) {
 }
 
 module.exports = {
+  namesOwnVenueDuringRun,
   isInheritedRun,
   isStrictlyUkUrl,
   classifyMarketRouting,
