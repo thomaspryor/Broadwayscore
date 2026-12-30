@@ -167,7 +167,7 @@ jobs:
         # only a full run clears it, a dry run or a hand-picked show proves less.
         if: steps.scrape.outcome == 'success'
         env:
-          FULL_RUN: ${{ !inputs.show && !inputs.shows && !inputs.limit && !inputs.dry_run }}
+          FULL_RUN: ${{ !inputs.show && !inputs.shows && inputs.limit == 0 && !inputs.dry_run }}
         run: |
           node -e '
             const { resolveCondition } = require("./scripts/lib/owner-alert-router.js");

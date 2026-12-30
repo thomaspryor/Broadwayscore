@@ -125,3 +125,22 @@ test('BRO-10243: the scan flags an unresolved key, and a comment does not count 
   assert.deepEqual(workflowOffenders(wf, ["resolveCondition('x:failed');"]), []);
   assert.deepEqual(workflowOffenders(wf, ['  node scripts/lib/resolve-open-conditions.js x:failed "ok"\n']), []);
 });
+
+// A type: number dispatch input reaches expressions as the text "0", which is truthy, so
+// `!inputs.limit` was false on a full run and the Mezzanine alert never cleared. Compare with == 0.
+function negatedNumberInputs(text) {
+  const numeric = [...text.matchAll(/^ {6}(\w+):\n((?: {8,}.*\n|\s*\n)+)/gm)]
+    .filter((m) => /^ {8}type:\s*number\b/m.test(m[2])).map((m) => m[1]);
+  const code = text.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+  return numeric.filter((n) => new RegExp(`!\\s*(?:github\\.event\\.)?inputs\\.${n}\\b`).test(code));
+}
+
+test('BRO-10243: no workflow tests a number input with "!"', () => {
+  const sample = (expr) => `on:\n  workflow_dispatch:\n    inputs:\n      limit:\n        type: number\n        default: 0\nenv:\n  FULL: \${{ ${expr} }}\n`;
+  assert.deepEqual(negatedNumberInputs(sample('!inputs.limit')), ['limit']);
+  assert.deepEqual(negatedNumberInputs(sample('inputs.limit == 0')), []);
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '.github', 'workflows');
+  const bad = fs.readdirSync(dir).filter((f) => f.endsWith('.yml'))
+    .flatMap((f) => negatedNumberInputs(fs.readFileSync(path.join(dir, f), 'utf8')).map((n) => `${f} ${n}`));
+  assert.deepEqual(bad, []);
+});
