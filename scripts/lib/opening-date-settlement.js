@@ -104,6 +104,13 @@ function looksLikeFirstPreview(show, date, run) {
   return diffDays(first, date) > (NIGHTLY_CRITICS.has(show.category) ? MAX_DAYS_TO_FIRST_REVIEW : MAX_DAYS_TO_FIRST_REVIEW_ELSEWHERE);
 }
 
+/** Only our votes or dates in markets where critics normally attend on opening night. */
+const datedByCritics = (show) => show.openingDateSource === SETTLED_SOURCE || (NIGHTLY_CRITICS.has(show.category) && show.category !== 'broadway');
+
+/** Trusted listings are candidates too when the held reviews contradict their date. */
+const tooSoonIds = (shows, evidence, today) => new Set(shows.filter((s) => !s.humanCorrectedOpeningDate && s.openingDate && s.openingDate <= today
+  && datedByCritics(s) && looksLikeFirstPreview(s, s.openingDate, evidence(s).run)).map((s) => s.id));
+
 /**
  * A vote that took the first preview: go back to the date it replaced, or to the first review's day (an estimate again)
  * when that one was too early as well or was never labelled. Mutates show.
@@ -306,4 +313,4 @@ function applyOpening(show, opening, shows, source = SETTLED_SOURCE, wasFirstPre
   return null;
 }
 
-module.exports = { SETTLED_SOURCE, NIGHTLY_CRITICS, EARLIER_REVIEW_SOURCE, WAVE_SOURCE: MODE_INFERENCE_SOURCE, nightBeforeWave, fromWave, FIRST_PERFORMANCE_SOURCES, RETRY_DAYS, MAX_ATTEMPTS, estimateKind, isCandidate, looksLikeFirstPreview, reopen, isDue, openingPassages, buildSources, buildPrompt, parseReply, quoteStates, dateProblem, decide, applyOpening };
+module.exports = { datedByCritics, tooSoonIds, SETTLED_SOURCE, NIGHTLY_CRITICS, EARLIER_REVIEW_SOURCE, WAVE_SOURCE: MODE_INFERENCE_SOURCE, nightBeforeWave, fromWave, FIRST_PERFORMANCE_SOURCES, RETRY_DAYS, MAX_ATTEMPTS, estimateKind, isCandidate, looksLikeFirstPreview, reopen, isDue, openingPassages, buildSources, buildPrompt, parseReply, quoteStates, dateProblem, decide, applyOpening };

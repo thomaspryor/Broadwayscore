@@ -64,13 +64,6 @@ const fallbackNight = (show, contradicted, today, { isCandidate, fromWave }, { r
 };
 
 const pickFields = (show) => Object.fromEntries(SAVED_FIELDS.map((k) => [k, show[k]]));
-/** Rows whose stored night is worth measuring against the reviews: every vote, and any London or Off-Broadway date.
- *  Broadway's official opening stands whatever the critics did: Elf 2012 opened November 9 and was reviewed from the 11th on. */
-const datedByCritics = (show, S) => show.openingDateSource === S.SETTLED_SOURCE || (S.NIGHTLY_CRITICS.has(show.category) && show.category !== 'broadway');
-
-/** Stored nights too long before the first critic to be the press night. */
-const tooSoonIds = (shows, S, evidence, today) => new Set(shows.filter((s) => !s.humanCorrectedOpeningDate && s.openingDate && s.openingDate <= today
-  && datedByCritics(s, S) && S.looksLikeFirstPreview(s, s.openingDate, evidence(s).run)).map((s) => s.id));
 
 async function main() {
   if (process.env.OPENING_DATE_SETTLER_DISABLED === 'true') { console.log('OPENING_DATE_SETTLER_DISABLED=true: nothing to do'); return; }
@@ -102,7 +95,7 @@ async function main() {
   // The other way round: a "night" too long before the first critic is the first preview. One of ours is put back and checked
   // again (BRO-10192); a listing's is checked like an estimate.
   const evidence = (s) => heldEvidence(s, contradiction.readShowReviewFiles(REVIEW_TEXTS, s.id), contradiction);
-  const tooSoon = tooSoonIds(shows.filter(picked), S, evidence, today);
+  const tooSoon = S.tooSoonIds(shows.filter(picked), evidence, today);
   const candidates = shows.filter((s) => S.isCandidate(s, today) || disproved.has(s.id) || tooSoon.has(s.id));
   // Two critics at the venue wrote before the stored date: those go first, anchored on the earlier review.
   const contradicted = new Map(contradiction.scanReviewsBeforeOpening(candidates.filter(picked), REVIEW_TEXTS, contradiction.loadAcks()).flagged.map((f) => [f.id, f.pressNight]));
@@ -211,4 +204,4 @@ if (require.main === module) {
   if (hasHelpFlag(process.argv)) { console.log(USAGE); process.exit(0); }
   main().then(() => process.exit(process.exitCode || 0)).catch((e) => { console.error(e); process.exit(1); });
 }
-module.exports = { datedByCritics, tooSoonIds, heldEvidence, anchorDay, fallbackNight };
+module.exports = { datedByCritics: (s, S) => S.datedByCritics(s), tooSoonIds: (shows, S, evidence, today) => S.tooSoonIds(shows, evidence, today), heldEvidence, anchorDay, fallbackNight };
