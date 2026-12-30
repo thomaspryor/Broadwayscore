@@ -18,6 +18,7 @@
  *     Cathedral": a slug that dropped its stopwords, BRO-5110). A content word
  *     in the insertion ("... Under the Sky") is a different title and refuses;
  *     that case belongs to the venue promoter's dated-listing completion.
+ *   - or an apostrophe-led decade is missing its "s" ("'90" -> "'90s", BRO-10249);
  *   - or the old title is the new one plus a trailing " on Broadway" market tag (no other row has the bare title);
  *   - or the old title is the new one plus a "_<year>" listing tail ("Berlin_2027", BRO-7156);
  *   - or the old title is the new one plus a bare genre disambiguator such as
@@ -89,6 +90,9 @@ function retitleProblem(oldTitle, newTitle, otherTitles = [], sameCityTitles = o
   const n = words(newTitle);
   if (!n) return 'newTitle has no letters or digits';
   if (o === n) return null;
+  // BRO-10249: a decade printed without its "s" ("The '90 Musical" -> "The '90s Musical"). Only an
+  // apostrophe-led two-digit decade qualifies, and nothing else may change.
+  if (/['’]\d0(?![\dsS'’])/.test(oldTitle) && words(oldTitle.replace(/(['’]\d0)(?![\dsS'’])/, '$1s')) === n) return null;
   // Theatricalia's "Lend Me a Tenor (musical)" (BRO-6268): the same rule the
   // canonical normaliser applies, so validate-data's expected title has a plan path.
   const genre = GENRE_DISAMBIGUATOR_RE.exec(oldTitle);
