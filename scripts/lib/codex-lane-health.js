@@ -202,7 +202,7 @@ function alarmMode({ armed = false, alert = false, env = {} } = {}) {
  *    passes the cards cleared inside repeatRetainedSlotH and those of checks breaching now
  *    (clearedRepeatCards), so a forgotten card stops blocking new checks after that time.
  */
-function alertPlan({ mode, confirmed = [], liveKeys = new Set(), conditions = {}, keyPrefix, sourceReadable = () => false, retainedOpenKeys = new Set() }) {
+function alertPlan({ mode, confirmed = [], liveKeys = new Set(), conditions = {}, keyPrefix, sourceReadable = () => false, retainedOpenKeys = new Set(), closedCardKeys = new Set() }) {
   if (mode === 'shadow') return { toResolve: [], toFile: [], watchOnly: [...confirmed], deferred: 0 };
   const keyOf = (b) => `${keyPrefix}${b.lane}:${b.cls}`;
   const isOpen = (key) => !!conditions[key] && conditions[key].status === 'open';
@@ -212,7 +212,8 @@ function alertPlan({ mode, confirmed = [], liveKeys = new Set(), conditions = {}
     : mode === 'armed' ? confirmed.filter((b) => isArmedClass(b.cls))
       : mode === 'all-but-armed' ? confirmed.filter((b) => !isArmedClass(b.cls)) : [];
   const openRepeats = new Set([
-    ...Object.keys(conditions).filter((k) => k.startsWith(keyPrefix) && isRepeatRejectionKey(k) && isOpen(k)),
+    // An open condition whose card someone already closed (the fix landed, the count has not aged out yet) holds no place.
+    ...Object.keys(conditions).filter((k) => k.startsWith(keyPrefix) && isRepeatRejectionKey(k) && isOpen(k) && !closedCardKeys.has(k)),
     ...[...retainedOpenKeys].filter((k) => k.startsWith(keyPrefix) && isRepeatRejectionKey(k)),
   ]).size;
   const toFile = repeatRejectionCardCap(fileable, (b) => hasCard(keyOf(b)), openRepeats);
@@ -234,14 +235,21 @@ function liveConditionKeys({ now, prev = [], keyPrefix }) {
  * open card however old). Newest cleared first, at most `max`. -> [{ key, identifier }]
  */
 function clearedRepeatCards(conditions = {}, keyPrefix, { nowMs = Date.now(), holdH = FLOORS.repeatRetainedSlotH, alsoKeys = new Set(), max = 20 } = {}) {
-  return Object.keys(conditions || {})
+  const all = Object.keys(conditions || {})
     .filter((k) => k.startsWith(keyPrefix) && isRepeatRejectionKey(k) && conditions[k] && conditions[k].status !== 'open' && conditions[k].linearIdentifier)
     .map((k) => ({ key: k, identifier: String(conditions[k].linearIdentifier), at: Date.parse(conditions[k].resolvedAt) }))
-    .filter((c) => alsoKeys.has(c.key) || (Number.isFinite(c.at) && nowMs - c.at <= holdH * HOUR))
-    // A check breaching now is never cut by `max`.
-    .sort((a, b) => (alsoKeys.has(b.key) - alsoKeys.has(a.key)) || (b.at || 0) - (a.at || 0) || (a.key < b.key ? -1 : 1))
-    .slice(0, max)
-    .map(({ key, identifier }) => ({ key, identifier }));
+    .sort((a, b) => (b.at || 0) - (a.at || 0) || (a.key < b.key ? -1 : 1));
+  // A check breaching now is never cut by `max`: its card must be found, however many there are.
+  const breaching = all.filter((c) => alsoKeys.has(c.key));
+  const held = all.filter((c) => !alsoKeys.has(c.key) && Number.isFinite(c.at) && nowMs - c.at <= holdH * HOUR);
+  return [...breaching, ...held.slice(0, Math.max(0, max - breaching.length))].map(({ key, identifier }) => ({ key, identifier }));
+}
+
+/** PURE. Repeat-rejection conditions that are open in the ledger and name a card -> [{ key, identifier }]. */
+function openRepeatCards(conditions = {}, keyPrefix) {
+  return Object.keys(conditions || {})
+    .filter((k) => k.startsWith(keyPrefix) && isRepeatRejectionKey(k) && conditions[k] && conditions[k].status === 'open' && conditions[k].linearIdentifier)
+    .map((k) => ({ key: k, identifier: String(conditions[k].linearIdentifier) }));
 }
 
 /**
@@ -548,4 +556,4 @@ function confirmedBreaches(inputs, { consecutive = 2 } = {}) {
   return { now, prev, confirmed };
 }
 
-module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, checkGroup, REPEAT_REJECTION, isRepeatRejectionKey, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder, conditionSourceReadable, strictExitCode, strictRunCannotTell, NO_SOURCE_READABLE, HAND_BACKS_UNREADABLE, ARMED_CLASSES, WATCH_ONLY_CLASSES, isArmedClass, alarmMode, alertPlan, liveConditionKeys, clearedRepeatCards, recurrenceNote, runnerLandedCards, repeatShownClean };
+module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, checkGroup, REPEAT_REJECTION, isRepeatRejectionKey, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder, conditionSourceReadable, strictExitCode, strictRunCannotTell, NO_SOURCE_READABLE, HAND_BACKS_UNREADABLE, ARMED_CLASSES, WATCH_ONLY_CLASSES, isArmedClass, alarmMode, alertPlan, liveConditionKeys, clearedRepeatCards, openRepeatCards, recurrenceNote, runnerLandedCards, repeatShownClean };

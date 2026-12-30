@@ -14,7 +14,9 @@ import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const H = require('../../scripts/lib/codex-lane-health.js');
 const S = require('../../scripts/lib/resolved-alert-card-sweep.js');
-const { alertCard, readRetainedRepeatCards, runAlerts } = require('../../scripts/codex-lane-alarm.js');
+const ALARM = require('../../scripts/codex-lane-alarm.js');
+const { alertCard, readRetainedRepeatCards, runAlerts } = ALARM;
+const ALARM_SRC = fs.readFileSync(new URL('../../scripts/codex-lane-alarm.js', import.meta.url), 'utf8');
 const { buildCardNotes } = require('../../scripts/lib/owner-alert-router.js');
 const { DISPATCH_AT_FILING_MARKER } = require('../../scripts/lib/linear-drain-parked.js');
 
@@ -304,15 +306,75 @@ test('runAlerts: a card that stayed open is told once when its check turns cards
   assert.equal(fresh.calls.routed.length, 1);
 });
 
-test('runAlerts: a comment that fails is tried again on the next run, and is not reported as a missing card', async () => {
+test('runAlerts: a comment that fails is tried again on the next run and fails the job, without claiming a card is missing', async () => {
   const h = harness({ conditions: { [repeatKey('a')]: clearedCard('BRO-a') }, cardStates: { 'BRO-a': 'unstarted' }, commentFails: true });
   const a = repeatBreach('a');
   const now = healthWith([a]);
   const r = await runAlerts({ mode: 'armed', now, prev: [now], confirmed: [a], handBacks: [], nowMs: NOW, env: {}, deps: h.deps });
   assert.equal(h.calls.routed.length, 0, 'not routed, so the ledger condition stays cleared and the next run tries again');
   assert.equal(h.conditions[repeatKey('a')].status, 'resolved');
-  assert.equal(r.dispatchFailed, false);
-  assert.ok(h.calls.log.some((l) => /^::warning::.*could not tell BRO-a/.test(l)));
+  assert.deepEqual([r.dispatchFailed, r.noteFailed], [false, true], 'the job goes red (exit 3) on noteFailed, so a comment that keeps failing is seen');
+  assert.ok(h.calls.log.some((l) => /^::error::.*could not tell BRO-a/.test(l)));
+  assert.match(ALARM_SRC, /if \(dispatchFailed \|\| noteFailed\) return 3;/);
+});
+
+test('runAlerts: a card that could not be filed is reported (the job exits 3), and the run link reaches the router', async () => {
+  const a = repeatBreach('a');
+  const now = healthWith([a]);
+  const run = (routeAlert, env = {}) => {
+    const h = harness();
+    h.deps.router.routeAlert = async (x) => { h.calls.routed.push(x); return routeAlert(x); };
+    return runAlerts({ mode: 'armed', now, prev: [now], confirmed: [a], handBacks: [], nowMs: NOW, env, deps: h.deps }).then((r) => ({ r, h }));
+  };
+  assert.equal((await run(async () => ({ action: 'auto', linearIdentifier: 'BRO-1' }))).r.dispatchFailed, false);
+  assert.equal((await run(async () => ({ action: 'auto', linearIdentifier: 'BRO-1', dispatchOk: false }))).r.dispatchFailed, true, 'filed but not started');
+  assert.equal((await run(async () => ({ action: 'auto' }))).r.dispatchFailed, true, 'no card came back');
+  assert.equal((await run(async () => ({ action: 'silent' }))).r.dispatchFailed, true, 'silent with no card is a breach nobody tracks');
+  assert.equal((await run(async () => { throw new Error('router down'); })).r.dispatchFailed, true, 'the router threw');
+  const withRun = await run(async () => ({ action: 'auto', linearIdentifier: 'BRO-1' }), { GITHUB_RUN_ID: '77', GITHUB_SERVER_URL: 'https://github.com', GITHUB_REPOSITORY: 'o/r' });
+  assert.deepEqual(withRun.h.calls.routed[0].dispatchAtFiling, { runId: '77', runUrl: 'https://github.com/o/r/actions/runs/77' });
+  assert.equal((await run(async () => ({ action: 'auto', linearIdentifier: 'BRO-1' }))).h.calls.routed[0].dispatchAtFiling, undefined);
+});
+
+test('runAlerts: a card closed on its landed fix holds no place while its count is still ageing out', async () => {
+  // a, b and c were carded, fixed and closed; their counts stay at three for hours, so the ledger conditions are still open.
+  const open = (id) => ({ status: 'open', linearIdentifier: id });
+  const d = repeatBreach('d');
+  const [a, b, c] = ['a', 'b', 'c'].map(repeatBreach);
+  const now = healthWith([a, b, c, d]);
+  const closed = harness({ conditions: { [repeatKey('a')]: open('BRO-a'), [repeatKey('b')]: open('BRO-b'), [repeatKey('c')]: open('BRO-c') }, cardStates: { 'BRO-a': 'completed', 'BRO-b': 'canceled', 'BRO-c': 'completed' } });
+  const r = await runAlerts({ mode: 'armed', now, prev: [now], confirmed: [a, b, c, d], handBacks: [], nowMs: NOW, env: {}, deps: closed.deps });
+  assert.equal(r.plan.deferred, 0);
+  assert.ok(closed.calls.routed.some((x) => x.conditionKey === repeatKey('d')), 'the fourth check gets its card');
+  assert.equal(closed.calls.comments.length, 0);
+  // The same with the three cards still open: the limit holds, and the warning names open cards only.
+  const still = harness({ conditions: { [repeatKey('a')]: open('BRO-a'), [repeatKey('b')]: open('BRO-b'), [repeatKey('c')]: open('BRO-c') }, cardStates: { 'BRO-a': 'unstarted', 'BRO-b': 'started', 'BRO-c': 'unstarted' } });
+  const r2 = await runAlerts({ mode: 'armed', now, prev: [now], confirmed: [a, b, c, d], handBacks: [], nowMs: NOW, env: {}, deps: still.deps });
+  assert.equal(r2.plan.deferred, 1);
+  assert.ok(!still.calls.routed.some((x) => x.conditionKey === repeatKey('d')));
+  // Two open, one closed: one place is free, and a second new check is left out with a warning that does not name the closed card.
+  const e = repeatBreach('e');
+  const now2 = healthWith([a, b, c, d, e]);
+  const mixed = harness({ conditions: { [repeatKey('a')]: open('BRO-a'), [repeatKey('b')]: open('BRO-b'), [repeatKey('c')]: open('BRO-c') }, cardStates: { 'BRO-a': 'unstarted', 'BRO-b': 'completed', 'BRO-c': 'unstarted' } });
+  const r3 = await runAlerts({ mode: 'armed', now: now2, prev: [now2], confirmed: [a, b, c, d, e], handBacks: [], nowMs: NOW, env: {}, deps: mixed.deps });
+  assert.equal(r3.plan.deferred, 1);
+  const warning = mixed.calls.log.find((l) => /got no card/.test(l));
+  assert.ok(warning.includes('BRO-a') && warning.includes('BRO-c') && !warning.includes('BRO-b'), warning);
+});
+
+test('a check breaching now always finds its open card, however many breach together; a full read of notes is not taken as complete', async () => {
+  const conditions = {};
+  for (let i = 0; i < 30; i++) conditions[repeatKey(`n${i}`)] = clearedCard(`BRO-n${i}`, '2026-12-01T00:00:00.000Z');
+  const alsoKeys = new Set(Object.keys(conditions));
+  assert.equal(H.clearedRepeatCards(conditions, KEY_PREFIX, { nowMs: NOW, alsoKeys, max: 20 }).length, 30, 'breaching keys are never cut by max');
+  assert.equal(H.clearedRepeatCards(conditions, KEY_PREFIX, { nowMs: NOW, max: 20 }).length, 0, 'cleared long ago and not breaching: not read');
+  assert.deepEqual(H.openRepeatCards({ [repeatKey('a')]: { status: 'open', linearIdentifier: 'BRO-a' }, [repeatKey('b')]: { status: 'open' }, [repeatKey('c')]: clearedCard('BRO-c'), [`${KEY_PREFIX}codex:no-landings`]: { status: 'open', linearIdentifier: 'BRO-x' } }, KEY_PREFIX), [{ key: repeatKey('a'), identifier: 'BRO-a' }]);
+  // readHandBacks stops at HAND_BACK_MAX notes; at the limit the 48-hour window may be missing its oldest notes.
+  const note = (i) => ({ createdAt: new Date(NOW - i * 1000).toISOString(), issue: { identifier: `BRO-${i}` }, body: 'x' });
+  const full = await ALARM.readHandBacks({ nowMs: NOW, list: async () => Array.from({ length: ALARM.HAND_BACK_MAX }, (_, i) => note(i)) });
+  const some = await ALARM.readHandBacks({ nowMs: NOW, list: async () => [note(1), note(2)] });
+  assert.deepEqual([full.incomplete, some.incomplete, some.length], [true, false, 2]);
+  assert.match(ALARM_SRC, /handBacks: handBacks && handBacks\.incomplete \? null : handBacks, slug: repeatCheck/);
 });
 
 test('runAlerts: a report-only run files nothing and warns; a cleared condition is resolved', async () => {
