@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T10:19:26.440Z",
+  "generatedAt": "2026-12-30T16:17:05.657Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -1054,6 +1054,14 @@
       "successors": [],
       "lastSeen": null
     },
+    "deploy vercel": {
+      "successors": [],
+      "lastSeen": null
+    },
+    "score gate undecided": {
+      "successors": [],
+      "lastSeen": null
+    },
     "archive coverage 2026q2 2026q3 baseline": {
       "successors": [],
       "lastSeen": null
@@ -1071,6 +1079,10 @@
       "lastSeen": null
     },
     "silent review gaps": {
+      "successors": [],
+      "lastSeen": null
+    },
+    "shows missing poster synopsis tickets": {
       "successors": [],
       "lastSeen": null
     },
@@ -1105,26 +1117,26 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 472,
-      "root-cause": 125,
-      "system": 249,
-      "instance": 98,
-      "share": 79.2
+      "total": 473,
+      "root-cause": 128,
+      "system": 251,
+      "instance": 94,
+      "share": 80.1
     },
     "lastWeek": {
-      "total": 276,
-      "root-cause": 58,
-      "system": 137,
-      "instance": 81,
-      "share": 70.7
+      "total": 283,
+      "root-cause": 60,
+      "system": 135,
+      "instance": 88,
+      "share": 68.9
     }
   },
-  "recurringCount": 70,
-  "withRootCause": 70,
+  "recurringCount": 67,
+  "withRootCause": 67,
   "preventions": {
-    "claimed": 38,
+    "claimed": 35,
     "failed": 27,
-    "unclaimed": 45
+    "unclaimed": 38
   },
   "classes": [
     {
@@ -2965,10 +2977,10 @@
       "firstSeen": "2026-10-29T21:00:00.000Z",
       "lastSeen": "2026-12-18T22:00:00.000Z",
       "rootCause": "BRO-8035",
-      "rootCauseState": "started",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-22T09:47:23.936Z",
-      "rootCauseStartedAt": "2026-12-30T09:45:48.138Z",
+      "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
       "example": "londontheatre1 (all markets)",
@@ -4336,41 +4348,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "core data validation failed date backfill pushed",
-      "slug": "core-data-validation-failed-date-backfill-pushed",
-      "mergedFrom": [
-        "review files wrongproduction provenance but flag dropped"
-      ],
-      "inWindow": 3,
-      "total": 3,
-      "reasons": [
-        "3 cards in 30 days"
-      ],
-      "firstSeen": "2026-12-23T12:31:01.988Z",
-      "lastSeen": "2026-12-30T00:08:03.815Z",
-      "rootCause": "BRO-7575",
-      "rootCauseState": "completed",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-15T23:58:17.153Z",
-      "rootCauseStartedAt": "2026-12-06T14:46:43.649Z",
-      "extraRootCauses": [],
-      "subtypes": {
-        "would score silently; baseline-diff": 1
-      },
-      "example": "Corpus drift: review files with wrongProduction provenance but the flag dropped (would score silently; baseline-diff)",
-      "instances": [
-        "BRO-9821",
-        "BRO-10243",
-        "BRO-10292"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": [
-        "BRO-9821",
-        "BRO-10243",
-        "BRO-10292"
-      ]
-    },
-    {
       "key": "fulltext mentions show lifetime sweep",
       "slug": "fulltext-mentions-show-lifetime-sweep",
       "inWindow": 3,
@@ -4465,7 +4442,7 @@
       "firstSeen": "2026-12-06T13:26:47.499Z",
       "lastSeen": "2026-12-27T11:13:39.211Z",
       "rootCause": "BRO-9138",
-      "rootCauseState": "backlog",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-10T16:51:58.505Z",
       "rootCauseStartedAt": null,
@@ -4571,11 +4548,11 @@
       "key": "reviewed shows missing from json",
       "slug": "reviewed-shows-missing-from-json",
       "inWindow": 3,
-      "total": 4,
+      "total": 3,
       "reasons": [
         "3 cards in 30 days"
       ],
-      "firstSeen": "2026-11-23T12:59:31.162Z",
+      "firstSeen": "2026-12-10T12:51:18.756Z",
       "lastSeen": "2026-12-23T22:34:52.710Z",
       "rootCause": "BRO-9707",
       "rootCauseState": "backlog",
@@ -4586,17 +4563,11 @@
       "subtypes": {},
       "example": "BSC Daily: Data: reviewed shows missing from shows.json",
       "instances": [
-        "BRO-8149",
         "BRO-9134",
         "BRO-9668",
         "BRO-9841"
       ],
       "failedPreventions": [
-        {
-          "card": "BRO-8149",
-          "claim": "tests/unit/reverse-discovery-venue-tail.test.mjs",
-          "recurredAs": "BRO-9134"
-        },
         {
           "card": "BRO-9134",
           "claim": "[scripts/lib/reverse-discovery.test.mjs](/home/user/Broadwayscore/.claude/worktrees/codex-runner/scripts/lib/reverse-discovery.test.mjs)",
@@ -4664,34 +4635,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "wrongproduction reviews production missing from shows json",
-      "slug": "wrongproduction-reviews-production-missing-from-shows-json",
-      "inWindow": 3,
-      "total": 3,
-      "reasons": [
-        "3 cards in 30 days"
-      ],
-      "firstSeen": "2026-11-30T12:49:49.734Z",
-      "lastSeen": "2026-12-19T10:26:05.744Z",
-      "rootCause": "BRO-9657",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-20T08:05:59.050Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {
-        "cluster baseline-diff": 3
-      },
-      "example": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
-      "instances": [
-        "BRO-8559",
-        "BRO-8894",
-        "BRO-9615"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "expo free plan struggling move back starter",
       "slug": "expo-free-plan-struggling-move-back-starter",
       "inWindow": 3,
@@ -4721,66 +4664,53 @@
       ]
     },
     {
-      "key": "persistent visitor rows open",
-      "slug": "persistent-visitor-rows-open",
+      "key": "run data validation",
+      "slug": "run-data-validation",
+      "mergedFrom": [
+        "live corpus scan new same show outlet critic"
+      ],
       "inWindow": 3,
-      "total": 3,
+      "total": 5,
       "reasons": [
         "3 cards in 30 days"
       ],
-      "firstSeen": "2026-11-30T12:39:17.331Z",
-      "lastSeen": "2026-12-14T12:34:26.324Z",
-      "rootCause": "BRO-9322",
+      "firstSeen": "2026-11-24T01:38:24.477Z",
+      "lastSeen": "2026-12-29T18:11:30.747Z",
+      "rootCause": "BRO-8228",
       "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-14T17:23:21.149Z",
+      "rootCauseCreatedAt": "2026-11-24T03:37:19.294Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
-      "subtypes": {},
-      "example": "BSC Daily: Autofix: persistent visitor rows with no open card",
+      "subtypes": {
+        "tests/unit/critic-spelling-duplicates-live-data.test.mjs": 2
+      },
+      "example": "Live-data test failing: live corpus scan: no NEW same-show/same-outlet critic-name near-duplicate beyond the known backlog (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
       "instances": [
-        "BRO-8557",
-        "BRO-8985",
-        "BRO-9298"
+        "BRO-8225",
+        "BRO-8359",
+        "BRO-9295",
+        "BRO-9499",
+        "BRO-10273"
       ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
-      "key": "included review whose url names another place fresh",
-      "slug": "included-review-whose-url-names-another-place-fresh",
-      "inWindow": 3,
-      "total": 3,
-      "reasons": [
-        "3 cards in 30 days"
+      "failedPreventions": [
+        {
+          "card": "BRO-9499",
+          "claim": "tests/unit/critic-spelling-duplicates-live-data.test.mjs, failed before and passed after applying the plan to temporary real-data copies.",
+          "recurredAs": "BRO-10273"
+        }
       ],
-      "firstSeen": "2026-11-30T11:45:11.012Z",
-      "lastSeen": "2026-12-13T15:59:52.014Z",
-      "rootCause": "BRO-9323",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-14T17:23:21.832Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "1 included review whose url names another place have no fresh content verdict",
-      "instances": [
-        "BRO-8553",
-        "BRO-8884",
-        "BRO-9277"
-      ],
-      "failedPreventions": [],
       "recurredAfterRootClosed": []
     },
     {
       "key": "ledger explains only billed",
       "slug": "ledger-explains-only-billed",
       "inWindow": 3,
-      "total": 6,
+      "total": 4,
       "reasons": [
         "3 cards in 30 days"
       ],
-      "firstSeen": "2026-11-23T11:27:05.082Z",
+      "firstSeen": "2026-11-28T10:55:48.375Z",
       "lastSeen": "2026-12-12T17:06:40.624Z",
       "rootCause": "BRO-8511",
       "rootCauseState": "backlog",
@@ -4791,8 +4721,6 @@
       "subtypes": {},
       "example": "Untracked brightdata spend: ledger explains only 62%, 80% of billed",
       "instances": [
-        "BRO-8131",
-        "BRO-8132",
         "BRO-8425",
         "BRO-8957",
         "BRO-9184",
@@ -4837,6 +4765,11 @@
   ],
   "expected": [
     {
+      "key": "touch data audit canary marker",
+      "inWindow": 29,
+      "reason": "canary: filed on purpose to prove the alert chain works"
+    },
+    {
       "key": "chore bump all updates group across directory",
       "inWindow": 9,
       "reason": "dependabot landing, one per bump"
@@ -4845,11 +4778,6 @@
       "key": "needs manual check",
       "inWindow": 6,
       "reason": "one card per parked reader submission (file-review-submission-card.js, BRO-7606): count is queue size, not a recurring defect (BRO-8036)"
-    },
-    {
-      "key": "touch data audit canary marker",
-      "inWindow": 29,
-      "reason": "canary: filed on purpose to prove the alert chain works"
     },
     {
       "key": "tech scorecard weekly port",
@@ -4863,11 +4791,6 @@
     },
     {
       "key": "done claim longer hold main",
-      "inWindow": 3,
-      "reason": "nightly recheck-route batch (recheck-route.js): one card per night of distinct failed Done claims (BRO-7654)"
-    },
-    {
-      "key": "done claims longer hold main",
       "inWindow": 3,
       "reason": "nightly recheck-route batch (recheck-route.js): one card per night of distinct failed Done claims (BRO-7654)"
     },
@@ -5076,18 +4999,6 @@
       "rootCause": "BRO-10315",
       "classKey": "ugc tests red main"
     },
-    "BRO-9821": {
-      "rootCause": "BRO-7575",
-      "classKey": "core data validation failed date backfill pushed"
-    },
-    "BRO-10243": {
-      "rootCause": "BRO-7575",
-      "classKey": "core data validation failed date backfill pushed"
-    },
-    "BRO-10292": {
-      "rootCause": "BRO-7575",
-      "classKey": "core data validation failed date backfill pushed"
-    },
     "BRO-8676": {
       "rootCause": "BRO-8697",
       "classKey": "fulltext mentions show lifetime sweep"
@@ -5168,10 +5079,6 @@
       "rootCause": "BRO-7894",
       "classKey": "wrongproduction lifetime sweep"
     },
-    "BRO-8149": {
-      "rootCause": "BRO-9707",
-      "classKey": "reviewed shows missing from json"
-    },
     "BRO-9134": {
       "rootCause": "BRO-9707",
       "classKey": "reviewed shows missing from json"
@@ -5208,18 +5115,6 @@
       "rootCause": "BRO-8882",
       "classKey": "expected critics missing"
     },
-    "BRO-8559": {
-      "rootCause": "BRO-9657",
-      "classKey": "wrongproduction reviews production missing from shows json"
-    },
-    "BRO-8894": {
-      "rootCause": "BRO-9657",
-      "classKey": "wrongproduction reviews production missing from shows json"
-    },
-    "BRO-9615": {
-      "rootCause": "BRO-9657",
-      "classKey": "wrongproduction reviews production missing from shows json"
-    },
     "BRO-9193": {
       "rootCause": "BRO-9216",
       "classKey": "expo free plan struggling move back starter"
@@ -5232,37 +5127,25 @@
       "rootCause": "BRO-9216",
       "classKey": "expo free plan struggling move back starter"
     },
-    "BRO-8557": {
-      "rootCause": "BRO-9322",
-      "classKey": "persistent visitor rows open"
+    "BRO-8225": {
+      "rootCause": "BRO-8228",
+      "classKey": "run data validation"
     },
-    "BRO-8985": {
-      "rootCause": "BRO-9322",
-      "classKey": "persistent visitor rows open"
+    "BRO-8359": {
+      "rootCause": "BRO-8228",
+      "classKey": "run data validation"
     },
-    "BRO-9298": {
-      "rootCause": "BRO-9322",
-      "classKey": "persistent visitor rows open"
+    "BRO-9295": {
+      "rootCause": "BRO-8228",
+      "classKey": "run data validation"
     },
-    "BRO-8553": {
-      "rootCause": "BRO-9323",
-      "classKey": "included review whose url names another place fresh"
+    "BRO-9499": {
+      "rootCause": "BRO-8228",
+      "classKey": "run data validation"
     },
-    "BRO-8884": {
-      "rootCause": "BRO-9323",
-      "classKey": "included review whose url names another place fresh"
-    },
-    "BRO-9277": {
-      "rootCause": "BRO-9323",
-      "classKey": "included review whose url names another place fresh"
-    },
-    "BRO-8131": {
-      "rootCause": "BRO-8511",
-      "classKey": "ledger explains only billed"
-    },
-    "BRO-8132": {
-      "rootCause": "BRO-8511",
-      "classKey": "ledger explains only billed"
+    "BRO-10273": {
+      "rootCause": "BRO-8228",
+      "classKey": "run data validation"
     },
     "BRO-8425": {
       "rootCause": "BRO-8511",
@@ -5298,6 +5181,20 @@
     }
   },
   "lastSeenByKey": {
+    "stale cast name redirect cross market review leak": "2026-12-30T14:29:46.753Z",
+    "check corpus drift failed every run since utc": "2026-12-30T13:41:07.728Z",
+    "stage live reads keep author bio subscribe line": "2026-12-30T13:22:31.990Z",
+    "confirm whole mark terminal": "2026-12-30T13:22:23.417Z",
+    "site can show model written key phrase critic": "2026-12-30T13:19:30.626Z",
+    "fetch text hidden reviews dated inside their own": "2026-12-30T12:58:22.534Z",
+    "routine jobs ping owner phone when nothing needed": "2026-12-30T12:34:41.202Z",
+    "best critics lists page counts two twice aren": "2026-12-30T12:32:42.662Z",
+    "honor explicitly announced final extension closing watch profitability": "2026-12-30T12:32:01.358Z",
+    "tour regional reviews collected one team credit wrong": "2026-12-30T12:24:58.385Z",
+    "verify limit add size guard trim push paths": "2026-12-30T12:06:24.596Z",
+    "read held bare verdict review files decide which": "2026-12-30T12:05:55.410Z",
+    "critic saved under show own title when byline": "2026-12-30T11:04:49.317Z",
+    "tour page keeps old hand score review stop": "2026-12-30T10:38:02.906Z",
     "stored quote matches another run review": "2026-12-30T09:12:36.490Z",
     "review files show retired mid job come back": "2026-12-30T09:11:35.701Z",
     "cloud worker picker offers cards whose repo routine": "2026-12-30T09:07:54.590Z",
@@ -5330,6 +5227,7 @@
     "cloud worker pick offers resume another live session": "2026-12-30T00:59:37.971Z",
     "stats counts shows marked seen without stars unseen": "2026-12-30T00:43:42.897Z",
     "some accepted texts run into next review mix": "2026-12-30T00:24:39.131Z",
+    "review files wrongproduction provenance but flag dropped": "2026-12-30T00:08:03.815Z",
     "partial run floor takes per column maximum": "2026-12-29T23:24:29.237Z",
     "stop absent review archives from hiding new data": "2026-12-29T23:11:10.820Z",
     "reviews refused when site redirects same article under": "2026-12-29T23:09:28.250Z",
@@ -5348,7 +5246,6 @@
     "verify pinned reader backup offline network access disabled": "2026-12-29T19:12:06.955Z",
     "macbeth longacre shows barrymore production performances seats": "2026-12-29T19:03:53.267Z",
     "seven old reviews link same outlet review different": "2026-12-29T18:29:01.338Z",
-    "live corpus scan new same show outlet critic": "2026-12-29T18:11:30.747Z",
     "give remaining scheduled github workflows checkout retry": "2026-12-29T17:59:10.807Z",
     "six baseline audits stale entry check fixed violations": "2026-12-29T17:41:10.099Z",
     "unattended board workers cannot land when auto mode": "2026-12-29T17:16:29.168Z",
@@ -5378,8 +5275,7 @@
     "collect known local reviews missing from boston san": "2026-12-29T13:20:21.593Z",
     "ugc tests red main": "2026-12-29T13:04:13.496Z",
     "count nominees drama desk outer critics league lortel": "2026-12-29T13:03:50.576Z",
-    "core data validation failed date backfill pushed": "2026-12-30T00:08:03.815Z",
-    "review files wrongproduction provenance but flag dropped": "2026-12-30T00:08:03.815Z",
+    "core data validation failed date backfill pushed": "2026-12-29T12:55:01.321Z",
     "data approved drift": "2026-12-29T12:50:06.907Z",
     "fulltext mentions show lifetime sweep": "2026-12-29T12:49:57.453Z",
     "find casts without relying google search": "2026-12-29T12:47:15.610Z",
@@ -5532,7 +5428,6 @@
     "keep read only catalog validation from rewriting generated": "2026-12-27T12:20:40.058Z",
     "landed changes without run proof": "2026-12-27T11:13:39.211Z",
     "keep decisions chat when web reviewer suggests two": "2026-12-27T11:08:16.859Z",
-    "check corpus drift failed every run since utc": "2026-12-27T10:55:28.744Z",
     "keep private tracker details out generated headings": "2026-12-27T10:30:39.026Z",
     "find what makes mac headless jobs use memory": "2026-12-27T10:29:37.250Z",
     "keep private text out shared backlog reports logs": "2026-12-27T09:24:52.099Z",
@@ -6171,7 +6066,8 @@
     "clear blocked parked stalled cards why they pile": "2026-12-14T13:20:53.903Z",
     "view from bridge opening night review completeness check": "2026-12-14T13:17:57.941Z",
     "persistent visitor rows open": "2026-12-14T12:34:26.324Z",
-    "run data validation": "2026-12-14T05:44:39.943Z",
+    "run data validation": "2026-12-29T18:11:30.747Z",
+    "live corpus scan new same show outlet critic": "2026-12-29T18:11:30.747Z",
     "group nyc sections first distinct beyond band": "2026-12-14T04:54:05.669Z",
     "poller rebuild runs cold after any code change": "2026-12-14T01:29:58.401Z",
     "stop call sheet listing asks already done under": "2026-12-13T23:00:22.670Z",
@@ -6689,13 +6585,6 @@
     "work through stuck urgent high cards board": "2026-11-30T19:15:49.604Z",
     "run autoclear ensemble corpus test": "2026-11-30T18:46:36.255Z",
     "two bad stored names line break byline blog": "2026-11-30T16:30:46.096Z",
-    "false positive peer message delivered first prompt": "2026-11-30T15:18:48.279Z",
-    "land fast tests misses import changed file indirectly": "2026-11-30T13:25:48.050Z",
-    "learn from owner edits subject lines editorials before": "2026-11-30T13:25:17.005Z",
-    "seo health": "2026-11-30T12:39:04.625Z",
-    "included review judged while url names another place": "2026-11-30T11:46:12.635Z",
-    "published score outside critic own rating": "2026-11-30T11:45:01.172Z",
-    "close gate refuses real acceptance checks retro recorder": "2026-11-30T11:35:17.462Z",
     "missed-at-first-pass:*:all-that-dazzles-uk": "2026-12-06T22:00:00.000Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-12-16T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-12-16T21:00:00.000Z",
@@ -6915,6 +6804,7 @@
     "last broadway openings every time outlet each final",
     "ledger explains only billed",
     "lint workflows audit submitter pii committed data files",
+    "live corpus scan new same show outlet critic",
     "live show zero critic reviews site",
     "llm scoring daily spend over budget",
     "main test yml red auto dispatch did resolve",
@@ -7093,8 +6983,8 @@
     "cameBack": 35,
     "cameBackEarly": 19,
     "untested": 0,
-    "tooEarly": 90,
-    "superseded": 31,
+    "tooEarly": 92,
+    "superseded": 30,
     "noFix": 0,
     "cameBackIds": [
       "BRO-8990",
@@ -7111,7 +7001,6 @@
       "BRO-8217",
       "BRO-8190",
       "BRO-8126",
-      "BRO-8035",
       "BRO-7894",
       "BRO-7757",
       "BRO-7655",
@@ -7130,7 +7019,7 @@
       "BRO-7117",
       "BRO-7116"
     ],
-    "at": "2026-12-30T10:19:26.440Z"
+    "at": "2026-12-30T16:17:05.657Z"
   },
   "fixOutcomesHistory": [
     {
