@@ -750,7 +750,7 @@ test('pending plans: a branch adding a pending bro-* plan over the cap blocks; w
   sh(d, 'git commit -qam bigger');
   const bad = check();
   assert.equal(bad.status, 'fail');
-  assert.deepEqual(bad.problems, [`data/pending-fixes/bro-1.json: ${MAX_PLAN_ACTIONS + 1} actions (max ${MAX_PLAN_ACTIONS}); split it into bro-1-b.json`]);
+  assert.deepEqual(bad.problems, [`data/pending-fixes/bro-1.json: ${MAX_PLAN_ACTIONS + 1} actions (max ${MAX_PLAN_ACTIONS}); split it into bro-1-b.json with "afterPlan": "bro-1"`]);
   const v = judgeLand({ cwd: d, src: 'HEAD', target: 'land/x', base: 'main', fetch: false, checkTests: false });
   assert.equal(v.decision, 'block');
   assert.match(v.message, /Pending data plans \(execute-approved-fix\.js refuses these at apply time/);

@@ -60,3 +60,36 @@ test('the Codex runner applies parts in order: base, then b, then retries', () =
   assert.deepEqual(cardPlanFiles(['bro-1-2.json', 'bro-1-c.json', 'bro-1-b.json', 'bro-1.json', 'bro-1-2-b.json'], 'BRO-1'),
     ['bro-1.json', 'bro-1-b.json', 'bro-1-c.json', 'bro-1-2.json', 'bro-1-2-b.json']);
 });
+
+test('the Codex runner leaves a failed attempt\'s later part and applies the retry', async () => {
+  const DF = require('./codex-data-fixes.js');
+  const main = {
+    'bro-9.json': { planId: 'a', status: 'validation-failed', plan: { actions: [{ type: 'data-edit' }] } },
+    'bro-9-b.json': { planId: 'b', status: 'pending', afterPlan: 'bro-9', plan: { actions: [{ type: 'data-edit' }] } },
+    'bro-9-2.json': { planId: 'c', status: 'pending', plan: { actions: [{ type: 'data-edit' }] } },
+  };
+  const applied = [];
+  let ran = false;
+  const io = {
+    log: () => {},
+    git: (a) => {
+      if (a[0] === 'fetch') return '';
+      if (a[0] === 'ls-tree') return Object.keys(main).map((f) => `data/pending-fixes/${f}`).join('\n');
+      if (a[0] === 'log') return a.includes('--author=Codex runner') ? 'data/pending-fixes/bro-9-2.json' : `github-actions[bot]\tfix(data): Execute approved fix for #bro-9-2`;
+      if (a[0] === 'show') return JSON.stringify(main[a[1].split('/').pop()]);
+      throw new Error(`unexpected git ${a.join(' ')}`);
+    },
+    dispatch: async (a) => {
+      if (a[0] === 'execute-approved-fix.yml') {
+        const id = a.find((x) => x.startsWith('issue_number=')).split('=')[1];
+        applied.push(id);
+        main[`${id}.json`] = { ...main[`${id}.json`], status: 'applied', executedIn: 'ci', results: [] };
+        ran = true;
+      }
+      return { code: 0, out: '' };
+    },
+  };
+  const res = await DF.applyCardFixPlans('BRO-9', io);
+  assert.deepEqual(applied, ['bro-9-2'], JSON.stringify(res));
+  assert.equal(ran, true);
+});

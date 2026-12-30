@@ -48,7 +48,7 @@ function planShapeProblems(name, plan) {
     problems.push(`${name}: issueNumber ${JSON.stringify(plan.issueNumber)} is not the file name; set it to "${base}" (the executor loads <issue_number>.json)`);
   }
   if (actions.length > MAX_PLAN_ACTIONS) {
-    problems.push(`${name}: ${actions.length} actions (max ${MAX_PLAN_ACTIONS}); split it into ${path.basename(name, '.json')}-b.json`);
+    problems.push(`${name}: ${actions.length} actions (max ${MAX_PLAN_ACTIONS}); split it into ${path.basename(name, '.json')}-b.json with "afterPlan": "${path.basename(name, '.json')}"`);
   }
   // Some applied edits stamp a companion source field (execute-approved-fix:
   // openingDate -> openingDateSource 'human-correction' via

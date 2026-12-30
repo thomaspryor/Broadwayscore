@@ -846,7 +846,7 @@ export function blockMessage({ target, rebase, tests, base, botOwned, staleRever
   if (pendingPlans?.status === 'fail') {
     lines.push('', '* Pending data plans (execute-approved-fix.js refuses these at apply time, and tests/unit/pending-fix-plans.test.mjs fails on them):');
     for (const p of pendingPlans.problems) lines.push(`   - ${p}`);
-    lines.push('   Split an oversized plan by show (each show\'s actions together, in order) into <id>.json, <id>-b.json, ..., each with its own planId.');
+    lines.push('   Split an oversized plan by show (each show\'s actions together, in order) into <id>.json, <id>-b.json, ..., each with its own planId and, after the first, "afterPlan": the part before it.');
   }
   if (claudeMd?.status === 'fail') {
     lines.push('', '* CLAUDE.md size cap (the CI lint job would go red):');

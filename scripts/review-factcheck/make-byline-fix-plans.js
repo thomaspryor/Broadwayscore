@@ -201,6 +201,7 @@ function main() {
     const id = `${ISSUE}-${String(n).padStart(2, '0')}`;
     plans.push({ id, plan: {
       issueNumber: id, planId: crypto.randomUUID(), status: 'pending', createdAt: new Date().toISOString(),
+      ...(plans.length && { afterPlan: plans[plans.length - 1].id }), // BRO-10225: one file's actions can straddle the cut
       submitter: { name: null, email: null },
       plan: {
         summary: `${ISSUE.toUpperCase()} part ${n}: correct ${part.length} critic bylines and publish dates. The legacy LLM web-search step (Feb 2026 backfill) invented them; each review page's own metadata (JSON-LD/meta author, published time) says otherwise.`,

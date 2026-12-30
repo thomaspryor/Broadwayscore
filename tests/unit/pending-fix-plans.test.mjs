@@ -56,7 +56,7 @@ const many = (n) => Array.from({ length: n }, () => edit('capitalization', 1));
 test('planShapeProblems: the action cap, planId and actions shape (fixtures)', () => {
   assert.deepEqual(planShapeProblems('bro-1.json', plan(many(MAX_PLAN_ACTIONS))), []);
   assert.deepEqual(planShapeProblems('bro-1.json', plan(many(MAX_PLAN_ACTIONS + 1))), [
-    `bro-1.json: ${MAX_PLAN_ACTIONS + 1} actions (max ${MAX_PLAN_ACTIONS}); split it into bro-1-b.json`,
+    `bro-1.json: ${MAX_PLAN_ACTIONS + 1} actions (max ${MAX_PLAN_ACTIONS}); split it into bro-1-b.json with "afterPlan": "bro-1"`,
   ]);
   assert.deepEqual(planShapeProblems('bro-1.json', plan(many(1), { planId: undefined })), ['bro-1.json: missing planId']);
 });

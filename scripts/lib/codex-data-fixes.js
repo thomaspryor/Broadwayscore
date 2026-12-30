@@ -120,12 +120,15 @@ async function applyCardFixPlans(cardId, io, { rebuild = true, dispatch = true, 
   // deferred: nothing is wrong with the card, the apply just has not happened (yet) from this process.
   const defer = (why) => ({ kind: 'deferred', why, lines });
   const handled = [];
+  const leftovers = new Set(); // an earlier attempt's plans; a split part chained to one is left over too (BRO-10225)
   for (const f of files) {
     let plan;
     try { plan = read(f); } catch (e) { return fail(`${f} is not readable on main: ${String(e.message).split('\n')[0]}`); }
     // A finished-but-not-applied plan (partial, rejected, validation-failed) this card's latest landing did not touch is
     // an earlier attempt's leftover: it neither blocks the card nor gets re-run.
-    if (landing && !landing.has(f) && plan.status !== 'pending' && plan.status !== 'applied') {
+    const chainedToLeftover = plan.status === 'pending' && plan.afterPlan && leftovers.has(`${plan.afterPlan}.json`);
+    if (landing && !landing.has(f) && (chainedToLeftover || (plan.status !== 'pending' && plan.status !== 'applied'))) {
+      leftovers.add(f);
       lines.push(`${f}: skipped, left by an earlier attempt (status "${plan.status}")`);
       continue;
     }
