@@ -4,8 +4,11 @@
 // URLs, dates and flags below are the real files at fire time.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture: showsFixture } = require('./shows-json-fixture.js');
+process.on('exit', showsFixture([])); // the guards under test must not depend on live shows.json
 const { isUsProductionUrlForUkShow } = require('./us-production-url.js');
 const { validateSerpCandidate } = require('./serp-candidate-validator.js');
 const { reviewSearchKeyword } = require('./opening-night-discovery-policy.js');
@@ -92,9 +95,48 @@ test('Broadway news already on file for a UK tour does not page as a blackout', 
   assert.equal(r.totalBlackout, false);
 });
 
+test('an unflagged "-broadway.html" slug does not count towards a blackout either', () => {
+  const unflagged = { url: NEWS[2], fullText: null, contentTier: 'stub', incompleteReason: 'paywall', firstSeenAt: '2026-12-01T00:00:00Z' };
+  const other = { ...unflagged, url: 'https://variety.com/2026/legit/news/dirty-dancing-broadway.html' };
+  const r = assessShow(ukTour, files(unflagged, other), { nowMs, siteCount: 0 });
+  assert.equal(r.discovered, 0);
+  assert.equal(r.totalBlackout, false);
+});
+
+test('a slug naming London as well as Broadway is not refused on a London show', () => {
+  const we = { title: 'Oh, Mary!', category: 'west-end', venue: 'Trafalgar Theatre' };
+  assert.equal(isUsProductionUrlForUkShow(we, 'https://www.nytimes.com/2026/01/06/theater/oh-mary-london-broadway.html'), false);
+  assert.equal(isUsProductionUrlForUkShow(we, 'https://variety.com/2026/legit/reviews/oh-mary-review-west-end-on-broadway-hit-1/'), false);
+  assert.equal(isUsProductionUrlForUkShow(we, 'https://www.nytimes.com/2026/01/06/theater/oh-mary-broadway.html'), true);
+});
+
+test('a UK regional sibling is a London-pool show, so it does not excuse a US cross-market hit', () => {
+  const validator = require('./serp-candidate-validator.js');
+  const hit = candidate('https://variety.com/2026/legit/reviews/the-gate-review-1/');
+  hit.snippet = 'At the Roundabout Theatre.';
+  const target = { id: 'gate-we', title: 'The Gate Keeper', category: 'west-end', venue: 'Trafalgar Theatre' };
+  const verdict = (sibling) => {
+    const restore = showsFixture([target, sibling]);
+    validator._resetCachesForTest();
+    try { return validator.validateSerpCandidate({ show: target, candidate: hit }).ok; } finally { restore(); validator._resetCachesForTest(); }
+  };
+  assert.equal(verdict({ id: 'gate-rsc', title: 'The Gate Keeper', category: 'regional', venue: 'Royal Shakespeare Theatre' }), false);
+  assert.equal(verdict({ id: 'gate-bway', title: 'The Gate Keeper', category: 'broadway', venue: 'Booth Theatre' }), true);
+});
+
+test('all three searches in discover-opening-night-reviews.js refuse these URLs before writing', () => {
+  const src = fs.readFileSync(new URL('../discover-opening-night-reviews.js', import.meta.url), 'utf8');
+  const loops = src.split('createOrMergeReviewFile(showId').slice(0, -1);
+  assert.equal(loops.length, 3);
+  for (const before of loops) assert.match(before, /if \(isUsProductionUrlForUkShow\(show, url\)\) \{[^}]*\}[^}]*continue;/);
+});
+
 test('a blackout of UK reviews still pages, even when the URL-path flag is on them', () => {
   const uk = ['https://www.dailymail.co.uk/a/dirty-dancing-straight-from-broadway-review.html', 'https://www.thestage.co.uk/reviews/dirty-dancing-on-broadway-review'];
   assert.equal(assessShow(ukTour, files(...uk.map(flagged)), { nowMs, siteCount: 0 }).totalBlackout, true);
-  const llm = NEWS.slice(0, 2).map((u) => ({ ...flagged(u), wrongProductionNote: 'Collector LLM: wrong production (high)' }));
+  const llm = ['https://variety.com/2026/legit/reviews/dirty-dancing-review-1/', 'https://deadline.com/2026/10/dirty-dancing-review-2/']
+    .map((u) => ({ ...flagged(u), wrongProductionNote: 'Collector LLM: wrong production (high)' }));
   assert.equal(assessShow(ukTour, files(...llm), { nowMs, siteCount: 0 }).totalBlackout, true);
+  const cleared = NEWS.slice(0, 2).map((u) => ({ ...flagged(u), wrongProduction: false, allowCrossMarket: true, incompleteReason: 'paywall' }));
+  assert.equal(assessShow(ukTour, files(...cleared), { nowMs, siteCount: 0 }).totalBlackout, true);
 });

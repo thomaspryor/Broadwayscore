@@ -18,6 +18,7 @@ const { resolveRegisteredOutlet, looksLikeAggregationOrReaction } = require('./l
 const { isNonReviewUrl } = require('./lib/serp-non-review-url');
 const { urlLooksLikeReview } = require('./lib/review-guards');
 const { pickForShow } = require('./lib/uk-serp-sweep');
+const { isUsProductionUrlForUkShow } = require('./lib/us-production-url');
 const { urlKey } = require('./lib/outlet-feed-reconcile');
 const { heldUrlIndex } = require('./uk-regional-census-match');
 const { coverage } = require('./uk-regional-coverage');
@@ -63,7 +64,7 @@ async function main(argv = process.argv.slice(2)) {
       if (r === null || r === undefined) serpFailed++;
       else results.push(...r);
     }
-    const ctx = { resolve: resolveRegisteredOutlet, reject: (u, t, st) => isNonReviewUrl(u) || !urlLooksLikeReview(u, st) || looksLikeAggregationOrReaction(u, t, st), heldKeys: held.get(s.id) || new Set(), urlKey };
+    const ctx = { resolve: resolveRegisteredOutlet, reject: (u, t, st) => isNonReviewUrl(u) || isUsProductionUrlForUkShow(s, u) || !urlLooksLikeReview(u, st) || looksLikeAggregationOrReaction(u, t, st), heldKeys: held.get(s.id) || new Set(), urlKey };
     const picks = pickForShow(s, results, ctx);
     if (picks.length) plan[s.id] = picks;
     if (argv.includes('--verbose')) console.log(`${s.id} (${below.get(s.id)} held): ${results.length} results -> ${picks.map((p) => `${p.outlet}:${p.url}`).join(' | ') || 'none'}`);

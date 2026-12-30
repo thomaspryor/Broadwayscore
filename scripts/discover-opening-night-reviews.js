@@ -29,6 +29,7 @@ const { prefetchDiscoveredArticle, applyPrefetch } = require('./lib/discovery-pr
 const { isUrlYearOutsideWindow } = require('./lib/content-filters');
 const { namesOtherProductionYear } = require('./lib/title-year'); // BRO-8990: "The Dead, 1904"
 const { isSerpUrlWrongProductionForOpeningNight } = require('./lib/opening-night-discovery');
+const { isUsProductionUrlForUkShow } = require('./lib/us-production-url');
 const { OUTLET_DOMAINS: _OUTLET_DOMAINS, REGISTRY_DOMAIN_ALIASES: _REGISTRY_DOMAIN_ALIASES, serpQuery, serpNewsQuery, hasSerpProvider } = require('./lib/url-discovery');
 const { isLondonMarket } = require('./lib/venue-classification');
 const { getLondonSupplementalOutlets, reviewSearchKeyword, strategyOneCap, planStrategyOneTargets } = require('./lib/opening-night-discovery-policy');
@@ -459,6 +460,11 @@ async function main() {
           console.log(`    [SKIP] Embedded URL year doesn't match opening year (opening-night guard, BRO-736)`);
           continue;
         }
+        // BRO-9180: a US outlet's piece on the Broadway run is not a review of a UK show.
+        if (isUsProductionUrlForUkShow(show, url)) {
+          console.log(`    [SKIP] URL names a Broadway/US production, ${showId} plays in the UK (BRO-9180)`);
+          continue;
+        }
 
         // Skip results whose title mentions a year far from this production
         if (namesOtherProductionYear(result.title, show.title, openYear)) {
@@ -583,6 +589,11 @@ async function main() {
         console.log(`    [SKIP] Embedded URL year doesn't match opening year (opening-night guard, BRO-736)`);
         continue;
       }
+      // BRO-9180: a US outlet's piece on the Broadway run is not a review of a UK show.
+      if (isUsProductionUrlForUkShow(show, url)) {
+        console.log(`    [SKIP] URL names a Broadway/US production, ${showId} plays in the UK (BRO-9180)`);
+        continue;
+      }
 
       // Skip results whose title mentions a year far from this production
       if (namesOtherProductionYear(result.title, show.title, openYearNews)) {
@@ -682,6 +693,11 @@ async function main() {
         // Zero-grace opening-night guard (BRO-736) — see Strategy 1's comment above.
         if (isSerpUrlWrongProductionForOpeningNight(url, show)) {
           console.log(`    [SKIP] Embedded URL year doesn't match opening year (opening-night guard, BRO-736)`);
+          continue;
+        }
+        // BRO-9180: a US outlet's piece on the Broadway run is not a review of a UK show.
+        if (isUsProductionUrlForUkShow(show, url)) {
+          console.log(`    [SKIP] URL names a Broadway/US production, ${showId} plays in the UK (BRO-9180)`);
           continue;
         }
         // Title/snippet year-window (Strategy 1/2 parity, extended to the snippet):

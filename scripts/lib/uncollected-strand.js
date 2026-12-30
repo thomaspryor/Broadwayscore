@@ -215,23 +215,25 @@ function duplicateHasCanonical(review, siblings) {
  *    The Guardian is excluded too: its US critics review New York under /stage.
  *    So is a show with a declared prior run, whose UK reviews may be inherited.
  *
- *  - on a UK show, rebuild's URL-path flag on a non-UK outlet's URL naming a Broadway/US
- *    production (BRO-9180, Dirty Dancing UK tour). UK hosts still count: their critics
- *    write "...arrives-from-broadway" about the London run.
+ *  - on a UK show, a non-UK outlet's URL naming a Broadway/US production (BRO-9180, Dirty
+ *    Dancing UK tour), flagged or not: rebuild does not flag slugs ending "-broadway.html".
+ *    UK hosts still count: their critics write "...arrives-from-broadway" about the London run.
+ *    A human clearance (allowCrossMarket, wrongProductionOverride) wins.
  *
  * @param {object} show
  * @param {object} review
  * @returns {boolean}
  */
 function isOtherProductionEvidence(show, review) {
-  if (!review || review.wrongProduction !== true) return false;
+  if (!review) return false;
+  if (isUsProductionUrlForUkShow(show, review.url) && !review.allowCrossMarket && !review.wrongProductionOverride) return true;
+  if (review.wrongProduction !== true) return false;
   const note = [review.wrongProductionNote, review.incompleteDetail, review.contentTierReason]
     .filter(Boolean).join(' ');
   if (/pre-window date|URL date .* days before show earliest date/i.test(note)) return true;
   if (show && show.category === 'off-broadway' && !(inheritingPriorRuns(show.priorRuns) || []).length
     && /^Cross-market: London outlet/.test(review.wrongProductionNote || '')
     && isStrictlyUkUrl(review.url) && !/theguardian\.com/i.test(review.url)) return true;
-  if (/^URL-path cross-market:/.test(review.wrongProductionNote || '') && isUsProductionUrlForUkShow(show, review.url)) return true;
   if (publishedLongBeforeRun(show, review)) return true;
   if (!show || (show.market !== 'tour' && show.category !== 'tour')) return false;
   // BRO-7825: the tour-integrity pass flags 'uk-on-tour' on a London/.uk

@@ -47,6 +47,8 @@ function isUsProductionUrlForUkShow(show, url) {
   if ((inheritingPriorRuns(show.priorRuns) || []).some((r) => r && r.venue && (isUsVenueString(r.venue) || isOfficialBroadwayTheater(r.venue)))) return false;
   // "/dirty-dancing-broadway.html" ends the slug at the extension, not at a delimiter.
   const urlPath = `${parsed.pathname.toLowerCase().replace(/\.(?:html?|php|aspx?)$/, '').replace(/\/+$/, '')}/`;
+  // "...-london-broadway" names both cities, so it can be the London run's own review.
+  if (/[^a-z](?:london|west-?end)[^a-z]/.test(urlPath)) return false;
   return urlPathOppositeMarketIndicator({ urlPath, oppositeMarket: 'us', showTitle: show.title });
 }
 

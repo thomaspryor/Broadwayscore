@@ -44,7 +44,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { getMarketPool } = require('./venue-classification');
+const { getShowMarketPool } = require('./venue-classification');
 const { urlPathGuardTreatsShowAsUk } = require('./cross-market-guard');
 const { isUsProductionUrlForUkShow } = require('./us-production-url');
 const { checkGenericTitleCandidate } = require('./generic-title-matching');
@@ -187,7 +187,7 @@ function _buildSiblingIndex() {
     if (!index.has(key)) index.set(key, []);
     index.get(key).push({
       showId: s.id,
-      marketPool: getMarketPool(s.category),
+      marketPool: getShowMarketPool(s),
     });
   }
   _siblingTitleIndex = index;
