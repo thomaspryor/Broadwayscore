@@ -24267,13 +24267,13 @@
       "firstSeen": "2026-10-22T11:49:37.833Z",
       "incidentOpenedAt": "2026-12-30T11:07:02.244Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T13:00:26.203Z",
+      "lastSeen": "2026-12-30T13:39:31.736Z",
       "lastNotifiedAt": "2026-12-30T11:07:02.244Z",
       "lastSurfacedAt": "2026-12-30T11:07:02.244Z",
       "notifyCount": 19,
       "cardId": null,
       "linearIdentifier": "BRO-10273",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-5325-wsj-section": {
       "status": "resolved",
@@ -26433,13 +26433,13 @@
       "firstSeen": "2026-10-24T13:07:31.042Z",
       "incidentOpenedAt": "2026-12-30T12:06:14.939Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T13:00:26.159Z",
+      "lastSeen": "2026-12-30T13:39:31.705Z",
       "lastNotifiedAt": "2026-12-30T12:06:14.939Z",
       "lastSurfacedAt": "2026-12-30T12:06:14.939Z",
       "notifyCount": 20,
       "cardId": null,
       "linearIdentifier": "BRO-9676",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -55525,13 +55525,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-30T02:35:38.730Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T13:00:26.113Z",
+      "lastSeen": "2026-12-30T13:39:31.674Z",
       "lastNotifiedAt": "2026-12-30T02:35:38.730Z",
       "lastSurfacedAt": "2026-12-30T02:35:38.730Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
@@ -68577,6 +68577,20 @@
       "lastSeen": "2026-12-30T12:58:22.945Z",
       "lastNotifiedAt": "2026-12-30T12:58:22.945Z",
       "lastSurfacedAt": "2026-12-30T12:58:22.945Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:tests/unit/stage-short-archive-rows.test.mjs::each stored row is complete or terminal": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: each stored row is complete or terminal (tests/unit/stage-short-archive-rows.test.mjs)",
+      "firstSeen": "2026-12-30T13:39:31.760Z",
+      "incidentOpenedAt": "2026-12-30T13:39:31.760Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-30T13:39:31.760Z",
+      "lastNotifiedAt": "2026-12-30T13:39:31.760Z",
+      "lastSurfacedAt": "2026-12-30T13:39:31.760Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

@@ -322,5 +322,20 @@
       }
     ],
     "queuedAt": "2026-12-30T13:18:37.301Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/stage-short-archive-rows.test.mjs::each stored row is complete or terminal",
+    "title": "Live-data test failing: each stored row is complete or terminal (tests/unit/stage-short-archive-rows.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"each stored row is complete or terminal\" in tests/unit/stage-short-archive-rows.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'meteor-shower-2017/thestage--mark-shenton.json expected complete',\n+   'american-son-2018/thestage--mark-shenton.json expected complete',\n+   'prince-of-broadway-2017/thestage--mark-shenton.json expected complete',\n+   'hello-dolly-2017/thestage--mark-shenton.json expected complete',\n+   'the-play-that-goes-wrong-west-end-2021/thestage--unknown.json expected rejected'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/stage-short-archive-rows.test.mjs::each stored row is complete or terminal",
+    "fields": [],
+    "queuedAt": "2026-12-30T13:39:31.761Z"
   }
 ]
