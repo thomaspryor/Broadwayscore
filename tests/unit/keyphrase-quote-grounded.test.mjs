@@ -51,7 +51,7 @@ test('trusted body: a phrase that dropped the critic\u2019s "not" ships as the r
 });
 
 // A two-column scan read straight across, long enough to be a "trusted" body.
-const SCAN = 'The evening is a triumph for its Mr Smith gives a quiet and superb director and thefirst half islimp but turn as the uncle who cannot forget. '.repeat(6);
+const SCAN = 'The evening is a triumph for its Mr Smith gives a quiet and superb director and thefirst half islimp but turn as the uncle who cannot forget. '.repeat(6).replace(/(.{20,34}) /g, '$1\n');
 const scan = { showId, fullText: SCAN, textStatus: 'complete', source: 'theatre-record', theatreRecordUrl: 'https://example.com/tr' };
 
 test('print scan: a refused phrase gives way to a clean excerpt, else to no quote, never to scan text', () => {

@@ -91,7 +91,41 @@ test('isScrambledBody: a print scan or shifted body, not a page fetched since', 
   assert.equal(isScrambledBody(tr), true);
   assert.equal(isScrambledBody({ ...tr, source: 'show-score-playwright' }), true);
   assert.equal(isScrambledBody({ ...tr, fetchMethod: 'playwright' }), false);
+  // The stamps alone settle nothing: a scan carries textFetchedAt too. Print-width lines do.
+  const columns = 'The revival opens on a bare\nstage and the company finds\na bruised tenderness in the\nfinal act of the night.\n'.repeat(4);
+  const page = `${'A page paragraph runs on well past the width of any print column in the paper. '.repeat(2)}\n\n`.repeat(5);
+  const stamps = { textFetchedAt: '2026-10-29T08:15:08.890Z', archivePath: 'data/archives/reviews/x/y.html' };
+  assert.equal(isScrambledBody({ ...tr, ...stamps, fullText: columns }), true);
+  assert.equal(isScrambledBody({ ...tr, ...stamps, fullText: page }), false);
+  assert.equal(isScrambledBody({ ...tr, source: 'show-score', fullText: page }), false);
+  assert.equal(isScrambledBody({ fullText: 'Mr Boe sings it well, and Alfie Boe knows it.' }), false);
   assert.equal(isScrambledBody({ fullText: 'It opens well, cvu uif qmbz jt mpoh.' }), true);
   assert.equal(isScrambledBody({ fullText: BODY }), false);
   assert.equal(isScrambledBody({ ...tr, fullText: '' }), false);
+});
+
+test('a "not" just before the quoted words refuses them, first segment included; one in the clause or sentence before does not', () => {
+  for (const no of ['not', 'never', 'hardly', 'n ot', 'without']) {
+    assert.equal(isLlmQuoteGrounded('A triumph for the director and company tonight.', { fullText: `Friends, this is ${no} a triumph for the director and company tonight.` }), false, no);
+  }
+  assert.equal(isLlmQuoteGrounded('A triumph for the director and company tonight.', { fullText: 'Long it is not. A triumph for the director and company tonight.' }), true);
+  assert.equal(isLlmQuoteGrounded('A triumph for the director and company tonight.', { fullText: 'If the lighting does not work, a triumph for the director and company tonight.' }), true);
+  assert.equal(isLlmQuoteGrounded('A triumph for the director and company tonight.', { fullText: 'This is not, alas, a triumph for the director and company tonight.' }), false);
+  assert.equal(isLlmQuoteGrounded('A triumph for the director and company tonight.', { fullText: 'There is no doubt it is a triumph for the director and company tonight.' }), true);
+});
+
+test('neither and nor count as negation', () => {
+  const fullText = 'The revival is neither funny nor moving, whatever the posters outside promise.';
+  assert.equal(isLlmQuoteGrounded('The revival is funny and moving, whatever the posters outside promise.', { fullText }), false);
+});
+
+test('a verbatim match starts on a word, not inside one', () => {
+  assert.equal(isLlmQuoteGrounded('Interesting staging lifts it.', { fullText: 'Uninteresting staging lifts it.' }), false);
+  assert.equal(isLlmQuoteGrounded('Interesting staging lifts it.', { fullText: 'Again, interesting staging lifts it.' }), true);
+});
+
+test('a word a scan split in two is still read with its "not"', () => {
+  const quote = 'The closing scene is magnificent for this whole company.';
+  assert.equal(isLlmQuoteGrounded(quote, { fullText: 'The closing scene quite is not magni ficent for this whole company.' }), false);
+  assert.equal(isLlmQuoteGrounded(quote, { fullText: 'The closing scene quite is magni ficent for this whole company.' }), true);
 });
