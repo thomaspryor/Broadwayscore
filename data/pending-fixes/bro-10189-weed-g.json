@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10189-weed-g",
   "planId": "3fe5683d-cb3c-486d-b17d-70f6aa0b3ead",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-30T08:04:06.734Z",
   "submitter": {
     "name": null,
@@ -230,5 +230,131 @@
         "description": "aladdin-tour-2022/hartford-courant--christopher-arnott.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T08:54:18.916Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pretty-woman-the-musical-tour-2021/theatermania--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pretty-woman-the-musical-tour-2021/theatermania--unknown.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "charlie-and-the-chocolate-factory-tour-2018/willamette-week--elise-herron.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "charlie-and-the-chocolate-factory-tour-2018/willamette-week--elise-herron.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hairspray-tour-2021/san-jose-mercury-news--jim-harrington.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hairspray-tour-2021/san-jose-mercury-news--jim-harrington.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2017/la-dance-chronicle--celine-kiner.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2017/la-dance-chronicle--celine-kiner.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2017/nysr--elysa-gardner.json wrongProduction: null -> true",
+      "reviewUrl": "https://nystagereview.com/2018/09/19/aladdin-four-years-on-a-fairy-tale-for-a-whole-new-world/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2017/nysr--elysa-gardner.json wrongProductionReason: null -> \"Reviews another production, not the North American tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2022/hartford-courant--christopher-arnott.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.courant.com/2022/11/06/its-a-whole-new-world-as-the-tour-of-aladdin-takes-flight-at-the-bushnell/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2022/hartford-courant--christopher-arnott.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    }
+  ],
+  "executedIn": "ci"
 }
