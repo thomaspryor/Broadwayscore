@@ -1204,8 +1204,9 @@ async function main() {
               ? `\n⚠️  NEW outlet(s) missing from registry (${notDrift.join(', ')}): more than 5 at once is usually an outlet-id bug; one with 10+ reviews was dropped from the registry.`
               : `\nℹ️  New outlet(s) missing from registry, not in the baseline yet (does not fail; the daily baseline run absorbs these, BRO-8881):`);
             for (const v of newViolators) console.log(`  ${v.outletId} (${v.count} reviews)`);
-            console.log(`\nTo clear sooner, add them to data/outlet-registry.json, or refresh the baseline:`);
-            console.log(`  node scripts/audit-outlet-registry.js --update-baseline`);
+            console.log(notDrift.length > 0
+              ? `\nFix the id or the registry entry (data/outlet-registry.json). Do not refresh the baseline: that hides this.`
+              : `\nTo clear sooner, add them to data/outlet-registry.json, or run with --update-baseline.`);
           }
           if (newJunkViolators.length > 0) {
             console.log(`\n⚠️  NEW sentinel/reserved-word outletId(s) in the registry, not in the junk baseline (${JUNK_BASELINE_PATH}):`);
