@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-30T09:20:16.425Z",
-  "scanned": 6301,
+  "updatedAt": "2026-12-30T10:18:01.748Z",
+  "scanned": 6296,
   "showsWithViolations": 766,
-  "totalViolations": 1064,
+  "totalViolations": 1063,
   "newSinceLastRun": 0,
   "newViolationKeys": [],
   "actionableViolations": 6,
@@ -549,7 +549,6 @@
     "the-visit-or-the-old-lady-comes-to-call-west-end-2020::thestage--tim-bano.json",
     "the-prince-of-egypt-west-end-2020::artsdesk--marianka-swain.json",
     "the-prince-of-egypt-west-end-2020::times-uk--clive-davis.json",
-    "im-not-running-west-end-2018::daily-mail--quentin-letts.json",
     "im-not-running-west-end-2018::guardian--michael-billington.json",
     "im-not-running-west-end-2018::sunday-times--david-jays.json",
     "im-not-running-west-end-2018::whatsonstage--whatsonstage-reviewer.json",
@@ -12473,24 +12472,8 @@
       "showId": "im-not-running-west-end-2018",
       "title": "I'm Not Running",
       "openingDate": "2018-10-09",
-      "message": "daily-mail/Quentin Letts (daily-mail--quentin-letts.json) SHIPPED but fullText never mentions 'I'm Not Running' (2391 chars): https://www.dailymail.com/tvshowbiz/article-6267483/QUENTIN-LETTS-reviews-Im-Not-Running-Royal-National-Theatre.html\nguardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'I'm Not Running' (3336 chars): https://www.theguardian.com/stage/2018/oct/10/im-not-running-review-david-hare-lyttelton-national-theatre\nsunday-times/David Jays (sunday-times--david-jays.json) SHIPPED but fullText never mentions 'I'm Not Running' (7590 chars): https://www.thetimes.com/culture/theatre-dance/article/theatre-review-i-m-not-running-lyttelton-national-theatre-london-qfmdtwxbc\nwhatsonstage/WhatsOnStage Reviewer (whatsonstage--whatsonstage-reviewer.json) SHIPPED but fullText never mentions 'I'm Not Running' (2925 chars): https://www.whatsonstage.com/news/review-im-not-running-national-theatre_47767/",
+      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'I'm Not Running' (3336 chars): https://www.theguardian.com/stage/2018/oct/10/im-not-running-review-david-hare-lyttelton-national-theatre\nsunday-times/David Jays (sunday-times--david-jays.json) SHIPPED but fullText never mentions 'I'm Not Running' (7590 chars): https://www.thetimes.com/culture/theatre-dance/article/theatre-review-i-m-not-running-lyttelton-national-theatre-london-qfmdtwxbc\nwhatsonstage/WhatsOnStage Reviewer (whatsonstage--whatsonstage-reviewer.json) SHIPPED but fullText never mentions 'I'm Not Running' (2925 chars): https://www.whatsonstage.com/news/review-im-not-running-national-theatre_47767/",
       "violations": [
-        {
-          "filename": "daily-mail--quentin-letts.json",
-          "url": "https://www.dailymail.com/tvshowbiz/article-6267483/QUENTIN-LETTS-reviews-Im-Not-Running-Royal-National-Theatre.html",
-          "outletId": "daily-mail",
-          "criticName": "Quentin Letts",
-          "haystackLength": 2391,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        },
         {
           "filename": "guardian--michael-billington.json",
           "url": "https://www.theguardian.com/stage/2018/oct/10/im-not-running-review-david-hare-lyttelton-national-theatre",
@@ -24239,11 +24222,11 @@
     }
   ],
   "triage": {
-    "total": 1064,
+    "total": 1063,
     "counts": {
       "excerpt": 160,
       "wrong-production": 6,
-      "unresolved": 852,
+      "unresolved": 851,
       "truncated": 46
     },
     "outletPlans": [
@@ -25638,21 +25621,12 @@
       },
       {
         "outletId": "daily-mail",
-        "total": 4,
+        "total": 3,
         "counts": {
-          "unresolved": 4
+          "unresolved": 3
         },
         "requiresArticleReview": true,
         "candidates": [
-          {
-            "file": "im-not-running-west-end-2018/daily-mail--quentin-letts.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
           {
             "file": "lemons-lemons-lemons-lemons-lemons-west-end-2023/daily-mail--patrick-marmion.json",
             "bucket": "unresolved",
