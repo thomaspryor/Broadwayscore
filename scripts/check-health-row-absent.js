@@ -32,6 +32,8 @@
  *
  * BRO-9840: a visitor-facing row must also have stayed gone for 21 days (scripts/lib/health-row-history.js).
  * One quiet morning is not a fix: 98 of 159 cards closed that way came back. Until then this exits 3.
+ * BRO-10359: so this command alone never closes a card early, and a card with a landed, replayed fix closes the same day
+ * on PR-EVIDENCE without it. The nightly recheck reads TOO EARLY on a Done card as "no new case", not as a failure.
  *
  * Exit codes: 0 row absent (fixed) · 1 row present · 2 usage/decode error
  *             3 absent but not for long enough yet, snapshot missing/stale, or (--live) cannot verify in this
@@ -69,11 +71,12 @@ function readSnapshot() {
 
 /** True (and says until when) while an absent visitor-facing row has not been gone long enough. */
 function stillWaiting(row, snap) {
-  const { historyOf, quietWait, recheckDay, isoDay, QUIET_DAYS } = require('./lib/health-row-history.js');
+  const { historyOf, quietWait, isoDay, QUIET_DAYS } = require('./lib/health-row-history.js');
   const wait = quietWait(historyOf(snap), row);
   if (!wait) return false;
   console.error(`[check-health-row-absent] TOO EARLY: "${row}" is ${wait.measuredGone ? 'gone' : 'not listed, but the newest check did not confirm it is gone'}, and was last listed ${isoDay(wait.lastSeenMs)} (seen ${wait.times} separate time(s) since ${wait.firstEver.slice(0, 10)}). `
-    + `It counts as fixed after ${QUIET_DAYS} days without coming back. Land the root fix, then pause the card with RECHECK-AFTER: ${recheckDay(wait)}`);
+    + (wait.measuredGone ? `This check alone passes after ${QUIET_DAYS} days without coming back; a landed fix does not wait for it. ${require('./lib/quiet-wait.js').CLOSE_TODAY}`
+      : 'Run the check that owns this row (dispatch data-health-check.yml) and read it again.'));
   return true;
 }
 

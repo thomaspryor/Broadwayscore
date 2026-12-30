@@ -986,7 +986,7 @@ function stripHookNoise(text) {
  */
 const RECOVERED_START = '--- close lines recovered from an earlier Codex message ---';
 const RECOVERED_END = '--- end of recovered close lines ---';
-const CLOSE_LINE_RE = /^[ \t>*_-]*(ROOT-CAUSE|CLASS-GUARD|NO-CLASS-GUARD|RED-THEN-GREEN|COUSINS|NO-ROOT-CAUSE|PREVENTION|EFFECT|NO-EFFECT-CHECK|INBOX-RESOLUTION)(?:\*\*|__)?[ \t]*:(?:\*\*|__)?[ \t]*(\S.*)$/;
+const CLOSE_LINE_RE = /^[ \t>*_-]*(ROOT-CAUSE|CLASS-GUARD|NO-CLASS-GUARD|RED-THEN-GREEN|COUSINS|NO-ROOT-CAUSE|PREVENTION|EFFECT|NO-EFFECT-CHECK|INBOX-RESOLUTION|CASES-COVERED|ALARM-ONLY)(?:\*\*|__)?[ \t]*:(?:\*\*|__)?[ \t]*(\S.*)$/;
 const TRANSCRIPT_MARKER_RE = /^(?:codex|exec|user|thinking|tokens used|apply patch|patch: .*|hook: .*|diff --git .*|file update.*|web search:.*|mcp: .*|collab.*)$/;
 
 /** The close lines of one message, or [] when it has no real (non-template) root-cause line. */
@@ -1342,7 +1342,9 @@ function waitOnlyRemaining(remaining, nowMs = Date.now()) {
   const { isSafeCheckCommand } = require('./autonomous-triage-core.js');
   const { candidatesFrom } = require('./autonomous-verify-cmd.js');
   const verify = items.flatMap((x) => candidatesFrom(x)).map((c) => c.trim()).find((c) => isSafeCheckCommand(c)) || null;
-  return { recheckAfter: latest.iso, verify };
+  const { isOnlyQuietDays } = require('./quiet-wait.js');
+  // BRO-10359: only quiet days are left, so the landing is finished.
+  return { recheckAfter: latest.iso, verify, quietOnly: items.every(isOnlyQuietDays) };
 }
 
 /** BRO-8215. The note a wait-only partial landing is paused with: the stamp line first, so the recheck reads that date. */

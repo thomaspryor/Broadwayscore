@@ -115,7 +115,7 @@ jobs:
     # +20 below for the BRO-9893 scheduled all-pending drain (it runs after the open one)
     # +10 for the hidden-sibling step, +42 more on its backfill (BRO-10305); +4 and +35 for the article download (BRO-10339).
     # +12 for the BRO-10182 page-rating step, +10 for the BRO-10085 junk-page settler step
-    timeout-minutes: ${{ (inputs.held_out_backfill == 'true' || inputs.sibling_refile_limit != '') && 343 || 206 }}  # +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step, +10 for the BRO-10066 star-doubt vote step
+    timeout-minutes: ${{ (inputs.held_out_backfill == 'true' || inputs.sibling_refile_limit != '') && 351 || 214 }}  # +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step, +10 for the BRO-10066 star-doubt vote step, +8 for the BRO-10359 unsourced-star step
 
     steps:
       - name: Checkout repository
@@ -411,6 +411,16 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
 
+      # BRO-10359: an old stored star with no record of where it came from is checked against the review's own page (outlet's
+      # reader, free direct requests). The score is written inside the star's band, so no later check can see it is wrong.
+      - name: Check stars with no recorded source against their page
+        id: settle-unsourced-stars
+        # lint-allow-swallow: continue-on-error only so a crash cannot skip the steps after it; 'Fail the run if a classifier crashed' below checks this outcome and turns the run red after the pushes (BRO-6261)
+        shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
+        run: node scripts/settle-unsourced-stars.js --apply --limit=150 --time-budget-min=4 2>&1 | grep -E '^\[|Error' | tee -a /tmp/locked-skip.log
+        continue-on-error: true
+        timeout-minutes: 8
+
       # BRO-10066: a stored star far from how the models read the text (the "star-vs-score mismatch" row) is settled by
       # vote in the run that stores it: the critic is just kinder than their words, or it is another review's star.
       # After every step that stores a star, before the drain below. Rules: scripts/lib/star-doubt-settlement.js.
@@ -655,6 +665,7 @@ jobs:
             settle-hidden-sibling=${{ steps.settle-hidden-sibling.outcome }}
             settle-page-ratings=${{ steps.settle-page-ratings.outcome }}
             settle-star-doubts=${{ steps.settle-star-doubts.outcome }}
+            settle-unsourced-stars=${{ steps.settle-unsourced-stars.outcome }}
         run: |
           crashed=""
           for kv in $OUTCOMES; do

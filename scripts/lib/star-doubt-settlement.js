@@ -12,7 +12,8 @@
  * The rows are chosen because the text reads unlike the star, so a "no" is expected and proves little alone. A star is
  * cleared only when every configured model (2 or more) says it cannot be this text's rating AND the page was read and
  * prints none. A page that cannot be opened proves nothing about the star, so after two tries UNREAD_GAP_MS apart the
- * star stays, as it does when the page opened but did not settle it. "This text reviews something else" settles nothing: the star may be right and the text wrong.
+ * star stays, as it does when the page opened but did not settle it. A star with no recorded source (unsourced-star.js)
+ * has nothing else behind it, so there the same unanimous "no" clears it once its page does not show it. "This text reviews something else" settles nothing: the star may be right and the text wrong.
  *
  * A split with no contrary page is final for this text and star. Asking again until the answer flips was itself a cause
  * of repeats (BRO-9988, BRO-10200), and the stored rating is the default (CLAUDE.md, stars are score bands).
@@ -113,7 +114,7 @@ function doubtVerdict(votes) {
 
 /**
  * Step 3. `page` is what came back for the live page: { rating } or { none: true } when the models agree on what it
- * prints, { unclear: true } when it opened but does not settle it, { unreachable: true } when it could not be fetched,
+ * prints, { unclear: true } when it opened but does not settle it (seen: true when some star was found on it), { unreachable: true } when it could not be fetched,
  * null when the models could not be asked.
  */
 function pageVerdict(d, votes, page, now = Date.now()) {
@@ -125,9 +126,10 @@ function pageVerdict(d, votes, page, now = Date.now()) {
   if (votes.some((v) => v.verdict.fits)) return { result: 'kept', reason: 'the models split and no page says otherwise' };
   const no = `every model says this text cannot carry ${doubtedRating(d)}`;
   if (page.none) return { result: 'cleared', reason: `${no}, and the page prints no rating` };
+  if (page.unreachable && !isLastTry(d, now)) return { result: 'unread', reason: `${no}, but the page could not be opened yet` };
+  if (!page.seen && require('./unsourced-star').readWithoutLuck(d)) return { result: 'cleared', reason: `${no}, no source is recorded for it, and ${page.unreachable ? 'its page is gone' : 'no star was found on its page'}` };
   if (!page.unreachable) return { result: 'kept', reason: `${no}, but the page opened and does not contradict the rating` };
-  if (isLastTry(d, now)) return { result: 'kept', reason: `${no}, but the page cannot be opened and nothing else proves the rating wrong` };
-  return { result: 'unread', reason: `${no}, but the page could not be opened yet` };
+  return { result: 'kept', reason: `${no}, but the page cannot be opened and nothing else proves the rating wrong` };
 }
 
 /** No full text to vote on: the page decides, and without one the critic's own rating beats a score read from a quote. */

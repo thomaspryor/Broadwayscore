@@ -713,6 +713,7 @@ const { rowAbsentCheckCmd, alertAbsentCheckCmd, sanitizeRowText } = require('./h
 const { CONDITION_PREFIX: LAND_CONDITION_PREFIX } = require('./land-alert.js');
 const { testIdMarker } = require('./test-identity.js');
 const { rowRecord, QUIET_DAYS } = require('./health-row-history.js');
+const { CLOSE_TODAY } = require('./quiet-wait.js');
 const { COMES_BACK_HEADING, CASES_COVERED_BRIEF } = require('./root-cause-cases-covered.js');
 
 // BRO-6475: what a folded row's affected items are. The "<condition> on <X>"
@@ -799,7 +800,7 @@ function buildCardNotes(row) {
         ? `\`${row.verifyCmd}\` passes.`
         : row.affected && row.affected[0] && row.affected[0].conditionKey
         ? `\`${alertAbsentCheckCmd(row.affected[0].conditionKey)}\` passes — i.e. the alert condition for "${name}" is no longer open.`
-        : `\`${rowAbsentCheckCmd(row.name)}\` passes — i.e. the daily health check no longer lists "${name}" among errors or warnings${isVisitorFacingRow(row) ? `, and it has stayed gone for ${QUIET_DAYS} days. Until then the check exits 3 and names the RECHECK-AFTER date to pause with` : ''}.`,
+        : `\`${rowAbsentCheckCmd(row.name)}\` passes — i.e. the daily health check no longer lists "${name}" among errors or warnings${isVisitorFacingRow(row) ? `. It exits 3 ("TOO EARLY") while the row is gone but younger than ${QUIET_DAYS} quiet days: that is not a failure. ${CLOSE_TODAY}` : '.'}`,
       // BRO-7102 item 4: lets the alert router's test filers find this card.
       // Never on a fold (affected[], even a one-item fold): a fold card can grow to
       // many tests, and runAutofix never searches the marker for one.

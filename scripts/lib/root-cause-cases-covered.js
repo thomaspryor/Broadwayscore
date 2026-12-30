@@ -56,13 +56,24 @@ function knownCases(description, comments = []) {
   return ids;
 }
 
+/** PURE. The texts (oldest first) from the one that first names the newest landed commit onward; none when no fix is named. */
+function sinceNewestFix(texts) {
+  const all = (texts || []).filter(Boolean).map(String);
+  const seen = new Set();
+  let at = -1;
+  all.forEach((t, i) => { for (const h of landedShas(t)) { const s = h.slice(0, 7); if (!seen.has(s)) { seen.add(s); at = i; } } });
+  return at < 0 ? [] : all.slice(at);
+}
+
 /**
  * description, comments: the card as it is now (comment bodies); report: the text about to post.
- * -> null when nothing is owed, else { reason }.
+ * closing (BRO-10359): the card is being closed, so the answer may stand in any comment since the newest fix was
+ * announced, newest first. An answer from before that fix counted what an older fix stopped. -> null when nothing is owed, else { reason }.
  */
-function checkCasesCovered({ description, comments = [], report } = {}) {
+function checkCasesCovered({ description, comments = [], report, closing = false } = {}) {
   if (!rc.rootCauseMarker(description) && !isRepeatDigestCard(description)) return null;
-  const before = new Set((comments || []).flatMap(landedShas).map((h) => h.slice(0, 7)));
+  if (closing) report = sinceNewestFix([...(comments || []), report]).reverse().join('\n');
+  const before = new Set((closing ? [] : comments || []).flatMap(landedShas).map((h) => h.slice(0, 7)));
   if (!landedShas(report || '').some((h) => !before.has(h.slice(0, 7)))) return null; // no new fix announced
   const text = String(report || '');
   if (/\bALARM-ONLY:(?:\*\*)?\s*(?:[-*]\s*)?\w/i.test(text)) return null;

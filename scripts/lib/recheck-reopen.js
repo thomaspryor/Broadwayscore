@@ -31,6 +31,9 @@
 const { recheckVerdict } = require('./check-env-cause.js');
 const { ExitTrap } = require('./recheck-autoclose.js');
 const { quietAlertHours } = require('./recheck-route.js');
+const quietWait = require('./quiet-wait.js');
+
+const ONLY_CLOCK_REASON = 'only its quiet period is still running, no new case';
 
 const RECHECK_REOPEN_MARKER = 'RECHECK-REOPENED:';
 const RECHECK_PARK_MARKER = 'RECHECK-PARKED:';
@@ -88,7 +91,7 @@ function reopenedWithin(entries, { now = Date.now(), hours = CAP_WINDOW_HOURS } 
  *   row: this run's result (or its ledger row): status/skip/envCause/cardId/verifyCmd
  * @returns {{action:'reopen'|'park'|'none', reason:string}}
  */
-function decideReopen({ row, reopenCount = 0, parked = false, covered = null, tsxTests } = {}) {
+function decideReopen({ row, reopenCount = 0, parked = false, covered = null, tsxTests, env = process.env } = {}) {
   const none = (reason) => ({ action: 'none', reason });
   if (!row || !row.cardId) return none('no row');
   if (row.skip) return none('skipped: someone is working it');
@@ -97,6 +100,9 @@ function decideReopen({ row, reopenCount = 0, parked = false, covered = null, ts
   if (!row.verifyCmd) return none('no runnable command');
   // A check that cannot load a core data file is a machine without the data, not a regression.
   if (/Cannot find module '[^']*\/data\/[^']+\.json'/.test(String(row.detail || row.note || ''))) return none('could not run: core data file missing on the recheck machine');
+  // BRO-10359: closed on a replay while its quiet period still runs. Nothing broke; a real return is found by
+  // recurrence-detector.js (reopens the card) and digest-autofix.js (files the row again).
+  if (!quietWait.allowed(env) && quietWait.failsOnlyOnClock(row.detail || row.note, Date.parse(row.completedAt))) return none(ONLY_CLOCK_REASON);
   if (parked) return none('already parked');
   if (covered) return none(`an open card already names it (${covered})`);
   if (reopenCount >= MAX_REOPENS) return { action: 'park', reason: `failed again after ${reopenCount} reopens` };
@@ -190,7 +196,7 @@ const reopenCard = (o = {}) => moveDoneCard({ ...o, state: 'Todo' });
 const parkCard = (o = {}) => moveDoneCard({ ...o, state: 'Paused' });
 
 module.exports = {
-  RECHECK_REOPEN_MARKER, RECHECK_PARK_MARKER, REOPEN_CAP_PER_NIGHT, MAX_REOPENS, CAP_WINDOW_HOURS,
+  ONLY_CLOCK_REASON, RECHECK_REOPEN_MARKER, RECHECK_PARK_MARKER, REOPEN_CAP_PER_NIGHT, MAX_REOPENS, CAP_WINDOW_HOURS,
   reopenMode, reopenCap, reopenCounts, parkedIds, reopenedWithin, decideReopen,
   buildReopenComment, buildParkComment, reopenCard, parkCard,
 };

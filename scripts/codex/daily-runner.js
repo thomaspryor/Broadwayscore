@@ -1184,7 +1184,8 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
   }
   // BRO-8215: only a dated wait is left (the recurrence detector's 21-day window): Paused with the stamp,
   // not Todo, where a worker re-claims it with nothing to do. Backlog when the team has no Paused state.
-  const wait = partial ? R.waitOnlyRemaining(remaining) : null;
+  let wait = partial ? R.waitOnlyRemaining(remaining) : null;
+  if (wait && wait.quietOnly && process.env.QUIET_WAIT_ALLOWED !== '1') { partial = false; wait = null; }
   if (wait) {
     const note = R.waitParkBody({ recheckAfter: wait.recheckAfter, verify: wait.verify, remaining, body });
     let parked = await moveCard(id, 'Paused', note);

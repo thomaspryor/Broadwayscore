@@ -29,7 +29,8 @@ const { RECHECK_AFTER_RE } = require('./recheck-stamp');
 // Armed 2026-12-08 (BRO-9003) after --measure was hand-sampled four times and the false-positive classes were fixed.
 const PROVE_NOW_DEFAULT_MODE = 'block';
 const ADVISORY_MARKER = 'PROVE-NOW-GATE: advisory would-refuse';
-const BLOCKABLE = new Set(['no-proof', 'unverified-proof', 'weak-block', 'late-recheck']);
+const BLOCKABLE = new Set(['no-proof', 'unverified-proof', 'weak-block', 'late-recheck', 'quiet-wait']);
+const quiet = require('./quiet-wait');
 const DAY = 24 * 3600 * 1000;
 const { splitUnquoted } = require('./shell-split-unquoted');
 
@@ -52,6 +53,7 @@ const BLOCK_CATEGORY_RE = new RegExp([
   String.raw`\b(?:401|402|403|paywall)\b`,
   String.raw`\bthird[- ]party\b|\bapple\s+(?:review|approval)\b|\bapp store\b|\bcritics?\s+(?:publish|post|file|review)|\bembargo\b|\breviews?\s+(?:are\s+)?not\s+(?:yet\s+)?(?:published|out)\b`,
 ].join('|'), 'i');
+// BRO-10359: a quiet-period wait of more than 3 days is refused below ('quiet-wait'); these phrases still excuse a shorter one.
 // BRO-9003: a deferral that waits on a clock cannot be proven today: a quiet-period count ("needs 21 quiet days",
 // "passes once 21 days pass"), a soak window ("168h with no new fire"), N days after landing, or the system's own next
 // scheduled run. The phrase must name the clock; "later" or "next session" does not.
@@ -116,6 +118,12 @@ function firstRealDate(text) {
   return best ? { date: best, source: 'prose' } : null;
 }
 
+/** PURE (BRO-10359). Does the report name a real event or outside party it waits on: a PROVE-NOW-BLOCKED line with a real
+ * block, or a FIRST-REAL date? Then the "quiet days" in it are not the reason for the wait. */
+function namesRealBlock(body) {
+  return FIRST_REAL_LINE_RE.test(body) || [...String(body).matchAll(BLOCK_LINE_RE)].some((m) => m[1].length >= 20 && BLOCK_CATEGORY_RE.test(m[1]));
+}
+
 /** True when `cmd` runs something that could prove a fix (not a look, a static check, an echo or a Linear write). */
 function isProofCommand(cmd, runsSomething) {
   const c = String(cmd || '');
@@ -151,7 +159,7 @@ function matchSessionCommand(cited, sessionCommands, runsSomething) {
  * @returns {{deferral:string|null, flags:{kind:string, detail:string}[], wouldRefuse:boolean, blockable:boolean,
  *            proof:string|null, notes:string[]}}
  */
-function classifyDeferral({ text, description = '', nowMs, shows = null, sessionCommands = null, runsSomething }) {
+function classifyDeferral({ text, description = '', nowMs, shows = null, sessionCommands = null, runsSomething, env = process.env }) {
   const out = { deferral: null, flags: [], wouldRefuse: false, blockable: false, proof: null, notes: [] };
   const body = withoutFences(String(text || ''));
   out.deferral = deferredUntil(body, nowMs);
@@ -197,6 +205,12 @@ function classifyDeferral({ text, description = '', nowMs, shows = null, session
     out.flags.push({ kind: 'no-proof', detail: `proof is parked until ${out.deferral} with no PROVE-NOW line and no named block` });
   } else {
     out.notes.push(`exempt: names a ${pauseBlocks.join('/')} block`);
+  }
+
+  // BRO-10359: waiting for days to pass proves nothing a replay cannot prove today, whatever else the report shows.
+  const realBlock = pauseBlocks.length > 0 || namesRealBlock(body);
+  if (!quiet.allowed(env) && !realBlock && quiet.isLongWait(dayMs(out.deferral), nowMs) && quiet.isQuietWaitText(body)) {
+    out.flags.push({ kind: 'quiet-wait', detail: `parked until ${out.deferral} only to see that the problem stays away. ${quiet.CLOSE_TODAY}` });
   }
 
   // B. The recheck date may be at most a day after the first real use.
@@ -278,7 +292,8 @@ const HOW_TO = [
   '  PROVE-NOW: `<the command you ran this session>` — <what it showed>',
   '  PROVE-NOW-BLOCKED: <why it cannot be proven now: spend, a real send to people, the owner\'s device or login, a classifier refusal, missing access, a third party>',
   '  FIRST-REAL: YYYY-MM-DD   (the first real use; RECHECK-AFTER may be at most one day after it)',
-  'A check that only waits on a clock also passes if the report names it: "needs 21 quiet days", "168h with no new fire", "N days after landing", "next scheduled run".',
+  'A check that needs the next scheduled run also passes if the report names that run.',
+  `A live fix is never parked to see whether the problem stays away (more than ${quiet.SHORT_WAIT_DAYS} days of "quiet days"). ${quiet.CLOSE_TODAY}`,
 ].join('\n');
 
 /**
@@ -293,7 +308,7 @@ async function checkDeferral({ text, description = '', label = '', env = process
     const { runsSomething } = deps.runsSomething ? deps : await import('./review-coverage.mjs');
     const sessionCommands = deps.sessionCommands !== undefined ? deps.sessionCommands : await loadSessionCommands(env);
     const shows = deps.shows !== undefined ? deps.shows : loadShows();
-    const result = classifyDeferral({ text, description, nowMs, shows, sessionCommands, runsSomething });
+    const result = classifyDeferral({ text, description, nowMs, shows, sessionCommands, runsSomething, env });
     if (!result.wouldRefuse) return { refuse: false, marker: null, result };
     const kinds = [...new Set(result.flags.map((f) => f.kind))];
     const lines = result.flags.map((f) => `  - ${f.kind}: ${f.detail}`).join('\n');
@@ -351,6 +366,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  namesRealBlock,
   classifyDeferral, checkDeferral, loadSessionCommands, deferredUntil, citedCommand, isProofCommand, gateMode,
   ADVISORY_MARKER, PROVE_NOW_DEFAULT_MODE, BLOCKABLE,
 };

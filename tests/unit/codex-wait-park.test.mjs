@@ -18,7 +18,7 @@ const NOW = Date.parse('2026-11-29T18:00:00Z');
 const BRO_8215 = 'RECHECK-AFTER 2026-12-20 (21 days after this land); run `node scripts/recurrence-detector.js --check-class text-missed-at-first-pass-off-west-end-thestage --quiet` and confirm it passes with no new thestage first-pass misses.';
 
 test('BRO-8215: the real wait-only item is a wait until 2026-12-20', () => {
-  assert.deepEqual(r.waitOnlyRemaining([BRO_8215], NOW), { recheckAfter: '2026-12-20', verify: 'node scripts/recurrence-detector.js --check-class text-missed-at-first-pass-off-west-end-thestage --quiet' });
+  assert.deepEqual(r.waitOnlyRemaining([BRO_8215], NOW), { recheckAfter: '2026-12-20', verify: 'node scripts/recurrence-detector.js --check-class text-missed-at-first-pass-off-west-end-thestage --quiet', quietOnly: true });
 });
 
 test('a past date is not a wait: the card still goes to Todo', () => {
@@ -37,7 +37,7 @@ test('no items is not a wait', () => {
 
 test('several waits: the latest date wins (the check cannot pass before it)', () => {
   const out = r.waitOnlyRemaining(['RECHECK-AFTER: 2026-12-05 run the check.', 'Not before 2026-12-20, re-run the recurrence check.'], NOW);
-  assert.deepEqual(out, { recheckAfter: '2026-12-20', verify: null });
+  assert.deepEqual(out, { recheckAfter: '2026-12-20', verify: null, quietOnly: false });
 });
 
 test('the pause note puts the canonical stamp before any other date', () => {

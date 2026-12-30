@@ -1,0 +1,79 @@
+// BRO-10359: a stored rating nobody can account for is checked against the review's own page. War Horse (Time Out, a
+// rave) showed 24 for months: its "1/5" came from a misread archive page, and the score had been written to match it.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+const require = createRequire(import.meta.url);
+const U = require('../../scripts/lib/unsourced-star.js');
+const { readStar } = require('../../scripts/settle-unsourced-stars.js');
+
+const NOW = Date.parse('2026-12-30T12:00:00Z');
+const review = (over = {}) => ({ showId: 'moulin-rouge-2019', outletId: 'timeout', outlet: 'Time Out New York', criticName: 'Adam Feldman', url: 'https://www.timeout.com/newyork/theater/x',
+  originalScore: 60, scoreSource: 'anchored-v6', assignedScore: 68, contentTier: 'complete', fullText: `Moulin Rouge! The Musical is a feast. ${'The show delights at every turn. '.repeat(40)}`,
+  llmScore: { score: 68, band: { floor: 51, ceiling: 70 } }, adjudicatedScore: 62, ...over });
+const four = { originalScore: '4/5', normalizedScore: 80, source: 'timeout-svg-stars' };
+
+test('only a rating with no source, on a page we can read, not looked at in the last 30 days', () => {
+  assert.equal(U.isUnsourced(review(), NOW), true);
+  for (const over of [{ originalScore: null }, { originalScoreSource: 'json-ld' }, { url: '' }, { _locked: true }, { humanReviewScore: 70 }]) assert.equal(U.isUnsourced(review(over), NOW), false, JSON.stringify(over));
+  const tried = { unsourcedStarCheck: { result: 'unread', rating: '60', at: '2026-12-20T00:00:00Z' } };
+  assert.equal(U.isUnsourced(review(tried), NOW), false);
+  assert.equal(U.isUnsourced(review({ ...tried, originalScore: 80 }), NOW), true, 'the rating changed since');
+  assert.equal(U.isUnsourced(review(tried), NOW + 40 * 864e5), true);
+});
+
+test('the page decides: same rating gets its source, another rating replaces it and queues the score', () => {
+  assert.equal(U.decide(review({ originalScore: '4/5 stars' }), four).result, 'confirmed');
+  assert.equal(U.decide(review({ originalScore: 80 }), four).result, 'confirmed', '80 and 4/5 are the same rating');
+  assert.equal(U.decide(review(), null).result, 'unread');
+  const kept = U.apply(review({ originalScore: 80 }), U.decide(review({ originalScore: 80 }), four), NOW);
+  assert.deepEqual([kept.originalScore, kept.originalScoreSource, kept.needsRescore, kept.adjudicatedScore], [80, 'timeout-svg-stars', undefined, 62]);
+  const d = U.apply(review(), U.decide(review(), four), NOW);
+  assert.deepEqual([d.originalScore, d.originalScoreNormalized, d.originalScoreSource, d.originalScoreCorrectedFrom, d.needsRescore], ['4/5', 80, 'timeout-svg-stars', 60, true]);
+  assert.equal(d.adjudicatedScore ?? null, null, 'a verdict reached against the wrong star goes with it');
+  assert.equal(U.isUnsourced(d, NOW + 400 * 864e5), false, 'settled for good');
+  const none = U.apply(review(), { result: 'unread' }, NOW);
+  assert.deepEqual([none.originalScore, none.needsRescore, U.isUnsourced(none, NOW + 864e5)], [60, undefined, false]);
+});
+
+test('the reader sees the page although the record already has a star, and a page about another show proves nothing', async () => {
+  const stars = (n) => `<div data-testid="star-rating_testID"><span class="sr-only">${n} out of 5 stars</span></div>`;
+  const page = (title, n) => `<html><head><title>${title} review</title></head><body><h1>${title}</h1>${stars(n)}<article>${title}. ${'The show delights at every turn. '.repeat(40)}</article></body></html>`;
+  const fetchPage = (html) => async () => ({ content: html });
+  const show = { id: 'moulin-rouge-2019', title: 'Moulin Rouge! The Musical' };
+  const got = await readStar(review(), show, 'x/moulin-rouge-2019/timeout--adam-feldman.json', fetchPage(page('Moulin Rouge! The Musical', 4)));
+  assert.equal(got && got.normalizedScore, 80);
+  assert.equal(await readStar(review(), show, 'x', fetchPage(page('Cats', 1))), null);
+  assert.equal(await readStar(review(), show, 'x', async () => { throw new Error('404'); }), null);
+});
+
+// War Horse, Venus in Fur, The Road to Mecca and Man and Boy: "1/5" on a rave, no source, and a page that is gone.
+test('a rating with no source and no star on its page is cleared when every model says the text cannot carry it', () => {
+  const S = require('../../scripts/lib/star-doubt-settlement.js');
+  const no = [{ verdict: { about: true, fits: false } }, { verdict: { about: true, fits: false } }];
+  const tried = U.apply(review({ originalScore: '1/5' }), { result: 'unread' }, NOW);
+  assert.equal(U.needsVote(tried), true);
+  assert.equal(S.pageVerdict(tried, no, { unclear: true }, NOW).result, 'cleared');
+  assert.equal(S.pageVerdict(tried, no, { unreachable: true }, NOW).result, 'unread', 'an unreachable page still gets its second try');
+  assert.equal(S.pageVerdict(tried, no, { unclear: true, seen: true }, NOW).result, 'kept', 'some star was found on the page, so the text alone does not decide');
+  assert.equal(S.pageVerdict(tried, [no[0], { verdict: { about: true, fits: true } }], { unclear: true }, NOW).result, 'kept', 'one model that disagrees is enough to keep it');
+  const sourced = { ...tried, originalScoreSource: 'json-ld' };
+  assert.equal(U.needsVote(sourced), false);
+  assert.equal(S.pageVerdict(sourced, no, { unclear: true }, NOW).result, 'kept', 'a star we know the source of is not cleared on opinion');
+  const kept = S.applyVerdict({ ...tried }, { result: 'kept', reason: 'r' }, { now: NOW });
+  assert.equal(U.needsVote(kept), false, 'one vote per text and rating');
+  const cleared = S.applyVerdict({ ...tried }, S.pageVerdict(tried, no, { unclear: true }, NOW), { now: NOW });
+  assert.deepEqual([cleared.originalScore, cleared.needsRescore, cleared.originalScoreCorrectedFrom], [null, true, '1/5']);
+});
+
+test('a reader known for false hits is not believed', () => {
+  assert.equal(U.decide(review({ originalScore: 75 }), { originalScore: '2/4 stars', normalizedScore: 50, source: 'css-stars' }).result, 'unread');
+});
+
+test('it runs by itself, before the step that re-scores', () => {
+  const y = readFileSync(new URL('../../.github/workflows/enrich-reviews.yml', import.meta.url), 'utf8');
+  assert.match(y, /node scripts\/settle-unsourced-stars\.js --apply/);
+  assert.ok(y.indexOf('settle-unsourced-stars.js --apply') < y.indexOf('settle-star-doubts.js --apply'), 'the vote reads what the page check could not settle');
+  assert.match(y, /settle-unsourced-stars=\$\{\{ steps\.settle-unsourced-stars\.outcome \}\}/);
+});

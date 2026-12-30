@@ -51,6 +51,7 @@ const path = require('path');
 const rc = require('./lib/recurrence-classes.js');
 const { ledgerIsStale } = require('./lib/alert-ledger-age.js');
 const { landedShas, CASES_COVERED_BRIEF } = require('./lib/root-cause-cases-covered.js');
+const { CLOSE_TODAY } = require('./lib/quiet-wait.js');
 
 const ROOT = path.join(__dirname, '..');
 const SNAPSHOT = path.join(ROOT, 'data/audit/recurrence-classes.json');
@@ -441,7 +442,7 @@ function missCardDescription(cls, opts = {}) {
     '2. Land a change that makes the first pass get it, plus a test or check that fails on one of the shows above with the fix reverted.',
     `3. ${CASES_COVERED_BRIEF}`,
     '4. Comment the Outcome with `ROOT-CAUSE:`, `CLASS-GUARD:` (path of the guard), `RED-THEN-GREEN:`, `COUSINS:` (other outlets with the same gap, see data/audit/opening-grades.json firstPassMisses), or `NO-ROOT-CAUSE: <reason>`, plus `EFFECT:` or `NO-EFFECT-CHECK: <reason>`.',
-    `5. Pause this card with a RECHECK-AFTER date ${quietDaysFor(cls.key)} days after the land, LEVEL: L3. The check below passes once ${quietDaysFor(cls.key)} days go by with no new opening missing this outlet and at least one opening in the market has been graded.`,
+    `5. Replay it on the shows above. ${CLOSE_TODAY} The check below counts quiet days in the background; it does not have to pass first.`,
     '',
     'New shows with the same miss are commented here by the detector each day.',
     '',
@@ -477,9 +478,8 @@ function rootCardDescription(cls) {
     '2. Land a change that stops the class at the source, plus a test, guard or check that would have caught it.',
     `3. ${CASES_COVERED_BRIEF}`,
     '4. Comment the Outcome with these lines (the close check reads them, BRO-7132): `ROOT-CAUSE:` why the class kept happening, `CLASS-GUARD:` the path of the guard in your diff, `RED-THEN-GREEN:` it failed with the fix reverted and passed with it, `COUSINS:` where else you looked. Or `NO-ROOT-CAUSE: <reason>`. Plus `EFFECT:` the case count on real data before and after the land (BRO-7138), or `NO-EFFECT-CHECK: <reason>`.',
-    // No "RECHECK-AFTER" + colon here: that marks a card as a deferred wait
-    // and the cloud picker would never take it (headless-dispatchability.js).
-    `5. Pause this card with a RECHECK-AFTER date ${QUIET_DAYS} days after the land. The check below passes once ${QUIET_DAYS} days go by with no new case.`,
+    // BRO-10359: this step used to say "pause for 21 days", and about 100 finished cards sat open for it.
+    `5. ${CLOSE_TODAY} The check below counts quiet days in the background; it does not have to pass first.`,
     '',
     'New cases of this class are commented here by the detector each day, and their close shows a warning until they link this card.',
     '',
@@ -954,7 +954,7 @@ function checkClass(want, quiet, given = null, ledger = given ? null : readJson(
     return 0;
   }
   if (!quiet) console.log(`FAIL: "${key}" had a new case ${quietFor} day(s) ago (${last.slice(0, 10)}); needs ${need} quiet days`);
-  else console.log(`FAIL: last case ${quietFor}d ago, needs ${need}`);
+  else console.log(`FAIL: last case ${quietFor}d ago, needs ${need} (newest ${new Date(last).toISOString()})`);
   return 1;
 }
 
@@ -1057,13 +1057,14 @@ function fixOutcomes(rootCards, snap, nowMs = Date.now(), caseTimesByKey = {}) {
 }
 
 /**
- * PURE (BRO-9728). Paused root cards whose newest fix has already failed (a case filed more than a day
+ * PURE (BRO-9728). Paused root cards, and since BRO-10359 Done ones, whose newest fix has already failed (a case filed more than a day
  * after it landed) and that no worker has been handed since. They used to wait out the fix's whole 3 to 4
  * week quiet period before the nightly recheck gave them back: 27 sat like that on 2026-12-21, some for
  * two weeks after the problem returned. One hand-back per landed fix, so a worker who re-pauses the card
  * without a new fix is not sent round again. Longest wait first. -> [{ id, why, caseAt }]
  */
 function failedFixHandbacks(rootCards, snap, caseTimesByKey = {}) {
+  const { RECHECK_REOPEN_MARKER } = require('./lib/recheck-reopen.js');
   const { HANDOFF_STATE_NAMES } = require('./lib/recheck-handoff.js');
   const { isHeldForHandoff } = require('./lib/recheck-past-date.js');
   const { RECHECK_HANDOFF_MARKER } = require('./lib/recheck-stamp.js');
@@ -1075,32 +1076,53 @@ function failedFixHandbacks(rootCards, snap, caseTimesByKey = {}) {
     if (own) return !!own.rootCause && own.rootCause !== id;
     return classes.some((k) => k.rootCause && k.rootCause !== id && k.lastSeen && k.lastSeen === lastSeen[key]);
   };
+  const openKeys = new Set((rootCards || []).filter((c) => c && c.state && !['completed', 'canceled', 'duplicate'].includes(c.state.type)).map((c) => (rc.rootCauseMarker(c.description) || {}).key).filter(Boolean).map((k) => k.trim()));
   const out = [];
   for (const c of rootCards || []) {
-    const marker = c && c.state && HANDOFF_STATE_NAMES.includes(c.state.name) && rc.rootCauseMarker(c.description);
-    if (!marker || isHeldForHandoff(c.description)) continue;
+    const isDoneCard = !!c && !!c.state && c.state.type === 'completed';
+    const marker = c && c.state && (isDoneCard || HANDOFF_STATE_NAMES.includes(c.state.name)) && rc.rootCauseMarker(c.description);
+    if (!marker || (!isDoneCard && isHeldForHandoff(c.description))) continue;
     const fixedAt = fixAttemptTimes(c).pop();
     if (!fixedAt) continue;
     const key = marker.key.trim();
-    const after = [...(caseTimesByKey[key] || []), Date.parse(lastSeen[key])].filter((x) => x > fixedAt + DAY).sort((a, b) => a - b);
-    if (!after.length || ownedElsewhere(c.identifier, key)) continue;
+    if (isDoneCard && openKeys.has(key)) continue; // an open card already has this problem
     const nodes = (c.comments && c.comments.nodes) || c.comments || [];
-    if (nodes.some((n) => Date.parse(n.createdAt) > fixedAt && String(n.body || '').trimStart().startsWith(RECHECK_HANDOFF_MARKER))) continue;
+    // A Done card answers only for cases after it was closed (and after the last time it was reopened): each reopening
+    // needs a new case, so a card nobody can fix returns as often as the problem does and never by itself.
+    const reopened = nodes.filter((n) => String(n.body || '').trimStart().startsWith(RECHECK_REOPEN_MARKER)).map((n) => Date.parse(n.createdAt)).filter(Number.isFinite);
+    const since = isDoneCard ? Math.max(fixedAt + GOING_LIVE, Date.parse(c.completedAt) || 0, ...reopened) : fixedAt + DAY;
+    const after = [...(caseTimesByKey[key] || []), Date.parse(lastSeen[key])].filter((x) => x > since).sort((a, b) => a - b);
+    if (!after.length || ownedElsewhere(c.identifier, key)) continue;
+    if (!isDoneCard && nodes.some((n) => Date.parse(n.createdAt) > fixedAt && String(n.body || '').trimStart().startsWith(RECHECK_HANDOFF_MARKER))) continue;
     const day = (t) => new Date(t).toISOString().slice(0, 10);
-    out.push({ id: c.identifier, caseAt: after[0], why: `The problem came back: the last fix landed ${day(fixedAt)} and a new case arrived ${day(after[0])}. No point waiting for the RECHECK-AFTER date.` });
+    out.push({ id: c.identifier, caseAt: after[0], done: isDoneCard, why: `The problem came back: the last fix landed ${day(fixedAt)} and a new case arrived ${day(after[0])}.${isDoneCard ? ' This card was closed, so it is open again.' : ' No point waiting for the RECHECK-AFTER date.'}` });
   }
   return out.sort((a, b) => a.caseAt - b.caseAt);
 }
 
+// A closed card: a case this soon after the landing can come from a run that still had the old code. Paused cards keep a full day.
+const GOING_LIVE = DAY / 4;
 // Bounded by count and time: the CI step kills --apply at 240s (BRO-8426). The rest go the next day.
 const HANDBACKS_PER_RUN = 12;
+const REOPENS_PER_RUN = 5; // Done cards; the same number the nightly recheck may reopen
 const HANDBACK_DEADLINE_S = 170; // seconds since the process started; one hand-off can take 30s
-async function handBackFailedFixes(list, { handoffCard = require('./lib/recheck-handoff.js').handoffCard, uptime = process.uptime } = {}) {
+async function handBackFailedFixes(list, { handoffCard = require('./lib/recheck-handoff.js').handoffCard, reopenCard = require('./lib/recheck-reopen.js').reopenCard, uptime = process.uptime } = {}) {
+  const { RECHECK_REOPEN_MARKER } = require('./lib/recheck-reopen.js');
   if (process.env.FAILED_FIX_HANDBACK_DISABLED === '1') return [];
   const done = [];
-  for (const h of list.slice(0, HANDBACKS_PER_RUN)) {
+  let reopens = 0;
+  // Each kind has its own limit, so closed cards that cannot be reopened never keep a paused one waiting.
+  const batch = [...list.filter((h) => !h.done).slice(0, HANDBACKS_PER_RUN), ...list.filter((h) => h.done).slice(0, HANDBACKS_PER_RUN)];
+  for (const h of batch) {
     if (uptime() > HANDBACK_DEADLINE_S) break;
-    const r = await handoffCard({ identifier: h.id, by: 'the recurrence detector (BRO-9728)', why: h.why, ask: `Worker: the earlier fix did not stop it. First say why it missed the new case. ${CASES_COVERED_BRIEF}` });
+    const ask = `Worker: the earlier fix did not stop it. First say why it missed the new case. ${CASES_COVERED_BRIEF}`;
+    if (h.done) {
+      if (reopens >= REOPENS_PER_RUN) break;
+      const o = await reopenCard({ identifier: h.id, comment: `${RECHECK_REOPEN_MARKER}\nReopened by the recurrence detector (BRO-10359). ${h.why}\n${ask}` });
+      if (o.moved) { reopens++; done.push(h.id); } else console.warn(`[recurrence] could not reopen ${h.id}: ${o.error}`);
+      continue;
+    }
+    const r = await handoffCard({ identifier: h.id, by: 'the recurrence detector (BRO-9728)', why: h.why, ask });
     if (r.handedOff) done.push(h.id); else console.warn(`[recurrence] could not hand back ${h.id}: ${r.error}`);
   }
   return done;

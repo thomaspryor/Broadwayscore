@@ -120,8 +120,6 @@ test('a pause that already names an owner, access, Mac or spend block is exempt'
 test('a check that only waits on a named clock or scheduled run is not a punted proof', () => {
   const now = '2026-12-08T06:30:00Z';
   for (const t of [
-    "RECHECK-AFTER: 2026-12-22 VERIFY: node scripts/recurrence-detector.js --check-class x --quiet (currently 'last case 1d ago, needs 21')",
-    'RECHECK-AFTER: 2026-12-15 (21 days after land)',
     'RECHECK-AFTER: 2026-12-10 the alert clears only after its 7-day window ages out',
     'RECHECK-AFTER: 2026-12-09 the links are written by the next daily Update Shows run',
     'RECHECK-AFTER: 2026-12-10 waiting on the weekly Scraper Cost Report',
@@ -134,13 +132,35 @@ test('a check that only waits on a named clock or scheduled run is not a punted 
     'RECHECK-AFTER: 2026-12-18. Run the available dry run next session; the next cron is daily',
     'RECHECK-AFTER: 2026-12-20 Readouts look clean.',
   ]) assert.deepEqual(kinds(classify(t, now)), ['no-proof'], t);
-  // A failed drill beside a genuine clock wait is a truthful report, not a refusal.
-  assert.deepEqual(kinds(classify('RECHECK-AFTER: 2026-12-30 needs 21 quiet days\nPROVE-NOW: `node scripts/failing-drill.js --live` — it failed', now)), []);
   // A valid FIRST-REAL line is the documented way out and must not be flagged no-proof.
   assert.deepEqual(kinds(classify('RECHECK-AFTER: 2026-12-10\nFIRST-REAL: 2026-12-09', now)), []);
   // A PROVE-NOW-BLOCKED line that names a clock passes; one that names nothing still fails.
-  assert.deepEqual(kinds(classify('RECHECK-AFTER: 2026-12-30\nPROVE-NOW-BLOCKED: the detector needs 21 quiet days after landing', now)), []);
+  assert.deepEqual(kinds(classify('RECHECK-AFTER: 2026-12-10\nPROVE-NOW-BLOCKED: the detector needs 2 quiet days after landing', now)), []);
   assert.deepEqual(kinds(classify('RECHECK-AFTER: 2026-12-30\nPROVE-NOW-BLOCKED: the next session will get to it later', now)), ['weak-block']);
+});
+
+// Owner, 2026-12-31: "We're not saying that a system has to wait a week before we can prove if it's better."
+test('BRO-10359: parking a live fix only to see that the problem stays away is refused', () => {
+  const now = '2026-12-08T06:30:00Z';
+  for (const t of [
+    "RECHECK-AFTER: 2026-12-22 VERIFY: node scripts/recurrence-detector.js --check-class x --quiet (currently 'last case 1d ago, needs 21')",
+    'RECHECK-AFTER: 2026-12-29 (21 days after land)',
+    'RECHECK-AFTER: 2026-12-30 needs 21 quiet days\nPROVE-NOW: `node scripts/failing-drill.js --live` — it failed',
+    'RECHECK-AFTER: 2026-12-30\nPROVE-NOW-BLOCKED: the detector needs 21 quiet days after landing',
+    'RECHECK-AFTER: 2026-12-16 counts as fixed after 7 days with no new case',
+  ]) {
+    const r = classify(t, now);
+    assert.ok(kinds(r).includes('quiet-wait'), t);
+    assert.equal(r.wouldRefuse, true, t);
+    assert.match(r.flags.find((f) => f.kind === 'quiet-wait').detail, /Close it the same day/);
+  }
+  // Short waits (the next run, the 48 h alert hold), events and real blocks stay possible.
+  for (const t of [
+    'RECHECK-AFTER: 2026-12-11 the alert needs 48 quiet hours before it can close, quiet for 48h',
+    'RECHECK-AFTER: 2026-12-18 needs 21 quiet days. The Telegraph returns 402.',
+    'RECHECK-AFTER: 2026-12-20\nFIRST-REAL: 2026-12-19\nPROVE-NOW-BLOCKED: needs the next opening night to happen',
+  ]) assert.ok(!kinds(classify(t, now)).includes('quiet-wait'), t);
+  assert.ok(!kinds(classifyDeferral({ text: 'RECHECK-AFTER: 2026-12-29 needs 21 quiet days', nowMs: Date.parse(now), env: { QUIET_WAIT_ALLOWED: '1' } })).includes('quiet-wait'), 'off switch');
 });
 
 test('acceptance (c): a recheck later than the first real use + 1 day is flagged; within a day is not', () => {

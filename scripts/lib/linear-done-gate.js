@@ -456,6 +456,19 @@ function verifyPrepassCloseCheck({ description = '', commentText = '', existingC
   }
 }
 
+/**
+ * BRO-10359: a card for a problem that keeps coming back closes the day its fix is replayed on every past case, not after
+ * 21 quiet days. So the replay is asked for here, where the close happens. The nightly recheck's own closes are exempt.
+ */
+function casesCoveredCloseCheck({ description = '', commentText = '', existingComments = [] } = {}) {
+  try {
+    if (require('./red-cause-tag.js').isCheckOnlyClose(commentText)) return null; // Codex did the fix, so it owes the replay
+    const cc = require('./root-cause-cases-covered.js');
+    const owed = cc.checkCasesCovered({ description, comments: existingComments, report: commentText, closing: true });
+    return owed ? { blocking: cc.casesCoveredBlocking(), message: `${owed.reason} ${cc.CASES_COVERED_BRIEF}` } : null;
+  } catch { return null; }
+}
+
 function checkLinearDoneTransition(args = {}) {
   let result = checkDoneEvidence(args);
   if (args.targetStateType !== 'completed') return result;
@@ -513,6 +526,12 @@ function checkLinearDoneTransition(args = {}) {
       ? { ...result, gated: true, allowed: false, verdict: 'red-cause-missing', reason: cause.message }
       : addWarning(result, cause.message);
   }
+  const cases = casesCoveredCloseCheck(args);
+  if (cases) {
+    result = cases.blocking && result.allowed !== false
+      ? { ...result, gated: true, allowed: false, verdict: 'cases-not-covered', reason: cases.message }
+      : addWarning(result, cases.message);
+  }
   const rcc = rootCauseCloseCheck(args);
   if (rcc) {
     if (rcc.blocking && result.allowed !== false) {
@@ -525,4 +544,4 @@ function checkLinearDoneTransition(args = {}) {
   return result;
 }
 
-module.exports = { checkLinearDoneTransition, verifyPrepassCloseCheck, dataEffectCloseCheck, SAMPLE_AUDIT_BLOCKING_FROM, recordedCheckCloseCheck, CHECK_ON_MAIN_BLOCKING_FROM, outsideSettingCloseCheck, OUTSIDE_SETTING_BLOCKING_FROM, applyCmdExecution, recurrenceWarning, rootCauseCloseCheck, redCauseCloseCheck };
+module.exports = { checkLinearDoneTransition, casesCoveredCloseCheck, verifyPrepassCloseCheck, dataEffectCloseCheck, SAMPLE_AUDIT_BLOCKING_FROM, recordedCheckCloseCheck, CHECK_ON_MAIN_BLOCKING_FROM, outsideSettingCloseCheck, OUTSIDE_SETTING_BLOCKING_FROM, applyCmdExecution, recurrenceWarning, rootCauseCloseCheck, redCauseCloseCheck };

@@ -17,6 +17,9 @@
  *                   own notice and try one. Tried: it may wait, but only 3 days, then 7 (a new RECHECK-AFTER).
  *   PROVING, DATED  untouched.
  *
+ * Before the models are asked (BRO-10359): a wait whose only reason is that days must pass (quiet-wait.js) goes back to a
+ * worker with "replay every past case today and close". No model is needed to read "needs 21 quiet days".
+ *
  * FAILS OPEN: a missing key, an outage, a split vote or a bad reply leaves the card waiting. MAX_MOVES per card in
  * WINDOW_DAYS covers every move, so no card bounces for ever. PARKED_WORK_JUDGE_DISABLED=1 turns it off.
  *
@@ -152,6 +155,28 @@ function candidates(cards, { rowHistory = null, nowMs = Date.now() } = {}) {
   return out.sort((x, y) => (y.fact ? y.fact.days : 0) - (x.fact ? x.fact.days : 0));
 }
 
+/** PURE (BRO-10359). Does this report wait on a person, a missing key or a real event, whatever it says about days? */
+function waitsOnSomeone(report) {
+  const { namedPauseBlocks } = require('./pause-report-guard.js');
+  const body = unescapeMd(report);
+  return /\bDECISION NEEDED:/.test(body) || require('./prove-now-gate.js').namesRealBlock(body) || namedPauseBlocks(body, '').some((b) => ['owner', 'access', 'mac', 'spend'].includes(b));
+}
+
+/** PURE (BRO-10359). Cards parked only to see whether the problem stays away, longest wait ahead first. */
+function quietWaits(cards, { nowMs = Date.now(), env = process.env } = {}) {
+  const quiet = require('./quiet-wait.js');
+  const { isHeldForHandoff } = require('./recheck-past-date.js');
+  if (quiet.allowed(env)) return [];
+  return (cards || []).map((card) => ({ card, wait: isDeadEnd(card) ? null : newestWait(card, nowMs) })).filter(({ card, wait }) => {
+    if (!wait || !quiet.isLongWait(wait.untilMs, nowMs)) return false;
+    const description = String(card.description || '');
+    if (isHeldForHandoff(description) || /^\s*(?:MAC-ONLY|NOT-BEFORE):/im.test(unescapeMd(description))) return false;
+    const body = unescapeMd(wait.report.body);
+    if (waitsOnSomeone(body)) return false;
+    return quiet.isQuietWaitText(body) && recentMoves(card, nowMs) < MAX_MOVES;
+  }).map(({ card, wait }) => ({ card, ...wait, fact: null, deadEnd: false, quiet: true })).sort((x, y) => y.untilMs - x.untilMs);
+}
+
 /** PURE. The description without the dead-end handler's "needs a person" line, which no person ever reads. */
 function withoutNoProgress(description) {
   return String(description || '').split('\n').filter((l) => !NO_PROGRESS_LINE_RE.test(unescapeMd(l))).join('\n').trimStart();
@@ -170,7 +195,9 @@ function buildPrompt({ card, report, fact }) {
   return [...lines, '--- END ---'].join('\n');
 }
 
-const askFor = (d) => (d.action === 'work'
+const askFor = (d) => (d.action === 'prove'
+  ? `Worker: ${require('./quiet-wait.js').CLOSE_TODAY} A past case it does not stop is work: find its cause and fix it now.`
+  : d.action === 'work'
   ? `Worker: a date does not fix this.${d.next ? ` Next step: ${d.next}` : ''} Do it. If this lane cannot (no Mac, no paid lookups), hand it to the lane that can. Do not set another date until a change is live.`
   : 'Worker: an outside service is the reason given. Do two things now. 1) Read the service\'s own status page or notice: is it coming back, and when? 2) Look for another source of the same data, starting with the services already paid for (scripts/lib/scraper.js fetchPage), and try it. If one works, switch to it. If none does, list what you tried and what each returned, '
     + `and wait at most ${OUTSIDE_WAIT_DAYS[0]} days.`);
@@ -184,11 +211,11 @@ function shortWaitComment({ d, card, report, nowMs }) {
     `RECHECK-AFTER: ${isoDay(nowMs + days * DAY_MS)}`, ...(verify ? [verify] : [])].join('\n') };
 }
 
-/** PURE. Is the card as it was when the models read it: same place, same newest report, still a candidate? */
+/** PURE. Is the card as it was when it was read: same place, same newest report, still a candidate? */
 function stillTheSame(c, fresh, opts) {
   if (!fresh || !HANDOFF_STATE_NAMES.includes(fresh.state && fresh.state.name)) return false;
   const comments = Array.isArray(fresh.comments) ? fresh.comments : (fresh.comments && fresh.comments.nodes) || [];
-  const [now] = candidates([{ ...fresh, comments }], opts);
+  const [now] = (c.quiet ? quietWaits : candidates)([{ ...fresh, comments }], opts);
   return !!now && now.report.createdAt === c.report.createdAt;
 }
 
@@ -214,18 +241,25 @@ function enabled(env = process.env) {
  * @param {{cards:object[], rowHistory:object|null, linear:object, apply:boolean, models?:Function, handoff?:Function}} o
  */
 async function sweep({ cards, rowHistory, linear, apply, models, handoff = require('./recheck-handoff.js').handoffCard, nowMs = Date.now(), env = process.env }) {
-  const out = { asked: 0, wait: 0, noVerdict: 0, work: 0, findRoute: 0, shortWait: 0, moved: 0, changed: 0, failed: 0, deferred: 0, ids: [] };
-  if (!models && !enabled(env)) return { ...out, disabled: true };
-  const list = candidates(cards, { rowHistory, nowMs });
-  out.asked = list.length;
+  const out = { quiet: 0, asked: 0, wait: 0, noVerdict: 0, work: 0, findRoute: 0, shortWait: 0, moved: 0, changed: 0, failed: 0, deferred: 0, ids: [] };
+  const off = ['1', 'true'].includes(env.PARKED_WORK_JUDGE_DISABLED);
+  const waits = off ? [] : quietWaits(cards, { nowMs, env });
+  out.quiet = waits.length;
+  const parkedOnClock = new Set(waits.map((c) => c.card.identifier));
+  const ask = !!models || enabled(env);
+  if (!ask) out.disabled = true;
+  const read = ask ? candidates(cards, { rowHistory, nowMs }).filter((c) => !parkedOnClock.has(c.card.identifier)) : [];
+  out.asked = read.length;
   const { pool, spend } = require('./dual-model-client.js');
   if (!models) spend.maxUsd = MAX_USD;
-  const verdicts = await pool(list, 10, (c) => judge(c, models));
+  const verdicts = [...await pool(read, 10, (c) => judge(c, models)),
+    ...waits.map(() => ({ action: 'prove', answered: 2, why: 'The report only waits to see whether the problem stays away.' }))];
+  const list = [...read, ...waits];
   for (let i = 0; i < list.length; i++) {
     const c = list[i]; const d = verdicts[i];
     if (!d || d.answered < 2) { out.noVerdict++; continue; }
     if (d.action === 'wait') { out.wait++; continue; }
-    out[{ work: 'work', 'find-route': 'findRoute', 'short-wait': 'shortWait' }[d.action]]++;
+    if (d.action !== 'prove') out[{ work: 'work', 'find-route': 'findRoute', 'short-wait': 'shortWait' }[d.action]]++;
     const short = d.action === 'short-wait' ? shortWaitComment({ d, card: c.card, report: c.report, nowMs }) : null;
     if (short && c.untilMs !== null && c.untilMs - nowMs <= short.days * DAY_MS) continue; // never makes a wait longer
     out.ids.push(c.card.identifier);
@@ -235,7 +269,7 @@ async function sweep({ cards, rowHistory, linear, apply, models, handoff = requi
     try {
       // The models took a minute or more: a card someone has moved, held or reported on since then is left alone.
       const fresh = await linear.getIssue(c.card.identifier);
-      if (!stillTheSame(c, fresh, { rowHistory, nowMs })) { out.changed++; continue; }
+      if (!stillTheSame(c, fresh, { rowHistory, nowMs, env })) { out.changed++; continue; }
       const before = String(fresh.description || '');
       const after = withoutFutureStamp(c.deadEnd ? withoutNoProgress(before) : before, nowMs);
       if (after !== before) {
@@ -279,7 +313,7 @@ async function measure() {
   for (const o of rows) if (o.action !== 'wait' || o.fact) console.log(`${o.id} ${o.action}${today.has(o.id) ? ' [today]' : ''}${o.fact ? ` [listed ${o.fact.days}d after]` : ''}: ${o.title.slice(0, 60)} | ${o.why}`);
 }
 
-module.exports = { RUBRIC, parseReply, decide, newestWait, rowNames, stillListed, candidates, withoutNoProgress, withoutFutureStamp, shortWaitComment, buildPrompt, enabled, sweep, BY, SHORT_WAIT_MARKER, OUTSIDE_WAIT_DAYS, WINDOW_DAYS, MAX_MOVES, MAX_PER_RUN };
+module.exports = { quietWaits, waitsOnSomeone, RUBRIC, parseReply, decide, newestWait, rowNames, stillListed, candidates, withoutNoProgress, withoutFutureStamp, shortWaitComment, buildPrompt, enabled, sweep, BY, SHORT_WAIT_MARKER, OUTSIDE_WAIT_DAYS, WINDOW_DAYS, MAX_MOVES, MAX_PER_RUN };
 
 if (require.main === module) {
   if (process.argv.includes('--measure')) measure().then(() => process.exit(0), (e) => { console.error(e.message); process.exit(1); });

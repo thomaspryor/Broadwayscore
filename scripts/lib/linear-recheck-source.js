@@ -174,6 +174,7 @@ function mapIssueToCard(issue) {
     // every completed card's "still within window" eligibility by up to a
     // day past the real windowHours.
     completedDate: issue.completedAt ? issue.completedAt.slice(0, 10) : null,
+    completedAt: issue.completedAt || null, // the full time, to tell a case before the close from one after it (BRO-10359)
     lastEditedAt: issue.updatedAt || null,
   };
 }

@@ -41,7 +41,8 @@ card and all its comments, check today's state, then leave each one in exactly o
 | Already done, obsolete, or a duplicate | Close it with the evidence (commit, live check, the other card) |
 | Small enough to do now | Claim it, do it, land it, close it |
 | Real work, but no runnable check | Write the check as a `VERIFY:` line a worker can run (`node --test <file>`; add `CREATES: <file>` when the work must write it), state Todo. The check must fail today |
-| Waits for something with a date | `RECHECK-AFTER: <date>` at most 60 days off plus a runnable check, in a paused report |
+| A fix is live and the card only waits to see that the problem stays away ("needs 21 quiet days") | Never wait. Replay the fix on every past case today, write CASES-COVERED and EFFECT, close with PR-EVIDENCE. A past case it misses is work: fix it now. A return reopens the card by itself |
+| Waits for a real event with a date (an opening, a send, a publication) | `RECHECK-AFTER: <date>` at most 60 days off plus a runnable check, in a paused report |
 | Only the Mac Studio can do it | Keep the MAC-ONLY line, state Todo (the Mac job reads Todo only) |
 | Only the owner can answer | A DECISION NEEDED question with options and a recommendation, never one he already answered |
 

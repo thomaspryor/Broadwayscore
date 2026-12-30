@@ -60,7 +60,9 @@ test('a check that did not run says nothing: its row is neither back nor gone', 
 test('the acceptance check does not pass on one quiet morning, and does after 21 days', () => {
   const quiet = runCheck({ rowHistory: replay((d) => d > 5) });
   assert.equal(quiet.status, 3, quiet.stderr);
-  assert.match(quiet.stderr, /TOO EARLY[\s\S]*RECHECK-AFTER: \d{4}-\d{2}-\d{2}/);
+  assert.match(quiet.stderr, /TOO EARLY[\s\S]*Close it the same day/);
+  assert.doesNotMatch(quiet.stderr, /RECHECK-AFTER: \d/, 'BRO-10359: it hands out no date to park on');
+  assert.ok(require('./quiet-wait.js').failsOnlyOnClock(quiet.stderr), 'the nightly recheck reads this as the clock, not a failure');
   assert.equal(runCheck({ rowHistory: replay((d) => d > 22) }).status, 0);
   assert.equal(runCheck({ rowHistory: replay((d) => d > 5), warns: [{ name: ROW }] }).status, 1);
   assert.equal(runCheck({ rowHistory: replay((d) => d > 5) }, 'Data quality: never seen before').status, 0, 'never listed: nothing owed');
@@ -116,13 +118,16 @@ test('a paused card goes back to a worker the day its problem returns, once', ()
   assert.equal(decideWaitingCard({ ...base, issue: issue({ state: { name: 'In Progress' } }) }), null);
 });
 
-test('a paused card whose date comes too early is re-dated, not sent to a worker', () => {
+test('a card that only waits for the quiet days goes to a worker to be proven today, once (BRO-10359)', () => {
   const history = replay((d) => d > 5);
-  const d = decideWaitingCard({ issue: issue(), comments: [stamp(6, 0)], snapshot: {}, history, nowMs: NOW });
-  assert.equal(d.action, 'restamp');
-  const { parseRecheckAfter } = require('./recheck-stamp.js');
-  assert.ok(parseRecheckAfter(d.comment) >= h.rowRecord(history, ROW).quietUntilMs, 'the check can pass on the new date');
-  assert.equal(decideWaitingCard({ issue: issue(), comments: [stamp(6, 0), { body: d.comment, createdAt: iso(0) }], snapshot: {}, history, nowMs: NOW }), null, 'once per return');
+  const waits = { ...stamp(6, 14), body: `${stamp(6, 14).body}\nNeeds 21 quiet days.` };
+  const ask = (comments) => decideWaitingCard({ issue: issue(), comments, snapshot: {}, history, nowMs: NOW });
+  const d = ask([waits]);
+  assert.equal(d.action, 'handoff');
+  assert.match(d.ask, /Close it the same day/);
+  const { RECHECK_HANDOFF_MARKER } = require('./recheck-stamp.js');
+  assert.equal(ask([waits, { body: `${RECHECK_HANDOFF_MARKER}\nx`, createdAt: iso(1) }]), null, 'once per wait');
+  assert.equal(ask([{ ...waits, body: 'Paused until the first preview.\nRECHECK-AFTER: 2027-01-20' }]), null, 'a wait for an event keeps its date');
 });
 
 test('a return on a still-open card counts against the fix even though no card was filed', () => {
@@ -151,7 +156,8 @@ test('the card for a returning problem carries its past dates', () => {
   const health = { errors: [{ ...warn(), firstSeen: iso(4) }], warns: [], rowHistory: replay((d) => d > 40 || d < 5) };
   const notes = buildCardNotes(planAutofix({ health, tasks: [] })[0]);
   assert.match(notes, /keeps coming back[\s\S]*2 separate times/);
-  assert.match(notes, /stayed gone for 21 days/);
+  assert.match(notes, /Close it the same day/);
+  assert.doesNotMatch(notes, /pause (?:this|the) card with/i);
   const { extractVerifyCmd } = require('./autonomous-verify-cmd.js');
   const { isSafeCheckCommand } = require('./verify-gate.js');
   const v = extractVerifyCmd(notes, isSafeCheckCommand);
