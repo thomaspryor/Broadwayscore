@@ -276,6 +276,24 @@ function undoesOutOfRunSwap(record, v, ctx) {
   return require('./review-write-guard').isRegressedUrlSwap(file, { url: v, outletId: record.outletId }, record.url);
 }
 
+// BRO-10203: checked against the two outlet pages, not inferred from URL slugs.
+// The Seattle article credits another critic and production; Aliya's August 12
+// article matches the Regent's Park print review. Keep this exception bound to
+// that print record and exact replacement, never any arbitrary SERP URL.
+function checkedPrintUrlRepair(record, v) {
+  return record.showId === 'brigadoon-off-west-end-2025'
+    && record.outletId === 'broadwayworld' && record.criticName === 'Aliya Al-Hassan'
+    && record.source === 'theatre-record' && record.urlSource === 'serp-recovery'
+    && record.publishDate === '2025-08-12'
+    && record.url === 'https://www.broadwayworld.com/seattle/article/Review-BRIGADOON-at-Village-Theatre-20250921'
+    && v === 'https://www.broadwayworld.com/article/Review-BRIGADOON-Regents-Park-Open-Air-Theatre-20250812'
+    && record.urlVerified !== true && !record.urlManualOverride
+    && record.contentVerification?.isValid === true
+    && record.contentVerification?.reviewedVenue === "Regent's Park Open Air Theatre"
+    && typeof record.fullText === 'string'
+    && record.fullText.includes("Regent's Park Open Air Theatre");
+}
+
 const FIELD_VALUE_CHECKS = {
   fullTextWrongAuthor: (v, record) => (v === false && record.fullTextWrongAuthor === true && wrongAuthorFlagEvidenceGone(record)
     ? null : 'fullTextWrongAuthor may only be cleared (false), when the stored fullText (500+ chars) no longer names the author the flag detected'),
@@ -456,6 +474,7 @@ const FIELD_VALUE_CHECKS = {
       || unverifiedSearchUrl
       || verifiedNonReviewSameHost(record, v)
       || undoesSwapVotedDown(record, v)
+      || checkedPrintUrlRepair(record, v)
       || undoesOutOfRunSwap(record, v, ctx);
     if (!currentWrong) return 'url: the current url is not provably wrong (aggregator, non-review page, another critic\'s review, another show\'s review, a swap the model vote ruled another production, a discovery swap to an article dated outside the run, or an unverified legacy web-search url)';
     if (v === '') {
@@ -700,6 +719,9 @@ function applyReviewFieldEdit(record, action, stamp, ctx = {}) {
   }
   const prior = Array.isArray(record.approvedFixes) ? record.approvedFixes : [];
   const stampEntry = { fixId: stamp.fixId, field, at: stamp.at, newValue };
+  // Recovery must never re-adopt a URL this repair rejected, including a clear
+  // to ''. Store the rejected value on the approval, not inferred from a slug.
+  if (field === 'url') stampEntry.oldValue = current;
   // A verdict that sets a flag binds to the url + body it was made on (BRO-6676).
   // Hashed on `next` so the edit's own retractions are part of the judged state.
   // BRO-7391: a criticName re-credit is also a verdict on this article's byline, and
@@ -993,6 +1015,15 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
   // attempt already stamped its breadcrumb. Only the requested field may
   // bypass that stale-payload check; collision and lock guards still run.
   const writeOptions = action.field === 'url' ? { approvedUrlRepair: true } : {};
+  if (action.field === 'url' && checkedPrintUrlRepair(record, action.newValue)) {
+    // These came from the checked print text, not the wrong web page. Web
+    // ratings and fetch metadata still go through the ordinary URL clear.
+    writeOptions.preserveUrlDerivedFields = ['fullText', 'publishDate', 'contentTier', 'contentVerification'];
+    if (record.originalScore == null && record.aggregatorStars == null) {
+      writeOptions.preserveUrlDerivedFields.push('llmScore', 'llmMetadata', 'ensembleData',
+        'assignedScore', 'bucket', 'llmConfidence', 'scoreSource');
+    }
+  }
   if (['aggregatorStars', '_duplicateOfCleared', 'duplicateTextOf'].includes(action.field) && action.newValue === null) writeOptions.merge = false;
   if (record._locked === true) writeOptions.approvedLockedNonReviewField = action.field;
   if (action.field === 'duplicateOf' && action.newValue === null) {

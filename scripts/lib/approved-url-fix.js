@@ -9,6 +9,12 @@ function approvedUrlFixListingReason(record, candidateUrl) {
   const fixes = Array.isArray(record?.approvedFixes) ? record.approvedFixes : [];
   const fix = fixes.filter((entry) => entry.field === 'url').at(-1);
   if (!fix || !candidateUrl || candidateUrl === fix.newValue) return null;
+  // BRO-10203 / RULE21: a genuine review permalink can still be another
+  // production's article. Rating recovery writes through persist-review-snapshot
+  // and must reject its whole candidate payload when retrying an approved clear
+  // or replacement. A later explicit approval of the URL still wins above.
+  if (fixes.some(entry => entry.field === 'url' && entry.oldValue === candidateUrl
+    && entry.oldValue !== entry.newValue)) return 'approved-repair-rejected-url';
   const reason = listingPageUrlReason(candidateUrl);
   return reason && reason !== 'bare-host' ? reason : null;
 }
