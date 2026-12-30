@@ -661,6 +661,8 @@ function runCodexExec(id, tag, cfg, exec, last) {
   saveLogin(); // refresh tokens rotate: persist the newest login after every exec
   let report = '';
   try { report = fs.readFileSync(last, 'utf8'); } catch { report = tail(r.out, 4000); }
+  // BRO-10148: a failed exec keeps its own tail, which failed() quotes.
+  if (r.code === 0) report = R.recoverCloseLines(report, r.out);
   return { code: r.code, report, out: r.out };
 }
 

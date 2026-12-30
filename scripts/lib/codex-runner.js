@@ -591,7 +591,7 @@ function classifyBounce({ envBlocked = null, blocked = null, remaining = [], rep
   if (held === 'automation') return 'automation-hold';
   // BRO-7636: a UI diff is held for the visual-approval route; Codex's change is not wrong, so it is no failure.
   if (uiApproval || held === 'ui') return 'ui-approval';
-  const text = [envBlocked, blocked, ...(Array.isArray(remaining) ? remaining : []), String(report || '').slice(0, 700)]
+  const text = [envBlocked, blocked, ...(Array.isArray(remaining) ? remaining : []), stripRecovered(report).slice(0, 700)]
     .filter(Boolean).join('\n');
   // A pre-review block is Codex's own slip unless it touched workflows (a symlink or token material is not structural).
   if (/\.github\/workflows|Codex edited \.github\/|trust ladder/.test(String(blocked || '')) || bounceSays(BOUNCE_FORBIDDEN_RE, text)) return 'forbidden-files';
@@ -943,6 +943,55 @@ function stripHookNoise(text) {
 }
 
 /**
+ * BRO-10148. `codex exec -o` keeps only the final message, so a short answer to a stop hook replaces
+ * the report and the close lines written before it are lost. These read them back from the exec
+ * transcript's own "codex" blocks (never the "user" block, which quotes the template).
+ */
+const RECOVERED_START = '--- close lines recovered from an earlier Codex message ---';
+const RECOVERED_END = '--- end of recovered close lines ---';
+const CLOSE_LINE_RE = /^[ \t>*_-]*(ROOT-CAUSE|CLASS-GUARD|NO-CLASS-GUARD|RED-THEN-GREEN|COUSINS|NO-ROOT-CAUSE|PREVENTION|EFFECT|NO-EFFECT-CHECK|INBOX-RESOLUTION)(?:\*\*|__)?[ \t]*:(?:\*\*|__)?[ \t]*(\S.*)$/;
+const TRANSCRIPT_MARKER_RE = /^(?:codex|exec|user|thinking|tokens used|apply patch|patch: .*|hook: .*|diff --git .*|file update.*|web search:.*|mcp: .*|collab.*)$/;
+
+/** The close lines of one message, or [] when it has no real (non-template) root-cause line. */
+function closeLinesOf(message) {
+  const lines = String(message || '').split('\n').filter((l) => {
+    const m = l.match(CLOSE_LINE_RE);
+    return m && !/^[`'"]*</.test(m[2]);
+  });
+  return lines.some((l) => /^(?:NO-)?ROOT-CAUSE$/.test(l.match(CLOSE_LINE_RE)[1])) ? lines : [];
+}
+
+/** Codex's own messages from the exec output, oldest first. */
+function agentMessages(execOut) {
+  const messages = [];
+  let current = null;
+  for (const line of String(execOut || '').split('\n')) {
+    if (TRANSCRIPT_MARKER_RE.test(line)) {
+      if (current) messages.push(current.join('\n'));
+      current = line === 'codex' ? [] : null;
+    } else if (current) current.push(line);
+  }
+  if (current) messages.push(current.join('\n'));
+  return messages;
+}
+
+/** The report, with the newest earlier set of close lines appended when the final message has none. */
+function recoverCloseLines(report, execOut) {
+  const text = String(report || '');
+  if (closeLinesOf(text).length) return text;
+  for (const message of agentMessages(execOut).reverse()) {
+    const lines = closeLinesOf(message);
+    if (lines.length) return `${text.trimEnd()}\n\n${RECOVERED_START}\n${lines.join('\n')}\n${RECOVERED_END}`;
+  }
+  return text;
+}
+
+/** The report without recovered sections: those are for the close comment, never for routing a bounce. */
+function stripRecovered(report) {
+  return String(report || '').replace(new RegExp(`\\n*${RECOVERED_START}\\n[\\s\\S]*?\\n${RECOVERED_END}`, 'g'), '');
+}
+
+/**
  * How well a card suits an unattended Codex run (BRO-5287: 18 cards bounced on 2026-10-12/13,
  * most of them Mac-only, credential- or credit-bound, workflow wiring the runner never lands,
  * private-data or live-site work, or multi-phase). -> { skip: reason|null, score } where a
@@ -1128,7 +1177,7 @@ function codexFoundBlocked(comments, nowMs = Date.now()) {
  * later date it waits for. -> { reason, recheckAfter: 'YYYY-MM-DD'|null }
  */
 function blockedParkNote({ report = '', remaining = [], nowMs = Date.now() } = {}) {
-  const head = stripHookNoise(String(report || '')).replace(/^\.\.\./, '').trim();
+  const head = stripHookNoise(stripRecovered(report)).replace(/^\.\.\./, '').trim();
   const first = head.split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
   const items = Array.isArray(remaining) ? remaining.filter(Boolean) : [];
   const reason = (first || items[0] || 'Codex made no change and gave no reason').slice(0, 300);
@@ -1144,7 +1193,7 @@ function blockedParkNote({ report = '', remaining = [], nowMs = Date.now() } = {
 function parkOnNoChange({ hasDiff, landBlocked = false, refusedClose = false, bounceClass = 'genuine-failure', envBlocked = null, remaining = [], report = '' } = {}) {
   if (hasDiff !== false || landBlocked || refusedClose) return false;
   if (bounceClass !== 'genuine-failure' || envBlocked || (Array.isArray(remaining) && remaining.length)) return true;
-  return bounceSays(BOUNCE_BLOCKER_VERB_RE, String(report || '').replace(/^\.\.\./, '').slice(0, 700));
+  return bounceSays(BOUNCE_BLOCKER_VERB_RE, stripRecovered(report).replace(/^\.\.\./, '').slice(0, 700));
 }
 
 /** The parked card's runner note: the bounce marker and class, then the BLOCKED (and RECHECK-AFTER) lines. */
@@ -2649,6 +2698,8 @@ module.exports = {
   launchSummaryNote,
   codexExitTransient,
   stripHookNoise,
+  recoverCloseLines,
+  stripRecovered,
   codexCardFit,
   slotNames,
   jwtExpMs,
