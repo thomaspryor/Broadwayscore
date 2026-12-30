@@ -4,11 +4,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
 import { cardRefusal } from './go-live-card-gate.mjs';
 import { visualCardAnswer } from './transcript-scan.mjs';
 
@@ -88,7 +89,7 @@ for (const mode of ['project', 'multi-repo', 'multi-repo thread']) {
       const command = decisionCommand(settings);
       const cwd = mode === 'project' ? repo : app;
       for (const [toolInput, status] of [[LONDON, 2], [TRIP, 2], [RECAP, 0], [SCREENS, 0], [NON_VISUAL, 0]]) {
-        const result = spawnSync('bash', ['-c', command], { cwd, env, encoding: 'utf8', timeout: 15000,
+        const result = spawnSyncStdinFile('bash', ['-c', command], { cwd, env, encoding: 'utf8', timeout: 15000,
           input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: TOOL, tool_input: toolInput, cwd,
             transcript_path: transcript, session_id: 'visual-card-wording-fixture' }),
         });
