@@ -317,10 +317,11 @@ function extractHundredWordReviewByline(text) {
 // gritty play for us", "Guest reviewer Alexa Gardner headed to the Apollo", "Claire Hogan heads out for us". Nine stored
 // reviews carried that line while credited to Louise. A name counts when it is a listed team member (about page) or is
 // called the guest reviewer, or when they went, headed or reviewed something "for us" in one unbroken clause; a performer who
-// "heads to London", or a writer who "explores what the crisis means for us", is not.
+// "heads to London", or a writer who "explores what the crisis means for us", is not. The rest of the sentence is only
+// looked at, never consumed: "Theatre Musical review: ..." in the page header used to swallow the line naming the critic (BRO-10335).
 const LOU_TEAM = ["Cheryl Bird", "Helen Cox", "Helena Featherstone", "Alexa Gardner", "Alisha Gohil", "Claire Hogan", "Linnie Reedman", "Elaine Chapman"];
 const HANDOFF_VERB = String.raw`(?:went|goes|heads?|headed|visit(?:s|ed)|explores?|explored|reviews?|reviewed|reports?|reported|checks?|checked|took|takes|was there|caught|catches)\b`;
-const HANDOFF_RE = new RegExp(String.raw`([Gg]uest reviewer\s+)?(${PRINTED_NAME}?)\s+${HANDOFF_VERB}([^.!?]{0,200})`, "gu");
+const HANDOFF_RE = new RegExp(String.raw`([Gg]uest reviewer\s+)?(${PRINTED_NAME}?)\s+${HANDOFF_VERB}(?=([^.!?]{0,200}))`, "gu");
 const HANDOFF_ERRAND_RE = /^\s+(?:went|goes|heads?|headed|visit(?:s|ed)|reviews?|reviewed|checks|checked)\b[^,;:–—]{0,160}\bfor us\b/;
 const CREATIVE_TITLE_RE = /^(?:writer|playwright|director|composer|actor|actress|star|choreographer|author|producer)\b/i;
 function extractGuestHandoff(text, team = []) {
@@ -330,11 +331,18 @@ function extractGuestHandoff(text, team = []) {
     const member = team.find((n) => m[2] === n || m[2].endsWith(" " + n));
     const name = member || printedPerson(m[2]);
     if (!name) continue;
-    if (member || m[1] || (HANDOFF_ERRAND_RE.test(m[0].slice(m[0].indexOf(m[2]) + m[2].length)) && !CREATIVE_TITLE_RE.test(name))) return { name, known: true };
+    if (member || m[1] || (HANDOFF_ERRAND_RE.test(m[0].slice(m[0].indexOf(m[2]) + m[2].length) + m[3]) && !CREATIVE_TITLE_RE.test(name))) return { name, known: true };
   }
   return null;
 }
-const extractLouReviewsByline = (text) => extractGuestHandoff(text, LOU_TEAM);
+// Some posts name the colleague only in a closing "Reviewer: Helen Cox" line; it counts for a listed team member only.
+const LOU_CLOSING_CREDIT_RE = new RegExp(String.raw`\b(?:Reviewer|Reviewed by|Review by)\s*:?\s+(${LOU_TEAM.join("|")})(?![\p{L}])`, "u");
+function extractLouReviewsByline(text) {
+  const intro = extractGuestHandoff(text, LOU_TEAM);
+  if (intro) return intro;
+  const m = String(text || "").match(LOU_CLOSING_CREDIT_RE);
+  return m ? { name: m[1], known: true } : null;
+}
 
 const BYLINE_EXTRACTORS = {
   "plays-international": extractPlaysInternationalByline,

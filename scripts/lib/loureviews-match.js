@@ -36,6 +36,7 @@ const path = require('path');
 const { foldDiacritics } = require('./title-match');
 const { normalizeUrl } = require('./poller-blocklist');
 const { decodeHtmlEntities } = require('./text-cleaning');
+const { isUkRegionalVenue, isUkTourVenue } = require('./market-label');
 
 function cleanTitleText(s) {
   return decodeHtmlEntities(String(s || '')).replace(/<[^>]+>/g, '').trim();
@@ -71,13 +72,21 @@ function parseReviewPost(rawTitle) {
   // Strip trailing venue/company/qualifier. The bracket strip is anchored to a
   // TRAILING group only — stripping from the first "(" anywhere would corrupt
   // titles like "(This Is Not A) Happy Room" into an empty string (silent drop).
-  show = show
-    .replace(/\s+(?:at|by|@)\s+.*$/i, '')
+  const beforeVenue = show.replace(/\s+(?:at|by|@)\s+.*$/i, '').trim();
+  show = beforeVenue
     .replace(/\s*[([][^)\]]*[)\]]\s*$/, '')
     .replace(/\s+[-–—:]\s+.*$/, '')
     .trim();
   if (!show || show.length < 2) return null;
-  return { showTitle: show };
+  // "Pride and Prejudice* (*sort of) at Richmond Theatre": a bracket before the theatre can be part of the title.
+  return beforeVenue !== show && beforeVenue !== m[2].trim() ? { showTitle: show, fullTitle: beforeVenue } : { showTitle: show };
+}
+
+/** The theatre a post title names: "... at Richmond Theatre", or a closing "(Richmond Theatre)"; '' when neither. */
+function postVenue(rawTitle) {
+  const title = cleanTitleText(rawTitle);
+  const m = title.match(/\s(?:at|@)\s+(.+)$/i) || title.match(/[([]([^)\]]+)[)\]]\s*$/);
+  return m ? m[1].trim() : '';
 }
 
 function meaningfulWords(title) {
@@ -115,28 +124,66 @@ function titleMatch(showTitle, candidateTitle) {
   return { matched: ok, confidence: ok ? matched.length / words.length : 0 };
 }
 
+const DAY = 86400000;
+const VENUE_FILLER = new Set(['theatre', 'theater', 'royal', 'london', 'studio', 'stage', 'tour', 'ireland', 'playhouse', 'centre', 'opera', 'house', 'hall', 'arts', 'grand']);
+
+/** True when the post date falls inside the show's run (two weeks before opening to a month after closing). */
+function runCovers(show, date) {
+  const t = Date.parse(date || ''), open = Date.parse(show.previewsStartDate || show.openingDate || '');
+  if (Number.isNaN(t) || Number.isNaN(open)) return false;
+  const close = Date.parse(show.closingDate || '');
+  return t >= open - 14 * DAY && (Number.isNaN(close) || t <= close + 30 * DAY);
+}
+
+/** True when the show first plays over two months after the post, or closed over three months before it. */
+function notOnStage(show, date) {
+  const t = Date.parse(date || '');
+  // No opening date yet: the year in the id is all there is to go by.
+  if (!show.previewsStartDate && !show.openingDate) return Number((String(show.id).match(/-(\d{4})$/) || [])[1]) > new Date(t).getUTCFullYear();
+  return Date.parse(show.previewsStartDate || show.openingDate || '') > t + 60 * DAY || Date.parse(show.closingDate || '') < t - 90 * DAY;
+}
+
+function sameVenue(a, b) {
+  const words = (v) => meaningfulWords(v).filter((w) => !VENUE_FILLER.has(w));
+  const other = new Set(words(b));
+  return words(a).some((w) => other.has(w));
+}
+
 /**
- * Match a parsed post to the best show in `shows`. Restricted to UK markets
- * (west-end / off-west-end) because LouReviews only covers UK stage productions
- * — this alone eliminates the historical same-title Broadway false positives
- * (Company 1993, Saint Joan 1977, etc.) that a global match would surface.
+ * Match a parsed post to the best show in `shows`. Only UK productions count: West End, Off-West End, and UK
+ * tours and named regional houses whose dates cover the post (BRO-10335: those were never considered, so a tour with no
+ * London run of the same title lost every LouReviews review). That is what keeps out same-title Broadway rows
+ * (Company 1993, Saint Joan 1977).
+ *
+ * Between equal titles, a run that covers the post date beats one that doesn't; between two that do, the
+ * London run wins unless the post names a theatre that isn't the London run's.
  *
  * @param {string} showTitle  parsed show title from parseReviewPost
- * @param {Array<{id,title,category}>} shows
+ * @param {Array<{id,title,category,venue,openingDate,closingDate}>} shows
+ * @param {{date?: string, venue?: string, fullTitle?: string}} [opts] post date, the theatre its title names (postVenue), and
+ *   parseReviewPost's fullTitle
  * @returns {{ showId, confidence } | null}
  */
 function matchPostToShow(showTitle, shows, opts = {}) {
-  const markets = opts.markets || ['west-end', 'off-west-end'];
   let best = null;
   for (const s of shows) {
-    if (!markets.includes(s.category)) continue;
-    const r = titleMatch(showTitle, s.title || '');
-    if (r.matched && (!best || r.confidence > best.confidence)) {
-      best = { showId: s.id, confidence: r.confidence, _title: s.title };
-    }
+    const london = s.category === 'west-end' || s.category === 'off-west-end';
+    if (!london && !(s.category === 'regional' && isUkRegionalVenue(s.venue))) continue;
+    const covers = runCovers(s, opts.date);
+    if (notOnStage(s, opts.date)) continue;
+    const elsewhere = Boolean(opts.venue && s.venue) && !sameVenue(opts.venue, s.venue);
+    // A tour plays many theatres, so its dates are enough; a run at one regional house needs that house in the post.
+    if (!london && !(covers && (isUkTourVenue(s.venue) || (opts.venue && !elsewhere)))) continue;
+    const full = opts.fullTitle ? titleMatch(opts.fullTitle, s.title || '') : null;
+    const r = full && full.matched ? full : titleMatch(showTitle, s.title || '');
+    if (!r.matched) continue;
+    const rank = [r.confidence, covers ? 1 : 0, elsewhere ? 0 : 1, london ? 1 : 0];
+    // A tour's stored venue is its first stop, so a different theatre says nothing against it.
+    if (!london && elsewhere) rank[2] = 0.5;
+    const d = best ? rank.map((v, k) => v - best.rank[k]).find((v) => v !== 0) || 0 : 1;
+    if (d > 0) best = { showId: s.id, confidence: r.confidence, rank };
   }
-  if (!best) return null;
-  return { showId: best.showId, confidence: best.confidence };
+  return best ? { showId: best.showId, confidence: best.confidence } : null;
 }
 
 /**
@@ -166,4 +213,4 @@ function loureviewsUrlsOnDisk(reviewTextsDir) {
   return urls;
 }
 
-module.exports = { parseReviewPost, matchPostToShow, titleMatch, normalizeTitle, decodeEntities: cleanTitleText, loureviewsUrlsOnDisk };
+module.exports = { parseReviewPost, postVenue, matchPostToShow, titleMatch, normalizeTitle, decodeEntities: cleanTitleText, loureviewsUrlsOnDisk };

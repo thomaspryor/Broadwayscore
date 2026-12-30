@@ -25,7 +25,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { parseReviewPost, matchPostToShow } = require('./lib/loureviews-match');
+const { parseReviewPost, postVenue, matchPostToShow } = require('./lib/loureviews-match');
 const { extractArticleTextFromUrl, extractPublishDate } = require('./lib/article-extractor');
 const { buildManualReviewFields, detectIngestCollision } = require('./lib/manual-review-fields');
 const { createOrMergeReviewFile } = require('./lib/review-file-writer');
@@ -101,7 +101,7 @@ async function main() {
     if (summary.ingested >= limit) break;
     const parsed = parseReviewPost(p.title && p.title.rendered);
     if (!parsed) continue;
-    const m = matchPostToShow(parsed.showTitle, shows);
+    const m = matchPostToShow(parsed.showTitle, shows, { date: p.date, venue: postVenue(p.title.rendered), fullTitle: parsed.fullTitle });
     if (!m) continue;
     summary.matched++;
     const showDir = path.join(REVIEW_TEXTS_DIR, m.showId);

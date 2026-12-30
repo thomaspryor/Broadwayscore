@@ -200,3 +200,17 @@ test('tour market: label, detector and note (BRO-4211)', () => {
   assert.match(getTourPromptContext(), /ANY stop on the tour/);
   assert.match(getTourPromptContext(), /different national tour/);
 });
+
+// BRO-10335: seven shows at these houses were shown as plain (US) "Regional".
+test('UK houses missing from the table are found by their reviewers, and the five found are now in it', () => {
+  const { isUkRegionalVenue, ukShowsLabelledUs } = createRequire(import.meta.url)('./market-label.js');
+  for (const v of ['Curve, Leicester', 'The Mill at Sonning, Sonning', 'Northern Stage, Newcastle', 'Oxford Playhouse, Oxford', 'Royal Court Liverpool, Liverpool']) assert.equal(isUkRegionalVenue(v), true, v);
+  assert.equal(isUkRegionalVenue('Northern Stage, White River Junction, VT'), false);
+  const shows = [
+    { id: 'uk', category: 'regional', venue: 'Some New House, Ludlow' },
+    { id: 'uk-city', category: 'regional', venue: 'Another House', city: 'ludlow-uk' },
+    { id: 'us', category: 'regional', venue: 'Goodman Theatre, Chicago', city: 'chicago-il' },
+  ];
+  const reviews = [['uk', 'thestage'], ['uk', 'whatsonstage'], ['us', 'thestage'], ['us', 'guardian'], ['us', 'chicago-tribune']].map(([showId, outletId]) => ({ showId, outletId }));
+  assert.deepEqual(ukShowsLabelledUs(shows, reviews).map((s) => s.id), ['uk', 'uk-city']);
+});

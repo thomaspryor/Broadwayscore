@@ -534,6 +534,15 @@ function validateNoDuplicates(shows) {
     if (indistinct.length > 0) warn(`${indistinct.length} new show(s) cannot be told apart from a same-title musical/play (no writers, no workKey): ${indistinct.slice(0, 8).map(x => `${x.s.id} vs ${x.sib}`).join(', ')}. Add creativeTeam writers (cited), workKey or sameWorkAs.`);
     else ok('No new same-title row is indistinguishable from a different kind of work');
   }
+  // Advisory (BRO-10335): a UK production whose theatre is missing from the UK table is shown as a US regional.
+  {
+    const { ukShowsLabelledUs } = require('./lib/market-label');
+    let reviews = [];
+    try { reviews = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'reviews.json'), 'utf8')).reviews || []; } catch { /* no reviews file here: the city check still runs */ }
+    const mislabelled = ukShowsLabelledUs(shows, reviews);
+    if (mislabelled.length > 0) warn(`${mislabelled.length} UK regional show(s) labelled as US: ${mislabelled.slice(0, 8).map(x => `${x.id} (${x.venue})`).join(', ')}. Add the theatre to data/uk-regional-venues.json.`);
+    else ok('Every UK regional theatre with UK reviewers is in the UK table');
+  }
   for (const s of disjointCast) error(`Show "${s.title}" (${s.id}): cast array has zero overlap with its Playbill castBilling (wrong-production cast)`);
   if (disjointCast.length === 0) ok('Every cast array overlaps its Playbill billing');
 

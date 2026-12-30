@@ -395,7 +395,8 @@
     "idKey": "liverpool-royal-court",
     "aliases": [
       "liverpool royal court",
-      "royal court, liverpool"
+      "royal court, liverpool",
+      "royal court liverpool"
     ],
     "guardianTrigger": false
   },
@@ -409,6 +410,53 @@
       "liverpool unity theatre",
       "unity theatre liverpool",
       "unity theatre, liverpool"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "curve, leicester",
+    "city": "Leicester",
+    "domain": "curveonline.co.uk",
+    "venue": "Curve, Leicester",
+    "idKey": "leicester-curve",
+    "aliases": [
+      "curve, leicester",
+      "curve theatre, leicester",
+      "leicester curve"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "mill at sonning",
+    "city": "Sonning",
+    "domain": "millatsonning.com",
+    "venue": "The Mill at Sonning",
+    "idKey": "mill-at-sonning",
+    "aliases": [
+      "mill at sonning"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "northern stage, newcastle",
+    "city": "Newcastle",
+    "domain": "northernstage.co.uk",
+    "venue": "Northern Stage, Newcastle",
+    "idKey": "northern-stage-newcastle",
+    "aliases": [
+      "northern stage, newcastle",
+      "northern stage newcastle"
+    ],
+    "guardianTrigger": false
+  },
+  {
+    "match": "oxford playhouse",
+    "city": "Oxford",
+    "domain": "oxfordplayhouse.com",
+    "venue": "Oxford Playhouse",
+    "idKey": "oxford-playhouse",
+    "aliases": [
+      "oxford playhouse"
     ],
     "guardianTrigger": false
   }
