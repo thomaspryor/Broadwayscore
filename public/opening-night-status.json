@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T23:44:36.791Z",
+  "generatedAt": "2026-12-30T00:03:31.710Z",
   "lookbackDays": 3,
   "shows": [],
   "upcoming": [
@@ -13,7 +13,85 @@
       "status": "upcoming",
       "slug": "la-fanciulla-del-west-off-broadway",
       "thumbnail": "/images/shows/la-fanciulla-del-west-off-broadway-2026/thumbnail.jpg",
-      "daysUntil": 2,
+      "daysUntil": 1,
+      "readinessChecks": {
+        "wrongProduction": {
+          "pass": true,
+          "detail": "No pre-existing score files"
+        },
+        "dtliSlug": {
+          "pass": false,
+          "detail": "No DTLI slug mapped — run discover-dtli-slugs.js"
+        },
+        "bwwRoundup": {
+          "pass": null,
+          "detail": "Not yet archived — bww-rr-discover.js will auto-fetch within minutes of publication",
+          "warn": true
+        },
+        "talkingBroadway": {
+          "pass": null,
+          "detail": "Not yet archived — tb-direct-url.js will discover at poll time",
+          "warn": true
+        }
+      },
+      "readinessSummary": {
+        "failures": 2,
+        "warnings": 2,
+        "unknowns": 3,
+        "total": 7
+      },
+      "preflight": false
+    },
+    {
+      "id": "vineland-place-regional-2027",
+      "title": "Vineland Place",
+      "market": "broadway",
+      "category": "regional",
+      "type": "play",
+      "openingDate": "2027-01-06",
+      "status": "upcoming",
+      "slug": "vineland-place-regional-2027",
+      "thumbnail": "/images/shows/vineland-place-regional-2027/thumbnail.webp",
+      "daysUntil": 7,
+      "readinessChecks": {
+        "wrongProduction": {
+          "pass": true,
+          "detail": "No pre-existing score files"
+        },
+        "dtliSlug": {
+          "pass": false,
+          "detail": "No DTLI slug mapped — run discover-dtli-slugs.js"
+        },
+        "bwwRoundup": {
+          "pass": null,
+          "detail": "Not yet archived — bww-rr-discover.js will auto-fetch within minutes of publication",
+          "warn": true
+        },
+        "talkingBroadway": {
+          "pass": null,
+          "detail": "Not yet archived — tb-direct-url.js will discover at poll time",
+          "warn": true
+        }
+      },
+      "readinessSummary": {
+        "failures": 2,
+        "warnings": 2,
+        "unknowns": 3,
+        "total": 7
+      },
+      "preflight": false
+    },
+    {
+      "id": "godspell-regional-2027",
+      "title": "Godspell",
+      "market": "broadway",
+      "category": "regional",
+      "type": "musical",
+      "openingDate": "2027-01-06",
+      "status": "upcoming",
+      "slug": "godspell-regional-2027",
+      "thumbnail": "/images/shows/godspell-regional-2027/thumbnail.jpg",
+      "daysUntil": 7,
       "readinessChecks": {
         "wrongProduction": {
           "pass": true,
