@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10189-tours-b",
   "planId": "b9df3a7d-3c09-40f0-9cd0-0ba9478df6f6",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T23:19:33.658Z",
   "submitter": {
     "name": null,
@@ -50,5 +50,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T01:07:10.652Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dear-evan-hansen-tour-2018"
+    }
+  ],
+  "executedIn": "ci"
 }
