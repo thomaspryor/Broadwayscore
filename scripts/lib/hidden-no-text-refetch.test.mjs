@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { needsHiddenTextFetch, applyHiddenTextFetch } = require('./hidden-no-text-refetch');
+const { needsHiddenTextFetch, applyHiddenTextFetch, hiddenFetchRunAllowed } = require('./hidden-no-text-refetch');
 const { storedBody, isHiddenAsOtherRun } = require('./hidden-sibling-refile');
 
 const NOW = Date.parse('2026-12-30T12:00:00Z');
@@ -38,7 +38,8 @@ test('a failed fetch waits 30 days', () => {
 test('a fetch held back by a spend cap is asked again next run', () => {
   const d = review();
   applyHiddenTextFetch(d, { why: 'capped' }, NOW);
-  assert.equal(needsHiddenTextFetch(d, show, NOW + 1000), true);
+  assert.equal(needsHiddenTextFetch(d, show, NOW + 1000), false);
+  assert.equal(needsHiddenTextFetch(d, show, NOW + 2 * 86400000), true);
 });
 
 test('a stored fetch parks the text where the vote reads it and keeps the review hidden', () => {
@@ -56,6 +57,18 @@ test('nothing is written when the flag was cleared meanwhile', () => {
   const d = review({ wrongProduction: false });
   assert.equal(applyHiddenTextFetch(d, { text: body }, NOW), false);
   assert.equal(d.wrongFullText, undefined);
+});
+
+test('a guessed date is not fetched for, and a stored stamp whose text was lost is', () => {
+  assert.equal(needsHiddenTextFetch(review({ dateSource: 'archive-first-capture' }), show, NOW), false);
+  assert.equal(needsHiddenTextFetch(review({ hiddenTextFetch: { at: new Date(NOW).toISOString(), outcome: 'stored' } }), show, NOW), true);
+});
+
+test('only ordinary and named-file runs queue them', () => {
+  assert.equal(hiddenFetchRunAllowed({ priority: 'all' }), true);
+  for (const no of [{ disabled: true }, { showFiltered: true }, { reasonFilters: 1 }, { contentTierFilter: 'stub' }, { priority: 'tier1' }, { outletTier: 'tier2' }]) {
+    assert.equal(hiddenFetchRunAllowed(no), false, JSON.stringify(no));
+  }
 });
 
 test('the collector sends these down the text-only path, never the ordinary write path', () => {

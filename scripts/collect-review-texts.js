@@ -6674,12 +6674,14 @@ function findReviewsToProcess() {
   }
 
   let recentRefetchHeld = 0;
-  // BRO-10339: hidden reviews with no stored article, fetched for the hidden-sibling vote. Ordinary and named-file
-  // runs only: a show-filtered run is an opening-night poll, and targeted drains ask for something else.
+  // BRO-10339: hidden reviews with no stored article, fetched for the hidden-sibling vote.
   const hiddenQueue = [];
-  const fetchHidden = process.env.HIDDEN_TEXT_FETCH_DISABLED !== 'true'
-    && !isShowFilterActive(CONFIG.showFilterSet, CONFIG.showFilter) && !CONFIG.incompleteReasonFilter.length
-    && !CONFIG.contentTierFilter && CONFIG.priority !== 'tier1' && !CONFIG.outletTier;
+  const fetchHidden = hiddenRefetch.hiddenFetchRunAllowed({
+    disabled: process.env.HIDDEN_TEXT_FETCH_DISABLED === 'true',
+    showFiltered: isShowFilterActive(CONFIG.showFilterSet, CONFIG.showFilter),
+    reasonFilters: CONFIG.incompleteReasonFilter.length, contentTierFilter: CONFIG.contentTierFilter,
+    priority: CONFIG.priority, outletTier: CONFIG.outletTier,
+  });
   for (const showId of shows) {
     if (!isInShowScope(showId, CONFIG.showFilterSet, CONFIG.showFilter)) continue;
     if (CONFIG.marketFilter && !showId.includes(CONFIG.marketFilter)) continue;
@@ -6754,7 +6756,7 @@ function findReviewsToProcess() {
           const domainOk = isAllowedDomain(data.url);
           const ledger = failedFetchesByReviewId.get(reviewId);
           if (domainOk && !UNCOLLECTABLE_OUTLETS.has((data.outletId || '').toLowerCase())
-              && (!ledger || shouldRetryFetch(showsById.get(showId) || null, data, ledger).shouldRetry)) {
+              && (!ledger || (!isRouteCapCooldownActive(ledger) && shouldRetryFetch(showsById.get(showId) || null, data, ledger).shouldRetry))) {
             hiddenQueue.push({
               reviewId, filePath, showId, file, outlet: data.outlet, outletId: data.outletId, critic: data.criticName,
               url: data.url, publishDate: parseDate(data.publishDate), _hiddenTextFetch: true,
@@ -7142,6 +7144,16 @@ function findReviewsToProcess() {
     reviews.length = 0;
     reviews.push(...promoted);
   }
+  // BRO-10339: a small slice at the front, newest first; leases apply as above.
+  {
+    const hidden = dropLeasedReviews(hiddenQueue)
+      .sort((a, b) => (b.publishDate || 0) - (a.publishDate || 0) || a.reviewId.localeCompare(b.reviewId));
+    if (hidden.length) {
+      reviews.unshift(...hidden.slice(0, hiddenRefetch.PER_RUN_CAP));
+      console.log(`  Hidden reviews with no text: ${hidden.length} waiting, ${Math.min(hidden.length, hiddenRefetch.PER_RUN_CAP)} queued first (BRO-10339)`);
+    }
+  }
+
   // BRO-6972: the promotions above put old stubs / textless refetches ahead of everything,
   // including a brand-new show's first review. Re-lift uncovered-show items (stable).
   if (prioritizeUncovered) {
@@ -7165,16 +7177,6 @@ function findReviewsToProcess() {
     reviews.push(...kept);
   }
 
-
-  // BRO-10339: a small slice at the front, newest first; leases apply as above.
-  {
-    const hidden = dropLeasedReviews(hiddenQueue)
-      .sort((a, b) => (b.publishDate || 0) - (a.publishDate || 0) || a.reviewId.localeCompare(b.reviewId));
-    if (hidden.length) {
-      reviews.unshift(...hidden.slice(0, hiddenRefetch.PER_RUN_CAP));
-      console.log(`  Hidden reviews with no text: ${hidden.length} waiting, ${Math.min(hidden.length, hiddenRefetch.PER_RUN_CAP)} queued first (BRO-10339)`);
-    }
-  }
 
   // Log sort stats
   const neverAttempted = reviews.filter(r => r.fetchAttempts === 0).length;
@@ -7222,6 +7224,7 @@ async function fetchHiddenText(review) {
   };
   // Stamped before the fetch: a review that times out is abandoned from outside and must still cool down.
   stamp({ why: 'attempting' });
+  await refreshPage();
   const bdBlockedBefore = getScraperStats().bdBlocked || 0;
   try {
     const result = await fetchReviewText(review);
@@ -7237,6 +7240,11 @@ async function fetchHiddenText(review) {
       const sanity = checkUrlContentMismatch({ result, showTitle, showId: review.showId, url: review.url, outletId: review.outletId });
       if (!sanity.valid) { why = 'show-not-in-page'; ledgerReason = 'url_content_mismatch'; }
       else if (text.length < 600) { why = 'too-short'; ledgerReason = 'garbage_content'; }
+    }
+    // A capped route with only an unusable page from a lower one is a deferral too: no cooldown, no failure counted.
+    if (why && review._browserbaseCapSkipped) {
+      why = 'capped';
+      ledgerReason = classifyFetchFailure({ message: 'route capped', routeCapped: review._browserbaseCapSkipped });
     }
     if (!why && result.html) archiveHtml(result.html, review, result.method);
     return done({ text: why ? null : text, why, method: result.method }, ledgerReason);
@@ -7746,20 +7754,7 @@ async function verifyFetchedContent(review, result, validation, { discoveredUrl 
   return contentVerification;
 }
 
-// BRO-8325: every provider call a review makes (page, premium, SERP) stamps its
-// showId on the spend ledger, so the SB market gate and spend reports can see it.
-function processReview(review) {
-  return withSpendShow(review && review.showId, () => (review._hiddenTextFetch ? fetchHiddenText(review) : processReviewInner(review)));
-}
-
-async function processReviewInner(review) {
-  // BRO-4334: fetchReviewText's partial-text deadline counts from here (main()
-  // stamps it just before the REVIEW_TIMEOUT race; this covers other callers).
-  if (!Number.isFinite(review._reviewStartedAt)) review._reviewStartedAt = Date.now();
-  console.log(`\n${'━'.repeat(60)}`);
-  console.log(`Processing: ${review.outlet} - ${review.critic}`);
-  console.log(`URL: ${review.url}`);
-
+async function refreshPage() {
   // Create a fresh page for each review to prevent state contamination
   try {
     if (context && page) {
@@ -7777,6 +7772,23 @@ async function processReviewInner(review) {
       console.log(`  ⚠ Browser restart failed: ${restartErr.message}`);
     }
   }
+}
+
+// BRO-8325: every provider call a review makes (page, premium, SERP) stamps its
+// showId on the spend ledger, so the SB market gate and spend reports can see it.
+function processReview(review) {
+  return withSpendShow(review && review.showId, () => (review._hiddenTextFetch ? fetchHiddenText(review) : processReviewInner(review)));
+}
+
+async function processReviewInner(review) {
+  // BRO-4334: fetchReviewText's partial-text deadline counts from here (main()
+  // stamps it just before the REVIEW_TIMEOUT race; this covers other callers).
+  if (!Number.isFinite(review._reviewStartedAt)) review._reviewStartedAt = Date.now();
+  console.log(`\n${'━'.repeat(60)}`);
+  console.log(`Processing: ${review.outlet} - ${review.critic}`);
+  console.log(`URL: ${review.url}`);
+
+  await refreshPage();
 
   // Reason-aware URL discovery: no_url, wrong_content, and fabricated entries need SERP search before fetch
   // A dateless-revival hold (BRO-4430) needs only its stored url's date: no SERP.

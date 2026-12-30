@@ -11,8 +11,10 @@
  */
 const { isHiddenAsOtherRun, ownPageHold, runsOnDate, storedBody, MIN_BODY } = require('./hidden-sibling-refile');
 const { quarantineBody } = require('./quarantine-body');
+const { isFallbackPublishDate } = require('./fallback-date-source');
 
 const COOLDOWN_DAYS = 30;
+const CAPPED_COOLDOWN_DAYS = 1; // a spend cap says nothing about the url, but must not be retried every run
 const PER_RUN_CAP = 10;
 const STAMP = 'hiddenTextFetch';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -29,9 +31,12 @@ function needsHiddenTextFetch(d, show, now = Date.now()) {
   if (!/^https?:\/\//.test(String(d.url || ''))) return false;
   if (!isHiddenAsOtherRun(d) || ownPageHold(d)) return false;
   if (storedBody(d).trim().length >= MIN_BODY || String(d.fullText || '').trim().length >= MAX_LIVE_STUB) return false;
-  if (!runsOnDate(d, null, [show], now).length) return false;
+  // The settler never votes on a guessed date, so a fetch for one would be paid for and never read.
+  if (!runsOnDate(d, null, [show], now).length || isFallbackPublishDate(d)) return false;
   const last = d[STAMP] && Date.parse(d[STAMP].at);
-  return !(last && now - last < COOLDOWN_DAYS * DAY_MS);
+  // 'stored' with no text means a merge dropped the body and kept the stamp: fetch it again.
+  if (!last || d[STAMP].outcome === 'stored') return true;
+  return now - last >= (d[STAMP].outcome === 'capped' ? CAPPED_COOLDOWN_DAYS : COOLDOWN_DAYS) * DAY_MS;
 }
 
 /**
@@ -51,9 +56,16 @@ function applyHiddenTextFetch(d, { text = null, why = null, method = null } = {}
     d.wrongFullText = parked.wrongFullText;
     d.quarantinedWordCount = parked.quarantinedWordCount;
   }
-  // at: null (a spend cap held the fetch back) means "ask again next run"; a deleted key would be merged back.
-  d[STAMP] = { at: why === 'capped' ? null : new Date(now).toISOString(), method, outcome: store ? 'stored' : (why || (stillWanted ? 'too-short' : 'not-needed')) };
+  d[STAMP] = { at: new Date(now).toISOString(), method, outcome: store ? 'stored' : (why || (stillWanted ? 'too-short' : 'not-needed')) };
   return store;
 }
 
-module.exports = { needsHiddenTextFetch, applyHiddenTextFetch, COOLDOWN_DAYS, PER_RUN_CAP, STAMP };
+/**
+ * Which collector runs queue these: ordinary and named-file runs only. A show-filtered run is an opening-night poll,
+ * and targeted drains ask for something else.
+ */
+function hiddenFetchRunAllowed({ disabled, showFiltered, reasonFilters = 0, contentTierFilter, priority, outletTier } = {}) {
+  return !disabled && !showFiltered && !reasonFilters && !contentTierFilter && priority !== 'tier1' && !outletTier;
+}
+
+module.exports = { hiddenFetchRunAllowed, needsHiddenTextFetch, applyHiddenTextFetch, COOLDOWN_DAYS, PER_RUN_CAP, STAMP };
