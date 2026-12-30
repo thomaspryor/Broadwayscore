@@ -47,11 +47,13 @@ test('a persisted URL rejection ages out, and a domain mismatch is never persist
   assert.equal(shouldCacheSkipReason('cross-market'), true);
 });
 
-test('CI publishes no card text in the enrichment log, and rearm still recognises its own draft', () => {
+test('CI publishes no card text in the enrichment log, and rearm still recognises its own draft', (t) => {
   const { logEnrichmentWrite } = require('../../scripts/enrich-card-acceptance.js');
   const { refuseRearmWrite } = require('../../scripts/lib/card-rearm.js');
   const os = require('node:os');
-  const logPath = `${fs.mkdtempSync(`${os.tmpdir()}/enrich-`)}/log.jsonl`;
+  const dir = fs.mkdtempSync(`${os.tmpdir()}/enrich-`);
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const logPath = `${dir}/log.jsonl`;
   // No later heading, so the acceptance section runs into the decision block.
   const notes = 'private body\n\n## Acceptance criteria\n`npx tsc --noEmit`\n\nDECISION NEEDED: private question';
   process.env.CARD_ENRICH_LOG_COMPACT = '1';
