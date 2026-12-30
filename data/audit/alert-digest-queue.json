@@ -229,5 +229,19 @@
       }
     ],
     "queuedAt": "2026-12-30T07:01:50.558Z"
+  },
+  {
+    "conditionKey": "llm-scoring:daily-cost-breach",
+    "title": "LLM scoring daily spend over budget (still open — BRO-10125)",
+    "description": "Still firing after 32 notifications since it was filed. Tracked at BRO-10125.\n\nLLM scoring daily spend over budget: averaging $17.06/day over the last 7 measured days, above the $10 llmScoringDailyUsd line (2026-12-29: $18.18).",
+    "severity": "warning",
+    "url": null,
+    "decision": true,
+    "info": false,
+    "decisionPrompt": "LLM scoring daily spend over budget: about $17.06/day for the last 7 days against a $10/day line. Raise the line to what scoring new reviews really costs, or cut how many reviews get scored each day?",
+    "model": null,
+    "tracked": "BRO-10125",
+    "fields": [],
+    "queuedAt": "2026-12-30T07:11:59.710Z"
   }
 ]

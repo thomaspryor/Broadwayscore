@@ -10026,13 +10026,13 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 3 P0 older than 24h, 17 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 4 P0 older than 24h, 11 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-29T09:52:47.490Z",
-      "lastNotifiedAt": "2026-12-29T09:52:47.490Z",
+      "lastSeen": "2026-12-30T07:08:21.373Z",
+      "lastNotifiedAt": "2026-12-30T07:08:21.373Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
-      "notifyCount": 85,
+      "notifyCount": 86,
       "cardId": null,
       "linearIdentifier": "BRO-5613"
     },
@@ -18878,10 +18878,10 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2026-12-28T10:06:36.624Z",
-      "lastSeen": "2026-12-29T09:56:41.028Z",
-      "lastNotifiedAt": "2026-12-29T09:56:41.028Z",
-      "lastSurfacedAt": "2026-12-29T09:56:41.028Z",
-      "notifyCount": 31,
+      "lastSeen": "2026-12-30T07:11:59.588Z",
+      "lastNotifiedAt": "2026-12-30T07:11:59.588Z",
+      "lastSurfacedAt": "2026-12-30T07:11:59.588Z",
+      "notifyCount": 32,
       "cardId": null,
       "linearIdentifier": "BRO-10125"
     },
@@ -40550,34 +40550,31 @@
     "syndicated-critic-pairs:unexplained": {
       "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 28 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 1 show/critic pair counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-29T09:53:12.865Z",
-      "lastNotifiedAt": "2026-12-29T09:53:12.865Z",
+      "lastSeen": "2026-12-30T07:08:37.723Z",
+      "lastNotifiedAt": "2026-12-30T07:08:37.723Z",
       "lastSurfacedAt": null,
-      "notifyCount": 47,
+      "notifyCount": 48,
       "cardId": null,
       "linearIdentifier": "BRO-9183"
     },
     "default-critic-diversity:unflagged": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
+      "title": "Default-critic diversity: 5 outlets credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
-      "incidentOpenedAt": "2026-12-23T08:57:30.580Z",
-      "lastSeen": "2026-12-24T09:00:17.673Z",
-      "lastNotifiedAt": "2026-12-24T06:07:10.775Z",
+      "incidentOpenedAt": "2026-12-30T07:09:29.098Z",
+      "lastSeen": "2026-12-30T07:09:29.098Z",
+      "lastNotifiedAt": "2026-12-30T07:09:29.098Z",
       "lastSurfacedAt": null,
-      "notifyCount": 26,
+      "notifyCount": 27,
       "cardId": null,
-      "linearIdentifier": "BRO-9142",
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-25T09:12:42.188Z",
-      "resolveReason": "every multi-critic defaultCritic outlet is marked multiAuthor"
+      "linearIdentifier": "BRO-10320"
     },
     "approved-fix-drift:unexplained": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Approved-fix drift: 2 approved exclusion verdicts silently undone",
       "firstSeen": "2026-11-09T09:58:29.714Z",
@@ -40589,7 +40586,9 @@
       "cardId": null,
       "linearIdentifier": "BRO-10069",
       "notifyCountAtRelease": 8,
-      "sweptTracker": "BRO-8485"
+      "sweptTracker": "BRO-8485",
+      "resolvedAt": "2026-12-30T07:09:54.244Z",
+      "resolveReason": "no unexplained approved-fix drift"
     },
     "express-retry-still-thin:violets-magic-glasses-off-broadway-2026": {
       "status": "resolved",
@@ -51635,7 +51634,7 @@
       "resolvedAt": "2026-11-25T16:00:34.075Z"
     },
     "land-preexisting:scripts/lib/default-critic-home.live.test.mjs::allowlist has no stale entries (a fixed default must #9a73db8fc2": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: allowlist has no stale entries (a fixed default must be removed from KNOWN_HOMELESS) [testCodeFailure] (default-critic-home.live.test.mjs)",
       "firstSeen": "2026-11-25T15:34:42.083Z",
@@ -51646,7 +51645,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-30T07:09:54.972Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "opening-night-remediation-exhausted-explicit-ratings:the-dead-1904-off-broadway-2026:timeout": {
       "status": "resolved",
@@ -66371,7 +66372,7 @@
       "resolvedAt": "2026-12-27T05:17:32.246Z"
     },
     "land-preexisting:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed base#8b2f43c802": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure]",
       "firstSeen": "2026-12-27T04:11:55.252Z",
@@ -66382,7 +66383,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 46
+      "silentRefires": 46,
+      "resolvedAt": "2026-12-30T07:09:55.212Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "live-data-test:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)": {
       "status": "resolved",
@@ -66448,7 +66451,7 @@
       "resolvedAt": "2026-12-27T09:47:05.551Z"
     },
     "land-preexisting:tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not We#5f4a26b7db": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: London opera show pages read as Opera in the nav, not West End [testCodeFailure]",
       "firstSeen": "2026-12-27T08:07:49.291Z",
@@ -66459,7 +66462,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 42
+      "silentRefires": 42,
+      "resolvedAt": "2026-12-30T07:09:57.695Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-10056-no-card-asks": {
       "status": "resolved",
@@ -66826,7 +66831,7 @@
       "resolvedAt": "2026-12-27T23:06:55.956Z"
     },
     "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]",
       "firstSeen": "2026-12-27T22:05:26.986Z",
@@ -66837,7 +66842,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 52
+      "silentRefires": 52,
+      "resolvedAt": "2026-12-30T07:09:58.410Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-9780-adults-variant": {
       "status": "resolved",
@@ -67301,7 +67308,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-10164-ledger-test": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-10164-ledger-test",
       "firstSeen": "2026-12-28T21:12:58.742Z",
@@ -67311,7 +67318,9 @@
       "lastSurfacedAt": "2026-12-28T21:12:58.742Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T07:10:20.964Z",
+      "resolveReason": "card BRO-10164 is canceled; the branch was left behind (BRO-9066)"
     },
     "theater-newsletter-facts:40eba590b558cede": {
       "status": "resolved",
@@ -67625,7 +67634,7 @@
       "resolvedAt": "2026-12-29T06:36:45.699Z"
     },
     "land-preexisting:tests/unit/awards-person-winner-pairing.test.mjs::outerCriticsCircle 2026 Outstanding Lead Performer#cf4ed54ebd": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: outerCriticsCircle 2026 Outstanding Lead Performer in an Off-Broadway Play — Quincy Tyler Bernstine (winner=Well, I’ll L",
       "firstSeen": "2026-12-29T05:42:34.293Z",
@@ -67636,10 +67645,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 46
+      "silentRefires": 46,
+      "resolvedAt": "2026-12-30T07:09:59.164Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/awards-person-winner-pairing.test.mjs::Precursor → awards.json: no silent winner drops (Lost Boys invariant)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: Precursor → awards.json: no silent winner drops (Lost Boys invariant)",
       "firstSeen": "2026-12-29T05:42:34.338Z",
@@ -67650,10 +67661,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 46
+      "silentRefires": 46,
+      "resolvedAt": "2026-12-30T07:09:59.207Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: one-night WE show is closed with closingDate (#747923f5b9": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: BRO-3792: one-night WE show is closed with closingDate (not audited) [testCodeFailure]",
       "firstSeen": "2026-12-29T06:06:08.941Z",
@@ -67664,7 +67677,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 43
+      "silentRefires": 43,
+      "resolvedAt": "2026-12-30T07:09:59.433Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-10065-column-stars": {
       "status": "resolved",
@@ -67681,7 +67696,7 @@
       "resolvedAt": "2026-12-29T06:56:15.644Z"
     },
     "land:land/job/linear-BRO-10179-cast": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/job/linear-BRO-10179-cast",
       "firstSeen": "2026-12-29T06:39:49.769Z",
@@ -67691,7 +67706,9 @@
       "lastSurfacedAt": "2026-12-29T06:39:49.769Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T07:10:21.153Z",
+      "resolveReason": "card BRO-10179 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/job/linear-BRO-8973-my8axi3t": {
       "status": "open",
@@ -67840,7 +67857,7 @@
       "resolvedAt": "2026-12-29T12:11:46.784Z"
     },
     "land:land/bro-10204-year-recap": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-10204-year-recap",
       "firstSeen": "2026-12-29T11:04:51.082Z",
@@ -67850,10 +67867,12 @@
       "lastSurfacedAt": "2026-12-29T11:04:51.082Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T07:10:41.479Z",
+      "resolveReason": "superseded: land/bro-10204-year-recap-v3 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10174-more-tours": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-10174-more-tours",
       "firstSeen": "2026-12-29T11:03:53.744Z",
@@ -67863,7 +67882,9 @@
       "lastSurfacedAt": "2026-12-29T11:03:53.744Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T07:10:41.624Z",
+      "resolveReason": "superseded: land/bro-10174-more-tours-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10200-clears-that-hold": {
       "status": "resolved",
@@ -67923,7 +67944,7 @@
       "resolvedAt": "2026-12-29T13:17:57.287Z"
     },
     "land:land/bro-10204-year-recap-v2": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-10204-year-recap-v2",
       "firstSeen": "2026-12-29T12:25:19.698Z",
@@ -67933,7 +67954,9 @@
       "lastSurfacedAt": "2026-12-29T12:25:19.698Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T07:10:41.668Z",
+      "resolveReason": "superseded: land/bro-10204-year-recap-v3 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10230-short-title-import": {
       "status": "resolved",
@@ -68128,7 +68151,7 @@
       "resolveReason": "live-data test green"
     },
     "land-preexisting:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together #82d5baf0da": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: the whole registry has no unreviewed run-together display names [testCodeFailure]",
       "firstSeen": "2026-12-29T15:51:16.266Z",
@@ -68139,10 +68162,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2026-12-30T07:09:59.591Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the#c3471b02c4": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure]",
       "firstSeen": "2026-12-29T15:51:16.305Z",
@@ -68153,7 +68178,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2026-12-30T07:09:59.741Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "feedback-outcomes:2026-12-29T17:02:55.474728+00:00": {
       "status": "open",
@@ -68312,7 +68339,7 @@
       "resolvedAt": "2026-12-30T01:11:05.946Z"
     },
     "land:land/bro-10279-visual": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-10279-visual",
       "firstSeen": "2026-12-30T00:06:57.254Z",
@@ -68322,7 +68349,9 @@
       "lastSurfacedAt": "2026-12-30T00:06:57.254Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T07:10:41.929Z",
+      "resolveReason": "superseded: land/bro-10279-visual-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10189-deh": {
       "status": "open",
@@ -68338,7 +68367,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-8881-registry-gaps": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-8881-registry-gaps",
       "firstSeen": "2026-12-30T01:31:46.879Z",
@@ -68349,7 +68378,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-30T07:10:42.075Z",
+      "resolveReason": "branch land/bro-8881-registry-gaps no longer exists on origin (BRO-9066)"
     },
     "land:land/bro-10295-pick-held": {
       "status": "resolved",
@@ -68382,7 +68413,7 @@
       "resolveReason": "live-data test green"
     },
     "land-preexisting:tests/unit/tour-schedule-bro8456.test.mjs::class guard: no open tour is left without any saved sched#f7d76d87a9": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: class guard: no open tour is left without any saved schedule [testCodeFailure] (tour-schedule-bro8456.test.mjs)",
       "firstSeen": "2026-12-30T04:28:48.224Z",
@@ -68393,7 +68424,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 4,
+      "resolvedAt": "2026-12-30T07:09:59.977Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-10124-tree-scans": {
       "status": "resolved",
