@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10324-d",
   "planId": "94fdd4fb-122a-4a72-b26c-a74f9bc4475f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T08:22:58.012Z",
   "submitter": {
     "name": null,
@@ -176,5 +176,108 @@
         "description": "titanic-off-broadway-2024/theater-scene--deirdre-donovan.json: wrongProduction"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T09:20:17.862Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "waiting-in-the-wings-regional-2026/broadwayworld--amanda-callas.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "waiting-in-the-wings-regional-2026/broadwayworld--amanda-callas.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.broadwayworld.com/los-angeles/article/Review-WAITING-IN-THE-WINGS-at-Theatricum-Botanicum-20261014"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dracula-a-comedy-of-terrors-regional-2026/boston-globe--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dracula-a-comedy-of-terrors-regional-2026/boston-globe--unknown.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.bostonglobe.com/2026/10/13/arts/paul-melendy-dracula-comedy-of-terrors/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dracula-a-comedy-of-terrors-regional-2026/wbur--jacquinn-sinclair.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dracula-a-comedy-of-terrors-regional-2026/wbur--jacquinn-sinclair.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.wbur.org/news/2026/10/14/actors-shakespeare-project-dracula-theater-review"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-midsummer-nights-dream-off-west-end-2025/observer--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-midsummer-nights-dream-off-west-end-2025/observer--unknown.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://observer.co.uk/culture/theatre/article/review-a-midsummer-nights-dream-is-back-in-delirious-splendour"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "august-in-england-off-west-end-2023/guardian--chris-wiegand.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "august-in-england-off-west-end-2023/guardian--chris-wiegand.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.theguardian.com/stage/2023/may/05/august-in-england-review-bush-theatre-london-lenny-henry"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-chairs-off-west-end-2022/shinylife--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-chairs-off-west-end-2022/shinylife--unknown.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.shinylife.co.uk/2022/03/14/the-chairs"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bloody-difficult-women-off-west-end-2022/liamodell--liam-odell.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bloody-difficult-women-off-west-end-2022/liamodell--liam-odell.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://liamodell.com/2022/04/16/bloody-difficult-women-review-theatre-tim-walker-new-european-theresa-may-gina-miller-article-50-brexit-riverside-studios/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bloody-difficult-women-off-west-end-2022/sierz-co-uk--aleks-sierz.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bloody-difficult-women-off-west-end-2022/sierz-co-uk--aleks-sierz.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://sierz.co.uk/reviews/bloody-difficult-women-riverside-studios/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "titanic-off-broadway-2024/theater-scene--deirdre-donovan.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "titanic-off-broadway-2024/theater-scene--deirdre-donovan.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://theaterscene.com/Encores-Titanic-DD-2.html"
+    }
+  ],
+  "executedIn": "ci"
 }
