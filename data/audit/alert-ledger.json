@@ -40828,7 +40828,7 @@
       "resolvedAt": "2026-11-09T18:54:18.217Z"
     },
     "test-yml:data-validation-red:audit-review-contamination": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Data audit failing: Audit review contamination",
       "firstSeen": "2026-11-09T20:22:26.713Z",
@@ -40841,7 +40841,9 @@
       "cardId": null,
       "linearIdentifier": "BRO-9677",
       "notifyCountAtRelease": 4,
-      "sweptTracker": "BRO-7500"
+      "sweptTracker": "BRO-7500",
+      "resolvedAt": "2026-12-30T04:20:35.394Z",
+      "resolveReason": "step passed"
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
@@ -67182,13 +67184,13 @@
       "firstSeen": "2026-12-28T20:35:16.789Z",
       "incidentOpenedAt": "2026-12-30T00:03:38.419Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T04:01:49.378Z",
+      "lastSeen": "2026-12-30T04:20:35.431Z",
       "lastNotifiedAt": "2026-12-30T00:03:38.419Z",
       "lastSurfacedAt": "2026-12-30T00:03:38.419Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 11
+      "silentRefires": 12
     },
     "land:land/bro-10153-batb": {
       "status": "resolved",
