@@ -1661,9 +1661,46 @@ function extractLeadEmojiStars(text) {
   };
 }
 
+/** The scale written right after a rating: "out of 4", "(out of a possible four)", "/5", "of 5"; null when none is. */
+const SCALE_AFTER = /^[½☆]*\s*\(?\s*(?:out\s+of|\/|of)\s*(?:a\s+possible\s+)?(?:(4|four)|(5|five))(?:\.0)?\b(?![/.]\d)/i;
+function scaleAfter(match) {
+  const end = match.index + match[0].length;
+  const m = SCALE_AFTER.exec(String(match.input).slice(end, end + 36));
+  return m ? (m[1] ? 4 : 5) : null;
+}
+
+/** Ratings whose own scale the page shows, so an outlet's usual scale must not replace it. */
+const scaleShown = new WeakSet();
+/** A "/5" result, or the scale the review prints (BRO-10182: "2.5 stars out of 4" used to be stored as 2.5/5). */
+function ratingOnPrintedScale(match, rating) {
+  const own = /\/\s*(\d)/.exec(match[0]);
+  const printed = own ? Number(own[1]) : /out\s*of\s*5/i.test(match[0]) ? 5 : scaleAfter(match);
+  const usable = printed >= 4 && printed <= 6 && rating <= printed;
+  const scale = usable ? printed : 5;
+  const result = { originalScore: `${rating}/${scale}`, normalizedScore: starsToNumeric(rating, scale), source: 'numeric-stars' };
+  if (usable) scaleShown.add(result);
+  return result;
+}
+
+let fourStarOutlets = null;
+/** A bare "3 stars" or "★★★" is out of four at an outlet the registry says rates out of four. */
+function onOutletScale(result, outletId) {
+  const m = /^(\d(?:\.\d)?)\/5( stars)?$/.exec((result && result.originalScore) || '');
+  if (!m || Number(m[1]) > 4 || scaleShown.has(result)) return result;
+  if (!fourStarOutlets) {
+    const { outlets } = require('../../data/outlet-registry.json');
+    fourStarOutlets = new Set(Object.keys(outlets).filter((id) => outlets[id].starScale === 4));
+  }
+  if (!fourStarOutlets.has(outletId)) return result;
+  return { ...result, originalScore: `${m[1]}/4${m[2] || ''}`, normalizedScore: starsToNumeric(Number(m[1]), 4) };
+}
+
 function extractGenericStarRating(html, text) {
   const emojiLead = extractLeadEmojiStars(text);
-  if (emojiLead) return emojiLead;
+  if (emojiLead) {
+    if (/(?:\/|\bof)\s*(?:5|five)\b/i.test(String(text).slice(0, 200))) scaleShown.add(emojiLead);
+    return emojiLead;
+  }
   // "X stars" and "X out of 5" are unambiguous — try them first
   const unambiguousPatterns = [
     // "4/5 stars" or "4.0/5.0 stars" — X/Y stars format, unambiguous with "stars" keyword
@@ -1705,20 +1742,19 @@ function extractGenericStarRating(html, text) {
         const hasEmpty = match[1].includes('☆');
         // If both filled and empty stars shown, total = filled + empty
         // If only filled stars (no ☆), assume /5 scale (standard for theatre reviews)
-        const total = hasEmpty ? match[1].length : 5;
-        return {
+        const total = hasEmpty ? match[1].length : (scaleAfter(match) === 4 && filled <= 4 ? 4 : 5);
+        const result = {
           originalScore: `${filled}/${total} stars`,
           normalizedScore: starsToNumeric(filled, total),
           source: 'unicode-stars'
         };
+        const after = match.input.slice(match.index + match[0].length, match.index + match[0].length + 2);
+        if (hasEmpty || after.includes('☆') || scaleAfter(match) === 5) scaleShown.add(result);
+        return result;
       } else {
         const rating = parseFloat(match[1]);
         if (rating >= 1 && rating <= 5) {
-          return {
-            originalScore: `${rating}/5`,
-            normalizedScore: starsToNumeric(rating, 5),
-            source: 'numeric-stars'
-          };
+          return ratingOnPrintedScale(match, rating);
         }
       }
     }
@@ -1730,11 +1766,13 @@ function extractGenericStarRating(html, text) {
     const rating = findOwnWordStars([text, html]);
     {
       if (rating) {
-        return {
+        const result = {
           originalScore: `${rating}/5 stars`,
           normalizedScore: starsToNumeric(rating, 5),
           source: 'word-stars'
         };
+        if ([text, html].some((t) => OUT_OF_FIVE_WORD_STARS.test(t || ''))) scaleShown.add(result);
+        return result;
       }
     }
   }
@@ -1771,11 +1809,13 @@ function extractGenericStarRating(html, text) {
     // REJECT (BRO-305): "1/5" alone on its line is a photo-gallery slide counter.
     if (isGalleryCounterAt(text, pos, xOf5Match[0].length)) continue;
 
-    return {
+    const result = {
       originalScore: `${rating}/5`,
       normalizedScore: starsToNumeric(rating, 5),
       source: 'numeric-stars'
     };
+    scaleShown.add(result);
+    return result;
   }
 
   return null;
@@ -2491,13 +2531,17 @@ function extractScore(html, text, outletId, showTitle) {
         }
       }
       if (anchoredMatch) {
-        const { filled, total } = anchoredMatch;
-        return {
+        const { filled } = anchoredMatch;
+        const beside = scaleAfter({ 0: anchoredMatch.raw, index: anchoredMatch.index, input: text });
+        const total = beside === 4 && filled <= 4 ? 4 : anchoredMatch.total;
+        const result = {
           originalScore: `${filled}/${total} stars`,
           normalizedScore: starsToNumeric(filled, total),
           source: 'unicode-stars-fallthrough',
           outlet: outletId
         };
+        if (/☆/.test(text.slice(anchoredMatch.index, anchoredMatch.index + anchoredMatch.raw.length + 2)) || beside === 5) scaleShown.add(result);
+        return onOutletScale(result, outletId);
       }
       // Found stars but all in middle 70% (likely pull-quote/ad), or 2+
       // anchored groups we couldn't attribute to this show — do not recover.
@@ -2520,16 +2564,16 @@ function extractScore(html, text, outletId, showTitle) {
 
     // BRO-8633: a rating printed only as markup beside this show's <h1>. Runs before the
     // generic reader, which takes sidebar stars on such pages (UKTW page read as 3/5).
-    const attrResult = publishesNoCriticRating(outletId) ? null : extractTitleAdjacentStarAttr(html, showTitle);
+    const attrResult = publishesNoCriticRating(outletId) ? null : onOutletScale(extractTitleAdjacentStarAttr(html, showTitle), outletId);
     if (attrResult) {
       // A rating the critic wrote in the text outranks markup; when they disagree, guess neither.
-      const textRating = extractGenericStarRating('', titleText);
+      const textRating = onOutletScale(extractGenericStarRating('', titleText), outletId);
       if (textRating && textRating.normalizedScore !== attrResult.normalizedScore) return null;
       return { ...attrResult, outlet: outletId };
     }
     const starResult = extractGenericStarRating(cleanedHtml, titleText);
     if (starResult) {
-      return { ...starResult, outlet: outletId };
+      return { ...onOutletScale(starResult, outletId), outlet: outletId };
     }
 
     // Try generic letter grade - TEXT ONLY

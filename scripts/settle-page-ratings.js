@@ -74,15 +74,15 @@ function loadCorpus({ onlyShow, onlyOutlet, shows, wantsOutlet }) {
 }
 
 /** Read one page. Returns the pageRatingCheck to remember. */
-async function readPage(file, show, voters) {
-  try { return await readPageOnce(file, show, voters); } catch (err) {
+async function readPage(file, show, voters, starScale) {
+  try { return await readPageOnce(file, show, voters, starScale); } catch (err) {
     // One odd page must not lose the run; "failed" is retried the next day.
     console.log(`[page-ratings] ${file.rel}: ${err.message}`);
     return { at: new Date().toISOString(), url: file.d.url, v: V.PROMPT_VERSION, result: 'failed' };
   }
 }
 
-async function readPageOnce(file, show, voters) {
+async function readPageOnce(file, show, voters, starScale) {
   const { fetchPage } = require('./lib/scraper');
   const { castVote } = require('./lib/model-vote');
   const { ratingView } = require('./lib/page-rating-view');
@@ -98,10 +98,11 @@ async function readPageOnce(file, show, voters) {
   if (own) return { ...base, result: 'rating', own };
   const v = ratingView(html, show.title);
   if (!v) return { ...base, result: 'noview' };
+  v.view = P.halfStarNames(v.view, starScale);
   const votes = await castVote(voters, V.buildPrompt({ title: show.title, outlet: d.outlet || d.outletId, critic: d.criticName, view: v.view }), V.parseReply);
   const got = V.decide(votes.map((x) => x.verdict), v.view);
   if (got.result !== 'rating') return { ...base, result: got.result };
-  const shown = P.shownScale(got.scale, got.evidence, v.view);
+  const shown = P.shownScale(got.scale, got.evidence, v.view, got.rating);
   return { ...base, result: 'rating', rating: got.rating, ...(shown ? { shownScale: shown } : {}), ...(P.iconsOnly(got.evidence, shown) ? { iconsOnly: true } : {}), evidence: got.evidence.slice(0, 60) };
 }
 
@@ -216,7 +217,7 @@ async function main() {
       const h = host(f);
       busy[h] = (busy[h] || 0) + 1;
       planned[o] = (planned[o] || 0) + 1;
-      const check = detach(await readPage(f, shows.get(f.showId), voters));
+      const check = detach(await readPage(f, shows.get(f.showId), voters, scaleOf(f.d.outletId)));
       busy[h]--;
       refusals[h] = check.result === 'nopage' ? (refusals[h] || 0) + 1 : 0;
       if (check.result === 'nopage' && refusals[h] === P.REFUSALS) console.log(`[page-ratings] ${h} is refusing us; its other pages wait for another run`);

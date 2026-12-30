@@ -82,26 +82,44 @@ function waitingReads(files) {
 }
 
 const WORD = { 4: 'four', 5: 'five', 10: 'ten' };
+const WORD_OF = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five' };
 /**
  * Does the page really show what the rating is out of? Models answer "4 of 4" for a bare "****", so the scale counts
  * only when the evidence, or the text right around it, states it or draws the unfilled marks.
  */
-function shownScale(scale, evidence, view) {
+function shownScale(scale, evidence, view, rating = null) {
   // The models may leave the scale out where the marks draw it ("★★★★☆").
-  if (!scale) return [5, 4, 10].find((n) => shownScale(n, evidence, view)) || null;
+  if (!scale) return [5, 4, 10].find((n) => shownScale(n, evidence, view, rating)) || null;
   const at = view.indexOf(evidence);
   const near = at < 0 ? evidence : view.slice(Math.max(0, at - 40), at + evidence.length + 60);
   const word = WORD[scale] ? `|${WORD[scale]}` : '';
-  if (new RegExp(`(?:/|\\bout of|\\bof)\\s*(?:${scale}${word})\\b|\\bbest ${scale}\\b|[a-z]\\D{0,3}[\\d.]+/${scale}\\b`, 'i').test(near)) return scale;
+  // A bare "1 of 10" is a photo counter and "3/10" can be a date (the Daily Herald's 3.5 stars were read as out of 10),
+  // so those forms count only with this rating, or drawn marks, in front.
+  // A month or a counter can equal the rating ("until 4/5", "photo 4 of 5"), hence the words ruled out before it.
+  const whole = Math.floor(rating);
+  const half = rating % 1 === 0.5 ? `|${whole || ''}\\s*(?:½|1/2|&frac12;)` : '';
+  const said = Number.isInteger(rating) && WORD_OF[rating] ? `|\\b${WORD_OF[rating]}` : '';
+  const mine = typeof rating === 'number'
+    ? `(?<![\\d./])(?<!\\b(?:until|till?|through|thru|to|from|on|opens|opening|closes|closing|photo|image|slide|picture|page)\\s*)(?:${String(rating).replace('.', '\\.')}(?:\\.0)?${half}${said})`
+    : '(?!)';
+  const forms = [`\\bout of\\s*(?:${scale}${word})\\b`, `\\bbest ${scale}\\b`, `\\bof\\s*(?:${scale}${word})[\\s-]*stars?\\b`,
+    `${mine}\\s*(?:stars?\\s*)?(?:/|\\bof)\\s*(?:${scale}(?:\\.0)?${word})(?![a-z\\d]|[/.]\\d)`, `[★☆⭐*)]\\s*/\\s*${scale}(?![\\d/])`];
+  if (new RegExp(forms.join('|'), 'i').test(near)) return scale;
   if (scale === 100 && /%/.test(near)) return scale;
   const runs = [...near.matchAll(/\((\d+)(\.5)? filled, (\d+) empty\)/g)];
-  if (runs.some((m) => Number(m[1]) + (m[2] ? 1 : 0) + Number(m[3]) === scale)) return scale;
+  // "☆☆☆☆" with nothing filled is a site using that glyph for its stars, not a drawn scale (Theatre South East).
+  if (runs.some((m) => (Number(m[1]) > 0 || m[2]) && Number(m[1]) + (m[2] ? 1 : 0) + Number(m[3]) === scale)) return scale;
   // Icons: filled and unfilled tokens side by side. Drawn marks are counted, so four of them never read as out of 5.
   if (scale === 5 && /⟦[^⟧]*(?:empty|grey|gray|outline|star-o\b|\bopen\b|no-?star|\boff\b(?!-))[^⟧]*⟧/i.test(near)) {
     const marks = [...near.matchAll(/⟦[^⟧]*star[^⟧]*⟧(?:\s*\(×(\d+)\))?/gi)].reduce((n, m) => n + Number(m[1] || 1), 0);
     if (marks !== 4) return scale;
   }
   return null;
+}
+
+/** A four-star outlet's "3-5-Star-Rating.png" is three and a half stars; elsewhere it could mean 3 of 5, so it stays. */
+function halfStarNames(view, registryScale) {
+  return registryScale === 4 ? view.replace(/(img=)([0-3])[-_]5(?=[-_]stars?)/gi, '$1$2.5') : view;
 }
 
 /** Evidence that is only repeated icons, with no unfilled one and no number: some themes draw five and hide the rest. */
@@ -121,7 +139,10 @@ function outletScale(stat, registryScale) {
   const four = stat.scales[4] || 0;
   const five = stat.scales[5] || 0;
   const above4 = stat.top > 4 && stat.top <= 5;
-  if (five >= 4 * four && (five > 0 || above4)) return 5;
+  // One page's word is not enough for five: the Daily Herald never goes above four, and one stray "3/5" made it a five.
+  // Eight ratings and never above four: likely a four-star paper whose few stored "/5"s are wrong (Third Coast Review).
+  if (stat.printed >= 8 && !above4) return four > 0 && four >= 4 * five ? 4 : null;
+  if (five >= 4 * four && (five > 1 || above4)) return 5;
   if (four >= 4 * five && four > 0 && !above4) return 4;
   return null;
 }
@@ -150,4 +171,4 @@ function storable(check, stat, registryScale) {
   return { value, normalized };
 }
 
-module.exports = { SOURCE, SAMPLE_PAGES, RESAMPLE_DAYS, RETRY_DAYS, blank, outletStats, wantsRead, sampleFirst, REFUSALS, hostRefuses, waitingReads, shownScale, iconsOnly, outletScale, storable };
+module.exports = { halfStarNames, SOURCE, SAMPLE_PAGES, RESAMPLE_DAYS, RETRY_DAYS, blank, outletStats, wantsRead, sampleFirst, REFUSALS, hostRefuses, waitingReads, shownScale, iconsOnly, outletScale, storable };

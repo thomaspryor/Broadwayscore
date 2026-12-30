@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-30T00:45:12.328Z",
+  "updatedAt": "2026-12-30T01:13:08.822Z",
   "processed": 151,
   "failed": 141,
   "successRate": "51.7%",
   "tierBreakdown": {
-    "playwright": 105,
+    "playwright": 85,
     "amp": 1,
-    "browserbase": 0,
+    "browserbase": 1,
     "directCookies": 0,
-    "scrapingdog": 4,
+    "scrapingdog": 10,
     "scrapingbee": 0,
-    "brightdata": 20,
-    "archiveToday": 26,
-    "archive": 22
+    "brightdata": 9,
+    "archiveToday": 23,
+    "archive": 18
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 9,
   "recentActivity": [
     {
       "t": "2026-12-30T00:35:11.403Z",
@@ -55,6 +55,35 @@
       "t": "2026-12-30T00:38:59.017Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-30T00:55:26.093Z",
+      "event": "bb-session",
+      "session": "e2085028",
+      "url": "https://www.uktw.co.uk/archive/London/The-Coronet/Play/De-Profundis/L1410119577/"
+    },
+    {
+      "t": "2026-12-30T01:06:05.626Z",
+      "event": "bb-session",
+      "session": "9f314acd",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-30T01:07:04.811Z",
+      "event": "bb-session",
+      "session": "dc468c4f",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-30T01:09:38.302Z",
+      "event": "bb-session",
+      "session": "c1d8d5c1",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-30T01:09:38.413Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }

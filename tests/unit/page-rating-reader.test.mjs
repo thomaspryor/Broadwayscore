@@ -84,6 +84,32 @@ test('the scale counts only when the page shows it', () => {
   assert.equal(P.shownScale(4, 'reviewRating 3.5', 'reviewRating 3.5 (best 4) of "Misery"'), 4);
 });
 
+test('an outlet that never prints above four is not taken for a five-star one (Third Coast Review)', () => {
+  const stat = { read: 20, printed: 20, lastRead: 0, scales: { 5: 11 }, top: 4, iconValues: new Set() };
+  assert.equal(P.outletScale(stat, null), null);
+  assert.equal(P.outletScale({ ...stat, top: 5 }, null), 5);
+  assert.equal(P.outletScale({ ...stat, scales: { 4: 9 } }, null), 4);
+  assert.equal(P.outletScale(stat, 5), 5, 'the registry decides');
+});
+
+test('a row of only hollow stars does not show its scale (Theatre South East)', () => {
+  assert.equal(P.shownScale(null, '☆☆☆☆', countRuns('Review ☆☆☆☆ end'), 4), null);
+});
+
+test('a photo counter or a date is not what a rating is out of (Daily Herald, The Royale)', () => {
+  const view = 'Show Caption 1 of 10 Hugo Hentoff “The Royale” ― 3.5 stars Winning costs. 1 of 5';
+  assert.equal(P.shownScale(10, '“The Royale” ― 3.5 stars', view, 3.5), null);
+  assert.equal(P.shownScale(null, '“The Royale” ― 3.5 stars', view, 3.5), null);
+  assert.equal(P.shownScale(null, '★★★★', 'Vaudeville Theatre 3/5/2026 ★★★★ (4 filled) until 09/10', 4), null);
+  assert.equal(P.shownScale(null, '★★★', 'opened 3/4/2026 ★★★ (3 filled)', 3), null);
+  assert.equal(P.shownScale(5, 'Rating: 4/5.', 'at is. Rating: 4/5.', 4), 5);
+  assert.equal(P.shownScale(null, '3 of 5 stars', 'Rating 3 of 5 stars', 3), 5);
+  assert.equal(P.shownScale(4, '**** ', '**** (4 asterisks) /4', 4), 4);
+  assert.equal(P.shownScale(null, 'four stars out of five', 'We give it four stars out of five', 4), 5);
+  const stat = { read: 24, printed: 24, lastRead: 0, scales: { 5: 1 }, top: 4, iconValues: new Set() };
+  assert.deepEqual(P.storable({ rating: 4 }, stat), { hold: 'scale-unknown' }, 'one stray 3/5 does not make a paper that never goes above four a five-star one');
+});
+
 test('storing: outlet scale, four-star papers, icons that never vary, averages, unset widgets', () => {
   const stat = (o) => ({ read: 5, printed: 5, lastRead: 0, scales: {}, top: 0, iconValues: new Set(), ...o });
   assert.deepEqual(P.storable({ rating: 4 }, stat({ top: 5 })), { value: '4/5 stars', normalized: 80 });
@@ -177,4 +203,32 @@ test('a drawn half star followed by an empty one counts to five; the article "A"
   assert.equal(evidenceOnPage('A', 'Grade: A'), true);
   assert.equal(evidenceShows('A', 'A stunning revival'), false);
   assert.equal(evidenceShows('A', 'Grade: A'), true);
+});
+
+test('the rating\'s own scale: halves, words, and dates or counters that match it (BRO-10182 review)', () => {
+  for (const [r, text, want] of [[3.5, '3½/4 stars', 4], [3.5, 'Rating: 3 1/2 of 4', 4], [4, 'four of five', 5], [4, '4/5.0', 5], [3.5, '3.5/4', 4], [4, 'I give this show 4/5', 5], [1, 'one of fourteen', null], [1, 'one of tension', null]]) assert.equal(P.shownScale(null, text, text, r), want, text);
+  for (const text of ['until 4/5 ★★★★', 'photo 4 of 5 ★★★★']) assert.equal(P.shownScale(null, '★★★★', text, 4), null, text);
+  assert.equal(P.shownScale(null, '(0.5 filled, 4 empty)', '(0.5 filled, 4 empty)', 0.5), 5);
+});
+
+test('the text reader stores the scale a review prints, or its four-star outlet\'s (Toronto Star, Third Coast Review)', () => {
+  const { extractScore } = require('../../scripts/lib/score-extractors.js');
+  const read = (text, outlet) => extractScore('', text, outlet, 'X')?.originalScore;
+  assert.equal(read('2.5 stars out of 4', 'some-blog'), '2.5/4');
+  assert.equal(read('3/4 stars', 'some-blog'), '3/4');
+  assert.equal(read('3 stars', 'some-blog'), '3/5');
+  assert.equal(read('3 stars', 'third-coast-review'), '3/4');
+  assert.equal(read('Three stars', 'toronto-star'), '3/4 stars');
+  assert.equal(read('3.5 stars (out of 4)', 'some-blog'), '3.5/4');
+  assert.equal(read('3 stars out of a possible 4', 'some-blog'), '3/4');
+  for (const o of ['some-blog', 'amny']) assert.equal(read('★★★ (out of 4)', o), '3/4 stars', o);
+  assert.match(read('⭐ 3.5/5 stars. A fine evening.', 'toronto-star'), /^3\.5\/5/);
+  for (const t of ['3 stars. Performances until 12/5.', '3 stars. One out of five New Yorkers', '★★★ Runs through 4/5.']) assert.match(read(t, 'third-coast-review'), /^3\/4/, t);
+  for (const t of ['3 stars out of 5', '3 stars of 5', '3 stars out of a possible 5', 'Rating: ★★★ of 5', '★★★☆☆', '★★★½☆', 'Three out of five stars', '3/5 stars']) assert.match(read(t, 'toronto-star'), /^3\/5/, `the page itself says five: ${t}`);
+});
+
+test('a half star in an image name is read as a half only where ratings are out of four (Third Coast Review)', () => {
+  assert.equal(P.halfStarNames('⟦img=3-5-Star-Rating-1.png⟧', 4), '⟦img=3.5-Star-Rating-1.png⟧');
+  assert.equal(P.halfStarNames('⟦img=4-Star-Rating.png⟧', 4), '⟦img=4-Star-Rating.png⟧');
+  assert.equal(P.halfStarNames('⟦img=3-5-stars.png⟧', undefined), '⟦img=3-5-stars.png⟧');
 });

@@ -88,7 +88,7 @@ test('NY Post "★★★½" body fires unicode-stars-fallthrough', () => {
 Johnny Oleksinski raves: This is the most fun I've had at a Broadway musical in years. The Lost Boys leans into its absurd premise — vampire teens! beach! synth! — and rides that energy until curtain.`.padEnd(800, ' ');
   const result = runScoreExtractorPrePass(data, { fullText, outletId: 'nypost' });
   assert.ok(result, 'expected extraction to succeed');
-  assert.equal(result.originalScoreNormalized, 80);
+  assert.equal(result.originalScoreNormalized, 100, 'the NY Post rates out of four (BRO-10182)');
   assert.equal('humanReviewScore' in result, false, 'BRO-2882: never a machine score in the human slot');
   assert.ok(isTrustedExtractorSource(result.originalScoreSource));
 });

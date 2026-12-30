@@ -25,6 +25,15 @@ const { fetchHtml, parseCategoryPage } = require('./precursor-category-parser');
 const { writePrecursorJson, sleep, RATE_LIMIT_MS, PRECURSORS_DIR } = require('./precursor-wikipedia');
 
 /**
+ * Baseline entries this run could find again. The 1970 backfill (BRO-10106)
+ * stored awards that ended decades ago; a default 2014+ run rightly reads 0 of
+ * them, and counting them failed the whole Drama Desk update (BRO-10235).
+ */
+function entriesInWindow(entries, minYear) {
+  return (entries || []).filter((e) => e.year >= minYear);
+}
+
+/**
  * @param {{
  *   pages: Record<string, string>,
  *   ceremonyName: string,
@@ -52,7 +61,7 @@ async function runCategoryScraper({ pages, ceremonyName, minYear, write, force, 
       // winners were silently dropped. One bad page must not kill the whole
       // run. Baseline preserved by per-year UNION merge in precursor-wikipedia.js.
       const baselineEntries = fs.existsSync(path.join(PRECURSORS_DIR, `${ceremonyName}.json`))
-        ? (JSON.parse(fs.readFileSync(path.join(PRECURSORS_DIR, `${ceremonyName}.json`), 'utf8')).data?.[category] || [])
+        ? entriesInWindow(JSON.parse(fs.readFileSync(path.join(PRECURSORS_DIR, `${ceremonyName}.json`), 'utf8')).data?.[category], minYear)
         : [];
       if (entries.length === 0 && baselineEntries.length >= 5) {
         const reason = `structural: 0 entries, baseline had ${baselineEntries.length}`;
@@ -149,4 +158,4 @@ async function runCategoryScraper({ pages, ceremonyName, minYear, write, force, 
   );
 }
 
-module.exports = { runCategoryScraper };
+module.exports = { runCategoryScraper, entriesInWindow };

@@ -141,6 +141,18 @@ describe('runCategoryScraper warning threshold', () => {
     );
   });
 
+  it('awards that ended before the requested years are not failures (BRO-10235)', async () => {
+    const ended = [1970, 1971, 1972, 1973, 1974].map((year) => ({ year }));
+    const pages = { 'Cat A': 'Cat_A', 'Cat B': 'Cat_B', 'Cat C': 'Cat_C' };
+    const run = (minYear) => makeRunner({
+      pageResponses: Object.fromEntries(Object.values(pages).map((slug) => [slug, JSON.stringify({ entries: [] })])),
+      baselineData: { 'Cat A': ended, 'Cat B': ended, 'Cat C': ended },
+    }).runCategoryScraper({ pages, ceremonyName: 'test-ceremony', minYear, write: false, force: false });
+    await assert.doesNotReject(run(2014));
+    // Asked for those years and found none: still a failure.
+    await assert.rejects(run(1970), /Warning threshold exceeded/);
+  });
+
   it('2 warnings on a large ceremony passes (below absolute-3 threshold)', async () => {
     // Threshold is absolute count ≥3. 2 of 8 (25%) does NOT trip.
     // Chosen because typical ceremonies have 25-40 pages where absolute is the
