@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import fs from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(import.meta.dirname, '../..');
@@ -20,15 +21,12 @@ test('the sanity packages stay at or above the upgraded versions', () => {
   }
 });
 
-test('webpack only warns on a missing React export inside sanity, for every build target', () => {
-  const nextConfig = require('../../next.config.js');
-  const file = path.join(root, 'node_modules', 'sanity', 'lib', 'index.js');
-  for (const nextRuntime of [undefined, 'nodejs', 'edge']) {
-    const config = { module: { rules: [] }, plugins: [], resolve: {} };
-    const out = nextConfig.webpack(config, { dev: false, isServer: Boolean(nextRuntime), nextRuntime });
-    const rule = out.module.rules.find((r) => r.parser?.importExportsPresence === 'warn');
-    assert.ok(rule, `no rule for ${nextRuntime || 'client'}`);
-    assert.ok(rule.test.test(file));
-    assert.ok(!rule.test.test(path.join(root, 'src', 'app', 'page.tsx')), 'our own code stays strict');
-  }
+test('webpack only warns on a missing React export inside sanity, not in our code', () => {
+  const { sanityExportsRule } = require('../../scripts/lib/sanity-webpack-rule');
+  assert.equal(sanityExportsRule.parser.importExportsPresence, 'warn');
+  assert.ok(sanityExportsRule.test.test(path.join(root, 'node_modules', 'sanity', 'lib', 'index.js')));
+  assert.ok(!sanityExportsRule.test.test(path.join(root, 'src', 'app', 'page.tsx')), 'our own code stays strict');
+  // next.config.js is read as text: loading it would read live data files.
+  const config = fs.readFileSync(path.join(root, 'next.config.js'), 'utf8');
+  assert.match(config, /config\.module\.rules\.push\(require\('\.\/scripts\/lib\/sanity-webpack-rule'\)\.sanityExportsRule\);/);
 });

@@ -78,13 +78,7 @@ const nextConfig = {
   // carrying them inside its JavaScript (~5 s of a cold server's first page).
   webpack(config, { dev, isServer, nextRuntime }) {
     if (!dev && isServer && nextRuntime === 'nodejs') swapRuntimeJson(config);
-    // BRO-10137: sanity calls `React.captureOwnerStack?.()`, which React only
-    // exports in development. The call is guarded, so for sanity's own files a
-    // missing export is a warning, not a failed build.
-    config.module.rules.push({
-      test: /[\\/]node_modules[\\/]sanity[\\/]lib[\\/]/,
-      parser: { importExportsPresence: 'warn' },
-    });
+    config.module.rules.push(require('./scripts/lib/sanity-webpack-rule').sanityExportsRule);
     return config;
   },
   experimental: {
