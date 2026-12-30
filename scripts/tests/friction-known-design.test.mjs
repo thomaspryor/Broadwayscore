@@ -24,3 +24,7 @@ test('the analyzer prompt includes the notes', () => {
   const src = fs.readFileSync(new URL('../posthog-friction-analyzer.js', import.meta.url), 'utf8');
   assert.match(src, /const prompt = `[\s\S]*?\$\{knownDesignNotes\(\)\}[\s\S]*?ANALYTICS DATA:/);
 });
+
+test('BRO-10156: app promo clicks are not judged against all visitors', () => {
+  assert.match(knownDesignNotes(), /phone_strip promo shows only to iPhone visitors outside Safari.*never report a low click rate/);
+});
