@@ -46,6 +46,9 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          # BRO-10203: a run queued by the concurrency group must read main's tip, not the
+          # dispatch-time commit, or it cannot see the plan status the run before it wrote.
+          ref: main
           # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 45-min job's final ledger commit; depth-1 aborted when churn outran it.
           fetch-depth: 300
