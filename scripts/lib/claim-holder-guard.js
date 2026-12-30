@@ -107,6 +107,37 @@ function holderLiveness({ comments, claim, holder, evidence, nowMs }) {
   return { live: true, reason: 'holder active' };
 }
 
+/**
+ * The whole claim verdict on a started card, shared by `linear-session.js claim` and the worker pick
+ * (BRO-10295: the pick offered a resume that claim then refused, and the lane stopped on it every firing).
+ * BRO-7553: only a would-be refusal pays for the GitHub/ledger reads. An idle-based takeover is re-checked
+ * too: a holder that pushes or runs jobs but never comments must not lose the card.
+ * An evicted (cancelled) landing is not evidence of death, so its holder keeps the card for 48h here too.
+ */
+function decideClaim({ issue, selfRef, nowMs = Date.now(), force = false, env = process.env, gather }) {
+  const d = claimHolderDecision({ issue, selfRef, nowMs, force });
+  const recheck = d.action === 'refuse' || (d.action === 'takeover' && /^holder idle \d+h/.test(d.reason));
+  if (!recheck || env.CLAIM_HOLDER_EVIDENCE_DISABLED === '1') return d;
+  const read = gather || require('./claim-holder-evidence.js').gatherHolderEvidence;
+  return claimHolderDecision({ issue, selfRef, nowMs, evidence: read({ identifier: issue.identifier, holderRef: d.holder }) });
+}
+
+/**
+ * Would `claim` refuse this session the card behind a resume entry? Returns the refusing decision, or
+ * null (claimable, or the card could not be read: claim still guards it).
+ */
+async function resumeHolder({ identifier, getIssue, selfRef, nowMs = Date.now(), env = process.env, gather }) {
+  try {
+    const issue = await getIssue(identifier);
+    if (!issue) return null;
+    const d = decideClaim({ issue, selfRef, nowMs, env, gather });
+    return d.action === 'refuse' ? d : null;
+  } catch (e) {
+    console.error(`[claim-holder] holder check skipped for ${identifier}: ${String(e && e.message || e).split('\n')[0]}`);
+    return null;
+  }
+}
+
 /** Refusal text, naming the holder. */
 function refusalMessage(identifier, d) {
   return `REFUSED: ${identifier} is already held by ${d.holder} (claimed ${d.claimedAt}) and shows recent activity of its own, so a second session would double-work it.\n` +
@@ -131,4 +162,4 @@ function heldMessage(identifier, d) {
   return refusalMessage(identifier, d).split('\n').filter((l) => !/--force/.test(l)).join('\n');
 }
 
-module.exports = { heldMessage, liveHolderOf, claimHolderDecision, holderLiveness, LANDING_FAILED_QUIET_MS, refusalMessage, latestClaimComment, CHILD_HANDOFF_RE, HOLDER_COMMENT_RE, CLAIM_RE };
+module.exports = { decideClaim, resumeHolder, heldMessage, liveHolderOf, claimHolderDecision, holderLiveness, LANDING_FAILED_QUIET_MS, refusalMessage, latestClaimComment, CHILD_HANDOFF_RE, HOLDER_COMMENT_RE, CLAIM_RE };

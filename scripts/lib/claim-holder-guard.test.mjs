@@ -114,7 +114,7 @@ test('a started card with no claim comment is a warning only (no named holder to
 test('cmdClaim stays wired to the guard: refuses with exit 8 and the issue query carries updatedAt', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../linear-session.js', import.meta.url), 'utf8');
-  assert.match(src, /chg\.claimHolderDecision\(/);
+  assert.match(src, /chg\.decideClaim\(/);
   assert.match(src, /decision\.action === 'refuse'[\s\S]{0,200}process\.exit\(8\)/);
   const { buildIssueQuery } = createRequire(import.meta.url)('./linear-dispatch.js');
   assert.match(buildIssueQuery(), /\bupdatedAt\b/);

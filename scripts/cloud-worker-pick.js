@@ -133,6 +133,17 @@ async function firstUnpaused(queue, nowMs, historySkipped, breakerSkip = () => f
       console.error(`[cloud-worker-pick] ${MAX_HISTORY_CHECKS} history checks used; ${queue[i].issue.identifier} taken unchecked`);
       return queue[i];
     }
+    // BRO-10295: never offer a stuck landing whose card another live session holds.
+    if (queue[i].resume) {
+      const { resumeHolder } = require('./lib/claim-holder-guard.js');
+      const { claimSessionRef } = require('./lib/linear-session-reporting.js');
+      const held = await resumeHolder({ identifier: queue[i].issue.identifier, getIssue, selfRef: claimSessionRef(), nowMs });
+      if (held) {
+        historySkipped['held-by-live-session'] = (historySkipped['held-by-live-session'] || 0) + 1;
+        console.error(`[cloud-worker-pick] skip ${queue[i].issue.identifier}: resume held by ${held.holder}`);
+        continue;
+      }
+    }
     let reason = null;
     try {
       if (!pre) fetches++;
