@@ -271,6 +271,8 @@ function mergeTheatreRecordIntoExisting(existing, reviewData, { fillCritic = fal
     merged.textWordCount = reviewData.fullText.split(/\s+/).filter(Boolean).length;
     for (const k of ['wrongShow', 'wrongProduction', 'rejectedAt', 'rejectedBy', 'rejectionReason', 'rejectionReasoning', 'rejectionAgreeCount',
       'incompleteReason', 'incompleteDetail', 'llmPullQuote', 'wordCount', 'stuckRescoreCleared', 'stuckRescoreClearedAt', 'trNoRecordForProduction', 'wrongShowReason', 'wrongShowNote']) delete merged[k];
+    // The trail goes with the flag, or the file reads as flagged yet scores (BRO-10292).
+    require('./wrongproduction-provenance').dropWrongProductionProvenance(merged);
     if (reviewData.contentTier) {
       merged.contentTier = reviewData.contentTier;
       merged.contentTierReason = reviewData.contentTierReason;

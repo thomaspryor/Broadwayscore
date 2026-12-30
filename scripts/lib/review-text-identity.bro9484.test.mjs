@@ -2,9 +2,13 @@ import './shows-json-empty-fixture.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 const require = createRequire(import.meta.url);
 const { mergeTheatreRecordIntoExisting, isRunOnTailCut } = require('./review-text-identity.js');
-const { isIntentionalClear } = require('./review-write-guard.js');
+const { isIntentionalClear, safeWriteReview } = require('./review-write-guard.js');
+const { isOrphanedWrongProdProvenance } = require('./orphaned-wrongprod-provenance.js');
 
 // Invented prose: a review of this production that runs on into the next one's pages.
 const own = 'This production of the play is taut and finely judged, with a lead performance of rare control. '.repeat(5).trim();
@@ -74,4 +78,30 @@ test('BRO-9484 push restore keeps a wrongProduction another guard set on the com
   for (const extra of [{ wrongProductionNote: 'classifier' }, { wrongProductionReason: 'temporal' }, { wrongProductionProvenance: 'manual' }]) {
     assert.equal(isIntentionalClear('wrongProduction', out, rejected('wrong_production', extra)), false, JSON.stringify(extra));
   }
+});
+
+test('BRO-10292 the lift drops the wrong-production trail with the flag', () => {
+  const out = mergeTheatreRecordIntoExisting(rejected('wrong_production', { wrongProductionProvenance: 'content' }), fresh(own));
+  assert.equal(out.wrongProduction, undefined);
+  assert.equal(out.wrongProductionProvenance, undefined);
+  assert.equal(isOrphanedWrongProdProvenance(out), false);
+});
+
+test('BRO-10292 the trail stays dropped after the merge-mode save, and an unlifted flag keeps its trail', () => {
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bro10292-')), 'some-show-2017');
+  fs.mkdirSync(dir);
+  const save = (name, next) => {
+    const file = path.join(dir, name);
+    const onDisk = rejected('wrong_production', { showId: 'some-show-2017', outletId: 'the-stage', outlet: 'The Stage', criticName: 'A Critic', url: null, wrongProductionProvenance: 'content' });
+    fs.writeFileSync(file, JSON.stringify(onDisk));
+    safeWriteReview(file, next(onDisk));
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  };
+  const lifted = save('the-stage--a-critic.json', (d) => mergeTheatreRecordIntoExisting(d, fresh(own)));
+  assert.ok(lifted.wrongProduction == null);
+  assert.ok(lifted.wrongProductionProvenance == null, 'trail must not come back from disk');
+  assert.equal(isOrphanedWrongProdProvenance(lifted), false);
+  const kept = save('the-stage--b-critic.json', (d) => ({ showId: d.showId, outletId: d.outletId, criticName: d.criticName, publishDate: '2017-11-25' }));
+  assert.equal(kept.wrongProduction, true);
+  assert.equal(kept.wrongProductionProvenance, 'content');
 });

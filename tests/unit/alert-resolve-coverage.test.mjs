@@ -63,3 +63,65 @@ test('every exemption is still needed (the file still files auto alerts and stil
   const stale = Object.keys(EXEMPT).filter((f) => !found.has(f));
   assert.deepEqual(stale, [], `remove these from EXEMPT: ${stale.join(', ')}`);
 });
+
+// BRO-10243: the same gap one layer up. A workflow that calls routeAlert() inline also files cards, for
+// 'digest' as well as 'auto' (a repeat digest row escalates to one), and a quiet-hours rule does not close
+// a row whose card is still open. So the key needs a resolve somewhere: resolveCondition('<key>') or
+// resolve-open-conditions.js <key>. Sees literal keys only; a key held in a variable is not checked.
+const WORKFLOW_EXEMPT = {
+  'opening-night-broadcast.yml broadcast:deadline-draft:': "event keyed by show, disposition 'human' (an email, no card); the router's quiet-hours rule closes the row",
+  'opening-night-broadcast.yml broadcast:overdue:': "event keyed by show, disposition 'human' (an email, no card); the router's quiet-hours rule closes the row",
+  'test-ugc-roundtrip.yml ugc-roundtrip:supabase-self-heal': 'notice that a repair already worked; there is no failing state to clear',
+  'ux-walkthrough.yml ux-walkthrough:high-priority': 'nightly pointer to findings filed elsewhere; a night without findings does not fix the earlier ones, and the quiet-hours rule closes the row',
+};
+
+const literalPrefix = (key) => key.split('${')[0].replace(/['"`].*$/, '');
+
+function workflowOffenders(workflows, resolverSources) {
+  // '#' lines first: a cron's `*/` would otherwise close a block comment opened inside one.
+  const code = (s) => stripComments(s.replace(/^\s*#.*$/gm, ''));
+  // resolveCondition() matches the whole key; a prefix counts only where the text really is one: a key built
+  // with ${...} or 'x:' + id, or an argument to the prefix resolver.
+  const resolved = [];
+  for (const s of resolverSources.map(code)) {
+    for (const m of s.matchAll(/\bresolveCondition\(\s*\\?['"`]([^'"`\\]+)['"`\\]*(\s*\+)?/g)) {
+      resolved.push({ key: literalPrefix(m[1]), prefix: m[1].includes('${') || !!m[2] });
+    }
+    for (const m of s.matchAll(/resolve-open-conditions\.js\s+["']?([\w:.-]+)/g)) resolved.push({ key: m[1], prefix: true });
+  }
+  const covers = (r, key, templated) => r.key && (r.key === key || (r.prefix && key.startsWith(r.key)) || (templated && r.prefix && r.key.startsWith(key)));
+  const out = [];
+  for (const [file, src] of workflows) {
+    for (const m of code(src).matchAll(/\bconditionKey:\s*\\?(['"`])([^'"`\\]+)['"`\\]*(\s*\+)?/g)) {
+      const key = literalPrefix(m[2]);
+      const templated = m[2].includes('${') || !!m[3];
+      if (key && !resolved.some((r) => covers(r, key, templated))) out.push(`${file} ${key}`);
+    }
+  }
+  return [...new Set(out)].sort();
+}
+
+function realWorkflowOffenders() {
+  const dir = path.join(REPO, '.github', 'workflows');
+  const workflows = fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')])
+    .filter(([, s]) => /\brouteAlert\(/.test(s));
+  const all = fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => fs.readFileSync(path.join(dir, f), 'utf8'));
+  return workflowOffenders(workflows, [...all, ...walk(path.join(REPO, 'scripts')).map((f) => fs.readFileSync(f, 'utf8'))]);
+}
+test('BRO-10243: every alert a workflow raises inline has something that clears it', () => {
+  const found = realWorkflowOffenders();
+  assert.deepEqual(found.filter((k) => !(k in WORKFLOW_EXEMPT)), [], 'nothing ever resolves these alerts, so their cards can never close. Run node scripts/lib/resolve-open-conditions.js <key> "<reason>" where the check passes, or add a WORKFLOW_EXEMPT entry saying why there is no green state.');
+  assert.deepEqual(Object.keys(WORKFLOW_EXEMPT).filter((k) => !found.includes(k)), [], 'these are cleared now: remove them from WORKFLOW_EXEMPT');
+});
+
+test('BRO-10243: the scan flags an unresolved key, and a comment does not count as a resolve', () => {
+  const wf = [['x.yml', "run: |\n  routeAlert({ conditionKey: 'x:failed', disposition: 'digest' })\n"]];
+  assert.deepEqual(workflowOffenders(wf, []), ['x.yml x:failed']);
+  assert.deepEqual(workflowOffenders(wf, ["  # resolveCondition('x:failed')\n// resolveCondition('x:failed')\n"]), ['x.yml x:failed']);
+  assert.deepEqual(workflowOffenders(wf, ["resolveCondition('y:failed');"]), ['x.yml x:failed']);
+  assert.deepEqual(workflowOffenders(wf, ["resolveCondition('x:failed-auth'); resolveCondition('x:f');"]), ['x.yml x:failed'], 'only the whole key counts');
+  assert.deepEqual(workflowOffenders([['y.yml', '# glob land/ /*\non: "*/15"\nrouteAlert({ conditionKey: `y:${id}` })\n']], []), ['y.yml y:']);
+  assert.deepEqual(workflowOffenders([['y.yml', 'routeAlert({ conditionKey: `y:${id}` })\n']], ['resolveCondition(`y:${id}`)']), []);
+  assert.deepEqual(workflowOffenders(wf, ["resolveCondition('x:failed');"]), []);
+  assert.deepEqual(workflowOffenders(wf, ['  node scripts/lib/resolve-open-conditions.js x:failed "ok"\n']), []);
+});
