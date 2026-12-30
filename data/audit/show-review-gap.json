@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-30T01:26:26.801Z",
+  "generatedAt": "2026-12-30T02:19:58.994Z",
   "windowDays": 1095,
-  "targets": 8,
-  "auditedThisRun": 8,
-  "carriedForward": 3576,
+  "targets": 10,
+  "auditedThisRun": 10,
+  "carriedForward": 3574,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -34520,106 +34520,106 @@
       "unextractable": [],
       "ingestResults": [
         {
-          "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
-          "host": "newyorktheater.me",
-          "outletId": "nyt-theater",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-view-from-the-bridge-regional-2026: https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/ is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama",
-          "host": "newyorktheater.me",
-          "outletId": "nyt-theater",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-view-from-the-bridge-regional-2026: https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
-          "host": "onstageblog.com",
-          "outletId": "onstage-blog",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=onstageblog.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
-          "host": "nytimes.com",
-          "outletId": "nytimes",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
-        },
-        {
-          "url": "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
-          "host": "singleticket.substack.com",
-          "outletId": "singleticket",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-view-from-the-bridge-regional-2026: https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
           "url": "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/",
           "host": "nystagereview.com",
-          "outletId": "nysr"
+          "outletId": "nysr",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-view-from-the-bridge-regional-2026: https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/ is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         },
         {
           "url": "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
           "host": "singleticket.substack.com",
-          "outletId": "singleticket"
+          "outletId": "singleticket",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://variety.com/legit/reviews/a-view-from-the-bridge-4-1200459977",
           "host": "variety.com",
-          "outletId": "variety"
+          "outletId": "variety",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
           "host": "vulture.com",
-          "outletId": "vulture"
+          "outletId": "vulture",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-view-from-the-bridge-regional-2026: https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         },
         {
           "url": "https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino",
           "host": "newyorktheatreguide.com",
-          "outletId": "nytg"
+          "outletId": "nytg",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-view-from-the-bridge-regional-2026: https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
+          "host": "newyorktheater.me",
+          "outletId": "nyt-theater"
+        },
+        {
+          "url": "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
+          "host": "onstageblog.com",
+          "outletId": "onstage-blog"
+        },
+        {
+          "url": "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
+          "host": "nytimes.com",
+          "outletId": "nytimes"
+        },
+        {
+          "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama",
+          "host": "newyorktheater.me",
+          "outletId": "nyt-theater"
+        },
+        {
+          "url": "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
+          "host": "singleticket.substack.com",
+          "outletId": "singleticket"
         }
       ],
       "listedGapSince": {},
@@ -34793,7 +34793,7 @@
         "liveCount": 3,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T02:19:58.994Z"
     },
     {
       "showId": "a-view-from-the-bridge-tron-regional-2025",
@@ -138110,7 +138110,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T02:19:58.994Z"
     },
     {
       "showId": "crime-and-punishment-regional-2026",
@@ -165524,7 +165524,7 @@
         "liveCount": 4,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T02:19:58.994Z"
     },
     {
       "showId": "dizzy-sheffield-regional-2024",
@@ -209815,29 +209815,29 @@
       "category": "broadway",
       "previewsStartDate": "2026-11-10",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-do-the-critics-think-of-galileo-on-broadway",
-        "https://www.broadwayworld.com/article/Review-Roundup-GALILEO-Starring-Ral-Esparza-Opens-on-Broadway-Updating-Live-20261206"
+        "https://www.broadwayworld.com/article/Review-Roundup-GALILEO-Starring-Ral-Esparza-Opens-on-Broadway-Updating-Live-20261206",
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-galileo-on-broadway"
       ],
       "aggregatorListedUrls": [
-        "https://1minutecritic.com/galileo-broadway-raul-esparza-review/",
-        "https://variety.com/2026/legit/reviews/galileo-broadway-review-raul-esparza-1236964843/",
         "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza.html",
-        "https://nypost.com/2026/12/06/entertainment/galileo-review-one-of-the-worst-new-broadway-musicals-in-years/",
-        "https://www.chicagotribune.com/2026/12/06/review-galileo-broadway/",
-        "https://cititour.com/NYC_Broadway/Galileo/1418",
-        "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
-        "https://deadline.com/2026/12/galileo-broadway-review-raul-esparza-1237239895/",
-        "https://ew.com/galileo-review-musical-shoots-for-the-stars-on-broadway-and-misses-12342033",
-        "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
-        "https://newyorknotebook.substack.com/p/galileo",
-        "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
-        "https://www.newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
-        "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
-        "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
-        "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
-        "https://www.thewrap.com/creative-content/theater/galileo-broadway-review-raul-esparza-joy-woods/",
+        "https://1minutecritic.com/galileo-broadway-raul-esparza-review/",
         "https://nystagereview.com/2026/12/06/galileo-trying-to-make-the-earth-move/",
         "https://nystagereview.com/2026/12/06/galileo-raul-esparza-back-and-strong-as-ever-in-star-crossed-musical/",
+        "https://cititour.com/NYC_Broadway/Galileo/1418",
+        "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
+        "https://www.newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
+        "https://deadline.com/2026/12/galileo-broadway-review-raul-esparza-1237239895/",
+        "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
+        "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
+        "https://ew.com/galileo-review-musical-shoots-for-the-stars-on-broadway-and-misses-12342033",
+        "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
+        "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
+        "https://variety.com/2026/legit/reviews/galileo-broadway-review-raul-esparza-1236964843/",
+        "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
+        "https://nypost.com/2026/12/06/entertainment/galileo-review-one-of-the-worst-new-broadway-musicals-in-years/",
+        "https://www.chicagotribune.com/2026/12/06/review-galileo-broadway/",
+        "https://newyorknotebook.substack.com/p/galileo",
+        "https://www.thewrap.com/creative-content/theater/galileo-broadway-review-raul-esparza-joy-woods/",
         "https://www.theaterscene.net/musicals/broadway/galileo-2/samuel-l-leiter/",
         "https://pagesonstages.com/2026/12/19/galileo/",
         "https://www.interestedbystander.com/2026/12/new-musicals-recap-galileo-proves-earth.html",
@@ -209855,8 +209855,8 @@
         "https://variety.com/reviews/galileo-musical-review-berkeley-rep-1236007154",
         "https://www.cnn.com/2026/11/10/science/galileo-broadway-musical"
       ],
-      "dirFiles": 51,
-      "dirClean": 39,
+      "dirFiles": 52,
+      "dirClean": 40,
       "inReviewsJson": 37,
       "missing": [
         {
@@ -209895,6 +209895,10 @@
         },
         {
           "host": "gotham-playgoer.blogspot.com",
+          "count": 1
+        },
+        {
+          "host": "frontmezzjunkies.com",
           "count": 1
         },
         {
@@ -209996,7 +210000,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.cnn.com/2026/11/10/science/galileo-broadway-musical",
@@ -210037,8 +210041,80 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza.html",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
             "url": "https://1minutecritic.com/galileo-broadway-raul-esparza-review/",
             "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/06/galileo-trying-to-make-the-earth-move/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://nystagereview.com/2026/12/06/galileo-raul-esparza-back-and-strong-as-ever-in-star-crossed-musical/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://cititour.com/NYC_Broadway/Galileo/1418",
+            "outletId": "cititour.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
+            "outletId": "theatrely.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://deadline.com/2026/12/galileo-broadway-review-raul-esparza-1237239895/",
+            "outletId": "deadline.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
+            "outletId": "slantmagazine.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://ew.com/galileo-review-musical-shoots-for-the-stars-on-broadway-and-misses-12342033",
+            "outletId": "ew.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+          },
+          {
+            "url": "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
+            "outletId": "newyorktheater.me",
             "state": "live",
             "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
@@ -210049,10 +210125,10 @@
             "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
           {
-            "url": "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza.html",
-            "outletId": "nytimes.com",
+            "url": "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
+            "outletId": "vulture.com",
             "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
+            "firstSeenAt": "2026-12-07T15:10:33.705Z"
           },
           {
             "url": "https://nypost.com/2026/12/06/entertainment/galileo-review-one-of-the-worst-new-broadway-musicals-in-years/",
@@ -210067,68 +210143,8 @@
             "firstSeenAt": "2026-12-14T11:20:26.748Z"
           },
           {
-            "url": "https://cititour.com/NYC_Broadway/Galileo/1418",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review/",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://deadline.com/2026/12/galileo-broadway-review-raul-esparza-1237239895/",
-            "outletId": "deadline.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://ew.com/galileo-review-musical-shoots-for-the-stars-on-broadway-and-misses-12342033",
-            "outletId": "ew.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.vulture.com/article/theater-review-galileo-musical-esparza.html",
-            "outletId": "vulture.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T15:10:33.705Z"
-          },
-          {
             "url": "https://newyorknotebook.substack.com/p/galileo",
             "outletId": "newyorknotebook.substack.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://newyorktheater.me/2026/12/06/galileo-broadway-review/",
-            "outletId": "newyorktheater.me",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/galileo-broadway-review-raul-esparza-joy-woods",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.slantmagazine.com/theater/galileo-review-broadway-musical-raul-esparza/",
-            "outletId": "slantmagazine.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-raul-esparza-brings-sexy-back-to-broadway-in-galileo_1861356/",
-            "outletId": "theatermania.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://www.theatrely.com/post/raul-esparza-soars-in-a-galileo-that-needs-a-few-more-orbits-around-the-sun",
-            "outletId": "theatrely.com",
             "state": "live",
             "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
@@ -210137,18 +210153,6 @@
             "outletId": "thewrap.com",
             "state": "live",
             "firstSeenAt": "2026-12-07T18:22:41.812Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/06/galileo-trying-to-make-the-earth-move/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
-          },
-          {
-            "url": "https://nystagereview.com/2026/12/06/galileo-raul-esparza-back-and-strong-as-ever-in-star-crossed-musical/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T08:03:44.007Z"
           },
           {
             "url": "https://www.theaterscene.net/musicals/broadway/galileo-2/samuel-l-leiter/",
@@ -210254,7 +210258,7 @@
         "liveCount": 26,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T02:19:58.994Z"
     },
     {
       "showId": "galileo-berkeley-rep-regional-2024",
@@ -218401,7 +218405,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -218743,7 +218748,7 @@
         "liveCount": 24,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T02:19:58.994Z"
     },
     {
       "showId": "glorious-hope-mill-regional-2025",
@@ -260885,19 +260890,19 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-24",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-do-the-critics-think-of-american-sing-songs-hole-off-broadway",
-        "https://www.broadwayworld.com/off-broadway/article/Review-Roundup-HOLE-Opens-Off-Broadway-20261209"
+        "https://www.broadwayworld.com/off-broadway/article/Review-Roundup-HOLE-Opens-Off-Broadway-20261209",
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-american-sing-songs-hole-off-broadway"
       ],
       "aggregatorListedUrls": [
-        "https://1minutecritic.com/hole-musical-review-playwrights-horizons/",
-        "https://culturesauce.com/hole-musical-off-broadway-review/",
+        "https://www.nytimes.com/2026/12/09/theater/hole-review-playwrights-horizons.html",
+        "https://www.newyorktheatreguide.com/reviews/hole-off-broadway-review",
         "https://nystagereview.com/2026/12/09/hole-musical-with-questionable-subject-matter-far-from-whole/",
         "https://newyorktheater.me/2026/12/08/hole-review/",
-        "https://www.nytimes.com/2026/12/09/theater/hole-review-playwrights-horizons.html",
+        "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope/",
+        "https://1minutecritic.com/hole-musical-review-playwrights-horizons/",
+        "https://culturesauce.com/hole-musical-off-broadway-review/",
         "https://www.theatermania.com/news/review-hole-a-raunchy-post-apocalyptic-musical-adventure_1862023/",
         "https://www.vulture.com/article/theater-review-brasch-leonhard-hooper-hole-mcentee-slanted-floors.html",
-        "https://www.newyorktheatreguide.com/reviews/hole-off-broadway-review",
-        "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope/",
         "https://www.theaterscene.net/plays/offbway-plays/hole/tony-marinelli/",
         "https://www.offoffonline.com/offoffonline/2026/12/13/hole",
         "https://www.nytimes.com/theater/hole-review-playwrights-horizons",
@@ -260950,9 +260955,9 @@
           "aggregator-internal-nav": 256,
           "aggregator-section-root": 9,
           "non-review-host": 39,
+          "roundup-page": 2,
           "production-database-listing": 9,
-          "non-stage-review": 2,
-          "roundup-page": 2
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
@@ -260965,16 +260970,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://1minutecritic.com/hole-musical-review-playwrights-horizons/",
-            "outletId": "1minutecritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T20:32:43.350Z"
-          },
-          {
-            "url": "https://culturesauce.com/hole-musical-off-broadway-review/",
-            "outletId": "culturesauce.com",
+            "url": "https://www.nytimes.com/2026/12/09/theater/hole-review-playwrights-horizons.html",
+            "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-12-09T12:45:09.007Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/hole-off-broadway-review",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T19:57:04.931Z"
           },
           {
             "url": "https://nystagereview.com/2026/12/09/hole-musical-with-questionable-subject-matter-far-from-whole/",
@@ -260989,8 +260994,20 @@
             "firstSeenAt": "2026-12-09T12:45:09.007Z"
           },
           {
-            "url": "https://www.nytimes.com/2026/12/09/theater/hole-review-playwrights-horizons.html",
-            "outletId": "nytimes.com",
+            "url": "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope/",
+            "outletId": "nyunews.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-09T17:51:41.695Z"
+          },
+          {
+            "url": "https://1minutecritic.com/hole-musical-review-playwrights-horizons/",
+            "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T20:32:43.350Z"
+          },
+          {
+            "url": "https://culturesauce.com/hole-musical-off-broadway-review/",
+            "outletId": "culturesauce.com",
             "state": "live",
             "firstSeenAt": "2026-12-09T12:45:09.007Z"
           },
@@ -261005,18 +261022,6 @@
             "outletId": "vulture.com",
             "state": "live",
             "firstSeenAt": "2026-12-09T12:45:09.007Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/hole-off-broadway-review",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-08T19:57:04.931Z"
-          },
-          {
-            "url": "https://nyunews.com/2026/12/08/review-hole-might-just-be-our-only-hope/",
-            "outletId": "nyunews.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-09T17:51:41.695Z"
           },
           {
             "url": "https://www.theaterscene.net/plays/offbway-plays/hole/tony-marinelli/",
@@ -261066,7 +261071,7 @@
         "liveCount": 11,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T02:19:58.994Z"
     },
     {
       "showId": "hole-off-west-end-2026",
@@ -433684,8 +433689,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -433759,7 +433763,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         }
       ],
       "ingestSkippedByCap": [],
@@ -433890,7 +433894,7 @@
         "liveCount": 9,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T02:19:58.994Z"
     },
     {
       "showId": "potus-off-broadway-2026",
@@ -485974,7 +485978,7 @@
         "liveCount": 7,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T02:19:58.994Z"
     },
     {
       "showId": "space-dogs-off-west-end-2026",
@@ -626958,7 +626962,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -627268,7 +627273,7 @@
         "liveCount": 12,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T02:19:58.994Z"
     },
     {
       "showId": "the-wind-in-the-willows-theatre-on-kew-off-west-end-2026",
@@ -632731,7 +632736,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-29T13:31:25.690Z"
+      "computedAt": "2026-12-30T02:19:58.994Z"
     },
     {
       "showId": "tim-and-scrooge-off-broadway-2026",
@@ -682761,20 +682766,21 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-30T01:26:26.801Z",
+    "at": "2026-12-30T02:19:58.994Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-other-cinderella-regional-2026"
+      "potted-panto-west-end-2026",
+      "global-majority-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "seven-guitars-off-broadway-2026"
+      "a-view-from-the-bridge-regional-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "seven-guitars-off-broadway-2026",
-      "computedAt": "2026-12-23T00:04:59.127Z",
-      "ageHours": 169.2
+      "showId": "hole-off-broadway-2026",
+      "computedAt": "2026-12-29T13:31:25.690Z",
+      "ageHours": 12.7
     },
     "oldestDueRowAfterRun": null
   }

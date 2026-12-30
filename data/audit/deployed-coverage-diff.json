@@ -1,13 +1,1363 @@
 {
-  "generatedAt": "2026-12-30T01:29:20.339Z",
+  "generatedAt": "2026-12-30T02:21:10.077Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 331,
-  "clean": 331,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 247,
+  "defective": 84,
+  "byType": {
+    "score-drift": 83,
+    "missing-from-prod": 1
+  },
+  "shows": [
+    {
+      "showId": "the-fantasticks-2026",
+      "title": "The Fantasticks",
+      "openingDate": "2026-11-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: bobs-theater-blog"
+        }
+      ],
+      "missingFromProd": [
+        "bobs-theater-blog"
+      ],
+      "localCount": 39,
+      "deployedCount": 38,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "tim-and-scrooge-off-broadway-2026",
+      "title": "Tim and Scrooge",
+      "openingDate": "2026-12-21",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 70.35 vs local 72.4 (Δ2.05)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 5,
+      "deployedCount": 5,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "dickens-christmas-off-west-end-2026",
+      "title": "A Dickens of a Christmas",
+      "openingDate": "2026-12-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 66.21 vs local 63.43 (Δ2.78)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 7,
+      "deployedCount": 7,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-12-17",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 75.64 vs local 75.74 (Δ0.1)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 9,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
+      "title": "Hairspray",
+      "openingDate": "2026-12-17",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 87.68 vs local 89.26 (Δ1.58)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-kings-ransom-off-west-end-2026",
+      "title": "The King’s Ransom",
+      "openingDate": "2026-12-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 53.33 vs local 53.39 (Δ0.06)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 22,
+      "deployedCount": 22,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
+      "title": "The Choir of Man",
+      "openingDate": "2026-12-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 79.44 vs local 79.72 (Δ0.28)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 29,
+      "deployedCount": 29,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "openingDate": "2026-12-15",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 57.61 vs local 57.73 (Δ0.12)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 31,
+      "deployedCount": 31,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "tinderella-off-west-end-2026",
+      "title": "Tinderella",
+      "openingDate": "2026-12-15",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 59.16 vs local 61.64 (Δ2.48)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 4,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "cirque-alice-west-end-2026",
+      "title": "Cirque Alice",
+      "openingDate": "2026-12-15",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 73.22 vs local 73.42 (Δ0.2)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 25,
+      "deployedCount": 25,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "openingDate": "2026-12-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 61.67 vs local 61.88 (Δ0.21)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 19,
+      "deployedCount": 19,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "tituba-regional-2026",
+      "title": "Tituba",
+      "openingDate": "2026-12-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80 vs local 80.49 (Δ0.49)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "title": "The Rise and Fall of Little Voice",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.41 vs local 85.7 (Δ0.29)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 35,
+      "deployedCount": 35,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "matthew-bournes-cinderella-off-west-end-2026",
+      "title": "Matthew Bourne's Cinderella",
+      "openingDate": "2026-12-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.72 vs local 81.03 (Δ0.31)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 30,
+      "deployedCount": 30,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "monument-west-end-2026",
+      "title": "Monument",
+      "openingDate": "2026-12-09",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.69 vs local 83.78 (Δ0.09)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 22,
+      "deployedCount": 22,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+      "title": "Miss Bennet: Christmas at Pemberley",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 78.76 vs local 79.24 (Δ0.48)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 27,
+      "deployedCount": 27,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "hole-off-broadway-2026",
+      "title": "HOLE!",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 84.41 vs local 84.33 (Δ0.08)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 17,
+      "deployedCount": 17,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "divine-beyond-the-flamingos-off-broadway-2026",
+      "title": "Divine Beyond The Flamingos",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 60.7 vs local 60.64 (Δ0.06)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 8,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "flying-monkeys-regional-2026",
+      "title": "Flying Monkeys",
+      "openingDate": "2026-12-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 77.31 vs local 77.66 (Δ0.35)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 13,
+      "deployedCount": 13,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "souvenir-regional-2026",
+      "title": "Souvenir",
+      "openingDate": "2026-12-07",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.47 vs local 81.39 (Δ0.92)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "creation-story-off-broadway-2026",
+      "title": "Creation Story",
+      "openingDate": "2026-12-07",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 74.63 vs local 74.21 (Δ0.42)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 3,
+      "deployedCount": 3,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "galileo-2026",
+      "title": "Galileo",
+      "openingDate": "2026-12-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 48.23 vs local 48.4 (Δ0.17)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 35,
+      "deployedCount": 35,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "a-view-from-the-bridge-regional-2026",
+      "title": "A View from the Bridge",
+      "openingDate": "2026-12-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.09 vs local 79.73 (Δ0.36)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-little-match-girl-off-west-end-2026",
+      "title": "The Little Match Girl",
+      "openingDate": "2026-12-04",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 87.23 vs local 87.51 (Δ0.28)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "global-majority-off-west-end-2026",
+      "title": "Global Majority",
+      "openingDate": "2026-12-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 58.03 vs local 57.88 (Δ0.15)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 27,
+      "deployedCount": 27,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-wind-in-the-willows-off-west-end-2026",
+      "title": "The Wind In The Willows",
+      "openingDate": "2026-12-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.8 vs local 85.92 (Δ0.12)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 11,
+      "deployedCount": 11,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "fourteen-again-off-west-end-2026",
+      "title": "Fourteen Again",
+      "openingDate": "2026-12-02",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 67.08 vs local 67.15 (Δ0.07)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 18,
+      "deployedCount": 18,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-snowman-off-west-end-2026",
+      "title": "The Snowman",
+      "openingDate": "2026-11-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 81.72 vs local 81.13 (Δ0.59)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 15,
+      "deployedCount": 15,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
+      "title": "Dick Whittington And His Cat",
+      "openingDate": "2026-11-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 74.53 vs local 76 (Δ1.47)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 5,
+      "deployedCount": 5,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "dick-whittington-adults-only-off-west-end-2026",
+      "title": "Dick Whittington: Adults Only",
+      "openingDate": "2026-11-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 76.72 vs local 77.48 (Δ0.76)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 9,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "whispering-jack-regional-2026",
+      "title": "Whispering Jack: The John Farnham Musical",
+      "openingDate": "2026-11-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 88.3 vs local 88.45 (Δ0.15)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 11,
+      "deployedCount": 11,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "mrs-doubtfire-regional-2026",
+      "title": "Mrs. Doubtfire",
+      "openingDate": "2026-11-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 78.08 vs local 77.7 (Δ0.38)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "a-christmas-carol-west-end-2026",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-11-24",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 78.17 vs local 78.28 (Δ0.11)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 21,
+      "deployedCount": 21,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "pride-bridge-theatre-off-west-end-2026",
+      "title": "Pride - Bridge Theatre",
+      "openingDate": "2026-11-23",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.19 vs local 86.06 (Δ0.13)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 36,
+      "deployedCount": 36,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "peter-pan-off-west-end-2026",
+      "title": "Peter Pan",
+      "openingDate": "2026-11-23",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 73.11 vs local 72.44 (Δ0.67)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 8,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-11-21",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 72.74 vs local 72.09 (Δ0.65)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 19,
+      "deployedCount": 19,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "a-beautiful-noise-regional-2026",
+      "title": "A Beautiful Noise: The Neil Diamond Musical",
+      "openingDate": "2026-11-19",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.26 vs local 83.43 (Δ0.17)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "my-fair-lady-regional-2026",
+      "title": "My Fair Lady",
+      "openingDate": "2026-11-19",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 89.47 vs local 89.22 (Δ0.25)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 9,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026",
+      "title": "A Homo Alone 2: Yikes, We Did It Again!",
+      "openingDate": "2026-11-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 69.85 vs local 68.75 (Δ1.1)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 15,
+      "deployedCount": 15,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026",
+      "title": "Engines and Instruments of Flight: A Fantasia in Three Acts",
+      "openingDate": "2026-11-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 84.98 vs local 86.65 (Δ1.67)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 11,
+      "deployedCount": 11,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "sophies-surprise-christmas-party-off-west-end-2026",
+      "title": "Sophie's Surprise Christmas Party",
+      "openingDate": "2026-11-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.76 vs local 86.06 (Δ0.3)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 16,
+      "deployedCount": 16,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2026-goodman-theatre",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-11-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 88.15 vs local 89.85 (Δ1.7)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 9,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "now-you-see-me-live-2026",
+      "title": "Now You See Me Live",
+      "openingDate": "2026-11-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 61.31 vs local 61.21 (Δ0.1)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "cranford-off-west-end-2026",
+      "title": "Cranford",
+      "openingDate": "2026-11-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.97 vs local 86.73 (Δ0.76)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 27,
+      "deployedCount": 27,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "cloud-9-west-end-2026",
+      "title": "Cloud 9",
+      "openingDate": "2026-11-10",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 75.45 vs local 75.84 (Δ0.39)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 44,
+      "deployedCount": 44,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "speculations-off-west-end-2026",
+      "title": "Speculations",
+      "openingDate": "2026-11-04",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 47.14 vs local 47.71 (Δ0.57)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 41,
+      "deployedCount": 41,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "ceilidh-the-musical-off-west-end-2026",
+      "title": "Ceilidh The Musical",
+      "openingDate": "2026-10-29",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.83 vs local 85.18 (Δ1.35)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 23,
+      "deployedCount": 23,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "middlemarch-rsc-regional-2026",
+      "title": "Middlemarch",
+      "openingDate": "2026-10-29",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 78.87 vs local 78.35 (Δ0.52)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 18,
+      "deployedCount": 18,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "high-school-musical-off-west-end-2026",
+      "title": "High School Musical",
+      "openingDate": "2026-10-20",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 74.31 vs local 74.05 (Δ0.26)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 30,
+      "deployedCount": 30,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "other-desert-cities-2026",
+      "title": "Other Desert Cities",
+      "openingDate": "2026-10-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 66.9 vs local 66.99 (Δ0.09)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 45,
+      "deployedCount": 45,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "memoirs-of-amorous-gentlemen-off-broadway-2026",
+      "title": "Memoirs of Amorous Gentlemen",
+      "openingDate": "2026-10-15",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 57.79 vs local 58.07 (Δ0.28)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 25,
+      "deployedCount": 25,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "rent-west-end-2026",
+      "title": "Rent",
+      "openingDate": "2026-10-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 77.07 vs local 77.6 (Δ0.53)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 39,
+      "deployedCount": 39,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "cats-uk-tour-regional-2026",
+      "title": "Cats",
+      "openingDate": "2026-10-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 77.64 vs local 75.15 (Δ2.49)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 6,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "pre-existing-condition-off-broadway-2026",
+      "title": "Pre-Existing Condition",
+      "openingDate": "2026-09-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 72.46 vs local 73.09 (Δ0.63)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 26,
+      "deployedCount": 26,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "pride-and-prejudice-sort-of-uk-tour-regional-2026",
+      "title": "Pride and Prejudice* (*sort of)",
+      "openingDate": "2026-09-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 90.2 vs local 90.9 (Δ0.7)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 6,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-other-side-of-murder-uk-tour-regional-2026",
+      "title": "The Other Side of Murder",
+      "openingDate": "2026-09-04",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 73.93 vs local 71.9 (Δ2.03)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 6,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-mousetrap-uk-tour-regional-2026",
+      "title": "The Mousetrap",
+      "openingDate": "2026-09-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 84 vs local 85.33 (Δ1.33)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 3,
+      "deployedCount": 3,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "heathers-uk-tour-regional-2026",
+      "title": "Heathers",
+      "openingDate": "2026-08-26",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.05 vs local 80.75 (Δ2.3)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 9,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "dirty-dancing-uk-tour-regional-2026",
+      "title": "Dirty Dancing",
+      "openingDate": "2026-08-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 78.62 vs local 77.67 (Δ0.95)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 4,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "vape-the-grease-parody-regional-2026",
+      "title": "Vape! The Grease Parody",
+      "openingDate": "2026-08-20",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 72.53 vs local 72.32 (Δ0.21)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "burlesque-the-musical-uk-tour-regional-2026",
+      "title": "Burlesque The Musical",
+      "openingDate": "2026-08-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 53.81 vs local 54.84 (Δ1.03)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 3,
+      "deployedCount": 3,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "dirty-dancing-tour-2026",
+      "title": "Dirty Dancing",
+      "openingDate": "2026-08-12",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 70.68 vs local 70.49 (Δ0.19)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 19,
+      "deployedCount": 19,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "mexodus-tour-2026",
+      "title": "Mexodus",
+      "openingDate": "2026-07-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 87.42 vs local 88.37 (Δ0.95)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "sinatra-the-musical-west-end-2026",
+      "title": "Sinatra The Musical",
+      "openingDate": "2026-06-24",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 64 vs local 63.66 (Δ0.34)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 44,
+      "deployedCount": 44,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "beetlejuice-west-end-2026",
+      "title": "Beetlejuice",
+      "openingDate": "2026-05-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 66.22 vs local 66.64 (Δ0.42)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 40,
+      "deployedCount": 40,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "schmigadoon-2026",
+      "title": "Schmigadoon!",
+      "openingDate": "2026-04-20",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 79.37 vs local 79.53 (Δ0.16)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 44,
+      "deployedCount": 44,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "avenue-q-west-end-2026",
+      "title": "Avenue Q",
+      "openingDate": "2026-04-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 82.41 vs local 82.76 (Δ0.35)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 42,
+      "deployedCount": 42,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-great-gatsby-tour-2026",
+      "title": "The Great Gatsby",
+      "openingDate": "2026-01-31",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 67.78 vs local 67.59 (Δ0.19)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 35,
+      "deployedCount": 35,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "oh-mary-west-end-2025",
+      "title": "Oh, Mary!",
+      "openingDate": "2025-12-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 72.99 vs local 73.29 (Δ0.3)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 41,
+      "deployedCount": 41,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "paranormal-activity-west-end-2025",
+      "title": "Paranormal Activity",
+      "openingDate": "2025-12-15",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 73.73 vs local 74.45 (Δ0.72)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 24,
+      "deployedCount": 24,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "paddington-the-musical-west-end-2025",
+      "title": "Paddington The Musical",
+      "openingDate": "2025-11-30",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 87.43 vs local 87.51 (Δ0.08)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 39,
+      "deployedCount": 39,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-hunger-games-on-stage-off-west-end-2025",
+      "title": "The Hunger Games On Stage",
+      "openingDate": "2025-11-12",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 53.57 vs local 53.63 (Δ0.06)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 29,
+      "deployedCount": 29,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-phantom-of-the-opera-tour-2025",
+      "title": "The Phantom of the Opera",
+      "openingDate": "2025-11-07",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 87.19 vs local 86.97 (Δ0.22)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 22,
+      "deployedCount": 22,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "mamma-mia-uk-tour-regional-2025",
+      "title": "Mamma Mia!",
+      "openingDate": "2025-10-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.19 vs local 78.83 (Δ1.36)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 4,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "matilda-the-musical-uk-tour-regional-2025",
+      "title": "Matilda The Musical",
+      "openingDate": "2025-10-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 91.84 vs local 91.93 (Δ0.09)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 9,
+      "deployedCount": 9,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-outsiders-tour-2025",
+      "title": "The Outsiders",
+      "openingDate": "2025-09-17",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 82.77 vs local 82.88 (Δ0.11)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 58,
+      "deployedCount": 58,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-notebook-tour-2025",
+      "title": "The Notebook",
+      "openingDate": "2025-09-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 74.88 vs local 74.82 (Δ0.06)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 57,
+      "deployedCount": 57,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-devil-wears-prada-west-end-2024",
+      "title": "The Devil Wears Prada",
+      "openingDate": "2024-12-05",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 58.46 vs local 58.13 (Δ0.33)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 32,
+      "deployedCount": 32,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "hamilton-tour-2024",
+      "title": "Hamilton",
+      "openingDate": "2024-08-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.44 vs local 86.51 (Δ0.07)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 43,
+      "deployedCount": 43,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "hadestown-west-end-2024",
+      "title": "Hadestown",
+      "openingDate": "2024-02-22",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 73.5 vs local 73.6 (Δ0.1)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 28,
+      "deployedCount": 28,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "book-of-mormon-tour-2022",
+      "title": "The Book of Mormon",
+      "openingDate": "2022-09-23",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.98 vs local 84.38 (Δ0.4)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 32,
+      "deployedCount": 32,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "abba-voyage-off-west-end-2026",
+      "title": "ABBA Voyage",
+      "openingDate": "2022-05-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 87.19 vs local 87.09 (Δ0.1)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 24,
+      "deployedCount": 24,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "the-lion-king-tour-2021",
+      "title": "The Lion King",
+      "openingDate": "2021-10-01",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 87.34 vs local 87.69 (Δ0.35)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 68,
+      "deployedCount": 68,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    },
+    {
+      "showId": "wicked-tour-2021",
+      "title": "Wicked",
+      "openingDate": "2021-08-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.64 vs local 83.98 (Δ0.34)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 64,
+      "deployedCount": 64,
+      "firstDefectAt": "2026-12-30T02:21:04.624Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
