@@ -103,3 +103,12 @@ test('a post the writer re-routed to a sibling show counts as on disk (BRO-5261)
   assert.equal(loureviewsUrlsOnDisk(path.join(root, 'nope')).size, 0);
   fs.rmSync(root, { recursive: true, force: true });
 });
+
+test('a feed page is retried twice, and "past the last page" is not', async () => {
+  const { fetchFeedPage } = createRequire(import.meta.url)('./poll-loureviews.js');
+  let n = 0;
+  assert.deepEqual(await fetchFeedPage('u', async () => { if (++n < 3) throw new Error('HTTP 503'); return [1]; }, 0), [1]);
+  n = 0;
+  await assert.rejects(fetchFeedPage('u', async () => { n++; throw new Error('HTTP 400'); }, 0));
+  assert.equal(n, 1);
+});

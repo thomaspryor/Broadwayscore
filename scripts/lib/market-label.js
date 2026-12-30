@@ -182,6 +182,23 @@ function isUkRegionalVenue(venue) {
   return ukRegionalVenueMatches().some((m) => v.includes(m));
 }
 
+// Outlets that review almost nothing outside the UK. BroadwayWorld, the Guardian and the FT also cover the US, so they are out.
+const UK_ONLY_OUTLETS = new Set(['thestage', 'whatsonstage', 'thereviewshub', 'west-end-best-friend', 'all-that-dazzles-uk', 'british-theatre', 'loureviews', 'everything-theatre', 'theatreandtonic', 'fairypoweredproductions', 'northernartsreview', 'north-west-end']);
+
+/**
+ * Regional shows filed as US whose reviews come from UK-only outlets, or whose city slug is a UK one: their theatre is
+ * missing from data/uk-regional-venues.json, so the site says "Regional" instead of "UK Regional" (BRO-10335, seven shows).
+ * @returns {Array<{id: string, venue: string}>}
+ */
+function ukShowsLabelledUs(shows, reviews) {
+  const hits = new Map();
+  for (const r of reviews || []) if (UK_ONLY_OUTLETS.has(r.outletId)) hits.set(r.showId, (hits.get(r.showId) || 0) + 1);
+  return (shows || [])
+    .filter((s) => s.category === 'regional' && s.venue && getRegionalCountry(s.venue) === 'US' && ((hits.get(s.id) || 0) >= 2 || /-uk$/.test(s.city || '')))
+    // venue-write-guard-ok: this file only reads shows; the list feeds a warning, nothing is saved
+    .map((s) => ({ id: s.id, venue: s.venue }));
+}
+
 /**
  * Markets whose productions are NOT New York / West End commercial runs.
  * Reviews of these legitimately describe a hometown theater, so the
@@ -351,6 +368,7 @@ module.exports = {
   MARKET_LABEL_REGIONAL_AU,
   isAuRegionalVenue,
   getRegionalCountry,
+  ukShowsLabelledUs,
   MARKET_SEARCH_KEYWORDS,
   NON_METRO_MARKETS,
   isUkRegionalVenue,

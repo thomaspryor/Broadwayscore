@@ -36,6 +36,8 @@ const path = require('path');
 const { foldDiacritics } = require('./title-match');
 const { normalizeUrl } = require('./poller-blocklist');
 const { decodeHtmlEntities } = require('./text-cleaning');
+const { isUkRegionalVenue, isUkTourVenue } = require('./market-label');
+const { resolveMetroInfo } = require('./venue-metro');
 
 function cleanTitleText(s) {
   return decodeHtmlEntities(String(s || '')).replace(/<[^>]+>/g, '').trim();
@@ -71,13 +73,35 @@ function parseReviewPost(rawTitle) {
   // Strip trailing venue/company/qualifier. The bracket strip is anchored to a
   // TRAILING group only — stripping from the first "(" anywhere would corrupt
   // titles like "(This Is Not A) Happy Room" into an empty string (silent drop).
-  show = show
-    .replace(/\s+(?:at|by|@)\s+.*$/i, '')
+  const beforeVenue = show.replace(/\s+(?:at|by|@)\s+.*$/i, '').trim();
+  show = beforeVenue
     .replace(/\s*[([][^)\]]*[)\]]\s*$/, '')
     .replace(/\s+[-–—:]\s+.*$/, '')
     .trim();
   if (!show || show.length < 2) return null;
-  return { showTitle: show };
+  // "Pride and Prejudice* (*sort of) at Richmond Theatre": a bracket before the theatre can be part of the title.
+  return beforeVenue !== show ? { showTitle: show, fullTitle: beforeVenue } : { showTitle: show };
+}
+
+// An online, cinema or home showing is not the stage run, whatever theatre the post adds.
+const NOT_IN_PERSON = /\b(?:online|stream(?:ed|ing)?|digital|releasing|screening|cinema|encore|live in hd|nt live|theatre live|dvd|bbc|tv|zoom|at home)\b/i;
+const SCREENING_PREFIX = /^(?:nt|national theat(?:re|er)|royal opera|rsc|met(?: opera)?)?\s*(?:live|encore|screening|dvd|cinema)\b[^:]*:/i;
+
+/**
+ * The older title style, used until late 2023: "Dreamgirls (Savoy)" or "Review: Lava (Bush Theatre)". Nothing in it
+ * says "stage review", so the caller must also match the theatre and the dates (`strict`). Null for anything else.
+ */
+function parsePlainPost(rawTitle) {
+  const m = cleanTitleText(rawTitle).match(/^(?:review:\s*)?(.+)\s\(([^()]+)\)$/i);
+  if (!m || NOT_IN_PERSON.test(m[2]) || SCREENING_PREFIX.test(m[1]) || /^[a-z@ ]*\b(?:reviews?|previews?|interview|project|festival|focus)\s*:/i.test(m[1])) return null;
+  return { showTitle: m[1].trim(), strict: true };
+}
+
+/** The theatre a post title names: "... at Richmond Theatre", or a closing "(Richmond Theatre)"; '' when neither. */
+function postVenue(rawTitle) {
+  const title = cleanTitleText(rawTitle);
+  const m = title.match(/\s(?:at|@)\s+(.+)$/i) || title.match(/[([]([^)\]]+)[)\]]\s*$/);
+  return m ? m[1].trim() : '';
 }
 
 function meaningfulWords(title) {
@@ -115,28 +139,89 @@ function titleMatch(showTitle, candidateTitle) {
   return { matched: ok, confidence: ok ? matched.length / words.length : 0 };
 }
 
+const DAY = 86400000;
+const NATIONAL_STAGES = /^(?:olivier|lyttelton|dorfman|cottesloe)\b/i;
+const VENUE_FILLER = new Set(['theatre', 'theater', 'theatres', 'london', 'tour', 'ireland']);
+
+/** True when the post date falls inside the show's run (two weeks before opening to a month after closing). */
+function runCovers(show, date) {
+  const t = Date.parse(date || ''), open = Date.parse(show.previewsStartDate || show.openingDate || '');
+  if (Number.isNaN(t) || Number.isNaN(open)) return false;
+  const close = Date.parse(show.closingDate || '');
+  return t >= open - 14 * DAY && (Number.isNaN(close) || t <= close + 30 * DAY);
+}
+
+/** True when the show first plays over two months after the post, or closed over three months before it. */
+function notOnStage(show, date) {
+  const t = Date.parse(date || '');
+  // No opening date yet: the year in the id is all there is to go by.
+  if (!show.previewsStartDate && !show.openingDate) return Number((String(show.id).match(/-(\d{4})$/) || [])[1]) > new Date(t).getUTCFullYear();
+  return Date.parse(show.previewsStartDate || show.openingDate || '') > t + 60 * DAY || Date.parse(show.closingDate || '') < t - 90 * DAY;
+}
+
 /**
- * Match a parsed post to the best show in `shows`. Restricted to UK markets
- * (west-end / off-west-end) because LouReviews only covers UK stage productions
- * — this alone eliminates the historical same-title Broadway false positives
- * (Company 1993, Saint Joan 1977, etc.) that a global match would surface.
+ * How well the theatre a post names fits a show's venue: 1 same name, 0.5 one name inside the other ("Southwark
+ * Playhouse Borough"), 0 a different house, null when
+ * the post names none. One shared word is not enough: the Palace is not the Victoria Palace,
+ * Chichester Festival Theatre is not Pitlochry's, and the Bristol Old Vic is not the Old Vic.
+ */
+function venueFit(named, venue) {
+  const words = (v) => meaningfulWords(v).filter((w) => !VENUE_FILLER.has(w));
+  const a = words(named);
+  if (!a.length) return null; // "(London)" names no house
+  const fit = (v) => {
+    if (NATIONAL_STAGES.test(v) && a.includes('national') && a.every((w) => w === 'national' || NATIONAL_STAGES.test(w))) return 1; // our rows name the stage, posts the building
+    const b = words(v);
+    if (!b.length) return 0;
+    const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+    if (!short.every((w) => long.includes(w))) return 0;
+    return short.length === long.length ? 1 : 0.5;
+  };
+  return Math.max(fit(venue), fit(String(venue).split(',')[0]));
+}
+
+/**
+ * Match a parsed post to the best show in `shows`. Only UK productions count: West End, Off-West End, and UK
+ * tours and named regional houses whose dates cover the post (BRO-10335: those were never considered, so a tour with no
+ * London run of the same title lost every LouReviews review). That is what keeps out same-title Broadway rows
+ * (Company 1993, Saint Joan 1977).
+ *
+ * Between equal titles, a run that covers the post date beats one that doesn't; between two that do, the
+ * London run wins unless the post names a theatre that isn't the London run's.
  *
  * @param {string} showTitle  parsed show title from parseReviewPost
- * @param {Array<{id,title,category}>} shows
+ * @param {Array<{id,title,category,venue,openingDate,closingDate}>} shows
+ * @param {{date?: string, venue?: string, fullTitle?: string, strict?: boolean}} [opts] post date, the theatre its title names (postVenue), and
+ *   parseReviewPost's fullTitle; strict (parsePlainPost) also requires the named theatre and the dates to fit
  * @returns {{ showId, confidence } | null}
  */
 function matchPostToShow(showTitle, shows, opts = {}) {
-  const markets = opts.markets || ['west-end', 'off-west-end'];
   let best = null;
+  const metro = opts.venue ? resolveMetroInfo(opts.venue) : null;
+  const outsideLondon = Boolean(metro && metro.country === 'UK');
   for (const s of shows) {
-    if (!markets.includes(s.category)) continue;
-    const r = titleMatch(showTitle, s.title || '');
-    if (r.matched && (!best || r.confidence > best.confidence)) {
-      best = { showId: s.id, confidence: r.confidence, _title: s.title };
-    }
+    const london = s.category === 'west-end' || s.category === 'off-west-end';
+    if (!london && !(s.category === 'regional' && isUkRegionalVenue(s.venue))) continue;
+    const covers = runCovers(s, opts.date);
+    if (notOnStage(s, opts.date)) continue;
+    // A closing bracket can be the show's own title ("Pride and Prejudice* (*sort of)"), not a theatre.
+    const named = opts.venue && !normalizeTitle(s.title).includes(normalizeTitle(opts.venue));
+    const fit = named && s.venue ? venueFit(opts.venue, s.venue) : null;
+    // A tour plays many theatres, so its dates are enough; a run at one regional house needs that house in the post.
+    if (opts.strict && !(covers && fit)) continue;
+    if (london && fit === 0 && !covers) continue; // neither the dates nor the theatre agree
+    if (!london && !(covers && (isUkTourVenue(s.venue) || fit))) continue;
+    const full = opts.fullTitle ? titleMatch(opts.fullTitle, s.title || '') : null;
+    const r = full && full.matched ? full : titleMatch(showTitle, s.title || '');
+    if (!r.matched) continue;
+    // A tour's stored venue is only its first stop, so another theatre in the post says nothing against it. A post
+    // naming a house in another UK city ("Bristol Old Vic") does count against a London run.
+    const house = !london ? Math.max(fit || 0, 0.25) : (fit === null ? 0.5 : (outsideLondon ? 0 : fit));
+    const rank = [r.confidence, covers ? 1 : 0, house, london ? 1 : 0];
+    const d = best ? rank.map((v, k) => v - best.rank[k]).find((v) => v !== 0) || 0 : 1;
+    if (d > 0) best = { showId: s.id, confidence: r.confidence, rank };
   }
-  if (!best) return null;
-  return { showId: best.showId, confidence: best.confidence };
+  return best ? { showId: best.showId, confidence: best.confidence } : null;
 }
 
 /**
@@ -166,4 +251,4 @@ function loureviewsUrlsOnDisk(reviewTextsDir) {
   return urls;
 }
 
-module.exports = { parseReviewPost, matchPostToShow, titleMatch, normalizeTitle, decodeEntities: cleanTitleText, loureviewsUrlsOnDisk };
+module.exports = { parseReviewPost, parsePlainPost, postVenue, matchPostToShow, titleMatch, normalizeTitle, decodeEntities: cleanTitleText, loureviewsUrlsOnDisk };
