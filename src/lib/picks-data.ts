@@ -1,5 +1,5 @@
 import { getAllLondonShows, getAllShows, getBroadwayShows, getOffBroadwayShows } from '@/lib/data-core';
-import { getAudienceBuzz, getAudienceGrade, hasEnoughAudienceReviews, hasFullConfidenceAudienceReviews } from '@/lib/data-audience';
+import { getAudienceBuzz, hasEnoughAudienceReviews, hasFullConfidenceAudienceReviews } from '@/lib/data-audience';
 import { getClosingExtensionCount } from '@/lib/closing-label';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import { getMarketDate } from '@/lib/date-utils';
@@ -97,6 +97,10 @@ export function buildPicksCityFile(city: PickCity, generatedAt = new Date().toIS
       title: s.title,
       venue: s.venue,
       poster: posterOf(s),
+      thumbnail: s.images?.thumbnail && versionedImagePath(s.images.thumbnail),
+      ...(s.isRevival ? { revival: true as const } : {}),
+      genre: s.genre || undefined,
+      ...(s.offOffBroadway ? { offOff: true as const } : {}),
       category: s.category ?? 'broadway',
       type: s.type,
       status: s.status,
@@ -106,7 +110,7 @@ export function buildPicksCityFile(city: PickCity, generatedAt = new Date().toIS
       score: s.criticScore!.score!,
       reviewCount: s.criticScore!.reviewCount ?? 0,
       t12: (s.criticScore!.tier1Count ?? 0) + (s.criticScore!.tier2Count ?? 0),
-      grade: heard.shown == null ? undefined : getAudienceGrade(heard.shown).grade,
+      audience: heard.shown ?? undefined,
       m: (matches[s.id]?.m ?? []).filter((m) => index.has(titleKey(m.t))).map((m) => [index.get(titleKey(m.t))!, m.s, m.why]),
     });
   }

@@ -36,6 +36,12 @@ export interface PickShow {
   title: string;
   venue: string;
   poster?: string;
+  /** The square picture the site's show lists use. */
+  thumbnail?: string;
+  revival?: true;
+  /** Off-Broadway in a theater under 100 seats. */
+  offOff?: true;
+  genre?: string;
   category: string;
   type: string;
   status: string;
@@ -47,8 +53,8 @@ export interface PickShow {
   score: number;
   reviewCount: number;
   t12: number;
-  /** Audience grade letter, when enough people reviewed it. */
-  grade?: string;
+  /** Audience score behind the Audience Grade, when enough people reviewed it. */
+  audience?: number;
   /** [index into past, strength 2 or 3, what both share] */
   m: [number, number, string][];
 }

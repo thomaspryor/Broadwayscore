@@ -4,15 +4,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Breadcrumb from '@/components/Breadcrumb';
 import { Poster, SectionBand } from '@/components/user/upcoming-cards';
-import { ScoreBadge, ShowMoreButton, ToggleBar } from '@/components/show-cards';
+import { ShowListCard, ShowMoreButton, ToggleBar } from '@/components/show-cards';
 import { useToastSafe } from '@/components/ui/Toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLocalWatchlist } from '@/hooks/useLocalWatchlist';
 import { useTaste } from '@/hooks/useTaste';
 import { useWatchlist } from '@/hooks/useWatchlist';
-import { getClosingLabel } from '@/lib/closing-label';
 import { getMarketDate } from '@/lib/date-utils';
 import { LOVED_FROM, PICK_CITIES, defaultPickCity, inSentence, lovedCount, pickFor, ratedStars, type PastShow, type Pick, type PickCity, type PickShow, type PicksCityFile, type Taste } from '@/lib/picks';
+import { pickAsCard } from '@/lib/picks-card';
 import { setPick } from '@/lib/picks-device';
 import { safeReplaceState } from '@/lib/safe-replace-state';
 import { trackUgc } from '@/lib/ugc-analytics';
@@ -25,17 +25,12 @@ const ROWS = 8;
 /** Below this many loved shows, the page offers to add more. */
 const ENOUGH_LOVED = 5;
 const TOAST_GROUP = 'picks';
-const MARKET: Record<string, string> = { broadway: 'Broadway', 'off-broadway': 'Off-Broadway', 'west-end': 'West End', 'off-west-end': 'Off-West End' };
-const CHIP = 'tap-compact inline-flex items-center gap-1 sm:gap-1.5 h-8 px-2 sm:px-2.5 rounded-badge text-sm font-semibold ring-1 ring-inset whitespace-nowrap transition-colors';
-const CHIP_OFF = 'bg-white/[0.06] ring-white/10 text-gray-200 hover:ring-white/25';
+const CHIP = 'tap-compact inline-flex items-center h-8 px-3 rounded-badge text-sm font-semibold ring-1 ring-inset whitespace-nowrap transition-colors bg-white/[0.06] ring-white/10 text-gray-200 hover:ring-white/25';
 /** ?mock=1 on localhost: ratings to lay out without an account (visual QA only). ?mock=0 is a first visit. */
 const MOCK_RATED = 16;
 
 const isCity = (v: string | null): v is PickCity => PICK_CITIES.some((c) => c.value === v);
 const cityToday = (city: PickCity) => getMarketDate(city === 'london' ? 'west-end' : 'broadway');
-const shortDay = (day: string, today: string) => new Date(`${day.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', {
-  month: 'short', day: 'numeric', timeZone: 'UTC', ...(Date.parse(day) - Date.parse(today) > 300 * 86400000 ? { year: 'numeric' as const } : {}),
-}).replace(' ', '\u00a0');
 
 type Files = Partial<Record<PickCity, PicksCityFile>>;
 
@@ -162,9 +157,9 @@ export default function PicksClient() {
         <Starter past={file.past} taste={ready} loved={loved} onDone={() => show(false)} />
       ) : (
         <>
-          {picks.matched.length > 0 && <Rows key={`matched-${city}`} title="Matched to shows you loved" picks={picks.matched} saved={ready.saved} today={today} />}
+          {picks.matched.length > 0 && <Rows key={`matched-${city}`} title="Matched to shows you loved" picks={picks.matched} />}
           {loved < ENOUGH_LOVED && addLoved}
-          {picks.more.length > 0 && <Rows key={`more-${city}`} title={picks.matched.length ? 'More top-reviewed shows you haven’t seen' : 'Top-reviewed shows you haven’t seen'} picks={picks.more} saved={ready.saved} today={today} />}
+          {picks.more.length > 0 && <Rows key={`more-${city}`} title={picks.matched.length ? 'More top-reviewed shows you haven’t seen' : 'Top-reviewed shows you haven’t seen'} picks={picks.more} />}
           {picks.matched.length + picks.more.length === 0 && (
             <div className="card p-5 text-center">
               <p className="text-base font-semibold text-white mb-1">You’re all caught up here</p>
@@ -183,75 +178,46 @@ export default function PicksClient() {
   );
 }
 
-function Rows({ title, picks, saved, today }: { title: string; picks: Pick[]; saved: ReadonlySet<string>; today: string }) {
+function Rows({ title, picks }: { title: string; picks: Pick[] }) {
   const [open, setOpen] = useState(false);
   return (
     <section className="mb-6" data-testid="picks-section">
       <SectionBand title={title} as="h2" />
-      <ul className="space-y-5">
-        {(open ? picks : picks.slice(0, ROWS)).map((p) => <PickRow key={p.show.id} pick={p} saved={saved.has(p.show.id)} today={today} />)}
-      </ul>
+      <div role="list" className="space-y-3">
+        {(open ? picks : picks.slice(0, ROWS)).map((p, i) => <PickRow key={p.show.id} pick={p} index={i} />)}
+      </div>
       {picks.length > ROWS && <ShowMoreButton className="mt-3" expanded={open} onToggle={() => setOpen((o) => !o)} moreLabel={`Show ${picks.length - ROWS} more`} />}
     </section>
   );
 }
 
-/** A few shows only have a square picture; filling a tall frame cuts its title in half, so show all of it. */
-function wholeIfSquare(e: React.SyntheticEvent) {
-  const img = e.target as HTMLImageElement;
-  if (img.naturalWidth > img.naturalHeight * 0.85) img.style.objectFit = 'contain';
-}
-
-function PickRow({ pick: { show, because }, saved, today }: { pick: Pick; saved: boolean; today: string }) {
-  const href = `/show/${show.slug}`;
+/** The site's standard show card; what this page adds sits in its strip. */
+function PickRow({ pick: { show, because }, index }: { pick: Pick; index: number }) {
   return (
-    <li className="flex items-start gap-2.5 sm:gap-3" data-testid="pick-row">
-      <Link href={href} tabIndex={-1} aria-hidden="true" onLoadCapture={wholeIfSquare} className="relative flex-shrink-0 w-16 h-24 sm:w-[72px] sm:h-[108px] rounded-lg overflow-hidden bg-surface-overlay">
-        <Poster url={show.poster} sizes="72px" />
-      </Link>
-      <div className="flex-1 min-w-0">
-        <Link // design-lint-ok[clamped-link]: globals.css gives links in a list item no 44px minimum height, so the title sits right on its line
-          href={href} className="font-bold text-white text-base leading-tight line-clamp-2 break-words hover:text-brand transition-colors">{show.title}</Link>
-        <p className={`text-xs text-fg-muted mt-0.5 ${show.closingDate ? '' : 'truncate'}`}>
-          {MARKET[show.category] ?? 'Broadway'} · {show.closingDate ? <span className="text-gray-300">{getClosingLabel(show, '').prefix} {shortDay(show.closingDate, today)}</span> : show.venue}
-        </p>
-        {because && (
-          <div className="mt-1.5 text-sm leading-snug">
-            <p className="text-gray-300 line-clamp-2">Because you loved <span className="font-semibold text-white">{because.title}</span></p>
-            <p className="text-gray-400">Both: {inSentence(because.share)}</p>
-          </div>
-        )}
-        <PickActions show={show} saved={saved} />
-      </div>
-      <div className="flex-shrink-0 w-14 flex flex-col items-center text-xs text-fg-muted text-center leading-tight">
-        <ScoreBadge size="xs" score={show.score} category={show.category} />
-        <p className="mt-1">Critics</p>
-        {show.grade && <p className="mt-1.5">Audience <span className="block font-bold text-white">{show.grade}</span></p>}
-      </div>
-    </li>
+    <ShowListCard
+      show={pickAsCard(show)}
+      index={index}
+      scoreMode="critics"
+      hideStatus
+      showCategoryBadge
+      footer={
+        <div data-testid="pick-row">
+          {because && (
+            <div className="mb-2.5 text-sm leading-snug">
+              <p className="text-gray-300">Because you loved <span className="font-semibold text-white">{because.title}</span></p>
+              <p className="text-gray-400">Both: {inSentence(because.share)}</p>
+            </div>
+          )}
+          <PickActions show={show} />
+        </div>
+      }
+    />
   );
 }
 
-function PickActions({ show, saved }: { show: PickShow; saved: boolean }) {
-  const { user, isAuthenticated } = useAuth();
-  const { toggleLocal } = useLocalWatchlist();
-  const { addToWatchlist, removeFromWatchlist } = useWatchlist(user?.id ?? null);
+function PickActions({ show }: { show: PickShow }) {
+  const { isAuthenticated } = useAuth();
   const { showToast } = useToastSafe();
-  const [busy, setBusy] = useState(false);
-
-  const toggleSave = async () => {
-    if (!isAuthenticated) { toggleLocal(show.id, 'picks'); return; }
-    if (busy) return;
-    setBusy(true);
-    try {
-      await (saved ? removeFromWatchlist(show.id) : addToWatchlist(show.id));
-      showToast(saved ? 'Removed from To See' : 'Added to To See', 'success', TOAST_GROUP);
-    } catch {
-      showToast('Couldn’t save that. Please try again.', 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
   const dismiss = () => {
     setPick('dismissed', show.id, true);
     trackUgc('picks_dismissed', { show_id: show.id });
@@ -266,13 +232,9 @@ function PickActions({ show, saved }: { show: PickShow; saved: boolean }) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 mt-2">
-      <button type="button" aria-pressed={saved} aria-label={`To See: ${show.title}`} disabled={busy} onClick={() => void toggleSave()} className={`${CHIP} ${saved ? 'bg-brand/10 ring-brand text-brand' : CHIP_OFF}`}>
-        <svg className="w-3.5 h-3.5" fill={saved ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 3h12v18l-6-4.5L6 21z" /></svg>
-        To See
-      </button>
-      <Link href={`/show/${show.slug}${isAuthenticated ? '?rate=1' : ''}`} aria-label={`Seen it: rate ${show.title}`} className={`${CHIP} ${CHIP_OFF}`}>Seen it</Link>
-      <button type="button" aria-label={`Skip ${show.title}: not for me`} onClick={dismiss} className="tap-compact h-8 px-1 text-sm text-gray-400 underline decoration-white/30 underline-offset-4 hover:text-white transition-colors whitespace-nowrap">Skip</button>
+    <div className="flex items-center gap-2">
+      <Link href={`/show/${show.slug}${isAuthenticated ? '?rate=1' : ''}`} aria-label={`Seen it: rate ${show.title}`} className={CHIP}>Seen it</Link>
+      <button type="button" aria-label={`Skip ${show.title}: not for me`} onClick={dismiss} className={CHIP}>Skip</button>
     </div>
   );
 }

@@ -54,3 +54,10 @@ test('device storage: bad data is empty, a second tap takes the first back', () 
   const on = togglePick({ loved: [], dismissed: [] }, 'loved', 'a', true);
   assert.deepEqual(togglePick(on, 'loved', 'a', false).loved, []);
 });
+
+test('picks are the standard show card, not a row of their own', () => {
+  // Owner, 2026-12-30: this page drew its own row, so its score, audience grade, picture and dates all differed from every other list.
+  const page = readFileSync(path.join(process.cwd(), 'src/app/my-shows/picks/PicksClient.tsx'), 'utf8');
+  assert.match(page, /<ShowListCard\b/);
+  assert.doesNotMatch(page, /<(ScoreBadge|AudienceChip|FormatPill|CategoryBadge)\b|show\.(score|audience)\b/);
+});

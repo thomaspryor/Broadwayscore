@@ -61,6 +61,8 @@ export interface ShowListCardProps {
    *  tile in its score column, already names the day, so the date line shows
    *  the theater instead (BRO-9579, BRO-9611). */
   openingDayInHeading?: boolean;
+  /** Default variant: a strip under the show, inside the same card, for what a page adds (why it was picked, extra buttons). It sits outside the link, so it can hold buttons (BRO-10298). */
+  footer?: ReactNode;
 }
 
 function RankBadge({ rank }: { rank: number }) {
@@ -95,6 +97,7 @@ const ShowListCard = memo(function ShowListCard({
   scoreSlot,
   metaSlot,
   openingDayInHeading = false,
+  footer,
 }: ShowListCardProps) {
   const isRevival = show.isRevival === true;
   const category = show.category ?? 'broadway';
@@ -553,6 +556,20 @@ const ShowListCard = memo(function ShowListCard({
         {reviewYearNote}
         {scoreSection}
       </Link>
+    );
+  }
+
+  if (footer) {
+    return (
+      <div role="listitem" data-testid="show-card" className="card-interactive animate-in" style={{ animationDelay: `${index * 30}ms` }}>
+        <Link href={cardHref} prefetch={false} className="group flex items-center gap-3 px-3 sm:gap-4 sm:px-5 py-3 rounded-t-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
+          {thumbnail}
+          {infoContent}
+          {reviewYearNote}
+          {scoreSection}
+        </Link>
+        <div className="border-t border-white/5 px-3 sm:px-5 py-3">{footer}</div>
+      </div>
     );
   }
 

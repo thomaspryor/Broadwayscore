@@ -6,19 +6,14 @@ import ScrollRow from '@/components/ScrollRow';
 import { MiniShowCard } from '@/components/show-cards';
 import { useTaste } from '@/hooks/useTaste';
 import { getMarketDate } from '@/lib/date-utils';
-import { MIN_HOME_PICKS, lovedCount, pickFor, type PickShow, type PicksCityFile } from '@/lib/picks';
+import { MIN_HOME_PICKS, lovedCount, pickFor, type PicksCityFile } from '@/lib/picks';
+import { pickAsCard } from '@/lib/picks-card';
 import { PICKS_SLOT_ID, holdPicksRow, rememberPicksRow } from '@/lib/picks-device';
 import { trackUgc } from '@/lib/ugc-analytics';
 
 /** Matched shows lead; top-reviewed ones they haven't seen fill the row up to this many. */
 const ROW = 8;
 const MAX_CARDS = 10;
-
-const asCard = (s: PickShow) => ({
-  id: s.id, slug: s.slug, title: s.title, venue: s.venue, type: s.type, status: s.status, category: s.category,
-  openingDate: s.openingDate ?? '', closingDate: s.closingDate, audienceCombinedScore: null, audienceGrade: null,
-  images: { poster: s.poster }, criticScore: { score: s.score, reviewCount: s.reviewCount, tier1Count: s.t12, tier2Count: 0 },
-});
 
 /**
  * "Picked for you" on the home page (BRO-10298): New York shows matched to the
@@ -84,7 +79,7 @@ export default function PickedForYouRow() {
           <ScrollRow>
             {picks.map(({ show, because }) => (
               <div key={show.id} className="flex-shrink-0 w-28 sm:w-32">
-                <MiniShowCard show={asCard(show)} eager />
+                <MiniShowCard show={pickAsCard(show)} eager />
                 <p className="text-xs text-fg-muted leading-snug mt-1 line-clamp-3">{because ? <>Because you loved <span className="font-semibold text-gray-200">{because.title}</span></> : 'Top reviewed'}</p>
               </div>
             ))}
