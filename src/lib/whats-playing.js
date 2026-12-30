@@ -11,6 +11,8 @@
 
 'use strict';
 
+const { addDays } = require('./add-days');
+
 const NY_TZ = 'America/New_York';
 /** The strip shows today plus this many days (14 chips in total). */
 const STRIP_DAYS = 14;
@@ -55,13 +57,6 @@ function nyToday(now) {
   }).formatToParts(now);
   const get = (t) => parts.find((p) => p.type === t).value;
   return `${get('year')}-${get('month')}-${get('day')}`;
-}
-
-/** "YYYY-MM-DD" plus n days (n may be negative), by UTC arithmetic: no DST, no local zone. */
-function addDays(day, n) {
-  const [y, m, d] = day.split('-').map(Number);
-  const t = new Date(Date.UTC(y, m - 1, d + n));
-  return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
 }
 
 /** Weekday index, Monday=0 .. Sunday=6 (the order of a schedule week). */
@@ -328,7 +323,8 @@ function curtainLabel(m, e, slot = 'any') {
 
 /** Size of the index as the browser receives it (JSON bytes). */
 function indexBytes(index) {
-  return Buffer.byteLength(JSON.stringify(index), 'utf8');
+  // Not Buffer: this module runs in the browser, where Buffer costs a 7 KB polyfill.
+  return new TextEncoder().encode(JSON.stringify(index)).length;
 }
 
 /**

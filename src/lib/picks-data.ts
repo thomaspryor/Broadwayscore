@@ -4,7 +4,7 @@ import { getClosingExtensionCount } from '@/lib/closing-label';
 import { displaysCriticScore } from '@/lib/critic-score-display';
 import { getMarketDate } from '@/lib/date-utils';
 import { belongsOnWestEndListing } from '@/lib/genre';
-import { addDays } from '@/lib/whats-playing';
+import { addDays } from '@/lib/add-days';
 import { MIN_DAYS_LEFT, type PastShow, type PickCity, type PickShow, type PicksCityFile } from '@/lib/picks';
 import { chooseAnchors, LONDON, NY, titleKey } from '../../scripts/lib/taste-matches';
 import { versionedImagePath } from '../../scripts/lib/versioned-image-path';

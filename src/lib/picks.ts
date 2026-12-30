@@ -9,7 +9,7 @@
  * (Dec 2026) found no personal ordering that beat it, so there is no "match"
  * number: a loved show explains a pick, it does not score it.
  */
-import { addDays } from './whats-playing';
+import { addDays } from './add-days';
 
 export type PickCity = 'new-york' | 'london';
 
