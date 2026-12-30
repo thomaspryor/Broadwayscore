@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10252",
   "planId": "7d405ad4-f0bd-4ff6-bfb8-62ac52b48019",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T09:02:56.798Z",
   "submitter": {
     "name": null,
@@ -54,5 +54,29 @@
         "description": "shows.json: 1972-regional-2026.venue"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T12:26:14.116Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for 1972-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for 1972-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for 1972-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: venue updated for 1972-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
