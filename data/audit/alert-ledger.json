@@ -41833,21 +41833,18 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:run-bro-1397-prior-run-former-cast-sweep-needs-review-texts": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Data audit failing: Run BRO-1397 prior-run former-cast sweep (needs review-texts)",
       "firstSeen": "2026-11-10T15:36:09.363Z",
-      "incidentOpenedAt": "2026-12-29T16:59:15.359Z",
+      "incidentOpenedAt": "2026-12-30T21:37:24.436Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T18:10:48.903Z",
-      "lastNotifiedAt": "2026-12-29T16:33:14.326Z",
-      "lastSurfacedAt": "2026-12-29T16:33:14.326Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-30T21:37:24.436Z",
+      "lastNotifiedAt": "2026-12-30T21:37:24.436Z",
+      "lastSurfacedAt": "2026-12-30T21:37:24.436Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3,
-      "resolvedAt": "2026-12-29T18:27:20.800Z",
-      "resolveReason": "step passed"
+      "linearIdentifier": null
     },
     "test-yml:data-validation-red:run-bro-3092-addams-wsj-dedup-acceptance-test-needs-review-texts": {
       "status": "resolved",
@@ -41905,7 +41902,7 @@
       "firstSeen": "2026-11-10T15:36:09.494Z",
       "incidentOpenedAt": "2026-12-30T09:37:52.956Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T20:31:14.413Z",
+      "lastSeen": "2026-12-30T21:37:24.502Z",
       "lastNotifiedAt": "2026-12-30T09:37:52.956Z",
       "lastSurfacedAt": "2026-12-30T09:37:52.956Z",
       "notifyCount": 27,
@@ -41913,7 +41910,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 20,
       "sweptTracker": "BRO-8847",
-      "silentRefires": 23
+      "silentRefires": 24
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
@@ -67232,13 +67229,13 @@
       "firstSeen": "2026-12-28T20:35:16.789Z",
       "incidentOpenedAt": "2026-12-30T10:24:24.660Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T20:31:14.364Z",
+      "lastSeen": "2026-12-30T21:37:24.471Z",
       "lastNotifiedAt": "2026-12-30T10:24:24.660Z",
       "lastSurfacedAt": "2026-12-30T10:24:24.660Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 21
+      "silentRefires": 22
     },
     "land:land/bro-10153-batb": {
       "status": "resolved",
