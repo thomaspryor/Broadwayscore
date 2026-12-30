@@ -266,7 +266,7 @@ async function main() {
     if (showFilter && show !== showFilter) continue;
     if (openedYears && !showOpenedIn(showById.get(show), openedYears)) continue;
     const dir = path.join(baseDir, show);
-    const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
+    const files = fs.readdirSync(dir).sort().filter(f => f.endsWith('.json'));
     for (const file of files) {
       try {
         const data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));

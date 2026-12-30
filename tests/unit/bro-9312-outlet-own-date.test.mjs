@@ -3,12 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { extractPublishDateFromHtml, pageCarriesDate } = require('../../scripts/lib/html-publish-date.js');
+const { extractPublishDateFromHtml, pageCarriesDate, undatedPageWarning, pageDatePreferringRecord } = require('../../scripts/lib/html-publish-date.js');
 
 // Padded past the reader's 100-character floor.
 const page = (body) => `<html><body><p>${"Theatre prose. ".repeat(8)}</p>${body}</body></html>`;
 const SHAPES = [
-  ['https://musicaltheatrereview.com/x/', '<span class=small>on</span> <abbr class="date time published" title="2026-02-10T17:49:52+0000">Tuesday, 10 February, 2026</abbr>', '2026-02-10'],
+  ['https://musicaltheatrereview.com/x/', '<h1 class="title">Fantasy</h1><div class="post-meta"><span class=small>on</span> <abbr class="date time published" title="2026-02-10T17:49:52+0000">Tuesday, 10 February, 2026</abbr></div>', '2026-02-10'],
   ['https://www.acrossthearts.co.uk/x/', 'Posted by <a href="/news/artsblog/user/michaelcox/">Across the Arts</a> on December 15, 2026, at 9.49am', '2026-12-15'],
   ['https://www.weekendnotes.co.uk/x/', '!date 28/10/2026 -- 19/06/2027<div class="w3-small">338543 - 2026-10-31 10:07:38</div>', '2026-10-31'],
   ['https://4columns.org/x', '<div class="column-date"><a href="/?date=2026-06-05">06.05.26</a></div>', '2026-06-05'],
@@ -30,7 +30,25 @@ test('a page that marks a date is told apart from one that only mentions dates',
   assert.equal(pageCarriesDate(null), false);
 });
 
-test('the shared writer reports a marked date it could not read', () => {
+test('a stamp in a comment, a script or a sidebar is another post\'s, and a link address is not a date', () => {
+  for (const [url, body] of SHAPES) {
+    for (const hidden of [`<aside>${body}</aside>`, `<!-- ${body} -->`, `<script>${body}</script>`]) {
+      assert.equal(extractPublishDateFromHtml(page(hidden), url), null, `${url} ${hidden.slice(0, 10)}`);
+    }
+  }
+  const moved = '<div class="column-date"><a href="/?date=2026-06-05">06.12.26</a></div>';
+  assert.equal(extractPublishDateFromHtml(page(moved), SHAPES[3][0]), '2026-06-12');
+});
+
+test('a printed dateline still yields to the post record', async () => {
+  const [url, body] = SHAPES[0];
+  assert.equal(await pageDatePreferringRecord(page(body), url, async () => '2026-02-11'), '2026-02-11');
+});
+
+test('the warning the shared writer prints names the page', () => {
+  const marked = page('<div class="publish-date">soon</div>');
+  assert.match(undatedPageWarning(marked, 'https://example.com/r'), /^::warning::.*example\.com\/r/);
+  assert.equal(undatedPageWarning(page(''), 'https://example.com/r'), null);
   const src = require('node:fs').readFileSync(new URL('../../scripts/lib/review-file-writer.js', import.meta.url), 'utf8');
-  assert.match(src, /else if \(pageCarriesDate\(input\.html \|\| fields\.html\)\)/);
+  assert.match(src, /const \{ resolveMissingPublishDate, undatedPageWarning \}[\s\S]*undatedPageWarning\(input\.html/);
 });

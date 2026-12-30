@@ -477,7 +477,7 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   // else the strict body byline (same reader the collector uses). Never overrides a date;
   // truly dateless pages stay undated. Works on a copy: the caller's `fields` is not mutated.
   if (!fields.publishDate && !input.publishDate) {
-    const { resolveMissingPublishDate, pageCarriesDate } = require('./html-publish-date');
+    const { resolveMissingPublishDate, undatedPageWarning } = require('./html-publish-date');
     const r = resolveMissingPublishDate({
       html: input.html || fields.html, fullText: fields.fullText || input.fullText, url: input.url, show: _getShowById(showId),
     });
@@ -485,9 +485,10 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
       input = { ...input, _publishDateResolved: true };
       fields = { ...fields, publishDate: r.date, ...(fields.dateSource ? {} : { dateSource: r.dateSource }) };
       input.fields = fields;
-    } else if (pageCarriesDate(input.html || fields.html)) {
+    } else {
       // BRO-9312: an annotation on the run, not a refusal: an undated review is still worth having.
-      console.log(`::warning::Undated review from a page that marks a publish date (no reader knows its shape): ${input.url}`);
+      const warning = undatedPageWarning(input.html || fields.html, input.url);
+      if (warning) console.log(warning);
     }
   }
   // BRO-4807: a lane review (provenance + productionVerified:"aggregator") is already production-verified by an

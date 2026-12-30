@@ -167,16 +167,18 @@ const WEEKEND_NOTES = {
   read: (m) => ymd(m[1], Number(m[2]) - 1, m[3]),
 };
 const OUTLET_OWN_DATE = {
-  // The issue day, from the page's own archive link.
+  // The issue day as printed, MM.DD.YY. Never the link's address (CLAUDE.md §3: no dates from URLs).
   '4columns.org': {
-    re: /class=["']column-date["'][^>]*>\s*<a\b[^>]*\bhref=["'][^"']*[?&]date=(\d{4})-(\d{2})-(\d{2})["']/gi,
-    read: (m) => ymd(m[1], Number(m[2]) - 1, m[3]),
+    re: /class=["']column-date["'][^>]*>\s*<a\b[^>]*>\s*(\d{2})\.(\d{2})\.(\d{2})\s*<\/a>/gi,
+    read: (m) => ymd(2000 + Number(m[3]), Number(m[1]) - 1, m[2]),
   },
   'weekendnotes.co.uk': WEEKEND_NOTES,
   'weekendnotes.com': WEEKEND_NOTES,
-  // <abbr class="date time published" title="...">Tuesday, 10 February, 2026</abbr>: the printed local day.
+  // <h1 class="title">…</h1><div class="post-meta">…<abbr class="date time published">Tuesday, 10 February, 2026</abbr>:
+  // the printed local day, only in the meta line directly under the headline.
   'musicaltheatrereview.com': {
-    re: /<abbr\b[^>]*\bclass=["']date time published["'][^>]*>\s*(?:[A-Z][a-z]+day,\s*)?(\d{1,2} [A-Z][a-z]+),? (\d{4})\s*<\/abbr>/g,
+    anchored: true,
+    re: /<h1 class=["']title["']>(?:(?!<\/h1>)[\s\S])*<\/h1>\s*<div class=["']post-meta["']>(?:(?!<\/div>)[\s\S]){0,600}?<abbr class=["']date time published["'][^>]*>\s*(?:[A-Z][a-z]+day,\s*)?(\d{1,2} [A-Z][a-z]+),? (\d{4})\s*<\/abbr>/g,
     read: (m) => parseWrittenDate(`${m[1]} ${m[2]}`),
   },
   // "Posted by <a href=".../user/x/">Across the Arts</a> on October 4, 2026, at 11.40am"
@@ -190,9 +192,12 @@ function fromOutletDateline(html, pageUrl) {
   // BRO-9312: outlets that print the day only in their own markup. Scoped to the site, and exactly one match
   // or null, so a teaser card, a comment or a run date elsewhere is never read.
   const host = ((String(pageUrl || '').match(/^https?:\/\/(?:www\.)?([^/?#]+)/i) || [])[1] || '').toLowerCase();
-  const own = OUTLET_OWN_DATE[host];
-  if (own) {
-    const found = [...html.matchAll(own.re)];
+  if (Object.hasOwn(OUTLET_OWN_DATE, host)) {
+    // The article only: a stamp in a comment, a script, a sidebar or a teaser card is another post's.
+    const own = OUTLET_OWN_DATE[host];
+    // `anchored` patterns tie the date to the headline themselves; articleHtml() drops that site's whole post.
+    const scope = own.anchored ? html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|noscript|template|svg|aside)\b[\s\S]*?<\/\1>/gi, ' ') : articleHtml(html);
+    const found = [...scope.matchAll(own.re)];
     return found.length === 1 ? own.read(found[0]) : null;
   }
   // The Stage (thestage.co.uk): <span class="aos-ArticleDate...">Dec 1, 2025</span>
@@ -427,7 +432,10 @@ function extractPublishDateDetailed(html, pageUrl) {
   if (!ambiguous && (d = fromJsonLd(html, pageUrl, opts))) return { date: d, method: 'json-ld' };
   if ((d = fromMeta(html, pageUrl, opts))) return { date: d, method: 'meta' };
   if (!ambiguous && (d = fromTimeElement(html, pageUrl, opts))) return { date: d, method: 'time-element' };
-  if ((d = fromOutletDateline(html, pageUrl))) return { date: d, method: 'outlet-dateline' };
+  if ((d = fromOutletDateline(html, pageUrl))) {
+    // A printed dateline yields to the post's own WordPress record (pageDatePreferringRecord).
+    return { date: d, method: /musicaltheatrereview\.com\//i.test(String(pageUrl || '')) ? 'html-dateline-outlet' : 'outlet-dateline' };
+  }
   return fromVisibleDateline(html, pageUrl);
 }
 
@@ -471,16 +479,22 @@ function resolveMissingPublishDate({ html, fullText, url, show = null, now = new
 }
 
 /**
- * BRO-9312 class guard: does the page mark a publish date in its own markup? A writer that could not read a date
- * from such a page has met a shape no reader knows, and says so (review-file-writer.js).
+ * BRO-9312 class guard: does the article mark a publish date in its own markup? A writer that got no usable date
+ * from such a page says so (review-file-writer.js). Metadata counts anywhere; classes only inside the article.
  */
-const DATE_MARKUP = /article:published_time|["']datePublished["']\s*:\s*["']\d|itemprop=["']datePublished["']|class=["'](?:[^"']*\s)?(?:published|entry-date|post-date|posted-on|column-date)(?:\s[^"']*)?["']|\bPosted by\b[\s\S]{0,200}?\bon [A-Z][a-z]+ \d{1,2}, 20\d\d/i;
+const DATE_METADATA = /article:published_time|["']datePublished["']\s*:\s*["']\d|itemprop=["']datePublished["']/i;
+const DATE_MARKUP = /class=["'](?:[^"']*\s)?(?:published|publish-date|entry-date|post-date|posted-on|column-date)(?:\s[^"']*)?["']|\bPosted by\b[\s\S]{0,200}?\bon [A-Z][a-z]+ \d{1,2}, 20\d\d/i;
 function pageCarriesDate(html) {
-  return typeof html === 'string' && DATE_MARKUP.test(html);
+  return typeof html === 'string' && (DATE_METADATA.test(html) || DATE_MARKUP.test(articleHtml(html)));
+}
+
+function undatedPageWarning(html, url) {
+  return pageCarriesDate(html) ? `::warning::Undated review from a page that marks a publish date (no usable date read): ${url}` : null;
 }
 
 module.exports = {
   pageCarriesDate,
+  undatedPageWarning,
   resolveMissingPublishDate,
   pageDatePreferringRecord,
   extractPublishDateFromHtml,
