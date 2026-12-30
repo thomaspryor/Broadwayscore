@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9950-ew",
   "planId": "e02a5a55-76f1-426c-945d-40aff9c35e62",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T13:09:22.703Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,20 @@
         "description": "Verified production; stop automatic re-flagging."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-30T16:12:07.095Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "whos-afraid-of-virginia-woolf-2012/ew--thom-geier.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "http://www.ew.com/ew/article/0,,20638976,00.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "whos-afraid-of-virginia-woolf-2012/ew--thom-geier.json wrongProductionManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
