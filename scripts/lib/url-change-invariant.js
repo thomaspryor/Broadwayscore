@@ -314,7 +314,7 @@ function isUrlFlipFlop(existing, newUrl) {
  *   Used by gather-reviews' replacement branch to honor its aggregator-signal
  *   contract (computeReplacementPreserve AGGREGATOR_FIELDS: show-keyed roundup
  *   data, independent of the file's URL).
- * @param {boolean} [opts.force] - Skip the urlCanonicallyChanged() gate and
+ * @param {boolean} [opts.force] - Skip the URL-change and same-article body gates and
  *   clear regardless. For callers (maybeUpgradeUrl) that already decided the
  *   OLD content is bad and are about to refetch — a cosmetic-only URL swap
  *   (tracking params, protocol, trailing slash, AMP suffix) still means the
@@ -326,6 +326,13 @@ function isUrlFlipFlop(existing, newUrl) {
 function applyUrlChangeInvariant(existing, merged, { fileLabel = '?', preserveFields = null, force = false } = {}) {
   if (!existing || !merged) return { changed: false, cleared: [] };
   if (!force && !urlCanonicallyChanged(existing.url, merged.url)) {
+    return { changed: false, cleared: [] };
+  }
+  // BRO-10259: normalizeUrl distinguishes legacy hosts and Variety section/slug
+  // respellings of one article. Protect its stored body here, for every writer,
+  // using the same proof as mergeReviews/maybeUpgradeUrl. Flagged or inadequate
+  // bodies still clear, and an explicit forced recovery still wins.
+  if (!force && require('./review-normalization').holdsBodyForSameArticle(existing, merged.url)) {
     return { changed: false, cleared: [] };
   }
 
