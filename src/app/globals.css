@@ -87,6 +87,12 @@
     scroll-behavior: smooth;
   }
 
+  /* The site is dark only. Without this, iPhones draw a dropdown's arrow near-black on our dark
+     boxes (seen on /submit-show, BRO-10282). Guard: tests/unit/dropdown-dark-scheme.test.mjs */
+  select {
+    color-scheme: dark;
+  }
+
   /* Custom selection color */
   ::selection {
     @apply bg-brand/30 text-white;
