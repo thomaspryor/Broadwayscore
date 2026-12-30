@@ -28,6 +28,13 @@ function isIdentityCandidate(show, now = Date.now()) {
   return !c || c.key !== checkKey(show) || (!!c.doubt && now - Date.parse(c.at) > RETRY_DOUBT_MS);
 }
 
+// A run of over 9 months has usually changed its company; without this line the lookups call Wicked's cast wrong.
+const LONG_RUN_MS = 270 * 864e5;
+const isLongRun = (show, now = Date.now()) => {
+  const opened = Date.parse(show.openingDate || show.previewsStartDate || '');
+  return (Date.parse(show.status === 'closed' ? show.closingDate || '' : '') || now) - opened > LONG_RUN_MS;
+};
+
 /** What we hold about the production, one line. */
 function describeShow(show, { castMax = 6, teamMax = 6 } = {}) {
   const people = (list, max) => (Array.isArray(list) ? list : []).slice(0, max)
@@ -36,13 +43,13 @@ function describeShow(show, { castMax = 6, teamMax = 6 } = {}) {
   const team = people(show.creativeTeam, teamMax);
   const date = String(show.openingDate || show.previewsStartDate || '').slice(0, 7) || 'date unknown';
   return `"${norm(show.title)}", ${show.type || 'show'}, ${norm(show.venue) || 'venue unknown'} (${show.category || '?'}), ${date}`
-    + `${team ? `. Made by: ${team}` : ''}${cast ? `. Cast: ${cast}` : ''}`;
+    + `${team ? `. Made by: ${team}` : ''}${cast ? `. ${isLongRun(show) ? 'Latest cast of this long run (replacements, not the opening company)' : 'Cast'}: ${cast}` : ''}`;
 }
 
 // "people" exists because our cast and credits can be the wrong half: The Infinite Wrench (a sketch show) held the cast
 // of Masquerade, and a check without this answer replaced its correct description with the Phantom's story.
 const RULES = `- "ok": it describes this show. A revival or tour of a known work is that work, so the work's story is ok. Short, plain, promotional, or a work's basic facts (what it is, who wrote it, what it is based on) is ok.
-- "people": the description fits the title and venue, but the cast or credits in our record belong to another show or production.
+- "people": the description fits the title and venue, but the cast or credits in our record belong to another show or production. A later company, a replacement actor or a later resident director of the SAME run is right, not "people": we list who is on stage now, not who opened it.
 - "other": it describes a different work that shares or resembles the title (another play, a film, a book with another plot), a plot this show does not have, or another production of it: another theatre or company, or stars, a director or a writer this production did not have.
 - "nostory": it is not a description of this show at all: ticket offers, website or listing text, bare praise, the publishing history of a source book, or only the stars, dates and awards of an earlier production.
 - "unsure": it cannot be told.
@@ -137,21 +144,22 @@ function parsePeopleReply(text) {
 
 /**
  * When ours hold an unsourced person neither lookup found: that person goes, and the credits both lookups name in the
- * same job come in. Ours that carry a source, or that either lookup confirms, stay. Otherwise null: nothing changes.
+ * same job come in (if they agree on none, ours still goes). Ours that carry a source, or that either lookup confirms, stay. Otherwise null: nothing changes.
  */
 function agreedTeam(ours, a, b) {
   if (!a || !b) return null;
-  const writes = (role) => (role === 'Playwright' || role === 'Book' || role === 'Creator' ? 'writer' : role);
+  const writes = (role) => (/^(playwright|book( writer)?|creator|author|writer|librettist)$/i.test(role) ? 'writer' : role);
   const inB = new Set(b.team.map((m) => `${personKey(m.name)}|${writes(m.role)}`));
   const agreed = a.team.filter((m) => inB.has(`${personKey(m.name)}|${writes(m.role)}`));
-  if (!agreed.length) return null;
+  if (!a.team.length || !b.team.length) return null;
   const found = [...a.team, ...b.team].map((m) => personKey(m.name));
   const isCore = (m) => getCategoriesForRole(m.role || '').length > 0 || /^choreographer$/i.test(m.role || '');
   const isStranger = (m) => m.name && !m._source && isCore(m) && !found.some((f) => personKey(m.name).includes(f));
   const held = (ours || []).filter(Boolean);
   if (!held.some(isStranger)) return null;
   const kept = held.filter((m) => !isStranger(m));
-  const isHeld = (m) => kept.some((k) => isCore(k) && personKey(k.name).includes(personKey(m.name)) && (writes(k.role) === writes(m.role)
+  if (!agreed.length) return kept; // both lookups found makers, neither found ours: ours still go
+  const isHeld = (m) => kept.some((k) => (isCore(k) || writes(k.role) === 'writer') && personKey(k.name).includes(personKey(m.name)) && (writes(k.role) === writes(m.role)
     || getCategoriesForRole(m.role).some((c) => getCategoriesForRole(k.role).includes(c))));
   const source = a.source || b.source;
   return source ? kept.concat(agreed.filter((m) => !isHeld(m)).map((m) => ({ ...m, _source: `${source.replace(/^https?:\/\/(www\.)?/, '')} (BRO-10303)` }))) : null;

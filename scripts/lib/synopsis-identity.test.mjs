@@ -134,9 +134,20 @@ test('credits both lookups give replace unsourced ones that neither found', () =
   const kept = T.agreedTeam([...ours, { name: 'Will Penn', role: 'Playwright', _source: 'x' }, { name: 'Solo Name', role: 'Composer' }], a, b);
   assert.deepEqual(kept.map((m) => m.name), ['Will Penn', 'Solo Name', 'Gene Peterson']);
   assert.equal(T.agreedTeam(ours, a, { team: [] }), null);
+  assert.deepEqual(T.agreedTeam(ours, a, { team: [{ name: 'Una Other', role: 'Book' }], source: null }), []); // Sondheim on a circus show: gone even when the lookups disagree
+  const frayn = [{ name: 'Mike Frayn', role: 'Author' }, ...ours];
+  const both = { team: [{ name: 'Mike Frayn', role: 'Playwright' }], source: 'https://x.org/c' };
+  assert.deepEqual(T.agreedTeam(frayn, both, both).map((m) => m.role), ['Author']); // not listed twice
   const s = applyOutcome(show(), { result: 'people', why: 'w', team: T.agreedTeam(ours, a, b) }, '2026-12-30');
   assert.equal(s.creativeTeam[0].name, 'Gene Peterson');
   assert.equal(s.synopsis, WRONG);
+});
+
+test('a long run is judged on who is in it now, not on who opened it (The Mousetrap, Wicked)', () => {
+  const cast = [{ name: 'Emma K', role: 'Elphaba' }];
+  assert.match(T.describeShow({ ...show(), status: 'open', openingDate: '2006-09-27', cast }), /Latest cast of this long run/);
+  assert.match(T.describeShow({ ...show(), status: 'closed', openingDate: '2026-01-01', closingDate: '2026-02-01', cast }), /\. Cast: Emma K/);
+  for (const p of [T.buildWebPrompt(show()), T.buildScreenPrompt([show()])]) assert.match(p, /later company, a replacement actor or a later resident director of the SAME run is right/);
 });
 
 test('an empty --show= is refused rather than read as "every show"', () => {
