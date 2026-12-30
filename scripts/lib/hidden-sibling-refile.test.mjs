@@ -319,9 +319,18 @@ test('ordinary words are not a theatre or a tour, and a run with no dates has no
   assert.equal(names('Broadway Theatre', 'The best Broadway theater has to offer.'), false);
   assert.equal(names('Lyric Theatre', 'At the Lyric Theater until May.'), true);
   assert.equal(names('Studio 54', 'Now at Studio 54.'), true);
+  assert.equal(names('Theatre Royal, Drury Lane', 'Seen at the Theatre Royal, Bath.'), false);
+  assert.equal(R.textNamesRun(review({ wrongFullText: BODY + 'At the Lyceum Theatre.' }), at('Lyceum Theatre'), [{ ...LONDON, venue: 'The Lyceum Theater' }]), false, 'one house, two spellings');
+  assert.deepEqual(['The director transfers the action to modern London.', 'It transfers to the Apollo in May.'].map((t) => R.BEFORE_TRANSFER.test(t)), [false, true]);
   const tour = (text) => R.textNamesRun(review({ wrongFullText: `${'A warm night out. '.repeat(50)}${text}` }), TOUR, [LONDON, TOUR]);
   assert.deepEqual([tour('She gives a tour de force.'), tour('A whistle-stop tour of history.'), tour('Now on its national tour.'), tour('Now on its UK tour.')], [false, false, false, true]);
-  assert.deepEqual(R.runsForUndated(review({ url: null }), [{ ...LONDON, openingDate: null }, { ...LONDON, openingDate: '2027-09-01' }, TOUR], NOW).map((s) => s.id), [TOUR.id]);
+  assert.deepEqual(R.runsForUndated([{ ...LONDON, openingDate: null }, { ...LONDON, openingDate: '2027-09-01' }, TOUR], NOW).map((s) => s.id), [TOUR.id]);
+});
+
+test('a date found later re-opens an undated verdict', () => {
+  const d = review({ publishDate: null, url: null });
+  const stamped = { ...d, [R.STAMP]: R.stampFor(d, [TOUR], { verdict: 'filmed' }, NOW, 2) };
+  assert.deepEqual([R.isSettled(stamped, [TOUR], NOW), R.isSettled({ ...stamped, publishDate: '2026-04-01' }, [TOUR], NOW)], [true, false]);
 });
 
 test('a review with a date goes first, even one whose vote failed before', () => {

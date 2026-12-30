@@ -76,7 +76,7 @@ function collectRows(shows, dir, { target = null, ukTours = false, leased = new 
         if (!R.isHiddenAsOtherRun(d)) continue;
         const undated = R.isUndated(d);
         if (undated && group.length > R.MAX_UNDATED_RUNS) { skip('no-date-too-many-runs'); continue; }
-        const possible = undated ? R.runsForUndated(d, group, now) : null;
+        const possible = undated ? R.runsForUndated(group, now) : null;
         let runs = undated ? possible.filter((s) => s.id !== host.id) : R.runsOnDate(d, host, group, now);
         // Dated inside its own page's run and not judged before: the flag itself may be the mistake.
         const own = (undated ? possible.includes(host) : R.runsOnDate(d, null, [host], now).length) && !R.ownPageHold(d) ? host : null;

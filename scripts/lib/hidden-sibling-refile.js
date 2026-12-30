@@ -81,13 +81,11 @@ const isUndated = (d) => !parseDate(d && d.publishDate);
 const MAX_UNDATED_RUNS = 26; // one letter each
 
 /**
- * Without a date every run that has opened is possible, and only the text can tell them apart (textNamesRun). An address that
- * carries a date still rules runs out.
+ * Without a date every run that has opened is possible, and only the text can tell them apart (textNamesRun). A move still
+ * refuses a run that the address contradicts (listedRehomeProblem).
  */
-function runsForUndated(d, siblings, now = Date.now()) {
-  const url = reviewDateMs({ url: d.url });
-  const opened = (siblings || []).filter((s) => { const from = s && parseDate(s.previewsStartDate || s.openingDate); return from && from <= now + DAY; });
-  return url ? runsOnDate({ ...d, publishDate: new Date(url).toISOString() }, null, opened, now) : opened;
+function runsForUndated(siblings, now = Date.now()) {
+  return (siblings || []).filter((s) => { const from = s && parseDate(s.previewsStartDate || s.openingDate); return from && from <= now + DAY; });
 }
 
 const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'");
@@ -96,7 +94,7 @@ const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,
 const FILMED = /\bfilmed (?:performance|version|production|staging|stage|capture)|\bpro-?shot\b|\b(?:in|to) (?:cinemas|movie theat(?:er|re)s)\b|\bcaptured live\b/i;
 
 // Written at an earlier house, naming the listed one as where it goes next (the-years-west-end-2025 from the Almeida).
-const BEFORE_TRANSFER = /\b(?:transfers|transferring|will transfer|set to transfer|pre-Broadway|Broadway[- ]bound|out-of-town tryout|(?:heads|heading|headed|moves|moving) (?:to|for) (?:Broadway|New York|London|the West End)|before (?:a |its |the |it |they )*(?:transfers?|moves?|moving|heads?|heading|Broadway|West End|London))\b/i;
+const BEFORE_TRANSFER = /\b(?:(?:transfers|transferring|will transfer|set to transfer) (?:to|into)|pre-Broadway|Broadway[- ]bound|out-of-town tryout|(?:heads|heading|headed|moves|moving) (?:to|for) (?:Broadway|New York|London|the West End)|before (?:a |its |the |it |they )*(?:transfers?|moves?|moving|heads?|heading|Broadway|West End|London))\b/i;
 
 // "a tour de force" is no tour (the same trap as rejectionNote in orphan-production-clusters.js).
 const CALLED_A_TOUR = {
@@ -105,10 +103,13 @@ const CALLED_A_TOUR = {
 };
 const THEATRE = /\s+theat(?:re|er)$/i;
 
+// Phrases, or names dozens of towns share.
+const GENERIC_HOUSE = /^(?:(?:broadway|west end|london|new york|new|royal|national|city|arts|grand|little|regional) theat(?:re|er)|theat(?:re|er) royal|playhouse|opera house|main stage)$/i;
+
 /** The whole name, as whole words: "lyrics" or "Lyric Hammersmith" is not the Lyric Theatre, and "Broadway theater" is any of 41. */
 function namesHouse(text, venue) {
   const name = venue.replace(/^the\s+/i, '');
-  if (name.length < 6 || /^(?:broadway|west end|london|new york) theat(?:re|er)$/i.test(name)) return false;
+  if (name.length < 6 || GENERIC_HOUSE.test(name)) return false;
   const core = name.replace(THEATRE, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(`\\b${core}${THEATRE.test(name) ? '\\s+theat(?:re|er)' : ''}(?![\\w])`, 'i').test(text);
 }
@@ -123,8 +124,9 @@ function textNamesRun(d, run, group) {
   const kind = tourKind(run);
   if (kind) return CALLED_A_TOUR[kind].test(text) && !others.some((s) => tourKind(s) === kind);
   const names = (s) => [s.venue || s.theater, ...((getVenueAliases(s.venue || s.theater, s.category || s.market) || {}).aliases || [])].filter(Boolean).map((v) => fold(v).split(',')[0].trim());
+  const same = (v) => v.toLowerCase().replace(/^the\s+/, '').replace(/theater/g, 'theatre');
   const mine = names(run);
-  const shared = others.some((s) => !tourKind(s) && names(s).some((v) => mine.some((m) => m.toLowerCase() === v.toLowerCase())));
+  const shared = others.some((s) => !tourKind(s) && names(s).some((v) => mine.some((m) => same(m) === same(v))));
   return !shared && mine.some((v) => namesHouse(text, v));
 }
 
@@ -143,7 +145,7 @@ function alreadyCounted(d, counted, normalizeOutlet) {
 }
 
 function boundKey(d, runs) {
-  return `${binding({ ...d, fullText: storedBody(d) })}|${runs.map((r) => r.id).sort().join(',')}`;
+  return `${binding({ ...d, fullText: storedBody(d) })}|${runs.map((r) => r.id).sort().join(',')}${isUndated(d) ? '|undated' : ''}`; // a date found later re-opens it
 }
 
 /** Already answered for this text and these runs (or failed too often to keep paying for). */
