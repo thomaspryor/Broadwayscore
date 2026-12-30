@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-30T06:11:17.835Z",
+    "generatedAt": "2026-12-30T10:34:10.603Z",
     "windowDays": 3,
     "minChurn": 30,
     "degraded": true,
@@ -8,107 +8,110 @@
   },
   "summary": {
     "minChurn": 30,
-    "flaggedCount": 1,
-    "exemptCount": 6,
-    "coveredCount": 13,
-    "highChurnTracked": 20
+    "flaggedCount": 2,
+    "exemptCount": 7,
+    "coveredCount": 12,
+    "highChurnTracked": 21
   },
   "flagged": [
     {
       "path": "data/audit/simulated-opening-night.json",
+      "churn": 52
+    },
+    {
+      "path": "data/audit/outlet-registry-staging.json",
       "churn": 40
     }
   ],
   "exempt": [
     {
       "path": "data/audit/alert-ledger.json",
-      "churn": 108
+      "churn": 134
     },
     {
       "path": "public/data/admin/critic-coverage.json",
-      "churn": 52
+      "churn": 62
     },
     {
       "path": "public/data/admin/locks.json",
-      "churn": 52
+      "churn": 62
     },
     {
       "path": "public/data/mobile-shows.json",
-      "churn": 52
+      "churn": 62
     },
     {
       "path": "public/data/stats-reviews.json",
-      "churn": 38
+      "churn": 50
     },
     {
       "path": "data/audit/alert-digest-queue.json",
+      "churn": 37
+    },
+    {
+      "path": "data/outlet-registry.json",
       "churn": 30
     }
   ],
   "covered": [
     {
       "path": "data/audit/scraper-spend-ledger.jsonl",
-      "churn": 233,
-      "mergeAttr": "union"
-    },
-    {
-      "path": "data/audit/stage-latency.jsonl",
-      "churn": 105,
+      "churn": 129,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/deploy-watermark.json",
-      "churn": 103,
+      "churn": 118,
       "mergeAttr": "ours"
     },
     {
-      "path": "data/audit/gemini-usage-ledger.jsonl",
-      "churn": 96,
+      "path": "data/audit/stage-latency.jsonl",
+      "churn": 108,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/cross-show-fingerprint-collisions.json",
-      "churn": 87,
+      "churn": 101,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/needs-human-review.json",
-      "churn": 87,
+      "churn": 101,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/rebuild-score-drift.json",
-      "churn": 87,
+      "churn": 101,
       "mergeAttr": "ours"
     },
     {
+      "path": "data/audit/gemini-usage-ledger.jsonl",
+      "churn": 95,
+      "mergeAttr": "union"
+    },
+    {
       "path": "data/audit/landings.jsonl",
-      "churn": 72,
+      "churn": 94,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/exclusion-daily-totals.json",
-      "churn": 69,
+      "churn": 83,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/skipped-alias-collisions.json",
-      "churn": 66,
+      "churn": 75,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/pipeline-health/test.last-success",
-      "churn": 47,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/collection-state/scoring-progress.json",
-      "churn": 34,
+      "churn": 65,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/live-progress.json",
-      "churn": 33,
+      "churn": 30,
       "mergeAttr": "ours"
     }
   ]
