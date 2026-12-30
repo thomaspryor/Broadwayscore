@@ -1,6 +1,17 @@
 {
-  "generatedAt": "2026-12-29T21:56:03.782Z",
-  "promoted": [],
+  "generatedAt": "2026-12-30T21:34:54.344Z",
+  "promoted": [
+    {
+      "id": "cliffs-off-west-end-2027",
+      "source": "venue-page:king-s-head-theatre",
+      "sourceUrl": "https://kingsheadtheatre.com/whats-on/"
+    },
+    {
+      "id": "now-fking-what-off-west-end-2027",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": "https://riversidestudios.co.uk/whats-on/"
+    }
+  ],
   "rejected": [
     {
       "title": "Three and a Bit",
@@ -1211,6 +1222,14 @@
       "reason": "already in shows.json as cruising-off-west-end-2027 (normalized-equal)"
     },
     {
+      "title": "Deadline",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-09))"
+    },
+    {
       "title": "Happy Families (Rehearsed Reading)",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
@@ -1273,6 +1292,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as mrs-macbeth-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "NARCISSUS - Rehearsed Reading",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-05-30))"
     },
     {
       "title": "Rebel Jam: A Cowboy Cabaret",
