@@ -155,15 +155,31 @@ function parseChoice(text, listed) {
   return listed.some((l) => l.letter === v.toUpperCase()) ? v.toUpperCase() : null;
 }
 
+const tourKind = (s) => (!s ? null : isUkTourVenue(s.venue) ? 'uk' : isTourMarket(s.category) || isTourMarket(s.market) ? 'us' : null);
+
+/**
+ * Every model says "the UK tour" (or the North American one) but one named an earlier or later tour of the title: the
+ * date settles that part. Needs one answer to name the only such tour playing then; 19 of 26 splits on 2026-12-30.
+ */
+function sameTour(shows, runs) {
+  const kind = tourKind(shows[0]);
+  if (!kind || shows.some((s) => tourKind(s) !== kind)) return null;
+  const playing = runs.filter((r) => tourKind(r) === kind);
+  return playing.length === 1 && shows.some((s) => s.id === playing[0].id) ? playing[0] : null;
+}
+
 /**
  * @param {Array<{model:string, verdict:string|null}>} votes
  * @returns {{action:'move'|'keep'|'failed', verdict:string|null, targetId?:string}}
- *   move: every answer (at least two) names the same run, and that run fits the date
+ *   move: every answer (at least two) names the same run, or the same kind of tour (sameTour), and that run fits the date
  */
 function decide(votes, listed, runs) {
   const valid = (votes || []).filter((v) => v && v.verdict);
   if (valid.length < 2) return { action: 'failed', verdict: null };
-  if (valid.some((v) => v.verdict !== valid[0].verdict)) return { action: 'keep', verdict: 'split' };
+  if (valid.some((v) => v.verdict !== valid[0].verdict)) {
+    const tour = sameTour(valid.map((v) => (listed.find((l) => l.letter === v.verdict) || {}).show), runs);
+    return tour ? { action: 'move', verdict: 'move', targetId: tour.id } : { action: 'keep', verdict: 'split' };
+  }
   const hit = listed.find((l) => l.letter === valid[0].verdict);
   if (!hit) return { action: 'keep', verdict: valid[0].verdict };
   if (runs.some((r) => r.id === hit.show.id)) return { action: 'move', verdict: 'move', targetId: hit.show.id };

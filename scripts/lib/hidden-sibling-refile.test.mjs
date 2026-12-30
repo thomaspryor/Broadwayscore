@@ -85,6 +85,17 @@ test('a split, a miss or a single answer moves nothing', async () => {
   assert.equal(C.collectRows(SHOWS, dir, { now: NOW }).rows.length, 1, 'a failed vote is asked again');
 });
 
+test('two tours of the title: when both models say the tour, the date says which', () => {
+  const OLD = { ...TOUR, id: 'old-tour', openingDate: '2022-01-10', closingDate: '2022-06-30' };
+  const listed = [LONDON, OLD, TOUR, NEW_YORK].map((show, i) => ({ letter: 'ABCD'[i], show }));
+  const d = (a, b, runs) => R.decide([{ model: 'openai', verdict: a }, { model: 'gemini', verdict: b }], listed, runs);
+  assert.deepEqual(d('C', 'B', [TOUR, NEW_YORK]), { action: 'move', verdict: 'move', targetId: TOUR.id });
+  assert.equal(d('C', 'A', [TOUR]).verdict, 'split', 'the London run is not a tour');
+  assert.equal(d('C', 'other', [TOUR]).verdict, 'split');
+  assert.equal(d('C', 'B', [TOUR, { ...OLD, id: 'x' }]).verdict, 'split', 'two tours were playing then');
+  assert.equal(d('B', 'B', [TOUR]).action, 'keep', 'neither named the one playing then');
+});
+
 test('Claude stands in for a model that is down', async () => {
   const dir = corpus({ [AT_LONDON]: review() });
   const { results } = await run(dir, naming(TOUR.id, null, TOUR.id));
