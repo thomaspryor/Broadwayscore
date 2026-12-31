@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
 const { timesRoundUpItem, criticForInitials } = require('./times-round-up.js');
 const { isolateMultiShowSection, isolateMultiShowSectionForShowId, seedShowTitlesForTest, applySectionCritic } = require('./multi-show-section-extract.js');
 const { quoteOutsideTargetSection } = require('./pull-quote-guards.js');
