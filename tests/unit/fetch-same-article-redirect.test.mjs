@@ -42,6 +42,10 @@ test('?p=N: live page shapes seen 2026-12-31', () => {
   const mw = 'https://metroweekly.com/?p=207954';
   const mwPerma = 'https://www.metroweekly.com/2022/03/editors-pick-rent/';
   assert.equal(v(mwPerma, mw, mw).resolvedUrl, mwPerma);
+  // A Wayback snapshot of a ?p=N link: the provider reports the archive.org address.
+  const snap = `https://web.archive.org/web/20260101000000id_/${mw}`;
+  assert.equal(v(mwPerma, snap, snap).verified, true);
+  assert.equal(verifyFetchedUrl('<title>Article</title>', snap, snap).verified, true);
   // offoffonline.com answers a dead ?p=N with its home page, at 200.
   assert.equal(v('https://www.offoffonline.com', 'http://offoffonline.com/?p=19209', 'https://www.offoffonline.com/?p=19209').verified, false);
   assert.equal(v('/', 'https://starwatchbyline.com/?p=15756').verified, false);
@@ -58,6 +62,7 @@ test('BroadwayWorld and re-filed sections: same slug only, new address reported'
   const paper = 'https://www.paloaltoonline.com/ae/2026/07/15/review-x/';
   assert.equal(verifyFetchedUrl(page('https://www.almanacnews.com/ae/2026/07/15/review-x/'), paper).resolvedUrl, 'https://www.almanacnews.com/ae/2026/07/15/review-x/');
   assert.equal(verifyFetchedUrl(page('https://www.almanacnews.com/ae/2026/07/15/review-y/'), paper).verified, false);
+  assert.equal(verifyFetchedUrl(page('https://www.paloaltoonline.com/ae/2026/07/15/review-x-extended/'), paper).reason, 'suffix_redirect');
   assert.equal(verifyFetchedUrl(page('https://culturesauce.com/archduke-off-broadway-review/'), 'https://culturesauce.com/2025/11/12/archduke-off-broadway-review/').verified, true);
   assert.equal(verifyFetchedUrl(page('https://culturesauce.com/other-review/'), 'https://culturesauce.com/2025/11/12/archduke-off-broadway-review/').verified, false);
 });

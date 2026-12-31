@@ -2497,6 +2497,7 @@ function verifyFetchedUrl(html, expectedUrl, finalUrl) {
   if (!html || !expectedUrl) return { verified: false, reason: 'missing_input' };
   // BRO-5874: a pinned Wayback snapshot is verified against the page it archived, not archive.org.
   expectedUrl = require('./archive-snapshot-url').unwrapArchiveSnapshotUrl(expectedUrl);
+  if (finalUrl) finalUrl = require('./archive-snapshot-url').unwrapArchiveSnapshotUrl(finalUrl);
 
   // 1. Homepage title detection — high-risk outlets return homepage with 200
   const titleMatch = html.match(/<title[^>]*>([^<]*)<\/title>/i);
@@ -2591,7 +2592,8 @@ function verifyFetchedUrl(html, expectedUrl, finalUrl) {
     if (paper && noWww(normExpected) !== noWww(normActual)) {
       if (paper === sisterPath(normActual)) return moved('sister_article_redirect');
       // The registry lists the two as one outlet, so without this the alias rule below would accept any page of the other.
-      if (/^(?:paloaltoonline|almanacnews)\.com/.test(noWww(normActual))) return { verified: false, reason: 'url_mismatch', actual: actualUrl };
+      const host = (norm) => noWww(norm).split('/')[0];
+      if (host(normExpected) !== host(normActual) && /^(?:paloaltoonline|almanacnews)\.com$/.test(host(normActual))) return { verified: false, reason: 'url_mismatch', actual: actualUrl };
     }
   }
 
