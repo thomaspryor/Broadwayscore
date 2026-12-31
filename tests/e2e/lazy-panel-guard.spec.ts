@@ -8,7 +8,7 @@ import type { Page, Route } from '@playwright/test';
  *     stays (no src/app/error.tsx takeover), and the next tap retries and works;
  *  2. a slow chunk shows a skeleton about the editor's height (no blank tap,
  *     no collapse-then-jump);
- *  3. pointerdown/hover on "Rate it" starts the download before the click.
+ *  3. pointerdown/hover on the star row starts the download before the click.
  *
  * Run against a local build of this branch (signed out; userAccounts flag on):
  *   TEST_BASE_URL=http://localhost:3456 SHOW_SLUG=the-lost-boys \
@@ -23,7 +23,7 @@ async function openShow(page: Page): Promise<void> {
   await expect(page.getByTestId('hero-action-cluster')).toBeVisible();
 }
 
-const rateButton = (page: Page) => page.getByTestId('hero-action-cluster').getByRole('button', { name: /^(rate it|log another viewing)$/i });
+const rateButton = (page: Page) => page.getByTestId('star-row').getByRole('button', { name: '4 stars' });
 
 test.describe('lazy rating editor guards (desktop)', () => {
   test.beforeEach(async ({ page }) => {
@@ -70,7 +70,7 @@ test.describe('lazy rating editor guards (desktop)', () => {
     expect(Math.abs(skeletonH - editorH)).toBeLessThanOrEqual(24);
   });
 
-  test('hover on Rate it preloads the chunk before the click', async ({ page }) => {
+  test('hover on the stars preloads the chunk before the click', async ({ page }) => {
     await openShow(page);
     const requested: string[] = [];
     page.on('request', req => { if (CHUNK_RE.test(req.url())) requested.push(req.url()); });

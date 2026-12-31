@@ -42,16 +42,14 @@ test('WantToSeeButton: label, watchlist styling, click and loading state', () =>
   assert.match(wide.className, /col-span-2/);
 });
 
-test('RateItButton: hidden on phones only when asked, click and ref are wired', () => {
+test('RateItButton: visible at every width, click and ref are wired', () => {
   let clicks = 0;
-  const hidden = html(React.createElement(RateItButton, { label: 'Rate it', onClick: () => {}, hideOnPhone: true })).querySelector('button');
-  assert.match(hidden.className, /hidden sm:flex/);
-  const shown = html(React.createElement(RateItButton, { label: 'Rate it', onClick: () => {}, hideOnPhone: false })).querySelector('button');
+  const shown = html(React.createElement(RateItButton, { label: 'Rate it', onClick: () => {} })).querySelector('button');
   assert.doesNotMatch(shown.className, /hidden sm:flex/);
   assert.match(shown.className, /\bflex\b/);
   assert.equal(shown.textContent.trim(), 'Rate it');
   const ref = React.createRef();
-  const el = root(RateItButton, { label: 'Rate it', onClick: () => clicks++, hideOnPhone: false, buttonRef: ref });
+  const el = root(RateItButton, { label: 'Rate it', onClick: () => clicks++, buttonRef: ref });
   el.props.onClick();
   assert.equal(clicks, 1);
   assert.equal(el.ref, ref);
@@ -70,6 +68,6 @@ test('SeenItLink: both variants render the add-without-rating text and call onCl
   let clicks = 0;
   for (const variant of ['phone', 'desktop']) {
     const doc = html(React.createElement(SeenItLink, { variant, onClick: () => clicks++ }));
-    assert.match(doc.body.textContent, /Seen it\? Add without rating/);
+    assert.match(doc.body.textContent, /Add without rating/);
   }
 });

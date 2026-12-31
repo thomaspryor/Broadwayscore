@@ -55,7 +55,7 @@ import {
 import MiniStars from '@/components/user/Stars';
 import HeroPillRow from './HeroPillRow';
 import { StarTile, TapToRateRow, LocalRatingNote, RateItButton, WantToSeeButton } from '@/components/user/RateActions';
-import { getMobileStarRowState } from '@/lib/mobile-star-row';
+import { getStarRowState } from '@/lib/star-row';
 import WatchlistPlanCard, { PlanRow, DateTile } from '@/components/user/WatchlistPlanCard';
 import { buildPlannedShowEvent } from '@/lib/calendar-event';
 import type { RatingEditorSaveData } from '@/components/user/RatingEditor';
@@ -236,15 +236,18 @@ function Inner({
   // Which signed-in user's ratings for this show have finished loading (null = none yet).
   const [reviewsLoadedFor, setReviewsLoadedFor] = useState<string | null>(null);
   const rateBtnRef = useRef<HTMLButtonElement>(null);
+  const starRowRef = useRef<HTMLDivElement>(null);
   // Return focus to the rate button when the editor closes — the inline
   // (desktop) editor is not a Modal, so nothing else restores focus and it
   // falls to <body>, stranding keyboard/screen-reader users (audit P2).
-  // On phones the Rate it button is display:none while the star row shows (focus on
-  // a hidden button is a no-op, so skip it): the editor is a Modal there, and the
-  // Modal itself returns focus to the star that opened it (BRO-7074).
+  // For a first rating the star row stands in for the button, so focus goes to its
+  // first star. On phones the editor is a Modal that already returned focus to the
+  // star that opened it (BRO-7074); leave focus alone when it is somewhere real.
   const refocusRateBtn = () => requestAnimationFrame(() => {
     const btn = rateBtnRef.current;
-    if (btn && btn.offsetParent !== null) btn.focus();
+    if (btn && btn.offsetParent !== null) { btn.focus(); return; }
+    const star = starRowRef.current?.querySelector('button');
+    if (star && star.offsetParent !== null && document.activeElement === document.body) star.focus();
   });
 
   // ?rate=1 / ?stars=N / ?edit=1 deep-link helpers (kept compatible with /my-shows entry points).
@@ -271,11 +274,11 @@ function Inner({
   const hasRating = ratingCount > 0;
   // Keep "Log another viewing" for a show already rated; hide a first "Rate it" until it could have been seen.
   const showRateButton = seeable || hasRating;
-  // Phone star row: only for a first rating on a show the viewer could have seen,
-  // and only once we know they have not already rated it (see mobile-star-row.ts).
+  // Star row: only for a first rating on a show the viewer could have seen,
+  // and only once we know they have not already rated it (see star-row.ts).
   const ratingStateKnown = isAuthenticated ? reviewsLoadedFor === user?.id : !authLoading;
-  const mobileStarState = getMobileStarRowState({ showRateButton, hasRating, hasLocalRating: !!localRating, ratingStateKnown });
-  const showMobileStars = mobileStarState !== 'hidden';
+  const starRowState = getStarRowState({ showRateButton, hasRating, hasLocalRating: !!localRating, ratingStateKnown });
+  const showStarRow = starRowState !== 'hidden';
   const isMulti = ratingCount > 1;
   const { isSavedLocally, toggleLocal } = useLocalWatchlist();
   // Signed out, "Want to See" saves on this device (BRO-4616).
@@ -842,11 +845,11 @@ function Inner({
       {/* Action buttons row — same geometry as the ticket buttons below
           (h-10 / rounded-lg / horizontal icon+label); a taller rounder shape
           here read as mismatched (owner report, 2026-07-17). */}
-      {/* Phones only: tap-to-rate star row, matching the iOS app. First rating only;
+      {/* Tap-to-rate star row at every width, matching the iOS app (desktop: BRO-10432). First rating only;
           a rated show keeps "Log another viewing" and the rating card. A tap seeds
           the same fresh rating panel as the poster stars (handlePosterStarsPick). */}
       {userFeaturesEnabled && (
-        <TapToRateRow state={mobileStarState} onPick={handlePosterStarsPick} rowProps={preloadHandlers} />
+        <TapToRateRow state={starRowState} onPick={handlePosterStarsPick} editorOpen={ratePanelOpen} rowRef={starRowRef} rowProps={preloadHandlers} />
       )}
       {userFeaturesEnabled && (
         // Phones never get an auto-width column: rows are two equal columns, and "Log another
@@ -855,8 +858,8 @@ function Inner({
         // A closed show they already rated has no watchlist button, so it drops that column (BRO-9795).
         <div className={`grid gap-2 ${!watchlistLabel ? (isAuthenticated ? 'grid-cols-1 sm:grid-cols-[1fr_auto]' : 'grid-cols-1') : showRateButton
           ? (isAuthenticated
-              ? 'grid-cols-2 sm:grid-cols-[1fr_1fr_auto]'
-              : (showMobileStars ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'))
+              ? (showStarRow ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-[1fr_1fr_auto]')
+              : (showStarRow ? 'grid-cols-1' : 'grid-cols-2'))
           : (isAuthenticated ? 'grid-cols-2 sm:grid-cols-[1fr_auto]' : 'grid-cols-1')}`}>
           {watchlistLabel && <WantToSeeButton
             label={watchlistLabel}
@@ -864,11 +867,10 @@ function Inner({
             onClick={handleWantToSee}
             extraClass={!isAuthenticated && showRateButton && hasRating ? 'col-span-2 sm:col-span-1' : ''}
           />}
-          {showRateButton && (
+          {showRateButton && !showStarRow && (
           <RateItButton
             label={!hasRating ? 'Rate it' : 'Log another viewing'}
             onClick={handleRateIt}
-            hideOnPhone={showMobileStars}
             extraClass={hasRating && watchlistLabel ? 'col-span-2 order-last sm:col-span-1 sm:order-none' : ''}
             buttonRef={rateBtnRef}
             handlers={preloadHandlers}
@@ -876,10 +878,11 @@ function Inner({
           )}
           {/* Custom lists, signed-in only: for signed-out visitors it was a third
               control that led straight to a sign-in wall (owner, 2026-10-06).
-              Reads "Add to list" on phones, "List" from sm up. */}
+              Reads "Add to list" on phones and beside the star row, else "List" from sm up. */}
           {isAuthenticated && <LazyChunkBoundary><ShowPageAddToListButton
             showId={show.id}
             variant="hero"
+            fullLabel={showStarRow}
             // "Seen it" (log a viewing, no stars) lives here now, not as a link on the card (owner pick "A", 2026-12-10).
             // Hidden while the rating panel is open: reopening it would drop an unsaved edit.
             seenIt={showRateButton && !ratePanelOpen ? { seen: hasRating, onClick: handleRateIt } : undefined}
