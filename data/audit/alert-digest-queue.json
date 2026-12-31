@@ -362,5 +362,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-31T00:36:05.952Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10365-false-alarms",
+    "title": "Landing blocked: unit-tests-tsx red on land/bro-10365-false-alarms",
+    "description": "land.yml did not land land/bro-10365-false-alarms: the unit-tests-tsx gate went red at b604174fe2. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52874421760",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10365-false-alarms"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-tsx"
+      },
+      {
+        "name": "tip",
+        "value": "b604174fe2ef860a8261a7b3ee40f6cc2c324f59"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52874421760"
+      }
+    ],
+    "queuedAt": "2026-12-31T01:06:41.457Z"
   }
 ]
