@@ -1336,6 +1336,10 @@ function findPageConfirmCandidates(item, activeShows, { alreadyMatched = [], rev
   return out;
 }
 
+// A block's edge ends a sentence even with no full stop (<h1>Title</h1><p>At the ...). It stays in pageText as U+2029
+// (paragraph separator), which every reader already treats as white space.
+const BLOCK_EDGE = '\u2029';
+const PAGE_BLOCK_RE = /<\/?(?:title|h[1-6]|p|div|br|hr|li|ul|ol|dl|dt|dd|table|tr|td|th|caption|section|article|header|main|blockquote|figure|figcaption|form|button|option)\b[^>]*>/gi;
 /** Visible text of an article page, entity-decoded, scripts and styles dropped. */
 function pageText(html) {
   // Nav menus, sidebars ("more reviews" rails) and footers name other shows'
@@ -1343,7 +1347,8 @@ function pageText(html) {
   // puts the review body outside <article> and uses it only for sidebar teasers.
   return decodeEntities(String(html || '')
     .replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<(nav|aside|footer)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<(nav|aside|footer)\b[^>]*>[\s\S]*?<\/\1>/gi, ` ${BLOCK_EDGE} `)
+    .replace(PAGE_BLOCK_RE, ` ${BLOCK_EDGE} `)
     .replace(/<[^>]+>/g, ' '));
 }
 
@@ -1418,30 +1423,46 @@ function fullTitleReview(show, hay, headline, otherShows) {
   const head = pageHay(decodeEntities(String(headline)));
   return forms.some((f) => formInHay(f, head));
 }
-const HOUSE_GAP_WORDS = 6;
 // Anywhere in the sentence (its title and house removed): the show was, or will be, somewhere else.
-const ELSEWHERE_RE = / (?:no longer|move[sd]?|moving|heads|heading|previously|formerly|originally|earlier|played|ran|seen|premiered|debuted|closed|left|ended|transfer(?:s|red|ring)?|until|unlike|tour|touring|ago|(?:last|next) (?:year|season|spring|summer|fall|autumn|winter)) /;
-// Between title and house: another clause, another place or a "not". A refusal here only leaves the review to the hourly
-// sweep, as before this rule; a wrong pairing would file it to the wrong production.
-const GAP_BREAK_RE = / (?:theatre|after|since|following|before|not|but|while|whereas|and|in(?! the )) /;
+const ELSEWHERE_RE = / (?:no longer|move[sd]?|moving|heads|heading|come|comes|came|coming|arrive[sd]?|direct|finished|original|originally|previously|formerly|earlier|played|ran|seen|premiered|debuted|closed|left|ended|transfer(?:s|red|ring)?|until|unlike|tour|touring|ago|(?:last|next) (?:year|season|spring|summer|fall|autumn|winter)) /;
+// The only words that may stand between the title and its house: "is now playing at the", "opened last night at the",
+// "runs from November 12 at the". Any other word ("wowed crowds at", "finished its run at", another show, another town)
+// refuses. A refusal only leaves the review to the hourly sweep, as before this rule; a wrong pairing would file it to
+// the wrong production.
+const MONTH = '(?:january|february|march|april|may|june|july|august|september|october|november|december)';
+const TITLE_TO_HOUSE_RE = new RegExp(`^(?:(?:which|that|is|now|currently|has|just|officially|playing|plays|running|runs|onstage|onscreen|opened|opens|open|opening|tonight|last night|this (?:week|month|season)|in (?:previews|a limited run)|from(?= (?:${MONTH}|\\d))|${MONTH}|\\d{1,2}(?:st|nd|rd|th)?|on(?= (?:broadway|${MONTH}))|off|broadway|broadways|at|the) )*$`);
+const HOUSE_TO_TITLE_RE = /^(?:(?:is|now) )*(?:presents|presenting|hosts|hosting|houses|staging|(?:new |current )*(?:production|revival|staging) of) (?:the |a )?$/;
 // The word before the house: "the Bristol Old Vic" is not the Old Vic.
-const LEADS_HOUSE_RE = / (?:at|the|in|to|on|broadway|broadways) $/;
-/** One sentence prints the show's whole title and, within a few words of it, its house, and nothing in it points to another place or time. */
-function houseBesideTitle(text, show, house) {
+const LEADS_HOUSE_RE = / (?:at|the|on|broadway|broadways) $/;
+// Where a sentence ends: a block's edge, or a stop before a capital or a quote, unless the stop belongs to a short form ("St. Ann's", "J. Smith").
+const SENTENCE_END_RE = new RegExp(`${BLOCK_EDGE}|(?<!(?:^|[^\\p{L}])(?:\\p{L}|St|Ste|Dr|Mr|Mrs|Ms|Jr|Sr|Ft|Mt|vs|No)\\.)(?<=[.!?]\\s*["'’”)]*)\\s+(?=\\p{Lu}|["'‘“])`, 'u');
+// A clause ends here: "<title> is now playing; at the Lyceum Theatre, a revival opens".
+const CLAUSE_MARK_RE = /[;:–—]|\s-+\s/g;
+/** One sentence says the show, by its whole title, is at this house now: nothing between them but "is now playing at the", nothing in it that points to another place or time. */
+function houseBesideTitle(text, show, house, nowMs) {
   const title = oneTheatreSpelling(titleForms(show)[0]);
-  const runYear = Number(String(show.previewsStartDate || show.openingDate || '').slice(0, 4)) || 0;
-  const words = (s) => s.trim().split(/\s+/).filter(Boolean);
-  // "St. Ann's" and initials do not end a sentence: the word before the stop has three letters or more.
-  return String(text || '').split(/(?<=\p{L}{3}["'’”)]?[.!?]\s*["'’”)]?)\s+(?=\p{Lu}|["'‘“])/u).some((sentence) => {
-    const s = oneTheatreSpelling(pageHay(sentence));
-    const [T, H] = [` ${title} `, ` ${house} `];
+  const runYear = Number(String(show.previewsStartDate || show.openingDate || '').slice(0, 4)) || new Date(nowMs).getUTCFullYear();
+  const [T, H] = [` ${title} `, ` ${house} `];
+  const norm = (s) => oneTheatreSpelling(pageHay(s));
+  // "Title (the Lyceum Theatre)" reads as "Title at the Lyceum Theatre"; any other bracket stays in the way as one word.
+  const openHouse = (s) => s.replace(/[([]([^()[\]]*)[)\]]/g, (m, inner) => (norm(inner).replace(/^ (?:at )?(?:the )?/, ' ') === H ? ` at ${inner.replace(/^\s*at\s+/i, '')} ` : ' bracketed '));
+  return String(text || '').split(SENTENCE_END_RE).some((raw) => {
+    const sentence = openHouse(raw);
+    const s = norm(sentence);
     const [t, h] = [s.indexOf(T), s.indexOf(H)];
-    if (t === -1 || h === -1 || !LEADS_HOUSE_RE.test(h < t || h > t + T.length ? s.slice(0, h + 1).replace(T, ' ~ ') : '')) return false;
+    if (t === -1 || h === -1 || (h > 0 && !LEADS_HOUSE_RE.test(s.slice(0, h + 1)))) return false;
     const rest = s.replace(T, ' ~ ').replace(H, ' ~ ');
     if (ELSEWHERE_RE.test(rest) || (rest.match(/\b(?:19|20)\d\d\b/g) || []).some((y) => Number(y) < runYear)) return false;
-    const gap = h > t ? s.slice(t + T.length - 1, h + 1) : s.slice(h + H.length - 1, t + 1);
-    const lead = h > t ? '' : s.slice(0, h);
-    return words(gap).length <= HOUSE_GAP_WORDS && !GAP_BREAK_RE.test(gap) && !GAP_BREAK_RE.test(` ${words(lead).slice(-HOUSE_GAP_WORDS).join(' ')} `);
+    // "opened at the Lyceum Theatre and is now playing in Boston"
+    const words = (x) => x.split(' ').filter(Boolean).length;
+    const [gapStart, gapEnd] = h > t ? [words(s.slice(0, t + T.length)), words(s.slice(0, h + 1))] : [words(s.slice(0, h + H.length)), words(s.slice(0, t + 1))];
+    // The clause marks between the two names (a mark inside the title or the house is not one).
+    const marks = [...sentence.matchAll(CLAUSE_MARK_RE)].filter(({ index }) => { const n = words(norm(sentence.slice(0, index))); return n >= gapStart && n <= gapEnd; }).map(([m]) => m);
+    // "opened at the Lyceum Theatre and is now playing in Boston"
+    if (h > t) return !marks.length && TITLE_TO_HOUSE_RE.test(s.slice(t + T.length, h + 1)) && !/ now (?:at|in|on|playing|running) /.test(s.slice(h + H.length - 1));
+    if (/ (?:after|since|following|before) /.test(s.slice(0, h + 1))) return false;
+    // "their Broadway debut at the Lunt-Fontanne Theatre: <title>": a colon, or a word that says the house is staging it.
+    return marks.length ? gapStart === gapEnd && marks.join('') === ':' : HOUSE_TO_TITLE_RE.test(s.slice(h + H.length, t + 1));
   });
 }
 
@@ -1503,7 +1524,7 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
     // BRO-9900: publishers also join a house's words ("AsylumNYC" for our "Asylum NYC"), and a show with no credits
     // on file has only its venue to confirm it. oneTheatreSpelling cannot reach inside a joined word, so try both.
     .some((f) => {
-      if (venueHay.includes(` ${f} `)) return !houseAsCredit || houseBesideTitle(text, show, f);
+      if (venueHay.includes(` ${f} `)) return !houseAsCredit || houseBesideTitle(text, show, f, nowMs);
       if (houseAsCredit) return false;
       const joined = f.replace(/ /g, '');
       return joined.length >= JOINED_HOUSE_MIN && [joined, joined.replace('theatre', 'theater')].some((j) => venueHay.includes(` ${j} `));
@@ -1887,7 +1908,7 @@ async function collisionBylineRetry({ show, url, headline, outletId, publishDate
   if (!byHouse) {
     date = date || require('./article-extractor').extractPublishDate(String(html), url) || null;
     if (!date || !publishedInRunWindow(show, date)) return { retried: false, reason: 'not-dated-in-run' };
-    if (!pageConfirmsShow(pageText(html), show, { nowMs: toDateMs(date), otherShows: rivalShows })) return { retried: false, reason: 'page-not-confirmed' };
+    if (!pageConfirmsShow(pageText(html), show, { nowMs: toDateMs(date), otherShows: rivalShows, headline })) return { retried: false, reason: 'page-not-confirmed' };
   }
   // The shared page-byline reader (outlet rules, excludeNames veto), never extractAuthorFromHtml directly (BRO-7792).
   const { readPageBylineForShow } = require('./page-byline-for-show');

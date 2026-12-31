@@ -74,6 +74,17 @@ for (const c of CASES) {
   });
 }
 
+test('the collision retry reads the page with the headline, so title and house stand in for a credit there too', async () => {
+  const show = row('winter-garden-story-off-broadway-2026', 'The Winter Garden Story', 'Asylum NYC', '2026-11-05', '2026-11-12', people('A Performer'));
+  const retry = (house) => helpers.collisionBylineRetry({
+    show, url: 'https://www.thereviewshub.com/x/', headline: "'The Winter Garden Story' Off-Broadway review — a triumph", outletId: 'thereviewshub', publishDate: '2026-11-13',
+    fetchHtml: async () => `<html><head><meta name="author" content="The Reviews Hub - London" /></head><body><div class="sub-title">Reviewer: Clare Doyle</div><p>The Winter Garden Story is at ${house}.</p></body></html>`,
+    slotCritic: (name) => name, write: () => ({ action: 'new' }),
+  });
+  assert.deepEqual(await retry('Asylum NYC'), { retried: true, criticName: 'Clare Doyle', result: { action: 'new' } });
+  assert.equal((await retry('the Fox Theatre')).reason, 'page-not-confirmed');
+});
+
 test('title and house stand in for a credit only when both are the show\'s own', async () => {
   const bmg = find('blue-man');
   assert.deepEqual(await filedTo(bmg, { page: 'Blue Man Group “A New Holiday Surprise” is on tour at the Fox Theatre, Atlanta.' }), [], 'another house');
@@ -84,7 +95,8 @@ test('title and house stand in for a credit only when both are the show\'s own',
   const H = 'the Lunt-Fontanne Theatre';
   for (const ok of [`${T} opened last night at ${H}.`, `${T} runs from November 12 at ${H}.`, `${T} is at ${H}. They have been touring for years.`,
     `${T} is at ${H}, where it runs through January 3.`, `${T} opened at ${H} in 2026.`, `${T} opened at ${H} before a packed house.`,
-    `${T} opened at ${H} in December 2026.`]) assert.equal(says(ok), true, ok);
+    `${T} opened at ${H} in December 2026.`,
+    `${T} (${H}) is very funny.`, `${T} (at ${H}) is very funny.`, `${T} is now playing on Broadway at ${H}.`, `Now at ${H}: ${T}.`, `${T} at ${H} is not to be missed.`, `${H.replace('the', 'The')} presents ${T}.`]) assert.equal(says(ok), true, ok);
   for (const no of [
     `${T} is at the Fox Theatre in Atlanta. The production previously played ${H} on Broadway.`,
     `${T} is at the Fox Theatre in Atlanta. It played ${H} in 2024.`,
@@ -100,8 +112,31 @@ test('title and house stand in for a credit only when both are the show\'s own',
     `${T} was at ${H} before moving to Boston.`, `${T} was at ${H} until last year.`, `${T} filled ${H} during the 2024 season.`,
     `${T} is no longer at ${H}.`, `${T} moves to ${H} next spring.`,
     `Hamlet is at ${H}, but ${T} is in Boston.`, `${T} is in Boston, Hamlet at ${H}.`, `${T} is not at ${H}.`,
+    `${T} comes to Chicago direct from Broadway’s Lunt-Fontanne Theatre.`, `${T} finished its run at ${H}.`,
+    `${T} first opened at ${H}.`, `${T} wowed crowds at ${H} in its original Broadway production.`, `${T} wowed crowds at ${H}.`,
+    `${T} at ${H} in its original Broadway production.`, `${T} from Broadway’s Lunt-Fontanne Theatre.`,
+    `It wowed crowds at ${H}, and ${T} is in Boston.`, `Crowds loved it at ${H}; ${T} is in Boston.`,
+    `${T} opened at ${H} and is now playing in Boston.`,
+    `${T} (Boston). Hamlet (at ${H}).`, `${T} (Boston), Hamlet (at ${H}).`, `${T} (Boston) at ${H}.`,
     `${T} is in Boston. Hamlet is at ${H}.`, `Hamlet is at ${H}. ${T} opened in Boston.`,
   ]) assert.equal(says(no), false, no);
+  // Two sentences or two clauses never pair, whatever ends the first: a digit, a short word, a block's edge, a semicolon.
+  for (const no of [
+    `${T} opens May 3. At ${H}, Hamlet is running.`, `${T} is on. At ${H}, Hamlet is running.`,
+    `${T} is now playing; at ${H}, a revival opens.`, `${T} is now playing: at ${H}, a revival opens.`, `${T} is now playing — at ${H}, a revival opens.`,
+    `${T} is now playing - at ${H}, a revival opens.`, `Hamlet is at ${H}; ${T} is in Boston.`, `Hamlet is at ${H} — ${T} is in Boston.`,
+  ]) assert.equal(says(no), false, no);
+  const saysHtml = (html) => says(helpers.pageText(html));
+  assert.equal(saysHtml(`<h1>${T}</h1><p>At ${H}, Hamlet is running.</p>`), false, 'heading, then another show');
+  assert.equal(saysHtml(`<ul><li>Now at ${H}</li><li>presents</li><li>${T}</li></ul>`), false, 'list items');
+  assert.equal(saysHtml(`<p>${T} is at\n <a href="/x">${H}</a>.</p>`), true, 'a link and a line break inside one sentence');
+  // No dates on file: a year before the page's own still means an earlier run.
+  const undated = { ...bmg.show, previewsStartDate: null, openingDate: null };
+  assert.equal(helpers.pageConfirmsShow(`${T} opened at ${H} in 2024.`, undated, bmgOpts), false, 'no dates, past year');
+  assert.equal(helpers.pageConfirmsShow(`${T} opened at ${H} in 2026.`, undated, bmgOpts), true, 'no dates, this year');
+  // A short form is not the end of a sentence, and a colon inside a title is not a clause.
+  const anns = row('hamlet-the-return-off-broadway-2026', 'Hamlet: The Return', "St. Ann's Warehouse", '2026-11-05', '2026-11-12', people('A Performer'));
+  assert.equal(helpers.pageConfirmsShow("Hamlet: The Return is now at St. Ann's Warehouse.", anns, { nowMs: Date.parse('2026-11-13'), headline: 'Review: Hamlet: The Return Is Fun' }), true);
   // New York reviews of A Christmas Carol name the Old Vic, whose own staging was running in London (14 stored reviews).
   const london = row('a-christmas-carol-west-end-2026', 'A Christmas Carol', 'The Old Vic', '2026-11-14', '2026-11-25', people('Somebody Else'), { category: 'west-end', market: 'west-end' });
   const newYork = row('a-christmas-carol-off-broadway-2026', 'A Christmas Carol', 'PAC NYC', '2026-11-20', '2026-12-01', people('A Performer'));
