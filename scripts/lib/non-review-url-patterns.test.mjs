@@ -653,6 +653,9 @@ test('namedNonReviewReason: cast-album reviews are not production reviews (BRO-6
 
 test('namedNonReviewReason: Musical Theatre Review cd-review slugs are album reviews (BRO-6580)', () => {
   assert.equal(namedNonReviewReason('https://musicaltheatrereview.com/cd-review-the-prince-of-egypt-original-london-cast/'), 'cast-album-review');
+  // Opening-night audit 2026-12-31: Gramophone record reviews are not reviews of a staging.
+  assert.equal(namedNonReviewReason('https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-val%C4%8Duha'), 'cast-album-review');
+  assert.equal(namedNonReviewReason('https://www.gramophone.co.uk/features/some-interview'), null);
 });
 
 // BRO-6588: pre-opening news/feature pages on review outlets (A Few Good Men

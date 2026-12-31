@@ -695,6 +695,10 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   { host: /(^|\.)(?:vulture|nymag)\.com$/, path: /cast-(?:recording|album)/i, reason: 'cast-album-review', allSources: true },
   { host: /(^|\.)musicaltheatrereview\.com$/, path: /cast-(?:recording|album)|^\/(?:cd|music)-review-/i, reason: 'cast-album-review', allSources: true },
   { host: /(^|\.)playbill\.com$/, path: /^\/(?:news\/)?article\/on-the-record-/i, reason: 'cast-album-review', allSources: true },
+  // Opening-night audit 2026-12-31: the SERP census listed gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-*
+  // (recording reviews) as missing reviews of the Met's Fanciulla staging. Gramophone's /reviews/ section is its
+  // record-review catalogue. 0 gramophone URLs in reviews.json (2026-12-31).
+  { host: /(^|\.)gramophone\.co\.uk$/, path: /^\/reviews\//i, reason: 'cast-album-review', allSources: true },
   // BRO-6804: sites the SERP census returned for a show that publish no review
   // of the production. Each host/path was checked against every reviews.json URL
   // (zero hits, except goldderby: its one stored review is a "-revival-reviews"
