@@ -111,7 +111,7 @@ Actually exercise the thing that was built. Don't just read the code — run it.
 These flows have state — a screenshot can't catch a broken mutation.
 
 **For scripts/pipelines:**
-- **A script a workflow runs:** after it lands, run it for real now (`--dry-run` counts) or dispatch its workflow and read the run. Unit tests are not that, and "the next scheduled run will show it" is not either (cloud Stop gate [VE:LIVERUN], BRO-7738).
+- **A script a workflow runs, or a lib it loads:** run it for real before you land (`--dry-run` counts) and record it in the commit message: `EXECUTED: <command> — <what it showed>`, or `NO-LIVE-RUN: <file>: <why>` when a run would spend money or send email (BRO-9138). A workflow file, or a script you could not run first: dispatch its workflow after the land and read the run. Unit tests are not that, and "the next scheduled run will show it" is not either (cloud Stop gate [VE:LIVERUN], BRO-7738).
 - Run the script on at least 3 real inputs (not `--limit 1` and done — pick diverse cases)
 - Check the output matches expectations for each case
 - Verify output files are written where expected

@@ -905,6 +905,32 @@ test('runHook surfaces the test-weakening warning (advisory, never a block)', as
   assert.ok(v.warnings.includes('TEST WEAKENING: none stated'), JSON.stringify(v.warnings));
 });
 
+// RULE21 BRO-9138: the run-proof warning must reach the session at push time, not only land.yml's log.
+test('runHook surfaces the run-proof warning (advisory, never a block); the real CLI feeds it and it fails open', async () => {
+  const { runHook, runProofWarning } = await import('../../scripts/lib/land-preflight.mjs');
+  const { wt } = landFixture();
+  sh(wt, 'git reset -q --hard origin/main && echo z >> g.txt && git commit -qam ok');
+  const v = runHook({ command: 'git push origin HEAD:refs/heads/land/feat', cwd: wt, env: ENV, seams: { runProofWarning: () => 'run proof (BRO-9138): none' } });
+  assert.notEqual(v.decision, 'block');
+  assert.ok(v.warnings.includes('run proof (BRO-9138): none'), JSON.stringify(v.warnings));
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+  const ran = (stdout, status = 0) => () => ({ status, stdout });
+  assert.equal(runProofWarning({ root, env: {}, run: ran('run proof (BRO-9138, advisory): x\n') }), 'run proof (BRO-9138, advisory): x');
+  assert.equal(runProofWarning({ root, env: {}, run: ran('land-run-proof: missing') }), null, 'an older CLI\'s log is not shown');
+  assert.equal(runProofWarning({ root, env: {}, run: () => { throw new Error('boom'); } }), null);
+  assert.equal(runProofWarning({ root, env: { LAND_RUN_PROOF_DISABLED: 'true' }, run: ran('run proof (x') }), null);
+  assert.equal(runProofWarning({ root, env: {}, budgetMs: 1000, run: () => { throw new Error('must not start'); } }), null, 'no time left in the hook: skipped');
+  // The real CLI over a throwaway repo's history (GIT_DIR): warns for an edited workflow-run script, silent once recorded.
+  fs.mkdirSync(path.join(wt, 'scripts'), { recursive: true });
+  sh(wt, 'echo x >> scripts/validate-data.js && git add -A && git commit -qm edit');
+  const gitDir = spawnSync('git', ['rev-parse', '--absolute-git-dir'], { cwd: wt, encoding: 'utf8' }).stdout.trim();
+  const real = (bin, args, o) => spawnSync(bin, args, { ...o, env: { ...process.env, GIT_DIR: gitDir } });
+  assert.match(runProofWarning({ root, env: {}, base: 'HEAD~1', run: real }) || '', /^run proof \(.*\n- scripts\/validate-data\.js: run it now/); // shallow-ok: GIT_DIR is the throwaway repo
+  assert.equal(runProofWarning({ root, env: {}, base: 'HEAD', run: real }), null, 'nothing for an empty range');
+  sh(wt, 'git commit -q --amend -m "edit" -m "EXECUTED: node scripts/validate-data.js — 0 errors"');
+  assert.equal(runProofWarning({ root, env: {}, base: 'HEAD~1', run: real }), null, 'nothing once the run is recorded'); // shallow-ok: GIT_DIR is the throwaway repo
+});
+
 // BRO-5730: land-local-check records its verdict per tip; the land push hook warns (never blocks)
 // when a code-changing tip has no clean verdict, and logs the status beside the push verdict.
 test('land-local-check-log: records per HEAD in the shared checkout log, newest wins, tree match, exit 2 not recorded', async () => {

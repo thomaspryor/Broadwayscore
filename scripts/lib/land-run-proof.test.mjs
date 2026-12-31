@@ -103,3 +103,50 @@ test('a scoped NO-LIVE-RUN with a too-short reason is refused, never downgraded 
   const other = evidenceIn('NO-LIVE-RUN: scripts/x.js: sends email\n');
   assert.deepEqual(other.bypass, []);
 });
+
+// RULE21 BRO-9138 (class came back 2026-12-27): libs and workflow files were never judged, and the warning reached no session.
+const wide = {
+  index,
+  libIndex: new Map([['scripts/lib/dep.js', ['nightly.yml']]]),
+  libScripts: new Map([['scripts/lib/dep.js', ['scripts/x.js']]]),
+  workflows: true,
+};
+
+test('BRO-9138: node flags with a separate value are still a real run', () => {
+  assert.equal(commandRunsFile('node --import tsx --require /lab/harness.cjs scripts/x.js --dry-run', 'scripts/x.js'), true);
+  assert.equal(commandRunsFile('node --import tsx --check scripts/x.js', 'scripts/x.js'), false);
+  assert.equal(commandRunsFile('node other.js scripts/x.js', 'scripts/x.js'), false);
+});
+
+test('BRO-9138: libs and workflow files are judged only when asked (land.yml verdict unchanged)', () => {
+  const c = [commit('a1', 'fix\n', ['scripts/lib/dep.js', '.github/workflows/nightly.yml'])];
+  assert.equal(judgeRunProof({ commits: c, index }).status, 'none');
+  assert.deepEqual(verdicts(judgeRunProof({ commits: c, ...wide })), { 'scripts/lib/dep.js': 'missing', '.github/workflows/nightly.yml': 'missing' });
+  const run = [commit('a1', 'fix\n\nEXECUTED: node scripts/x.js --dry-run — ok\n', ['scripts/lib/dep.js', '.github/workflows/nightly.yml'])];
+  assert.deepEqual(verdicts(judgeRunProof({ commits: run, ...wide })), { 'scripts/lib/dep.js': 'run', '.github/workflows/nightly.yml': 'missing' });
+  const bare = [commit('a1', 'NO-LIVE-RUN: it would email every subscriber\n', ['.github/workflows/nightly.yml'])];
+  assert.equal(judgeRunProof({ commits: bare, ...wide }).status, 'missing', 'a bare bypass never covers a workflow');
+  const scoped = [commit('a1', 'NO-LIVE-RUN: .github/workflows/nightly.yml: it would email every subscriber\n', ['.github/workflows/nightly.yml'])];
+  assert.equal(judgeRunProof({ commits: scoped, ...wide }).status, 'ok');
+});
+
+test('BRO-9138: sessionWarning names each kind with something that can be done; quiet when nothing is open', async () => {
+  const { sessionWarning } = await import('./land-run-proof.mjs');
+  const r = judgeRunProof({ commits: [commit('a1', 'fix\n', ['scripts/x.js', 'scripts/lib/dep.js', '.github/workflows/nightly.yml', '.github/workflows/land.yml'])], ...wide });
+  const text = sessionWarning(r, wide);
+  assert.match(text, /^run proof \(BRO-9138, advisory\): this land changes 3 file/);
+  assert.match(text, /scripts\/x\.js: run it now/);
+  assert.match(text, /scripts\/lib\/dep\.js: run a script that loads it, e\.g\. scripts\/x\.js/);
+  assert.match(text, /nightly\.yml: after it lands, dispatch it/);
+  assert.doesNotMatch(text, /land\.yml:/, 'the land runs land.yml itself');
+  const libOnly = judgeRunProof({ commits: [commit('a1', 'fix\n', ['scripts/lib/dep.js'])], ...wide });
+  assert.equal(sessionWarning(libOnly, { hasOwnTest: () => true }), null, 'the audit runs that lib\'s test itself');
+  const wf = judgeRunProof({ commits: [commit('a1', 'fix\n', ['.github/workflows/nightly.yml'])], ...wide });
+  assert.equal(sessionWarning(wf, { commentOnly: () => true }), null);
+});
+
+test('BRO-9138: a bare NO-LIVE-RUN covers the only edited script even when a lib or workflow file changed beside it', () => {
+  const files = ['scripts/x.js', 'scripts/lib/dep.js', '.github/workflows/nightly.yml'];
+  const r = judgeRunProof({ commits: [commit('a1', 'NO-LIVE-RUN: it would email every subscriber\n', files)], ...wide });
+  assert.deepEqual(verdicts(r), { 'scripts/x.js': 'bypass', 'scripts/lib/dep.js': 'missing', '.github/workflows/nightly.yml': 'missing' });
+});

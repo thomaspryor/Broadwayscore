@@ -5,6 +5,9 @@
 //   node scripts/land-run-proof-check.js --base=<sha> [--tip=HEAD]
 //       land.yml Checks job and land-local-check.js: judges base..tip, prints ::warning:: per edited runnable script with
 //       no run record, writes run_proof=none|ok|missing|unknown to $GITHUB_OUTPUT and a step summary. ALWAYS exits 0.
+//   node scripts/land-run-proof-check.js --session --base=<ref> [--tip=HEAD]
+//       land-push preflight (land-preflight.mjs): prints the session's advisory text, also for workflow files and untested
+//       libs, or nothing. ALWAYS exits 0; errors print nothing.
 //   node scripts/land-run-proof-check.js --replay --since=YYYY-MM-DD [--until=YYYY-MM-DD] [--json]
 //       Dry run over landed history on origin/main: consecutive commits with the same Claude-Session trailer form one
 //       land (an approximation: land branches are deleted after landing). Prints flagged vs judged counts, and how many
@@ -17,7 +20,7 @@ const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const argv = process.argv.slice(2);
 if (require('./lib/cli-help.js').hasHelpFlag(argv)) {
-  console.log('usage: node scripts/land-run-proof-check.js --base=<sha> [--tip=HEAD] | --replay --since=YYYY-MM-DD [--until=YYYY-MM-DD] [--json]');
+  console.log('usage: node scripts/land-run-proof-check.js --base=<sha> [--tip=HEAD] [--session] | --replay --since=YYYY-MM-DD [--until=YYYY-MM-DD] [--json]');
   require('./lib/exit-flushed.js').exitFlushed(0);
 }
 const arg = (n) => { const a = argv.find((x) => x === `--${n}` || x.startsWith(`--${n}=`)); return !a ? null : a.includes('=') ? a.slice(a.indexOf('=') + 1) : true; };
@@ -61,6 +64,40 @@ async function check() {
     console.log(`land-run-proof: could not evaluate (${String(e && e.message).split('\n')[0].slice(0, 200)}); advisory, continuing`);
     output('run_proof', 'unknown');
   }
+  return 0;
+}
+
+/** Options that make judgeRunProof cover libs and workflow files too. */
+async function wideOpts(index) {
+  const { libWorkflowIndex } = await import('./lib/landed-change-proof.mjs');
+  // Only code has imports to follow; an imported data file (reviews.json, 60 MB) was read whole, dozens of times.
+  const read = (p) => (/\.[cm]?[jt]sx?$/.test(p) ? fs.readFileSync(path.join(ROOT, p), 'utf8') : '');
+  const exists = (p) => fs.existsSync(path.join(ROOT, p));
+  return {
+    index,
+    libIndex: libWorkflowIndex(index, read, exists),
+    libScripts: libWorkflowIndex(new Map([...index.keys()].map((s) => [s, [s]])), read, exists),
+    workflows: true,
+  };
+}
+
+async function session() {
+  try {
+    const base = arg('base');
+    const tip = typeof arg('tip') === 'string' ? arg('tip') : 'HEAD';
+    if (typeof base !== 'string' || Number(git(['rev-list', '--count', `${base}..${tip}`])) > 200) return 0;
+    if (!/^(?:scripts\/|\.github\/workflows\/)/m.test(git(['log', '--format=', '--name-only', `${base}..${tip}`]))) return 0; // nothing a workflow runs
+    const { lib, index } = await libs();
+    const { safeRunCommand, isCommentOnlyPatch } = await import('./lib/landed-change-proof.mjs');
+    const { explainUnsafeCheckCommand } = require('./lib/autonomous-triage-core.js');
+    const opts = await wideOpts(index);
+    const text = lib.sessionWarning(lib.judgeRunProof({ commits: readCommits([`${base}..${tip}`]), ...opts }), {
+      libScripts: opts.libScripts,
+      hasOwnTest: (f) => !!safeRunCommand(f, explainUnsafeCheckCommand, (p) => fs.existsSync(path.join(ROOT, p))),
+      commentOnly: (f) => { try { return isCommentOnlyPatch(git(['diff', '-U0', `${base}...${tip}`, '--', f]), git(['show', `${tip}:${f}`])); } catch { return false; } },
+    });
+    if (text) console.log(text);
+  } catch { /* advisory: a check that cannot run says nothing */ }
   return 0;
 }
 
@@ -116,4 +153,4 @@ async function replay() {
 }
 
 const { exitFlushed } = require('./lib/exit-flushed.js');
-(arg('replay') ? replay() : check()).then((code) => exitFlushed(code), (e) => { console.log(`land-run-proof: ${e && e.message}`); exitFlushed(arg('replay') ? 1 : 0); });
+(arg('replay') ? replay() : arg('session') ? session() : check()).then((code) => exitFlushed(code), (e) => { console.log(`land-run-proof: ${e && e.message}`); exitFlushed(arg('replay') ? 1 : 0); });

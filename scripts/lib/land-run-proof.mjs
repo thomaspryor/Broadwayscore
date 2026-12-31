@@ -15,11 +15,16 @@
 //                                                              "it runs on cron" alone is refused there and here)
 // A bare NO-LIVE-RUN: <reason> covers the branch only when it edits a single runnable script (as in live-run-stop).
 //
+// sessionWarning() (BRO-9138: the class came back because land.yml prints its warning after the session has pushed, and
+// 87% of judged lands carried no record) is shown to the session itself by the land-push preflight (land-preflight.mjs,
+// advisory). It also covers workflow files and untested libs, which land.yml's verdict does not judge. The daily audit
+// reads none of these lines: it stays independent.
+//
 // Pure functions only; the CLI (scripts/land-run-proof-check.js) does the git I/O and always exits 0.
 import { classifyPath, safeRunCommand } from './landed-change-proof.mjs';
 import { CMD_WRAPPER_PREFIX } from './review-coverage.mjs';
 
-import { NO_LIVE_RUN_RE as NO_LIVE_RUN_LINE_RE, bypassAccepted } from './live-run-stop.mjs';
+import { NO_LIVE_RUN_RE as NO_LIVE_RUN_LINE_RE, INTERPRETER_FLAGS, bypassAccepted } from './live-run-stop.mjs';
 
 // CMD_START and NOT_A_RUN_RE stay local on purpose: NOT_A_RUN_RE here also refuses --check/-c (a syntax check is not a
 // run), which live-run-stop's does not. The NO-LIVE-RUN line and the bypass reason rules come from live-run-stop.mjs
@@ -56,12 +61,18 @@ export function evidenceIn(body) {
   return { commands, bypass };
 }
 
+/** PURE. Does this command run `file` itself (not its unit test)? */
+export function commandRunsDirect(cmd, file) {
+  const c = String(cmd || '');
+  const direct = new RegExp(`${CMD_START}(?:node|npx\\s+tsx|npx\\s+ts-node|tsx|ts-node|bash|sh|python3?)\\s+${INTERPRETER_FLAGS}(?:\\S*/)?${esc(file)}(?=\\s|$|[;&|)])([^\\n;&|]*)`);
+  const m = direct.exec(c);
+  return !!m && !NOT_A_RUN_RE.test(m[1]) && !/\s(?:--check|-c)\s/.test(m[0]);
+}
+
 /** PURE. Does this command run `file` for real (directly, or through its own unit test)? */
 export function commandRunsFile(cmd, file) {
   const c = String(cmd || '');
-  const direct = new RegExp(`${CMD_START}(?:node|npx\\s+tsx|npx\\s+ts-node|tsx|ts-node|bash|sh|python3?)\\s+(?:-\\S+\\s+)*(?:\\S*/)?${esc(file)}(?=\\s|$|[;&|)])([^\\n;&|]*)`);
-  const m = direct.exec(c);
-  if (m && !NOT_A_RUN_RE.test(m[1]) && !/\s(?:--check|-c)\s/.test(m[0])) return true;
+  if (commandRunsDirect(c, file)) return true;
   // Share the audit's reviewed suite and runner, including grouped suites that need tsx.
   const testCmd = safeRunCommand(file, () => ({ ok: true }), (t) => c.includes(t));
   if (testCmd && !NOT_A_RUN_RE.test(c)) {
@@ -75,25 +86,31 @@ export function commandRunsFile(cmd, file) {
 /**
  * PURE. Judge a land's commits. commits: oldest first, [{ sha, body, files: [{ path, status }] }] (status from
  * git --name-status: 'A' | 'M' | 'D' | ...). index: workflowScriptIndex() of the branch tree.
+ * Optional, off by default so land.yml's recorded verdict keeps its meaning: libIndex (lib -> workflows) also judges libs,
+ * libScripts (lib -> workflow scripts that load it) lets a run of such a script count for the lib, and workflows: true
+ * judges workflow files, which only a file-scoped NO-LIVE-RUN can cover (nothing can run them before they land).
  * -> { status: 'none' | 'ok' | 'missing', judged: n, files: [{ file, workflows, verdict: 'run'|'bypass'|'missing', sha }] }
  */
-export function judgeRunProof({ commits = [], index = new Map() } = {}) {
+export function judgeRunProof({ commits = [], index = new Map(), libIndex = new Map(), libScripts = new Map(), workflows = false } = {}) {
+  const judgedKind = (k) => k === 'script' || (k === 'lib' && libIndex.size > 0) || (k === 'workflow' && workflows);
   const last = new Map(); // file -> { at, sha, workflows, deleted }
   commits.forEach((c, at) => {
     for (const f of c.files || []) {
-      const cls = classifyPath(f.path, { index });
-      if (cls.kind !== 'script') continue;
-      last.set(f.path, { at, sha: c.sha, workflows: cls.workflows, deleted: /^D/.test(f.status || '') });
+      const cls = classifyPath(f.path, { index, libIndex });
+      if (!judgedKind(cls.kind)) continue;
+      last.set(f.path, { at, sha: c.sha, kind: cls.kind, workflows: cls.workflows, deleted: /^D/.test(f.status || '') });
     }
   });
   const live = [...last].filter(([, v]) => !v.deleted);
+  const scripts = live.filter(([, v]) => v.kind === 'script').length;
   const ev = commits.map((c) => evidenceIn(c.body));
   const files = live.map(([file, v]) => {
     const after = ev.slice(v.at);
-    if (after.some((e) => e.commands.some((cmd) => commandRunsFile(cmd, file)))) return { file, workflows: v.workflows, verdict: 'run', sha: v.sha };
-    const bare = live.length === 1 && after.some((e) => e.bypass.some((b) => b.file === null));
-    if (bare || after.some((e) => e.bypass.some((b) => b.file === file))) return { file, workflows: v.workflows, verdict: 'bypass', sha: v.sha };
-    return { file, workflows: v.workflows, verdict: 'missing', sha: v.sha };
+    const ran = (cmd) => commandRunsFile(cmd, file) || (libScripts.get(file) || []).some((s) => commandRunsDirect(cmd, s));
+    // A bare NO-LIVE-RUN covers the only edited script, whatever libs or workflow files changed beside it.
+    const bypassed = after.flatMap((e) => e.bypass).some((b) => b.file === file || (b.file === null && v.kind === 'script' && scripts === 1));
+    const run = v.kind !== 'workflow' && after.some((e) => e.commands.some(ran));
+    return { file, kind: v.kind, workflows: v.workflows, verdict: run ? 'run' : bypassed ? 'bypass' : 'missing', sha: v.sha };
   });
   const status = !files.length ? 'none' : files.some((f) => f.verdict === 'missing') ? 'missing' : 'ok';
   return { status, judged: files.length, files };
@@ -107,4 +124,29 @@ export function formatRunProof(result) {
     out.push(`::warning title=BRO-9138 no run record (advisory)::${f.file} (run by ${f.workflows.slice(0, 3).join(', ')}) was edited on this branch (last in ${String(f.sha).slice(0, 10)}) and no branch commit from that one on says it was run. Run it for real (a --dry-run counts, --help does not) and add "EXECUTED: node ${f.file} ... — <what it showed>" to the commit message, or "NO-LIVE-RUN: ${f.file}: <why running it would spend money or send email>".`);
   }
   return out;
+}
+
+const SELF_PROVING_WORKFLOWS = new Set(['.github/workflows/land.yml', '.github/workflows/test.yml']); // the land itself runs these
+
+/**
+ * PURE. The land-push preflight's text for the session, or null. result: judgeRunProof() with every option on.
+ * hasOwnTest(file): the audit can run the file's own unit test, so an unrecorded lib is not a miss.
+ * commentOnly(file): the whole branch only changes comments in that workflow file. libScripts: as in judgeRunProof.
+ */
+export function sessionWarning(result, { hasOwnTest = () => false, commentOnly = () => false, libScripts = new Map(), max = 5 } = {}) {
+  const open = result.files.filter((f) => f.verdict === 'missing'
+    && !(f.kind === 'lib' && hasOwnTest(f.file))
+    && !(f.kind === 'workflow' && (SELF_PROVING_WORKFLOWS.has(f.file) || commentOnly(f.file))));
+  if (!open.length) return null;
+  const how = (f) => {
+    if (f.kind === 'workflow') return `after it lands, dispatch it (node scripts/cloud-dispatch.js ${f.workflows[0]} --wait) and read the run`;
+    if (f.kind === 'lib') { const s = (libScripts.get(f.file) || [])[0]; return s ? `run a script that loads it, e.g. ${s}` : 'run a script that loads it'; }
+    return `run it now (a --dry-run counts, --help does not); ${f.workflows.slice(0, 2).join(', ')} runs it`;
+  };
+  return [
+    `run proof (BRO-9138, advisory): this land changes ${open.length} file(s) a workflow runs, and no commit message says they were run. The daily audit files a card for each one nothing has run two days from now.`,
+    ...open.slice(0, max).map((f) => `- ${f.file}: ${how(f)}`),
+    ...(open.length > max ? [`- and ${open.length - max} more`] : []),
+    'Fix what the run shows and land again. Record it in a commit message on the branch: "EXECUTED: <command> — <what it showed>". If running it would spend money or send email: "NO-LIVE-RUN: <file>: <why>".',
+  ].join('\n');
 }
