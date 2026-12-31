@@ -6,7 +6,8 @@
  * Reads the pages of live reviews that carry no rating, at any outlet, and has the models agree on what the page
  * itself prints for this show (page-rating-view.js, page-rating-vote.js). Which pages are worth reading, and which
  * readings may be stored, is decided in page-rating-policy.js. The outlet's own reader (score-extractors.js) goes
- * first when it has one. Free direct requests only; a page that refuses them is left alone.
+ * first when it has one. Free direct requests only; for a page that refuses them, the same question is asked of the
+ * review text we already hold (BRO-10412).
  *
  *   node scripts/settle-page-ratings.js [--apply] [--limit=N] [--outlet=ID] [--show=ID] [--recent-days=N]
  *                                       [--max-usd=1] [--time-budget-min=N] [--shard=I/N] [--report=FILE]
@@ -28,12 +29,16 @@ const fs = require('fs');
 const path = require('path');
 const P = require('./lib/page-rating-policy');
 const V = require('./lib/page-rating-vote');
+const { storedTextView } = require('./lib/page-rating-view');
 
 const ROOT = path.join(__dirname, '..');
 const REVIEW_DIR = path.join(ROOT, 'data', 'review-texts');
 const WORKERS = 16;
 const PER_HOST = 2;
 const SAVE_EVERY = 200;
+
+/** Short fingerprint of a stored text: remembered with a reading, so the same text is asked once and a changed one again. */
+const textMark = (t) => require('crypto').createHash('sha256').update(String(t || '')).digest('hex').slice(0, 12);
 
 /** Live reviews with a page and no rating of any kind. Pure apart from the inclusion gate it calls. */
 function isUnrated(d, show, filePath) {
@@ -48,8 +53,8 @@ function isUnrated(d, show, filePath) {
   return require('./lib/review-guards').isIncludableForRebuild(d, show, filePath);
 }
 
-/** A review with no score goes first (it is not on the site until a rating is found), then text that draws stars, then the newest. */
-const rank = (f) => (f.d.score == null ? 0 : f.d.marks ? 1 : 2);
+/** A review with no score goes first (it is not on the site until a rating is found), then text that seems to print a rating, then the newest. */
+const rank = (f) => (f.d.score == null ? 0 : f.d.textMark ? 1 : 2);
 const readFirst = (a, b) => rank(a) - rank(b) || (toDateMs(b.d.publishDate) || 0) - (toDateMs(a.d.publishDate) || 0);
 
 const KEEP = ['outletId', 'outlet', 'url', 'publishDate', 'originalScore', 'originalScoreSource', 'pageRatingCheck'];
@@ -73,8 +78,9 @@ function loadCorpus({ onlyShow, onlyOutlet, shows, wantsOutlet }) {
       const d = {};
       for (const k of KEEP) if (full[k] !== undefined) d[k] = detach(full[k]);
       d.score = (full.llmScore && full.llmScore.score) ?? full.assignedScore ?? null;
-      d.marks = P.blank(d.originalScore) && require('./lib/page-rating-view').drawsMarks(full.fullText);
-      files.push({ showId: dir.name, filePath, rel: `${dir.name}/${name}`, d, wanted, unrated: wanted && isUnrated(full, shows.get(dir.name), filePath) });
+      const unrated = wanted && isUnrated(full, shows.get(dir.name), filePath);
+      if (unrated && storedTextView(full.fullText)) d.textMark = textMark(full.fullText);
+      files.push({ showId: dir.name, filePath, rel: `${dir.name}/${name}`, d, wanted, unrated });
     }
   }
   return files;
@@ -96,38 +102,55 @@ async function readPageOnce(file, show, voters, starScale) {
   const { findPublishedStarInPage } = require('./lib/published-star-capture');
   const d = JSON.parse(fs.readFileSync(file.filePath, 'utf8'));
   const base = { at: new Date().toISOString(), url: d.url, v: V.PROMPT_VERSION };
-  // A site that refuses us may still have given us the text once, stars included (Substack, from GitHub's servers).
-  const fromStoredText = async (why) => {
-    const v = require('./lib/page-rating-view').storedTextView(d.fullText);
-    if (!v) return { ...base, result: why };
-    const got = await voteOnView(v, d, show, voters, starScale);
-    if (got.result === 'failed') return { ...base, result: 'failed' }; // the models did not answer: tomorrow
-    return { ...base, ...(got.result === 'rating' ? got : { result: why }), fromText: why };
-  };
-  if (file.hostRefuses) return fromStoredText('nopage'); // eight pages in a row refused: don't ask again
+  // The page already turned us away, or its site is refusing us now: go straight to the text we hold.
+  const prev = d.pageRatingCheck && d.pageRatingCheck.url === d.url ? d.pageRatingCheck : null;
+  const fromText = (closed) => voteOnText(d, show, voters, { closed, prev });
+  if (file.textOnly || P.textDue(file.d)) return { ...base, ...await fromText(prev && prev.result === 'noview' ? 'noview' : 'nopage') };
   let html;
-  try { html = (await fetchPage(d.url, { directOnly: true, source: 'settle-page-ratings' })).content; } catch { return fromStoredText('nopage'); }
-  // Not this review's page: the text stored from that address is no better a witness.
-  if (!pageIsAboutShow(html, d.fullText || '', show.title) || pageIsAnotherCriticsReview(d, html)) return { ...base, result: 'noview' };
+  try { html = (await fetchPage(d.url, { directOnly: true, source: 'settle-page-ratings' })).content; } catch { return { ...base, refused: true, ...await fromText('nopage') }; }
+  // Another critic's review stands at this address, so the text stored from it is no better a witness: marked as asked.
+  if (pageIsAnotherCriticsReview(d, html)) return { ...base, result: 'noview', ...(file.d.textMark ? { text: file.d.textMark } : {}) };
+  if (!pageIsAboutShow(html, d.fullText || '', show.title)) return { ...base, ...await fromText('noview') };
   const own = findPublishedStarInPage(d, html, { show, filePath: file.filePath });
   if (own) return { ...base, result: 'rating', own };
   const read = await voteOnPage(html, d, show, voters, starScale);
-  return read.result === 'noview' ? fromStoredText('noview') : { ...base, ...read };
+  return { ...base, ...(read.result === 'noview' ? await fromText('noview') : read) };
+}
+
+/**
+ * The same vote on the review text we hold. No rating there leaves the page marked as unread (`closed`: nopage or
+ * noview), with the text's mark. A text already asked about is not sent again: `prev` holds what it said.
+ */
+async function voteOnText(d, show, voters, { closed = 'nopage', prev = null } = {}) {
+  const v = storedTextView(d.fullText);
+  if (!v) return { result: closed };
+  const text = textMark(d.fullText);
+  if (prev && prev.text === text) {
+    if (prev.result !== 'unproven') return { result: closed, text };
+    const { at: _at, url: _url, v: _v, hold: _hold, ...reading } = prev;
+    return { ...reading, result: 'rating' };
+  }
+  // No page vouches for this text, so it has to name the show itself: a few files hold another show's review.
+  if (!require('./lib/submission-show-match').pageMentionsShowTitle(d.fullText, show.title)) return { result: closed, text };
+  const got = await voteOnView(v.view, d, show, voters);
+  if (got.result === 'failed') return { result: 'failed' }; // the models did not answer: tried again the next day
+  if (got.result !== 'rating') return { result: closed, text };
+  return { ...got, text, ...(P.bareGlyphs(got.evidence, got.shownScale) ? { iconsOnly: true } : {}) };
 }
 
 /** What the models agree the page prints for this show: {result, rating?, shownScale?, iconsOnly?, evidence?}. */
 async function voteOnPage(html, d, show, voters, starScale) {
   const v = require('./lib/page-rating-view').ratingView(html, show.title);
-  return v ? voteOnView(v, d, show, voters, starScale) : { result: 'noview' };
+  if (!v) return { result: 'noview' };
+  return voteOnView(P.halfStarNames(v.view, starScale), d, show, voters);
 }
 
-async function voteOnView(v, d, show, voters, starScale) {
+async function voteOnView(view, d, show, voters) {
   const { castVote } = require('./lib/model-vote');
-  v.view = P.halfStarNames(v.view, starScale);
-  const votes = await castVote(voters, V.buildPrompt({ title: show.title, outlet: d.outlet || d.outletId, critic: d.criticName, view: v.view }), V.parseReply);
-  const got = V.decide(votes.map((x) => x.verdict), v.view);
+  const votes = await castVote(voters, V.buildPrompt({ title: show.title, outlet: d.outlet || d.outletId, critic: d.criticName, view }), V.parseReply);
+  const got = V.decide(votes.map((x) => x.verdict), view);
   if (got.result !== 'rating') return { result: got.result };
-  const shown = P.shownScale(got.scale, got.evidence, v.view, got.rating);
+  const shown = P.shownScale(got.scale, got.evidence, view, got.rating);
   return { result: 'rating', rating: got.rating, ...(shown ? { shownScale: shown } : {}), ...(P.iconsOnly(got.evidence, shown) ? { iconsOnly: true } : {}), evidence: got.evidence.slice(0, 60) };
 }
 
@@ -192,11 +215,12 @@ async function main() {
       // Re-read before writing: another job may have saved a rating or a new url meanwhile.
       let fresh;
       try { fresh = JSON.parse(fs.readFileSync(f.filePath, 'utf8')); } catch { continue; }
-      if (fresh.url !== f.d.url || !P.blank(fresh.originalScore) || fresh.originalScoreCleared === true || fresh._locked) { row.result = 'changed meanwhile'; continue; }
+      if (fresh.url !== f.d.url || !P.blank(fresh.originalScore) || fresh.originalScoreCleared === true || fresh._locked
+        || (remember.text && textMark(fresh.fullText) !== remember.text)) { row.result = 'changed meanwhile'; continue; }
       fresh.pageRatingCheck = remember;
       if (store) {
         setExtractedScore(fresh, { value: store.value, normalizedValue: store.normalized, source: store.source });
-        fresh.scoreExtractedFrom = 'scraped-html';
+        fresh.scoreExtractedFrom = remember.text ? 'stored-text' : 'scraped-html';
         fresh.scoreRecoveredAt = remember.at;
       }
       const w = safeWriteReview(f.filePath, fresh, { force: true });
@@ -213,7 +237,10 @@ async function main() {
     if (started >= LIMIT || totalUsd() >= MAX_USD || budget.exceeded()) return null;
     for (let i = 0; i < queue.length; i++) {
       const f = queue[i];
-      if (P.hostRefuses(refusals[host(f)] || 0) && !f.d.marks) { queue.splice(i, 1); i--; continue; } // not marked as read: due again next run
+      if (P.hostRefuses(refusals[host(f)] || 0)) {
+        if (!f.d.textMark || (f.d.pageRatingCheck && f.d.pageRatingCheck.text === f.d.textMark)) { queue.splice(i, 1); i--; continue; } // not marked as read: due again next run
+        f.textOnly = true;
+      }
       if ((busy[host(f)] || 0) >= PER_HOST) continue;
       const st = stats[f.d.outletId];
       const pending = planned[f.d.outletId] || 0;
@@ -242,16 +269,18 @@ async function main() {
       const h = host(f);
       busy[h] = (busy[h] || 0) + 1;
       planned[o] = (planned[o] || 0) + 1;
-      const check = detach(await readPage(f, shows.get(f.showId), voters, scaleOf(f.d.outletId)));
+      const textOnly = f.textOnly || P.textDue(f.d); // no page was requested, so this says nothing about the site
+      const { refused: turnedAway, ...check } = detach(await readPage(f, shows.get(f.showId), voters, scaleOf(f.d.outletId)));
       busy[h]--;
-      refusals[h] = check.result === 'nopage' || check.fromText === 'nopage' ? (refusals[h] || 0) + 1 : 0;
-      if (refusals[h] === P.REFUSALS) console.log(`[page-ratings] ${h} is refusing us; its other pages wait for another run`);
+      if (!textOnly) refusals[h] = turnedAway ? (refusals[h] || 0) + 1 : 0;
+      if (turnedAway && refusals[h] === P.REFUSALS) console.log(`[page-ratings] ${h} is refusing us; its other pages wait for another run`);
       planned[o]--;
       const s = P.outletStats([{ outletId: o, pageRatingCheck: check }])[o];
       stats[o].read += s.read; stats[o].printed += s.printed; stats[o].above4 += s.above4; stats[o].lastRead = Math.max(stats[o].lastRead, s.lastRead);
       stats[o].top = Math.max(stats[o].top, s.top);
       for (const [k, n] of Object.entries(s.scales)) stats[o].scales[k] = (stats[o].scales[k] || 0) + n;
       for (const v of s.iconValues) stats[o].iconValues.add(v);
+      for (const v of s.glyphValues) stats[o].glyphValues.add(v);
       reads.push({ f, check });
       if (reads.length - settled >= SAVE_EVERY) {
         const batch = reads.slice(settled);
@@ -277,6 +306,6 @@ async function main() {
   if (refused) { console.error(`[page-ratings] ${refused} write(s) refused`); process.exitCode = 1; }
 }
 
-module.exports = { isUnrated, readFirst, voteOnPage };
+module.exports = { isUnrated, readFirst, voteOnPage, voteOnText, textMark };
 
 if (require.main === module) main().catch((err) => { console.error(`[page-ratings] ${err.stack || err.message}`); process.exitCode = 1; });

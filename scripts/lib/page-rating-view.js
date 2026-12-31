@@ -159,20 +159,21 @@ function middleRatings(text) {
   return hits.length ? `${hits.join('\n')}\n[...]\n` : '';
 }
 
-const DRAWN_MARKS_RE = /(?:^|[\s(:])[*★⭐](?:[ \uFE0F]?[*★☆⭐]){1,4}(?=[\s)½.,\uFE0F]|$)/u;
+const TEXT_RATING_RE = /[★⭐🌟]|(?:^|[^*\w])\*(?: ?\*){0,4}(?:\s?(?:½|1\/2))?(?=[\s(),.]|$)|\b\d{1,2}(?:\.\d)?\s?(?:\/|out of)\s?(?:4|5|10|100|four|five|ten)\b|\b(?:our |my )?(?:rating|grade|score)\s?[:=]|\b(?:one|two|three|four|five)(?: and a half)?[ -]stars?\b|\bNN+\b/iu;
 
-/** Does the text we already hold draw stars ("**** at the Adelphi")? Then a page that refuses us is not the only source. */
-const drawsMarks = (text) => {
-  const t = String(text || '');
-  return DRAWN_MARKS_RE.test(t.slice(0, 600)) || DRAWN_MARKS_RE.test(t.slice(-400));
-};
+/** The two ends of a stored review text, where a rating is printed. */
+const textEnds = (text) => (text.length > HEAD_CHARS + TAIL_CHARS ? `${text.slice(0, HEAD_CHARS)}\n[... middle of the review ...]\n${text.slice(-TAIL_CHARS)}` : text);
 
-/** The same view, made from the stored review text when the page can't be opened (BRO-10414). */
+/**
+ * BRO-10412: 7,400 review pages turn our direct request away, but the text we already hold often carries the printed
+ * rating ("The Lives of Others **** at The Adelphi Theatre"). Same question, asked of the stored text.
+ * @returns {{view: string}|null} null when the text shows nothing that looks like a rating
+ */
 function storedTextView(text) {
-  if (!drawsMarks(text)) return null;
-  const t = countRuns(String(text).trim());
-  const cut = t.length > HEAD_CHARS + TAIL_CHARS ? `${t.slice(0, HEAD_CHARS)}\n[... middle of the review ...]\n${middleRatings(t.slice(HEAD_CHARS, -TAIL_CHARS))}${t.slice(-TAIL_CHARS)}` : t;
-  return { view: `PAGE TEXT:\n${cut}` };
+  const t = String(text || '').replace(/[^\S\n]+/g, ' ').trim();
+  if (t.length < 200) return null;
+  const ends = textEnds(t);
+  return TEXT_RATING_RE.test(ends) ? { view: `PAGE TEXT:\n${countRuns(ends)}` } : null;
 }
 
-module.exports = { drawsMarks, storedTextView, ratingView, countRuns, structuredRatings };
+module.exports = { storedTextView, ratingView, countRuns, structuredRatings };
