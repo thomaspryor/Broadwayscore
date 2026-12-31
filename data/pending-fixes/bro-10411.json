@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10411",
   "planId": "7277f421-e00f-4da5-8aaa-ca236d7d8cfb",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T16:51:21.764Z",
   "submitter": {
     "name": null,
@@ -23,5 +23,14 @@
         "description": "grace-2012/metro-us--michelle-murphy.json: bwwRoundupUrl"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T19:38:33.376Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "grace-2012/metro-us--michelle-murphy.json bwwRoundupUrl: \"https://www.broadwayworld.com/article/Review-Roundup-GREASE-2007\" -> null"
+    }
+  ],
+  "executedIn": "ci"
 }
