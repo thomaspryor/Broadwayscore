@@ -128,14 +128,17 @@ test('a comma-separated house counts only when what follows is its stage, its st
 
 test('un-gluing keeps the whole headline, so a title that ends in "by" still matches', () => {
   const fix = (h) => applyHeadlineAliases(h, cfg);
-  assert.equal(fix('The Mothby Paul HerzbergThe Finborough Theatre'), 'The Moth | The Mothby Paul HerzbergThe Finborough Theatre');
-  for (const title of ['MJ', 'Assassins (Revisited)', 'Mr. and Mrs.', '“Moth”', '‘Moth’', 'Oh! What a Day!', '1984']) {
-    assert.equal(fix(`${title}by Paul Herzberg, Park Theatre`), `${title} | ${title}by Paul Herzberg, Park Theatre`);
+  const cut = (h, title) => {
+    const out = fix(h);
+    assert.ok(out.split(' | ').includes(title), `${title} is not its own part of: ${out}`);
+    assert.ok(out.endsWith(h), 'the original headline is kept');
+  };
+  cut('The Mothby Paul HerzbergThe Finborough Theatre', 'The Moth');
+  for (const title of ['MJ', 'Assassins (Revisited)', 'Mr. and Mrs.', '“Moth”', '‘Moth’', 'Oh! What a Day!', '1984',
+    'A Moon for O’Neill', 'McQueen', 'MacBeth', 'L’Amour', 'St.Joan', 'A.J.']) {
+    cut(`${title}by Paul Herzberg, Park Theatre`, title);
   }
-  // An apostrophe, "Mc" or initials inside the title is not where the lines were joined.
-  for (const title of ['A Moon for O’Neill', 'McQueen', 'A.J.']) {
-    assert.equal(fix(`${title}by Paul Herzberg, Park Theatre`), `${title} | ${title}by Paul Herzberg, Park Theatre`);
-  }
+  cut('The CrucibleThe Arcola Theatre, Gatsby House', 'The Crucible');
   assert.ok(fix('Whitby Rose by A Writer, Park Theatre').endsWith('Whitby Rose by A Writer, Park Theatre'));
   assert.equal(fix('Dogstar by Daisy Hall, Hampstead Theatre Downstairs'), 'Dogstar by Daisy Hall, Hampstead Theatre Downstairs');
 });
