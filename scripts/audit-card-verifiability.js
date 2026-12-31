@@ -62,7 +62,7 @@ const { auditOwnerJudgmentLimbo } = require('./lib/owner-judgment-limbo-guard.js
 // graphql() call, so a Notion-only sweep never needs LINEAR_API_KEY set.
 const linear = require('./lib/linear-client.js');
 
-const { STANDING_CARDS } = require('./lib/idle-cards.js');
+const { isStandingCard } = require('./lib/idle-cards.js');
 
 const REPO = path.join(__dirname, '..');
 const REPORT_PATH = path.join(REPO, 'data', 'audit', 'card-verifiability.json');
@@ -187,7 +187,7 @@ function writeReport(report, reportPath = REPORT_PATH) {
 // work, so it can never carry a check that proves it done, and BRO-9243 kept the health row lit every
 // day. Only the hand-kept list in idle-cards.js counts: no wording lets a card excuse itself.
 function splitStandingCards(issues) {
-  const isStanding = (i) => Object.hasOwn(STANDING_CARDS, i.identifier);
+  const isStanding = (i) => isStandingCard(i);
   return { work: issues.filter(i => !isStanding(i)), standing: issues.filter(isStanding).map(i => i.identifier) };
 }
 

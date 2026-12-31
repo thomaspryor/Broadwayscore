@@ -123,7 +123,7 @@ const { sortedCommentBodies } = require('./lib/linear-dispatch.js');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 const { geminiThinkingOff } = require('./lib/llm-batch.js'); // 2.x: thinkingBudget 0, 3.x: thinkingLevel minimal (BRO-7511)
 
-const { STANDING_CARDS } = require('./lib/idle-cards.js');
+const { isStandingCard } = require('./lib/idle-cards.js');
 
 const REPO = path.join(__dirname, '..');
 const MODEL = process.env.ENRICH_CARD_MODEL || CLAUDE_HAIKU;
@@ -857,7 +857,7 @@ function isArmedIncludingComments(issue) {
 function selectRefusedLinearIdentifiers(openIssuesWithDesc, { identifiers = null } = {}) {
   const refused = (openIssuesWithDesc || [])
     // Standing cards (login store, run logs) are never work: no draft, no LLM call (BRO-5457).
-    .filter(iss => iss && !Object.hasOwn(STANDING_CARDS, iss.identifier) && !isArmedIncludingComments(iss));
+    .filter(iss => iss && !isStandingCard(iss) && !isArmedIncludingComments(iss));
   if (Array.isArray(identifiers) && identifiers.length) {
     const refusedSet = new Set(refused.map(iss => iss.identifier));
     const seen = new Set();
@@ -1665,7 +1665,7 @@ async function runLinearRearmLeg(args, { dryRun, limit }) {
   }
 
   const identifiers = parseIdentifiersArg(args);
-  const candidates = selectRearmCandidates(openIssues.filter(i => !Object.hasOwn(STANDING_CARDS, i.identifier)), defaultExistsOnOriginMain, { identifiers }).slice(0, limit);
+  const candidates = selectRearmCandidates(openIssues.filter(i => !isStandingCard(i)), defaultExistsOnOriginMain, { identifiers }).slice(0, limit);
   console.error(`[enrich-card-acceptance] linear rearm: ${candidates.length} armed-but-vacuous issue(s) to process (mode=${dryRun ? 'dry-run' : 'LIVE'}, model=${MODEL})`);
   if (!candidates.length) return [];
 
@@ -1828,7 +1828,7 @@ async function runLinearMarkerRecheckLeg(args, { dryRun, limit }) {
   const identifiers = parseIdentifiersArg(args);
   const wanted = identifiers && identifiers.length ? new Set(identifiers) : null;
   const marked = openIssues
-    .filter(i => !Object.hasOwn(STANDING_CARDS, i.identifier) && OWNER_JUDGMENT_RE.test(i.description || '') && (!wanted || wanted.has(i.identifier)))
+    .filter(i => !isStandingCard(i) && OWNER_JUDGMENT_RE.test(i.description || '') && (!wanted || wanted.has(i.identifier)))
     .sort((a, b) => linearIssueNumber(a.identifier) - linearIssueNumber(b.identifier));
   console.error(`[enrich-card-acceptance] marker recheck: ${marked.length} open issue(s) carry the marker (mode=${dryRun ? 'dry-run' : 'LIVE'})`);
 

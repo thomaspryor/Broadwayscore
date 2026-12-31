@@ -32,6 +32,14 @@ const STANDING_CARDS = Object.freeze({
   'BRO-4799': 'holds the encrypted Codex login',
   'BRO-9243': 'app release log that every app release reads',
 });
+// The Codex runner opens a new log card by itself when the old one is full (codex-runner-card.js), so no list
+// can name the next one. The one exception to the rule above: the exact title the runner gives its cards.
+const RUNNER_LOG_TITLE_RE = /^Codex runner log \d{4}-\d{2}(?:-\d{2})? \(summaries only, no work\)$/;
+
+/** PURE. A card that holds a job's data or log and is never work. */
+function isStandingCard(issue) {
+  return Object.hasOwn(STANDING_CARDS, String(issue && issue.identifier)) || RUNNER_LOG_TITLE_RE.test(String((issue && issue.title) || ''));
+}
 
 const commentsOf = (issue) => ((issue && issue.comments && issue.comments.nodes) || []).filter((c) => c && Number.isFinite(Date.parse(c.createdAt)));
 
@@ -69,7 +77,7 @@ function idleCounts(issues, { nowMs, waitingOwnerIds = new Set() }) {
   let dated = 0;
   let far = 0;
   for (const issue of issues || []) {
-    if (!issue || STANDING_CARDS[issue.identifier] || waitingOwnerIds.has(issue.identifier)) continue;
+    if (!issue || isStandingCard(issue) || waitingOwnerIds.has(issue.identifier)) continue;
     const idleDays = (nowMs - lastWorkedMs(issue)) / DAY_MS;
     const date = dateAheadMs(issue, nowMs);
     const old = (nowMs - Date.parse(issue.createdAt)) / DAY_MS >= AGED_DAYS;
@@ -100,4 +108,4 @@ function idleTrend(rows, days = 21) {
   return [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-days);
 }
 
-module.exports = { IDLE_DAYS, AGED_DAYS, MAX_DATE_AHEAD_DAYS, GOOD_DAY_MAX, STANDING_CARDS, isWorkComment, lastWorkedMs, dateAheadMs, idleCounts, idleTrend };
+module.exports = { IDLE_DAYS, AGED_DAYS, MAX_DATE_AHEAD_DAYS, GOOD_DAY_MAX, STANDING_CARDS, isStandingCard, isWorkComment, lastWorkedMs, dateAheadMs, idleCounts, idleTrend };

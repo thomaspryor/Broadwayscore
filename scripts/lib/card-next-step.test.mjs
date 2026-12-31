@@ -131,6 +131,16 @@ test('claiming and pausing an old card does not take it out of the count', () =>
   assert.deepEqual([d.count, d.dated, d.far], [0, 1, 1]);
 });
 
+test('a log card the Codex runner opens is never work, whatever its number', () => {
+  const { nextCardTitle } = require('./codex-runner-card.js');
+  const log = (title) => card({ title, createdAt: ago(30), comments: { nodes: [c('## Codex runner 2026-12-30: 1 card(s) worked', 1)] } });
+  for (const title of [nextCardTitle(new Date(NOW)), 'Codex runner log 2026-12 (summaries only, no work)']) {
+    assert.equal(I.idleCounts([log(title)], { nowMs: NOW }).count, 0, title);
+  }
+  // A work card that only mentions the log still counts.
+  assert.equal(I.idleCounts([log('Codex runner log card is full: rotate it')], { nowMs: NOW }).count, 1);
+});
+
 test('the independent count never reads the rule it judges', () => {
   const src = require('node:fs').readFileSync(new URL('./idle-cards.js', import.meta.url), 'utf8');
   const required = [...src.matchAll(/require\('([^']+)'\)/g)].map((m) => m[1]);
