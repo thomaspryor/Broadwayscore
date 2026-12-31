@@ -7556,10 +7556,15 @@
       "displayName": "The Daily Wildcat",
       "tier": 3,
       "aliases": [
-        "the-daily-wildcat"
+        "the-daily-wildcat",
+        "arizona",
+        "daily wildcat"
       ],
       "accessModel": "free",
-      "domain": "dailywildcat.com"
+      "domain": "dailywildcat.com",
+      "domainAliases": [
+        "wildcat.arizona.edu"
+      ]
     },
     "canadian-press": {
       "displayName": "Canadian Press",
@@ -15987,14 +15992,6 @@
       "domain": "columbiaspectator.com",
       "displayNameSource": "homepage-reviewed"
     },
-    "arizona": {
-      "displayName": "Arizona",
-      "tier": 3,
-      "aliases": [
-        "arizona"
-      ],
-      "domain": "wildcat.arizona.edu"
-    },
     "fashionmeetsfood": {
       "displayName": "Fashion meets Food",
       "tier": 3,
@@ -18317,7 +18314,8 @@
     "the brooklyn rail": "brooklyn-rail",
     "brooklyn-rail": "brooklyn-rail",
     "brooklyn rail": "brooklyn-rail",
-    "brooklynrail": "brooklyn-rail"
+    "brooklynrail": "brooklyn-rail",
+    "arizona": "the-daily-wildcat"
   },
   "lastUpdated": "2026-12-14T20:52:45.214Z",
   "lastChange": "BRO-9306: auto-onboarded americantheatre (tier 4) by unanimous model vote"
