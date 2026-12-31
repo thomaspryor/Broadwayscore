@@ -474,9 +474,12 @@ const OUTLET_STRATEGY_CONFIG = {
   // about). The page check does not prove review-ness (LBB pages carry no reliable marker: stars on some, none on the
   // Hackney review); an interview about the real production is left to content verification (isNonReview, contamination-gate.js). Not pageConfirmAll: the
   // page check refuses labelled reviews (Miss Bennet, Potted Panto) that the review word already proves.
-  // titleAtHouseReviews: "JACK AND THE BEANSTALK AT THE HACKNEY EMPIRE" (exactly title + own house) reads as a review.
+  // titleAtHouseReviews: "JACK AND THE BEANSTALK AT THE HACKNEY EMPIRE" (exactly title + own house) reads as a review, as do
+  // "<Title> at <own house>: <verdict>" (A Dickens of a Christmas) and "<Title> - <tagline>" (CEILIDH, Jonathan Larson Project).
+  // houseInArticle: its pages often name nobody we have on file (The Choir of Man, Memoriam, The Pianist) but print the
+  // venue's address, so an article giving the show's own house and a postcode confirms it (Yippee Ki Yay's Salford one does not).
   londonbornandbred:         { strategy: 'rss', url: 'https://www.londonbornandbred.co.uk/blog-feed.xml', titleFilter: LBB_NOT_REVIEW_HEADLINE, titleLedReviews: true,
-    titleAtHouseReviews: true, pageConfirmUnlabelled: true },
+    titleAtHouseReviews: true, pageConfirmUnlabelled: true, houseInArticle: /\bRelated Posts\b/ },
   // BRO-8611: Red Bus Londinium Life (WordPress) posts Off-West End press-night reviews days late and
   // SERP never surfaced them (The Bridge, Goblin, Attention all arrived via audit-aggregator-gap).
   // /feed/ lists the latest 10 posts; reviews carry "/review-" in the slug, pantomime/news posts do not.

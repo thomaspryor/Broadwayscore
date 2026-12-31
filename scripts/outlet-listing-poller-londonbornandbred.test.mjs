@@ -108,3 +108,90 @@ test('decideFiling: a wordless item files only after the page check; a "Review o
   assert.deepEqual(await run({ headline: 'JACK AND THE BEANSTALK AT THE HACKNEY EMPIRE', url: base + 'jack-and-the-beanstalk-at-the-hackney-empire' }, true), { ids: [jack.id], asked: 1 });
   assert.deepEqual(await run({ headline: 'Review of Miss Bennet: Christmas at Pemberley', url: base + 'review-of-miss-bennet-christmas-at-pemberley' }, false), { ids: [bennet.id], asked: 0 });
 });
+
+// Third pass (2026-12-31): replaying every 2026 review from this outlet, not only the alarm's, showed six more the first
+// pass would miss. Each case runs the real feed filter, filing decision and page check on a short stand-in page.
+test('replay: hyphen taglines, "at <house>: <verdict>" and pages that name no credit on file are filed', async () => {
+  const { decideFiling } = require('./lib/outlet-item-filing.js');
+  const mk = (id, title, venue, previewsStartDate, openingDate, closingDate, names = {}) => ({ id, title, venue, previewsStartDate, openingDate, closingDate,
+    category: 'off-west-end', market: 'west-end', status: 'open', ...names });
+  const director = (name) => ({ creativeTeam: [{ name, role: 'Director' }] });
+  const shows = [
+    mk('choir', 'The Choir of Man', 'The Arts at Marble Arch', '2026-12-10', '2026-12-16', '2027-03-07', director('Nic Doodson')),
+    mk('dickens', 'A Dickens of a Christmas', 'Park Theatre', '2026-12-15', '2026-12-18', '2027-01-09', { cast: [{ name: 'Ellie Jay Cooper' }] }),
+    mk('ceilidh', 'Ceilidh The Musical', 'Shoreditch Town Hall', '2026-10-22', '2026-10-29', '2027-02-28', { cast: [{ name: 'Kirsty Findlay' }] }),
+    mk('larson', 'The Jonathan Larson Project', 'Southwark Playhouse', '2026-07-09', '2026-07-13', '2026-08-22', director('John Simpkins')),
+    mk('pianist', 'The Pianist', 'Park Theatre', '2026-10-15', '2026-10-22', '2026-11-28'),
+    mk('memoriam', 'Memoriam', 'Southwark Playhouse', '2026-10-22', '2026-10-26', '2026-11-21', director('Daniel Goldman')),
+    mk('panto', 'Cinderella', 'Charing Cross Theatre', '2026-12-10', '2026-12-16', '2027-01-09', director('Ann Example')),
+    mk('oldpanto', 'Cinderella', 'Gillian Lynne Theatre', '2021-07-01', '2021-08-18', '2022-06-12', { status: 'closed' }),
+    mk('oldchoir', 'The Choir of Man', 'Arts Theatre', '2022-10-13', '2022-10-13', '2024-12-31', { status: 'closed' }),
+    mk('cratchits', 'Meet the Cratchits', 'Park Theatre', '2026-12-10', '2026-12-16', '2027-01-09'),
+    mk('oneday', 'One Day', 'Park Theatre', '2026-10-01', undefined, '2026-12-30'),
+    mk('yippee', 'Yippee Ki Yay', 'Riverside Studios', '2026-12-08', '2026-12-08', '2026-12-19', { cast: [{ name: 'Darrell Bailey' }] }),
+  ];
+  // The pool is what ran on the item's date, as in the live poller.
+  const file = async (headline, publishDate, page = '') => {
+    const item = { headline, publishDate, url: `https://www.londonbornandbred.co.uk/post/${headline.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, description: '', author: '' };
+    if (!poller.applyRssFilters([item], cfg).length) return [];
+    const pool = shows.filter((s) => s.previewsStartDate <= publishDate && Date.parse(s.closingDate) >= Date.parse(publishDate) - 7 * 86400000);
+    const stats = { fetched: 0, confirmed: 0, unconfirmed: 0, overBudget: 0, failed: 0 };
+    const { matchedShows } = await decideFiling(item, {
+      outletId: 'londonbornandbred', outletCfg: cfg, feedPool: pool, activeShows: pool, liveShows: pool, allShows: shows, now: Date.parse(publishDate), log: () => {},
+      confirm: (u, cands, o) => poller.confirmOnPage(u, cands, stats, { ...o, fetcher: async () => `<h1>${headline}</h1><p>${page}</p><p>Related Posts See All Night City at Southwark Playhouse The Pianist at Park Theatre Memoriam</p>` }),
+    });
+    return matchedShows.map((s) => s.id);
+  };
+  assert.deepEqual(await file('The Choir of Man - Arts Theatre Marble Arch', '2026-12-23', 'The Arts At Marble Arch, London, W1H 7DX'), ['choir']);
+  assert.deepEqual(await file('A Dickens of a Christmas at Park Theatre: A Little Too Much Dickens?', '2026-12-26', 'Ellie Jay Cooper is singing carols.'), ['dickens']);
+  assert.deepEqual(await file('CEILIDH - a new musical', '2026-10-30', 'Kirsty Findlay leads the dance.'), ['ceilidh']);
+  assert.deepEqual(await file('The Jonathan Larson Project - Southwark Playhouse Borough', '2026-07-18', 'Directed by John Simpkins.'), ['larson']);
+  assert.deepEqual(await file('The Pianist – Park Theatre, Finsbury Park', '2026-10-25', 'Park Theatre, Clifton Terrace, Finsbury Park N43JP'), ['pianist']);
+  assert.deepEqual(await file('Memoriam', '2026-10-28', 'Venue: Southwark Playhouse Borough, 77-85 Newington Causeway, London SE1 6BD'), ['memoriam']);
+  assert.deepEqual(await file('Memoriam', '2026-10-28', 'The story centres on Rachel.'), [], 'a house named only in the related-posts rail proves nothing');
+  const park = 'Venue: Park Theatre, Clifton Terrace, London N4 3JP';
+  for (const h of ['The Pianist at Park Theatre - A Treat', 'The Pianist at Park Theatre: A Treat: 5 stars']) assert.deepEqual(await file(h, '2026-10-25', park), ['pianist'], h);
+  assert.deepEqual(await file('Meet the Cratchits', '2026-12-18', park), ['cratchits'], 'feature words inside the title');
+  assert.deepEqual(await file('One Day', '2026-11-10', park), ['oneday'], 'no opening date on file, still running');
+  for (const h of ['Memoriam - a preview', 'Memoriam: in rehearsal', 'Memoriam – coming to London this autumn']) {
+    assert.deepEqual(await file(h, '2026-10-24', 'Southwark Playhouse, 77-85 Newington Causeway, London SE1 6BD'), [], h);
+  }
+  for (const h of ['The Pianist: Tender, Haunting', 'The Pianist: Coming to terms with loss', 'The Pianist: Pure Theatre']) assert.deepEqual(await file(h, '2026-10-25', park), ['pianist'], h);
+  for (const h of ['Yippee Ki Yay - The Lowry', 'Yippee Ki Yay – The Lowry, Salford', 'Yippee Ki Yay - Theatre Royal, Newcastle upon Tyne', 'Yippee Ki Yay - Hackney Empire', 'YIPPEE KI YAY - HACKNEY EMPIRE', 'Yippee Ki Yay - at the Lowry, Salford', 'Yippee Ki Yay - Q&A with the director']) {
+    assert.deepEqual(await file(h, '2026-12-18', 'Darrell Bailey stars.'), [], h);
+  }
+  const { titleOnlyHookFor } = require('./lib/outlet-listing-helpers');
+  const housed = (venue, article, pageDate = '2026-12-08') => titleOnlyHookFor(cfg)({ title: 'X', venue, previewsStartDate: '2026-12-01', openingDate: '2026-12-05' }, { pageDate, pageText: `${article} Related Posts` });
+  for (const [venue, article, want] of [
+    ['Park Theatre', 'Until 28 November Park Theatre, Clifton Terrace, London N4 3JP', true],
+    ['Noël Coward Theatre', 'Venue: Noël Coward Theatre, 85-88 St Martins Lane, London WC2N 4AP', true],
+    ["Sadler's Wells", 'Sadler’s Wells, Rosebery Avenue, London EC1R 4TN', true],
+    ["Sadler's Wells", "Venue: Sadler's Wells East, 101 Carpenters Road, London E20 2AR", false],
+    ['The Arts at Marble Arch powered by TodayTix', 'Venue: The Arts At Marble Arch, London, W1H 7DX', true],
+    ["Duke of York's Theatre", "Duke of York's Theatre, St. Martin's Lane, London WC2N 4BG", true],
+    ['Park Theatre', 'Transferred from Park Theatre, Hackney Empire, 291 Mare Street, London E8 1EJ', false],
+    ['Palace Theatre', 'Palace Theatre, Oxford Street, Manchester M1 6FT', false],
+    ['Soho Theatre', 'Venue: Soho Theatre Walthamstow, 186 Hoe Street, London E17 4QH', false],
+    ['Park Theatre', 'After its run at Park Theatre the show now plays the Lowry, Pier 8, Salford M50 3AZ', false],
+  ]) assert.equal(housed(venue, article), want, article);
+  assert.equal(housed('Park Theatre', park, '2026-12-01'), true, 'first preview');
+  assert.equal(housed('Park Theatre', park, '2026-11-29'), false, 'a booking notice before the first preview');
+  assert.deepEqual(await file('Cinderella', '2026-12-18', 'Venue: Troubadour Charing Cross Theatre, London WC2N 6NL'), [], 'a longer house name');
+  assert.deepEqual(await file('Cinderella', '2026-12-18', 'Her last hit was at Charing Cross Theatre. Fairfield Halls, Croydon CR9 1DG'), [], 'a passing mention');
+  // Stays out: a Salford stop reviewed 15 days after the London opening, news, features, and another house.
+  assert.deepEqual(await file('Yippee Ki Yay', '2026-12-18', '23rd December at the Lowry in Salford.'), [], 'inside the window too');
+  assert.deepEqual(await file('Yippee Ki Yay - The Lowry, Salford', '2026-12-18', 'Darrell Bailey stars at the Lowry in Salford.'), []);
+  assert.deepEqual(await file('The Choir of Man - What to expect', '2026-12-18', 'The Arts At Marble Arch'), []);
+  assert.deepEqual(await file('The Choir of Man: meet the cast', '2026-12-18', 'The Arts At Marble Arch'), []);
+  assert.deepEqual(await file('Cinderella - a walk in the park', '2026-12-18', 'Fairfield Halls, Croydon.'), []);
+  assert.deepEqual(await file('Yippee Ki Yay', '2026-12-23', '23rd December at the Lowry in Salford.'), []);
+  assert.deepEqual(await file('The Choir of Man - extends its run', '2026-12-23'), []);
+  assert.deepEqual(await file('A Dickens of a Christmas at Park Theatre: What to expect', '2026-12-26', 'Ellie Jay Cooper stars.'), []);
+  assert.deepEqual(await file('A Dickens of a Christmas at Hackney Empire: A Treat', '2026-12-26', 'Ellie Jay Cooper stars.'), []);
+  const { itemReadsAsReview } = require('./lib/outlet-listing-helpers');
+  const bennet = (tail) => itemReadsAsReview({ url: 'https://x/post/y', headline: `Miss Bennet: Christmas at Pemberley at Park Theatre: ${tail}` },
+    mk('bennet', 'Miss Bennet: Christmas at Pemberley', 'Park Theatre', '2026-12-10', '2026-12-16', '2027-01-09'), { titleAtHouse: true });
+  assert.equal(bennet('A Festive Treat'), true, 'a title with its own colon stays whole');
+  assert.deepEqual(await file('Cinderella', '2026-12-18', 'A fine panto in Croydon.'), [], 'a title several productions share needs a credit or its house');
+  assert.deepEqual(await file('Cinderella', '2026-12-18', 'Directed by Ann Example.'), ['panto']);
+});

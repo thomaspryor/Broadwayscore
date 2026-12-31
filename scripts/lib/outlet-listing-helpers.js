@@ -267,8 +267,36 @@ function titleOnlyAtOpening(show, pageDate, rivals = [], pageText = null) {
 
 /** The confirmOnPage titleOnly hook for an outlet config marked titleOnlyAtOpening, else null (BRO-8189). */
 function titleOnlyHookFor(outletCfg, rivals = []) {
+  if (outletCfg && outletCfg.houseInArticle) return (show, { pageDate, pageText } = {}) => articleNamesOwnHouse(show, pageDate, pageText, outletCfg.houseInArticle);
   if (!outletCfg || !outletCfg.titleOnlyAtOpening) return null;
   return (show, { pageDate, pageText } = {}) => titleOnlyAtOpening(show, pageDate, rivals, pageText);
+}
+/**
+ * BRO-9215: a blog that prints the venue's address under each review ("Venue: Southwark Playhouse Borough, 77-85 Newington
+ * Causeway, London SE1 6BD") but often names no credit we have on file. Its related-posts rail names other shows at the same
+ * houses, which voids the venue in pageConfirmsShow. So read only the article (up to `railRe`): dated in the run, and this
+ * show's own house followed by its street and a London postcode: capitalised words, numbers and commas only, and no second
+ * venue, so "Park Theatre the show now plays the Lowry, Salford M50 3AZ" is no address. A house inside a longer name
+ * ("Troubadour Wembley Park Theatre", "Soho Theatre Walthamstow") is not ours. No rail found = no proof.
+ */
+const VENUE_WORD = '(?:Theatre|Playhouse|Empire|Halls?|Palladium|Coliseum|Hippodrome|Pavilion|Lyceum|Vic|Rep|Lowry|Studios?|(?:Arts )?Centre)';
+const ADDRESS_AFTER_RE = new RegExp(`^(?![ ,]+(?:East|Walthamstow|Hammersmith)\\b)(?:[ ,]+(?!${VENUE_WORD}\\b)(?:[A-Z\\d][\\w'\u2019\\-\u2013]*|of|the|on|in|upon|and|&))*?[ ,]+(?:EC|WC|NW|SE|SW|E|N|W|BR|CR|DA|EN|HA|IG|KT|RM|SM|TW|UB)\\d[A-Z\\d]? ?\\d[A-Z]{2}\\b`);
+// shows.json writes some houses with their sponsor ("The Arts at Marble Arch powered by TodayTix"); pages name only the house.
+const ownHouseForms = (show) => venueForms(show).map((f) => f.replace(/ powered by .*$/, ''));
+// Capitalised words that can sit before a house on the page without being part of its name (tags are stripped to spaces).
+const BEFORE_HOUSE_RE = /^(?:The|At|In|Venue|Tickets|Where|Location|Address|Theatre|January|February|March|April|May|June|July|August|September|October|November|December) $/;
+function articleNamesOwnHouse(show, pageDate, text, railRe) {
+  const end = String(text || '').search(railRe);
+  // Nothing dated before the first performance: a booking notice prints the address too.
+  if (end < 0 || !publishedInRun(show, pageDate) || toDateMs(pageDate) < Date.parse(show.previewsStartDate || show.openingDate || '')) return false;
+  const article = foldDiacritics(String(text).slice(0, end)).replace(/\bSt\. /g, 'St ').replace(/\s+/g, ' ');
+  const titleEnd = foldDiacritics(String(show.title || '')).trim().split(/\s+/).pop();
+  return ownHouseForms(show).filter((f) => f.split(/\s+/).length >= 2).some((f) => {
+    const words = f.split(/\s+/).map((w) => (/^theat(?:re|er)$/.test(w) ? 'theat(?:re|er)' : escapeRegex(w)).replace(/s$/, "['\u2019]?s"));
+    const at = new RegExp(`(\\S+ )?\\b${words.join('[^A-Za-z0-9]+')}\\b`, 'gi');
+    return [...article.matchAll(at)].some((m) => (!/^[A-Z][\w'\u2019]* $/.test(m[1] || '') || BEFORE_HOUSE_RE.test(m[1]) || m[1].trim() === titleEnd)
+      && ADDRESS_AFTER_RE.test(article.slice(m.index + m[0].length, m.index + m[0].length + 120)));
+  });
 }
 
 function headlineIsTitle(headline, show) {
@@ -1173,8 +1201,36 @@ function itemReadsAsReview(item, show, { titleAtHouse = false } = {}) {
   const forms = titleForms(show);
   const bare = hyphenSpaced(decodeEntities(headline).replace(/[_/]+/g, ' '));
   if (forms.some((f) => bare === f)) return true;
-  if (titleAtHouse && titleAtOwnHouse(bare, forms, show)) return true;
+  if (titleAtHouse) {
+    if (titleAtOwnHouse(bare, forms, show)) return true;
+    const read = titleLeadReadsAsReview(headline, forms, show);
+    if (read !== null) return read;
+  }
   return titleLedHeadline(headline, forms);
+}
+
+// BRO-9215: "<Title>[ at <own house>]" then a colon or spaced dash, then the critic's words ("A Dickens of a Christmas at
+// Park Theatre: A Little Too Much Dickens?", "CEILIDH - a new musical"). Checked at every separator, since a title or a
+// verdict can carry its own. false when those words announce a feature or name another house ("- The Lowry, Salford");
+// null when no separator follows the title.
+const FEATURE_TAIL_START_RE = /^(?:an? |the |in |our )?(?:exclusive )?(?:interview|q ?& ?a\b|conversation with|meet the|behind the scenes|rehearsals?|previews?|coming (?:soon|to (?:london|the west end))|what to expect|everything you need|inside story)\b/i;
+const HOUSE_TAIL_RE = new RegExp(`^(?:The )?(?:[A-Z][\\w'\u2019]* ){0,4}${VENUE_WORD}(?: [A-Z][\\w'\u2019]*){0,3}(?:, .*)?$`);
+function titleLeadReadsAsReview(headline, forms, show) {
+  const h = decodeEntities(String(headline || '')).trim();
+  const spaced = (x) => hyphenSpaced(x.replace(/[_/]+/g, ' '));
+  const tails = [...h.matchAll(/\s*:\s+|\s+[-\u2013\u2014]\s+/g)]
+    .filter((m) => { const lead = spaced(h.slice(0, m.index)); return forms.includes(lead) || titleAtOwnHouse(lead, forms, show); })
+    .map((m) => ({ dash: m[0].trim() !== ':', text: h.slice(m.index + m[0].length) }));
+  if (!tails.length) return null;
+  const mine = new Set(distinctHouseWords(hyphenSpaced(show.venue || '')));
+  const ownHouse = (x) => ownHouseForms(show).some((f) => ` ${spaced(x)} `.includes(` ${f} `)) || distinctHouseWords(spaced(x)).some((w) => mine.has(w));
+  // The other-house test is for dashes only: a colon verdict may say "Pure Theatre".
+  const otherHouse = (x) => {
+    const bare = x.replace(/^at (?:the )?/i, '');
+    const cased = bare === bare.toUpperCase() ? bare.toLowerCase().replace(/(^|\s)[a-z]/g, (c) => c.toUpperCase()) : bare;
+    return HOUSE_TAIL_RE.test(cased) && !ownHouse(x);
+  };
+  return !headlineLooksLikeNews(h) && !tails.some((x) => FEATURE_TAIL_START_RE.test(x.text) || (x.dash && otherHouse(x.text)));
 }
 
 // BRO-9215: a headline that is exactly "<Title> at [the] <this show's own house>" and nothing else
@@ -1183,7 +1239,7 @@ function itemReadsAsReview(item, show, { titleAtHouse = false } = {}) {
 // headline can be a photo essay or explainer. Multi-word house forms only ("Hackney Empire", never "Yard"); any trailing
 // words ("... extends run", "... cast announced") leave it to the other rules.
 function titleAtOwnHouse(bare, forms, show) {
-  const houses = venueForms(show).filter((v) => v.split(/\s+/).length >= 2);
+  const houses = ownHouseForms(show).filter((v) => v.split(/\s+/).length >= 2);
   if (!houses.length) return false;
   if (forms.some((f) => houses.some((v) => bare === `${f} at ${v}` || bare === `${f} at the ${v}`))) return true;
   // The full stored title, normalized as one phrase: normalizeTitle drops a trailing "The Musical" from a bare title,

@@ -147,6 +147,8 @@ async function decideFiling(item, ctx) {
     ...(unlabeled || (starCheck.length && !starsOnly) ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: [...feedMatched, ...starCheck], reviewOnlyFeed, titleLedReviews: titleLed || titleLedExtra })),
   ].filter(c => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show))
     .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
+    // BRO-9215: this outlet's headline rule also decides the shows only the page check would add.
+    .filter(c => !(titleLed && outletCfg.titleAtHouseReviews) || itemReadsAsReview({ url, headline, description }, c.show, { titleAtHouse: true }))
     .filter(c => !skipCandidate(c.show.id));
   let stubDate = publishDate;
   // BRO-7401 / BRO-8126: an outlet that headlines every review "Review: <Title>, <House>" (headlineProof) names one
