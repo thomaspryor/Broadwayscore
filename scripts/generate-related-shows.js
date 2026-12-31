@@ -27,7 +27,7 @@ const { openaiChatBody, geminiThinkingOff } = require('./lib/llm-batch');
 const { isLocalOnlyShow } = require('./lib/local-market');
 const { loadReviewsWithBlog } = require('./lib/load-reviews-with-blog');
 const { buildScoreMap } = require('./lib/related-shows-scores');
-const { isEligibleSource, closedPoolAllows, qualityBonus } = require('./lib/related-shows-eligibility');
+const { isEligibleSource, closedPoolAllows, qualityBonus, needsRefresh } = require('./lib/related-shows-eligibility');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
@@ -40,7 +40,9 @@ if (hasHelpFlag(process.argv.slice(2))) {
 LLM-ranked related-show recommendations → data/related-shows.json.
 A run without --dry-run is LIVE (paid LLM calls, writes the file).
 
-  --force      Regenerate every eligible show, not just new/stale ones.
+  --force      Regenerate every eligible show, not just new/stale ones. Lists already
+               refreshed today are skipped (unless --show names one), so a run that
+               stopped at its time budget can be continued.
   --show=<id>  Only this show.
   --max=N      Cap at N shows (new first).
   --time-budget-min=N  Stop cleanly after N minutes; the next run carries on.
@@ -462,15 +464,9 @@ async function main() {
   const eligibleShows = shows.filter(s => isEligibleSource(s, reviewCountMap.get(s.id) || 0));
   console.log(`Eligible shows (5+ reviews or active): ${eligibleShows.length}`);
 
-  // Skip already-processed unless --force
   const today = new Date().toISOString().split('T')[0];
-  let showsToProcess = force ? eligibleShows : eligibleShows.filter(s => {
-    const existing = existingData.shows[s.id];
-    if (!existing) return true;
-    // Regenerate if older than 30 days
-    const age = (Date.now() - new Date(existing.lastUpdated).getTime()) / (1000 * 60 * 60 * 24);
-    return age > 30;
-  });
+  let showsToProcess = eligibleShows.filter(s =>
+    needsRefresh(existingData.shows[s.id], { force, named: Boolean(showFilter), today }));
 
   // Sort: missing shows first (never processed), then stale shows by age (oldest first)
   showsToProcess.sort((a, b) => {

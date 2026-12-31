@@ -44,3 +44,17 @@ test('every run stops itself at least 10 minutes before the job limit', () => {
   assert.match(read('scripts/generate-related-shows.js'), /budget = createRunBudget\(parseTimeBudgetMin\(args\)\)/);
   assert.match(read('scripts/generate-related-shows.js'), /if \(budget\.exceeded\(\)\)[\s\S]{0,250}break;/);
 });
+
+test('a second force run on the same day carries on instead of starting over', () => {
+  const { needsRefresh } = createRequire(import.meta.url)('../../scripts/lib/related-shows-eligibility.js');
+  const today = '2026-12-31';
+  const done = { lastUpdated: today };
+  const recent = { lastUpdated: '2026-12-20' };
+  assert.equal(needsRefresh(done, { force: true, today }), false);
+  assert.equal(needsRefresh(recent, { force: true, today }), true);
+  assert.equal(needsRefresh(done, { force: true, named: true, today }), true, 'a named show is always redone');
+  assert.equal(needsRefresh(recent, { today }), false);
+  assert.equal(needsRefresh({ lastUpdated: '2026-11-30' }, { today }), true);
+  assert.equal(needsRefresh({ lastUpdated: '2026-11-01' }, { today: '2026-12-01' }), true, 'monthly run after a 30-day month');
+  assert.equal(needsRefresh(undefined, { today }), true);
+});

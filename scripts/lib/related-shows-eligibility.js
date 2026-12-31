@@ -27,4 +27,15 @@ function qualityBonus(score) {
   return Math.max(0, Math.min(5, (score ?? 0) / 20));
 }
 
-module.exports = { isEligibleSource, closedPoolAllows, qualityBonus, CLOSED_MIN_SCORE, MIN_REVIEWS_FOR_SOURCE };
+/**
+ * Does this show's list need (re)generating? `existing` is its current entry, if any.
+ * A force run skips lists refreshed today: one that stopped at its time budget is
+ * continued by a second, which must not pay for the same shows again.
+ */
+function needsRefresh(existing, { force = false, named = false, today }) {
+  if (!existing) return true;
+  if (force) return named || existing.lastUpdated !== today;
+  return (Date.parse(today) - Date.parse(existing.lastUpdated)) / 86400000 >= 30;
+}
+
+module.exports = { needsRefresh, isEligibleSource, closedPoolAllows, qualityBonus, CLOSED_MIN_SCORE, MIN_REVIEWS_FOR_SOURCE };
