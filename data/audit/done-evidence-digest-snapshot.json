@@ -1,7 +1,17 @@
 {
-  "generatedAt": "2026-12-31T04:43:36.576Z",
-  "bannerText": "168/198 Done(14d) verified on main · 17 FAILED · 0 vacuous · 13 stuck-but-done · 2 mis-armed, needs re-arming (BRO-9523, BRO-10268)",
+  "generatedAt": "2026-12-31T09:48:35.596Z",
+  "bannerText": "193/230 Done(14d) verified on main · 21 FAILED · 0 vacuous · 13 stuck-but-done · 5 mis-armed, needs re-arming (BRO-10064, BRO-9523, BRO-10378, +2 more)",
   "items": [
+    {
+      "title": "FAILED BRO-10133 — BSC Daily: Review gaps (cited reviews not yet collected)",
+      "detail": "[check-alert-condition-absent] FAIL: \"review-gap:opening-window:a-wonderful-life-regional-2026\" still firing — open, last fired 2026-12-29T02:58:05.797Z (54.9h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10133/bsc-daily-review-gaps-cited-reviews-not-yet-collected"
+    },
+    {
+      "title": "FAILED BRO-9989 — BSC Daily: Test red",
+      "detail": "[check-alert-condition-absent] FAIL: \"land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c\" still firin…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9989/bsc-daily-test-red"
+    },
     {
       "title": "FAILED BRO-9900 — Root cause: first pass keeps missing openingnight reviews (all markets, 3 shows in 60 days)",
       "detail": "FAIL: last case 12d ago, needs 28 (newest 2026-12-19T03:00:00.000Z)",
@@ -28,20 +38,10 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9542/root-cause-placeholder-synopsis-keeps-coming-back-3-cards-in-30-days"
     },
     {
-      "title": "FAILED BRO-9180 — Root cause: \"Live show has ZERO critic reviews on site\" keeps coming back (8 cards in 30 days)",
-      "detail": "FAIL: last case 1d ago, needs 21 (newest 2026-12-29T13:33:13.734Z)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9180/root-cause-live-show-has-zero-critic-reviews-on-site-keeps-coming-back"
-    },
-    {
-      "title": "FAILED BRO-9137 — Root cause: \"Bundle Size Check is red on main\" keeps coming back (3 cards in 30 days)",
-      "detail": "FAIL: last case 11d ago, needs 21 (newest 2026-12-19T14:32:01.035Z)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9137/root-cause-bundle-size-check-is-red-on-main-keeps-coming-back-3-cards"
-    },
-    {
-      "title": "FAILED BRO-9103 — SF hub follow-ups: app CITY_MARKETS sf + OTA, review coverage for 41 new SF shows, LA/Boston/San Diego recall",
-      "detail": "Regional image coverage: 22 unresolved scored show(s). - the-secret-garden-royal-bath-regional-2026 (The Secret Garden), reviewCount=2 - frankenstein-leeds-regional-2024 (Frankens…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9103/sf-hub-follow-ups-app-city-markets-sf-ota-review-coverage-for-41-new"
+      "title": "FAILED BRO-9216 — Root cause: \"DECISION NEEDED: Expo free plan is struggling, move back to Starter?\" keeps coming back (5 cards in 30 days)",
+      "detail": "FAIL: last case 12d ago, needs 21 (newest 2026-12-19T09:25:13.695Z)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9216/root-cause-decision-needed-expo-free-plan-is-struggling-move-back-to"
     }
   ],
-  "moreCount": 22
+  "moreCount": 26
 }
