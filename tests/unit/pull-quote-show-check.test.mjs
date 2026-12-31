@@ -65,6 +65,8 @@ test('a review moved with a refusal of its old show is freed of it; refusals mad
   assert.equal(dropMovedRefusals(o), 1);
   assert.deepEqual(saved().pullQuoteOtherShow, list.slice(1));
   assert.equal(dropMovedRefusals(o), 0);
+  const odd = world({ data: { showId: 'old-id-2020', pullQuoteOtherShow: [C.refusalKey(OTHER, 'old-id-2020')], candidates: [] }, ledger });
+  assert.equal(dropMovedRefusals(odd.o), 0, 'a file whose own id differs from its folder keeps its refusals');
 });
 
 test('a wrong replacement is refused too; with nothing left the review shows no quote', async () => {

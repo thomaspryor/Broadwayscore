@@ -89,6 +89,7 @@ function dropMovedRefusals({ rows, ledger, readShow, reread, write }) {
     for (const f of readShow(showId)) {
       if (!Array.isArray(f.data.pullQuoteOtherShow)) continue;
       const d = reread(f);
+      if (d.showId && d.showId !== showId) continue; // its refusals are keyed to its own id, which the ledger does not know
       const keep = C.currentRefusals(d.pullQuoteOtherShow || [], showId, ledger);
       if (keep.length === (d.pullQuoteOtherShow || []).length) continue;
       d.pullQuoteOtherShow = keep;
