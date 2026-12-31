@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10416",
   "planId": "3059b3d8-3bfc-4953-94a2-8a98c7e8ea30",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T17:06:01.846Z",
   "submitter": {
     "name": null,
@@ -131,5 +131,74 @@
         "description": "safe-haven-off-west-end-2026/susanelkin--susan-elkin.json: originalScore"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T19:45:06.318Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-fine-idea-off-west-end-2026/londonpubtheatres--albertine-sins.json originalScore: \"3/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "age-is-a-feeling-off-west-end-2022/londonpubtheatres--chris-lilly.json originalScore: \"3/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "attention-off-west-end-2026/londonpubtheatres--alix-owen.json originalScore: \"4/5 stars\" -> \"4.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cable-street-off-west-end-2026/londonpubtheatres--susan-elkin.json originalScore: \"4/5 stars\" -> \"4.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "holy-fool-off-west-end-2026/londonpubtheatres--namoo-chae-lee.json originalScore: \"3/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "lizzie-off-west-end-2023/londonpubtheatres--nilgun-yusuf.json originalScore: \"4/5 stars\" -> \"4.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "night-city-off-west-end-2026/londonpubtheatres--namoo-chae-lee.json originalScore: \"3/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "night-city-off-west-end-2026/londonpubtheatres--unknown.json originalScore: \"3/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rebecca-off-west-end-2023/londonpubtheatres--mariam-mathew.json originalScore: \"3/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "retrograde-off-west-end-2023/liamodell--liam-odell.json originalScore: \"3/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "richard-iii-off-west-end-2019/londonpubtheatres--chris-lilly.json originalScore: \"4/5 stars\" -> \"4.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "safe-haven-off-west-end-2026/londonpubtheatres--susan-elkin.json originalScore: \"3/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "safe-haven-off-west-end-2026/susanelkin--susan-elkin.json originalScore: \"3/5 stars\" -> \"3.5/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    }
+  ],
+  "executedIn": "ci"
 }
