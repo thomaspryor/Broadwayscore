@@ -520,10 +520,10 @@ async function main() {
       let recs = recommendations?.[show.id];
 
       recs = Array.isArray(recs) ? recs.filter(id => showById.has(id) && id !== show.id) : [];
+      recs = deduplicateProductions(recs, show);
       if (recs.length === 0 && candidates.length > 0) fallbackIds.add(show.id);
 
       if (recs.length > 0) {
-        recs = deduplicateProductions(recs, show);
         if (recs.length < 6) {
           const recsSet = new Set(recs);
           for (const c of candidates) {
