@@ -62,7 +62,7 @@ const { classifyReviewUrl } = require('./lib/non-review-url-patterns');
 const isReviewUrl = (u) => classifyReviewUrl(u).ok;
 const { isIncludableForRebuild, explainExclusion, oldProductionReviewReason } = require('./lib/review-guards');
 const { classifySample } = require('./lib/census-recall.js');
-const { DEFAULT_SAMPLE, DEFAULT_DAYS, pickSample, classifyCandidate, demoteDeadGaps, demoteOldProductionGaps, publishDateOfUrl, httpStatusOf, summarizeShow, summarizeRun, evaluateAcceptance, planGapIngests, markIngestDispatched, reclassifyGaps, listGaps, carryStamps } = require('./lib/coverage-adversarial-probe.js');
+const { DEFAULT_SAMPLE, DEFAULT_DAYS, pickSample, classifyCandidate, indexMovedUrls, demoteDeadGaps, demoteOldProductionGaps, publishDateOfUrl, httpStatusOf, summarizeShow, summarizeRun, evaluateAcceptance, planGapIngests, markIngestDispatched, reclassifyGaps, listGaps, carryStamps } = require('./lib/coverage-adversarial-probe.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { loadEnv } = require('./lib/load-env.js');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight.js');
@@ -125,10 +125,12 @@ function loadShows() {
  * (date-implausible, prior-production) is a named exclusion the probe
  * already knows about, not an unaccounted gap (task #907: the-state-of-
  * the-arts Car Man case — a 2015 prior-production review, correctly
- * quarantined by the #832 date guard, read as a silent gap before this). */
-function onDiskByUrlFor(showId) {
+ * quarantined by the #832 date guard, read as a silent gap before this).
+ * Addresses a file moved away from are indexed last (BRO-8830). */
+function onDiskByUrlFor(showId, reviewTextsDir = REVIEW_TEXTS_DIR) {
   const map = new Map();
-  const dir = path.join(REVIEW_TEXTS_DIR, showId);
+  const files = [];
+  const dir = path.join(reviewTextsDir, showId);
   let entries;
   try { entries = fs.readdirSync(dir); } catch { entries = []; }
   for (const f of entries) {
@@ -136,10 +138,12 @@ function onDiskByUrlFor(showId) {
     const filePath = path.join(dir, f);
     let data;
     try { data = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { continue; }
-    const u = data && data.url;
+    if (!data) continue;
+    files.push({ name: f, data, filePath });
+    const u = data.url;
     if (u && isReviewUrl(u)) map.set(normalizeReviewUrl(u), { data, filePath });
   }
-  const pendingDir = path.join(REVIEW_TEXTS_DIR, '_pending', showId);
+  const pendingDir = path.join(reviewTextsDir, '_pending', showId);
   let pendingEntries;
   try { pendingEntries = fs.readdirSync(pendingDir); } catch { pendingEntries = []; }
   for (const f of pendingEntries) {
@@ -156,6 +160,7 @@ function onDiskByUrlFor(showId) {
     if (map.has(key)) continue;
     map.set(key, { data, filePath, pending: true, pendingReason: data.pendingReason || null });
   }
+  indexMovedUrls(map, files, normalizeReviewUrl);
   return map;
 }
 

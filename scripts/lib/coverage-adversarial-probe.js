@@ -182,6 +182,79 @@ function lookupRecord(onDiskByUrl, url) {
   return null;
 }
 
+/** Words in a slug that do not say which article it is. */
+const GENERIC_SLUG_WORDS = new Set(['a', 'an', 'the', 'and', 'of', 'in', 'on', 'at', 'to', 'for', 'by', 'review', 'reviews',
+  'theatre', 'theater', 'musical', 'play', 'show', 'stage', 'broadway', 'west', 'end', 'london', 'new', 'york']);
+
+/** The words of an address's last path segment, page extension dropped. */
+function slugWords(u) {
+  const last = u.pathname.split('/').filter(Boolean).pop() || '';
+  return last.toLowerCase().replace(/\.(?:html?|php|aspx?|cfm)$/, '').split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+/**
+ * Is `old`, an address a review file gave up, the same article as `current`, the one it holds?
+ * A file is also repointed (or merged) from one critic's review to another's, or to a news page by
+ * mistake, and then `old` can be a real missing review. So every sign has to agree, and a doubtful
+ * pair stays a gap: same site; no other ?p= id; no other numbers in the path; never a review page
+ * given up for one that is not, or for a roundup; and `current`'s slug keeps every word of `old`'s,
+ * at least three of them telling (the critic's own name is not), and adds nothing that marks another
+ * review (hamlet-review-2); and both name the same kind of run, in any part of the path.
+ */
+function isSameArticleAddress(old, current, criticName = '') {
+  let a; let b;
+  try { [a, b] = [old, current].map((u) => new URL(`https://${canonicalizeUrlForCompare(u).replace(/^https?:\/\//, '')}`)); } catch { return false; }
+  if (a.hostname !== b.hostname) return false;
+  if (a.search && a.search !== b.search) return false;
+  const [numbersA, numbersB] = [a, b].map((u) => u.pathname.match(/\d+/g) || []);
+  if (numbersA.some((n) => !numbersB.includes(n))) return false;
+  const saysReview = (u) => /(?<!p)review|critic|critique/i.test(u.pathname);
+  const saysRoundup = (u) => /round-?up/i.test(u.pathname);
+  if ((saysReview(a) && !saysReview(b)) || (saysRoundup(b) && !saysRoundup(a))) return false;
+  const run = (u) => [...new Set(u.pathname.toLowerCase().match(/\b(?:off|offbway|broadway|revival|tour|transfer|returns?)\b/g) || [])].sort().join();
+  if (run(a) !== run(b)) return false;
+  const words = new Set(slugWords(a));
+  const kept = new Set(slugWords(b));
+  if ([...words].some((w) => !kept.has(w)) || [...kept].some((w) => /^\d{1,3}$/.test(w) && !words.has(w))) return false;
+  const critic = new Set(String(criticName || '').toLowerCase().split(/[^a-z]+/));
+  return [...words].filter((w) => /^[a-z]{2,}$/.test(w) && !GENERIC_SLUG_WORDS.has(w) && !critic.has(w)).length >= 3;
+}
+
+/**
+ * BRO-8830: also index the addresses a review file no longer uses: the one it was corrected from
+ * (previousUrl, urlCorrectedFrom, urlUpdatedFrom, _urlChangedClear.from) and those it shares or had
+ * merged into it (alternateUrls, mergedDuplicateUrls), when they read as the same article. A search
+ * result on one was sent to ingest, which already holds the review, and was reported for ever
+ * (Desire Under the Elms, Nov 2026: a mangled Guardian address of a live review).
+ * Call it last: a file's own URL, quarantined files included, always wins. An address several files
+ * gave up keeps them all; a duplicate file stands for the file it names.
+ *
+ * @param {Map<string,object>} onDiskByUrl changed in place
+ * @param {Array<{name:string, data:object, filePath:string}>} files the show's review files
+ * @param {(url:string)=>string} normalize the key rule onDiskByUrl was built with
+ */
+function indexMovedUrls(onDiskByUrl, files, normalize) {
+  const byName = new Map(files.map((f) => [f.name, f]));
+  const own = new Set([...onDiskByUrl.keys()].map(canonicalizeUrlForCompare));
+  const moved = new Map();
+  for (const f of files) {
+    const { data } = f;
+    const holder = data.duplicateOf ? byName.get(data.duplicateOf) : f;
+    if (!holder || !holder.data.url) continue;
+    const given = [data.previousUrl, data.urlCorrectedFrom, data.urlUpdatedFrom, data._urlChangedClear && data._urlChangedClear.from,
+      data.alternateUrls, data.mergedDuplicateUrls].flat();
+    for (const old of given) {
+      if (typeof old !== 'string' || !/^https?:\/\//i.test(old)) continue;
+      if (!isSameArticleAddress(old, holder.data.url, holder.data.criticName)) continue;
+      const key = normalize(old);
+      const id = canonicalizeUrlForCompare(key); // both rules, as lookupRecord compares: http/www variants are one address
+      if (own.has(id)) continue;
+      if (!moved.has(id)) { moved.set(id, []); onDiskByUrl.set(key, { movedTo: moved.get(id) }); }
+      moved.get(id).push({ data: holder.data, filePath: holder.filePath });
+    }
+  }
+}
+
 /**
  * A page on the site that puts the show on (its official or ticket link's host) sells it, it does not review it.
  * Dec 28 2026: Melbourne Theatre Company's own ticket page for A Room with a View was reported as a missed review for
@@ -213,7 +286,14 @@ function isShowsOwnSite(url, show) {
  * @returns {{url:string, state:'live'|'excluded'|'gap', reason:string|null}}
  */
 function classifyCandidate(url, show, onDiskByUrl, guards) {
-  const rec = lookupRecord(onDiskByUrl, url);
+  let rec = lookupRecord(onDiskByUrl, url);
+  if (rec && rec.movedTo) {
+    const live = rec.movedTo.find((h) => {
+      try { return guards.isIncludableForRebuild(h.data, show, h.filePath) === true; } catch { return false; }
+    });
+    if (live) return { url, state: 'excluded', reason: `url-moved: the review on file is live at ${live.data.url}` };
+    rec = null; // the holder publishes nothing, so it settles nothing: judge the URL as unknown
+  }
   if (!rec) {
     if (isShowsOwnSite(url, show)) return { url, state: 'excluded', reason: 'shows-own-site' };
     const nonReviewReason = classifyNonReviewUrl(url);
@@ -622,6 +702,8 @@ module.exports = {
   REQUIRED_CLEAN_RUNS,
   classifyCandidate,
   isShowsOwnSite,
+  indexMovedUrls,
+  isSameArticleAddress,
   demoteDeadGaps,
   demoteOldProductionGaps,
   publishDateOfUrl,
