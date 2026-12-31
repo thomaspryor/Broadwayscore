@@ -32,9 +32,16 @@ function releaseRunId(commentText = '') {
 }
 
 function ghApi(path) {
-  return execFileSync('gh', ['api', path], {
-    encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60000, maxBuffer: 64 * 1024 * 1024,
-  });
+  const opts = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60000, maxBuffer: 64 * 1024 * 1024 };
+  try {
+    return execFileSync('gh', ['api', path], opts);
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+    // Cloud containers can lack gh (BRO-4206). curl follows the job-log redirect.
+    const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+    const auth = token ? ['-H', `Authorization: Bearer ${token}`] : [];
+    return execFileSync('curl', ['-fsSL', ...auth, `https://api.github.com/${path}`], opts);
+  }
 }
 
 /** @returns {{allowed:boolean, reason:string}} */
