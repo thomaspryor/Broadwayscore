@@ -10028,13 +10028,13 @@
       "title": "Overdue P0/P1 queue: 4 P0 older than 24h, 20 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-31T13:21:23.910Z",
+      "lastSeen": "2026-12-31T15:36:07.763Z",
       "lastNotifiedAt": "2026-12-31T03:08:35.542Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 87,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -40558,12 +40558,13 @@
       "title": "Same-critic outlet pairs: 4 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-30T16:28:09.634Z",
-      "lastSeen": "2026-12-31T13:21:45.249Z",
+      "lastSeen": "2026-12-31T15:36:33.806Z",
       "lastNotifiedAt": "2026-12-31T13:21:45.249Z",
       "lastSurfacedAt": null,
       "notifyCount": 50,
       "cardId": null,
-      "linearIdentifier": "BRO-9183"
+      "linearIdentifier": "BRO-9183",
+      "silentRefires": 1
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -68591,7 +68592,7 @@
       "resolvedAt": "2026-12-30T13:42:54.591Z"
     },
     "land:land/bro-10335-lou-tours": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10335-lou-tours",
       "firstSeen": "2026-12-30T12:58:22.945Z",
@@ -68602,7 +68603,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-31T15:38:07.560Z",
+      "resolveReason": "card BRO-10335 is completed; the branch was left behind (BRO-9066)"
     },
     "live-data-test:tests/unit/stage-short-archive-rows.test.mjs::each stored row is complete or terminal": {
       "status": "resolved",
