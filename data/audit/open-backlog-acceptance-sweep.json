@@ -1,32 +1,37 @@
 {
-  "generatedAt": "2026-12-31T10:29:59.990Z",
+  "generatedAt": "2026-12-31T13:28:17.702Z",
   "shadow": true,
-  "checkoutSha": "2a3f04182f7dafc0b05032a0dac9cc224e969edd",
-  "totalCandidates": 251,
-  "eligibleCandidates": 165,
+  "checkoutSha": "0484ec869e2ccc37c4011cd60e2b7fa4ad112a22",
+  "totalCandidates": 229,
+  "eligibleCandidates": 147,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
     "pass": 3,
-    "fail": 1,
-    "unverifiable": 26,
+    "fail": 0,
+    "unverifiable": 27,
     "generic": 0,
     "prepassed": 3
   },
   "genericVerify": [],
   "prepassed": [
     {
+      "id": "BRO-10402"
+    },
+    {
       "id": "BRO-10369"
     },
     {
       "id": "BRO-10368"
-    },
-    {
-      "id": "BRO-10341"
     }
   ],
   "alreadyDone": [
+    {
+      "id": "BRO-10402",
+      "verifyCmd": "node --test scripts/lib/health-row-probe.test.mjs",
+      "detail": null
+    },
     {
       "id": "BRO-10369",
       "verifyCmd": "node --test tests/unit/review-url-swap-other-run.test.mjs",
@@ -36,19 +41,19 @@
       "id": "BRO-10368",
       "verifyCmd": "node --test scripts/lib/round-up-initials-credit.test.mjs",
       "detail": null
+    }
+  ],
+  "failing": [],
+  "unverifiable": [
+    {
+      "id": "BRO-10406"
     },
     {
-      "id": "BRO-10341",
-      "verifyCmd": "node --test tests/unit/stage-short-archive-rows.test.mjs",
-      "detail": null
-    }
-  ],
-  "failing": [
+      "id": "BRO-10404"
+    },
     {
-      "id": "BRO-10376"
-    }
-  ],
-  "unverifiable": [
+      "id": "BRO-10403"
+    },
     {
       "id": "BRO-10399"
     },
@@ -74,9 +79,6 @@
       "id": "BRO-10388"
     },
     {
-      "id": "BRO-10386"
-    },
-    {
       "id": "BRO-10382"
     },
     {
@@ -96,9 +98,6 @@
     },
     {
       "id": "BRO-10371"
-    },
-    {
-      "id": "BRO-10367"
     },
     {
       "id": "BRO-10366"
