@@ -60699,13 +60699,13 @@
       "title": "Test red on main: no new registry defaultCritic that the outlet has never published under [testCodeFailure] (default-critic-home.live.test.mjs)",
       "firstSeen": "2026-12-14T16:13:42.368Z",
       "incidentOpenedAt": "2026-12-31T04:49:17.563Z",
-      "lastSeen": "2026-12-31T08:25:46.775Z",
+      "lastSeen": "2026-12-31T08:27:49.411Z",
       "lastNotifiedAt": "2026-12-31T04:49:17.563Z",
       "lastSurfacedAt": "2026-12-31T04:49:17.563Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "land:land/we-rootcause": {
       "status": "resolved",
@@ -66845,13 +66845,14 @@
       "disposition": "digest",
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
       "firstSeen": "2026-12-27T22:05:26.986Z",
-      "incidentOpenedAt": "2026-12-31T08:25:46.729Z",
-      "lastSeen": "2026-12-31T08:25:46.729Z",
-      "lastNotifiedAt": "2026-12-31T08:25:46.729Z",
-      "lastSurfacedAt": "2026-12-31T08:25:46.729Z",
+      "incidentOpenedAt": "2026-12-31T08:19:52.750Z",
+      "lastSeen": "2026-12-31T08:27:49.363Z",
+      "lastNotifiedAt": "2026-12-31T08:19:52.750Z",
+      "lastSurfacedAt": "2026-12-31T08:19:52.750Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-9780-adults-variant": {
       "status": "resolved",
@@ -68173,13 +68174,13 @@
       "title": "Test red on main: the whole registry has no unreviewed run-together display names [testCodeFailure] (outlet-registry-field-shape.test.mjs)",
       "firstSeen": "2026-12-29T15:51:16.266Z",
       "incidentOpenedAt": "2026-12-31T08:03:50.162Z",
-      "lastSeen": "2026-12-31T08:25:46.813Z",
+      "lastSeen": "2026-12-31T08:27:49.450Z",
       "lastNotifiedAt": "2026-12-31T08:03:50.162Z",
       "lastSurfacedAt": "2026-12-31T08:03:50.162Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land-preexisting:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the#c3471b02c4": {
       "status": "open",
@@ -68187,13 +68188,13 @@
       "title": "Test red on main: registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] (outlet-registry.test.mjs)",
       "firstSeen": "2026-12-29T15:51:16.305Z",
       "incidentOpenedAt": "2026-12-31T08:03:50.188Z",
-      "lastSeen": "2026-12-31T08:25:46.856Z",
+      "lastSeen": "2026-12-31T08:27:49.489Z",
       "lastNotifiedAt": "2026-12-31T08:03:50.188Z",
       "lastSurfacedAt": "2026-12-31T08:03:50.188Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "feedback-outcomes:2026-12-29T17:02:55.474728+00:00": {
       "status": "open",
@@ -68931,7 +68932,7 @@
       "silentRefires": 1
     },
     "land:land/bro-10169-tracker-key": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10169-tracker-key",
       "firstSeen": "2026-12-31T07:43:23.837Z",
@@ -68941,7 +68942,8 @@
       "lastSurfacedAt": "2026-12-31T07:43:23.837Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T08:27:49.203Z"
     },
     "land:land/bro-10229-uk-on-us": {
       "status": "open",
