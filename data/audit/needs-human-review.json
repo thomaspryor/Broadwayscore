@@ -1,30 +1,15 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-31T17:22:56.283Z",
-    "totalFlagged": 37,
+    "generatedAt": "2026-12-31T17:39:52.206Z",
+    "totalFlagged": 30,
     "reasons": {
-      "aggregator-thumb-contradicts-llm": 10,
-      "originalScore-llm-conflict": 16,
+      "originalScore-llm-conflict": 15,
+      "aggregator-thumb-contradicts-llm": 6,
       "venue-url-mismatch": 8,
-      "borderline-rave": 1,
-      "possible-tour-fulltext": 2
+      "possible-tour-fulltext": 1
     }
   },
   "reviews": [
-    {
-      "showId": "42nd-street-2001",
-      "outletId": "nytimes",
-      "criticName": "Ben Brantley",
-      "reason": "aggregator-thumb-contradicts-llm",
-      "detail": "llm-v6 verdict 61 (Mixed) vs aggregator thumbs DTLI/BWW Down/- — one bucket off, needsAdjudication",
-      "llmScore": 61,
-      "llmBucket": "Mixed",
-      "llmConfidence": "low",
-      "dtliThumb": "Down",
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:17:36.815Z"
-    },
     {
       "showId": "a-clockwork-orange-a-play-with-music-regional-2026",
       "outletId": "around-the-town-chicago",
@@ -37,7 +22,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:17:40.416Z"
+      "flaggedAt": "2026-12-31T17:30:06.798Z"
     },
     {
       "showId": "a-night-with-janis-joplin-2013",
@@ -51,7 +36,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:17:44.874Z"
+      "flaggedAt": "2026-12-31T17:30:13.918Z"
     },
     {
       "showId": "all-new-people-off-broadway-2011",
@@ -65,7 +50,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:17:53.195Z"
+      "flaggedAt": "2026-12-31T17:30:27.940Z"
     },
     {
       "showId": "blackbird-2016",
@@ -79,7 +64,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:18:15.883Z"
+      "flaggedAt": "2026-12-31T17:31:06.917Z"
     },
     {
       "showId": "by-the-way-meet-vera-stark-regional-2024",
@@ -93,7 +78,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:18:22.472Z"
+      "flaggedAt": "2026-12-31T17:31:18.499Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -107,7 +92,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-31T17:18:26.339Z"
+      "flaggedAt": "2026-12-31T17:31:25.039Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -121,7 +106,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-31T17:18:26.375Z"
+      "flaggedAt": "2026-12-31T17:31:25.093Z"
     },
     {
       "showId": "cymbeline-off-broadway-2015",
@@ -135,35 +120,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:18:38.775Z"
-    },
-    {
-      "showId": "design-for-living-2001",
-      "outletId": "nytimes",
-      "criticName": "Ben Brantley",
-      "reason": "aggregator-thumb-contradicts-llm",
-      "detail": "llm-v6 verdict 47 (Negative) vs aggregator thumbs DTLI/BWW Up/- — opposite direction, needsAdjudication",
-      "llmScore": 47,
-      "llmBucket": "Negative",
-      "llmConfidence": "low",
-      "dtliThumb": "Up",
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:18:45.541Z"
-    },
-    {
-      "showId": "dinner-at-eight-2002",
-      "outletId": "nytimes",
-      "criticName": "Ben Brantley",
-      "reason": "aggregator-thumb-contradicts-llm",
-      "detail": "llm-v6 verdict 65 (Mixed) vs aggregator thumbs DTLI/BWW Down/- — one bucket off, needsAdjudication",
-      "llmScore": 65,
-      "llmBucket": "Mixed",
-      "llmConfidence": "low",
-      "dtliThumb": "Down",
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:18:46.300Z"
+      "flaggedAt": "2026-12-31T17:31:45.518Z"
     },
     {
       "showId": "dracula-west-end-2025",
@@ -177,7 +134,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:18:49.910Z"
+      "flaggedAt": "2026-12-31T17:32:04.186Z"
     },
     {
       "showId": "elf-2010",
@@ -191,21 +148,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:18:51.927Z"
-    },
-    {
-      "showId": "hells-kitchen-2024",
-      "outletId": "nypost",
-      "criticName": "Johnny Oleksinski",
-      "reason": "borderline-rave",
-      "detail": "LLM=81 (high conf), thumbs/bwwScore suggest rave. Calibration shows 62% of true raves score 78-82.",
-      "llmScore": 81,
-      "llmBucket": "Positive",
-      "llmConfidence": "medium",
-      "dtliThumb": "Up",
-      "bwwThumb": "Up",
-      "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:19:26.438Z"
+      "flaggedAt": "2026-12-31T17:32:07.715Z"
     },
     {
       "showId": "king-lear-west-end-2014",
@@ -219,21 +162,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:19:49.945Z"
-    },
-    {
-      "showId": "mr-wolf-regional-2025",
-      "outletId": "around-the-town-chicago",
-      "criticName": "Julia W. Rath",
-      "reason": "originalScore-llm-conflict",
-      "detail": "originalScore \"3/5 stars\" (=60, bucket=mixed) vs LLM 89 (bucket=positive, conf=high) [HIGH-reliability: undefined — kept]",
-      "llmScore": 89,
-      "llmBucket": "Rave",
-      "llmConfidence": "high",
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:20:18.192Z"
+      "flaggedAt": "2026-12-31T17:33:48.588Z"
     },
     {
       "showId": "noises-off-west-end-2023",
@@ -247,7 +176,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:20:26.837Z"
+      "flaggedAt": "2026-12-31T17:34:57.528Z"
     },
     {
       "showId": "oh-hello-on-broadway-2016",
@@ -261,7 +190,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:20:28.974Z"
+      "flaggedAt": "2026-12-31T17:35:01.543Z"
     },
     {
       "showId": "pre-existing-condition-off-broadway-2026",
@@ -275,7 +204,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:20:46.866Z"
+      "flaggedAt": "2026-12-31T17:35:32.666Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -289,7 +218,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:20:51.148Z"
+      "flaggedAt": "2026-12-31T17:35:40.065Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -303,7 +232,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:20:51.154Z"
+      "flaggedAt": "2026-12-31T17:35:40.074Z"
     },
     {
       "showId": "rosencrantz-and-guildenstern-are-dead-west-end-2011",
@@ -317,7 +246,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:20:59.940Z"
+      "flaggedAt": "2026-12-31T17:35:57.097Z"
     },
     {
       "showId": "something-rotten-2015",
@@ -331,7 +260,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:21:11.849Z"
+      "flaggedAt": "2026-12-31T17:36:20.376Z"
     },
     {
       "showId": "south-pacific-off-west-end-2022",
@@ -345,7 +274,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:21:12.756Z"
+      "flaggedAt": "2026-12-31T17:36:22.298Z"
     },
     {
       "showId": "sweat-2017",
@@ -359,7 +288,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:21:20.899Z"
+      "flaggedAt": "2026-12-31T17:36:37.891Z"
     },
     {
       "showId": "the-addams-family-2010",
@@ -373,7 +302,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-31T17:21:25.227Z"
+      "flaggedAt": "2026-12-31T17:36:46.620Z"
     },
     {
       "showId": "the-devil-wears-prada-west-end-2024",
@@ -387,7 +316,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:21:37.331Z"
+      "flaggedAt": "2026-12-31T17:37:10.966Z"
     },
     {
       "showId": "the-heart-sellers-regional-2025",
@@ -401,7 +330,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:21:45.533Z"
+      "flaggedAt": "2026-12-31T17:37:28.020Z"
     },
     {
       "showId": "the-heiress-2012",
@@ -415,21 +344,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": 9,
-      "flaggedAt": "2026-12-31T17:21:45.782Z"
-    },
-    {
-      "showId": "the-look-of-love-2003",
-      "outletId": "nytimes",
-      "criticName": "Bruce Weber",
-      "reason": "aggregator-thumb-contradicts-llm",
-      "detail": "llm-v6 verdict 60 (Mixed) vs aggregator thumbs DTLI/BWW Down/- — one bucket off, needsAdjudication",
-      "llmScore": 60,
-      "llmBucket": "Mixed",
-      "llmConfidence": "low",
-      "dtliThumb": "Down",
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:21:55.627Z"
+      "flaggedAt": "2026-12-31T17:37:28.517Z"
     },
     {
       "showId": "the-one-off-west-end-2018",
@@ -443,7 +358,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:22:01.559Z"
+      "flaggedAt": "2026-12-31T17:37:59.542Z"
     },
     {
       "showId": "the-outsiders-2024",
@@ -457,7 +372,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:22:02.310Z"
+      "flaggedAt": "2026-12-31T17:38:00.970Z"
     },
     {
       "showId": "the-producers-west-end-2025",
@@ -471,7 +386,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:22:07.453Z"
+      "flaggedAt": "2026-12-31T17:38:11.006Z"
     },
     {
       "showId": "the-wedding-singer-regional-2026",
@@ -485,21 +400,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:22:20.903Z"
-    },
-    {
-      "showId": "the-wiz-regional-2021",
-      "outletId": "theatermania",
-      "criticName": "Jonas Schwartz",
-      "reason": "possible-tour-fulltext",
-      "detail": "Tour signal in fullText intro: venue: \\bPantages\\b",
-      "llmScore": null,
-      "llmBucket": null,
-      "llmConfidence": null,
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:22:23.203Z"
+      "flaggedAt": "2026-12-31T17:38:38.210Z"
     },
     {
       "showId": "waitress-west-end-2019",
@@ -513,7 +414,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:22:37.594Z"
+      "flaggedAt": "2026-12-31T17:39:12.987Z"
     },
     {
       "showId": "white-rooster-regional-2026",
@@ -527,7 +428,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-31T17:22:42.747Z"
+      "flaggedAt": "2026-12-31T17:39:23.694Z"
     }
   ]
 }
