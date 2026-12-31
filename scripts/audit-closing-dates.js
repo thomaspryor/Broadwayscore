@@ -395,10 +395,12 @@ async function main() {
 
   // BRO-7275: a first preview the press says was postponed. Here, not in audit-opening-dates.js,
   // because this job pushes core data, and it runs before that audit would card the same finding.
+  let previews = null;
   if (process.env.ANTHROPIC_API_KEY) {
-    const passBudget = createRunBudget(PREVIEW_PASS_MIN);
-    const previews = await settleFirstPreviews(data.shows.filter(s => !SHOWS_FILTER.length || SHOWS_FILTER.includes(s.id)), {
-      todayStr: TODAY, dryRun: DRY_RUN, canStart: () => timeBudget.canStartItem(FETCH_WORST_CASE_MS) && passBudget.canStartItem(FETCH_WORST_CASE_MS),
+    // Whichever ends first: this pass or the whole run.
+    const passBudget = createRunBudget(Math.min(PREVIEW_PASS_MIN, timeBudget.remainingMs() / 60_000) || Number.MIN_VALUE);
+    previews = await settleFirstPreviews(data.shows.filter(s => !SHOWS_FILTER.length || SHOWS_FILTER.includes(s.id)), {
+      todayStr: TODAY, dryRun: DRY_RUN, canStart: () => passBudget.canStartItem(FETCH_WORST_CASE_MS),
       discover: show => discoverAnnouncedDate(show.name || show.title, 'previews-start', { log: msg => console.log(msg) }, passBudget, FETCH_WORST_CASE_MS),
     });
     console.log(`First previews: ${previews.checked} checked, ${previews.moved.length} moved, ${previews.failed.length} failed, ${previews.deferred} deferred`);
@@ -681,6 +683,7 @@ async function main() {
       deferred: budgetExit ? candidates.length - budgetExitIndex : 0,
     },
     pinned,
+    firstPreviews: previews,
     extensions,
     autoFixedTripleSignal,
     newClosings,

@@ -514,10 +514,17 @@ test('BRO-5556 Downstate, both whole scripts: each postponement is written the d
   for (const [day, announced, published] of [['2026-10-17', '2026-10-20', '2026-10-17'], ['2026-10-19', '2026-10-22', '2026-10-19'], ['2026-10-20', '2026-10-22', '2026-10-19']]) {
     const scenario = { now: `${day}T17:00:00Z`, previews: { Downstate: downstateStory(announced, published) } };
     // Before: the opening-date audit on the stored date files the card.
-    if (show.previewsStartDate !== announced) assert.equal(runAudit(t, 'audit-opening-dates.js', { ...scenario, shows: [show] }).cards.length, 1, day);
-    const saved = runAudit(t, 'audit-closing-dates.js', { ...scenario, shows: [show] }).read('saved.json');
+    const was = show.previewsStartDate;
+    if (was !== announced) assert.equal(runAudit(t, 'audit-opening-dates.js', { ...scenario, shows: [show] }).cards.length, 1, day);
+    const closing = runAudit(t, 'audit-closing-dates.js', { ...scenario, shows: [show] });
+    const saved = closing.read('saved.json');
+    assert.deepEqual(closing.read('data/audit/closing-date-discrepancies.json').firstPreviews.moved.map(m => [m.from, m.to]), was === announced ? [] : [[was, announced]], day);
     show = saved ? saved[0] : show;
     assert.equal(show.previewsStartDate, announced, day);
+    if (was !== announced) {
+      assert.equal(show.previewsStartDatePrevious, was);
+      assert.match(show.previewsStartDateSource, /^press delay story, 2026-10-2\d \(audit .*playbill\.com/);
+    }
     const audit = runAudit(t, 'audit-opening-dates.js', { ...scenario, shows: [show] });
     assert.equal(audit.cards.length, 0, day);
     assert.equal(audit.read('data/audit/opening-date-discrepancies.json').summary.matches, 1, day);
@@ -526,7 +533,7 @@ test('BRO-5556 Downstate, both whole scripts: each postponement is written the d
 
 test('opening audit, whole script: coverage published after the first preview is not a finding (Much Ado, 2026-11-27)', (t) => {
   const show = { id: 'much-ado-about-nothing-2026', title: 'Much Ado About Nothing', name: 'Much Ado About Nothing', status: 'open', category: 'broadway', previewsStartDate: '2026-10-31', openingDate: '2026-11-19' };
-  const video = { url: 'https://www.broadwayworld.com/article/Video-Inside-the-First-Preview-of-MUCH-ADO-ABOUT-NOTHING-on-Broadway-20261102', date: '2026-11-02', publishedAt: '2026-11-02', quote: 'Inside the first preview' };
+  const video = { url: 'https://www.broadwayworld.com/article/Video-Inside-the-First-Preview-of-MUCH-ADO-ABOUT-NOTHING-on-Broadway-20261102', date: '2026-11-02', publishedAt: '2026-11-02', quote: 'Step inside the first preview of Much Ado About Nothing' };
   const r = runAudit(t, 'audit-opening-dates.js', { now: '2026-11-27T23:00:00Z', shows: [show], previews: { [show.title]: { date: video.date, sources: [video] } } });
   assert.equal(r.cards.length, 0);
   assert.equal(r.read('data/audit/opening-date-discrepancies.json').suppressed[0].reason, 'publication-date-of-coverage');
@@ -548,10 +555,23 @@ test('first preview: only a dated delay story moves it, only later, only around 
   assert.equal(ask({ ...found(older, older), extractions: [older, older, later] }).date, '2026-10-26');
   assert.equal(ask({ ...found(older, older), extractions: [older, older, { ...later, quoteVerified: false }] }).reason, 'newer-story-gives-another-date');
   assert.equal(ask(found(...downstateStory('2026-10-20', '2026-10-19').extractions, ...good.extractions)).reason, 'newest-stories-disagree');
+  // Unsure is no: a same-day reading we could not verify, or an undated later one.
+  assert.equal(ask({ extractions: [...good.extractions, { ...later, quoteVerified: false }] }).apply, false);
+  assert.equal(ask({ extractions: [...good.extractions, { ...later, publishedAt: null }] }).apply, false);
   for (const [label, patch] of [['sentence not in the article', { quoteVerified: false }], ['no publication date', { publishedAt: null }], ['old story', { publishedAt: '2026-10-08' }],
     ['only a guess', { confidence: 'medium' }], ['the old date', { quote: 'Previews were originally scheduled for October 22; the opening remains November 15.' }], ['a date with nothing new about it', { quote: 'The first preview was scheduled for October 22.' }],
     ['not about a delay', { sourceUrl: 'https://playbill.com/article/meet-the-cast' }], ['sentence names another day', { quote: 'Now the first preview will begin October 2 at the Booth Theatre.' }],
-    ['sentence is not about previews', { quote: 'The box office reopens October 22.' }]]) assert.equal(ask(change(patch)).reason, 'no-dated-delay-story', label);
+    ['performances pick up again', { quote: 'Performances will resume October 22.' }], ['previews pick up again', { quote: 'Previews will now resume October 22.' }],
+    ['no first preview named', { quote: 'The play will now continue performances October 22.' }], ['a performer', { quote: 'Jane Smith will now begin previews in her role October 22.' }],
+    ['moved from', { quote: 'The first preview is delayed from October 22 to October 25.' }], ['its old date', { quote: 'The production has postponed its October 22 first preview to October 25.' }],
+    ['not', { quote: 'Previews will not begin October 22 as planned.' }], ['old date first', { quote: 'The first preview will not be October 22 but will now begin October 25.' }],
+    ['instead of', { quote: 'The first preview moves to October 25 instead of October 22.' }],
+    ['a later date in the same sentence', { quote: 'The first preview will now begin October 22, then moved to October 25.' }], ['sentence is not about previews', { quote: 'The box office reopens October 22.' }]]) assert.equal(ask(change(patch)).reason, 'no-dated-delay-story', label);
+  for (const quote of ['Previews will now begin Thursday, October 22.', 'Now the first preview will begin Thurs., Oct. 22 at the Booth Theatre.', 'The production has postponed its October 20 first preview to October 22.',
+    'The first preview has been delayed from October 17 to October 22.', 'The first preview was pushed back to October 19 and later to October 22.', 'Previews will now begin on October 22, with opening set for November 15.']) assert.equal(ask(change({ quote })).date, '2026-10-22', quote);
+  assert.equal(ask(change({ date: '2026-10-20', quote: 'The production has postponed its October 20 first preview to October 22.' })).apply, false);
+  assert.equal(ask(change({ date: '2026-10-20', quote: 'Previews will not begin October 20 as planned.' })).apply, false);
+  assert.equal(ask(change({ sourceUrl: 'https://playbill.com/article/what-pushed-the-writer' })).reason, 'no-dated-delay-story', 'a loose "pushed" is no delay story');
   assert.equal(ask(good, { previewsStartDate: '2026-10-22' }).reason, 'stored-date-is-current');
   assert.equal(ask(good, { previewsStartDate: '2026-10-25' }).reason, 'earlier-than-stored');
   assert.equal(ask(good, { openingDate: '2026-10-22' }).reason, 'not-before-opening');

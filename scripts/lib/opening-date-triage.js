@@ -31,15 +31,22 @@ const COVERAGE_LAG_MAX_DAYS = 4; // opened before a holiday weekend, photos on T
 /** Is the story (headline, address or sentence) about a changed date? */
 function isDelayStory({ title, url, quote } = {}) {
   const text = [title, String(url || '').replace(/[-_/]/g, ' '), quote].join(' ');
-  return /\b(?:delay(?:s|ed|ing)?|postpon\w*|push(?:es|ed|ing)? back|pushed|reschedul\w*)\b/i.test(text);
+  return /\b(?:delay(?:s|ed|ing)?|postpon\w*|push(?:es|ed|ing)? back|reschedul\w*)\b/i.test(text);
+}
+
+/**
+ * Does the sentence itself say the event was on that day ("officially opened November 3",
+ * "began November 2")? Then the date is a claim about the show, not the page's own date.
+ */
+function statesTheDay(quote) {
+  return !quote || /\b(?:tonight|today|will|now|beg[aiu]n(?:s|ning)?|start(?:s|ed|ing)?|open(?:s|ed)|premier\w*|bow(?:s|ed)|launch\w*|kick\w*|pushed|moved)\b|\bopening night (?:was|is)\b|\bon (?:\w+day,? )?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d/i.test(quote);
 }
 
 /** Every story's "date" is just the day it was published, soon after the stored date. */
 function isPublicationDay({ stored, discoveredDate, sources }) {
   const lag = dayDiff(discoveredDate, stored);
   return lag >= 1 && lag <= COVERAGE_LAG_MAX_DAYS && Array.isArray(sources) && sources.length > 0
-    && sources.every(s => s.publishedAt && s.publishedAt === s.date && !isDelayStory(s)
-      && !/\b(?:tonight|today|begins?|starts?|opens|will|now)\b/i.test(s.quote || ''));
+    && sources.every(s => s.publishedAt && s.publishedAt === s.date && !isDelayStory(s) && !statesTheDay(s.quote));
 }
 
 /** @returns {{flag: boolean, reason: string}} */
@@ -52,6 +59,7 @@ function triageOpeningFinding({ fieldType, stored, discoveredDate, today, status
   // stored date is the likeliest real delay and must still flag.
   if (status !== 'open') return { flag: true, reason: 'not-open-status' };
   if (Date.parse(stored) >= Date.parse(today)) return { flag: true, reason: 'not-yet-opened' };
+  if ((sources || []).some(s => s.quote && statesTheDay(s.quote))) return { flag: true, reason: 'story-states-the-date' };
   if (dayDiff(discoveredDate, stored) === 1) return { flag: false, reason: 'next-day-opening-night-coverage' };
   return { flag: true, reason: 'date-differs' };
 }
