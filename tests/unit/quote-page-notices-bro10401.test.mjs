@@ -23,7 +23,7 @@ test('a notice after the prose is cut and the prose kept', () => {
 test('a header or label before the prose is cut and the prose kept', () => {
   for (const head of [
     'Advertisement ', 'Advertisement Advertisement ', 'Advertisement Article continues below this ad ', 'Log in ', 'Share ',
-    'Share Facebook Twitter Pinterest Email ',
+    'Share Facebook Twitter Pinterest Linkedin ',
     'Culture Review in | Some Show ***** at The Theatre A Newsletter Jun 5, 2026 \u2219 Paid 4 1 Share ',
     'Share Button Disabled Subscribe Log in Cancel By Jo Bloggs PUBLISHED: November 15, 2018 at 11:00 PM EST | UPDATED: December 12, 2018 at 4:46 AM EST ',
     'Updated: 12:05, Fri, Mar 9, 2018 PH ', 'All production photos courtesy of Somebody. ',

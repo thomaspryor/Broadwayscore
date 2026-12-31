@@ -1609,7 +1609,7 @@ const NOTICE_TAIL_RES = [
 const NOTICE_HEAD_RES = [
   /^Share Button Disabled\b.{0,200}?\d (?:AM|PM) [A-Z]{2,3}(?:\s*\|\s*UPDATED:.{0,40}?\d (?:AM|PM) [A-Z]{2,3})?\s+/s,
   /^(?:Advertisement\s+|(?:SKIP )?ADVERTISEMENT\s+|Article continues below this ad\s+)+(?=["'\u201c\u2018]?[\p{Lu}\d])/u,
-  /^(?:(?:Share\s+)?(?:(?:On|Via)\s+)?(?:Facebook|Twitter|X|Pinterest|Email|Whats[Aa]pp|LinkedIn|Reddit)\s+){2,}/,
+  /^(?:(?:Share\s+)?(?:(?:On|Via)\s+)?(?:Facebook|Twitter|X|Pinterest|Email|Whats[Aa]pp|Linked[Ii]n|Reddit)\s+){2,}/,
   /^(?:Culture\s+)?Our review is in \| .{2,120}? this is our latest review\.\s*/s,
   /^(?:Log in|Share)\s+(?=(?:The|This|That|There|It|In|At|On|For|With|After|When|If|As|A|An)\s(?!(?:Facebook|X|Twitter|Whats[Aa]pp|Pinterest)\b))/, // before a sentence opener only: "Share Hamlet's grief" is the critic's
   /^.{0,200}?\b[A-Z][a-z]{2} \d{1,2}, \d{4} \u2219 (?:Paid\s+)?(?:\d+\s+)*Share\s+/s, // Substack: "<title> <publication> Jun 10, 2026 ∙ Paid 4 1 Share"
