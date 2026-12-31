@@ -651,7 +651,16 @@ function cleanText(text) {
   return cleaned.trim();
 }
 
+/**
+ * BRO-8190: formatting tags an editor typed into a plain-text title arrive escaped. TheaterMania's "Review: In
+ * &lt;I&gt;A View from the Bridge&lt;/I&gt;, Sam Rockwell Plays ..." decoded to a literal "<I>A View", which reads as the
+ * word "ia", so the title was in neither headline nor slug and the first pass dropped the review. Formatting tags only.
+ */
+const TYPED_TAG_RE = /<\/?(?:i|em|b|strong|u|span|cite)(?:\s[^<>]*)?>/gi;
+function stripTypedTags(text) { return String(text || '').replace(TYPED_TAG_RE, ''); }
+
 module.exports = {
+  stripTypedTags,
   decodeHtmlEntities,
   stripLeadingHtmlArtifacts,
   stripLeadingNavigation,

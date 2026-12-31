@@ -25,7 +25,7 @@
  */
 
 const { fetchJSON } = require('./scraper');
-const { decodeHtmlEntities } = require('./text-cleaning');
+const { decodeHtmlEntities, stripTypedTags } = require('./text-cleaning');
 // titleMatchesShow is THIS module's only title matcher (safeSubtitlePrefix below
 // only counts words, it never matches). Its diacritic folding therefore lives in
 // rss-discovery.js — inside titleMatchesShow's local normalize() — not here
@@ -84,7 +84,7 @@ const OUTLET_NAME = 'TheaterMania';
 
 // Preserve the feed's existing punctuation normalization after entity decoding.
 function normalizeFeedText(s) {
-  return decodeHtmlEntities(s)
+  return stripTypedTags(decodeHtmlEntities(s)) // BRO-8190: "&lt;I&gt;A View from the Bridge&lt;/I&gt;"
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
     .replace(/[–—]/g, '-');

@@ -19,7 +19,7 @@ const { publishedStampToLocalDate } = require('./local-date');
 const { normalizeTitle, foldDiacritics } = require('./title-match');
 const { COMMON_WORD_SHOW_TITLES } = require('./multi-show-splitter');
 const { toDateMs } = require('./date-utils');
-const { decodeHtmlEntities: decodeEntities } = require('./text-cleaning');
+const { decodeHtmlEntities: decodeEntities, stripTypedTags } = require('./text-cleaning');
 const { listingSuffixBase } = require('./title-normalization');
 
 /**
@@ -1401,12 +1401,30 @@ function commonTitlePrinted(text, show) {
   return quoted.length + midSentence.length;
 }
 
+/**
+ * BRO-8190: a review can name nobody we credit. TheaterMania's Blue Man Group review prints the whole title and the
+ * Lunt-Fontanne, and no performer, so the page confirmed while our cast list was empty and stopped confirming once it was
+ * filled in. Then the show's own house can stand in for a credit (the house rules in pageConfirmsShow still apply), but
+ * only when the headline names the show, the page prints its whole title (three words or more) and no other running show
+ * carries that title: New York reviews of A Christmas Carol name the Old Vic, whose own staging was running in London.
+ */
+function fullTitleReview(show, hay, headline, otherShows) {
+  const forms = titleForms(show);
+  if (!headline || !forms.length || forms[0].split(/\s+/).length < 3 || !formInHay(forms[0], hay)) return false;
+  if (otherShows.some((o) => o.id !== show.id && titleForms(o).includes(forms[0]))) return false;
+  const head = pageHay(decodeEntities(String(headline)));
+  return forms.some((f) => formInHay(f, head));
+}
+
 const JOINED_HOUSE_MIN = 8; // shorter joins read as ordinary words
 function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], headline = '' } = {}) {
   const hay = openedHay(text);
   if (!titleForms(show).some((f) => formInHay(f, hay))) return false;
   const credits = creditNames(show, nowMs);
-  if (credits.length) return credits.some((n) => hay.includes(` ${n} `) || hay.includes(` ${n}s `));
+  if (credits.length) {
+    if (credits.some((n) => hay.includes(` ${n} `) || hay.includes(` ${n}s `))) return true;
+    if (!fullTitleReview(show, hay, headline, otherShows)) return false;
+  }
   // A one-word venue ("JACK", "Signature") is too common a word to prove anything from a page:
   // venueForms keeps only forms of two or more words. A form another running show carries too
   // (the same house) cannot tell the two apart, so it is dropped; the show's own stage can stay.
@@ -1621,7 +1639,7 @@ function parseRssFeed(xml, cutoff) {
     const url = urlMatch[1].trim();
     // BRO-8743: decode every entity, not just &amp;/&lt;/&gt;. WordPress feeds write the dash as &#8211; and the
     // apostrophe as &#8217;: "Fly, You Fool &#8211; Southwark Playhouse" never read as "<Show> – <Venue>".
-    const headline = titleMatch ? decodeEntities(titleMatch[1]).trim() : '';
+    const headline = titleMatch ? stripTypedTags(decodeEntities(titleMatch[1])).trim() : '';
     const pubDate = parseFeedDate(dateMatch);
     if (pubDate && pubDate < cutoff) continue;
     if (!url.startsWith('http')) continue;
@@ -1644,7 +1662,7 @@ function parseRssFeed(xml, cutoff) {
     const dateMatch = body.match(/<published>([^<]+)<\/published>/i) || body.match(/<updated>([^<]+)<\/updated>/i);
     if (!urlMatch) continue;
     const url = urlMatch[1].trim();
-    const headline = titleMatch ? decodeEntities(titleMatch[1]).trim() : ''; // BRO-8743: all entities, as above
+    const headline = titleMatch ? stripTypedTags(decodeEntities(titleMatch[1])).trim() : ''; // BRO-8743: all entities, as above
     const pubDate = parseFeedDate(dateMatch);
     if (pubDate && pubDate < cutoff) continue;
     if (!url.startsWith('http')) continue;
@@ -2071,7 +2089,7 @@ function buildSerpQuery(domain) {
 // markup stays one word.
 const BLOCK_TAG_RE = /<\/?(?:p|div|h[1-6]|figure|figcaption|li|ul|ol|br|hr|header|footer|section|article|time|picture|img|source|table|tr|td|th|dt|dd|blockquote)\b[^>]*>/gi;
 function anchorText(html) {
-  return decodeEntities(String(html || '').replace(BLOCK_TAG_RE, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+  return stripTypedTags(decodeEntities(String(html || '').replace(BLOCK_TAG_RE, ' ').replace(/<[^>]+>/g, ''))).replace(/\s+/g, ' ').trim();
 }
 
 // Anchor texts that are buttons or badges, never a story's headline (altHeadline outlets, BRO-8945).
