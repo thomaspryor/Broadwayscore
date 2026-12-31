@@ -40,7 +40,7 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 135
     permissions:
       contents: write
       actions: write
@@ -61,7 +61,10 @@ jobs:
           git config --global http.lowSpeedLimit 1000
           git config --global http.lowSpeedTime 45
 
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0
           # BRO-4231: filter: blob:none keeps the full commit graph fetch-depth: 0 is
@@ -69,6 +72,13 @@ jobs:
           # root) but stops downloading every historical blob of this repo's data/*.json
           # rewrites: ~24 min -> ~30 s per checkout (llm-ensemble-score runs 36523767401
           # -> 36672742657). Full rationale: opening-night-poller.yml's Checkout step.
+          filter: blob:none
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
           filter: blob:none
 
       - uses: ./.github/actions/checkout-core-data

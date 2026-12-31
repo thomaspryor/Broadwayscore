@@ -42,7 +42,7 @@ describe('push-latency-probe shape (BRO-2827)', () => {
   });
   it('uses its own concurrency group and a timeout that fits the worst case', () => {
     assert.match(code, /group: push-latency-probe/);
-    assert.match(code, /timeout-minutes: 25/);
+    assert.match(code, /timeout-minutes: 40/);
   });
   it('still uses the shallow helper that exists', () => {
     const lib = readFileSync(join(root, 'scripts/lib/shallow-fetch-args.js'), 'utf8');

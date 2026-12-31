@@ -63,15 +63,24 @@ env:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     # TB_INDEX_COLLECTOR_DISABLED gates the work steps, not the job (BRO-8235): a run whose only job is
     # skipped is not a success, so check-cron-health would call it stale and cron-redispatch would re-run it.
     steps:
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           # Depth 300 keeps push-with-retry.sh's shallow boundary an ancestor of main
           # for the final ledger commit (same as scrape-stagedoor.yml, BRO-2388).
+          fetch-depth: 300
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
           fetch-depth: 300
 
       - name: Checkout core data

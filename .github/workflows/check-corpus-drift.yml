@@ -62,15 +62,26 @@ jobs:
     # BRO-9865: 110->118 (archive heal: 180s cap + 5 min push cap).
     # BRO-9345: 104->110 (sibling-misroute heal: 300s cap + one review-texts push).
     # BRO-9657: 92->104 (orphan auto-draft step: 600s cap + two data pushes + ledger commit).
-    timeout-minutes: 153 # BRO-10271: +15. BRO-10134: +20. BRO-9550: 86->92 (split vote). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit); BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
+    timeout-minutes: 168 # BRO-10271: +15. BRO-10134: +20. BRO-9550: 86->92 (split vote). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit); BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
 
     steps:
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
           # BRO-2388 (task #466 class): BRO-10134 took the job past 2h (138 min), so the final ledger commit needs depth 1000.
+          fetch-depth: 1000
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 1000
 
       - name: Checkout core data

@@ -117,7 +117,9 @@ test('digest workflow: read-only permissions, no npm install, notify-failure las
 test('pager workflow: both signals are live and explicit, no repo variables', () => {
   const pager = read('.github/workflows/check-morning-digest-sent.yml');
   assert.doesNotMatch(pager, /vars\./);
-  assert.doesNotMatch(pager, /continue-on-error/);
+  // BRO-10272: only the bounded first checkout may continue; its retry and every signal step may not.
+  const tolerant = Object.values(require('js-yaml').load(pager).jobs).flatMap(j => j.steps).filter(s => s['continue-on-error'] !== undefined);
+  assert.ok(tolerant.every(s => s.id === 'root_checkout' && s.uses.startsWith('actions/checkout@')));
   assert.match(pager, /ARGS="--signal=digest"/);
   assert.match(pager, /ARGS="--signal=heartbeat"/);
   assert.match(pager, /cron: '45 16 \* \* \*'/);

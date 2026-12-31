@@ -48,13 +48,30 @@ jobs:
   health:
     name: Codex lane health (outside signals)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       # Blobless + sparse: the first dispatch hung 15 min on a plain
       # fetch-depth: 0 (this repo's data/ history is huge). The alarm only
       # reads commit metadata (git log) and runs scripts/, so skip blobs.
       - name: Checkout (full commit history, no blobs)
         if: vars.CODEX_LANE_ALARM_DISABLED != 'true'
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            scripts
+            src/lib
+            package.json
+            data/audit
+      # hygiene-sparse-file-ok: retry of a hung checkout; if the first attempt had already filled the tree the retry fails loudly (BRO-10272)
+      - name: Checkout (full commit history, no blobs) (retry)
+        if: (vars.CODEX_LANE_ALARM_DISABLED != 'true') && steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main

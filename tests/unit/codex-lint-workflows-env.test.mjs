@@ -41,7 +41,9 @@ function preparation() {
   const steps = require('js-yaml').load(workflow).jobs.run.steps;
   const setup = steps.find(s => s.id === 'lint_tools');
   assert.ok(setup, 'prepare both scanners once per hosted job');
-  assert.equal(steps.indexOf(setup), 1);
+  assert.equal(steps.indexOf(setup), 2);
+  assert.equal(steps[1].uses, steps[0].uses);
+  assert.deepEqual(steps[1].with, steps[0].with);
   assert.equal(steps[0].with['persist-credentials'], false);
   assert.equal(setup['continue-on-error'], true);
   assert.doesNotMatch(setup.run, /GITHUB_PATH|\bsudo\b|\$\{\{|install-release-binary/);

@@ -42,9 +42,18 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     steps:
       - name: Checkout
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
@@ -132,7 +141,7 @@ jobs:
     runs-on: ubuntu-latest
     # Worst case: 3 fetches x 90s + 4 pushes x 90s + 4 deletes x 45s, plus
     # `timeout -k 10` per op, plus the verify. Under 20 min; 25 for slack.
-    timeout-minutes: 25
+    timeout-minutes: 40
     continue-on-error: true
     # Own group so a slow probe cannot delay or replace the ledger check cron.
     concurrency:
@@ -144,6 +153,16 @@ jobs:
       contents: write
     steps:
       - name: Checkout (depth-1, deepened below like the failing workflows)
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Checkout (depth-1, deepened below like the failing workflows) (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
