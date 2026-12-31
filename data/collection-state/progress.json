@@ -242,7 +242,8 @@
       "data/review-texts/the-outsiders-2024/hollywood-reporter--david-rooney.json"
     ],
     "browserbase": [
-      "data/review-texts/design-for-living-2001/nytimes--ben-brantley.json"
+      "data/review-texts/design-for-living-2001/nytimes--ben-brantley.json",
+      "data/review-texts/one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json"
     ],
     "directCookies": [],
     "scrapingdog": [
@@ -287,7 +288,7 @@
     ]
   },
   "startTime": "2026-12-31T19:18:24.529Z",
-  "lastProcessed": "the-virtuous-burglar-off-west-end-2026/concordtheatricals--unknown.json",
+  "lastProcessed": "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
   "log": [
     {
       "t": "2026-12-31T22:03:39.161Z",
@@ -350,6 +351,12 @@
       "t": "2026-12-31T22:20:59.970Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-31T22:51:19.675Z",
+      "event": "bb-session",
+      "session": "f93f314b",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ]
 }
