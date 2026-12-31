@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10401-scores",
   "planId": "ed783d48-9807-4e5a-aeb7-6a36d32e5000",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T16:56:43.800Z",
   "submitter": {
     "name": null,
@@ -221,5 +221,126 @@
         "description": "the-philanthropist-west-end-2017/nytimes--matt-wolf.json: wrongShow"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T19:00:50.476Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-night-with-reg-west-end-2015/the-spectator-uk--lloyd-evans.json humanReviewScore: null -> 80"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-night-with-reg-west-end-2015/the-spectator-uk--lloyd-evans.json humanReviewNote: null -> \"Read in full, BRO-10401: the stored score was the verdict on another show in the same column\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "charm-off-broadway-2017/deadline--jeremy-gerard.json humanReviewScore: null -> 64"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "charm-off-broadway-2017/deadline--jeremy-gerard.json humanReviewNote: null -> \"Read in full, BRO-10401: the stored score was the verdict on another show in the same column\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-the-shore-of-the-wide-world-off-broadway-2017/deadline--jeremy-gerard.json humanReviewScore: null -> 55"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-the-shore-of-the-wide-world-off-broadway-2017/deadline--jeremy-gerard.json humanReviewNote: null -> \"Read in full, BRO-10401: the stored score was the verdict on another show in the same column\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "finians-rainbow-off-broadway-2016/deadline--jeremy-gerard.json humanReviewScore: null -> 66"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "finians-rainbow-off-broadway-2016/deadline--jeremy-gerard.json humanReviewNote: null -> \"Read in full, BRO-10401: the stored score was the verdict on another show in the same column\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "women-of-soul-regional-2022/chicagotribune--chris-jones.json humanReviewScore: null -> 58"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "women-of-soul-regional-2022/chicagotribune--chris-jones.json humanReviewNote: null -> \"Read in full, BRO-10401: the stored score was the verdict on another show in the same column\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bughouse-off-broadway-2026/vulture--sara-holdren.json humanReviewScore: null -> 25"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bughouse-off-broadway-2026/vulture--sara-holdren.json humanReviewNote: null -> \"Read in full, BRO-10401: the stored score was the verdict on another show in the same column\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-west-end-2025/the-spectator-uk--lloyd-evans.json humanReviewScore: null -> 18"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-west-end-2025/the-spectator-uk--lloyd-evans.json humanReviewNote: null -> \"Read in full, BRO-10401: the stored score came from single upbeat words, the text is negative\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-government-inspector-off-west-end-2024/timeout-london--andrzej-lukowski.json humanReviewScore: null -> 42"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-government-inspector-off-west-end-2024/timeout-london--andrzej-lukowski.json humanReviewNote: null -> \"Read in full, BRO-10401: the stored score came from single upbeat words, the text is negative\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "carrie-the-musical-off-broadway-2012/village-voice--michael-musto.json humanReviewScore: null -> 62"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "carrie-the-musical-off-broadway-2012/village-voice--michael-musto.json humanReviewNote: null -> \"Read by hand, BRO-10401: the stored score came from single upbeat words, the excerpt is a mild recommendation\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "macbeth-leeds-regional-2024/third-coast-review--devony-hof.json wrongShow: null -> true",
+      "reviewUrl": "https://thirdcoastreview.com/2024/03/18/stages-review-what-the-weird-sisters-saw-idle-muse-theatre"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mousetrap-west-end-2021/guardian--arifa-akbar.json isNonReviewReason: null -> \"manual (not a review): 1952 archive notice whose stored excerpt is about a different show\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mousetrap-west-end-2021/guardian--arifa-akbar.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-philanthropist-west-end-2017/nytimes--matt-wolf.json wrongProductionManualClear: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-philanthropist-west-end-2017/nytimes--matt-wolf.json wrongShow: null -> true",
+      "reviewUrl": "no-address:the-philanthropist-west-end-2017|nytimes|mattwolf"
+    }
+  ],
+  "executedIn": "ci"
 }
