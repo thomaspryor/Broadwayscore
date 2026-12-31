@@ -157,13 +157,15 @@ function main() {
   // `handled` instead of as violations. Lifetime sweep only.
   let prev = null;
   try { prev = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8')); } catch { /* first run: every hit counts as new */ }
-  // BRO-7894: when the sweep first saw each waiting row. No readable last snapshot = no first-seen grace, so losing the
-  // file makes the sweep louder, never quieter. A row that leaves the queue drops out of the next snapshot.
+  // BRO-7894: when the sweep first saw each waiting row. No readable last snapshot = no first-seen grace, and rows already
+  // reported get none on the next run (openKeys), so losing the file makes the sweep louder, never quieter. A row that
+  // leaves the queue drops out of the next snapshot.
   const pendingSince = {};
   const context = {
     reviewTextsRoot: REVIEW_TEXTS_DIR, reviewsDoc, setAsideHandled: true,
     pendingSince: prev ? (prev.pendingSince || {}) : undefined,
-    onPending: (key, since) => { pendingSince[key] = since; },
+    openKeys: new Set(prev && Array.isArray(prev.violationKeys) ? prev.violationKeys : []),
+    onPending: (key, clock) => { pendingSince[key] = clock; },
   };
 
   // "scanned" reflects directories actually present on disk (mirrors

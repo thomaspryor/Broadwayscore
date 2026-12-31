@@ -178,7 +178,7 @@ function takedownAwaitsRebuild(data, show, filePath, now = Date.now()) {
 
 function handledReason(data, show, filePath, opts = {}) {
   const reason = settledReason(data, show, filePath, opts);
-  // The first-seen clock runs under every "awaiting" class, so two graces never add up to 72 hours.
+  // The first-seen clock runs under every "awaiting" class, so a verdict's own grace and this one overlap, never add up.
   if (reason && !reason.startsWith('awaiting-')) return reason;
   return firstSeenWaiting(data, show, filePath, opts) || reason;
 }
@@ -255,35 +255,48 @@ function settledReason(data, show, filePath, opts) {
  * BRO-7894: which automatic step will settle this shipped row next, whatever the age of its verdict:
  * - 'awaiting-rebuild': the rebuild's own rules leave the file out already, or its promotion gate flags it on the next
  *   run. The reviews.json the sweep read is from before that.
- * - 'awaiting-live-vote': the 6-hourly vote has it in its queue.
- * null when nothing is coming: that row must alarm at once.
+ * - 'awaiting-live-vote': the 6-hourly vote has it in its queue, or (a duplicate copy) has the kept copy in its queue.
+ * null when nothing is coming, or the vote keeps failing on it: that row must alarm at once.
  */
 function nextSettler(data, show, filePath, now = Date.now()) {
   if (!show) return null;
+  const S = require('../live-wrong-production-settlement');
+  if (S.failureCount(data) >= S.MAX_FAILURES) return null;
   try {
-    if ((data.wrongProduction === true || data.isNonReview === true) && explainExclusion(data, show, filePath) != null) return 'awaiting-rebuild';
-    return queuedSettler(data, show, now);
+    if (explainExclusion(data, show, filePath) == null) return queuedSettler(data, show, now);
+    if (!data.duplicateOf || data.wrongProduction === true || data.isNonReview === true) return 'awaiting-rebuild';
+  } catch { return null; }
+  // The live row is the kept copy's; the vote step checks it when no model has yet (first check, or this copy's doubt).
+  try {
+    const kept = JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), data.duplicateOf), 'utf8'));
+    return require('../first-content-check').needsFirstCheck(kept) ? 'awaiting-live-vote' : null;
   } catch { return null; }
 }
 
 /**
- * BRO-7894: a row some step will settle waits AWAITING_VOTE_GRACE_HOURS from when the SWEEP first saw it waiting
- * (snapshot field pendingSince). Every grace before this one was timed from a stamp on the file (the verdict, the vote's
- * recheck date, the takedown), so each new way into the queue that stamps nothing alarmed again: on 2026-12-31 a text
- * clean-up voided two votes 43 minutes before the next vote. Replayed over all 333 listings since 2026-10-10, that was
- * most of the 85 that would still have alarmed. A row still waiting past the window alarms, so a stalled vote or rebuild shows.
- * opts.pendingSince is only given by the lifetime sweep; opts.onPending hears the row's start time.
+ * BRO-7894: a row some step will settle waits AWAITING_VOTE_GRACE_HOURS from when the SWEEP first saw it waiting for that
+ * step (snapshot field pendingSince: {settler, since, first}). Every grace before this one was timed from a stamp on the
+ * file (the verdict, the vote's recheck date, the takedown), so each new way into the queue that stamps nothing alarmed
+ * again: on 2026-12-31 a text clean-up voided two votes 43 minutes before the next vote. Replayed over all 333 listings
+ * since 2026-10-10, that was most of the 85 that would still have alarmed.
+ * A row still waiting past the window alarms, so a stalled vote or rebuild shows. A vote that hands over to the rebuild
+ * starts the rebuild's own window, but two windows is the most any row gets. A row the last sweep already reported
+ * (opts.openKeys) gets none: a lost clock or a daily retry of a failing vote must not hide it and re-list it as new.
+ * Only the lifetime sweep passes opts.pendingSince; opts.onPending hears the row's clock.
  */
 function firstSeenWaiting(data, show, filePath, opts) {
   if (!opts.pendingSince || !show) return null;
   const now = opts.now == null ? Date.now() : opts.now;
+  const key = `${show.id}::${path.basename(filePath)}`;
+  if (opts.openKeys && opts.openKeys.has(key)) return null;
   const settler = nextSettler(data, show, filePath, now);
   if (!settler) return null;
-  const key = `${show.id}::${path.basename(filePath)}`;
-  const seen = Date.parse(opts.pendingSince[key] || '');
-  const since = Number.isFinite(seen) && seen <= now ? seen : now;
-  if (opts.onPending) opts.onPending(key, new Date(since).toISOString());
-  return withinGrace(since, now) ? settler : null;
+  const prev = opts.pendingSince[key] || {};
+  const past = (t) => { const ms = Date.parse(t || ''); return Number.isFinite(ms) && ms <= now ? ms : now; };
+  const first = past(prev.first);
+  const since = prev.settler === settler ? past(prev.since) : now;
+  if (opts.onPending) opts.onPending(key, { settler, since: new Date(since).toISOString(), first: new Date(first).toISOString() });
+  return withinGrace(since, now) && now - first <= 2 * AWAITING_VOTE_GRACE_HOURS * 3600000 ? settler : null;
 }
 
 // BRO-7894: hours a fresh row may wait for the live wrong-production vote (enrich-reviews.yml,
@@ -432,7 +445,7 @@ function run(show, context) {
       continue;
     }
     const handled = (context.setAsideHandled ? handledReason : settledForChecklist)(
-      data, show, path.join(showDir, filename), { exactShipped, now: context.now == null ? undefined : Number(context.now), pendingSince: context.pendingSince, onPending: context.onPending });
+      data, show, path.join(showDir, filename), { exactShipped, now: context.now == null ? undefined : Number(context.now), pendingSince: context.pendingSince, onPending: context.onPending, openKeys: context.openKeys });
     if (handled) {
       handledCounts[handled] = (handledCounts[handled] || 0) + 1;
       continue;

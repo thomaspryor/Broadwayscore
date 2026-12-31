@@ -211,14 +211,15 @@ test('an older show\'s never-checked kept copy borrows a FRESH duplicate verdict
 // was timed from a stamp on the file and these ways into the queue stamp nothing.
 const OLD = new Date(NOW - 45 * H).toISOString();
 const oldRow = (over = {}) => rec({ firstSeenAt: OLD, contentVerification: { ...rec().contentVerification, verifiedAt: OLD }, ...over });
-const sweep = (data, pendingSince, now = NOW) => {
+const sweep = (data, pendingSince, now = NOW, { openKeys, kept } = {}) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7894-'));
   try {
     fs.mkdirSync(path.join(tmp, show.id));
     fs.writeFileSync(path.join(tmp, show.id, 'south-london--michael-holland.json'), JSON.stringify(data));
+    if (kept) fs.writeFileSync(path.join(tmp, show.id, data.duplicateOf), JSON.stringify(kept));
     const next = {};
     const r = check.run(show, {
-      reviewTextsRoot: tmp, setAsideHandled: true, now, pendingSince, onPending: (k, v) => { next[k] = v; },
+      reviewTextsRoot: tmp, setAsideHandled: true, now, pendingSince, openKeys, onPending: (k, v) => { next[k] = v; },
       reviewsDoc: { [show.id]: [{ url: data.url, outletId: data.outletId, criticName: data.criticName }] },
     });
     return { alarm: r.severity === 'error', handled: Object.keys((r.details && r.details.handledCounts) || {})[0], next };
@@ -228,13 +229,15 @@ const KEY = `${show.id}::south-london--michael-holland.json`;
 const waits = (data, settler) => {
   const first = sweep(data, {});
   assert.deepEqual([first.alarm, first.handled], [false, settler]);
-  assert.equal(first.next[KEY], new Date(NOW).toISOString(), 'its clock starts');
+  const at = new Date(NOW).toISOString();
+  assert.deepEqual(first.next[KEY], { settler, since: at, first: at }, 'its clock starts');
   const later = sweep(data, first.next, NOW + 20 * H);
   assert.deepEqual([later.alarm, later.next], [false, first.next], 'the clock is not reset by a later sweep');
   const past = sweep(data, first.next, NOW + (check.AWAITING_VOTE_GRACE_HOURS + 1) * H);
   assert.equal(past.alarm, true, 'a stalled step still alarms');
   assert.deepEqual(past.next, first.next, 'and keeps alarming on the next sweep');
   assert.equal(sweep(data, undefined).alarm, true, 'no last snapshot: loud, not quiet');
+  assert.equal(sweep(data, {}, NOW, { openKeys: new Set([KEY]) }).alarm, true, 'nor quiet on the run after it');
 };
 
 test('BRO-7894: a text clean-up voided the vote (Mans Best Friend, Dec 31): the row waits for the next vote', () => {
@@ -250,7 +253,7 @@ test('BRO-7894: a file already flagged, with no stamp of when, waits for the reb
 test('BRO-7894: the verdict-age grace and the first-seen grace do not add up', () => {
   const first = sweep(rec(), {});
   assert.equal(first.handled, 'awaiting-live-vote');
-  assert.equal(first.next[KEY], new Date(NOW).toISOString());
+  assert.equal(first.next[KEY].since, new Date(NOW).toISOString());
   assert.equal(sweep(rec(), first.next, NOW + 40 * H).alarm, true);
 });
 
@@ -259,6 +262,8 @@ test('BRO-7894: a row no step will settle alarms at once', () => {
   const failing = oldRow();
   failing[S.STAMP] = { failures: S.MAX_FAILURES, boundTo: S.binding(failing), at: new Date(NOW - H).toISOString() };
   assert.equal(sweep(failing, {}).alarm, true, 'the vote keeps failing');
+  failing[S.STAMP].at = new Date(NOW - 22 * H).toISOString();
+  assert.equal(sweep(failing, {}).alarm, true, 'also while its daily retry is due');
 });
 
 test('BRO-7894: a confident verdict on a replaced text goes to the vote; the rebuild skips it (Sherlock Holmes, Nov 5)', () => {
@@ -270,4 +275,20 @@ test('BRO-7894: a confident verdict on a replaced text goes to the vote; the reb
   assert.equal(S.rebuildEffectivePromotion(oldRow({ contentVerification: cv }), promote), promote, 'a current verdict is still the rebuild\'s');
   const other = { ...cv, wrongArticle: true, issues: ['This is a review of a completely different show'] };
   assert.equal(S.rebuildEffectivePromotion({ ...d, contentVerification: other }, promote), promote, 'the rebuild trusts this one stale');
+});
+
+test('BRO-7894: a vote that takes a review down hands over to the rebuild, and two windows is the most any row gets', () => {
+  const clock = { [KEY]: { settler: 'awaiting-live-vote', since: new Date(NOW - 35 * H).toISOString(), first: new Date(NOW - 35 * H).toISOString() } };
+  const down = oldRow({ wrongProduction: true, wrongProductionReason: 'x' });
+  const r = sweep(down, clock, NOW + 2 * H);
+  assert.deepEqual([r.alarm, r.next[KEY].since], [false, new Date(NOW + 2 * H).toISOString()]);
+  assert.equal(sweep(down, r.next, NOW + 36 * H).alarm, false);
+  assert.equal(sweep(down, r.next, NOW + 38 * H).alarm, true);
+});
+
+test('BRO-7894: a duplicate copy waits only while the vote step still has to check the kept copy', () => {
+  const dup = oldRow({ duplicateOf: 'south-london--mike-holland.json' });
+  const kept = rec({ contentVerification: undefined, criticName: 'Mike Holland' });
+  assert.equal(sweep(dup, {}, NOW, { kept }).handled, 'awaiting-live-vote');
+  assert.equal(sweep(dup, {}, NOW, { kept: { ...kept, fullText: '' } }).alarm, true, 'no text to check');
 });
