@@ -197,7 +197,7 @@ const WEBF_DEEP_PAGES = squarespaceDeepPages('https://www.westendbestfriend.co.u
 // BRO-9430: "<show>-review_NNN" and "<show>-review-<standfirst>_NNN"; never "review-round-up" / "reviews-...".
 const WHATSONSTAGE_REVIEW_URL_FILTER = /[/-]review(?:-(?!round-?ups?[-_/])[^/_?#]*)?_\d+(?:\/|[?#]|$)/;
 // BRO-8348: opera and stage comedy reviews sit in their own sections (A Masked Ball, Bill Bailey at the Haymarket).
-const STANDARD_REVIEW_URL_FILTER = /standard\.co\.uk\/culture\/(?:theatre|opera|comedy|dance)\/[^/?#]*review[^/?#]*-b\d+\.html/; // exported for the class guard (BRO-8952)
+const STANDARD_REVIEW_URL_FILTER = /standard\.co\.uk\/culture\/(?:theatre|opera|comedy|dance)\/[^/?#]*(?<!p)review[^/?#]*-b\d+\.html/; // exported for the class guard (BRO-8952)
 const ARTSDESK_REVIEW_URL_FILTER = /\/(?:theatre|dance|opera)\/[^/]+-review-/; // BRO-9429
 // BRO-9436: /NYC_Broadway/<Show>/<id> show pages carry the review blurb too (Spring Awakening 1421, Kilgallen 1417); pageConfirmAll checks each.
 // BRO-9436: Vulture theater reviews have freeform slugs (review-a-view-from-the-bridge-..., the-verge-needs-to-be-much-weirder-than-this) that

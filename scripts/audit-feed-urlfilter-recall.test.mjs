@@ -66,6 +66,9 @@ test('standard is audited and keeps opera and comedy reviews', () => {
   const [row] = urlFilterRecall({ standard: poller.OUTLET_STRATEGY_CONFIG.standard }, urls.map((url) => ({ outletId: 'standard', url, publishDate: '2026-12-01' })));
   assert.deepEqual([row.kept, row.missed], [3, []]);
   assert.ok(!poller.STANDARD_REVIEW_URL_FILTER.test('https://www.standard.co.uk/culture/film/x-review-b1.html'));
+  // "preview" contains "review": a preview piece is not a review (BRO-8348).
+  assert.ok(!poller.STANDARD_REVIEW_URL_FILTER.test('https://www.standard.co.uk/culture/dance/matthew-bournes-cinderella-preview-b1300000.html'));
+  assert.ok(poller.STANDARD_REVIEW_URL_FILTER.test('https://www.standard.co.uk/culture/dance/matthew-bournes-cinderella-review-b1300000.html'));
 });
 
 // BRO-8348: Time Out London has no main urlFilter, so this audit skipped it without a word while its other pages were lost.
