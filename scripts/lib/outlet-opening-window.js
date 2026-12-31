@@ -12,7 +12,7 @@
 
 const { hasExcerpt } = require('./excerpt-fields');
 const { toDateMs } = require('./date-utils');
-const { getShowMarketPool } = require('./venue-classification');
+const { getRegionalCountry } = require('./market-label');
 
 const WINDOW_DAYS_PAST = 3;
 // BRO-7401: Off-West End reviews come later than a press-night lane. Over 1,975 Off-West End reviews
@@ -262,9 +262,9 @@ function windowStrategyFor(outletId, outletStrategyConfig, wpApiConfig) {
 /** BRO-8126: shows a config's items may be filed under. `markets` lists show categories; none listed = every show. */
 function poolForMarkets(pool, markets) {
   if (!Array.isArray(markets)) return pool;
-  // BRO-9246: `regional` holds UK houses too; a list with no London category never takes one.
+  // BRO-9246: `regional` holds UK and Australian houses too; a list with no London category takes US ones only.
   const london = markets.some((m) => m === 'west-end' || m === 'off-west-end');
-  return pool.filter((s) => markets.includes(s.category) && (london || getShowMarketPool(s) !== 'london'));
+  return pool.filter((s) => markets.includes(s.category) && (london || s.category !== 'regional' || getRegionalCountry(s.venue) === 'US'));
 }
 
 /**

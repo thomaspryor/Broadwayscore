@@ -70,6 +70,8 @@ test('a New York review is never filed to a London production of the same title'
   for (const win of [true, false]) assert.deepEqual(await file('garry-starr-classic-penguins-at-studio-seaview-1-2', '2026-12-16', [london], win), []);
   const ukRegional = { ...show('king-lear-crucible-2026', 'King Lear', 'Crucible Theatre, Sheffield', '2026-12-01'), category: 'regional' };
   for (const win of [true, false]) assert.deepEqual(await file('king-lear-at-the-shed', '2026-12-16', [ukRegional], win), []);
+  const sydney = { ...show('hadestown-regional-2026', 'Hadestown', 'Theatre Royal Sydney', '2026-12-01'), category: 'regional' };
+  assert.deepEqual(await file('hadestown-at-walter-kerr-theatre', '2026-12-16', [sydney], false), []);
   const nyc = show('garry-starr-classic-penguins-off-broadway-2026', 'Garry Starr: Classic Penguins', 'Studio Seaview', '2026-12-15');
   assert.deepEqual(await file('garry-starr-classic-penguins-at-studio-seaview-1-2', '2026-12-16', [london, nyc], true), [nyc.id]);
 });
