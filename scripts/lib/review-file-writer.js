@@ -514,12 +514,15 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   // jasonraize.net reprints other papers' reviews; Show Score labels the outlet "jasonraize",
   // so each re-run of the Show Score converter re-created jasonraize--<critic>.json, the
   // cross-outlet audit's recurring suspect. Same rule gather-reviews' createReviewFile applies.
-  {
+  // Asked again after the URL refinement below: a row labelled "NJ.com" on the mirror's address
+  // passes here and only becomes the mirror's outlet there (BRO-10405, back on 2026-12-31).
+  const isMirrorReprint = () => {
     let reg = {};
     try { reg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'outlet-registry.json'), 'utf8')).outlets || {}; } catch { /* guard fails open, like the registry-less test fixtures */ }
-    const mirror = require('./archive-mirror-guard').archiveMirrorForeignCritic({ outletId, criticName: input.criticName || input.critic, url: input.url }, reg);
-    if (mirror.refuse) return { action: 'skipped', reason: 'archive-mirror-reprint' };
-  }
+    return require('./archive-mirror-guard').archiveMirrorForeignCritic({ outletId, criticName: input.criticName || input.critic, url: input.url }, reg).refuse;
+  };
+  const labelledOutletId = outletId;
+  if (isMirrorReprint()) return { action: 'skipped', reason: 'archive-mirror-reprint' };
 
   // --- Guard: unknown show id (BRO-4317) ---
   // rebuild-all-reviews.js skips any review-texts folder that is not a shows.json id,
@@ -674,6 +677,7 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
       }
     }
   }
+  if (outletId !== labelledOutletId && isMirrorReprint()) return { action: 'skipped', reason: 'archive-mirror-reprint' };
 
   // --- Guard: Time Out edition (BRO-8393) ---
   // The refinement above moves a registered city edition (timeout.com/sydney)
