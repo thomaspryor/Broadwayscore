@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { urlFilterRecall } = require('./audit-feed-urlfilter-recall.js');
+const { urlFilterRecall, unauditedOutlets } = require('./audit-feed-urlfilter-recall.js');
 const poller = require('./outlet-listing-poller.js');
 
 const stored = [
@@ -58,4 +58,30 @@ test('vulture keeps freeform /article/ slugs; timeout keeps /newyork/news/ revie
   assert.ok(C.vulture.pageConfirmAll && C.cititour.pageConfirmAll, 'widened filters need the page check');
   assert.ok(!poller.VULTURE_ARTICLE_URL_FILTER.test('https://www.vulture.com/tag/theater.html'));
   for (const s of ['tina-benko-elektra-actor-interview', 'backstage-with-the-spring-awakening-revival-cast', 'wicked-recap']) assert.ok(!poller.VULTURE_ARTICLE_URL_FILTER.test(`https://www.vulture.com/article/${s}.html`), s);
+});
+
+// BRO-8348 cousin: the Standard's sitemap filter dropped its opera and comedy sections.
+test('standard is audited and keeps opera and comedy reviews', () => {
+  const urls = ['theatre/martin-guerre-at-the-old-vic-b1301716', 'opera/un-ballo-in-maschera-review-b1307216', 'comedy/bill-bailey-review-b1309393'].map((u) => `https://www.standard.co.uk/culture/${u}.html`);
+  const [row] = urlFilterRecall({ standard: poller.OUTLET_STRATEGY_CONFIG.standard }, urls.map((url) => ({ outletId: 'standard', url, publishDate: '2026-12-01' })));
+  assert.deepEqual([row.kept, row.missed], [3, []]);
+  assert.ok(!poller.STANDARD_REVIEW_URL_FILTER.test('https://www.standard.co.uk/culture/film/x-review-b1.html'));
+});
+
+// BRO-8348: Time Out London has no main urlFilter, so this audit skipped it without a word while its other pages were lost.
+test('timeout-london is audited: the 2026-12-09 config is flagged on the forms it lost, the live one keeps them', () => {
+  const T = 'https://www.timeout.com/london/';
+  const urls = ['theatre/cinderella-59-review', 'dance/matthew-bournes-cinderella-review-1', 'comedy/now-you-see-me-live-review', 'news/one-day-musical-garrick-theatre-review-2026-121126',
+    'news/review-the-afronauts-at-the-royal-court-theatre-112426', 'news/persona-starring-cate-blanchett-at-the-national-theatre-090226'];
+  const reviews = urls.map((u) => ({ outletId: 'timeout-london', url: T + u, publishDate: '2026-12-01' }));
+  const live = poller.OUTLET_STRATEGY_CONFIG['timeout-london'];
+  const old = { strategy: 'listing-html', mainPageCovers: live.mainPageCovers, extraUrls: [{ url: T + 'theatre', urlFilter: /\/london\/news\/[^/?#]+-review-[^/?#]+\/?(?:[?#].*)?$/ }] };
+  assert.equal(urlFilterRecall({ 'timeout-london': old }, reviews)[0].missed.length, 4);
+  const [row] = urlFilterRecall({ 'timeout-london': live }, reviews);
+  assert.deepEqual([row.kept, row.missed, row.headlineOnly], [5, [], [T + urls[5]]]);
+  // Without mainPageCovers it cannot be judged, and the audit names it.
+  const bare = { 'timeout-london': { ...old, mainPageCovers: undefined } };
+  assert.deepEqual(urlFilterRecall(bare, reviews), []);
+  assert.deepEqual(unauditedOutlets(bare, reviews), ['timeout-london']);
+  assert.deepEqual(unauditedOutlets({ 'timeout-london': live }, reviews), []);
 });

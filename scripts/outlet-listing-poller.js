@@ -196,7 +196,8 @@ const WEBF_DEEP_PAGES = squarespaceDeepPages('https://www.westendbestfriend.co.u
 // Sitemaps list every article, so only slugs that say "review" are taken from them (the topic page is reviews-only and stays unfiltered).
 // BRO-9430: "<show>-review_NNN" and "<show>-review-<standfirst>_NNN"; never "review-round-up" / "reviews-...".
 const WHATSONSTAGE_REVIEW_URL_FILTER = /[/-]review(?:-(?!round-?ups?[-_/])[^/_?#]*)?_\d+(?:\/|[?#]|$)/;
-const STANDARD_REVIEW_URL_FILTER = /standard\.co\.uk\/culture\/theatre\/[^/?#]*review[^/?#]*-b\d+\.html/; // exported for the class guard (BRO-8952)
+// BRO-8348: opera and stage comedy reviews sit in their own sections (A Masked Ball, Bill Bailey at the Haymarket).
+const STANDARD_REVIEW_URL_FILTER = /standard\.co\.uk\/culture\/(?:theatre|opera|comedy|dance)\/[^/?#]*review[^/?#]*-b\d+\.html/; // exported for the class guard (BRO-8952)
 const ARTSDESK_REVIEW_URL_FILTER = /\/(?:theatre|dance|opera)\/[^/]+-review-/; // BRO-9429
 // BRO-9436: /NYC_Broadway/<Show>/<id> show pages carry the review blurb too (Spring Awakening 1421, Kilgallen 1417); pageConfirmAll checks each.
 // BRO-9436: Vulture theater reviews have freeform slugs (review-a-view-from-the-bridge-..., the-verge-needs-to-be-much-weirder-than-this) that
@@ -215,7 +216,14 @@ const TIMEOUT_NY_INDEX_URL_FILTER = new RegExp(`${TIMEOUT_NY_REVIEW_URL_FILTER.s
 // Others 2026-11-03, One Day 2026-12-11). Those never reach the index; the /london/theatre hub links them while new.
 // The hub is read through this filter only: it keeps the news-form review and drops the hub's guides and evergreen
 // pages (hamilton-tickets-and-review). A trailing slash, query or fragment on the link still passes.
-const TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER = /\/london\/news\/[^/?#]+-review-[^/?#]+\/?(?:[?#].*)?$/;
+// Its slug takes two forms: <show>-review-<date> and review-<show>-at-<venue>-<date> (The Afronauts 2026-11-24; 10 of the
+// 2026 press-night reviews). A few carry no "review" at all (Electra/Persona, The Oresteia): those are kept by their
+// tile headline, "Review: ..." (TIMEOUT_LONDON_REVIEW_HEADLINE).
+const TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER = /\/london\/news\/(?![^/?#]*round-?up)(?:review-[^/?#]+|[^/?#]+-review-[^/?#]+)\/?(?:[?#].*)?$/;
+const TIMEOUT_LONDON_REVIEW_HEADLINE = { headline: /^\s*review:/i, url: /\/london\/news\/[^/?#]+/ };
+// Every stage-review page form, whatever the section: dance-led shows sit under /london/dance/ (Matthew Bourne's
+// Cinderella). Used on search hits, where film, restaurant, ticket and New York pages come back too.
+const TIMEOUT_LONDON_ANY_REVIEW_URL_FILTER = new RegExp(`timeout\\.com/london/(?:theatre|dance|comedy|kids|music)/(?![^/?#]*(?:tickets|round-?up))[^/?#]+-review(?:-[^/?#]+)?/?(?:[?#].*)?$|${TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER.source}`);
 const CITITOUR_URL_FILTER = /cititour\.com\/NYC_(?:News|Broadway)\/[^/?#]+\/\d+/; // exported for the class guard (BRO-8945)
 // BRO-9419: more Guardian stage feeds. urlFilter keeps out the culture feed's film/TV and the weekly /culture/ "entertainment guide",
 // tagged stage/theatre, which matched Anything Goes on 2026-12-19.
@@ -361,7 +369,12 @@ const OUTLET_STRATEGY_CONFIG = {
   // The news-form press-night reviews (see TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER) come from the /london/theatre hub. Not the
   // critics' choice page: it lists evergreen long-runners (Hamilton, Les Mis) that match other markets' productions.
   // Guard: tests/unit/timeout-london-news-reviews.test.mjs.
-  'timeout-london':  { strategy: 'listing-html', url: 'https://www.timeout.com/london/theatre/london-theatre-reviews', extraUrls: [{ url: 'https://www.timeout.com/london/theatre', urlFilter: TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER }], usePlainFetch: true, paidFallback: true },
+  // perShowSerp (daily run only): no page we can read links the /london/dance/ reviews, and the sitemaps refuse our client (401).
+  // Matthew Bourne's Cinderella (posted 2026-12-11) was found 11 days late; the per-show query returns it. Search hits are
+  // page-confirmed. mainPageCovers: what the unfiltered index links (read by scripts/audit-feed-urlfilter-recall.js only).
+  'timeout-london':  { strategy: 'listing-html', url: 'https://www.timeout.com/london/theatre/london-theatre-reviews', mainPageCovers: /\/london\/theatre\//,
+    extraUrls: [{ url: 'https://www.timeout.com/london/theatre', urlFilter: TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER, orHeadline: TIMEOUT_LONDON_REVIEW_HEADLINE }], usePlainFetch: true, paidFallback: true,
+    perShowSerp: true, perShowSerpRules: { urlFilter: TIMEOUT_LONDON_ANY_REVIEW_URL_FILTER, orHeadline: TIMEOUT_LONDON_REVIEW_HEADLINE, markets: ['west-end', 'off-west-end'], pageConfirm: true } },
   // BroadwayWorld's London reviews (BRO-8126), window runs only (WINDOW_SKIP_OUTLETS). headlineStrip: Google's source suffix and BWW's own template tail ("... at N/A, UK / West End").
   broadwayworld:     { strategy: 'rss', url: BWW_LONDON_NEWS_FEED, titleFilter: /^(?:BWW )?Review:/i, reviewsOnly: true, pageConfirmAll: true, headlineProof: 'file', markets: ['west-end', 'off-west-end'],
     googleNews: { urlFilter: BWW_WESTEND_REVIEW_URL_FILTER, headlineStrip: /(?: at (?:N\/A|\S+@\S+))?(?:, UK \/ West End)?\s+-\s+BroadwayWorld\s*$/i } },
@@ -389,7 +402,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // Evening Standard UK theatre reviews topic page — SSR, reviews-only (avoids news/features on /culture/theatre)
   // BRO-8952: the topic page is curated (Speculations b1303733 never appeared on it) and the monthly
   // sitemap lags (the December one was empty on 12-07), so the 24h sitemap-recent is read as well.
-  standard:          { strategy: 'listing-html', url: 'https://www.standard.co.uk/topic/theatre-reviews', usePlainFetch: true,
+  standard:          { strategy: 'listing-html', url: 'https://www.standard.co.uk/topic/theatre-reviews', mainPageCovers: /\/culture\/theatre\//, usePlainFetch: true,
                        sitemapUrlFilter: STANDARD_REVIEW_URL_FILTER, extraSitemaps: ['https://www.standard.co.uk/sitemaps/sitemap-recent.xml'] },
   // WhatsOnStage: /news/?categories=reviews is a React SPA — plain fetch returns only the shell.
   // /news/feed/ is a WordPress RSS feed with reviews mixed in; urlFilter keeps review slugs.
@@ -1374,18 +1387,25 @@ async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetc
   return items;
 }
 
+/** Does an item pass a urlFilter, or an orHeadline rule (its url AND its headline match)? No urlFilter keeps everything. */
+function keepsItem({ url, headline }, urlFilter, orHeadline) {
+  return !urlFilter || urlFilter.test(url) || (!!orHeadline && orHeadline.url.test(url) && orHeadline.headline.test(headline || ''));
+}
+
 // A listing-html config: its main url, then any extraUrls (deduped). The main
 // url's errors propagate (SERP fallback); an extra list failing only warns.
 // An extraUrls entry is a url (read with the config's urlFilter) or { url, urlFilter } for a page that mixes reviews
-// with other links (BRO-8348 Time Out London hub). `listingFetch` is injectable for tests.
+// with other links (BRO-8348 Time Out London hub); its orHeadline also keeps a tile by headline (keepsItem). `listingFetch` is injectable for tests.
 async function fetchViaListingConfig(outletId, sc, { listingFetch = fetchViaListingHtml } = {}) {
   const articles = await listingFetch(outletId, sc.url, sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback });
   const seen = new Set(articles.map(a => a.url));
   for (const entry of sc.extraUrls || []) {
     const extra = typeof entry === 'string' ? entry : entry.url;
     const filter = typeof entry === 'string' || !('urlFilter' in entry) ? sc.urlFilter : entry.urlFilter;
+    const orHeadline = typeof entry === 'object' && entry.orHeadline;
     try {
-      for (const a of await listingFetch(outletId, extra, filter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback })) {
+      for (const a of await listingFetch(outletId, extra, orHeadline ? null : filter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback })) {
+        if (orHeadline && !keepsItem(a, filter, orHeadline)) continue;
         if (!seen.has(a.url)) { seen.add(a.url); articles.push(a); }
       }
     } catch (err) { console.warn(`  ⚠ extra listing ${extra} failed: ${err.message}`); }
@@ -1406,17 +1426,23 @@ async function fetchViaListingConfig(outletId, sc, { listingFetch = fetchViaList
 // BRO-8189: a listing-html config with perShowSerp also runs the per-show SERP (never in
 // opening-window mode, which is free-only) and merges by URL. A failing listing no longer
 // loses the outlet: the SERP half still returns its results.
+// perShowSerpRules (BRO-8348) are for search hits only: urlFilter/orHeadline pick the review pages (in place of
+// sc.urlFilter), markets the shows searched, pageConfirm sends a hit the listing lacks through the page and date check.
+// As that check can refuse a hit (an earlier run's review), one hit does not end the search. Two phrasings run instead
+// (reviewFirst), the "review" one first: it alone found Bourne and One Day, and every show is sure of its first query.
 async function fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts, win, shows, serp = serpQuery, now = Date.now(), primary = () => fetchViaListingConfig(outletId, sc)) {
   if (!sc.perShowSerp || win || !domain || freePreview(opts)) return primary();
   let listing = [];
   let listingErr = null;
   try { listing = await primary(); } catch (err) { listingErr = err; console.warn(`  ⚠ listing failed (${err.message}); per-show SERP still runs`); }
-  const scoped = opts.market ? shows.filter(s => s.category === opts.market || s.market === opts.market) : shows;
+  const rules = sc.perShowSerpRules || {};
+  const scoped = ow.poolForMarkets(opts.market ? shows.filter(s => s.category === opts.market || s.market === opts.market) : shows, rules.markets);
+  const accept = rules.urlFilter ? (item) => keepsItem(item, rules.urlFilter, rules.orHeadline) : undefined;
   let perShow = [];
-  try { perShow = await fetchViaSerpPerShow(outletId, domain, cutoff, opts, scoped, serp, now); } catch (err) { if (listingErr) throw listingErr; console.warn(`  ⚠ per-show SERP failed: ${err.message}`); }
+  try { perShow = await fetchViaSerpPerShow(outletId, domain, cutoff, opts, scoped, serp, now, undefined, { accept, reviewFirst: !!rules.pageConfirm }); } catch (err) { if (listingErr) throw listingErr; console.warn(`  ⚠ per-show SERP failed: ${err.message}`); }
   const key = (u) => { try { return normalizeUrl(u); } catch { return u; } };
   const byUrl = new Map(listing.map(a => [key(a.url), a]));
-  const filter = sc.urlFilter;
+  const filter = accept ? null : sc.urlFilter; // accept already ran on every hit
   for (const a of perShow) {
     if (filter && !filter.test(a.url)) continue;
     const have = byUrl.get(key(a.url));
@@ -1424,7 +1450,7 @@ async function fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts,
     // BRO-8034: a music-stream item the per-show query also found is judged like any SERP hit, as before that stream was read.
     if (have && have.starsOnly) { delete have.starsOnly; have.viaSerp = true; }
     if (have) { if (a.headline && !String(have.headline || '').includes(a.headline)) have.headline = `${have.headline || ''} ${a.headline}`.trim(); continue; }
-    const item = { ...a, viaSerp: true };
+    const item = { ...a, viaSerp: true, ...(rules.pageConfirm ? { publishDate: null, dateUntrusted: true } : {}) };
     byUrl.set(key(a.url), item); listing.push(item);
   }
   // Listing failed and SERP found nothing: surface it so the outlet counts as failed (and the non-window run falls back to its generic SERP).
@@ -1438,7 +1464,7 @@ async function fetchViaListingConfigWithSerp(outletId, sc, domain, cutoff, opts,
 function onOutletDomain(url, domain) {
   try { const h = new URL(url).hostname.replace(/^www\./, ''); const d = String(domain).replace(/^www\./, ''); return h === d || h.endsWith(`.${d}`); } catch { return false; }
 }
-async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp = serpQuery, now = Date.now(), queryMax = PER_SHOW_SERP_QUERY_MAX) {
+async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp = serpQuery, now = Date.now(), queryMax = PER_SHOW_SERP_QUERY_MAX, { accept = () => true, reviewFirst = false } = {}) {
   if (freePreview(opts)) return [];
   const seen = new Map();
   const targets = perShowSerpTargets(shows, undefined, now, outletId);
@@ -1447,7 +1473,8 @@ async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp =
     const show = targets[i];
     // BRO-8034: up to 3 phrasings per show (bare, + review, + venue); stop at the first whose on-outlet hit names
     // the show. Every show keeps its first query (shows left after this one each hold one back); fallbacks spend the rest.
-    const queries = buildPerShowSerpQueries(domain, show);
+    const phrasings = buildPerShowSerpQueries(domain, show);
+    const queries = reviewFirst ? [...phrasings.filter(q => / review$/.test(q)), ...phrasings.filter(q => !/ review$/.test(q)).reverse()].slice(0, 2) : phrasings;
     for (let q = 0; q < queries.length; q++) {
       if (q > 0 && budget - (targets.length - i - 1) <= 0) break;
       if (budget <= 0) break;
@@ -1468,10 +1495,12 @@ async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp =
         // outlet's unrelated pieces, and the matcher would file them on any show a word fits: the 2026-12-08 dry
         // run matched FT's "Transcript: Will Kevin Warsh ruin Christmas?" to KEVIN!!!!!.
         if (!perShowHeadlineNamesShow(r.title, show)) continue;
+        // BRO-8348: a ticket or feature page is no answer, so the next phrasing still runs.
+        if (!accept({ url, headline: r.title || '' })) continue;
         named = true;
         if (!seen.has(url)) seen.set(url, { url, headline: r.title || '', publishDate: null });
       }
-      if (named) break;
+      if (named && !reviewFirst) break;
     }
   }
   console.log(`  [serp-per-show] ${seen.size} results (${Math.max(queryMax, 0) - budget} queries)`);
@@ -2163,7 +2192,7 @@ module.exports = {
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS, RESERVED_WP_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, WINDOW_SKIP_OUTLETS, BWW_WESTEND_REVIEW_URL_FILTER, resolveGoogleNewsArticles, hasFiledArticle, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, WINDOW_SKIP_OUTLETS, BWW_WESTEND_REVIEW_URL_FILTER, resolveGoogleNewsArticles, hasFiledArticle, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER, TIMEOUT_LONDON_ANY_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
