@@ -21,7 +21,7 @@ All IDs below take the suffix `-off-west-end-2026`.
 | the-odyssey | [The Odyssey](https://kilntheatre.com/whats-on/the-odyssey/) | Christopher Nolan film, 172 minutes; page describes IMAX filming. |
 | babylon | [Babylon](https://kilntheatre.com/whats-on/babylon/) | Damien Chazelle feature film, 189 minutes. |
 
-## Current state and required completion
+## State when first written (applied 2026-12-31 by pending-fix plan bro-10258)
 
 The supplied catalog contains all 12 rows, each announced with no opening date.
 The unattended worker cannot create or execute `retire-show` plans, or move or
