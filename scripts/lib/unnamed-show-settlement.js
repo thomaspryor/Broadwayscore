@@ -16,6 +16,10 @@
  *                                              back every two weeks (Dec 31 2026)
  *   no quorum                                -> a failure; the check keeps reporting it until a vote lands
  *
+ * A second kind of row (`unscored`): a review that is not hidden but carries showNotMentioned, so the scorer skips it and
+ * it never reaches the page. Same question, and a unanimous "review" also lifts the mark through its own clear
+ * marker (showNotMentionedManualClear, which every setter honours). Anything else leaves the mark where it is.
+ *
  * Every verdict is bound to the url + body judged (approved-fix-flag.js), so a refetched body re-opens the question.
  * Pure (CLAUDE.md §15): scripts/settle-unnamed-show-reviews.js reads files and casts votes.
  *
@@ -56,7 +60,7 @@ function failureCount(d) {
  */
 function settledAsThisShow(d) {
   const s = liveSettlement(d);
-  return !!s && s.verdict !== 'other_production';
+  return !!s && s.verdict !== 'other_production' && s.verdict !== 'kept-unscored';
 }
 
 function stampOf(d, fields, now) {
@@ -68,7 +72,7 @@ function stampOf(d, fields, now) {
  * @param {object} d review record
  * @param {object|null} tally tallyVotes() output; null asks for a vote
  */
-function planRow(d, { tally = null, now = Date.now() } = {}) {
+function planRow(d, { tally = null, now = Date.now(), unscored = false } = {}) {
   if (!tally) return { action: 'vote', needsVote: true };
   if (tally.outcome === 'no-quorum') {
     return { action: 'failed', stamp: stampOf(d, { verdict: null, failures: failureCount(d) + 1, answered: tally.answered }, now) };
@@ -76,6 +80,14 @@ function planRow(d, { tally = null, now = Date.now() } = {}) {
   const votes = tally.counts || {};
   const unanimous = tally.outcome === 'decided' && votes[tally.verdict] === tally.answered;
   if (unanimous && tally.verdict === 'review') {
+    if (unscored) {
+      return {
+        action: 'mark-lifted',
+        edits: { showNotMentionedManualClear: `Model vote (${tally.answered} of ${tally.answered}): the text reviews this production without printing its title`, showNotMentioned: false },
+        reason: 'model vote: a review of this production that never prints its title',
+        stamp: stampOf(d, { verdict: 'review', votes }, now), votes,
+      };
+    }
     return { action: 'confirmed-this-show', stamp: stampOf(d, { verdict: 'review', votes }, now) };
   }
   if (unanimous && tally.verdict === 'other_production') {
@@ -87,6 +99,7 @@ function planRow(d, { tally = null, now = Date.now() } = {}) {
       votes,
     };
   }
+  if (unscored) return { action: 'mark-kept', stamp: stampOf(d, { verdict: 'kept-unscored', votes, reason: 'models did not all agree it reviews this production; stays unscored' }, now) };
   // Split, or a unanimous not_review (a different question with its own guards): keep today's site.
   return { action: 'kept-live', stamp: stampOf(d, { verdict: 'kept-live', votes, reason: 'models did not all agree it is another production; kept live (safe default)' }, now) };
 }
@@ -100,7 +113,7 @@ function applyPlan(d, plan, now = Date.now()) {
     const boundTo = approvedFixBinding(d);
     const entries = Object.entries(plan.edits).map(([field, newValue]) => ({
       fixId: `${SETTLER}-${at.slice(0, 10)}`, field, newValue, at, by: SETTLER,
-      reason: 'model vote: a review of a different production', ...(plan.votes ? { votes: plan.votes } : {}), boundTo,
+      reason: plan.reason || 'model vote: a review of a different production', ...(plan.votes ? { votes: plan.votes } : {}), boundTo,
     }));
     d.approvedFixes = [...(Array.isArray(d.approvedFixes) ? d.approvedFixes : []), ...entries];
   }
@@ -113,12 +126,12 @@ function applyPlan(d, plan, now = Date.now()) {
  * input is not mutated. A flag is re-checked with `explain` (explainExclusion): if the review is still live after it,
  * the attempt counts as a failure and nothing else is written.
  */
-async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, now = Date.now() }) {
+async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, now = Date.now(), unscored = false }) {
   // Under two voters no vote can reach quorum. Write nothing: a missing key must not burn the failure budget and park
   // the row for good once the keys are back (the caller reports it).
   if (!(voterCount >= 2)) return { action: 'skipped (fewer than 2 voters)', changed: false, next: d, votes: [] };
   const votes = await castVote(prompt());
-  const plan = planRow(d, { tally: tallyVotes(votes), now });
+  const plan = planRow(d, { tally: tallyVotes(votes), now, unscored });
   let next = applyPlan(JSON.parse(JSON.stringify(d)), plan, now);
   // The caller only votes on included reviews, so an exclusion after the flag is the flag's doing.
   if (plan.action === 'flag-wrong-production' && explain(next, show, filePath) === null) {
@@ -144,6 +157,13 @@ function liveCopiesOf(flagged, saved, isLive) {
     && String(s.data.fullText || '').trim() && isLive(s.data, s.filePath));
 }
 
+/** Shown on no page because the scorer skips it for the showNotMentioned mark alone: lifting the mark makes it scoreable. */
+function isUnscoredForMark(d, show, filePath, isScoreable = require('./is-scoreable').isScoreable) {
+  if (!d || d.showNotMentioned !== true || !String(d.fullText || '').trim()) return false;
+  if (d.assignedScore != null || (d.llmScore && d.llmScore.score != null) || d.originalScoreNormalized != null) return false;
+  return !isScoreable(d, show, filePath) && isScoreable({ ...d, showNotMentioned: false }, show, filePath);
+}
+
 /** The vote prompt: the shared dispute question, plus why it is being asked. */
 function buildPrompt(show, d, siblings, { flaggedCopy = false } = {}) {
   const base = buildDisputePrompt(show, d, { siblings });
@@ -160,5 +180,5 @@ function buildPrompt(show, d, siblings, { flaggedCopy = false } = {}) {
 
 module.exports = {
   STAMP, SETTLER, MAX_FAILURES,
-  binding, liveSettlement, failureCount, settledAsThisShow, liveCopiesOf, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
+  binding, liveSettlement, failureCount, settledAsThisShow, liveCopiesOf, isUnscoredForMark, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
 };

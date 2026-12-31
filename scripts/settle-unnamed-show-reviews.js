@@ -6,9 +6,12 @@
  * review-dispute settlers use, instead of asking the owner. Rules: scripts/lib/unnamed-show-settlement.js. Runs in
  * enrich-reviews.yml every 6h, after settle-live-wrong-production.
  *
- *   node scripts/settle-unnamed-show-reviews.js [--apply] [--show=ID] [--limit=30] [--max-usd=1] [--recent-days=21]
+ *   node scripts/settle-unnamed-show-reviews.js [--apply] [--show=ID] [--limit=100] [--max-usd=1] [--recent-days=21]
  *
- * Scope: shows that opened in the last --recent-days days or have not opened yet (the checklist's window and a
+ * It also settles, on every show, reviews that are not hidden but are never scored because the saved text does not print
+ * the title (showNotMentioned): 157 full reviews on Dec 31 2026 that no job asked about again. These come after the live rows.
+ *
+ * Scope of the live rows: shows that opened in the last --recent-days days or have not opened yet (the checklist's window and a
  * margin), plus every review the daily all-shows sweep has evidence against (audit-fulltext-mentions-show-lifetime.js
  * actionableKeys). Those are flagged copies of a review the site shows through another copy; the vote reads the live copy.
  * The digest reported them and nothing could settle them, because this job only looked at new shows and skipped flagged files. Dry run by default (votes are still cast; nothing is written). Prints file names, actions and vote counts
@@ -98,14 +101,34 @@ function collectRows({ only = null, recentDays = 21, now = Date.now(), dataDir =
       }
     }
   }
-  rows.sort((a, b) => (a.failures - b.failures) || a.file.localeCompare(b.file));
+  for (const show of shows) {
+    if (!show || !show.id || (only && show.id !== only)) continue;
+    const dir = path.join(reviewTextsRoot, show.id);
+    let names;
+    try { names = fs.readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { continue; }
+    for (const name of names) {
+      const filePath = path.join(dir, name);
+      const file = `${show.id}/${name}`;
+      let d;
+      try {
+        const text = fs.readFileSync(filePath, 'utf8');
+        if (!/"showNotMentioned":\s*true/.test(text)) continue; // cheap test first: ~100,000 files
+        d = JSON.parse(text);
+        if (d._locked === true || S.liveSettlement(d) || !S.isUnscoredForMark(d, show, filePath)) continue;
+      } catch (err) { checkErrors++; console.error(`[settle-unnamed] could not judge ${file}: ${err && err.message}`); continue; }
+      if (rows.some((r) => r.file === file)) continue;
+      if (S.failureCount(d) >= S.MAX_FAILURES) { stuck.push({ file, failures: S.failureCount(d) }); continue; }
+      rows.push({ show: show.id, file, failures: S.failureCount(d), unscored: true });
+    }
+  }
+  rows.sort((a, b) => (Number(!!a.unscored) - Number(!!b.unscored)) || (a.failures - b.failures) || a.file.localeCompare(b.file));
   return { rows, stuck, shows, scannedShows, checkErrors };
 }
 
 async function main() {
   const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
   const APPLY = process.argv.includes('--apply');
-  const LIMIT = Number(arg('limit') || 30);
+  const LIMIT = Number(arg('limit') || 100);
   const MAX_USD = Number(arg('max-usd') || 1);
   const { explainExclusion } = require('./lib/review-guards');
   const { safeWriteReview } = require('./lib/review-write-guard');
@@ -116,7 +139,7 @@ async function main() {
   const { rows, stuck, shows, scannedShows, checkErrors } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 21) });
   const showsById = Object.fromEntries(shows.filter((s) => s && s.id).map((s) => [s.id, s]));
   const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
-  console.log(`[settle-unnamed] ${rows.length} live review(s) never name their show (${scannedShows} show(s) checked); voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
+  console.log(`[settle-unnamed] ${rows.filter((r) => !r.unscored).length} live review(s) never name their show, ${rows.filter((r) => r.unscored).length} unscored for the same reason (${scannedShows} show(s) checked); voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
   if (checkErrors) process.exitCode = 1; // a crashing check must not read as "nothing to settle"
   if (rows.length && voters.length < 2) {
     console.log(`::warning::[settle-unnamed] only ${voters.length} model key(s) set; a vote needs 2. Nothing settled or written.`);
@@ -126,14 +149,14 @@ async function main() {
 
   const results = [];
   let writeProblems = 0;
-  for (const row of rows.slice(0, LIMIT)) {
-    if (totalUsd() >= MAX_USD) { results.push({ ...row, action: 'deferred (spend cap)' }); continue; }
+  const settleOne = async (row) => {
+    if (totalUsd() >= MAX_USD) { results.push({ ...row, action: 'deferred (spend cap)' }); return; }
     const filePath = path.join(ROOT, 'data', 'review-texts', row.file);
     let d;
-    try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
+    try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); return; }
     const show = showsById[row.show];
     const r = await S.settleRecord(d, {
-      show, filePath, explain: explainExclusion, voterCount: voters.length,
+      show, filePath, explain: explainExclusion, voterCount: voters.length, unscored: row.unscored === true,
       prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), { flaggedCopy: row.flaggedCopy }),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });
@@ -154,7 +177,10 @@ async function main() {
     const tally = r.votes ? r.votes.map((v) => `${v.model}=${v.verdict || 'err'}`).join(' ') : '';
     results.push({ file: row.file, action, votes: tally || undefined });
     console.log(`[settle-unnamed] ${row.file}: ${action}${tally ? ` (${tally})` : ''}`);
-  }
+  };
+  // Five at a time: the workflow step has 6 minutes. Each row is its own file, read and written by one worker.
+  const queue = rows.slice(0, LIMIT);
+  await Promise.all(Array.from({ length: 5 }, async () => { for (let row = queue.shift(); row; row = queue.shift()) await settleOne(row); }));
   if (rows.length > LIMIT) console.log(`[settle-unnamed] ${rows.length - LIMIT} row(s) left for the next run (--limit=${LIMIT})`);
   console.log(`[settle-unnamed] model spend ~$${totalUsd().toFixed(3)}`);
   if (writeProblems) { console.error(`[settle-unnamed] ${writeProblems} write(s) refused or reverted; see the lines above`); process.exitCode = 1; }

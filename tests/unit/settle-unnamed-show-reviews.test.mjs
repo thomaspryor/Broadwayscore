@@ -200,3 +200,46 @@ test('a duplicateOf copy of the settled review asks nothing new; an unlinked or 
   assert.ok(names(runCheck({ ...settled, wrongShow: true }, { [other]: copy })).includes(other), 'the original was excluded since: the copy is judged again');
   assert.equal(names(runCheck(base(), { [other]: copy })).length, 2, 'original never settled: both still reported');
 });
+
+// Dec 31 2026: 157 full reviews (The Stage, Guardian, Times) were not hidden, carried showNotMentioned, and the scorer
+// skipped them for good. A unanimous vote lifts the mark; nothing else does.
+const unscoredBase = () => { const { llmScore, assignedScore, ...d } = base(); return { ...d, showNotMentioned: true }; };
+const vote = (...v) => async () => v.map((verdict, i) => ({ model: ['openai', 'gemini', 'claude'][i], verdict }));
+
+test('an unscored review stuck on the show-not-named mark is asked about on any show, and only while that mark is the one block', (t) => {
+  const { collectRows } = require('../../scripts/settle-unnamed-show-reviews.js');
+  const dir = makeTmpDir(t, 'unnamed-unscored-');
+  const rt = path.join(dir, 'review-texts', show.id);
+  fs.mkdirSync(rt, { recursive: true });
+  const write = (f, d) => fs.writeFileSync(path.join(rt, f), JSON.stringify(d, null, 2));
+  write('stuck.json', unscoredBase());
+  write('hidden.json', { ...unscoredBase(), url: URL + '-2', wrongProduction: true });
+  write('scored.json', { ...base(), url: URL + '-3', showNotMentioned: true });
+  write('unmarked.json', { ...unscoredBase(), url: URL + '-4', showNotMentioned: false });
+  fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([{ ...show, openingDate: '2026-12-11', status: 'closed' }]));
+  fs.writeFileSync(path.join(dir, 'reviews.json'), JSON.stringify({ reviews: [] }));
+  const rows = () => collectRows({ dataDir: dir, now: Date.parse('2028-01-01') }).rows;
+  assert.deepEqual(rows().map((r) => [r.file, r.unscored]), [[`${show.id}/stuck.json`, true]]);
+  write('stuck.json', S.applyPlan(unscoredBase(), S.planRow(unscoredBase(), { tally: { outcome: 'split', counts: { review: 1, not_review: 1 }, answered: 2 }, unscored: true })));
+  assert.deepEqual(rows(), [], 'a settled answer is not asked again');
+});
+
+test('a unanimous "review" makes the stuck review scoreable and no setter marks it again; a split or not_review leaves it', async () => {
+  const { isScoreable } = require('../../scripts/lib/is-scoreable.js');
+  const { evaluateShowMentionGuard } = require('../../scripts/lib/review-guards.js');
+  const file = `/tmp/x/${show.id}/thestage--dave-fargnoli.json`;
+  const settle = (castVote) => S.settleRecord(unscoredBase(), { show, filePath: file, explain: explainExclusion, voterCount: 2, prompt: () => 'p', castVote, now: NOW, unscored: true });
+  assert.equal(isScoreable(unscoredBase(), show, file), false);
+  const yes = await settle(vote('review', 'review'));
+  assert.equal(yes.action, 'mark-lifted');
+  assert.equal(isScoreable(yes.next, show, file), true);
+  assert.ok(yes.next.approvedFixes.every((f) => !/different production/.test(f.reason)));
+  assert.equal(evaluateShowMentionGuard(yes.next, yes.next.fullText, 300, { valid: false, confidence: 'high' }, show).action, 'skip');
+  for (const v of [['review', 'other_production'], ['not_review', 'not_review'], ['review', 'not_review', 'review']]) {
+    const r = await settle(vote(...v));
+    assert.equal(r.action, 'mark-kept', v.join());
+    assert.equal(r.next.showNotMentioned, true);
+    assert.equal(isScoreable(r.next, show, file), false);
+  }
+  assert.equal((await settle(vote('other_production', 'other_production'))).action, 'flag-wrong-production');
+});
