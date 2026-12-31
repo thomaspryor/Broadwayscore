@@ -392,7 +392,14 @@ function labelledHeadlineProves(headline, show, ownHouses) {
     return names.length >= 2 && names.every((part) => credits.includes(hyphenSpaced(part)));
   });
 }
-function headlineIsTitleAtVenue(headline, show, { loose = false, labelled = false } = {}) {
+// BRO-7821: the building a show's stage is in ("Southbank Centre" for the Royal Festival Hall). The labelled form above
+// already took it; the dash form and the page check did not, though 520 of 1,936 stored 2025-26 reviews of shows on such
+// stages name only the building. After it only this city may follow: "National Theatre of Scotland" is another company.
+function buildingNames(show) {
+  const parent = require('./venue-aliases').parentBuildingOf(show && show.venue, show && (show.market || show.category));
+  return parent ? parent.parentNames.map(hyphenSpaced) : [];
+}
+function headlineIsTitleAtVenue(headline, show, { loose = false, labelled = false, buildingOnly = false } = {}) {
   // BRO-8695: a recorded rename is the same house ("“Rent” at the Tom Stoppard Theatre", filed as the Duke of York's).
   const houses = () => [...new Set([...venueForms(show), ...require('./venue-aliases').unambiguousVenueNames(show.venue, show.market || show.category).map(hyphenSpaced)])];
   if (labelled) return labelledHeadlineProves(headline, show, houses());
@@ -416,7 +423,10 @@ function headlineIsTitleAtVenue(headline, show, { loose = false, labelled = fals
     // ("extends run", "cast announced", "interview", "tickets") are not a review headline.
     if (/[:|(]/.test(m[2]) || HEADLINE_NEWS_TAIL_RE.test(m[2])) return false;
     const rest = ` ${hyphenSpaced(m[2].replace(/[_/]+/g, ' '))} `;
-    return houses().some((f) => {
+    const isBuilding = (f) => (f.split(/\s+/).length >= 2 || f.length >= 6) && rest.startsWith(` ${f} `)
+      && rest.slice(f.length + 2).trim().split(/\s+/).filter(Boolean).every((w) => PLACE_WORDS.has(w) && !['of', 'at', 'and'].includes(w));
+    if (buildingNames(show).some(isBuilding)) return true;
+    return !buildingOnly && houses().some((f) => {
       // Short or one-word houses keep namesShowVenue's strictness: not a loose lowercase phrase.
       if (f.split(/\s+/).length < 2 && f.length < 6) return false;
       if (!rest.startsWith(` ${f} `)) return false;
@@ -1443,6 +1453,8 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
     if (g.some((x) => x.replace(/ /g, '') === f.replace(/ /g, ''))) return named(o); // joined or spaced, one house
     return g.some((x) => formWithin(f, x) && (named(o) || !headHay || !headlineClears(f, x)));
   };
+  // BRO-7821: the publisher's headline is exactly this title at the building this stage is in, and the page names the title.
+  if (headline && headlineIsTitleAtVenue(headline, show, { buildingOnly: true })) return true;
   return houseForms(show)
     .filter((f) => f.split(/\s+/).length >= 2 && !rivals.some((o) => voids(f, o)))
     // BRO-9900: publishers also join a house's words ("AsylumNYC" for our "Asylum NYC"), and a show with no credits
