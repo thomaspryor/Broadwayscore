@@ -15,6 +15,7 @@ const { SAFE_CHECK_FORMS, isSafeCheckCommand } = require('./check-paths.js');
 const { envCauseOf } = require('./check-env-cause.js');
 
 const COMMANDS = {
+  'scripts/lib/friction-card-resolution.js': ['--key=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'],
   'scripts/check-review-item-resolved.js': ['--issue-closed=1261', '--report-closed=1261'],
   'scripts/check-workflow-run-status.js': ['--workflow=test.yml --expect=success', '--workflow=test.yml --expect=success --job=lint'],
   'scripts/check-remote-branch-absent.js': ['--branch=land/x'],
@@ -48,7 +49,7 @@ function runOffline(script, args, { httpStatus = 403 } = {}) {
       cwd: ROOT, encoding: 'utf8', env: { PATH: `${dir}:${process.env.PATH}`, HOME: dir },
     });
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 }
 

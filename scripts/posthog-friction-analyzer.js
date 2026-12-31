@@ -31,6 +31,7 @@ const Anthropic = require('@anthropic-ai/sdk');
 const linearClient = require('./lib/linear-client');
 const { MIN_RAGE_USERS, summarizeRageClicks, isBackedRageClickIssue } = require('./lib/rage-click-summary');
 const { createLinearIssue } = require('./lib/linear-issue-create');
+const { buildFrictionNotes, buildMissingShowNotes } = require('./lib/friction-card-notes');
 const { findPriorAnswers, fetchAnsweredCards } = require('./lib/owner-decision-recall');
 const { knownDesignNotes } = require('./lib/friction-known-design');
 const { CLAUDE_SONNET } = require('./lib/models');
@@ -79,30 +80,13 @@ function computeHash(evidenceKey) {
 const PRIORITY_MAP = { 'P0 Now': 1, 'P1 Next': 2, 'P2 Later': 3, 'P3 Backlog': 4 };
 
 async function createFrictionIssue(issue, hash) {
-  const tags = ['friction', `fhash:${hash}`];
-  if (issue.type) tags.push(issue.type.replace(/_/g, '-'));
-
-  const notes = [
-    `Tags: ${tags.join(', ')}`,
-    ``,
-    `## Problem`,
-    issue.problem,
-    ``,
-    `## Suggested approach`,
-    issue.suggested_approach,
-    ``,
-    `## Acceptance criteria`,
-    issue.acceptance_criteria,
-    ``,
-    `## Evidence`,
-    issue.evidence || '(see PostHog data)',
-  ].join('\n');
+  const notes = buildFrictionNotes(issue, hash);
 
   const priority = PRIORITY_MAP[issue.priority] ?? PRIORITY_MAP['P2 Later'];
 
   const result = await createLinearIssue({
     title: issue.title,
-    description: notes.slice(0, 2000),
+    description: notes,
     priority,
     park: FRICTION_PARK_REASON,
     dedupeOptOut: 'posthog-friction', // see card-dedupe.js DEDUPE_OPT_OUTS
@@ -120,30 +104,11 @@ const MISSING_SHOW_PARK_REASON = 'Candidate missing production from zero-results
 // cover. NOT auto-committed — CLAUDE.md Rule 3 requires validate-show-venue.js
 // to confirm venue/date before any shows.json entry.
 async function createMissingShowIssue(show, hash) {
-  const tags = ['friction', 'missing-show', `fhash:${hash}`];
-
-  const notes = [
-    `Tags: ${tags.join(', ')}`,
-    ``,
-    `## Missing production (from zero-results search)`,
-    `Users searched for **"${show.search_term}"** ${show.search_count}x in the last 7 days and found no matching show (zero results, or only loose fuzzy guesses).`,
-    `Likely production: **${show.canonical_title}** (${show.market}).`,
-    ``,
-    `## Why flagged`,
-    show.reasoning || '(LLM-classified as a real missing production)',
-    ``,
-    `## Next step (manual — do NOT auto-add)`,
-    `1. Confirm the production exists and its venue/opening date via Playbill.`,
-    `2. Run \`node scripts/validate-show-venue.js\` before adding any shows.json entry (CLAUDE.md Rule 3).`,
-    `3. If valid, add the show and let discovery/scraping pick up reviews.`,
-    ``,
-    `## Evidence`,
-    `PostHog search_performed with query set (zero results or fuzzy_only), query="${show.search_term}", ${show.search_count} searches (7d).`,
-  ].join('\n');
+  const notes = buildMissingShowNotes(show, hash);
 
   const result = await createLinearIssue({
     title: `Missing show: ${show.canonical_title}`.slice(0, 100),
-    description: notes.slice(0, 2000),
+    description: notes,
     priority: PRIORITY_MAP['P1 Next'],
     park: MISSING_SHOW_PARK_REASON,
     dedupeOptOut: 'posthog-friction', // see card-dedupe.js DEDUPE_OPT_OUTS

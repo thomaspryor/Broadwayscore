@@ -73,6 +73,7 @@ const { evaluateDoneTransition, isMergedDeployedChecked, VERDICTS } = require('.
 const { extractPrRef } = require('./linear-pr-evidence.js');
 const uxResolution = require('./ux-walkthrough-resolution.js');
 const inboxResolution = require('./inbox-review-resolution.js');
+const frictionResolution = require('./friction-card-resolution.js');
 
 const { releaseOnlySha, releaseRunId } = require('./release-run-evidence');
 
@@ -115,7 +116,7 @@ function applyCmdExecution(result, verifyCmdEvidence) {
     ...result,
     allowed: false,
     verdict: (execResult && execResult.verdict) || 'verify-cmd-failed',
-    reason: neverRan || (execResult && execResult.verdict && (/^(?:ux|inbox)-resolution-/.test(execResult.verdict)))
+    reason: neverRan || (execResult && execResult.verdict && (/^(?:ux|inbox|friction)-resolution-/.test(execResult.verdict)))
       ? execResult.reason
       : `recorded acceptance command \`${result.cmd}\` was executed against a fresh origin/main checkout and did not pass: ` +
         `${(execResult && execResult.reason) || 'no result from the execution verifier'}`,
@@ -167,6 +168,9 @@ function checkDoneEvidence({ targetStateType, title = '', description = '', comm
     { re: /^node scripts\/lib\/inbox-review-resolution\.js --key=([a-z0-9][a-z0-9-]{0,159})$/, name: 'inbox',
       valid: key => { try { return /^From the inbox:/.test(title) && description.split('\n').includes(inboxResolution.keyFromSlug(key)); } catch { return false; } },
       invalid: 'the finding key is not on this inbox card', resolve: inboxResolution.resolutionForIssue },
+    { re: /^node scripts\/lib\/friction-card-resolution\.js --key=([a-f0-9]{32})$/, name: 'friction',
+      valid: key => description.split('\n').includes(`FRICTION-FINDING: ${key}`) && /^Tags: friction,.*\bfhash:[a-f0-9]{8}\b/m.test(description),
+      invalid: 'the finding key is not on this PostHog friction card', resolve: frictionResolution.resolutionForIssue },
   ];
   const verifyWithIssue = (cmd) => {
     for (const check of checks) {
