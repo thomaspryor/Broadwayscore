@@ -2,7 +2,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -13,7 +12,7 @@ const { buildAddShowPlans } = require('../promote-historical-we.js');
 const { cardPlanFiles } = require('./codex-data-fixes.js');
 const { MAX_PLAN_ACTIONS } = require('./pending-fix-limits.js');
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'plan-part-order-'));
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const write = (dir, id, plan) => fs.writeFileSync(path.join(dir, `${id}.json`), JSON.stringify(plan));
 
 test('every split part after the first names the part before it', () => {
@@ -23,8 +22,8 @@ test('every split part after the first names the part before it', () => {
   assert.deepEqual(buildAddShowPlans('bro-2', '2019-20', rows, () => 'u').map((p) => p.plan.afterPlan), [undefined, 'bro-2']);
 });
 
-test('a part runs only once its predecessor finished in CI', () => {
-  const dir = tmp();
+test('a part runs only once its predecessor finished in CI', (t) => {
+  const dir = makeTmpDir(t, 'plan-part-order-');
   const b = { afterPlan: 'bro-1' };
   assert.match(partOrderProblem(b, dir), /cannot be read/);
   for (const status of ['pending', 'validation-failed']) {
@@ -41,8 +40,8 @@ test('a part runs only once its predecessor finished in CI', () => {
   assert.equal(partOrderProblem({}, dir), null);
 });
 
-test('the executor refuses a part run early and leaves it pending', () => {
-  const dir = tmp();
+test('the executor refuses a part run early and leaves it pending', (t) => {
+  const dir = makeTmpDir(t, 'plan-part-order-');
   write(dir, 'bro-1', { status: 'pending' });
   const part = { issueNumber: 'bro-1-b', planId: 'p2', afterPlan: 'bro-1', status: 'pending', plan: { summary: 's', actions: [] } };
   write(dir, 'bro-1-b', part);
