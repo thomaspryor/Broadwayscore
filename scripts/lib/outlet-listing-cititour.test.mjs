@@ -6,6 +6,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const require = createRequire(import.meta.url);
+// Shows come from the pools below; the live shows.json is never read (BRO-8107).
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
 const poller = require('../outlet-listing-poller.js');
 const ow = require('./outlet-opening-window.js');
 
