@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10401",
   "planId": "41438363-3e86-4eb8-9968-821f6db370a5",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T12:16:09.189Z",
   "submitter": {
     "name": null,
@@ -187,5 +187,136 @@
         "description": "Right link, stored text is another show's; re-collected from the link next"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T14:50:15.970Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stories-west-end-2018/metro-uk--claire-allfree.json wrongShow: null -> true",
+      "reviewUrl": "no-address:stories-west-end-2018|metro-uk|claireallfree"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-prisoner-west-end-2018/guardian--kate-wyver.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-tell-tale-heart-west-end-2018/standard--henry-hitchings.json wrongShow: null -> true",
+      "reviewUrl": "no-address:the-tell-tale-heart-west-end-2018|standard|henryhitchings"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-greatest-play-in-the-history-of-the-world-west-end-2019/express-uk--stefan-kyriazis.json wrongShow: null -> true",
+      "reviewUrl": "no-address:the-greatest-play-in-the-history-of-the-world-west-end-2019|express-uk|stefankyriazis"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-other-place-off-west-end-2018/times-uk--dominic-maxwell.json wrongShow: null -> true",
+      "reviewUrl": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-maydays-at-the-other-place-stratford-upon-avon-zgvckq6kf"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "romeo-and-juliet-west-end-2024/londonpubtheatres--anna-clart.json wrongShow: null -> true",
+      "reviewUrl": "https://www.londonpubtheatres.com/review-arlecchino-felicity-romeo-juliet-unchained-camden-fringe-at-etcetera-theatre-5-8-august-2024"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamlet-west-end-2010/artshub--duncan-robertson.json wrongShow: null -> true",
+      "reviewUrl": "https://www.artshub.co.uk/news/reviews/deathtrap-182626-1217862/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "reasons-to-be-pretty-2009/northjerseycom--robert-feldberg.json wrongShow: null -> true",
+      "reviewUrl": "https://www.northjersey.com/arts_entertainment/theater/211152621_Theater_review___Reasons_to_Be_Happy_.html?c=y&page=2"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "equus-2008/ew--thom-geier.json wrongShow: null -> true",
+      "reviewUrl": "no-address:equus-2008|ew|thomgeier"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "an-ark-off-broadway-2026/ap--mark-kennedy.json wrongShow: null -> true",
+      "reviewUrl": "https://abcnews.go.com/Entertainment/wirestory?id=11999698&page=1%20%20"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-2012/ap--jennifer-farrar.json wrongShow: null -> true",
+      "reviewUrl": "https://www.washingtonpost.com/entertainment/theater_dance/review-bullying-and-climate-change-entwine-in-clever-if-there-is-i-havent-found-it-yet/2012/09/20/154bd592-0387-11e2-9132-f2750cd65f97_story.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "grease-2007/newsday--linda-winer.json wrongShow: null -> true",
+      "reviewUrl": "https://www.newsday.com/entertainment/theater/grace-review-fine-cast-in-darkly-comic-drama-1.4070262"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-book-of-mormon-west-end-2024/financialtimes--sarah-hemming.json wrongShow: null -> true (retracted _previousWrongShowClear, clearBreadcrumbRetracted, clearBreadcrumbRetractedAt, clearBreadcrumbRetractedFields, wrongShowOverride, wrongShowOverrideAt, wrongShowOverrideReason)",
+      "reviewUrl": "https://www.ft.com/content/4444f207-e879-4dda-8dcc-4d70a5c69e36"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "looped-2010/wsj--terry-teachout.json wrongShow: null -> true",
+      "reviewUrl": "https://www.wsj.com/articles/SB10001424052748704541004575110463158737430"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-2022/vulture--sara-holdren.json wrongShow: null -> true",
+      "reviewUrl": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html#:~:text=If%20you%20want%20a%20big%2Dhearted%2C,community%2Dminded%2C%20UK%2Ddeveloped%20musical&text=Theater%20Review%3A%20A%20Christmas%20Carol,Tags%3A"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved passion-play-west-end-2013/times-uk--dominic-maxwell.json → the-hothouse-west-end-2013/times-uk--dominic-maxwell.json",
+      "cleared": [],
+      "removed": "passion-play-west-end-2013/times-uk--dominic-maxwell.json",
+      "reviewUrl": "no-address:passion-play-west-end-2013|times-uk|dominicmaxwell"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved when-we-have-sufficiently-tortured-each-other-west-end-2019/times-uk--ann-treneman.json → cost-of-living-off-west-end-2019/times-uk--ann-treneman.json",
+      "cleared": [],
+      "removed": "when-we-have-sufficiently-tortured-each-other-west-end-2019/times-uk--ann-treneman.json",
+      "reviewUrl": "no-address:when-we-have-sufficiently-tortured-each-other-west-end-2019|times-uk|anntreneman"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved grease-2007/metro-us--michelle-murphy.json → grace-2012/metro-us--michelle-murphy.json",
+      "cleared": [],
+      "removed": "grease-2007/metro-us--michelle-murphy.json",
+      "reviewUrl": "https://www.metro.us/newyork/comment/article/1153493--theater-review-saving-grace"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-weir-west-end-2014/observer--emma-john.json",
+      "removed": "the-weir-west-end-2014/observer--emma-john.json",
+      "reviewUrl": "https://www.theguardian.com/stage/2014/feb/02/the-weir-wyndhams-review"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted quiz-west-end-2018/britishtheatrecom--paul-t-davies.json",
+      "removed": "quiz-west-end-2018/britishtheatrecom--paul-t-davies.json",
+      "reviewUrl": "https://www.britishtheatre.com/posts/review-quiz-noel-coward-theatre"
+    }
+  ],
+  "executedIn": "ci"
 }
