@@ -324,6 +324,8 @@ const RUN_WINDOW_MS = 30 * 60 * 1000; // later runs of a shared workflow belong 
 function requestRunFailed(entry, fetched) {
   const asked = Date.parse(entry && entry.requestedAt);
   if (!fetched || !fetched.ok || Number.isNaN(asked)) return false;
+  // A full page that starts after the request may be missing its run: say nothing rather than blame someone else's.
+  if (fetched.truncated && !fetched.runs.some((r) => Date.parse(r.startedAt) < asked - RUN_SLACK_MS)) return false;
   const mine = fetched.runs.filter((r) => {
     const t = Date.parse(r.startedAt);
     return t >= asked - RUN_SLACK_MS && t <= asked + RUN_WINDOW_MS;

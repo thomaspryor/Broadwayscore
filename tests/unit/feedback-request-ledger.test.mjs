@@ -269,6 +269,8 @@ test('a request is not handed over while its run works, succeeded, or cannot be 
     runs(['2026-12-30T09:00:00Z', 'failure']), // before the request
     runs(['2026-12-31T12:15:30Z', 'failure']), // someone else's, later
     new Map([['add-requested-show.yml', { ok: false }]]),
+    // a full page that no longer reaches back to the request: its own run may have dropped off
+    new Map([['add-requested-show.yml', { ok: true, truncated: true, runs: [{ startedAt: '2026-12-31T11:50:00Z', status: 'completed', conclusion: 'failure' }] }]]),
     new Map(),
   ]) assert.deepEqual(entriesForWorker([LS], r, LS_NOW), []);
   assert.deepEqual(entriesForWorker([{ ...LS, status: 'live' }, { ...LS, handedToWorkerAt: 'x' }], runs(['2026-12-31T11:44:09Z', 'failure']), LS_NOW), []);
@@ -290,4 +292,11 @@ test('handing over labels the issue once, and a failed label is retried', async 
   assert.match(urls[0][0], /issues\/1270\/labels$/);
   assert.deepEqual(urls[0][1], ['needs-review']);
   assert.ok(a.handedToWorkerAt && b.handedToWorkerAt);
+});
+
+test('the hourly check really hands them over, before the reporting that can exit early', () => {
+  const src = fs.readFileSync(new URL('../../scripts/verify-feedback-requests-live.js', import.meta.url), 'utf8');
+  const main = src.slice(src.indexOf('async function main()'));
+  const at = main.indexOf('else await handStuckToWorker(forWorker)');
+  assert.ok(at > 0 && at < main.indexOf('Nothing newly live, nothing stuck.'));
 });
