@@ -116,5 +116,5 @@ test('null-slug alerts survive the exclusion, and one crawler hit keeps a path c
   const r = analyze(rows);
   assert.equal(r.alerts.filter((a) => a.kind === 'null-slug').length, 1);
   assert.equal(r.routes[0].scannerDistinct, 30); // 31 unreferred, minus guess-0 which a crawler also hit
-  assert.match(renderSummary(r, {}), /from a scanner burst, not counted/);
+  assert.match(renderSummary(r, {}), /from a scanner burst or our own checks, not counted/);
 });
