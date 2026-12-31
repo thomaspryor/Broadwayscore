@@ -293,6 +293,7 @@ describe('verifyFetchedUrl', () => {
       assert.equal(verifyFetchedUrl(page('https://www.ibdb.com/broadway-production/romance-romance-4505'), url).reason, 'post_id_match');
       assert.equal(verifyFetchedUrl(page('https://www.ibdb.com/broadway-production/romance-romance-4506'), url).verified, false);
       assert.equal(verifyFetchedUrl(page('https://www.ibdb.com/broadway-show/romance-romance-4505'), url).verified, false);
+      assert.equal(verifyFetchedUrl(page('www.ibdb.com/broadway-production/romance--romance-4505-9999'), url).verified, false);
     });
 
     test('ft.com different UUIDs on the same host → still url_mismatch', () => {

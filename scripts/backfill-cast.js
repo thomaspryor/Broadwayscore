@@ -26,7 +26,7 @@ const path = require('path');
 require('./lib/load-env').loadEnv();
 
 const { lookupIBDBCast, RATE_LIMIT_MS } = require('./lib/ibdb-cast');
-const { castFileNeedsReread, shouldRetryTombstone, hasCast, shouldTombstone, shouldAbortMassWipe, shouldPurgeWrongProduction, expectedOpeningYear } = require('./lib/cast-tombstone');
+const { castFileNeedsReread, shouldRetryTombstone, hasCast, lookupBringsCast, shouldTombstone, shouldAbortMassWipe, shouldPurgeWrongProduction, expectedOpeningYear } = require('./lib/cast-tombstone');
 const { isBroadwayCategory } = require('./lib/venue-classification');
 const { cleanup } = require('./lib/scraper');
 const showsWriteGuard = require('./lib/shows-write-guard');
@@ -218,7 +218,9 @@ async function main() {
         category: show.category || 'broadway'
       });
 
-      if (!result.found || result.openingNightCast.length === 0) {
+      let storedFile = null;
+      try { storedFile = JSON.parse(fs.readFileSync(path.join(CAST_DIR, `${show.id}.json`), 'utf8')); } catch { /* missing or unreadable */ }
+      if (!lookupBringsCast(result, storedFile)) {
         // Market skip (off-broadway/west-end show slipped past the earlier
         // filter, e.g. via --show-filter): IBDB was never even queried, so
         // this is "not applicable," not an empty — never tombstone.
@@ -232,8 +234,7 @@ async function main() {
         // poisoned cast file and clear the stored url below, so the page stops showing that run's
         // cast. Without this the run only logged "will retry" and the bad data stayed forever.
         const badCastPath = path.join(CAST_DIR, `${show.id}.json`);
-        let badFile = null;
-        try { badFile = JSON.parse(fs.readFileSync(badCastPath, 'utf8')); } catch { /* missing or unreadable */ }
+        const badFile = storedFile;
         if (shardIdx === null && shouldPurgeWrongProduction(result, show, fs.existsSync(badCastPath), purgedWrongProduction.length, badFile && badFile.ibdbUrl)) {
           const badUrl = result.rejectedUrl || show.ibdbUrl || null;
           const names = new Set();

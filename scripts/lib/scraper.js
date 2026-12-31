@@ -2595,6 +2595,11 @@ function verifyFetchedUrl(html, expectedUrl) {
       const actSegments = new URL(stripInvisibleUnicode(actualUrl)).pathname.replace(/\/$/, '').split('/');
       const expLast = expSegments.pop();
       const actLast = actSegments.pop();
+      // Before the word-boundary rule below: "foo-4505" and "foo-4505-9999" are two productions, whatever the slug says.
+      const strictId = TRAILING_ID_EXTRACTORS[expHost];
+      if (strictId && strictId.sameDir && strictId.extract(expLast) && strictId.extract(expLast) !== strictId.extract(actLast)) {
+        return { verified: false, reason: 'url_mismatch', actual: actualUrl };
+      }
       if (expLast && expSegments.join('/') === actSegments.join('/') && actLast.startsWith(expLast)) {
         const nextChar = actLast.charAt(expLast.length);
         if (nextChar === '' || /[-_.]/.test(nextChar)) {

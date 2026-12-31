@@ -175,6 +175,27 @@ test('replay of every past "Sync: cast coverage" case (BRO-7504)', () => {
   assert.strictEqual(shouldTombstone({ found: true, openingNightCast: [], titleMismatch: true }, { openingNightCast: [{ name: 'Myles Frost' }] }), false);
 });
 
+test('a page listing only its current cast is kept, not thrown away as empty (BRO-7504)', async () => {
+  const { lookupBringsCast } = require('./lib/cast-tombstone.js');
+  const currentOnly = { found: true, openingNightCast: [], currentCast: [{ name: 'x' }] };
+  assert.strictEqual(lookupBringsCast(currentOnly, null), true);
+  assert.strictEqual(lookupBringsCast(currentOnly, { openingNightCast: [] }), true);
+  assert.strictEqual(lookupBringsCast(currentOnly, { openingNightCast: [{ name: 'y' }] }), false, 'never over a stored opening-night cast');
+  assert.strictEqual(lookupBringsCast({ found: true, openingNightCast: [{ name: 'x' }], currentCast: null }, { openingNightCast: [{ name: 'y' }] }), true);
+  assert.strictEqual(lookupBringsCast({ found: false, openingNightCast: [], currentCast: null }, null), false);
+  // The lookup itself, on a page with a #CurrentCast tab and no opening-night one.
+  const scraper = require('./lib/scraper.js');
+  const real = scraper.fetchPage;
+  const libPath = require.resolve('./lib/ibdb-cast.js');
+  delete require.cache[libPath];
+  scraper.fetchPage = async () => ({ content: '<html><head><title>Some Show – Broadway Play – Original | IBDB</title></head><body><h3 class="title-label">Some Show</h3><div id="CurrentCast"><div class="row mobile-a-align"><div class="col"><a href="/broadway-cast-staff/a-b-123">A B</a></div><div class="col">Lead</div></div></div></body></html>' });
+  try {
+    const got = await require('./lib/ibdb-cast.js').lookupIBDBCast('Some Show', { ibdbUrl: 'https://www.ibdb.com/broadway-production/some-show-547999', status: 'open', category: 'broadway' });
+    assert.strictEqual(got.found, true);
+    assert.strictEqual(got.currentCast[0].name, 'A B');
+  } finally { scraper.fetchPage = real; delete require.cache[libPath]; }
+});
+
 test('health-check cast coverage uses the shared classifier (BRO-7504 guard)', async () => {
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('./health-check.js', import.meta.url), 'utf8');

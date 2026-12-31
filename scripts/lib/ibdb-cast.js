@@ -32,7 +32,7 @@ const https = require('https');
 const { JSDOM } = require('jsdom');
 const { fetchPage } = require('./scraper');
 const { isBroadwayCategory } = require('./venue-classification');
-const { parseIbdbProductionYear, parseIbdbOpeningYear, parseIbdbOpeningDate, isProductionYearMismatch } = require('./cast-tombstone');
+const { hasCast, parseIbdbProductionYear, parseIbdbOpeningYear, parseIbdbOpeningDate, isProductionYearMismatch } = require('./cast-tombstone');
 const { ibdbUrlRejectReason, openedOnAnotherRun } = require('./ibdb-year-guard');
 const { GEMINI_FLASH, GPT4O_MINI } = require('./models');
 const { openaiChatBody, geminiThinkingOff } = require('./llm-batch');
@@ -443,7 +443,7 @@ async function lookupIBDBCast(title, options = {}) {
       return { ...notFound, ibdbUrl: null, titleMismatch: true, productionMismatch: true, rejectReason: 'opened-on-another-date', rejectedUrl: bestMatch.url };
     }
 
-    if (castData.openingNightCast.length === 0) {
+    if (!hasCast(castData)) { // a page may list only its current cast (BRO-7504)
       console.log(`  ❌ No OBC extracted from IBDB page for "${title}"`);
       // Propagate fetchFailed so the caller can tell a transient scrape miss
       // (don't tombstone) from a genuinely cast-less production (tombstone OK).

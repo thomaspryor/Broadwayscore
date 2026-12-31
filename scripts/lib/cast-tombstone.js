@@ -21,6 +21,12 @@ const { ibdbUrlRejectReason } = require('./ibdb-year-guard');
 function hasCast(castFile) {
   return !!castFile && [castFile.openingNightCast, castFile.currentCast].some((c) => Array.isArray(c) && c.length > 0);
 }
+/** Did the lookup bring a cast worth writing? A page listing only its current cast counts, but never over a stored opening-night cast. */
+function lookupBringsCast(result, stored = null) {
+  if (!result || !result.found || !hasCast(result)) return false;
+  const obc = (f) => !!f && Array.isArray(f.openingNightCast) && f.openingNightCast.length > 0;
+  return obc(result) || !obc(stored);
+}
 function shouldTombstone(result, existingCast = null) {
   if (hasCast(existingCast)) return false;
   return !(result && (result.fetchFailed || result.productionMismatch));
@@ -225,7 +231,7 @@ function classifyCastCoverage(show, castFile, now = Date.now()) {
 }
 
 module.exports = {
-  hasCast,
+  hasCast, lookupBringsCast,
   parseIbdbOpeningDate, castFileNeedsReread,
   ibdbPageAppearedSinceTombstone, classifyCastCoverage, CAST_NOT_APPLICABLE_SHOW_IDS, shouldRetryTombstone, TOMBSTONE_RETRY_MS, TOMBSTONE_RETRY_WINDOW_DAYS,
   shouldTombstone, shouldAbortMassWipe, shouldPurgeWrongProduction, MAX_WRONG_PRODUCTION_PURGES, parseIbdbProductionYear, parseIbdbOpeningYear, isProductionYearMismatch,
