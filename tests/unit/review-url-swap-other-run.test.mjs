@@ -50,6 +50,18 @@ test("a copy the other run rejected does not hold the address", (t) => {
   }
 });
 
+test('a flag a person cleared, or an address the copy moved away from, still holds', (t) => {
+  for (const held of [
+    { url: OTHER, wrongProduction: true, wrongProductionManualClear: true },
+    { url: OTHER, wrongProduction: true, humanReviewedWrongProduction: false },
+    { url: OLD + 'x', wrongProduction: true, _urlChangedClear: { from: OTHER } },
+  ]) {
+    const root = runDirs(t);
+    put(root, 'sock-puppet-2015', held);
+    assert.equal(merge(root, OLD, OTHER).url, OLD, JSON.stringify(held));
+  }
+});
+
 test('a stored address not dated to this opening is not protected', (t) => {
   const root = runDirs(t);
   put(root, 'sock-puppet-2015', { url: OTHER });

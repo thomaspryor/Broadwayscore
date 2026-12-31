@@ -175,10 +175,16 @@ function _wrongProductionCleared(d) {
     d.humanReviewedWrongProduction === false;
 }
 
-function isExclusionFlagged(data) {
+// A wrong-production or wrong-show flag that nobody has since cleared.
+function isWrongRunFlagged(data) {
   if (!data) return false;
   if (data.wrongProduction === true && !_wrongProductionCleared(data)) return true;
-  if (data.wrongShow === true && !wrongShowCleared(data)) return true;
+  return data.wrongShow === true && !wrongShowCleared(data);
+}
+
+function isExclusionFlagged(data) {
+  if (!data) return false;
+  if (isWrongRunFlagged(data)) return true;
   if (data.wrongAttribution === true) return true;
   if (data.duplicateOf || data.duplicateTextOf) return true;
   if (data.isRoundupArticle === true) return true;
@@ -254,7 +260,7 @@ module.exports = {
   targetHoldsOtherArticle,
   adoptNewerFetchedText,
   FETCHED_TEXT_STATE_FIELDS,
-  isExclusionFlagged,
+  isWrongRunFlagged, isExclusionFlagged,
   isTransferableField,
   hasOperatorAssertion,
   OPERATOR_ASSERTION_FIELDS,

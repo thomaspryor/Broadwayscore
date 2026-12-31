@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { extractDateFromUrl } = require('./url-date');
 const { isReviewTextFile } = require('./review-text-sidecars');
+const { isWrongRunFlagged } = require('./merge-review-fields');
 
 const OPENING_WINDOW_DAYS = 60;
 const RUN_SUFFIX_RE = /(?:-(?:off-broadway|off-west-end|west-end|regional|tour))?-\d{4}$/;
@@ -41,9 +42,10 @@ function otherRunHoldingUrl({ showDir, url, normalizeUrl }) {
     for (const filename of files) {
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(root, runId, filename), 'utf8')); } catch { continue; }
-      // A copy that run has rejected is no claim on the address.
-      if (d.wrongProduction || d.wrongShow) continue;
-      const held = [d.url, d.playbillVerdictUrl, d._urlChangedClear && d._urlChangedClear.from];
+      // A copy that run has rejected is no claim on its current address. The
+      // flag says nothing about the address it moved away from.
+      const current = isWrongRunFlagged(d) ? [] : [d.url, d.playbillVerdictUrl];
+      const held = [...current, d._urlChangedClear && d._urlChangedClear.from];
       if (held.some((u) => u && normalizeUrl(u) === want)) return { runId, filename };
     }
   }
