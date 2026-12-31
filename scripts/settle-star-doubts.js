@@ -73,7 +73,7 @@ async function judge(d, title, io) {
   if (S.ratingsConflict(d)) return { verdict: { result: 'conflict', reason: 'two stored ratings disagree with each other' }, tally: '' };
   if (!d.fullText) return { verdict: S.quoteOnlyVerdict(d, await io.page()), tally: 'no full text' };
   const owner = S.holdsAnotherCriticsText(d, io.siblings ? io.siblings() : []);
-  if (owner) return { verdict: S.foreignTextVerdict(owner), tally: 'no vote needed' };
+  if (owner) return { verdict: S.foreignTextVerdict(d, owner, await io.page()), tally: 'text not voted on' };
   const vote = async (prompt, parse, show) => {
     const votes = await io.ask(prompt, parse);
     tallies.push(votes.map((v) => `${v.model}=${v.verdict ? show(v.verdict) : 'err'}`).join(' '));

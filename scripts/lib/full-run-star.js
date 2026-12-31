@@ -9,11 +9,13 @@ const FULL_RUN_RE = /^\s*([1-4](?:\.5)?)\s*(?:\/|out of)\s*([1-4](?:\.5)?)\s*(?:
 /** These took the scale off the page itself: two agreeing models or a person, structured data, a printed "4/4". */
 const SCALE_READ_SOURCES = new Set(['page-rating-vote', 'manual-verified', 'json-ld', 'numeric-stars', 'word-stars', 'text-footer-corrected']);
 
-/** The scale is printed somewhere in what we store: "out of four", or stars followed by "/4". */
+/** The stored text prints this very rating with its scale: "four stars out of four", or stars followed by "/4". */
 function printsScale(d, n) {
-  const word = { 1: 'one', 2: 'two', 3: 'three', 4: 'four' }[n];
+  if (!Number.isInteger(n)) return false; // nobody rates out of 2.5
+  const num = `(?:${n}|${{ 1: 'one', 2: 'two', 3: 'three', 4: 'four' }[n]})`;
   const text = ['fullText', 'excerpt', 'bwwExcerpt', 'dtliExcerpt', 'showScoreExcerpt', 'playbillVerdictExcerpt'].map((k) => (d && d[k]) || '').join('\n');
-  return new RegExp(`(?:\\bout\\s+of\\s+(?:${n}|${word})\\b|[*★⭐½\\d]\\s*/\\s*${n}(?![\\d/.]))`, 'i').test(text);
+  // The stars must stand beside the scale: "three out of four sisters", "a 3/4 thrust stage" and "4/4 time" are prose.
+  return new RegExp(`(?:\\b${num}[\\s-]+stars?|(?<![*★⭐])[*★⭐]{${n}})[\\s(]*(?:out\\s+of|/)\\s*${num}\\b(?!/)|${num}\\s+out\\s+of\\s+${num}\\s+stars?\\b`, 'i').test(text);
 }
 
 /**
@@ -25,29 +27,41 @@ function fullRunCorrection(d, raw, { source = null, starScale } = {}) {
   if (!m || m[1] !== m[2]) return null;
   const n = Number(m[1]);
   const scale = starScale !== undefined ? starScale : require('./score-parsers').getStarScaleForOutlet(d && d.outletId);
-  if (scale === n || SCALE_READ_SOURCES.has(source) || printsScale(d, n)) return null;
+  if (scale === n || SCALE_READ_SOURCES.has(source) || (!scale && printsScale(d, n))) return null; // a registered scale beats the prose
   const max = scale && scale > n && scale <= 5 ? scale : 5;
   return `${m[1]}/${max} stars`;
 }
 
-/** Corrects the star fields of a record in place. Returns [{ field, from, to }]. */
-function correctFullRuns(d) {
-  if (!d || d._locked === true) return [];
+const STAR_FIELDS = ['originalScore', 'originalRating', 'starRating', 'aggregatorStars'];
+
+/**
+ * Corrects the star fields of a record in place. Returns [{ field, from, to }]. `readDisk` returns the stored copy: a
+ * writer that brings the same false run back over a row already put right must not buy a second scoring.
+ */
+function correctFullRuns(d, { readDisk = null } = {}) {
+  if (!d || d._locked === true || !STAR_FIELDS.some((f) => typeof d[f] === 'string' && FULL_RUN_RE.test(d[f]))) return [];
+  const { detectBandFromReviewFile, invalidateStarSidedAdjudication } = require('./star-reliability');
+  const bandOf = () => JSON.stringify((detectBandFromReviewFile(d) || {}).band || null);
+  const before = bandOf();
   const fixes = [];
-  for (const field of ['originalScore', 'originalRating', 'starRating', 'aggregatorStars']) {
+  for (const field of STAR_FIELDS) {
     // originalScoreSource describes the outlet's own rating, never the stars a round-up relayed.
     const to = fullRunCorrection(d, d[field], { source: field === 'aggregatorStars' ? null : d.originalScoreSource });
     if (to) { fixes.push({ field, from: d[field], to }); d[field] = to; }
   }
-  // The rating in use: correcting a round-up's copy beside a rating of the outlet's own changes no score.
-  const inUse = d.originalScore != null && d.originalScore !== '' ? 'originalScore' : null;
-  if (!fixes.length || (inUse && !fixes.some((f) => f.field === inUse))) return fixes;
   if (fixes.some((f) => f.field === 'originalScore')) {
     d.originalScoreCorrectedFrom = fixes.find((f) => f.field === 'originalScore').from;
     d.originalScoreNormalized = require('./score-parsers').parseOriginalScore(d.originalScore, d.outletId);
   }
+  // Older rows kept the false 100 of a relayed star here, with no rating of the outlet's own.
+  const relayed = fixes.find((f) => f.field === 'aggregatorStars');
+  if (relayed && !d.originalScore && d.originalScoreNormalized === 100) d.originalScoreNormalized = null;
+  // Correcting a round-up's copy beside a rating of the outlet's own moves no band, so no score is asked again.
+  if (!fixes.length || bandOf() === before) return fixes;
+  const disk = readDisk && readDisk();
+  if (disk && fixes.every((f) => disk[f.field] === f.to)) return fixes;
   const why = `${fixes[0].from} was a full run of stars, not the scale; now ${fixes[0].to} (BRO-10359)`;
-  require('./star-reliability').invalidateStarSidedAdjudication(d, why, { anySide: true });
+  invalidateStarSidedAdjudication(d, why, { anySide: true });
   // A score read inside the false band goes with it.
   require('./rescore-flagging').queueRescoreForClearedRating(d, why);
   return fixes;

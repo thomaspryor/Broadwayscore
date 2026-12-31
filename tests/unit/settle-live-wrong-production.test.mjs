@@ -67,10 +67,16 @@ test('every reason the rebuild gives for keeping a doubted review is either acce
 });
 
 test('a date waiver does not vouch for the production: the row is voted on and a unanimous flag takes it off the site', async () => {
-  const d = { ...base(), allowEarlyDate: true };
+  const d = { ...base(), allowEarlyDate: true, contentVerification: { ...base().contentVerification, confidence: 'high' } };
   const p = cvWrongProductionPromotion(d, show, { cvLowButStrong: false, laneHolds: false });
   assert.equal(p.reason, 'allow-early-date');
   assert.equal(S.whyNotRow(d, { live: true, promotion: p, now: NOW }), null);
+  // A rule that does vouch for the production is named instead, so its row is never put to the vote.
+  const reason = (over, s = show, o = {}) => cvWrongProductionPromotion({ ...d, ...over }, s, { cvLowButStrong: false, laneHolds: false, ...o }).reason;
+  assert.equal(reason({}, show, { laneHolds: true }), 'lane');
+  assert.notEqual(reason({ allowCrossMarket: true }), 'allow-early-date');
+  assert.equal(reason({}, { ...show, priorRuns: [{ openingDate: '2026-12-01', closingDate: '2026-12-10' }] }), 'prior-run');
+  assert.equal(reason({}, { ...show, tourLegs: [{ startDate: '2026-12-01', endDate: '2026-12-10' }] }), 'tour-leg');
   const r = await S.settleRecord(d, {
     show, filePath: FP, explain: explainExclusion, voterCount: 3, now: NOW, prompt: () => 'p',
     castVote: async () => ['claude', 'openai', 'gemini'].map((model) => ({ model, verdict: 'other_production' })),

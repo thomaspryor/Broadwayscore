@@ -61,7 +61,7 @@ async function main() {
       const runs = correctFullRuns({ ...d });
       if (runs.length && (!arg('outlet') || d.outletId === arg('outlet'))) {
         console.log(`[unsourced-stars] ${dir.name}/${name}: ${runs.map((r) => `${r.field} ${r.from} -> ${r.to}`).join(', ')}`);
-        if (APPLY) { const w = safeWriteReview(filePath, d, { force: true }); if (!w || w.wrote === false) refused++; continue; }
+        if (APPLY) { const w = safeWriteReview(filePath, d, { force: true }); if (!w || w.wrote === false) { refused++; console.log(`[unsourced-stars] ${dir.name}/${name}: write refused: ${(w && w.skipped) || 'unknown'}`); } continue; }
       }
       if ((arg('outlet') && d.outletId !== arg('outlet')) || !U.isUnsourced(d) || !isIncludableForRebuild(d, shows.get(dir.name), filePath)) continue;
       queue.push({ rel: `${dir.name}/${name}`, filePath, url: d.url, show: shows.get(dir.name), tried: d[U.STAMP] ? Date.parse(d[U.STAMP].at) || 0 : 0 });

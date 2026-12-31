@@ -44,7 +44,6 @@ function cvWrongProductionPromotion(data, show, opts = {}) {
   if (data.wrongProduction === true) return { promote: false, reason: 'already-flagged' };
   const lowStrong = !!opts.cvLowButStrong;
   if (shouldSkipWrongProductionAudit(data)) return { promote: false, reason: 'skip-audit' };
-  if (data.allowEarlyDate) return { promote: false, reason: 'allow-early-date' };
   if (data.allowCrossMarket) return { promote: false, reason: 'allow-cross-market' };
   if (opts.laneHolds) return { promote: false, reason: 'lane' };
   // Order below matches the rebuild's stats chain precedence.
@@ -55,6 +54,8 @@ function cvWrongProductionPromotion(data, show, opts = {}) {
   if (!lowStrong && cv.confidence !== 'high' && hasHighConfidenceLlmScore(data)) return { promote: false, reason: 'cv-advisory' };
   // BRO-5805: the body names most of this show's listed cast.
   if (!lowStrong && ownShowTextEvidence(data.fullText, show).strong) return { promote: false, reason: 'own-cast-evidence' };
+  // Last, so a rule that does vouch for the production is the one named (BRO-10359): a date waiver alone gets a vote.
+  if (data.allowEarlyDate) return { promote: false, reason: 'allow-early-date' };
   return { promote: true, reason: null };
 }
 

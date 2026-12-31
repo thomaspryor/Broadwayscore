@@ -2794,7 +2794,8 @@ function safeWriteReview(filePath, newData, options = {}) {
   }
 
   // BRO-10359: a bare "★★★" stored as "3/3 stars" is a perfect score nobody gave.
-  for (const f of require('./full-run-star').correctFullRuns(newData)) {
+  const readDisk = () => { try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { return null; } };
+  for (const f of require('./full-run-star').correctFullRuns(newData, { readDisk })) {
     console.warn(`[review-write-guard] ${path.basename(filePath)}: ${f.field} ${JSON.stringify(f.from)} read as ${f.to} (${newData.outletId} never printed that scale)`);
   }
 

@@ -140,7 +140,8 @@ function pageVerdict(d, votes, page, now = Date.now()) {
  * PURE. Is the stored text another critic's review? `siblings` are this show's other records. The file of the critic it
  * belongs to when that record holds the same text, the text names that critic and never this one; else null.
  * Then the text says nothing about this star, however far apart they are (BRO-10359: Entertainment Weekly's real A for
- * The Wiz sat on a page of newyorktheater.me, and the vote below was one try from clearing the A).
+ * The Wiz sat on a page of newyorktheater.me, and the vote below was one try from clearing the A). Both must open with
+ * the same words: a page that only contains the other review further down may hold this critic's own above it.
  */
 function holdsAnotherCriticsText(d, siblings) {
   const { sharedWordShare } = require('./page-critic-mismatch');
@@ -148,19 +149,23 @@ function holdsAnotherCriticsText(d, siblings) {
   const text = String(d.fullText || '');
   const full = (name) => /\S\s+\S/.test(String(name || '').trim());
   const names = (name) => text.toLowerCase().includes(String(name).trim().toLowerCase());
+  const letters = (t, n) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, n);
   if (text.length < 1000 || !full(d.criticName) || names(d.criticName)) return null;
   return (siblings || []).find((s) => s && s.outletId !== d.outletId && String(s.fullText || '').length >= 1000 && full(s.criticName)
-    && !sameCritic(s.criticName, d.criticName) && names(s.criticName) && sharedWordShare(text, s.fullText) >= 0.85) || null;
+    && !sameCritic(s.criticName, d.criticName) && names(s.criticName) && letters(text, 400).includes(letters(s.fullText, 60)) && sharedWordShare(text, s.fullText) >= 0.85) || null;
 }
-
-/** The star stands and the text is set aside (getBestTextForScoring skips it), so the score comes from the star and quotes. */
-const foreignTextVerdict = (owner) => ({ result: 'kept', textBelongsTo: owner.criticName, reason: `the stored text is ${owner.criticName}'s review for ${owner.outletId}, so it says nothing about this rating` });
 
 /** No full text to vote on: the page decides, and without one the critic's own rating beats a score read from a quote. */
 function quoteOnlyVerdict(d, page, now = Date.now()) {
   if (page && page.unreachable && !isLastTry(d, now)) return { result: 'unread', reason: 'only a short quote is stored, and the page could not be opened yet' };
   const v = pageVerdict(d, [{ verdict: { fits: true } }], page, now);
   return v.reason.startsWith('the models split') ? { ...v, reason: 'only a short quote is stored, so the published rating is the better evidence' } : v;
+}
+
+/** The text is set aside (getBestTextForScoring skips it) and the page decides on the star, as when only a quote is stored. */
+function foreignTextVerdict(d, owner, page, now = Date.now()) {
+  const v = quoteOnlyVerdict(d, page, now);
+  return { ...v, textBelongsTo: owner.criticName, reason: `the stored text is ${owner.criticName}'s review for ${owner.outletId}; ${v.reason}` };
 }
 
 /**
@@ -178,7 +183,7 @@ function applyVerdict(d, v, { votes = null, now = Date.now() } = {}) {
     require('./rescore-flagging').queueRescoreForClearedRating(d, why);
     if (d.originalScoreCorrectedFrom == null) d.originalScoreCorrectedFrom = doubted; // what was cleared, whichever field held it
   }
-  if (v.textBelongsTo) {
+  if (v.textBelongsTo && d.misattributedFullText !== true) {
     d.misattributedFullText = true;
     d.extractedByline = v.textBelongsTo;
     d.expectedCritic = d.criticName;
