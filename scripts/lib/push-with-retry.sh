@@ -2194,14 +2194,14 @@ reconcile_merged_json() {
   # the SAME target set twice (once for the log, once for the list) would
   # report empty the second time — the first pass has already written the
   # merged files.
-  # BRO-4484: PUSH_RECONCILE_BASE hands the three-way mergers this run's
+  # BRO-4484 / BRO-10321: PUSH_RECONCILE_BASE hands the mergers this attempt's
   # pre-rebase fork point. Their own `merge-base HEAD origin` would be
   # origin's tip by now (we just rebased onto it), i.e. base == remote. Set
   # inline per call, never exported. Empty (shallow/unborn entry) is fine:
   # reconcile-merged-json.js then falls back per merger.
   local out=""
   if [ "${PUSH_RECONCILE_MERGED_JSON:-}" = "1" ]; then
-    out=$(PUSH_RECONCILE_BASE="$SCRIPT_ENTRY_BASE" node "$SCRIPT_DIR/reconcile-merged-json.js" "origin/$PULL_BRANCH") || out=""
+    out=$(PUSH_RECONCILE_BASE="$RECONCILE_BASE" node "$SCRIPT_DIR/reconcile-merged-json.js" "origin/$PULL_BRANCH") || out=""
   fi
 
   # BRO-257: unconditional — NOT gated behind PUSH_RECONCILE_MERGED_JSON like
@@ -2227,7 +2227,7 @@ reconcile_merged_json() {
   # only keys the base proves the remote added come back, shared keys keep the
   # rebase's own blend, and with no readable base nothing is added.
   # BRO-5310: include the router-attempt and breaker-transition JSONL logs.
-  # Router attempts use SCRIPT_ENTRY_BASE to preserve 30-day retention prunes;
+  # Router attempts use the pre-rebase base to preserve 30-day retention prunes;
   # breaker transitions only append and use their registered union merger.
   # BRO-5955: the two Express hand-off files. Express runs per show, so on a
   # night with several openings one show's clean -X theirs hunk replaced
@@ -2235,7 +2235,7 @@ reconcile_merged_json() {
   # Invalid's 03:15Z retry). The queue uses its three-way merge (honours
   # pruneStale), the completed file runs additions-only under `shows`.
   local ledger_out
-  ledger_out=$(PUSH_RECONCILE_BASE="$SCRIPT_ENTRY_BASE" node "$SCRIPT_DIR/reconcile-merged-json.js" "origin/$PULL_BRANCH" --always) || ledger_out=""
+  ledger_out=$(PUSH_RECONCILE_BASE="$RECONCILE_BASE" node "$SCRIPT_DIR/reconcile-merged-json.js" "origin/$PULL_BRANCH" --always) || ledger_out=""
   if [ -n "$ledger_out" ]; then
     out="${out}${out:+$'\n'}${ledger_out}"
   fi
@@ -2858,6 +2858,12 @@ for i in $(seq 1 "$MAX_RETRIES"); do
   # can diff against the commit we expect to preserve. Guards against
   # -X theirs auto-resolution silently discarding local additions.
   PRE_REBASE_SHA=$(git rev-parse HEAD)
+  # BRO-10321: an earlier rejected push may already have adopted remote keys.
+  # Compare the next reconciliation with this attempt's fork point, or an
+  # adopted value looks like our edit and can undo a later remote purge.
+  # Keep SCRIPT_ENTRY_BASE unchanged for survival checks and the API fallback,
+  # which still compare against the original run. Empty means no proven base.
+  RECONCILE_BASE=$(git merge-base "$PRE_REBASE_SHA" "origin/$PULL_BRANCH" 2>/dev/null || true)
 
   # Attempt 1: rebase with theirs strategy (= keep our commits' content)
   # In rebase context: "theirs" = our commits being replayed

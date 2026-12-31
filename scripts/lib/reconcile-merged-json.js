@@ -250,9 +250,11 @@ function readRemote(ref, file, format) {
  * BRO-4484: this pass runs AFTER push-with-retry.sh's rebase/merge, so
  * `merge-base HEAD <ref>` is <ref>'s tip itself and "base" equals remote. A
  * merger fed that base reads every row other writers added since the run
- * started as "we removed it". push-with-retry.sh therefore passes the run's
- * pre-rebase fork point (its SCRIPT_ENTRY_BASE) as PUSH_RECONCILE_BASE, which
- * is used whenever it names a readable commit. No ancestry check: on a
+ * started as "we removed it". push-with-retry.sh therefore passes each attempt's
+ * pre-rebase fork point (its RECONCILE_BASE) as PUSH_RECONCILE_BASE. BRO-10321:
+ * after a rejected push, the next attempt must recognize values inherited
+ * from the previous remote tip, including keys that remote has since purged.
+ * It is used whenever it names a readable commit. No ancestry check: on a
  * depth-1 checkout the bounded fetch may not connect HEAD back to it, and the
  * value comes from push-with-retry.sh itself, not from a user. Without it,
  * mergers marked `requiresTrueBase` (the venue-candidate staging merges,
