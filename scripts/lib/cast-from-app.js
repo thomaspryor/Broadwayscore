@@ -9,13 +9,17 @@
 const { pageHasCast, APP_CAST_SOURCE: SOURCE } = require('./cast-page-gaps');
 const { CAST_NOT_APPLICABLE_SHOW_IDS } = require('./cast-tombstone');
 const { isTombstoneShape } = require('./rotate-show-window');
-const { fold } = require('./cast-review-crosscheck');
+const crosscheck = require('./cast-review-crosscheck');
+const { foldDiacritics } = require('./title-match');
 const { cleanRole } = require('./cast-role');
 const { COLUMN_HEADER_RE } = require('./cast-extraction-guards');
 
 const PERFORMS = /^(performer|cast|ensemble|ensemble cast|dancer|singer|vocalist)$/i;
 const MIN_SHARE = 0.6;
-const NO_ROLE = /^(unknown|unnamed|performer|principal|cast|ensemble|ensemble cast|dancer|singer|vocalist)$/i; // a job, not a part
+// A job, not a part. "Performer/Co-Writer" and "Director and Choreographer" are made only of these.
+const JOB = /^(unknown|unnamed|principal|(co-?)?(director|choreographer|writer|playwright|creator|composer|lyricist|producer|author|designer|adaptor|adapter))$/i;
+const pieces = (role) => String(role || '').split(/\s*(?:[/,&]|\band\b)\s*/i).filter(Boolean);
+const performs = (role) => pieces(role).some((p) => PERFORMS.test(p));
 
 function isClosedCastGap(show, castFile) {
   if (!show || show.status !== 'closed' || CAST_NOT_APPLICABLE_SHOW_IDS.has(show.id)) return false;
@@ -26,19 +30,20 @@ function isClosedCastGap(show, castFile) {
   return !castFile || isTombstoneShape(castFile);
 }
 
+const fold = (v) => crosscheck.fold(foldDiacritics(v));
 const prints = (text, name) => new RegExp(`(^|[^a-z0-9])${name.replace(/[^a-z0-9]+/g, '[^a-z0-9]+')}($|[^a-z0-9])`).test(text);
 
 /** The part of the app's cast this production's reviews name, or null when too little of it is confirmed. */
 function castConfirmedByReviews(show, texts) {
-  const roleOf = (m) => { const r = cleanRole(m.role); return r && !NO_ROLE.test(r.trim()) && !COLUMN_HEADER_RE.test(r) ? r : ''; };
+  const roleOf = (m) => { const r = cleanRole(m.role); return r && !pieces(r).every((p) => JOB.test(p) || PERFORMS.test(p)) && !COLUMN_HEADER_RE.test(r) ? r : ''; };
   const makers = new Set((show.creativeTeam || []).map((m) => fold(m.name)));
   // A director or writer not listed as performing is in the reviews for that job, not as cast.
   const rows = show.cast.map((m) => (typeof m === 'string' ? { name: m } : m)).filter((m) => m && m.name);
   // "Mrs. Zero as Mrs. Zero" is a character, unless the whole company plays itself.
   const asSelf = (m) => fold(m.role) === fold(m.name);
-  const listed = rows.filter((m) => (!asSelf(m) || rows.every(asSelf)) && (roleOf(m) || PERFORMS.test(String(m.role || '').trim()) || !makers.has(fold(m.name))))
+  const listed = rows.filter((m) => (!asSelf(m) || rows.every(asSelf)) && (roleOf(m) || performs(m.role) || !makers.has(fold(m.name))))
     .filter((m, i, all) => all.findIndex((o) => fold(o.name) === fold(m.name)) === i);
-  const folded = (texts || []).map(fold);
+  const folded = (texts || []).map((t) => fold(t));
   const named = [];
   let mentions = 0;
   for (const m of listed) {

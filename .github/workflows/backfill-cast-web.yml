@@ -124,8 +124,7 @@ jobs:
       # BRO-10417: closed shows the pass above never visits. After it, so that pass still runs without review texts.
       - name: Checkout review-texts (private repo)
         id: review_texts
-        if: ${{ !cancelled() && !inputs.show_filter }}
-        continue-on-error: true
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
         uses: ./.github/actions/checkout-review-texts
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}

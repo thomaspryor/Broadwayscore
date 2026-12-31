@@ -31,6 +31,8 @@ test('a single name needs two reviews, and a writer with no part is not cast', (
   assert.equal(castConfirmedByReviews({ ...solo, creativeTeam: [m('Ann Lee', 'Director')] }, ['Ann Lee', 'Ann Lee']), null);
   const own = { ...solo, cast: [m('Ann Lee', 'Performer')], creativeTeam: [m('Ann Lee', 'Playwright')] };
   assert.deepEqual(castConfirmedByReviews(own, ['Ann Lee', 'Ann Lee']), [{ name: 'Ann Lee' }], 'a writer listed as performing is cast');
+  assert.deepEqual(castConfirmedByReviews({ ...own, cast: [m('Ann Lee', 'Performer/Co-Writer')] }, ['Ann Lee', 'Ann Lee']), [{ name: 'Ann Lee' }]);
+  assert.equal(castConfirmedByReviews({ ...own, cast: [m('Ann Lee', 'Director and Choreographer')] }, ['Ann Lee', 'Ann Lee']), null);
 });
 
 test('a character listed as playing itself is not a performer', () => {
