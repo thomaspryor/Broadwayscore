@@ -1,10 +1,10 @@
 {
   "system": "data",
-  "status": "warn",
-  "lastChecked": "2026-12-31T10:22:26.540Z",
+  "status": "pass",
+  "lastChecked": "2026-12-31T13:18:38.590Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
-  "escalationState": "monitoring",
+  "escalationState": "resolved",
   "details": [
     {
       "name": "Data: review-texts checkout coverage",
@@ -53,7 +53,7 @@
     },
     {
       "name": "Data: national tours added automatically",
-      "status": "warn",
+      "status": "pass",
       "message": "Added pretty-woman-the-musical-tour-2023 from BroadwayWorld tour roundups or Tours To You schedules (dates from Tours To You + Wikipedia)."
     },
     {
@@ -93,13 +93,13 @@
     },
     {
       "name": "Data: review coverage holes",
-      "status": "warn",
-      "message": "Unexplained: 0 review(s) with no usable text, 0 rejected although verified as a review, 7 never scored; 12 with a blocked URL (0 published on the site), across 901 current shows"
+      "status": "pass",
+      "message": "No unexplained coverage holes across 901 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (68387 checked)"
+      "message": "No published review score contradicts the critic's rating (68438 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
@@ -109,7 +109,7 @@
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 11014 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 11057 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",

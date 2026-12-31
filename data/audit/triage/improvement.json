@@ -1,7 +1,7 @@
 {
   "system": "improvement",
   "status": "pass",
-  "lastChecked": "2026-12-31T10:22:26.542Z",
+  "lastChecked": "2026-12-31T13:18:38.592Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Improvement: root-cause share",
       "status": "pass",
-      "message": "Fixes that held: 50 of 84 fixes old enough to judge (at least 3 to 4 weeks since they landed). 34 came back. 20 newer fixes have already come back too. Last week: 37 of 63. 95 more are quiet so far but too new to judge. Old problems still showing up: 23 in the week of 2026-12-21 (the 4 weeks before: 24, 18, 16, 14). It should fall. Fixing causes: 81% of the 533 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 70%). An independent check of 5 fixes from this week, reading only the code, found 5 of 5 fixed the cause."
+      "message": "Fixes that held: 49 of 83 fixes old enough to judge (at least 3 to 4 weeks since they landed). 34 came back. 20 newer fixes have already come back too. Last week: 37 of 63. 99 more are quiet so far but too new to judge. Old problems still showing up: 23 in the week of 2026-12-21 (the 4 weeks before: 24, 18, 16, 14). It should fall. Fixing causes: 81% of the 543 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 71%). An independent check of 5 fixes from this week, reading only the code, found 5 of 5 fixed the cause."
     },
     {
       "name": "Improvement: done claims that held",
       "status": "pass",
-      "message": "Done cards whose own test still passes: 92% (1017 of 1102) over 30 days, 92% (255 of 277) over 7 days; 26 more could not be checked on the recheck machine. On the first independent check: 88% (979 of 1116)."
+      "message": "Done cards whose own test still passes: 92% (1029 of 1113) over 30 days, 93% (267 of 288) over 7 days; 27 more could not be checked on the recheck machine. On the first independent check: 88% (990 of 1127)."
     }
   ]
 }
