@@ -80,7 +80,9 @@ does not hard-fail CI on it (see data-health-check.yml step comment).
 
 BRO-7894: a hit counts as new only when its key was not in the last snapshot and its
 review url was not listed there under the same show or the same filename (a rename), and a review queued for the 6-hourly live wrong-production vote is
-set aside as awaiting-live-vote for 36h (the vote settles it inside that window).
+set aside as awaiting-live-vote for 36h (the vote settles it inside that window). A row the
+vote or the next rebuild will settle is set aside the same way for 36h from when this sweep first saw it waiting
+(pendingSince in the snapshot), whatever the age of its verdict.
 
 BRO-5437: the check now sets aside files already handled by a documented
 pipeline decision (check.handledReason: the verifier's low-confidence temporal
@@ -153,7 +155,16 @@ function main() {
   }
   // setAsideHandled (BRO-5437): count documented pipeline-handled files under
   // `handled` instead of as violations. Lifetime sweep only.
-  const context = { reviewTextsRoot: REVIEW_TEXTS_DIR, reviewsDoc, setAsideHandled: true };
+  let prev = null;
+  try { prev = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8')); } catch { /* first run: every hit counts as new */ }
+  // BRO-7894: when the sweep first saw each waiting row. No readable last snapshot = no first-seen grace, so losing the
+  // file makes the sweep louder, never quieter. A row that leaves the queue drops out of the next snapshot.
+  const pendingSince = {};
+  const context = {
+    reviewTextsRoot: REVIEW_TEXTS_DIR, reviewsDoc, setAsideHandled: true,
+    pendingSince: prev ? (prev.pendingSince || {}) : undefined,
+    onPending: (key, since) => { pendingSince[key] = since; },
+  };
 
   // "scanned" reflects directories actually present on disk (mirrors
   // audit-flag-wipe-signature.js), not how many shows.json entries happen to
@@ -201,12 +212,6 @@ function main() {
   let newSinceLastRun = currentKeys.size;
   let newViolationKeys = [...currentKeys];
   if (shouldWriteSnapshot(argv, showArg)) {
-    let prev = null;
-    try {
-      prev = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8'));
-    } catch {
-      // No prior snapshot (first run) — every current hit counts as "new".
-    }
     // BRO-7894: new = neither the key nor the review url was in the last run (a show-id or
     // byline rename no longer re-lists a known violation as new).
     newViolationKeys = newViolationKeysSince(hits, prev);
@@ -223,6 +228,7 @@ function main() {
         handled,
         newViolationKeys: newViolationKeys.slice(0, 50),
         violationKeys: [...currentKeys],
+        pendingSince,
         hits,
       }, null, 2) + '\n');
     } catch (e) {

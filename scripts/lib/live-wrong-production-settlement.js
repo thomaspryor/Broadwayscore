@@ -173,10 +173,18 @@ function inScope(show, { recentDays, all, now = Date.now() }) {
  * by the rebuild AND by this settler ('rebuild-promotes'): nobody ruled on it, and the lifetime
  * sweep re-fired on it (6 past daily-row cases). With the gate folded in it is advisory, so the
  * vote takes it.
+ * The same goes for a STALE verdict (the text changed after the check): the rebuild skips it at any confidence, except a
+ * high "wrong article" one that names a different show (its trustWrongArticleDespiteStale). Both sides passing it to the
+ * other left 5 past daily rows with nobody to rule on them (Dec 2026 replay).
  */
 function rebuildEffectivePromotion(d, promotion, cvLowButStrong = false) {
-  const conf = d && d.contentVerification && d.contentVerification.confidence;
-  if (promotion && promotion.promote === true && !(conf === 'high' || conf === 'medium' || cvLowButStrong)) {
+  if (!promotion || promotion.promote !== true) return promotion;
+  const { computeCvIsStale, hasStrongDifferentShowSignal } = require('./review-guards');
+  const cv = (d && d.contentVerification) || {};
+  const conf = cv.confidence;
+  const acts = conf === 'high' || conf === 'medium' || cvLowButStrong;
+  const trustedStale = cv.wrongArticle === true && conf === 'high' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
+  if (!acts || (computeCvIsStale(d) && !trustedStale)) {
     return { promote: false, reason: 'cv-advisory' };
   }
   return promotion;

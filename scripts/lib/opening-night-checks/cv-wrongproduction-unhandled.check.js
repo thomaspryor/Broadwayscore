@@ -177,6 +177,13 @@ function takedownAwaitsRebuild(data, show, filePath, now = Date.now()) {
 }
 
 function handledReason(data, show, filePath, opts = {}) {
+  const reason = settledReason(data, show, filePath, opts);
+  // The first-seen clock runs under every "awaiting" class, so two graces never add up to 72 hours.
+  if (reason && !reason.startsWith('awaiting-')) return reason;
+  return firstSeenWaiting(data, show, filePath, opts) || reason;
+}
+
+function settledReason(data, show, filePath, opts) {
   const cv = data.contentVerification || {};
   const mc = data.wrongProductionManualClear;
   if (typeof mc === 'string' && mc.trim().length >= 12 && !NOT_A_CLEAR_RE.test(mc.trim())) return 'manual-clear-reason';
@@ -241,9 +248,42 @@ function handledReason(data, show, filePath, opts = {}) {
     if (reason === 'own-cast-evidence' && cv.wrongArticle === true) return null;
     if (handledSet.has(reason)) return `rebuild-declined:${reason}`;
   }
-  const pending = awaitingSettlement(data, show, opts.now);
-  if (pending) return pending;
-  return null;
+  return awaitingSettlement(data, show, opts.now);
+}
+
+/**
+ * BRO-7894: which automatic step will settle this shipped row next, whatever the age of its verdict:
+ * - 'awaiting-rebuild': the rebuild's own rules leave the file out already, or its promotion gate flags it on the next
+ *   run. The reviews.json the sweep read is from before that.
+ * - 'awaiting-live-vote': the 6-hourly vote has it in its queue.
+ * null when nothing is coming: that row must alarm at once.
+ */
+function nextSettler(data, show, filePath, now = Date.now()) {
+  if (!show) return null;
+  try {
+    if ((data.wrongProduction === true || data.isNonReview === true) && explainExclusion(data, show, filePath) != null) return 'awaiting-rebuild';
+    return queuedSettler(data, show, now);
+  } catch { return null; }
+}
+
+/**
+ * BRO-7894: a row some step will settle waits AWAITING_VOTE_GRACE_HOURS from when the SWEEP first saw it waiting
+ * (snapshot field pendingSince). Every grace before this one was timed from a stamp on the file (the verdict, the vote's
+ * recheck date, the takedown), so each new way into the queue that stamps nothing alarmed again: on 2026-12-31 a text
+ * clean-up voided two votes 43 minutes before the next vote. Replayed over all 333 listings since 2026-10-10, that was
+ * most of the 85 that would still have alarmed. A row still waiting past the window alarms, so a stalled vote or rebuild shows.
+ * opts.pendingSince is only given by the lifetime sweep; opts.onPending hears the row's start time.
+ */
+function firstSeenWaiting(data, show, filePath, opts) {
+  if (!opts.pendingSince || !show) return null;
+  const now = opts.now == null ? Date.now() : opts.now;
+  const settler = nextSettler(data, show, filePath, now);
+  if (!settler) return null;
+  const key = `${show.id}::${path.basename(filePath)}`;
+  const seen = Date.parse(opts.pendingSince[key] || '');
+  const since = Number.isFinite(seen) && seen <= now ? seen : now;
+  if (opts.onPending) opts.onPending(key, new Date(since).toISOString());
+  return withinGrace(since, now) ? settler : null;
 }
 
 // BRO-7894: hours a fresh row may wait for the live wrong-production vote (enrich-reviews.yml,
@@ -272,28 +312,32 @@ function awaitingSettlement(data, show, now = Date.now()) {
   // after its check alarmed 2.5 hours before the vote took it down). The age is the VERDICT's
   // (cv.verifiedAt; firstSeenAt only for a verdict with no stamp), never textFetchedAt, which many
   // scripts rewrite and would keep resetting the window (ship-check 2026-12-22).
-  const stale = computeCvIsStale(data);
   const S = require('../live-wrong-production-settlement');
   const fresh = (at) => withinGrace(at, now);
   const verdictFresh = fresh(Date.parse(cv.verifiedAt || data.firstSeenAt || ''));
   // BRO-9988: a kept review whose recheck date came is back in the same 6-hourly queue. It used to alarm that morning,
   // so every keep was good for one more digest row 45 days later.
   if (!verdictFresh && !fresh(S.queuedAgainSince(data) ?? NaN)) return null;
+  const settler = queuedSettler(data, show, now);
+  return settler === 'awaiting-rebuild' && !verdictFresh ? null : settler;
+}
+
+/** The half both graces share: does the rebuild's promotion gate or the live vote have this row next? */
+function queuedSettler(data, show, now) {
+  const S = require('../live-wrong-production-settlement');
+  const cv = data.contentVerification || {};
   const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
   let laneHolds = false;
-  let promotion = null;
+  let effective = null;
   try {
     laneHolds = laneBypasses(data, 'wrongProduction', show);
-    promotion = cvWrongProductionPromotion(data, show, { cvLowButStrong, laneHolds });
+    // Same effective promotion the settler's collectRows hands whyNotRow: the rebuild's own confidence and staleness
+    // gates are folded in, so promote:true here means the next rebuild really flags it.
+    effective = S.rebuildEffectivePromotion(data, cvWrongProductionPromotion(data, show, { cvLowButStrong, laneHolds }), cvLowButStrong);
   } catch { return null; }
-  // The rebuild's own confidence gate (rebuild-all-reviews.js CV pre-pass): it acts only on a
-  // high/medium verdict or a low one with strong different-show evidence.
-  const rebuildActs = cv.confidence === 'high' || cv.confidence === 'medium' || cvLowButStrong;
-  if (!stale && verdictFresh && rebuildActs && promotion && promotion.promote === true) return 'awaiting-rebuild';
+  if (effective && effective.promote === true) return 'awaiting-rebuild';
   if (!S.rowInScope(show, data, { now })) return null;
-  // live: true — the sweep only reaches here for a row that shipped in reviews.json. Same
-  // effective promotion the settler's collectRows hands whyNotRow.
-  const effective = S.rebuildEffectivePromotion(data, promotion, cvLowButStrong);
+  // live: true: the sweep only reaches here for a row that shipped in reviews.json.
   if (S.whyNotRow(data, { live: true, promotion: effective, laneHolds, now }) !== null) return null;
   return 'awaiting-live-vote';
 }
@@ -388,7 +432,7 @@ function run(show, context) {
       continue;
     }
     const handled = (context.setAsideHandled ? handledReason : settledForChecklist)(
-      data, show, path.join(showDir, filename), { exactShipped, now: context.now == null ? undefined : Number(context.now) });
+      data, show, path.join(showDir, filename), { exactShipped, now: context.now == null ? undefined : Number(context.now), pendingSince: context.pendingSince, onPending: context.onPending });
     if (handled) {
       handledCounts[handled] = (handledCounts[handled] || 0) + 1;
       continue;
@@ -457,4 +501,4 @@ function run(show, context) {
   };
 }
 
-module.exports = { name, description, run, handledReason, settledForChecklist, awaitingSettlement, awaitingLiveVote, AWAITING_VOTE_GRACE_HOURS, isCorroboratedTemporalOverride, liveVoteKept, CLEAR_FLAGS };
+module.exports = { name, description, run, handledReason, nextSettler, settledForChecklist, awaitingSettlement, awaitingLiveVote, AWAITING_VOTE_GRACE_HOURS, isCorroboratedTemporalOverride, liveVoteKept, CLEAR_FLAGS };

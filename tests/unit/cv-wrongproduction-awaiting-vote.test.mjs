@@ -206,3 +206,68 @@ test('an older show\'s never-checked kept copy borrows a FRESH duplicate verdict
   assert.deepEqual(rows.map((r) => [r.file, r.verdictFrom]), [[`${oldShow.id}/south-london--michael-holland.json`, 'south-london--unknown.json']]);
   fs.rmSync(tmp, { recursive: true, force: true });
 });
+
+// Replay of all 333 listings from 2026-10-10 to 2026-12-31: 85 would still have alarmed on 32 days, because every grace
+// was timed from a stamp on the file and these ways into the queue stamp nothing.
+const OLD = new Date(NOW - 45 * H).toISOString();
+const oldRow = (over = {}) => rec({ firstSeenAt: OLD, contentVerification: { ...rec().contentVerification, verifiedAt: OLD }, ...over });
+const sweep = (data, pendingSince, now = NOW) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7894-'));
+  try {
+    fs.mkdirSync(path.join(tmp, show.id));
+    fs.writeFileSync(path.join(tmp, show.id, 'south-london--michael-holland.json'), JSON.stringify(data));
+    const next = {};
+    const r = check.run(show, {
+      reviewTextsRoot: tmp, setAsideHandled: true, now, pendingSince, onPending: (k, v) => { next[k] = v; },
+      reviewsDoc: { [show.id]: [{ url: data.url, outletId: data.outletId, criticName: data.criticName }] },
+    });
+    return { alarm: r.severity === 'error', handled: Object.keys((r.details && r.details.handledCounts) || {})[0], next };
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+};
+const KEY = `${show.id}::south-london--michael-holland.json`;
+const waits = (data, settler) => {
+  const first = sweep(data, {});
+  assert.deepEqual([first.alarm, first.handled], [false, settler]);
+  assert.equal(first.next[KEY], new Date(NOW).toISOString(), 'its clock starts');
+  const later = sweep(data, first.next, NOW + 20 * H);
+  assert.deepEqual([later.alarm, later.next], [false, first.next], 'the clock is not reset by a later sweep');
+  const past = sweep(data, first.next, NOW + (check.AWAITING_VOTE_GRACE_HOURS + 1) * H);
+  assert.equal(past.alarm, true, 'a stalled step still alarms');
+  assert.deepEqual(past.next, first.next, 'and keeps alarming on the next sweep');
+  assert.equal(sweep(data, undefined).alarm, true, 'no last snapshot: loud, not quiet');
+};
+
+test('BRO-7894: a text clean-up voided the vote (Mans Best Friend, Dec 31): the row waits for the next vote', () => {
+  const d = oldRow();
+  d[S.STAMP] = { verdict: 'review', votes: { review: 3 }, boundTo: 'the text before the clean-up', at: OLD };
+  waits(d, 'awaiting-live-vote');
+});
+
+test('BRO-7894: a file already flagged, with no stamp of when, waits for the rebuild that drops its row', () => {
+  waits(oldRow({ wrongProduction: true, wrongProductionReason: 'x' }), 'awaiting-rebuild');
+});
+
+test('BRO-7894: the verdict-age grace and the first-seen grace do not add up', () => {
+  const first = sweep(rec(), {});
+  assert.equal(first.handled, 'awaiting-live-vote');
+  assert.equal(first.next[KEY], new Date(NOW).toISOString());
+  assert.equal(sweep(rec(), first.next, NOW + 40 * H).alarm, true);
+});
+
+test('BRO-7894: a row no step will settle alarms at once', () => {
+  assert.equal(sweep(oldRow({ fullText: '' }), {}).alarm, true, 'the vote cannot read a missing text');
+  const failing = oldRow();
+  failing[S.STAMP] = { failures: S.MAX_FAILURES, boundTo: S.binding(failing), at: new Date(NOW - H).toISOString() };
+  assert.equal(sweep(failing, {}).alarm, true, 'the vote keeps failing');
+});
+
+test('BRO-7894: a confident verdict on a replaced text goes to the vote; the rebuild skips it (Sherlock Holmes, Nov 5)', () => {
+  const cv = { ...rec().contentVerification, verifiedAt: OLD, confidence: 'high', issues: ['Reviews the Greenwich Theatre panto, a different production'] };
+  const d = oldRow({ textFetchedAt: new Date(NOW - 5 * H).toISOString(), contentVerification: cv });
+  const promote = { promote: true, reason: null };
+  assert.deepEqual(S.rebuildEffectivePromotion(d, promote), { promote: false, reason: 'cv-advisory' });
+  waits(d, 'awaiting-live-vote');
+  assert.equal(S.rebuildEffectivePromotion(oldRow({ contentVerification: cv }), promote), promote, 'a current verdict is still the rebuild\'s');
+  const other = { ...cv, wrongArticle: true, issues: ['This is a review of a completely different show'] };
+  assert.equal(S.rebuildEffectivePromotion({ ...d, contentVerification: other }, promote), promote, 'the rebuild trusts this one stale');
+});
