@@ -72,7 +72,7 @@ test('scope includes newly dated files and leaves other reviews in the same show
 // BRO-7355: the gate reads every review, so a leak the batch did not make threw the whole day's dates away.
 function batch(t, report) {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'date-triage-'));
-  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const repo = path.join(repoRoot, 'data', 'review-texts');
   const write = (f, d) => { fs.mkdirSync(path.dirname(path.join(repo, f)), { recursive: true }); fs.writeFileSync(path.join(repo, f), JSON.stringify(d, null, 2)); };
   const read = (f) => JSON.parse(fs.readFileSync(path.join(repo, f), 'utf8'));
