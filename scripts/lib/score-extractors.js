@@ -2113,15 +2113,16 @@ const HEADLINE_ASTERISK_SOURCE = 'headline-asterisk-stars';
 // text starts with. Anything else ("Wild Cats ***" for Cats) is another title.
 const HEADLINE_LABEL_RE = /^$|(?:^|\s)(?:review(?: for| in| is in)?|culture)$/;
 const _headlineTitle = (t) => _decodeTitle(String(t || '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/&(?:amp;)?(?!#?\w+;)/gi, ' and '));
-function headlineAsteriskValues(heading, want, minStars = 1) {
+function headlineAsteriskValues(heading, want, { minStars = 1, within = Infinity } = {}) {
   const out = [];
   if (/\\\*/.test(heading)) return out; // Markdown escapes, not a rating
-  const re = /(?<!\*)(\*{1,5})(?!\*)(?:\s*(½|1\/2)(?![\d/]))?/g;
+  const re = /(?<!\*)(\*{1,5})(?![*\w])(?:[ \t\u00a0]*(½|1\/2)(?![\d/]))?/g; // no letter after: that opens emphasis
   let m;
   while ((m = re.exec(heading))) {
     // An earlier asterisk means emphasis ("Review: **Hay Fever**"); this run closes it.
-    if (heading.slice(0, m.index).includes('*')) break;
-    if (m[1].length < minStars) continue;
+    if (m.index > within || heading.slice(0, m.index).includes('*')) break;
+    // On a line of its own it is a divider.
+    if (m[1].length < minStars || /\n\s*$/.test(heading.slice(0, m.index))) continue;
     const before = _headlineTitle(heading.slice(0, m.index));
     if (before !== want && !before.endsWith(` ${want}`)) continue;
     if (!HEADLINE_LABEL_RE.test(before.slice(0, before.length - want.length).trim())) continue;
@@ -2134,11 +2135,11 @@ function extractHeadlineAsteriskStars(html, text, showTitle) {
   if (!want) return null;
   const { decodeHtmlEntities } = require('./text-cleaning');
   const headings = [...String(html || '').matchAll(/<(h1|title)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
-    .map((m) => decodeHtmlEntities(m[2].replace(/<[^>]+>/g, ' ')));
+    .map((m) => decodeHtmlEntities(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' '));
   // The stored text opens with the same headline; past its first lines an asterisk is a footnote or a divider.
   // A lone "*" there is a footnote mark as often as a one-star verdict, so only a real heading may carry one.
   const values = new Set([...headings.flatMap((h) => headlineAsteriskValues(h, want)),
-    ...headlineAsteriskValues(String(text || '').slice(0, 250), want, 2)]);
+    ...headlineAsteriskValues(String(text || ''), want, { minStars: 2, within: 250 })]);
   if (values.size !== 1) return null; // none, or two that disagree: never guess
   const n = [...values][0];
   if (n > 5) return null;

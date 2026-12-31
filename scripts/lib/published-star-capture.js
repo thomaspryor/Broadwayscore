@@ -160,6 +160,10 @@ function findPublishedStarInPage(data, html, ctx = {}) {
 function captureStarFromTextOrPage(data, html, ctx) {
   let found;
   try {
+    // A headline rating is on the page too: when page and stored text disagree, the extractor picks neither (BRO-10410).
+    const inText = html && findPublishedStarInText(data, ctx);
+    if (inText && inText.originalScoreSource === 'headline-asterisk-stars'
+      && !extractScore(html, data.fullText, data.outletId, (ctx && ctx.show && ctx.show.title) || data.showTitle)) return false;
     if (capturePublishedStar(data, ctx)) return true;
     found = findPublishedStarInPage(data, html, ctx);
   } catch (e) {

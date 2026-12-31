@@ -38,6 +38,11 @@ test('the stored text alone is enough', () => {
   const { captureStarFromTextOrPage } = require('./published-star-capture');
   assert.equal(captureStarFromTextOrPage(rec, '', { show: { id: 'x', title: 'The Lives of Others' } }), true);
   assert.equal(rec.originalScore, '4/5 stars');
+  const clash = { showId: 'x', outletId: ID, criticName: 'Little London Whispers', fullText: t };
+  assert.equal(captureStarFromTextOrPage(clash, page('The Lives of Others ***'), { show: { id: 'x', title: 'The Lives of Others' } }), false);
+  assert.equal(clash.originalScore, undefined);
+  // A run crossing the window's edge is read whole, never cut to fewer stars.
+  assert.equal(extractScore('', `Culture ${' '.repeat(229)}Hay Fever *****`, ID, 'Hay Fever')?.originalScore, '5/5 stars');
 });
 
 test('never another title, a mid-text asterisk, a clash, or another outlet', () => {
@@ -46,7 +51,8 @@ test('never another title, a mid-text asterisk, a clash, or another outlet', () 
   assert.equal(extractScore(page('Hay Fever'), `${'x '.repeat(200)} Hay Fever ***`, ID, 'Hay Fever'), null);
   assert.equal(extractScore(page('Hay Fever ***'), 'Culture Hay Fever ****', ID, 'Hay Fever'), null);
   assert.equal(extractScore(page('Hay Fever ******'), '', ID, 'Hay Fever'), null);
-  for (const t of ['Culture Review: **Hay Fever** at Wyndhams', 'Review | *Hay Fever* opens', 'Culture Hay Fever* tickets'])
+  for (const t of ['Culture Review: **Hay Fever** at Wyndhams', 'Review | *Hay Fever* opens', 'Culture Hay Fever* tickets',
+    'Hay Fever **opens tomorrow**', 'Hay Fever\n***\nA plot teaser.'])
     assert.equal(extractScore('', t, ID, 'Hay Fever'), null, t);
   assert.equal(extractScore('', '**Hay Fever**\nA new production', ID, 'Hay Fever'), null);
   assert.equal(extractScore('', 'Hay Fever \\*\\*\\*\\*', ID, 'Hay Fever'), null);
