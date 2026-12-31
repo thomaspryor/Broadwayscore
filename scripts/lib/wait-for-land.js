@@ -381,7 +381,9 @@ function productionTarget({ mainSha, ref, tip, run, now = Date.now() }, git) {
   const local = git || (args => {
     const timeout = Math.floor(deadline - performance.now());
     if (timeout <= 0) throw Error('local lookup timed out');
-    return execFileSync('git', ['--no-lazy-fetch', '--no-replace-objects', ...args], {
+    // GIT_NO_LAZY_FETCH, not --no-lazy-fetch: git before 2.45 (cloud containers) rejects the flag.
+    return execFileSync('git', ['--no-replace-objects', ...args], {
+      env: { ...process.env, GIT_NO_LAZY_FETCH: '1' },
       encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout, maxBuffer: 16 << 20,
     });
   });

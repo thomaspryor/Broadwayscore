@@ -138,8 +138,9 @@ function timestamp(value) {
 function trackedTests({ wt, sha }) {
   if (!commitId(sha) || !wt) return null;
   try {
-    const tree = execFileSync('git', ['--no-lazy-fetch', '--no-replace-objects', 'ls-tree', '-rz', sha, '--', 'scripts', 'tests', 'src'], {
-      cwd: wt, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 15000, maxBuffer: 16 * 1024 * 1024,
+    const tree = execFileSync('git', ['--no-replace-objects', 'ls-tree', '-rz', sha, '--', 'scripts', 'tests', 'src'], {
+      // GIT_NO_LAZY_FETCH, not --no-lazy-fetch: git before 2.45 (cloud containers) rejects the flag.
+      cwd: wt, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 15000, maxBuffer: 16 * 1024 * 1024,
     });
     const files = new Map();
     for (const entry of tree.split('\0')) {

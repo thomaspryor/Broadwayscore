@@ -158,12 +158,13 @@ test('production polling, handoff and retry commands agree, and non-site changes
     cp.execFileSync = (cmd, args, options) => {
       assert.equal(cmd, 'git');
       if (args[0] === 'ls-remote') { lookups++; return main + '\\trefs/heads/main\\n'; }
-      assert.deepEqual(args.slice(0, 2), ['--no-lazy-fetch', '--no-replace-objects']);
+      assert.equal(args[0], '--no-replace-objects');
+      assert.equal(options.env.GIT_NO_LAZY_FETCH, '1');
       assert.ok(options.timeout > 0 && options.timeout <= 2000);
       reads.push(args);
-      if (args[2] === 'cat-file') return args[3] === 'blob' ? ledger : 'commit\\n';
-      assert.ok(['merge-base','diff-tree'].includes(args[2]));
-      return pathsFor(args.slice(2));
+      if (args[1] === 'cat-file') return args[2] === 'blob' ? ledger : 'commit\\n';
+      assert.ok(['merge-base','diff-tree'].includes(args[1]));
+      return pathsFor(args.slice(1));
     };
     cp.spawnSync = (cmd, args) => {
       if (cmd === 'git' && args[0] === 'rev-parse') return { status: 0, stdout: 'false' };

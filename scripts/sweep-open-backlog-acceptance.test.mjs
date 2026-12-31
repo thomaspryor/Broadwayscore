@@ -265,3 +265,15 @@ test('private values never reach the CLI output, shared report or job summary', 
     }
   }
 });
+
+test('no script passes git the lazy-fetch flag that git before 2.45 rejects (BRO-8773)', () => {
+  const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+  const names = execFileSync('git', ['ls-files', '-z', 'scripts', '.claude', '.github'], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }).split('\0');
+  const flag = '--no-lazy' + '-fetch';
+  const used = new RegExp(`['"\`]${flag}|\\bgit\\b[^#\\n]*\\s${flag}`);
+  const files = names.filter(f => /\.(?:js|mjs|cjs|ts|sh|py|ya?ml)$|hooks\/[^.]+$/.test(f) && fs.existsSync(path.join(root, f)));
+  assert.ok(files.length > 500, 'scan found the scripts');
+  assert.ok(used.test(`execFileSync('git', ['${flag}'])`) && used.test(`git ${flag} cat-file`));
+  const bad = files.filter(f => fs.readFileSync(path.join(root, f), 'utf8').split('\n').some(l => !/^\s*(?:\/\/|#)/.test(l) && used.test(l)));
+  assert.deepEqual(bad, [], 'set GIT_NO_LAZY_FETCH=1 in env instead');
+});
