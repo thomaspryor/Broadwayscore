@@ -46,7 +46,7 @@ test('the reader sees the page although the record already has a star, and a pag
   const got = await readStar(review(), show, 'x/moulin-rouge-2019/timeout--adam-feldman.json', fetchPage(page('Moulin Rouge! The Musical', 4)));
   assert.equal(got && got.normalizedScore, 80);
   assert.equal(await readStar(review(), show, 'x', fetchPage(page('Cats', 1))), null);
-  assert.equal(await readStar(review(), show, 'x', async () => { throw new Error('404'); }), null);
+  assert.equal(await readStar(review(), show, 'x', async () => { throw new Error('404'); }), undefined);
 });
 
 // War Horse, Venus in Fur, The Road to Mecca and Man and Boy: "1/5" on a rave, no source, and a page that is gone.
@@ -95,8 +95,26 @@ test('a letter grade from an outlet that gives none is replaced by the page star
   assert.deepEqual([star.originalScore, star.needsRescore], ['3/4 stars', true]);
 });
 
+test('what cannot be proven false stays, and nothing is asked twice', async () => {
+  const starred = amny({ originalScore: '4/5', originalScoreSource: 'json-ld', originalRating: 'D' });
+  assert.equal(U.isUnsourced(starred, NOW), false, 'a sourced star is not cleared over an old letter beside it');
+  const part = amny({ contentTier: 'truncated' });
+  assert.equal(U.decide(part, null).result, 'cleared', 'the page opened and prints none');
+  assert.equal(U.decide(amny(), undefined).result, 'cleared', 'the complete text prints none');
+  assert.equal(U.decide(part, undefined).result, 'unread', 'half a text and no page prove nothing');
+  U.apply(part, { result: 'unread' }, NOW);
+  assert.deepEqual([part.originalScore, U.isUnsourced(part, NOW + 864e5), U.isUnsourced(part, NOW + 40 * 864e5)], ['D', false, true]);
+  assert.equal(U.isUnsourced(amny({ unsourcedStarCheck: { result: 'unread', rating: 'D', at: '2026-12-30T00:00:00Z' } }), NOW), true, 'the older star check did not judge letters');
+  const old = amny({ originalScore: null, originalRating: 'B-' });
+  U.apply(old, U.decide(old, { originalScore: 'B–', normalizedScore: 65, source: 'letter-grade' }), NOW);
+  assert.deepEqual([old.originalRating, U.isUnsourced(old, NOW + 864e5)], ['B-', false], 'confirmed once');
+  const bright = amny({ outletId: 'musical-theatre-review', originalScore: 'A', fullText: long('Star rating: three stars ★★★☆☆') });
+  const got = await readStar(bright, { id: 'x', title: 'Bright Star' }, 'x', async () => { throw new Error('403'); });
+  assert.equal(got && got.normalizedScore, 60, 'the page is closed, but the stored text prints the star');
+});
+
 test('letters the critic did give stay', () => {
-  for (const d of [amny({ outletId: 'ew' }), amny({ outletId: 'bobs-theater-blog' }), amny({ outletId: 'culturesauce' }), amny({ originalScoreSource: 'page-rating-vote' }), amny({ fullText: long('Grade: D') }), amny({ fullText: long('BS Rating: D') })]) {
+  for (const d of [amny({ outletId: 'ew' }), amny({ outletId: 'bobs-theater-blog' }), amny({ outletId: 'culturesauce' }), amny({ originalScoreSource: 'page-rating-vote' }), amny({ fullText: long('Grade: D') }), amny({ fullText: long('BS Rating: D') }), amny({ originalScore: 'A', fullText: long('It garners an A rating.') }), amny({ originalScore: 'B+', fullText: long('I give it a B+ grade.') })]) {
     assert.equal(U.isUnsourced(d, NOW), false, `${d.outletId} ${d.originalScoreSource}`);
   }
   const plus = U.apply(amny({ originalScore: 'B', fullText: long('Grade: B+ Read the original article') }), U.decide(amny({ originalScore: 'B', fullText: long('Grade: B+ Read the original article') }), null), NOW);
@@ -116,7 +134,8 @@ test('"a Grade A rollercoaster" is praise, not a grade, and such a letter is not
     const { safeWriteReview } = require('../../scripts/lib/review-write-guard.js');
     const file = `${dir}/amny--matt-windman.json`;
     safeWriteReview(file, amny(), { force: true });
-    assert.equal(JSON.parse(readFileSync(file, 'utf8')).originalScore, null, 'a new false letter is refused at the door');
+    const stored = JSON.parse(readFileSync(file, 'utf8'));
+    assert.deepEqual([stored.originalScore, stored.needsRescore], [null, true], 'a new false letter is refused at the door, with the score read inside its band');
     writeFileSync(file, JSON.stringify(amny()));
     safeWriteReview(file, { ...amny(), dtliThumb: 'Up' }, { force: true });
     assert.equal(JSON.parse(readFileSync(file, 'utf8')).originalScore, 'D', 'one on disk waits for the page check, which also queues its re-score');

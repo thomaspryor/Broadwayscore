@@ -241,13 +241,14 @@ const LETTER_GRADE_OUTLETS = new Set(['ew', 'culturesauce']);
 const normGrade = (g) => String(g).trim().replace(/[\u2013\u2014\u2212]/g, '-').toUpperCase();
 
 /**
- * Grades the article text prints: "Grade: B+", "GRADE B+", "Rating: A-". The letter is case-sensitive, so "grade-A
+ * Grades the article text prints: "Grade: B+", "GRADE B+", "Rating: A-", "a B+ rating", "an A rating". The letter is case-sensitive, so "grade-A
  * spoilsport" never matches; without a colon a bare letter must end its phrase, so "a Grade A rollercoaster" doesn't either.
  */
 function printedLetterGrades(data) {
   const text = String((data && (data.fullText || data.excerpt)) || '');
   const printed = /\b(?:(?:[Gg]rade|GRADE|[Rr]ating|RATING)\s*:\s*\**\s*([A-DF][+\-\u2013\u2212]?)(?![A-Za-z])|(?:[Gg]rade|GRADE)\s+\**\s*([A-DF](?:[+\-\u2013\u2212](?![A-Za-z])|(?![A-Za-z+\-\u2013\u2212]|[ \t]+[A-Za-z]))))/g;
-  return [...text.matchAll(printed)].map(m => normGrade(m[1] || m[2]));
+  const before = /\b(A[+\-\u2013\u2212]|[B-DF][+\-\u2013\u2212]?|(?<=\b[Aa]n\s+)A)\s+(?:[Gg]rade|GRADE|[Rr]ating|RATING)\b/g;
+  return [...text.matchAll(printed), ...text.matchAll(before)].map(m => normGrade(m[1] || m[2]));
 }
 
 /** Ratings read off the outlet's own page by two agreeing models, or by a person. */
@@ -261,8 +262,9 @@ const PAGE_READ_SOURCES = new Set(['page-rating-vote', 'manual-verified']);
  */
 function falseLetterGrade(data) {
   if (!data) return null;
-  const letter = [data.originalScore, data.originalRating].find(v => typeof v === 'string' && /^[A-DF][+\-\u2013\u2014\u2212]?$/.test(v.trim()));
-  if (!letter || PAGE_READ_SOURCES.has(data.originalScoreSource)) return null;
+  // The rating in use: a star in originalScore stands, whatever letter an older field still holds.
+  const letter = data.originalScore == null || data.originalScore === '' ? data.originalRating : data.originalScore;
+  if (typeof letter !== 'string' || !/^[A-DF][+\-\u2013\u2014\u2212]?$/.test(letter.trim()) || PAGE_READ_SOURCES.has(data.originalScoreSource)) return null;
   if (LETTER_GRADE_OUTLETS.has(data.outletId) || require('./score-parsers').LETTER_GRADE_OUTLETS.has(data.outletId)) return null;
   return printedLetterGrades(data).includes(normGrade(letter)) ? null : letter;
 }
@@ -475,7 +477,7 @@ module.exports = {
   isHighReliabilityStar,
   letterGradeCredible,
   falseLetterGrade,
-  printedLetterGrades,
+  normGrade,
   ratingPrintedInText,
   adjudicationStandsAgainstRating,
   printedLetterGrades,

@@ -2789,6 +2789,7 @@ function safeWriteReview(filePath, newData, options = {}) {
     if (!disk || disk.originalScore !== newData.originalScore) {
       console.warn(`[review-write-guard] not storing letter grade ${JSON.stringify(newData.originalScore)} in ${path.basename(filePath)}: ${newData.outletId} gives no letter grades and the text prints none`);
       for (const k of ['originalScore', 'originalScoreSource', 'originalScoreType', 'originalScoreNormalized']) newData[k] = disk && disk[k] != null ? disk[k] : null;
+      require('./rescore-flagging').queueRescoreForClearedRating(newData, 'letter grade refused'); // a score read inside its band goes with it
     }
   }
 

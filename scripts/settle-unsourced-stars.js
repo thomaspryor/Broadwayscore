@@ -24,10 +24,13 @@ const REVIEW_DIR = path.join(ROOT, 'data', 'review-texts');
 const WORKERS = 8;
 const PER_HOST = 2;
 
-/** What the outlet's own reader takes off the page, or null. The reader skips a record that has a star, so it gets this one without. */
+/**
+ * What the outlet's own reader takes off the page: null when it shows no star, undefined when it can't be opened and the
+ * stored text doesn't print one either. The reader skips a record that has a star, so it gets this one without.
+ */
 async function readStar(d, show, filePath, fetchPage = require('./lib/scraper').fetchPage) {
   let html;
-  try { html = (await fetchPage(d.url, { directOnly: true, source: 'settle-unsourced-stars' })).content; } catch { return null; }
+  try { html = (await fetchPage(d.url, { directOnly: true, source: 'settle-unsourced-stars' })).content; } catch { return U.starInText(d, show); }
   return require('./lib/published-star-capture').findPublishedStarInPage({ ...d, originalScore: null }, html, { show, filePath });
 }
 
@@ -83,7 +86,7 @@ async function main() {
         if (!APPLY) continue;
         // Re-read before writing: another job may have changed the star or the link meanwhile.
         const fresh = JSON.parse(fs.readFileSync(f.filePath, 'utf8'));
-        if (fresh.url !== d.url || fresh.originalScore !== d.originalScore || !U.isUnsourced(fresh)) continue;
+        if (['url', 'outletId', 'originalScore', 'originalRating', 'originalScoreSource', 'fullText'].some((k) => fresh[k] !== d[k]) || !U.isUnsourced(fresh)) continue;
         const w = safeWriteReview(f.filePath, U.apply(fresh, v), { force: true });
         if (!w || w.wrote === false) { refused++; console.log(`[unsourced-stars] ${f.rel}: write refused: ${(w && w.skipped) || 'unknown'}`); }
       } catch (e) { console.log(`[unsourced-stars] ${f.rel}: ${e.message}`); } finally { busy[h]--; }
