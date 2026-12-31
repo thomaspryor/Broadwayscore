@@ -5,12 +5,64 @@
  * Broadway.
  */
 
-/** @returns {{price:number, label:string}|null} */
+/** @returns {{price?:number, label:string}|null} */
 function rushOffer(data) {
   const rush = data?.rush || data?.digitalRush;
   if (rush) return { price: rush.price, label: 'Rush' };
   if (data?.studentRush) return { price: data.studentRush.price, label: 'Student Rush' };
   return null;
+}
+
+/**
+ * An offer's pill text: "$30 Student Rush", or just "Student Rush" when the
+ * source gives no price ("50% off"). Never a bare currency sign (BRO-10287).
+ */
+function offerText(symbol, price, label) {
+  return typeof price === 'number' && !Number.isNaN(price) ? `${symbol}${price} ${label}` : label;
+}
+
+/**
+ * Label for the closing-date row. A date still ahead "Closes"; one row covers
+ * both shows, so one of each reads "Closing".
+ * @param {{closingDate?: string|null, today: string}[]} shows `today` is each show's own market date
+ */
+function closingRowLabel(shows) {
+  const dated = shows.filter((s) => s.closingDate);
+  const ahead = dated.filter((s) => s.closingDate >= s.today).length;
+  if (ahead === 0) return 'Closed';
+  return ahead === dated.length ? 'Closes' : 'Closing';
+}
+
+// Tags that say something other than genre: format, status (BRO-3208), deals and
+// awards (each has its own row), and editorial labels.
+const NOT_GENRE = new Set(['musical', 'play', 'new', 'revival', 'limited-run', 'limited run', 'upcoming',
+  'lottery', 'rush', 'tony-winner', 'tony winner', 'olivier-winner', 'award-winner', 'accessible', 'iconic', 'short']);
+
+/** Does this show tag belong in the "Genre" row? */
+function isGenreTag(tag) {
+  const t = String(tag).toLowerCase();
+  return !NOT_GENRE.has(t) && !/-season$/.test(t);
+}
+
+// Off-Broadway and Off-West End pairs get their own lists. Two markets keep the Broadway list.
+const BEST_LIST = {
+  'West End': { href: '/browse/west-end-shows', label: 'West End Shows' },
+  'Off-West End': { href: '/browse/best-off-west-end-shows', label: 'Best Off-West End Shows' },
+  'Off-Broadway': { href: '/browse/best-off-broadway-shows', label: 'Best Off-Broadway Shows' },
+};
+const BEST_MUSICALS = {
+  'West End': { href: '/browse/best-west-end-musicals', label: 'Best West End Musicals' },
+  'Off-West End': { href: '/browse/best-off-west-end-musicals', label: 'Best Off-West End Musicals' },
+  'Off-Broadway': { href: '/browse/best-off-broadway-musicals', label: 'Best Off-Broadway Musicals' },
+};
+
+/** The "More Comparisons" list links, in the pair's own market. */
+function comparisonListLinks(labelA, labelB) {
+  const market = labelA === labelB ? labelA : null;
+  return [
+    BEST_LIST[market] || { href: '/browse/best-recent-shows', label: 'Best Broadway Shows' },
+    BEST_MUSICALS[market] || { href: '/guides/best-broadway-musicals', label: 'Best Musicals' },
+  ];
 }
 
 /**
@@ -46,4 +98,4 @@ function comparisonCopy(titleA, titleB, labelA, labelB) {
   };
 }
 
-module.exports = { rushOffer, lotterySentence, comparisonCopy };
+module.exports = { rushOffer, lotterySentence, comparisonCopy, offerText, closingRowLabel, comparisonListLinks, isGenreTag };

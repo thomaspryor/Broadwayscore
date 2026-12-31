@@ -4,7 +4,7 @@ import { openLotteryPrice } from '@/lib/rush-sellers';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getShowBySlug, getTheaterBySlug, slugify } from '@/lib/data-core';
-import { formatShowDate } from '@/lib/date-utils';
+import { formatShowDate, getMarketDate } from '@/lib/date-utils';
 import { formatOpeningNight } from '@/lib/show-date-line';
 import { getLotteryRush } from '@/lib/data-lottery';
 import { getCriticConsensus } from '@/lib/data-guides';
@@ -14,19 +14,15 @@ import { getShowAwards } from '@/lib/data-awards';
 import { getShowGrosses } from '@/lib/data-grosses';
 import { getAllComparisonSlugs, parseComparisonSlug } from '@/config/comparisons';
 import { generateBreadcrumbSchema, BASE_URL } from '@/lib/seo';
-import { getTierMarket, isLondonMarket, getCurrencySymbol, getMarketLabel } from '@/lib/market-utils';
-import { rushOffer, lotterySentence, comparisonCopy } from '../../../../scripts/lib/comparison-ticket-facts';
-import { getOptimizedImageUrl } from '@/lib/images';
-import { ScoreBadge, StatusBadge, FormatPill, getScoreTier } from '@/components/show-cards';
-import ShowImage from '@/components/ShowImage';
+import { isLondonMarket, getCurrencySymbol, getMarketLabel } from '@/lib/market-utils';
+import { rushOffer, lotterySentence, comparisonCopy, offerText, closingRowLabel, comparisonListLinks, isGenreTag } from '../../../../scripts/lib/comparison-ticket-facts';
+import CompareShowHeader, { COMPARE_GRID, CompareTicketButton, TicketIcon, phoneTitleSize } from '@/components/compare/CompareShowHeader';
 import TicketLink from '@/components/TicketLink';
-import { sortTicketLinks, getVisibleTicketLinks } from '@/lib/ticket-utils';
+import { sortTicketLinks } from '@/lib/ticket-utils';
 import Breadcrumb from '@/components/Breadcrumb';
 import { showFormatTitle } from '@/lib/show-format';
 import { getBrowseSlug } from '@/lib/browse-slugs';
 import { getCriticsTakeDisplayMode } from '../../../../scripts/lib/critics-take-display';
-import { scoreGateArg } from '@/config/scoring';
-import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 import { jsonLdHtml } from '@/lib/json-ld';
 
 export function generateStaticParams() {
@@ -83,7 +79,7 @@ function Row({
   winnerB?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-[80px_1fr_1fr] sm:grid-cols-[100px_1fr_1fr] gap-2 py-2.5 border-b border-white/[0.04] last:border-0 items-center">
+    <div className={`${COMPARE_GRID} py-2.5 border-b border-white/[0.04] last:border-0 items-center`}>
       <div className="text-[13px] text-gray-400 font-medium">{label}</div>
       <div className={`text-left sm:text-center text-sm ${winnerA ? 'text-emerald-400 font-semibold' : 'text-gray-300'}`}>
         {valueA}
@@ -125,29 +121,12 @@ function formatDate(dateStr: string): string {
   return formatShowDate(dateStr);
 }
 
-// Helper: get the cheapest ticket price
-function getMinPrice(show: ReturnType<typeof getShowBySlug>): number | null {
-  if (!show?.ticketLinks?.length) return null;
-  // Only price from platforms the user can actually see a button for
-  const prices = getVisibleTicketLinks(show.ticketLinks).filter(l => l.priceFrom).map(l => l.priceFrom!);
-  return prices.length ? Math.min(...prices) : null;
-}
-
 // Helper: % change string
 function pctChange(current: number | null, previous: number | null): string | null {
   if (current == null || previous == null || previous === 0) return null;
   const pct = ((current - previous) / previous) * 100;
   const sign = pct >= 0 ? '+' : '';
   return `${sign}${pct.toFixed(1)}%`;
-}
-
-// Ticket icon SVG
-function TicketIcon() {
-  return (
-    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-    </svg>
-  );
 }
 
 // Genre tags that map to browse pages
@@ -188,8 +167,10 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
   const isLondonB = isLondonMarket(showB.category);
   const currencyA = getCurrencySymbol(showA.category, showA.venue);
   const currencyB = getCurrencySymbol(showB.category, showB.venue);
-  const copy = comparisonCopy(showA.title, showB.title,
-    getMarketLabel(showA.category, showA.venue), getMarketLabel(showB.category, showB.venue));
+  const marketA = getMarketLabel(showA.category, showA.venue);
+  const marketB = getMarketLabel(showB.category, showB.venue);
+  const copy = comparisonCopy(showA.title, showB.title, marketA, marketB);
+  const listLinks = comparisonListLinks(marketA, marketB);
   const lotteryLine = lotterySentence(
     { title: showA.title, symbol: currencyA, price: openLotteryPrice(lotteryRushA) },
     { title: showB.title, symbol: currencyB, price: openLotteryPrice(lotteryRushB) });
@@ -217,9 +198,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
   const gradeClassesA = gradedA ? getAudienceGradeClasses(gradedA.combinedScore) : null;
   const gradeClassesB = gradedB ? getAudienceGradeClasses(gradedB.combinedScore) : null;
 
-  // Ticket prices
-  const minPriceA = getMinPrice(showA);
-  const minPriceB = getMinPrice(showB);
+  // Ticket links
   const sortedLinksA = showA.ticketLinks?.length ? sortTicketLinks(showA.ticketLinks) : [];
   const sortedLinksB = showB.ticketLinks?.length ? sortTicketLinks(showB.ticketLinks) : [];
 
@@ -233,11 +212,8 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
   const musicA = getCreative(showA, ['Music', 'Composer', 'Music & Lyrics', 'Music and Lyrics']);
   const musicB = getCreative(showB, ['Music', 'Composer', 'Music & Lyrics', 'Music and Lyrics']);
 
-  // Genre tags (filter out structural tags)
-  // 'upcoming' is a status snapshot, never a genre (BRO-3208)
-  const STRUCTURAL_TAGS = new Set(['musical', 'play', 'new', 'revival', 'limited-run', 'limited run', 'upcoming']);
-  const genreTagsA = showA.tags?.filter(t => !STRUCTURAL_TAGS.has(t.toLowerCase())) ?? [];
-  const genreTagsB = showB.tags?.filter(t => !STRUCTURAL_TAGS.has(t.toLowerCase())) ?? [];
+  const genreTagsA = showA.tags?.filter(isGenreTag) ?? [];
+  const genreTagsB = showB.tags?.filter(isGenreTag) ?? [];
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: BASE_URL },
@@ -280,7 +256,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
   // Lottery pill matching existing site style
   function LotteryPill({ data, showSlug, currency }: { data: NonNullable<typeof lotteryRushA>; showSlug: string; currency: string }) {
     const price = openLotteryPrice(data);
-    const label = price ? `${currency}${price} Lottery` : data.specialLottery ? `${currency}${data.specialLottery.price} ${data.specialLottery.name}` : null;
+    const label = price ? `${currency}${price} Lottery` : data.specialLottery ? offerText(currency, data.specialLottery.price, data.specialLottery.name) : null;
     if (!label) return <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-white/[0.04] text-fg-muted text-xs">&#10007; None</span>;
     return (
       <Link
@@ -302,7 +278,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold text-xs hover:bg-sky-500/25 transition-colors"
       >
         <TicketIcon />
-        {currency}{rush.price} {rush.label}
+        {offerText(currency, rush.price, rush.label)}
       </Link>
     );
   }
@@ -361,63 +337,10 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
         {/* Main comparison card */}
         <div className="card p-4 sm:p-6 mb-6">
           {/* Show headers — same 3-column grid as rows */}
-          <div className="grid grid-cols-[80px_1fr_1fr] sm:grid-cols-[100px_1fr_1fr] gap-2 mb-6">
+          <div className={`${COMPARE_GRID} mb-6`}>
             <div />
-            {[showA, showB].map((show, i) => {
-              const score = i === 0 ? scoreA : scoreB;
-              const sorted = show.ticketLinks?.length ? sortTicketLinks(show.ticketLinks) : [];
-              const minPrice = i === 0 ? minPriceA : minPriceB;
-              return (
-                <div key={show.id} className="text-center">
-                  <Link href={`/show/${show.slug}`} className="block">
-                    <div className="w-20 sm:w-24 aspect-[2/3] mx-auto rounded-lg overflow-hidden bg-surface-overlay mb-2">
-                      <ShowImage
-                        sizes="(min-width: 640px) 96px, 80px"
-                        sources={[
-                          show.images?.poster ? getOptimizedImageUrl(show.images.poster, 'poster') : null,
-                          show.images?.thumbnail ? getOptimizedImageUrl(show.images.thumbnail, 'thumbnail') : null,
-                        ]}
-                        alt={show.title}
-                        className="w-full h-full object-cover"
-                        fallback={<PosterPlaceholder className="bg-surface-overlay" />}
-                      />
-                    </div>
-                    <h2 className="font-bold text-white text-sm sm:text-base hover:text-brand transition-colors mb-1.5">
-                      {show.title}
-                    </h2>
-                  </Link>
-                  <div className="flex flex-col items-center mb-3">
-                    <ScoreBadge score={score} size="lg" showCrown reviewCount={show.criticScore?.reviewCount} status={show.status} category={getTierMarket(show)} tier1And2Count={(show.criticScore?.tier1Count ?? 0) + (show.criticScore?.tier2Count ?? 0)} isCuratedHistorical={scoreGateArg(show)} />
-                    {(() => {
-                      const tier = score != null ? getScoreTier(Math.round(score), getTierMarket(show)) : null;
-                      return tier ? (
-                        <span className="text-[10px] sm:text-xs font-semibold mt-1" style={{ color: tier.color }}>{tier.label}</span>
-                      ) : null;
-                    })()}
-                    {show.criticScore?.reviewCount ? (
-                      <span className="text-[10px] text-fg-muted">{show.criticScore.reviewCount} {show.criticScore.reviewCount === 1 ? 'review' : 'reviews'}</span>
-                    ) : null}
-                  </div>
-                  {show.status !== 'closed' && sorted.length > 0 && (
-                    <TicketLink
-                      showName={show.title}
-                      showId={show.id}
-                      showSlug={show.slug}
-                      showStatus={show.status}
-                      platform={sorted[0].platform}
-                      url={sorted[0].url}
-                      pageType="comparison"
-                      linkPosition={0}
-                      totalLinks={sorted.length}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-overlay hover:bg-white/10 text-gray-300 hover:text-white text-xs font-medium transition-colors border border-white/10"
-                    >
-                      <TicketIcon />
-                      Get Tickets{minPrice ? <> from <span className="font-semibold">{i === 0 ? currencyA : currencyB}{minPrice}</span></> : null}
-                    </TicketLink>
-                  )}
-                </div>
-              );
-            })}
+            <CompareShowHeader show={showA} />
+            <CompareShowHeader show={showB} />
           </div>
 
           {/* ── SCORES ── */}
@@ -468,7 +391,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
           />
           {(showA.closingDate || showB.closingDate) && (
             <Row
-              label="Closed"
+              label={closingRowLabel([showA, showB].map((s) => ({ closingDate: s.closingDate, today: getMarketDate(s.category) })))}
               valueA={showA.closingDate ? formatDate(showA.closingDate) : '–'}
               valueB={showB.closingDate ? formatDate(showB.closingDate) : '–'}
             />
@@ -538,12 +461,12 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
             label="Tickets"
             valueA={sortedLinksA.length > 0 ? (
               <TicketLink showName={showA.title} showId={showA.id} showSlug={showA.slug} showStatus={showA.status} platform={sortedLinksA[0].platform} url={sortedLinksA[0].url} pageType="comparison" linkPosition={0} totalLinks={sortedLinksA.length} className="text-white font-semibold hover:text-brand transition-colors">
-                <span className="text-gray-300 font-normal text-sm">{sortedLinksA[0].platform} from </span>{currencyA}{sortedLinksA[0].priceFrom ?? '–'}
+                <span className="text-gray-300 font-normal text-sm">{sortedLinksA[0].platform}{sortedLinksA[0].priceFrom ? ' from ' : ''}</span>{sortedLinksA[0].priceFrom ? `${currencyA}${sortedLinksA[0].priceFrom}` : null}
               </TicketLink>
             ) : '–'}
             valueB={sortedLinksB.length > 0 ? (
               <TicketLink showName={showB.title} showId={showB.id} showSlug={showB.slug} showStatus={showB.status} platform={sortedLinksB[0].platform} url={sortedLinksB[0].url} pageType="comparison" linkPosition={0} totalLinks={sortedLinksB.length} className="text-white font-semibold hover:text-brand transition-colors">
-                <span className="text-gray-300 font-normal text-sm">{sortedLinksB[0].platform} from </span>{currencyB}{sortedLinksB[0].priceFrom ?? '–'}
+                <span className="text-gray-300 font-normal text-sm">{sortedLinksB[0].platform}{sortedLinksB[0].priceFrom ? ' from ' : ''}</span>{sortedLinksB[0].priceFrom ? `${currencyB}${sortedLinksB[0].priceFrom}` : null}
               </TicketLink>
             ) : '–'}
           />
@@ -679,34 +602,10 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
           {(sortedLinksA.length > 0 || sortedLinksB.length > 0) && (
             <>
               <SectionLabel>Get Tickets</SectionLabel>
-              <div className="grid grid-cols-[80px_1fr_1fr] sm:grid-cols-[100px_1fr_1fr] gap-2 py-3">
+              <div className={`${COMPARE_GRID} py-3`}>
                 <div />
-                <div className="text-center">
-                  {sortedLinksA.length > 0 && showA.status !== 'closed' && (
-                    <TicketLink
-                      showName={showA.title} showId={showA.id} showSlug={showA.slug} showStatus={showA.status}
-                      platform={sortedLinksA[0].platform} url={sortedLinksA[0].url}
-                      pageType="comparison" linkPosition={0} totalLinks={sortedLinksA.length}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cta hover:bg-cta-hover text-white text-shadow-cta text-sm font-semibold transition-colors"
-                    >
-                      <TicketIcon />
-                      {showA.title}{minPriceA ? <> from {currencyA}{minPriceA}</> : null}
-                    </TicketLink>
-                  )}
-                </div>
-                <div className="text-center">
-                  {sortedLinksB.length > 0 && showB.status !== 'closed' && (
-                    <TicketLink
-                      showName={showB.title} showId={showB.id} showSlug={showB.slug} showStatus={showB.status}
-                      platform={sortedLinksB[0].platform} url={sortedLinksB[0].url}
-                      pageType="comparison" linkPosition={0} totalLinks={sortedLinksB.length}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cta hover:bg-cta-hover text-white text-shadow-cta text-sm font-semibold transition-colors"
-                    >
-                      <TicketIcon />
-                      {showB.title}{minPriceB ? <> from {currencyB}{minPriceB}</> : null}
-                    </TicketLink>
-                  )}
-                </div>
+                <div className="text-center"><CompareTicketButton show={showA} variant="footer" /></div>
+                <div className="text-center"><CompareTicketButton show={showB} variant="footer" /></div>
               </div>
             </>
           )}
@@ -763,20 +662,20 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
 
         {/* Critics consensus */}
         <div className="card p-4 sm:p-6 mb-6">
-          <div className="grid grid-cols-[80px_1fr_1fr] sm:grid-cols-[100px_1fr_1fr] gap-2">
+          <div className={COMPARE_GRID}>
             <div className="text-[13px] text-gray-400 font-medium pt-0.5">Critics Say</div>
-            <div>
-              <Link href={`/show/${showA.slug}`} className="font-bold text-white text-sm hover:text-brand transition-colors">{showA.title}</Link>
-              <p className={`text-[13px] leading-relaxed mt-1 ${criticsTakeModeA === 'coming-soon' ? 'text-fg-muted italic' : 'text-gray-400'}`}>
+            <div className="break-words">
+              <Link href={`/show/${showA.slug}`} className={`font-bold text-white ${phoneTitleSize(showA.title)} sm:text-sm hover:text-brand transition-colors`}>{showA.title}</Link>
+              <p className={`text-[12.5px] sm:text-[13px] leading-relaxed mt-1 ${criticsTakeModeA === 'coming-soon' ? 'text-fg-muted italic' : 'text-gray-400'}`}>
                 {criticsTakeModeA === 'consensus' ? consensusA
                   : criticsTakeModeA === 'coming-soon' ? "Critics' Take coming soon."
                   : criticsTakeModeA === 'synopsis' ? showA.synopsis
                   : 'No critic consensus available.'}
               </p>
             </div>
-            <div>
-              <Link href={`/show/${showB.slug}`} className="font-bold text-white text-sm hover:text-brand transition-colors">{showB.title}</Link>
-              <p className={`text-[13px] leading-relaxed mt-1 ${criticsTakeModeB === 'coming-soon' ? 'text-fg-muted italic' : 'text-gray-400'}`}>
+            <div className="break-words">
+              <Link href={`/show/${showB.slug}`} className={`font-bold text-white ${phoneTitleSize(showB.title)} sm:text-sm hover:text-brand transition-colors`}>{showB.title}</Link>
+              <p className={`text-[12.5px] sm:text-[13px] leading-relaxed mt-1 ${criticsTakeModeB === 'coming-soon' ? 'text-fg-muted italic' : 'text-gray-400'}`}>
                 {criticsTakeModeB === 'consensus' ? consensusB
                   : criticsTakeModeB === 'coming-soon' ? "Critics' Take coming soon."
                   : criticsTakeModeB === 'synopsis' ? showB.synopsis
@@ -790,12 +689,11 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
         <div className="mt-8 pt-6 border-t border-white/10">
           <h3 className="font-bold text-white text-base mb-3">More Comparisons</h3>
           <div className="flex flex-wrap gap-2">
-            <Link href="/browse/best-recent-shows" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
-              Best Broadway Shows
-            </Link>
-            <Link href="/guides/best-broadway-musicals" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
-              Best Musicals
-            </Link>
+            {listLinks.map((link) => (
+              <Link key={link.href} href={link.href} className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+                {link.label}
+              </Link>
+            ))}
             <Link href="/lotteries" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               Lottery Tickets
             </Link>
