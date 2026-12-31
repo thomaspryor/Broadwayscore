@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { timesRoundUpItem, criticForInitials } = require('./times-round-up.js');
-const { isolateMultiShowSection, applySectionCritic } = require('./multi-show-section-extract.js');
+const { isolateMultiShowSection, isolateMultiShowSectionForShowId, seedShowTitlesForTest, applySectionCritic } = require('./multi-show-section-extract.js');
 const { quoteOutsideTargetSection } = require('./pull-quote-guards.js');
 
 const URL_ = 'https://www.thetimes.com/culture/article/theatre-reviews-example';
@@ -69,4 +69,16 @@ test("another item's sentence is not this show's quote", () => {
   const data = { url: URL_, fullText: PAGE, showTitle: 'Lantern Harbour' };
   assert.equal(quoteOutsideTargetSection('The orchard musical has a sagging middle.', data), true);
   assert.equal(quoteOutsideTargetSection('Its second paragraph praises the sound design.', data), false);
+});
+
+test('a cut item keeps its own stars, half stars included', () => {
+  const { headingRowStars } = require('./multi-verdict-sections.js');
+  const item = timesRoundUpItem(URL_, PAGE.replace('London SE1 ★★\n', 'London SE1 ★★½\n'), 'The Glass Ferry');
+  assert.equal(headingRowStars(item.text, 'The Glass Ferry', 'sunday-times'), 2.5);
+});
+
+test('recovery writers that only know the showId cut the same item', () => {
+  seedShowTitlesForTest({ lantern: 'Lantern Harbour' });
+  assert.equal(isolateMultiShowSectionForShowId(URL_, PAGE, 'lantern').action, 'isolated');
+  seedShowTitlesForTest(null);
 });

@@ -16,10 +16,16 @@ const MIN_BODY_CHARS = 200;
 const CRITICS = ['Patricia Nicol', 'Maxie Szalwinska', 'David Jays', 'Jane Edwardes', 'Thomas W Hodgkinson', 'Christopher Hart', 'David Dougill'];
 const initialsOf = (name) => String(name || '').split(/\s+/).map((w) => w.charAt(0).toUpperCase()).join('');
 
+/** True when the text's last line is signed with initials or a known writer's name (a cut round-up item). */
+function endsSignedOff(text) {
+  return !!signOff(String(text || '').trim().split('\n').pop() || '');
+}
+
 /** The one critic these initials name, among the page byline and known writers. */
 function criticForInitials(initials, pageCritic) {
-  const hits = [...new Set([pageCritic, ...CRITICS].filter((n) => n && initialsOf(n) === initials))];
-  return hits.length === 1 ? hits[0] : null;
+  // "Thomas W. Hodgkinson" and "Thomas W Hodgkinson" are one writer; the known spelling wins.
+  const byKey = new Map([pageCritic, ...CRITICS].filter((n) => n && initialsOf(n) === initials).map((n) => [n.replace(/\./g, '').toLowerCase(), n]));
+  return byKey.size === 1 ? [...byKey.values()][0] : null;
 }
 
 /** The writer a line signs off with: { initials, name } (name when written in full), or null. */
@@ -66,4 +72,4 @@ function timesRoundUpItem(url, text, showTitle) {
   return null;
 }
 
-module.exports = { timesRoundUpItem, criticForInitials };
+module.exports = { timesRoundUpItem, criticForInitials, endsSignedOff };

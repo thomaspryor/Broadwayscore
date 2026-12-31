@@ -158,7 +158,9 @@ function headingRowStars(text, showTitle, outletId) {
   const rows = headingRows(String(text).split('\n'))
     .map(({ name, stars }) => ({ name, filled: (stars.match(/★/g) || []).length + (stars.includes('½') ? 0.5 : 0),
       hollow: stars.includes('☆'), printed: (stars.match(/[★☆½]/g) || []).length }));
-  if (new Set(rows.map((r) => r.name)).size < MIN_HEADING_ROWS) return undefined;
+  // BRO-10226: a round-up item cut to one show keeps a single row, as its first line.
+  const cutItem = rows.length === 1 && require('./times-round-up').endsSignedOff(text) && HEADING_ROW_RE.test(String(text).trim().split('\n')[0].trim()) && rowIsForShow(rows[0].name, showTitle);
+  if (!cutItem && new Set(rows.map((r) => r.name)).size < MIN_HEADING_ROWS) return undefined;
   // Hollow stars show the scale: "★★★☆" is out of four, which this reader does not convert.
   if (rows.some((r) => r.hollow && r.printed !== 5)) return undefined;
   const own = rows.filter((r) => rowIsForShow(r.name, showTitle));

@@ -379,6 +379,10 @@ function seedShowTitlesForTest(obj) { _titles = obj ? new Map(Object.entries(obj
 
 /** Same gate, for writers that only know the showId (recovery scripts). */
 function isolateMultiShowSectionForShowId(url, text, showId) {
+  // BRO-10226: a Times round-up is not a listed post host, but recovery writers must cut it too.
+  if (text && require('./times-round-up').timesRoundUpItem(url, text, showTitleFor(showId))) {
+    return isolateMultiShowSection(url, text, showTitleFor(showId));
+  }
   if (!isMultiShowPostUrl(url)) return { action: 'not-multi-show', text };
   return isolateMultiShowSection(url, text, showTitleFor(showId));
 }
