@@ -8,8 +8,7 @@ import { Metadata } from 'next';
 import { cache, Suspense } from 'react';
 import { LazyChunkBoundary } from '@/components/ui/LazyChunk';
 import { isCategoryEnabled } from '@/lib/markets';
-import { HIDDEN_LONDON_IDS } from '../../../../scripts/lib/page-name-sources';
-import { getRecentShowSlugs, getDataFreshness, getShowLastUpdated, slugify, getRelatedShowsOpen, getRelatedShowsClosed, getOtherProductions, getTheaterBySlug, getOffBroadwayTheaterBySlug, getOperaTitleSlug, getSharedTitleYear, getRegionalHouseForTitle } from '@/lib/data-core';
+import { getRecentShowSlugs, getDataFreshness, getShowLastUpdated, slugify, getRelatedShowsOpen, getRelatedShowsClosed, getOtherProductions, getTheaterBySlug, londonVenueHasNoPage, getOffBroadwayTheaterBySlug, getOperaTitleSlug, getSharedTitleYear, getRegionalHouseForTitle } from '@/lib/data-core';
 import { getTourReviewYears } from '@/lib/tour-display';
 import { isLiveTour } from '@/lib/tour-listing';
 import { getShowGrosses, getGrossesWeekEnding } from '@/lib/data-grosses';
@@ -525,8 +524,9 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
   const castTonyMap = featureFlags.castPages ? getShowCastTonyMap(show.id) : {};
   const recoupmentTrend = featureFlags.commercial ? getRecoupmentTrend(show.slug) : 'unknown';
   const closingOutlook = featureFlags.commercial && show.category === 'broadway' ? getClosingOutlook(show.slug) : null;
-  // A hidden London id (ABBA Arena) has no /west-end/theater page: render the venue as text, not a 404 link (BRO-5970).
-  const londonVenueHidden = HIDDEN_LONDON_IDS.has(show.id);
+  // Some London houses have no /west-end/theater page (ABBA Arena, BRO-5970; the opera-only Royal Opera House,
+  // BRO-9498): render the venue as text, not a 404 link.
+  const londonVenueHidden = londonVenueHasNoPage(show);
   const venueSlug = show.venue ? slugify(foldVenueName(show.venue)) : null;
   const creativePrincipals = featureFlags.creativePages && show.creativeTeam
     ? getCreativePrincipals(show.creativeTeam)
