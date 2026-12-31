@@ -1,0 +1,171 @@
+{
+  "issueNumber": "bro-10258",
+  "planId": "97a8eba5-450c-4fc3-8c41-e3d579f84296",
+  "status": "pending",
+  "createdAt": "2026-12-31T09:25:52.325Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Retire 12 Kiln cinema screenings listed as live plays; move or delete 5 reviews of other productions filed under them",
+    "steps": [
+      "Flag was set while misfiled under the Michael film screening; it reviews the Soho Place 2024 production",
+      "Death of England: Michael / Delroy (Soho Place 2024) review, not the Michael film screening",
+      "Review of a different production, filed under a Kiln cinema screening",
+      "Review of a different production, filed under a Kiln cinema screening",
+      "Review of a different production, filed under a Kiln cinema screening",
+      "Review of a different production, filed under a Kiln cinema screening",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show",
+      "retire-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "michael-off-west-end-2026/london-box-office--stuart-king.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Flag was set while misfiled under the Michael film screening; it reviews the Soho Place 2024 production"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "michael-off-west-end-2026/london-box-office--stuart-king.json",
+        "destPath": "death-of-england-michael-delroy-west-end-2024/london-box-office--stuart-king.json",
+        "description": "Death of England: Michael / Delroy (Soho Place 2024) review, not the Michael film screening"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "michael-off-west-end-2026/daily-mail--emma-powell.json",
+        "description": "Review of a different production, filed under a Kiln cinema screening"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "michael-off-west-end-2026/mail-on-sunday--holly-williams.json",
+        "description": "Review of a different production, filed under a Kiln cinema screening"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "giant-the-play-off-west-end-2026/london-box-office--stuart-king.json",
+        "description": "Review of a different production, filed under a Kiln cinema screening"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-odyssey-off-west-end-2026/front-row-center--tulis-mccall.json",
+        "description": "Review of a different production, filed under a Kiln cinema screening"
+      },
+      {
+        "type": "retire-show",
+        "id": "a-hard-days-night-off-west-end-2026",
+        "expectTitle": "A Hard Days Night",
+        "reason": "Kiln Theatre cinema screening or recorded broadcast, not a live production (BRO-10258)",
+        "nonProduction": true,
+        "evidenceUrl": "https://kilntheatre.com/whats-on/a-hard-days-night/"
+      },
+      {
+        "type": "retire-show",
+        "id": "prick-up-your-ears-off-west-end-2026",
+        "expectTitle": "Prick Up Your Ears",
+        "reason": "Kiln Theatre cinema screening or recorded broadcast, not a live production (BRO-10258)",
+        "nonProduction": true,
+        "evidenceUrl": "https://kilntheatre.com/whats-on/prick-up-your-ears/"
+      },
+      {
+        "type": "retire-show",
+        "id": "michael-off-west-end-2026",
+        "expectTitle": "Michael",
+        "reason": "Kiln Theatre cinema screening or recorded broadcast, not a live production (BRO-10258)",
+        "nonProduction": true,
+        "evidenceUrl": "https://kilntheatre.com/whats-on/michael/"
+      },
+      {
+        "type": "retire-show",
+        "id": "rockers-off-west-end-2026",
+        "expectTitle": "Rockers",
+        "reason": "Kiln Theatre cinema screening or recorded broadcast, not a live production (BRO-10258)",
+        "nonProduction": true,
+        "evidenceUrl": "https://kilntheatre.com/whats-on/rockers/"
+      },
+      {
+        "type": "retire-show",
+        "id": "everybody-to-kenmure-street-off-west-end-2026",
+        "expectTitle": "Everybody To Kenmure Street",
+        "reason": "Kiln Theatre cinema screening or recorded broadcast, not a live production (BRO-10258)",
+        "nonProduction": true,
+        "evidenceUrl": "https://kilntheatre.com/whats-on/everybody-to-kenmure-street/"
+      },
+      {
+        "type": "retire-show",
+        "id": "the-last-vikings-off-west-end-2026",
+        "expectTitle": "The Last Vikings",
+        "reason": "Kiln Theatre cinema screening or recorded broadcast, not a live production (BRO-10258)",
+        "nonProduction": true,
+        "evidenceUrl": "https://kilntheatre.com/whats-on/the-last-vikings/"
+      },
+      {
+        "type": "retire-show",
+        "id": "ish-off-west-end-2026",
+        "expectTitle": "Ish",
+        "reason": "Kiln Theatre cinema screening or recorded broadcast, not a live production (BRO-10258)",
+        "nonProduction": true,
+        "evidenceUrl": "https://kilntheatre.com/whats-on/ish/"
+      },
+      {
+        "type": "retire-show",
+        "id": "babymother-3-off-west-end-2026",
+        "expectTitle": "Babymother 3",
+        "reason": "Kiln Theatre cinema screening or recorded broadcast, not a live production (BRO-10258)",
+        "nonProduction": true,
+        "evidenceUrl": "https://kilntheatre.com/whats-on/babymother-3/"
+      },
+      {
+        "type": "retire-show",
+        "id": "giant-the-play-off-west-end-2026",
+        "expectTitle": "Giant The Play",
+        "reason": "Kiln Theatre cinema screening or recorded broadcast, not a live production (BRO-10258)",
+        "nonProduction": true,
+        "evidenceUrl": "https://kilntheatre.com/whats-on/giant-the-play/"
+      },
+      {
+        "type": "retire-show",
+        "id": "the-invite-off-west-end-2026",
+        "expectTitle": "The Invite",
+        "reason": "Kiln Theatre cinema screening or recorded broadcast, not a live production (BRO-10258)",
+        "nonProduction": true,
+        "evidenceUrl": "https://kilntheatre.com/whats-on/the-invite/"
+      },
+      {
+        "type": "retire-show",
+        "id": "the-odyssey-off-west-end-2026",
+        "expectTitle": "The Odyssey",
+        "reason": "Kiln Theatre cinema screening or recorded broadcast, not a live production (BRO-10258)",
+        "nonProduction": true,
+        "evidenceUrl": "https://kilntheatre.com/whats-on/the-odyssey/"
+      },
+      {
+        "type": "retire-show",
+        "id": "babylon-off-west-end-2026",
+        "expectTitle": "Babylon",
+        "reason": "Kiln Theatre cinema screening or recorded broadcast, not a live production (BRO-10258)",
+        "nonProduction": true,
+        "evidenceUrl": "https://kilntheatre.com/whats-on/babylon/"
+      }
+    ]
+  }
+}
