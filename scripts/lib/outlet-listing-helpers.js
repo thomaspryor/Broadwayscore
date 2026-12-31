@@ -1372,6 +1372,28 @@ const oneTheatreSpelling = (t) => t.replace(/\btheater(s?)\b/g, 'theatre$1');
 /** Does the page text carry one of the show's title forms at all? (A bot wall or paywall stub does not.) */
 function pageNamesTitle(text, show) { const hay = openedHay(text); return titleForms(show).some((f) => formInHay(f, hay)); }
 
+/** How often the text prints the show's title (BRO-8945): a review names its show again and again, a passing mention once. */
+function titleMentions(text, show) {
+  const hay = pageHay(text);
+  return Math.max(0, ...titleForms(show).map((f) => hay.split(` ${f} `).length - 1));
+}
+
+/**
+ * How often the text prints a one-word or common-word title AS a title (BRO-8945): in quotes by itself, or capitalised
+ * in the middle of a sentence. "She wanted more" and a sentence that opens "Wanted posters ..." are not the show Wanted.
+ * Null for a title distinctive enough that its words alone are proof.
+ */
+function commonTitlePrinted(text, show) {
+  const title = String((show && show.title) || '').trim();
+  const norm = hyphenSpaced(title);
+  if (!norm || (norm.includes(' ') && !COMMON_WORD_SHOW_TITLES.has(norm))) return null;
+  const t = String(text || '').replace(/\s+/g, ' ');
+  const esc = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const quoted = t.match(new RegExp(`["“‘']${esc}[,.!?;:]?["”’']`, 'gi')) || [];
+  const midSentence = t.match(new RegExp(`[\\p{Ll}\\d,;] ${esc}(?![\\p{L}\\p{N}])`, 'gu')) || [];
+  return quoted.length + midSentence.length;
+}
+
 const JOINED_HOUSE_MIN = 8; // shorter joins read as ordinary words
 function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], headline = '' } = {}) {
   const hay = openedHay(text);
@@ -2100,7 +2122,9 @@ function extractListingUrls(html, domain, { altHeadline = false } = {}) {
     if (seen.has(url)) continue;
     seen.add(url);
 
-    items.push({ url, headline });
+    // BRO-8945: the teaser opens with the critic's byline on a review and with none on a news post (bylinedReviews).
+    const teaser = storyTitle && rawText.match(/class="story-preview"[^>]*>([\s\S]*?)<\/span>/i);
+    items.push(teaser ? { url, headline, preview: anchorText(teaser[1]) } : { url, headline });
   }
   for (const [url, headline] of altItems) if (!seen.has(url)) items.push({ url, headline });
 
@@ -2213,6 +2237,7 @@ module.exports = {
   pageConfirmsShow,
   hyphenSpaced, // BRO-8610: the compound-venue class guard normalizes a venue's city the same way
   confirmLogicFingerprint,
+  titleMentions, commonTitlePrinted, creditNames,
   pageNamesTitle,
   pageText,
   titleForms,

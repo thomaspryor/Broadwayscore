@@ -133,8 +133,9 @@ function settle(screens, judge, title) {
 }
 
 /** One line of the ledger of quotes already asked about: a hash of show + words, never the words. */
+const showHash = (showId, hash, length) => crypto.createHash('sha1').update(`${showId || ''}|${hash}`).digest('hex').slice(0, length);
 function ledgerKey(showId, quote) {
-  return crypto.createHash('sha1').update(`${showId}|${quoteHash(quote)}`).digest('hex').slice(0, 10);
+  return showHash(showId, quoteHash(quote), 10);
 }
 
 /** "abc" = asked, fine; "abc x" = refused. A key on both kinds of line (a merge of two runs) counts as refused. */
@@ -147,10 +148,23 @@ function parseLedger(text) {
   return out;
 }
 
-/** Has this quote been refused for this record? Read by selectBestExcerpt for every candidate. */
-function isRefusedQuote(quote, data) {
-  const list = data && data.pullQuoteOtherShow;
-  return Array.isArray(list) && list.length > 0 && !!quote && list.includes(quoteHash(quote));
+/**
+ * The refusal as stored on a review (pullQuoteOtherShow). It names the show it was made for: when the review is later
+ * moved to the show it is really about, the same words are right there and the old refusal must not follow them.
+ */
+function refusalKey(quote, showId) {
+  return showHash(showId, quoteHash(quote), 12);
 }
 
-module.exports = { quoteHash, quoteContext, showFacts, buildPrompt, parseReply, namesSameShow, isBad, settle, ledgerKey, parseLedger, isRefusedQuote, VERDICTS };
+/** The stored refusals the ledger knows for this show. The rest came along from another show and block a right quote. */
+function currentRefusals(list, showId, ledger) {
+  return list.filter((h) => ledger.get(String(h).slice(0, 10)) === 'refused' || ledger.get(showHash(showId, h, 10)) === 'refused');
+}
+
+/** Has this quote been refused for this record? Read by selectBestExcerpt for every candidate. Entries of Dec 31 2026 are a bare quoteHash. */
+function isRefusedQuote(quote, data) {
+  const list = data && data.pullQuoteOtherShow;
+  return Array.isArray(list) && list.length > 0 && !!quote && (list.includes(refusalKey(quote, data.showId)) || list.includes(quoteHash(quote)));
+}
+
+module.exports = { quoteHash, quoteContext, showFacts, buildPrompt, parseReply, namesSameShow, isBad, settle, ledgerKey, parseLedger, refusalKey, currentRefusals, isRefusedQuote, VERDICTS };

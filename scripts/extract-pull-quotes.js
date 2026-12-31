@@ -491,7 +491,8 @@ async function processReview(entry) {
   const score = entry.score !== undefined ? entry.score : (typeof data.assignedScore === 'number' ? data.assignedScore : null);
   const hadPrevious = !!data.llmPullQuote;
   // One review file in five has no showTitle (BRO-10401), and both model questions below depend on it.
-  const showTitle = data.showTitle || showTitleForId(path.basename(path.dirname(filePath))) || showTitleForId(data.showId);
+  // Where the file is filed wins: a review moved to another show keeps its old showTitle (BRO-10401).
+  const showTitle = showTitleForId(path.basename(path.dirname(filePath))) || data.showTitle || showTitleForId(data.showId);
   // Final rejections are stamped so the next run skips this text (BRO-7535).
   // Transient failures (API error, rate limit) are not stamped.
   const reject = (reason) => stampRejection(filePath, storedText, score, reason);

@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([])); // never the live show list
 const C = require('../../scripts/lib/pull-quote-show-check.js');
-const { settleRows, judgeItems, findRecord, scoredOnRefusedQuote } = require('../../scripts/settle-pull-quote-shows.js');
+const { dropMovedRefusals, settleRows, judgeItems, findRecord, scoredOnRefusedQuote } = require('../../scripts/settle-pull-quote-shows.js');
 const { buildUserPrompt } = require('../../scripts/extract-pull-quotes.js');
 const { hasUsableLlmQuote } = require('../../scripts/lib/pull-quote-guards.js');
 
@@ -25,7 +25,7 @@ const model = (bad, answer = 'other') => async (prompt) => JSON.stringify([...pr
 const down = async () => { throw new Error('503'); };
 
 function world({ quotes = [OTHER, GOOD], data = {}, models, ledger = new Map(), rows, limit = 50 } = {}) {
-  const file = { name: 'paper--critic.json', path: '/x/paper--critic.json', data: { outletId: 'paper', criticName: 'A Critic', candidates: quotes, ...data } };
+  const file = { name: 'paper--critic.json', path: '/x/paper--critic.json', data: { outletId: 'paper', criticName: 'A Critic', candidates: quotes, showId: SHOW.id, ...data } };
   const disk = new Map([[file.path, structuredClone(file.data)]]);
   const pick = (d) => d.pullQuote || (d.candidates || []).find((q) => !C.isRefusedQuote(q, d)) || null;
   const row = { showId: SHOW.id, outletId: 'paper', criticName: 'A Critic', pullQuote: pick(file.data), assignedScore: 80 };
@@ -44,10 +44,29 @@ test('a quote about another show is taken down, the next one is checked, and the
   const { o, row, saved } = world();
   const stat = await settleRows(o);
   assert.equal(row.pullQuote, GOOD);
-  assert.deepEqual(saved().pullQuoteOtherShow, [C.quoteHash(OTHER)]);
+  assert.deepEqual(saved().pullQuoteOtherShow, [C.refusalKey(OTHER, SHOW.id)]);
   assert.deepEqual([stat.refused, stat.replaced, stat.blank, stat.unanswered], [1, 1, 0, 0]);
   assert.equal(o.ledger.get(C.ledgerKey(SHOW.id, GOOD)), 'ok');
   assert.equal(o.ledger.get(C.ledgerKey(SHOW.id, OTHER)), 'refused');
+});
+
+test('a refusal stays with the show it was made for: moved to its own show, the review may use the quote', async () => {
+  const { o, saved } = world();
+  await settleRows(o);
+  assert.equal(C.isRefusedQuote(OTHER, saved()), true);
+  assert.equal(C.isRefusedQuote(OTHER, { ...saved(), showId: 'second-play-2020' }), false);
+  assert.equal(C.isRefusedQuote(OTHER, { showId: SHOW.id, pullQuoteOtherShow: [C.quoteHash(OTHER)] }), true, 'the first entries carry no show');
+});
+
+test('a review moved with a refusal of its old show is freed of it; refusals made for this show stay', () => {
+  const ledger = new Map([[C.ledgerKey('second-play-2020', OTHER), 'refused'], [C.ledgerKey(SHOW.id, THIRD), 'refused'], [C.ledgerKey(SHOW.id, GOOD), 'refused']]);
+  const list = [C.quoteHash(OTHER), C.quoteHash(THIRD), C.refusalKey(GOOD, SHOW.id)];
+  const { o, saved } = world({ data: { pullQuoteOtherShow: list, candidates: [] }, ledger });
+  assert.equal(dropMovedRefusals(o), 1);
+  assert.deepEqual(saved().pullQuoteOtherShow, list.slice(1));
+  assert.equal(dropMovedRefusals(o), 0);
+  const odd = world({ data: { showId: 'old-id-2020', pullQuoteOtherShow: [C.refusalKey(OTHER, 'old-id-2020')], candidates: [] }, ledger });
+  assert.equal(dropMovedRefusals(odd.o), 0, 'a file whose own id differs from its folder keeps its refusals');
 });
 
 test('a wrong replacement is refused too; with nothing left the review shows no quote', async () => {
@@ -169,7 +188,7 @@ test('the picker is told which show it is quoting for and sees the middle of a l
   assert.ok(buildUserPrompt(huge, 80, '', 'The First Play').includes('First Play is superb.'));
 });
 
-test('a review file with no showTitle still tells the picker its show (one file in five has none)', async () => {
+for (const showTitle of [undefined, 'Passion Play']) test(`the picker is told the show the review is filed under (file says ${showTitle}; one in five says nothing)`, async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pull-quote-title-'));
   const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
   const { setKnownShowTitlesForTest } = require('../../scripts/lib/known-show-titles.js');
@@ -179,7 +198,7 @@ test('a review file with no showTitle still tells the picker its show (one file 
   try {
     const filePath = path.join(root, SHOW.id, 'paper--critic.json');
     fs.mkdirSync(path.dirname(filePath));
-    const data = { showId: SHOW.id, outletId: 'paper', fullText: `${'A line about the evening. '.repeat(30)}${GOOD}` };
+    const data = { showId: SHOW.id, showTitle, outletId: 'paper', fullText: `${'A line about the evening. '.repeat(30)}${GOOD}` };
     fs.writeFileSync(filePath, JSON.stringify(data));
     const seen = [];
     extractor._setLLMForTest(async (_system, user) => { seen.push(user); return 'NONE'; });
