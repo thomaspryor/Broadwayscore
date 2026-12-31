@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-10227",
+  "planId": "0c9b482b-f0c3-4863-936e-2a34c71cc389",
+  "status": "pending",
+  "createdAt": "2026-12-31T01:19:44.424Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hand to God 2015 Daily News: put back the 2015 review address the stored text was fetched from",
+    "steps": [
+      "hand-to-god-2015/nydailynews--joe-dziemianowicz.json: url"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "hand-to-god-2015/nydailynews--joe-dziemianowicz.json",
+        "field": "url",
+        "oldValue": "http://www.nydailynews.com/entertainment/hand-god-theater-review-article-1.1716153",
+        "newValue": "http://www.nydailynews.com/entertainment/theater-arts/hand-god-devilish-comedy-burns-bright-broadway-article-1.2175377",
+        "description": "hand-to-god-2015/nydailynews--joe-dziemianowicz.json: url"
+      }
+    ]
+  }
+}

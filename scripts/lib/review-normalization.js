@@ -990,6 +990,23 @@ function mergeReviews(existing, incoming, options = {}, context = {}) {
     }
   }
 
+  // BRO-10227: the same refusal for another RUN of the show (its own folder).
+  if (urlChanged && !urlCollidesWithSibling && context.showDir && context.show) {
+    const { swapTakesOtherRunUrl } = require('./other-run-url');
+    const other = swapTakesOtherRunUrl({ showDir: context.showDir, show: context.show, existingUrl: existing.url, incomingUrl: incoming.url, normalizeUrl });
+    if (other) {
+      urlCollidesWithSibling = true;
+      console.warn(`[mergeReviews] refused url swap for ${existing.outletId || context.file || '?'}: ${incoming.url} belongs to ${other.runId}/${other.filename}`);
+      logExclusion({
+        script: context.script || 'unknown-caller',
+        showId: context.showId || 'unknown',
+        file: context.file || '-',
+        reason: 'skippedSiblingUrlCollision',
+        details: { existingUrl: existing.url, incomingUrl: incoming.url, outletId: existing.outletId, criticName: existing.criticName, ownedBy: `${other.runId}/${other.filename}` },
+      });
+    }
+  }
+
   // Merged-away URL guard (BRO-4414): a URL an earlier merge folded into this
   // record is the same article as this record, not a URL change. Adopting it
   // makes applyUrlChangeInvariant wipe the surviving text + score (Culture

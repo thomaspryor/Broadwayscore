@@ -280,6 +280,17 @@ function undoesOutOfRunSwap(record, v, ctx) {
   return require('./review-write-guard').isRegressedUrlSwap(file, { url: v, outletId: record.outletId }, record.url);
 }
 
+// BRO-10227: the body we hold was fetched from the url a later swap replaced
+// (the web-archive address names it), so putting that url back matches the link
+// to the text. Never over a human url lock.
+function restoresFetchedUrl(record, v) {
+  const swap = record._urlChangedClear;
+  if (!v || !swap || swap.from !== v || swap.to !== record.url || record.urlManualOverride) return false;
+  if (record.urlVerified === true && !record.urlVerifiedAuto) return false;
+  const path = String(v).replace(/^https?:\/\/(www\.)?/, '');
+  return path.length > 20 && String(record.archiveOrgUrl || '').replace(/^http:\/\/web\.archive\.org\/web\/\d+\/https?:\/\/(www\.)?/, '') === path;
+}
+
 // BRO-10203: checked against the two outlet pages, not inferred from URL slugs.
 // The Seattle article credits another critic and production; Aliya's August 12
 // article matches the Regent's Park print review. Keep this exception bound to
@@ -484,6 +495,7 @@ const FIELD_VALUE_CHECKS = {
       || verifiedNonReviewSameHost(record, v)
       || undoesSwapVotedDown(record, v)
       || checkedPrintUrlRepair(record, v)
+      || restoresFetchedUrl(record, v)
       || undoesOutOfRunSwap(record, v, ctx);
     if (!currentWrong) return 'url: the current url is not provably wrong (aggregator, non-review page, another critic\'s review, another show\'s review, a swap the model vote ruled another production, a discovery swap to an article dated outside the run, or an unverified legacy web-search url)';
     if (v === '') {
@@ -1040,14 +1052,18 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
   // attempt already stamped its breadcrumb. Only the requested field may
   // bypass that stale-payload check; collision and lock guards still run.
   const writeOptions = action.field === 'url' ? { approvedUrlRepair: true } : {};
-  if (action.field === 'url' && checkedPrintUrlRepair(record, action.newValue)) {
-    // These came from the checked print text, not the wrong web page. Web
+  if (action.field === 'url' && (checkedPrintUrlRepair(record, action.newValue) || restoresFetchedUrl(record, action.newValue))) {
+    // These came from the checked text, not the wrong web page. Web
     // ratings and fetch metadata still go through the ordinary URL clear.
     writeOptions.preserveUrlDerivedFields = ['fullText', 'publishDate', 'contentTier', 'contentVerification'];
     if (record.originalScore == null && record.aggregatorStars == null) {
       writeOptions.preserveUrlDerivedFields.push('llmScore', 'llmMetadata', 'ensembleData',
         'assignedScore', 'bucket', 'llmConfidence', 'scoreSource');
     }
+  }
+  // A restore stays on the same review, so what aggregators recorded for it stays too.
+  if (action.field === 'url' && restoresFetchedUrl(record, action.newValue)) {
+    writeOptions.preserveUrlDerivedFields.push('dtliExcerpt', 'bwwExcerpt', 'showScoreExcerpt', 'originalScore', 'playbillVerdictUrl');
   }
   if (['aggregatorStars', '_duplicateOfCleared', 'duplicateTextOf'].includes(action.field) && action.newValue === null) writeOptions.merge = false;
   if (record._locked === true) writeOptions.approvedLockedNonReviewField = action.field;
