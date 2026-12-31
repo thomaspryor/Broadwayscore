@@ -51,7 +51,8 @@ function slugOf(url) {
 function ukOnlyOutletIds(registry) {
   const outlets = (registry && (registry.outlets || registry)) || {};
   return new Set(Object.entries(outlets)
-    .filter(([, o]) => o && (o.region === 'london' || o.region === 'uk') && !o.isDualMarket)
+    // No region set: a .uk web address says the same.
+    .filter(([, o]) => o && !o.isDualMarket && (o.region === 'london' || o.region === 'uk' || (!o.region && /\.uk$/.test(o.domain || ''))))
     .map(([id]) => id));
 }
 

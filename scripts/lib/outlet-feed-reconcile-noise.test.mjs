@@ -59,6 +59,7 @@ test('a UK outlet review counts against a US show only when it names that produc
   const registry = { outlets: { hub: { region: 'london' }, dual: { region: 'london', isDualMarket: true }, trib: { region: 'chicago' } } };
   const ukOnlyOutlets = ukOnlyOutletIds(registry);
   assert.deepEqual([...ukOnlyOutlets], ['hub']);
+  assert.deepEqual([...ukOnlyOutletIds({ a: { domain: 'x.co.uk' }, b: { domain: 'x.com' }, c: { domain: 'y.co.uk', region: 'chicago' } })], ['a']);
   const run = (outletId, headline, target = show) => reconcileFeedItems({ activeShows: [target], targetShows: [target], nowMs, ukOnlyOutlets,
     items: [{ outletId, url: `https://example.com/${headline.replace(/\W+/g, '-').toLowerCase()}`, headline, publishDate: '2026-12-18' }] }).gaps.length;
   assert.equal(run('hub', 'A Christmas Carol, The Lowry review'), 0);
