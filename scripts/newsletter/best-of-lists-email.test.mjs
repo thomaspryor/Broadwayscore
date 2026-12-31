@@ -15,16 +15,16 @@ const row = (n) => `<a class="card p-3" href="/show/s${n}"><div class="w-6 tabul
 const page = `<h2>Critics' Top 5 of 2026</h2><h2>Overall Top 5 of 2026</h2>${[1, 2, 3, 4, 5].map(row).join('')}`;
 
 test('reads our five Overall rows off the page, and refuses a page it cannot read fully', () => {
-  assert.deepEqual(parseOverallTopFive(page)[1], { slug: 's2', rank: 2, parts: [82, 92], overall: 82 });
-  assert.throws(() => parseOverallTopFive(page.replace('Critics 83', '')), /five complete rows/);
+  assert.deepEqual(parseOverallTopFive(page)[1], { slug: 's2', rank: 2, overall: 82 });
+  assert.throws(() => parseOverallTopFive(page.replace('>83</span>', '></span>')), /five complete rows/);
   assert.throws(() => parseOverallTopFive('<p>moved</p>'), /not found/);
 });
 
 test('numbers come from the tally; links are tagged; unsubscribe token stays intact', () => {
   const { subject, html, preheader } = buildBestOfListsEmail({ lists, shows, ours: parseOverallTopFive(page) });
-  assert.equal(subject, "2 critics' Best of 2026 lists, added up");
+  assert.equal(subject, '2 "Best Theater of 2026" lists, added up');
   assert.match(preheader, /^Show 1 came out on top\. 10 of the 11 shows/);
-  assert.match(html, /Picked #1 by 2 critics/);
+  assert.match(html, /20 points · #1 for 2 critics/);
   assert.match(html, /collections\/best-of-2026\?utm_source=newsletter/);
   assert.match(html, /\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/);
   assert.doesNotMatch(html, /undefined|NaN|—/);

@@ -36,14 +36,16 @@ export function parseOverallTopFive(rawHtml, year = YEAR) {
   const rows = [...html.slice(start).matchAll(/<a class="card[^"]*" href="\/show\/([^"?#]+)">(.*?)<\/a>/gs)].slice(0, 5).map(([, slug, row]) => ({
     slug,
     rank: Number((row.match(/tabular-nums">(\d+)<\/div>/) || [])[1]),
-    parts: (row.match(/Critics\s(\d+)\s·\sAudience\s(\d+)/) || []).slice(1).map(Number),
     overall: Number((row.match(/>Overall<\/span><span[^>]*>(\d+)<\/span>/) || [])[1]),
   }));
-  if (rows.length !== 5 || rows.some((r) => !r.rank || !r.overall || r.parts.length !== 2)) {
+  if (rows.length !== 5 || rows.some((r) => !r.rank || !r.overall)) {
     throw new Error(`Could not read five complete rows from the Overall Top 5: ${JSON.stringify(rows)}`);
   }
   return rows;
 }
+
+// Same rounding as the page a reader taps through to (src/app/collections/[slug]/page.tsx fmtPoints).
+const fmtPoints = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, ''));
 
 const P = (html, extra = '') => `<p style="margin:0 0 14px;font-family:${FONT};font-size:16px;line-height:1.5;color:${TOKENS.text};${extra}">${html}</p>`;
 
@@ -76,7 +78,7 @@ export function buildBestOfListsEmail({ lists, shows, ours }) {
     const n = ones(r);
     return row({
       rank: i + 1, show, href: `${SITE}/show/${show.slug}`, title: show.title, last: i === top.length - 1,
-      sub: n ? `Picked #1 by ${n} critic${n > 1 ? 's' : ''}` : '',
+      sub: `${fmtPoints(r.points)} points${n ? ` · #1 for ${n} critic${n > 1 ? 's' : ''}` : ''}`,
       right: `<div style="font-size:22px;line-height:1.1;font-weight:700;color:${TOKENS.brand};">${r.count}</div><div style="font-size:12px;color:${TOKENS.textMuted};">lists</div>`,
     });
   });
@@ -85,12 +87,12 @@ export function buildBestOfListsEmail({ lists, shows, ours }) {
     if (!show) throw new Error(`No show for ${o.slug}`);
     return row({
       rank: o.rank, show, href: `${SITE}/show/${show.slug}`, title: show.title, last: i === ours.length - 1,
-      sub: `Critics ${o.parts[0]} · Audience ${o.parts[1]}`,
+      // No critics/audience split here: rounded parts beside a rounded average read as a mistake (87 + 90 = 88).
       right: scoreBadge(o.overall, 'broadway', { size: 44 }),
     });
   });
 
-  const subject = `${t.listCount} critics' Best of ${YEAR} lists, added up`;
+  const subject = `${t.listCount} "Best Theater of ${YEAR}" lists, added up`;
   const preheader = `${winner} came out on top. ${single} of the ${t.showCount} shows named are on just one list.`;
   const onesLine = mostOnes
     ? ` ${esc(byId.get(mostOnes.showId).title)} got the most #1s, with ${['zero', 'one', 'two', 'three', 'four', 'five'][ones(mostOnes)] || ones(mostOnes)}, but it's only on ${mostOnes.count} lists.`
@@ -102,9 +104,9 @@ export function buildBestOfListsEmail({ lists, shows, ours }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;font-family:${FONT};">
 <tr><td style="padding:0 4px 20px;">${wordmark({ href: SITE })}</td></tr>
 <tr><td style="padding:0 4px;">
-<h1 style="margin:0 0 12px;font-family:${FONT};font-size:26px;line-height:1.2;font-weight:700;color:#ffffff;">I added up ${t.listCount} critics' Best of ${YEAR} lists</h1>
+<h1 style="margin:0 0 12px;font-family:${FONT};font-size:26px;line-height:1.2;font-weight:700;color:#ffffff;">I added up ${t.listCount} "Best Theater of ${YEAR}" lists</h1>
 ${P(`I was curious which shows critics actually agreed on this year. So I took every list I could find, ${t.listCount} of them from ${t.outletCount} publications, and added them all up. <b style="color:#ffffff;">${esc(winner)}</b> came out on top.`)}
-${P('Higher spots on a ranked list count for more.', `margin-bottom:0;font-size:14px;color:${TOKENS.textMuted};`)}
+${P('Higher spots on a ranked list earn more points, and staff lists count half.', `margin-bottom:0;font-size:14px;color:${TOKENS.textMuted};`)}
 </td></tr>
 ${sectionWrap(sectionHeading(`The critics' top 10 of ${YEAR}`, { href: LIST_URL }), sectionCard(table(listRows)))}
 <tr><td style="padding:20px 4px 0;">
@@ -157,6 +159,7 @@ async function main() {
     },
     request: makeResendRequest(process.env.RESEND_API_KEY),
   });
+  if (r.action === 'skipped-sent') throw new Error(`This email was already ${r.sentStatus}; not drafting it again.`);
   console.log(`Draft ${r.action} (not sent): https://resend.com/broadcasts/${r.id}`);
 }
 
