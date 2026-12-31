@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-31T07:44:37.385Z",
+  "generatedAt": "2026-12-31T08:32:03.148Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 331,
-  "clean": 330,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "jumpers-off-west-end-2026",
-      "title": "Jumpers",
-      "openingDate": "2026-12-07",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 63.62 vs local 63.56 (Δ0.06)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 30,
-      "deployedCount": 30,
-      "firstDefectAt": "2026-12-31T07:19:36.195Z"
-    }
-  ],
+  "clean": 331,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

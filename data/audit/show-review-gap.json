@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-31T07:41:58.631Z",
+  "generatedAt": "2026-12-31T08:29:57.069Z",
   "windowDays": 1095,
-  "targets": 17,
-  "auditedThisRun": 17,
-  "carriedForward": 3569,
+  "targets": 2,
+  "auditedThisRun": 2,
+  "carriedForward": 3584,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -317828,8 +317828,7 @@
       "aggregatorListedUrls": [
         "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
         "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-val%C4%8Duha",
-        "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-2",
-        "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1"
+        "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-2"
       ],
       "dirFiles": 0,
       "dirClean": 0,
@@ -317870,18 +317869,6 @@
               "sourceUrl": null
             }
           ]
-        },
-        {
-          "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1",
-          "host": "weebly.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
         }
       ],
       "dirOnly": [],
@@ -317889,81 +317876,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"La Fanciulla del West\" review metropolitan",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p0",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "no-review-evidence": 1,
-          "aggregator-internal-nav": 1,
-          "non-stage-review": 1,
-          "non-review-host": 2,
-          "show-listing-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -317979,13 +317897,6 @@
         {
           "url": "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-2",
           "host": "gramophone.co.uk",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1",
-          "host": "weebly.com",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
@@ -318033,13 +317944,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-2"
-          },
-          {
-            "outletId": "weebly.com",
-            "outlet": "weebly.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1"
           }
         ],
         "suppressedMissing": [],
@@ -318064,21 +317968,14 @@
             "state": "IN_FLIGHT",
             "reason": "within-grace",
             "firstSeenAt": "2026-12-31T01:29:36.807Z"
-          },
-          {
-            "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1",
-            "outletId": "weebly.com",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-31T07:41:58.631Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 0,
-        "candidateCount": 3
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-31T07:41:58.631Z"
+      "computedAt": "2026-12-31T08:29:57.069Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -428456,8 +428353,8 @@
         "http://www.womanaroundtown.com/sections/playing-around/a-series-of-twists-and-turns-in-perfect-crime"
       ],
       "dirFiles": 7,
-      "dirClean": 4,
-      "inReviewsJson": 4,
+      "dirClean": 5,
+      "inReviewsJson": 5,
       "missing": [],
       "dirOnly": [
         {
@@ -428479,6 +428376,7 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -428508,7 +428406,7 @@
         "liveCount": 3,
         "candidateCount": 3
       },
-      "computedAt": "2026-11-28T04:39:11.266Z"
+      "computedAt": "2026-12-31T08:29:57.069Z"
     },
     {
       "showId": "pericles-off-broadway-2024",
@@ -685970,22 +685868,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-31T07:41:58.631Z",
+    "at": "2026-12-31T08:29:57.069Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "dickens-christmas-off-west-end-2026",
-      "kevin-off-broadway-2026",
-      "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026"
+      "perfect-crime-off-broadway-1987"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "the-death-of-meyerhold-regional-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "tituba-regional-2026",
-      "computedAt": "2026-12-30T09:44:41.174Z",
-      "ageHours": 21.7
+      "showId": "perfect-crime-off-broadway-1987",
+      "computedAt": "2026-11-28T04:39:11.266Z",
+      "ageHours": 795.8
     },
     "oldestDueRowAfterRun": null
   }
