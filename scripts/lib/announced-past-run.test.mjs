@@ -85,6 +85,9 @@ describe('leaves alone', () => {
     for (const [venue, text] of [['Hope Theatre', 'I hope it returns'], ['Superfine, Dumbo', 'a warehouse in Dumbo'], ['The Playwrights Realm (site-specific, Lower Manhattan)', 'an office in lower Manhattan'],
       ['Signature Theatre Company/Alice Griffin Jewel Box Theater', 'Signature Theatre Company staged it last year'], ['Playwrights Horizons (Mainstage)', 'on the mainstage of another house']]) assert.equal(namesAnyVenue({ venue }, text), false, venue);
   });
+  it('reads accented house names', () => {
+    assert.equal(namesAnyVenue({ venue: 'Rosé Hall (Café Théâtre)' }, 'at the Cafe Theatre'), true);
+  });
   it('dates the opening by the review of this house, not of the other leg (Much Ado, Guildford then Richmond)', () => {
     const d = decide(row('much-ado-about-nothing-off-west-end-2026', 'Orange Tree Theatre'), [review('2026-07-13', 'in a Guildford park'), review('2026-08-19', 'the Orange Tree Theatre')], '2026-10-17');
     assert.equal(d.openingDate, '2026-08-19');

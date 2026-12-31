@@ -17,6 +17,7 @@
  * Runs in settle-missing-closings.js, not update-show-status.js: that workflow has no review-texts checkout.
  */
 const { countsAsRunReview, namesVenue, reviewDay } = require('./opening-date-contradiction');
+const { foldDiacritics } = require('./title-match');
 const { ANNOUNCED_PROMOTE_MAX_STALE_DAYS } = require('./announced-promotion');
 const { PAST_RUN_STATUS_SOURCE } = require('./missing-closing-settler');
 const { FIRST_REVIEW_SOURCE } = require('./uk-regional-opening-date');
@@ -26,7 +27,7 @@ const DAY = 864e5;
 const CATEGORIES = new Set(['off-broadway', 'off-west-end']);
 const MAX_REVIEW_SPAN_DAYS = 60; // reviews further apart than this are not one opening
 const diffDays = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
-const squash = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const squash = (s) => foldDiacritics(String(s || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 // "Frank Shiner Theatre (Sheen Center)" and "Pregones/Puerto Rican Traveling Theater" are two names of one house. A part
 // counts only when it is a house's name: not a neighbourhood ("Dumbo") or a company ("Signature Theatre Company").
