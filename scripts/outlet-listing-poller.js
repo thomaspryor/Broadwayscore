@@ -593,7 +593,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // Theatre", "Fire Fireby John Webber", 2026-10-30), so the title was never a whole word. The cut-off lead is put in front and
   // the headline kept, so a title that really ends in "by" ("Whitby Rose") still matches.
   reviewsgate:               { strategy: 'rss', url: 'https://www.reviewsgate.co.uk/all-reviews?format=rss', pageConfirmAll: true,
-    headlineAliases: [[/^(.{2,80}?[\p{Ll}\d!?])(?=(?:by )?\p{Lu})/u, '$1 | $1']] },
+    headlineAliases: [[/^(.{1,80}?(?:[\p{Ll}\d!?.)"'’”](?=(?:by )?\p{Lu})|\p{Lu}(?=by \p{Lu})))/u, '$1 | $1']] },
   // BRO-8695: Once A Week Theatre (WordPress, Edward Lukes) had no listing strategy, so it was
   // SERP-only: skipped by the opening-window runs, never surfaced by SERP. Dogstar, Relative Motion
   // and Are You Even Indian? all arrived days late via audit-aggregator-gap. /feed/ lists the

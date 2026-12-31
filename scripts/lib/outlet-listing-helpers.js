@@ -1508,10 +1508,15 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
   // spelling alone refused Kilgallen.
   const venueHay = oneTheatreSpelling(hay);
   const headHay = headline ? oneTheatreSpelling(openedHay(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/[.,;:!?)\]'"’”\s]+$/, ''))) : '';
-  // BRO-8610: or as a comma-separated part by itself: "Dog Mom by Tate Elizabeth Hanyok, Southwark Playhouse, The Little | until ..."
-  // was refused because Jane Eyre was running at "Southwark Playhouse Elephant".
-  const headParts = headline ? decodeEntities(String(headline)).split(/[,|]/).map((x) => oneTheatreSpelling(hyphenSpaced(x))) : [];
-  const headlineGivesHouse = (f) => headHay.trimEnd().endsWith(` ${f}`) || headHay.includes(` at ${f} `) || headParts.includes(f);
+  // BRO-8610: or as a comma-separated part, when every part after it (up to the "|") is a stage of the house, a street number
+  // or London for a London show: "Dog Mom by Tate Elizabeth Hanyok, Southwark Playhouse, The Little | until ..." was refused
+  // because Jane Eyre was running at "Southwark Playhouse Elephant". "Annie, Park Theatre, Birmingham" names another house.
+  const headParts = headline ? decodeEntities(String(headline)).split('|')[0].split(',').map((x) => oneTheatreSpelling(hyphenSpaced(x))) : [];
+  const inLondon = show.category === 'west-end' || show.category === 'off-west-end';
+  const placesHouse = (p) => /^(?:the )?(?:little|large|studio|main house|main stage|downstairs|upstairs)(?: \d)?$/.test(p) || /^\d+[a-z]? /.test(p)
+    || (inLondon && /^london(?: [a-z]{1,2} ?\d.*)?$/.test(p));
+  const headlineGivesHouse = (f) => headHay.trimEnd().endsWith(` ${f}`) || headHay.includes(` at ${f} `)
+    || (headParts.includes(f) && headParts.slice(headParts.indexOf(f) + 1).every(placesHouse));
   const extraWords = (f, x) => x.split(/\s+/).filter((w) => w.length >= 3 && !f.split(/\s+/).includes(w));
   // Every run of the longer name's words that holds ours and more ("wembley park theatre", "troubadour wembley park theatre").
   const longerPieces = (f, x) => {

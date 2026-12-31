@@ -47,7 +47,7 @@ const CASES = [
 process.on('exit', require('./lib/shows-json-fixture.js').useShowsFixture([...CASES.map((c) => c.show), JANE_EYRE]));
 const poller = require('./outlet-listing-poller.js');
 const ow = require('./lib/outlet-opening-window.js');
-const { parseRssFeed } = require('./lib/outlet-listing-helpers');
+const { parseRssFeed, pageNamesTitle } = require('./lib/outlet-listing-helpers');
 const { decideFiling } = require('./lib/outlet-item-filing.js');
 
 const cfg = poller.OUTLET_STRATEGY_CONFIG.reviewsgate;
@@ -60,12 +60,12 @@ function itemOf(c) {
   return { ...item, publishDate: c.posted.slice(0, 10) }; // the fixture's dates are approximate
 }
 
-async function filedTo(c, win, over = {}) {
+async function filedTo(c, win, { body, rivals, ...over } = {}) {
   const item = { ...itemOf(c), ...over };
   const now = Date.parse(c.posted) + 3600e3;
-  const allShows = [c.show, ...(c.rivals || [])];
+  const allShows = [c.show, ...(rivals || c.rivals || [])];
   const activeShows = win ? ow.selectWindowShows(allShows, now) : allShows;
-  const html = `<html><head><title>${item.headline} — ReviewsGate</title></head><body><h1>${item.headline}</h1><p>${over.headline ? '' : c.body || ''}</p><p>${'The company plays it with real conviction. '.repeat(30)}</p></body></html>`;
+  const html = `<html><head><title>${item.headline} — ReviewsGate</title></head><body><h1>${item.headline}</h1><p>${body ?? c.body ?? ''}</p><p>${'The company plays it with real conviction. '.repeat(30)}</p></body></html>`;
   const { matchedShows } = await decideFiling(item, {
     outletId: 'reviewsgate', outletCfg: cfg, win, activeShows, feedPool: activeShows, lateShows: win ? ow.selectLateWindowShows(allShows, now) : [],
     liveShows: allShows, allShows, now, log: () => {},
@@ -93,18 +93,43 @@ for (const c of CASES) {
 
 test('the same titles at another house are still not filed', async () => {
   const by = (id) => CASES.find((c) => c.show.id.startsWith(id));
-  for (const [c, headline] of [
-    [by('the-moth'), 'The Mothby Paul HerzbergThe Crescent Theatre, Birmingham | until 21 November 2026.  ⭐⭐⭐⭐  Review by William Russell'],
+  for (const [c, headline, body = headline] of [
+    [by('the-moth'), 'The Mothby Paul HerzbergThe Crescent Theatre, Birmingham | until 21 November 2026.  ⭐⭐⭐⭐  Review by William Russell',
+      'The Moth by Paul Herzberg The Crescent Theatre, Birmingham'],
     [by('middlemarch'), 'Middlemarch, George Elliot, adapted Nina Raine, The Barbican Theatre, London | until 16 Jan 2027 ⭐⭐⭐⭐  Review by Roderick Dungate'],
     [by('dog-mom'), 'Dog Mom by Tate Elizabeth Hanyok, Southwark Playhouse Elephant, London | until 07 November 2026.  ⭐⭐  Review by William Russell'],
     [by('angels'), 'Angel’s Bone by Du Yun & Royce Vavrek, The Lowry, Salford | 26 Oct 2026.  ⭐⭐⭐ Review by Clare Colvin'],
-    [by('fire'), 'Fire Fireby John Webber, The Studio, Theatre Royal Winchester | until 1 October 2026.  ⭐⭐  Review by William Russell'],
-  ]) assert.deepEqual(await filedTo(c, false, { headline, url: 'https://www.reviewsgate.co.uk/all-reviews/x' }), [], headline);
+    [by('fire'), 'Fire Fireby John Webber, The Studio, Theatre Royal Winchester | until 1 October 2026.  ⭐⭐  Review by William Russell',
+      'Fire Fire by John Webber The Studio, Theatre Royal Winchester'],
+  ]) {
+    assert.deepEqual(await filedTo(c, false, { headline, body, url: 'https://www.reviewsgate.co.uk/all-reviews/x' }), [], headline);
+    // The house refuses it, not an unreadable title: the page names the show.
+    assert.ok(pageNamesTitle(body, c.show), `body does not name ${c.show.title}`);
+  }
+});
+
+test('a comma-separated house counts only when what follows is its stage, its street or London, never another town', () => {
+  const { pageConfirmsShow } = require('./lib/outlet-listing-helpers');
+  const ok = (venue, rivalVenue, headline) => pageConfirmsShow(headline, row('annie-2026', 'Annie', venue, '2026-10-01', '2026-10-01', '2026-10-31'),
+    { nowMs: Date.parse('2026-10-05'), otherShows: [row('r-2026', 'Some Rival', rivalVenue, '2026-10-01', '2026-10-01', '2026-10-31')], headline });
+  for (const [venue, rival, tail, want] of [
+    ['Park Theatre', 'Troubadour Wembley Park Theatre', 'Park Theatre, Birmingham', false],
+    ['Theatre Royal', 'Theatre Royal Drury Lane', 'Theatre Royal, Bath', false],
+    ['New Theatre', 'New Theatre Oxford', 'New Theatre, Cardiff', false],
+    ['Park Theatre', 'Troubadour Wembley Park Theatre', 'Park Theatre, Studio 1, Birmingham', false],
+    ['Park Theatre', 'Troubadour Wembley Park Theatre', 'Park Theatre, 13 Clifton Terrace, Birmingham', false],
+    ['Park Theatre', 'Troubadour Wembley Park Theatre', 'Park Theatre, 13 Clifton Terrace, London N4', true],
+    ['Southwark Playhouse', 'Southwark Playhouse Elephant', 'Southwark Playhouse, The Little', true],
+    ['Park Theatre', 'Troubadour Wembley Park Theatre', 'Park Theatre', true],
+  ]) assert.equal(ok(venue, rival, `Annie by A Writer, ${tail} | until 10 Oct 2026. Review by B Critic`), want, tail);
 });
 
 test('un-gluing keeps the whole headline, so a title that ends in "by" still matches', () => {
   const fix = (h) => cfg.headlineAliases.reduce((x, [re, to]) => x.replace(re, to), h);
   assert.equal(fix('The Mothby Paul HerzbergThe Finborough Theatre'), 'The Moth | The Mothby Paul HerzbergThe Finborough Theatre');
+  for (const title of ['MJ', 'Assassins (Revisited)', 'Mr. and Mrs.', '“Moth”', '‘Moth’', 'Oh! What a Day!', '1984']) {
+    assert.equal(fix(`${title}by Paul Herzberg, Park Theatre`), `${title} | ${title}by Paul Herzberg, Park Theatre`);
+  }
   assert.ok(fix('Whitby Rose by A Writer, Park Theatre').endsWith('Whitby Rose by A Writer, Park Theatre'));
   assert.equal(fix('Dogstar by Daisy Hall, Hampstead Theatre Downstairs'), 'Dogstar by Daisy Hall, Hampstead Theatre Downstairs');
 });
