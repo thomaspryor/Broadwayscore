@@ -24,7 +24,6 @@ const { listShowDirs } = require('./lib/list-show-dirs');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 const { isOrphanedWrongProdProvenance } = require('./lib/orphaned-wrongprod-provenance');
 
-const REVIEW_TEXTS_DIR = resolveReviewTextsDir();
 const { computeStaleBaselineKeys, runStaleModes } = require('./lib/stale-baseline');
 const BASELINE_PATH = path.join(__dirname, '..', 'data', 'audit', 'orphaned-wrongprod-provenance-baseline.json');
 // Corpus is ~46k files; a half-synced checkout must not pass vacuously.
@@ -64,6 +63,7 @@ function scan(dir) {
 }
 
 function main() {
+  const REVIEW_TEXTS_DIR = resolveReviewTextsDir();
   if (!fs.existsSync(REVIEW_TEXTS_DIR)) {
     console.error(`✗ review-texts not found at ${REVIEW_TEXTS_DIR} (set REVIEW_TEXTS_DIR or run setup-local-data.sh)`);
     process.exit(2);
