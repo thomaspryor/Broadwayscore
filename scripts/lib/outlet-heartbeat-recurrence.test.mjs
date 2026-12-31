@@ -3,6 +3,8 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
@@ -102,11 +104,13 @@ describe('a fetch that never answers cannot end the audit quietly (BRO-6698)', (
         await fetchWithBrightData('https://example.invalid/a').then(() => {}, () => {});
         console.log('SETTLED'); process.exit(0);
       });`;
+    const ledger = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bro7758-')), 'ledger.jsonl'); // never the real spend ledger
     const r = spawnSync(process.execPath, ['-e', code], {
       encoding: 'utf8',
       timeout: 30000,
-      env: { PATH: process.env.PATH, HOME: process.env.HOME, BRIGHTDATA_TOKEN: 'fake', BRIGHTDATA_ZONE: 'fake', SCRAPINGBEE_API_KEY: '', SCRAPINGDOG_API_KEY: '' },
+      env: { PATH: process.env.PATH, HOME: process.env.HOME, BRIGHTDATA_TOKEN: 'fake', BRIGHTDATA_ZONE: 'fake', SCRAPINGBEE_API_KEY: '', SCRAPINGDOG_API_KEY: '', SCRAPER_SPEND_LEDGER_PATH: ledger },
     });
+    fs.rmSync(path.dirname(ledger), { recursive: true, force: true });
     assert.match(r.stdout, /SETTLED/, `never settled (exit ${r.status}): ${r.stdout.slice(-300)}${r.stderr.slice(-300)}`);
   });
 
