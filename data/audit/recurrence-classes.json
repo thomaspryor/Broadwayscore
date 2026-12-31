@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T18:53:14.299Z",
+  "generatedAt": "2026-12-31T22:32:51.881Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -1132,26 +1132,26 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 592,
-      "root-cause": 209,
-      "system": 277,
-      "instance": 106,
-      "share": 82.1
+      "total": 613,
+      "root-cause": 224,
+      "system": 281,
+      "instance": 108,
+      "share": 82.4
     },
     "lastWeek": {
-      "total": 297,
+      "total": 296,
       "root-cause": 72,
       "system": 138,
-      "instance": 87,
-      "share": 70.7
+      "instance": 86,
+      "share": 70.9
     }
   },
-  "recurringCount": 68,
-  "withRootCause": 68,
+  "recurringCount": 66,
+  "withRootCause": 66,
   "preventions": {
-    "claimed": 38,
-    "failed": 23,
-    "unclaimed": 37
+    "claimed": 35,
+    "failed": 22,
+    "unclaimed": 35
   },
   "classes": [
     {
@@ -1374,7 +1374,7 @@
       "firstSeen": "2026-10-29T21:00:00.000Z",
       "lastSeen": "2026-12-11T22:00:00.000Z",
       "rootCause": "BRO-8348",
-      "rootCauseState": "started",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-26T11:00:48.721Z",
       "rootCauseStartedAt": "2026-12-31T17:01:55.891Z",
@@ -1468,7 +1468,7 @@
       "firstSeen": "2026-10-31T02:00:00.000Z",
       "lastSeen": "2026-12-14T03:00:00.000Z",
       "rootCause": "BRO-8190",
-      "rootCauseState": "started",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-23T20:35:29.051Z",
       "rootCauseStartedAt": "2026-12-31T17:00:38.638Z",
@@ -1554,10 +1554,10 @@
       "firstSeen": "2026-11-10T22:00:00.000Z",
       "lastSeen": "2026-12-17T22:00:00.000Z",
       "rootCause": "BRO-8491",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-29T14:56:17.923Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2026-12-31T19:02:43.048Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "times-uk (all markets)",
@@ -2013,100 +2013,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "missed-at-first-pass:off-west-end:theatreandtonic",
-      "slug": "missed-at-first-pass-off-west-end-theatreandtonic",
-      "kind": "first-pass-miss",
-      "cause": "discovery-gap",
-      "category": "off-west-end",
-      "outletId": "theatreandtonic",
-      "windowDays": 30,
-      "inWindow": 4,
-      "total": 8,
-      "reasons": [
-        "4 shows in 30 days"
-      ],
-      "firstSeen": "2026-11-18T22:00:00.000Z",
-      "lastSeen": "2026-12-08T22:00:00.000Z",
-      "rootCause": "BRO-8216",
-      "rootCauseState": "completed",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-24T00:22:45.429Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "theatreandtonic (Off-West End)",
-      "instances": [
-        "desire-under-the-elms-off-west-end-2026",
-        "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026",
-        "are-you-even-indian-off-west-end-2026",
-        "robin-hood-and-the-merry-mandem-off-west-end-2026",
-        "lear-off-west-end-2026",
-        "jack-and-the-beanstalk-off-west-end-2026",
-        "global-majority-off-west-end-2026",
-        "miss-bennet-christmas-at-pemberley-off-west-end-2026"
-      ],
-      "shows": [
-        {
-          "showId": "desire-under-the-elms-off-west-end-2026",
-          "title": "Desire Under the Elms",
-          "openedAt": "2026-11-18T22:00:00.000Z",
-          "fixedAt": "2026-11-20T20:48:09.000Z",
-          "via": "65b549de ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026",
-          "title": "A Homo Alone 2: Yikes, We Did It Again!",
-          "openedAt": "2026-11-19T21:00:00.000Z",
-          "fixedAt": "2026-11-20T03:06:37.000Z",
-          "via": "511a2e8d ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "are-you-even-indian-off-west-end-2026",
-          "title": "Are You Even Indian?",
-          "openedAt": "2026-11-25T22:00:00.000Z",
-          "fixedAt": "2026-11-27T06:07:34.000Z",
-          "via": "d4999d18 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
-          "title": "Robin Hood and the Merry Mandem",
-          "openedAt": "2026-11-27T22:00:00.000Z",
-          "fixedAt": "2026-11-29T18:03:43.000Z",
-          "via": "3b317387 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "lear-off-west-end-2026",
-          "title": "Lear",
-          "openedAt": "2026-12-01T22:00:00.000Z",
-          "fixedAt": "2026-12-05T16:37:46.000Z",
-          "via": "a55e9676 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "jack-and-the-beanstalk-off-west-end-2026",
-          "title": "Jack and The Beanstalk",
-          "openedAt": "2026-12-03T21:00:00.000Z",
-          "fixedAt": "2026-12-04T22:15:58.000Z",
-          "via": "98cd0924 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "global-majority-off-west-end-2026",
-          "title": "Global Majority",
-          "openedAt": "2026-12-03T22:00:00.000Z",
-          "fixedAt": "2026-12-05T08:55:19.000Z",
-          "via": "102ce1b8 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
-          "title": "Miss Bennet: Christmas at Pemberley",
-          "openedAt": "2026-12-08T22:00:00.000Z",
-          "fixedAt": "2026-12-10T17:49:48.000Z",
-          "via": "b318e178 ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "text-missed-at-first-pass:off-west-end:times-uk",
       "slug": "text-missed-at-first-pass-off-west-end-times-uk",
       "kind": "first-pass-miss",
@@ -2122,10 +2028,10 @@
       "firstSeen": "2026-12-02T21:00:00.000Z",
       "lastSeen": "2026-12-17T22:00:00.000Z",
       "rootCause": "BRO-8491",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-29T14:56:17.923Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2026-12-31T19:02:43.048Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "times-uk (Off-West End)",
@@ -2518,7 +2424,7 @@
       "firstSeen": "2026-10-31T02:00:00.000Z",
       "lastSeen": "2026-12-14T03:00:00.000Z",
       "rootCause": "BRO-8190",
-      "rootCauseState": "started",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-23T20:35:29.051Z",
       "rootCauseStartedAt": "2026-12-31T17:00:38.638Z",
@@ -2704,10 +2610,10 @@
       "firstSeen": "2026-11-05T22:00:00.000Z",
       "lastSeen": "2026-12-03T22:00:00.000Z",
       "rootCause": "BRO-8952",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "started",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-08T00:51:08.797Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2026-12-31T21:00:45.997Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "standard (all markets)",
@@ -2899,6 +2805,100 @@
           "openedAt": "2026-12-16T21:00:00.000Z",
           "fixedAt": "2026-12-22T02:59:39.000Z",
           "via": "a8835763 ingest: audit-aggregator-gap auto-ingested review-texts"
+        }
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
+      "key": "missed-at-first-pass:off-west-end:theatreandtonic",
+      "slug": "missed-at-first-pass-off-west-end-theatreandtonic",
+      "kind": "first-pass-miss",
+      "cause": "discovery-gap",
+      "category": "off-west-end",
+      "outletId": "theatreandtonic",
+      "windowDays": 30,
+      "inWindow": 3,
+      "total": 8,
+      "reasons": [
+        "3 shows in 30 days"
+      ],
+      "firstSeen": "2026-11-18T22:00:00.000Z",
+      "lastSeen": "2026-12-08T22:00:00.000Z",
+      "rootCause": "BRO-8216",
+      "rootCauseState": "completed",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-24T00:22:45.429Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "theatreandtonic (Off-West End)",
+      "instances": [
+        "desire-under-the-elms-off-west-end-2026",
+        "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026",
+        "are-you-even-indian-off-west-end-2026",
+        "robin-hood-and-the-merry-mandem-off-west-end-2026",
+        "lear-off-west-end-2026",
+        "jack-and-the-beanstalk-off-west-end-2026",
+        "global-majority-off-west-end-2026",
+        "miss-bennet-christmas-at-pemberley-off-west-end-2026"
+      ],
+      "shows": [
+        {
+          "showId": "desire-under-the-elms-off-west-end-2026",
+          "title": "Desire Under the Elms",
+          "openedAt": "2026-11-18T22:00:00.000Z",
+          "fixedAt": "2026-11-20T20:48:09.000Z",
+          "via": "65b549de ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026",
+          "title": "A Homo Alone 2: Yikes, We Did It Again!",
+          "openedAt": "2026-11-19T21:00:00.000Z",
+          "fixedAt": "2026-11-20T03:06:37.000Z",
+          "via": "511a2e8d ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "are-you-even-indian-off-west-end-2026",
+          "title": "Are You Even Indian?",
+          "openedAt": "2026-11-25T22:00:00.000Z",
+          "fixedAt": "2026-11-27T06:07:34.000Z",
+          "via": "d4999d18 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
+          "title": "Robin Hood and the Merry Mandem",
+          "openedAt": "2026-11-27T22:00:00.000Z",
+          "fixedAt": "2026-11-29T18:03:43.000Z",
+          "via": "3b317387 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "lear-off-west-end-2026",
+          "title": "Lear",
+          "openedAt": "2026-12-01T22:00:00.000Z",
+          "fixedAt": "2026-12-05T16:37:46.000Z",
+          "via": "a55e9676 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "jack-and-the-beanstalk-off-west-end-2026",
+          "title": "Jack and The Beanstalk",
+          "openedAt": "2026-12-03T21:00:00.000Z",
+          "fixedAt": "2026-12-04T22:15:58.000Z",
+          "via": "98cd0924 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "global-majority-off-west-end-2026",
+          "title": "Global Majority",
+          "openedAt": "2026-12-03T22:00:00.000Z",
+          "fixedAt": "2026-12-05T08:55:19.000Z",
+          "via": "102ce1b8 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
+          "title": "Miss Bennet: Christmas at Pemberley",
+          "openedAt": "2026-12-08T22:00:00.000Z",
+          "fixedAt": "2026-12-10T17:49:48.000Z",
+          "via": "b318e178 ingest: audit-aggregator-gap auto-ingested review-texts"
         }
       ],
       "failedPreventions": [],
@@ -3342,10 +3342,10 @@
       "firstSeen": "2026-10-30T21:00:00.000Z",
       "lastSeen": "2026-11-17T22:00:00.000Z",
       "rootCause": "BRO-8610",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-01T15:48:26.055Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2026-12-31T19:06:06.388Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "reviewsgate (all markets)",
@@ -3746,10 +3746,10 @@
       "firstSeen": "2026-10-30T02:00:00.000Z",
       "lastSeen": "2026-12-09T03:00:00.000Z",
       "rootCause": "BRO-7574",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-15T23:58:16.340Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2026-12-31T20:05:11.235Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "one-minute-critic (Off-Broadway)",
@@ -4104,7 +4104,7 @@
       "firstSeen": "2026-12-11T12:51:28.626Z",
       "lastSeen": "2026-12-31T04:31:15.182Z",
       "rootCause": "BRO-7894",
-      "rootCauseState": "started",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-20T10:07:15.956Z",
       "rootCauseStartedAt": "2026-12-31T16:59:38.907Z",
@@ -4129,36 +4129,6 @@
           "recurredAs": "BRO-9988"
         }
       ],
-      "recurredAfterRootClosed": []
-    },
-    {
-      "key": "ugc tests red main",
-      "slug": "ugc-tests-red-main",
-      "mergedFrom": [
-        "scored review names only sibling production cast"
-      ],
-      "inWindow": 4,
-      "total": 4,
-      "reasons": [
-        "4 cards in 30 days"
-      ],
-      "firstSeen": "2026-12-11T04:55:32.650Z",
-      "lastSeen": "2026-12-29T13:04:13.496Z",
-      "rootCause": "BRO-10315",
-      "rootCauseState": "completed",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-30T06:56:51.901Z",
-      "rootCauseStartedAt": "2026-12-31T08:36:40.245Z",
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "UGC tests are red on main",
-      "instances": [
-        "BRO-9185",
-        "BRO-9572",
-        "BRO-9873",
-        "BRO-10245"
-      ],
-      "failedPreventions": [],
       "recurredAfterRootClosed": []
     },
     {
@@ -4237,7 +4207,7 @@
       "firstSeen": "2026-12-03T16:13:41.751Z",
       "lastSeen": "2026-12-18T19:10:32.199Z",
       "rootCause": "BRO-7275",
-      "rootCauseState": "started",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-10T09:47:35.816Z",
       "rootCauseStartedAt": "2026-12-31T16:58:28.622Z",
@@ -4259,34 +4229,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "revival unverified lifetime sweep",
-      "slug": "revival-unverified-lifetime-sweep",
-      "inWindow": 4,
-      "total": 5,
-      "reasons": [
-        "4 cards in 30 days"
-      ],
-      "firstSeen": "2026-11-26T11:05:51.126Z",
-      "lastSeen": "2026-12-12T17:00:31.370Z",
-      "rootCause": "BRO-7354",
-      "rootCauseState": "completed",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-11T09:23:41.948Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "BSC Daily: Data quality: revival-unverified lifetime sweep",
-      "instances": [
-        "BRO-8352",
-        "BRO-8622",
-        "BRO-8788",
-        "BRO-8984",
-        "BRO-9248"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "close out batch runnable check",
       "slug": "close-out-batch-runnable-check",
       "inWindow": 3,
@@ -4297,10 +4239,10 @@
       "firstSeen": "2026-11-29T18:54:52.421Z",
       "lastSeen": "2026-12-31T13:36:04.610Z",
       "rootCause": "BRO-9087",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "started",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-09T15:02:28.816Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2026-12-31T22:24:54.332Z",
       "extraRootCauses": [],
       "subtypes": {
         "2026-12-31": 1,
@@ -4329,7 +4271,7 @@
       "firstSeen": "2026-12-01T22:59:05.077Z",
       "lastSeen": "2026-12-31T12:46:31.312Z",
       "rootCause": "BRO-8883",
-      "rootCauseState": "started",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-07T11:32:43.603Z",
       "rootCauseStartedAt": "2026-12-31T16:35:08.752Z",
@@ -4417,32 +4359,27 @@
       ]
     },
     {
-      "key": "core data validation failed date backfill pushed",
-      "slug": "core-data-validation-failed-date-backfill-pushed",
-      "mergedFrom": [
-        "review files wrongproduction provenance but flag dropped"
-      ],
+      "key": "ugc tests red main",
+      "slug": "ugc-tests-red-main",
       "inWindow": 3,
       "total": 3,
       "reasons": [
         "3 cards in 30 days"
       ],
-      "firstSeen": "2026-12-23T12:31:01.988Z",
-      "lastSeen": "2026-12-30T00:08:03.815Z",
-      "rootCause": "BRO-7575",
+      "firstSeen": "2026-12-11T04:55:32.650Z",
+      "lastSeen": "2026-12-29T13:04:13.496Z",
+      "rootCause": "BRO-10315",
       "rootCauseState": "completed",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-15T23:58:17.153Z",
-      "rootCauseStartedAt": "2026-12-31T08:19:23.657Z",
+      "rootCauseCreatedAt": "2026-12-30T06:56:51.901Z",
+      "rootCauseStartedAt": "2026-12-31T08:36:40.245Z",
       "extraRootCauses": [],
-      "subtypes": {
-        "would score silently; baseline-diff": 1
-      },
-      "example": "Corpus drift: review files with wrongProduction provenance but the flag dropped (would score silently; baseline-diff)",
+      "subtypes": {},
+      "example": "UGC tests are red on main",
       "instances": [
-        "BRO-9821",
-        "BRO-10243",
-        "BRO-10292"
+        "BRO-9185",
+        "BRO-9572",
+        "BRO-10245"
       ],
       "failedPreventions": [],
       "recurredAfterRootClosed": []
@@ -4579,10 +4516,10 @@
       "firstSeen": "2026-11-25T13:00:17.215Z",
       "lastSeen": "2026-12-27T08:54:43.877Z",
       "rootCause": "BRO-8350",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "started",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-26T11:00:50.207Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2026-12-31T20:59:57.799Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "BSC Daily: Quality: star-vs-score mismatch",
@@ -4750,35 +4687,31 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "real review servers cannot fetch",
-      "slug": "real-review-servers-cannot-fetch",
+      "key": "revival unverified lifetime sweep",
+      "slug": "revival-unverified-lifetime-sweep",
       "inWindow": 3,
-      "total": 3,
+      "total": 5,
       "reasons": [
         "3 cards in 30 days"
       ],
-      "firstSeen": "2026-12-01T19:25:42.607Z",
-      "lastSeen": "2026-12-09T15:10:35.264Z",
-      "rootCause": "BRO-8696",
+      "firstSeen": "2026-11-26T11:05:51.126Z",
+      "lastSeen": "2026-12-12T17:00:31.370Z",
+      "rootCause": "BRO-7354",
       "rootCauseState": "completed",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-02T21:33:44.728Z",
+      "rootCauseCreatedAt": "2026-11-11T09:23:41.948Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
-      "example": "maria-stuarda-off-broadway-2026: 1 real review(s) the servers cannot fetch",
+      "example": "BSC Daily: Data quality: revival-unverified lifetime sweep",
       "instances": [
-        "BRO-8625",
-        "BRO-8626",
-        "BRO-9091"
+        "BRO-8352",
+        "BRO-8622",
+        "BRO-8788",
+        "BRO-8984",
+        "BRO-9248"
       ],
-      "failedPreventions": [
-        {
-          "card": "BRO-8626",
-          "claim": "scripts/lib/html-handoff.js ingestDryRunProblem ; cousins: all 3 WeekendNotes files (King Lear flagged, AYLI already wrongShow)",
-          "recurredAs": "BRO-9091"
-        }
-      ],
+      "failedPreventions": [],
       "recurredAfterRootClosed": []
     }
   ],
@@ -4915,22 +4848,6 @@
       "rootCause": "BRO-7894",
       "classKey": "wrongproduction lifetime sweep"
     },
-    "BRO-9185": {
-      "rootCause": "BRO-10315",
-      "classKey": "ugc tests red main"
-    },
-    "BRO-9572": {
-      "rootCause": "BRO-10315",
-      "classKey": "ugc tests red main"
-    },
-    "BRO-9873": {
-      "rootCause": "BRO-10315",
-      "classKey": "ugc tests red main"
-    },
-    "BRO-10245": {
-      "rootCause": "BRO-10315",
-      "classKey": "ugc tests red main"
-    },
     "BRO-8729": {
       "rootCause": "BRO-9542",
       "classKey": "placeholder synopsis"
@@ -4978,26 +4895,6 @@
     "BRO-9567": {
       "rootCause": "BRO-7275",
       "classKey": "show need review"
-    },
-    "BRO-8352": {
-      "rootCause": "BRO-7354",
-      "classKey": "revival unverified lifetime sweep"
-    },
-    "BRO-8622": {
-      "rootCause": "BRO-7354",
-      "classKey": "revival unverified lifetime sweep"
-    },
-    "BRO-8788": {
-      "rootCause": "BRO-7354",
-      "classKey": "revival unverified lifetime sweep"
-    },
-    "BRO-8984": {
-      "rootCause": "BRO-7354",
-      "classKey": "revival unverified lifetime sweep"
-    },
-    "BRO-9248": {
-      "rootCause": "BRO-7354",
-      "classKey": "revival unverified lifetime sweep"
     },
     "BRO-8501": {
       "rootCause": "BRO-9087",
@@ -5051,17 +4948,17 @@
       "rootCause": "BRO-3425",
       "classKey": "e2e tests run"
     },
-    "BRO-9821": {
-      "rootCause": "BRO-7575",
-      "classKey": "core data validation failed date backfill pushed"
+    "BRO-9185": {
+      "rootCause": "BRO-10315",
+      "classKey": "ugc tests red main"
     },
-    "BRO-10243": {
-      "rootCause": "BRO-7575",
-      "classKey": "core data validation failed date backfill pushed"
+    "BRO-9572": {
+      "rootCause": "BRO-10315",
+      "classKey": "ugc tests red main"
     },
-    "BRO-10292": {
-      "rootCause": "BRO-7575",
-      "classKey": "core data validation failed date backfill pushed"
+    "BRO-10245": {
+      "rootCause": "BRO-10315",
+      "classKey": "ugc tests red main"
     },
     "BRO-8676": {
       "rootCause": "BRO-8697",
@@ -5191,20 +5088,35 @@
       "rootCause": "BRO-8511",
       "classKey": "ledger explains only billed"
     },
-    "BRO-8625": {
-      "rootCause": "BRO-8696",
-      "classKey": "real review servers cannot fetch"
+    "BRO-8352": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
     },
-    "BRO-8626": {
-      "rootCause": "BRO-8696",
-      "classKey": "real review servers cannot fetch"
+    "BRO-8622": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
     },
-    "BRO-9091": {
-      "rootCause": "BRO-8696",
-      "classKey": "real review servers cannot fetch"
+    "BRO-8788": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
+    },
+    "BRO-8984": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
+    },
+    "BRO-9248": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
     }
   },
   "lastSeenByKey": {
+    "cloud codex runs end before their own checks": "2026-12-31T22:25:08.839Z",
+    "check end each reader got what they asked": "2026-12-31T22:24:32.018Z",
+    "land local check skips fast source scanning regression": "2026-12-31T22:08:43.378Z",
+    "opus subagent cannot record own review pass parent": "2026-12-31T21:35:17.353Z",
+    "times review generic titled show refused when venue": "2026-12-31T21:29:56.601Z",
+    "file older reviewsgate reviews first pass missed": "2026-12-31T20:50:22.719Z",
+    "prove seven edited report saving jobs their first": "2026-12-31T20:13:33.237Z",
     "flagged old review holding slot refuses new one": "2026-12-31T18:47:05.290Z",
     "outlet registry auto register leaves unreviewed display names": "2026-12-31T18:15:30.345Z",
     "reviews lose their closing verdict before scoring when": "2026-12-31T17:25:38.555Z",
@@ -5292,6 +5204,7 @@
     "leads dated show own run naming theater": "2026-12-30T08:16:41.960Z",
     "mac disk memory pressure alerts can stay open": "2026-12-30T07:58:37.741Z",
     "save retry twice can bring back removed show": "2026-12-30T07:17:29.034Z",
+    "outlets credit blank bylines one several critics": "2026-12-30T07:09:30.250Z",
     "site showing fewer shows reviews than yesterday": "2026-12-30T07:06:41.047Z",
     "published scores outside critic rating": "2026-12-30T07:01:50.296Z",
     "uncollected live review strands": "2026-12-30T07:01:47.532Z",
@@ -5317,6 +5230,7 @@
     "cloud worker pick offers resume another live session": "2026-12-30T00:59:37.971Z",
     "stats counts shows marked seen without stars unseen": "2026-12-30T00:43:42.897Z",
     "some accepted texts run into next review mix": "2026-12-30T00:24:39.131Z",
+    "review files wrongproduction provenance but flag dropped": "2026-12-30T00:08:03.815Z",
     "partial run floor takes per column maximum": "2026-12-29T23:24:29.237Z",
     "stop absent review archives from hiding new data": "2026-12-29T23:11:10.820Z",
     "reviews refused when site redirects same article under": "2026-12-29T23:09:28.250Z",
@@ -5364,10 +5278,8 @@
     "close gallery players run potus verified final date": "2026-12-29T13:22:27.062Z",
     "collect known local reviews missing from boston san": "2026-12-29T13:20:21.593Z",
     "ugc tests red main": "2026-12-29T13:04:13.496Z",
-    "scored review names only sibling production cast": "2026-12-29T13:04:13.496Z",
     "count nominees drama desk outer critics league lortel": "2026-12-29T13:03:50.576Z",
-    "core data validation failed date backfill pushed": "2026-12-30T00:08:03.815Z",
-    "review files wrongproduction provenance but flag dropped": "2026-12-30T00:08:03.815Z",
+    "core data validation failed date backfill pushed": "2026-12-29T12:55:01.321Z",
     "data approved drift": "2026-12-29T12:50:06.907Z",
     "fulltext mentions show lifetime sweep": "2026-12-29T12:49:57.453Z",
     "find casts without relying google search": "2026-12-29T12:47:15.610Z",
@@ -5441,6 +5353,7 @@
     "number lost evening standard review": "2026-12-28T20:19:06.112Z",
     "remove conflicting recap advice from website session startup": "2026-12-28T19:54:32.066Z",
     "seven touring shows display todaytix purple text placeholder": "2026-12-28T19:52:04.838Z",
+    "show silently audits every spends serp credits": "2026-12-28T19:33:51.074Z",
     "remove unrelated reviews other plays from myth mary": "2026-12-28T19:22:17.263Z",
     "promo strip generating near zero engagement": "2026-12-28T18:47:34.352Z",
     "ticket clicks concentrated todaytix only affiliate diversity": "2026-12-28T18:47:34.166Z",
@@ -5450,7 +5363,6 @@
     "avoid repeated recap requests when one codex question": "2026-12-28T18:07:10.314Z",
     "opening night lane discovers washington post review": "2026-12-28T17:10:38.879Z",
     "codex last message replaces full report finished cards": "2026-12-28T16:54:18.936Z",
-    "live look ups answer inside sandbox out time": "2026-12-28T16:54:18.936Z",
     "unreviewed fulltext present cross outlet attribution suspects remain": "2026-12-28T16:41:51.339Z",
     "mac email worker switched off renew app password": "2026-12-28T16:37:32.505Z",
     "every finished refused close whole run stops": "2026-12-28T16:35:34.666Z",
@@ -5481,7 +5393,6 @@
     "showstopper stage review rejected preview although real": "2026-12-28T07:29:20.101Z",
     "page css residue cleaner leaves about stored review": "2026-12-28T06:17:30.047Z",
     "article google com hostednews classed aggregator page url": "2026-12-28T06:17:03.507Z",
-    "cross outlet attribution drift": "2026-12-30T07:01:43.928Z",
     "show pages score every get first byte under": "2026-12-28T06:04:36.218Z",
     "gather reviews misses off online stage cinema exeunt": "2026-12-28T05:51:54.743Z",
     "unit test shard run tests": "2026-12-28T05:33:12.610Z",
@@ -5490,6 +5401,7 @@
     "approved plans fail when collector renames review file": "2026-12-28T02:33:52.671Z",
     "tituba chicago listed twice": "2026-12-28T02:30:38.975Z",
     "count drama desk unique theatrical experience award find": "2026-12-28T01:35:46.946Z",
+    "recording owner yes fails when git download times": "2026-12-27T23:35:28.304Z",
     "report app website comparison failures even when test": "2026-12-27T23:13:26.751Z",
     "make ios closing soon quiz test independent build": "2026-12-27T23:01:42.103Z",
     "keep ios session rules sync work stays agent": "2026-12-27T22:54:02.633Z",
@@ -5528,8 +5440,7 @@
     "published scores outside critic own rating": "2026-12-27T08:51:06.215Z",
     "restore signed user after failed launch refresh diary": "2026-12-27T08:42:06.971Z",
     "kill note does say what using memory": "2026-12-27T08:36:10.800Z",
-    "cards failed their scheduled test need rework": "2026-12-28T19:33:51.074Z",
-    "show silently audits every spends serp credits": "2026-12-28T19:33:51.074Z",
+    "cards failed their scheduled test need rework": "2026-12-27T08:20:12.977Z",
     "reappeared claude keychain credential causing daily login rotation": "2026-12-27T08:20:11.996Z",
     "preserve complete review when separate updates collide private": "2026-12-27T08:11:10.358Z",
     "check missing whatsonstage articles already linked evidence london": "2026-12-27T07:45:28.490Z",
@@ -5663,6 +5574,7 @@
     "production build emits same dpl javascript css urls": "2026-12-25T20:08:13.076Z",
     "check cutoff freshness": "2026-12-25T18:11:58.782Z",
     "review publishdate one day late": "2026-12-25T17:38:27.263Z",
+    "live look ups answer inside sandbox out time": "2026-12-25T15:20:31.289Z",
     "notfounderror failed execute removechild node remove": "2026-12-25T13:51:34.830Z",
     "finish gates treat files session only read edited": "2026-12-25T12:37:55.112Z",
     "main green rate": "2026-12-25T12:30:48.661Z",
@@ -5702,6 +5614,7 @@
     "scrape thestage roundups stopped updating": "2026-12-24T19:01:32.685Z",
     "move direct claude api scripts off models": "2026-12-24T17:31:27.121Z",
     "worker sessions 24h": "2026-12-24T15:20:48.834Z",
+    "scored review names only sibling production cast": "2026-12-24T14:42:10.129Z",
     "failed save error text shows": "2026-12-24T13:27:33.259Z",
     "one daily summary handled problems instead email per": "2026-12-24T12:33:01.513Z",
     "done gate cannot verify merged tech scorecard pull": "2026-12-24T12:32:49.052Z",
@@ -5747,6 +5660,7 @@
     "app new unresolved error reported user": "2026-12-23T09:51:36.247Z",
     "digest shows needs help but bill bailey cinderella": "2026-12-23T09:51:35.331Z",
     "worth seeing answer tells readers": "2026-12-23T09:07:01.246Z",
+    "cross outlet attribution drift": "2026-12-30T07:01:43.928Z",
     "compute show scores build time first page loads": "2026-12-23T08:13:19.975Z",
     "recheck bro bright data cut talkin broadway theatre": "2026-12-23T07:23:20.585Z",
     "escape structured data every page tidy two sign": "2026-12-23T06:20:31.508Z",
@@ -5771,6 +5685,7 @@
     "before after videos visual interactive flows": "2026-12-22T21:51:18.555Z",
     "show pages unusual situations": "2026-12-22T21:50:46.232Z",
     "check mac disk free fails inside close time": "2026-12-22T21:26:09.553Z",
+    "lifetime sweep health rows lag one day behind": "2026-12-22T20:39:52.706Z",
     "land finished filter": "2026-12-22T18:36:34.174Z",
     "weekly wordpress blog scraper blocked": "2026-12-22T16:42:53.188Z",
     "dick whittington adults only panto king head split": "2026-12-22T16:37:26.930Z",
@@ -5856,8 +5771,7 @@
     "check todaytix ticket links app": "2026-12-20T18:17:27.227Z",
     "plan followable collections push alerts": "2026-12-20T18:14:52.601Z",
     "audit review contamination": "2026-12-20T17:45:46.155Z",
-    "class cross market leaks": "2026-12-30T07:09:30.250Z",
-    "outlets credit blank bylines one several critics": "2026-12-30T07:09:30.250Z",
+    "class cross market leaks": "2026-12-20T17:05:43.384Z",
     "let first launch pick ota measured bench": "2026-12-20T17:05:25.972Z",
     "check review count drift blocked row": "2026-12-20T15:05:28.180Z",
     "duplicate show entries shows json": "2026-12-20T14:55:04.350Z",
@@ -5874,6 +5788,7 @@
     "word font definitions div section1 stubs blogger archive": "2026-12-20T03:02:44.952Z",
     "raw html dump reviews urinetown variety nav chrome": "2026-12-19T23:27:50.083Z",
     "hold free app simulator tests run while web": "2026-12-19T23:20:54.455Z",
+    "census misses most reviews unknown small new york": "2026-12-19T23:18:47.805Z",
     "app parity cards filed runnable check workers skip": "2026-12-19T23:18:32.426Z",
     "what changed week page": "2026-12-19T22:56:48.421Z",
     "weekly catalogue gap list finds missing new york": "2026-12-19T22:56:10.304Z",
@@ -5912,8 +5827,7 @@
     "shows visible first phone screen": "2026-12-19T06:00:35.352Z",
     "open given day from link search phrases week": "2026-12-19T05:58:35.268Z",
     "cancelled off broadway show bocking listed upcoming guard": "2026-12-19T05:03:36.706Z",
-    "benchmark reviews found our own sources": "2026-12-19T23:18:47.805Z",
-    "census misses most reviews unknown small new york": "2026-12-19T23:18:47.805Z",
+    "benchmark reviews found our own sources": "2026-12-19T04:52:04.054Z",
     "biz e2e expects verdict chips above fold after": "2026-12-19T04:46:08.780Z",
     "child report back mentions owner blocks every decision": "2026-12-19T04:07:48.870Z",
     "check javascript actually ships ota expo cloud build": "2026-12-19T04:00:19.900Z",
@@ -6015,8 +5929,7 @@
     "evita listed twice shows json": "2026-12-16T15:50:50.650Z",
     "bring web score panels shimmer iphone app stop": "2026-12-16T15:46:20.402Z",
     "audit dec shipped work against tom decisions": "2026-12-16T15:43:51.004Z",
-    "record owner answer approve fails visual hold forked": "2026-12-27T23:35:28.304Z",
-    "recording owner yes fails when git download times": "2026-12-27T23:35:28.304Z",
+    "record owner answer approve fails visual hold forked": "2026-12-16T15:13:44.235Z",
     "scroll drag over tap rate stars lights them": "2026-12-16T14:36:25.866Z",
     "duplicate new york theater list club missed finder": "2026-12-16T14:26:46.377Z",
     "act tom dec board answers send asks project": "2026-12-16T14:20:00.191Z",
@@ -6312,7 +6225,6 @@
     "record owner answer void refuses after real land": "2026-12-09T14:52:47.956Z",
     "record owner answer choice void falsely reports main": "2026-12-09T14:52:39.085Z",
     "stale production rows from thestage roundups westendtheatre": "2026-12-09T13:50:17.018Z",
-    "treat remounts only older year aggregator reviews applicable": "2026-12-09T13:50:17.018Z",
     "ran matcher rejects command did run hint why": "2026-12-09T13:38:04.431Z",
     "every open button starts claude chat linear": "2026-12-09T13:36:14.903Z",
     "show model capitalization range musicals disclosed figure": "2026-12-09T12:58:53.984Z",
@@ -6507,8 +6419,7 @@
     "create owner approved archive org account wire keys": "2026-12-05T17:13:22.942Z",
     "wayback prefix cdx needs auth common crawl blocks": "2026-12-05T16:55:13.990Z",
     "rosie odonnell common knowledge off broadway keeps backfilled": "2026-12-05T16:21:32.169Z",
-    "health digest reads yesterday coverage holes url place": "2026-12-22T20:39:52.706Z",
-    "lifetime sweep health rows lag one day behind": "2026-12-22T20:39:52.706Z",
+    "health digest reads yesterday coverage holes url place": "2026-12-05T15:59:31.157Z",
     "verify add close open missing show cards one": "2026-12-05T15:44:10.220Z",
     "lear yard missing router said already catalog proposal": "2026-12-05T15:06:18.927Z",
     "review nights recheck level shadow rows then apply": "2026-12-05T14:59:55.554Z",
@@ -6623,18 +6534,6 @@
     "city hub audit washington w49 new finding": "2026-12-01T23:32:44.601Z",
     "city hub audit chicago w49 new finding": "2026-12-01T23:30:49.413Z",
     "security issue cross spawn needs decision": "2026-12-01T22:34:49.967Z",
-    "inter alia opening night readiness check": "2026-12-01T22:28:02.505Z",
-    "repair aggregator url review files batch": "2026-12-01T22:14:03.787Z",
-    "real data byte identical art across unrelated unlinked": "2026-12-01T21:30:52.673Z",
-    "metro reviews filed get flagged cross market wrongproduction": "2026-12-01T21:28:44.302Z",
-    "wrong score theatre web review silence noise": "2026-12-01T19:49:47.354Z",
-    "recovered review texts lost reopened per night find": "2026-12-01T19:27:10.971Z",
-    "paid serp link finding yield measured starved sample": "2026-12-01T19:27:08.969Z",
-    "wapo new yorker login recovery fetches stale urls": "2026-12-01T19:27:06.635Z",
-    "wsj owner login recovery adapter clear enable bar": "2026-12-01T19:27:04.010Z",
-    "gap recovery batch halts exhausted paid caps instead": "2026-12-01T19:27:02.403Z",
-    "gap recovery nightly stall alert": "2026-12-01T19:27:00.498Z",
-    "remove clean idle unmerged worktrees after days": "2026-12-01T19:16:09.414Z",
     "missed-at-first-pass:*:all-that-dazzles-uk": "2026-12-06T22:00:00.000Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-12-16T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-12-16T21:00:00.000Z",
@@ -6643,7 +6542,6 @@
     "missed-at-first-pass:*:financialtimes": "2026-12-08T22:00:00.000Z",
     "missed-at-first-pass:*:guardian": "2026-12-14T03:00:00.000Z",
     "missed-at-first-pass:*:nytimes": "2026-12-14T03:00:00.000Z",
-    "missed-at-first-pass:*:plays-international": "2026-12-01T22:00:00.000Z",
     "missed-at-first-pass:west-end:theatreandtonic": "2026-12-09T21:00:00.000Z",
     "missed-at-first-pass:*:theatreandtonic": "2026-12-09T21:00:00.000Z",
     "missed-at-first-pass:west-end:timeout-london": "2026-12-11T22:00:00.000Z",
@@ -6671,7 +6569,6 @@
     "text-missed-at-first-pass:off-west-end:theatreandtonic": "2026-12-05T22:00:00.000Z",
     "text-missed-at-first-pass:*:theatreandtonic": "2026-12-05T22:00:00.000Z",
     "missed-at-first-pass:off-west-end:timeout-london": "2026-12-03T22:00:00.000Z",
-    "missed-at-first-pass:off-west-end:west-end-best-friend": "2026-12-01T22:00:00.000Z",
     "missed-at-first-pass:off-broadway:new-york-notebook": "2026-12-15T03:00:00.000Z",
     "missed-at-first-pass:*:new-york-notebook": "2026-12-15T03:00:00.000Z",
     "missed-at-first-pass:off-broadway:vulture": "2026-12-14T03:00:00.000Z",
@@ -6709,7 +6606,6 @@
     "text-missed-at-first-pass:*:revstanstheatreblog": "2026-12-16T21:00:00.000Z",
     "missed-at-first-pass:off-west-end:londontheatredirect": "2026-12-03T21:00:00.000Z",
     "missed-at-first-pass:*:londontheatredirect": "2026-12-03T21:00:00.000Z",
-    "missed-at-first-pass:off-west-end:plays-international": "2026-12-01T22:00:00.000Z",
     "missed-at-first-pass:off-west-end:british-theatre": "2026-12-08T22:00:00.000Z",
     "missed-at-first-pass:*:british-theatre": "2026-12-08T22:00:00.000Z",
     "missed-at-first-pass:west-end:london-box-office": "2026-12-09T21:00:00.000Z",
@@ -7020,13 +6916,13 @@
   },
   "fixOutcomes": {
     "method": 2,
-    "judged": 83,
-    "held": 49,
+    "judged": 84,
+    "held": 50,
     "cameBack": 34,
     "cameBackEarly": 19,
     "untested": 0,
-    "tooEarly": 101,
-    "superseded": 59,
+    "tooEarly": 104,
+    "superseded": 68,
     "noFix": 0,
     "cameBackIds": [
       "BRO-9137",
@@ -7061,7 +6957,7 @@
       "BRO-7117",
       "BRO-7116"
     ],
-    "at": "2026-12-31T18:53:14.299Z"
+    "at": "2026-12-31T22:32:51.881Z"
   },
   "fixOutcomesHistory": [
     {
@@ -7074,8 +6970,8 @@
     {
       "method": 2,
       "week": "2026-12-28",
-      "judged": 83,
-      "held": 49,
+      "judged": 84,
+      "held": 50,
       "cameBack": 34
     }
   ]

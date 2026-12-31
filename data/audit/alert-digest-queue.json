@@ -1,36 +1,5 @@
 [
   {
-    "conditionKey": "land:land/stalled-tickets-dec31c",
-    "title": "Landing blocked: rebase red on land/stalled-tickets-dec31c",
-    "description": "land.yml did not land land/stalled-tickets-dec31c: the rebase gate went red at 1aff7039b4. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/stalled-tickets-dec31c @ 1aff7039b4 (origin/land/stalled-tickets-dec31c) → origin/main @ 66b136f2b9 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 66b136f2b9: Rebasing (1/8) Rebasing (2/8) Rebasing (3/8) Rebasing (4/8) Rebasing (5/8) error: could not apply d570294f2a5... BRO-7576 BRO-10125: the scoring spend alarm no longer counts first scores of new reviews hint:  Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52939662786",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/stalled-tickets-dec31c"
-      },
-      {
-        "name": "gate",
-        "value": "rebase"
-      },
-      {
-        "name": "tip",
-        "value": "1aff7039b42aa5a3d9dc5c6dd7a44a4ca3e3fb8c"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52939662786"
-      }
-    ],
-    "queuedAt": "2026-12-31T10:04:41.169Z"
-  },
-  {
     "conditionKey": "land:land/stalled-tickets-dec31c-v2",
     "title": "Landing blocked: rebase red on land/stalled-tickets-dec31c-v2",
     "description": "land.yml did not land land/stalled-tickets-dec31c-v2: the rebase gate went red at 80afbc7b9f. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/stalled-tickets-dec31c-v2 @ 80afbc7b9f (origin/land/stalled-tickets-dec31c-v2) → origin/main @ 24d897a322 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 24d897a322: Rebasing (1/8) Rebasing (2/8) Rebasing (3/8) Rebasing (4/8) Rebasing (5/8) error: could not apply 9875bd35071... BRO-7576 BRO-10125: the scoring spend alarm no longer counts first scores of new reviews  Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52946070587",
@@ -124,21 +93,6 @@
     "queuedAt": "2026-12-31T18:09:25.110Z"
   },
   {
-    "conditionKey": "live-data-test:tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts",
-    "title": "Live-data test failing: no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts (tests/unit/review-pullquotes-live-data.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts\" in tests/unit/review-pullquotes-live-data.test.mjs is red against the live corpus.\n\n1 review(s) have a usable excerpt in review-texts but no pullQuote in reviews.json — run scripts/backfill-missing-pullquotes.js\n+ actual - expected\n\n+ [\n+   {\n+     criticName: 'Sara Holdren',\n+     outletId: 'vulture',\n+     showId: 'im-almost-there-off-broadway-2026'\n+   }\n+ ]\n- []\n",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts",
-    "fields": [],
-    "queuedAt": "2026-12-31T17:23:45.898Z"
-  },
-  {
     "conditionKey": "land:land/bro-10412-stalled-fixes",
     "title": "Landing blocked: rebase red on land/bro-10412-stalled-fixes",
     "description": "land.yml did not land land/bro-10412-stalled-fixes: the rebase gate went red at be9a81c8d3. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10412-stalled-fixes @ be9a81c8d3 (origin/land/bro-10412-stalled-fixes) → origin/main @ a7090c5221 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ a7090c5221: Rebasing (1/13) Rebasing (2/13) Rebasing (3/13) error: could not apply 593906ee557... fix(BRO-10412): read a printed rating from the text we already hold when the page refuses us hint: Resolve all conflicts Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53011086172",
@@ -168,82 +122,6 @@
       }
     ],
     "queuedAt": "2026-12-31T18:21:29.252Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +20 more). Checked 2026-12-31.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-31T19:15:00.096Z"
-  },
-  {
-    "conditionKey": "land:land/bro-7894-first-seen",
-    "title": "Landing blocked: lint-workflows red on land/bro-7894-first-seen",
-    "description": "land.yml did not land land/bro-7894-first-seen: the lint-workflows gate went red at d04bac74e0. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53021726332",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-7894-first-seen"
-      },
-      {
-        "name": "gate",
-        "value": "lint-workflows"
-      },
-      {
-        "name": "tip",
-        "value": "d04bac74e0741b2d7571456d62a707b24763e4a4"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53021726332"
-      }
-    ],
-    "queuedAt": "2026-12-31T19:27:10.521Z"
-  },
-  {
-    "conditionKey": "land:land/bro-8491-times-first-pass",
-    "title": "Landing blocked: toplevel-regression red on land/bro-8491-times-first-pass",
-    "description": "land.yml did not land land/bro-8491-times-first-pass: the toplevel-regression gate went red at b77e5dbda3. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53028106992",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-8491-times-first-pass"
-      },
-      {
-        "name": "gate",
-        "value": "toplevel-regression"
-      },
-      {
-        "name": "tip",
-        "value": "b77e5dbda3ced092a94cb518a3984d76e69fda2a"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53028106992"
-      }
-    ],
-    "queuedAt": "2026-12-31T20:16:37.569Z"
   },
   {
     "conditionKey": "land:land/bro-8618-theatre-weekly",

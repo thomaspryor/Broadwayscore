@@ -17300,13 +17300,13 @@
       "firstSeen": "2026-10-13T09:28:34.841Z",
       "incidentOpenedAt": "2026-10-13T09:28:34.841Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T19:01:49.259Z",
+      "lastSeen": "2026-12-31T22:39:15.117Z",
       "lastNotifiedAt": "2026-12-30T09:27:23.551Z",
       "lastSurfacedAt": "2026-12-30T09:27:23.551Z",
       "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": "BRO-7976",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "health-check:Feedback: needs-manual-review backlog": {
       "status": "open",
@@ -56814,7 +56814,7 @@
       "resolvedAt": "2026-12-09T07:04:28.618Z"
     },
     "cron-health-failed:NYT Critics Picks": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): NYT Critics Picks",
       "firstSeen": "2026-12-07T18:40:45.849Z",
@@ -56825,7 +56825,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-31T22:39:15.259Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-8903-press-hold": {
       "status": "resolved",
@@ -66923,7 +66925,7 @@
       "linearIdentifier": null
     },
     "cron-health-failed:Outlet Listing Poller (Opening Window)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Outlet Listing Poller (Opening Window)",
       "firstSeen": "2026-12-27T22:26:51.450Z",
@@ -66933,7 +66935,9 @@
       "lastSurfacedAt": "2026-12-27T22:26:51.450Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T22:39:15.259Z",
+      "resolveReason": "absent"
     },
     "land:land/follow-renames": {
       "status": "resolved",
