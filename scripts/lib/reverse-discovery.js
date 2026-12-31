@@ -592,7 +592,8 @@ function venueTailShowId(title, index, asOf) {
     const heads = new Set(titleCandidates(rawHead, { capsRun: true }).map((c) => normalizeTitle(c)).filter(Boolean));
     for (const e of [...heads].flatMap((h) => [...((index.statusByVariant && index.statusByVariant.get(h)) || []), ...((index.shortHeads && index.shortHeads.get(h)) || []).filter((x) => openedNear(x, asOf))])) {
       if (!e.full || !e.id || !e.status || isClosedAsOf(e, asOf) || !e.venue) continue;
-      if (e.closingDate && e.closingDate < (asOfDay(asOf) || new Date().toISOString().slice(0, 10))) continue; // stale 'open' past its closing date
+      // A stale 'open' row (past its closing date) is judged exactly like a closed one.
+      if (e.closingDate && e.closingDate < new Date().toISOString().slice(0, 10) && isClosedAsOf({ ...e, status: 'closed' }, asOf)) continue;
       if (venueWordsMatch(tail, e.venue)) ids.add(e.id);
     }
   }
@@ -893,7 +894,9 @@ const HEADLINE_WORD_THRESHOLD = 6;
 const DAY_MS = 86400000;
 /** YYYY-MM-DD of asOf (shifted by days), or null when asOf is absent/unparseable. */
 function asOfDay(asOf, days = 0) {
-  const ts = Date.parse(asOf);
+  // The publisher's own calendar day: an evening timestamp with an offset must not roll into the next UTC day.
+  const day = /^\d{4}-\d{2}-\d{2}/.exec(String(asOf || ''));
+  const ts = Date.parse(day ? day[0] : asOf);
   return Number.isFinite(ts) ? new Date(ts + days * DAY_MS).toISOString().slice(0, 10) : null;
 }
 function isClosedAsOf(e, asOf) {

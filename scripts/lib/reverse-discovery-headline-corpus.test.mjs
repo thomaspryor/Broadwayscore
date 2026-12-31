@@ -147,8 +147,13 @@ test('a run that closes after its roundup is still catalogued; one that closed b
   assert.equal(verdict('HAMLET', noOpening), true, 'no opening date: cannot prove the run covers the roundup');
   const later = makeCtx([S('hamlet-dec', 'Hamlet', 'off-broadway', 'closed', { openingDate: '2026-12-10', closingDate: '2026-12-20' })]);
   assert.equal(verdict('HAMLET', later), true, 'a run that opened well after the roundup is a different production');
-  const staleOpen = makeCtx(shows.map((s) => (s.id === 'the-good-thief' ? { ...s, closingDate: '2026-12-05' } : s)));
-  assert.equal(verdict('THE GOOD THIEF at Irish Repertory Theatre', staleOpen), false, 'status open or closed, same answer');
+  // Past years on purpose: the run is over on the wall clock, so only the roundup date can keep it catalogued.
+  const stale = (extra) => rd.buildShowTitleIndex([S('gt', 'The Good Thief', 'off-broadway', 'open', { venue: 'Irish Repertory Theatre', ...extra })], 'nyc');
+  const head = 'The Good Thief at Irish Repertory Theatre';
+  assert.equal(rd.venueTailShowId(head, stale({ openingDate: '2020-11-20', closingDate: '2020-12-05' }), '2020-12-01'), 'gt', 'open row, closed after the roundup');
+  assert.equal(rd.venueTailShowId(head, stale({ openingDate: '2020-12-10', closingDate: '2020-12-20' }), '2020-12-01'), null, 'open row that opened well after the roundup');
+  assert.equal(rd.venueTailShowId(head, stale({ openingDate: '2020-11-20', closingDate: '2020-11-25' }), '2020-12-01'), null, 'closed before the roundup');
+  assert.equal(rd.venueTailShowId(head, stale({ openingDate: '2020-11-20', closingDate: '2020-12-05' }), '2020-12-05T21:00:00-05:00'), 'gt', 'evening of closing day, publisher offset');
 });
 
 test('closed-as-of applies to the stored roundup URL and to West End / tour runs; evidence never attaches to a closed show', () => {
