@@ -74,7 +74,7 @@ const { LETTER_GRADES, BUCKET_SCORES, THUMB_SCORES } = require('./lib/score-extr
 const { parseStarRating, parseLetterGrade, parseOriginalScore, LETTER_GRADE_OUTLETS } = require('./lib/score-parsers');
 const { excerptMentionsWrongShow, isTourReviewExcerpt, tourContextForShow, isFilmTvReview, excerptMentionsFormerCast } = require('./lib/excerpt-validation');
 const {
-  shouldRejectAsReservation, isInternalNote, hasCopyrightChrome, stripLeadingChrome, isPromoTeaser,
+  shouldRejectAsReservation, isInternalNote, hasCopyrightChrome, stripPageNotices, stripLeadingChrome, isPromoTeaser,
   hasListingChrome, stripListingPrelude, stripLeadingCredits, isTagCloudExcerpt, isMidWordTruncation,
   isContiguousInSource, snapToSourceSpan, isExcerptAnchoredInSource, isTrustedContiguitySource, startsWithPageChrome,
   phraseContradictsScore, EXCERPT_SOURCE_RANK, RAW_SOURCE_RANK, pickExcerptCandidate,
@@ -967,6 +967,8 @@ function selectBestExcerpt(data, showTitle) {
       return null;
     }
 
+    // BRO-10401: a candidate that needs a login or share notice cut off it does not displace the critic's sentence already on hand.
+    if (deferred.length && stripPageNotices(excerpt) !== excerpt) return null;
     excerpt = stripLeadingParenAside(stripCaptionChrome(excerpt));
     if (!abbreviationChecked) excerpt = trimToCompleteSentence(excerpt); // a finished "...and T.R. Knight" would be cut back
     if (!excerpt) return null; // a caption-only candidate has nothing left to quote

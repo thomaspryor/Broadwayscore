@@ -158,9 +158,12 @@ const COPYRIGHT_CHROME_PATTERNS = [
   /affiliate commission/i,
   /purchase through links/i,
   /through links on our site/i,
+  /\(Opens in new window\)|\bClear this text input\b/i, // share buttons and a search box (BRO-10401)
+  /\bShare Button Disabled\b/, // a tribune-paper toolbar whose end could not be found (BRO-10401)
   /journalism is supported by/i,
   /supported by our readers/i,
   /we may earn a/i,
+  /prepared for www\.theatrerecord/i, // a print-scan page footer in the middle of a sentence (BRO-10401)
 ];
 
 function hasCopyrightChrome(excerpt) {
@@ -1593,9 +1596,40 @@ const PAGE_HEADER_RE = /^[\s"'\u201c\u2018]*(?:Broadway|Off-Broadway|Theat(?:er|
 const CAPTION_HEAD_RE = /^[\s\u2026."'\u201c\u2018]*(?:(?:\p{Lu}[\p{L}'\u2019.&-]*|of|the|at|and|in|for|on)[\s.,]*){0,8}$/u;
 const MIN_QUOTE_AFTER_STRIP = 30;
 
-function stripCaptionChrome(excerpt) {
+// Paywall notices, login prompts and page headers that share a line with the review's own words (BRO-10401: a Little London
+// Whispers quote read "Subscribe Continue reading this post for free, courtesy of ..."). Each rule matches one page's exact
+// wording, so critic prose with the same words ("Share in that joy", "Close plays these big moments") is left alone.
+const NOTICE_TAIL_RES = [
+  /\s*(?:\bSubscribe\s+)?\bContinue reading this post for free\b.*$/s,
+  /\s*(?:\bwrites \p{Lu}[\p{L}'\u2019-]+ \p{Lu}[\p{L}'\u2019-]+\s+)?\bto continue reading\b.{0,60}?\bplease consider subscribing\b.*$/su,
+  /\s*\bPlease note: To view this review you may need to log in\b.*$/s,
+];
+const NOTICE_HEAD_RES = [
+  /^Share Button Disabled\b.{0,200}?\d (?:AM|PM) [A-Z]{2,3}(?:\s*\|\s*UPDATED:.{0,40}?\d (?:AM|PM) [A-Z]{2,3})?\s+/s,
+  /^(?:Advertisement\s+|(?:SKIP )?ADVERTISEMENT\s+|Article continues below this ad\s+)+(?=["'\u201c\u2018]?[\p{Lu}\d])/u,
+  /^(?:(?:Share\s+)?(?:(?:On|Via)\s+)?(?:Facebook|Twitter|X|Pinterest|Email|Whats[Aa]pp|LinkedIn|Reddit)\s+){2,}/,
+  /^(?:Culture\s+)?Our review is in \| .{2,120}? this is our latest review\.\s*/s,
+  /^(?:Log in|Share)\s+(?!Button\b|On\b|Via\b)(?=["'\u201c\u2018]?\p{Lu})/u,
+  /^.{0,200}?\b[A-Z][a-z]{2} \d{2}, \d{4} \u2219 (?:Paid\s+)?(?:\d+\s+)*Share\s+/s, // Substack: "<title> <publication> Jun 10, 2026 ∙ Paid 4 1 Share"
+  /^(?:[^.]{2,60}\.\s+)?All production photos courtesy of [^.]{2,60}\.\s+/,
+  /^Updated: \d{1,2}:\d{2}, [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{4}(?: PH)?\s+/,
+  /^Read more audience reviews of .{2,80}? on Show-Score\.\s+/,
+  /^.{0,300}?\bStaff Writer [A-Z][a-z]+ \d{1,2}, \d{4}\s+(?:\((?:Courtesy|Photo)[^()]{1,80}\)\s+)?/s,
+];
+function stripPageNotices(excerpt) {
   if (typeof excerpt !== 'string' || !excerpt) return excerpt;
   let out = excerpt;
+  for (const re of NOTICE_TAIL_RES) out = out.replace(re, '');
+  if (NOTICE_HEAD_RES.some((re) => re.test(out.replace(/^[\s"'\u201c\u2018]+/, '')))) {
+    out = out.replace(/^[\s"'\u201c\u2018]+(?=Advertisement|SKIP|ADVERTISEMENT|Article continues|Log in|Share|All production|Updated:|Read more|Culture|Our review)/, '');
+    for (const re of NOTICE_HEAD_RES) out = out.replace(re, '');
+  }
+  return out;
+}
+
+function stripCaptionChrome(excerpt) {
+  if (typeof excerpt !== 'string' || !excerpt) return excerpt;
+  let out = stripPageNotices(excerpt);
   const hdr = out.match(PAGE_HEADER_RE);
   if (hdr) out = out.slice(hdr[0].length);
   // After a page header, the text up to the first credit is the photo's caption line.
@@ -1853,6 +1887,7 @@ module.exports = {
   phraseContradictsScore,
   isInternalNote,
   hasCopyrightChrome,
+  stripPageNotices,
   isPromoTeaser,
   isInServiceSection,
   SERVICE_SECTION_HEADING_RE,
