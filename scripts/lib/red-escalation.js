@@ -119,7 +119,7 @@ function lastEscalationCommentMs(comments) {
 // failing Data Validation audit) pass their own words.
 const DEFAULT_SUBJECT = 'main has been red on this signature';
 
-function stampStartNow(description, { ageHours, nowIso, subject = DEFAULT_SUBJECT }) {
+function stampStartNow(description, { ageHours, nowIso, subject = DEFAULT_SUBJECT, why = null }) {
   let body = String(description || '').replace(START_NOW_LINE_RE, '').replace(START_NOW_SINCE_RE, '').replace(/^\n+/, '');
   // BRO-7595: the filer's PARKED line blocks every worker (cloud-worker-pick PARKED_SENTINEL), so a
   // START-NOW under it is never taken. Clear it the way filing straight into Todo does.
@@ -127,7 +127,23 @@ function stampStartNow(description, { ageHours, nowIso, subject = DEFAULT_SUBJEC
     body = require('./linear-drain-parked.js').unparkDescription(body, `BRO-7595 red escalation ${String(nowIso || '').slice(0, 10)}`);
   }
   const hours = Math.floor(Number(ageHours) || 0);
-  return `START-NOW: ${subject} for ${hours}h (BRO-7102 escalation)\nSTART-NOW-SINCE: ${nowIso}\n\n${body}`;
+  return `START-NOW: ${why || `${subject} for ${hours}h (BRO-7102 escalation)`}\nSTART-NOW-SINCE: ${nowIso}\n\n${body}`;
+}
+
+/**
+ * PURE. A `START-NOW: <why>` line typed in a COMMENT did nothing: the worker reads it only in the description of a High or
+ * Urgent Todo card (BRO-10433: seven such comments in three weeks, one card waited nine days). -> the Linear input that
+ * makes it count, { warn } when it cannot, or null when the comment has no such line.
+ */
+function startNowFromComment({ comment, description, priority, stateType, nowIso }) {
+  const m = /^[ \t]*START-NOW[ \t]*:[ \t]*(.*)$/im.exec(String(comment || ''));
+  if (!m) return null;
+  if (stateType !== 'unstarted') return { warn: 'START-NOW does nothing here: the worker takes it only from a Todo card. Add --state Todo.' };
+  if (NO_DISPATCH_RE.test(String(description || ''))) return { warn: 'START-NOW does nothing here: the description has a NO-DISPATCH line.' };
+  const p = Number(priority);
+  const input = { description: stampStartNow(description, { nowIso, why: m[1].trim().slice(0, 200) || 'see the newest comment' }) };
+  if (!(p >= 1 && p <= HIGH_PRIORITY)) input.priority = HIGH_PRIORITY;
+  return { input };
 }
 
 /**
@@ -149,5 +165,5 @@ function escalationUpdate({ card, ageHours, nowIso, todoStateId, pickable, subje
 module.exports = {
   ESCALATION_HOURS, PARKED_CARD_ESCALATION_HOURS, RESTAMP_HOURS, ACTIVE_WORK_HOURS, HIGH_PRIORITY, DEFAULT_SUBJECT,
   ESCALATION_COMMENT_PREFIX, HOLD_HISTORY_REASONS, NO_STAMP_HISTORY_REASONS,
-  decideRedEscalation, stampStartNow, escalationUpdate, lastEscalationCommentMs,
+  decideRedEscalation, stampStartNow, startNowFromComment, escalationUpdate, lastEscalationCommentMs,
 };

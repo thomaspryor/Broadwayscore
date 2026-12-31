@@ -887,6 +887,15 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           await updateIssueFn(issue.id, { priority: newPriority });
           landed.push(`priority → ${newPriority}`);
         }
+        const startNow = args.comment === undefined ? null : require('./lib/red-escalation.js').startNowFromComment({
+          comment: args.comment, description: issue.description, priority: newPriority !== undefined ? newPriority : issue.priority,
+          stateType: (target || issue.state || {}).type, nowIso: new Date().toISOString(),
+        });
+        if (startNow && startNow.input) {
+          await updateIssueFn(issue.id, startNow.input);
+          landed.push('START-NOW stamped on the card');
+          console.error('START-NOW: written to the description too, so the next worker run takes this card first.');
+        } else if (startNow) console.error(`WARNING: ${startNow.warn}`);
       } catch (err) {
         // Say what DID land. A partial write reported as a bare failure is how
         // an operator ends up re-running and double-posting.
