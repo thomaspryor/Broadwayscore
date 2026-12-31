@@ -11,7 +11,7 @@ import type { HTMLAttributes, Ref } from 'react';
 import StarRating from '@/components/user/StarRating';
 import MiniStars from '@/components/user/Stars';
 import { isRated, NOT_RATED_LABEL } from '@/lib/unrated';
-import type { MobileStarRowState } from '@/lib/mobile-star-row';
+import type { StarRowState } from '@/lib/star-row';
 import type { LocalRating } from '@/lib/local-ratings';
 
 export function StarTile() {
@@ -24,14 +24,23 @@ export function StarTile() {
   );
 }
 
-/** Phones only: the "Tap to rate" star row. A tap seeds a fresh rating panel with that many stars. */
+/**
+ * First-rating star row, every width. A pick seeds a fresh rating panel with that many stars.
+ * Phones: "Tap to rate" stacked over the stars. From sm up: one 56px bar, the label beside the
+ * stars, in place of the old "Rate it" button (BRO-10432).
+ */
 export function TapToRateRow({
   state,
   onPick,
+  editorOpen = false,
+  rowRef,
   rowProps,
 }: {
-  state: MobileStarRowState;
+  state: StarRowState;
   onPick: (stars: number) => void;
+  /** The inline (sm+) editor is open: hide the row there, so two star rows never show at once. */
+  editorOpen?: boolean;
+  rowRef?: Ref<HTMLDivElement>;
   /** Extra handlers for the wrapper, e.g. the show page's editor preload. */
   rowProps?: HTMLAttributes<HTMLDivElement>;
 }) {
@@ -40,17 +49,20 @@ export function TapToRateRow({
     <div
       // 'pending' keeps the row's height but hides and disables it, so there is no
       // flash or layout jump while we learn whether this viewer already rated.
-      className={`sm:hidden rounded-lg border border-white/10 bg-white/5 px-3 pt-2.5 pb-1.5 text-center ${state === 'pending' ? 'invisible' : ''}`}
+      ref={rowRef}
+      data-testid="star-row"
+      className={`rounded-lg border border-white/10 bg-white/5 px-3 pt-2.5 pb-1.5 text-center sm:h-14 sm:items-center sm:justify-center sm:gap-4 sm:py-0 ${editorOpen ? 'sm:hidden' : 'sm:flex'} ${state === 'pending' ? 'invisible' : ''}`}
       inert={state === 'pending'}
       {...rowProps}
       aria-hidden={state === 'pending' ? true : undefined}
     >
       {/* Same label style as the buttons below (14px / semibold / white / sentence case,
           centered). Owner decision 2026-11-10: it was 11px muted ALL CAPS, left aligned. */}
-      <p className="text-sm font-semibold text-white mb-1">Tap to rate</p>
+      <p className="text-sm font-semibold text-white mb-1 sm:hidden">Tap to rate</p>
+      <p className="hidden text-base font-semibold text-white sm:block">Seen it? Rate it</p>
       {/* Stars grouped in the middle (owner pick "3b", 2026-11-10); each button is still a
           full fifth of this narrower row, so the tap targets stay 44px+ wide. */}
-      <div className="mx-auto w-full max-w-[240px]">
+      <div className="mx-auto w-full max-w-[240px] sm:mx-0 sm:flex sm:w-auto sm:max-w-none">
         <StarRating rating={null} onRatingChange={onPick} size="lg" hideLabel fill arrowKeys={false} />
       </div>
     </div>
@@ -69,7 +81,7 @@ export function SeenItLink({ variant, onClick }: { variant: 'phone' | 'desktop';
   }
   return (
     <button type="button" onClick={onClick} data-testid="add-without-rating-desktop" className="hidden sm:inline self-start text-xs text-fg-muted underline decoration-dotted underline-offset-2 hover:text-white">
-      Seen it? Add without rating
+      Add without rating
     </button>
   );
 }
@@ -143,18 +155,16 @@ export function WantToSeeButton({
   );
 }
 
-/** "Rate it" / "Log another viewing" button. Hidden on phones while the star row is showing. */
+/** "Rate it" / "Log another viewing" button. Pages render it only when the star row is not showing. */
 export function RateItButton({
   label,
   onClick,
-  hideOnPhone,
   extraClass = '',
   buttonRef,
   handlers,
 }: {
   label: string;
   onClick: () => void;
-  hideOnPhone: boolean;
   extraClass?: string;
   buttonRef?: Ref<HTMLButtonElement>;
   handlers?: HTMLAttributes<HTMLButtonElement>;
@@ -165,7 +175,7 @@ export function RateItButton({
       ref={buttonRef}
       onClick={onClick}
       {...handlers}
-      className={`${hideOnPhone ? 'hidden sm:flex' : 'flex'} ${extraClass} items-center justify-center gap-1.5 h-10 sm:h-12 px-2 rounded-lg border bg-white/10 border-white/15 text-white hover:bg-white/15 hover:border-white/25 transition-all whitespace-nowrap`}
+      className={`flex ${extraClass} items-center justify-center gap-1.5 h-10 sm:h-12 px-2 rounded-lg border bg-white/10 border-white/15 text-white hover:bg-white/15 hover:border-white/25 transition-all whitespace-nowrap`}
     >
       <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />

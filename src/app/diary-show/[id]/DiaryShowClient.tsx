@@ -21,13 +21,13 @@ import { marketLabel, type DiaryShowDetail } from '@/lib/diary-show-types';
 import { formatShowDate } from '@/lib/date-utils';
 import { createLazyChunk, LazyChunkBoundary, LAZY_PANEL_ERROR_MESSAGE } from '@/components/ui/LazyChunk';
 import { isRated, NOT_RATED_LABEL } from '@/lib/unrated';
-import { getMobileStarRowState } from '@/lib/mobile-star-row';
+import { getStarRowState } from '@/lib/star-row';
 import { saveLocalRating } from '@/lib/local-ratings';
 import { removeLocalShow } from '@/lib/local-watchlist';
 import { useLocalRatings } from '@/hooks/useLocalRatings';
 import { getLocalRatings } from '@/lib/local-ratings';
 import { LOCAL_RATINGS_MIGRATED_EVENT } from '@/components/user/LocalRatingsMigrator';
-import { TapToRateRow, SeenItLink, LocalRatingNote, RateItButton } from '@/components/user/RateActions';
+import { TapToRateRow, SeenItLink, LocalRatingNote } from '@/components/user/RateActions';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 
 const ShowPageWatchlistButton = dynamic(() => import('@/components/user/ShowPageWatchlistButton'), { ssr: false });
@@ -93,9 +93,9 @@ function Inner({ show, onEditDetails }: { show: DiaryShowDetail; onEditDetails?:
     return () => document.removeEventListener(LOCAL_RATINGS_MIGRATED_EVENT, onMigrated);
   }, [isAuthenticated, user, show.id, getReviewsForShow]);
 
-  // Same phone star-row rule as the show page (mobile-star-row.ts). A diary show
+  // Same star-row rule as the show page (star-row.ts). A diary show
   // can always be rated, so the only unknown is whether this viewer already has.
-  const mobileStarState = getMobileStarRowState({
+  const starRowState = getStarRowState({
     showRateButton: true,
     hasRating: !!latestReview,
     hasLocalRating: !!localRating,
@@ -326,12 +326,12 @@ function Inner({ show, onEditDetails }: { show: DiaryShowDetail; onEditDetails?:
         </div>
       ) : null}
 
-      {/* Same action cluster as the show page: star row, "Seen it?" link, then Want to See and
-          Rate it in one grid (phones: Want to See full width under the stars). */}
+      {/* Same action cluster as the show page: star row, "Seen it?" link, then a
+          full-width Want to See. The stars are the only rate control here (BRO-10432). */}
       <div className="flex flex-col gap-2 mb-4" data-testid="diary-rate-actions">
-        {unrated && <TapToRateRow state={mobileStarState} onPick={handleStarsPick} />}
-        {unrated && mobileStarState === 'visible' && !ratePanelOpen && <SeenItLink variant="phone" onClick={handleRateClick} />}
-        <div className={`grid gap-2 grid-cols-1 ${unrated ? 'sm:grid-cols-2' : ''}`}>
+        {unrated && <TapToRateRow state={starRowState} onPick={handleStarsPick} />}
+        {unrated && starRowState === 'visible' && !ratePanelOpen && <SeenItLink variant="phone" onClick={handleRateClick} />}
+        <div className="grid gap-2 grid-cols-1">
           <LazyChunkBoundary>
             <ShowPageWatchlistButton
               variant="hero"
@@ -344,9 +344,8 @@ function Inner({ show, onEditDetails }: { show: DiaryShowDetail; onEditDetails?:
               venue={show.venue}
             />
           </LazyChunkBoundary>
-          {unrated && <RateItButton label="Rate it" onClick={handleRateClick} hideOnPhone={mobileStarState !== 'hidden'} />}
         </div>
-        {unrated && mobileStarState === 'visible' && !ratePanelOpen && <SeenItLink variant="desktop" onClick={handleRateClick} />}
+        {unrated && starRowState === 'visible' && !ratePanelOpen && <SeenItLink variant="desktop" onClick={handleRateClick} />}
       </div>
 
       {ratePanelOpen && (

@@ -167,14 +167,14 @@ test('a closed show: rated has no watchlist button, unless it is still saved (BR
   assert.deepEqual(watchlist(), ['Wish I’d seen it']);
 });
 
-test('Affluenza Rate it opens the real rating editor and Cancel closes it', async t => {
+test('Affluenza star row opens the real rating editor and Cancel closes it', async t => {
   const doc = await mount(t, React.createElement(Hero, {
     show, consensusText: null, audienceGrade: null, audienceCount: 0,
     hasAudience: false, hasEnoughCriticReviews: false,
     sortedTicketLinks: sortTicketLinks(show.ticketLinks), lotteryRush: null,
     isWestEnd: true, isOffBroadway: false, ranks: null,
   }));
-  await click([...doc.querySelectorAll('button')].find(b => b.textContent === 'Rate it'));
+  await click(doc.querySelector('[data-testid="star-row"] button[aria-label="4 stars"]'));
   // The editor is a lazy chunk (BRO-7486), so it mounts a tick after the tap.
   for (let i = 0; i < 100 && !doc.querySelector('[data-testid="rating-editor"]'); i++) {
     await act(async () => { await new Promise(r => setTimeout(r, 20)); });

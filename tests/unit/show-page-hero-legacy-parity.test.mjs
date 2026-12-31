@@ -21,9 +21,9 @@ test('hero renders the Add to list button for signed-in users only', () => {
   // Its props grew the built-in Seen it / Want to See rows (owner pick "A", 2026-12-10).
   assert.match(HERO, /\{isAuthenticated && <LazyChunkBoundary><ShowPageAddToListButton\s+showId=\{show\.id\}\s+variant="hero"[\s\S]*?\/><\/LazyChunkBoundary>\}/);
   // Signed in = three columns from sm up (Want to See, Rate it, list); signed out = two.
-  // Phones drop the Rate it column while the star row shows (BRO-7074, mobile-star-row.test.mjs).
-  assert.match(HERO, /\? 'grid-cols-2 sm:grid-cols-\[1fr_1fr_auto\]'\n/);
-  assert.match(HERO, /\? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'/);
+  // While the star row shows there is no Rate it column at any width (BRO-10432).
+  assert.match(HERO, /showStarRow \? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-\[1fr_1fr_auto\]'/);
+  assert.match(HERO, /showStarRow \? 'grid-cols-1' : 'grid-cols-2'/);
 });
 
 test('hero renders the shared Limited Run badge for limitedRun shows', () => {

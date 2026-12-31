@@ -90,7 +90,7 @@ test('list button reads "Add to list" on phones and wraps instead of squeezing a
   // A closed show they rated has no watchlist button: one phone column, so no span and no empty half (BRO-9795).
   assert.match(grid[0], /!watchlistLabel \? \(isAuthenticated \? 'grid-cols-1 sm:/);
   assert.match(hero, /!isAuthenticated && showRateButton && hasRating \? 'col-span-2 sm:col-span-1'/, 'signed-out rated: Want to See spans too, no empty half');
-  assert.match(listBtn, /<span className="sm:hidden">Add to list<\/span>/);
+  assert.match(listBtn, /<span className=\{fullLabel \? undefined : 'sm:hidden'\}>Add to list<\/span>/);
   assert.doesNotMatch(listBtn, /labelOnPhone|' w-10'/, 'no icon-only phone variant any more');
 });
 

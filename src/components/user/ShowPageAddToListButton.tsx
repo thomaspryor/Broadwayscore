@@ -11,6 +11,8 @@ interface ShowPageAddToListButtonProps {
   showId: string;
   /** 'hero' matches the redesigned hero's action buttons ("Add to list" on phones, "List" from sm). */
   variant?: 'default' | 'hero';
+  /** Hero only: keep "Add to list" and the full column width from sm up (beside the star row). */
+  fullLabel?: boolean;
   /** Built-in rows above the custom lists (owner pick "A", 2026-12-10): "Seen it" logs a
    *  viewing with no stars (was the "Seen it? Add without rating" link, BRO-7628), and
    *  "Want to See" mirrors the button beside this one. Omit to show custom lists only. */
@@ -34,10 +36,10 @@ function CheckBox({ checked }: { checked: boolean }) {
 
 const TRIGGER_CLASS: Record<NonNullable<ShowPageAddToListButtonProps['variant']>, string> = {
   default: 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-200 bg-surface-overlay border-white/10 text-gray-300 hover:text-white hover:bg-white/10 cursor-pointer',
-  hero: 'flex items-center justify-center gap-1.5 h-10 w-full px-2 sm:h-12 sm:w-auto sm:px-4 rounded-lg border transition-all bg-white/10 border-white/15 text-white hover:bg-white/15 hover:border-white/25 cursor-pointer whitespace-nowrap',
+  hero: 'flex items-center justify-center gap-1.5 h-10 w-full px-2 sm:h-12 sm:px-4 rounded-lg border transition-all bg-white/10 border-white/15 text-white hover:bg-white/15 hover:border-white/25 cursor-pointer whitespace-nowrap',
 };
 
-export default function ShowPageAddToListButton({ showId, variant = 'default', seenIt, wantToSee }: ShowPageAddToListButtonProps) {
+export default function ShowPageAddToListButton({ showId, variant = 'default', fullLabel = false, seenIt, wantToSee }: ShowPageAddToListButtonProps) {
   const { user, isAuthenticated, loading: authLoading, showSignIn } = useAuth();
   const { lists, getLists, addToList, removeFromList, createList } = useUserLists(user?.id || null);
   const { showToast } = useToastSafe();
@@ -157,7 +159,7 @@ export default function ShowPageAddToListButton({ showId, variant = 'default', s
       <button
         type="button"
         onClick={handleOpen}
-        className={TRIGGER_CLASS[variant]}
+        className={`${TRIGGER_CLASS[variant]}${variant === 'hero' && !fullLabel ? ' sm:w-auto' : ''}`}
         aria-label="Add to list"
         aria-haspopup="true"
         aria-expanded={open}
@@ -167,8 +169,8 @@ export default function ShowPageAddToListButton({ showId, variant = 'default', s
         </svg>
         {variant === 'hero' ? (
           <span className="text-sm font-semibold">
-            <span className="sm:hidden">Add to list</span>
-            <span className="hidden sm:inline">List</span>
+            <span className={fullLabel ? undefined : 'sm:hidden'}>Add to list</span>
+            {!fullLabel && <span className="hidden sm:inline">List</span>}
           </span>
         ) : (
           <span className="hidden sm:inline">List</span>

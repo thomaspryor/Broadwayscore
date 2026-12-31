@@ -72,6 +72,8 @@ interface RatingEditorProps {
   stagePhotos?: boolean;
   /** Where the editor was opened from + which show; drives rating_* analytics events. */
   analytics?: { source: string; showId: string };
+  /** Inline only: put keyboard focus on the picked star when the editor opens. */
+  focusStarsOnOpen?: boolean;
 }
 
 const MAX_CHARS = 2000;
@@ -111,6 +113,7 @@ export default function RatingEditor({
   presentation = 'auto',
   stagePhotos = false,
   analytics,
+  focusStarsOnOpen = false,
 }: RatingEditorProps) {
   // The reader typed this name themselves and was told only they can see it: keep it out of click analytics and replays.
   const privateTitle = !!showId && isOwnShowId(showId);
@@ -154,6 +157,17 @@ export default function RatingEditor({
   // accidental taps — mirrors the arm/confirm/auto-revert pattern already
   // shipped for "Delete List" in MyShowsClient's ListsTab.tsx.
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // On phones the editor is a Modal, which manages focus itself.
+    if (!focusStarsOnOpen || rootRef.current?.closest('[role="dialog"]')) return;
+    // A slow chunk can mount late: never pull focus from wherever the user has gone since.
+    if (document.activeElement !== document.body) return;
+    const stars = rootRef.current?.querySelectorAll<HTMLButtonElement>('[role="radiogroup"] button');
+    stars?.[Math.max(0, Math.ceil(initialRating) - 1)]?.focus();
+    // Open-time only: later rating changes must not move focus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const deleteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (deleteTimerRef.current) clearTimeout(deleteTimerRef.current); }, []);
   // True once the user has interacted with the date field — a late-arriving
@@ -360,7 +374,7 @@ export default function RatingEditor({
   );
 
   const content = (
-    <div data-testid="rating-editor" className="overflow-hidden">
+    <div ref={rootRef} data-testid="rating-editor" className="overflow-hidden">
       {/* Title */}
       <div className="flex items-baseline gap-2 mb-3 min-w-0">
         <span className="text-sm text-gray-400 shrink-0">{HEADER_COPY[mode]}</span>
