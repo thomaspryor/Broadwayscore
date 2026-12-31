@@ -8,7 +8,8 @@
  * Two steps, because CI checks review-texts out at depth 1 and has no history to walk:
  *   node scripts/repair-bare-cv-verdicts.js --build-manifest=PATH [--history-repo=DIR]
  *     walk the history (a full, or `git clone --bare --filter=blob:none`, clone) and write which old
- *     blob holds each file's verdict. File names and blob ids only, never review or verdict text.
+ *     blob holds each file's verdict. heldSources retains held and superseding revisions for
+ *     manual review; only entries can be applied. Never publishes review or verdict text.
  *   node scripts/repair-bare-cv-verdicts.js --manifest=PATH [--apply --max=N]
  *     fetch those blobs by id, re-check every rule on the live file, and with --apply write through
  *     safeWriteReview. Dry run by default. Idempotent: a file no longer bare is skipped.
@@ -22,7 +23,7 @@ const path = require('path');
 const readline = require('readline');
 const { execFileSync, spawn } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { isBareVerdict, findSourceVerdict, holdReason, decideRestore } = require('./lib/bare-cv-repair');
+const { isBareVerdict, buildRepairManifest, decideRestore } = require('./lib/bare-cv-repair');
 
 const argv = process.argv.slice(2);
 const arg = (n) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
@@ -118,19 +119,10 @@ async function buildManifest(out) {
   const files = bareFiles();
   const versions = await walkHistory(repo, files);
   const blobs = readBlobs(repo, [...versions.values()].flat().map((v) => v.blob));
-  const entries = []; const held = []; let none = 0;
-  for (const rel of files) {
-    const cur = readJson(path.join(RT, rel));
-    const hist = versions.get(rel);
-    const { index: i, supersededBy } = findSourceVerdict(cur, hist.map((v) => blobs.get(v.blob)));
-    if (i < 0) { none++; continue; }
-    const hold = supersededBy >= 0 ? 'a newer full verdict disagrees with the matching one' : holdReason(cur, blobs.get(hist[i].blob));
-    if (hold) { held.push(rel); console.log(`  held ${rel}: ${hold}`); continue; }
-    entries.push({ file: rel, blob: hist[i].blob, commit: hist[i].commit });
-  }
-  const counts = { bare: files.length, restorable: entries.length, held: held.length, noFullVerdict: none };
-  fs.writeFileSync(out, `${JSON.stringify({ card: 'BRO-9746', counts, entries, held }, null, 1)}\n`);
-  console.log(`[repair-bare-cv] ${JSON.stringify(counts)} -> ${out}`);
+  const manifest = buildRepairManifest(files, (rel) => readJson(path.join(RT, rel)), versions, blobs);
+  for (const held of manifest.heldSources) console.log(`  held ${held.file}: ${held.reason}`);
+  fs.writeFileSync(out, `${JSON.stringify(manifest, null, 1)}\n`);
+  console.log(`[repair-bare-cv] ${JSON.stringify(manifest.counts)} -> ${out}`);
   return 0;
 }
 

@@ -110,4 +110,31 @@ function decideRestore(current, old) {
   return add ? { state: 'restore', add } : { state: 'source verdict does not match' };
 }
 
-module.exports = { FLAGS, isBareVerdict, isSourceVerdict, findSourceVerdict, restorableFields, holdReason, isAlreadyRestored, decideRestore };
+/** Build the public manifest from private records; never include review or verdict text. */
+function buildRepairManifest(files, readCurrent, versions, blobs) {
+  const entries = []; const held = []; const heldSources = []; let none = 0;
+  const ref = (version) => ({ blob: version.blob, commit: version.commit });
+  for (const file of files) {
+    const cur = readCurrent(file);
+    const hist = versions.get(file) || [];
+    const { index: i, supersededBy } = findSourceVerdict(cur, hist.map((v) => blobs.get(v.blob)));
+    if (i < 0) { none++; continue; }
+    const reason = supersededBy >= 0 ? 'a newer full verdict disagrees with the matching one' : holdReason(cur, blobs.get(hist[i].blob));
+    if (reason) {
+      held.push(file);
+      // BRO-10333: keep the evidence needed to read and resolve a held verdict in a
+      // shallow checkout. This is provenance only, never permission to apply it.
+      const publicReason = reason.startsWith('source verdict says articleType ')
+        ? 'source verdict says non-review articleType' : reason;
+      heldSources.push({ file, ...ref(hist[i]), reason: publicReason,
+        ...(supersededBy >= 0 ? { supersededBy: ref(hist[supersededBy]) } : {}),
+      });
+      continue;
+    }
+    entries.push({ file, blob: hist[i].blob, commit: hist[i].commit });
+  }
+  const counts = { bare: files.length, restorable: entries.length, held: held.length, noFullVerdict: none };
+  return { card: 'BRO-9746', counts, entries, held, heldSources };
+}
+
+module.exports = { FLAGS, isBareVerdict, isSourceVerdict, findSourceVerdict, restorableFields, holdReason, isAlreadyRestored, decideRestore, buildRepairManifest };
