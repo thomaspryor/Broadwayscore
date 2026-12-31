@@ -298,19 +298,22 @@ function openShowDataQuality(shows, { tourTickets = {}, tourSchedules = {}, open
  * The same report, worked out from the show data as it is now. The stored one is
  * rebuilt two or three times a day, so a show repaired after it stayed in the
  * digest (BRO-10359: a tour listed at 22:39 from a 14:11 report, its link long
- * filled). Falls back to the stored report where the show data or the
- * image files are not checked out.
+ * filled). `generatedAt` is the show data's own date, so an old local copy reads
+ * as stale and never as proof that a gap is filled. The stored report is used when
+ * it is the newer of the two, or when show data or images are not checked out.
  */
 function readCurrentFreshness({ dataDir = path.dirname(SHOWS_FILE), imagesDir = path.join(__dirname, '..', 'public', 'images', 'shows'), now = Date.now() } = {}) {
-  let shows = null;
-  try { shows = JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf8')).shows; } catch { /* not checked out here */ }
-  if (!Array.isArray(shows) || !shows.length || !fs.existsSync(imagesDir)) return require('./lib/digest-snapshots.js').readFreshnessReport({ dataDir, now });
-  const generatedAt = new Date(now).toISOString();
-  return {
-    status: 'fresh',
-    generatedAt,
-    snapshot: { generatedAt, dataQuality: openShowDataQuality(shows, { tourTickets: loadTourTickets(), tourSchedules: loadTourSchedules() }) },
-  };
+  const { readFreshnessReport, FRESHNESS_MAX_AGE_H } = require('./lib/digest-snapshots.js');
+  const stored = readFreshnessReport({ dataDir, now });
+  let data = null;
+  try { data = JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf8')); } catch { /* not checked out here */ }
+  const asOf = Date.parse(data?._meta?.lastUpdated);
+  if (!Array.isArray(data?.shows) || !data.shows.length || !Number.isFinite(asOf) || !fs.existsSync(imagesDir)) return stored;
+  if (Date.parse(stored.generatedAt) >= asOf) return stored;
+  const generatedAt = new Date(asOf).toISOString();
+  if (now - asOf >= FRESHNESS_MAX_AGE_H * 3600e3) return { status: 'stale', snapshot: null, generatedAt };
+  const dataQuality = openShowDataQuality(data.shows, { tourTickets: loadTourTickets(), tourSchedules: loadTourSchedules() });
+  return { status: 'fresh', generatedAt, snapshot: { generatedAt, dataQuality } };
 }
 
 function checkFreshness() {

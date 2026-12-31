@@ -3678,6 +3678,10 @@ function dataFreshnessGapsResult(r) {
   return { name, status: 'pass', message: 'No open show is missing a poster, synopsis or tickets' };
 }
 
+function showDataDate(dataDir = DATA_DIR) {
+  try { return readJSON(path.join(dataDir, 'shows.json'))?._meta?.lastUpdated || null; } catch { return null; }
+}
+
 function checkDataFreshnessGaps({ dataDir = DATA_DIR, now = Date.now() } = {}) {
   return [runCheck(DATA_FRESHNESS_GAPS_CHECK, () => {
     const { readCurrentFreshness } = require('./check-show-freshness.js');
@@ -6506,6 +6510,7 @@ async function sendEmailDigest(results, history, workflowSummary, autoFixResults
   const autoFixedCount = Object.values(autoFixMap).filter(f => f.fixed).length;
   const snapshot = {
     generatedAt: new Date().toISOString(),
+    showDataAt: showDataDate(), // how new the show data this run judged was (digest-snapshots.js freshnessSettledByHealth)
     subject,
     bannerText,
     consecutiveErrorDays: history.consecutiveErrorDays || 0,

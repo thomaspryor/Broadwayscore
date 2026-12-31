@@ -221,15 +221,16 @@ function describeProblems(problems) {
 // lives in data/, not data/audit/, so it isn't a row in SNAPSHOTS above; read
 // it with its own small helper instead of bending readAllSnapshots' one
 // auditDir contract around a single outlier.
+const FRESHNESS_MAX_AGE_H = 36;
 function readFreshnessReport({ dataDir = DEFAULT_DATA_DIR, now = Date.now() } = {}) {
-  return readSnapshot(path.join(dataDir, 'freshness-report.json'), 36, now);
+  return readSnapshot(path.join(dataDir, 'freshness-report.json'), FRESHNESS_MAX_AGE_H, now);
 }
 
-// The health check is newer than the stored report and lists no such row: it
-// looked at current data and found the gaps filled, so the report is out of date.
+// The health check read show data newer than the stored report and lists no such
+// row: the gaps were filled since, so the report is out of date. Compares the date
+// of the data it read, not when it finished: a show added in between was not seen.
 function freshnessSettledByHealth(report, health, rowName) {
-  const checked = Date.parse(health && health.generatedAt);
-  if (!(checked > Date.parse(report && report.generatedAt))) return false;
+  if (!(Date.parse(health && health.showDataAt) > Date.parse(report && report.generatedAt))) return false;
   if (!Array.isArray(health.errors) || !Array.isArray(health.warns)) return false;
   return ![...health.errors, ...health.warns].some((r) => r && (r.name || r) === rowName);
 }
@@ -399,7 +400,7 @@ function readSyncRefused({ auditDir = DEFAULT_AUDIT_DIR, maxItems = 8, ignoreTag
 
 module.exports = {
   SNAPSHOTS, readSnapshot, readAllSnapshots, describeProblems, DEFAULT_AUDIT_DIR,
-  DEFAULT_DATA_DIR, readFreshnessReport, freshnessSettledByHealth, summarizeFreshnessHighSeverity,
+  DEFAULT_DATA_DIR, readFreshnessReport, FRESHNESS_MAX_AGE_H, freshnessSettledByHealth, summarizeFreshnessHighSeverity,
   readSyncRefused,
   SYNC_REFUSED_READ_FAILED,
 };

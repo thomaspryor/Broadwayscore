@@ -1479,7 +1479,7 @@ async function main() {
       // the "stale silently vanishes" failure this file's SNAPSHOTS design
       // already guards against for every other source (ship-check finding).
       if (Array.isArray(r.snapshot?.dataQuality?.hasIssues)) {
-        sections.freshness = freshnessSettledByHealth(r.snapshot, sections.health, 'Data freshness: shows missing poster/synopsis/tickets')
+        sections.freshness = freshnessSettledByHealth(r.snapshot, sections.health, require('./lib/digest-autofix.js').ROLLUP_ROW_NAMES.freshness)
           ? null : summarizeFreshnessHighSeverity(r.snapshot);
       } else {
         problems.push({ key: 'freshness', label: 'data freshness', status: 'invalid', generatedAt: r.generatedAt });
