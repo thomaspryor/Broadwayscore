@@ -680,13 +680,17 @@ function slugNamesOtherHouse(show, urlSlug, allShows) {
 // "...-palladium-panto"): no full house name, so the daily poll filed it to the Lyric Hammersmith panto too. Only a
 // tie-break between London productions the item already matched by title: a distinctive word of this show's house that
 // no other matched show's house or any matched title carries. It never drops the only match.
+// Houses named after people: a review of Hay Fever says "Noel Coward", of any Shakespeare "Shakespeare", with no house
+// meant (replay over 7,356 stored London reviews, 2026-12-31: 20 wrong drops without this list).
+const PERSON_HOUSE_WORDS = new Set(['shakespeare', 'wanamaker', 'coward', 'stoppard', 'harold', 'pinter', 'gielgud', 'sondheim', 'novello', 'olivier',
+  'garrick', 'wyndham', 'lyttelton', 'cottesloe', 'dorfman', 'donmar', 'trafalgar', 'phoenix', 'fortune', 'victoria'].map(stemWord));
 function namesOwnHouseWord(show, shows, hay) {
   const { isLondonMarket } = require('./venue-classification');
   if (shows.length < 2 || !shows.every((s) => isLondonMarket(s.category)) || !venuePhrase(show)) return false;
   const itemWords = new Set(hay.trim().split(/\s+/).map(stemWord));
   const titleWords = new Set(shows.flatMap((s) => titleForms(s).flatMap((f) => f.split(/\s+/))).map(stemWord));
   const theirs = new Set(shows.filter((o) => o !== show).flatMap((o) => [...venueWordsOf(o)]));
-  return [...venueWordsOf(show)].some((w) => w.length >= 5 && !SLUG_HOUSE_IGNORED.has(w) && itemWords.has(w) && !titleWords.has(w) && !theirs.has(w));
+  return [...venueWordsOf(show)].some((w) => w.length >= 5 && !SLUG_HOUSE_IGNORED.has(w) && !PERSON_HOUSE_WORDS.has(w) && itemWords.has(w) && !titleWords.has(w) && !theirs.has(w));
 }
 
 function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate = null, outletId = null } = {}) {
@@ -703,7 +707,10 @@ function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate
   const keepNamed = (keep) => shows.filter((s) => keep.includes(s) || !keep.some((k) => relatedTitles(k.title, s.title)));
   if (named.length) return keepNamed(named);
   const byWord = shows.filter((s) => namesOwnHouseWord(s, shows, hay));
-  if (byWord.length) return keepNamed(byWord);
+  // An item that also names the other house, by any word of it, proves nothing ("... at the Sam Wanamaker" under /southwark/).
+  const itemWords = new Set(hay.trim().split(/\s+/).map(stemWord));
+  const namedToo = (s) => [...venueWordsOf(s)].some((w) => w.length >= 4 && !AT_KEEP_IGNORED.has(w) && itemWords.has(w));
+  if (byWord.length && !shows.some((s) => !byWord.includes(s) && namedToo(s))) return keepNamed(byWord);
   const ids = new Set(shows.map((s) => s.id));
   // A return run in the same building under another name ("Barbican Centre" 2026, "Barbican Theatre" 2027)
   // is the same house: its name on the page says nothing against the matched run.

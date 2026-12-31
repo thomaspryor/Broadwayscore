@@ -187,3 +187,15 @@ test('the one-word house rule only breaks ties: no house word keeps both, a lone
   const nut = lt('nutcracker-west-end-2026', 'Nutcracker', { venue: 'London Coliseum' });
   assert.deepEqual(keptIds([palladium, lyric, nut], ["Nutcracker and the Palladium Cinderella review", '/reviews/x']), [palladium.id, nut.id]);
 });
+
+test('a playwright in the headline is not a house (Hay Fever at Wyndham\u2019s vs an earlier run at the No\u00ebl Coward)', () => {
+  const now = lt('hay-fever-west-end-2026', 'Hay Fever', { venue: "Wyndham's Theatre" });
+  const then = lt('hay-fever-west-end-2012', 'Hay Fever', { venue: 'No\u00ebl Coward Theatre' });
+  assert.deepEqual(keptIds([now, then], ['', '/reviews/hay-fever-review-christine-baranski-richard-e-grant-noel-coward']), [now.id, then.id]);
+});
+
+test('an item naming both houses settles nothing (southlondon.co.uk: /area/southwark/ ... at-the-sam-wanamaker)', () => {
+  const globe = lt('julius-caesar-globe-off-west-end-2026', 'Julius Caesar', { venue: 'Sam Wanamaker Playhouse' });
+  const southwark = lt('julius-caesar-off-west-end-2024', 'Julius Caesar', { venue: 'Southwark Playhouse Borough' });
+  assert.ok(keptIds([globe, southwark], ['', '/area/southwark/review-julius-caesar-at-the-sam-wanamaker/']).includes(globe.id));
+});
