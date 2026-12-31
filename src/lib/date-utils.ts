@@ -43,6 +43,23 @@ export function getMarketDate(category?: string, now?: Date | number): string {
 }
 
 /**
+ * Whole months from one YYYY-MM-DD date to a later one: the day counts, so
+ * Sep 29 to Nov 8 is 1 month, not 2. Every "how long" label goes through this;
+ * subtracting month numbers alone overstated 2,968 closed runs (BRO-10434).
+ * Reads the strings, so the viewer's time zone cannot move a date.
+ * Null when either date is unreadable or `to` is before `from`.
+ */
+export function wholeMonthsBetween(from: string, to: string): number | null {
+  const [a, b] = [from.slice(0, 10), to.slice(0, 10)];
+  if (!isIsoCalendarDate(a) || !isIsoCalendarDate(b) || b < a) return null;
+  const [ay, am, ad] = a.split('-').map(Number);
+  const [by, bm, bd] = b.split('-').map(Number);
+  // Jan 31 to Feb 28 is a full month: February has no 31st to reach.
+  const lastDay = new Date(Date.UTC(by, bm, 0)).getUTCDate();
+  return (by - ay) * 12 + (bm - am) - (bd < Math.min(ad, lastDay) ? 1 : 0);
+}
+
+/**
  * Calculate a human-readable run duration from an opening date.
  * Returns null if openingDate is falsy or the show hasn't opened yet.
  * Returns "Just opened" on opening day and for the first month.
@@ -50,17 +67,10 @@ export function getMarketDate(category?: string, now?: Date | number): string {
  */
 export function getBroadwayDuration(openingDate: string | null, suffix = 'on Broadway'): string | null {
   if (!openingDate) return null;
-  const now = new Date();
-  // Compare as date strings. Show "Just opened" starting on opening day
-  // (the engine already gates status='open' to opening day in market-local time).
-  const openDateStr = openingDate.slice(0, 10);
-  const nowDateStr = now.toISOString().slice(0, 10);
-  if (openDateStr > nowDateStr) return null;
-  // Whole months elapsed, both dates in UTC like the check above (the stored
-  // date is a calendar date): Sept 19 to Oct 4 is not yet a month.
-  const [oy, om, od] = openDateStr.split('-').map(Number);
-  const months = (now.getUTCFullYear() - oy) * 12 + (now.getUTCMonth() + 1 - om)
-    - (now.getUTCDate() < od ? 1 : 0);
+  // "Just opened" starts on opening day (the engine already gates
+  // status='open' to opening day in market-local time). Today is the UTC day.
+  const months = wholeMonthsBetween(openingDate, new Date().toISOString());
+  if (months === null) return null;
   if (months < 1) return 'Just opened';
   if (months < 12) return `${months} month${months === 1 ? '' : 's'} ${suffix}`;
   const years = Math.floor(months / 12);
@@ -117,12 +127,9 @@ export function getRunLength(
   suffix?: string
 ): string | null {
   if (!openingDate || !closingDate) return null;
-  const open = new Date(openingDate);
-  const close = new Date(closingDate);
-  if (isNaN(open.getTime()) || isNaN(close.getTime())) return null;
-  if (close <= open) return null;
-
-  const months = (close.getFullYear() - open.getFullYear()) * 12 + (close.getMonth() - open.getMonth());
+  if (closingDate.slice(0, 10) <= openingDate.slice(0, 10)) return null;
+  const months = wholeMonthsBetween(openingDate, closingDate);
+  if (months === null) return null;
   const suffixStr = suffix ? ` ${suffix}` : '';
 
   if (months < 1) return format === 'short' ? '<1mo' : `less than a month${suffixStr}`;
