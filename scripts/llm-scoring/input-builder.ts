@@ -328,6 +328,13 @@ export function buildScoringInput(rawReview: ReviewInputData): ScoringInput {
           !excerpts.some(e => e.includes(lboExcerpt))) {
         excerpts.push(`LBO Roundup excerpt: "${lboExcerpt}"`);
       }
+      // BRO-10129: these quotes used to arrive as DTLI/Show Score text; they now have their own fields.
+      for (const [field, label] of [['westEndTheatreExcerpt', 'WestEndTheatre'], ['theatreReviewsExcerpt', 'theatre.reviews'], ['theStageExcerpt', 'The Stage']]) {
+        const text = (review as any)[field];
+        if (text && text !== textResult.text && !excerpts.some(e => e.includes(text))) {
+          excerpts.push(`${label} excerpt: "${text}"`);
+        }
+      }
 
       if (excerpts.length > 0) {
         contextParts.push('\nAdditional curated excerpts from this review:');

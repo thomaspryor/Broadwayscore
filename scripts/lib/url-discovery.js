@@ -22,7 +22,7 @@ const { isScrapingBeeOff } = require('./sb-switch'); // BRO-8330: global SB off 
 const sbSwitchKey = (_env, cand) => (isScrapingBeeOff() ? '' : (cand || process.env.SCRAPINGBEE_API_KEY || ''));
 const { domainMatchesExpected, setRegistryDomainAliases } = scraper;
 const { isUrlYearOutsideWindow, hasTryoutUrlMarker } = require('./content-filters');
-const { shouldRetryUndated } = require('./serp-undated-retry'); // BRO-10112
+const { shouldRetryUndated, DATE_FILTER_BLIND_OUTLETS } = require('./serp-undated-retry'); // BRO-10112
 const { isLondonMarket } = require('./venue-classification');
 const { reviewSearchKeyword } = require('./opening-night-discovery-policy');
 const { urlLooksLikeReview, isSluglessReviewUrl } = require('./review-guards');
@@ -1682,6 +1682,8 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
         log('    ✗ All SERP providers unavailable');
         return '__SERP_UNAVAILABLE__';
       }
+      // BRO-10112: for a date-blind outlet, an unrelated page from Fallback 2 must not stop the undated retry.
+      if (DATE_FILTER_BLIND_OUTLETS.includes(outletId)) results = _dropOffDomainOnly(query, results);
     }
 
     // Fallback 3: drop the date filter, for historical shows (closed >3 years ago)

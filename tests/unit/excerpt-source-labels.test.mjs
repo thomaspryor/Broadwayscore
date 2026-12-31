@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -52,4 +53,10 @@ test('readers see West End quotes: homepage heal and classifier sample', () => {
   assert.equal(typeof isStaleGenericHomepageWrongShow, 'function');
   const prompts = fs.readFileSync(new URL('../../scripts/lib/classifier-prompts.js', import.meta.url), 'utf8');
   assert.match(prompts, /getLongestExcerpt\(reviewData\)/);
+});
+
+// The scorer's "additional curated excerpts" block must read every field a quote can now be filed under.
+test('LLM input lists the West End quote fields', () => {
+  const src = readFileSync(new URL('../../scripts/llm-scoring/input-builder.ts', import.meta.url), 'utf8');
+  for (const f of ['westEndTheatreExcerpt', 'theatreReviewsExcerpt', 'theStageExcerpt']) assert.match(src, new RegExp(`addExcerpt\\(reviewFile\\.${f}\\b|reviewFile\\.${f}\\b`), f);
 });

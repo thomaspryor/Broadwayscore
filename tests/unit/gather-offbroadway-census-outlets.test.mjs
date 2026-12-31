@@ -75,3 +75,9 @@ test('url discovery uses the retry rule', () => {
     assert.ok(call.includes(arg), arg);
   }
 });
+
+test('an off-domain Fallback 2 answer does not stop the undated retry for a date-blind outlet', () => {
+  const src = require('node:fs').readFileSync(require.resolve('../../scripts/lib/url-discovery'), 'utf8');
+  const drop = src.indexOf('if (DATE_FILTER_BLIND_OUTLETS.includes(outletId)) results = _dropOffDomainOnly(query, results);');
+  assert.ok(drop > src.indexOf('Fallback search (no site:)') && drop < src.indexOf('if (shouldRetryUndated({'));
+});
