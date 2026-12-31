@@ -3203,12 +3203,19 @@ function safeWriteReview(filePath, newData, options = {}) {
 
   // BRO-10292 / BRO-7575: an honoured clear of wrongProduction takes along the trail that explained the flag,
   // whether it came back from disk in the merge or the caller forgot it. Left behind, the record reads "flagged,
-  // flag lost". Files hidden by another flag count: their orphan surfaces when that flag clears. A trail value the
-  // caller CHANGED stays, as does one kept beside a recorded clear. After the pin above: a restored flag keeps its trail.
+  // flag lost". Files hidden by another flag count: their orphan surfaces when that flag clears. All or nothing:
+  // if the caller changed any trail value (a fresh detection) or the record's own protectedFields names one, the
+  // whole trail stays and the corpus audit reports it. After the pin above: a restored flag keeps its trail.
   if (clearedWrongProductionFrom
       && require('./orphaned-wrongprod-provenance').isOrphanedWrongProdProvenance(newData, { includeExcluded: true })) {
-    for (const f of require('./wrongproduction-provenance').WRONG_PRODUCTION_PROVENANCE_FIELDS) {
-      if (f in newData && JSON.stringify(newData[f]) === JSON.stringify(clearedWrongProductionFrom[f])) delete newData[f];
+    const was = clearedWrongProductionFrom;
+    const own = Array.isArray(was.protectedFields) ? was.protectedFields : [];
+    const trail = require('./wrongproduction-provenance').WRONG_PRODUCTION_PROVENANCE_FIELDS.filter((f) => newData[f] !== undefined);
+    if (trail.every((f) => !own.includes(f) && JSON.stringify(newData[f]) === JSON.stringify(was[f]))) {
+      for (const f of trail) {
+        delete newData[f];
+        if (preserved.includes(f)) preserved.splice(preserved.indexOf(f), 1);
+      }
     }
   }
 

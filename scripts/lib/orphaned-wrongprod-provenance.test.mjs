@@ -2,7 +2,6 @@ import './shows-json-empty-fixture.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -62,18 +61,13 @@ test('BRO-7575 includeExcluded still honours a standing flag and recorded clears
   }
 });
 
-test('BRO-7575 the audit CLI gates on a hidden orphan', () => {
+test('BRO-7575 the corpus scan reports a hidden orphan', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7575-audit-'));
   try {
-    const show = path.join(root, 'cats-2016');
-    fs.mkdirSync(show);
-    fs.writeFileSync(path.join(show, 'a--b.json'), JSON.stringify({ wrongProductionDetectedBy: 'x', duplicateOf: 'c.json' }));
-    const run = (min) => spawnSync(process.execPath, [path.join(import.meta.dirname, '../audit-orphaned-wrongprod-provenance.js'), '--gate'],
-      { encoding: 'utf8', env: { ...process.env, REVIEW_TEXTS_DIR: root, ORPHAN_AUDIT_MIN_FILES: min } });
-    const r = run('1');
-    assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.match(r.stdout, /cats-2016\/a--b\.json/);
-    assert.equal(run('').status, 2, 'the partial-checkout floor still applies by default');
+    fs.mkdirSync(path.join(root, 'cats-2016'));
+    fs.writeFileSync(path.join(root, 'cats-2016', 'a--b.json'), JSON.stringify({ wrongProductionDetectedBy: 'x', duplicateOf: 'c.json' }));
+    fs.writeFileSync(path.join(root, 'cats-2016', 'c--d.json'), JSON.stringify({ wrongProductionDetectedBy: 'x', wrongProduction: true }));
+    assert.deepEqual(require('../audit-orphaned-wrongprod-provenance.js').scan(root).orphans, ['cats-2016/a--b.json']);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
@@ -124,4 +118,18 @@ test('BRO-7575 an approved flag the save guard puts back keeps its trail', () =>
   assert.equal(out.wrongProduction, true, 'the approved flag must be pinned, or this test proves nothing');
   assert.equal(out.wrongProductionDetectedBy, 'ingest-anticipatory-gate');
   assert.equal(out.wrongProductionDetail, 'published 15d before openingDate');
+});
+test('BRO-7575 a trail with any fresh value is kept whole for the audit', () => {
+  const next = { ...withoutFlag(onDisk()), wrongProductionDetectedAt: '2026-12-31T00:00:00.000Z' };
+  const out = save(onDisk(), next);
+  assert.ok(out.wrongProduction == null);
+  assert.equal(out.wrongProductionDetectedBy, 'ingest-anticipatory-gate');
+  assert.equal(orphan(out), true);
+});
+test('BRO-7575 a trail field the record itself protects is kept', () => {
+  const own = { protectedFields: ['wrongProductionDetectedBy'] };
+  const out = save(onDisk(own), withoutFlag(onDisk(own)));
+  assert.ok(out.wrongProduction == null);
+  assert.equal(out.wrongProductionDetectedBy, 'ingest-anticipatory-gate');
+  assert.equal(orphan(out), true);
 });

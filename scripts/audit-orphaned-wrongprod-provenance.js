@@ -28,9 +28,9 @@ const REVIEW_TEXTS_DIR = resolveReviewTextsDir();
 const { computeStaleBaselineKeys, runStaleModes } = require('./lib/stale-baseline');
 const BASELINE_PATH = path.join(__dirname, '..', 'data', 'audit', 'orphaned-wrongprod-provenance-baseline.json');
 // Corpus is ~46k files; a half-synced checkout must not pass vacuously.
-const MIN_FILES = Number(process.env.ORPHAN_AUDIT_MIN_FILES) || 30000; // env: fixture tests only
+const MIN_FILES = 30000;
 const ARGV = process.argv.slice(2);
-if (hasHelpFlag(ARGV)) {
+if (require.main === module && hasHelpFlag(ARGV)) {
   console.log('Usage: node scripts/audit-orphaned-wrongprod-provenance.js [--gate | --update-baseline]\n  (no flag) report; --gate exit 1 on orphans not in baseline; --update-baseline freeze current set.');
   process.exit(0);
 }
@@ -108,4 +108,6 @@ function main() {
   if (GATE && fresh.length) process.exit(1);
 }
 
-main();
+module.exports = { scan };
+
+if (require.main === module) main();
