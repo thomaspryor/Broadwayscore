@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-31T08:29:57.069Z",
+  "generatedAt": "2026-12-31T09:45:57.161Z",
   "windowDays": 1095,
-  "targets": 2,
-  "auditedThisRun": 2,
-  "carriedForward": 3584,
+  "targets": 5,
+  "auditedThisRun": 5,
+  "carriedForward": 3581,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 744,
-    "missingCurrentRun": 1973,
+    "missingCurrentRun": 1972,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 901,
     "totalRecoverable": 43,
@@ -23903,7 +23903,7 @@
         "liveCount": 2,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-30T21:50:09.324Z"
+      "computedAt": "2026-12-31T09:45:57.161Z"
     },
     {
       "showId": "a-midsummer-nights-dream-jentes-regional-2026",
@@ -268118,6 +268118,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -268192,7 +268193,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-17T08:52:18.958Z"
+      "computedAt": "2026-12-31T09:45:57.161Z"
     },
     {
       "showId": "i-can-die-too-pitlochry-festival-regional-2026",
@@ -315075,7 +315076,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-30T21:50:09.324Z"
+      "computedAt": "2026-12-31T09:45:57.161Z"
     },
     {
       "showId": "kinky-boots-the-musical-west-end-2026",
@@ -317830,22 +317831,10 @@
         "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-val%C4%8Duha",
         "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-2"
       ],
-      "dirFiles": 0,
-      "dirClean": 0,
+      "dirFiles": 1,
+      "dirClean": 1,
       "inReviewsJson": 0,
       "missing": [
-        {
-          "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-val%C4%8Duha",
           "host": "gramophone.co.uk",
@@ -317902,35 +317891,12 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-          "host": "nytimes.com",
-          "outletId": "nytimes",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "nytimes",
-            "outlet": "nytimes",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html"
-          },
           {
             "outletId": "gramophone.co.uk",
             "outlet": "gramophone.co.uk",
@@ -317950,9 +317916,8 @@
         "candidates": [
           {
             "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-            "outletId": "nytimes",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
+            "outletId": "nytimes.com",
+            "state": "live",
             "firstSeenAt": "2026-12-31T01:29:36.807Z"
           },
           {
@@ -317972,10 +317937,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 0,
+        "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-31T08:29:57.069Z"
+      "computedAt": "2026-12-31T09:45:57.161Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -453805,6 +453770,7 @@
         "https://www.sfchronicle.com/entertainment/theater/article/sf-playhouse-rent-review-22560767.php",
         "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview",
         "https://broadwaywithaj.com/2026/12/19/review-rent-at-san-francisco-playhouse",
+        "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/",
         "https://mountainx.com/arts/theater/review_of_rent/",
         "https://sandienews.com/opinion/rent-review",
         "https://www.flatrocktogether.com/rent-review-missy",
@@ -453812,7 +453778,6 @@
         "https://scotsgayarts.com/2026/11/16/rent-the-tom-stoppard-theatre-london-review/",
         "https://www.leagueofcincytheatres.info/review-rent-showcases-fabulous-voices-of-ccm-musical-theatre-students/",
         "https://www.timeout.com/london/theatre/rent-5-review",
-        "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/",
         "https://oazis.app/en/event/rent-san-francisco"
       ],
       "dirFiles": 14,
@@ -454488,7 +454453,7 @@
         "liveCount": 4,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-30T21:50:09.324Z"
+      "computedAt": "2026-12-31T09:45:57.161Z"
     },
     {
       "showId": "rent-west-end-2026",
@@ -685868,18 +685833,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-31T08:29:57.069Z",
+    "at": "2026-12-31T09:45:57.161Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "perfect-crime-off-broadway-1987"
+      "a-midsummer-nights-dream-harman-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "perfect-crime-off-broadway-1987",
-      "computedAt": "2026-11-28T04:39:11.266Z",
-      "ageHours": 795.8
+      "showId": "i-became-we-off-broadway-2026",
+      "computedAt": "2026-12-17T08:52:18.958Z",
+      "ageHours": 336.9
     },
     "oldestDueRowAfterRun": null
   }
