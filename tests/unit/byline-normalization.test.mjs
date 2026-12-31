@@ -191,3 +191,13 @@ test('sanitizeCriticName: null-ish placeholder spellings become Unknown', async 
     assert.equal(sanitizeCriticName(n), n, n);
   }
 });
+
+test('BRO-9295: several critics signing one article is a list of names, a headline is not', () => {
+  const { isCriticNameList } = require('../../scripts/lib/byline-normalization.js');
+  assert.equal(isCriticNameList('Jane Edwardes, David Dougill, Fiona Mountford and Maxie Szalwinska'), true);
+  assert.equal(isCriticNameList('Sarah de Lange, Seán O’Hagan & J. Kelly Nestruck'), true);
+  for (const s of ['Review: Hamilton, Wicked and The Lion King Return to Broadway With New Stars This Fall Season',
+    'A Triumphant Return for Patti LuPone, Audra McDonald and the Great American Musical at Last', 'Jane Edwardes', 'Jane Edwardes and David Dougill', '', null]) {
+    assert.equal(isCriticNameList(s), false, String(s));
+  }
+});

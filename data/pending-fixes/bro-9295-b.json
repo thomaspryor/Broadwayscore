@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-9295-b",
+  "planId": "c58e25e0-eb57-46b7-a135-338a9098f437",
+  "status": "pending",
+  "createdAt": "2026-12-31T09:12:39.181Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9295: The Seagull/Woodstock, NY, Talkin' Broadway review is dated 2023-02-28 as its byline prints; the page title has a typo in the year",
+    "steps": [
+      "the-seagull-woodstock-ny-off-broadway-2023/talkinbroadway--james-wilson.json: publishDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-seagull-woodstock-ny-off-broadway-2023/talkinbroadway--james-wilson.json",
+        "field": "publishDate",
+        "oldValue": "2022-02-28",
+        "newValue": "2023-02-28",
+        "description": "the-seagull-woodstock-ny-off-broadway-2023/talkinbroadway--james-wilson.json: publishDate"
+      }
+    ]
+  }
+}

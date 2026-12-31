@@ -1957,7 +1957,13 @@ function talkinBroadwayTitleDate(html, url) {
   const ms = Date.parse(`${date}T00:00:00Z`);
   if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== date) return null;
   if (date < '2000-01-01' || date > new Date(Date.now() + 86400000).toISOString().slice(0, 10)) return null;
-  return date;
+  // The title's year can be a typo: "2/28/22" over "Theatre Review by James Wilson - February 28, 2023"
+  // (The Seagull/Woodstock, NY, BRO-9295). The byline's own year wins when it names the same day.
+  const by = String(html).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ')
+    .match(/\bReview by [^\d]{3,60}?[-–—] ?([A-Z][a-z]+ \d{1,2}, 20\d\d)\b/);
+  const byMs = by ? Date.parse(`${by[1]} UTC`) : NaN;
+  const printed = Number.isFinite(byMs) ? new Date(byMs).toISOString().slice(0, 10) : null;
+  return printed && printed.slice(5) === date.slice(5) && byMs <= Date.now() + 86400000 ? printed : date;
 }
 
 function extractWsjNextData(html) {
