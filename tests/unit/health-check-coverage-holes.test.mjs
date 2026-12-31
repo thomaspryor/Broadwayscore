@@ -53,6 +53,7 @@ test('countsReport carries counts only, no file names or text', () => {
   assert.equal(rep.counts.A.explained, 1);
   assert.equal(rep.counts.D.published, 1);
   assert.ok(!JSON.stringify(rep).includes('secret'));
+  assert.ok(rep.openKeys.length >= 1 && rep.openKeys.every((k) => !/show|\.json/.test(k)), 'open cases carry hashed ids, so each is dated on its own (BRO-10359)');
 });
 
 test('unpublished D rows alone do not warn', () => {

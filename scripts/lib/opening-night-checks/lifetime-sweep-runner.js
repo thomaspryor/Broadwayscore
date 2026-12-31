@@ -31,8 +31,6 @@ const { assertCorpusScanned, CorpusNotScannedError } = require('../corpus-scan-g
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const AUDIT_DIR = path.join(ROOT, 'data', 'audit');
-// > digest settle (48h) + autofix persistence (72h) + one missed daily run.
-const EVIDENCE_HOLD_HOURS = 96;
 
 function loadReviewsDoc(reviewsPath) {
   const doc = {};
@@ -201,8 +199,8 @@ run's snapshot shows up.
       if (isActionable && isActionable(v)) actionableKeys.add(key);
     }
   }
-  // Evidence hits stay OPEN for EVIDENCE_HOLD_HOURS after they first carry
-  // evidence, or until they leave the sweep (flagged/fixed). A one-run delta
+  // Evidence hits stay OPEN until they leave the sweep (flagged/fixed). They used
+  // to drop off after 96h, fixed or not, which read as solved (BRO-10359). A one-run delta
   // would warn for a single day and the morning digest holds a new warning
   // 48h (health-first-seen.js SETTLE_HOURS) and files only after 72h of
   // persistence (digest-autofix.js), so a real case would vanish uncarded.
@@ -218,8 +216,7 @@ run's snapshot shows up.
     const prevActionable = prev && Array.isArray(prev.actionableKeys) ? new Set(prev.actionableKeys) : previousKeys;
     for (const key of actionableKeys) {
       if (prevOpen[key]) {
-        const age = (nowMs - Date.parse(prevOpen[key])) / 3600000;
-        if (age < EVIDENCE_HOLD_HOURS) actionableOpen[key] = prevOpen[key];
+        actionableOpen[key] = prevOpen[key];
       } else if (!prevActionable.has(key)) {
         actionableOpen[key] = nowIso;
         newActionable.push(key);
@@ -296,4 +293,4 @@ run's snapshot shows up.
   return totalViolations > 0 ? 1 : 0;
 }
 
-module.exports = { EVIDENCE_HOLD_HOURS, runLifetimeSweep, loadReviewsDoc, defaultExtractViolations, defaultViolationKey };
+module.exports = { runLifetimeSweep, loadReviewsDoc, defaultExtractViolations, defaultViolationKey };

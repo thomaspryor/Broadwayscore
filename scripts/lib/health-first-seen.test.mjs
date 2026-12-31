@@ -105,3 +105,50 @@ test('"Cleared since yesterday" drops a row after CLEAR_REPORT_HOURS', () => {
   assert.equal(reportableCleared(s.cleared, Date.parse(T1) + (CLEAR_REPORT_HOURS - 1) * 3600e3).length, 1);
   assert.equal(reportableCleared(s.cleared, Date.parse(T1) + (CLEAR_REPORT_HOURS + 1) * 3600e3).length, 0);
 });
+
+// ── BRO-10359: a row is as old as its oldest case still open, not as old as its category ──
+const ROW = 'Data: published scores outside the critic\'s rating';
+const warn = (items) => [{ name: ROW, status: 'warn', items }];
+const H = (h) => new Date(Date.parse('2026-12-31T00:00:00Z') + h * 3600000).toISOString();
+
+test('a new case in a category that keeps coming back is new, and is held while the repairs have their turn', () => {
+  // The real one: the category was listed Dec 27-30 for other reviews; the review found on Dec 31 was an hour old.
+  let s = updateFirstSeen({ firstSeen: {} }, warn(['old']), H(-96));
+  s = updateFirstSeen(s, [{ name: ROW, status: 'pass' }], H(-12));
+  s = updateFirstSeen(s, warn(['new']), H(0));
+  assert.equal(s.firstSeen[ROW], H(0));
+  assert.equal(isSettling({ name: ROW, firstSeen: s.firstSeen[ROW] }, 'warn', Date.parse(H(1))), true);
+});
+
+test('a case the repairs fail on reaches the owner with its own date, whatever else joins or leaves the row', () => {
+  let s = updateFirstSeen({ firstSeen: {} }, warn(['stuck', 'a']), H(0));
+  s = updateFirstSeen(s, warn(['stuck', 'b']), H(24));
+  s = updateFirstSeen(s, warn(['stuck', 'c']), H(49));
+  assert.equal(s.firstSeen[ROW], H(0));
+  assert.equal(isSettling({ name: ROW, firstSeen: s.firstSeen[ROW] }, 'warn', Date.parse(H(49))), false);
+});
+
+test('a case that flaps keeps its date; different cases every day never add up to one old problem', () => {
+  let s = updateFirstSeen({ firstSeen: {} }, warn(['flap']), H(0));
+  s = updateFirstSeen(s, warn(['x']), H(24));
+  s = updateFirstSeen(s, warn(['flap']), H(48));
+  assert.equal(s.firstSeen[ROW], H(0));
+  s = updateFirstSeen(s, warn(['y']), H(72));
+  assert.equal(s.firstSeen[ROW], H(72));
+});
+
+test('unknown age is shown: a row already listed when tracking starts keeps the category date, unless the check dates the case', () => {
+  const before = { firstSeen: { [ROW]: H(-240) } };
+  const s = updateFirstSeen(before, warn(['undated']), H(0));
+  assert.equal(s.firstSeen[ROW], H(-240));
+  assert.equal(updateFirstSeen(s, warn(['undated']), H(24)).firstSeen[ROW], H(-240), 'still shown on the next run');
+  assert.equal(updateFirstSeen(s, warn(['next']), H(24)).firstSeen[ROW], H(24));
+  assert.equal(updateFirstSeen(before, warn([{ key: '#1271', since: H(-1) }]), H(0)).firstSeen[ROW], H(-1));
+  assert.equal(updateFirstSeen(before, warn([{ key: 'bad', since: H(5) }]), H(0)).firstSeen[ROW], H(-240), 'a future date is no date');
+});
+
+test('a row that names no cases, or names none, keeps the category clock', () => {
+  for (const items of [undefined, []]) {
+    assert.equal(updateFirstSeen({ firstSeen: { [ROW]: H(-240) } }, warn(items), H(0)).firstSeen[ROW], H(-240));
+  }
+});

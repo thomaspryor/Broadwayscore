@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parseDateRange, parseTourSchedule, segmentTourRows, decideTourDates, statedClosedRanges, scheduleSlugs, duplicateScheduleOf, wikiNamesOtherLaunch } = require('./tour-schedule.js');
+const { parseDateRange, parseTourSchedule, segmentTourRows, decideTourDates, statedClosedRanges, scheduleSlugs, duplicateScheduleOf, wikiNamesOtherLaunch, CLOSED_AFTER_QUIET_DAYS } = require('./tour-schedule.js');
 
 const iso = d => d.toISOString().slice(0, 10);
 const row = (city, venue, dates) => `<tr><td>${city}</td><td>${venue}</td><td>${dates}</td><td>2024-2025</td></tr>`;
@@ -384,4 +384,20 @@ test('no saved stop starts after a closing date, whatever the status, and a mist
     assert.deepEqual(codes('2026-11-23'), [], `${status}: nothing left once Boston ends`);
     assert.deepEqual(codes('2026-11-16'), status === 'closed' ? ['closed-tour-has-future-stops'] : [], `${status}: closed in the middle of a published run`);
   }
+});
+
+// BRO-10359: Hallmark(ish) played its last stop on 2026-12-30 and has no Wikipedia page, so nothing could ever say it closed.
+test('a tracked tour closes on its last stop once its page has listed nothing after it for a month', () => {
+  const stops = [
+    row('Omaha, NE', 'Holland Center', 'December 16, 2026'),
+    row('Kansas City, MO', 'Folly Theater', 'December 17, 2026'),
+    row('Milwaukee, WI', 'Pabst', 'December 29-30, 2026'),
+  ];
+  const tour = { id: 'h-tour-2026', title: 'H', openingDate: '2026-12-16', closingDate: null };
+  const closing = (html, date, opts = { closeWhenNothingBooked: true }) => decideTourDates(tour, html, '', new Date(`${date}T00:00:00Z`), opts).write.closingDate;
+  const after = (days) => iso(new Date(Date.parse('2026-12-30') + days * 86400000));
+  assert.equal(closing(page(stops), after(CLOSED_AFTER_QUIET_DAYS)), '2026-12-30');
+  assert.equal(closing(page(stops), after(CLOSED_AFTER_QUIET_DAYS - 1)), undefined, 'new dates may still be posted');
+  assert.equal(closing(page([...stops, row('Boise, ID', 'Morrison', 'November 20, 2027')]), after(60)), undefined, 'one later stop keeps it open');
+  assert.equal(closing(page(stops), after(60), {}), undefined, 'only for tours we already track');
 });

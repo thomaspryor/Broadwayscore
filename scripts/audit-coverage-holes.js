@@ -242,7 +242,10 @@ function countsReport(out, now = Date.now()) {
     counts[k] = { total: rows.length, recent: rows.filter((r) => r.recent).length, explained: rows.filter((r) => r.decision).length };
   }
   counts.D.published = out.D.filter((r) => r.published).length;
-  return { generatedAt: new Date(now).toISOString(), shows: out.shows, files: out.files, unreadable: out.unreadable, showsAffected: out.showsAffected, counts };
+  // BRO-10359: hashed ids of the rows the health row counts, so it can tell a case found today from one repairs failed on.
+  const { rowKey } = require('./lib/star-band-drift-alert');
+  const open = ['A', 'B', 'C', 'D'].flatMap((k) => out[k].filter((r) => (k === 'D' ? r.published : !r.decision)).map((r) => `${k}:${rowKey(r)}`));
+  return { generatedAt: new Date(now).toISOString(), shows: out.shows, files: out.files, unreadable: out.unreadable, showsAffected: out.showsAffected, counts, openKeys: open };
 }
 
 /**

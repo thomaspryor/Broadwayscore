@@ -254,3 +254,31 @@ test('"⭐⭐⭐ 1/2 STARS" is never one star (Always... Patsy Cline)', () => {
   const saved = { outletId: 'letsplaytheatricalreview', showId: 'x-off-west-end-2026', url: 'https://example.com/x', fullText: `⭐⭐⭐ 1/2 STARS ${'A fine evening at the theatre. '.repeat(40)}` };
   assert.equal(findPublishedStarInText(saved, { show: { title: 'X' } })?.originalScore, '3.5/4 stars');
 });
+
+// BRO-10414: Substack refuses GitHub's servers, so "The Lives of Others **** at The Adelphi Theatre" was never read,
+// although the text we had stored printed the stars.
+test('stars drawn in the stored text are read when the page refuses us', () => {
+  const { drawsMarks, storedTextView } = require('../../scripts/lib/page-rating-view.js');
+  const prose = ' A plain sentence about the staging.'.repeat(30);
+  for (const t of ['The Show **** at The Adelphi', '★★★★☆ The Show', 'SHOW * 1/2 out of ****', `${prose} Rating: * * *`]) assert.equal(drawsMarks(t), true, t);
+  for (const t of ['a **bold** word', 'terms* apply', 'Say f*** it', prose, `${prose} **** ${prose}`, null]) assert.equal(drawsMarks(t), false, String(t).slice(0, 30));
+  assert.match(storedTextView('The Show **** at The Adelphi', 'The Show').view, /\(4 asterisks\)/);
+  assert.equal(storedTextView(prose, 'The Show'), null);
+  const c = { result: 'nopage', url: 'https://x.org/1', at: new Date().toISOString() };
+  const d = { url: c.url, pageRatingCheck: c };
+  assert.equal(P.wantsRead(d, { read: 1, printed: 1 }), false, 'the page is retried later');
+  assert.equal(P.wantsRead({ ...d, marks: true }, { read: 9, printed: 0 }), true, 'its text is read now');
+  assert.equal(P.wantsRead({ ...d, marks: true, pageRatingCheck: { ...c, fromText: true } }, { read: 9, printed: 0 }), false, 'once');
+});
+
+test('"out of ****" says the scale; a longer run does not say four', () => {
+  assert.equal(P.shownScale(4, '* 1/2 out of ****', 'SHOW * 1/2 out of **** THEATRE', 1.5), 4);
+  assert.equal(P.shownScale(4, '***', 'SHOW *** out of ***** THEATRE', 3), null);
+});
+
+test('a review with no score is read before one that only needs checking', () => {
+  const { readFirst } = require('../../scripts/settle-page-ratings.js');
+  const f = (score, marks, publishDate) => ({ d: { score, marks, publishDate } });
+  const [a, b, c, e] = [f(70, false, '2026-12-30'), f(70, true, '2020-01-01'), f(null, false, '2019-01-01'), f(70, false, '2026-12-31')];
+  assert.deepEqual([a, b, c, e].sort(readFirst), [c, b, e, a]);
+});

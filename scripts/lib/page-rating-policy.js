@@ -46,6 +46,8 @@ function wantsRead(d, stat, now = Date.now(), version = null) {
   const c = d.pageRatingCheck;
   // A changed prompt reads again the pages the old one found nothing on.
   const outdated = !!(version && c && c.v !== version && c.result === 'none');
+  // The page refused us, but the text we hold draws its stars: read those, once.
+  if (d.marks && c && !c.fromText && ['nopage', 'noview', 'failed'].includes(c.result)) return true;
   if (c && !outdated && c.url === d.url && now - Date.parse(c.at) < (RETRY_DAYS[c.result] || 30) * DAY) return false;
   if (!stat || stat.printed > 0 || stat.read < SAMPLE_PAGES) return true;
   return now - stat.lastRead > RESAMPLE_DAYS * DAY;
@@ -105,7 +107,7 @@ function shownScale(scale, evidence, view, rating = null) {
   const mine = typeof rating === 'number'
     ? `(?<![\\d./])(?<!\\b(?:until|till?|through|thru|to|from|on|opens|opening|closes|closing|photo|image|slide|picture|page)\\s*)(?:${String(rating).replace('.', '\\.')}(?:\\.0)?${half}${said})`
     : '(?!)';
-  const forms = [`\\bout of\\s*(?:${scale}${word})\\b`, `\\bbest ${scale}\\b`, `\\bof\\s*(?:${scale}${word})[\\s-]*stars?\\b`,
+  const forms = [`\\bout of\\s*(?:\\* ?){${scale}}(?!\\*)`, `\\bout of\\s*(?:${scale}${word})\\b`, `\\bbest ${scale}\\b`, `\\bof\\s*(?:${scale}${word})[\\s-]*stars?\\b`,
     `${mine}\\s*(?:stars?\\s*)?(?:/|\\bof)\\s*(?:${scale}(?:\\.0)?${word})(?![a-z\\d]|[/.]\\d)`, `[★☆⭐*)]\\s*/\\s*${scale}(?![\\d/])`];
   if (new RegExp(forms.join('|'), 'i').test(near)) return scale;
   if (scale === 100 && /%/.test(near)) return scale;

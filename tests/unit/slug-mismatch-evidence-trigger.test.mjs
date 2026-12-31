@@ -25,7 +25,7 @@ import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
 const check = require('../../scripts/lib/opening-night-checks/slug-mismatch.check.js');
-const { runLifetimeSweep, EVIDENCE_HOLD_HOURS } = require('../../scripts/lib/opening-night-checks/lifetime-sweep-runner.js');
+const { runLifetimeSweep } = require('../../scripts/lib/opening-night-checks/lifetime-sweep-runner.js');
 const { lifetimeSweepRowResult } = require('../../scripts/lib/lifetime-sweep-row.js');
 
 // The runner always writes under <repo>/data/audit; resolve it from this file, not cwd.
@@ -137,9 +137,10 @@ describe('lifetime sweep digest row: open evidence only (BRO-7204)', () => {
     assert.strictEqual(row.status, 'warn');
   });
 
-  it(`it closes once ${EVIDENCE_HOLD_HOURS}h pass`, () => {
-    const { row } = sweep([HEADLINE, NAMES_APRIL, HEADLINE2, NAMES_FRY], T0 + (72 + EVIDENCE_HOLD_HOURS + 1) * H, [...SHOWS, LATE]);
-    assert.strictEqual(row.status, 'pass', row.message);
+  it('time alone never closes it, and the row carries the date it was found (BRO-10359)', () => {
+    const { row } = sweep([HEADLINE, NAMES_APRIL, HEADLINE2, NAMES_FRY], T0 + (72 + 200) * H, [...SHOWS, LATE]);
+    assert.strictEqual(row.status, 'warn', row.message);
+    assert.deepStrictEqual(row.items, [{ key: `${NINE.id}::${NAMES_FRY}`, since: new Date(T0 + 72 * H).toISOString() }]);
   });
 
   it('a fresh evidence hit closes as soon as it leaves the sweep (flagged/fixed)', () => {

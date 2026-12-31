@@ -265,6 +265,7 @@ function summarizeFreshnessHighSeverity(report, { maxItems = 8 } = {}) {
     // gap (missing tickets/poster) escalates there, not just in the
     // demoted-to-context box below (second-opinion design-blocker finding).
     count: rows.length,
+    keys: rows.flatMap((r) => r.highTypes.map((t) => `${r.id}:${t}`)), // each gap's own clock (health-first-seen.js)
     bannerText: `${rows.length} open show${rows.length === 1 ? '' : 's'} missing critical data (poster/tickets/synopsis)`,
     items: rows.slice(0, maxItems).map((r) => ({
       title: r.title,

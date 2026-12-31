@@ -1066,7 +1066,7 @@ function checkSync() {
     if (empty.length) parts.push(`${empty.length} empty cast: ${empty.slice(0, 3).join(', ')}`);
     if (pageGaps.length) parts.push(`${pageGaps.length} open show${pageGaps.length > 1 ? 's' : ''} with a cast in the app but none on the page: ${pageGaps.slice(0, 3).map(s => s.id).join(', ')}`);
     const status = total > 3 ? 'error' : 'warn';
-    return { name: 'Sync: cast coverage', status, message: parts.join('; '), hint: 'Broadway: node scripts/backfill-cast.js. Others: check the cast on the official page, then write data/cast/<id>.json (source manual-verified)' };
+    return { name: 'Sync: cast coverage', status, items: [...missing, ...empty, ...pageGaps.map((s) => s.id)], message: parts.join('; '), hint: 'Broadway: node scripts/backfill-cast.js. Others: check the cast on the official page, then write data/cast/<id>.json (source manual-verified)' };
   }));
 
   // B5: Baseline drift
@@ -1394,7 +1394,7 @@ function checkQuality() {
       const earlyNote = beforeNote + (early.length ? `; advisory, ${early.length} stored date(s) look too early: ${early.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, first review ${f.firstReview})`).join('; ')}` : '');
       if (flagged.length > 0) {
         const sample = flagged.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, reviews ${f.pressNight})`).join('; ');
-        return { name, status: 'warn', message: `${flagged.length} show(s) store an opening date later than their reviews: ${sample}${settlingNote}${earlyNote}`, hint: 'node scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>' };
+        return { name, status: 'warn', items: flagged.map((f) => f.id), message: `${flagged.length} show(s) store an opening date later than their reviews: ${sample}${settlingNote}${earlyNote}`, hint: 'node scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>' };
       }
       return { name, status: 'pass', message: `No opening date contradicts its reviews (${acked.length} acked)${settlingNote}${earlyNote}` };
     }),
@@ -1432,6 +1432,7 @@ function checkQuality() {
       return {
         name: 'Quality: star-vs-score mismatch',
         status: 'warn',
+        items: open.map((f) => `${f.showId}/${f.file || f.outlet}`),
         message: `${open.length} review(s) whose star contradicts their text are still open after the automatic vote: ${worst.showId} ${worst.outlet} (${worst.originalRating}, gap ${worst.worstGap}): ${worst.openReason || 'not voted on yet, so check that the vote step ran'}`,
         hint: 'The "Settle stars far from the text" step in enrich-reviews.yml settles these; `node scripts/settle-star-doubts.js --show=ID` shows the votes for one show without writing.',
       };
@@ -1659,6 +1660,7 @@ function checkQuality() {
       return {
         name,
         status: 'warn',
+        items: gaps.map((g) => g.id),
         message: `${gaps.length} opened show(s) have a cached Show Score URL but no Show Score audience score (${ids}${gaps.length > 5 ? ', ...' : ''})`,
         hint: (refused.length ? `The page HAS ratings and our page checks refuse it (a code bug, re-running will not help): ${refused.join(', ')}. Run scrape-show-score-audience.js --show=ID --dry-run and read the SKIP reason. ` : '')
           + 'No Show Score audience source despite a cached URL: the URL may be dead, the page may have no ratings yet, or the show shares a page with a sibling production. Check the page, then re-run update-show-score for the show (the scraper self-heals dead URLs, BRO-4358) and check data/show-score-urls.json.',
@@ -1935,8 +1937,10 @@ function checkQuality() {
       if (age > 48) {
         return { name, status: 'error', message: `Lifetime-sweep snapshot is ${formatAge(age)} old (>48h) — the daily sweep itself has stopped running`, hint: 'Check the "cv-wrongproduction lifetime sweep" step in data-health-check.yml' };
       }
-      if (snap.newSinceLastRun > 0) {
-        return { name, status: 'warn', message: `${snap.newSinceLastRun} NEW unhandled CV.wrongProduction review(s) since last run (${snap.totalViolations} total across ${snap.showsWithViolations} show(s), ${formatAge(age)} ago)`, hint: 'node scripts/audit-cv-wrongproduction-lifetime.js --json to triage; check newViolationKeys in the snapshot for which ones are new' };
+      // BRO-10359: any open one, not only today's new ones: the list has been 0 since Dec 2026, and a case that outlives the
+      // repairs must stay listed until it is settled.
+      if (snap.totalViolations > 0) {
+        return { name, status: 'warn', items: snap.violationKeys, message: `${snap.newSinceLastRun || 0} NEW unhandled CV.wrongProduction review(s) since last run (${snap.totalViolations} total across ${snap.showsWithViolations} show(s), ${formatAge(age)} ago)`, hint: 'node scripts/audit-cv-wrongproduction-lifetime.js --json to triage; check newViolationKeys in the snapshot for which ones are new' };
       }
       return { name, status: 'pass', message: `No new unhandled violations since last run (${snap.totalViolations} known baseline across ${snap.scanned} show(s), ${formatAge(age)} ago)` };
     }),
@@ -1969,6 +1973,8 @@ function checkQuality() {
         scriptName: 'audit-roundup-url-mismatch-lifetime.js',
         stepName: 'roundup-url-mismatch lifetime sweep',
         unit: 'roundup attribution mismatch(es)',
+        evidenceLabel: 'the review live on the site',
+        openRemedy: 'correct the roundup link or the show it is filed under',
       },
       {
         name: 'Data quality: revival-unverified lifetime sweep',
@@ -2232,6 +2238,7 @@ function coverageProbeResult(data, opts = {}) {
     const shows = [...new Set(open.map(g => g.showId))].join(', ');
     return {
       name, status: 'warn',
+      items: open.map((g) => g.url || g.showId),
       message: `The naive search found ${open.length} review URL(s) this pipeline hasn't discovered yet and auto-ingest did not settle: ${shows}`,
       hint: 'See data/audit/coverage-adversarial-probe.json (autoIngest: unknownOutlet/deferred/failed) for why each was not ingested, then register the outlet or ingest/explain it.',
     };
@@ -2434,6 +2441,7 @@ function evaluateOutletFeedHealth({ filePath = path.join(__dirname, '..', requir
   return {
     name,
     status: 'warn',
+    items: [...stale, ...failing],
     message: `Of ${total} feed(s), outlet still publishing but feed ${parts.join('; ')}`,
     hint: 'Probe a replacement feed with `node scripts/probe-outlet-feeds.js --outlets <id>` and update OUTLET_STRATEGY_CONFIG in scripts/outlet-listing-poller.js.',
   };
@@ -3670,6 +3678,7 @@ function dataFreshnessGapsResult(r) {
     return {
       name,
       status: 'warn',
+      items: summary.keys,
       message: `${count} open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines.`,
     };
   }
@@ -4620,6 +4629,7 @@ function feedbackBacklogResults(feedbackSummary, now = new Date()) {
   const oldestDays = Math.floor((now - new Date(oldest.createdAt)) / 86400000);
   return [{
     name: 'Feedback: needs-manual-review backlog',
+    items: issues.map((i) => ({ key: `#${i.number}`, since: i.createdAt })),
     status: 'warn',
     message: `${issues.length} open user-feedback issue(s) awaiting manual review (oldest ${oldestDays}d). Newest: #${newest.number} ${String(newest.title).substring(0, 70)}`,
     hint: 'gh issue list --label needs-manual-review — these have NO other notification channel (repo is unwatched by design).',
@@ -5233,6 +5243,7 @@ function uncollectedStrandResults(report, now = Date.now()) {
   return [...out, {
     name: 'Data: uncollected live review strands',
     status: 'warn',
+    items: report.findings.map((f) => f.showId),
     message: `${report.strandedFiles} discovered review URL(s) across ${report.findings.length} live show(s) were never fetched. First: ${first.showId} (${first.stranded.length} stranded)`,
     hint: 'data/audit/uncollected-live-reviews.json has the per-outlet list. Recover: gh workflow run opening-night-express.yml -f show_id=<id> -f market=<market>.',
   }];
@@ -5324,6 +5335,7 @@ function coverageHolesResults(report, now = Date.now()) {
     out.push({
       name: 'Data: review coverage holes',
       status: 'warn',
+      items: Array.isArray(report.openKeys) ? report.openKeys : undefined,
       message: `Unexplained: ${unexplained('A')} review(s) with no usable text, ${unexplained('B')} rejected although verified as a review, ${unexplained('C')} never scored; ${t('D')} with a blocked URL (${(c.D && c.D.published) || 0} published on the site), across ${report.shows != null ? report.shows : '?'} current shows`,
       hint: 'node scripts/audit-coverage-holes.js --list=B (or A, C, D) prints the rows; fix them via data/pending-fixes (BRO-4838, BRO-4849).',
     });
@@ -5362,6 +5374,7 @@ function starBandDriftResults(report, now = Date.now()) {
     out.push({
       name: 'Data: published scores outside the critic\'s rating',
       status: 'warn',
+      items: Array.isArray(report.rowKeys) ? report.rowKeys : undefined,
       message: `${n} published review score(s) contradict the critic's own rating or every model's verdict (${Number(report.queuedForRescore) || 0} more already queued for rescore), of ${report.publishedJoined != null ? report.publishedJoined : '?'} checked`,
       hint: 'node scripts/audit-star-band-drift.js --json=/tmp/drift.json lists the rows (publishedOutOfBand); rebuild-reviews clamps model scores into band, so what remains is a human override, an adjudication or a wrong stored rating (BRO-4840).',
     });
@@ -5621,6 +5634,7 @@ function checkUkRegionalOpeningDates() {
     return [{
       name: 'Data: UK regional opening dates',
       status: 'warn',
+      items: late.map((s) => s.id),
       message: `${late.length} UK regional show(s) have a review dated before the review-seeded opening date (e.g. ${late.slice(0, 3).map((s) => s.id).join(', ')})${note}.`,
       hint: 'node scripts/reconcile-uk-regional-opening-dates.js --plan=bro-N writes the data-edit plan (BRO-6725).',
     }];
@@ -6990,6 +7004,7 @@ async function main() {
     history.firstSeen = fs2.firstSeen;
     history.cleared = fs2.cleared;
     history.openStatus = fs2.openStatus;
+    history.itemSeen = fs2.itemSeen; // BRO-10359: each case's own clock
     // BRO-9840: every appearance of every row, so a problem that comes back is never read as fixed.
     history.rowHistory = updateRowHistory(historyOf(history), allResults, history.lastRun);
   }

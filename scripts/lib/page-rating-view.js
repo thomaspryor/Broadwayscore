@@ -159,4 +159,20 @@ function middleRatings(text) {
   return hits.length ? `${hits.join('\n')}\n[...]\n` : '';
 }
 
-module.exports = { ratingView, countRuns, structuredRatings };
+const DRAWN_MARKS_RE = /(?:^|[\s(:])[*★⭐](?:[ \uFE0F]?[*★☆⭐]){1,4}(?=[\s)½.,\uFE0F]|$)/u;
+
+/** Does the text we already hold draw stars ("**** at the Adelphi")? Then a page that refuses us is not the only source. */
+const drawsMarks = (text) => {
+  const t = String(text || '');
+  return DRAWN_MARKS_RE.test(t.slice(0, 600)) || DRAWN_MARKS_RE.test(t.slice(-400));
+};
+
+/** The same view, made from the stored review text when the page can't be opened (BRO-10414). */
+function storedTextView(text, title) {
+  if (!drawsMarks(text)) return null;
+  const t = countRuns(String(text).trim());
+  const cut = t.length > HEAD_CHARS + TAIL_CHARS ? `${t.slice(0, HEAD_CHARS)}\n[... middle of the review ...]\n${middleRatings(t.slice(HEAD_CHARS, -TAIL_CHARS))}${t.slice(-TAIL_CHARS)}` : t;
+  return { view: `REVIEW OF: ${title}\nPAGE TEXT:\n${cut}` };
+}
+
+module.exports = { drawsMarks, storedTextView, ratingView, countRuns, structuredRatings };

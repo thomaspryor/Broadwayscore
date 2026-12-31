@@ -906,7 +906,7 @@ function buildOwnerView({
     settling,
     settlingNames,
     cleared: clearedNames,
-    dayOverDay: health && health.rowHistory ? dayOverDay(health.rowHistory, nowMs) : null,
+    dayOverDay: health && health.rowHistory ? dayOverDay(health.rowHistory, nowMs, { newCases: settlingNames }) : null,
     isMonday: isMondayET(nowMs),
     visitorItems,
     visitorHandled: handledItems.length,

@@ -605,6 +605,9 @@ function statedClosedRanges(source) {
   return out;
 }
 
+/** Days after the last listed stop, with none booked, before a tour counts as closed (decideTourDates). */
+const CLOSED_AFTER_QUIET_DAYS = 30;
+
 /**
  * Decide what to write for one tour entry.
  * @param {object} tour shows.json tour entry (openingDate/closingDate may be null)
@@ -681,6 +684,11 @@ function decideTourDates(tour, scheduleHtml, wikiText, now = new Date(), opts = 
   const last = segments.filter(s => s.rows.length > 1).pop();
   const closedAfterBreak = wikiLaunch && ended && last && segments.indexOf(last) > idx && last.end.getTime() + DAY <= now.getTime()
     && launchSentences(proseOnly(wikiText)).some(x => wikiForms(wikiLaunch).some(f => x.includes(f)) && wikiNamesClosing(x, last.end)) ? last : null;
+  // BRO-10359: small tours have no Wikipedia page to say they closed (Hallmark(ish), last stop 2026-12-30), so they stayed
+  // "open" with nothing to buy. The page read just now lists no stop at all after this one, a month on. Tours list
+  // months ahead, and create-tour-entries.js reopens a closed tour whose page lists new dates.
+  // Opt-in (enrich-tour-dates.js, a tour we already track): creating an entry still needs a positive closing.
+  const nothingBooked = opts.closeWhenNothingBooked === true && segments.length === idx + 1 && seg.rows.length >= 3 && seg.end.getTime() + CLOSED_AFTER_QUIET_DAYS * DAY <= now.getTime();
   if (ended && !tour.closingDate) {
     if (wikiNamesClosing(wikiText, seg.end)) write.closingDate = iso(seg.end);
     else if (wikiNamesClosingMonth(wikiText, seg.end)) write.closingDate = iso(seg.end);
@@ -689,6 +697,10 @@ function decideTourDates(tour, scheduleHtml, wikiText, now = new Date(), opts = 
     else if (closedAfterBreak) {
       write.closingDate = iso(closedAfterBreak.end);
       notes.push(`Wikipedia closes this tour on ${write.closingDate}, after the break in the listed dates`);
+    }
+    else if (nothingBooked) {
+      write.closingDate = iso(seg.end);
+      notes.push(`no stop listed for ${CLOSED_AFTER_QUIET_DAYS} days after the last one; closed on ${write.closingDate}`);
     }
     else notes.push(`last listed stop ended ${iso(seg.end)} but nothing confirms the tour closed; left open`);
   }
@@ -863,7 +875,8 @@ function settleHandDatedNoMatch(tour, decision, scheduleHtml, now = new Date()) 
   return decision;
 }
 
-module.exports = { wikiDatesNewTour,
+module.exports = {
+  CLOSED_AFTER_QUIET_DAYS, wikiDatesNewTour,
   settleHandDatedNoMatch,
   unparsedForTour,
   pruneOrphanSchedules,

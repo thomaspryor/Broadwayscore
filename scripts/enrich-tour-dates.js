@@ -142,7 +142,7 @@ async function main() {
     let wiki = '';
     try { wiki = await fetchWikiText(tour.title); } catch (e) { console.log(`  wikipedia failed: ${e.message}`); }
     const rawDecision = url
-      ? decideTourDates(tour, html, wiki, new Date(), { cuts: earlierClosings(tour, shows) })
+      ? decideTourDates(tour, html, wiki, new Date(), { cuts: earlierClosings(tour, shows), closeWhenNothingBooked: true })
       : { write: {}, notes: [], problem: `no Tours To You page found (tried ${scheduleSlugs(tour).join(', ')}); set tourScheduleSlug on the entry` };
     const decision = settleHandDatedNoMatch(tour, rawDecision, html);
     for (const n of decision.notes) console.log(`  ${n}`);

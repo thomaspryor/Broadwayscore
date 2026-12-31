@@ -6,8 +6,8 @@
  *
  * Trigger (BRO-7204): when the snapshot carries actionableOpen (the sweep was
  * given an isActionable rule, see lifetime-sweep-runner.js), the row warns
- * while any hit with positive evidence of the bypass class is open (first
- * seen with evidence < 96h ago and still in the sweep). New hits with no
+ * while any hit with positive evidence of the bypass class is open (still
+ * in the sweep). New hits with no
  * evidence either way ride in the message as backlog. Before this, the
  * slug-mismatch row warned on every newly ingested headline-URL review, the
  * morning digest filed a card for each, and each card could only be "fixed" by
@@ -41,8 +41,9 @@ function lifetimeSweepRowResult({ name, snap, ageHours, scriptName, stepName, un
       return {
         name,
         status: 'warn',
+        items: Object.entries(snap.actionableOpen).map(([key, since]) => ({ key, since })), // BRO-10359: each hit's own clock
         message: `${open} ${unit} with ${evidenceLabel} open (${snap.newActionableSinceLastRun || 0} new since last run; ${snap.totalViolations} total across ${snap.showsWithViolations} show(s), ${age} ago)`,
-        hint: `node scripts/${scriptName} --json --no-snapshot to triage; the open ones are the keys of actionableOpen in the snapshot (${openRemedy}; each stays open up to 96h or until it leaves the sweep)`,
+        hint: `node scripts/${scriptName} --json --no-snapshot to triage; the open ones are the keys of actionableOpen in the snapshot (${openRemedy}; each stays open until it leaves the sweep)`,
       };
     }
     const backlog = newAll > 0 ? `; ${newAll} new hit(s) with no ${evidenceLabel} added to the backlog` : '';

@@ -55,6 +55,11 @@ test('tour whose every scheduled stop has ended stays missing_tickets', () => {
   assert.ok(types(tour, {}, past).includes('missing_tickets'));
   assert.equal(hasTourSchedule(tour, past), false);
 });
+test('a tour whose last stop has just been played is not missing tickets; a month later it is (BRO-10359)', () => {
+  const ended = { 'x-tour-2026': { stops: [{ city: 'A', start: '2026-12-29', end: '2026-12-30' }] } };
+  assert.equal(hasTourSchedule(tour, ended, '2026-12-31'), true);
+  assert.equal(hasTourSchedule(tour, ended, '2027-02-15'), false);
+});
 test('a schedule never downgrades a non-tour show, and a stop with only a start date counts', () => {
   assert.ok(types({ ...tour, category: 'regional' }, {}, future).includes('missing_tickets'));
   assert.equal(hasTourSchedule(tour, { 'x-tour-2026': { stops: [{ start: '2099-02-01' }] } }), true);

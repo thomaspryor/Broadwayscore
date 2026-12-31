@@ -15,6 +15,13 @@
  * Fail-safe direction: unknown age means SHOW. A row with no firstSeen, a
  * missing state file or an unparseable date is never held back. Errors are
  * never held back at all (see isSettling).
+ *
+ * BRO-10359: a row names a CATEGORY ("published scores outside the critic's rating"), and its clock was the category's.
+ * On 2026-12-31 a review scored one hour before the check was emailed as a problem "there since Dec 27", another as
+ * "since October": a different case each day read as one problem nobody ever fixed, and skipped the hold because the
+ * category had flapped. A check that can name its cases now sends `items` ([key] or [{key, since}]); each case has its
+ * own clock and the row is as old as its OLDEST case still there. So a case the next repair fixes never reaches the
+ * owner, and one the repairs fail on does, with its real date. Rows without `items` keep the category clock.
  */
 'use strict';
 
@@ -39,7 +46,7 @@ function isOpen(r) {
  * @param {{firstSeen?: Object<string,string>, cleared?: Object<string,{at:string,firstSeen:string,status?:string}>}} prev
  * @param {Array<{name:string,status:string}>} results  this run's health results
  * @param {string} nowIso
- * @returns {{firstSeen: Object<string,string>, cleared: Object<string,{at:string,firstSeen:string,status:string}>, openStatus: Object<string,string>}}
+ * @returns {{firstSeen: Object<string,string>, cleared: Object<string,{at:string,firstSeen:string,status:string}>, openStatus: Object<string,string>, itemSeen: Object}}
  *   the result has the same shape as the persisted history keys, so it can be fed back as `prev`
  */
 function updateFirstSeen(prev, results, nowIso) {
@@ -66,6 +73,13 @@ function updateFirstSeen(prev, results, nowIso) {
       firstSeen[name] = nowIso;
     }
   }
+  const itemSeen = updateItemSeen(prev, results, nowIso);
+  for (const r of Array.isArray(results) ? results : []) {
+    if (!isOpen(r) || !itemsOf(r).length || !itemSeen[r.name]) continue;
+    // A case whose own age is unknown (undated: tracking began while it was already listed) has the category's.
+    const dates = itemsOf(r).map((i) => itemSeen[r.name][i.key].first || firstSeen[r.name]);
+    firstSeen[r.name] = dates.reduce((a, b) => (Date.parse(b) < Date.parse(a) ? b : a));
+  }
 
   const cleared = {};
   // Newly cleared this run: was open before, is not now.
@@ -77,7 +91,43 @@ function updateFirstSeen(prev, results, nowIso) {
     if (open.has(name) || cleared[name] || !c || !c.at) continue;
     if (Number.isFinite(now) && now - Date.parse(c.at) <= REAPPEAR_KEEP_HOURS * HOUR_MS) cleared[name] = c;
   }
-  return { firstSeen, cleared, openStatus: status };
+  return { firstSeen, cleared, openStatus: status, itemSeen };
+}
+
+/** A result's cases as [{key, since?}]; [] when the check does not name them. */
+function itemsOf(r) {
+  return (r && Array.isArray(r.items) ? r.items : [])
+    .map((i) => (i && typeof i === 'object' ? { key: String(i.key || ''), since: i.since } : { key: String(i || '') }))
+    .filter((i) => i.key);
+}
+
+/**
+ * PURE. {row name: {case key: {first, last}}}. A case gone for REAPPEAR_KEEP_HOURS is forgotten; one that returns sooner
+ * keeps its date. `first` is null for a case found already listed on the first run that tracks its row (its age is not
+ * known, so the row clock stands for it: shown, never hidden) unless the check dates it itself (`since`).
+ */
+function updateItemSeen(prev, results, nowIso) {
+  const now = Date.parse(nowIso);
+  const before = (prev && typeof prev.itemSeen === 'object' && prev.itemSeen) || {};
+  const wasOpen = (prev && typeof prev.firstSeen === 'object' && prev.firstSeen) || null;
+  const out = {};
+  for (const [name, cases] of Object.entries(before)) {
+    const kept = Object.entries(cases || {}).filter(([, c]) => c && now - Date.parse(c.last) <= REAPPEAR_KEEP_HOURS * HOUR_MS);
+    if (kept.length) out[name] = Object.fromEntries(kept);
+  }
+  for (const r of Array.isArray(results) ? results : []) {
+    if (!isOpen(r)) continue;
+    const items = itemsOf(r);
+    if (!items.length) continue;
+    const ageUnknown = !before[r.name] && (!wasOpen || !!wasOpen[r.name]);
+    const cases = out[r.name] || (out[r.name] = {});
+    for (const { key, since } of items) {
+      const dated = Date.parse(since || '') <= now ? new Date(since).toISOString() : null;
+      const known = cases[key];
+      cases[key] = { first: known ? known.first : dated || (ageUnknown ? null : nowIso), last: nowIso };
+    }
+  }
+  return out;
 }
 
 function ageHours(firstSeenIso, nowMs) {
@@ -113,4 +163,4 @@ function reportableCleared(cleared, nowMs) {
   return out;
 }
 
-module.exports = { SETTLE_HOURS, REAPPEAR_KEEP_HOURS, CLEAR_REPORT_HOURS, LEGACY_SEED, updateFirstSeen, ageHours, isSettling, reportableCleared };
+module.exports = { SETTLE_HOURS, REAPPEAR_KEEP_HOURS, CLEAR_REPORT_HOURS, LEGACY_SEED, updateFirstSeen, itemsOf, ageHours, isSettling, reportableCleared };

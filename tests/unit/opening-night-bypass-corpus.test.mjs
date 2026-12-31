@@ -220,6 +220,23 @@ describe('bypass corpus — Class 3: cross-show bwwRoundupUrl', () => {
   after(() => { if (tmpRoot) fs.rmSync(tmpRoot, { recursive: true, force: true }); });
 
   it('roundup-url-mismatch fires', () => assertPluginFires('roundup-url-mismatch', SHOW, ctx));
+
+  // BRO-10359: grease-2007 -> grace-2012. The link names the show the review was wrongly filed under before it was moved.
+  it('a review moved here from the show its roundup names is not a mismatch; one moved from any other show still is', () => {
+    const file = path.join(ctx.reviewTextsRoot, SHOW.id, 'amny--test-critic.json');
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const { run } = require('../../scripts/lib/opening-night-checks/roundup-url-mismatch.check.js');
+    const verdict = (from) => {
+      fs.writeFileSync(file, JSON.stringify({ ...data, _renamedFrom: { file: `${from}/amny--test-critic.json` } }));
+      return run(SHOW, ctx).ok;
+    };
+    try {
+      assert.equal(verdict('every-brilliant-thing-2026'), true);
+      assert.equal(verdict('every-brilliant-thing-west-end-2025'), true);
+      assert.equal(verdict('grease-2007'), false);
+      assert.equal(verdict(SHOW.id), false);
+    } finally { fs.writeFileSync(file, JSON.stringify(data)); }
+  });
 });
 
 // ---- Class 4: Anticipatory pre-opening post -----------------------------

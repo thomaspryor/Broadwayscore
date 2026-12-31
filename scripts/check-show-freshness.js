@@ -147,13 +147,17 @@ function loadTourSchedules() {
 // the button when a stop goes on sale there. Until then no pipeline can fill
 // it, so it is reported as medium 'tour_tickets_not_on_sale', not the
 // high-severity 'missing_tickets' that reddens the digest every day.
-// Only a schedule with a stop still to play counts: a tour whose every listed
-// stop has ended is a stale schedule or a stale 'open', both real gaps.
+// Only a schedule with a stop still to play counts, or one whose last stop ended
+// so recently that enrich-tour-dates.js is still waiting for new dates before it
+// closes the tour: there is nothing to sell (BRO-10359). After that, every listed
+// stop being over is a stale schedule or a stale 'open', both real gaps.
 function hasTourSchedule(show, tourSchedules, today = new Date().toISOString().slice(0, 10)) {
   if (show.category !== 'tour') return false;
   const entry = tourSchedules && tourSchedules[show.id];
   if (!entry || !Array.isArray(entry.stops)) return false;
-  return entry.stops.some(s => s && typeof (s.end || s.start) === 'string' && (s.end || s.start) >= today);
+  const { CLOSED_AFTER_QUIET_DAYS } = require('./lib/tour-schedule');
+  const from = new Date(Date.parse(today) - (CLOSED_AFTER_QUIET_DAYS + 3) * 86400000).toISOString().slice(0, 10); // + 3 days for the daily job
+  return entry.stops.some(s => s && typeof (s.end || s.start) === 'string' && (s.end || s.start) >= from);
 }
 
 function hasTourTickets(show, tourTickets, regionalTickets = {}) {

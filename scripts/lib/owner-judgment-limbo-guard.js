@@ -85,7 +85,7 @@ function ownerJudgmentLimboResults(report, now = Date.now()) {
   // and the literal marker as a stop sign, so neither appears here.
   const hint = 'Triage data/audit/card-verifiability-linear.json ownerJudgmentLimbo.cards, one card at a time. First check the card\'s premise against live state (run the commands, read the code, use the session\'s tools and keys; never write "no access" before trying them). If the work is doable, add a safe-form check line as a comment and do it, or cancel the card with evidence. Only when a real choice remains for the person who runs the site, put a plain-English question on its own line starting with DECISION NEEDED and a colon in the description, with the options and your recommendation (docs/owner-email-guidelines.md). That line is what emails them.';
   if (cards.length) {
-    return [{ name, status: 'warn',
+    return [{ name, status: 'warn', items: cards.map((c) => c.id),
       message: `${cards.length} Todo/Backlog card(s) need human-territory triage or a person's judgment with no check command and no owner-notification route.${ready ? '' : ' Sweep incomplete or stale; this count may be partial.'} First: ${cards.slice(0, 3).map(c => c.id).join(', ')}`,
       hint }];
   }

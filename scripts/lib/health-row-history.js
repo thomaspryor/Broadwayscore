@@ -162,14 +162,15 @@ function oldProblemsLine(history, nowMs = Date.now()) {
  * newest run against the last run of the day before, visitor rows only: which are gone, new, or back after being gone.
  * null when either day has no recorded run (an email built on yesterday's checks must not say "today").
  */
-function dayOverDay(history, nowMs = Date.now()) {
+function dayOverDay(history, nowMs = Date.now(), { newCases = [] } = {}) {
   const rows = Object.values(history || {}).filter((v) => v && v.days && Array.isArray(v.ep) && v.ep.length && quietRuleApplies(v.name));
   const [today, yesterday] = [isoDay(nowMs), isoDay(nowMs - DAY_MS)];
   if (![today, yesterday].every((d) => rows.some((v) => v.days[d]))) return null;
   const names = (test) => rows.filter(test).map((v) => v.name);
   const was = (v) => v.days[yesterday] === 'listed';
   const is = (v) => v.days[today] === 'listed';
-  const isNew = (v) => v.ep[0][0].slice(0, 10) >= today;
+  // BRO-10359: the same kind of problem with only cases found in the last two days is new, not one that came back.
+  const isNew = (v) => v.ep[0][0].slice(0, 10) >= today || newCases.includes(v.name);
   const unread = (v) => v.days[yesterday] === 'unmeasured'; // not gone yesterday, only not checked
   return {
     before: names(was).length, now: names(is).length,
