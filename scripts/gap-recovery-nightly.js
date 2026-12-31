@@ -64,6 +64,7 @@ const RUN_ID = `nightly-${new Date().toISOString().replace(/[:.]/g, '').slice(0,
 
 // BRO-10359: 0 for the scheduled (or a manual) run, 1.. for a same-night catch-up round.
 const ROUND = process.env.GAP_NIGHTLY_TRIGGER === 'catchup' ? Math.max(1, parseInt(process.env.GAP_NIGHTLY_ROUND || '1', 10) || 1) : 0;
+const NIGHT = (ROUND && process.env.GAP_NIGHTLY_NIGHT) || RUN_ID; // the run a round belongs to
 let finishedRow = null; // the row this run recorded, read by catchUp()
 
 const log = (m) => console.log(`[gap-nightly ${new Date().toISOString()}] ${m}`);
@@ -156,6 +157,7 @@ function finishRow(row, nightlyPath, ledgerPath) {
   addForecast(row);
   if (ROUND) {
     row.catchup = ROUND;
+    row.catchupOf = NIGHT; // readNightlyRows adds the round to its night
     // The lock is held by the opening-window job or a manual recovery: this round is dropped, the night itself was fine.
     if (row.status === 'busy') { log('catch-up round dropped: another recovery run holds the lock'); return 0; }
   }
@@ -187,7 +189,9 @@ function main() {
     max: N.nightlyCeilingMax(), timeBudgetMin: parseInt(process.env.TIME_BUDGET_MIN || '90', 10) || 90,
   });
   // Early-exit rows use this read; a run that goes ahead re-decides under the lock after seeding.
-  let ca = decideCeiling();
+  // A round is part of the night: it never raises, lowers or saves the ceiling (its shorter budget would cap it low).
+  const roundCeiling = () => { const d = decideCeiling(); return { ...d, effective: Math.max(d.effective, Number((readJsonSafe(ceilingStatePath) || {}).effective) || 0), state: null, ceilingAuto: null, atMax: false }; };
+  let ca = ROUND ? roundCeiling() : decideCeiling();
   let ceiling = ca.effective;
   log(`${DRY ? 'DRY RUN' : 'LIVE'} ${RUN_ID}; checkout ${ROOT}; ceiling ${ceiling} (configured ${N.nightlyCeiling()}${ca.ceilingAuto ? `; raised ${ca.ceilingAuto.from}->${ca.ceilingAuto.to}: ${ca.ceilingAuto.why}` : ''}${ca.atMax ? `; binding at its limit (${ca.limitWhy})` : ''})`);
   const { seedStateFile } = require('./lib/gap-recovery-publish');
@@ -211,7 +215,7 @@ function main() {
       return finishRow(N.buildNightlyRow({ ...early, status: 'busy', busyHolder: require('./lib/gap-nightly-health').lockHolderInfo(e.holder) }), nightlyPath, ledgerPath);
     }
     seedStateFile({ repoDir: ROOT, rel: N.NIGHTLY_REL, localPath: nightlyPath });
-    ca = decideCeiling();
+    ca = ROUND ? roundCeiling() : decideCeiling();
     ceiling = ca.effective;
     log(`ceiling under lock: ${ceiling}${ca.ceilingAuto ? ` (raised ${ca.ceilingAuto.from}->${ca.ceilingAuto.to})` : ''}${ca.atMax ? ` (binding at ${ca.limitWhy})` : ''}`);
     // Raise recorded only for a night that runs: a busy night re-decides the same raise next time.
@@ -223,7 +227,7 @@ function main() {
       } catch (e) { log(`ceiling state not saved: ${e.message}`); }
     }
   }
-  const base = { ...early, ceiling, ceilingAuto: ca.ceilingAuto, ceilingAtMax: ca.atMax && ca.limitWhy, prevRows: N.readNightlyRows(nightlyPath) };
+  const base = { ...early, ceiling, ceilingAuto: ca.ceilingAuto, ceilingAtMax: ca.atMax && ca.limitWhy, prevRows: N.readNightlyRows(nightlyPath).filter((r) => !ROUND || r.runId !== NIGHT) };
   if (DRY && fs.existsSync(ledgerPath)) fs.copyFileSync(ledgerPath, runLedger);
   const n = seedStateFile({ repoDir: ROOT, rel: LEDGER_REL, localPath: runLedger });
   log(`ledger ${runLedger}: ${n} rows after seeding`);
@@ -371,8 +375,13 @@ function catchUp() {
   const d = N.catchUpDecision({ row: finishedRow, round: ROUND, localMinute: now.getHours() * 60 + now.getMinutes(), env: process.env });
   log(`catch-up: ${d.run ? `round ${ROUND + 1} in ${d.gapMin} min` : 'none'} (${d.why})`);
   if (!d.run) return;
+  let justOpened = false;
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
+    justOpened = require('./lib/gap-recovery-opening-window').selectOpeningWindowShows(Array.isArray(raw) ? raw : raw.shows, { days: 1 }).length > 0;
+  } catch { justOpened = true; /* unknown: take the short round */ }
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, d.gapMin * 60000); // the run lock is free here
-  const r = spawnSync(process.execPath, [__filename], { cwd: ROOT, env: N.catchUpEnv(process.env, ROUND + 1), stdio: 'inherit' });
+  const r = spawnSync(process.execPath, [__filename], { cwd: ROOT, env: N.catchUpEnv(process.env, ROUND + 1, { night: NIGHT, justOpened }), stdio: 'inherit' });
   log(`catch-up round ${ROUND + 1}: exit ${r.status === null ? 'killed' : r.status}${r.error ? ` (${r.error.message})` : ''}`);
 }
 

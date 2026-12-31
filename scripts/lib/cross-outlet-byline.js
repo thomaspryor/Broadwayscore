@@ -69,7 +69,7 @@ function decide(d, page, suspect) {
   if (page && page.only) return 'correct';
   if (!suspect) return 'keep';
   const before = d[STAMP];
-  return sameSubject(d) && before.result === 'unread' ? 'unverifiable' : 'retry';
+  return sameSubject(d) && ['unread', 'unverifiable'].includes(before.result) ? 'unverifiable' : 'retry';
 }
 
 /** The stamp speaks about this link and this name; a new link or a new name starts again. */
@@ -77,8 +77,12 @@ const sameSubject = (d) => !!(d && d[STAMP] && d[STAMP].url === d.url && d[STAMP
 const RESULTS = { retry: 'unread', unverifiable: 'unverifiable', keep: 'unread', refused: 'refused' };
 const stamp = (d, result, now, critic = d.criticName) => ({ ...d, [STAMP]: { at: now, result, url: d.url, critic } });
 
-/** Read on two separate days without finding a name: nothing more can be learned from this page. Read by the audit. */
-const isUnverifiable = (d) => sameSubject(d) && d[STAMP].result === 'unverifiable';
+/**
+ * Read on two separate days without finding a name: nothing more can be learned from this page for now. Read by the
+ * audit. It lapses after 30 days, so an outage that lasted two days does not settle a credit for good: one more read then.
+ */
+const UNVERIFIABLE_MS = 30 * 86400000;
+const isUnverifiable = (d, nowMs = Date.now()) => sameSubject(d) && d[STAMP].result === 'unverifiable' && nowMs - Date.parse(d[STAMP].at) < UNVERIFIABLE_MS;
 
 /** The record after a decision that keeps its file name. */
 function apply(d, decision, now = new Date().toISOString(), detail = null) {

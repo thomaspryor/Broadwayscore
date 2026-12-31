@@ -59,7 +59,41 @@ function readNightlyRows(file = nightlyPathDefault()) {
     try { const j = JSON.parse(line); if (j && j.ts && j.status) out.push(j); } catch { /* torn line */ }
   }
   // merge=union appends the other side's rows after ours: order by ts.
-  return out.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+  return foldCatchUps(out.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts)));
+}
+
+/**
+ * BRO-10359: one row a night for every reader. A catch-up round (row.catchupOf = the night's runId) is added to the run it
+ * follows: what it tried and recovered is summed, what is left is the latest count. Read as separate rows, one night
+ * would count as several in every "N nights in a row" rule (lost login, zero yield, stall) and in the digest's
+ * "than the night before". Pure.
+ */
+const CATCHUP_SUMMED = ['attempted', 'accepted', 'recovered', 'landedNoTierGain', 'reopened', 'superseded', 'removed'];
+const CATCHUP_LATEST = ['openTotal', 'openRecent', 'needsDecision', 'openLive', 'openRecentRecheck', 'openAwaitingOwner', 'openParkedLowImpact', 'terminal', 'excludedRecords', 'openActionable', 'parked', 'openWaiting', 'pendingStuck', 'pendingStuckFiles', 'timeBudgetHit', 'pushFailed', 'outletFloors', 'backlogForecast', 'backlogForecastNotes'];
+function foldCatchUps(rows) {
+  const out = [];
+  const seen = new Set();
+  for (const r of rows || []) {
+    if (!r || !r.catchupOf) { out.push(r); continue; }
+    if (seen.has(r.runId)) continue; // the ledger can hold a row twice
+    seen.add(r.runId);
+    const at = out.findLastIndex((x) => x && x.runId === r.catchupOf);
+    if (at < 0) continue; // its night is not in this file: a round alone is not a night
+    if (r.status !== 'ran') continue; // a dropped or failed round takes nothing from the night that ran
+    const night = { ...out[at], ownAccepted: out[at].ownAccepted ?? out[at].accepted, catchupRounds: (out[at].catchupRounds || 0) + 1 };
+    for (const k of CATCHUP_SUMMED) if (Number.isFinite(r[k])) night[k] = (Number(night[k]) || 0) + r[k];
+    for (const k of CATCHUP_LATEST) if (r[k] !== undefined && r[k] !== null) night[k] = r[k];
+    night.byStrategy = { ...night.byStrategy };
+    for (const [k, v] of Object.entries(r.byStrategy || {})) {
+      const o = night.byStrategy[k];
+      night.byStrategy[k] = o ? { ...o, attempted: (o.attempted || 0) + (v.attempted || 0), accepted: (o.accepted || 0) + (v.accepted || 0) } : v;
+    }
+    // The first run's "ran out of time" is answered by the rounds: only the last one can still say it.
+    const later = r.alerts || [];
+    night.alerts = [...(night.alerts || []).filter((a) => !['time_budget_hit', 'backlog_not_shrinking', 'ceiling_hit'].includes(a.key) && !later.some((b) => b.key === a.key)), ...later];
+    out[at] = night;
+  }
+  return out;
 }
 
 function appendNightlyRow(row, file = nightlyPathDefault()) {
@@ -140,7 +174,10 @@ function paidFetchBudget({ queue, env = process.env } = {}) {
 const CATCHUP_ROUNDS_MAX = 3;
 const CATCHUP_MIN_UNTRIED = 200; // below this the next night clears it anyway
 const CATCHUP_GAP_MIN = 25;
-const CATCHUP_BUDGET_MIN = 45; // short, so a subscriber review of a show that just opened never waits long for the lock
+// Short, because the 20-min opening-window job skips its tick while a round holds the lock; shorter still while a show
+// opened today or yesterday, when its subscriber reviews are what readers are waiting for.
+const CATCHUP_BUDGET_MIN = 45;
+const CATCHUP_BUDGET_OPENING_MIN = 15;
 const CATCHUP_START_EARLIEST = 90; // 01:30 local: a daytime manual run never starts one
 const CATCHUP_START_LATEST = 6 * 60 + 10;
 function catchUpDecision({ row, round = 0, localMinute, env = {} }) {
@@ -160,23 +197,16 @@ function catchUpDecision({ row, round = 0, localMinute, env = {} }) {
 }
 /**
  * Env of a catch-up round, marked so the round knows its number and never reads as the scheduled run. Free routes only:
- * no paid fetch, no link search. The two request budgets are 1, not 0: both read 0 as "no cap" (brightdata-caps, serp-query-cap).
+ * no paid fetch, no link search. The request budgets are 1, not 0: two of them read 0 as "no cap" (brightdata-caps, serp-query-cap).
  */
-function catchUpEnv(env, round) {
+function catchUpEnv(env, round, { night = '', justOpened = false } = {}) {
   return {
-    ...env, GAP_NIGHTLY_TRIGGER: 'catchup', GAP_NIGHTLY_ROUND: String(round), TIME_BUDGET_MIN: String(CATCHUP_BUDGET_MIN), WAYBACK_LANE_MIN: '5',
+    ...env, GAP_NIGHTLY_TRIGGER: 'catchup', GAP_NIGHTLY_ROUND: String(round), GAP_NIGHTLY_NIGHT: night, WAYBACK_LANE_MIN: '5',
+    TIME_BUDGET_MIN: String(justOpened ? CATCHUP_BUDGET_OPENING_MIN : CATCHUP_BUDGET_MIN), SB_CREDIT_BUDGET: '1',
     GAP_RECOVERY_DISABLE_PAID: '1', GAP_PAID_ADAPTIVE: '0', BD_REQ_BUDGET: '1', SERP_QUERY_BUDGET: '1',
     GAP_URL_FIND_ADAPTIVE: '0', GAP_URL_FIND_SERP_MAX: '0', GAP_URL_FIND_MAX_PER_RUN: '0', GAP_URL_FIND_FREE_MAX_PER_RUN: '0',
   };
 }
-/** Reviews recovered since (and including) the newest scheduled run: a night is that run plus its catch-up rounds. Pure. */
-function recoveredLastNight(rows) {
-  const runs = [...new Map((rows || []).filter((r) => r && r.status !== 'dry_run').map((r) => [r.runId || r.ts, r])).values()];
-  let from = runs.length - 1;
-  while (from > 0 && runs[from].catchup) from--;
-  return runs.slice(Math.max(0, from)).reduce((n, r) => n + (Number(r.recovered) || 0), 0);
-}
-
 /** Run start from a runId like "nightly-2026-12-03T0630-92923" (UTC), else NaN. */
 function runStartMs(runId) {
   const m = /^nightly-(\d{4}-\d{2}-\d{2})T(\d{2})(\d{2})-/.exec(String(runId || ''));
@@ -194,7 +224,7 @@ function ceilingTimeCap(runRows, timeBudgetMin) {
   let best = 0;
   for (const r of runRows || []) {
     const mins = (Date.parse(r.ts) - runStartMs(r.runId)) / 60000;
-    const acc = Number(r.accepted);
+    const acc = Number(r.ownAccepted ?? r.accepted); // its ts and start time the first run, not the rounds
     if (Number.isFinite(mins) && mins >= 1 && acc > 0) best = Math.max(best, acc / mins);
   }
   return best > 0 ? Math.floor(best * TIME_CAP_HEADROOM * budget) : Infinity;
@@ -643,7 +673,7 @@ function renderDigestLine(rows, nowMs = Date.now()) {
     }
     bits.push(`${fmt(last.openRecent)} reviews of recent shows still lack their full text${change}`);
   }
-  bits.push(`${fmt(recoveredLastNight(real))} recovered last night`);
+  bits.push(`${fmt(last.recovered || 0)} recovered last night`);
   const ob = last.ownerBatchPending;
   if (ob && ob.count > 0) {
     bits.push(`${fmt(ob.count)} older ones are waiting for your yes or no${ob.file ? ` (${ob.file} in your claude-outputs folder)` : ''}`);
@@ -774,7 +804,7 @@ module.exports = {
   nightlyCeiling,
   nightlyCeilingMax,
   ceilingTimeCap,
-  catchUpDecision, catchUpEnv, recoveredLastNight, CATCHUP_ROUNDS_MAX,
+  catchUpDecision, catchUpEnv, foldCatchUps, CATCHUP_ROUNDS_MAX,
   decideCeilingAuto,
   CEILING_AUTO_FACTOR,
   DEFAULT_CEILING_MAX,

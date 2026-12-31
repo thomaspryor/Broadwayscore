@@ -416,9 +416,22 @@ test('a catch-up round spends no search or paid fetch: a budget of 0 would mean 
   assert.equal(require('./gap-nightly-health.js').decideTrigger({ env: { ...env, XPC_SERVICE_NAME: 'com.broadwayscore.gap-recovery-nightly' }, startMs: Date.parse('2026-12-31T08:30:00Z'), tz: 'America/New_York' }), 'manual', 'never read as the scheduled run');
 });
 
-test('the digest counts the whole night: the scheduled run plus its catch-up rounds', () => {
-  const rows = [{ runId: 'a', recovered: 90 }, { runId: 'b', recovered: 165 }, { runId: 'c', recovered: 140, catchup: 1 }, { runId: 'c', recovered: 140, catchup: 1 }, { runId: 'd', recovered: 60, catchup: 2 }].map((r) => ({ status: 'ran', ...r }));
-  assert.equal(N.recoveredLastNight(rows), 365);
-  assert.equal(N.recoveredLastNight(rows.slice(0, 2)), 165);
-  assert.equal(N.recoveredLastNight([]), 0);
+test('every reader sees one row a night: rounds are added to the run they follow', () => {
+  const row = (ts, runId, o = {}) => ({ ts: `2026-12-${ts}:00Z`, runId, status: 'ran', recovered: 0, attempted: 10, openRecent: 700, byStrategy: { REFETCH_FREE: { attempted: 10, accepted: 0 } }, alerts: [], ...o });
+  const night = row('30T08:00', 'b', { trigger: 'scheduled', recovered: 165, openLive: 3788, timeBudgetHit: true, alerts: [{ key: 'time_budget_hit', text: 'x' }, { key: 'archive_blocked', text: 'y' }] });
+  const one = row('30T09:20', 'c', { trigger: 'manual', recovered: 140, openLive: 3500, openRecent: 650, timeBudgetHit: false, catchup: 1, catchupOf: 'b' });
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'fold-')), 'n.jsonl');
+  const read = (rows) => { fs.writeFileSync(file, rows.map((r) => JSON.stringify(r)).join('\n')); return N.readNightlyRows(file); };
+  const got = read([row('29T08:00', 'a', { trigger: 'scheduled', recovered: 90, openRecent: 710 }), night, one, one, row('30T10:30', 'd', { recovered: 60, openLive: 3400, openRecent: 640, catchup: 2, catchupOf: 'b' }), row('30T11:30', 'e', { status: 'failed', openLive: 1, catchupOf: 'b' })]);
+  assert.deepEqual(got.map((r) => r.runId), ['a', 'b']);
+  assert.deepEqual([got[1].recovered, got[1].attempted, got[1].openLive, got[1].timeBudgetHit, got[1].trigger, got[1].catchupRounds, got[1].byStrategy.REFETCH_FREE.attempted], [365, 30, 3400, false, 'scheduled', 2, 30]);
+  assert.deepEqual(got[1].alerts.map((a) => a.key), ['archive_blocked']);
+  assert.match(N.renderDigestLine(got, Date.parse('2026-12-30T13:00:00Z')), /640 .*\(70 fewer than the night before\); 365 recovered last night/);
+  assert.deepEqual(read([one]), [], 'a round without its night is not a night');
+});
+
+test('a round while a show has just opened is short, so its subscriber reviews do not wait', () => {
+  assert.equal(N.catchUpEnv({}, 1).TIME_BUDGET_MIN, '45');
+  assert.equal(N.catchUpEnv({}, 1, { night: 'n', justOpened: true }).TIME_BUDGET_MIN, '15');
+  assert.equal(N.catchUpEnv({}, 1, { night: 'n' }).GAP_NIGHTLY_NIGHT, 'n');
 });

@@ -202,9 +202,10 @@ function reopenBlocker(tour, tours, resumes) {
 }
 
 /** The tracked tour of the title that launched after this one closed and still runs at `resumes`, or null. */
-function laterTourCovering(tour, tours, resumes) {
+function laterTourCovering(tour, tours, resumes, { openedBy = null } = {}) {
   const close = String((tour && tour.closingDate) || '').slice(0, 10);
   return (tours || []).find(o => o.id !== tour.id && o.openingDate && o.openingDate > close
+    && (!openedBy || o.openingDate <= openedBy)
     && (!o.closingDate || String(o.closingDate).slice(0, 10) >= resumes)) || null;
 }
 
@@ -223,8 +224,7 @@ function lifecyclePlan({ segments, html, tours }) {
       // The new dates already belong to a later tour we track, opened by then:
       // nothing is undecided, whatever the page's History tab says. Asking
       // anyway put Hadestown's 2024 tour in the digest (BRO-10359).
-      const later = d.separate === true ? null : laterTourCovering(t, tours, facts.resumes);
-      if (later && later.openingDate <= facts.resumes) continue;
+      if (d.separate !== true && laterTourCovering(t, tours, facts.resumes, { openedBy: facts.resumes })) continue;
       const blocked = d.separate === false ? reopenBlocker(t, tours, facts.resumes) : null;
       if (d.separate === true) plan.cuts.push(close);
       else if (d.separate === false && !blocked) plan.reopen.push(facts);

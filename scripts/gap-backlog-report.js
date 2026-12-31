@@ -32,7 +32,7 @@ function main() {
   const plan = JSON.parse(fs.readFileSync(planPath, 'utf8'));
   if (!plan || !Array.isArray(plan.candidates)) throw new Error(`${planPath}: no candidates array`);
   const items = R.buildItems({ plan, ledgerRows: require('./lib/gap-recovery-ledger').readRows(ledgerPath) });
-  const html = R.renderHtml({ items, nightlyRows: readJsonl(nightlyPath), generatedAt: new Date().toISOString(), planRunId: plan.runId || '', terminal: Number.isFinite(plan.terminal) ? plan.terminal : null });
+  const html = R.renderHtml({ items, nightlyRows: require('./lib/gap-recovery-nightly').readNightlyRows(nightlyPath), generatedAt: new Date().toISOString(), planRunId: plan.runId || '', terminal: Number.isFinite(plan.terminal) ? plan.terminal : null });
   fs.mkdirSync(outDir, { recursive: true });
   writeAtomic(path.join(outDir, 'review-text-backlog.html'), html);
   writeAtomic(path.join(outDir, 'all-items.csv'), R.toCsv(items));
