@@ -140,3 +140,21 @@ test('BRO-7894: a verdict stamped after the gate armed is not grandfathered, eve
   const undated = released();
   assert.equal(decide(undated, { grandfather: live(undated) }).reason, 'grandfathered');
 });
+
+test('BRO-7894: a confident verdict on a since-replaced text is held until the vote rules, even though the vote now queues it', () => {
+  const H = 3600000;
+  const at = (h) => new Date(Date.now() - h * H).toISOString();
+  const d = (confidence, over = {}) => ({ ...released(), fullText: 'now at New York Theatre Workshop, a fine play. '.repeat(20), textFetchedAt: at(1),
+    contentVerification: { wrongProduction: true, confidence, reasoning: 'review of the 2024 NYTW production', issues: ['different production'], verifiedAt: at(5) }, ...over });
+  const restore = require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([show]);
+  try {
+    for (const c of ['high', 'medium']) assert.deepEqual(decide(d(c)), { hold: true, reason: 'cv-wrongproduction-unhandled' }, c);
+    // An advisory doubt may ship while it waits, as before, and also when three votes failed and the daily retry is due.
+    const low = d('low');
+    low.contentVerification.issues = []; low.contentVerification.reasoning = '';
+    assert.deepEqual(decide(low), { hold: false, reason: 'awaiting-live-vote' });
+    const S = require('../../scripts/lib/live-wrong-production-settlement.js');
+    low[S.STAMP] = { failures: S.MAX_FAILURES, boundTo: S.binding(low), at: at(24) };
+    assert.deepEqual(decide(low), { hold: false, reason: 'awaiting-live-vote' });
+  } finally { restore(); }
+});

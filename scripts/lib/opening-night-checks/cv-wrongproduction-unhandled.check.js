@@ -180,6 +180,9 @@ function handledReason(data, show, filePath, opts = {}) {
   const reason = settledReason(data, show, filePath, opts);
   // The first-seen clock runs under every "awaiting" class, so a verdict's own grace and this one overlap, never add up.
   if (reason && !reason.startsWith('awaiting-')) return reason;
+  // A row the last sweep already reported stays listed until it is settled: hiding it while it waits (a daily retry, a
+  // re-check, a lost clock) would list it again later as new.
+  if (opts.isOpen && show && opts.isOpen(`${show.id}::${path.basename(filePath)}`, data.url)) return null;
   return firstSeenWaiting(data, show, filePath, opts) || reason;
 }
 
@@ -248,7 +251,7 @@ function settledReason(data, show, filePath, opts) {
     if (reason === 'own-cast-evidence' && cv.wrongArticle === true) return null;
     if (handledSet.has(reason)) return `rebuild-declined:${reason}`;
   }
-  return awaitingSettlement(data, show, opts.now);
+  return awaitingSettlement(data, show, opts.now, opts);
 }
 
 /**
@@ -278,15 +281,13 @@ function nextSettler(data, show, filePath, now = Date.now()) {
  * again: on 2026-12-31 a text clean-up voided two votes 43 minutes before the next vote. Replayed over all 333 listings
  * since 2026-10-10, that was most of the 85 that would still have alarmed.
  * A row still waiting past the window alarms, so a stalled vote or rebuild shows. A vote that hands over to the rebuild
- * starts the rebuild's own window, but two windows is the most any row gets. A row the last sweep already reported
- * (opts.openKeys) gets none: a lost clock or a daily retry of a failing vote must not hide it and re-list it as new.
+ * starts the rebuild's own window, but two windows is the most any row gets.
  * Only the lifetime sweep passes opts.pendingSince; opts.onPending hears the row's clock.
  */
 function firstSeenWaiting(data, show, filePath, opts) {
   if (!opts.pendingSince || !show) return null;
   const now = opts.now == null ? Date.now() : opts.now;
   const key = `${show.id}::${path.basename(filePath)}`;
-  if (opts.openKeys && opts.openKeys.has(key)) return null;
   const settler = nextSettler(data, show, filePath, now);
   if (!settler) return null;
   const prev = opts.pendingSince[key] || {};
@@ -314,7 +315,7 @@ const withinGrace = (at, now) => Number.isFinite(at) && now >= at && now - at <=
  * Past the window, or once the vote keeps failing on it (whyNotRow 'settler-failing'), it is a
  * violation again, so a stalled vote or rebuild still alarms. Returns the class or null.
  */
-function awaitingSettlement(data, show, now = Date.now()) {
+function awaitingSettlement(data, show, now = Date.now(), { forBuild = false } = {}) {
   if (!show) return null;
   const cv = data.contentVerification || {};
   // A stale verdict (text changed since it was checked: the url-swap path that reintroduced
@@ -329,12 +330,17 @@ function awaitingSettlement(data, show, now = Date.now()) {
   // BRO-9988: a kept review whose recheck date came is back in the same 6-hourly queue. It used to alarm that morning,
   // so every keep was good for one more digest row 45 days later.
   if (!verdictFresh && !fresh(S.queuedAgainSince(data) ?? NaN)) return null;
-  const settler = queuedSettler(data, show, now);
+  const settler = queuedSettler(data, show, now, forBuild);
   return settler === 'awaiting-rebuild' && !verdictFresh ? null : settler;
 }
 
-/** The half both graces share: does the rebuild's promotion gate or the live vote have this row next? */
-function queuedSettler(data, show, now) {
+/**
+ * The half both graces share: does the rebuild's promotion gate or the live vote have this row next?
+ * forBuild is the build gate's question (cv-wrongproduction-build-gate.js): may this row go LIVE while it waits? Not on
+ * a confident verdict whose text changed since (the vote still rules on a held row, so holding costs only the wait). The
+ * sweep's own rule for a failing vote does not apply there: it is about a list that must not flicker.
+ */
+function queuedSettler(data, show, now, forBuild = false) {
   const S = require('../live-wrong-production-settlement');
   const cv = data.contentVerification || {};
   const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
@@ -344,12 +350,15 @@ function queuedSettler(data, show, now) {
     laneHolds = laneBypasses(data, 'wrongProduction', show);
     // Same effective promotion the settler's collectRows hands whyNotRow: the rebuild's own confidence and staleness
     // gates are folded in, so promote:true here means the next rebuild really flags it.
-    effective = S.rebuildEffectivePromotion(data, cvWrongProductionPromotion(data, show, { cvLowButStrong, laneHolds }), cvLowButStrong);
+    const promotion = cvWrongProductionPromotion(data, show, { cvLowButStrong, laneHolds });
+    const confident = cv.confidence === 'high' || cv.confidence === 'medium' || cvLowButStrong;
+    if (forBuild && confident && promotion.promote && computeCvIsStale(data)) return null;
+    effective = S.rebuildEffectivePromotion(data, promotion, cvLowButStrong);
   } catch { return null; }
   if (effective && effective.promote === true) return 'awaiting-rebuild';
   // A vote that keeps failing is not a settler, even in the hours its daily retry is due: the row would leave the list
   // and come back as new every day.
-  if (S.failureCount(data) >= S.MAX_FAILURES || !S.rowInScope(show, data, { now })) return null;
+  if ((!forBuild && S.failureCount(data) >= S.MAX_FAILURES) || !S.rowInScope(show, data, { now })) return null;
   // live: true: the sweep only reaches here for a row that shipped in reviews.json.
   if (S.whyNotRow(data, { live: true, promotion: effective, laneHolds, now }) !== null) return null;
   return 'awaiting-live-vote';
@@ -445,7 +454,7 @@ function run(show, context) {
       continue;
     }
     const handled = (context.setAsideHandled ? handledReason : settledForChecklist)(
-      data, show, path.join(showDir, filename), { exactShipped, now: context.now == null ? undefined : Number(context.now), pendingSince: context.pendingSince, onPending: context.onPending, openKeys: context.openKeys });
+      data, show, path.join(showDir, filename), { exactShipped, now: context.now == null ? undefined : Number(context.now), pendingSince: context.pendingSince, onPending: context.onPending, isOpen: context.isOpen });
     if (handled) {
       handledCounts[handled] = (handledCounts[handled] || 0) + 1;
       continue;

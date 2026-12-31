@@ -15,7 +15,7 @@ process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFi
 const check = require('../../scripts/lib/opening-night-checks/cv-wrongproduction-unhandled.check.js');
 const S = require('../../scripts/lib/live-wrong-production-settlement.js');
 const { computeCvIsStale } = require('../../scripts/lib/review-guards.js');
-const { newViolationKeysSince } = require('../../scripts/lib/cv-lifetime-snapshot-mode.js');
+const { newViolationKeysSince, waitingContext, MAX_SNAPSHOT_AGE_HOURS } = require('../../scripts/lib/cv-lifetime-snapshot-mode.js');
 
 const H = 3600000;
 const NOW = Date.parse('2026-12-21T09:10:00Z');
@@ -211,7 +211,7 @@ test('an older show\'s never-checked kept copy borrows a FRESH duplicate verdict
 // was timed from a stamp on the file and these ways into the queue stamp nothing.
 const OLD = new Date(NOW - 45 * H).toISOString();
 const oldRow = (over = {}) => rec({ firstSeenAt: OLD, contentVerification: { ...rec().contentVerification, verifiedAt: OLD }, ...over });
-const sweep = (data, pendingSince, now = NOW, { openKeys, kept } = {}) => {
+const sweep = (data, pendingSince, now = NOW, { isOpen, kept } = {}) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7894-'));
   try {
     fs.mkdirSync(path.join(tmp, show.id));
@@ -219,7 +219,7 @@ const sweep = (data, pendingSince, now = NOW, { openKeys, kept } = {}) => {
     if (kept) fs.writeFileSync(path.join(tmp, show.id, data.duplicateOf), JSON.stringify(kept));
     const next = {};
     const r = check.run(show, {
-      reviewTextsRoot: tmp, setAsideHandled: true, now, pendingSince, openKeys, onPending: (k, v) => { next[k] = v; },
+      reviewTextsRoot: tmp, setAsideHandled: true, now, pendingSince, isOpen, onPending: (k, v) => { next[k] = v; },
       reviewsDoc: { [show.id]: [{ url: data.url, outletId: data.outletId, criticName: data.criticName }] },
     });
     return { alarm: r.severity === 'error', handled: Object.keys((r.details && r.details.handledCounts) || {})[0], next };
@@ -237,7 +237,7 @@ const waits = (data, settler) => {
   assert.equal(past.alarm, true, 'a stalled step still alarms');
   assert.deepEqual(past.next, first.next, 'and keeps alarming on the next sweep');
   assert.equal(sweep(data, undefined).alarm, true, 'no last snapshot: loud, not quiet');
-  assert.equal(sweep(data, {}, NOW, { openKeys: new Set([KEY]) }).alarm, true, 'nor quiet on the run after it');
+  assert.equal(sweep(data, {}, NOW, { isOpen: (k) => k === KEY }).alarm, true, 'nor quiet on the run after it');
 };
 
 test('BRO-7894: a text clean-up voided the vote (Mans Best Friend, Dec 31): the row waits for the next vote', () => {
@@ -293,4 +293,58 @@ test('BRO-7894: a duplicate copy waits only while the vote step still has to che
   const kept = rec({ contentVerification: undefined, criticName: 'Mike Holland' });
   assert.equal(sweep(dup, {}, NOW, { kept }).handled, 'awaiting-live-vote');
   assert.equal(sweep(dup, {}, NOW, { kept: { ...kept, fullText: '' } }).alarm, true, 'no text to check');
+});
+
+test('BRO-7894: a row already reported stays listed until settled, also after a rename or a re-check', () => {
+  const prev = { updatedAt: new Date(NOW - 24 * H).toISOString(), violationKeys: [`${show.id}::south-london--unknown.json`],
+    hits: [{ showId: show.id, violations: [{ filename: 'south-london--unknown.json', url: URL }] }] };
+  const { pendingSince, isOpen } = waitingContext(prev, NOW);
+  assert.equal(sweep(oldRow(), pendingSince, NOW, { isOpen }).alarm, true, 'renamed since: no new grace');
+  assert.equal(sweep(rec(), pendingSince, NOW, { isOpen }).alarm, true, 're-checked 3 hours ago: still listed');
+  assert.equal(sweep(rec({ wrongProductionManualClear: true }), pendingSince, NOW, { isOpen }).alarm, false, 'settled: gone');
+  assert.equal(sweep(oldRow({ url: 'https://example.com/other-review' }), pendingSince, NOW, { isOpen }).alarm, false, 'another review waits');
+});
+
+test('BRO-7894: clocks that are never saved cannot hide a stuck row for good', () => {
+  const prev = { updatedAt: new Date(NOW).toISOString(), violationKeys: [], hits: [], pendingSince: {} };
+  const at = (h) => sweep(oldRow(), waitingContext(prev, NOW + h * H).pendingSince, NOW + h * H).alarm;
+  assert.equal(at(24), false);
+  assert.equal(at(MAX_SNAPSHOT_AGE_HOURS + 1), true, 'the committed snapshot has stopped moving');
+  for (const bad of [null, {}, { ...prev, updatedAt: 'soon' }]) assert.equal(waitingContext(bad, NOW).pendingSince, undefined);
+});
+
+test('BRO-7894: the audit script loads the last snapshot, saves the clocks, and stays loud on a reported row', () => {
+  const { spawnSync } = require('node:child_process');
+  const { fileURLToPath } = require('node:url');
+  const script = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../scripts/audit-cv-wrongproduction-lifetime.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7894-cli-'));
+  try {
+    const p = (f) => path.join(tmp, f);
+    const ago = (h) => new Date(Date.now() - h * H).toISOString();
+    const d = rec({ firstSeenAt: ago(60), contentVerification: { ...rec().contentVerification, verifiedAt: ago(60) } });
+    fs.mkdirSync(path.join(p('rt'), show.id), { recursive: true });
+    fs.writeFileSync(path.join(p('rt'), show.id, 'south-london--michael-holland.json'), JSON.stringify(d));
+    fs.writeFileSync(p('shows.json'), JSON.stringify({ shows: [show] }));
+    fs.writeFileSync(p('reviews.json'), JSON.stringify({ reviews: [{ showId: show.id, url: d.url, outletId: d.outletId, criticName: d.criticName }] }));
+    const run = (prev) => {
+      if (prev) fs.writeFileSync(p('snap.json'), JSON.stringify(prev)); else fs.rmSync(p('snap.json'), { force: true });
+      const r = spawnSync(process.execPath, [script, '--json', `--review-texts-dir=${p('rt')}`, `--shows-path=${p('shows.json')}`, `--reviews-path=${p('reviews.json')}`, `--snapshot-path=${p('snap.json')}`],
+        { encoding: 'utf8', env: { ...process.env, SHOWS_JSON_PATH: p('shows.json') } });
+      return { status: r.status, snap: JSON.parse(fs.readFileSync(p('snap.json'), 'utf8')), err: r.stderr };
+    };
+    const base = { updatedAt: ago(24), violationKeys: [], hits: [] };
+    const first = run(base);
+    assert.equal(first.status, 0, first.err);
+    assert.equal(first.snap.pendingSince[KEY].settler, 'awaiting-live-vote');
+    const clock = { settler: 'awaiting-live-vote', since: ago(30), first: ago(30) };
+    const second = run({ ...base, pendingSince: { [KEY]: clock } });
+    assert.deepEqual([second.status, second.snap.pendingSince[KEY]], [0, clock], 'the saved clock is kept');
+    const over = run({ ...base, pendingSince: { [KEY]: { ...clock, since: ago(37), first: ago(37) } } });
+    assert.deepEqual([over.status, over.snap.newSinceLastRun], [1, 1]);
+    const lost = run(null);
+    assert.deepEqual([lost.status, lost.snap.newSinceLastRun], [1, 1], 'no last snapshot');
+    const after = run(lost.snap);
+    assert.deepEqual([after.status, after.snap.newSinceLastRun], [1, 0], 'still listed, not new');
+    assert.equal(run({ ...base, updatedAt: ago(60), pendingSince: {} }).status, 1, 'an old snapshot gives no grace');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });

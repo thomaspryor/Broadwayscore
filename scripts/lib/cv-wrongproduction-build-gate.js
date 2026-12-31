@@ -111,7 +111,7 @@ function decideCvWrongProductionHold(data, show, opts = {}) {
     return { hold: false, reason: 'rebuild-carveout' };
   }
   if (isCorroboratedTemporalOverride(data, show)) return { hold: false, reason: 'corroborated-temporal-override' };
-  const handled = handledReason(data, show, opts.filePath || '', { exactShipped: true });
+  const handled = handledReason(data, show, opts.filePath || '', { exactShipped: true, forBuild: true });
   if (handled) return { hold: false, reason: handled };
   return isGrandfathered(opts.grandfather, opts.showId || (show && show.id), data, opts.normalizers)
     ? { hold: false, reason: 'grandfathered' }

@@ -40,7 +40,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs.js');
-const { shouldWriteSnapshot, newViolationKeysSince } = require('./lib/cv-lifetime-snapshot-mode.js');
+const { shouldWriteSnapshot, newViolationKeysSince, waitingContext } = require('./lib/cv-lifetime-snapshot-mode.js');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard.js');
 const cvWrongProductionUnhandled = require('./lib/opening-night-checks/cv-wrongproduction-unhandled.check.js');
 
@@ -62,6 +62,7 @@ Usage:
   --review-texts-dir=   override the corpus path (default data/review-texts)
   --shows-path=         override shows.json path (default data/shows.json)
   --reviews-path=       override reviews.json path (default data/reviews.json)
+  --snapshot-path=      read and write the snapshot here (default data/audit/cv-wrongproduction-lifetime.json)
   --no-snapshot         skip writing data/audit/cv-wrongproduction-lifetime.json
   --check-only          alias for --no-snapshot
 
@@ -102,7 +103,8 @@ key (showId+filename) that wasn't in the last run's snapshot shows up.
 `;
 
 const ROOT = path.resolve(__dirname, '..');
-const SNAPSHOT_PATH = path.join(ROOT, 'data', 'audit', 'cv-wrongproduction-lifetime.json');
+const SNAPSHOT_ARG = process.argv.find((a) => a.startsWith('--snapshot-path='));
+const SNAPSHOT_PATH = SNAPSHOT_ARG ? SNAPSHOT_ARG.slice('--snapshot-path='.length) : path.join(ROOT, 'data', 'audit', 'cv-wrongproduction-lifetime.json');
 
 function loadReviewsDoc(reviewsPath) {
   const doc = {};
@@ -157,14 +159,12 @@ function main() {
   // `handled` instead of as violations. Lifetime sweep only.
   let prev = null;
   try { prev = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8')); } catch { /* first run: every hit counts as new */ }
-  // BRO-7894: when the sweep first saw each waiting row. No readable last snapshot = no first-seen grace, and rows already
-  // reported get none on the next run (openKeys), so losing the file makes the sweep louder, never quieter. A row that
-  // leaves the queue drops out of the next snapshot.
+  // BRO-7894: when the sweep first saw each waiting row (waitingContext: a missing or old snapshot gives no grace, so
+  // losing the file makes the sweep louder, never quieter). A row that leaves the queue drops out of the next snapshot.
   const pendingSince = {};
   const context = {
     reviewTextsRoot: REVIEW_TEXTS_DIR, reviewsDoc, setAsideHandled: true,
-    pendingSince: prev ? (prev.pendingSince || {}) : undefined,
-    openKeys: new Set(prev && Array.isArray(prev.violationKeys) ? prev.violationKeys : []),
+    ...waitingContext(prev),
     onPending: (key, clock) => { pendingSince[key] = clock; },
   };
 

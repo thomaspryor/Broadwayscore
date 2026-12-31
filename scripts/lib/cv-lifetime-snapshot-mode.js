@@ -27,7 +27,12 @@ function violationUrlsByKey(hits) {
  * Codex ship-check 2026-12-22). Read from the previous snapshot's hits (written in full each run).
  */
 function newViolationKeysSince(currentHits, prevSnapshot) {
-  const current = violationUrlsByKey(currentHits);
+  const listed = listedIn(prevSnapshot);
+  return [...violationUrlsByKey(currentHits).entries()].filter(([key, url]) => !listed(key, url)).map(([key]) => key);
+}
+
+/** (key, url) => did this snapshot already report the row, under this key or (a rename) this url? The rule above. */
+function listedIn(prevSnapshot) {
   const prev = prevSnapshot && typeof prevSnapshot === 'object' ? prevSnapshot : {};
   const prevKeys = new Set(Array.isArray(prev.violationKeys) ? prev.violationKeys : []);
   const seen = new Set();
@@ -37,14 +42,26 @@ function newViolationKeysSince(currentHits, prevSnapshot) {
     seen.add(`${url}|show:${showId}`);
     seen.add(`${url}|file:${filename}`);
   }
-  return [...current.entries()]
-    .filter(([key, url]) => {
-      if (prevKeys.has(key)) return false;
-      if (!url) return true;
-      const [showId, filename] = key.split('::');
-      return !seen.has(`${url}|show:${showId}`) && !seen.has(`${url}|file:${filename}`);
-    })
-    .map(([key]) => key);
+  return (key, url) => {
+    if (prevKeys.has(key)) return true;
+    if (!url) return false;
+    const [showId, filename] = key.split('::');
+    return seen.has(`${url}|show:${showId}`) || seen.has(`${url}|file:${filename}`);
+  };
 }
 
-module.exports = { shouldWriteSnapshot, newViolationKeysSince, violationUrlsByKey };
+const MAX_SNAPSHOT_AGE_HOURS = 48;
+
+/**
+ * BRO-7894: what the last snapshot tells this sweep about rows still waiting for the vote or the rebuild.
+ * pendingSince = the clocks it holds. undefined = no first-seen grace at all, when the snapshot is missing or older than
+ * 48h: its commit step may be failing, and clocks that are never saved would start again every run and hide a stuck row
+ * for good. isOpen = did it already report this row (it then stays listed until settled).
+ */
+function waitingContext(prevSnapshot, now = Date.now()) {
+  const age = now - Date.parse((prevSnapshot && prevSnapshot.updatedAt) || '');
+  const usable = age <= MAX_SNAPSHOT_AGE_HOURS * 3600000; // NaN (no date) is not usable
+  return { pendingSince: usable ? (prevSnapshot.pendingSince || {}) : undefined, isOpen: listedIn(prevSnapshot) };
+}
+
+module.exports = { waitingContext, MAX_SNAPSHOT_AGE_HOURS, shouldWriteSnapshot, newViolationKeysSince, violationUrlsByKey };
