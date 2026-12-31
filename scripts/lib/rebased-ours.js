@@ -9,61 +9,62 @@
  */
 
 const { mergeJson, isPlainObject } = require('./json-three-way-merge-core');
+const { keyOf } = require('./merge-reviews-json');
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
 
-/** One value: the three-way merge, or the rebased value when both sides changed it in ways that clash. */
-function mergeOr(base, mine, remote, rebased) {
+// How deep a clash is taken apart before our whole value goes to the file's own merger, which has the rule for it:
+// a grosses week is split into shows; an opening-night, award or critic entry is one record. audience-buzz has no
+// merger for clashes, so it is split down to the single value (its combinedScore is recomputed after this).
+const SPLIT_DEPTH = { 'grosses-history.json': 3, 'audience-buzz.json': Infinity };
+
+/** @param {number} depth levels of objects still to take apart */
+function mergeValue(base, mine, remote, rebased, depth) {
+  // Only remote has it: leave it to the merger (audience-buzz refuses ids of removed shows).
+  if (base === undefined && mine === undefined) return rebased;
   if (same(mine, base)) return remote;
   if (same(remote, base) || same(mine, remote)) return mine;
-  if (mine === undefined || remote === undefined) return rebased;
-  const res = mergeJson(base === undefined ? {} : base, mine, remote, { appendArrays: true });
-  return res.ok ? res.merged : rebased;
-}
-
-/** { shows: { id: {...} } } and the like: decided entry by entry, so one clash costs one entry. */
-function recoverObject(base, mine, remote, rebased) {
+  if (mine === undefined || remote === undefined) return mine === undefined ? remote : mine; // an edit beats a delete
+  if (!isPlainObject(mine) || !isPlainObject(remote)) return mine;
+  if (depth <= 0) {
+    const clean = mergeJson(isPlainObject(base) ? base : {}, mine, remote);
+    return clean.ok ? clean.merged : mine;
+  }
   const out = {};
+  const sides = [base, mine, remote, rebased].map((o) => (isPlainObject(o) ? o : {}));
   for (const k of new Set([...Object.keys(remote), ...Object.keys(mine)])) {
-    const [b, m, r, c] = [base, mine, remote, rebased].map((o) => own(o, k));
-    let value;
-    if ([b, m, r, c].every(isPlainObject)) {
-      value = {};
-      for (const id of new Set([...Object.keys(r), ...Object.keys(m)])) {
-        const v = mergeOr(own(b, id), own(m, id), own(r, id), own(c, id));
-        if (v !== undefined) value[id] = v;
-      }
-    } else value = mergeOr(b, m, r, c);
-    if (value !== undefined) out[k] = value;
+    const v = mergeValue(...sides.map((o) => own(o, k)), depth - 1);
+    if (v !== undefined) out[k] = v;
   }
   return out;
 }
 
-/** reviews.json. Both-changed rows stay ours here; mergeReviewsJson then applies its own rules to them. */
-function recoverReviews(base, mine, remote, keyOf) {
-  const index = (doc) => {
+/** Row lists. A row both sides changed stays ours here; the file's merger then applies its own rules to it. */
+function mergeRows(base, mine, remote, keyOf) {
+  const index = (rows) => {
     const m = new Map();
-    for (const r of doc.reviews) { const k = keyOf(r); if (k && !m.has(k)) m.set(k, r); }
+    for (const r of rows) { const k = keyOf(r); if (k && !m.has(k)) m.set(k, r); }
     return m;
   };
   const inBase = index(base);
   const inRemote = index(remote);
-  const reviews = [];
-  for (const row of mine.reviews) {
+  const rows = [];
+  for (const row of mine) {
     const k = keyOf(row);
-    if (!k || !same(inBase.get(k), row)) reviews.push(row);
-    else if (inRemote.has(k)) reviews.push(inRemote.get(k)); // else: remote removed a row we never touched
+    if (!k || !same(inBase.get(k), row)) rows.push(row);
+    else if (inRemote.has(k)) rows.push(inRemote.get(k)); // else: remote removed a row we never touched
   }
-  return { ...mine, reviews };
+  return rows;
 }
 
 /** Our side of `file` with nothing lost to the rebase. Any missing or odd-shaped copy: the rebased one, as before. */
-function recoverOurs({ base, mine, remote, rebased, keyOf }) {
+function recoverOurs(file, { base, mine, remote, rebased }) {
   const docs = [base, mine, remote, rebased];
-  if (docs.some((d) => d === undefined || d === null)) return rebased;
-  if (keyOf) return docs.every((d) => Array.isArray(d.reviews)) ? recoverReviews(base, mine, remote, keyOf) : rebased;
-  return docs.every(isPlainObject) ? recoverObject(base, mine, remote, rebased) : mergeOr(base, mine, remote, rebased);
+  if (docs.every((d) => d && Array.isArray(d.reviews))) return { ...mine, reviews: mergeRows(base.reviews, mine.reviews, remote.reviews, keyOf) };
+  if (docs.every(Array.isArray)) return mergeRows(base, mine, remote, (r) => r && r.id);
+  if (docs.every(isPlainObject)) return mergeValue(base, mine, remote, rebased, SPLIT_DEPTH[file] || 2);
+  return rebased;
 }
 
 module.exports = { recoverOurs };

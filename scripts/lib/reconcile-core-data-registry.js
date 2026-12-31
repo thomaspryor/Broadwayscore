@@ -39,7 +39,6 @@ const path = require('path');
 const { activeEntriesFor } = require('./core-data-merge-registry');
 const { TOMBSTONE_DIR, buildTombstoneRows, writeTombstones } = require('./merge-tombstones');
 const { recoverOurs } = require('./rebased-ours');
-const { keyOf } = require('./merge-reviews-json');
 const { dropRetiredShowReviews } = require('./retired-show-reviews');
 
 // BRO-7192: manual review rows of a retired show come back through the merge (it never drops
@@ -80,7 +79,7 @@ function main() {
       const base = baseDir ? readJson(baseDir, entry.file) : undefined;
       // BRO-10189: the file on disk already lost our side of every hunk the rebase found in conflict.
       const ours = minePath
-        ? recoverOurs({ base, mine: readJson(minePath, entry.file), remote, rebased, keyOf: entry.file === 'reviews.json' ? keyOf : null })
+        ? recoverOurs(entry.file, { base, mine: readJson(minePath, entry.file), remote, rebased })
         : rebased;
       const result = entry.merge.length >= 3 ? entry.merge(ours, remote, base) : entry.merge(ours, remote);
       if (entry.file === 'reviews.json') dropRetiredReviews(result);

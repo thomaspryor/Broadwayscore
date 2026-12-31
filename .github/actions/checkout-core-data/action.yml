@@ -260,7 +260,7 @@ runs:
         # the public repo, and git checkout reverts them to stale versions. This
         # snapshot preserves the private repo's authoritative state. outlet-
         # registry.json is deliberately excluded (public-repo-owned, see above).
-        rm -rf /tmp/core-data-snapshot
+        rm -rf /tmp/core-data-snapshot /tmp/core-data-pushed
         mkdir -p /tmp/core-data-snapshot
         for f in /tmp/core-data-checkout/*.json; do
           basename=$(basename "$f")

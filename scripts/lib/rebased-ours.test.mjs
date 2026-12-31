@@ -81,27 +81,53 @@ test('weekly grosses: our week, their correction and their other week all surviv
   assert.deepEqual(Object.fromEntries(Object.entries(got.weeks).map(([k, v]) => [k, v.hamilton.gross]).sort()), { '2026-12-06': 9, '2026-12-13': 2, '2026-12-20': 3, '2026-12-27': 4 });
 });
 
+test('a clash inside one record costs only the clashing value, and the merger still sees ours', () => {
+  const week = (o) => ({ _meta: { lastUpdated: '2026-12-01T00:00:00Z' }, weeks: { '2026-12-06': { old: { gross: 1 } }, ...o } });
+  const got = race('grosses-history.json', week({}), week({ '2026-12-27': { ham: { gross: 5 }, ours: { gross: 7 } } }), [week({ '2026-12-27': { ham: { gross: 4 }, theirs: { gross: 6 } } })]);
+  assert.deepEqual(got.weeks['2026-12-27'], { ham: { gross: 5 }, ours: { gross: 7 }, theirs: { gross: 6 } });
+  const night = (o) => ({ shows: { z: { sentAt: '2026-12-01T00:00:00Z', status: 'sent' }, ...o } });
+  const sent = race('opening-night-sent.json', night({}), night({ a: { sentAt: '2026-12-30T02:00:00Z', status: 'sent' } }), [night({ a: { draftCreatedAt: '2026-12-30T01:00:00Z', status: 'draft' } })]);
+  assert.equal(sent.shows.a.sentAt, '2026-12-30T02:00:00Z');
+  assert.equal(sent.shows.a.status, 'sent');
+});
+
+test('retired shows: two writers retiring the same id leave one row, and each keeps its own', () => {
+  const r = (id, reason) => ({ id, reason });
+  const got = race('retired-show-ids.json', [r('a', '1')], [r('a', '1'), r('x', 'ours'), r('m', '1')], [[r('a', '1'), r('x', 'theirs'), r('t', '1')]]);
+  assert.deepEqual(got.map((e) => e.id).sort(), ['a', 'm', 't', 'x']);
+});
+
+test('audience scores: two sources of one show both survive, and an id only remote has is left to the orphan filter', () => {
+  const s = (a, b, c) => ({ sources: { showScore: { score: a }, mezzanine: { score: b } }, combinedScore: c });
+  const r = { shows: { a: s(80, 60, 70), orphan: s(1, 1, 1) } };
+  const got = recoverOurs('audience-buzz.json', { base: { shows: { a: s(80, 50, 65) } }, mine: { shows: { a: s(90, 50, 71) } }, remote: r, rebased: { shows: { a: r.shows.a } } });
+  assert.deepEqual(got.shows.a.sources, { showScore: { score: 90 }, mezzanine: { score: 60 } });
+  assert.equal(got.shows.orphan, undefined);
+});
+
 test('audience scores: our update in a conflicting hunk is kept, a stale one never undoes theirs', () => {
   const b = { shows: { a: { score: 1 }, b: { score: 1 }, c: { score: 1 } } };
   const m = { shows: { a: { score: 2 }, b: { score: 1 }, c: { score: 5 } } };
   const r = { shows: { a: { score: 1 }, b: { score: 3 }, c: { score: 7 } } };
-  assert.deepEqual(recoverOurs({ base: b, mine: m, remote: r, rebased: r }).shows, { a: { score: 2 }, b: { score: 3 }, c: { score: 7 } });
-  assert.equal(recoverOurs({ base: undefined, mine: m, remote: r, rebased: r }), r, 'no base: as before');
+  assert.deepEqual(recoverOurs('audience-buzz.json', { base: b, mine: m, remote: r, rebased: r }).shows, { a: { score: 2 }, b: { score: 3 }, c: { score: 5 } });
+  assert.equal(recoverOurs('audience-buzz.json', { base: undefined, mine: m, remote: r, rebased: r }), r, 'no base: as before');
 });
 
 test('the action keeps our clean copy once, before the push loop, and hands it to both merges', () => {
   const capture = ACTION.indexOf('cp -f "$f" "/tmp/our-core-data/$f"');
   assert.ok(capture > 0 && capture < ACTION.indexOf('for i in 1 2 3 4 5; do'), 'copied before the first try');
   assert.equal(ACTION.split('/tmp/our-core-data/$f').length, 2, 'copied once, never from a merged retry');
-  assert.match(ACTION, /reconcile-core-data-registry\.js" \/tmp\/remote-core-data \/tmp\/core-data-snapshot \/tmp\/our-core-data/);
-  assert.match(ACTION, /rebased-ours"\)\)\.recoverOurs\(\{ base, mine: ours, remote, rebased: current \}\)/);
+  assert.match(ACTION, /reconcile-core-data-registry\.js" \/tmp\/remote-core-data \/tmp\/our-core-base \/tmp\/our-core-data/);
+  assert.match(ACTION, /rebased-ours"\)\)\.recoverOurs\("audience-buzz\.json", \{ base, mine: ours, remote, rebased: current \}\)/);
   const block = ACTION.match(/ {8}rm -rf \/tmp\/our-core-data[\s\S]*?done < \/tmp\/\.core-data-registry-files\n/)[0];
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'capture-'));
   try {
     for (const f of ['reviews.json', 'awards.json']) fs.writeFileSync(path.join(tmp, f), '{}');
+    for (const d of ['core-data-snapshot', 'core-data-pushed']) { fs.mkdirSync(path.join(tmp, d)); fs.writeFileSync(path.join(tmp, d, 'reviews.json'), d); }
     fs.writeFileSync(path.join(tmp, '.core-data-changed-files'), 'reviews.json\n');
     execFileSync('bash', ['-e', '-o', 'pipefail', '-c', block.replaceAll('/tmp/', `${tmp}/`)], { cwd: tmp, env: { ...process.env, GITHUB_WORKSPACE: fileURLToPath(new URL('../../', import.meta.url)) } });
     assert.deepEqual(fs.readdirSync(path.join(tmp, 'our-core-data')), ['reviews.json'], 'only files this job changed');
+    assert.equal(fs.readFileSync(path.join(tmp, 'our-core-base/reviews.json'), 'utf8'), 'core-data-pushed', 'a second call compares with what the first pushed');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
