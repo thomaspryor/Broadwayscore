@@ -471,12 +471,12 @@ async function main() {
   const skippedToday = force ? eligibleShows.length - showsToProcess.length : 0;
   if (skippedToday > 0) console.log(`Skipping ${skippedToday} already refreshed today (--show=<id> redoes one)`);
 
-  // Sort: missing shows first (never processed, or never ranked by the model), then stale shows by age (oldest first)
+  // Sort: missing shows first (never processed), then stale shows by age (oldest first)
   showsToProcess.sort((a, b) => {
     const aExisting = existingData.shows[a.id];
     const bExisting = existingData.shows[b.id];
-    const aMissing = !aExisting || aExisting.fallback;
-    const bMissing = !bExisting || bExisting.fallback;
+    const aMissing = !aExisting;
+    const bMissing = !bExisting;
     if (aMissing !== bMissing) return aMissing ? -1 : 1;
     if (aMissing && bMissing) return 0;
     // Both stale — oldest first
@@ -519,8 +519,10 @@ async function main() {
       const candidates = item[candKey];
       let recs = recommendations?.[show.id];
 
-      if (Array.isArray(recs) && recs.length > 0) {
-        recs = recs.filter(id => showById.has(id) && id !== show.id);
+      recs = Array.isArray(recs) ? recs.filter(id => showById.has(id) && id !== show.id) : [];
+      if (recs.length === 0 && candidates.length > 0) fallbackIds.add(show.id);
+
+      if (recs.length > 0) {
         recs = deduplicateProductions(recs, show);
         if (recs.length < 6) {
           const recsSet = new Set(recs);
@@ -533,7 +535,6 @@ async function main() {
       } else {
         // Algorithmic fallback
         recs = candidates.slice(0, 6).map(c => c.id);
-        if (candidates.length > 0) fallbackIds.add(show.id);
       }
 
       if (!existingData.shows[show.id]) {

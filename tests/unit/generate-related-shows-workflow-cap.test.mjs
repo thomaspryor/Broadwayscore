@@ -61,5 +61,7 @@ test('a second force run on the same day carries on instead of starting over', (
   assert.equal(needsRefresh({ ...done, fallback: true }, { today }), true);
   const script = read('scripts/generate-related-shows.js');
   assert.match(script, /showsToProcess = eligibleShows\.filter\(s =>\s+needsRefresh\(existingData\.shows\[s\.id\], \{ force, named: Boolean\(showFilter\), today \}\)\)/);
+  assert.match(script, /if \(recs\.length === 0 && candidates\.length > 0\) fallbackIds\.add\(show\.id\);/);
+  assert.match(script, /else delete existingData\.shows\[show\.id\]\.fallback;/);
   assert.match(script, /if \(fallbackIds\.has\(show\.id\)\) existingData\.shows\[show\.id\]\.fallback = true;/);
 });
