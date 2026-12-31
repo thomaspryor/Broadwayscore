@@ -159,6 +159,8 @@ const EXEMPT_NEVER_CI = {
   // since 2026-11-04 was AI-written; data-state, run only by
   // autonomous-acceptance-recheck.js after its RECHECK-AFTER date.
   'scripts/verify-social-ai-live-post.test.mjs': 'BRO-6959',
+  // Same probe for the hook paragraph switched on 2026-12-30 (BRO-7244).
+  'scripts/verify-social-hook-live-post.test.mjs': 'BRO-7244',
   // Deferred-effect acceptance probe (task #419, card 3a7637c5-416f-81fd):
   // asserts the "SEO: health" digest condition doesn't fire on the next
   // weekly check-seo-health.yml run. Run by autonomous-acceptance-recheck.js
