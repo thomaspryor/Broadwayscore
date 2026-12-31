@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { skipUnlessData } from './core-data-present.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const { findHomelessDefaultCritics } = createRequire(import.meta.url)('./default-critic-home.js');
+const { findHomelessDefaultCritics, findMisspelledDefaultCritics } = createRequire(import.meta.url)('./default-critic-home.js');
 // BRO-8815: data/reviews.json is untracked core data; skip (not fail) when absent.
 const NEEDS_DATA = skipUnlessData('data/reviews.json');
 const registry = NEEDS_DATA ? null : JSON.parse(readFileSync(path.join(root, 'data', 'outlet-registry.json'), 'utf8'));
@@ -45,4 +45,8 @@ test('no new registry defaultCritic that the outlet has never published under', 
 test('allowlist has no stale entries (a fixed default must be removed from KNOWN_HOMELESS)', { skip: NEEDS_DATA }, () => {
   const live = new Set(findHomelessDefaultCritics(registry, reviews).map((h) => `${h.outletId}|${h.critic}`));
   assert.deepStrictEqual([...KNOWN_HOMELESS].filter((k) => !live.has(k)), []);
+});
+
+test('no registry defaultCritic is a misspelling of a byline its own outlet prints', { skip: NEEDS_DATA }, () => {
+  assert.deepStrictEqual(findMisspelledDefaultCritics(registry, reviews).map((m) => `${m.outletId}: "${m.critic}" should be "${m.byline}"`), []);
 });

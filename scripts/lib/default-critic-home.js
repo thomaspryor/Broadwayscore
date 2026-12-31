@@ -17,6 +17,7 @@
 'use strict';
 
 const { makeOutletCanonicalizer } = require('./cross-outlet-triage');
+const { editDistance } = require('./outlet-lookalike-guard');
 
 /**
  * @param {{outlets: Object<string,{defaultCritic?:string}>, _aliasIndex?: Object<string,string>}} registryDoc
@@ -104,4 +105,47 @@ function buildEvidencedDefaultHomes(registryDoc, reviews) {
   return homes;
 }
 
-module.exports = { findHomelessDefaultCritics, buildEvidencedDefaultHomes };
+const nameKey = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/\([^)]*\)/g, ' ').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+
+/** Two spellings of one person: same letters, a 1-2 letter slip, or same surname and first initial. */
+function looksLikeSamePerson(a, b) {
+  const x = nameKey(a); const y = nameKey(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  const px = x.split(' '); const py = y.split(' ');
+  if (px.length < 2 || py.length < 2) return false;
+  if (x.length >= 8 && y.length >= 8 && editDistance(x, y) <= 2) return true;
+  return px[px.length - 1] === py[py.length - 1] && px[0][0] === py[0][0];
+}
+
+/**
+ * BRO-10386 sweep: a defaultCritic nobody publishes under at that outlet, while a near-identical name does
+ * ("Micael J. Fressola" / Michael J. Fressola). findHomelessDefaultCritics cannot see these: a misspelled
+ * name has no reviews anywhere, so it is never "published elsewhere".
+ * @returns {Array<{outletId:string, critic:string, byline:string}>}
+ */
+function findMisspelledDefaultCritics(registryDoc, reviews) {
+  if (!registryDoc || typeof registryDoc.outlets !== 'object' || !Array.isArray(reviews) || !reviews.length) {
+    throw new Error('findMisspelledDefaultCritics: registry.outlets and a non-empty reviews array are required (an empty corpus would pass silently)');
+  }
+  const canon = makeOutletCanonicalizer(registryDoc);
+  const bylines = new Map(); // canonical outlet -> Set(critic)
+  for (const r of reviews) {
+    if (!r || !r.criticName) continue;
+    const o = canon(r.outletId);
+    if (!bylines.has(o)) bylines.set(o, new Set());
+    bylines.get(o).add(r.criticName);
+  }
+  const out = [];
+  for (const [outletId, entry] of Object.entries(registryDoc.outlets)) {
+    const critic = entry && entry.defaultCritic;
+    const names = critic && bylines.get(canon(outletId));
+    if (!names || names.has(critic)) continue;
+    const byline = [...names].find((n) => looksLikeSamePerson(n, critic));
+    if (byline) out.push({ outletId, critic, byline });
+  }
+  return out.sort((a, b) => a.outletId.localeCompare(b.outletId));
+}
+
+module.exports = { findMisspelledDefaultCritics, findHomelessDefaultCritics, buildEvidencedDefaultHomes };
