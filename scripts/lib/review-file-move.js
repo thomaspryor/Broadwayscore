@@ -59,6 +59,26 @@ function clearStaleLocationFlags(data, srcFolder) {
   return { next, cleared };
 }
 
+/**
+ * The aggregator page a file was found on, when it names the show the file is leaving and not the one it goes to
+ * (BRO-10411: a Grace review moved out of grease-2007 kept BroadwayWorld's Grease roundup, which the daily check reads
+ * as a review borrowed from another show). A sibling run shares the title, so its roundup link stays.
+ */
+const FOUND_ON_FIELDS = ['bwwRoundupUrl', 'dtliUrl', 'showScoreUrl'];
+function dropLinksToOldShow(data, srcFolder, destFolder) {
+  const { buildAcceptSlugs, urlMentionsAnySlug, urlSearchSlug } = require('./opening-night-checks/slug-mismatch.check.js');
+  const names = (folder) => buildAcceptSlugs({ id: folder, title: folder.replace(/-\d{4}$/, '').replace(/-/g, ' ') });
+  const next = { ...data };
+  const cleared = [];
+  for (const field of FOUND_ON_FIELDS) {
+    const slug = typeof data[field] === 'string' && data[field] ? urlSearchSlug(data[field]) : '';
+    if (!slug || !urlMentionsAnySlug(slug, names(srcFolder)) || urlMentionsAnySlug(slug, names(destFolder))) continue;
+    next[field] = null;
+    cleared.push(field);
+  }
+  return { next, cleared };
+}
+
 function moveReviewFile(reviewTextsDir, sourcePath, destPath, { overwrite = false } = {}) {
   const root = path.resolve(reviewTextsDir);
   const absSource = path.resolve(root, sourcePath || '');
@@ -79,7 +99,10 @@ function moveReviewFile(reviewTextsDir, sourcePath, destPath, { overwrite = fals
   }
   const srcFolder = path.basename(path.dirname(absSource));
   const crossFolder = srcFolder !== path.basename(path.dirname(absDest));
-  const { next, cleared } = crossFolder ? clearStaleLocationFlags(data, srcFolder) : { next: data, cleared: [] };
+  const flags = crossFolder ? clearStaleLocationFlags(data, srcFolder) : { next: data, cleared: [] };
+  const links = crossFolder ? dropLinksToOldShow(flags.next, srcFolder, path.basename(path.dirname(absDest))) : { next: flags.next, cleared: [] };
+  const next = links.next;
+  const cleared = [...flags.cleared, ...links.cleared];
 
   if (destExists) {
     let destData = null;
@@ -105,4 +128,4 @@ function moveReviewFile(reviewTextsDir, sourcePath, destPath, { overwrite = fals
   return { ok: true, msg: `Moved ${sourcePath} → ${destPath}${notes}`, cleared };
 }
 
-module.exports = { moveReviewFile, clearStaleLocationFlags };
+module.exports = { moveReviewFile, clearStaleLocationFlags, dropLinksToOldShow };
