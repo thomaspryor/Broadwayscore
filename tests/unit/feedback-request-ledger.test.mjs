@@ -300,3 +300,15 @@ test('the hourly check really hands them over, before the reporting that can exi
   const at = main.indexOf('else await handStuckToWorker(forWorker)');
   assert.ok(at > 0 && at < main.indexOf('Nothing newly live, nothing stuck.'));
 });
+
+// BRO-10408: the added show had a page and no JSON (no reviews yet), so its request would have stayed open for good.
+test('an added show with a page but no reviews counts as live', async () => {
+  const { pageServed } = require('../../scripts/verify-feedback-requests-live.js');
+  const get = (statusCode) => (url, opts, cb) => { cb({ statusCode, resume() {} }); return { on() {}, destroy() {} }; };
+  assert.equal(await pageServed('https://x', get(200)), true);
+  assert.equal(await pageServed('https://x', get(404)), false);
+  assert.equal(evaluateEntry(LS, { rv: [] }).satisfied, true);
+  assert.equal(evaluateEntry(LS, null).satisfied, false);
+  const src = fs.readFileSync(new URL('../../scripts/verify-feedback-requests-live.js', import.meta.url), 'utf8');
+  assert.match(src, /entry\.kind === 'missing-show' && await pageServed\(/);
+});

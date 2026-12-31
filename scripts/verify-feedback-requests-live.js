@@ -104,6 +104,15 @@ function saveLedger(ledger) {
   fs.writeFileSync(LEDGER_PATH, JSON.stringify(ledger, null, 2) + '\n');
 }
 
+/** True only when production answers 200 for this page. */
+function pageServed(url, get = https.get) {
+  return new Promise((resolve) => {
+    const req = get(url, { timeout: 20000 }, (res) => { res.resume(); resolve(res.statusCode === 200); });
+    req.on('error', () => resolve(false));
+    req.on('timeout', () => { req.destroy(); resolve(false); });
+  });
+}
+
 /**
  * Resolve an entry to a show ID. missing-show entries have none at request time
  * (the show did not exist yet), so they are matched against the catalog by
@@ -566,7 +575,9 @@ async function main() {
       console.log(`  ${entry.key}: not in the catalog yet`);
       continue;
     }
-    const live = await getJSON(`${BASE}/data/shows/${showId}.json`);
+    let live = await getJSON(`${BASE}/data/shows/${showId}.json`);
+    // A show with no reviews has a page but no JSON file (about 1,300 shows): for "add this show", the page is the answer.
+    if (!live && entry.kind === 'missing-show' && await pageServed(showUrl(entry, showId, shows))) live = { rv: [] };
     const { satisfied, evidence, reviews } = evaluateEntry(entry, live);
     console.log(`  ${entry.key}: ${satisfied ? 'LIVE' : 'waiting'} — ${evidence}`);
     if (!satisfied) continue;
@@ -701,6 +712,7 @@ module.exports = {
   githubPatch,
   buildLiveAlert,
   buildStuckAlert,
+  pageServed,
   handStuckToWorker,
   describeRun,
   pickRunForRequest,
