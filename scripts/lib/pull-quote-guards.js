@@ -806,6 +806,8 @@ function pullQuoteSourceText(data, showTitle) {
   const text = data && typeof data.fullText === 'string' ? data.fullText : '';
   const title = showTitle || (data && data.showTitle);
   if (!text || !title) return text;
+  const item = require('./times-round-up').timesRoundUpItem(data.url, text, title);
+  if (item) return item.text;
   const { trimByAsteriskDivider } = require('./multi-show-asterisk-divider');
   const r = trimByAsteriskDivider(text, title, data);
   return r.trimmed ? r.text : text;

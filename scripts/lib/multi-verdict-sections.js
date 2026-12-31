@@ -126,6 +126,22 @@ function namesLongerKnownShow(name, own) {
   return false;
 }
 
+/** Every heading row of `lines` (trimmed text lines): [{ line, name, stars }]. */
+function headingRows(lines) {
+  const out = [];
+  lines.forEach((l, line) => {
+    const m = l.trim().match(HEADING_ROW_RE);
+    if (m) out.push({ line, name: bareName(normSectionText(m[1])), stars: m[2] });
+  });
+  return out;
+}
+
+/** True when a heading row's name opens with this show's title (never a longer known title or an interview). */
+function rowIsForShow(name, showTitle) {
+  return !/\binterview\b/.test(name) && sectionTitleVariants(showTitle).map(bareName)
+    .some((v) => name === v || (name.startsWith(`${v} `) && !namesLongerKnownShow(name, v)));
+}
+
 /**
  * BRO-10065: a column that heads each review with the show, its venue and its stars on one line (Sunday Times,
  * Times, Daily Mail, WhatsOnStage double bills). The generic reader took the page's FIRST row for every show, so
@@ -139,15 +155,13 @@ function headingRowStars(text, showTitle, outletId) {
   if (!text || !showTitle || !/[★☆]/.test(text)) return undefined;
   const scale = require('./llm-score-extractor').resolveStarScaleFromRegistry(outletId);
   if (scale && scale !== 5) return undefined;
-  const rows = String(text).split('\n').map((l) => l.trim().match(HEADING_ROW_RE)).filter(Boolean)
-    .map((m) => ({ name: bareName(normSectionText(m[1])), filled: (m[2].match(/★/g) || []).length + (m[2].includes('½') ? 0.5 : 0),
-      hollow: m[2].includes('☆'), printed: (m[2].match(/[★☆½]/g) || []).length }));
+  const rows = headingRows(String(text).split('\n'))
+    .map(({ name, stars }) => ({ name, filled: (stars.match(/★/g) || []).length + (stars.includes('½') ? 0.5 : 0),
+      hollow: stars.includes('☆'), printed: (stars.match(/[★☆½]/g) || []).length }));
   if (new Set(rows.map((r) => r.name)).size < MIN_HEADING_ROWS) return undefined;
   // Hollow stars show the scale: "★★★☆" is out of four, which this reader does not convert.
   if (rows.some((r) => r.hollow && r.printed !== 5)) return undefined;
-  const variants = sectionTitleVariants(showTitle).map(bareName);
-  const own = rows.filter((r) => !/\binterview\b/.test(r.name)
-    && variants.some((v) => r.name === v || (r.name.startsWith(`${v} `) && !namesLongerKnownShow(r.name, v))));
+  const own = rows.filter((r) => rowIsForShow(r.name, showTitle));
   if (!own.length) return undefined;
   // Two rows for this show with different stars (two productions): taking either is a guess.
   if (new Set(own.map((r) => r.filled)).size !== 1) return null;
@@ -213,4 +227,4 @@ function multiVerdictStarStatus(data, showTitle) {
   return { kind: 'mismatch', stored, want: verdict.originalScore, verdict };
 }
 
-module.exports = { MULTI_VERDICT_OUTLETS, findVerdictRuns, splitVerdictSections, pickShowVerdict, headingRowStars, headingRowScore, isMultiVerdictOutlet, multiVerdictStarStatus, multiVerdictScore };
+module.exports = { headingRows, rowIsForShow, MULTI_VERDICT_OUTLETS, findVerdictRuns, splitVerdictSections, pickShowVerdict, headingRowStars, headingRowScore, isMultiVerdictOutlet, multiVerdictStarStatus, multiVerdictScore };

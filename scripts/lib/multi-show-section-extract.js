@@ -250,6 +250,10 @@ function isolatedSectionByline(url, sectionText) {
  * @returns {{ creditsSection: boolean, criticName: string|null }}
  */
 function sectionCriticFor(url, iso, fallbackCritic) {
+  // BRO-10226: a Times round-up item names its writer by initials.
+  if (iso && iso.action === 'isolated' && iso.roundUpCritic) {
+    return { creditsSection: true, criticName: iso.roundUpCritic };
+  }
   if (iso && iso.action === 'isolated' && sectionCreditsCritic(url)) {
     return { creditsSection: true, criticName: isolatedSectionByline(url, iso.text) || null };
   }
@@ -312,6 +316,11 @@ function isolateMultiShowSection(url, text, showTitle, aliases = []) {
   // runs on every write, and title-based sectioning truncated single-show
   // reviews. They are isolated only after the verifier rejects the page as a
   // multi-show roundup (column-section-extract.js columnSectionAfterRoundupRejection).
+  // BRO-10226: a Times round-up is cut only when this show has its own heading
+  // row; a show without one keeps the page (never refused).
+  // Lazy require: times-round-up reads this module through multi-verdict-sections.
+  const item = text ? require('./times-round-up').timesRoundUpItem(url, text, showTitle) : null;
+  if (item) return { action: 'isolated', text: item.text, roundUpCritic: item.criticName };
   const st = text ? multiShowStrategyFor(url) : null;
   if (!st) return { action: 'not-multi-show', text };
   if (st.findHeadings(text).length < 2) return { action: 'single-section', text };
