@@ -83,3 +83,28 @@ test('the page reader stores a rating on the key\'s scale, not on the scale of t
   assert.equal(read(KEY4), '3/4 stars');
   assert.equal(read(KEY5), '3/5 stars');
 });
+
+test('the scale on record never turns a bare run into a perfect score', () => {
+  const d = rec({ outletId: 'no-such-outlet', originalScore: '3/4 stars', fullText: `${BODY}Junk **** Nov. 2.` });
+  for (const said of ['4/5', '4/4']) {
+    const read = onPrintedScale(d, said, 'Junk ****', { recorded: d.originalScore });
+    assert.match(read, /^4\/5/, said);
+    assert.equal(fullRunCorrection(d, read), null, 'the save guard keeps it');
+    assert.equal(decide(d, votes(said, 'Junk ****')).result, 'confirmed', 'same score band as 3/4: nothing to store');
+  }
+  assert.equal(onPrintedScale({ outletId: 'x', fullText: `${BODY}****` }, '4/5', '****', { starScale: 4 }), '4/4', 'a registered four-star outlet');
+});
+
+test('the lower rows of a five-star key are not a four-star key', () => {
+  assert.equal(starKeyScale('***** Heaven\n**** Excellent\n*** Good\n** Fair\n* Poor'), 5);
+  assert.equal(starKeyScale('***** Heaven\n**** Lovely\n*** Good\n** Fair\n* Poor'), null);
+  assert.equal(starKeyScale(`***** ${'a label too long to be part of the key '.repeat(2)}\n**** Excellent\n*** Good\n** Fair\n* Poor`), null);
+  assert.equal(starKeyScale(`Rating: *****\n${BODY}${KEY4}`), 4, 'five stars far above belong to something else');
+});
+
+test('the save guard reads the key where the vote does, in a record that holds only an excerpt', () => {
+  const d = rec({ outletId: 'bloomberg', originalScore: '4/5 stars', fullText: null, excerpt: `${BODY}Rating: ****${KEY4}` });
+  const v = decide(d, votes('4/4', 'Rating: ****'));
+  assert.equal(v.printed, '4/4');
+  assert.equal(fullRunCorrection(d, v.printed, { starScale: 5 }), null);
+});

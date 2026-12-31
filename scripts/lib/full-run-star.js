@@ -27,7 +27,8 @@ function fullRunCorrection(d, raw, { source = null, starScale } = {}) {
   if (!m || m[1] !== m[2]) return null;
   const n = Number(m[1]);
   // The outlet's key printed under this very review beats its scale today (Bloomberg gave four stars until 2012, BRO-8350).
-  const key = require('./printed-star-scale').starKeyScale(d && d.fullText);
+  const { starKeyScale, keyText } = require('./printed-star-scale');
+  const key = starKeyScale(keyText(d));
   const scale = key && key >= n ? key : starScale !== undefined ? starScale : require('./score-parsers').getStarScaleForOutlet(d && d.outletId);
   if (scale === n || SCALE_READ_SOURCES.has(source) || (!scale && printsScale(d, n))) return null; // a registered scale beats the prose
   const max = scale && scale > n && scale <= 5 ? scale : 5;

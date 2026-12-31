@@ -25,11 +25,16 @@ function starKeyScale(text) {
     const top = runs[i].n;
     if (top !== 4 && top !== 5) continue;
     const key = runs.slice(i, i + top);
+    // The lower rows of a five-star key whose top row was not recognised.
+    if (top === 4 && i > 0 && runs[i - 1].n === 5 && runs[i].at - runs[i - 1].end <= 2 * MAX_LABEL) continue;
     if (key.length < top || !key.every((r, k) => r.n === top - k && (k === 0 || r.at - key[k - 1].end <= MAX_LABEL))) continue;
     if (key.filter((r) => VERDICT_WORD.test(t.slice(r.end, r.end + MAX_LABEL))).length >= top - 1) return top;
   }
   return null;
 }
+
+/** The text the vote reads (rating-vote-settlement.js buildPrompt), so the vote and the save guard see the same key. */
+const keyText = (d) => String((d && (d.fullText || d.excerpt)) || '');
 
 /**
  * PURE. A rating a model read in this record's text, on the scale it is really out of. "N/M" stands when the text states
@@ -41,7 +46,7 @@ function onPrintedScale(d, rating, quote = '', { starScale, recorded = null } = 
   const m = frac(rating);
   if (!m) return rating;
   const n = Number(m[1]);
-  const text = String((d && (d.fullText || d.excerpt)) || '');
+  const text = keyText(d);
   const key = starKeyScale(text);
   let scale = key && n <= key ? key : null;
   if (!scale) {
@@ -54,11 +59,10 @@ function onPrintedScale(d, rating, quote = '', { starScale, recorded = null } = 
     const rec = frac(recorded);
     scale = [registered, rec && Number(rec[2]), Number(m[2])].find((s) => (s === 4 || s === 5) && n <= s) || 5;
   }
-  if (scale === Number(m[2])) {
-    // The save guard has the last word on a full run: what the vote returns must be what gets stored, or it asks again.
-    return require('./full-run-star').fullRunCorrection(d, String(rating), { starScale }) || rating;
-  }
-  return `${m[1]}/${scale}`;
+  // The save guard has the last word on a full run, rescaled or not: what the vote returns must be what gets stored, or
+  // it asks again. So the scale on record alone never makes a bare "****" four out of four.
+  const out = scale === Number(m[2]) ? String(rating) : `${m[1]}/${scale}`;
+  return require('./full-run-star').fullRunCorrection(d, out, { starScale }) || out;
 }
 
-module.exports = { starKeyScale, onPrintedScale };
+module.exports = { starKeyScale, keyText, onPrintedScale };
