@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-31T04:34:31.040Z",
+  "generatedAt": "2026-12-31T05:39:03.275Z",
   "windowDays": 1095,
-  "targets": 17,
-  "auditedThisRun": 17,
-  "carriedForward": 3569,
+  "targets": 2,
+  "auditedThisRun": 2,
+  "carriedForward": 3584,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -317645,7 +317645,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-31T04:34:31.040Z"
+      "computedAt": "2026-12-31T05:39:03.275Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -472355,11 +472355,14 @@
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
         "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
-        "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
-        "https://oazis.app/en/event/sherlock-s-last-tape",
         "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
+        "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/",
+        "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
+        "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis",
+        "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
+        "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
+        "https://oazis.app/en/event/sherlock-s-last-tape",
         "https://thespyinthestalls.com/2026/12/sherlocks-last-tape/",
         "https://northwestend.com/sherlocks-last-tape-southwark-playhouse-borough/",
         "https://loureviews.blog/2026/12/20/play-review-sherlocks-last-tape-at-southwark-playhouse-borough/",
@@ -472381,8 +472384,7 @@
         "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
         "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/",
         "https://www.londontheatrereviews.co.uk/post.cfm?p=30105",
-        "https://musicaltheatremusings.co.uk/sherlocks-last-tape/",
-        "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/"
+        "https://musicaltheatremusings.co.uk/sherlocks-last-tape/"
       ],
       "dirFiles": 37,
       "dirClean": 32,
@@ -472391,10 +472393,6 @@
       "dirOnly": [
         {
           "host": "fringereview.co.uk",
-          "count": 1
-        },
-        {
-          "host": "londongrip.co.uk",
           "count": 1
         },
         {
@@ -472538,13 +472536,79 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Sherlock's Last Tape\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Sherlock's Last Tape\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Sherlock's Last Tape\" review southwark",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 10,
         "byReason": {
-          "write-path-blocked": 2
+          "write-path-blocked": 4,
+          "non-review-host": 3,
+          "census-junk-host": 2,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -472565,16 +472629,34 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
-            "outletId": "londonbornandbred.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-17T12:51:15.400Z"
-          },
-          {
             "url": "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
             "outletId": "harrytheatrelife.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-17T20:23:19.092Z"
+          },
+          {
+            "url": "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
+            "outletId": "londonboxoffice.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T00:29:08.037Z"
+          },
+          {
+            "url": "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/",
+            "outletId": "southlondon.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-26T04:12:07.403Z"
+          },
+          {
+            "url": "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
+            "outletId": "musicaltheatremusings.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-31T05:39:03.275Z"
+          },
+          {
+            "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis",
+            "outletId": "londongrip.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-31T05:39:03.275Z"
           },
           {
             "url": "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
@@ -472583,10 +472665,10 @@
             "firstSeenAt": "2026-12-17T12:51:15.400Z"
           },
           {
-            "url": "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
-            "outletId": "londonboxoffice.co.uk",
+            "url": "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
+            "outletId": "londonbornandbred.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-16T00:29:08.037Z"
+            "firstSeenAt": "2026-12-17T12:51:15.400Z"
           },
           {
             "url": "https://thespyinthestalls.com/2026/12/sherlocks-last-tape/",
@@ -472715,12 +472797,6 @@
             "firstSeenAt": "2026-12-26T04:12:07.403Z"
           },
           {
-            "url": "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/",
-            "outletId": "southlondon.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-26T04:12:07.403Z"
-          },
-          {
             "url": "https://oazis.app/en/event/sherlock-s-last-tape",
             "outletId": "oazis",
             "state": "GAP",
@@ -472736,10 +472812,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 26,
-        "candidateCount": 27
+        "liveCount": 27,
+        "candidateCount": 28
       },
-      "computedAt": "2026-12-30T08:36:21.293Z"
+      "computedAt": "2026-12-31T05:39:03.275Z"
     },
     {
       "showId": "shhhh-off-broadway-2022",
@@ -685268,22 +685344,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-31T04:34:31.039Z",
+    "at": "2026-12-31T05:39:03.275Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "galileo-2026",
-      "jumpers-off-west-end-2026"
+      "sherlocks-last-tape-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "divine-beyond-the-flamingos-off-broadway-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "computedAt": "2026-12-30T15:41:59.273Z",
-      "ageHours": 12.7
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "computedAt": "2026-12-30T08:36:21.293Z",
+      "ageHours": 21
     },
     "oldestDueRowAfterRun": null
   }
