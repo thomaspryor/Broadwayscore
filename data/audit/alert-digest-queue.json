@@ -143,6 +143,21 @@
     "queuedAt": "2026-12-31T15:33:09.613Z"
   },
   {
+    "conditionKey": "live-data-test:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
+    "title": "Live-data test failing: registry has no unreviewed slug-shaped display names after the proposals (scripts/lib/outlet-registry.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"registry has no unreviewed slug-shaped display names after the proposals\" in scripts/lib/outlet-registry.test.mjs is red against the live corpus.\n\nreview these outlets (rename from the homepage or stamp displayNameReviewed): cooglife\n+ actual - expected\n\n+ [\n+   'cooglife'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
+    "fields": [],
+    "queuedAt": "2026-12-31T15:50:55.114Z"
+  },
+  {
     "conditionKey": "health-check:Feedback: needs-manual-review backlog",
     "title": "BSC Daily: Feedback: needs-manual-review backlog — still happening after 3 days",
     "description": "Filed BRO-10412: this has been happening for 3+ days without clearing.\n\n1 open user-feedback issue(s) awaiting manual review (oldest 0d). Newest: #1271 [Review Submission] Little London Whispers review of The Lives of Othe\n\ngh issue list --label needs-manual-review — these have NO other notification channel (repo is unwatched by design).",
