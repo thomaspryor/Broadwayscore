@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-31T04:52:39.958Z",
+  "generatedAt": "2026-12-31T10:36:11.838Z",
   "linearIssue": "BRO-80",
-  "scannedShows": 7597,
-  "flaggedShows": 31,
-  "flaggedFiles": 75,
+  "scannedShows": 7586,
+  "flaggedShows": 29,
+  "flaggedFiles": 73,
   "readmissionRiskFiles": 0,
   "readmissionRisks": [],
   "unevaluatedFiles": 0,
@@ -11,7 +11,7 @@
   "unreadableFiles": 0,
   "byVerdict": {
     "likely-contamination": 13,
-    "needs-human-review": 18
+    "needs-human-review": 16
   },
   "shows": [
     {
@@ -1168,42 +1168,6 @@
       ]
     },
     {
-      "showId": "michael-off-west-end-2026",
-      "title": "Michael",
-      "market": "west-end",
-      "status": "announced",
-      "venue": "Kiln Theatre",
-      "previewsStartDate": null,
-      "openingDate": null,
-      "verdict": "needs-human-review",
-      "reasoning": "Only 1 premature-scored review and its text doesn't mention the show's own venue (\"Kiln Theatre\") — too little evidence to call this a prior run on its own; read the review before deciding.",
-      "stats": {
-        "count": 1,
-        "distinctYears": [
-          2024
-        ],
-        "spanDays": 0,
-        "flaggedCount": 1,
-        "venueMentionCount": 0
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "london-box-office--stuart-king.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "london-box-office",
-          "criticName": "Stuart King",
-          "publishDate": "2024-07-31",
-          "url": "https://www.londonboxoffice.co.uk/news/post/death-of-england-michael-delroy-review",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
       "showId": "aida-off-broadway-2027",
       "title": "Aida",
       "market": "broadway",
@@ -1305,42 +1269,6 @@
           "criticName": "Stuart King",
           "publishDate": "2025-01-14",
           "url": "https://www.londonboxoffice.co.uk/news/post/firebird-kings-head-review",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
-      "showId": "giant-the-play-off-west-end-2026",
-      "title": "Giant The Play",
-      "market": "west-end",
-      "status": "announced",
-      "venue": "Kiln Theatre",
-      "previewsStartDate": null,
-      "openingDate": null,
-      "verdict": "needs-human-review",
-      "reasoning": "Only 1 premature-scored review and its text doesn't mention the show's own venue (\"Kiln Theatre\") — too little evidence to call this a prior run on its own; read the review before deciding.",
-      "stats": {
-        "count": 1,
-        "distinctYears": [
-          2025
-        ],
-        "spanDays": 0,
-        "flaggedCount": 1,
-        "venueMentionCount": 0
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "london-box-office--stuart-king.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "london-box-office",
-          "criticName": "Stuart King",
-          "publishDate": "2025-05-03",
-          "url": "https://www.londonboxoffice.co.uk/news/post/giant-harold-pinter-theatre-review",
           "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null
