@@ -431,7 +431,7 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
     const sets = ds.datasets || [];
     if (!visitsAligned) console.error('[email] visits chart does not end on the brief week; leaving the visits tile out');
     const b = require('./weekly-brief').buildBrief({
-      week: extras.week, visits: visitsAligned && sets[0] ? sets[0].data.slice(-9) : null,
+      week: extras.week, calendar: extras.calendar, visits: visitsAligned && sets[0] ? sets[0].data.slice(-9) : null,
       tickets: extras.brief.tickets, search: extras.brief.search, app: extras.brief.app,
       accounts: loadAccountsRaw(accountsPath), pageName: (path) => H.pageName(path, shows).replace(/^the /, '').replace(/^./, (c) => c.toUpperCase()),
     });

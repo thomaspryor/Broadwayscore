@@ -132,3 +132,9 @@ test('a growth spurt before the last 8 weeks does not widen the Google band; a r
   const b = buildBrief({ week, visits, accounts: { daily: daily('2026-12-20', 63, (i) => ({ newAccounts: i >= 14 && i < 21 ? 93 : 6, signedInUsers: 20 })), active: { dau: 1, wau: 1, mau: 1 } } });
   assert.match(b.tiles.find((t) => t.label === 'New accounts').lines[1], /^Normal: up to /);
 });
+
+test('the short layout names a holiday in last week only (BRO-10215)', () => {
+  const xmas = 'Last week included Christmas: a dip may be the calendar.';
+  assert.ok(buildBrief({ week, visits, tickets, calendar: [xmas] }).bullets.includes(xmas));
+  assert.ok(!buildBrief({ week, visits, tickets, calendar: ['The comparison weeks included Thanksgiving.'] }).bullets.some((b) => /Thanksgiving/.test(b)));
+});

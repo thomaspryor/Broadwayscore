@@ -139,7 +139,10 @@ function buildBrief(x) {
     acting.push({ text: `<b>Google titles:</b> rewrite the title and description Google shows for ${clickRows.length === 1 ? 'the page' : `the ${clickRows.length} pages`} in the table above.`, comparison: 'our pages at the same position', verdict: 'down', action: 'rewrite titles' });
   }
   const actions = acting.filter((c) => keepInsight(c).keep).map((c) => c.text);
-  const bullets = unusual.length ? unusual : ['Nothing outside its normal range this week.'];
+  const bullets = unusual.length ? [...unusual] : ['Nothing outside its normal range this week.'];
+  // BRO-10215: the holiday inside last week, so a dip is not read as unexplained. Bullets are HTML; the
+  // calendar lines are fixed text from weekly-extras.calendarEvents.
+  bullets.push(...(x.calendar || []).filter((l) => l.startsWith('Last week included ')));
 
   const readers = [];
   if (x.accounts && x.accounts.active) {

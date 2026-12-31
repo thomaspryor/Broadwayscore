@@ -396,4 +396,5 @@ test('a holiday in last week is named beside the numbers, one in the comparison 
 test('the traffic email hands the holiday calendar to the Monday report (BRO-10215)', () => {
   const src = require('node:fs').readFileSync(new URL('./traffic-report-email.js', import.meta.url), 'utf8');
   assert.match(src, /buildMondayReport\(\{[^}]*calendar: extras\.calendar/);
+  assert.match(src, /buildBrief\(\{\s*week: extras\.week, calendar: extras\.calendar/);
 });
