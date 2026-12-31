@@ -1,46 +1,94 @@
 {
-  "generatedAt": "2026-12-31T20:01:20.383Z",
+  "generatedAt": "2026-12-31T21:14:09.713Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 328,
-  "clean": 326,
-  "defective": 2,
+  "clean": 323,
+  "defective": 5,
   "byType": {
-    "score-drift": 2
+    "score-drift": 5
   },
   "shows": [
     {
-      "showId": "wild-rose-off-broadway-2026",
-      "title": "Wild Rose",
-      "openingDate": "2026-12-14",
+      "showId": "private-jones-off-west-end-2026",
+      "title": "Private Jones",
+      "openingDate": "2026-12-17",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 61.54 vs local 61.76 (Δ0.22)"
+          "detail": "deployed cs 78.16 vs local 78 (Δ0.16)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 19,
-      "deployedCount": 19,
-      "firstDefectAt": "2026-12-31T20:01:14.857Z"
+      "localCount": 32,
+      "deployedCount": 32,
+      "firstDefectAt": "2026-12-31T21:14:06.185Z"
     },
     {
-      "showId": "sinatra-the-musical-west-end-2026",
-      "title": "Sinatra The Musical",
-      "openingDate": "2026-06-24",
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "title": "Sherlock's Last Tape",
+      "openingDate": "2026-12-15",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 63.76 vs local 63.65 (Δ0.11)"
+          "detail": "deployed cs 57.33 vs local 57.52 (Δ0.19)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 44,
-      "deployedCount": 45,
-      "firstDefectAt": "2026-12-31T20:01:14.857Z"
+      "localCount": 31,
+      "deployedCount": 31,
+      "firstDefectAt": "2026-12-31T21:14:06.185Z"
+    },
+    {
+      "showId": "cirque-alice-west-end-2026",
+      "title": "Cirque Alice",
+      "openingDate": "2026-12-15",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 74.17 vs local 74.67 (Δ0.5)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 26,
+      "deployedCount": 26,
+      "firstDefectAt": "2026-12-31T21:14:06.185Z"
+    },
+    {
+      "showId": "traitorz-the-unauthorized-musical-parody-off-broadway-2026",
+      "title": "Traitorz: The Unauthorized Musical Parody",
+      "openingDate": "2026-11-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 76.3 vs local 75.88 (Δ0.42)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 7,
+      "deployedCount": 7,
+      "firstDefectAt": "2026-12-31T21:14:06.185Z"
+    },
+    {
+      "showId": "middlemarch-rsc-regional-2026",
+      "title": "Middlemarch",
+      "openingDate": "2026-10-29",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 78.35 vs local 78.47 (Δ0.12)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 18,
+      "deployedCount": 18,
+      "firstDefectAt": "2026-12-31T21:14:06.185Z"
     }
   ],
   "persistentDefective": 0,

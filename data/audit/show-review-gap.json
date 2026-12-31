@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-31T19:57:18.908Z",
+  "generatedAt": "2026-12-31T21:12:11.736Z",
   "windowDays": 1095,
-  "targets": 16,
-  "auditedThisRun": 16,
-  "carriedForward": 3570,
+  "targets": 5,
+  "auditedThisRun": 5,
+  "carriedForward": 3581,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 743,
+    "withGap": 742,
     "missingCurrentRun": 1967,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 898,
     "totalRecoverable": 43,
     "totalRecovered": 285,
     "humanExcluded": 69,
-    "automatedExcluded": 927,
+    "automatedExcluded": 926,
     "automatedExcludedListed": 729,
-    "priorProductionCitations": 10858
+    "priorProductionCitations": 10859
   },
   "results": [
     {
@@ -98444,6 +98444,7 @@
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -98454,7 +98455,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-11-28T01:04:44.600Z"
+      "computedAt": "2026-12-31T21:12:11.736Z"
     },
     {
       "showId": "boop-2025",
@@ -201298,9 +201299,12 @@
         "http://stagebuddy.com/reviews/review-fly-fools",
         "http://www.onstageblog.com/reviews/2016/3/28/review-recent-cutbacks-does-it-again-fly-you-fools-at-the-pit",
         "http://offoffonline.com/?p=20992",
+        "https://www.thetheatrereviewer.com/post/fly-you-fools",
+        "https://stagebuddy.com/theater/theater-review/review-fly-fools",
+        "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
+        "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review/",
         "https://www.theatrelandadventures.com/post/review-fly-you-fools",
         "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
-        "https://www.thetheatrereviewer.com/post/fly-you-fools",
         "https://broadwaybaby.com/shows/fly-you-fools/826409",
         "https://www.thisisallthings.com/reviews/fly-you-fools"
       ],
@@ -201323,6 +201327,44 @@
           ]
         },
         {
+          "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
+          "host": "thetheatrereviewer.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools",
+          "host": "stagebuddy.com",
+          "knownOutletId": "stagebuddy",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review/",
+          "host": "closeupculture.com",
+          "knownOutletId": "closeupculture",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "other-market-held:fly-you-fools-off-west-end-2026",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
           "url": "https://www.theatrelandadventures.com/post/review-fly-you-fools",
           "host": "theatrelandadventures.com",
           "knownOutletId": null,
@@ -201338,18 +201380,6 @@
           "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
           "host": "londontheatre1.com",
           "knownOutletId": "londontheatre1",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
-          "host": "thetheatrereviewer.com",
-          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -201449,16 +201479,104 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Fly, You Fools!\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Fly, You Fools!\" Parker review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Fly, You Fools! SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 2,
+            "error": null,
+            "hidden": 4
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Fly, You Fools! SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Fly, You Fools! SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 1,
+        "count": 13,
         "byReason": {
-          "non-review-host": 1
+          "non-review-host": 4,
+          "other-place": 5,
+          "write-path-blocked": 2,
+          "show-hub": 1,
+          "date-archive-page": 1
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
+          "host": "mixuptheatre.com",
+          "knownOutletId": "mixuptheatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-08-10"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -201470,21 +201588,43 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.theatrelandadventures.com/post/review-fly-you-fools",
-          "host": "theatrelandadventures.com",
+          "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
+          "host": "thetheatrereviewer.com",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
         },
         {
-          "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
-          "host": "thetheatrereviewer.com",
+          "url": "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review/",
+          "host": "closeupculture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrelandadventures.com/post/review-fly-you-fools",
+          "host": "theatrelandadventures.com",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools",
+          "host": "stagebuddy.com",
+          "outletId": "stagebuddy",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "fly-you-fools-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-fly-fools dated 2016-06-30, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
         {
           "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
           "host": "londontheatre1.com",
@@ -201537,6 +201677,20 @@
         "verdict": "incomplete",
         "missing": [
           {
+            "outletId": "thetheatrereviewer.com",
+            "outlet": "thetheatrereviewer.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.thetheatrereviewer.com/post/fly-you-fools"
+          },
+          {
+            "outletId": "stagebuddy",
+            "outlet": "stagebuddy",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools"
+          },
+          {
             "outletId": "theatrelandadventures.com",
             "outlet": "theatrelandadventures.com",
             "critic": "Unknown",
@@ -201549,13 +201703,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/"
-          },
-          {
-            "outletId": "thetheatrereviewer.com",
-            "outlet": "thetheatrereviewer.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thetheatrereviewer.com/post/fly-you-fools"
           },
           {
             "outletId": "broadway-baby",
@@ -201575,6 +201722,20 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
+            "outletId": "thetheatrereviewer.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-19T22:05:58.985Z"
+          },
+          {
+            "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools",
+            "outletId": "stagebuddy",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-31T21:12:11.736Z"
+          },
+          {
             "url": "https://www.theatrelandadventures.com/post/review-fly-you-fools",
             "outletId": "theatrelandadventures.com",
             "state": "GAP",
@@ -201587,13 +201748,6 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-19T01:04:47.160Z"
-          },
-          {
-            "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
-            "outletId": "thetheatrereviewer.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-19T22:05:58.985Z"
           },
           {
             "url": "https://broadwaybaby.com/shows/fly-you-fools/826409",
@@ -201611,11 +201765,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
+            "host": "mixuptheatre.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
-        "candidateCount": 5
+        "candidateCount": 6
       },
-      "computedAt": "2026-12-30T23:47:53.295Z"
+      "computedAt": "2026-12-31T21:12:11.736Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -317395,191 +317555,37 @@
       "status": "open",
       "category": "off-broadway",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-        "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1"
-      ],
-      "dirFiles": 1,
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
-      "missing": [
-        {
-          "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1",
-          "host": "weebly.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [],
-      "flaggedMisses": [
-        {
-          "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nytimes--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"La Fanciulla del West\" review metropolitan",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p0",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "no-review-evidence": 1,
-          "aggregator-internal-nav": 1,
-          "non-stage-review": 1,
-          "non-review-host": 2,
-          "cast-album-review": 2,
-          "show-listing-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 0,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1",
-          "host": "weebly.com",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "weebly.com",
-            "outlet": "weebly.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1"
-          }
-        ],
+        "verdict": "no-census-yet",
+        "missing": [],
         "suppressedMissing": [],
-        "candidates": [
-          {
-            "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1",
-            "outletId": "weebly.com",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-31T19:57:18.908Z"
-          }
-        ],
+        "candidates": [],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-            "host": "nytimes.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
-        "candidateCount": 1
+        "candidateCount": 0
       },
-      "computedAt": "2026-12-31T19:57:18.908Z"
+      "computedAt": "2026-12-31T21:12:11.736Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -334963,7 +334969,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -334990,79 +334997,12 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 1
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" review lyric",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null,
-            "hidden": 0
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 4,
-          "census-junk-host": 1,
-          "non-review-path": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -335077,7 +335017,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-30T23:47:53.295Z"
+      "computedAt": "2026-12-31T21:12:11.736Z"
     },
     {
       "showId": "lizzie-the-musical-hope-mill-regional-2024",
@@ -398904,17 +398844,17 @@
       "previewsStartDate": "2026-12-12",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://patch.com/new-york/upper-east-side-nyc/calendar/event/20251213/82c06d0a-6ba8-4ab5-841e-4fd68f11c132/92ny-presents-the-bang-group-s-nut-cracked-experience-the-nutcracker-with-a-twist",
-        "https://www.timeout.com/newyork/dance/the-bang-group-nut-cracked"
+        "https://www.timeout.com/newyork/dance/the-bang-group-nut-cracked",
+        "https://patch.com/new-york/upper-east-side-nyc/calendar/event/20251213/82c06d0a-6ba8-4ab5-841e-4fd68f11c132/92ny-presents-the-bang-group-s-nut-cracked-experience-the-nutcracker-with-a-twist"
       ],
       "dirFiles": 1,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
         {
-          "url": "https://patch.com/new-york/upper-east-side-nyc/calendar/event/20251213/82c06d0a-6ba8-4ab5-841e-4fd68f11c132/92ny-presents-the-bang-group-s-nut-cracked-experience-the-nutcracker-with-a-twist",
-          "host": "patch.com",
-          "knownOutletId": "patch",
+          "url": "https://www.timeout.com/newyork/dance/the-bang-group-nut-cracked",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
           "serpCensus": true,
           "sources": [
             {
@@ -398924,9 +398864,9 @@
           ]
         },
         {
-          "url": "https://www.timeout.com/newyork/dance/the-bang-group-nut-cracked",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
+          "url": "https://patch.com/new-york/upper-east-side-nyc/calendar/event/20251213/82c06d0a-6ba8-4ab5-841e-4fd68f11c132/92ny-presents-the-bang-group-s-nut-cracked-experience-the-nutcracker-with-a-twist",
+          "host": "patch.com",
+          "knownOutletId": "patch",
           "serpCensus": true,
           "sources": [
             {
@@ -398941,32 +398881,83 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Nut/Cracked\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Nut/Cracked\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Nut/Cracked\" review 92nd",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 1
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Nut/Cracked 92nd Street Y review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Nut/Cracked 92nd Street Y review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Nut/Cracked 92nd Street Y review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 10,
+        "byReason": {
+          "non-review-host": 7,
+          "aggregator-internal-nav": 3
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
-        {
-          "url": "https://patch.com/new-york/upper-east-side-nyc/calendar/event/20251213/82c06d0a-6ba8-4ab5-841e-4fd68f11c132/92ny-presents-the-bang-group-s-nut-cracked-experience-the-nutcracker-with-a-twist",
-          "host": "patch.com",
-          "outletId": "patch",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
-        },
         {
           "url": "https://www.timeout.com/newyork/dance/the-bang-group-nut-cracked",
           "host": "timeout.com",
@@ -398981,6 +398972,21 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "nut-cracked-off-broadway-2026: https://www.timeout.com/newyork/dance/the-bang-group-nut-cracked is a Time Out listing capsule, not a review (lib/timeout-capsule.js). Expected rejection; no action needed unless Time Out later publishes a full review at this URL, which a later audit will then ingest."
+        },
+        {
+          "url": "https://patch.com/new-york/upper-east-side-nyc/calendar/event/20251213/82c06d0a-6ba8-4ab5-841e-4fd68f11c132/92ny-presents-the-bang-group-s-nut-cracked-experience-the-nutcracker-with-a-twist",
+          "host": "patch.com",
+          "outletId": "patch",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -398989,35 +398995,35 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "patch",
-            "outlet": "patch",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://patch.com/new-york/upper-east-side-nyc/calendar/event/20251213/82c06d0a-6ba8-4ab5-841e-4fd68f11c132/92ny-presents-the-bang-group-s-nut-cracked-experience-the-nutcracker-with-a-twist"
-          },
-          {
             "outletId": "timeout",
             "outlet": "timeout",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.timeout.com/newyork/dance/the-bang-group-nut-cracked"
+          },
+          {
+            "outletId": "patch",
+            "outlet": "patch",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://patch.com/new-york/upper-east-side-nyc/calendar/event/20251213/82c06d0a-6ba8-4ab5-841e-4fd68f11c132/92ny-presents-the-bang-group-s-nut-cracked-experience-the-nutcracker-with-a-twist"
           }
         ],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://patch.com/new-york/upper-east-side-nyc/calendar/event/20251213/82c06d0a-6ba8-4ab5-841e-4fd68f11c132/92ny-presents-the-bang-group-s-nut-cracked-experience-the-nutcracker-with-a-twist",
-            "outletId": "patch",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-12T02:50:51.568Z"
-          },
           {
             "url": "https://www.timeout.com/newyork/dance/the-bang-group-nut-cracked",
             "outletId": "timeout",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-12T09:16:32.043Z"
+          },
+          {
+            "url": "https://patch.com/new-york/upper-east-side-nyc/calendar/event/20251213/82c06d0a-6ba8-4ab5-841e-4fd68f11c132/92ny-presents-the-bang-group-s-nut-cracked-experience-the-nutcracker-with-a-twist",
+            "outletId": "patch",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-12T02:50:51.568Z"
           }
         ],
         "censusSchema": 4,
@@ -399025,7 +399031,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-30T23:47:53.295Z"
+      "computedAt": "2026-12-31T21:12:11.736Z"
     },
     {
       "showId": "nutcracker-west-end-2026",
@@ -684739,22 +684745,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-31T19:57:18.908Z",
+    "at": "2026-12-31T21:12:11.735Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "finn-off-broadway-2026",
-      "kevin-off-broadway-2026",
-      "a-christmas-carol-off-broadway-2026"
+      "book-of-mormon-tour-2022"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "mrs-doubtfire-regional-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "mrs-doubtfire-regional-2026",
-      "computedAt": "2026-12-24T19:43:21.162Z",
-      "ageHours": 168
+      "showId": "book-of-mormon-tour-2022",
+      "computedAt": "2026-11-28T01:04:44.600Z",
+      "ageHours": 812.1
     },
     "oldestDueRowAfterRun": null
   }
