@@ -632,7 +632,7 @@ async function revert(cardId, branch) {
   git(['reset', '--hard', 'origin/main']);
   let revertSha;
   try {
-    if (baseSha && gitOrNull(['cat-file', '-e', baseSha])) {
+    if (baseSha && gitOrNull(['cat-file', '-e', baseSha], { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } })) {
       // Range revert: undoes EVERY commit the merge brought in (a branch can
       // carry more than one commit), not just the last one — a single-commit
       // revert would silently leave earlier commits on main (ship-check finding).
@@ -798,7 +798,7 @@ async function revertDataCard(cardId, evidence) {
     git(['reset', '--hard', 'origin/main'], { cwd: dir });
     let revertSha;
     try {
-      if (baseSha && gitOrNull(['cat-file', '-e', baseSha], { cwd: dir })) {
+      if (baseSha && gitOrNull(['cat-file', '-e', baseSha], { cwd: dir, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } })) {
         git(['revert', '--no-commit', `${baseSha}..${mergeSha}`], { cwd: dir });
         git(['commit', '-m', `Revert autonomous merge for card ${cardId} (${baseSha.slice(0, 7)}..${mergeSha.slice(0, 7)})`], { cwd: dir });
       } else {

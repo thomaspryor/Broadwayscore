@@ -33,7 +33,8 @@ test('no scripts/** (js/mjs/cjs/ts) cat-file commit probe is unguarded', () => {
       if (ent.isDirectory()) { if (ent.name !== 'node_modules') walk(r); continue; }
       if (!/\.(js|mjs|cjs|ts)$/.test(ent.name) || /\.test\./.test(ent.name)) continue;
       fs.readFileSync(path.join(ROOT, r), 'utf8').split('\n').forEach((l, i) => {
-        if (/cat-file/.test(l) && /-e\b/.test(l) && /\^\{commit\}/.test(l) && !/^\s*(\*|\/\/)/.test(l) && !guarded(l)) bad.push(`${r}:${i + 1}`);
+        const commitProbe = (/-e\b/.test(l) && (/\^\{commit\}/.test(l) || /,\s*baseSha\]/.test(l))) || (/-t\b/.test(l) && /,\s*hash\]/.test(l));
+        if (/cat-file/.test(l) && commitProbe && !/^\s*(\*|\/\/)/.test(l) && !guarded(l)) bad.push(`${r}:${i + 1}`);
       });
     }
   };

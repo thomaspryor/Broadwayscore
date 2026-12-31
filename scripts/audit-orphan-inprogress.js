@@ -140,7 +140,7 @@ function buildOutcomeCorroborator(repoRoot) {
     if (commitCache.has(hash)) return commitCache.get(hash);
     let ok = false;
     try {
-      const t = execFileSync('git', ['cat-file', '-t', hash], { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+      const t = execFileSync('git', ['cat-file', '-t', hash], { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }).trim();
       ok = t === 'commit';
     } catch { ok = false; }
     commitCache.set(hash, ok);
