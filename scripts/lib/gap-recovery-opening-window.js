@@ -122,7 +122,7 @@ function selectRecentGapShows(shows, gaps, { nowMs = Date.now(), days = WINDOW_D
     if (!subscriberOutletsFor(category.get(g.showId), deps).includes(g.outletId)) continue;
     const seen = Date.parse(g.firstSeenAt || '');
     if (!Number.isFinite(seen) || seen < nowMs - days * DAY_MS || seen > nowMs + DAY_MS) continue;
-    const published = Date.parse(g.publishDate || '');
+    const published = require('./date-utils').toDateMs(g.publishDate);
     if (Number.isFinite(published) && published < nowMs - GAP_PUBLISH_DAYS * DAY_MS) continue;
     out.add(g.showId);
   }
