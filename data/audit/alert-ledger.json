@@ -17103,12 +17103,13 @@
       "firstSeen": "2026-10-13T09:28:34.744Z",
       "incidentOpenedAt": "2026-12-17T08:30:33.433Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T04:31:12.508Z",
+      "lastSeen": "2026-12-31T10:22:26.627Z",
       "lastNotifiedAt": "2026-12-31T04:31:12.508Z",
       "lastSurfacedAt": "2026-12-31T04:31:12.508Z",
       "notifyCount": 14,
       "cardId": null,
-      "linearIdentifier": "BRO-10375"
+      "linearIdentifier": "BRO-10375",
+      "silentRefires": 1
     },
     "health-check:Data quality: fulltext-mentions-show lifetime sweep": {
       "status": "open",
@@ -20086,20 +20087,18 @@
       "resolveReason": "absent"
     },
     "health-check:Data: national tours added automatically": {
-      "status": "resolved",
-      "disposition": "digest",
+      "status": "open",
+      "disposition": "auto",
       "title": "BSC Daily: Data: national tours added automatically",
       "firstSeen": "2026-10-17T06:59:30.474Z",
-      "incidentOpenedAt": "2026-12-25T09:08:51.671Z",
+      "incidentOpenedAt": "2026-12-31T10:22:26.764Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T09:08:51.671Z",
-      "lastNotifiedAt": "2026-12-25T09:08:51.671Z",
-      "lastSurfacedAt": "2026-12-25T09:08:51.671Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-31T10:22:26.764Z",
+      "lastNotifiedAt": "2026-12-31T10:22:26.764Z",
+      "lastSurfacedAt": "2026-12-31T10:22:26.764Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-29T09:49:50.409Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": "BRO-10400"
     },
     "coverage-holes:the-prime-of-miss-jean-brodie-royal-lyceum-regional-2026": {
       "status": "resolved",

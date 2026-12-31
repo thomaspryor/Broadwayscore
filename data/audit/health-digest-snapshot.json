@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-31T09:39:31.456Z",
-  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 183)",
-  "bannerText": "2 errors, 7 warnings",
-  "consecutiveErrorDays": 183,
+  "generatedAt": "2026-12-31T10:22:29.383Z",
+  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 184)",
+  "bannerText": "2 errors, 9 warnings",
+  "consecutiveErrorDays": 184,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3638 left, no net progress in the last day, over the 14-day limit (1286 recovered in 7 days, 3164 new ones arrived; 1086 more are parked with nothing to try now; 1159 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 2h old)",
+      "message": "FAIL: 3625 left, no net progress in the last day, over the 14-day limit (1298 recovered in 7 days, 3162 new ones arrived; 1085 more are parked with nothing to try now; 1195 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 2h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
     },
     {
@@ -17,6 +17,16 @@
   ],
   "warns": [
     {
+      "name": "Data quality: cv-wrongproduction lifetime sweep",
+      "message": "2 NEW unhandled CV.wrongProduction review(s) since last run (2 total across 2 show(s), 0h ago). The automatic repair ran this morning and this is still listed.",
+      "firstSeen": "1970-01-01T00:00:00.000Z"
+    },
+    {
+      "name": "Data: national tours added automatically",
+      "message": "Added pretty-woman-the-musical-tour-2023 from BroadwayWorld tour roundups or Tours To You schedules (dates from Tours To You + Wikipedia).",
+      "firstSeen": "2026-12-25T09:08:51.374Z"
+    },
+    {
       "name": "Data: review coverage holes",
       "message": "Unexplained: 0 review(s) with no usable text, 0 rejected although verified as a review, 7 never scored; 12 with a blocked URL (0 published on the site), across 901 current shows",
       "firstSeen": "1970-01-01T00:00:00.000Z"
@@ -26,11 +36,6 @@
     "Quality: star-vs-score mismatch": {
       "at": "2026-12-31T09:39:31.216Z",
       "firstSeen": "2026-12-21T08:57:25.599Z",
-      "status": "warn"
-    },
-    "Data quality: cv-wrongproduction lifetime sweep": {
-      "at": "2026-12-31T09:39:31.216Z",
-      "firstSeen": "1970-01-01T00:00:00.000Z",
       "status": "warn"
     },
     "Data: closed national tour lists new dates": {
@@ -211,11 +216,6 @@
     "Codex runner: landing cards": {
       "at": "2026-12-27T08:54:41.612Z",
       "firstSeen": "2026-12-26T08:46:14.327Z",
-      "status": "warn"
-    },
-    "Data: national tours added automatically": {
-      "at": "2026-12-26T08:46:14.327Z",
-      "firstSeen": "2026-12-25T09:08:51.374Z",
       "status": "warn"
     }
   },
@@ -807,7 +807,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-31T09:39:31.216Z"
+          "2026-12-31T10:22:26.536Z"
         ]
       ],
       "reports": true,
@@ -984,15 +984,14 @@
         ],
         [
           "2026-12-26T08:46:14.327Z",
-          "2026-12-31T04:31:12.205Z"
+          "2026-12-31T10:22:26.536Z"
         ]
       ],
-      "returnedAt": "2026-12-31T04:31:12.205Z",
+      "returnedAt": "2026-12-31T10:22:26.536Z",
       "reports": true,
       "days": {
-        "2026-12-31": "gone"
-      },
-      "absentSince": "2026-12-31T09:39:31.216Z"
+        "2026-12-31": "listed"
+      }
     },
     "Data quality: revival-unverified lifetime sweep": {
       "name": "Data quality: revival-unverified lifetime sweep",
@@ -2499,13 +2498,16 @@
         [
           "2026-12-25T09:08:51.374Z",
           "2026-12-25T09:08:51.374Z"
+        ],
+        [
+          "2026-12-31T10:22:26.536Z",
+          "2026-12-31T10:22:26.536Z"
         ]
       ],
       "reports": true,
-      "returnedAt": "2026-12-25T09:08:51.374Z",
-      "absentSince": "2026-12-26T08:46:14.327Z",
+      "returnedAt": "2026-12-31T10:22:26.536Z",
       "days": {
-        "2026-12-31": "gone"
+        "2026-12-31": "listed"
       }
     },
     "Workflow coverage: never-run": {
@@ -2596,7 +2598,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2026-12-31T09:39:31.216Z"
+          "2026-12-31T10:22:26.536Z"
         ]
       ],
       "days": {
@@ -2737,7 +2739,7 @@
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2026-12-31T09:39:31.216Z"
+          "2026-12-31T10:22:26.536Z"
         ]
       ],
       "reports": true,
@@ -2889,7 +2891,7 @@
       "ep": [
         [
           "2026-12-31T09:39:31.216Z",
-          "2026-12-31T09:39:31.216Z"
+          "2026-12-31T10:22:26.536Z"
         ]
       ],
       "days": {
@@ -2898,86 +2900,6 @@
     }
   },
   "queued": [
-    {
-      "conditionKey": "land:land/bro-10339-hidden-text",
-      "title": "Landing blocked: rebase red on land/bro-10339-hidden-text",
-      "description": "land.yml did not land land/bro-10339-hidden-text: the rebase gate went red at 411856a72f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52826102086",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "branch",
-          "value": "land/bro-10339-hidden-text"
-        },
-        {
-          "name": "gate",
-          "value": "rebase"
-        },
-        {
-          "name": "tip",
-          "value": "411856a72f72b95f0cffcb7faba1a90890c40a7c"
-        },
-        {
-          "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52826102086"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2026-12-30T19:47:26.396Z"
-    },
-    {
-      "conditionKey": "health-check:Data quality: cv-wrongproduction lifetime sweep",
-      "title": "BSC Daily: Data quality: cv-wrongproduction lifetime sweep — still happening after 3 days",
-      "description": "Filed BRO-10375: this has been happening for 3+ days without clearing.\n\n2 NEW unhandled CV.wrongProduction review(s) since last run (2 total across 2 show(s), 0h ago). The automatic repair ran this morning and this is still listed.\n\nnode scripts/audit-cv-wrongproduction-lifetime.js --json to triage; check newViolationKeys in the snapshot for which ones are new",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-10375",
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Data quality: cv-wrongproduction lifetime sweep"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2026-12-31T04:31:15.422Z"
-    },
-    {
-      "conditionKey": "land-preexisting:scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has nev#4a1eec4bbc",
-      "title": "Test red on main: no new registry defaultCritic that the outlet has never published under [testCodeFailure] (default-critic-home.live.test.mjs)",
-      "description": "scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10359-unsourced-link. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52900315180",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "gate",
-          "value": "scripts-lib-tests"
-        },
-        {
-          "name": "test",
-          "value": "scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under [testCodeFailure]"
-        },
-        {
-          "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52900315180"
-        }
-      ],
-      "testId": "scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under",
-      "queuedAt": "2026-12-31T04:49:17.564Z"
-    },
     {
       "conditionKey": "corpus-drift:outlet-identity-hygiene",
       "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets (still open — BRO-5823)",
@@ -3007,21 +2929,6 @@
       "fields": [],
       "testId": null,
       "queuedAt": "2026-12-31T06:59:37.728Z"
-    },
-    {
-      "conditionKey": "corpus-drift:monitor-only",
-      "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2026-12-31.",
-      "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-      "severity": "info",
-      "url": null,
-      "decision": false,
-      "info": true,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2026-12-31T06:59:37.746Z"
     },
     {
       "conditionKey": "live-data-test:scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under",
@@ -3121,9 +3028,39 @@
       ],
       "testId": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
       "queuedAt": "2026-12-31T08:25:46.730Z"
+    },
+    {
+      "conditionKey": "corpus-drift:monitor-only",
+      "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2026-12-31.",
+      "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+      "severity": "info",
+      "url": null,
+      "decision": false,
+      "info": true,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": null,
+      "queuedAt": "2026-12-31T09:57:41.773Z"
+    },
+    {
+      "conditionKey": "time-to-publish-sla:unmeasurable",
+      "title": "Time-to-publish SLA cannot be measured — only 0 review(s) in scope (need 5) (still open — BRO-7661)",
+      "description": "Still firing after 21 notifications since it was filed. Tracked at BRO-7661.\n\nScope: 50 opening window(s): galileo-2026 (2026-12-06), inter-alia-2026 (2026-12-01), its-a-wonderful-life-a-live-radio-play-2026 (2026-11-23), much-ado-about-nothing-2026 (2026-11-19), the-fantasticks-2026 (2026-11-16), downstate-2026 (2026-11-15), here-there-are-blueberries-2026 (2026-11-09), wanted-2022 (2026-11-08), a-few-good-men-2026 (2026-10-29), the-imaginary-invalid-2026 (2026-10-22), billy-crystal-860-2026 (2026-10-21), other-desert-cities-2026 (2026-10-18), the-unexpected-3rd-2026 (2026-10-16), school-girls-or-the-african-mean-girls-play-2026 (2026-09-28), paranormal-activity-2026 (2026-08-25), celebrity-autobiography-2026 (2026-05-18), the-lost-boys-2026 (2026-04-26), joe-turners-come-and-gone-2026 (2026-04-25), the-rocky-horror-show-2026 (2026-04-23), beaches-2026 (2026-04-22), the-balusters-2026 (2026-04-21), schmigadoon-2026 (2026-04-20), fallen-angels-2026 (2026-04-19), proof-2026 (2026-04-16), the-fear-of-13-2026 (2026-04-15), titanique-2026 (2026-04-12), death-of-a-salesman-2026 (2026-04-09), cats-the-jellicle-ball-2026 (2026-04-07), becky-shaw-2026 (2026-04-06), dog-day-afternoon-2026 (2026-03-30), giant-2026 (2026-03-23), every-brilliant-thing-2026 (2026-03-12), bug-2026 (2026-01-08), all-out-2025 (2025-12-12), marjorie-prime-2025 (2025-12-08), two-strangers-bway-2025 (2025-11-20), chess-2025 (2025-11-16), oedipus-2025 (2025-11-13), queen-versailles-2025 (2025-11-09), little-bear-ridge-road-2025 (2025-10-30), liberation-2025 (2025-10-28), ragtime-2025 (2025-10-16), beetlejuice-2025 (2025-10-08), punch-2025 (2025-09-29), waiting-for-godot-2025 (2025-09-28), art-2025 (2025-09-16), mamma-mia-2025 (2025-08-14), call-me-izzy-2025 (2025-06-12), real-women-have-curves-2025 (2025-04-27), dead-outlaw-2025 (2025-04-27)\n0 review(s) still in flight.\nStage log currently starts at 2026-12-06T23:53:45.619Z.\nThis is NOT a pass — the SLA had too little to judge.",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": "BRO-7661",
+      "fields": [],
+      "testId": null,
+      "queuedAt": "2026-12-31T09:57:50.716Z"
     }
   ],
   "autoFixedCount": 0,
-  "passedCount": 155,
+  "passedCount": 153,
   "totalCount": 169
 }
