@@ -75,6 +75,7 @@ const uxResolution = require('./ux-walkthrough-resolution.js');
 const inboxResolution = require('./inbox-review-resolution.js');
 
 const { releaseOnlySha, releaseRunId } = require('./release-run-evidence');
+
 /**
  * A VERIFY_CMD_RECORDED verdict from evaluateDoneTransition only proves the
  * command's SHAPE is safe and runnable-looking — it never runs it (BRO-3885:
