@@ -102,3 +102,12 @@ test('a sentence about an earlier run does not move the review off the show the 
     assert.deepEqual([out.drop, out.add], [[], []], history);
   }
 });
+
+test('a period in the house name or month does not hide where the page says the show plays; "at the theatre" names no house', async () => {
+  const { pageStatesHouse, settleByHouse } = (await import('./contested-title.js')).default;
+  const ann = { id: 'a', title: 'Triumph', venue: "St. Ann's Warehouse" };
+  assert.equal(pageStatesHouse("Triumph opened Nov. 4, 2026, at St. Ann's Warehouse and runs on.", ann, '2026-11-06'), true);
+  const bath = { id: 'b', title: 'Triumph', venue: 'Theatre Royal Bath' };
+  const out = settleByHouse('Seen at the theatre. Triumph is at the Almeida Theatre.', [bath], [{ id: 'c', title: 'Triumph', venue: 'Almeida Theatre' }], { publishDate: '2026-11-06' });
+  assert.deepEqual(out.drop.map((s) => s.id), ['b']);
+});

@@ -34,9 +34,14 @@ function pageNamesHouseShort(text, show) {
   if (bracketedNames(show).some((n) => String(text || '').toLowerCase().includes(n))) return true;
   return houseForms(show).some((f) => {
     const lead = f.replace(/^the\s+/, '').split(/\s+/)[0];
-    return lead.length >= 4 && new RegExp(`\\bat (?:the )?${escapeRe(lead)}\\b`, 'i').test(String(text || ''));
+    return lead.length >= 4 && !GENERIC_LEAD.has(lead.toLowerCase()) && new RegExp(`\\bat (?:the )?${escapeRe(lead)}\\b`, 'i').test(String(text || ''));
   });
 }
+
+// "St. Ann's Warehouse" and "Nov. 4" do not end a sentence.
+const SENTENCE_END = /(?:(?<!\b(?:St|Dr|Mr|Mrs|Ms|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec))\.|[!?])+(?=\s|$)|\u2029/;
+/** First words of a house name that review prose says about any house ("at the theatre"). */
+const GENERIC_LEAD = new Set(['theatre', 'theater', 'studio', 'stage', 'center', 'centre', 'playhouse', 'house', 'royal', 'public']);
 
 /** A sentence about an earlier run ("which first opened at the Old Vic in 2017") says nothing of where this one plays. */
 const isHistory = (sentence, year) => /\b(?:first|originally|previously|formerly|premiered|ago|(?:that|which) opened|last (?:year|season|spring|summer|fall|autumn|winter))\b/i.test(sentence)
@@ -49,10 +54,10 @@ const isHistory = (sentence, year) => /\b(?:first|originally|previously|formerly
  */
 function pageStatesHouse(text, show, publishDate = null) {
   const year = publishDate ? new Date(publishDate).getUTCFullYear() : new Date().getUTCFullYear();
-  const sentences = String(text || '').split(/[.!?\u2029]+/).filter((x) => !isHistory(x, year));
+  const sentences = String(text || '').split(SENTENCE_END).filter((x) => !isHistory(x, year));
   return [...houseForms(show), ...bracketedNames(show)].some((f) => {
     const name = f.split(/\s+/).map((w) => (/^theat(?:er|re)$/.test(w) ? 'theat(?:er|re)' : escapeRe(w))).join("[\\s'\u2019.\\-]+");
-    const re = new RegExp(`\\b(?:opened|opens|now playing|is playing|runs|running)\\b[^.!?\\u2029]{0,40}\\bat (?:the )?${name}\\b`, 'i');
+    const re = new RegExp(`\\b(?:opened|opens|now playing|is playing|runs|running)\\b[^!?\\u2029]{0,40}\\bat (?:the )?${name}\\b`, 'i');
     return sentences.some((x) => re.test(x));
   });
 }
