@@ -2453,19 +2453,22 @@ function safeWriteReview(filePath, newData, options = {}) {
       // files still merge everything back (lock requires force to clear).
       const mergeLockedOverride = existing._locked === true && !force;
       if (merge) {
-        const mergedBack = new Set();
         for (const [key, val] of Object.entries(existing)) {
           if (newData[key] === undefined) {
             if (!mergeLockedOverride && clearHonored(key)) continue;
             newData[key] = val;
-            mergedBack.add(key);
           }
         }
-        // BRO-10292: the clear of wrongProduction was honored above, but its trail is not protected and just came
-        // back from disk, so the record would read "flagged, flag lost". A trail the caller sent stays, as does
-        // one kept beside a recorded clear.
-        if (existing.wrongProduction === true && require('./orphaned-wrongprod-provenance').isOrphanedWrongProdProvenance(newData)) {
-          for (const f of require('./wrongproduction-provenance').WRONG_PRODUCTION_PROVENANCE_FIELDS) if (mergedBack.has(f)) delete newData[f];
+      }
+
+      // BRO-10292 / BRO-7575: the clear of wrongProduction was honored above, so the trail that explained it goes
+      // too, whether it came back from disk in the merge or the caller forgot it. Left behind, the record reads
+      // "flagged, flag lost". Files hidden by another flag count: their orphan surfaces when that flag clears. A
+      // trail value the caller CHANGED stays, as does one kept beside a recorded clear.
+      if (existing.wrongProduction === true
+          && require('./orphaned-wrongprod-provenance').isOrphanedWrongProdProvenance(newData, { includeExcluded: true })) {
+        for (const f of require('./wrongproduction-provenance').WRONG_PRODUCTION_PROVENANCE_FIELDS) {
+          if (f in newData && JSON.stringify(newData[f]) === JSON.stringify(existing[f])) delete newData[f];
         }
       }
 

@@ -2,7 +2,8 @@
 /**
  * BRO-2740 corpus gate: review-text files with wrongProduction provenance but
  * no wrongProduction flag and no clear record (a merge dropped only the flag,
- * so the file silently scores). Predicate: scripts/lib/orphaned-wrongprod-provenance.js.
+ * so the file silently scores). Files another flag still hides count too: they score the day that flag
+ * clears, months after the loss (BRO-7575). Predicate: scripts/lib/orphaned-wrongprod-provenance.js.
  *
  * Usage:
  *   node scripts/audit-orphaned-wrongprod-provenance.js            # report
@@ -27,7 +28,7 @@ const REVIEW_TEXTS_DIR = resolveReviewTextsDir();
 const { computeStaleBaselineKeys, runStaleModes } = require('./lib/stale-baseline');
 const BASELINE_PATH = path.join(__dirname, '..', 'data', 'audit', 'orphaned-wrongprod-provenance-baseline.json');
 // Corpus is ~46k files; a half-synced checkout must not pass vacuously.
-const MIN_FILES = 30000;
+const MIN_FILES = Number(process.env.ORPHAN_AUDIT_MIN_FILES) || 30000; // env: fixture tests only
 const ARGV = process.argv.slice(2);
 if (hasHelpFlag(ARGV)) {
   console.log('Usage: node scripts/audit-orphaned-wrongprod-provenance.js [--gate | --update-baseline]\n  (no flag) report; --gate exit 1 on orphans not in baseline; --update-baseline freeze current set.');
@@ -56,7 +57,7 @@ function scan(dir) {
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(dir, showId, f), 'utf8')); } catch { unparseable++; continue; }
       scanned++;
-      if (isOrphanedWrongProdProvenance(d)) orphans.push(`${showId}/${f}`);
+      if (isOrphanedWrongProdProvenance(d, { includeExcluded: true })) orphans.push(`${showId}/${f}`);
     }
   }
   return { orphans: orphans.sort(), scanned, unparseable };
@@ -99,7 +100,7 @@ function main() {
   const stale = [...baseline].filter(b => !orphans.includes(b));
   console.log(`Scanned ${scanned} files: ${orphans.length} orphaned (${orphans.length - fresh.length} baselined, ${fresh.length} NEW, ${stale.length} baseline entries now fixed)`);
   if (fresh.length) {
-    console.log('NEW orphaned wrongProduction provenance (flag dropped, file would score):');
+    console.log('NEW orphaned wrongProduction provenance (flag dropped; the file scores now, or once the flag hiding it clears):');
     for (const o of fresh) console.log(`  ${o}`);
     console.log('Fix: restore wrongProduction:true if the detection was right, else delete the wrongProduction* provenance fields.');
   }

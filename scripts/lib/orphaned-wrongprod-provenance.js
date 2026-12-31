@@ -43,13 +43,18 @@ function isAlreadyExcluded(d) {
   return !!d.duplicateOf || d.isRoundupArticle === true || d.wrongShow === true;
 }
 
-/** @param {object} d parsed review-text file */
-function isOrphanedWrongProdProvenance(d) {
+/**
+ * @param {object} d parsed review-text file
+ * @param {{ includeExcluded?: boolean }} [opts] includeExcluded: also report a file another flag keeps off
+ *   the site. It is not exposed yet, but it is the day that other flag clears (BRO-7575: the Cats, Jesus Christ
+ *   Superstar and Whoopi cards were trails orphaned months earlier, hidden by duplicateOf / wrongShow).
+ */
+function isOrphanedWrongProdProvenance(d, { includeExcluded = false } = {}) {
   if (!d || typeof d !== 'object') return false;
   if (!hasProvenance(d)) return false;
   if (d.wrongProduction === true || d.wrongProduction === false) return false;
   if (hasRecordedClear(d)) return false;
-  if (isAlreadyExcluded(d)) return false;
+  if (!includeExcluded && isAlreadyExcluded(d)) return false;
   return true;
 }
 
