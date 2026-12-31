@@ -231,5 +231,36 @@
       }
     ],
     "queuedAt": "2026-12-31T04:49:17.564Z"
+  },
+  {
+    "conditionKey": "land:land/dead-links-date-votes",
+    "title": "Landing blocked: unit-tests-node red on land/dead-links-date-votes",
+    "description": "land.yml did not land land/dead-links-date-votes: the unit-tests-node gate went red at e315ba017e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52906680890",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/dead-links-date-votes"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "e315ba017ecf3474eb6314121aef4a32d624aa6a"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52906680890"
+      }
+    ],
+    "queuedAt": "2026-12-31T05:22:50.878Z"
   }
 ]
