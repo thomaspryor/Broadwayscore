@@ -143,7 +143,7 @@ fs.mkdirSync(path.join(STUB_ROOT, 'scripts'));
 // BRO-7872: run each case from a host-neutral env. Inherited from a cloud session, CLAUDE_CODE_REMOTE and a real
 // OPENAI_API_KEY switched on the cloud-only gates and the live skeptic reviewer, so 30 cases failed in cloud only and
 // one made a paid LLM call. A case that wants cloud sets CLAUDE_CODE_REMOTE in its own env.
-const HOST_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !['CLAUDE_CODE_REMOTE', 'OPENAI_API_KEY'].includes(k)));
+const HOST_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !['CLAUDE_CODE_REMOTE', 'CLAUDE_CODE_ENTRYPOINT', 'VE_ONLY_CODES', 'OPENAI_API_KEY'].includes(k)));
 fs.writeFileSync(path.join(STUB_ROOT, 'scripts', 'linear-brain.js'), 'process.exit(Number(process.env.STUB_PROBE_EXIT || 0));\n');
 
 function runHook(transcriptPath, lastAssistantMessage, env = {}, stopHookActive = false, { cwd, hook = REPO_HOOK } = {}) {

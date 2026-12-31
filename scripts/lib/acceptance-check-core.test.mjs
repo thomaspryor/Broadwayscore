@@ -410,3 +410,45 @@ test('BRO-9646: runVerify hands the checkout footprint to the child, and only wh
     fs.rmSync(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
+
+// BRO-8773: `node --test` traps SIGTERM and exits 1, so its timeout arrives as {code:'ETIMEDOUT', status:1, signal:null}.
+// Read as a failure, it made the nightly recheck reopen a finished card whose slow check never got to answer.
+// `body` gets `attempt` (1, 2, ...), counted in a file because each attempt is a new process.
+function runTimedTest(body, { attempts = 1, timeoutMs = 4000 } = {}) {
+  const cwd = tmpCheckout();
+  try {
+    fs.mkdirSync(path.join(cwd, 'tests/unit'), { recursive: true });
+    fs.writeFileSync(path.join(cwd, 'tests/unit/slow.test.mjs'), `import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const counter = ${JSON.stringify(path.join(cwd, 'attempts'))};
+fs.appendFileSync(counter, 'x');
+const attempt = fs.readFileSync(counter, 'utf8').length;
+const hang = () => new Promise((r) => setTimeout(r, 120000));
+${body}
+`);
+    return runVerify(cwd, 'node --test tests/unit/slow.test.mjs', { attempts, timeoutMs });
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+}
+
+test('BRO-8773: a node --test run cut off by the timeout is no verdict, in the words the timeout readers match', () => {
+  const out = runTimedTest("test('fast', () => {}); test('slow', hang);");
+  assert.equal(out.status, 'unverifiable');
+  assert.match(out.detail, /^check killed by SIGTERM after 4000ms \(timeout/);
+  assert.equal(require('./done-evidence-audit.js').isTimeoutResult(out), true);
+  assert.equal(require('./recheck-retry.js').causeOfRecheckRow(out), 'timeout');
+});
+
+test('BRO-8773: a test that failed before the timeout is still a failure', () => {
+  const out = runTimedTest("test('really broken', () => assert.equal(1, 2)); test('slow', hang);");
+  assert.equal(out.status, 'fail');
+  assert.match(out.detail, /really broken/);
+});
+
+test('BRO-8773: a failure on the first try survives a second try that times out', () => {
+  const out = runTimedTest("test('really broken', attempt === 1 ? () => assert.equal(1, 2) : hang);", { attempts: 2 });
+  assert.equal(out.status, 'fail');
+  assert.match(out.detail, /really broken/);
+});

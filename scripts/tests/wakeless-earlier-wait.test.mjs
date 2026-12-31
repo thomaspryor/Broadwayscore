@@ -30,7 +30,7 @@ after(() => {
   fs.rmSync(TMP, { recursive: true, force: true });
 });
 
-const HOST_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !['CLAUDE_CODE_REMOTE', 'OPENAI_API_KEY'].includes(k)));
+const HOST_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !['CLAUDE_CODE_REMOTE', 'CLAUDE_CODE_ENTRYPOINT', 'VE_ONLY_CODES', 'OPENAI_API_KEY'].includes(k)));
 // Every other closing gate off: this file isolates WAKELESS.
 const ENV = {
   ...HOST_ENV, CLAUDE_PROJECT_DIR: STUB_ROOT, BOARD_GATE_DISABLED: '1', SHIP_CHECK_COVERAGE_DISABLE: '1',

@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 
 const REPO_ROOT = path.resolve(new URL('.', import.meta.url).pathname, '..', '..');
 const HOOK = path.join(REPO_ROOT, '.claude', 'hooks', 'verify-edits.sh');
-const HOST_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !['CLAUDE_CODE_REMOTE', 'OPENAI_API_KEY'].includes(k)));
+const HOST_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !['CLAUDE_CODE_REMOTE', 'CLAUDE_CODE_ENTRYPOINT', 'VE_ONLY_CODES', 'OPENAI_API_KEY'].includes(k)));
 const KID = 'session_01Qf9FhcvFq7B4CnFGDoNvnn';
 const use = (name, input, result = 'ok') => ({ name, input, result });
 

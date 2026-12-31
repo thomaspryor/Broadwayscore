@@ -156,14 +156,9 @@ const ENVIRONMENT_FAILURE_PATTERNS = Object.freeze([
   /scanned 0 review files/i,
   /data\/review-texts is missing or empty/i,
   /review-texts.{0,40}(not checked out|missing|unavailable)/i,
-  // A check killed by this sweep's own per-command cap. acceptance-check-core.js
-  // already maps a timeout to 'unverifiable' via two guards (`err.signal &&
-  // err.status == null`, and the spawn-error branch), but a `spawnSync <bin>
-  // ETIMEDOUT` reaches neither and lands in the generic `fail` tail — observed
-  // live on BRO-258, which was reported FAILED purely for exceeding the 60s
-  // ceiling this sweep imposes (runVerify's own default is 5 minutes). A
-  // command the sweep cut short produced no verdict, and "no verdict" must
-  // never render as "your finished work is broken".
+  // A check killed by this sweep's own per-command cap: no verdict, so never
+  // "your finished work is broken" (BRO-258). runVerify now calls every timeout
+  // 'unverifiable' (BRO-8773); ETIMEDOUT stays for reports written before that.
   /\bETIMEDOUT\b/,
   /killed by SIG[A-Z]+ after \d+ms/i,
 ]);
@@ -764,8 +759,7 @@ function buildDigestSnapshot(report, { maxItems = MAX_DIGEST_ITEMS } = {}) {
 //      within a day or two instead of ~150 days later.
 
 const TIMEOUT_DETAIL_RE = /killed by SIG\w+ after \d+ms \(timeout/;
-// spawnSync's own timeout error reaches runVerify's generic `fail` tail
-// instead (see ENVIRONMENT_FAILURE_PATTERNS above), so it counts too.
+// Reports written before BRO-8773 carry a timeout as a `fail` with this text.
 const SPAWN_TIMEOUT_RE = /\bETIMEDOUT\b/;
 
 /** True when a verify run was killed by the timeout (no verdict). */

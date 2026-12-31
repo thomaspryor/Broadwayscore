@@ -374,6 +374,9 @@ function zeroPassingTests(output) {
   return counts.length > 0 && counts[counts.length - 1] === 0;
 }
 
+// A failed test in `node --test` output: TAP `not ok` or the spec reporter's cross. TODO tests never fail a run.
+const FAILED_TEST_LINE_RE = /^\s*(?:not ok\b|✖ )(?!.*# TODO\b)/m;
+
 /**
  * Run one card's acceptance command in `cwd`.
  * @param {string} cwd - the fresh checkout (or any directory, for tests)
@@ -459,8 +462,12 @@ function runVerify(cwd, cmd, { attempts = 2, timeoutMs = CHECK_TIMEOUT_MS, prepa
       // (Behaviour change vs the recheck's pre-extraction copy, which counted a
       // timeout as a FAIL and fed it to shouldExitShadow. A timeout is the
       // absence of an answer, not a failing answer, in both callers.)
-      if (err.signal && err.status == null) {
-        return { status: 'unverifiable', detail: `check killed by ${err.signal} after ${timeoutMs}ms (timeout — no verdict)` };
+      // BRO-8773: `node --test` traps SIGTERM and exits 1 by itself, so its
+      // timeout has a status and no signal; only err.code says so. A test that
+      // failed before the kill, or on an earlier attempt, is still a real fail.
+      if ((err.code === 'ETIMEDOUT' || (err.signal && err.status == null)) && !FAILED_TEST_LINE_RE.test(String(err.stdout || ''))) {
+        if (last !== null) break;
+        return { status: 'unverifiable', detail: `check killed by ${err.signal || 'SIGTERM'} after ${timeoutMs}ms (timeout — no verdict)` };
       }
       // The command never STARTED (binary missing, bad interpreter, permission
       // denied). Node reports these as spawn errors with no exit status. That
