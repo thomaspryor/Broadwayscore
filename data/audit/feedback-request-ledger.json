@@ -211,6 +211,41 @@
         "route": "missing-show",
         "note": "Handled by the missing-show route — future identical requests dispatch themselves."
       }
+    },
+    {
+      "key": "missing-show:little shop of horrors:2026-12-31T11:40:53.535091+00:00",
+      "kind": "missing-show",
+      "title": "Little Shop of Horrors",
+      "market": "regional",
+      "showId": null,
+      "reviewCountAtRequest": null,
+      "workflow": "add-requested-show.yml",
+      "issueNumber": 1270,
+      "submissionId": "2026-12-31T11:40:53.535091+00:00",
+      "requestedShowField": "Little Shop of Horrors (Regional)",
+      "existingShowIdsAtRequest": [
+        "little-shop-of-horrors-crucible-regional-2025",
+        "little-shop-of-horrors-regional-2023",
+        "little-shop-of-horrors-regional-2024",
+        "little-shop-of-horrors-regional-2026",
+        "little-shop-of-horrors-hope-mill-regional-2026",
+        "little-shop-of-horrors-regional-2022",
+        "little-shop-of-horrors-biograph-regional-2026",
+        "little-shop-of-horrors-regional-2026-la-mirada-theatre-for-the-performing-arts",
+        "little-shop-of-horrors-new-regional-2026",
+        "little-shop-of-horrors-northern-stage-regional-2026"
+      ],
+      "contentErrorType": null,
+      "expected": null,
+      "requestedMessage": null,
+      "requestedAt": "2026-12-31T11:44:02.717Z",
+      "status": "open",
+      "satisfiedAt": null,
+      "systematicFix": {
+        "routed": true,
+        "route": "missing-show",
+        "note": "Handled by the missing-show route — future identical requests dispatch themselves."
+      }
     }
   ]
 }
