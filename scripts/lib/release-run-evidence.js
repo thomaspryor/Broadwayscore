@@ -38,6 +38,8 @@ function ghApi(path) {
   } catch (err) {
     if (err.code !== 'ENOENT') throw err;
     // Cloud containers can lack gh (BRO-4206). curl follows the job-log redirect.
+    // secret-optional: GH_TOKEN only the no-gh fallback reads it; without one the app repo read fails and the close is refused
+    // secret-optional: GITHUB_TOKEN same fallback
     const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
     // The token goes in on stdin, never on argv: execFileSync errors echo argv.
     return execFileSync('curl', ['-fsSL', '-K', '-', `https://api.github.com/${path}`], {
