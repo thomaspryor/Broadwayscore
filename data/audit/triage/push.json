@@ -1,7 +1,7 @@
 {
   "system": "push",
   "status": "pass",
-  "lastChecked": "2026-12-31T03:06:16.004Z",
+  "lastChecked": "2026-12-31T04:31:12.223Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Push: Git Data API fallback usage (24h)",
       "status": "pass",
-      "message": "4 push(es) landed via the API fallback instead of a normal local push in the last 24h — Land: 2, Enrich Reviews: 2."
+      "message": "8 push(es) landed via the API fallback instead of a normal local push in the last 24h — Land: 2, Enrich Reviews: 4, Gather Review Data: 1, Backfill Cast Data: 1."
     }
   ]
 }
