@@ -84,9 +84,11 @@ test('title and house stand in for a credit only when both are the show\'s own',
   // New York reviews of A Christmas Carol name the Old Vic, whose own staging was running in London (14 stored reviews).
   const london = row('a-christmas-carol-west-end-2026', 'A Christmas Carol', 'The Old Vic', '2026-11-14', '2026-11-25', people('Somebody Else'), { category: 'west-end', market: 'west-end' });
   const newYork = row('a-christmas-carol-off-broadway-2026', 'A Christmas Carol', 'PAC NYC', '2026-11-20', '2026-12-01', people('A Performer'));
-  const text = 'A Christmas Carol came to PAC NYC from The Old Vic.';
+  const text = 'A Christmas Carol is at PAC NYC, and also at The Old Vic.';
   const opts = { nowMs: Date.parse('2026-12-02'), headline: 'Review: A Christmas Carol Returns' };
-  assert.equal(helpers.pageConfirmsShow(text, london, { ...opts, otherShows: [newYork] }), false);
+  assert.equal(helpers.pageConfirmsShow(text, london, opts), true, 'title, house and headline alone would pass');
+  assert.equal(helpers.pageConfirmsShow(text, london, { ...opts, otherShows: [newYork] }), false, 'same title running elsewhere');
+  assert.equal(helpers.pageConfirmsShow('A Christmas Carol previously played The Old Vic. After The Old Vic it moved on.', london, opts), false, 'every mention is past');
   assert.equal(helpers.pageConfirmsShow(text, london, { ...opts, headline: '' }), false, 'no headline, no stand-in');
 });
 

@@ -1417,7 +1417,7 @@ function fullTitleReview(show, hay, headline, otherShows) {
   return forms.some((f) => formInHay(f, head));
 }
 const TOURING_RE = / (?:on tour|touring|(?:national|north american|us|uk) tour) /;
-const PAST_HOUSE_RE = / (?:previously|formerly|originally|earlier|last|premiered|transferred|transfers|transfer|following|after|since|closed|closing|from)(?: \S+){0,6}$/;
+const PAST_HOUSE_RE = /(?:^| )(?:previously|formerly|originally|earlier|last|premiered|transferred|transfers|transfer|following|after|since|closed|closing|from)(?: \S+){0,6}$/;
 /** Some mention of the house is not led by a "used to play there" word in the seven words before it. */
 function housePlaysNow(hay, house) {
   return !TOURING_RE.test(hay) && hay.split(` ${house} `).slice(0, -1).some((before) => !PAST_HOUSE_RE.test(before));
