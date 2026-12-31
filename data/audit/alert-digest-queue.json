@@ -341,6 +341,37 @@
     "queuedAt": "2026-12-31T09:57:50.716Z"
   },
   {
+    "conditionKey": "land:land/stalled-tickets-dec31c",
+    "title": "Landing blocked: rebase red on land/stalled-tickets-dec31c",
+    "description": "land.yml did not land land/stalled-tickets-dec31c: the rebase gate went red at 1aff7039b4. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/stalled-tickets-dec31c @ 1aff7039b4 (origin/land/stalled-tickets-dec31c) → origin/main @ 66b136f2b9 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 66b136f2b9: Rebasing (1/8) Rebasing (2/8) Rebasing (3/8) Rebasing (4/8) Rebasing (5/8) error: could not apply d570294f2a5... BRO-7576 BRO-10125: the scoring spend alarm no longer counts first scores of new reviews hint:  Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52939662786",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/stalled-tickets-dec31c"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "1aff7039b42aa5a3d9dc5c6dd7a44a4ca3e3fb8c"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52939662786"
+      }
+    ],
+    "queuedAt": "2026-12-31T10:04:41.169Z"
+  },
+  {
     "conditionKey": "land:land/bro-10383-second-title-check",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-10383-second-title-check",
     "description": "land.yml did not land land/bro-10383-second-title-check: the scripts-lib-tests gate went red at 94c3ef593d. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52940634737",
