@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-31T16:34:15.300Z",
-  "processed": 70,
-  "failed": 61,
-  "successRate": "53.4%",
+  "updatedAt": "2026-12-31T16:44:08.265Z",
+  "processed": 80,
+  "failed": 70,
+  "successRate": "53.3%",
   "tierBreakdown": {
-    "playwright": 35,
+    "playwright": 41,
     "amp": 0,
-    "browserbase": 6,
+    "browserbase": 7,
     "directCookies": 1,
-    "scrapingdog": 8,
+    "scrapingdog": 9,
     "scrapingbee": 0,
-    "brightdata": 5,
-    "archiveToday": 9,
-    "archive": 19
+    "brightdata": 6,
+    "archiveToday": 16,
+    "archive": 22
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
       "t": "2026-12-31T16:00:04.813Z",
@@ -93,6 +93,28 @@
       "t": "2026-12-31T16:31:07.842Z",
       "event": "bb-cookie-inject",
       "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-31T16:39:01.791Z",
+      "event": "bb-session",
+      "session": "6431332c",
+      "url": "https://www.wsj.com/articles/caesar-and-cleopatra-review-kitten-into-queen-11569"
+    },
+    {
+      "t": "2026-12-31T16:39:02.514Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-31T16:42:57.847Z",
+      "event": "bb-session",
+      "session": "62d30cfa",
+      "url": "https://www.nytimes.com/2019/07/23/theater/broadway-bounty-hunter-review.html"
+    },
+    {
+      "t": "2026-12-31T16:42:58.488Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
