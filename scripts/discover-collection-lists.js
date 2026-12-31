@@ -534,13 +534,14 @@ function movedTo(url, mismatchEntries) {
     const a = want.pathname.replace(/\/$/, '');
     const b = got.pathname.replace(/\/$/, '');
     // or a Substack post search engines list without its /p/ (x.substack.com/slug -> /p/slug, BRO-10337).
-    if (stem(a) !== stem(b) && b !== `/p${a}` && !a.startsWith(`${b}/`) && !b.startsWith(`${a}/`)) continue;
+    const sameThread = /^\/thread\/./.test(a) && /^\/thread\/./.test(b) && (a.startsWith(`${b}/`) || b.startsWith(`${a}/`));
+    if (stem(a) !== stem(b) && b !== `/p${a}` && !sameThread) continue;
     return cleanUrl(got.toString());
   }
   return null;
 }
 
-/** Read a page, following it once if it moved. Returns { url, text }. */
+/** Read a page, following it once if it moved. Returns { url, text }, plus askedUrl when it moved. */
 async function readFollowingMove(url, read = readPage) {
   try {
     return { url, text: await read(url) };
@@ -554,7 +555,7 @@ async function readFollowingMove(url, read = readPage) {
     const next = movedTo(url, entries);
     if (!next) throw e;
     console.warn(`[moved] ${url} is now ${next}; reading that (a roundup: update autoDiscover.roundupUrls)`);
-    return { url: next, text: await read(next) };
+    return { url: next, askedUrl: url, text: await read(next) };
   }
 }
 
@@ -776,7 +777,13 @@ async function main() {
     const { collection: mergedRaw, added, skipped } = mergeExtracted(forMerge, extracted, shows, today);
     const merged = { ...mergedRaw, autoDiscover: collection.autoDiscover };
     for (const s of skipped) console.log(`[${slug}] skipped ${s.outlet} / ${s.critic}: ${s.why}`);
-    for (const [url, h] of pagesToRemember(readOk, extracted, skipped)) { checked[url] = h; changed = true; }
+    for (const [url, h] of pagesToRemember(readOk, extracted, skipped)) {
+      checked[url] = h;
+      // Remember the old address too, or every run pays to fetch it again while search still lists it.
+      const asked = pages.find(p => p.url === url && p.askedUrl);
+      if (asked) checked[asked.askedUrl] = h;
+      changed = true;
+    }
     for (const l of added) {
       const matched = l.entries.filter(e => e.showId).length;
       console.log(`[${slug}] NEW ${l.outlet} / ${l.critic}: ${l.entries.length} shows (${matched} matched to our pages)`);
