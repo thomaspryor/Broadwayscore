@@ -371,7 +371,7 @@ ${warningsHtml}
 <p style="color:#888;font-size:12px;margin-top:16px;">Direct link: ${draftUrl}</p>`;
 
       await postJSON('https://api.resend.com/emails', {
-        from: `Broadway Scorecard <${OWNER_EMAIL}>`,
+        from: FROM_EMAIL,
         to: [OWNER_EMAIL],
         subject: `[Action Required] Fantasy weekly draft ready — ${weekEnding}`,
         html: notificationHtml,
