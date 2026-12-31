@@ -1,0 +1,72 @@
+{
+  "issueNumber": "bro-7756-2",
+  "planId": "977d32fe-64cd-41cd-b9a3-0760c6a68e6d",
+  "status": "pending",
+  "createdAt": "2026-12-31T13:02:36.084Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Bill Bailey Vaudevillean: three reviews of the same show at UK tour stops in the weeks before its London run count, as for other shows with a pre-London tour",
+    "steps": [
+      "bill-bailey-vaudevillean-off-west-end-2026/guardian--brian-logan.json: wrongProductionManualClear",
+      "bill-bailey-vaudevillean-off-west-end-2026/guardian--brian-logan.json: wrongProduction",
+      "bill-bailey-vaudevillean-off-west-end-2026/the-recs--james-mcluckie.json: wrongProductionManualClear",
+      "bill-bailey-vaudevillean-off-west-end-2026/the-recs--james-mcluckie.json: wrongProduction",
+      "bill-bailey-vaudevillean-off-west-end-2026/whatsonstage--keiran-potter.json: wrongProductionManualClear",
+      "bill-bailey-vaudevillean-off-west-end-2026/whatsonstage--keiran-potter.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "bill-bailey-vaudevillean-off-west-end-2026/guardian--brian-logan.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "bill-bailey-vaudevillean-off-west-end-2026/guardian--brian-logan.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bill-bailey-vaudevillean-off-west-end-2026/guardian--brian-logan.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "bill-bailey-vaudevillean-off-west-end-2026/guardian--brian-logan.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bill-bailey-vaudevillean-off-west-end-2026/the-recs--james-mcluckie.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "bill-bailey-vaudevillean-off-west-end-2026/the-recs--james-mcluckie.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bill-bailey-vaudevillean-off-west-end-2026/the-recs--james-mcluckie.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "bill-bailey-vaudevillean-off-west-end-2026/the-recs--james-mcluckie.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bill-bailey-vaudevillean-off-west-end-2026/whatsonstage--keiran-potter.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "bill-bailey-vaudevillean-off-west-end-2026/whatsonstage--keiran-potter.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bill-bailey-vaudevillean-off-west-end-2026/whatsonstage--keiran-potter.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "bill-bailey-vaudevillean-off-west-end-2026/whatsonstage--keiran-potter.json: wrongProduction"
+      }
+    ]
+  }
+}
