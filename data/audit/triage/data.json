@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-30T16:25:15.337Z",
+  "lastChecked": "2026-12-30T23:52:10.183Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -13,8 +13,8 @@
     },
     {
       "name": "Data: UK regional opening dates",
-      "status": "pass",
-      "message": "No UK regional opening date sits after its earliest review"
+      "status": "warn",
+      "message": "1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. aladdin-stephen-joseph-regional-2024)."
     },
     {
       "name": "Data: OB shows no closing signal can detect",
@@ -63,8 +63,8 @@
     },
     {
       "name": "Data: closed national tour lists new dates",
-      "status": "pass",
-      "message": "No closed national tour lists new dates"
+      "status": "warn",
+      "message": "charlie-and-the-chocolate-factory-tour-2018 (closed 2019-10-13, listed again from 2020-01-01: Tours To You lists no tour history); hadestown-tour-2021 (closed 2024-05-26, listed again from 2024-10-03: Tours To You lists no tour history). Left closed: the page doesn't say whether it is the same tour."
     },
     {
       "name": "Data: live show with zero critic reviews on site",
@@ -94,32 +94,32 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 0 review(s) with no usable text, 0 rejected although verified as a review, 8 never scored; 12 with a blocked URL (0 published on the site), across 903 current shows"
+      "message": "Unexplained: 1 review(s) with no usable text, 0 rejected although verified as a review, 4 never scored; 12 with a blocked URL (0 published on the site), across 905 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (67114 checked)"
+      "message": "No published review score contradicts the critic's rating (67694 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "32 early publish date(s) awaiting recheck (limit 40); 297 already attempted and not yet confirmed"
+      "message": "39 early publish date(s) awaiting recheck (limit 40); 297 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 10476 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 10824 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
-      "status": "warn",
-      "message": "scripts/audit-duplicate-flag-inheritance.js failed: Found 3 live duplicate-of-inherited-flag leak(s) (floor: 2)."
+      "status": "pass",
+      "message": "duplicate-flag inheritance audit is within its committed floor"
     },
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 391 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 385 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",
