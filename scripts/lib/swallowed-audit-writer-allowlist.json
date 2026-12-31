@@ -159,5 +159,17 @@
     "step": "Settle transfer links (model vote)",
     "script": "scripts/settle-transfers.js",
     "reason": "continue-on-error so a model outage cannot stop the status and date refresh in this job. data/audit/transfer-votes.json is the settler's own resumable state (re-ask timers and the ids it wrote), not a report anyone reads; a lost write only means a pair is asked again next run, and validate-data enforces link reciprocity before any push."
+  },
+  {
+    "workflow": "process-feedback.yml",
+    "step": "Check each reader got what they asked for",
+    "script": "scripts/check-reader-outcomes.js",
+    "reason": "Not swallowed: the later step 'Fail loudly if the reader check did not run' fails the job on this step's outcome, after the state commit."
+  },
+  {
+    "workflow": "process-feedback.yml",
+    "step": "Email owner \"it's fixed\" follow-ups (+ Gmail draft replies)",
+    "script": "scripts/draft-fixed-replies.js",
+    "reason": "Only reads data/audit/reader-outcomes.json; it writes no audit file."
   }
 ]

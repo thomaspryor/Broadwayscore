@@ -20,6 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const R = require('./lib/reader-outcome-check.js');
 const store = require('./lib/feedback-submitter-store.js');
+const { isBroadwayCategory } = require('./lib/venue-classification');
 const issueText = require('./lib/feedback-issue-body.js');
 const { resolveShowMatches, extractShowTitlesFromText } = require('./lib/resolve-show.js');
 const { labelNames, CARDED_LABEL, PARKED_LABEL } = require('./lib/parked-feedback.js');
@@ -114,7 +115,7 @@ function pickShows(msg, notes, shows) {
     const year = String(s.openingDate || '').slice(0, 4);
     if (year && words.includes(year)) n += 2;
     if (/regional/.test(words) && s.category === 'regional') n += 1;
-    if (/broadway/.test(words) && !/off.?broadway/.test(words) && s.category === 'broadway') n += 1;
+    if (/broadway/.test(words) && !/off.?broadway/.test(words) && isBroadwayCategory(s)) n += 1;
     if (/london|west end/.test(words) && /west-end/.test(s.category || '')) n += 1;
     if (/tour/.test(words) && /tour/.test(`${s.category} ${s.id}`)) n += 1;
     return n;

@@ -727,6 +727,14 @@ jobs:
             bash scripts/lib/push-with-retry.sh 20 main
           fi
 
+      # The check itself is advisory so the steps after it still run, but a crash must not pass in silence:
+      # it is the last thing standing between a lost message and the reader. After the state commit above.
+      - name: Fail loudly if the reader check did not run
+        if: always() && steps.outcomes.outcome == 'failure'
+        run: |
+          echo "::error::The check that each reader got what they asked for crashed or timed out; see its step log."
+          exit 1
+
       - name: Ensure owner is not watching repo (prevents GitHub notification emails)
         env:
           GH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
