@@ -287,6 +287,8 @@ function restoresFetchedUrl(record, v) {
   const swap = record._urlChangedClear;
   if (!v || !swap || swap.from !== v || swap.to !== record.url || record.urlManualOverride) return false;
   if (record.urlVerified === true && !record.urlVerifiedAuto) return false;
+  // archiveOrgUrl is never cleared, so it only speaks for the stored text while that text came from the archive.
+  if (record.fetchMethod !== 'archive' || !record.fullText) return false;
   const path = String(v).replace(/^https?:\/\/(www\.)?/, '');
   return path.length > 20 && String(record.archiveOrgUrl || '').replace(/^http:\/\/web\.archive\.org\/web\/\d+\/https?:\/\/(www\.)?/, '') === path;
 }
@@ -1063,7 +1065,8 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
   }
   // A restore stays on the same review, so what aggregators recorded for it stays too.
   if (action.field === 'url' && restoresFetchedUrl(record, action.newValue)) {
-    writeOptions.preserveUrlDerivedFields.push('dtliExcerpt', 'bwwExcerpt', 'showScoreExcerpt', 'originalScore', 'playbillVerdictUrl');
+    writeOptions.preserveUrlDerivedFields.push('dtliExcerpt', 'bwwExcerpt', 'showScoreExcerpt', 'originalScore', 'playbillVerdictUrl',
+      'llmScore', 'llmMetadata', 'ensembleData', 'assignedScore', 'bucket', 'llmConfidence', 'scoreSource');
   }
   if (['aggregatorStars', '_duplicateOfCleared', 'duplicateTextOf'].includes(action.field) && action.newValue === null) writeOptions.merge = false;
   if (record._locked === true) writeOptions.approvedLockedNonReviewField = action.field;

@@ -52,12 +52,14 @@ test('a stored address not dated to this opening is not protected', (t) => {
 test('the link can be put back to the address the stored text was fetched from', () => {
   const stored = 'http://www.nydailynews.com/entertainment/sock-puppet-review-article-1.1716153';
   const record = () => ({
-    showId: 'sock-puppet-2015', outletId: 'nydailynews', url: stored,
+    showId: 'sock-puppet-2015', outletId: 'nydailynews', url: stored, fetchMethod: 'archive', fullText: 'the stored review text',
     _urlChangedClear: { from: OTHER, to: stored },
     archiveOrgUrl: `http://web.archive.org/web/20230323140716/https://www.nydailynews.com/entertainment/theater-arts/sock-puppet-article-1.2175377`,
   });
   const edit = (rec) => applyReviewFieldEdit(rec, { field: 'url', oldValue: stored, newValue: OTHER }, { reason: 'x', at: '2026-12-31T00:00:00Z' });
   assert.equal(edit(record()).ok, true);
   assert.equal(edit({ ...record(), archiveOrgUrl: null }).ok, false);
+  // A stale archive address beside text fetched some other way proves nothing.
+  assert.equal(edit({ ...record(), fetchMethod: 'playwright' }).ok, false);
   assert.equal(edit({ ...record(), urlManualOverride: true }).ok, false);
 });
