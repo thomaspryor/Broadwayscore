@@ -1,20 +1,64 @@
 {
-  "updatedAt": "2026-12-31T09:30:58.225Z",
-  "scanned": 6306,
-  "showsWithViolations": 0,
-  "totalViolations": 0,
-  "newSinceLastRun": 0,
+  "updatedAt": "2026-12-31T10:15:33.194Z",
+  "scanned": 6303,
+  "showsWithViolations": 2,
+  "totalViolations": 2,
+  "newSinceLastRun": 2,
   "handled": {
     "not-shipped": 89,
-    "live-vote-kept": 2669,
+    "live-vote-kept": 2664,
     "duplicate-not-shipped": 91,
     "rebuild-skip-audit": 32,
     "manual-clear-reason": 11,
     "prior-run-or-tour-leg": 89,
     "self-healed": 75,
-    "temporal-override-low-confidence": 8
+    "temporal-override-low-confidence": 8,
+    "awaiting-live-vote": 7
   },
-  "newViolationKeys": [],
-  "violationKeys": [],
-  "hits": []
+  "newViolationKeys": [
+    "mans-best-friend-tron-regional-2025::alledinburghtheatre--hugh-simpson.json",
+    "a-case-for-the-existence-of-god-regional-2026::stagescenela--unknown.json"
+  ],
+  "violationKeys": [
+    "mans-best-friend-tron-regional-2025::alledinburghtheatre--hugh-simpson.json",
+    "a-case-for-the-existence-of-god-regional-2026::stagescenela--unknown.json"
+  ],
+  "hits": [
+    {
+      "showId": "mans-best-friend-tron-regional-2025",
+      "title": "Man's Best Friend",
+      "openingDate": "2025-06-25",
+      "message": "alledinburghtheatre/Hugh Simpson (alledinburghtheatre--hugh-simpson.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: (none) — https://www.alledinburghtheatre.com/mans-best-friend-tron-production-traverse-september-2025-review/",
+      "violations": [
+        {
+          "filename": "alledinburghtheatre--hugh-simpson.json",
+          "url": "https://www.alledinburghtheatre.com/mans-best-friend-tron-production-traverse-september-2025-review/",
+          "outletId": "alledinburghtheatre",
+          "criticName": "Hugh Simpson",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": null,
+          "cvIssues": []
+        }
+      ]
+    },
+    {
+      "showId": "a-case-for-the-existence-of-god-regional-2026",
+      "title": "A Case for the Existence of God",
+      "openingDate": "2026-09-07",
+      "message": "stagescenela/Unknown (stagescenela--unknown.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: (none) — https://stagescenela.com/2026/09/a-case-for-the-existence-of-god/",
+      "violations": [
+        {
+          "filename": "stagescenela--unknown.json",
+          "url": "https://stagescenela.com/2026/09/a-case-for-the-existence-of-god/",
+          "outletId": "stagescenela",
+          "criticName": "Unknown",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": null,
+          "cvIssues": []
+        }
+      ]
+    }
+  ]
 }

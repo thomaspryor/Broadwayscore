@@ -1,16 +1,10 @@
 {
-  "updatedAt": "2026-12-31T09:31:13.058Z",
-  "scanned": 6306,
-  "showsWithViolations": 770,
-  "totalViolations": 1070,
-  "newSinceLastRun": 5,
-  "newViolationKeys": [
-    "silent-sky-regional-2024::chicago-theatre-review--colin-douglas.json",
-    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2023::standard--nick-clark.json",
-    "passing-strange-off-west-end-2024::london-box-office--stuart-king.json",
-    "fitter-off-west-end-2019::times-uk--sam-marlowe.json",
-    "pacific-overtures-off-west-end-2023::express-uk--neil-norman.json"
-  ],
+  "updatedAt": "2026-12-31T10:15:44.513Z",
+  "scanned": 6303,
+  "showsWithViolations": 769,
+  "totalViolations": 1069,
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
   "actionableViolations": 1,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -1080,7 +1074,6 @@
     "a-streetcar-named-desire-off-broadway-2016::guardian--alexis-soloski.json",
     "indecent-off-broadway-2016::act-three-the-reviews--doug-marino.json",
     "twelfth-night-off-broadway-2025::nyt-theater--jonathan-mandell.json",
-    "whos-afraid-of-virginia-woolf-regional-2022::daily-bruin--krish-aditya.json",
     "whos-afraid-of-virginia-woolf-regional-2026::thestage--anya-ryan.json",
     "equus-off-west-end-2019::thestage--tim-bano.json",
     "equus-off-west-end-2019::whatsonstage--alun-hood.json",
@@ -24141,30 +24134,6 @@
       ]
     },
     {
-      "showId": "whos-afraid-of-virginia-woolf-regional-2022",
-      "title": "Who's Afraid of Virginia Woolf?",
-      "openingDate": "2022-04-28",
-      "message": "daily-bruin/Krish Aditya (daily-bruin--krish-aditya.json) SHIPPED but fullText never mentions 'Who's Afraid of Virginia Woolf?' (429 chars): https://dailybruin.com/2022/05/02/theater-review-whos-afraid-of-virginia-woolf-leaves-audience-captivated-by-twisted-marriage",
-      "violations": [
-        {
-          "filename": "daily-bruin--krish-aditya.json",
-          "url": "https://dailybruin.com/2022/05/02/theater-review-whos-afraid-of-virginia-woolf-leaves-audience-captivated-by-twisted-marriage",
-          "outletId": "daily-bruin",
-          "criticName": "Krish Aditya",
-          "haystackLength": 429,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "whos-afraid-of-virginia-woolf-regional-2026",
       "title": "Who's Afraid of Virginia Woolf?",
       "openingDate": "2026-02-25",
@@ -24374,9 +24343,9 @@
     }
   ],
   "triage": {
-    "total": 1070,
+    "total": 1069,
     "counts": {
-      "excerpt": 152,
+      "excerpt": 151,
       "unresolved": 872,
       "wrong-production": 1,
       "truncated": 45
@@ -25695,25 +25664,6 @@
         "candidates": [
           {
             "file": "hercules-regional-2023/cinema-retro--lee-pfeiffer.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        ]
-      },
-      {
-        "outletId": "daily-bruin",
-        "total": 1,
-        "counts": {
-          "excerpt": 1
-        },
-        "requiresArticleReview": true,
-        "candidates": [
-          {
-            "file": "whos-afraid-of-virginia-woolf-regional-2022/daily-bruin--krish-aditya.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
