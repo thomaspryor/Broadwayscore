@@ -54,7 +54,8 @@ const isHistory = (sentence, year) => /\b(?:first|originally|previously|formerly
  */
 function pageStatesHouse(text, show, publishDate = null) {
   const year = publishDate ? new Date(publishDate).getUTCFullYear() : new Date().getUTCFullYear();
-  const sentences = String(text || '').split(SENTENCE_END).filter((x) => !isHistory(x, year));
+  // venueForms drops apostrophes ("st anns warehouse"), so the page drops them too.
+  const sentences = String(text || '').replace(/['\u2019]/g, '').split(SENTENCE_END).filter((x) => !isHistory(x, year));
   return [...houseForms(show), ...bracketedNames(show)].some((f) => {
     const name = f.split(/\s+/).map((w) => (/^theat(?:er|re)$/.test(w) ? 'theat(?:er|re)' : escapeRe(w))).join("[\\s'\u2019.\\-]+");
     const re = new RegExp(`\\b(?:opened|opens|now playing|is playing|runs|running)\\b[^!?\\u2029]{0,40}\\bat (?:the )?${name}\\b`, 'i');
