@@ -1,111 +1,136 @@
 {
-  "updatedAt": "2027-01-01T00:05:40.531Z",
-  "processed": 110,
-  "failed": 204,
-  "successRate": "35.0%",
+  "updatedAt": "2027-01-01T00:22:21.708Z",
+  "processed": 166,
+  "failed": 298,
+  "successRate": "35.8%",
   "tierBreakdown": {
-    "playwright": 71,
-    "amp": 1,
-    "browserbase": 2,
+    "playwright": 104,
+    "amp": 5,
+    "browserbase": 5,
     "directCookies": 0,
-    "scrapingdog": 11,
+    "scrapingdog": 13,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 21,
-    "archive": 26
+    "brightdata": 6,
+    "archiveToday": 29,
+    "archive": 41
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 17,
   "recentActivity": [
     {
-      "t": "2026-12-31T22:03:39.161Z",
+      "t": "2026-12-31T23:53:16.049Z",
       "event": "bb-session",
-      "session": "44808d91",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?_r=1&res=9804EEDE173DF935A25"
+      "session": "e3be5e04",
+      "url": "http://www.amny.com/entertainment/an-act-of-god-theater-review-2-stars-1.1048461"
     },
     {
-      "t": "2026-12-31T22:03:39.830Z",
+      "t": "2026-12-31T23:53:29.441Z",
+      "event": "bb-session",
+      "session": "c9b3a5d5",
+      "url": "http://www.amny.com/entertainment/an-act-of-god-theater-review-2-stars-1.1048461"
+    },
+    {
+      "t": "2026-12-31T23:54:04.981Z",
+      "event": "bb-session",
+      "session": "31073782",
+      "url": "https://stream.wsj.com/story/latest-headlines/SS-2-63399/SS-2-461881/"
+    },
+    {
+      "t": "2026-12-31T23:54:05.412Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2027-01-01T00:03:24.874Z",
+      "event": "bb-session",
+      "session": "d2bf757d",
+      "url": "https://variety.com/2024/legit/reviews/romeo-juliet-broadway-review-kit-connor-r"
+    },
+    {
+      "t": "2027-01-01T00:03:45.933Z",
+      "event": "bb-session",
+      "session": "4c4eb498",
+      "url": "https://variety.com/2024/legit/reviews/romeo-juliet-broadway-review-kit-connor-r"
+    },
+    {
+      "t": "2027-01-01T00:04:18.007Z",
+      "event": "bb-session",
+      "session": "14bb7d8e",
+      "url": "https://variety.com/2024/legit/reviews/left-on-tenth-review-julianna-margulies-p"
+    },
+    {
+      "t": "2027-01-01T00:04:43.682Z",
+      "event": "bb-session",
+      "session": "14dab879",
+      "url": "https://www.washingtonpost.com/theater-dance/2024/11/14/left-on-tenth-review-jul"
+    },
+    {
+      "t": "2027-01-01T00:04:44.145Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2027-01-01T00:07:21.318Z",
+      "event": "bb-session",
+      "session": "8fd8d40e",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-whos-tommy-broadway-review-"
+    },
+    {
+      "t": "2027-01-01T00:07:28.917Z",
+      "event": "bb-session",
+      "session": "fa84604d",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-whos-tommy-broadway-review-"
+    },
+    {
+      "t": "2027-01-01T00:08:27.766Z",
+      "event": "bb-session",
+      "session": "d02788b2",
+      "url": "https://www.nytimes.com/theater/stereophonic-review-david-adjmi-will-butler"
+    },
+    {
+      "t": "2027-01-01T00:08:28.304Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-31T22:16:31.768Z",
+      "t": "2027-01-01T00:12:10.326Z",
       "event": "bb-session",
-      "session": "74e97c31",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+      "session": "a9e69e0a",
+      "url": "https://www.nytimes.com/2023/08/31/theater/next-to-normal-review-donmar-london.h"
     },
     {
-      "t": "2026-12-31T22:17:07.922Z",
-      "event": "bb-session",
-      "session": "916df685",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
-    {
-      "t": "2026-12-31T22:17:35.259Z",
-      "event": "bb-session",
-      "session": "f46252ec",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-31T22:17:35.854Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-31T22:18:02.949Z",
-      "event": "bb-session",
-      "session": "c85160aa",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
-    },
-    {
-      "t": "2026-12-31T22:20:42.114Z",
-      "event": "bb-session",
-      "session": "6fbb9092",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2026-12-31T22:20:42.809Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2026-12-31T22:20:59.419Z",
-      "event": "bb-session",
-      "session": "1b28e1c5",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2026-12-31T22:20:59.970Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2026-12-31T22:40:08.062Z",
-      "event": "bb-session",
-      "session": "8962a4e0",
-      "url": "http://www.publictheater.org/"
-    },
-    {
-      "t": "2026-12-31T22:40:52.908Z",
-      "event": "bb-session",
-      "session": "536a8aad",
-      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
-    },
-    {
-      "t": "2026-12-31T22:42:33.650Z",
-      "event": "bb-session",
-      "session": "211b1f80",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2026-12-31T22:42:34.244Z",
+      "t": "2027-01-01T00:12:10.814Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-31T22:46:30.949Z",
+      "t": "2027-01-01T00:14:48.299Z",
       "event": "bb-session",
-      "session": "fa5ae5b4",
-      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+      "session": "c068f85e",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-sign-in-sidney-brusteins-wi"
+    },
+    {
+      "t": "2027-01-01T00:16:04.921Z",
+      "event": "bb-session",
+      "session": "388cf3be",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/shucked-broadway-review-1235367"
+    },
+    {
+      "t": "2027-01-01T00:16:48.768Z",
+      "event": "bb-session",
+      "session": "9c5ba2f3",
+      "url": "https://variety.com/2023/legit/reviews/life-of-pi-broadway-review-1235565110/"
+    },
+    {
+      "t": "2027-01-01T00:16:59.899Z",
+      "event": "bb-session",
+      "session": "0d3c0480",
+      "url": "https://deadline.com/2023/05/bob-fosses-dancin-broadway-closing-notice-123535441"
+    },
+    {
+      "t": "2027-01-01T00:17:17.774Z",
+      "event": "bb-session",
+      "session": "a95d6f24",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/parade-broadway-review-12353386"
     }
   ]
 }
