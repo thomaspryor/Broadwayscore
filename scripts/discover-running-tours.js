@@ -26,7 +26,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowPages, runningTourCandidates, dedupeCandidates, candidateKey } = require('./lib/tour-discovery');
 const { classifyTourPage, loadTourPageClasses, SKIPPED_CLASSES } = require('./lib/tour-page-class');
 const { recordTourCandidates } = require('./lib/tour-roundup-candidate');
-const { STALE_DAYS, orderForCheck, nextCoverage, stalePages } = require('./lib/tours-to-you-coverage');
+const { STALE_DAYS, orderForCheck, nextCoverage, stalePages, carryUndecided } = require('./lib/tours-to-you-coverage');
 
 const ROOT = path.join(__dirname, '..');
 const SHOWS_PATH = path.join(ROOT, 'data', 'shows.json');
@@ -83,7 +83,7 @@ async function settleWithWikipedia(result, page, { fetchWikiText, log = () => {}
   return launchWikiText ? runningTourCandidates({ ...page, launchWikiText }) : result;
 }
 
-async function discoverRunningTours({ shows, budget = null, coverage = {}, fallback = null, log = console.log, overrides = loadTourPageClasses() }) {
+async function discoverRunningTours({ shows, budget = null, coverage = {}, prevUndecided = [], fallback = null, log = console.log, overrides = loadTourPageClasses() }) {
   const { fetchWikiText } = require('./enrich-tour-dates');
   const { politeFetchText, stats, looksLikeShowPage } = require('./lib/tours-to-you');
   const fetchText = url => politeFetchText(url, { budget, log });
@@ -100,7 +100,7 @@ async function discoverRunningTours({ shows, budget = null, coverage = {}, fallb
   });
   log(`Tours To You: ${slugs.length} show pages, ${worth.length} to read (${Object.entries(denied).map(([k, n]) => `${n} ${k}`).join(', ') || 'none'} ruled out without a fetch)`);
 
-  const order = orderForCheck(worth, coverage, slugs.modified || {});
+  const order = orderForCheck(worth, coverage, slugs.modified || {}, new Set(prevUndecided.map((u) => u.slug)));
   const found = [];
   const announced = [];
   const reopen = [];
@@ -133,7 +133,7 @@ async function discoverRunningTours({ shows, budget = null, coverage = {}, fallb
     // A closed tour the page lists again (BRO-4724): back from a layoff, or
     // the page doesn't say. Deduped by tour id (two pages, one tour).
     for (const x of (r.lifecycle && r.lifecycle.reopen) || []) if (!reopen.some(y => y.id === x.id)) reopen.push({ ...x, scheduleUrl });
-    for (const x of (r.lifecycle && r.lifecycle.undecided) || []) if (!undecided.some(y => y.id === x.id)) undecided.push({ ...x, scheduleUrl });
+    for (const x of (r.lifecycle && r.lifecycle.undecided) || []) if (!undecided.some(y => y.id === x.id)) undecided.push({ ...x, slug, scheduleUrl });
     for (const c of r.candidates || []) {
       log(`  ${c.ended ? 'ended' : c.upcoming ? 'upcoming' : 'running'}: ${slug} -> ${candidateKey(c)}${c.needsClassification ? ' (needs classification)' : ''} since ${c.segmentStart}`);
       found.push(c);
@@ -146,7 +146,7 @@ async function discoverRunningTours({ shows, budget = null, coverage = {}, fallb
   for (const a of autoClassified) log(`  ${a.slug} was set aside as an ${a.class} by its structure (${a.reason}). If it is a list of different shows, add it to data/tour-page-classes.json as ${a.class} to stop reading it; if it is one production with several companies, add it there as a production instead`);
   const { candidates, ambiguous } = dedupeCandidates(found);
   for (const a of ambiguous) log(`  ambiguous (two tours running at once), left for the owner: ${a}`);
-  return { candidates, announced, read, eligibleSlugs: worth, ambiguous, reopen, undecided, checked: read.length, failed, pages: slugs.length, eligible: worth.length, coverage: next, rateLimited: stats.rateLimited - limitedBefore, classes, denied, autoClassified };
+  return { candidates, announced, read, eligibleSlugs: worth, ambiguous, reopen, undecided: carryUndecided(prevUndecided, undecided, { read, listed: worth, shows }), checked: read.length, failed, pages: slugs.length, eligible: worth.length, coverage: next, rateLimited: stats.rateLimited - limitedBefore, classes, denied, autoClassified };
 }
 
 async function main() {

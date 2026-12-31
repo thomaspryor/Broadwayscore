@@ -461,14 +461,17 @@ function isLimitedRunVerdict(c) {
  * page costs two Wikipedia reads, so it must not use up the run's time budget
  * before a parented tour is decided (BRO-4931). Stable; returns a new array.
  */
-function sortForCreate(candidates) {
+function sortForCreate(candidates, decidedAt = {}) {
   const rank = c => (candidateParentId(c) ? 0 : c.needsClassification ? 2 : 1);
   // BRO-9382: a candidate with no decision yet goes before every decided one. The run is time-budgeted and 75 parented
   // rows are re-decided daily, so rank-only order left the 27 undecided standalone pages (Potted Potter) behind them
   // for weeks, and their alerts never got the verdict that resolves them. Rank still orders each group (BRO-4931).
   // Rows the old code stamped 'suggest' only because they waited on the write cap were never decided either.
   const undecided = c => (c.createOutcome && c.createReason !== STANDALONE_CAP_SKIP ? 1 : 0);
-  return [...candidates].sort((a, b) => undecided(a) - undecided(b) || rank(a) - rank(b));
+  // BRO-10359: among the decided, the longest unvisited goes first (`decidedAt`: key -> ISO time). A run reaches about 60
+  // of 85, always the same ones, so the last 25 were never looked at again however much new evidence came in.
+  const seen = c => (undecided(c) && Date.parse(decidedAt[candidateKey(c)])) || 0;
+  return [...candidates].sort((a, b) => undecided(a) - undecided(b) || seen(a) - seen(b) || rank(a) - rank(b));
 }
 
 module.exports = { STANDALONE_CAP_SKIP, supersededByPageOverride, candidateKey, candidateBaseKey, tourCandidateAlertKey, hasAmbiguousTourWork, sortForCreate, isNationalTourRoundupSlug, roundupMatchPool, isTourParentCategory, roundupDateFromSlug, roundupOnlyCandidate, hasOpenTour, candidateParentId, tourCandidateFor, recordTourCandidates, openTourCandidates, retiredTourCandidateId, resolveRetiredTourCandidates, resolveStaleTourCandidateConditions, tourCandidateTitle, applyTourCreationResults, shouldRouteTourCandidate, TOUR_CANDIDATE_ROUTING };

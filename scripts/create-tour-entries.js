@@ -45,6 +45,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { tourAutomationMode, standaloneTourMode } = require('./lib/tour-automation-mode');
 // A tour booked ahead is created as 'upcoming' (tour-discovery.js).
 const { reopenBlocker, candidateKey } = require('./lib/tour-discovery');
+const { carryUndecided } = require('./lib/tours-to-you-coverage');
 const { mergeAnnounced } = require('./lib/next-lives');
 const { toursOfTitle } = require('./lib/tour-family');
 const { writeClosingDate } = require('./lib/closing-date-guard');
@@ -90,13 +91,21 @@ async function main() {
   try { prevCoverage = (JSON.parse(fs.readFileSync(AUDIT_PATH, 'utf8')).discovery || {}).coverage || {}; } catch { /* first run */ }
   // Tours announced with no engagement soon enough to create (owner Dec 15), kept across runs like coverage.
   let prevAnnounced = [];
+  // Closed tours still waiting for an answer: a run that skips, fails or runs out of time keeps them (BRO-10359).
+  try {
+    const prev = (JSON.parse(fs.readFileSync(AUDIT_PATH, 'utf8')).lifecycle || {}).undecided || [];
+    lifecycle.undecided = carryUndecided(prev, [], { shows: JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf8')).shows });
+  } catch { /* first run */ }
+  // When each candidate was last looked at: the longest unvisited goes first, or the same rows use up every run's time.
+  let decidedAt = {};
+  try { decidedAt = JSON.parse(fs.readFileSync(AUDIT_PATH, 'utf8')).decidedAt || {}; } catch { /* first run */ }
   try { prevAnnounced = (JSON.parse(fs.readFileSync(AUDIT_PATH, 'utf8')).discovery || {}).announced || []; } catch { /* first run */ }
   const writeAudit = (body) => {
     fs.mkdirSync(path.dirname(AUDIT_PATH), { recursive: true });
     const d = { ...(discovery || {}) };
     if (!d.coverage) d.coverage = prevCoverage;
     if (!d.announced) d.announced = prevAnnounced;
-    fs.writeFileSync(AUDIT_PATH, JSON.stringify({ generatedAt: new Date().toISOString(), discovery: d, lifecycle, ...body }, null, 2) + '\n');
+    fs.writeFileSync(AUDIT_PATH, JSON.stringify({ generatedAt: new Date().toISOString(), discovery: d, lifecycle, decidedAt, ...body }, null, 2) + '\n');
   };
   if (mode === 'off') { console.log('TOUR_AUTOCREATE=off — skipping'); writeAudit({ mode: 'off', created: [], results: [] }); return; }
   const write = argv.includes('--write') && mode === 'write';
@@ -117,7 +126,7 @@ async function main() {
     try {
       const { discoverRunningTours } = require('./discover-running-tours');
       const current = JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf8')).shows;
-      const r = await discoverRunningTours({ shows: current, budget: discoveryBudget, coverage: prevCoverage, fallback, overrides: loadTourPageClasses() });
+      const r = await discoverRunningTours({ shows: current, budget: discoveryBudget, coverage: prevCoverage, prevUndecided: lifecycle.undecided, fallback, overrides: loadTourPageClasses() });
       const { candidates, ambiguous, pages, checked } = r;
       lifecycle = { reopen: r.reopen || [], undecided: r.undecided || [] };
       for (const u of lifecycle.undecided) console.log(`  ${u.id} closed ${u.closingDate} but its page lists it from ${u.resumes}; left as is: ${u.reason}`);
@@ -147,7 +156,9 @@ async function main() {
   // (page:<slug>) or a Tours To You slug.
   const only = ((argv.find(a => a.startsWith('--only=')) || '').split('=')[1] || '').split(',').filter(Boolean);
   const wanted = c => !only.length || [candidateKey(c), candidateParentId(c), c.tourScheduleSlug, c.tourScheduleSlug && `page:${c.tourScheduleSlug}`].some(k => k && only.includes(k));
-  const open = sortForCreate(openTourCandidates(rows, shows).filter(wanted));
+  const open = sortForCreate(openTourCandidates(rows, shows).filter(wanted), decidedAt);
+  const openKeys = new Set(openTourCandidates(rows, shows).map(candidateKey));
+  decidedAt = Object.fromEntries(Object.entries(decidedAt).filter(([k]) => openKeys.has(k)));
   if (only.length) console.log(`--only: ${only.join(', ')}`);
   // A retired id must never come back (data/retired-show-ids.json, core-data).
   const retiredIds = { has: (id) => { try { return require('./lib/retired-show-ids').isRetiredId(id); } catch { return false; } } };
@@ -167,6 +178,9 @@ async function main() {
     const key = candidateKey(c);
     const standalone = !parent;
     console.log(`\n${c.title} (${key})`);
+    decidedAt[key] = new Date().toISOString();
+    // A run killed later must not start the next one at the same rows.
+    if (results.length % 10 === 9) writeAudit({ mode: write ? 'write' : 'report', created: [], results: [], partial: true });
     const record = (extra) => results.push({ candidate: key, parentId: parentId || null, standalone, title: c.title, type: c.type || null, roundupUrl: null, scheduleUrl: c.url, notes: [], entry: null, ...extra });
     if (parentId && !parent) { console.log(`  stays a suggestion: parent ${parentId} is not in shows.json`); record({ skip: `parent ${parentId} not found` }); continue; }
     // Standalone tours are new ground: their own switch (tour-automation-mode.js).

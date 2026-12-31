@@ -20,12 +20,14 @@ const ms = iso => (iso ? Date.parse(iso) : NaN);
 /**
  * Pages in reading order: never read first, then pages Tours To You edited
  * since we last read them (`modified`, from the pages API), then the
- * longest-unread. Ties go alphabetically so the order is stable.
+ * longest-unread. Ties go alphabetically so the order is stable. Pages with an
+ * open digest row (`openSlugs`) are read before all of them (BRO-10359).
  */
-function orderForCheck(slugs, coverage = {}, modified = {}) {
+function orderForCheck(slugs, coverage = {}, modified = {}, openSlugs = new Set()) {
   const rank = (slug) => {
     const c = coverage[slug];
     const checked = c ? ms(c.checkedAt) : NaN;
+    if (openSlugs.has(slug)) return [-1, checked || 0];
     if (Number.isNaN(checked)) return [0, 0];
     const mod = ms(modified[slug]);
     if (!Number.isNaN(mod) && mod > checked) return [1, checked];
@@ -49,6 +51,24 @@ function nextCoverage(prev = {}, slugs, checkedNow = [], now = new Date().toISOS
   return out;
 }
 
+/**
+ * The digest rows of one run plus the ones a time-limited run never looked at again (BRO-10359). A run that reads 177 of
+ * 226 pages used to save only its own rows, so a row whose page came last left the digest unsolved and returned a day
+ * later. A row leaves only when its page was read, its page is no longer listed, or its show is no longer closed on
+ * that date.
+ */
+function carryUndecided(prev = [], fresh = [], { read = [], listed = null, shows = [] } = {}) {
+  const seen = new Set(read);
+  const have = new Set(fresh.map((u) => u.id));
+  const byId = new Map(shows.map((s) => [s.id, s]));
+  const kept = prev.filter((u) => {
+    if (!u.slug || have.has(u.id) || seen.has(u.slug) || (listed && !listed.includes(u.slug))) return false;
+    const show = byId.get(u.id);
+    return !!show && show.closingDate === u.closingDate;
+  });
+  return [...fresh, ...kept];
+}
+
 /** Pages not read for more than `days`, longest-unread first. */
 function stalePages(coverage = {}, now = new Date(), days = STALE_DAYS) {
   const limit = now.getTime() - days * 86400000;
@@ -58,4 +78,4 @@ function stalePages(coverage = {}, now = new Date(), days = STALE_DAYS) {
     .sort((a, b) => (a.at || 0) - (b.at || 0));
 }
 
-module.exports = { STALE_DAYS, orderForCheck, nextCoverage, stalePages };
+module.exports = { STALE_DAYS, orderForCheck, nextCoverage, stalePages, carryUndecided };

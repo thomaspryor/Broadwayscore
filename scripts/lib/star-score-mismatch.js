@@ -43,7 +43,7 @@ const { isGalleryCounterRating } = require('./gallery-counter');
 const { isHumanVerifiedRating } = require('./verified-original-score');
 const { SOURCE: PAGE_VOTE_SOURCE } = require('./page-rating-policy');
 const { containsTitlePhrase } = require('./title-phrase');
-const { starDoubtSettled, openReason } = require('./star-doubt-settlement');
+const { starDoubtSettled, openReason, dueAgain } = require('./star-doubt-settlement');
 
 // A gap this large between an explicit critic rating and the site's independent
 // read almost always means the rating was mis-extracted (wrong show in a combined
@@ -323,7 +323,7 @@ function scanReviewTexts(rootDir, opts = {}) {
         const ts = reviewTimestamp(r);
         if (ts === null || ts < cutoff) continue;
       }
-      const full = { showId, file: f, outlet: r.outlet || '', url: r.url || '', changedAt: lastChangedAt(r), openReason: r._locked === true ? 'the file is locked by hand, so the vote leaves it alone' : openReason(r), ...finding };
+      const full = { showId, file: f, outlet: r.outlet || '', url: r.url || '', changedAt: lastChangedAt(r), openReason: r._locked === true ? 'the file is locked by hand, so the vote leaves it alone' : openReason(r), dueAgain: dueAgain(r, now), ...finding };
       if (baseline && baseline.has(keyOf(full))) { baselinedCount++; continue; }
       findings.push(full);
     }

@@ -56,6 +56,15 @@ function isLastTry(d, now = Date.now()) {
   return !!s && s.result === 'unread' && now - Date.parse(s.at) >= UNREAD_GAP_MS;
 }
 
+/**
+ * Would another look at this open row get further now? Only after a model outage, or once a page that would not open is
+ * past its gap. The other open results wait for the file to change, and must not hold the front of every run.
+ */
+function dueAgain(d, now = Date.now()) {
+  const s = currentStamp(d);
+  return !!s && d._locked !== true && (s.result === 'failed' || isLastTry(d, now));
+}
+
 function buildPrompt(d, showTitle) {
   return `You check one fact about a theater review. Reply with JSON only.
 
@@ -196,4 +205,4 @@ function applyVerdict(d, v, { votes = null, now = Date.now() } = {}) {
   return d;
 }
 
-module.exports = { STAMP, SETTLER, doubtedRating, starDoubtSettled, openReason, isLastTry, UNREAD_GAP_MS, ratingsConflict, buildPrompt, parseReply, textVerdict, doubtVerdict, pageVerdict, quoteOnlyVerdict, holdsAnotherCriticsText, foreignTextVerdict, applyVerdict };
+module.exports = { STAMP, SETTLER, doubtedRating, starDoubtSettled, openReason, isLastTry, dueAgain, UNREAD_GAP_MS, ratingsConflict, buildPrompt, parseReply, textVerdict, doubtVerdict, pageVerdict, quoteOnlyVerdict, holdsAnotherCriticsText, foreignTextVerdict, applyVerdict };

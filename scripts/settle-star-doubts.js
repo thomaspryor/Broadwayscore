@@ -107,12 +107,15 @@ function unsourcedRows(shows, onlyShow) {
 }
 
 /**
- * PURE. Rows no vote has looked at come first, so rows that stay open cannot use up the limit; then the digest's own rows,
- * then the most doubtful star (BRO-10359: War Horse's false 1/5 stood behind 600 harmless ones).
+ * PURE. The digest's own rows come first, unless the last try was too recent for another to be the final one: each is on
+ * a morning's list, and there are a handful (BRO-10359: The Wiz stood behind 379 rows no digest names, so its second
+ * look never came). Then rows no vote has looked at, so rows that stay open cannot use up the limit; among those the most
+ * doubtful star (War Horse's false 1/5 stood behind 600 harmless ones).
  */
 function voteOrder(findings, unsourced) {
+  const wait = (r) => (r.openReason && !r.dueAgain ? 1 : 0);
   return [...findings.map((f) => ({ ...f, doubt: Infinity })), ...unsourced]
-    .sort((a, b) => Number(!!a.openReason) - Number(!!b.openReason) || (a.doubt === b.doubt ? 0 : b.doubt - a.doubt));
+    .sort((a, b) => wait(a) - wait(b) || (a.doubt === b.doubt ? 0 : b.doubt - a.doubt));
 }
 
 async function main() {

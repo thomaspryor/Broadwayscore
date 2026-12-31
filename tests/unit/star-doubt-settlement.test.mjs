@@ -86,10 +86,18 @@ describe('star-doubt vote', () => {
     assert.ok(evaluateReview(d), 'the row stays open');
     assert.match(S.openReason(d), /could not be opened/);
     assert.equal((await run(d, no)).result, 'unread', 'two overlapping runs count as one try');
+    assert.equal(S.dueAgain(d), false);
     d.starDoubtVerdict.at = new Date(Date.now() - S.UNREAD_GAP_MS - 1000).toISOString();
+    assert.equal(S.dueAgain(d), true, 'after the gap the row is asked again before all others');
     S.applyVerdict(d, await run(d, no));
     assert.equal(d.originalScore, '5/5');
     assert.ok(S.starDoubtSettled(d));
+  });
+
+  it('only an outage or an expired page try is worth another look; a row waiting for its file to change never holds the front', () => {
+    const stamped = (result) => S.applyVerdict(rec(), { result, reason: 'x' });
+    assert.deepEqual(['failed', 'wrong-text', 'conflict', 'unread', 'kept'].map((r) => S.dueAgain(stamped(r))), [true, false, false, false, false]);
+    assert.equal(S.dueAgain({ ...stamped('failed'), _locked: true }), false);
   });
 
   it('a page that opened without settling it never clears the star, and a model outage settles nothing', async () => {

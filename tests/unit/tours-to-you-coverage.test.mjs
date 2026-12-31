@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const ttY = require('../../scripts/lib/tours-to-you.js');
-const { orderForCheck, nextCoverage, stalePages, STALE_DAYS } = require('../../scripts/lib/tours-to-you-coverage.js');
+const { orderForCheck, nextCoverage, stalePages, STALE_DAYS, carryUndecided } = require('../../scripts/lib/tours-to-you-coverage.js');
 const { tourAutomationResults } = require('../../scripts/health-check.js');
 const { classifyHealthCheck } = require('../../scripts/lib/digest-audience.js');
 
@@ -177,4 +177,19 @@ test('reading every page, not only Broadway titles, still covers ~250 pages insi
     coverage = nextCoverage(coverage, slugs, read, day(n).toISOString());
     assert.deepEqual(stalePages(coverage, day(n), STALE_DAYS), [], `day ${n}: a page waited longer than ${STALE_DAYS} days`);
   }
+});
+
+test('a run that stops early keeps the digest rows of the pages it never reached, and reads those first next time (BRO-10359)', () => {
+  // Dec 31: 177 of 226 pages read; pretty-woman was among the rest and its row left the digest unsolved.
+  const row = { id: 'pretty-woman-tour-2021', closingDate: '2023-05-07', resumes: '2023-10-02', slug: 'pretty-woman', scheduleUrl: 'https://tourstoyou.org/shows/pretty-woman/' };
+  const shows = [{ id: 'pretty-woman-tour-2021', closingDate: '2023-05-07' }];
+  const listed = ['annie', 'pretty-woman'];
+  assert.deepEqual(carryUndecided([row], [], { read: ['annie'], listed, shows }), [row], 'not read: still open');
+  assert.deepEqual(carryUndecided([row], [], { read: listed, listed, shows }), [], 'read and settled: gone');
+  assert.deepEqual(carryUndecided([row], [{ ...row, reason: 'new' }], { read: [], listed, shows }).map((u) => u.reason), ['new'], 'never listed twice');
+  assert.deepEqual(carryUndecided([row], [], { read: [], listed: ['annie'], shows }), [], 'a page no longer listed cannot keep a row forever');
+  assert.deepEqual(carryUndecided([row], [], { read: [], listed, shows: [{ ...shows[0], closingDate: null }] }), [], 'the tour was reopened');
+  const coverage = { annie: { checkedAt: daysAgo(3) }, 'pretty-woman': { checkedAt: daysAgo(1) }, new: { checkedAt: null } };
+  assert.equal(orderForCheck(['annie', 'new', 'pretty-woman'], coverage, {}, new Set(['pretty-woman']))[0], 'pretty-woman');
+  assert.deepEqual(orderForCheck(['annie', 'new', 'pretty-woman'], coverage, {}, new Set(['pretty-woman', 'annie'])), ['annie', 'pretty-woman', 'new'], 'open pages take turns too');
 });

@@ -559,6 +559,18 @@ test('P2: sortForCreate puts parented tours first and unclassified standalone pa
   assert.equal(rows[0].key, 'page:b', 'the input is not reordered');
 });
 
+test('sortForCreate: decided rows take turns, however few a run reaches (BRO-10359)', () => {
+  const { sortForCreate, candidateKey } = require('../../scripts/lib/tour-roundup-candidate.js');
+  const rows = Array.from({ length: 85 }, (_, i) => ({ key: `show-${i}`, parentId: `show-${i}`, createOutcome: 'suggest', createReason: 'no closing' }));
+  const decidedAt = {};
+  for (let run = 1; run <= 5; run++) { // 5 runs of 20 cover 85
+    for (const c of sortForCreate(rows, decidedAt).slice(0, 20)) decidedAt[candidateKey(c)] = `2026-12-2${run}T00:00:00Z`;
+  }
+  assert.equal(Object.keys(decidedAt).length, 85);
+  const fresh = { key: 'new', parentId: 'new' };
+  assert.equal(sortForCreate([...rows, fresh], decidedAt)[0].key, 'new', 'an undecided row still goes first');
+});
+
 test('P2: a row keeps the class the create step gave it while the same segment is rediscovered as unclassified', async () => {
   const { recordTourCandidates, openTourCandidates } = require('../../scripts/lib/tour-roundup-candidate.js');
   const fs = await import('node:fs');

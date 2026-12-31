@@ -149,4 +149,7 @@ test('the most doubtful star is voted on first', () => {
   const harmless = Array.from({ length: 50 }, (_, i) => row(`plain-${i}`, { originalScore: 60 }));
   const rows = voteOrder([{ file: 'digest-row' }], [...harmless, row('unread-pan', { originalScore: '1/5' }), row('war-horse', { originalScore: '1/5', previousLlmScore: 88, bwwScore: 9 }), { ...row('tried', { originalScore: '1/5', previousLlmScore: 99 }), openReason: 'x' }]);
   assert.deepEqual([...rows.slice(0, 3).map((r) => r.file), rows.at(-1).file], ['digest-row', 'war-horse', 'unread-pan', 'tried']);
+  // The Wiz, Dec 31: a digest row due its final look stood behind 379 rows no digest names, and the run ran out of time.
+  const again = voteOrder([{ file: 'the-wiz', openReason: 'page not opened', dueAgain: true }, { file: 'too-soon', openReason: 'page not opened', dueAgain: false }], harmless);
+  assert.deepEqual([again[0].file, again.at(-1).file], ['the-wiz', 'too-soon']);
 });
