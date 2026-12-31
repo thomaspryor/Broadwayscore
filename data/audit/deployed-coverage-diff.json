@@ -1,13 +1,48 @@
 {
-  "generatedAt": "2026-12-31T18:47:22.552Z",
+  "generatedAt": "2026-12-31T20:01:20.383Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 328,
-  "clean": 328,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 326,
+  "defective": 2,
+  "byType": {
+    "score-drift": 2
+  },
+  "shows": [
+    {
+      "showId": "wild-rose-off-broadway-2026",
+      "title": "Wild Rose",
+      "openingDate": "2026-12-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 61.54 vs local 61.76 (Δ0.22)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 19,
+      "deployedCount": 19,
+      "firstDefectAt": "2026-12-31T20:01:14.857Z"
+    },
+    {
+      "showId": "sinatra-the-musical-west-end-2026",
+      "title": "Sinatra The Musical",
+      "openingDate": "2026-06-24",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 63.76 vs local 63.65 (Δ0.11)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 44,
+      "deployedCount": 45,
+      "firstDefectAt": "2026-12-31T20:01:14.857Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
