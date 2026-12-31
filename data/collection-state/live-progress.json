@@ -1,66 +1,21 @@
 {
-  "updatedAt": "2026-12-31T08:08:02.091Z",
-  "processed": 118,
-  "failed": 223,
-  "successRate": "34.6%",
+  "updatedAt": "2026-12-31T08:23:09.908Z",
+  "processed": 159,
+  "failed": 242,
+  "successRate": "39.7%",
   "tierBreakdown": {
-    "playwright": 69,
+    "playwright": 99,
     "amp": 2,
     "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 14,
+    "scrapingdog": 15,
     "scrapingbee": 0,
     "brightdata": 6,
-    "archiveToday": 28,
-    "archive": 27
+    "archiveToday": 29,
+    "archive": 37
   },
-  "browserbaseSessions": 11,
+  "browserbaseSessions": 16,
   "recentActivity": [
-    {
-      "t": "2026-12-31T06:44:07.967Z",
-      "event": "bb-session",
-      "session": "fd883817",
-      "url": "https://www.nytimes.com/2026/03/30/theater/death-salesman-broadway-lane-metcalf."
-    },
-    {
-      "t": "2026-12-31T06:44:08.097Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-31T06:48:59.024Z",
-      "event": "bb-session",
-      "session": "91a915cb",
-      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/459357/the-west-end-play"
-    },
-    {
-      "t": "2026-12-31T06:48:59.137Z",
-      "event": "bb-cookie-inject",
-      "domain": "newspaper.dailymail.com"
-    },
-    {
-      "t": "2026-12-31T07:43:01.087Z",
-      "event": "bb-session",
-      "session": "13d25233",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2026-12-31T07:43:19.664Z",
-      "event": "bb-session",
-      "session": "07aaf957",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
-    {
-      "t": "2026-12-31T07:43:24.982Z",
-      "event": "bb-session",
-      "session": "8f1f60c8",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-31T07:43:25.173Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
     {
       "t": "2026-12-31T07:44:15.290Z",
       "event": "bb-session",
@@ -128,6 +83,51 @@
       "t": "2026-12-31T08:04:37.409Z",
       "event": "bb-cookie-inject",
       "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-12-31T08:09:16.706Z",
+      "event": "bb-session",
+      "session": "dd7e4c10",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-whos-tommy-broadway-review-"
+    },
+    {
+      "t": "2026-12-31T08:09:24.809Z",
+      "event": "bb-session",
+      "session": "93eaac98",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-whos-tommy-broadway-review-"
+    },
+    {
+      "t": "2026-12-31T08:12:35.736Z",
+      "event": "bb-session",
+      "session": "d60be555",
+      "url": "https://www.nytimes.com/2023/11/01/theater/merry-me-review-hansol-jung.html"
+    },
+    {
+      "t": "2026-12-31T08:12:35.971Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T08:13:57.333Z",
+      "event": "bb-session",
+      "session": "ce9d2349",
+      "url": "https://www.nytimes.com/theater/stereophonic-review-david-adjmi-will-butler"
+    },
+    {
+      "t": "2026-12-31T08:13:57.588Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T08:14:57.932Z",
+      "event": "bb-session",
+      "session": "82279a9b",
+      "url": "https://www.nytimes.com/2023/10/26/theater/great-gatsby-musical-review.html"
+    },
+    {
+      "t": "2026-12-31T08:14:58.282Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
