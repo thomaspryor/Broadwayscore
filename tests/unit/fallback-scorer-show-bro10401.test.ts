@@ -48,7 +48,7 @@ test('without a title the prompt has no leftover placeholder', () => {
 });
 
 test('when the clean-up cut the body, the whole stored body is read before giving up', async () => {
-  const cut = `${'Sample Lantern opens the season, says the caption. ' + BODY}\n\nRelated: news\n\n${'Its second act wanders and the jokes arrive late. '.repeat(8)}`;
+  const cut = `${'Sample Lantern opens the season, says the caption. ' + BODY}\n\nRecommended for you: Tickets from £20 at the box office.\n\n${'Its second act wanders and the jokes arrive late. '.repeat(8)}`;
   const { scorer, calls } = scorerAnswering({ score: 45, judgesShow: false });
   await scorer.scoreReviewFile({ ...file, fullText: cut });
   assert.equal(calls.length, 2);
