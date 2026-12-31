@@ -32,6 +32,7 @@ function otherRunHoldingUrl({ showDir, url, normalizeUrl }) {
   if (base === own) return null;
   const root = path.dirname(showDir);
   const want = normalizeUrl(url);
+  if (!want) return null;
   let dirs;
   try { dirs = fs.readdirSync(root).filter((d) => d !== own && d.replace(RUN_SUFFIX_RE, '') === base); } catch { return null; }
   for (const runId of dirs) {

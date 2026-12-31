@@ -290,7 +290,7 @@ function restoresFetchedUrl(record, v) {
   // archiveOrgUrl is never cleared, so it only speaks for the stored text while that text came from the archive.
   if (record.fetchMethod !== 'archive' || !record.fullText) return false;
   const path = String(v).replace(/^https?:\/\/(www\.)?/, '');
-  return path.length > 20 && String(record.archiveOrgUrl || '').replace(/^http:\/\/web\.archive\.org\/web\/\d+\/https?:\/\/(www\.)?/, '') === path;
+  return path.length > 20 && String(record.archiveOrgUrl || '').replace(/^https?:\/\/web\.archive\.org\/web\/\d+(?:[a-z]{2}_)?\/https?:\/\/(www\.)?/, '') === path;
 }
 
 // BRO-10203: checked against the two outlet pages, not inferred from URL slugs.
@@ -1066,7 +1066,8 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
   // A restore stays on the same review, so what aggregators recorded for it stays too.
   if (action.field === 'url' && restoresFetchedUrl(record, action.newValue)) {
     writeOptions.preserveUrlDerivedFields.push('dtliExcerpt', 'bwwExcerpt', 'showScoreExcerpt', 'originalScore', 'playbillVerdictUrl',
-      'llmScore', 'llmMetadata', 'ensembleData', 'assignedScore', 'bucket', 'llmConfidence', 'scoreSource');
+      'llmScore', 'llmMetadata', 'ensembleData', 'assignedScore', 'bucket', 'llmConfidence', 'scoreSource',
+      'aggregatorStars', 'originalScoreNormalized', 'originalScoreSource', 'textFetchedAt', 'textWordCount', 'textStatus', 'textQuality', 'isFullReview', 'sourceMethod', 'contentTierReason', 'fetchAttempts');
   }
   if (['aggregatorStars', '_duplicateOfCleared', 'duplicateTextOf'].includes(action.field) && action.newValue === null) writeOptions.merge = false;
   if (record._locked === true) writeOptions.approvedLockedNonReviewField = action.field;
