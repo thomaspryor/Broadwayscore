@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: only checks that the image folder is there, never writes art
 /**
  * check-show-freshness.js
  *
