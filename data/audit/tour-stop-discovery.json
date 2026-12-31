@@ -32428,8 +32428,8 @@
       "at": "2026-12-31",
       "v": 2,
       "done": false,
-      "attempts": 1,
-      "candidates": 6,
+      "attempts": 2,
+      "candidates": 7,
       "ingested": 0
     },
     "jesus-christ-superstar-tour-2019|2022-08-02|Dayton": {
@@ -32479,7 +32479,7 @@
       "at": "2026-12-31",
       "v": 2,
       "done": false,
-      "attempts": 1,
+      "attempts": 2,
       "candidates": 4,
       "ingested": 0
     },
@@ -32696,7 +32696,7 @@
       "at": "2026-12-31",
       "v": 2,
       "done": false,
-      "attempts": 1,
+      "attempts": 2,
       "candidates": 4,
       "ingested": 1
     },
@@ -35369,8 +35369,8 @@
       "at": "2026-12-31",
       "v": 2,
       "done": false,
-      "attempts": 1,
-      "candidates": 8,
+      "attempts": 2,
+      "candidates": 6,
       "ingested": 1
     },
     "fiddler-on-the-roof-tour-2018|2022-01-28|Palm Desert": {
@@ -43137,119 +43137,11 @@
     "https://www.britishtheatreguide.info/reviews/come-from-away-curve-theatre-23048": "2026-12-31"
   },
   "lastRun": {
-    "at": "2026-12-31T06:58:57.488Z",
-    "searched": 24,
-    "ingested": 7,
+    "at": "2026-12-31T07:05:41.662Z",
+    "searched": 4,
+    "ingested": 0,
     "outOfWindow": 0,
-    "stops": [
-      {
-        "key": "the-prom-tour-2021|2022-09-27|Buffalo",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"The Prom\" review Buffalo",
-        "candidates": 5,
-        "ingested": [
-          {
-            "url": "https://buffalotheatreguide.com/2022/10/01/time-to-go-to-the-prom-at-sheas-buffalo-theatre/",
-            "outletId": "buffalo-theatre-guide",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "the-prom-tour-2021|2022-08-09|Los Angeles",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"The Prom\" review Los Angeles",
-        "candidates": 5,
-        "ingested": [
-          {
-            "url": "https://ew.com/theater/the-prom-review-the-musical-on-tour/?srsltid=AY6E962wTBwzI4DIFrNyqEataN3QNw1WJlmsHoyueDueBZBc8XF4CzjJ",
-            "outletId": "ew",
-            "action": "new"
-          },
-          {
-            "url": "https://stagescenela.com/2022/08/the-prom",
-            "outletId": "stagescenela",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "the-prom-tour-2021|2022-06-21|San Francisco",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"The Prom\" review San Francisco",
-        "candidates": 4,
-        "ingested": [
-          {
-            "url": "https://theatrestorm.com/2022/06/25/review-national-broadway-tour-of-the-prom/",
-            "outletId": "theatrestorm",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 1,
-        "complete": false
-      },
-      {
-        "key": "the-prom-tour-2021|2022-04-26|Worcester",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"The Prom\" review Worcester",
-        "candidates": 4,
-        "ingested": [
-          {
-            "url": "https://www.telegram.com/story/entertainment/2022/04/27/the-prom-special-night-music-laughs-and-tears-hanover-theatre/9552489002/",
-            "outletId": "telegram",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      },
-      {
-        "key": "the-prom-tour-2021|2022-01-28|St. Louis",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"The Prom\" review St. Louis",
-        "candidates": 8,
-        "ingested": [
-          {
-            "url": "https://marqueebymarquis.com/2022/02/the-prom-at-fox-theater-review/",
-            "outletId": "marqueebymarquis",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 1,
-        "complete": false
-      },
-      {
-        "key": "the-prom-tour-2021|2021-12-07|Orlando",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"The Prom\" review Orlando",
-        "candidates": 5,
-        "ingested": [
-          {
-            "url": "https://attractionsmagazine.com/theater-review-the-prom-musical-comedy-everyone/",
-            "outletId": "attractions",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "complete": true
-      }
-    ]
+    "stops": []
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
