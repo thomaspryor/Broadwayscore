@@ -335,3 +335,34 @@ test('the vote is told a re-run review of an intact transfer belongs here (Oslo 
   }
   assert.ok(venue.includes('Greenwich Theatre'), 'the venue note is still there');
 });
+
+// BRO-10375: a review with an early-date waiver was a carve-out to the vote and unhandled to the daily sweep (Titanique
+// nytg, The Lion King tour fanbolt, Dec 31 2026), so nothing ever ruled on it and the digest row returned.
+test('an early-date waiver does not keep a doubted review from the vote, and a vote against it takes it down', async () => {
+  const d = { ...base(), allowEarlyDate: true };
+  d.contentVerification = { ...d.contentVerification, confidence: 'high' }; // so the waiver alone holds it
+  assert.equal(rowCtx(d).promotion.reason, 'allow-early-date');
+  assert.equal(S.whyNotRow(d, rowCtx(d)), null);
+  const r = await S.settleRecord(d, {
+    show, filePath: FP, explain: explainExclusion, voterCount: 3, now: NOW, prompt: () => 'p',
+    castVote: async () => ['claude', 'openai', 'gemini'].map((model) => ({ model, verdict: 'other_production' })),
+  });
+  assert.equal(r.next.wrongProduction, true);
+  assert.notEqual(explainExclusion(r.next, show, FP), null, 'the waiver does not put it back');
+  assert.equal(require('../../scripts/lib/wrong-production-autoclear.js').shouldAutoClearWrongProduction(r.next, { classA: false }), false, 'nor does the rebuild');
+});
+
+test('an early-date waiver never hides a carve-out that explains the review: the vote leaves those alone', () => {
+  const d = { ...base(), allowEarlyDate: true };
+  const reason = (s, opts = {}) => cvWrongProductionPromotion(d, s, { cvLowButStrong: false, laneHolds: false, ...opts }).reason;
+  const day = d.publishDate;
+  const run = [{ openingDate: day, closingDate: day, startDate: day, endDate: day, start: day, end: day, venue: 'x' }];
+  assert.equal(reason(show, { laneHolds: true }), 'lane');
+  assert.equal(reason({ ...show, priorRuns: run }), 'prior-run');
+  assert.equal(S.whyNotRow(d, { ...rowCtx(d), promotion: cvWrongProductionPromotion(d, show, { laneHolds: true }) }) === null, false);
+});
+
+test('every reason the rebuild gives for shipping a doubted review is either handled to the sweep or asked by the vote', () => {
+  const promo = require('../../scripts/lib/cv-wrongproduction-promotion.js');
+  for (const r of promo.NOT_HANDLED_REASONS) if (r !== 'already-flagged') assert.ok(S.ADVISORY_REASONS.has(r), r);
+});
