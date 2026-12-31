@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([])); // no live show data in this batch
 const U = require('../../scripts/lib/unsourced-star.js');
 const { readStar } = require('../../scripts/settle-unsourced-stars.js');
 
