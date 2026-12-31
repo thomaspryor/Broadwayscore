@@ -17,7 +17,7 @@ const S = (id, title, category = 'off-broadway', status = 'open', extra = {}) =>
 const shows = [
   S('the-good-thief', 'The Good Thief', 'off-broadway', 'open', { venue: 'Irish Repertory Theatre' }),
   S('kilgallen', 'Kilgallen'),
-  S('penelope', 'Penelope', 'off-broadway', 'open', { venue: 'Classic Stage Company' }),
+  S('penelope', 'Penelope: An Epic New Musical', 'off-broadway', 'open', { venue: 'Classic Stage Company' }),
   S('spring-awakening', 'Spring Awakening'),
   S('the-visitors', 'The Visitors'),
   S('anon', 'ANON – a tempest at our kitchen table'),
@@ -40,19 +40,20 @@ const shows = [
   S('abba', 'ABBA'),
   S('waitress-2016', 'Waitress', 'broadway', 'closed'),
 ];
-const ctx = {
-  shows,
-  nycIndex: rd.buildShowTitleIndex(shows, 'nyc'),
-  weIndex: rd.buildShowTitleIndex(shows, 'we'),
+const makeCtx = (list) => ({
+  shows: list,
+  nycIndex: rd.buildShowTitleIndex(list, 'nyc'),
+  weIndex: rd.buildShowTitleIndex(list, 'we'),
   ukShows: [],
   isSameProduction: ukGuardian.isSameProduction,
-};
+});
+const ctx = makeCtx(shows);
 
 /** null = extractor drops it (not an NYC stage roundup); true/false = still missing? */
-function verdict(headline) {
+function verdict(headline, useCtx = ctx) {
   const title = rd.extractShowTitleFromBwwRoundup(`Review Roundup: ${headline}`);
   if (!title) return null;
-  return rd.isCandidateStillMissing({ source: 'bww-roundup', market: 'nyc', date: '2026-12-01', url: 'https://x.test/none', title }, ctx, { rowOnly: true });
+  return rd.isCandidateStillMissing({ source: 'bww-roundup', market: 'nyc', date: '2026-12-01', url: 'https://x.test/none', title }, useCtx, { rowOnly: true });
 }
 
 const CATALOGUED = [
@@ -74,7 +75,7 @@ const CATALOGUED = [
   // next phrasings nobody has written a regex for
   'OH, MARY! Celebrates 500 Performances',
   'KILGALLEN Extends Through March',
-  'Tony Winner Leads PENELOPE',
+  'Tony Winner Leads KILGALLEN',
   'Critics Weigh In on THE GOOD THIEF',
 ];
 
@@ -129,4 +130,37 @@ test('caps run is BWW-only and never makes an evidence match ambiguous', () => {
   assert.equal(rd.resolveMatchedShowId('Donna Vivino-Led KILGALLEN is Now Playing', ctx.nycIndex, { capsRun: true }), 'kilgallen');
   assert.equal(rd.resolveMatchedShowId('Critics Weigh In on KILGALLEN Extends', ctx.nycIndex), null, 'no capsRun opt, no run');
   assert.equal(rd.resolveMatchedShowId('HAMILTON Alum Leads New Play', ctx.nycIndex, { capsRun: true }), null);
+});
+
+test('a run that closes after its roundup is still catalogued; one that closed before it is not', () => {
+  const closing = (closingDate) => makeCtx(shows.map((s) => (s.status === 'open' ? { ...s, status: 'closed', closingDate } : s)));
+  const after = closing('2026-12-20'); // roundup is dated 2026-12-01
+  const bad = CATALOGUED.filter((h) => verdict(h, after) !== false);
+  assert.deepEqual(bad, [], `read as missing once the run closed: ${bad.join(' | ')}`);
+  assert.equal(verdict('KILGALLEN Extends', closing('2026-12-01')), false, 'closing on the roundup day still counts');
+  const before = closing('2026-11-30');
+  for (const h of ['KILGALLEN', 'THE GOOD THIEF at Irish Repertory Theatre', 'Grace McLean Stars in PENELOPE at Classic Stage Company']) {
+    assert.equal(verdict(h, before), true, `${h}: an earlier closed run must not hide a revival`);
+  }
+  assert.equal(verdict('KILGALLEN', closing(null)), true, 'no closing date: status decides');
+});
+
+test('closed-as-of applies to the stored roundup URL and to West End / tour runs; evidence never attaches to a closed show', () => {
+  const url = 'https://x.test/safe-house';
+  const list = [
+    S('safe-house', 'Safe House', 'off-broadway', 'closed', { closingDate: '2026-12-02', bwwRoundupUrl: url }),
+    S('hay-we', 'Hay Fever', 'west-end', 'closed', { openingDate: '2026-11-30', closingDate: '2026-12-12' }),
+  ];
+  const c = makeCtx(list);
+  const item = (o) => ({ source: 'bww-roundup', market: 'nyc', date: '2026-12-01', url: 'https://x.test/none', ...o });
+  assert.equal(rd.isCandidateStillMissing(item({ title: 'Some Editorial Line', url }), c), false);
+  assert.equal(rd.isCandidateStillMissing(item({ title: 'Some Editorial Line', url, date: '2027-06-01' }), c), true);
+  assert.equal(rd.isCandidateStillMissing(item({ title: 'HAY FEVER' }), c), false);
+  assert.equal(rd.resolveBwwRoundupUrlShowId(item({ title: 'x', url }), list), null);
+  assert.equal(rd.resolveMatchedShowId('SAFE HOUSE', c.nycIndex), null);
+});
+
+test('a one-word ":" head needs the venue: PENELOPE elsewhere is a different show', () => {
+  assert.equal(verdict('PENELOPE'), true);
+  assert.equal(verdict('PENELOPE at Signature Theatre'), true);
 });

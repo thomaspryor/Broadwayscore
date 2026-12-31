@@ -535,7 +535,7 @@ function capsTitleTail(title) {
  * exactly one live show. Returns that show id, or null.
  */
 const POSSESSIVE_LEAD_STOP = new Set(['it', 'who', 'that', 'what', 'here', 'there', 'let', 'he', 'she', 'one', 'everyone', 'nobody', 'somebody']);
-function possessiveLeadShowId(title, index) {
+function possessiveLeadShowId(title, index, asOf) {
   const m = String(title || '').trim().match(/^([A-Z][\w.\-]*(?:\s+[A-Z][\w.\-]*){0,2})[’'‘]s\s+(.+)$/);
   if (!m || POSSESSIVE_LEAD_STOP.has(m[1].toLowerCase())) return null;
   const rest = normalizeTitle(m[2]);
@@ -545,7 +545,7 @@ function possessiveLeadShowId(title, index) {
     if (n && [...titleVariants(n)].some((v) => index.exact.has(v))) return null;
   }
   const entries = ((index.statusByVariant && index.statusByVariant.get(rest)) || [])
-    .filter((e) => e.full && e.id && e.status && e.status !== 'closed');
+    .filter((e) => e.full && e.id && e.status && !isClosedAsOf(e, asOf));
   const ids = new Set(entries.map((e) => e.id));
   return ids.size === 1 ? [...ids][0] : null;
 }
@@ -574,7 +574,7 @@ function venueWordsMatch(tail, venue) {
   return common.length === T.size && common.length === V.size;
 }
 
-function venueTailShowId(title, index) {
+function venueTailShowId(title, index, asOf) {
   const t = String(title || '');
   const re = /\s+at\s+/gi;
   let m;
@@ -585,9 +585,9 @@ function venueTailShowId(title, index) {
     if (!tail || tail.length < 5) continue;
     // BRO-9707: the head may carry a lead ("Grace McLean Stars in PENELOPE"); its caps title counts too.
     const heads = new Set(titleCandidates(rawHead, { capsRun: true }).map((c) => normalizeTitle(c)).filter(Boolean));
-    for (const e of [...heads].flatMap((h) => (index.statusByVariant && index.statusByVariant.get(h)) || [])) {
-      if (!e.full || !e.id || !e.status || e.status === 'closed' || !e.venue) continue;
-      if (e.closingDate && e.closingDate < new Date().toISOString().slice(0, 10)) continue; // stale 'open' past its closing date
+    for (const e of [...heads].flatMap((h) => [...((index.statusByVariant && index.statusByVariant.get(h)) || []), ...((index.shortHeads && index.shortHeads.get(h)) || [])])) {
+      if (!e.full || !e.id || !e.status || isClosedAsOf(e, asOf) || !e.venue) continue;
+      if (e.status !== 'closed' && e.closingDate && e.closingDate < new Date().toISOString().slice(0, 10)) continue; // stale 'open' past its closing date
       if (venueWordsMatch(tail, e.venue)) ids.add(e.id);
     }
   }
@@ -813,6 +813,7 @@ function buildShowTitleIndex(shows, market = null) {
   const exact = new Set();
   const containment = new Set();
   const statusByVariant = new Map();
+  const shortHeads = new Map(); // one-word ":" heads, usable only with venue proof (venueTailShowId)
   for (const s of shows) {
     if (market) {
       const cat = s.category || null;
@@ -832,6 +833,11 @@ function buildShowTitleIndex(shows, market = null) {
     if (s.title && s.title.includes(':')) {
       const head = normalizeTitle(s.title.split(':')[0]);
       if (head && head.includes(' ') && head.length >= 6) raws.push(s.title.split(':')[0]);
+      else if (head && head.length >= 4) {
+        // "PENELOPE at Classic Stage Company" for "Penelope: An Epic New Musical" (BRO-9668).
+        if (!shortHeads.has(head)) shortHeads.set(head, []);
+        shortHeads.get(head).push({ id: s.id || s.slug || null, status: s.status || null, closingDate: s.closingDate || null, full: true, venue: s.venue ? normalizeTitle(s.venue) : null });
+      }
     }
     // Pre-dash subtitle head ("ANON – a tempest at our kitchen table" is
     // headlined "Anne Washburn's ANON" by BWW; BRO-4689). Same guard idea as
@@ -868,13 +874,27 @@ function buildShowTitleIndex(shows, market = null) {
       if (n.includes(' ') && n.length >= 8) containment.add(n);
     }
   }
-  return { exact, containment: [...containment], statusByVariant };
+  return { exact, containment: [...containment], statusByVariant, shortHeads };
 }
 
 const HEADLINE_WORD_THRESHOLD = 6;
 
 /**
+ * BRO-9707: "closed" judged on the day the roundup was published (asOf), not today. A roundup of a run that has
+ * ended since still names the catalogued show, not an uncatalogued revival: THE GOOD THIEF and KILGALLEN read
+ * as missing again once they closed, and SAFE HOUSE closed 2 days after its opening. No asOf or closingDate: status decides.
+ */
+function isClosedAsOf(e, asOf) {
+  if (e.status !== 'closed') return false;
+  const ts = Date.parse(asOf);
+  if (!Number.isFinite(ts) || !e.closingDate) return true;
+  return e.closingDate < new Date(ts).toISOString().slice(0, 10);
+}
+
+/**
  * opts.capsRun: BWW headline; also try its single caps title run (capsTitleRun, BRO-9707).
+ *
+ * opts.asOf: the item's publication date; a run that closed after it still counts as live (isClosedAsOf).
  *
  * opts.allowClosedRevival: when true, a title that matches ONLY closed
  * productions under every matching variant does NOT count as a match — it
@@ -890,18 +910,18 @@ function titleMatchesIndex(title, index, opts = {}) {
   // Strokes") only differ by an 's — try the stripped variant too, so a
   // Playbill-style headline can't false-positive as a missing show.
   return titleCandidates(title, opts).some((c) => titleMatchesIndexSingle(c, index, opts)) ||
-    possessiveLeadShowId(title, index) !== null;
+    possessiveLeadShowId(title, index, opts.asOf) !== null;
 }
 
 function titleMatchesIndexSingle(title, index, opts = {}) {
-  const { allowClosedRevival = false } = opts;
+  const { allowClosedRevival = false, asOf } = opts;
   const n = normalizeTitle(title);
   if (!n) return true; // unparseable → never a candidate
   for (const v of titleVariants(n)) {
     if (!index.exact.has(v)) continue;
     if (!allowClosedRevival) return true;
     const entries = (index.statusByVariant && index.statusByVariant.get(v)) || [];
-    const allClosed = entries.length > 0 && entries.every((e) => e.status === 'closed');
+    const allClosed = entries.length > 0 && entries.every((e) => isClosedAsOf(e, asOf));
     if (!allClosed) return true; // a live/upcoming show under this title — genuine match
     // Every catalogued production under this variant has closed — keep
     // checking other variants before concluding it's a revival candidate.
@@ -920,7 +940,7 @@ function titleMatchesIndexSingle(title, index, opts = {}) {
       // headline ("What Did Critics Think Of THE GIN GAME Revival?") would
       // suppress the very revival this option exists to surface.
       const entries = (index.statusByVariant && index.statusByVariant.get(t)) || [];
-      const allClosed = entries.length > 0 && entries.every((e) => e.status === 'closed');
+      const allClosed = entries.length > 0 && entries.every((e) => isClosedAsOf(e, asOf));
       if (!allClosed) return true;
     }
   }
@@ -937,10 +957,11 @@ function findUnmatchedCandidates(items, index, opts = {}) {
 
 // An already stored roundup URL identifies the production even when its
 // headline is too editorial to match the catalogue title. Ambiguous URLs and
-// closed shows cannot safely attach current review evidence.
-function resolveBwwRoundupUrlShowId(item, shows) {
+// closed shows cannot safely attach current review evidence (callers that only
+// ask "is it catalogued" pass asOf, the roundup date).
+function resolveBwwRoundupUrlShowId(item, shows, asOf) {
   if (!item || item.source !== 'bww-roundup' || !item.url) return null;
-  const matches = shows.filter(s => s.id && s.status && s.status !== 'closed' && s.bwwRoundupUrl === item.url);
+  const matches = shows.filter(s => s.id && s.status && !isClosedAsOf(s, asOf) && s.bwwRoundupUrl === item.url);
   return matches.length === 1 ? matches[0].id : null;
 }
 
@@ -961,14 +982,14 @@ function bwwRoundupCataloguedElsewhere(title, shows, roundupDate) {
   if (!Number.isFinite(ts)) return false;
   const DAY = 86400000;
   const near = shows.filter((s) => {
-    if (s.status === 'closed' || !s.openingDate) return false;
+    if (isClosedAsOf(s, roundupDate) || !s.openingDate) return false;
     // 'regional': BWW files RSC/regional openings as nyc too (All-Male AS YOU LIKE IT, BRO-4689).
     if (s.category !== 'tour' && s.category !== 'regional' && !WE_CATEGORIES.has(s.category)) return false;
     const d = ts - Date.parse(s.openingDate);
     return d >= -3 * DAY && d <= 21 * DAY;
   });
   if (near.length === 0) return false;
-  return titleMatchesIndex(title, buildShowTitleIndex(near), { allowClosedRevival: true, capsRun: true });
+  return titleMatchesIndex(title, buildShowTitleIndex(near), { allowClosedRevival: true, capsRun: true, asOf: roundupDate });
 }
 
 function candidateKey(c) {
@@ -993,13 +1014,13 @@ function isCandidateStillMissing(c, ctx, opts = {}) {
   if (c.market && c.market !== 'west-end' && c.market !== 'nyc') return false; // missing market = nyc (legacy report rows)
   const index = c.market === 'west-end' ? weIndex : nycIndex;
   const bww = c.source === 'bww-roundup' && c.market !== 'west-end';
-  if (c.source === 'bww-roundup' && resolveBwwRoundupUrlShowId(c, shows)) return false;
-  if (titleMatchesIndex(c.title, index, bww ? { allowClosedRevival: true, capsRun: true } : {})) return false;
+  if (c.source === 'bww-roundup' && resolveBwwRoundupUrlShowId(c, shows, c.date)) return false;
+  if (titleMatchesIndex(c.title, index, bww ? { allowClosedRevival: true, capsRun: true, asOf: c.date } : { asOf: c.date })) return false;
   // BWW files West End / tour roundups as 'nyc' (see bwwRoundupCataloguedElsewhere).
   if (c.source === 'bww-roundup' && bwwRoundupCataloguedElsewhere(c.title, shows, c.date)) return false;
   if (opts.rowOnly) {
     // BRO-8149: "SHOW at Venue" roundup titles, proven by the catalogued venue.
-    if (c.source === 'bww-roundup' && venueTailShowId(c.title, index)) return false;
+    if (c.source === 'bww-roundup' && venueTailShowId(c.title, index, c.date)) return false;
   }
   return true;
 }
