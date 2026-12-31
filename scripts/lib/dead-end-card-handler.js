@@ -352,8 +352,8 @@ function buildVerifyComment({ cmd }) {
  * PURE. Did this Done card close with something the Done gate accepts, or by a --force with a written reason?
  * BRO-9087: 24 cards were listed in close-out batches BRO-8501/8975/9084/10407 as having nothing the gate can
  * verify. 15 had PR-EVIDENCE, 5 a forced close with its reason, 1 a release run, 3 were self-tests. This file kept
- * its own list of accepted proof, so each kind it lacked filed another batch. It now asks the gate. The PR and
- * release verifiers are answered yes because the real ones ran at the close.
+ * its own list of accepted proof, so each kind it lacked filed another batch. It now asks the gate. The release
+ * verifier is answered yes because the real one ran at the close.
  * @param {{title?:string, description?:string, completedAt?:string, comments?:Array<{body:string,createdAt?:string}>}} card
  */
 function closedWithProof(card) {
@@ -361,6 +361,7 @@ function closedWithProof(card) {
   // Oldest first, like the gate: the last PR-EVIDENCE line wins, so a later retraction counts.
   const comments = sortedComments(card.comments).reverse().map((c) => ({ ...c, body: unescapeMd(c.body) }));
   const text = (c) => (c ? c.body : '');
+  // 'merged deployed checked' with no commit or PR named is a claim the real verifier refuses.
   const namesLandedWork = (prRef) => {
     const refs = extractEvidenceRefs(prRef.body);
     return refs.commits.length + refs.prs.length + refs.foreign.length > 0;
@@ -368,9 +369,13 @@ function closedWithProof(card) {
   // A PR-EVIDENCE line posted after the close (added by a worker, or a retraction) has the last word.
   const closedMs = Date.parse(card.completedAt || '');
   const isLater = (c) => Date.parse(c.createdAt) > closedMs;
+  const provenByPr = (prRef) => isMergedDeployedChecked(prRef) && namesLandedWork(prRef);
   const later = extractPrRef(comments.filter(isLater).map(text).join('\n'));
-  if (later) return isMergedDeployedChecked(later) && namesLandedWork(later);
+  if (later) return provenByPr(later);
   if (completionBypassedDoneGate({ completedAt: card.completedAt, comments: { nodes: comments } }, { forcedOnly: true })) return true;
+  // Settled here, in time order, because picking the release comment below would put it after a newer retraction.
+  const pr = extractPrRef([unescapeMd(card.description), ...comments.map(text)].join('\n'));
+  if (pr) return provenByPr(pr);
   // The gate reads release evidence from the closing comment only. Another comment can land between that one and
   // the state move, so the closing comment is the newest one citing a run, else the newest one before the close.
   const upTo = comments.filter((c) => !isLater(c));
@@ -381,13 +386,10 @@ function closedWithProof(card) {
     description: unescapeMd(card.description),
     existingComments: upTo.filter((c) => c !== closing).map(text),
     commentText: text(closing),
-    // 'merged deployed checked' with no commit or PR named is a claim the real verifier refuses.
-    verifyEvidence: (prRef) => ({ verified: namesLandedWork(prRef), reason: 'checked at close' }),
-    // Cards with a live VERIFY never get here, so a command found now was retracted after the close.
-    verifyCmdEvidence: () => ({ allowed: false }),
     verifyReleaseRun: () => ({ allowed: true, reason: 'checked at close' }),
   });
-  return result.allowed === true;
+  // Cards with a live VERIFY never get here, so a command found now was retracted after the close.
+  return result.allowed === true && !result.cmd;
 }
 
 /**

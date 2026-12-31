@@ -254,6 +254,8 @@ test('BRO-9087: a PR-EVIDENCE line posted after the close has the last word', ()
   // Someone else commenting between the closing comment and the state move does not hide the release run.
   const rel = GATE_PROOF['release-run-evidence'];
   assert.equal(listed(closedCard('26', rel.title, '', { comments: [{ body: rel.body, createdAt: at(-0.02) }, { body: 'Acknowledged.', createdAt: at(-0.01) }] })), false);
+  const both = { body: `${good.body}\n${rel.body}`, createdAt: at(-0.02) };
+  assert.equal(listed(closedCard('27', rel.title, '', { comments: [both, { body: 'PR-EVIDENCE: none, reverted', createdAt: at(-0.01) }] })), true, 'a newer retraction stays newer');
 });
 
 test('planCloseOut: the verify cap applies to the remaining budget', () => {
