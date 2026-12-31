@@ -33,6 +33,7 @@ const { humanScoreOutsideStarBand } = require('./lib/human-score-star-guard');
 const { shouldUseAnchoredMode, adjudicationStandsAgainstRating } = require('./lib/star-reliability');
 const { publishedScoreViolation } = require('./lib/published-score-star-band');
 const { canonicalizeUrlForDedup } = require('./lib/review-guards');
+const { splitByRebuild, publishedCarriesRating, rowKey } = require('./lib/star-band-drift-alert');
 const { publishedJoinMode, isOwnPublishedRow } = require('./lib/published-join-eligibility');
 
 const ROOT = path.join(__dirname, '..');
@@ -55,7 +56,7 @@ try {
     // A row carried over from an earlier run is that run's file; this folder's own copy of the page is hidden, so its
     // stars say nothing about the published score (BRO-10065: My Son's a Queer 2026 shows the 2022 file's 4/5).
     if (!isOwnPublishedRow(r)) continue;
-    published.set(`${r.showId}|${canonicalizeUrlForDedup(r.url)}`, { score: r.assignedScore, source: r.scoreSource || 'unknown', criticName: r.criticName });
+    published.set(`${r.showId}|${canonicalizeUrlForDedup(r.url)}`, { score: r.assignedScore, source: r.scoreSource || 'unknown', criticName: r.criticName, originalRating: r.originalRating });
   }
 } catch { /* no reviews.json: the published check reports 0 joined rows, which the summary line makes visible */ }
 
@@ -70,6 +71,7 @@ for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json')
   siblingsByKey.get(k).push({ criticName: d.criticName, duplicateOf: d.duplicateOf, originalRating: d.originalRating, originalScore: d.originalScore, starRating: d.starRating, originalScoreSource: d.originalScoreSource, originalScoreCleared: d.originalScoreCleared });
 }
 
+const cleanKeys = new Set(); // files judged against their published score and not out of band (or queued for rescore)
 const out = { scanned: 0, alreadyQueued: 0, unanchored: [], outOfBand: [], publishedJoined: 0, publishedOutOfBand: [], publishedAwaitingRebuild: [], publishedQueued: [] };
 for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json'))) {
   const showId = path.basename(path.dirname(f));
@@ -92,7 +94,9 @@ for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json')
     // A reasoned text dispute of a rating that the article does not print stands (getBestScore keeps it, BRO-4839).
     const standingDispute = pub.source === 'adjudicated' && adjudicationStandsAgainstRating(d);
     // A file already flagged needsRescore is being repaired by the drain; it is reported, not failed.
-    if (v && !standingDispute) (d.needsRescore === true ? out.publishedQueued : out.publishedOutOfBand).push({ file: rel, score: pub.score, source: pub.source, kind: v.kind, detail: v.detail });
+    const bad = v && !standingDispute;
+    if (!bad || d.needsRescore === true) cleanKeys.add(rowKey({ file: rel }));
+    if (bad) (d.needsRescore === true ? out.publishedQueued : out.publishedOutOfBand).push({ file: rel, score: pub.score, source: pub.source, kind: v.kind, detail: v.detail, ...(v.kind === 'star-band' && publishedCarriesRating(d, pub.originalRating) ? { rebuildHadRating: true } : {}) });
   }
   if (!shouldUseAnchoredMode({ category, envFlag: false })) continue;
   out.scanned++;
@@ -106,12 +110,13 @@ for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json')
 }
 // The last run's counts file (committed by the workflow) remembers when each row was first seen, so a row counts only
 // once a rebuild has had it (BRO-8245, star-band-drift-alert.js splitByRebuild). Without --counts every row is reported.
-const { splitByRebuild, rowKey } = require('./lib/star-band-drift-alert');
 let previous = null;
 let seen = {};
 if (countsArg) {
   try { previous = JSON.parse(fs.readFileSync(countsArg.split('=')[1], 'utf8')); } catch { /* no history yet */ }
-  const split = splitByRebuild(out.publishedOutOfBand, { scannedAt, previous });
+  // The opening-night lane holds a show on its press night and the rebuild leaves it out of the scan.
+  const unscannedShows = scannedAt ? require('./lib/opening-night-lane/lease-guard').tonightShowIds({ now: scannedAt }) : [];
+  const split = splitByRebuild(out.publishedOutOfBand, { scannedAt, previous, cleanKeys, unscannedShows });
   out.publishedOutOfBand = split.confirmed;
   out.publishedAwaitingRebuild = split.awaiting;
   seen = split.seen;

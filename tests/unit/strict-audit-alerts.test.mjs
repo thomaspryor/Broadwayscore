@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 
 const { buildAuditAlert, routeAuditDecisions, clampCardValue } = require('../../scripts/lib/audit-alert.js');
-const { decideStarBandAlerts, splitByRebuild, rowKey, NO_JOIN_KEY, OUT_OF_BAND_KEY } = require('../../scripts/lib/star-band-drift-alert.js');
+const { decideStarBandAlerts, splitByRebuild, publishedCarriesRating, rowKey, NO_JOIN_KEY, OUT_OF_BAND_KEY } = require('../../scripts/lib/star-band-drift-alert.js');
 const { decideSyndicatedPairAlert, PAIR_ALERT_KEY } = require('../../scripts/audit-syndicated-critic-pairs.js');
 const { decideDefaultCriticAlert, DIVERSITY_ALERT_KEY } = require('../../scripts/lib/default-critic-diversity.js');
 const { findStrictAdvisoryWithoutAlert } = require('../../scripts/lib/audit-workflow-hygiene-rules.js');
@@ -308,7 +308,7 @@ test('BRO-8245: seen by two runs with no rebuild between is still awaiting; once
   const real = run('2026-12-31T09:45:00Z', '2026-12-31T10:00:00Z');
   assert.equal(real.confirmed.length, 1);
   assert.equal(decideStarBandAlerts({ publishedJoined: 100, publishedOutOfBand: real.confirmed })[1].alert.conditionKey, OUT_OF_BAND_KEY);
-  assert.equal(run('2026-12-31T09:45:00Z', '2026-12-31T10:00:00Z', { ...drift, detail: 'star 5/5 band 91-100' }).awaiting.length, 1, 'a changed rating has its own clock');
+  assert.equal(run('2026-12-31T09:45:00Z', '2026-12-31T10:00:00Z', { ...drift, detail: 'star 4/5 stars band 71-90' }).confirmed.length, 1, 'a reworded rating keeps the clock');
   assert.equal(run('2026-12-31T08:50:00Z', '2027-01-01T09:30:00Z').confirmed.length, 1, 'a stalled rebuild does not hide it');
 });
 
@@ -319,6 +319,21 @@ test('BRO-8245: anything unknown is reported: no history, no scan stamp; an old-
   assert.equal(splitByRebuild([drift], { scannedAt: null, previous: { seen: {} }, now }).confirmed.length, 1);
   assert.equal(splitByRebuild([drift], { scannedAt, previous: { generatedAt: '2026-12-31T07:00:00Z', rowKeys: [rowKey(drift)] }, now }).confirmed.length, 1);
   assert.equal(splitByRebuild([drift], { scannedAt, previous: { generatedAt: '2026-12-31T07:00:00Z', rowKeys: [] }, now }).awaiting.length, 1);
+});
+
+test('BRO-8245: a wrong score cannot restart its clock, and proof the rebuild had the rating needs no clock', () => {
+  const now = at('2026-12-31T10:00:00Z');
+  const seen = { [rowKey(drift)]: '2026-12-31T07:00:00.000Z' };
+  // file unreadable this run (no row, not judged clean): the date survives; judged clean: forgotten
+  assert.deepEqual(splitByRebuild([], { scannedAt: '2026-12-31T09:45:00Z', previous: { seen }, now }).seen, seen);
+  assert.deepEqual(splitByRebuild([], { scannedAt: '2026-12-31T09:45:00Z', previous: { seen }, now, cleanKeys: new Set([rowKey(drift)]) }).seen, {});
+  const ctx = { scannedAt: '2026-12-31T09:45:00Z', previous: { seen: {} }, now };
+  assert.equal(splitByRebuild([{ ...drift, rebuildHadRating: true }], ctx).confirmed.length, 1, 'confirmed on the first sighting');
+  assert.equal(publishedCarriesRating({ originalScore: '4/5 stars' }, '4/5'), true);
+  assert.equal(publishedCarriesRating({ originalScore: '4/5 stars' }, '5/5 stars'), false);
+  assert.equal(publishedCarriesRating({}, null), false, 'two missing ratings are not a match');
+  // a rebuild skips a show the opening-night lane holds
+  assert.equal(splitByRebuild([drift], { ...ctx, previous: { seen }, unscannedShows: ['show'] }).awaiting.length, 1);
 });
 
 // The audit's real runs of 2026-12-30/31 (data/audit/star-band-drift.json history). `scan`: the newest rebuild pushed to

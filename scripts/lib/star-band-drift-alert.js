@@ -26,8 +26,12 @@ const DONE = 'Done when node scripts/audit-star-band-drift.js --strict exits 0.'
 /** Stable id for a finding, safe for the committed counts file (no file names there). */
 const rowKey = (r) => crypto.createHash('sha1').update(String(r.file)).digest('hex').slice(0, 12);
 
-/** Same file, same rating text: a file whose stored rating changes again is a new finding with its own clock. */
-const seenKey = (r) => `${rowKey(r)}:${crypto.createHash('sha1').update(`${r.kind}|${r.detail}`).digest('hex').slice(0, 6)}`;
+/** Does the published row already print the rating this file holds? Then the rebuild had it: no waiting (BRO-8245). */
+function publishedCarriesRating(data, publishedRating) {
+  const norm = (v) => String(v === null || v === undefined ? '' : v).toLowerCase().replace(/\bstars?\b/g, '').replace(/\s+/g, '');
+  const pub = norm(publishedRating);
+  return !!pub && [data.originalScore, data.originalRating, data.starRating].some((v) => norm(v) === pub);
+}
 
 // reviewTextsScannedAt is stamped after the rebuild's own checkout, so a scan just after a row's first sighting may
 // still have read the older file.
@@ -35,32 +39,43 @@ const SCAN_MARGIN_MS = 30 * 60 * 1000;
 // No rebuild for this long means the next one is not coming: the visitor sees the wrong score, so say so.
 const REBUILD_STALLED_MS = 24 * 60 * 60 * 1000;
 
+// A row whose file could not be judged this run (unreadable, not joined) keeps its clock this long.
+const SEEN_KEEP_MS = 7 * 24 * 60 * 60 * 1000;
+
 /**
  * PURE. Which rows did a rebuild have its chance at?
- * @param {Array<{file:string,kind:string,detail:string}>} rows out-of-band rows found by this run
- * @param {{scannedAt?: string|null, previous?: object|null, now?: number}} ctx scannedAt: reviews.json
- *   _meta.reviewTextsScannedAt; previous: the last counts file (null/unreadable = no history)
+ * @param {Array<{file:string, rebuildHadRating?: boolean}>} rows out-of-band rows found by this run
+ * @param {{scannedAt?: string|null, previous?: object|null, now?: number, cleanKeys?: Set<string>, unscannedShows?: string[]}} ctx
+ *   scannedAt: reviews.json _meta.reviewTextsScannedAt; previous: the last counts file (null/unreadable = no history);
+ *   cleanKeys: rowKey of every file judged this run and found in band or queued (only these are forgotten);
+ *   unscannedShows: shows that scan may have skipped (opening-night lease), so it proves nothing about them
  * @returns {{confirmed: object[], awaiting: object[], seen: Object<string,string>}}
- * Unknown always means confirmed (shown): no history, or no scan stamp on reviews.json.
+ * Unknown always means confirmed (shown): no history, or no scan stamp on reviews.json. The clock is the file's, not
+ * the finding's wording: "2/5" re-read as "2/5 stars", or a wrong score that moves to another wrong score, is one row.
  */
-function splitByRebuild(rows, { scannedAt = null, previous = null, now = Date.now() } = {}) {
-  const list = rows || [];
+function splitByRebuild(rows, { scannedAt = null, previous = null, now = Date.now(), cleanKeys = new Set(), unscannedShows = [] } = {}) {
   const scan = Date.parse(scannedAt || '');
-  const nowIso = new Date(now).toISOString();
+  const skipped = new Set(unscannedShows);
   const tracked = !!(previous && previous.seen && typeof previous.seen === 'object');
-  const legacy = !tracked && previous && Array.isArray(previous.rowKeys) ? new Set(previous.rowKeys) : null;
+  // Counts files written before BRO-8245 hold rowKeys only: those rows were first seen by that run at the latest.
+  const before = tracked ? previous.seen
+    : Object.fromEntries(((previous && Array.isArray(previous.rowKeys) && previous.rowKeys) || []).map((k) => [k, previous.generatedAt]));
+  const history = tracked || !!(previous && Array.isArray(previous.rowKeys));
   const seen = {};
+  for (const [k, first] of Object.entries(before)) {
+    if (!cleanKeys.has(k) && now - Date.parse(first) <= SEEN_KEEP_MS) seen[k] = first;
+  }
   const confirmed = [];
   const awaiting = [];
-  for (const r of list) {
-    const key = seenKey(r);
-    let first = nowIso;
-    if (tracked && Number.isFinite(Date.parse(previous.seen[key]))) first = previous.seen[key];
-    else if (legacy && legacy.has(rowKey(r)) && Number.isFinite(Date.parse(previous.generatedAt))) first = previous.generatedAt;
+  for (const r of rows || []) {
+    const key = rowKey(r);
+    const first = Number.isFinite(Date.parse(before[key])) ? before[key] : new Date(now).toISOString();
     seen[key] = first;
     const at = Date.parse(first);
-    const known = (tracked || legacy) && Number.isFinite(scan);
-    (!known || scan > at + SCAN_MARGIN_MS || now - at > REBUILD_STALLED_MS ? confirmed : awaiting).push(r);
+    const rebuildHadIt = r.rebuildHadRating === true
+      || (scan > at + SCAN_MARGIN_MS && !skipped.has(String(r.file).split('/')[0]));
+    const unknown = !history || !Number.isFinite(scan);
+    (unknown || rebuildHadIt || now - at > REBUILD_STALLED_MS ? confirmed : awaiting).push(r);
   }
   return { confirmed, awaiting, seen };
 }
@@ -95,4 +110,4 @@ function decideStarBandAlerts(out) {
   ];
 }
 
-module.exports = { decideStarBandAlerts, splitByRebuild, rowKey, SCAN_MARGIN_MS, REBUILD_STALLED_MS, NO_JOIN_KEY, OUT_OF_BAND_KEY };
+module.exports = { decideStarBandAlerts, splitByRebuild, publishedCarriesRating, rowKey, SCAN_MARGIN_MS, REBUILD_STALLED_MS, NO_JOIN_KEY, OUT_OF_BAND_KEY };
