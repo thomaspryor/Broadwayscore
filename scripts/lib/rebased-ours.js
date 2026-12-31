@@ -16,7 +16,8 @@ const own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undef
 
 // How deep a clash is taken apart before our whole value goes to the file's own merger, which has the rule for it:
 // a grosses week is split into shows; an opening-night, award or critic entry is one record. audience-buzz has no
-// merger for clashes, so it is split down to the single value (its combinedScore is recomputed after this).
+// merger for clashes, so it is split down to the single value (its combinedScore is recomputed after this), and a
+// source or show the other writer removed stays removed: that is how a wrong production's score is taken down.
 const SPLIT_DEPTH = { 'grosses-history.json': 3, 'audience-buzz.json': Infinity };
 
 /** @param {number} depth levels of objects still to take apart */
@@ -25,7 +26,7 @@ function mergeValue(base, mine, remote, rebased, depth) {
   if (base === undefined && mine === undefined) return rebased;
   if (same(mine, base)) return remote;
   if (same(remote, base) || same(mine, remote)) return mine;
-  if (mine === undefined || remote === undefined) return mine === undefined ? remote : mine; // an edit beats a delete
+  if (mine === undefined || remote === undefined) return remote === undefined && depth === Infinity ? undefined : mine === undefined ? remote : mine;
   if (!isPlainObject(mine) || !isPlainObject(remote)) return mine;
   if (depth <= 0) {
     const clean = mergeJson(isPlainObject(base) ? base : {}, mine, remote);

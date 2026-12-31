@@ -110,9 +110,11 @@ test('the base comes from the checkout snapshot, not from git history', () => {
     .split('\n')
     .filter((l) => !l.trim().startsWith('#'))
     .join('\n');
-  assert.ok(capture.includes('/tmp/core-data-snapshot/shows.json'),
+  // BRO-10189: read through /tmp/core-data-base, filled from the snapshot, then from what an earlier call in the job left live.
+  assert.match(yaml, /for d in \/tmp\/core-data-snapshot \/tmp\/core-data-pushed; do\n[^\n]*\n[^\n]*\/tmp\/core-data-base\//);
+  assert.ok(capture.includes('/tmp/core-data-base/shows.json'),
     'must read the pristine checkout snapshot as the primary base');
-  const snapAt = capture.indexOf('/tmp/core-data-snapshot/shows.json');
+  const snapAt = capture.indexOf('/tmp/core-data-base/shows.json');
   const mergeBaseAt = capture.indexOf('git merge-base');
   assert.ok(mergeBaseAt === -1 || snapAt < mergeBaseAt,
     'merge-base may only be a FALLBACK — it returns nothing in a --depth 1 clone');

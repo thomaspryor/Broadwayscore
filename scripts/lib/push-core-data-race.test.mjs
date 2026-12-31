@@ -35,10 +35,12 @@ function job(start) {
   for (const d of [tmp, path.join(ws, 'data')]) fs.mkdirSync(d, { recursive: true });
   git(dir, 'init', '-q', '--bare', '-b', 'main', bare);
   git(dir, 'clone', '-q', bare, 'other');
-  const other = (d) => {
+  const other = (d, more = {}) => {
     git(path.join(dir, 'other'), 'pull', '-q', '--rebase', 'origin', 'main');
     fs.writeFileSync(path.join(dir, 'other/reviews.json'), text(d(JSON.parse(fs.readFileSync(path.join(dir, 'other/reviews.json'), 'utf8')).reviews)));
-    git(path.join(dir, 'other'), 'commit', '-qam', 'other');
+    for (const [f, body] of Object.entries(more)) fs.writeFileSync(path.join(dir, 'other', f), text(body));
+    git(path.join(dir, 'other'), 'add', '-A');
+    git(path.join(dir, 'other'), 'commit', '-qm', 'other', '--allow-empty');
     git(path.join(dir, 'other'), 'push', '-q', 'origin', 'HEAD:main');
   };
   fs.writeFileSync(path.join(dir, 'other/reviews.json'), text(start));
@@ -52,11 +54,13 @@ function job(start) {
     checkout() {
       fs.rmSync(path.join(tmp, 'core-data-checkout'), { recursive: true, force: true });
       git(dir, 'clone', '-q', '--depth', '1', `file://${bare}`, path.join(tmp, 'core-data-checkout'));
-      for (const f of ['reviews.json', 'shows.json']) fs.copyFileSync(path.join(tmp, 'core-data-checkout', f), path.join(ws, 'data', f));
+      for (const f of fs.readdirSync(path.join(tmp, 'core-data-checkout')).filter((n) => n.endsWith('.json'))) fs.copyFileSync(path.join(tmp, 'core-data-checkout', f), path.join(ws, 'data', f));
       sh(SNAPSHOT, ws);
     },
     write: (rows) => fs.writeFileSync(path.join(ws, 'data/reviews.json'), text(doc(rows))),
+    edit: (d) => fs.writeFileSync(path.join(ws, 'data/reviews.json'), text(doc(d(JSON.parse(fs.readFileSync(path.join(ws, 'data/reviews.json'), 'utf8')).reviews)))),
     push: () => PUSH.slice(1).map((s, i) => sh(s, i === 0 ? ws : path.join(tmp, 'core-data-checkout'))).join('\n'),
+    file: (f) => JSON.parse(git(dir, '--git-dir', bare, 'show', `main:${f}`)),
     live: () => JSON.parse(git(dir, '--git-dir', bare, 'show', 'main:reviews.json')).reviews.map((r) => `${r.showId}/${r.criticName}=${r.assignedScore}`).sort(),
     end: () => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }),
   };
@@ -83,7 +87,7 @@ test('two saves in one job, each losing a race: nothing from any writer is lost 
     j.write([A, row('one', 'p'), Z]);
     j.other((rows) => doc([rows[0], row('other', 'p'), rows[1]]));
     j.push();
-    j.write([A, row('one', 'p'), row('two', 'p'), Z]);
+    j.edit((rows) => rows.concat(row('two', 'p')));
     j.other((rows) => doc(rows.map((r) => (r.showId === 'one' ? { ...r, assignedScore: 90 } : r)).concat(row('late', 'p'))));
     j.push();
     assert.deepEqual(j.live(), ['a/x=70', 'late/p=70', 'one/p=90', 'other/p=70', 'two/p=70', 'z/x=70']);
@@ -99,6 +103,36 @@ test('two saves in one job, nothing changed for the second: the other writer\'s 
     j.push();
     assert.match(j.push(), /skipped \(unchanged\): reviews\.json/);
     assert.deepEqual(j.live(), ['a/x=70', 'one/p=70', 'other/p=70', 'z/x=70']);
+  } finally { j.end(); }
+});
+
+test('two saves in one job, the file edited again and no second race: the other writer\'s row and edit stay', () => {
+  const j = job(doc([A, Z]));
+  try {
+    j.checkout();
+    j.write([A, row('one', 'p'), Z]);
+    j.other((rows) => doc([{ ...rows[0], assignedScore: 95 }, row('other', 'p'), rows[1]]));
+    j.push();
+    j.edit((rows) => rows.concat(row('two', 'p')));
+    j.push();
+    assert.deepEqual(j.live(), ['a/x=95', 'one/p=70', 'other/p=70', 'two/p=70', 'z/x=70']);
+  } finally { j.end(); }
+});
+
+test('audience scores this job never changed are never put back to an older value', () => {
+  const j = job(doc([A, Z]));
+  const buzz = (n) => ({ shows: { a: { title: `t${n}`, sources: {} } } });
+  try {
+    j.other((rows) => doc(rows), { 'audience-buzz.json': buzz(1) });
+    j.checkout();
+    j.write([A, row('one', 'p'), Z]);
+    j.other((rows) => doc([rows[0], row('other', 'p'), rows[1]]), { 'audience-buzz.json': buzz(2) });
+    j.push();
+    j.edit((rows) => rows.concat(row('two', 'p')));
+    j.other((rows) => doc(rows.concat(row('late', 'p'))), { 'audience-buzz.json': buzz(3) });
+    j.push();
+    assert.equal(j.file('audience-buzz.json').shows.a.title, 't3');
+    assert.deepEqual(j.live(), ['a/x=70', 'late/p=70', 'one/p=70', 'other/p=70', 'two/p=70', 'z/x=70']);
   } finally { j.end(); }
 });
 

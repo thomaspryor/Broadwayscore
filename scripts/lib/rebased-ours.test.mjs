@@ -105,6 +105,14 @@ test('audience scores: two sources of one show both survive, and an id only remo
   assert.equal(got.shows.orphan, undefined);
 });
 
+test('audience scores: a source or show the other writer took down stays down, even if we had just refreshed it', () => {
+  const sources = (n) => ({ sources: { showScore: { score: n }, mezzanine: { score: 50 } } });
+  const b = { shows: { a: sources(80), old: sources(1) } };
+  const r = { shows: { a: { sources: { mezzanine: { score: 50 } }, sourcesRemoved: { showScore: 'wrong production' } } } };
+  const got = recoverOurs('audience-buzz.json', { base: b, mine: { shows: { a: sources(81), old: sources(2) } }, remote: r, rebased: r });
+  assert.deepEqual(got.shows, r.shows);
+});
+
 test('audience scores: our update in a conflicting hunk is kept, a stale one never undoes theirs', () => {
   const b = { shows: { a: { score: 1 }, b: { score: 1 }, c: { score: 1 } } };
   const m = { shows: { a: { score: 2 }, b: { score: 1 }, c: { score: 5 } } };
@@ -117,17 +125,15 @@ test('the action keeps our clean copy once, before the push loop, and hands it t
   const capture = ACTION.indexOf('cp -f "$f" "/tmp/our-core-data/$f"');
   assert.ok(capture > 0 && capture < ACTION.indexOf('for i in 1 2 3 4 5; do'), 'copied before the first try');
   assert.equal(ACTION.split('/tmp/our-core-data/$f').length, 2, 'copied once, never from a merged retry');
-  assert.match(ACTION, /reconcile-core-data-registry\.js" \/tmp\/remote-core-data \/tmp\/our-core-base \/tmp\/our-core-data/);
-  assert.match(ACTION, /rebased-ours"\)\)\.recoverOurs\("audience-buzz\.json", \{ base, mine: ours, remote, rebased: current \}\)/);
+  assert.match(ACTION, /reconcile-core-data-registry\.js" \/tmp\/remote-core-data \/tmp\/core-data-base \/tmp\/our-core-data/);
+  assert.match(ACTION, /if \(mineChanged\) current = [^\n]*rebased-ours"\)\)\.recoverOurs\("audience-buzz\.json", \{ base, mine: ours, remote, rebased: current \}\)/);
   const block = ACTION.match(/ {8}rm -rf \/tmp\/our-core-data[\s\S]*?done < \/tmp\/\.core-data-registry-files\n/)[0];
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'capture-'));
   try {
     for (const f of ['reviews.json', 'awards.json']) fs.writeFileSync(path.join(tmp, f), '{}');
-    for (const d of ['core-data-snapshot', 'core-data-pushed']) { fs.mkdirSync(path.join(tmp, d)); fs.writeFileSync(path.join(tmp, d, 'reviews.json'), d); }
     fs.writeFileSync(path.join(tmp, '.core-data-changed-files'), 'reviews.json\n');
     execFileSync('bash', ['-e', '-o', 'pipefail', '-c', block.replaceAll('/tmp/', `${tmp}/`)], { cwd: tmp, env: { ...process.env, GITHUB_WORKSPACE: fileURLToPath(new URL('../../', import.meta.url)) } });
     assert.deepEqual(fs.readdirSync(path.join(tmp, 'our-core-data')), ['reviews.json'], 'only files this job changed');
-    assert.equal(fs.readFileSync(path.join(tmp, 'our-core-base/reviews.json'), 'utf8'), 'core-data-pushed', 'a second call compares with what the first pushed');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }

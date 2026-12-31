@@ -82,12 +82,11 @@ runs:
         # copy as "ours" can out-vote a concurrent fix that landed on remote
         # mid-run (ties in mergeCommercialJson's pickNewer default to "ours").
         : > /tmp/.core-data-changed-files
+        echo "$PWD/data" > /tmp/.core-data-dir
         # BRO-10189: a second call in one job compares with what the first call
         # pushed (/tmp/core-data-pushed). Against the checkout snapshot, a file
         # saved earlier always looks changed, and copying it again would undo
         # everyone who pushed in between (check-corpus-drift saves twice).
-        rm -rf /tmp/core-data-synced
-        mkdir -p /tmp/core-data-synced
         if [ ! -d "/tmp/core-data-snapshot" ]; then
           # Failsafe: no snapshot dir means we can't tell which files this
           # workflow modified (checkout-core-data predates snapshotting, or was
@@ -126,7 +125,6 @@ runs:
               echo "$f" >> /tmp/.core-data-changed-files
             fi
           done
-          while IFS= read -r f; do cp -f "data/$f" /tmp/core-data-synced/; done < /tmp/.core-data-changed-files
         fi
 
     - name: Commit and push core data
@@ -220,6 +218,15 @@ runs:
         # BRO-4972: keep this job's committed shows.json (its intent) for the
         # post-rebase drop check below. Captured once, before any retry, so
         # later iterations' reconciled amends never become "ours".
+        # BRO-10189: what this job started from, for every merge below: the
+        # checkout snapshot, or what an earlier call in this job left live.
+        rm -rf /tmp/core-data-base
+        mkdir -p /tmp/core-data-base
+        for d in /tmp/core-data-snapshot /tmp/core-data-pushed; do
+          for f in "$d"/*.json; do
+            if [ -f "$f" ]; then ln -sfn "$f" "/tmp/core-data-base/$(basename "$f")"; fi
+          done
+        done
         rm -rf /tmp/push-core-data-ours
         if [ -f shows.json ] && grep -qxF "shows.json" /tmp/.core-data-changed-files 2>/dev/null; then
           mkdir -p /tmp/push-core-data-ours
@@ -228,10 +235,8 @@ runs:
         # BRO-10189: the same for every registered file this job changed. The
         # rebase below drops our side of each conflicting hunk, so the merge
         # after it needs our clean copy (scripts/lib/rebased-ours.js).
-        # /tmp/our-core-base is what that copy is compared with: the checkout
-        # snapshot, or what an earlier call in this job already pushed.
-        rm -rf /tmp/our-core-data /tmp/our-core-base /tmp/remote-core-data
-        mkdir -p /tmp/our-core-data /tmp/our-core-base
+        rm -rf /tmp/our-core-data /tmp/remote-core-data
+        mkdir -p /tmp/our-core-data
         node -e '
           const { activeEntriesFor } = require(require("path").join(process.env.GITHUB_WORKSPACE, "scripts/lib/core-data-merge-registry"));
           for (const e of activeEntriesFor("private-core-data")) console.log(e.file);
@@ -239,9 +244,6 @@ runs:
         while IFS= read -r f; do
           if [ -n "$f" ] && [ -f "$f" ] && grep -qxF "$f" /tmp/.core-data-changed-files 2>/dev/null; then
             cp -f "$f" "/tmp/our-core-data/$f"
-            for d in /tmp/core-data-snapshot /tmp/core-data-pushed; do
-              if [ -f "$d/$f" ]; then cp -f "$d/$f" "/tmp/our-core-base/$f"; fi
-            done
           fi
         done < /tmp/.core-data-registry-files
 
@@ -254,6 +256,7 @@ runs:
         # workflows tune to 30s for push-with-retry.sh's small pushes).
         . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh"
         NET_SEC="${PUSH_CORE_DATA_NET_TIMEOUT_SEC:-60}"
+        CORE_DATA_DIR="$(cat /tmp/.core-data-dir)"
 
         UPSTREAM_TIP=""
         for i in 1 2 3 4 5; do
@@ -264,7 +267,14 @@ runs:
             cat "$PUSH_STDERR_FILE" >&2
             echo "Core data pushed successfully (attempt $i)"
             mkdir -p /tmp/core-data-pushed
-            cp -f /tmp/core-data-synced/*.json /tmp/core-data-pushed/ 2>/dev/null || true
+            # What is live now becomes this job's own copy too, so a later step or
+            # a second call never writes back a version from before the merge.
+            while IFS= read -r f; do
+              if [ -n "$f" ] && [ -f "$f" ]; then
+                cp -f "$f" /tmp/core-data-pushed/
+                cp -f "$f" "$CORE_DATA_DIR/$f"
+              fi
+            done < /tmp/.core-data-changed-files
             rm -f "$PUSH_STDERR_FILE"
             exit 0
           fi
@@ -351,8 +361,8 @@ runs:
           # is the pristine copy taken at checkout time, before this job touched
           # anything, which is precisely "the base" and needs no history at all.
           # merge-base stays as a fallback for callers that skipped the snapshot.
-          if [ -f /tmp/core-data-snapshot/shows.json ]; then
-            cp -f /tmp/core-data-snapshot/shows.json /tmp/base-shows.json
+          if [ -f /tmp/core-data-base/shows.json ]; then
+            cp -f /tmp/core-data-base/shows.json /tmp/base-shows.json
           else
             BASE_SHA="$(git merge-base HEAD origin/main 2>/dev/null || true)"
             if [ -n "$BASE_SHA" ]; then
@@ -400,8 +410,8 @@ runs:
           if grep -qxF "commercial.json" /tmp/.core-data-changed-files 2>/dev/null; then
             git show origin/main:commercial.json > /tmp/remote-commercial.json 2>/dev/null || true
             [ -f "commercial.json" ] && cp commercial.json /tmp/our-commercial.json
-            if [ -f /tmp/core-data-snapshot/commercial.json ]; then
-              cp -f /tmp/core-data-snapshot/commercial.json /tmp/base-commercial.json
+            if [ -f /tmp/core-data-base/commercial.json ]; then
+              cp -f /tmp/core-data-base/commercial.json /tmp/base-commercial.json
             else
               rm -f /tmp/base-commercial.json
             fi
@@ -411,8 +421,8 @@ runs:
           # BRO-5049: same checkout-snapshot base as commercial.json above, so
           # the merge can tell a row one side DELETED (release/apply/sweep)
           # from one the other side added. Snapshot only, never merge-base.
-          if [ -f /tmp/core-data-snapshot/commercial-pending-review.json ]; then
-            cp -f /tmp/core-data-snapshot/commercial-pending-review.json /tmp/base-commercial-pending.json
+          if [ -f /tmp/core-data-base/commercial-pending-review.json ]; then
+            cp -f /tmp/core-data-base/commercial-pending-review.json /tmp/base-commercial-pending.json
           else
             rm -f /tmp/base-commercial-pending.json
           fi
@@ -612,9 +622,9 @@ runs:
           # Advisory: residual loss logs ::error:: but only fails the step
           # with PUSH_CORE_DATA_DROP_STRICT=1 (CLAUDE.md rule 19).
           if [ -f /tmp/push-core-data-ours/shows.json ] && [ -f shows.json ]; then
-            if [ -f /tmp/core-data-snapshot/shows.json ]; then
+            if [ -f /tmp/core-data-base/shows.json ]; then
               node "${GITHUB_WORKSPACE}/scripts/lib/push-core-data-rebase-drop-detection.js" \
-                --file shows.json --base /tmp/core-data-snapshot/shows.json \
+                --file shows.json --base /tmp/core-data-base/shows.json \
                 --ours /tmp/push-core-data-ours/shows.json --current shows.json --write 2>&1 \
                 || [ "${PUSH_CORE_DATA_DROP_STRICT:-}" != "1" ] || exit 1
             else
@@ -645,11 +655,13 @@ runs:
                 // BRO-5337: 3-way inputs. base = checkout snapshot, ours = the job file before the rebase.
                 // Loaded on their own so a missing/truncated file only disables the 3-way rule, not the reconcile.
                 let base; let ours;
-                try { const f = ["/tmp/core-data-pushed", "/tmp/core-data-snapshot"].map((d) => d + "/audience-buzz.json").find((x) => fs.existsSync(x)); if (f) base = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { console.log("::warning::audience-buzz snapshot unreadable (" + e.message + "); no 3-way delete rule this run"); }
+                try { if (fs.existsSync("/tmp/core-data-base/audience-buzz.json")) base = JSON.parse(fs.readFileSync("/tmp/core-data-base/audience-buzz.json", "utf8")); } catch (e) { console.log("::warning::audience-buzz snapshot unreadable (" + e.message + "); no 3-way delete rule this run"); }
                 try { ours = JSON.parse(fs.readFileSync("/tmp/our-audience-buzz.json", "utf8")); } catch (e) { base = undefined; console.log("::warning::our audience-buzz copy unreadable (" + e.message + "); no 3-way delete rule this run"); }
                 // BRO-10189: put back our edits the rebase dropped (rebased-ours.js) before filling gaps from remote.
                 const rebasedText = JSON.stringify(current);
-                current = require(path.join(process.env.GITHUB_WORKSPACE, "scripts/lib/rebased-ours")).recoverOurs("audience-buzz.json", { base, mine: ours, remote, rebased: current });
+                // Only when this job changed the file: otherwise "ours" is just an older remote.
+                const mineChanged = fs.readFileSync("/tmp/.core-data-changed-files", "utf8").split("\n").includes("audience-buzz.json");
+                if (mineChanged) current = require(path.join(process.env.GITHUB_WORKSPACE, "scripts/lib/rebased-ours")).recoverOurs("audience-buzz.json", { base, mine: ours, remote, rebased: current });
                 if (JSON.stringify(current) !== rebasedText) fs.writeFileSync("audience-buzz.json", JSON.stringify(current, null, 2) + "\n");
                 const { recovered, skippedOrphans, skippedDeleted } = reconcileAudienceBuzz(current, remote, { liveIds, retiredIds, base, ours });
                 if (skippedDeleted.length > 0) {
@@ -862,7 +874,7 @@ runs:
           # three-way mergers (reviews.json), so a row our rebuild excluded is
           # not unioned back from remote's older copy.
           if [ -d /tmp/remote-core-data ]; then
-            RECONCILED_REGISTRY_FILES=$(node "${GITHUB_WORKSPACE}/scripts/lib/reconcile-core-data-registry.js" /tmp/remote-core-data /tmp/our-core-base /tmp/our-core-data 2>&1 >/tmp/.reconciled-registry-files) || true
+            RECONCILED_REGISTRY_FILES=$(node "${GITHUB_WORKSPACE}/scripts/lib/reconcile-core-data-registry.js" /tmp/remote-core-data /tmp/core-data-base /tmp/our-core-data 2>&1 >/tmp/.reconciled-registry-files) || true
             [ -n "$RECONCILED_REGISTRY_FILES" ] && echo "$RECONCILED_REGISTRY_FILES"
             if [ -s /tmp/.reconciled-registry-files ]; then
               # `|| [ -n "$f" ]` keeps an unterminated last line (BRO-4809: the
