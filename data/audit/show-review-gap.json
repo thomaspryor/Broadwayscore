@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-31T07:17:21.637Z",
+  "generatedAt": "2026-12-31T07:41:58.631Z",
   "windowDays": 1095,
-  "targets": 10,
-  "auditedThisRun": 10,
-  "carriedForward": 3576,
+  "targets": 17,
+  "auditedThisRun": 17,
+  "carriedForward": 3569,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 744,
-    "missingCurrentRun": 1968,
+    "missingCurrentRun": 1973,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 901,
     "totalRecoverable": 43,
@@ -11062,12 +11062,12 @@
       "candidatesRejected": {
         "count": 407,
         "byReason": {
-          "non-review-host": 47,
-          "not-http-url": 88,
-          "production-database-listing": 9,
-          "aggregator-section-root": 9,
           "aggregator-internal-nav": 252,
-          "non-stage-review": 2
+          "non-stage-review": 2,
+          "non-review-host": 47,
+          "production-database-listing": 9,
+          "not-http-url": 88,
+          "aggregator-section-root": 9
         }
       },
       "dedupedVariants": [],
@@ -11313,7 +11313,7 @@
         "liveCount": 2,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-31T07:17:21.637Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "a-christmas-carol-regional-2025",
@@ -13234,8 +13234,8 @@
         "count": 407,
         "byReason": {
           "aggregator-internal-nav": 252,
-          "non-review-host": 47,
           "non-stage-review": 2,
+          "non-review-host": 47,
           "production-database-listing": 9,
           "not-http-url": 88,
           "aggregator-section-root": 9
@@ -13310,7 +13310,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=mdtheatreguide.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=mdtheatreguide.com): Scrapingdog HTTP 502: error code: 502\n\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -13381,7 +13381,7 @@
         "liveCount": 2,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-30T19:25:10.977Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "a-christmas-carol-regional-2026-paramount-theatre",
@@ -74430,7 +74430,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T07:17:21.637Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "babe-off-broadway-2024",
@@ -93441,7 +93441,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=list.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=list.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://list.co.uk/news/bigfoot-ripped-my-dog-in-half-i-saw-it-theatre-review-conspiracies-and-corruption-48798",
@@ -93456,7 +93456,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -93613,7 +93613,7 @@
         "liveCount": 6,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-31T07:17:21.637Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "bill-bailey-vaudevillean-off-west-end-2026",
@@ -93627,9 +93627,11 @@
         "https://www.londontheatre.co.uk/reviews/bill-bailey-vaudevillean-review-theatre-royal-haymarket",
         "https://www.standard.co.uk/culture/comedy/bill-bailey-review-b1309393.html",
         "https://www.whatsonstage.com/news/bill-bailey-vaudevillean-review-a-jack-of-all-trades-and-a-master-of-fun_1736401/",
-        "https://theartsdesk.com/comedy/bill-bailey-theatre-royal-haymarket-review-one-man-variety-show",
+        "https://www.chortle.co.uk/review/2026/12/18/62251/bill_bailey%3A_vaudevillean",
         "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review",
+        "https://theartsdesk.com/comedy/bill-bailey-theatre-royal-haymarket-review-one-man-variety-show",
         "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
+        "https://www.thetimes.com/culture/theatre-dance/article/bill-bailey-review-a-jolly-sometimes-innovative-evening-z0cjcgctm",
         "https://www.stagelogged.com/show/bill-bailey-vaudevillean-360",
         "https://www.southamptontheatre.co.uk/reviews/bill-bailey-vaudevillean",
         "https://www.southamptontheatre.co.uk/reviews/customer-reviews/bill-bailey-vaudevillean",
@@ -93714,12 +93716,7 @@
           ]
         }
       ],
-      "dirOnly": [
-        {
-          "host": "chortle.co.uk",
-          "count": 1
-        }
-      ],
+      "dirOnly": [],
       "flaggedMisses": [
         {
           "url": "https://www.whatsonstage.com/news/bill-bailey-vaudevillean-review-a-jack-of-all-trades-and-a-master-of-fun_1736401/",
@@ -93828,8 +93825,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -93859,14 +93855,92 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Bill Bailey: Vaudevillean\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Bill Bailey: Vaudevillean\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Bill Bailey: Vaudevillean\" review haymarket",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Bill Bailey: Vaudevillean Theatre Royal Haymarket review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Bill Bailey: Vaudevillean Theatre Royal Haymarket review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Bill Bailey: Vaudevillean Theatre Royal Haymarket review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 3,
+          "write-path-blocked": 1,
+          "ticketing-listing": 1,
+          "ticketing-reseller": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/bill-bailey-review-a-jolly-sometimes-innovative-evening-z0cjcgctm",
+          "host": "thetimes.com",
+          "knownOutletId": "sunday-times",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2024-02-14"
+        }
+      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
@@ -93913,7 +93987,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
@@ -94017,6 +94091,12 @@
             "firstSeenAt": "2026-12-21T10:07:37.689Z"
           },
           {
+            "url": "https://www.chortle.co.uk/review/2026/12/18/62251/bill_bailey%3A_vaudevillean",
+            "outletId": "chortle.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-31T07:41:58.631Z"
+          },
+          {
             "url": "https://theartsdesk.com/comedy/bill-bailey-theatre-royal-haymarket-review-one-man-variety-show",
             "outletId": "theartsdesk.com",
             "state": "live",
@@ -94087,11 +94167,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 3,
-        "candidateCount": 10
+        "excluded": [
+          {
+            "url": "https://www.thetimes.com/culture/theatre-dance/article/bill-bailey-review-a-jolly-sometimes-innovative-evening-z0cjcgctm",
+            "host": "thetimes.com",
+            "reason": "page-date-before-run"
+          }
+        ],
+        "liveCount": 4,
+        "candidateCount": 11
       },
-      "computedAt": "2026-12-30T19:25:10.977Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "bill-w-and-dr-bob-regional-2024",
@@ -115737,8 +115823,8 @@
         "count": 13,
         "byReason": {
           "non-review-host": 10,
-          "roundup-page": 1,
           "show-hub": 1,
+          "roundup-page": 1,
           "static-asset": 1
         }
       },
@@ -115755,7 +115841,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T07:17:21.637Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "charles-dickens-a-christmas-carol-tour-2026",
@@ -121131,7 +121217,7 @@
         "liveCount": 27,
         "candidateCount": 31
       },
-      "computedAt": "2026-12-31T07:17:21.637Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "cinderella-chichester-festival-regional-2024",
@@ -164134,6 +164220,7 @@
         "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
         "https://theatreandtonic.co.uk/blog/a-dickens-of-a-christmas-park-theatre-london-review",
         "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre",
+        "https://www.londonbornandbred.co.uk/post/a-dickens-of-a-christmas-at-park-theatre-a-little-too-much-dickens",
         "https://www.london-now.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
         "https://therecs.co.uk/a-dickens-of-a-christmas-park-theatre/",
         "https://www.hamhigh.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
@@ -164147,6 +164234,18 @@
       "dirClean": 7,
       "inReviewsJson": 7,
       "missing": [
+        {
+          "url": "https://www.londonbornandbred.co.uk/post/a-dickens-of-a-christmas-at-park-theatre-a-little-too-much-dickens",
+          "host": "londonbornandbred.co.uk",
+          "knownOutletId": "londonbornandbred",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.theatrebythelake.com/2026/11/24/what-the-dickens-a-christmas-carol-review-by-sue-allan/",
           "host": "theatrebythelake.com",
@@ -164178,8 +164277,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -164214,12 +164312,67 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"A Dickens of a Christmas\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Dickens of a Christmas\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Dickens of a Christmas Park Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Dickens of a Christmas Park Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Dickens of a Christmas Park Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 7,
         "byReason": {
+          "non-review-host": 1,
+          "census-junk-host": 1,
+          "bare-host": 3,
           "write-path-blocked": 2
         }
       },
@@ -164250,12 +164403,35 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [],
+      "ingestResults": [
+        {
+          "url": "https://www.londonbornandbred.co.uk/post/a-dickens-of-a-christmas-at-park-theatre-a-little-too-much-dickens",
+          "host": "londonbornandbred.co.uk",
+          "outletId": "londonbornandbred",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
       "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "londonbornandbred",
+            "outlet": "londonbornandbred",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.londonbornandbred.co.uk/post/a-dickens-of-a-christmas-at-park-theatre-a-little-too-much-dickens"
+          },
           {
             "outletId": "theatrebythelake.com",
             "outlet": "theatrebythelake.com",
@@ -164327,6 +164503,13 @@
             "firstSeenAt": "2026-12-23T14:20:40.415Z"
           },
           {
+            "url": "https://www.londonbornandbred.co.uk/post/a-dickens-of-a-christmas-at-park-theatre-a-little-too-much-dickens",
+            "outletId": "londonbornandbred",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-31T07:41:58.631Z"
+          },
+          {
             "url": "https://www.theatrebythelake.com/2026/11/24/what-the-dickens-a-christmas-carol-review-by-sue-allan/",
             "outletId": "theatrebythelake.com",
             "state": "GAP",
@@ -164337,9 +164520,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 9,
-        "candidateCount": 10
+        "candidateCount": 11
       },
-      "computedAt": "2026-12-30T19:25:10.977Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -198060,13 +198243,13 @@
       "candidatesRejected": {
         "count": 16,
         "byReason": {
-          "write-path-blocked": 1,
-          "aggregator-internal-nav": 3,
-          "other-place": 2,
-          "non-review-host": 3,
-          "non-stage-review": 1,
-          "production-database-listing": 1,
           "no-review-evidence": 2,
+          "aggregator-internal-nav": 3,
+          "non-stage-review": 1,
+          "non-review-host": 3,
+          "write-path-blocked": 1,
+          "other-place": 2,
+          "production-database-listing": 1,
           "news-roundup-site": 1,
           "non-review-path": 2
         }
@@ -198148,7 +198331,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -198261,7 +198444,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-30T19:25:10.977Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "fiorello-off-broadway-2016",
@@ -232148,12 +232331,12 @@
         "http://www.newsday.com/entertainment/tv/hairspray-live-review-despite-much-primping-tv-musical-falls-flat-1.12719759",
         "http://time.com/4594716/review-hairspray-live-nbc/",
         "http://hollywoodlife.com/2016/12/07/hairspray-live-review-ariana-grande-derek-hough/",
-        "https://aroundthetownchicago.com/theatre-reviews/hairspray-2",
         "https://chicagoreader.com/performing-arts/hairspray-music-theater-works",
+        "https://aroundthetownchicago.com/theatre-reviews/hairspray-3",
+        "https://aroundthetownchicago.com/theatre-reviews/hairspray-2",
         "https://chicagoreader.com/performing-arts/theater/theater-review/hairspray-music-theater-works/",
         "https://evanstonroundtable.com/2026/12/20/theater-review-hairspray-music-theater-works/",
         "https://thirdcoastreview.com/stages/2026/12/21/review-music-theater-works-hairspray",
-        "https://aroundthetownchicago.com/theatre-reviews/hairspray-3",
         "https://aroundthetownchicago.com/theatre-reviews/hairspray-2/"
       ],
       "dirFiles": 14,
@@ -232524,18 +232707,93 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Hairspray\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Hairspray\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Hairspray\" review shore",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Hairspray\" O'Donnell review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 370,
+        "count": 389,
         "byReason": {
-          "aggregator-internal-nav": 271,
-          "non-review-host": 43,
+          "aggregator-internal-nav": 278,
           "non-stage-review": 2,
+          "non-review-host": 52,
           "production-database-listing": 11,
-          "not-http-url": 35,
-          "aggregator-section-root": 8
+          "not-http-url": 37,
+          "aggregator-section-root": 8,
+          "stored-date-before-production": 1
         }
       },
       "dedupedVariants": [],
@@ -232737,16 +232995,22 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://aroundthetownchicago.com/theatre-reviews/hairspray-2",
-            "outletId": "aroundthetownchicago.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-27T01:38:51.142Z"
-          },
-          {
             "url": "https://chicagoreader.com/performing-arts/hairspray-music-theater-works",
             "outletId": "chicagoreader.com",
             "state": "live",
             "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://aroundthetownchicago.com/theatre-reviews/hairspray-3",
+            "outletId": "aroundthetownchicago.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://aroundthetownchicago.com/theatre-reviews/hairspray-2",
+            "outletId": "aroundthetownchicago.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T01:38:51.142Z"
           },
           {
             "url": "https://chicagoreader.com/performing-arts/theater/theater-review/hairspray-music-theater-works/",
@@ -232767,12 +233031,6 @@
             "firstSeenAt": "2026-12-24T20:47:21.803Z"
           },
           {
-            "url": "https://aroundthetownchicago.com/theatre-reviews/hairspray-3",
-            "outletId": "aroundthetownchicago.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-24T20:47:21.803Z"
-          },
-          {
             "url": "https://aroundthetownchicago.com/theatre-reviews/hairspray-2/",
             "outletId": "aroundthetownchicago.com",
             "state": "live",
@@ -232784,7 +233042,7 @@
         "liveCount": 4,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-30T19:25:10.977Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "hairspray-san-regional-2026",
@@ -277968,7 +278226,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://variety.com/legit/reviews/inspecting-carol-2-1200519738",
@@ -277983,7 +278241,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -278066,7 +278324,7 @@
         "liveCount": 2,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-30T19:25:10.977Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "inspector-morse-house-of-ghosts-uk-tour-regional-2025",
@@ -303263,12 +303521,12 @@
       "candidatesRejected": {
         "count": 110,
         "byReason": {
-          "non-review-host": 20,
-          "not-http-url": 6,
-          "production-database-listing": 11,
-          "aggregator-section-root": 4,
           "aggregator-internal-nav": 67,
-          "non-stage-review": 2
+          "non-stage-review": 2,
+          "non-review-host": 20,
+          "production-database-listing": 11,
+          "not-http-url": 6,
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
@@ -303432,7 +303690,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-31T07:17:21.637Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "kid-victory-off-broadway-2017",
@@ -317570,7 +317828,8 @@
       "aggregatorListedUrls": [
         "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
         "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-val%C4%8Duha",
-        "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-2"
+        "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-2",
+        "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1"
       ],
       "dirFiles": 0,
       "dirClean": 0,
@@ -317611,6 +317870,18 @@
               "sourceUrl": null
             }
           ]
+        },
+        {
+          "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1",
+          "host": "weebly.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
         }
       ],
       "dirOnly": [],
@@ -317618,12 +317889,81 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"La Fanciulla del West\" review metropolitan",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p0",
+            "query": "La Fanciulla del West Metropolitan Opera House review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "La Fanciulla del West Metropolitan Opera House review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p2",
+            "query": "La Fanciulla del West Metropolitan Opera House review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null,
+            "hidden": 7
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "no-review-evidence": 1,
+          "aggregator-internal-nav": 1,
+          "non-stage-review": 1,
+          "non-review-host": 2,
+          "show-listing-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -317639,6 +317979,13 @@
         {
           "url": "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-2",
           "host": "gramophone.co.uk",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1",
+          "host": "weebly.com",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
@@ -317686,6 +318033,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-2"
+          },
+          {
+            "outletId": "weebly.com",
+            "outlet": "weebly.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1"
           }
         ],
         "suppressedMissing": [],
@@ -317710,14 +318064,21 @@
             "state": "IN_FLIGHT",
             "reason": "within-grace",
             "firstSeenAt": "2026-12-31T01:29:36.807Z"
+          },
+          {
+            "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1",
+            "outletId": "weebly.com",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-31T07:41:58.631Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 0,
-        "candidateCount": 2
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-31T07:17:21.637Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -540330,7 +540691,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-31T07:17:21.637Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "the-deep-blue-sea-west-end-2025",
@@ -623760,6 +624121,10 @@
       "previewsStartDate": "2026-12-16",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21",
+        "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-23",
+        "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2027-01-02",
+        "https://taragiancaspro.substack.com/the-very-gay-christmas-prince",
         "https://taragiancaspro.substack.com/p/the-very-gay-christmas-prince",
         "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york",
         "https://www.flickermagazine.art/queer-events/the-very-gay-christmas-prince-nyc-2026"
@@ -623768,6 +624133,54 @@
       "dirClean": 2,
       "inReviewsJson": 2,
       "missing": [
+        {
+          "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21",
+          "host": "oazis.app",
+          "knownOutletId": "oazis",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-23",
+          "host": "oazis.app",
+          "knownOutletId": "oazis",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2027-01-02",
+          "host": "oazis.app",
+          "knownOutletId": "oazis",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://taragiancaspro.substack.com/the-very-gay-christmas-prince",
+          "host": "taragiancaspro.substack.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://taragiancaspro.substack.com/p/the-very-gay-christmas-prince",
           "host": "taragiancaspro.substack.com",
@@ -623837,17 +624250,102 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"The (Very Gay) Christmas Prince\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The (Very Gay) Christmas Prince\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The (Very Gay) Christmas Prince\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null,
+            "hidden": 4
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The (Very Gay) Christmas Prince\" Karp review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 16,
+        "byReason": {
+          "no-review-evidence": 6,
+          "non-review-host": 8,
+          "show-hub": 2
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://taragiancaspro.substack.com/the-very-gay-christmas-prince",
+          "host": "taragiancaspro.substack.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
         {
           "url": "https://taragiancaspro.substack.com/p/the-very-gay-christmas-prince",
           "host": "taragiancaspro.substack.com",
@@ -623857,6 +624355,51 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21",
+          "host": "oazis.app",
+          "outletId": "oazis",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+        },
+        {
+          "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-23",
+          "host": "oazis.app",
+          "outletId": "oazis",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+        },
+        {
+          "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2027-01-02",
+          "host": "oazis.app",
+          "outletId": "oazis",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⛔ Refusing write: oazis--unknown.json is a flagged/rejected record (wrongProduction/duplicateOf/rejectionReason) and the incoming critic is unresolved — a human/override flow must clear it first\n\n❌ Write-guard refused the write — nothing changed on disk (flagged-filename-collision)"
+        },
         {
           "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york",
           "host": "oazis.app",
@@ -623878,6 +624421,34 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "oazis",
+            "outlet": "oazis",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21"
+          },
+          {
+            "outletId": "oazis",
+            "outlet": "oazis",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-23"
+          },
+          {
+            "outletId": "oazis",
+            "outlet": "oazis",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2027-01-02"
+          },
+          {
+            "outletId": "taragiancaspro.substack.com",
+            "outlet": "taragiancaspro.substack.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://taragiancaspro.substack.com/the-very-gay-christmas-prince"
+          },
           {
             "outletId": "taragiancaspro.substack.com",
             "outlet": "taragiancaspro.substack.com",
@@ -623902,6 +624473,34 @@
         ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21",
+            "outletId": "oazis",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-31T07:41:58.631Z"
+          },
+          {
+            "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-23",
+            "outletId": "oazis",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-31T07:41:58.631Z"
+          },
+          {
+            "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2027-01-02",
+            "outletId": "oazis",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-31T07:41:58.631Z"
+          },
+          {
+            "url": "https://taragiancaspro.substack.com/the-very-gay-christmas-prince",
+            "outletId": "taragiancaspro.substack.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-31T07:41:58.631Z"
+          },
           {
             "url": "https://taragiancaspro.substack.com/p/the-very-gay-christmas-prince",
             "outletId": "taragiancaspro.substack.com",
@@ -623929,7 +624528,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-30T19:25:10.977Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "the-very-hungry-caterpillar-interactive-show-off-broadway-2026",
@@ -638569,8 +639168,8 @@
         "https://chicagoreader.com/performing-arts/theater/theater-review/tituba-court-theatre-rockefeller-chapel/",
         "https://www.hpherald.com/arts_and_entertainment/tituba-looks-at-salem-witch-trials-from-a-unique-point-of-view/article_b19f6569-e87c-49fe-9390-5fe8bd8f3716.html"
       ],
-      "dirFiles": 18,
-      "dirClean": 12,
+      "dirFiles": 19,
+      "dirClean": 13,
       "inReviewsJson": 12,
       "missing": [
         {
@@ -638736,9 +639335,9 @@
       "candidatesRejected": {
         "count": 11,
         "byReason": {
+          "no-review-evidence": 2,
           "non-review-host": 7,
           "news-roundup-site": 1,
-          "no-review-evidence": 2,
           "date-archive-page": 1
         }
       },
@@ -638797,6 +639396,12 @@
             "firstSeenAt": "2026-12-22T11:10:50.633Z"
           },
           {
+            "url": "https://rollingout.com/2026/12/20/court-theatre-tituba-review/",
+            "outletId": "rollingout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-31T07:41:58.631Z"
+          },
+          {
             "url": "https://www.newcitystage.com/2026/12/16/tituba-creates-a-mystical-atmosphere-inside-rockefeller-chapel/",
             "outletId": "newcitystage.com",
             "state": "live",
@@ -638845,13 +639450,6 @@
             "firstSeenAt": "2026-12-16T20:31:51.862Z"
           },
           {
-            "url": "https://rollingout.com/2026/12/20/court-theatre-tituba-review/",
-            "outletId": "rollingout",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-31T07:17:21.637Z"
-          },
-          {
             "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
             "outletId": "chicagotribune",
             "state": "GAP",
@@ -638867,10 +639465,10 @@
             "reason": "collected-and-excluded"
           }
         ],
-        "liveCount": 8,
+        "liveCount": 9,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-31T07:17:21.637Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "tituba-regional-2026-court-theatre",
@@ -669760,7 +670358,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T07:17:21.637Z"
+      "computedAt": "2026-12-31T07:41:58.631Z"
     },
     {
       "showId": "west-side-story-paper-mill-playhouse-regional-2026",
@@ -685372,21 +685970,22 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-31T07:17:21.637Z",
+    "at": "2026-12-31T07:41:58.631Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "tituba-regional-2026",
-      "a-christmas-carol-off-broadway-2026"
+      "dickens-christmas-off-west-end-2026",
+      "kevin-off-broadway-2026",
+      "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "kevin-off-broadway-2026"
+      "the-death-of-meyerhold-regional-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
       "showId": "tituba-regional-2026",
       "computedAt": "2026-12-30T09:44:41.174Z",
-      "ageHours": 21.5
+      "ageHours": 21.7
     },
     "oldestDueRowAfterRun": null
   }
