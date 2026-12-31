@@ -11,7 +11,9 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture(
+  ['Hamilton', 'Hadestown', 'Come From Away', 'Dear Evan Hansen', 'The Phantom of the Opera', 'The Lion King']
+    .map((title) => ({ id: `${title.toLowerCase().replace(/ /g, '-')}-2015`, title }))));
 
 const S = require('../../scripts/lib/unnamed-show-settlement.js');
 const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
@@ -254,4 +256,30 @@ test('a unanimous "review" makes the stuck review scoreable and no setter marks 
     assert.equal(isScoreable(r.next, show, file), false);
   }
   assert.equal((await settle(vote('other_production', 'other_production'))).action, 'flag-wrong-production');
+});
+
+// Dec 31 2026: 24 of the 69 reviews the first round voted in (Six, Hex, Oak, Fen) still got no score. The text check that
+// spots junk pages also wants the title, and refused each one for the other shows its critic compares it with.
+test('a voted review that compares the show with others is handed to the scorer; an unvoted or replaced text is not', async () => {
+  const { selectScorableText } = require('../../scripts/lib/scorable-text.js');
+  const { assessTextQuality, qualityOptsFor } = require('../../scripts/lib/content-quality.js');
+  const opts = { showTitle: show.title };
+  const comparing = `${unscoredBase().fullText}Critics will think of Hamilton, The Lion King, Hadestown, Come From Away, Dear Evan Hansen and The Phantom of the Opera. The staging has closer cousins at home.`;
+  const stuck = { ...unscoredBase(), url: 'https://thestage.co.uk/reviews/garrick-theatre-london', fullText: comparing }; // the link does not name it either
+  assert.equal(selectScorableText(stuck, opts), null, 'the junk-page check refuses it before the vote');
+  const file = `/tmp/x/${show.id}/thestage--dave-fargnoli.json`;
+  const { next } = await S.settleRecord(stuck, { show, filePath: file, explain: explainExclusion, voterCount: 2, prompt: () => 'p', castVote: vote('review', 'review'), now: NOW, unscored: true });
+  assert.equal(selectScorableText(next, opts).text, comparing);
+  // Mid-run the scorer swaps in a trimmed copy and keeps the saved body beside it.
+  const trimmed = comparing.slice(0, comparing.indexOf(' The staging'));
+  assert.notEqual(assessTextQuality(trimmed, show.id, show.title, qualityOptsFor({ ...next, fullText: trimmed, __preTrimFullText: comparing })).quality, 'garbage');
+  // The same review with no mark on it is found by the settler too, and is off its list once voted.
+  const unmarked = { ...stuck, showNotMentioned: undefined };
+  assert.equal(S.isUnscoredForMark(unmarked, show, file), true);
+  assert.equal(S.isUnscoredForMark(next, show, file), false);
+  // Never for a text the models did not read, in the record or fetched later.
+  assert.equal(selectScorableText({ ...next, fullText: comparing.replace('cousins', 'relatives') }, opts), null);
+  assert.equal(assessTextQuality(comparing.replace('cousins', 'relatives'), show.id, show.title, qualityOptsFor(next)).quality, 'garbage');
+  const split = await S.settleRecord(stuck, { show, filePath: file, explain: explainExclusion, voterCount: 2, prompt: () => 'p', castVote: vote('review', 'other_production'), now: NOW, unscored: true });
+  assert.equal(selectScorableText(split.next, opts), null);
 });

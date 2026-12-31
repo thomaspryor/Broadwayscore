@@ -115,7 +115,8 @@ function collectRows({ only = null, recentDays = 21, now = Date.now(), dataDir =
       let d;
       try {
         const text = fs.readFileSync(filePath, 'utf8');
-        if (!/"showNotMentioned":\s*true/.test(text)) continue; // cheap test first: ~100,000 files
+        // Cheap test first (~100,000 files): marked, or without a model score.
+        if (!/"showNotMentioned":\s*true/.test(text) && /"llmScore":\s*\{/.test(text)) continue;
         d = JSON.parse(text);
         if (d._locked === true || !S.isUnscoredForMark(d, show, filePath)) continue;
         if (laneBypasses(d, 'wrongProduction', show)) continue; // the opening-night lane's to rule on, as above

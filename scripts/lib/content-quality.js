@@ -2051,7 +2051,20 @@ function qualityOptsFor(record) {
       && record.fullText.length >= 300 && record.fullText.length < 1000) {
     opts.printCapsule = true;
   }
+  // BRO-10383: the models agreed that this saved text reviews this show (settle-unnamed-show-reviews.js). The vote is
+  // bound to the text, so the text goes along and assessTextQuality checks that it is judging that one.
+  // While scoring, fullText may hold a trimmed copy and __preTrimFullText the saved body (llm-scoring/index.ts).
+  if (record.showMentionSettlement) {
+    const saved = typeof record.__preTrimFullText === 'string' ? { ...record, fullText: record.__preTrimFullText } : record;
+    if (require('./unnamed-show-settlement').votedThisShow(saved)) opts.votedText = saved.fullText;
+  }
   return opts;
+}
+
+/** Is `text` the body the models voted on, whole or with page chrome/scripts cut out? */
+function isVotedText(text, votedText) {
+  if (!text || !votedText) return false;
+  return votedText.includes(text.trim()) || stripScriptResidue(votedText) === text;
 }
 
 /**
@@ -2091,6 +2104,10 @@ function assessTextQuality(text, showId, showTitle, opts = {}) {
       && urlNamesShow(opts.url, showTitle) && publishedNearProduction(opts.publishDate, showId, opts.url)) {
     showMentionedEarly = { valid: true, confidence: 'medium', reason: 'Review url names the show' };
   }
+  // A short title (Six, Hex, Oak) or a lost headline: the comparisons a critic makes are not a junk page once the
+  // models have read the text and named it a review of this show. Two articles run together are still refused below.
+  const votedShow = isVotedText(text, opts.votedText);
+  if (votedShow) showMentionedEarly = { valid: true, confidence: 'high', reason: 'Models voted that this text reviews the show' };
   const multiShowCheck = detectMultiShowContent(text, showId, { requireTitleCase: opts.requireTitleCase });
   if (multiShowCheck.detected && !showMentionedEarly.valid) {
     return {
@@ -2131,7 +2148,7 @@ function assessTextQuality(text, showId, showTitle, opts = {}) {
 
   // Use the enhanced show title validation
   const showToValidate = showTitle || showId;
-  if (showToValidate && text.length >= 200) {
+  if (showToValidate && text.length >= 200 && !votedShow) {
     const showValidation = validateShowMentioned(text, showTitle, showId);
     if (!showValidation.valid) {
       // For high confidence invalid, it's a serious issue

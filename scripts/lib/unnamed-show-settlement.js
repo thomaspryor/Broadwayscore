@@ -165,11 +165,19 @@ function liveCopiesOf(flagged, saved, isLive) {
     && String(s.data.fullText || '').trim() && isLive(s.data, s.filePath));
 }
 
-/** Shown on no page because the scorer skips it for the showNotMentioned mark alone: lifting the mark makes it scoreable. */
+/**
+ * Shown on no page because its text never names the show, and for no other reason. Two gates ask for the title: the
+ * showNotMentioned mark (is-scoreable.js), and the text check that takes a review with several other titles for a junk
+ * page (content-quality.js, through selectScorableText). A "review" vote answers both.
+ */
 function isUnscoredForMark(d, show, filePath, isScoreable = require('./is-scoreable').isScoreable) {
-  if (!d || d.showNotMentioned !== true || !String(d.fullText || '').trim()) return false;
+  if (!d || !String(d.fullText || '').trim()) return false;
   if (d.assignedScore != null || (d.llmScore && d.llmScore.score != null) || d.originalScoreNormalized != null) return false;
-  return !isScoreable(d, show, filePath) && isScoreable({ ...d, showNotMentioned: false }, show, filePath);
+  if (d.showNotMentioned === true) return !isScoreable(d, show, filePath) && isScoreable({ ...d, showNotMentioned: false }, show, filePath);
+  if (!isScoreable(d, show, filePath)) return false;
+  const { selectScorableText } = require('./scorable-text');
+  const opts = { showTitle: show && show.title };
+  return !selectScorableText(d, opts) && !!selectScorableText({ ...d, [STAMP]: { verdict: 'review', boundTo: binding(d) } }, opts);
 }
 
 /** The vote prompt: the shared dispute question, plus why it is being asked. */
