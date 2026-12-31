@@ -9,7 +9,7 @@ import { useSeenShowIds } from './useSeenShowIds';
  * inspired by Broadway Radar). Counts the shows on the lists the visitor has
  * marked seen; signed out with nothing saved on this device, it offers sign-in.
  */
-export default function SeenCount({ showIds, unmatched, topIds }: { showIds: string[]; unmatched: number; topIds: string[] }) {
+export default function SeenCount({ showIds, unmatched, topIds, className = '' }: { showIds: string[]; unmatched: number; topIds: string[]; className?: string }) {
   const { showSignIn } = useAuth();
   const { ready, failed, signedIn, seen } = useSeenShowIds();
   if (!featureFlags.userAccounts) return null;
@@ -24,14 +24,14 @@ export default function SeenCount({ showIds, unmatched, topIds }: { showIds: str
   const number = ready && !askSignIn && !failed ? seenTop : '?';
   const signIn = () => showSignIn('generic', 'collection_seen_count');
   return (
-    <section aria-labelledby="seen-title" className="card mt-3 flex items-center gap-3 sm:gap-5 px-3 py-2 sm:px-4 sm:py-3" data-testid="seen-count">
+    <section aria-labelledby="seen-title" className={`card mt-3 flex items-center gap-3 sm:gap-5 px-3 py-2 sm:px-4 sm:py-3 lg:justify-between ${className}`} data-testid="seen-count">
       <div className="shrink-0">
         <h2 id="seen-title" className="text-xs font-bold uppercase tracking-wider text-fg-muted">Top {topN} seen</h2>
         <p className="text-4xl sm:text-5xl font-extrabold tabular-nums leading-none text-brand" aria-live="polite">
           {number}<span className="text-fg-muted">/{topN}</span>
         </p>
       </div>
-      <p className="min-w-0 flex-1 text-xs sm:text-sm text-gray-300">
+      <p className={`min-w-0 flex-1 text-xs sm:text-sm text-gray-300 ${ready && !failed && !signedIn ? 'lg:hidden' : ''}`}>
         {!ready ? 'Counting your shows\u2026'
           : failed ? 'Couldn\u2019t load your shows. Reload to try again.'
           : askSignIn ? <>How many have you seen?<span className="hidden sm:inline">{unmatched > 0 ? ` ${unmatched} ${unmatched === 1 ? 'pick has' : 'picks have'} no show page yet.` : ''}</span></>
