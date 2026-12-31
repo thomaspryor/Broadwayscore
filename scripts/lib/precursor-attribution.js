@@ -213,11 +213,14 @@ function wentToNamesake(showId, ceremonyKey, category) {
   return Boolean(own) && !own.includes(category);
 }
 
+/** Were two productions of this title up for the same awards? Then a repeated title is not a co-nominee. */
+const hasNamesakeInSeason = (showId, ceremonyKey) => Boolean(NAMESAKE_SAME_SEASON[showId] && NAMESAKE_SAME_SEASON[showId][ceremonyKey]);
+
 /** Titles that begin with a more famous show's name but are something else. */
 const NOT_THE_NAMESAKE = new Set(['mamma-mia-the-party-off-west-end-2019']);
 
 module.exports = {
-  wentToNamesake, londonEligibility, londonCandidates, isNewWorkCategory,
+  wentToNamesake, hasNamesakeInSeason, londonEligibility, londonCandidates, isNewWorkCategory,
   NOT_THE_NAMESAKE,
   winnerIsAlwaysShow, isPlausibleTransfer, honorsTheScript, isNewYorkCeremony, pairedShowIndex, marketFits, reconcileWinnerNames, MAX_TRANSFER_YEARS,
 };

@@ -69,6 +69,7 @@ const { toOccEntry } = require('../../scripts/lib/occ-official.js');
 const { toYearEntry, resolveYear } = require('../../scripts/lib/lortel-official.js');
 const { mergeYearEntry } = require('../../scripts/lib/precursor-wikipedia.js');
 const { extractCategoryEntries } = require('../../scripts/lib/evening-standard-parser.js');
+const { hasNamesakeInSeason } = require('../../scripts/lib/precursor-attribution.js');
 const { awardNominationCount, nominationCandidates, createNominationCounter } = require('../../scripts/lib/award-nomination-count.js');
 
 const coNominees = [
@@ -181,7 +182,7 @@ test('enrichment counts nominees separately from scoring categories and does not
     assert.equal(mobileOtherAwards(shows.fixture)[0].nm, 3);
   }
   const writer = read('scripts/enrich-awards-with-precursors.js');
-  for (const pattern of [/nominationCandidates\(yearEntry, explicitWinnerEntries\)/, /nominationCounter\.add\(yearEntry\.year, scrapedCategory, matchedNominees\)/, /nominationCounter\.apply\(awardsShows, fieldKey\)/]) assert.match(writer, pattern);
+  for (const pattern of [/nominationCandidates\(yearEntry, explicitWinnerEntries\)/, /nominationCounter\.add\(yearEntry\.year, scrapedCategory, matchedNominees\)/, /nominationCounter\.apply\(awardsShows, fieldKey, \(id\) => hasNamesakeInSeason\(id, fieldKey\)\)/]) assert.match(writer, pattern);
 });
 
 test('withdrawn categories and linked later runs use the final attribution', () => {
@@ -209,12 +210,30 @@ test('legacy numbers and arrays remain lower bounds when the collected list is i
 
 test('two spellings of one show are one nomination; co-nominees still count; stale totals are cleared', () => {
   const shows = {
-    a: { lortel: { nominatedFor: ['Design'], wins: [] } },
+    a: { lortel: { nominatedFor: ['Featured Actor'], wins: [] } },
     stale: { lortel: { nominatedFor: ['Acting'], wins: [], nominationCount: 3 } },
   };
   const counter = createNominationCounter();
-  counter.add(2026, 'Design', [['a', 'Oh Happy Day!'], ['a', 'Oh Happy Day!'], ['a', 'Oh, Happy Day!'], ['a', 'Oh, Happy Day!']]);
+  counter.add(2026, 'Featured Actor', [['a', 'Oh Happy Day!'], ['a', 'Oh Happy Day!'], ['a', 'Oh, Happy Day!'], ['a', 'Oh, Happy Day!']]);
   counter.apply(shows, 'lortel');
   assert.equal(shows.a.lortel.nominationCount, 2);
   assert.equal(shows.stale.lortel.nominationCount, undefined);
+});
+
+test('a title repeated outside the acting categories is one nomination', () => {
+  const shows = { a: { lortel: { nominatedFor: ['Outstanding Musical', 'Best Shakespearean Production', 'Best Performer in a Musical'], wins: [] } } };
+  const counter = createNominationCounter();
+  counter.add(2008, 'Outstanding Musical', [['a', 'Slug Bearers'], ['a', 'Slug Bearers']]);
+  counter.add(2010, 'Best Shakespearean Production', [['a', 'Hamlet'], ['a', 'Hamlet']]);
+  counter.add(2010, 'Best Performer in a Musical', [['a', 'Hamlet'], ['a', 'Hamlet']]);
+  counter.apply(shows, 'lortel');
+  assert.equal(shows.a.lortel.nominationCount, 4);
+});
+
+test('two productions of one title in the same awards season do not pool their nominees', () => {
+  const shows = { 'the-wild-party-2000': { dramadesk: { nominatedFor: ['Outstanding Actor in a Musical'], wins: [] } } };
+  const counter = createNominationCounter();
+  counter.add(2000, 'Outstanding Actor in a Musical', ['the-wild-party-2000', 'the-wild-party-2000']);
+  counter.apply(shows, 'dramadesk', (id) => hasNamesakeInSeason(id, 'dramadesk'));
+  assert.equal(shows['the-wild-party-2000'].dramadesk.nominationCount, 1);
 });

@@ -168,15 +168,6 @@ function TonyExpandableSection({
   );
 }
 
-// Resolve a precursor's nomination count. The `nominations` field is
-// historically either a number (total count) or string[] (rare legacy shape).
-// Returns null if the precursor doesn't track total noms (Drama League, NYDCCC).
-function nomCount(nominations: unknown): number | null {
-  if (typeof nominations === 'number') return nominations;
-  if (Array.isArray(nominations)) return nominations.length;
-  return null;
-}
-
 // Format the chip label given win + nomination counts. Lead with the more
 // impressive number; only mention noms separately when there are noms BEYOND
 // the wins ("3 wins / 5 noms" for a wins+extra-noms case).
@@ -280,15 +271,15 @@ function OtherAwardsExpandableSection({ awards }: { awards: ShowAwards }) {
   const dramaLeagueNoms = awards.dramaLeague?.nominatedFor || [];
   const nydcccNoms = awards.nyDramaCritics?.nominatedFor || [];
 
-  const dramaDeskNomCount = Math.max(nomCount(awards.dramadesk?.nominations) ?? 0, awardNominationCount(awards.dramadesk)) || null;
-  const occNomCount = Math.max(nomCount(awards.outerCriticsCircle?.nominations) ?? 0, awardNominationCount(awards.outerCriticsCircle)) || null;
+  const dramaDeskNomCount = awardNominationCount(awards.dramadesk) || null;
+  const occNomCount = awardNominationCount(awards.outerCriticsCircle) || null;
 
   // Header total must use the SAME nom source as the per-chip label
-  // (max of nominations count and nominatedFor.length) so a header that reads
+  // (awardNominationCount) so a header that reads
   // "(5 noms)" can't disagree with chips that sum to 8.
   const dramaDeskNomTotal = dramaDeskNomCount ?? dramaDeskNoms.length;
   const occNomTotal = occNomCount ?? occNoms.length;
-  const dramaLeagueNomTotal = Math.max(dramaLeagueNoms.length, awardNominationCount(awards.dramaLeague));
+  const dramaLeagueNomTotal = awardNominationCount(awards.dramaLeague);
   const nydcccNomTotal = nydcccNoms.length;
 
   const hasWinsOrNoms =
