@@ -38,15 +38,22 @@ function pageNamesHouseShort(text, show) {
   });
 }
 
+/** A sentence about an earlier run ("which first opened at the Old Vic in 2017") says nothing of where this one plays. */
+const isHistory = (sentence, year) => /\b(?:first|originally|previously|formerly|premiered|ago|(?:that|which) opened|last (?:year|season|spring|summer|fall|autumn|winter))\b/i.test(sentence)
+  || (sentence.match(/\b(?:19|20)\d\d\b/g) || []).some((y) => Number(y) < year - 1);
+
 /**
  * "Triumph opened October 8, 2026, at the Public Theater and runs through ...": the page says outright where the show plays.
  * That beats a second house it only mentions (the same review notes a "simultaneous production at London's Almeida
  * Theatre"; the Perelman Carol is "the Old Vic rendition"). A name in brackets counts too ("... Center (PAC NYC)").
  */
-function pageStatesHouse(text, show) {
+function pageStatesHouse(text, show, publishDate = null) {
+  const year = publishDate ? new Date(publishDate).getUTCFullYear() : new Date().getUTCFullYear();
+  const sentences = String(text || '').split(/[.!?\u2029]+/).filter((x) => !isHistory(x, year));
   return [...houseForms(show), ...bracketedNames(show)].some((f) => {
     const name = f.split(/\s+/).map((w) => (/^theat(?:er|re)$/.test(w) ? 'theat(?:er|re)' : escapeRe(w))).join("[\\s'\u2019.\\-]+");
-    return new RegExp(`\\b(?:opened|opens|now playing|is playing|runs|running)\\b[^.!?\\u2029]{0,40}\\bat (?:the )?${name}\\b`, 'i').test(String(text || ''));
+    const re = new RegExp(`\\b(?:opened|opens|now playing|is playing|runs|running)\\b[^.!?\\u2029]{0,40}\\bat (?:the )?${name}\\b`, 'i');
+    return sentences.some((x) => re.test(x));
   });
 }
 
@@ -57,9 +64,9 @@ function pageStatesHouse(text, show) {
  * @returns {{drop: Array, add: Array}} drop: matches whose house the page does not give while it gives a same-titled show's;
  *   add: rivals whose house it names and whom the full page check confirms (only where a match was dropped for them)
  */
-function settleByHouse(text, direct, rivals, { nowMs = Date.now(), otherShows = [] } = {}) {
+function settleByHouse(text, direct, rivals, { nowMs = Date.now(), otherShows = [], publishDate = null } = {}) {
   const all = [...direct, ...rivals];
-  const stated = all.filter((s) => pageStatesHouse(text, s));
+  const stated = all.filter((s) => pageStatesHouse(text, s, publishDate));
   const housed = stated.length ? stated : all.filter((s) => pageNamesHouse(text, s));
   const drop = direct.filter((s) => !housed.includes(s) && houseForms(s).length > 0 && (stated.length > 0 || !pageNamesHouseShort(text, s))
     && housed.some((o) => sameTitle(o, s)));
@@ -90,7 +97,7 @@ async function settleContestedTitles({ url, headline = '', urlSlug = '', publish
   }
   const text = await readPage(url);
   if (!text) return { drop: shows.filter((s) => skipCandidate(s.id) && !isFiled(s.id)), add: [] }; // refused before stays refused
-  const { drop, add } = settleByHouse(text, shows, rivals, { nowMs, otherShows: rivalPool });
+  const { drop, add } = settleByHouse(text, shows, rivals, { nowMs, otherShows: rivalPool, publishDate });
   for (const s of drop) {
     holdShow(s.id);
     log(`  [same-title] ${s.id}: page names another production's house, not filed: "${(headline || url).slice(0, 80)}"`);

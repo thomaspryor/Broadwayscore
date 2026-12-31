@@ -92,3 +92,13 @@ test('a page giving both houses keeps both; one giving its own house loosely is 
   assert.deepEqual(settleByHouse('A Christmas Carol at the Players Theatre, and another at the Perelman Performing Arts Center.', [PAC, PLAYERS], []).drop, []);
   assert.deepEqual(settleByHouse('A Christmas Carol at PAC NYC, first seen at the Old Vic', [PAC], [OLD_VIC]).drop, []);
 });
+
+test('a sentence about an earlier run does not move the review off the show the page names', async () => {
+  const { settleByHouse } = (await import('./contested-title.js')).default;
+  const pac = { id: 'carol-pac', title: 'A Christmas Carol', venue: 'Perelman Performing Arts Center (PAC NYC)' };
+  const vic = { id: 'carol-vic', title: 'A Christmas Carol', venue: 'Old Vic' };
+  for (const history of ['This staging, which first opened at the Old Vic in 2017, returns.', 'The production that opened at the Old Vic returns.', 'It opened at the Old Vic last year.']) {
+    const out = settleByHouse(`A Christmas Carol at the Perelman Performing Arts Center. ${history}`, [pac], [vic], { publishDate: '2026-12-04' });
+    assert.deepEqual([out.drop, out.add], [[], []], history);
+  }
+});
