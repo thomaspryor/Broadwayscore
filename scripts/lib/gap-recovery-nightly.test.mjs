@@ -25,6 +25,7 @@ test('planCounts: recent never needs a decision; historic with every try used up
   // BRO-8736: needsDecision = historic with nothing left at all (openDisposition given_up_historic):
   // the max_retries+abandoned row AND the row whose only route is switched off.
   assert.deepEqual({ openTotal: c.openTotal, openRecent: c.openRecent, needsDecision: c.needsDecision, excludedRecords: c.excludedRecords }, { openTotal: 6, openRecent: 2, needsDecision: 2, excludedRecords: 0 });
+  assert.equal(c.openArchive, 2, 'the two whose next try is a saved copy (BRO-10359)');
 });
 
 test('pendingStuckCount: only a LATEST pending_push row older than 24h counts', () => {

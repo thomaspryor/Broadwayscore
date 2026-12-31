@@ -4938,6 +4938,9 @@ function backlogForecastResults(rows, now = Date.now()) {
   const to = measured[measured.length - 1];
   const left7d = from && from !== to ? measured.slice(1).reduce((n, r) => n + (Number(r.recovered) || 0), 0) + (to.terminal - from.terminal) : null;
   const added7d = left7d === null ? 0 : Math.max(0, to.openTotal - from.openTotal + left7d);
+  // ...and what no repair of ours can move: the archive refuses our computer outright, a block only it can lift.
+  const blocked = (last.alerts || []).some((a) => a && a.key === 'archive_blocked');
+  const archive = blocked ? `; ${last.openArchive > 0 ? `${last.openArchive} of them need` : 'those that need'} a saved copy from the Internet Archive${last.openArchive > 0 ? ', which' : ' wait: it'} is refusing our computer` : '';
   return notMeasured.concat(writeOff, last.backlogForecast.map((f) => {
     const what = BACKLOG_FORECAST_PLAIN[f.name] || f.name;
     const name = `Backlog forecast: ${what}`;
@@ -4945,7 +4948,7 @@ function backlogForecastResults(rows, now = Date.now()) {
     if (f.ok) return { name, status: 'pass', message: `${size}finishes within the limit${f.daysToEmpty !== null && f.daysToEmpty !== undefined ? ` (about ${Math.round(f.daysToEmpty)} days)` : ''}${f.parked ? `; ${f.parked} more are parked with nothing to try now` : ''} (nightly row ${ageH}h old)` };
     const why = f.verdict === 'slow' ? (f.daysToEmpty === null || f.daysToEmpty === undefined ? 'never empties at the current pace' : `about ${Math.round(f.daysToEmpty)} days at the current pace`)
       : f.verdict === 'stalled' ? 'no net progress in the last day' : f.verdict === 'exhausted' ? 'budget used up' : 'nothing scheduled to drain it';
-    return { name, status: 'error', message: `FAIL: ${size}${why}, over the 14-day limit${f.name === 'gap-recovery-open' ? ` (${recovered7d} recovered in 7 days${added7d ? `, ${added7d} new ones arrived` : ''}${f.parked ? `; ${f.parked} more are parked with nothing to try now` : ''})` : ''} (nightly row ${ageH}h old)`, hint: 'Run node scripts/backlog-forecast.js on the Mac; fix the slow drainer (BRO-8949).' };
+    return { name, status: 'error', message: `FAIL: ${size}${why}, over the 14-day limit${f.name === 'gap-recovery-open' ? ` (${recovered7d} recovered in 7 days${added7d ? `, ${added7d} new ones arrived` : ''}${f.parked ? `; ${f.parked} more are parked with nothing to try now` : ''}${archive})` : ''} (nightly row ${ageH}h old)`, hint: 'Run node scripts/backlog-forecast.js on the Mac; fix the slow drainer (BRO-8949).' };
   }));
 }
 // BRO-9198: the nightly closer of reviews no route can find failed five nights running (2026-12-24 to 12-28: one group over

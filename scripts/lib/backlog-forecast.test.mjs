@@ -202,6 +202,11 @@ test('BRO-8949: the daily health check FAILs a backlog the nightly row forecasts
   const open = res.find((r) => r.name === 'Backlog forecast: missing review texts');
   assert.equal(open.status, 'error');
   assert.match(open.message, /^FAIL: 4602 left, about 64 days/);
+  // BRO-10359: the row names the part only the archive can release.
+  assert.doesNotMatch(open.message, /Internet Archive/);
+  const refused = (n) => H.backlogForecastResults([{ ...row, openArchive: n, alerts: [{ key: 'archive_blocked', text: 'x' }] }], now).find((r) => /missing review texts/.test(r.name)).message;
+  assert.match(refused(917), /; 917 of them need a saved copy from the Internet Archive, which is refusing our computer\)/);
+  assert.match(refused(undefined), /; those that need a saved copy from the Internet Archive wait: it is refusing our computer\)/);
   assert.equal(res.find((r) => r.name === 'Backlog forecast: paid-fetch queue').status, 'pass');
   // Rows from before the wiring (no forecast) add no row; later dry runs and busy nights are ignored.
   assert.deepEqual(H.backlogForecastResults([{ ts: 'x', status: 'ran' }], now), []);

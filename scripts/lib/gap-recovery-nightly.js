@@ -69,7 +69,7 @@ function readNightlyRows(file = nightlyPathDefault()) {
  * "than the night before". Pure.
  */
 const CATCHUP_SUMMED = ['attempted', 'accepted', 'recovered', 'landedNoTierGain', 'reopened', 'superseded', 'removed'];
-const CATCHUP_LATEST = ['openTotal', 'openRecent', 'needsDecision', 'openLive', 'openRecentRecheck', 'openAwaitingOwner', 'openParkedLowImpact', 'terminal', 'excludedRecords', 'openActionable', 'parked', 'openWaiting', 'pendingStuck', 'pendingStuckFiles', 'timeBudgetHit', 'pushFailed', 'outletFloors', 'backlogForecast', 'backlogForecastNotes'];
+const CATCHUP_LATEST = ['openArchive', 'openTotal', 'openRecent', 'needsDecision', 'openLive', 'openRecentRecheck', 'openAwaitingOwner', 'openParkedLowImpact', 'terminal', 'excludedRecords', 'openActionable', 'parked', 'openWaiting', 'pendingStuck', 'pendingStuckFiles', 'timeBudgetHit', 'pushFailed', 'outletFloors', 'backlogForecast', 'backlogForecastNotes'];
 function foldCatchUps(rows) {
   const out = [];
   const seen = new Set();
@@ -290,7 +290,7 @@ function planCounts(candidates, { terminal = null } = {}) {
   let openTotal = 0; let openRecent = 0; let needsDecision = 0; let excludedRecords = 0;
   // BRO-8529: openTotal keeps its meaning (alerts key on it); openActionable leaves out the
   // parked rows (gap-terminal.openDisposition), which are listed by reason, never hidden.
-  let openActionable = 0; let openWaiting = 0; const parked = {};
+  let openActionable = 0; let openWaiting = 0; let openArchive = 0; const parked = {};
   // BRO-8736: the owner-facing split. openLive = still has a route that is not exhausted
   // (actionable tonight or waiting on a timer); openRecentRecheck = recent show, every route
   // spent, re-checked monthly; openAwaitingOwner = historic show, every route spent (the
@@ -299,7 +299,7 @@ function planCounts(candidates, { terminal = null } = {}) {
   for (const c of candidates || []) {
     const d = require('./gap-open-disposition').openDisposition(c);
     if (d.parked) parked[d.disposition] = (parked[d.disposition] || 0) + 1;
-    else { openActionable++; if (d.disposition === 'waiting') openWaiting++; }
+    else { openActionable++; if (d.disposition === 'waiting') openWaiting++; if (c.strategy === 'ARCHIVE') openArchive++; }
     // BRO-7942: a wrongShow/wrongProduction record is not a recoverable gap (the gate refuses it
     // before looking at text); 483 of them inflated openTotal. Reported on their own.
     if ((c.skipped || []).some((k) => k.strategy === 'ANY' && k.reason === 'excluded_record')) { excludedRecords++; continue; }
@@ -309,7 +309,7 @@ function planCounts(candidates, { terminal = null } = {}) {
   }
   const split = require('./gap-open-disposition').ownerSplit(ownerDispositions);
   needsDecision = split.awaitingOwner;
-  return { openTotal, openRecent, needsDecision, excludedRecords, openActionable, openWaiting, parked, openLive: split.beingWorked, openRecentRecheck: split.recheckRecent, openAwaitingOwner: split.awaitingOwner, openParkedLowImpact: split.parkedLowImpact, terminal: Number.isFinite(terminal) ? terminal : null };
+  return { openTotal, openRecent, needsDecision, excludedRecords, openActionable, openWaiting, openArchive, parked, openLive: split.beingWorked, openRecentRecheck: split.recheckRecent, openAwaitingOwner: split.awaitingOwner, openParkedLowImpact: split.parkedLowImpact, terminal: Number.isFinite(terminal) ? terminal : null };
 }
 
 /** Reviews whose latest ledger row is pending_push and older than PENDING_STUCK_HOURS. */
@@ -538,6 +538,7 @@ function buildNightlyRow({ renewState = null, runId, status, summary, counts, re
     openActionable: counts && Number.isFinite(counts.openActionable) ? counts.openActionable : null,
     parked: counts && counts.parked ? counts.parked : null,
     openWaiting: counts && Number.isFinite(counts.openWaiting) ? counts.openWaiting : null,
+    openArchive: counts && Number.isFinite(counts.openArchive) ? counts.openArchive : null, // next try is a saved copy (BRO-10359)
     slots: s.slots || null,
     urlFindSpentMin: Number.isFinite(s.urlFindSpentMin) ? s.urlFindSpentMin : null,
     // BRO-8690: URL_FIND items the run planned, and how many waited because the slice ran out.
