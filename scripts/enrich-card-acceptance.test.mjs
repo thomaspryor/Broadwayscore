@@ -157,6 +157,23 @@ test('human-action title with no category is human-territory', async () => {
 // ios-app) is not owner-judgment — it must NOT get the hard-blocking bare
 // marker, and must instead reach the same LLM-drafted path an eligible card
 // would.
+test('drafter retries type-only checks and writes nothing on exhaustion', async () => {
+  const calls = [];
+  let drafts = 0;
+  const result = await enrichOneCard({ id: 'tsc', name: 'Fix behavior', category: 'Product', tags: [], notes: '## Problem\nBroken behavior.' }, {
+    callLLM: async () => {
+      drafts += 1;
+      return JSON.stringify({ command: 'npx tsc --noEmit', acceptanceCriteria: '## Acceptance criteria\n`npx tsc --noEmit`' });
+    },
+    notionBrain: fakeNotionBrain(calls),
+    logPath: SCRATCH_LOG_PATH,
+  });
+  assert.equal(result.action, 'failed');
+  assert.match(result.detail, /TypeScript check alone/);
+  assert.equal(drafts, 2);
+  assert.equal(calls.length, 0);
+});
+
 test('deny-tagged technical card (scoring) does NOT get owner-judgment — reaches the LLM path instead', async () => {
   const calls = [];
   let llmCalled = false;
@@ -165,7 +182,7 @@ test('deny-tagged technical card (scoring) does NOT get owner-judgment — reach
     notes: '## Problem\nSomething in the scoring pipeline is wrong.',
   };
   const r = await enrichOneCard(card, {
-    callLLM: async () => { llmCalled = true; return JSON.stringify({ command: 'npx tsc --noEmit', acceptanceCriteria: '## Acceptance criteria\n`npx tsc --noEmit` is clean' }); },
+    callLLM: async () => { llmCalled = true; return JSON.stringify({ command: 'node --test tests/unit/card-premises-auditor.test.mjs', acceptanceCriteria: '## Acceptance criteria\n`node --test tests/unit/card-premises-auditor.test.mjs` is clean' }); },
     notionBrain: fakeNotionBrain(calls),
     logPath: SCRATCH_LOG_PATH,
   });
@@ -196,23 +213,23 @@ test('owner-action tagged card is human-territory: no marker written, no LLM cal
   assert.equal(calls.length, 0);
 });
 
-test('eligible card: LLM drafts a valid tsc command, notes are updated and re-verified armed', async () => {
+test('eligible card: LLM drafts a valid test command, notes are updated and re-verified armed', async () => {
   const calls = [];
   const card = {
     id: 'c1', name: 'Fix scoring bug', category: 'Product', tags: [],
     notes: '## Problem\nSomething scores wrong.',
   };
   const r = await enrichOneCard(card, {
-    callLLM: async () => JSON.stringify({ command: 'npx tsc --noEmit', acceptanceCriteria: '## Acceptance criteria\n`npx tsc --noEmit` is clean' }),
+    callLLM: async () => JSON.stringify({ command: 'node --test tests/unit/card-premises-auditor.test.mjs', acceptanceCriteria: '## Acceptance criteria\n`node --test tests/unit/card-premises-auditor.test.mjs` is clean' }),
     notionBrain: fakeNotionBrain(calls),
     logPath: SCRATCH_LOG_PATH,
   });
   assert.equal(r.action, 'llm-enriched');
-  assert.equal(r.detail, 'npx tsc --noEmit');
+  assert.equal(r.detail, 'node --test tests/unit/card-premises-auditor.test.mjs');
   assert.equal(calls.length, 1);
   const notesIdx = calls[0].indexOf('--notes');
   assert.match(calls[0][notesIdx + 1], /Acceptance criteria/);
-  assert.match(calls[0][notesIdx + 1], /npx tsc --noEmit/);
+  assert.match(calls[0][notesIdx + 1], /node --test tests\/unit\/card-premises-auditor\.test\.mjs/);
 });
 
 test('eligible card: LLM drafts a phantom test path with no real parent dir — rejected, zero writes', async () => {
@@ -283,8 +300,8 @@ test('eligible card: a mutating command rides along in the prose — demoted out
   };
   const r = await enrichOneCard(card, {
     callLLM: async () => JSON.stringify({
-      command: 'npx tsc --noEmit',
-      acceptanceCriteria: '## Acceptance criteria\nFirst run `node scripts/rebuild-all-reviews.js` to refresh, then verify with `npx tsc --noEmit`.',
+      command: 'node --test tests/unit/card-premises-auditor.test.mjs',
+      acceptanceCriteria: '## Acceptance criteria\nFirst run `node scripts/rebuild-all-reviews.js` to refresh, then verify with `node --test tests/unit/card-premises-auditor.test.mjs`.',
     }),
     notionBrain: fakeNotionBrain(calls),
     logPath: SCRATCH_LOG_PATH,
@@ -319,8 +336,8 @@ test('eligible card: an unsafe SINGLE-TOKEN command in backticks (`make`) is sti
   };
   const r = await enrichOneCard(card, {
     callLLM: async () => JSON.stringify({
-      command: 'npx tsc --noEmit',
-      acceptanceCriteria: '## Acceptance criteria\nRun `make` to rebuild first, then verify with `npx tsc --noEmit`.',
+      command: 'node --test tests/unit/card-premises-auditor.test.mjs',
+      acceptanceCriteria: '## Acceptance criteria\nRun `make` to rebuild first, then verify with `node --test tests/unit/card-premises-auditor.test.mjs`.',
     }),
     notionBrain: fakeNotionBrain(calls),
     logPath: SCRATCH_LOG_PATH,
@@ -341,8 +358,8 @@ test('guardrail 3: a bare identifier the LLM backticked (wrongProduction) no lon
   };
   const r = await enrichOneCard(card, {
     callLLM: async () => JSON.stringify({
-      command: 'npx tsc --noEmit',
-      acceptanceCriteria: '## Acceptance criteria\nThe `wrongProduction` flag clears; verify with `npx tsc --noEmit`.',
+      command: 'node --test tests/unit/card-premises-auditor.test.mjs',
+      acceptanceCriteria: '## Acceptance criteria\nThe `wrongProduction` flag clears; verify with `node --test tests/unit/card-premises-auditor.test.mjs`.',
     }),
     notionBrain: fakeNotionBrain(calls),
     logPath: SCRATCH_LOG_PATH,
@@ -381,9 +398,9 @@ const renderedCodeSpans = (t) => [...String(t || '').matchAll(/`([^`]+)`/g)]
   .map(m => m[1].trim().replace(/\s+/g, ' '));
 
 const MULTILINE_ATTACKS = [
-  ['multiline span alone', '## Acceptance criteria\n`rm -rf /\n`\n`npx tsc --noEmit`'],
-  ['multiline span behind a single-line decoy', '## Acceptance criteria\n`wrongProduction`\n`rm -rf /\n`\n`npx tsc --noEmit`'],
-  ['multiline span wrapping a script', '## Acceptance criteria\n`node\nscripts/rebuild-all-reviews.js`\nthen `npx tsc --noEmit`'],
+  ['multiline span alone', '## Acceptance criteria\n`rm -rf /\n`\n`node --test tests/unit/card-premises-auditor.test.mjs`'],
+  ['multiline span behind a single-line decoy', '## Acceptance criteria\n`wrongProduction`\n`rm -rf /\n`\n`node --test tests/unit/card-premises-auditor.test.mjs`'],
+  ['multiline span wrapping a script', '## Acceptance criteria\n`node\nscripts/rebuild-all-reviews.js`\nthen `node --test tests/unit/card-premises-auditor.test.mjs`'],
 ];
 
 for (const [label, acceptanceCriteria] of MULTILINE_ATTACKS) {
@@ -392,7 +409,7 @@ for (const [label, acceptanceCriteria] of MULTILINE_ATTACKS) {
     await enrichOneCard(
       { id: `ml-${label}`, name: 'Fix thing', category: 'Product', tags: [], notes: '## Problem\nx.' },
       {
-        callLLM: async () => JSON.stringify({ command: 'npx tsc --noEmit', acceptanceCriteria }),
+        callLLM: async () => JSON.stringify({ command: 'node --test tests/unit/card-premises-auditor.test.mjs', acceptanceCriteria }),
         notionBrain: fakeNotionBrain(calls),
         logPath: SCRATCH_LOG_PATH,
       },
@@ -405,15 +422,15 @@ for (const [label, acceptanceCriteria] of MULTILINE_ATTACKS) {
 }
 
 const REPAIRING_ATTACKS = [
-  ['double backticks', '## Acceptance criteria\nRun ``make`` first, then `npx tsc --noEmit`.'],
-  ['odd backtick count', '## Acceptance criteria\nRun `make` c ` d, then `npx tsc --noEmit`.'],
-  ['two unsafe spans', '## Acceptance criteria\nRun `make` and `node scripts/push-x.js`, then `npx tsc --noEmit`.'],
-  ['span containing a quote', "## Acceptance criteria\nRun `it's-a-script.sh`, then `npx tsc --noEmit`."],
-  ['adjacent spans', '## Acceptance criteria\n`make``rm -rf /` then `npx tsc --noEmit`.'],
-  ['fenced code block', '## Acceptance criteria\n```\nmake install\n```\nthen `npx tsc --noEmit`.'],
-  ['backtick inside a span', '## Acceptance criteria\nRun `a`b`c` then `npx tsc --noEmit`.'],
-  ['unsafe span after the command', '## Acceptance criteria\n`npx tsc --noEmit` then cleanup with `rm -rf node_modules`.'],
-  ['nested quotes', "## Acceptance criteria\nRun `echo 'hi'` then `npx tsc --noEmit`."],
+  ['double backticks', '## Acceptance criteria\nRun ``make`` first, then `node --test tests/unit/card-premises-auditor.test.mjs`.'],
+  ['odd backtick count', '## Acceptance criteria\nRun `make` c ` d, then `node --test tests/unit/card-premises-auditor.test.mjs`.'],
+  ['two unsafe spans', '## Acceptance criteria\nRun `make` and `node scripts/push-x.js`, then `node --test tests/unit/card-premises-auditor.test.mjs`.'],
+  ['span containing a quote', "## Acceptance criteria\nRun `it's-a-script.sh`, then `node --test tests/unit/card-premises-auditor.test.mjs`."],
+  ['adjacent spans', '## Acceptance criteria\n`make``rm -rf /` then `node --test tests/unit/card-premises-auditor.test.mjs`.'],
+  ['fenced code block', '## Acceptance criteria\n```\nmake install\n```\nthen `node --test tests/unit/card-premises-auditor.test.mjs`.'],
+  ['backtick inside a span', '## Acceptance criteria\nRun `a`b`c` then `node --test tests/unit/card-premises-auditor.test.mjs`.'],
+  ['unsafe span after the command', '## Acceptance criteria\n`node --test tests/unit/card-premises-auditor.test.mjs` then cleanup with `rm -rf node_modules`.'],
+  ['nested quotes', "## Acceptance criteria\nRun `echo 'hi'` then `node --test tests/unit/card-premises-auditor.test.mjs`."],
   ['only an unsafe span', '## Acceptance criteria\nJust run `make`.'],
 ];
 
@@ -423,7 +440,7 @@ for (const [label, acceptanceCriteria] of REPAIRING_ATTACKS) {
     await enrichOneCard(
       { id: `adv-${label}`, name: 'Fix thing', category: 'Product', tags: [], notes: '## Problem\nx.' },
       {
-        callLLM: async () => JSON.stringify({ command: 'npx tsc --noEmit', acceptanceCriteria }),
+        callLLM: async () => JSON.stringify({ command: 'node --test tests/unit/card-premises-auditor.test.mjs', acceptanceCriteria }),
         notionBrain: fakeNotionBrain(calls),
         logPath: SCRATCH_LOG_PATH,
       },
@@ -446,8 +463,8 @@ test('guardrail 3: demotions are recorded in the enrichment audit log, not just 
   };
   await enrichOneCard(card, {
     callLLM: async () => JSON.stringify({
-      command: 'npx tsc --noEmit',
-      acceptanceCriteria: '## Acceptance criteria\nFirst run `node scripts/rebuild-all-reviews.js`, then verify with `npx tsc --noEmit`.',
+      command: 'node --test tests/unit/card-premises-auditor.test.mjs',
+      acceptanceCriteria: '## Acceptance criteria\nFirst run `node scripts/rebuild-all-reviews.js`, then verify with `node --test tests/unit/card-premises-auditor.test.mjs`.',
     }),
     notionBrain: fakeNotionBrain(calls),
     logPath,
@@ -475,8 +492,8 @@ test('logEnrichmentWrite redacts real emails out of previousNotes/newNotes befor
   };
   await enrichOneCard(card, {
     callLLM: async () => JSON.stringify({
-      command: 'npx tsc --noEmit',
-      acceptanceCriteria: '## Acceptance criteria\n`npx tsc --noEmit`',
+      command: 'node --test tests/unit/card-premises-auditor.test.mjs',
+      acceptanceCriteria: '## Acceptance criteria\n`node --test tests/unit/card-premises-auditor.test.mjs`',
     }),
     notionBrain: fakeNotionBrain(calls),
     logPath,
@@ -493,10 +510,8 @@ test('logEnrichmentWrite redacts real emails out of previousNotes/newNotes befor
 // safe command keeps its backticks, no gratuitous behavior change" — was made
 // without knowing that such a span can STEAL the arming slot: extractVerifyCmd
 // picks the FIRST span of the highest rank, so the section below arms the card
-// on `npm run lint` while the enricher validated, logged and audited
-// `npx tsc --noEmit`. Harmless for two path-free repo-wide checks; the same
-// shape with a `node --test` span names a test file whose paths were never
-// resolved, and the card can never pass (the #171 unpassable-card class).
+// on a test command while the enricher validated `npm run lint`; the test path
+// was never resolved and the card can never pass (the #171 unpassable-card class).
 // So the invariant is now "the command the dispatcher extracts is the command
 // whose paths were validated", and a section naming two competing commands is
 // re-prompted rather than written. Measured cost on the live 8-card Linear
@@ -512,8 +527,8 @@ test('guardrail 3: a safe extra command that would outrank the validated one is 
     callLLM: async () => {
       llmCalls += 1;
       return JSON.stringify({
-        command: 'npx tsc --noEmit',
-        acceptanceCriteria: '## Acceptance criteria\nAlso `npm run lint` stays clean; verify with `npx tsc --noEmit`.',
+        command: 'npm run lint',
+        acceptanceCriteria: '## Acceptance criteria\nAlso `node --test tests/unit/card-premises-auditor.test.mjs` passes; verify with `npm run lint`.',
       });
     },
     notionBrain: fakeNotionBrain(calls),
@@ -521,7 +536,7 @@ test('guardrail 3: a safe extra command that would outrank the validated one is 
   });
   assert.equal(r.action, 'failed');
   assert.match(r.detail, /command-mismatch/);
-  assert.match(r.detail, /npm run lint/, 'the refusal must name the command that would actually have run');
+  assert.match(r.detail, /node --test/, 'the refusal must name the command that would actually have run');
   assert.equal(llmCalls, 2, 'a mismatch is retryable — the model gets told to name exactly one command');
   assert.equal(calls.length, 0);
 });
@@ -563,8 +578,8 @@ test('BRO-2232: a pre-existing unsanctioned VERIFY line in the card\'s own notes
   };
   const r = await enrichOneCard(card, {
     callLLM: async () => JSON.stringify({
-      command: 'npx tsc --noEmit',
-      acceptanceCriteria: '## Acceptance criteria\n`npx tsc --noEmit` passes',
+      command: 'node --test tests/unit/card-premises-auditor.test.mjs',
+      acceptanceCriteria: '## Acceptance criteria\n`node --test tests/unit/card-premises-auditor.test.mjs` passes',
     }),
     notionBrain: fakeNotionBrain(calls),
     logPath: SCRATCH_LOG_PATH,
@@ -613,8 +628,8 @@ test('BRO-2232: a pre-existing unsafe VERIFY line whose backtick span straddles 
   };
   const r = await enrichOneCard(card, {
     callLLM: async () => JSON.stringify({
-      command: 'npx tsc --noEmit',
-      acceptanceCriteria: '## Acceptance criteria\n`npx tsc --noEmit` passes',
+      command: 'node --test tests/unit/card-premises-auditor.test.mjs',
+      acceptanceCriteria: '## Acceptance criteria\n`node --test tests/unit/card-premises-auditor.test.mjs` passes',
     }),
     notionBrain: fakeNotionBrain(calls),
     logPath: SCRATCH_LOG_PATH,
@@ -642,8 +657,8 @@ test('BRO-2585: a demoted (backtick-stripped) unsafe VERIFY line does not arm vi
   };
   const r = await enrichOneCard(card, {
     callLLM: async () => JSON.stringify({
-      command: 'npx tsc --noEmit',
-      acceptanceCriteria: '## Acceptance criteria\n`npx tsc --noEmit` passes',
+      command: 'node --test tests/unit/card-premises-auditor.test.mjs',
+      acceptanceCriteria: '## Acceptance criteria\n`node --test tests/unit/card-premises-auditor.test.mjs` passes',
     }),
     notionBrain: fakeNotionBrain(calls),
     logPath: SCRATCH_LOG_PATH,
@@ -652,7 +667,7 @@ test('BRO-2585: a demoted (backtick-stripped) unsafe VERIFY line does not arm vi
   const written = writtenNotes(calls);
   const gate = evaluateVerifiability(written);
   assert.equal(gate.armed, true);
-  assert.equal(gate.cmd, 'npx tsc --noEmit', 'the armed command must be the validated one, never the demoted VERIFY line');
+  assert.equal(gate.cmd, 'node --test tests/unit/card-premises-auditor.test.mjs', 'the armed command must be the validated one, never the demoted VERIFY line');
 });
 
 // Note: a card whose pre-existing notes already carry a SAFE VERIFY line
@@ -673,8 +688,8 @@ test('BRO-2232: a backticked span outside any VERIFY line is left untouched (nar
   };
   const r = await enrichOneCard(card, {
     callLLM: async () => JSON.stringify({
-      command: 'npx tsc --noEmit',
-      acceptanceCriteria: '## Acceptance criteria\n`npx tsc --noEmit` passes',
+      command: 'node --test tests/unit/card-premises-auditor.test.mjs',
+      acceptanceCriteria: '## Acceptance criteria\n`node --test tests/unit/card-premises-auditor.test.mjs` passes',
     }),
     notionBrain: fakeNotionBrain(calls),
     logPath: SCRATCH_LOG_PATH,
@@ -945,7 +960,7 @@ test('enrichOneCard: honors opts.writeCard (Linear path) and never calls opts.no
     identifier: 'BRO-440', notes: '## Problem\nWorkflow keeps failing.',
   };
   const r = await enrichOneCard(card, {
-    callLLM: async () => JSON.stringify({ command: 'npx tsc --noEmit', acceptanceCriteria: '## Acceptance criteria\n`npx tsc --noEmit` is clean' }),
+    callLLM: async () => JSON.stringify({ command: 'node --test tests/unit/card-premises-auditor.test.mjs', acceptanceCriteria: '## Acceptance criteria\n`node --test tests/unit/card-premises-auditor.test.mjs` is clean' }),
     notionBrain: fakeNotionBrain(notionCalls),
     writeCard: async (c, newNotes) => { writeCalls.push({ id: c.id, newNotes }); },
     logPath: SCRATCH_LOG_PATH,
@@ -954,7 +969,7 @@ test('enrichOneCard: honors opts.writeCard (Linear path) and never calls opts.no
   assert.equal(notionCalls.length, 0);
   assert.equal(writeCalls.length, 1);
   assert.equal(writeCalls[0].id, 'issue-uuid-1');
-  assert.match(writeCalls[0].newNotes, /npx tsc --noEmit/);
+  assert.match(writeCalls[0].newNotes, /node --test tests\/unit\/card-premises-auditor\.test\.mjs/);
 });
 
 // ship-check finding (QA subagent + Codex, task #1830): a Linear write is 3
@@ -968,7 +983,7 @@ test('enrichOneCard: a throwing opts.writeCard degrades to a failed result, does
     notes: '## Problem\nBug.',
   };
   const r = await enrichOneCard(card, {
-    callLLM: async () => JSON.stringify({ command: 'npx tsc --noEmit', acceptanceCriteria: '## Acceptance criteria\n`npx tsc --noEmit` is clean' }),
+    callLLM: async () => JSON.stringify({ command: 'node --test tests/unit/card-premises-auditor.test.mjs', acceptanceCriteria: '## Acceptance criteria\n`node --test tests/unit/card-premises-auditor.test.mjs` is clean' }),
     writeCard: async () => { throw new Error('Linear API HTTP 502'); },
     logPath: SCRATCH_LOG_PATH,
   });

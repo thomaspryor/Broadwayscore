@@ -104,12 +104,9 @@ function pathExistsOnOriginMain(relPath, opts = {}) {
 //   - `node --test`/`npx tsx --test` — NOT vacuous even when the file exists.
 //     The file's CONTENTS change with the work, so the command's verdict can
 //     change with it; that is the whole point of naming a colocated test.
-//   - `npx tsc --noEmit`, `npx next lint` — green on main by construction, so
-//     vacuous in spirit. Left out on purpose: the enricher's own prompt names
-//     tsc as the honest "cannot infer" fallback, root tsconfig.json excludes
-//     scripts/ entirely (so it says nothing at all about most cards), and
-//     banning it converts weak-armed cards into unarmed ones with no telemetry
-//     gain. Reported, not rejected — tracked as a follow-up.
+//   - `npx tsc --noEmit`, `npx next lint`: the shared classifier does not
+//     reject these. The drafter rejects standalone tsc through
+//     draft-vacuous-check.js, while the shared audit still reports separately.
 //   - the generic `node scripts/audit-*.js` form — genuinely falsifiable
 //     (a real audit can go red), so sweeping it in with tsc would be wrong.
 const VACUOUS_TEST_F_SATISFIED = 'test-f-satisfied';
