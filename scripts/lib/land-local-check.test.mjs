@@ -207,8 +207,13 @@ test('missingCoreData: a worktree without data/*.json is not ready (false "new f
 function checkerWithRunner(t, spawn) {
   // The git runner below uses synthetic SHAs. Select its fixture test files at
   // that boundary; main still writes and passes the real branch scope.
-  t.mock.method(require('./land-fast-tests.js'), 'selectForTree', () => ({ files:
+  const fastTests = require('./land-fast-tests.js');
+  t.mock.method(fastTests, 'selectForTree', () => ({ files:
     ['example', 'a', 'b', 'green'].map((name) => ({ file: `tests/unit/${name}.test.mjs`, gate: 'unit-tests-node' })) }));
+  // RULE21 / BRO-10313: the advisory also asks for the diff. Its module captured
+  // spawnSync before our mock, so fake SHAs otherwise trigger real partial-clone
+  // fetches. Advisory behavior has its own fixture tests in land-local-check-colocated.
+  t.mock.method(fastTests, 'changedFiles', () => []);
   t.mock.method(require('node:child_process'), 'spawnSync', spawn);
   const filename = require.resolve('./land-local-check.js');
   const cached = require.cache[filename];
