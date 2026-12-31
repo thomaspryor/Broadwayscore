@@ -74,6 +74,7 @@ const { extractPrRef } = require('./linear-pr-evidence.js');
 const uxResolution = require('./ux-walkthrough-resolution.js');
 const inboxResolution = require('./inbox-review-resolution.js');
 
+const { releaseOnlySha, releaseRunId } = require('./release-run-evidence');
 /**
  * A VERIFY_CMD_RECORDED verdict from evaluateDoneTransition only proves the
  * command's SHAPE is safe and runnable-looking — it never runs it (BRO-3885:
@@ -456,9 +457,29 @@ function verifyPrepassCloseCheck({ description = '', commentText = '', existingC
   }
 }
 
+// BRO-10151: consulted only when there is NO evidence of any kind. A failed
+// PR claim or a red/recorded check keeps its own refusal. The later close
+// checks still apply to a card accepted here.
+function releaseRunEvidence({ title = '', description = '', commentText = '', verifyReleaseRun } = {}, result = {}) {
+  // A partial PR claim (merged, not checked) is also an offered claim that failed.
+  if (result.verdict !== 'no-done-evidence' || result.cmd || /PR-EVIDENCE:/i.test(commentText || '')) return result;
+  const sha = releaseOnlySha({ title, description });
+  if (!sha) return result;
+  const runId = releaseRunId(commentText);
+  const refuse = (why) => ({ ...result, reason: `${result.reason}. This is a release-only card: ${why}` });
+  if (!runId) {
+    return refuse('cite the run that shipped it on its own line: RELEASE-EVIDENCE: https://github.com/thomaspryor/BroadwayScorecard-app/actions/runs/<id>');
+  }
+  if (typeof verifyReleaseRun !== 'function') return refuse('no release-run verifier is wired into this call');
+  const checked = verifyReleaseRun({ sha, runId });
+  if (!checked || checked.allowed !== true) return refuse((checked && checked.reason) || 'the verifier returned nothing');
+  return { gated: true, allowed: true, verdict: 'release-run-evidence', reason: checked.reason, cmd: null };
+}
+
 function checkLinearDoneTransition(args = {}) {
   let result = checkDoneEvidence(args);
   if (args.targetStateType !== 'completed') return result;
+  result = releaseRunEvidence(args, result);
   // Only when the recorded check was NOT executed by this very gate (the PR-EVIDENCE route).
   if (result.allowed !== false && !result.cmdExecution) {
     const cc = recordedCheckCloseCheck(args);
