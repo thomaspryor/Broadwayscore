@@ -10025,13 +10025,13 @@
       "title": "Overdue P0/P1 queue: 4 P0 older than 24h, 11 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-30T16:27:42.867Z",
+      "lastSeen": "2026-12-30T23:54:52.515Z",
       "lastNotifiedAt": "2026-12-30T07:08:21.373Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 86,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -40550,15 +40550,16 @@
       "title": "Same-critic outlet pairs: 2 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-30T16:28:09.634Z",
-      "lastSeen": "2026-12-30T16:28:09.634Z",
+      "lastSeen": "2026-12-30T23:55:20.500Z",
       "lastNotifiedAt": "2026-12-30T16:28:09.634Z",
       "lastSurfacedAt": null,
       "notifyCount": 49,
       "cardId": null,
-      "linearIdentifier": "BRO-9183"
+      "linearIdentifier": "BRO-9183",
+      "silentRefires": 1
     },
     "default-critic-diversity:unflagged": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
@@ -40568,7 +40569,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 28,
       "cardId": null,
-      "linearIdentifier": "BRO-10320"
+      "linearIdentifier": "BRO-10320",
+      "resolvedAt": "2026-12-30T23:56:19.177Z",
+      "resolveReason": "every multi-critic defaultCritic outlet is marked multiAuthor"
     },
     "approved-fix-drift:unexplained": {
       "status": "resolved",
@@ -67713,7 +67716,7 @@
       "resolveReason": "card BRO-10179 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/job/linear-BRO-8973-my8axi3t": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/job/linear-BRO-8973-my8axi3t",
       "firstSeen": "2026-12-29T06:55:49.958Z",
@@ -67723,7 +67726,9 @@
       "lastSurfacedAt": "2026-12-29T06:55:49.958Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T23:57:21.448Z",
+      "resolveReason": "card BRO-8973 is completed; the branch was left behind (BRO-9066)"
     },
     "ugc:signup-source-drop:header": {
       "status": "open",
@@ -68692,7 +68697,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-9627-idle-clones": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-9627-idle-clones",
       "firstSeen": "2026-12-30T18:04:14.028Z",
@@ -68702,7 +68707,9 @@
       "lastSurfacedAt": "2026-12-30T18:04:14.028Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-30T23:57:21.857Z",
+      "resolveReason": "branch land/bro-9627-idle-clones no longer exists on origin (BRO-9066)"
     },
     "land:land/bro-10339-hidden-text": {
       "status": "open",
@@ -68744,19 +68751,6 @@
       "cardId": null,
       "linearIdentifier": null
     },
-    "land:land/job/linear-BRO-10310-myaof5zk": {
-      "status": "open",
-      "disposition": "digest",
-      "title": "Landing blocked: merged-tree-tests red on land/job/linear-BRO-10310-myaof5zk",
-      "firstSeen": "2026-12-30T23:55:53.374Z",
-      "incidentOpenedAt": "2026-12-30T23:55:53.374Z",
-      "lastSeen": "2026-12-30T23:55:53.374Z",
-      "lastNotifiedAt": "2026-12-30T23:55:53.374Z",
-      "lastSurfacedAt": "2026-12-30T23:55:53.374Z",
-      "notifyCount": 1,
-      "cardId": null,
-      "linearIdentifier": null
-    },
     "land:land/bro-10066-star-doubts-repairs-first": {
       "status": "open",
       "disposition": "digest",
@@ -68779,6 +68773,19 @@
       "lastSeen": "2026-12-30T23:51:43.117Z",
       "lastNotifiedAt": "2026-12-30T23:51:43.117Z",
       "lastSurfacedAt": "2026-12-30T23:51:43.117Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/job/linear-BRO-10310-myaof5zk": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: merged-tree-tests red on land/job/linear-BRO-10310-myaof5zk",
+      "firstSeen": "2026-12-30T23:55:53.374Z",
+      "incidentOpenedAt": "2026-12-30T23:55:53.374Z",
+      "lastSeen": "2026-12-30T23:55:53.374Z",
+      "lastNotifiedAt": "2026-12-30T23:55:53.374Z",
+      "lastSurfacedAt": "2026-12-30T23:55:53.374Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

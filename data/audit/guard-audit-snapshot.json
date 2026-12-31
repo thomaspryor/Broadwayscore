@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-30T16:31:49.687Z",
+  "generatedAt": "2026-12-31T00:00:36.443Z",
   "window": {
-    "since": "2026-12-24",
-    "until": "2026-12-30"
+    "since": "2026-12-25",
+    "until": "2026-12-31"
   },
   "bannerText": "Spend guard audit (last 7 days): no defects.",
   "items": [
@@ -51,7 +51,7 @@
         "source": null,
         "from": "state",
         "currentZero": false,
-        "median14d": 20,
+        "median14d": 16,
         "drift": false,
         "note": null
       }
@@ -78,7 +78,7 @@
         "source": null,
         "from": "state",
         "currentZero": false,
-        "median14d": 1614,
+        "median14d": 1541,
         "drift": false,
         "note": null
       }
@@ -159,17 +159,13 @@
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 98777,
+        "median14d": 104656,
         "drift": false,
         "note": null
       }
     }
   ],
   "spendByDay": {
-    "2026-12-17": {
-      "partial": false,
-      "guards": {}
-    },
     "2026-12-18": {
       "partial": false,
       "guards": {}
@@ -219,14 +215,18 @@
       "guards": {}
     },
     "2026-12-30": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-31": {
       "partial": true,
       "guards": {}
     }
   },
   "dailyBreakerPattern": {
     "window": {
-      "sinceDay": "2026-12-24",
-      "untilDay": "2026-12-30",
+      "sinceDay": "2026-12-25",
+      "untilDay": "2026-12-31",
       "days": 7
     },
     "providers": {
