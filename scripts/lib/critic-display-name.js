@@ -478,8 +478,9 @@ function displayFormForCanonical(slug, registryEntry) {
   // An apostrophe is lost at capture, never added: "john o'brien" beats "john obrien" (BRO-8217).
   const spelled = spellings.find((a) => a.includes("'")) || spellings[0] || slug.replace(/-/g, ' ');
   const fromRegistry = namesLookup(normKey(spelled));
-  if (fromRegistry) return fromRegistry;
-  return titleCaseName(spelled);
+  const fallback = titleCaseName(spelled);
+  // A registry that only holds "John O Brien" must not undo the alias table's "john o'brien" (BRO-8217).
+  return fromRegistry && !betterRegistrySpelling(fallback, fromRegistry) ? fromRegistry : fallback;
 }
 
 function preclean(raw) {

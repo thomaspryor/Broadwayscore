@@ -13,7 +13,7 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 const { buildPages, findSplitPairs, recordMergeAliases, triageSplitPairs } = require('../../scripts/audit-critic-splits.js');
 const { recordAlias } = require('../../scripts/lib/critic-alias-picker.js');
-const { displayCriticName, betterRegistrySpelling } = require('../../scripts/lib/critic-display-name.js');
+const { displayCriticName, displayFormForCanonical, betterRegistrySpelling } = require('../../scripts/lib/critic-display-name.js');
 const { CRITIC_ALIASES, normalizeCritic, resetCriticAliasIndex } = require('../../scripts/lib/review-normalization.js');
 const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const { criticProfileKey } = require('../../scripts/lib/url-slug.js');
@@ -181,4 +181,13 @@ test('build-slug-redirects sends a merged critic page to the surviving one, neve
   };
   assert.deepEqual(run(["John O'Brien", 'J. R. Deeter']), { 'critic:john-obrien': 'john-o-brien', 'critic:jr-deeter': 'j-r-deeter' });
   assert.deepEqual(run(["John O'Brien", 'John OBrien']), {}, 'both pages still live before the rebuild');
+});
+
+test('a registry holding only the spelling without the apostrophe does not undo the alias spelling', (t) => {
+  // Last definition wins; this file's process has no later test that reads the registry's display names.
+  require('../../scripts/lib/critic-registry-reads.js').defineLookup('display-names', (key) => ({ zeddoquillby: 'Zedd O Quillby', annmcbee: 'Ann McBee' })[key]);
+  Object.assign(CRITIC_ALIASES, { 'zedd-oquillby': ['zedd oquillby', "zedd o'quillby"], 'ann-mcbee': ['ann mcbee'] });
+  t.after(() => { delete CRITIC_ALIASES['zedd-oquillby']; delete CRITIC_ALIASES['ann-mcbee']; });
+  assert.equal(displayFormForCanonical('zedd-oquillby'), "Zedd O'Quillby");
+  assert.equal(displayFormForCanonical('ann-mcbee'), 'Ann McBee', 'an equal registry spelling still wins');
 });
