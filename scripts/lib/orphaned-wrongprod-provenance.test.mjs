@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 const require = createRequire(import.meta.url);
 const { safeWriteReview } = require('./review-write-guard.js');
-const { isOrphanedWrongProdProvenance: orphan } = require('./orphaned-wrongprod-provenance.js');
+const { isOrphanedWrongProdProvenance: orphan, scanForOrphanedProvenance } = require('./orphaned-wrongprod-provenance.js');
 
 test('provenance with flag dropped is orphaned', () => {
   assert.equal(orphan({ wrongProductionDetectedBy: 'ingest-anticipatory-gate', tierReason: 'Wrong production' }), true);
@@ -67,7 +67,7 @@ test('BRO-7575 the corpus scan reports a hidden orphan', () => {
     fs.mkdirSync(path.join(root, 'cats-2016'));
     fs.writeFileSync(path.join(root, 'cats-2016', 'a--b.json'), JSON.stringify({ wrongProductionDetectedBy: 'x', duplicateOf: 'c.json' }));
     fs.writeFileSync(path.join(root, 'cats-2016', 'c--d.json'), JSON.stringify({ wrongProductionDetectedBy: 'x', wrongProduction: true }));
-    assert.deepEqual(require('../audit-orphaned-wrongprod-provenance.js').scan(root).orphans, ['cats-2016/a--b.json']);
+    assert.deepEqual(scanForOrphanedProvenance(root).orphans, ['cats-2016/a--b.json']);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 

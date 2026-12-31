@@ -12,6 +12,10 @@
  * keep provenance on purpose) and is NOT an orphan; only a missing/null flag is.
  */
 
+const fs = require('fs');
+const path = require('path');
+const { listShowDirs } = require('./list-show-dirs');
+
 const PROVENANCE_FIELDS = [
   'wrongProductionDetectedBy',
   'wrongProductionProvenance',
@@ -58,4 +62,22 @@ function isOrphanedWrongProdProvenance(d, { includeExcluded = false } = {}) {
   return true;
 }
 
-module.exports = { PROVENANCE_FIELDS, isOrphanedWrongProdProvenance };
+/** Every orphan under a review-texts dir, files another flag hides included (the audit CLI's scan). */
+function scanForOrphanedProvenance(dir) {
+  const orphans = [];
+  let scanned = 0;
+  let unparseable = 0;
+  for (const showId of listShowDirs(dir, { silent: true })) {
+    let files;
+    try { files = fs.readdirSync(path.join(dir, showId)).filter(f => f.endsWith('.json')); } catch { continue; }
+    for (const f of files) {
+      let d;
+      try { d = JSON.parse(fs.readFileSync(path.join(dir, showId, f), 'utf8')); } catch { unparseable++; continue; }
+      scanned++;
+      if (isOrphanedWrongProdProvenance(d, { includeExcluded: true })) orphans.push(`${showId}/${f}`);
+    }
+  }
+  return { orphans: orphans.sort(), scanned, unparseable };
+}
+
+module.exports = { PROVENANCE_FIELDS, isOrphanedWrongProdProvenance, scanForOrphanedProvenance };
