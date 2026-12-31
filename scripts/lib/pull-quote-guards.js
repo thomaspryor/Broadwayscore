@@ -1601,7 +1601,7 @@ const MIN_QUOTE_AFTER_STRIP = 30;
 // wording, so critic prose with the same words ("Share in that joy", "Close plays these big moments") is left alone.
 const NOTICE_TAIL_RES = [
   /\s*(?:\bSubscribe\s+)?\bContinue reading this post for free\b.*$/s,
-  /\s*(?:\bwrites \p{Lu}[\p{L}'\u2019-]+ \p{Lu}[\p{L}'\u2019-]+\s+)?\bto continue reading\b.{0,60}?\bplease consider subscribing\b.*$/su,
+  /\s*(?:\bwrites \p{Lu}[\p{L}'\u2019-]+ \p{Lu}[\p{L}'\u2019-]+\s+)?\b[Tt]o continue reading\b.{0,60}?\bplease consider subscribing\b.*$/su,
   /\s*\bPlease note: To view this review you may need to log in\b.*$/s,
 ];
 const NOTICE_HEAD_RES = [
@@ -1610,7 +1610,7 @@ const NOTICE_HEAD_RES = [
   /^(?:(?:Share\s+)?(?:(?:On|Via)\s+)?(?:Facebook|Twitter|X|Pinterest|Email|Whats[Aa]pp|LinkedIn|Reddit)\s+){2,}/,
   /^(?:Culture\s+)?Our review is in \| .{2,120}? this is our latest review\.\s*/s,
   /^(?:Log in|Share)\s+(?!Button\b|On\b|Via\b)(?=["'\u201c\u2018]?\p{Lu})/u,
-  /^.{0,200}?\b[A-Z][a-z]{2} \d{2}, \d{4} \u2219 (?:Paid\s+)?(?:\d+\s+)*Share\s+/s, // Substack: "<title> <publication> Jun 10, 2026 ∙ Paid 4 1 Share"
+  /^.{0,200}?\b[A-Z][a-z]{2} \d{1,2}, \d{4} \u2219 (?:Paid\s+)?(?:\d+\s+)*Share\s+/s, // Substack: "<title> <publication> Jun 10, 2026 ∙ Paid 4 1 Share"
   /^(?:[^.]{2,60}\.\s+)?All production photos courtesy of [^.]{2,60}\.\s+/,
   /^Updated: \d{1,2}:\d{2}, [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{4}(?: PH)?\s+/,
   /^Read more audience reviews of .{2,80}? on Show-Score\.\s+/,
@@ -1620,9 +1620,14 @@ function stripPageNotices(excerpt) {
   if (typeof excerpt !== 'string' || !excerpt) return excerpt;
   let out = excerpt;
   for (const re of NOTICE_TAIL_RES) out = out.replace(re, '');
-  if (NOTICE_HEAD_RES.some((re) => re.test(out.replace(/^[\s"'\u201c\u2018]+/, '')))) {
-    out = out.replace(/^[\s"'\u201c\u2018]+(?=Advertisement|SKIP|ADVERTISEMENT|Article continues|Log in|Share|All production|Updated:|Read more|Culture|Our review)/, '');
-    for (const re of NOTICE_HEAD_RES) out = out.replace(re, '');
+  const lead = /^[\s"'\u201c\u2018]*/.exec(out)[0];
+  const bare = out.slice(lead.length);
+  let kept = bare;
+  for (const re of NOTICE_HEAD_RES) kept = kept.replace(re, '');
+  if (kept !== bare) {
+    // The wrapping quote opened before the notice: its closing mark goes with it.
+    if (/["\u201c]/.test(lead) && /^[^"\u201c\u201d]*["\u201d]$/.test(kept)) kept = kept.slice(0, -1);
+    out = kept;
   }
   return out;
 }

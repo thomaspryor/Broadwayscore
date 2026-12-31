@@ -13,6 +13,8 @@ test('a notice after the prose is cut and the prose kept', () => {
     ' Subscribe Continue reading this post for free, courtesy of A Newsletter. Claim my free post Or purchase a paid subscription.',
     ' Continue reading this post for free, courtesy of A Newsletter.',
     ' Please note: To view this review you may need to log in to a free New York Times account.',
+    ' To continue reading, please consider subscribing.',
+    ' writes Jo Bloggs to continue reading the review, please consider subscribing. Subscribe',
   ]) assert.equal(stripPageNotices(PROSE + tail), PROSE);
 });
 
@@ -20,12 +22,15 @@ test('a header or label before the prose is cut and the prose kept', () => {
   for (const head of [
     'Advertisement ', 'Advertisement Advertisement ', 'Advertisement Article continues below this ad ', 'Log in ', 'Share ',
     'Share Facebook Twitter Pinterest Email ',
-    'Culture Review in | Some Show ***** at The Theatre A Newsletter Jun 10, 2026 \u2219 Paid 4 1 Share ',
+    'Culture Review in | Some Show ***** at The Theatre A Newsletter Jun 5, 2026 \u2219 Paid 4 1 Share ',
     'Share Button Disabled Subscribe Log in Cancel By Jo Bloggs PUBLISHED: November 15, 2018 at 11:00 PM EST | UPDATED: December 12, 2018 at 4:46 AM EST ',
     'Updated: 12:05, Fri, Mar 9, 2018 PH ', 'All production photos courtesy of Somebody. ',
     'Read more audience reviews of Some Show on Show-Score. ',
     'Review: \u2018Some Show\u2019 fails Jo Bloggs , Staff Writer October 30, 2026 (Courtesy of A Person) ',
   ]) assert.equal(stripPageNotices(head + PROSE), PROSE, head);
+  for (const head of ['"Facebook Twitter Pinterest Email ', '\u201cAdvertisement ', '  Log in ']) {
+    assert.equal(stripPageNotices(head + PROSE + (/^\s/.test(head) ? '' : '\u201d')), PROSE, head);
+  }
 });
 
 test('a quote that is only a notice leaves nothing to publish', () => {
