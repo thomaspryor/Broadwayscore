@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10336",
   "planId": "56421efb-1d94-4e74-9320-f3bc9ceb6920",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-30T23:09:38.065Z",
   "submitter": {
     "name": null,
@@ -63,5 +63,14 @@
         "description": "Mark the third extension final. Keep all three dates and their sources."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T00:26:13.688Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for schmigadoon-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
