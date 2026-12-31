@@ -30,7 +30,7 @@ permissions:
 jobs:
   welcome:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     concurrency:
       group: money-welcome
       # concurrency-queue-ok: dispatches from /api/money-welcome-wake (BRO-7704) carry no work list, each run
@@ -38,7 +38,16 @@ jobs:
       # dispatching while a run is queued or pending.
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
       - uses: ./.github/actions/setup-node

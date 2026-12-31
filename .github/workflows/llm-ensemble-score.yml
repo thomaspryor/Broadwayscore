@@ -173,7 +173,7 @@ env:
 jobs:
   ensemble-score:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 360
 
     steps:
       # BRO-4231: this job checks out a blobless partial clone (filter: blob:none
@@ -192,6 +192,9 @@ jobs:
           git config --global http.lowSpeedTime 45
 
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -212,6 +215,14 @@ jobs:
           # (`git diff --staged`) and pushes through push-with-retry.sh, which
           # runs on this exact checkout shape in the poller, land.yml,
           # autonomous-merge.yml and check-direct-push-to-main.yml.
+          fetch-depth: 0
+          filter: blob:none
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
           filter: blob:none
 

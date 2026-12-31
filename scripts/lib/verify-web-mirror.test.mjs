@@ -35,14 +35,16 @@ test('only public main can run the existing schedule or manual path, with no set
   assert.deepEqual(wf.permissions, { contents: 'read', actions: 'read' });
   assert.deepEqual(wf.on, { schedule: [{ cron: '0 */6 * * *' }], workflow_dispatch: null });
   assert.deepEqual(wf.concurrency, { group: 'gitlab-mirror', 'cancel-in-progress': false });
-  assert.equal(job['timeout-minutes'], 90);
+  assert.equal(job['timeout-minutes'], 120);
   for (const rule of ["github.repository == '" + repo + "'", "github.ref == 'refs/heads/main'",
     "github.event.repository.default_branch == 'main'", "toJSON(github.event.repository.private) == 'false'",
     "github.workflow_ref == '" + repo + "/.github/workflows/mirror-to-gitlab.yml@refs/heads/main'",
     "(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')"]) {
     assert.ok(job.if.includes(rule), rule);
   }
-  const [check, checkout, clone] = job.steps;
+  const [check, checkout, checkoutRetry, clone] = job.steps;
+  assert.deepEqual(checkoutRetry.with, checkout.with);
+  assert.equal(checkoutRetry.if, "steps.guard_checkout.outcome != 'success'");
   assert.equal(check, setup);
   assert.equal(checkout.uses, 'actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09');
   assert.deepEqual(checkout.with, { path: 'guard', 'persist-credentials': false, ref: '$' + '{{ github.sha }}',
@@ -60,13 +62,17 @@ test('only public main can run the existing schedule or manual path, with no set
   assert.match(verify.run, /ls-remote --exit-code --refs "\$TARGET" refs\/heads\/main/);
   assert.equal(job.steps.at(-1).uses, './.github/actions/notify-failure');
   assert.equal(check.id, 'trusted');
-  const [fetch, notify] = job.steps.slice(-2);
+  const [fetch, retry, notify] = job.steps.slice(-3);
+  assert.deepEqual(retry.with, fetch.with);
+  assert.equal(retry.uses, fetch.uses);
+  assert.equal(retry.id, 'notify_checkout_retry');
   assert.equal(fetch.with.ref, 'refs/heads/main');
   assert.equal(fetch.with['persist-credentials'], false);
   const alerts = "(failure() || cancelled()) && steps.trusted.outcome == 'success'";
   assert.equal(fetch.if, alerts);
   assert.equal(fetch.id, 'notify_checkout');
-  assert.equal(notify.if, alerts + " && steps.notify_checkout.outcome == 'success'");
+  assert.equal(retry.if, "(" + alerts + ") && steps.notify_checkout.outcome != 'success'");
+  assert.equal(notify.if, alerts + " && (steps.notify_checkout.outcome == 'success' || steps.notify_checkout_retry.outcome == 'success')");
   assert.doesNotMatch(source, /GitHub clone: heads|repository_size=/);
   assert.match(clone.run, /git -C repo\.git rev-parse --verify refs\/heads\/main\^\{commit\}/);
 });

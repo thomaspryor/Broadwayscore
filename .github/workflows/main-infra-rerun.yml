@@ -45,12 +45,23 @@ jobs:
     # 25: up to 16 min of --wait plus checkout. The first live run
     # (37382363147) spent 5 minutes in a full checkout of the 2.5 GB repo;
     # the sparse checkout below needs only scripts/ and the notify-failure action.
-    timeout-minutes: 25
+    timeout-minutes: 40
     concurrency:
       group: main-infra-rerun
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          sparse-checkout: |
+            scripts
+            .github/actions
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           sparse-checkout: |
             scripts

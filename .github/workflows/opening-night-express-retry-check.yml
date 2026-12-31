@@ -45,10 +45,19 @@ jobs:
   dispatch-due-retries:
     runs-on: ubuntu-latest
     # 8->10 (BRO-6620): the lease sync (2 min) and variable read (1 min) steps added before dispatch count toward the push-retry budget.
-    timeout-minutes: 10
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main

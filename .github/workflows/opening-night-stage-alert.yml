@@ -20,13 +20,33 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10  # BRO-4266: the core-data checkout alone can take 3-5 min
+    timeout-minutes: 40  # BRO-4266: the core-data checkout alone can take 3-5 min
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 1
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
 
       - name: Fetch private data repo
+        id: private_data_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: thomaspryor/broadway-scorecard-data
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          path: .private-data
+      - name: Fetch private data repo (retry)
+        if: steps.private_data_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: thomaspryor/broadway-scorecard-data

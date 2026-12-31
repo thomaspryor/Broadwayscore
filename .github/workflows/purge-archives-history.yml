@@ -46,7 +46,7 @@ permissions:
 jobs:
   purge:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     permissions:
       contents: write
       actions: write
@@ -92,11 +92,22 @@ jobs:
 
       - name: Full clone
         if: steps.check.outputs.skip == 'false' && steps.wait.outputs.ready == 'true'
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           # hygiene-full-blobs-ok: git filter-repo below rewrites every historical blob, so a
           # blobless clone would lazily fetch all of them anyway (BRO-4231 keeps this one full).
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Full clone (retry)
+        if: (steps.check.outputs.skip == 'false' && steps.wait.outputs.ready == 'true') && steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 

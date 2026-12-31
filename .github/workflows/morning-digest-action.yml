@@ -91,9 +91,18 @@ jobs:
     # tests/unit/workflow-run-window-prefilter.test.mjs. (Actions has no substr(): the hour is matched with contains(updated_at, 'THH:').)
     if: github.event_name != 'workflow_run' || github.event.workflow_run.updated_at == '' || contains(github.event.workflow_run.updated_at, 'T10:') || contains(github.event.workflow_run.updated_at, 'T11:') || contains(github.event.workflow_run.updated_at, 'T12:') || contains(github.event.workflow_run.updated_at, 'T13:') || contains(github.event.workflow_run.updated_at, 'T14:') || contains(github.event.workflow_run.updated_at, 'T15:') || contains(github.event.workflow_run.updated_at, 'T16:')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
 

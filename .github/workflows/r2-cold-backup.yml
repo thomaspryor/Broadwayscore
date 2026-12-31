@@ -16,7 +16,7 @@ permissions:
 jobs:
   backup:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 135
     # BRO-5884: the 2026-10-22 run took 56 min (web bundle alone 40) against the old 60 limit.
     # The repo sits at GitHub's hard 100-secret-per-repo cap (verified 2026-07-26:
     # setting a 101st returns HTTP 400). Environment secrets have their own separate
@@ -159,6 +159,18 @@ jobs:
         # skip this checkout, and the Notify step below would then be unable
         # to resolve ./.github/actions/notify-failure.
         if: failure() || cancelled()
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          sparse-checkout: |
+            .github/actions/notify-failure
+            scripts/lib/discord-notify.js
+      # hygiene-sparse-file-ok: retry of a hung checkout; if the first attempt had already filled the tree the retry fails loudly (BRO-10272)
+      - name: Checkout for notify action (retry)
+        if: (failure() || cancelled()) && steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           sparse-checkout: |

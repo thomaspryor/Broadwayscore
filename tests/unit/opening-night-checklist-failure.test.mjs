@@ -66,8 +66,8 @@ test('workflow: job timeout-minutes is sized between the fixed floor and a sane 
   assert.ok(m, 'could not find jobs.checklist.timeout-minutes in opening-night-checklist.yml');
   const timeoutMinutes = Number(m[1]);
   assert.ok(
-    timeoutMinutes >= 18 && timeoutMinutes <= 30,
-    `jobs.checklist.timeout-minutes is ${timeoutMinutes}, expected 18-30 — below 18 reproduces BRO-369 (no room for push retries to fail cleanly before being hard-killed), above 30 is unjustified padding and increases the documented 3-deep concurrency-queue cancellation exposure for no measured benefit`
+    timeoutMinutes >= 33 && timeoutMinutes <= 45,
+    `jobs.checklist.timeout-minutes is ${timeoutMinutes}, expected 33-45 (15 of it is the checkout retry pair, BRO-10272) — below 33 reproduces BRO-369 (no room for push retries to fail cleanly before being hard-killed), above 45 is unjustified padding and increases the documented 3-deep concurrency-queue cancellation exposure for no measured benefit`
   );
 });
 

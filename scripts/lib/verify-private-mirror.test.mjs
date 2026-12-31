@@ -28,13 +28,19 @@ for (const [workflow, slug] of jobs) {
   const yml = require('js-yaml').load(fs.readFileSync(new URL(
     '../../.github/workflows/mirror-' + workflow + '-to-gitlab.yml', import.meta.url), 'utf8'));
   const { steps } = yml.jobs.mirror;
-  const [ref, checkout, clone, push, verify, notifyCheckout, notify] = steps;
+  const [ref, checkout, checkoutRetry, clone, push, verify, notifyCheckout, notifyRetry, notify] = steps;
   test(workflow + ' checks the private destination before each GitLab operation', () => {
     assert.deepEqual(yml.on.workflow_run.branches, ['main']);
     assert.deepEqual(yml.on.workflow_run.types, ['completed']);
     assert.ok(yml.on.schedule.length && 'workflow_dispatch' in yml.on);
     assert.equal(steps.filter(s => s.run?.includes('node guard/scripts/lib/verify-private-mirror.js ' + slug + ' 2>/dev/null)')).length, 2);
-    assert.equal(steps.length, 7);
+    assert.equal(steps.length, 9);
+    for (const [first, retry] of [[checkout, checkoutRetry], [notifyCheckout, notifyRetry]]) {
+      assert.equal(retry.uses, first.uses);
+      assert.deepEqual(retry.with, first.with);
+      assert.ok(retry.if.endsWith("steps." + first.id + ".outcome != 'success'"));
+      assert.equal(retry['continue-on-error'], undefined);
+    }
     assert.equal(checkout.uses, notifyCheckout.uses);
     assert.match(checkout.uses, /^actions\/checkout@[0-9a-f]{40}$/);
     assert.deepEqual(checkout.with, {
@@ -42,10 +48,8 @@ for (const [workflow, slug] of jobs) {
       'sparse-checkout-cone-mode': false, 'sparse-checkout': 'scripts/lib/verify-private-mirror.js',
     });
     for (const step of [ref, checkout, clone]) assert.doesNotMatch(JSON.stringify(step), /GITLAB_MIRROR_TOKEN/);
-    for (const step of [ref, checkout, clone, push, verify]) {
-      assert.equal(step.if, undefined);
-      assert.equal(step['continue-on-error'], undefined);
-    }
+    for (const step of [ref, checkout, clone, push, verify]) assert.equal(step.if, undefined);
+    for (const step of [ref, clone, push, verify]) assert.equal(step['continue-on-error'], undefined);
     assert.doesNotMatch(JSON.stringify(steps), /curl |protected_branches|https:\/\/[^/ "]+@/);
     for (const step of [push, verify]) {
       assert.equal(step.env.GITLAB_TOKEN, '$' + '{{ secrets.GITLAB_MIRROR_TOKEN }}');

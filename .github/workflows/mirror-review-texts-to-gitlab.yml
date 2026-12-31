@@ -21,7 +21,7 @@ permissions:
 jobs:
   mirror:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       # BRO-10015: only the public verifier comes from the workflow's
       # revision. Always mirror the latest private data, even when an
@@ -46,6 +46,19 @@ jobs:
           esac
 
       - name: Checkout private destination verifier
+        id: guard_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          path: guard
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: scripts/lib/verify-private-mirror.js
+      - name: Checkout private destination verifier (retry)
+        if: steps.guard_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.sha }}
@@ -133,9 +146,22 @@ jobs:
 
       - name: Checkout for notify action
         if: failure() || cancelled()
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           # A rejected dispatch must not supply its own notification action.
+          ref: refs/heads/main
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/notify-failure
+            scripts/lib
+      - name: Checkout for notify action (retry)
+        if: (failure() || cancelled()) && steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
           ref: refs/heads/main
           persist-credentials: false
           sparse-checkout: |
