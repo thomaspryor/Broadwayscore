@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-31T17:09:35.019Z",
+  "generatedAt": "2026-12-31T18:45:40.361Z",
   "windowDays": 1095,
-  "targets": 21,
-  "auditedThisRun": 21,
-  "carriedForward": 3565,
+  "targets": 3,
+  "auditedThisRun": 3,
+  "carriedForward": 3583,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -317331,7 +317331,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T17:09:35.019Z"
+      "computedAt": "2026-12-31T18:45:40.361Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -437870,7 +437870,7 @@
     {
       "showId": "pride-bridge-theatre-off-west-end-2026",
       "title": "Pride - Bridge Theatre",
-      "openingDate": "2026-11-25",
+      "openingDate": "2026-11-23",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-11-12",
@@ -438161,12 +438161,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 296,
+        "count": 294,
         "byReason": {
-          "not-http-url": 51,
+          "not-http-url": 49,
           "aggregator-internal-nav": 214,
-          "aggregator-section-root": 4,
           "non-review-host": 25,
+          "aggregator-section-root": 4,
           "roundup-page": 2
         }
       },
@@ -438203,7 +438203,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.voicemag.uk/review/17142/pride-at-bridge-theatre",
@@ -438252,6 +438252,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -438550,7 +438551,7 @@
         "liveCount": 24,
         "candidateCount": 30
       },
-      "computedAt": "2026-12-24T18:36:51.814Z"
+      "computedAt": "2026-12-31T18:45:40.361Z"
     },
     {
       "showId": "pride-theatre-dorfman-west-end-2026",
@@ -674172,6 +674173,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -674260,7 +674262,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-24T18:36:51.814Z"
+      "computedAt": "2026-12-31T18:45:40.361Z"
     },
     {
       "showId": "white-christmas-regional-2025",
@@ -684838,23 +684840,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-31T17:09:35.019Z",
+    "at": "2026-12-31T18:45:40.360Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "divine-beyond-the-flamingos-off-broadway-2026",
-      "galileo-2026"
+      "whispering-jack-regional-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "hole-off-broadway-2026",
-      "jumpers-off-west-end-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "standing-on-the-corner-off-broadway-2026",
-      "computedAt": "2026-12-30T20:25:21.189Z",
-      "ageHours": 20.5
+      "showId": "whispering-jack-regional-2026",
+      "computedAt": "2026-12-24T18:36:51.814Z",
+      "ageHours": 168.1
     },
     "oldestDueRowAfterRun": null
   }
