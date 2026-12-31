@@ -42,6 +42,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { sameReviewText } = require('./cross-outlet-same-text');
 
 /**
  * Reset the crossOutletDuplicate flag + its companion fields on `data` (pure:
@@ -136,13 +137,29 @@ function cascadeClearDuplicateRefs(dirPath, deletedFilename, opts = {}) {
       data.duplicateReason = null;
     }
     if (dupTextOfDangling) delete data.duplicateTextOf;
-    if (crossOutletDangling) {
+    // The deleted primary may have been renamed. Leave the flag for the
+    // audit to repoint when another same-show copy still holds the text.
+    const survivingText = crossOutletDangling && entries.some((other) => {
+      if (!other.endsWith('.json') || other === entry || other === deletedFilename) return false;
+      try {
+        const otherPath = path.join(dirPath, other);
+        const sibling = JSON.parse(fs.readFileSync(otherPath, 'utf8'));
+        // The caller deletes the primary after this pass.
+        if (sibling.duplicateOf === deletedFilename) sibling.duplicateOf = null;
+        if (sibling.duplicateTextOf === deletedFilename) delete sibling.duplicateTextOf;
+        const { isIncludableForRebuild } = require('./review-guards');
+        return sameReviewText(data, sibling) && isIncludableForRebuild(sibling, opts.show, otherPath);
+      }
+      catch { return false; }
+    });
+    if (crossOutletDangling && !survivingText) {
       clearCrossOutletFields(data, `cascade-cleared: sibling ${deletedFilename} was deleted`);
     }
+    if (survivingText && !dupOfDangling && !dupTextOfDangling) continue;
     try {
       writeFile(siblingPath, data);
       cleared.push(entry);
-      const fields = [dupOfDangling && 'duplicateOf', dupTextOfDangling && 'duplicateTextOf', crossOutletDangling && 'crossOutletDuplicate'].filter(Boolean).join('+');
+      const fields = [dupOfDangling && 'duplicateOf', dupTextOfDangling && 'duplicateTextOf', crossOutletDangling && !survivingText && 'crossOutletDuplicate'].filter(Boolean).join('+');
       log(`[cascade-clear] cleared ${fields} in ${entry} (was pointing at deleted ${deletedFilename})`);
     } catch {
       // best-effort — a write failure during the cleanup phase shouldn't

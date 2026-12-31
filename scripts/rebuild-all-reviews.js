@@ -2726,7 +2726,7 @@ const crossShowFingerprints = new Map();
           // Clear any sibling files that point at this file via duplicateOf —
           // otherwise the audit-duplicate-of-url-mismatch CI gate flags them
           // as sibling-missing and Data Validation fails until --fix runs.
-          cascadeClearDuplicateRefs(sDir, f);
+          cascadeClearDuplicateRefs(sDir, f, { show: showById[sid] });
           fs.unlinkSync(filePath);
           mergedCount++;
         } else {

@@ -122,6 +122,7 @@ function walkShowDirs(root) {
 
 // Same comparator the duplicateOf URL check uses (also used to spot a renamed crossOutlet primary).
 const canonUrl = (u) => canonicalArticleKey(u, { ignoreQuery: true });
+const { sameReviewText } = require('./lib/cross-outlet-same-text');
 
 // "<outlet>--<critic>.json": same known critic under a different outlet = likely the
 // same piece re-filed after a rename (amny--matt-windman vs newsday--matt-windman).
@@ -145,7 +146,7 @@ function findCrossOutletTwins(data, showDir, file, targetShow, load) {
       if (!isReviewTextFile(f) || (dir === showDir && f === file)) continue;
       let o;
       try { o = dir === showDir ? load(f) : JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8')); } catch { o = null; }
-      if (o && ((o.url && mine && canonUrl(o.url) === mine) || isCrossOutletSyndicationPair(data, o, normalizeOutlet) || sameCriticSlug(file, f))) {
+      if (o && ((o.url && mine && canonUrl(o.url) === mine) || isCrossOutletSyndicationPair(data, o, normalizeOutlet) || sameCriticSlug(file, f) || (dir === showDir && sameReviewText(data, o)))) {
         twins.push({ ref: `${path.basename(dir)}/${f}`, data: o, showId: path.basename(dir), file: f });
       }
     }
@@ -196,17 +197,17 @@ function showById(showId) {
   return _showsById.get(showId);
 }
 
-function isTwinLive(twin) {
+function isTwinLive(twin, lookupShow = showById) {
   const { isIncludableForRebuild } = require('./lib/review-guards');
   try {
-    return !!isIncludableForRebuild(twin.data, showById(twin.showId), path.join(REVIEW_TEXTS_DIR, twin.showId, twin.file));
+    return !!isIncludableForRebuild(twin.data, lookupShow(twin.showId), path.join(REVIEW_TEXTS_DIR, twin.showId, twin.file));
   } catch (e) {
     console.warn(`::warning::isTwinLive(${twin.showId}/${twin.file}) failed: ${e.message} — treated as not live (report-only)`);
     return false;
   }
 }
 
-function audit() {
+function audit({ lookupShow = showById } = {}) {
   const mismatches = [];
   const showDirs = walkShowDirs(REVIEW_TEXTS_DIR);
   let scanned = 0;
@@ -302,7 +303,7 @@ function audit() {
             // defers to us (see crossOutletRenamedAction).
             const twins = findCrossOutletTwins(data, showDir, file, targetShow, load);
             if (twins.length) {
-              for (const t of twins) t.live = isTwinLive(t);
+              for (const t of twins) t.live = isTwinLive(t, lookupShow);
               const { action, twin } = crossOutletRenamedAction(showId, file, twins);
               mismatches.push({ ...base, reason: 'primary-renamed', siblingUrl: twin.ref, ...(action ? { action } : {}) });
             } else {
