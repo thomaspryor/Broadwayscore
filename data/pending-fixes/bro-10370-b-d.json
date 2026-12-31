@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-b-d",
   "planId": "f5edfed9-f58a-4d75-8758-04ef8482e3f3",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-31T14:37:21.064Z",
   "afterPlan": "bro-10370-b-c",
   "submitter": {
@@ -123,5 +123,70 @@
         "description": "the-play-that-goes-wrong-tour-2018/san-jose-mercury-news--randy-mcmullen.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T15:23:15.911Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/northwest-arkansas-democrat-gazette--becca-martin-brown.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.nwaonline.com/news/2019/may/26/jellicle-cats-come-out-tonight-20190526/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/northwest-arkansas-democrat-gazette--becca-martin-brown.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/thehollywoodtimes--gordon-durich.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/thehollywoodtimes--gordon-durich.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-play-that-goes-wrong-tour-2018/palm-beach-daily-news--jan-sjostrom.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-play-that-goes-wrong-tour-2018/palm-beach-daily-news--jan-sjostrom.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-play-that-goes-wrong-tour-2018/san-jose-mercury-news--randy-mcmullen.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-play-that-goes-wrong-tour-2018/san-jose-mercury-news--randy-mcmullen.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    }
+  ],
+  "executedIn": "ci"
 }
