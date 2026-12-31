@@ -2053,13 +2053,9 @@ function qualityOptsFor(record) {
   }
   // BRO-10383: the models agreed that this saved text reviews this show (settle-unnamed-show-reviews.js). The vote is
   // bound to the text, so the text goes along and assessTextQuality checks that it is judging that one.
-  // While scoring, fullText may hold a trimmed copy and __preTrimFullText the saved body (llm-scoring/index.ts).
   if (record.showMentionSettlement) {
-    const saved = typeof record.__preTrimFullText === 'string' ? { ...record, fullText: record.__preTrimFullText } : record;
-    if (require('./unnamed-show-settlement').votedThisShow(saved)) {
-      // Only the part the prompt showed them: a tail they never read is not vouched for.
-      opts.votedText = saved.fullText.slice(0, require('./coverage-hole-settlement').MAX_TEXT_CHARS);
-    }
+    const votedText = require('./unnamed-show-settlement').votedTextOf(record);
+    if (votedText) opts.votedText = votedText;
   }
   return opts;
 }

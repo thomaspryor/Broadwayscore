@@ -29,7 +29,7 @@
  * collectRows) skips any row where laneBypasses(d, 'wrongProduction', show) holds, before a vote is cast.
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
-const { tallyVotes, parseVerdict, buildDisputePrompt } = require('./coverage-hole-settlement');
+const { tallyVotes, parseVerdict, buildDisputePrompt, MAX_TEXT_CHARS } = require('./coverage-hole-settlement');
 
 const STAMP = 'showMentionSettlement';
 const SETTLER = 'unnamed-show-settler';
@@ -69,6 +69,15 @@ function settledAsThisShow(d) {
 function votedThisShow(d) {
   const s = liveSettlement(d);
   return !!s && s.verdict === 'review';
+}
+
+/**
+ * The text a "review" vote stands for, or null. While scoring, fullText may hold a trimmed copy and __preTrimFullText
+ * the saved body (llm-scoring/index.ts). Only the part the prompt showed the models: an unread tail is not vouched for.
+ */
+function votedTextOf(d) {
+  const saved = d && typeof d.__preTrimFullText === 'string' ? { ...d, fullText: d.__preTrimFullText } : d;
+  return votedThisShow(saved) ? String(saved.fullText || '').slice(0, MAX_TEXT_CHARS) : null;
 }
 
 function stampOf(d, fields, now) {
@@ -196,5 +205,5 @@ function buildPrompt(show, d, siblings, { flaggedCopy = false } = {}) {
 
 module.exports = {
   STAMP, SETTLER, MAX_FAILURES,
-  binding, liveSettlement, failureCount, settledAsThisShow, votedThisShow, liveCopiesOf, isUnscoredForMark, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
+  binding, liveSettlement, failureCount, settledAsThisShow, votedThisShow, votedTextOf, liveCopiesOf, isUnscoredForMark, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
 };
