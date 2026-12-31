@@ -10028,13 +10028,13 @@
       "title": "Overdue P0/P1 queue: 4 P0 older than 24h, 20 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-31T10:24:21.473Z",
+      "lastSeen": "2026-12-31T13:21:23.910Z",
       "lastNotifiedAt": "2026-12-31T03:08:35.542Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 87,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18880,7 +18880,7 @@
       "resolvedAt": "2026-10-15T08:59:13.336Z"
     },
     "llm-scoring:daily-cost-breach": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
@@ -18891,7 +18891,9 @@
       "notifyCount": 33,
       "cardId": null,
       "linearIdentifier": "BRO-10125",
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-31T13:24:21.497Z",
+      "resolveReason": "LLM scoring averaged $7.54/day beyond first scores ($18.53 in all) over 7 measured days through 2026-12-30, at or below the $10 line."
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40552,19 +40554,18 @@
     "syndicated-critic-pairs:unexplained": {
       "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 2 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 4 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-30T16:28:09.634Z",
-      "lastSeen": "2026-12-31T10:24:38.288Z",
-      "lastNotifiedAt": "2026-12-30T16:28:09.634Z",
+      "lastSeen": "2026-12-31T13:21:45.249Z",
+      "lastNotifiedAt": "2026-12-31T13:21:45.249Z",
       "lastSurfacedAt": null,
-      "notifyCount": 49,
+      "notifyCount": 50,
       "cardId": null,
-      "linearIdentifier": "BRO-9183",
-      "silentRefires": 5
+      "linearIdentifier": "BRO-9183"
     },
     "default-critic-diversity:unflagged": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
@@ -40575,7 +40576,9 @@
       "notifyCount": 29,
       "cardId": null,
       "linearIdentifier": "BRO-10320",
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-31T13:22:34.410Z",
+      "resolveReason": "every multi-critic defaultCritic outlet is marked multiAuthor"
     },
     "approved-fix-drift:unexplained": {
       "status": "resolved",
@@ -60704,7 +60707,7 @@
       "resolveReason": "card BRO-9315 is completed; the branch was left behind (BRO-9066)"
     },
     "land-preexisting:scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has nev#4a1eec4bbc": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: no new registry defaultCritic that the outlet has never published under [testCodeFailure] (default-critic-home.live.test.mjs)",
       "firstSeen": "2026-12-14T16:13:42.368Z",
@@ -60715,7 +60718,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 23
+      "silentRefires": 23,
+      "resolvedAt": "2026-12-31T13:23:03.477Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/we-rootcause": {
       "status": "resolved",
@@ -68177,7 +68182,7 @@
       "resolveReason": "live-data test green"
     },
     "land-preexisting:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together #82d5baf0da": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: the whole registry has no unreviewed run-together display names [testCodeFailure] (outlet-registry-field-shape.test.mjs)",
       "firstSeen": "2026-12-29T15:51:16.266Z",
@@ -68188,10 +68193,12 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 14
+      "silentRefires": 14,
+      "resolvedAt": "2026-12-31T13:23:04.481Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the#c3471b02c4": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] (outlet-registry.test.mjs)",
       "firstSeen": "2026-12-29T15:51:16.305Z",
@@ -68202,7 +68209,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 14
+      "silentRefires": 14,
+      "resolvedAt": "2026-12-31T13:23:04.704Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "feedback-outcomes:2026-12-29T17:02:55.474728+00:00": {
       "status": "open",
@@ -68999,7 +69008,7 @@
       "resolvedAt": "2026-12-31T11:04:06.851Z"
     },
     "land:land/fewer-publishes": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: merged-tree-tests red on land/fewer-publishes",
       "firstSeen": "2026-12-31T10:36:34.792Z",
@@ -69009,7 +69018,9 @@
       "lastSurfacedAt": "2026-12-31T10:36:34.792Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T13:23:11.672Z",
+      "resolveReason": "superseded: land/fewer-publishes-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/stalled-tickets-dec31c-v2": {
       "status": "open",
@@ -69052,7 +69063,7 @@
       "linearIdentifier": null
     },
     "land-preexisting:tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any #9e3cd315ee": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own [testCodeFailure] (fetch-same-article-redirect.test.mjs)",
       "firstSeen": "2026-12-31T12:56:49.802Z",
@@ -69062,7 +69073,9 @@
       "lastSurfacedAt": "2026-12-31T12:56:49.802Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T13:23:10.527Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-10401-wrong-show-quotes": {
       "status": "open",
