@@ -10,7 +10,7 @@
 // purpose (a wrong 'visitors' there costs one noisy digest line), so this
 // module adds the rows that need the owner's money or the owner's Mac.
 
-const { classifyHealthCheck } = require('./digest-audience.js');
+const { classifyHealthCheck, isReceiptRow } = require('./digest-audience.js');
 const { hasPlaybookAction } = require('./playbook-copy.js');
 
 // Rows whose fix is a purchase, a credential rotation or a cookie refresh on
@@ -30,10 +30,11 @@ const START_NOW_REFUSED_RE = /START-NOW card would never be picked/;
  * PURE. Why this health row may NOT be filed START-NOW, or null if it may.
  * @param {{name:string, message?:string}} row
  * @param {string} [today] YYYY-MM-DD, for the acknowledgement expiry
- * @returns {null|'internal'|'owner-or-mac'|'acknowledged'}
+ * @returns {null|'receipt'|'internal'|'owner-or-mac'|'acknowledged'}
  */
 function startNowHealthRowReason(row, today, { allowInternal = false } = {}) {
   const name = String((row && row.name) || '');
+  if (isReceiptRow(name)) return 'receipt'; // BRO-10400: nothing to fix
   // allowInternal (BRO-6478): the caller holds a playbook entry marked workerFixable, so a queue-health row is a
   // worker's job too. The owner-or-mac and acknowledged checks still apply.
   if (!allowInternal && classifyHealthCheck({ name }) !== 'visitors') return 'internal';

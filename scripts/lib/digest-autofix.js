@@ -99,6 +99,7 @@ const { LINEAR_TASK_ID_RE, LINEAR_IDENTIFIER_RE } = require('./task-id-namespace
 // for the incident (31 hand-canceled trackers, 2026-09-21).
 const { isWatchdogParkedMirrorTracker } = require('./digest-autofix-mirror-park-guard.js');
 const { startNowHealthRowReason, startNowLine, START_NOW_REFUSED_RE } = require('./start-now-filing.js');
+const { isReceiptRow } = require('./digest-audience.js');
 
 // Pulling a Linear identifier out of linear-issue-create.js's JSON output.
 // Built from the shared identifier shape rather than a third hand-written
@@ -486,7 +487,9 @@ function buildPlanRow(r, { tasks, today, titleOverride = null } = {}) {
   // BRO-5481: a receipt (`info: true`) is told to the owner as one FYI line;
   // like a decision it never gets a card or a dispatch, and unlike one it is
   // never counted as something the owner must act on.
-  if (r.info) {
+  // BRO-10400: a health row that only announces what the automation did is a
+  // receipt too, whichever producer it came from.
+  if (r.info || isReceiptRow(r.name)) {
     return { name: r.name, message, title, state: 'info', taskId: null, conditionKey, model: null };
   }
   // BRO-5099: owner-alert-router's notice about a condition that already has a

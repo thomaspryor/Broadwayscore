@@ -77,6 +77,18 @@ const INTERNAL_WORKFLOWS = new Set([
   'Rename Show IDs',
 ]);
 
+// BRO-10400: rows that announce something the automation did on its own. There
+// is nothing to fix, so they are told as one FYI line: never a problem in the
+// email, never a work card. A check that needs a person must not be listed here.
+const RECEIPT_CHECK_NAMES = new Set([
+  'Data: national tours added automatically',
+  'Data: closed national tours reopened automatically',
+]);
+
+function isReceiptRow(row) {
+  return RECEIPT_CHECK_NAMES.has(String((row && typeof row === 'object' ? row.name : row) || '').trim());
+}
+
 const WORKFLOW_ROW_RE = /^(?:Cron failed|Workflow repeat-failure|Cron):\s*(.+)$/;
 
 function categoryOf(name) {
@@ -109,19 +121,22 @@ function classifyHealthCheck(row) {
 
 /**
  * Split a health snapshot's errors/warns by audience. Bare-string rows are
- * tolerated (older snapshots) and normalised to {name}.
+ * tolerated (older snapshots) and normalised to {name}. Receipt rows
+ * (isReceiptRow) are not problems and come back under `receipts`.
  */
 function splitHealthByAudience(health) {
   const out = {
     visitors: { errors: [], warns: [] },
     internal: { errors: [], warns: [] },
+    receipts: [],
   };
   if (!health) return out;
   for (const kind of ['errors', 'warns']) {
     for (const r of Array.isArray(health[kind]) ? health[kind] : []) {
       if (!r) continue;
       const row = typeof r === 'string' ? { name: r } : r;
-      out[classifyHealthCheck(row)][kind].push(row);
+      if (isReceiptRow(row)) out.receipts.push(row);
+      else out[classifyHealthCheck(row)][kind].push(row);
     }
   }
   return out;
@@ -130,6 +145,7 @@ function splitHealthByAudience(health) {
 module.exports = {
   classifyHealthCheck,
   splitHealthByAudience,
+  isReceiptRow,
   categoryOf,
   INTERNAL_CATEGORIES,
   INTERNAL_CHECK_NAMES,

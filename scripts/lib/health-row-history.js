@@ -29,7 +29,7 @@ const fs = require('fs');
 const path = require('path');
 const { rowMatchKey, rowRequiresLive } = require('./health-row-check-cmd.js');
 const { numberFreeTitle } = require('./card-dedupe.js');
-const { classifyHealthCheck } = require('./digest-audience.js');
+const { classifyHealthCheck, isReceiptRow } = require('./digest-audience.js');
 
 const DAY_MS = 86400000;
 const QUIET_DAYS = 21; // same bar as recurrence-detector's class quiet days
@@ -119,7 +119,7 @@ function quietWait(history, name, nowMs = Date.now(), env = process.env) {
   return rec.quietUntilMs > nowMs ? rec : { ...rec, quietUntilMs: nowMs + 7 * DAY_MS };
 }
 
-const quietRuleApplies = (name) => !rowRequiresLive(name) && classifyHealthCheck({ name }) === 'visitors';
+const quietRuleApplies = (name) => !rowRequiresLive(name) && !isReceiptRow(name) && classifyHealthCheck({ name }) === 'visitors';
 
 /** PURE. True on the day a row finishes its quiet wait: the only time the email may say "fixed". */
 function justConfirmed(history, name, nowMs = Date.now()) {

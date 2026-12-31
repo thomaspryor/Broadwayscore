@@ -21,7 +21,7 @@
 
 const { CHECK_NAME: AUTOFIX_EFFECTIVENESS_CHECK_NAME } = require('./autofix-effectiveness.js');
 const { BSC_DAILY_TITLE_PREFIX } = require('./autofix-filed-marker.js');
-const { splitHealthByAudience, classifyHealthCheck } = require('./digest-audience.js');
+const { splitHealthByAudience, classifyHealthCheck, isReceiptRow } = require('./digest-audience.js');
 const { rowRecord, dayOverDay } = require('./health-row-history.js');
 const { isSettling, SETTLE_HOURS, LEGACY_SEED, reportableCleared } = require('./health-first-seen.js');
 
@@ -266,6 +266,7 @@ const PLAIN_HEALTH = [
   [/^Data: tour review sweep held/, () => 'Tour reviews stuck on a Broadway page'],
   [/^Data: tour dates need a look/, () => 'A national tour could not be dated automatically'],
   [/^Data: national tours added automatically/, () => 'New national tours were added'],
+  [/^Data: closed national tours reopened automatically/, () => 'Closed national tours were reopened'],
   [/^Data: tour automation stopped reporting/, () => 'A national-tour job has stopped running'],
   [/^Data: running-tour discovery failed/, () => 'Finding running national tours stopped working'],
   [/^Deploy: production freshness/, () => 'Site updates not reaching the live site'],
@@ -440,8 +441,9 @@ function plainHealthLine(name, message) {
 // uses. Since Digest v3 there is no row budget: every issue is listed because
 // every issue is being auto-fixed — the list IS the fix report, not a to-do.
 function selectHealthRows({ errors = [], warns = [] } = {}) {
-  const errs = Array.isArray(errors) ? errors : [];
-  const warnings = Array.isArray(warns) ? warns : [];
+  // BRO-10400: receipts are not issues, so no count, scoreboard or content check sees them.
+  const errs = (Array.isArray(errors) ? errors : []).filter((r) => !isReceiptRow(r));
+  const warnings = (Array.isArray(warns) ? warns : []).filter((r) => !isReceiptRow(r));
   return {
     rows: [...errs.map(e => ({ ...e, kind: 'error' })), ...warnings.map(w => ({ ...w, kind: 'warn' }))],
     hiddenWarns: 0,
@@ -660,8 +662,8 @@ function renderNeedsAttentionBlock(queued) {
 
 function renderHealthDigestBlock(health, autofixRows = null, loopDeadMessageOverride = null, { omitQueued = false } = {}) {
   if (!health) return '';
-  const errors = Array.isArray(health.errors) ? health.errors : [];
-  const warns = Array.isArray(health.warns) ? health.warns : [];
+  const errors = (Array.isArray(health.errors) ? health.errors : []).filter((r) => !isReceiptRow(r));
+  const warns = (Array.isArray(health.warns) ? health.warns : []).filter((r) => !isReceiptRow(r));
   const queued = Array.isArray(health.queued) ? health.queued : [];
   const urgent = errors.length > 0;
   const autoFixedNote = health.autoFixedCount > 0
@@ -793,7 +795,8 @@ function buildOwnerView({
   // BRO-5481: receipts (`info`, unless the row is also a decision) are told as
   // one FYI line and never counted as decisions or shown with a button.
   const isInfoRow = (q) => q.info === true && q.decision !== true;
-  const infoQueued = allQueued.filter(isInfoRow);
+  // BRO-10400: health rows that are receipts join them, worded from the row name (its message carries show ids).
+  const infoQueued = [...allQueued.filter(isInfoRow), ...split.receipts.map((r) => ({ title: plainHealthLine(r.name), info: true }))];
   const queued = allQueued.filter((q) => !isInfoRow(q));
   // With autofix rows, main() has already narrowed health.queued to genuine
   // decisions (state:'decision'). Without them (autofix failed before
@@ -895,7 +898,7 @@ function buildOwnerView({
   // shown (errors, or warnings that outlasted the hold). Names are plain.
   const clearedNames = [];
   for (const c of reportableCleared(health && health.cleared, nowMs)) {
-    if (classifyHealthCheck({ name: c.name }) !== 'visitors') continue; // machinery rows are not for the owner
+    if (classifyHealthCheck({ name: c.name }) !== 'visitors' || isReceiptRow(c.name)) continue; // machinery rows and receipts are not problems
     const plain = plainHealthLine(c.name, c.message);
     // Two rows can share one plain line; if the sibling is still open it is not "cleared".
     if (byPlain.has(plain) || openStatic.has(plainHealthLine(c.name)) || clearedNames.includes(plain)) continue;

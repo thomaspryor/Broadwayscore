@@ -570,8 +570,9 @@ function buildSubject({ health = null, autofixRows = null, awaitingOwner = null,
 // not there (stale snapshot, or the Mac-only stuck signals CI cannot see).
 function pendingIssueCount({ sections = {}, autofixRows = null, stuckCount = 0 } = {}) {
   if (Array.isArray(autofixRows)) return autofixRows.filter((r) => r && r.state !== 'info').length;
-  const errs = sections.health ? (sections.health.errors?.length || 0) : 0;
-  const warns = sections.health ? (sections.health.warns?.length || 0) : 0;
+  const { isReceiptRow } = require('./lib/digest-audience.js'); // BRO-10400: receipts are not issues
+  const errs = (sections.health?.errors || []).filter((r) => !isReceiptRow(r)).length;
+  const warns = (sections.health?.warns || []).filter((r) => !isReceiptRow(r)).length;
   const freshnessCount = sections.freshness?.count || 0;
   const rollupExtra = require('./lib/digest-autofix.js')
     .localRollupIssues({ health: sections.health, freshnessCount, stuckCount, memoryConflicts: sections.memoryConflicts }).length;
