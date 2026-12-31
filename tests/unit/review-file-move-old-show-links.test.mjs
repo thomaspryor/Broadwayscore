@@ -42,3 +42,13 @@ test('a fix plan may clear a roundup link on a row moved before this, and may ne
   assert.equal(cleared.record.bwwRoundupUrl, null);
   assert.equal(applyReviewFieldEdit({ bwwRoundupUrl: null }, { field: 'bwwRoundupUrl', oldValue: null, newValue: url }, stamp).ok, false);
 });
+
+test('titles that share a word are still two shows; two runs of one show are not', () => {
+  const link = { bwwRoundupUrl: 'https://www.broadwayworld.com/article/Review-Roundup-THE-KING-AND-I-2015' };
+  assert.deepEqual(dropLinksToOldShow(link, 'the-king-and-i-2015', 'the-lion-king-1997').cleared, ['bwwRoundupUrl']);
+  assert.deepEqual(dropLinksToOldShow(link, 'the-king-and-i-2015', 'the-king-and-i-west-end-2018').cleared, []);
+  const we = { dtliUrl: 'https://a.test/GREASE-in-the-West-End' };
+  assert.deepEqual(dropLinksToOldShow(we, 'grease-west-end-2022', 'grace-west-end-2012').cleared, ['dtliUrl']);
+  const other = { bwwRoundupUrl: 'https://a.test/Review-Roundup-THE-LION-KING' };
+  assert.deepEqual(dropLinksToOldShow(other, 'the-king-and-i-2015', 'grace-2012').cleared, [], 'a link that does not name the old show stays');
+});

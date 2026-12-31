@@ -23,7 +23,7 @@ function outletStats(files) {
   const stats = {};
   for (const d of files) {
     if (!d || !d.outletId) continue;
-    const s = stats[d.outletId] || (stats[d.outletId] = { read: 0, printed: 0, lastRead: 0, scales: {}, top: 0, above4: 0, iconValues: new Set() });
+    const s = stats[d.outletId] || (stats[d.outletId] = { read: 0, printed: 0, lastRead: 0, scales: {}, top: 0, above4: 0, iconValues: new Set(), glyphValues: new Set() });
     const own = /^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+)/.exec(String(d.originalScore ?? ''));
     if (own && [4, 5, 10, 100].includes(Number(own[2])) && d.originalScoreSource !== SOURCE) s.scales[own[2]] = (s.scales[own[2]] || 0) + 1;
     const c = d.pageRatingCheck;
@@ -36,28 +36,31 @@ function outletStats(files) {
       s.top = Math.max(s.top, c.rating);
       if (c.rating > 4) s.above4++;
     }
-    if (c.iconsOnly) s.iconValues.add(c.rating);
+    // Icons drawn on a page and stars copied into a text lose their unfilled marks in different ways, so neither backs the other.
+    if (c.iconsOnly) (c.text ? s.glyphValues : s.iconValues).add(c.rating);
   }
   return stats;
 }
 
 /**
  * BRO-10412: the page can't be read, and the text we hold shows something like a rating that nobody has asked about yet.
- * `d.textShowsRating` is set by the corpus reader; `check.text` marks a text that has been read.
+ * `d.textMark` is set by the corpus reader when the text shows something like a rating; `check.text` keeps the mark of
+ * the text that was read, so the same text is never paid for twice and a corrected one is asked again.
  */
 const PAGE_CLOSED = new Set(['nopage', 'noview']);
 function textDue(d) {
   const c = d.pageRatingCheck;
-  return d.textShowsRating === true && !!c && c.url === d.url && PAGE_CLOSED.has(c.result) && !c.text;
+  return !!d.textMark && !!c && c.url === d.url && PAGE_CLOSED.has(c.result) && c.text !== d.textMark;
 }
 
 /** Star glyphs copied as text lose their colour: The Upcoming draws five on every review and greys the unearned ones. */
-const bareGlyphs = (evidence, scale) => !scale && /[★⭐🌟]/u.test(evidence) && !/[☆✩½]|1\/2|\d/.test(evidence);
+const bareGlyphs = (evidence, scale) => !scale && /[★⭐🌟]/u.test(evidence)
+  && !/[☆✩½]|1\/2|\d/.test(evidence.replace(/\(\d+ filled\)/g, '')); // our own count of the run is not a printed number
 
 /** Should this file's page be read now? The caller has already checked it is a live review with no rating. */
 function wantsRead(d, stat, now = Date.now(), version = null) {
   const c = d.pageRatingCheck;
-  if (textDue(d) || (!c && d.textShowsRating === true)) return true; // a rating in the text we hold beats any sampling
+  if (textDue(d) || (!c && d.textMark)) return true; // a rating in the text we hold beats any sampling
   // A changed prompt reads again the pages the old one found nothing on.
   const outdated = !!(version && c && c.v !== version && c.result === 'none');
   if (c && !outdated && c.url === d.url && now - Date.parse(c.at) < (RETRY_DAYS[c.result] || 30) * DAY) return false;
@@ -175,7 +178,7 @@ function storable(check, stat, registryScale) {
     return n === undefined ? { hold: 'unknown-grade' } : { value: check.rating, normalized: n };
   }
   if (!(check.rating > 0)) return { hold: 'zero' }; // an unset rating widget prints 0.00
-  if (check.iconsOnly && !(stat && stat.iconValues.size >= 2)) return { hold: 'icons-never-vary' };
+  if (check.iconsOnly && !(stat && (check.text ? stat.glyphValues : stat.iconValues).size >= 2)) return { hold: 'icons-never-vary' };
   // An outlet registered as four-star prints out of 4 whatever its icons seem to say.
   const scale = registryScale === 4 && check.shownScale === 5 ? null : check.shownScale || outletScale(stat, registryScale);
   if (!scale) return { hold: 'scale-unknown' };

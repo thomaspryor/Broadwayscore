@@ -62,17 +62,22 @@ function clearStaleLocationFlags(data, srcFolder) {
 /**
  * The aggregator page a file was found on, when it names the show the file is leaving and not the one it goes to
  * (BRO-10411: a Grace review moved out of grease-2007 kept BroadwayWorld's Grease roundup, which the daily check reads
- * as a review borrowed from another show). A sibling run shares the title, so its roundup link stays.
+ * as a review borrowed from another show). Whole titles only, never single words ("The King and I" to "The Lion King");
+ * a sibling run shares the title, so its roundup link stays.
  */
 const FOUND_ON_FIELDS = ['bwwRoundupUrl', 'dtliUrl', 'showScoreUrl'];
 function dropLinksToOldShow(data, srcFolder, destFolder) {
   const { buildAcceptSlugs, urlMentionsAnySlug, urlSearchSlug } = require('./opening-night-checks/slug-mismatch.check.js');
-  const names = (folder) => buildAcceptSlugs({ id: folder, title: folder.replace(/-\d{4}$/, '').replace(/-/g, ' ') });
+  const base = (folder) => folder.replace(/-\d{4}$/, '').replace(/-(?:off-off-|off-)?(?:west-end|broadway)$/, '').replace(/^the-/, '');
+  const from = base(srcFolder);
+  const to = base(destFolder);
+  if (`${from}-`.startsWith(`${to}-`) || `${to}-`.startsWith(`${from}-`)) return { next: { ...data }, cleared: [] };
+  const names = (name) => buildAcceptSlugs({ title: name.replace(/-/g, ' ') }, { titleWords: false });
   const next = { ...data };
   const cleared = [];
   for (const field of FOUND_ON_FIELDS) {
     const slug = typeof data[field] === 'string' && data[field] ? urlSearchSlug(data[field]) : '';
-    if (!slug || !urlMentionsAnySlug(slug, names(srcFolder)) || urlMentionsAnySlug(slug, names(destFolder))) continue;
+    if (!slug || !urlMentionsAnySlug(slug, names(from)) || urlMentionsAnySlug(slug, names(to))) continue;
     next[field] = null;
     cleared.push(field);
   }
