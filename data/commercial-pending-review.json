@@ -99,78 +99,7 @@
         "reason": "grosses through the recoup month are 0.00x capitalization, under 1.5x",
         "round": 1
       }
-    },
-    "warriors": {
-      "capitalization": 22000000,
-      "capitalizationSource": "SEC Form D (Nov 18, 2026): \"The maximum capitalization is $22,000,000. The minimum capitalization is $20,000,000.\" https://www.sec.gov/Archives/edgar/data/2162043/000216204326000001/primary_doc.xml",
-      "weeklyRunningCost": null,
-      "weeklyRunningCostSource": null,
-      "costMethodology": null,
-      "recouped": null,
-      "recoupedDate": null,
-      "recoupedSource": null,
-      "estimatedRecoupmentPct": null,
-      "designation": "TBD",
-      "notes": "The SEC filing sets a $22 million maximum and $20 million minimum capitalization. A BroadwayWorld Equity audition notice links filer Somewhere In The City LLC to Warriors. No verified weekly running cost is public, and the production has not begun performances.",
-      "confidence": "high",
-      "sources": [
-        {
-          "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2162043/000216204326000001/primary_doc.xml",
-          "date": "2026-11-18"
-        },
-        {
-          "type": "manual",
-          "url": "https://www.broadwayworld.com/equity-audition/WARRIORS-Somewhere-In-The-City-LLC-2026-52234",
-          "date": "2026-09-18"
-        }
-      ],
-      "title": "Warriors",
-      "slug": "warriors",
-      "openingDate": "2027-04-08",
-      "status": "upcoming",
-      "researchedAt": "2026-12-31T14:49:41.121Z",
-      "model": "gpt-5.6-sol",
-      "researchTrigger": "manual"
-    },
-    "the-odd-couple": {
-      "capitalization": 7500000,
-      "capitalizationSource": "SEC EDGAR (Dec 11, 2026): “The maximum capitalization is $7,500,000. The minimum capitalization is $6,500,000.” https://www.sec.gov/Archives/edgar/data/2167732/000216773226000001/primary_doc.xml",
-      "weeklyRunningCost": null,
-      "weeklyRunningCostSource": null,
-      "costMethodology": null,
-      "recouped": null,
-      "recoupedDate": null,
-      "recoupedSource": null,
-      "estimatedRecoupmentPct": null,
-      "designation": "TBD",
-      "notes": "Upcoming 15-week limited engagement. The Form D reports maximum capitalization of $7.5 million and minimum capitalization of $6.5 million. No verified weekly running cost or recoupment announcement was found as of December 31, 2026.",
-      "confidence": "medium",
-      "sources": [
-        {
-          "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/2167732/000216773226000001/primary_doc.xml",
-          "date": "2026-12-11"
-        },
-        {
-          "type": "trade",
-          "url": "https://www.broadwaynews.com/steve-carell-and-john-c-reilly-to-star-in-the-odd-couple-on-broadway/",
-          "date": "2026-11-12"
-        },
-        {
-          "type": "manual",
-          "url": "https://oddcouplebroadway.com/",
-          "date": null
-        }
-      ],
-      "title": "The Odd Couple",
-      "slug": "the-odd-couple",
-      "openingDate": "2027-03-23",
-      "status": "upcoming",
-      "researchedAt": "2026-12-31T14:51:10.689Z",
-      "model": "gpt-5.6-sol",
-      "researchTrigger": "manual"
     }
   },
-  "lastUpdated": "2026-12-30T18:44:38.685Z"
+  "lastUpdated": "2026-12-31T15:10:29.121Z"
 }
