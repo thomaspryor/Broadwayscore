@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-31T03:14:00.865Z",
+  "generatedAt": "2026-12-31T04:34:31.040Z",
   "windowDays": 1095,
-  "targets": 13,
-  "auditedThisRun": 13,
-  "carriedForward": 3573,
+  "targets": 17,
+  "auditedThisRun": 17,
+  "carriedForward": 3569,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 744,
-    "missingCurrentRun": 1968,
+    "missingCurrentRun": 1967,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 901,
     "totalRecoverable": 43,
     "totalRecovered": 286,
     "humanExcluded": 69,
-    "automatedExcluded": 930,
+    "automatedExcluded": 929,
     "automatedExcludedListed": 731,
-    "priorProductionCitations": 10862
+    "priorProductionCitations": 10861
   },
   "results": [
     {
@@ -34227,7 +34227,9 @@
       "openingDate": "2026-12-06",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-a-view-from-the-bridge-starring-sam-rockwell-and-alfred-molina-off-broadway"
+      ],
       "aggregatorListedUrls": [
         "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-reviewed-by-julia-w-rath/",
         "https://entertainingchicago.com/two-edges-a-view-from-the-bridge-is-a-slow-burning-drama-that-builds-to-explosion/",
@@ -34406,114 +34408,131 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 94,
+        "byReason": {
+          "non-review-host": 19,
+          "non-stage-review": 2,
+          "not-http-url": 20,
+          "aggregator-internal-nav": 38,
+          "aggregator-section-root": 5,
+          "production-database-listing": 8,
+          "bare-host": 2
+        }
       },
       "dedupedVariants": [],
+      "otherShowArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-what-do-the-critics-think-of-a-view-from-the-bridge-starring-sam-rockwell-and-alfred-molina-off-broadway",
+          "ownerShowId": "a-view-from-the-bridge-off-broadway-2026",
+          "owned": 0,
+          "total": 11,
+          "reason": "same-title-new-york-run"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
         {
-          "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
-          "host": "newyorktheater.me",
-          "outletId": "nyt-theater",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-view-from-the-bridge-regional-2026: https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/ is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama",
-          "host": "newyorktheater.me",
-          "outletId": "nyt-theater",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-view-from-the-bridge-regional-2026: https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
-          "host": "onstageblog.com",
-          "outletId": "onstage-blog",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=onstageblog.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
-          "host": "nytimes.com",
-          "outletId": "nytimes",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
-        },
-        {
-          "url": "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
-          "host": "singleticket.substack.com",
-          "outletId": "singleticket",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-view-from-the-bridge-regional-2026: https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
           "url": "https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/",
           "host": "nystagereview.com",
-          "outletId": "nysr"
+          "outletId": "nysr",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-view-from-the-bridge-regional-2026: https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/ is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         },
         {
           "url": "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
           "host": "singleticket.substack.com",
-          "outletId": "singleticket"
+          "outletId": "singleticket",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://variety.com/legit/reviews/a-view-from-the-bridge-4-1200459977",
           "host": "variety.com",
-          "outletId": "variety"
+          "outletId": "variety",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
           "host": "vulture.com",
-          "outletId": "vulture"
+          "outletId": "vulture",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-view-from-the-bridge-regional-2026: https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         },
         {
           "url": "https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino",
           "host": "newyorktheatreguide.com",
-          "outletId": "nytg"
+          "outletId": "nytg",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-view-from-the-bridge-regional-2026: https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
+          "host": "newyorktheater.me",
+          "outletId": "nyt-theater"
+        },
+        {
+          "url": "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
+          "host": "onstageblog.com",
+          "outletId": "onstage-blog"
+        },
+        {
+          "url": "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
+          "host": "nytimes.com",
+          "outletId": "nytimes"
+        },
+        {
+          "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama",
+          "host": "newyorktheater.me",
+          "outletId": "nyt-theater"
+        },
+        {
+          "url": "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
+          "host": "singleticket.substack.com",
+          "outletId": "singleticket"
         }
       ],
       "listedGapSince": {},
@@ -34687,7 +34706,7 @@
         "liveCount": 3,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "a-view-from-the-bridge-tron-regional-2025",
@@ -118902,8 +118921,16 @@
         "https://www.thestage.co.uk/reviews/a-christmas-carol-review-leeds-grand-theatre-opera-north",
         "https://ew.com/theater/theater-reviews/peter-pan-goes-wrong-review/",
         "https://www.thestage.co.uk/reviews/a-christmas-carol-the-panto-review-watford-palace-theatre",
-        "https://www.thestage.co.uk/reviews/christmas-carol-goes-wrong-review-apollo-theatre-london-apollo-theatre-london",
+        "https://everything-theatre.co.uk/2025/12/review-christmas-carol-goes-wrong-apollo-theatre/",
+        "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong",
+        "https://matineemouse.substack.com/christmas-carol-goes-wrong-review",
+        "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/",
         "https://www.liverpooltheatres.com/news/review-_-christmas-carol-goes-wrong-is-the-best,-worst-christmas-show-youll-ever-see",
+        "https://theqr.co.uk/2026/02/11/review-christmas-carol-goes-wrong-mischief-edinburgh/",
+        "https://enjoy-things.com/christmas-carol-goes-wrong-uk-tour-review/",
+        "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
+        "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong",
+        "https://www.thestage.co.uk/reviews/christmas-carol-goes-wrong-review-apollo-theatre-london-apollo-theatre-london",
         "https://www.miltonkeynes-theatre.co.uk/reviews/christmas-carol-goes-wrong",
         "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong",
         "https://www.cardifftheater.co.uk/reviews/christmas-carol-goes-wrong",
@@ -118911,9 +118938,6 @@
         "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong/",
         "https://www.manchester-theatre.co.uk/reviews/customer-reviews/christmas-carol-goes-wrong",
         "https://www.manchester-theatre.co.uk/reviews/christmas-carol-goes-wrong",
-        "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong",
-        "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong",
-        "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/",
         "https://northernartsreview.co.uk/central-north/review-christmas-carol-goes-wrong-at-opera-house-manchester/",
         "https://www.theguardian.com/stage/2025/dec/15/christmas-carol-goes-wrong-review-apollo-mischief-theatre",
         "https://www.standard.co.uk/culture/theatre/christmas-carol-goes-wrong-apollo-theatre-review-b1262590.html",
@@ -118923,7 +118947,7 @@
         "https://www.telegraph.co.uk/theatre/what-to-see/christmas-carol-goes-wrong-mischief-review/"
       ],
       "dirFiles": 38,
-      "dirClean": 5,
+      "dirClean": 6,
       "inReviewsJson": 17,
       "missing": [
         {
@@ -119183,9 +119207,9 @@
           "reverify": true
         },
         {
-          "url": "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong",
-          "host": "theatrereviewsnorth.com",
-          "knownOutletId": "theatrereviewsnorth",
+          "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/",
+          "host": "jadar.uk",
+          "knownOutletId": "jadar",
           "recoverable": false,
           "recoverableFile": null,
           "recoverableOutletId": null,
@@ -119193,9 +119217,9 @@
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "theatrereviewsnorth--chris-charles.json",
+              "file": "jadar--joyce0405.json",
               "flag": "wrongProduction",
-              "urlInDir": "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong"
+              "urlInDir": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong"
             }
           ],
           "exclusion": "automatedExcluded",
@@ -119212,9 +119236,9 @@
           "reverify": true
         },
         {
-          "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/",
-          "host": "jadar.uk",
-          "knownOutletId": "jadar",
+          "url": "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong",
+          "host": "theatrereviewsnorth.com",
+          "knownOutletId": "theatrereviewsnorth",
           "recoverable": false,
           "recoverableFile": null,
           "recoverableOutletId": null,
@@ -119222,9 +119246,9 @@
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "jadar--joyce0405.json",
+              "file": "theatrereviewsnorth--chris-charles.json",
               "flag": "wrongProduction",
-              "urlInDir": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong"
+              "urlInDir": "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong"
             }
           ],
           "exclusion": "automatedExcluded",
@@ -119443,48 +119467,6 @@
           "reverify": false
         },
         {
-          "url": "https://www.whatsonstage.com/news/christmas-carol-goes-wrong-review-an-eber-knees-up-in-the-west-end_1706553/",
-          "host": "whatsonstage.com",
-          "knownOutletId": "whatsonstage",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "whatsonstage--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.whatsonstage.com/news/christmas-carol-goes-wrong-review-an-eber-knees-up-in-the-west-end_1706553/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "liveInReviews": true,
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:venue-verified:Apollo Theatre",
-          "sources": [
-            {
-              "source": "westendtheatre",
-              "sourceUrl": "https://www.westendtheatre.com/327931/news/reviews/reviews-of-christmas-carol-goes-wrong-at-the-apollo-theatre-london-reviews-round-up/"
-            },
-            {
-              "source": "lbo-roundup",
-              "sourceUrl": "https://www.londonboxoffice.co.uk/news/post/review-round-up-christmas-carol-goes-wrong-apollo-theatre"
-            }
-          ],
-          "weRef": true,
-          "weRefSources": [
-            "westendtheatre",
-            "lbo-roundup"
-          ],
-          "weRefStars": 4,
-          "weRefStarsSource": "westendtheatre",
-          "reverify": false
-        },
-        {
           "url": "https://www.telegraph.co.uk/theatre/what-to-see/christmas-carol-goes-wrong-mischief-review/",
           "host": "telegraph.co.uk",
           "knownOutletId": "sunday-telegraph",
@@ -119564,30 +119546,151 @@
         },
         "allSourcesFailed": false,
         "currentRunRows": 14,
-        "corroborated": 1,
+        "corroborated": 2,
         "perSource": {
           "westendtheatre": {
             "cited": 7,
-            "corroborated": 1
+            "corroborated": 2
           },
           "lbo-roundup": {
             "cited": 5,
-            "corroborated": 0
+            "corroborated": 1
           }
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Christmas Carol Goes Wrong\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Christmas Carol Goes Wrong\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Christmas Carol Goes Wrong\" review wyndham",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Christmas Carol Goes Wrong\" Lewis review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Christmas Carol Goes Wrong Wyndham's Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Christmas Carol Goes Wrong Wyndham's Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Christmas Carol Goes Wrong Wyndham's Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 3,
+            "error": null,
+            "hidden": 4
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 9,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 5,
+        "count": 15,
         "byReason": {
-          "non-review-host": 1,
+          "non-review-host": 7,
+          "no-review-evidence": 1,
+          "ticketing-reseller": 1,
+          "ugc-platform": 1,
+          "non-stage-review": 1,
           "roundup-page": 4
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://everything-theatre.co.uk/2025/12/review-christmas-carol-goes-wrong-apollo-theatre/",
+          "host": "everything-theatre.co.uk",
+          "knownOutletId": "everything-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-12-16"
+        },
+        {
+          "url": "https://matineemouse.substack.com/christmas-carol-goes-wrong-review",
+          "host": "matineemouse.substack.com",
+          "knownOutletId": "matineemouse",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-12-17"
+        },
+        {
+          "url": "https://theqr.co.uk/2026/02/11/review-christmas-carol-goes-wrong-mischief-edinburgh/",
+          "host": "theqr.co.uk",
+          "knownOutletId": "theqr",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-02-11"
+        },
+        {
+          "url": "https://enjoy-things.com/christmas-carol-goes-wrong-uk-tour-review/",
+          "host": "enjoy-things.com",
+          "knownOutletId": "enjoy-things",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-11-11"
+        },
+        {
+          "url": "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
+          "host": "raysofadventure.com",
+          "knownOutletId": "raysofadventure",
+          "publishDate": "2025-11-17",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-11-17"
+        }
+      ],
       "automatedExcludedListed": 5,
       "unextractable": [],
       "weIngestBlocked": [
@@ -119741,18 +119844,18 @@
             "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong"
           },
           {
-            "outletId": "theatrereviewsnorth",
-            "outlet": "theatrereviewsnorth",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong"
-          },
-          {
             "outletId": "jadar",
             "outlet": "jadar",
             "critic": "Unknown",
             "stars": null,
             "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/"
+          },
+          {
+            "outletId": "theatrereviewsnorth",
+            "outlet": "theatrereviewsnorth",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong"
           },
           {
             "outletId": "northernartsreview",
@@ -119769,6 +119872,12 @@
             "outletId": "thestage.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-18T11:24:03.405Z"
+          },
+          {
+            "url": "https://www.whatsonstage.com/news/christmas-carol-goes-wrong-review-an-eber-knees-up-in-the-west-end_1706553/",
+            "outletId": "whatsonstage.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-31T04:34:31.040Z"
           },
           {
             "url": "https://www.liverpooltheatres.com/news/review-_-christmas-carol-goes-wrong-is-the-best,-worst-christmas-show-youll-ever-see",
@@ -119841,18 +119950,18 @@
             "firstSeenAt": "2026-12-18T11:24:03.405Z"
           },
           {
-            "url": "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong",
-            "outletId": "theatrereviewsnorth",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-20T07:34:46.095Z"
-          },
-          {
             "url": "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/",
             "outletId": "jadar",
             "state": "IN_FLIGHT",
             "reason": "within-grace",
             "firstSeenAt": "2026-12-19T15:28:35.412Z"
+          },
+          {
+            "url": "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong",
+            "outletId": "theatrereviewsnorth",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-20T07:34:46.095Z"
           },
           {
             "url": "https://northernartsreview.co.uk/central-north/review-christmas-carol-goes-wrong-at-opera-house-manchester/",
@@ -119865,6 +119974,31 @@
         "censusSchema": 4,
         "excluded": [
           {
+            "url": "https://everything-theatre.co.uk/2025/12/review-christmas-carol-goes-wrong-apollo-theatre/",
+            "host": "everything-theatre.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://matineemouse.substack.com/christmas-carol-goes-wrong-review",
+            "host": "matineemouse.substack.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://theqr.co.uk/2026/02/11/review-christmas-carol-goes-wrong-mischief-edinburgh/",
+            "host": "theqr.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://enjoy-things.com/christmas-carol-goes-wrong-uk-tour-review/",
+            "host": "enjoy-things.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
+            "host": "raysofadventure.com",
+            "reason": "page-date-before-run"
+          },
+          {
             "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-middle-child-theatre-hull",
             "host": "thestage.co.uk",
             "reason": "collected-and-excluded"
@@ -119875,10 +120009,10 @@
             "reason": "collected-and-excluded"
           }
         ],
-        "liveCount": 1,
-        "candidateCount": 11
+        "liveCount": 2,
+        "candidateCount": 12
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "christmas-day-off-west-end-2025",
@@ -138049,7 +138183,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "crime-and-punishment-regional-2026",
@@ -165371,14 +165505,14 @@
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "queer-guru--unknown.json",
-              "flag": "clean",
+              "file": "queer-guru--queerguru.json",
+              "flag": "wrongShow",
               "urlInDir": "https://queerguru.com/eureka-ohara-stars-in-divine-beyond-the-flamingos"
             }
           ],
           "exclusion": "automatedExcluded",
           "basis": [
-            "rejectionReason"
+            "wrongShow"
           ],
           "sources": [
             {
@@ -165460,7 +165594,7 @@
         "liveCount": 4,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "dizzy-sheffield-regional-2024",
@@ -210962,12 +211096,12 @@
         "count": 408,
         "byReason": {
           "non-review-host": 44,
-          "bare-host": 1,
+          "non-stage-review": 2,
           "not-http-url": 92,
-          "production-database-listing": 9,
-          "aggregator-section-root": 9,
           "aggregator-internal-nav": 251,
-          "non-stage-review": 2
+          "aggregator-section-root": 9,
+          "production-database-listing": 9,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [
@@ -211267,7 +211401,7 @@
         "liveCount": 26,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "galileo-berkeley-rep-regional-2024",
@@ -219414,7 +219548,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -219756,7 +219891,7 @@
         "liveCount": 24,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "glorious-hope-mill-regional-2025",
@@ -261938,12 +262073,12 @@
         "count": 381,
         "byReason": {
           "non-review-host": 39,
+          "non-stage-review": 2,
           "roundup-page": 2,
           "not-http-url": 64,
-          "production-database-listing": 9,
-          "aggregator-section-root": 9,
           "aggregator-internal-nav": 256,
-          "non-stage-review": 2
+          "aggregator-section-root": 9,
+          "production-database-listing": 9
         }
       },
       "dedupedVariants": [],
@@ -262057,7 +262192,7 @@
         "liveCount": 11,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "hole-off-west-end-2026",
@@ -285371,7 +285506,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -285892,7 +286028,7 @@
         "liveCount": 17,
         "candidateCount": 27
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "jack-and-the-beanstalk-theatre-on-kew-off-west-end-2026",
@@ -300189,9 +300325,9 @@
         "https://hitthetheatre.co.uk/london/shows/jumpers",
         "https://www.theguardian.com/stage/2026/dec/01/we-havent-done-the-full-human-pyramid-yet-inside-jumpers-the-tom-stoppard-comedy-starring-an-entire-acrobatics-troupe"
       ],
-      "dirFiles": 35,
-      "dirClean": 30,
-      "inReviewsJson": 29,
+      "dirFiles": 36,
+      "dirClean": 31,
+      "inReviewsJson": 30,
       "missing": [
         {
           "url": "https://uktheatrereviews.com/shows/jumpers-hampstead/reviews/whatsonstage-sarah-crompton/",
@@ -300261,6 +300397,10 @@
         },
         {
           "host": "loureviews.blog",
+          "count": 1
+        },
+        {
+          "host": "readaboutstuff.com",
           "count": 1
         },
         {
@@ -300417,7 +300557,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -300690,7 +300830,7 @@
         "liveCount": 24,
         "candidateCount": 29
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "jungle-book-aviva-studios-regional-2024",
@@ -317352,7 +317492,7 @@
       "showId": "la-fanciulla-del-west-off-broadway-2026",
       "title": "La Fanciulla del West",
       "openingDate": "2026-12-31",
-      "status": "upcoming",
+      "status": "open",
       "category": "off-broadway",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
@@ -317446,7 +317586,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); archive.org index unavailable (rate_limited: web.archive.org ECONNREFUSED (shared backoff 6), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -317505,7 +317645,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-31T03:14:00.865Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -427605,8 +427745,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -427653,7 +427792,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-30T16:01:51.065Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "pepper-slit-live-in-her-living-room-off-broadway-2026",
@@ -434732,9 +434871,9 @@
         "https://www.theguardian.com/stage/dec/potted-panto-review",
         "https://www.londontheatredirect.com/pantomime/potted-panto-london-tickets"
       ],
-      "dirFiles": 13,
-      "dirClean": 9,
-      "inReviewsJson": 9,
+      "dirFiles": 14,
+      "dirClean": 10,
+      "inReviewsJson": 10,
       "missing": [
         {
           "url": "https://berkshire.muddystilettos.co.uk/things-to-do/arts-culture/review-potted-panto-at-reading-rep-theatre/",
@@ -434761,7 +434900,12 @@
           ]
         }
       ],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "rhombusrota.co.uk",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [
         {
           "url": "https://www.allthatdazzles.co.uk/post/review-potted-panto-apollo-theatre",
@@ -434839,8 +434983,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -435045,7 +435188,7 @@
         "liveCount": 9,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "potus-off-broadway-2026",
@@ -486498,7 +486641,7 @@
         "liveCount": 7,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "space-dogs-off-west-end-2026",
@@ -517619,10 +517762,12 @@
       "previewsStartDate": "2026-12-11",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.londonboxoffice.co.uk/news/post/the-animals-come-to-the-table-sam-wanamaker-playhouse-review",
+        "https://www.theguardian.com/stage/2026/dec/22/the-animals-come-to-the-table-wanamaker-playhouse-timberlake-wertenbaker",
+        "https://www.timeout.com/london/all-the-animals-come-to-the-table-review",
         "https://www.allthatdazzles.co.uk/post/review-the-animals-come-to-the-table-sam-wanamaker-playhouse",
         "https://www.theartsdispatch.com/the-animals-come-to-the-table-review",
-        "https://www.theguardian.com/stage/2026/dec/22/the-animals-come-to-the-table-wanamaker-playhouse-timberlake-wertenbaker",
-        "https://www.londonboxoffice.co.uk/news/post/the-animals-come-to-the-table-sam-wanamaker-playhouse-review",
+        "https://liamodell.com/2026/12/29/the-animals-come-to-the-table-review-sam-wanamaker-playhouse-shakespeares-globe-annette-badland-timberlake-wertenbaker/",
         "https://www.londontheatre.co.uk/reviews/the-animals-come-to-the-table-review-shakespeares-globe",
         "https://ayoungishperspective.co.uk/2026/12/19/review-the-animals-come-to-the-table/",
         "https://www.theupcoming.co.uk/2026/12/18/the-animals-come-to-the-table-at-sam-wanamaker-playhouse-theatre-review/",
@@ -517633,25 +517778,22 @@
         "https://playsinternational.org.uk/the-animals-come-to-the-table-sam-wanamaker-playhouse/",
         "https://www.telegraph.co.uk/what-to-see/animals-come-to-table-review-globe",
         "https://www.standard.co.uk/culture/theatre/the-animals-come-to-the-table-review-b1309510.html",
-        "https://www.timeout.com/london/all-the-animals-come-to-the-table-review",
         "https://www.timeout.com/london/theatre/all-the-animals-come-to-the-table-review",
         "https://www.whatsonstage.com/news/the-animals-come-to-the-table-at-the-sam-wanamaker-playhouse-at-shakespeares-globe-review_1740198/",
         "https://www.telegraph.co.uk/theatre/what-to-see/animals-come-to-table-review-globe/",
         "https://theatreandtonic.co.uk/blog/the-animals-come-to-the-table-sam-wanamaker-playhouse-review",
         "https://theqr.co.uk/2026/12/21/the-animals-come-to-the-table-review-wertenbaker-at-the-globe/",
-        "https://broadwaybaby.com/shows/the-animals-come-to-the-table/839266",
         "https://uktheatrereviews.com/shows/animals-come-to-the-table-globe/reviews/stage-dave-fargnoli/",
         "https://oazis.app/en/event/the-animals-come-to-the-table-sam-wanamaker-playhouse-what",
         "https://hitthetheatre.co.uk/london/shows/the-animals-come-to-the-table-globe",
         "https://oazis.app/en/event/the-animals-come-to-the-table-london",
         "https://www.viewfromthegods.co.uk/2026/12/23/the-animals-come-to-the-table-shakespeares-globe-wanamaker/",
-        "https://liamodell.com/2026/12/29/the-animals-come-to-the-table-review-sam-wanamaker-playhouse-shakespeares-globe-annette-badland-timberlake-wertenbaker/",
         "https://www.britishtheatreguide.info/reviews/the-animals-com-shakespeare-s-g-26337",
         "https://www.ft.com/content/ac7a02a7-4ede-49af-b722-3a00ea065b1e"
       ],
-      "dirFiles": 32,
-      "dirClean": 23,
-      "inReviewsJson": 23,
+      "dirFiles": 33,
+      "dirClean": 24,
+      "inReviewsJson": 24,
       "missing": [
         {
           "url": "https://uktheatrereviews.com/shows/animals-come-to-the-table-globe/reviews/stage-dave-fargnoli/",
@@ -517688,25 +517830,6 @@
               "sourceUrl": null
             }
           ]
-        },
-        {
-          "url": "https://liamodell.com/2026/12/29/the-animals-come-to-the-table-review-sam-wanamaker-playhouse-shakespeares-globe-annette-badland-timberlake-wertenbaker/",
-          "host": "liamodell.com",
-          "knownOutletId": "liamodell",
-          "sources": [
-            {
-              "source": "bestoftheatre",
-              "sourceUrl": "https://www.bestoftheatre.co.uk/blog/post/review-roundup-the-animals-come-to-the-table-sam-wanamaker-playhouse"
-            }
-          ],
-          "listingDate": "2026-12-19",
-          "listingSource": "bestoftheatre",
-          "weRef": true,
-          "weRefSources": [
-            "bestoftheatre"
-          ],
-          "weRefStars": 2,
-          "weRefStarsSource": "bestoftheatre"
         }
       ],
       "dirOnly": [
@@ -517724,39 +517847,6 @@
         }
       ],
       "flaggedMisses": [
-        {
-          "url": "https://broadwaybaby.com/shows/the-animals-come-to-the-table/839266",
-          "host": "broadwaybaby.com",
-          "knownOutletId": "broadway-baby",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "broadway-baby--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://broadwaybaby.com/shows/the-animals-come-to-the-table/839266"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
         {
           "url": "https://oazis.app/en/event/the-animals-come-to-the-table-london",
           "host": "oazis.app",
@@ -517844,8 +517934,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -517871,15 +517960,15 @@
         },
         "allSourcesFailed": false,
         "currentRunRows": 27,
-        "corroborated": 19,
+        "corroborated": 20,
         "perSource": {
           "westendtheatre": {
             "cited": 6,
             "corroborated": 6
           },
           "bestoftheatre": {
-            "cited": 19,
-            "corroborated": 18
+            "cited": 20,
+            "corroborated": 19
           },
           "lbo-roundup": {
             "cited": 1,
@@ -517888,12 +517977,79 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"The Animals Come to the Table\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Animals Come to the Table\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Animals Come to the Table\" review wanamaker",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Animals Come to the Table Sam Wanamaker Playhouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Animals Come to the Table Sam Wanamaker Playhouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Animals Come to the Table Sam Wanamaker Playhouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 4,
+        "byReason": {
+          "ticket-seller-product-page": 1,
+          "write-path-blocked": 1,
+          "non-review-host": 2
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -517915,21 +518071,6 @@
         }
       ],
       "ingestResults": [
-        {
-          "url": "https://liamodell.com/2026/12/29/the-animals-come-to-the-table-review-sam-wanamaker-playhouse-shakespeares-globe-annette-badland-timberlake-wertenbaker/",
-          "host": "liamodell.com",
-          "outletId": "liamodell",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
         {
           "url": "https://oazis.app/en/event/the-animals-come-to-the-table-sam-wanamaker-playhouse-what",
           "host": "oazis.app",
@@ -517973,13 +518114,6 @@
             "url": "https://hitthetheatre.co.uk/london/shows/the-animals-come-to-the-table-globe"
           },
           {
-            "outletId": "liamodell",
-            "outlet": "liamodell",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://liamodell.com/2026/12/29/the-animals-come-to-the-table-review-sam-wanamaker-playhouse-shakespeares-globe-annette-badland-timberlake-wertenbaker/"
-          },
-          {
             "outletId": "oazis",
             "outlet": "oazis",
             "critic": "Unknown",
@@ -517989,6 +518123,24 @@
         ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://www.londonboxoffice.co.uk/news/post/the-animals-come-to-the-table-sam-wanamaker-playhouse-review",
+            "outletId": "londonboxoffice.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-18T11:24:03.405Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/2026/dec/22/the-animals-come-to-the-table-wanamaker-playhouse-timberlake-wertenbaker",
+            "outletId": "theguardian.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-22T10:00:12.677Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/all-the-animals-come-to-the-table-review",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-18T23:57:13.068Z"
+          },
           {
             "url": "https://www.allthatdazzles.co.uk/post/review-the-animals-come-to-the-table-sam-wanamaker-playhouse",
             "outletId": "allthatdazzles.co.uk",
@@ -518002,16 +518154,10 @@
             "firstSeenAt": "2026-12-25T22:25:16.639Z"
           },
           {
-            "url": "https://www.theguardian.com/stage/2026/dec/22/the-animals-come-to-the-table-wanamaker-playhouse-timberlake-wertenbaker",
-            "outletId": "theguardian.com",
+            "url": "https://liamodell.com/2026/12/29/the-animals-come-to-the-table-review-sam-wanamaker-playhouse-shakespeares-globe-annette-badland-timberlake-wertenbaker/",
+            "outletId": "liamodell.com",
             "state": "live",
-            "firstSeenAt": "2026-12-22T10:00:12.677Z"
-          },
-          {
-            "url": "https://www.londonboxoffice.co.uk/news/post/the-animals-come-to-the-table-sam-wanamaker-playhouse-review",
-            "outletId": "londonboxoffice.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-18T11:24:03.405Z"
+            "firstSeenAt": "2026-12-30T15:41:59.273Z"
           },
           {
             "url": "https://www.londontheatre.co.uk/reviews/the-animals-come-to-the-table-review-shakespeares-globe",
@@ -518070,12 +518216,6 @@
           {
             "url": "https://www.standard.co.uk/culture/theatre/the-animals-come-to-the-table-review-b1309510.html",
             "outletId": "standard.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-18T23:57:13.068Z"
-          },
-          {
-            "url": "https://www.timeout.com/london/all-the-animals-come-to-the-table-review",
-            "outletId": "timeout.com",
             "state": "live",
             "firstSeenAt": "2026-12-18T23:57:13.068Z"
           },
@@ -518143,13 +518283,6 @@
             "firstSeenAt": "2026-12-11T05:35:44.682Z"
           },
           {
-            "url": "https://liamodell.com/2026/12/29/the-animals-come-to-the-table-review-sam-wanamaker-playhouse-shakespeares-globe-annette-badland-timberlake-wertenbaker/",
-            "outletId": "liamodell",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-30T15:41:59.273Z"
-          },
-          {
             "url": "https://oazis.app/en/event/the-animals-come-to-the-table-london",
             "outletId": "oazis",
             "state": "GAP",
@@ -518160,20 +518293,15 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://broadwaybaby.com/shows/the-animals-come-to-the-table/839266",
-            "host": "broadwaybaby.com",
-            "reason": "confirmed-non-review"
-          },
-          {
             "url": "https://www.viewfromthegods.co.uk/2026/12/23/the-animals-come-to-the-table-shakespeares-globe-wanamaker/",
             "host": "viewfromthegods.co.uk",
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 20,
+        "liveCount": 21,
         "candidateCount": 24
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "the-antiquities-off-broadway-2025",
@@ -535110,7 +535238,7 @@
         "https://www.amny.com/entertainment/city-of-conversation-theater-review-rich-in-character-and-story-1-8033617/",
         "https://blackstarreviews.com/episode-56-the-conversation-preview"
       ],
-      "dirFiles": 40,
+      "dirFiles": 41,
       "dirClean": 21,
       "inReviewsJson": 21,
       "missing": [
@@ -535209,13 +535337,13 @@
         "count": 391,
         "byReason": {
           "non-review-host": 38,
+          "non-stage-review": 2,
           "roundup-page": 2,
-          "bare-host": 1,
           "not-http-url": 68,
-          "production-database-listing": 8,
-          "aggregator-section-root": 9,
           "aggregator-internal-nav": 263,
-          "non-stage-review": 2
+          "aggregator-section-root": 9,
+          "production-database-listing": 8,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -535397,7 +535525,7 @@
         "liveCount": 14,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "the-cook-regional-2026",
@@ -628215,7 +628343,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -628256,10 +628385,11 @@
       "candidatesRejected": {
         "count": 309,
         "byReason": {
-          "non-review-host": 27,
+          "non-review-host": 25,
+          "non-stage-review": 4,
           "not-http-url": 63,
+          "aggregator-internal-nav": 212,
           "aggregator-section-root": 4,
-          "aggregator-internal-nav": 214,
           "stored-date-before-production": 1
         }
       },
@@ -628373,7 +628503,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -628524,7 +628654,7 @@
         "liveCount": 12,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "the-wind-in-the-willows-theatre-on-kew-off-west-end-2026",
@@ -633933,7 +634063,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T04:34:31.040Z"
     },
     {
       "showId": "tim-and-scrooge-off-broadway-2026",
@@ -685138,21 +685268,22 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-31T03:14:00.865Z",
+    "at": "2026-12-31T04:34:31.039Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "spring-awakening-off-broadway-2026",
-      "montgomery-an-american-musical-off-broadway-2026"
+      "the-animals-come-to-the-table-globe-off-west-end-2026",
+      "galileo-2026",
+      "jumpers-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "matthew-bournes-cinderella-off-west-end-2026"
+      "divine-beyond-the-flamingos-off-broadway-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "christmas-eve-in-dikanka-off-broadway-2026",
-      "computedAt": "2026-12-30T07:05:42.003Z",
-      "ageHours": 20
+      "showId": "the-animals-come-to-the-table-globe-off-west-end-2026",
+      "computedAt": "2026-12-30T15:41:59.273Z",
+      "ageHours": 12.7
     },
     "oldestDueRowAfterRun": null
   }

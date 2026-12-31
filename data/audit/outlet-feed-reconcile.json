@@ -1,9 +1,14 @@
 {
-  "generatedAt": "2026-12-31T03:15:50.415Z",
+  "generatedAt": "2026-12-31T04:38:31.644Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [],
-  "skipped": [],
+  "skipped": [
+    {
+      "showId": "la-fanciulla-del-west-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    }
+  ],
   "feedsChecked": 0,
   "feedsFailed": [],
   "itemsScanned": 0,
