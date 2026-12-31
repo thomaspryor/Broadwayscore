@@ -56,6 +56,29 @@ test('hand verdicts, flags, locks and carve-outs are never re-asked', () => {
   assert.equal(S.whyNotRow(base(), { live: false, promotion: { promote: false, reason: 'cv-advisory' }, now: NOW }), 'not-live');
 });
 
+// BRO-10359: a date waiver kept two rows out of the vote while the daily sweep reported them, so they could never clear.
+test('every reason the rebuild gives for keeping a doubted review is either accepted by the sweep or put to the vote', () => {
+  const { DELIBERATE_DECLINE_REASONS, NOT_HANDLED_REASONS } = require('../../scripts/lib/cv-wrongproduction-promotion.js');
+  for (const reason of NOT_HANDLED_REASONS) {
+    if (reason === 'already-flagged') continue; // hidden: neither a sweep row nor a question
+    assert.ok(S.ADVISORY_REASONS.has(reason), `${reason}: the sweep reports it daily and nothing votes on it`);
+  }
+  for (const reason of S.ADVISORY_REASONS) assert.ok(NOT_HANDLED_REASONS.has(reason) || DELIBERATE_DECLINE_REASONS.has(reason), reason);
+});
+
+test('a date waiver does not vouch for the production: the row is voted on and a unanimous flag takes it off the site', async () => {
+  const d = { ...base(), allowEarlyDate: true };
+  const p = cvWrongProductionPromotion(d, show, { cvLowButStrong: false, laneHolds: false });
+  assert.equal(p.reason, 'allow-early-date');
+  assert.equal(S.whyNotRow(d, { live: true, promotion: p, now: NOW }), null);
+  const r = await S.settleRecord(d, {
+    show, filePath: FP, explain: explainExclusion, voterCount: 3, now: NOW, prompt: () => 'p',
+    castVote: async () => ['claude', 'openai', 'gemini'].map((model) => ({ model, verdict: 'other_production' })),
+  });
+  assert.equal(r.action, 'flag-wrong-production');
+  assert.notEqual(explainExclusion(r.next, show, FP), null);
+});
+
 test('every model says another production: the review is flagged and the REAL rebuild rule excludes it', async () => {
   const d = base();
   const r = await S.settleRecord(d, {

@@ -60,11 +60,20 @@ async function readPage(d, show, voters, starScale, { lastTry = false, filePath 
   } catch { return null; }
 }
 
-/** One review through the three questions. Returns { verdict, tally }. `io` = { ask(prompt, parse), page() }. */
+/** The show's other records. */
+function siblingRecords(showId, file, dir = REVIEW_DIR) {
+  return fs.readdirSync(path.join(dir, showId)).filter((f) => f.endsWith('.json') && !f.startsWith('_') && f !== file).map((f) => {
+    try { return JSON.parse(fs.readFileSync(path.join(dir, showId, f), 'utf8')); } catch { return null; }
+  }).filter(Boolean);
+}
+
+/** One review through the three questions. Returns { verdict, tally }. `io` = { ask(prompt, parse), page(), siblings() }. */
 async function judge(d, title, io) {
   const tallies = [];
   if (S.ratingsConflict(d)) return { verdict: { result: 'conflict', reason: 'two stored ratings disagree with each other' }, tally: '' };
   if (!d.fullText) return { verdict: S.quoteOnlyVerdict(d, await io.page()), tally: 'no full text' };
+  const owner = S.holdsAnotherCriticsText(d, io.siblings ? io.siblings() : []);
+  if (owner) return { verdict: S.foreignTextVerdict(owner), tally: 'no vote needed' };
   const vote = async (prompt, parse, show) => {
     const votes = await io.ask(prompt, parse);
     tallies.push(votes.map((v) => `${v.model}=${v.verdict ? show(v.verdict) : 'err'}`).join(' '));
@@ -144,7 +153,7 @@ async function main() {
     if (d._locked === true) { console.log(`[star-doubts] ${rel}: left alone (locked)`); tally['left alone'] = (tally['left alone'] || 0) + 1; continue; }
     const show = shows.get(row.showId);
     const scale = (registry[d.outletId] || {}).starScale;
-    const { verdict, tally: votes } = await judge(d, show && show.title, { ask: (p, parse) => castVote(voters, p, parse), page: () => readPage(d, show, voters, scale, { lastTry: S.isLastTry(d), filePath }) });
+    const { verdict, tally: votes } = await judge(d, show && show.title, { ask: (p, parse) => castVote(voters, p, parse), page: () => readPage(d, show, voters, scale, { lastTry: S.isLastTry(d), filePath }), siblings: () => siblingRecords(row.showId, row.file) });
     let note = '';
     if (APPLY) {
       // Re-read just before the write: another job may have changed the text or the star while the models answered.
@@ -172,7 +181,7 @@ async function main() {
   if (writeProblems) { console.error(`[star-doubts] ${writeProblems} write(s) refused`); process.exitCode = 1; }
 }
 
-module.exports = { judge, readPage, outletReaderSeesStar, voteOrder };
+module.exports = { judge, readPage, outletReaderSeesStar, siblingRecords, voteOrder };
 
 if (require.main === module) {
   main().catch((err) => { console.error(`[star-doubts] ${err.stack || err.message}`); process.exitCode = 1; });

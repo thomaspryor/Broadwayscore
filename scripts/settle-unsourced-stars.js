@@ -18,6 +18,7 @@ if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
 const fs = require('fs');
 const path = require('path');
 const U = require('./lib/unsourced-star');
+const { correctFullRuns } = require('./lib/full-run-star');
 
 const ROOT = path.join(__dirname, '..');
 const REVIEW_DIR = path.join(ROOT, 'data', 'review-texts');
@@ -47,6 +48,7 @@ async function main() {
 
   const queue = [];
   let scanned = 0;
+  let refused = 0;
   for (const dir of fs.readdirSync(REVIEW_DIR, { withFileTypes: true })) {
     if (!dir.isDirectory() || !shows.has(dir.name) || (arg('show') && dir.name !== arg('show'))) continue;
     for (const name of fs.readdirSync(path.join(REVIEW_DIR, dir.name))) {
@@ -55,6 +57,12 @@ async function main() {
       let d;
       try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { continue; }
       scanned++;
+      // BRO-10359: "★★★" stored as "3/3 stars" before every save checked for it. The save itself puts it right.
+      const runs = correctFullRuns({ ...d });
+      if (runs.length && (!arg('outlet') || d.outletId === arg('outlet'))) {
+        console.log(`[unsourced-stars] ${dir.name}/${name}: ${runs.map((r) => `${r.field} ${r.from} -> ${r.to}`).join(', ')}`);
+        if (APPLY) { const w = safeWriteReview(filePath, d, { force: true }); if (!w || w.wrote === false) refused++; continue; }
+      }
       if ((arg('outlet') && d.outletId !== arg('outlet')) || !U.isUnsourced(d) || !isIncludableForRebuild(d, shows.get(dir.name), filePath)) continue;
       queue.push({ rel: `${dir.name}/${name}`, filePath, url: d.url, show: shows.get(dir.name), tried: d[U.STAMP] ? Date.parse(d[U.STAMP].at) || 0 : 0 });
     }
@@ -67,7 +75,6 @@ async function main() {
   const tally = {};
   const report = [];
   const busy = {};
-  let refused = 0;
   const host = (u) => { try { return new URL(u).hostname; } catch { return ''; } };
   const worker = async () => {
     while (todo.length && !budget.exceeded()) {
