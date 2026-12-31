@@ -39548,7 +39548,7 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
@@ -39561,7 +39561,9 @@
       "cardId": null,
       "linearIdentifier": "BRO-10405",
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-8639"
+      "sweptTracker": "BRO-8639",
+      "resolvedAt": "2026-12-31T14:51:09.870Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -55526,13 +55528,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-31T10:25:55.055Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T12:46:31.555Z",
+      "lastSeen": "2026-12-31T14:51:09.629Z",
       "lastNotifiedAt": "2026-12-31T10:25:55.055Z",
       "lastSurfacedAt": "2026-12-31T10:25:55.055Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
@@ -66008,13 +66010,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2026-12-31T00:10:57.495Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T12:46:31.740Z",
+      "lastSeen": "2026-12-31T14:51:09.832Z",
       "lastNotifiedAt": "2026-12-31T00:10:57.495Z",
       "lastSurfacedAt": "2026-12-31T00:10:57.495Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "open",
@@ -66892,13 +66894,13 @@
       "firstSeen": "2026-12-27T22:36:56.609Z",
       "incidentOpenedAt": "2026-12-31T10:25:55.240Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T12:46:31.631Z",
+      "lastSeen": "2026-12-31T14:51:09.714Z",
       "lastNotifiedAt": "2026-12-31T10:25:55.240Z",
       "lastSurfacedAt": "2026-12-31T10:25:55.240Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "cron-health-failed:Scrape New Aggregators": {
       "status": "open",
@@ -68813,13 +68815,13 @@
       "firstSeen": "2026-12-31T00:10:57.440Z",
       "incidentOpenedAt": "2026-12-31T00:10:57.440Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T12:46:31.592Z",
+      "lastSeen": "2026-12-31T14:51:09.673Z",
       "lastNotifiedAt": "2026-12-31T00:10:57.440Z",
       "lastSurfacedAt": "2026-12-31T00:10:57.440Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "live-data-test:tests/unit/multi-verdict-sections.test.mjs::corpus: no stored star contradicts the row headed with the show's own title": {
       "status": "open",
@@ -68828,13 +68830,13 @@
       "firstSeen": "2026-12-31T00:10:57.470Z",
       "incidentOpenedAt": "2026-12-31T00:10:57.470Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T12:46:31.705Z",
+      "lastSeen": "2026-12-31T14:51:09.791Z",
       "lastNotifiedAt": "2026-12-31T00:10:57.470Z",
       "lastSurfacedAt": "2026-12-31T00:10:57.470Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/job/linear-BRO-10310-myaof5zk": {
       "status": "open",
@@ -69100,12 +69102,13 @@
       "firstSeen": "2026-12-31T12:46:31.666Z",
       "incidentOpenedAt": "2026-12-31T12:46:31.666Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T12:46:31.666Z",
+      "lastSeen": "2026-12-31T14:51:09.756Z",
       "lastNotifiedAt": "2026-12-31T12:46:31.666Z",
       "lastSurfacedAt": "2026-12-31T12:46:31.666Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     }
   }
 }
