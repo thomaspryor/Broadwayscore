@@ -4,7 +4,7 @@ import { openLotteryPrice } from '@/lib/rush-sellers';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getShowBySlug, getTheaterBySlug, slugify } from '@/lib/data-core';
-import { formatShowDate, getMarketDate } from '@/lib/date-utils';
+import { formatShowDate, getMarketDate, getTimeRunning } from '@/lib/date-utils';
 import { formatOpeningNight } from '@/lib/show-date-line';
 import { getLotteryRush } from '@/lib/data-lottery';
 import { getCriticConsensus } from '@/lib/data-guides';
@@ -104,18 +104,6 @@ function formatNumber(n: number): string {
   return n.toLocaleString();
 }
 
-// Helper: how long has it been running
-function getRunningDuration(openingDate: string): string {
-  const open = new Date(openingDate);
-  const now = new Date();
-  const years = Math.floor((now.getTime() - open.getTime()) / (365.25 * 24 * 60 * 60 * 1000));
-  if (years < 1) {
-    const months = Math.floor((now.getTime() - open.getTime()) / (30.44 * 24 * 60 * 60 * 1000));
-    return months <= 1 ? '< 1 month' : `${months} months`;
-  }
-  return years === 1 ? '1 year' : `${years} years`;
-}
-
 // Helper: format opening date
 function formatDate(dateStr: string): string {
   return formatShowDate(dateStr);
@@ -146,6 +134,10 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
   const showA = getShowBySlug(parsed.showA);
   const showB = getShowBySlug(parsed.showB);
   if (!showA || !showB) notFound();
+
+  // Null (not closed, no opening yet) falls through to "TBD".
+  const [runningA, runningB] = [showA, showB].map((s) =>
+    s.openingDate && s.status !== 'closed' ? getTimeRunning(s.openingDate) : null);
 
   // Data fetching
   const lotteryRushA = getLotteryRush(showA.id);
@@ -386,8 +378,8 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
           />
           <Row
             label="Running"
-            valueA={showA.openingDate && showA.status !== 'closed' ? <Link href="/browse/longest-running-broadway-shows" className="text-gray-300 hover:text-brand transition-colors">{getRunningDuration(showA.openingDate)}</Link> : showA.status === 'closed' ? 'Closed' : 'TBD'}
-            valueB={showB.openingDate && showB.status !== 'closed' ? <Link href="/browse/longest-running-broadway-shows" className="text-gray-300 hover:text-brand transition-colors">{getRunningDuration(showB.openingDate)}</Link> : showB.status === 'closed' ? 'Closed' : 'TBD'}
+            valueA={runningA ? <Link href="/browse/longest-running-broadway-shows" className="text-gray-300 hover:text-brand transition-colors">{runningA}</Link> : showA.status === 'closed' ? 'Closed' : 'TBD'}
+            valueB={runningB ? <Link href="/browse/longest-running-broadway-shows" className="text-gray-300 hover:text-brand transition-colors">{runningB}</Link> : showB.status === 'closed' ? 'Closed' : 'TBD'}
           />
           {(showA.closingDate || showB.closingDate) && (
             <Row
