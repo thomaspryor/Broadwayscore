@@ -10025,13 +10025,13 @@
       "title": "Overdue P0/P1 queue: 4 P0 older than 24h, 20 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-31T15:36:07.763Z",
+      "lastSeen": "2026-12-31T19:05:01.651Z",
       "lastNotifiedAt": "2026-12-31T03:08:35.542Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 87,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -40554,13 +40554,13 @@
       "title": "Same-critic outlet pairs: 4 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-30T16:28:09.634Z",
-      "lastSeen": "2026-12-31T15:36:33.806Z",
+      "lastSeen": "2026-12-31T19:05:27.694Z",
       "lastNotifiedAt": "2026-12-31T13:21:45.249Z",
       "lastSurfacedAt": null,
       "notifyCount": 50,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -68202,7 +68202,7 @@
       "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the#c3471b02c4": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] (outlet-registry.test.mjs)",
       "firstSeen": "2026-12-29T15:51:16.305Z",
@@ -68213,7 +68213,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2026-12-31T19:07:01.411Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "feedback-outcomes:2026-12-29T17:02:55.474728+00:00": {
       "status": "open",
