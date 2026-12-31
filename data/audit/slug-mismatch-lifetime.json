@@ -1,10 +1,16 @@
 {
-  "updatedAt": "2026-12-31T10:15:49.813Z",
+  "updatedAt": "2026-12-31T13:10:45.144Z",
   "scanned": 6303,
-  "showsWithViolations": 233,
-  "totalViolations": 260,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "showsWithViolations": 238,
+  "totalViolations": 265,
+  "newSinceLastRun": 5,
+  "newViolationKeys": [
+    "in-quietness-regional-2024::https://www.chicagotheatrereview.com/2024/01/hes-always-watching-even-in-ikea/",
+    "aint-misbehavin-regional-2024::https://www.chicagotheatrereview.com/2024/07/heart-and-soul/",
+    "how-to-transcend-a-happy-marriage-regional-2025::https://www.chicagotheatrereview.com/2025/08/polyamory-pythagoras-and-pistachios/",
+    "confederates-regional-2026::https://www.chicagotheatrereview.com/2026/02/gender-bias-and-racism/",
+    "selling-kabul-regional-2024::https://www.chicagotheatrereview.com/2024/02/gripping-and-horrifying/"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -140,6 +146,7 @@
     "the-lifespan-of-a-fact-regional-2023::https://www.chicagotheatrereview.com/2023/11/a-can-of-worms/",
     "notes-from-the-field-regional-2024::https://www.chicagotheatrereview.com/2024/02/unfiltered-voices/",
     "black-sunday-regional-2024::https://www.chicagotheatrereview.com/2024/05/survival-in-the-dust-bowl/",
+    "in-quietness-regional-2024::https://www.chicagotheatrereview.com/2024/01/hes-always-watching-even-in-ikea/",
     "turret-regional-2024::https://www.chicagotheatrereview.com/2024/05/survival-underground/",
     "the-innocence-of-seduction-regional-2023::https://www.talkinbroadway.com/page/regional/chicago/ch682.html",
     "highway-patrol-regional-2024::https://www.chicagotheatrereview.com/2024/01/the-wilds-of-social-media/",
@@ -155,6 +162,7 @@
     "baked-regional-2023::https://www.chicagotheatrereview.com/2023/09/a-work-in-progress/",
     "assassins-regional-2023::https://www.chicagotheatrereview.com/2023/11/the-gun-song/",
     "guys-and-dolls-regional-2024::https://www.chicagotheatrereview.com/2024/04/a-musical-fable-of-broadway/",
+    "aint-misbehavin-regional-2024::https://www.chicagotheatrereview.com/2024/07/heart-and-soul/",
     "topdog-underdog-regional-2024-windy-city-playhouse::https://www.talkinbroadway.com/page/regional/chicago/ch730.html",
     "richard-iii-regional-2024::https://www.talkinbroadway.com/page/regional/chicago/ch724.html",
     "poor-people-the-parody-musical-regional-2024::https://www.chicagotheatrereview.com/2024/05/an-absolute-adult-delight/",
@@ -190,7 +198,9 @@
     "mrs-krishnans-party-regional-2026::https://www.chicagotheatrereview.com/2026/04/part-scripted-drama-part-improvisation/",
     "wish-you-were-here-regional-2025::https://www.chicagotheatrereview.com/2025/09/you-gotta-have-friends-5/",
     "morning-noon-and-night-regional-2026::https://www.chicagotheatrereview.com/2026/03/a-post-pandemic-fantasy/",
+    "how-to-transcend-a-happy-marriage-regional-2025::https://www.chicagotheatrereview.com/2025/08/polyamory-pythagoras-and-pistachios/",
     "my-life-as-a-cowboy-regional-2026::https://www.chicagotheatrereview.com/2026/01/dancing-toward-his-dream/",
+    "confederates-regional-2026::https://www.chicagotheatrereview.com/2026/02/gender-bias-and-racism/",
     "sunday-in-the-park-with-george-regional-2026::https://www.chicagotheatrereview.com/2026/08/art-isnt-easy-2/",
     "on-the-shore-of-the-wide-world-off-broadway-2017::http://deadline.com/2017/09/mary-jane-review-the-leftovers-carrie-coon-triumphs-1202176627/",
     "in-the-body-of-the-world-off-broadway-2018::https://www.wolfentertainmentguide.com/viewpage.aspx?cat=theater&record=9373",
@@ -255,6 +265,7 @@
     "the-wonder-regional-2023::https://www.chicagotheatrereview.com/2023/04/a-journey-to-the-other-side/",
     "birthday-candles-regional-2023::https://www.chicagotheatrereview.com/2023/09/a-life-of-comforting-traditions-and-rituals/",
     "dial-m-for-murder-regional-2023::https://www.chicagotheatrereview.com/2023/12/teeming-with-twists-and-turns/",
+    "selling-kabul-regional-2024::https://www.chicagotheatrereview.com/2024/02/gripping-and-horrifying/",
     "night-watch-regional-2023::https://www.chicagotheatrereview.com/2023/10/a-gruesome-sight/",
     "motherfreakinghood-regional-2023::https://www.chicagotheatrereview.com/2023/05/from-baby-phase-to-empty-nest/",
     "hatef-ck-regional-2023::https://www.chicagotheatrereview.com/2023/05/opposites-do-attract/",
@@ -1979,6 +1990,21 @@
       ]
     },
     {
+      "showId": "in-quietness-regional-2024",
+      "title": "In Quietness",
+      "openingDate": "2024-01-20",
+      "message": "Review URL for chicago-theatre-review/Colin Douglas does not mention show slug (checked: in-quietness-regional-2024, in-quietness, in-quietness-regional, quietness, inquietness): https://www.chicagotheatrereview.com/2024/01/hes-always-watching-even-in-ikea/",
+      "violations": [
+        {
+          "outletId": "chicago-theatre-review",
+          "criticName": "Colin Douglas",
+          "url": "https://www.chicagotheatrereview.com/2024/01/hes-always-watching-even-in-ikea/",
+          "urlSlug": "2024 01 hes-always-watching-even-in-ikea",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
       "showId": "turret-regional-2024",
       "title": "Turret",
       "openingDate": "2024-05-12",
@@ -2199,6 +2225,21 @@
           "criticName": "Colin Douglas",
           "url": "https://www.chicagotheatrereview.com/2024/04/a-musical-fable-of-broadway/",
           "urlSlug": "2024 04 a-musical-fable-of-broadway",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "aint-misbehavin-regional-2024",
+      "title": "Ain't Misbehavin'",
+      "openingDate": "2024-07-01",
+      "message": "Review URL for chicago-theatre-review/Colin Douglas does not mention show slug (checked: aint-misbehavin-regional-2024, aint-misbehavin, ain-t-misbehavin, aint-misbehavin-regional, aint, misbehavin, aintmisbehavin): https://www.chicagotheatrereview.com/2024/07/heart-and-soul/",
+      "violations": [
+        {
+          "outletId": "chicago-theatre-review",
+          "criticName": "Colin Douglas",
+          "url": "https://www.chicagotheatrereview.com/2024/07/heart-and-soul/",
+          "urlSlug": "2024 07 heart-and-soul",
           "namesOtherShow": null
         }
       ]
@@ -2697,6 +2738,21 @@
       ]
     },
     {
+      "showId": "how-to-transcend-a-happy-marriage-regional-2025",
+      "title": "How to Transcend a Happy Marriage",
+      "openingDate": "2025-08-17",
+      "message": "Review URL for chicago-theatre-review/Colin Douglas does not mention show slug (checked: how-to-transcend-a-happy-marriage-regional-2025, how-to-transcend-a-happy-marriage, how-to-transcend-a-happy-marriage-regional, transcend, happy, marriage, transcendhappymarriage, howtotranscendahappymarriage): https://www.chicagotheatrereview.com/2025/08/polyamory-pythagoras-and-pistachios/",
+      "violations": [
+        {
+          "outletId": "chicago-theatre-review",
+          "criticName": "Colin Douglas",
+          "url": "https://www.chicagotheatrereview.com/2025/08/polyamory-pythagoras-and-pistachios/",
+          "urlSlug": "2025 08 polyamory-pythagoras-and-pistachios",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
       "showId": "my-life-as-a-cowboy-regional-2026",
       "title": "My Life As A Cowboy",
       "openingDate": "2026-01-23",
@@ -2707,6 +2763,21 @@
           "criticName": "Colin Douglas",
           "url": "https://www.chicagotheatrereview.com/2026/01/dancing-toward-his-dream/",
           "urlSlug": "2026 01 dancing-toward-his-dream",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "confederates-regional-2026",
+      "title": "Confederates",
+      "openingDate": "2026-02-03",
+      "message": "Review URL for chicago-theatre-review/Colin Douglas does not mention show slug (checked: confederates-regional-2026, confederates, confederates-regional): https://www.chicagotheatrereview.com/2026/02/gender-bias-and-racism/",
+      "violations": [
+        {
+          "outletId": "chicago-theatre-review",
+          "criticName": "Colin Douglas",
+          "url": "https://www.chicagotheatrereview.com/2026/02/gender-bias-and-racism/",
+          "urlSlug": "2026 02 gender-bias-and-racism",
           "namesOtherShow": null
         }
       ]
@@ -3659,6 +3730,21 @@
           "criticName": "Colin Douglas",
           "url": "https://www.chicagotheatrereview.com/2023/12/teeming-with-twists-and-turns/",
           "urlSlug": "2023 12 teeming-with-twists-and-turns",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "selling-kabul-regional-2024",
+      "title": "Selling Kabul",
+      "openingDate": "2024-02-03",
+      "message": "Review URL for chicago-theatre-review/Colin Douglas does not mention show slug (checked: selling-kabul-regional-2024, selling-kabul, selling-kabul-regional, selling, kabul, sellingkabul): https://www.chicagotheatrereview.com/2024/02/gripping-and-horrifying/",
+      "violations": [
+        {
+          "outletId": "chicago-theatre-review",
+          "criticName": "Colin Douglas",
+          "url": "https://www.chicagotheatrereview.com/2024/02/gripping-and-horrifying/",
+          "urlSlug": "2024 02 gripping-and-horrifying",
           "namesOtherShow": null
         }
       ]
