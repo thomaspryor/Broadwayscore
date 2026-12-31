@@ -2636,6 +2636,25 @@ function verifyFetchedUrl(html, expectedUrl, finalUrl) {
 
   if (normExpected === normActual) return { verified: true };
 
+  // The List's canonical removes the legacy numeric suffix, keeping the news path.
+  {
+    const list = /^(?:www\.)?list\.co\.uk(\/news\/[a-z0-9-]+)-\d+$/i.exec(normExpected);
+    const canonical = /^(?:www\.)?list\.co\.uk(\/news\/[a-z0-9-]+)$/i.exec(normActual);
+    if (list && canonical && list[1] === canonical[1]) return { verified: true, reason: 'list_canonical_id' };
+  }
+
+  // The 100 Word Review's Squarespace origin and custom domain name the same
+  // article only when their paths agree. Check before the general alias rule.
+  {
+    const publisher = /^(?:www\.)?the100wordreview\.com(\/.+)$/i;
+    const origin = /^synthesizer-accordion-e2w3\.squarespace\.com(\/.+)$/i;
+    const e = publisher.exec(normExpected) || origin.exec(normExpected);
+    const a = publisher.exec(normActual) || origin.exec(normActual);
+    if (e && a && ((publisher.test(normExpected) && origin.test(normActual)) || (origin.test(normExpected) && publisher.test(normActual)))) {
+      return e[1] === a[1] ? { verified: true, reason: 'publisher_origin_alias' } : { verified: false, reason: 'url_mismatch', actual: actualUrl };
+    }
+  }
+
   // BRO-8455 item 2: Stage West serves /theatre-reviews/<slug> with og:url /2/post/YYYY/MM/<slug>.html (its old
   // blog address for the same page). Every provider rejected the page as url_mismatch, so all 17 in-window
   // reviews were stored as scraper_timeout stubs. The slug must match exactly.
