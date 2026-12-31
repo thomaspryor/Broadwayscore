@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// review-guards reads shows.json for its sibling checks; pin it to an empty-of-siblings fixture so a data commit cannot turn this red.
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([{ id: 'fixture-show-2020', title: 'Fixture Show', status: 'closed', category: 'off-broadway' }]));
 const { decideAnnouncedPastRun, closeAnnouncedPastRuns, namesAnyVenue } = require('./announced-past-run.js');
 const { explainExclusion } = require('./review-guards.js');
 const { isEvidenceOfOpening } = require('./stale-announced-audit.js');
