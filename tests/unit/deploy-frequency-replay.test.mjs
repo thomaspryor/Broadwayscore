@@ -58,6 +58,8 @@ function replay(day) {
         urgent: String(run.urgent), reason: run.reason, codeChanged: String(run.codeChanged), selfRunId: run.id, runs: apiRuns, jobsByRun,
         deployments: live.filter((d) => d.created <= e.t).map((d) => ({ url: d.url, created: ms(d.created), state: d.readyAt <= e.t ? 'READY' : 'BUILDING', meta: { githubCommitSha: sha(d.head) } })),
         baselineUrl: run.base.url, baselineCreatedMs: ms(run.base.created), headSha: sha(run.start), isAncestor: (a, b) => parseInt(a, 16) <= parseInt(b, 16),
+        // Private data moves about every 30 min and the gate-to-checkout gap is about 2, so 1 build in 14 holds newer reviews.
+        builtBlob: run.id % 14 === 0 ? 'late' : 'seen', noRevealBlob: 'seen',
         codeFloorMs: codeMinIntervalSec * 1000, nowMs: ms(e.t),
       });
       if (v.stop) { run.state = 'stopped'; stopped++; push({ t: e.t + 1, step: 'gate', kind: 'd', source: 'deferred', reveal: '' }); continue; }
@@ -77,6 +79,8 @@ function replay(day) {
     const up = live.slice(1).filter((d) => d.head >= c).sort((a, b) => a.created - b.created)[0];
     waits.push(up ? up.created - c : Infinity);
   }
+  // Reaching visitors, not just passing the gate: a publish built after the reveal, within one build and one upload.
+  for (const r of reveals) r.live = live.some((d) => d.head >= r.t && d.created <= r.t + BUILD + UPLOAD + 1);
   return { published: published.length, stopped, builds: runs.length, reveals, waits: waits.sort((a, b) => a - b) };
 }
 
@@ -89,6 +93,7 @@ for (const [date, day] of Object.entries(days)) {
     assert.ok(r.published <= LIMIT, `${r.published} publishes`);
     assert.ok(r.published >= 15, `${r.published} publishes: the replay itself has gone wrong`);
     assert.deepEqual(r.reveals.filter((x) => !x.shipped), [], 'every recorded review reveal still ships the moment it is seen');
+    assert.deepEqual(r.reveals.filter((x) => !x.live), [], 'and is published by the first build that could carry it');
     assert.ok(r.waits.at(-1) <= 90, `slowest code landing took ${r.waits.at(-1)} min`);
     // A stopped run costs CI time, not a publish. The old rules ran 170, 198 and 188 builds in this same replay.
     assert.ok(r.builds <= 200, `${r.builds} builds started`);

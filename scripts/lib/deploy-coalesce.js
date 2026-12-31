@@ -102,11 +102,12 @@ function olderRunUploading({ selfRunId, runs, jobsByRun, matches = () => true })
  * another deployment went up less than that ago: the landing is inside the code floor again, so it waits like any
  * other landing and the follow-up ships it. Without this, 3 to 6 landings that passed the gate against the same old
  * baseline each published. codeFloorMs 0 = SHA proof only.
- * A run whose reveal is private review data (revealBlob) stops only when a deployment stamped with that very
- * reviews.json is already shipping. Unknown code state, SHA or ancestry fails open. isAncestor must return true only on proof.
+ * Reviews are checked on what this run BUILT (builtBlob), because a rebuild can land between the gate and the checkout.
+ * It may stop only when those reviews are the ones the gate read and found no reveal in (noRevealBlob), or a READY
+ * deployment is stamped with them. An in-flight one can still fail, so it proves nothing. builtBlob undefined = not checked. Unknown code state, SHA or ancestry fails open. isAncestor must return true only on proof.
  * @returns {{stop: boolean, why: string}}
  */
-function redundantRoutineDeploy({ urgent, reason, codeChanged, selfRunId, runs, jobsByRun, deployments, baselineUrl, baselineCreatedMs, headSha, isAncestor, codeFloorMs = 0, revealBlob = '', nowMs = Date.now() }) {
+function redundantRoutineDeploy({ urgent, reason, codeChanged, selfRunId, runs, jobsByRun, deployments, baselineUrl, baselineCreatedMs, headSha, isAncestor, codeFloorMs = 0, revealBlob = '', builtBlob, noRevealBlob = '', nowMs = Date.now() }) {
   const since = Number(baselineCreatedMs);
   const base = hostOf(baselineUrl);
   const newerDeployment = (matches) => (Array.isArray(deployments) && base && Number.isFinite(since) && since > 0
@@ -115,14 +116,16 @@ function redundantRoutineDeploy({ urgent, reason, codeChanged, selfRunId, runs, 
       const state = String(d.state || d.readyState || '');
       return (state === 'READY' || (IN_FLIGHT_STATES.has(state) && nowMs - Number(d.created) <= IN_FLIGHT_MAX_AGE_MS)) && matches(d);
     }) : undefined);
+  const sameReviewsLive = () => (builtBlob ? newerDeployment((d) => String(d.state || d.readyState) === 'READY' && !!d.meta && d.meta.reviewsBlobSha === builtBlob) : undefined);
   if (revealBlob) {
-    const same = newerDeployment((d) => !!d.meta && d.meta.reviewsBlobSha === revealBlob);
-    return same ? { stop: true, why: `same-reviews-already-shipping ${same.url}` } : { stop: false, why: 'core-reveal' };
+    const same = sameReviewsLive();
+    return same ? { stop: true, why: `same-reviews-already-live ${same.url}` } : { stop: false, why: 'core-reveal' };
   }
   if (String(urgent) !== 'false') return { stop: false, why: `urgent=${urgent === undefined || urgent === '' ? 'unknown' : urgent}` };
   const codeRun = String(codeChanged) === 'true';
   if (!ROUTINE_REDUNDANT_REASONS.includes(reason) && !(codeRun && reason === 'code-changed')) return { stop: false, why: `reason=${reason || 'unknown'}` };
   if (!codeRun && String(codeChanged) !== 'false') return { stop: false, why: `code-changed=${codeChanged === undefined || codeChanged === '' ? 'unknown' : codeChanged}` };
+  if (builtBlob !== undefined && !(builtBlob && builtBlob === noRevealBlob) && !sameReviewsLive()) return { stop: false, why: 'built-reviews-not-proven' };
   const containsHead = (sha) => {
     if (!/^[a-f0-9]{40}$/i.test(headSha || '') || !/^[a-f0-9]{40}$/i.test(sha || '')) return false;
     if (headSha.toLowerCase() === sha.toLowerCase()) return true;

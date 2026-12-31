@@ -112,9 +112,11 @@ test('BRO-8236 wiring: gate exports urgent + baseline, coalesce step reads them,
   for (const k of ['urgent', 'baseline_url', 'baseline_created_ms']) {
     assert.ok(y.includes(`${k}: \${{ steps.check.outputs.${k} }}`), `should-deploy output ${k}`);
   }
-  for (const [k, o] of [['URGENT', 'urgent'], ['REASON', 'reason'], ['CODE_CHANGED', 'code_changed'], ['BASELINE_URL', 'baseline_url'], ['BASELINE_CREATED_MS', 'baseline_created_ms'], ['REVEAL_BLOB', 'reveal_blob']]) {
+  for (const [k, o] of [['URGENT', 'urgent'], ['REASON', 'reason'], ['CODE_CHANGED', 'code_changed'], ['BASELINE_URL', 'baseline_url'], ['BASELINE_CREATED_MS', 'baseline_created_ms'], ['REVEAL_BLOB', 'reveal_blob'], ['NO_REVEAL_BLOB', 'no_reveal_blob']]) {
     assert.ok(y.includes(`GATE_${k}: \${{ needs.should-deploy.outputs.${o} || steps.prewarm.outputs.${o} }}`), k);
   }
+  assert.ok(y.includes('BUILT_REVIEWS_BLOB: ${{ steps.data_sha.outputs.reviews_sha }}'), 'the stop judges the reviews this run built');
+  assert.match(y, /grep -E '[^']*\|no_reveal_blob\)=/, 'the pre-warm gate passes its verdict on');
   const stop = y.indexOf('      - name: Stop overtaken routine deploy\n');
   assert.ok(stop > y.indexOf('deploy-coalesce-gate.js') && stop < y.indexOf('      - name: Deploy to Production\n'), 'stop step between coalesce and Deploy');
   const body = y.slice(stop, y.indexOf('      - name: Deploy to Production\n'));
@@ -240,14 +242,28 @@ test('BRO-10386: a landing is stopped when another deploy just went up, even one
   const up = [{ name: 'deploy', status: 'in_progress', steps: [{ name: 'Deploy to Production', status: 'in_progress' }] }];
   assert.equal(redundantRoutineDeploy(codeRun({ runs: [run(10, { head_sha: 'a'.repeat(40) })], jobsByRun: { 10: up } })).stop, true);
 });
-test('BRO-10386: a private-data reveal stops only when that very review data is already shipping', () => {
+test('BRO-10386: a private-data reveal stops only when the review data it BUILT is already live', () => {
   const blob = 'c'.repeat(40);
   const at = T0 + 9 * 60e3;
-  const v = (d) => redundantRoutineDeploy(codeRun({ urgent: 'true', reason: 'core-reveal', codeChanged: '', revealBlob: blob, deployments: [d] })).stop;
-  assert.equal(v({ ...dep('same.vercel.app', at, 'BUILDING'), meta: { reviewsBlobSha: blob } }), true);
+  const v = (d) => redundantRoutineDeploy(codeRun({ urgent: 'true', reason: 'core-reveal', codeChanged: '', revealBlob: 'e'.repeat(40), builtBlob: blob, deployments: [d] })).stop;
+  assert.equal(v({ ...dep('same.vercel.app', at), meta: { reviewsBlobSha: blob } }), true);
+  assert.equal(v({ ...dep('same.vercel.app', at, 'BUILDING'), meta: { reviewsBlobSha: blob } }), false, 'an in-flight deploy can still fail');
+  assert.equal(v({ ...dep('gate-time.vercel.app', at), meta: { reviewsBlobSha: 'e'.repeat(40) } }), false, 'the reviews read at gate time are not the ones built');
   assert.equal(v({ ...dep('older.vercel.app', at), meta: { reviewsBlobSha: 'd'.repeat(40) } }), false);
   assert.equal(v(dep('unstamped.vercel.app', at)), false);
   assert.equal(v({ ...dep('failed.vercel.app', at, 'ERROR'), meta: { reviewsBlobSha: blob } }), false);
+});
+test('BRO-10386: a routine run stops only when the reviews it built are proven to hold no reveal', () => {
+  const [seen, late] = ['c'.repeat(40), 'd'.repeat(40)];
+  const newer = dep('newer.vercel.app', T0 + 9 * 60e3);
+  for (const base of [routine, codeRun]) {
+    const v = (o) => redundantRoutineDeploy(base({ deployments: [newer], noRevealBlob: seen, ...o }));
+    assert.equal(v({ builtBlob: seen }).stop, true);
+    assert.equal(v({ builtBlob: late }).why, 'built-reviews-not-proven', 'a review landed between the gate and the checkout');
+    assert.equal(v({ builtBlob: seen, noRevealBlob: '' }).stop, false, 'the review check failed: unknown ships');
+    assert.equal(v({ builtBlob: '', noRevealBlob: '' }).stop, false, 'unknown build data ships');
+    assert.equal(v({ builtBlob: late, deployments: [{ ...newer, meta: { reviewsBlobSha: late } }] }).stop, true, 'those reviews are already live');
+  }
 });
 test('BRO-10386: a promoted run cannot cancel /go-live-now, and a pre-warm run cancels nothing', () => {
   const g = readFileSync(new URL('../deploy-coalesce-gate.js', import.meta.url), 'utf8');
@@ -258,5 +274,5 @@ test('BRO-10386: a promoted run cannot cancel /go-live-now, and a pre-warm run c
   const y = readFileSync(new URL('../../.github/workflows/vercel-deploy.yml', import.meta.url), 'utf8');
   assert.match(y, /GATE_HEAD_SHA: \$\{\{ steps\.prewarm\.outputs\.head_sha \}\}/);
   assert.match(y, /COALESCE_PREWARM: \$\{\{ inputs\.wait_for_run && '1' \|\| '' \}\}/);
-  assert.match(y, /grep -E '\^\(reason\|urgent\|code_changed\|baseline_url\|baseline_created_ms\|reveal_blob\)=' "\$GATE_OUT" >> "\$GITHUB_OUTPUT"/);
+  assert.match(y, /grep -E '\^\(reason\|urgent\|code_changed\|baseline_url\|baseline_created_ms\|reveal_blob\|no_reveal_blob\)=' "\$GATE_OUT" >> "\$GITHUB_OUTPUT"/);
 });

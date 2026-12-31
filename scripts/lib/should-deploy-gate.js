@@ -263,7 +263,7 @@ const CORE_REVEAL = 'core-reveal';
 /**
  * Pure (BRO-10386): should main() read the pending reviews (two 62 MB downloads, ~5 s)? Only when the answer can
  * change something: an urgent source judged routine, or a routine run about to build. A data-only hold from a
- * routine trigger (~300 a day) is the same decision either way.
+ * routine trigger (~300 a day) is NOT read, so a private-only review waits there for its own urgent trigger, as before.
  */
 function wantsReviewCheck({ gateDisabled, eventName, baselineSha, urgentTrigger, decision }) {
   return !gateDisabled && eventName === 'schedule' && !!baselineSha && !!decision && (decision.proceed === true || urgentTrigger === true);
@@ -704,11 +704,11 @@ function runDiff(baselineSha, headSha, paths = SITE_PATHS) {
  * Pure: the GITHUB_OUTPUT lines. BRO-8236: urgent + the live baseline (url, created ms)
  * feed the deploy job's pre-upload redundancy check (scripts/deploy-coalesce-gate.js).
  */
-function gateOutputLines({ proceed, reason, retryAfterSec = 0, urgent = null, codeChanged = null, baselineUrl = null, baselineAgeSec = null, revealBlob = null, nowMs = Date.now() }) {
+function gateOutputLines({ proceed, reason, retryAfterSec = 0, urgent = null, codeChanged = null, baselineUrl = null, baselineAgeSec = null, revealBlob = null, noRevealBlob = null, nowMs = Date.now() }) {
   const createdMs = baselineAgeSec != null && Number.isFinite(Number(baselineAgeSec)) ? nowMs - Number(baselineAgeSec) * 1000 : '';
   return `proceed=${proceed}\nreason=${reason}\nretry_after_sec=${retryAfterSec}\n` +
     `urgent=${urgent == null ? '' : urgent}\ncode_changed=${codeChanged == null ? '' : codeChanged}\n` +
-    `baseline_url=${baselineUrl || ''}\nbaseline_created_ms=${createdMs}\nreveal_blob=${revealBlob || ''}\n`;
+    `baseline_url=${baselineUrl || ''}\nbaseline_created_ms=${createdMs}\nreveal_blob=${revealBlob || ''}\nno_reveal_blob=${noRevealBlob || ''}\n`;
 }
 
 /**
@@ -856,7 +856,7 @@ async function main() {
   // for an unreliable cron (+30s margin).
   const retryAfterSec = !proceed && reason === 'min-interval' && baseline.ageSec != null
     ? Math.max(60, Math.ceil(minIntervalSec - baseline.ageSec) + 30) : 0;
-  writeOutput(proceed, reason, retryAfterSec, { urgent: gateDisabled ? null : urgent, codeChanged, baselineUrl: baseline.url, baselineAgeSec: baseline.ageSec, revealBlob: core && core.reveal === true ? nowShas['reviews.json'] : null, nowMs: baselineFetchedAtMs });
+  writeOutput(proceed, reason, retryAfterSec, { urgent: gateDisabled ? null : urgent, codeChanged, baselineUrl: baseline.url, baselineAgeSec: baseline.ageSec, revealBlob: core && core.reveal === true ? nowShas['reviews.json'] : null, noRevealBlob: core && core.reveal === false ? nowShas['reviews.json'] : null, nowMs: baselineFetchedAtMs });
 }
 
 module.exports = {
