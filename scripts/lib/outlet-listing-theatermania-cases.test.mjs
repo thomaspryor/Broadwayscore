@@ -99,6 +99,7 @@ test('title and house stand in for a credit only when both are the show\'s own',
     `${T} is at the Old Lunt-Fontanne Theatre.`,
     `${T} was at ${H} before moving to Boston.`, `${T} was at ${H} until last year.`, `${T} filled ${H} during the 2024 season.`,
     `${T} is no longer at ${H}.`, `${T} moves to ${H} next spring.`,
+    `Hamlet is at ${H}, but ${T} is in Boston.`, `${T} is in Boston, Hamlet at ${H}.`, `${T} is not at ${H}.`,
     `${T} is in Boston. Hamlet is at ${H}.`, `Hamlet is at ${H}. ${T} opened in Boston.`,
   ]) assert.equal(says(no), false, no);
   // New York reviews of A Christmas Carol name the Old Vic, whose own staging was running in London (14 stored reviews).

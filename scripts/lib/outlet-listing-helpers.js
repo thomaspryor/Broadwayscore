@@ -1421,7 +1421,9 @@ function fullTitleReview(show, hay, headline, otherShows) {
 const HOUSE_GAP_WORDS = 6;
 // Anywhere in the sentence (its title and house removed): the show was, or will be, somewhere else.
 const ELSEWHERE_RE = / (?:no longer|move[sd]?|moving|heads|heading|previously|formerly|originally|earlier|played|ran|seen|premiered|debuted|closed|left|ended|transfer(?:s|red|ring)?|until|unlike|tour|touring|ago|(?:last|next) (?:year|season|spring|summer|fall|autumn|winter)) /;
-const GAP_BREAK_RE = / (?:theatre|after|since|following|before) /;
+// Between title and house: another clause, another place or a "not". A refusal here only leaves the review to the hourly
+// sweep, as before this rule; a wrong pairing would file it to the wrong production.
+const GAP_BREAK_RE = / (?:theatre|after|since|following|before|not|but|while|whereas|and|in(?! the )) /;
 // The word before the house: "the Bristol Old Vic" is not the Old Vic.
 const LEADS_HOUSE_RE = / (?:at|the|in|to|on|broadway|broadways) $/;
 /** One sentence prints the show's whole title and, within a few words of it, its house, and nothing in it points to another place or time. */
