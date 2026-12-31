@@ -347,8 +347,8 @@ function mergedResultGaps(gate, merged, entry) {
  * (base may be null/undefined: no baseline available → strict).
  * @returns {{gate:string, verdict:'pass'|'fail', mode:'green'|'strict'|'delta'|'fail-safe',
  *            reason:string, newFailures:Array, preExisting:Array, fixed:Array, baseUnusable?:true}}
- * baseUnusable (BRO-10360) marks the two results where the BASE side gave nothing to compare with
- * (no usable base result; base red but unparseable). Every branch failure is then listed as new only
+ * baseUnusable (BRO-10360) marks the two results where the branch named its failures and the BASE
+ * side gave nothing to compare them with (no usable base result; base red but unparseable). Every branch failure is then listed as new only
  * because nothing could be subtracted. The verdict is unchanged; a caller that blames someone reads it.
  */
 function decideGateDelta({ gate, base, branch }) {
@@ -387,7 +387,9 @@ function decideGateDelta({ gate, base, branch }) {
       gate, verdict: 'fail', mode: 'strict',
       reason: `${why} — ${exitNote}, ${branchFailures.size} failure(s)${branchFailures.size ? '' : ' (none parseable — crash/timeout?)'}`,
       newFailures: [...branchFailures.values()], preExisting: [], fixed: [],
-      ...(baseKnown ? {} : { baseUnusable: true }),
+      // BRO-10360: only when the branch named its failures. A branch run that parsed to nothing is
+      // inconclusive on its own side and stays a refusal of the change, as it is when the base is red.
+      ...(!baseKnown && branchFailures.size ? { baseUnusable: true } : {}),
     };
   }
 

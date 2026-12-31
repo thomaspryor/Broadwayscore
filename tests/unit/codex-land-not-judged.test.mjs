@@ -34,7 +34,11 @@ test('the comparison marks exactly the two results where the base side gave noth
   for (const base of [{ exit: null, text: '' }, { exit: 0, text: '' }]) {
     assert.equal(decide(base, { exit: null, text: '', root: '/b' }).baseUnusable, undefined, 'the branch batch did not finish');
   }
-  assert.equal(decide({ exit: 1, text: tap('/base', 'tests/unit/a.test.mjs', 'thing works'), root: '/base' }, { exit: 1, text: 'Killed\n', root: '/b' }).baseUnusable, undefined, 'branch red, nothing parseable');
+  // A branch run that parsed to nothing is inconclusive on its own side, whatever the base did: one answer for all three bases.
+  for (const base of [{ exit: 1, text: tap('/base', 'tests/unit/a.test.mjs', 'thing works'), root: '/base' }, { exit: 1, text: 'Killed\n', root: '/base' }, { exit: null, text: '' }, undefined]) {
+    const d = decide(base, { exit: 1, text: 'Killed\n', root: '/b' });
+    assert.deepEqual([d.verdict, d.baseUnusable, d.newFailures.length], ['fail', undefined, 0], `branch red, nothing parseable, base ${JSON.stringify(base)}`);
+  }
   assert.equal(decide({ exit: 0, text: '' }, { exit: 0, text: '' }).baseUnusable, undefined);
 });
 
