@@ -722,6 +722,11 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   // the roundup guard owns); each phrase is anchored on slug boundaries ("critics-reaction" is not "critics-react").
   { host: /./, path: /^(?!.*(?:^|[-/_])review(?:[-/_.]|$))(?:.*(?:^|[-/])(?:gets|draws|earns|receives|getting|drawing|earning|receiving|lands|garners|met-with)-(?:[a-z0-9]+-){0,3}?(?:rave|raves|mixed|disappointing|glowing|positive|negative|poor|bad|good|great|strong|tepid|lukewarm|scathing|harsh|brutal|opening-night)-(?:[a-z]+-)?reviews(?:[-/.]|$)|.*(?:^|[-/])(?:opening-night-reviews|critics-react|what-(?:the-)?critics-(?:are-)?saying)(?:[-/.]|$))/i, reason: 'reception-news-not-review', allSources: true },
   { host: /(^|\.)a2view\.com$/, path: /^\/tags?\//i, reason: 'tag-index-page', allSources: true },
+  // BRO-8618: Theatre Weekly's news, photo and interview posts. The gap audit filed them as reviews before press night
+  // ("First look production images released for ... Club NVRLND"); once rejected, each held the outlet's file slot and the
+  // real review was refused. Its reviews are /review-<show>-at-<house>/. Named news shapes only, not "no review word": 40
+  // of the 2,600 posts in its review categories (2016-2020) lack the word. None of the 2,600, and 0 reviews.json rows, match.
+  { host: /(^|\.)theatreweekly\.com$/, path: /^\/(?!.*review)(?:interview-|.*(?:^|[-/])(?:first-look|(?:images?|photos?|photographs?)-(?:released|revealed|unveiled)|images-reveal|(?:full|further|complete)-cast|cast-(?:announced|revealed|for)|announce[sd]?|reveal(?:s|ed)|unveil(?:s|ed)|extend(?:s|ed)|to-(?:star|premiere|transfer|open|conclude|make-(?:its|london|west-end)|play-further)|set-for-london)(?:[-/]|$))/i, reason: 'outlet-news-not-review', allSources: true },
   { host: /(^|\.)londontheatredirect\.com$/, path: /^\/(?:[a-z]{2}\/)?(?:play|musical|dance|opera|concert|comedy|experience|booking|show|event)s?\//i, reason: 'ticket-seller-product-page', allSources: true },
 ];
 

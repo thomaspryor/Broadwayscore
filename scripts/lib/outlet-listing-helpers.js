@@ -482,6 +482,18 @@ function headlineIsMarketReview(headline, show) {
   if (!show || hits.length !== 1 || !hits[0].m.ok(show)) return false;
   return titleForms(show).includes(hyphenSpaced(text.slice(0, hits[0].hit.index).replace(/[_/]+/g, ' ')));
 }
+/**
+ * BRO-8618: "Review: <Title> at <House>" or WhatsOnStage's "<Title> at <House> – review": the headline calls itself a review
+ * and names this show's whole title. The house is not judged here ("The Vaults" for our "The Vaults Theatre"), so the caller must prove the production on the page.
+ */
+function headlineIsLabelledReview(headline, show) {
+  const text = decodeEntities(String(headline || '')).replace(RATING_GLYPHS_RE, ' ').trim();
+  const body = text.replace(REVIEW_LABEL_RE, '').replace(/\s+[-‐‑‒–—]\s+review\s*$/i, '');
+  if (!show || body === text) return false;
+  const titles = titleForms(show);
+  return cutsAfterSeparators(body).some(([lead, rest]) =>
+    titles.includes(hyphenSpaced(lead.replace(/[_/]+/g, ' '))) && !HEADLINE_NEWS_TAIL_RE.test(rest));
+}
 function preferNamedMarket(shows, headline, urlSlug) {
   if (!Array.isArray(shows) || shows.length < 2) return shows;
   const titles = new Set(shows.map((s) => hyphenSpaced(String(s.title || '').replace(/[_/]+/g, ' '))));
@@ -1821,6 +1833,9 @@ function feedItemCritic(outletId, item) {
  * refused until someone filed it by hand. Such a headline (headlineIsMarketReview) also gets the page read, but
  * the page must then prove the production: dated inside this show's run and naming its credits or house (the poller's
  * own page check, pageConfirmsShow). The page's date is passed on to write() for an undated item.
+ * BRO-8618: so does "Review: <Title> at <House>" (headlineIsLabelledReview). Theatre Weekly headlines every review that way,
+ * and its slot was held by a rejected "First look images" page on Nine Night, Club NVRLND, Cranford and One Day, so
+ * the poller read and confirmed each review and then refused to file it.
  * Returns { retried: false, reason } or { retried: true, criticName, result }.
  */
 async function collisionBylineRetry({ show, url, headline, outletId, publishDate, fetchHtml, slotCritic, write, rivalShows = [] }) {
@@ -1830,7 +1845,8 @@ async function collisionBylineRetry({ show, url, headline, outletId, publishDate
   if (!show) return { retried: false, reason: 'not-title-at-venue' };
   if (headlineLooksLikeNews(headline) || /\binterview/i.test(String(headline || ''))) return { retried: false, reason: 'reads-as-news' };
   const byHouse = headlineIsTitleAtVenue(headline, show, { loose: true });
-  if (!byHouse && !headlineIsMarketReview(headline, show)) return { retried: false, reason: 'not-title-at-venue' };
+  const labelled = !byHouse && headlineIsLabelledReview(headline, show);
+  if (!byHouse && !labelled && !headlineIsMarketReview(headline, show)) return { retried: false, reason: 'not-title-at-venue' };
   let html = null;
   try { html = await fetchHtml(url); } catch { html = null; }
   if (!html) return { retried: false, reason: 'fetch-failed' };
@@ -1838,7 +1854,7 @@ async function collisionBylineRetry({ show, url, headline, outletId, publishDate
   if (!byHouse) {
     date = date || require('./article-extractor').extractPublishDate(String(html), url) || null;
     if (!date || !publishedInRunWindow(show, date)) return { retried: false, reason: 'not-dated-in-run' };
-    if (!pageConfirmsShow(pageText(html), show, { nowMs: toDateMs(date), otherShows: rivalShows })) return { retried: false, reason: 'page-not-confirmed' };
+    if (!pageConfirmsShow(pageText(html), show, { nowMs: toDateMs(date), otherShows: rivalShows, headline: labelled ? headline : '' })) return { retried: false, reason: 'page-not-confirmed' };
   }
   // The shared page-byline reader (outlet rules, excludeNames veto), never extractAuthorFromHtml directly (BRO-7792).
   const { readPageBylineForShow } = require('./page-byline-for-show');

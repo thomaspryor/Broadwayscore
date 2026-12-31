@@ -241,7 +241,8 @@ describe('BRO-4655: resolveCritic promotes first-name-only byline to outlet defa
 describe('BRO-3142: real review vs same-outlet flagged preview at the Unknown-critic slot', () => {
   const { createOrMergeReviewFile } = require('./lib/review-file-writer.js');
   const SHOW_ID = 'kimberly-akimbo-off-west-end-2026';
-  const PREVIEW_URL = 'https://theatreweekly.com/first-look-production-images-released-for-kimberly-akimbo/';
+  // A url no non-review pattern knows: a known news url (first-look-...) is swapped in place instead (BRO-4430, BRO-8618).
+  const PREVIEW_URL = 'https://theatreweekly.com/kimberly-akimbo-company-meets-the-press-at-hampstead/';
   const REVIEW_URL = 'https://theatreweekly.com/review-kimberly-akimbo-at-hampstead-theatre/';
   // Fixture show so the supersede decision does not depend on live data/shows.json.
   const FIXTURE_SHOW = { id: SHOW_ID, title: 'Kimberly Akimbo', venue: 'Hampstead Theatre', openingDate: '2026-09-09' };
