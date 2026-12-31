@@ -494,10 +494,18 @@ function releaseRunEvidence({ title = '', description = '', commentText = '', ve
   return { gated: true, allowed: true, verdict: 'release-run-evidence', reason: checked.reason, cmd: null };
 }
 
+/**
+ * Every kind of proof this gate accepts, and nothing else: no close-hygiene checks. A new kind of evidence
+ * belongs in here, because dead-end-card-handler.js asks this function whether a Done card carried proof
+ * (BRO-9087: its own list of accepted kinds fell behind this gate twice).
+ */
+function evidenceForDone(args = {}) {
+  return releaseRunEvidence(args, checkDoneEvidence(args));
+}
+
 function checkLinearDoneTransition(args = {}) {
-  let result = checkDoneEvidence(args);
+  let result = evidenceForDone(args);
   if (args.targetStateType !== 'completed') return result;
-  result = releaseRunEvidence(args, result);
   // Only when the recorded check was NOT executed by this very gate (the PR-EVIDENCE route).
   if (result.allowed !== false && !result.cmdExecution) {
     const cc = recordedCheckCloseCheck(args);
@@ -570,4 +578,4 @@ function checkLinearDoneTransition(args = {}) {
   return result;
 }
 
-module.exports = { checkLinearDoneTransition, casesCoveredCloseCheck, verifyPrepassCloseCheck, dataEffectCloseCheck, SAMPLE_AUDIT_BLOCKING_FROM, recordedCheckCloseCheck, CHECK_ON_MAIN_BLOCKING_FROM, outsideSettingCloseCheck, OUTSIDE_SETTING_BLOCKING_FROM, applyCmdExecution, recurrenceWarning, rootCauseCloseCheck, redCauseCloseCheck };
+module.exports = { checkLinearDoneTransition, evidenceForDone, casesCoveredCloseCheck, verifyPrepassCloseCheck, dataEffectCloseCheck, SAMPLE_AUDIT_BLOCKING_FROM, recordedCheckCloseCheck, CHECK_ON_MAIN_BLOCKING_FROM, outsideSettingCloseCheck, OUTSIDE_SETTING_BLOCKING_FROM, applyCmdExecution, recurrenceWarning, rootCauseCloseCheck, redCauseCloseCheck };

@@ -64,6 +64,7 @@ function findLinearDeadLaunchCandidates(entries) {
 const BYPASS_BEFORE_COMPLETION_MS = 30 * 60 * 1000;
 const BYPASS_AFTER_COMPLETION_MS = 2 * 60 * 1000;
 const BYPASS_LINE_RE = new RegExp(`^${BYPASS_LINE_PREFIX}`, 'm');
+const FORCED_LINE_RE = new RegExp(`^${BYPASS_LINE_PREFIX} mechanism=force\\b.*\\breason=\\S`, 'm');
 
 /**
  * Whether a live Linear issue fetched for a candidate should be reopened.
@@ -89,13 +90,16 @@ function shouldReopenLinearIssue(issue) {
   return completionBypassedDoneGate(issue);
 }
 
-/** PURE. Did a DONE-GATE-BYPASS comment accompany this issue's completion? */
-function completionBypassedDoneGate(issue) {
+/**
+ * PURE. Did a DONE-GATE-BYPASS comment accompany this issue's completion?
+ * `forcedOnly`: count only a --force close, where someone gave a reason, not the env kill switch.
+ */
+function completionBypassedDoneGate(issue, { forcedOnly = false } = {}) {
   const completedMs = Date.parse((issue && issue.completedAt) || '');
   if (!Number.isFinite(completedMs)) return false;
   const comments = (issue.comments && issue.comments.nodes) || [];
   return comments.some((c) => {
-    if (!c || !BYPASS_LINE_RE.test(String(c.body || ''))) return false;
+    if (!c || !(forcedOnly ? FORCED_LINE_RE : BYPASS_LINE_RE).test(String(c.body || ''))) return false;
     const at = Date.parse(c.createdAt || '');
     return Number.isFinite(at)
       && at >= completedMs - BYPASS_BEFORE_COMPLETION_MS

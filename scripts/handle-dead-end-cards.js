@@ -38,7 +38,7 @@ const USAGE = 'Usage: node scripts/handle-dead-end-cards.js [--census] [--apply]
 const PAUSED_QUERY = `query($after:String){ issues(first:50, after:$after, filter:{team:{key:{eq:"BRO"}}, state:{type:{in:["backlog","unstarted"]}}, comments:{some:{body:{startsWith:"**Session report (paused"}}}}){ pageInfo{hasNextPage endCursor} nodes{ id identifier title priority updatedAt description state{name type} comments(first:250){nodes{body createdAt}} } } }`;
 const WAITING_QUERY = `query($after:String){ issues(first:50, after:$after, filter:{team:{key:{eq:"BRO"}}, state:{name:{in:["Paused","Backlog"]}}, or:[{comments:{some:{body:{contains:"RECHECK-AFTER"}}}},{description:{contains:"Paused again after a re-scope"}}]}){ pageInfo{hasNextPage endCursor} nodes{ id identifier title description state{name type} comments(first:250){nodes{body createdAt}} } } }`;
 const IN_REVIEW_QUERY = `query($after:String){ issues(first:50, after:$after, filter:{team:{key:{eq:"BRO"}}, state:{name:{eq:"In Review"}}}){ pageInfo{hasNextPage endCursor} nodes{ id identifier title priority updatedAt createdAt description labels{nodes{name}} state{name type} comments(first:250){nodes{body createdAt}} } } }`;
-const BY_IDENTIFIER_QUERY = `query($id:String!){ issue(id:$id){ id identifier title priority updatedAt createdAt description state{name type} comments(first:250){nodes{body createdAt}} } }`;
+const BY_IDENTIFIER_QUERY = `query($id:String!){ issue(id:$id){ id identifier title priority updatedAt createdAt completedAt description state{name type} comments(first:250){nodes{body createdAt}} } }`;
 
 async function pages(graphql, query) {
   const all = [];
@@ -115,9 +115,9 @@ async function main(argv = process.argv.slice(2)) {
   const reviewIssues = inReview.map((i) => ({ ...i, comments: i.comments.nodes, labels: i.labels.nodes }));
   const noEvidence = reviewIssues.filter((i) => { const d = decideSweep({ issue: i, nowMs }); return d.action === 'leave' && d.reason === 'no-evidence'; });
   const reviewPlan = H.planCloseOut(noEvidence, fileExistsOnMain);
-  const donePlan = H.planCloseOut(dropped, fileExistsOnMain, { maxVerify: Math.max(0, H.MAX_VERIFY_PER_RUN - reviewPlan.derive.length), skipPrEvidence: true });
+  const donePlan = H.planCloseOut(dropped, fileExistsOnMain, { maxVerify: Math.max(0, H.MAX_VERIFY_PER_RUN - reviewPlan.derive.length), skipProven: true });
   out.inReview = { total: inReview.length, noEvidence: noEvidence.length, derivable: reviewPlan.derive.length, underivable: reviewPlan.underivable.length };
-  out.done = { dropped: dropped.length, derivable: donePlan.derive.length, hasPrEvidence: donePlan.hasEvidence, underivable: donePlan.underivable.length };
+  out.done = { dropped: dropped.length, derivable: donePlan.derive.length, closedWithProof: donePlan.hasEvidence, underivable: donePlan.underivable.length };
 
   if (apply && !census) {
     const fail = (operation) => {

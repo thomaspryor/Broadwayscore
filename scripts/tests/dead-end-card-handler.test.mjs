@@ -180,21 +180,72 @@ test('planCloseOut: a Done card the gate closed on PR-EVIDENCE is never batched 
   const bare = { identifier: 'BRO-9704', comments: [{ body: 'Outcome: done, trust me', createdAt: daysAgo(1) }] };
   // PR-EVIDENCE plus a named guard test: still worth a derived recheck VERIFY.
   const evPlusGuard = { identifier: 'BRO-9705', comments: [{ body: 'CLASS-GUARD: scripts/tests/real-guard.test.mjs\nPR-EVIDENCE: merged deployed checked (https://github.com/x/y/commit/abc1234)', createdAt: daysAgo(1) }] };
-  // The In Review population (no skipPrEvidence): the closer already rejected these as 'no-evidence', so they stay listed.
+  // The In Review population (no skipProven): the closer already rejected these as 'no-evidence', so they stay listed.
   assert.equal(H.planCloseOut([commentEv, descEv], exists).underivable.length, 2, 'In Review cards are never hidden by PR-EVIDENCE');
   // A newer retraction beats an older URL, whatever order the API returns the comments in.
   const retracted = { identifier: 'BRO-9707', comments: [
     { body: 'PR-EVIDENCE: none, reverted', createdAt: daysAgo(1) },
     { body: 'PR-EVIDENCE: merged deployed checked (https://github.com/x/y/commit/abc1234)', createdAt: daysAgo(3) }] };
-  assert.equal(H.planCloseOut([retracted], exists, { skipPrEvidence: true }).underivable.length, 1);
+  assert.equal(H.planCloseOut([retracted], exists, { skipProven: true }).underivable.length, 1);
   const partial = { identifier: 'BRO-9708', comments: [{ body: 'PR-EVIDENCE: not merged yet, see https://github.com/x/y/pull/1', createdAt: daysAgo(1) }] };
-  assert.equal(H.planCloseOut([partial], exists, { skipPrEvidence: true }).underivable.length, 1, 'partial claim is not proof');
-  const plan = H.planCloseOut([commentEv, descEv, noUrl, bare, evPlusGuard], exists, { skipPrEvidence: true });
+  assert.equal(H.planCloseOut([partial], exists, { skipProven: true }).underivable.length, 1, 'partial claim is not proof');
+  const plan = H.planCloseOut([commentEv, descEv, noUrl, bare, evPlusGuard], exists, { skipProven: true });
   assert.deepEqual(plan.underivable.map((c) => c.identifier), ['BRO-9703', 'BRO-9704']);
   assert.deepEqual(plan.derive.map((d) => d.card.identifier), ['BRO-9705']);
   assert.equal(plan.hasEvidence, 2);
   const selfTest = { identifier: 'BRO-9706', title: 'LIVE-API TEST (ignore, auto-closes): Expo free plan v2', comments: [] };
   assert.equal(H.planCloseOut([selfTest], exists).underivable.length, 0, 'self-test cards have no work product');
+});
+
+// BRO-9087, second round: the batch kept its own list of accepted proof and fell behind the Done gate (BRO-10407).
+const gate = require('../lib/linear-done-gate.js');
+const COMMIT = 'https://github.com/thomaspryor/Broadwayscore/commit/caf751588b48202ab4cf6bd7f030e7b4a92d1959';
+// One card per kind of proof the gate accepts. Shapes of real cards: BRO-8999, BRO-9961.
+const GATE_PROOF = {
+  'pr-merged-deployed-checked': { title: 'A fix', body: `PR-EVIDENCE: merged deployed checked (${COMMIT})` },
+  'release-run-evidence': { title: 'Ship app main 8b64e95 once the full simulator suite passes (held release from BRO-9886)',
+    body: 'Closing on the release run.\n\nRELEASE-EVIDENCE: https://github.com/thomaspryor/BroadwayScorecard-app/actions/runs/51997008101\n\nFOLLOW-UPS: none' },
+};
+const closedCard = (n, title, body, over = {}) => ({ identifier: `BRO-98${n}`, title, description: 'Body', completedAt: daysAgo(0.5),
+  comments: [{ body, createdAt: new Date(NOW - 0.5 * 86400000 - 1000).toISOString() }], ...over });
+const listed = (c) => H.planCloseOut([c], () => false, { skipProven: true }).underivable.length === 1;
+
+test('BRO-9087: a Done card carrying any proof the Done gate accepts is never listed in a close-out batch', () => {
+  const yes = { verifyEvidence: () => ({ verified: true }), verifyCmdEvidence: () => ({ allowed: true }), verifyReleaseRun: () => ({ allowed: true, reason: 'ok' }) };
+  for (const [verdict, { title, body }] of Object.entries(GATE_PROOF)) {
+    assert.equal(gate.evidenceForDone({ targetStateType: 'completed', title, description: 'Body', commentText: body, ...yes }).verdict, verdict, 'fixture: the gate accepts it');
+    assert.equal(listed(closedCard('01', title, body)), false, verdict);
+  }
+  // The gate also takes a bare commit id with no link.
+  assert.equal(listed(closedCard('02', 'A fix', 'PR-EVIDENCE: merged deployed checked caf751588b48202ab4')), false);
+  assert.equal(listed(closedCard('03', 'A fix', 'PR-EVIDENCE: merged deployed checked')), true, 'three words naming no commit are not proof');
+  // Release evidence counts only on a release card, as in the gate.
+  assert.equal(listed(closedCard('04', 'A fix', GATE_PROOF['release-run-evidence'].body)), true);
+});
+
+test('BRO-9087: every *-EVIDENCE marker the Done gate reads has a case above', () => {
+  const src = ['linear-done-gate.js', 'release-run-evidence.js', 'linear-pr-evidence.js', 'done-semantics-gate.js']
+    .map((f) => fs.readFileSync(path.join(REPO, 'scripts/lib', f), 'utf8')).join('\n');
+  const markers = [...new Set(src.match(/\b[A-Z]+-EVIDENCE\b/g))].sort();
+  const covered = Object.values(GATE_PROOF).map((p) => p.body.match(/\b[A-Z]+-EVIDENCE\b/)[0]).sort();
+  assert.deepEqual(markers, covered, 'a new kind of proof needs a GATE_PROOF case here');
+});
+
+test('BRO-9087: a forced close with a written reason is settled; the kill switch, an old force or no proof is still listed', () => {
+  // Real closes: BRO-10356 (comment ends with the line), BRO-8867 (the line alone).
+  const forced = 'Outcome: nothing exposed.\n\nDONE-GATE-BYPASS: mechanism=force target=Done reason=read-only check with no code change';
+  assert.equal(listed(closedCard('11', 'Check keys', forced)), false);
+  assert.equal(listed(closedCard('12', 'Check keys', 'DONE-GATE-BYPASS: mechanism=env-disabled target=Done')), true);
+  const earlierClose = [{ body: forced, createdAt: daysAgo(9) }, { body: 'Reopened, then closed by hand.', createdAt: daysAgo(1) }];
+  assert.equal(listed(closedCard('13', 'Check keys', '', { comments: earlierClose })), true, 'a force from an earlier close proves nothing about this one');
+  assert.equal(listed(closedCard('14', 'Check keys', 'Outcome: done, trust me')), true);
+});
+
+test('BRO-9087: a PR-EVIDENCE line posted after the close has the last word', () => {
+  const at = (h) => new Date(NOW - 0.5 * 86400000 + h * 3600000).toISOString();
+  const good = { body: GATE_PROOF['pr-merged-deployed-checked'].body, createdAt: at(-0.01) };
+  assert.equal(listed(closedCard('21', 'A fix', '', { comments: [good, { body: 'PR-EVIDENCE: none, reverted', createdAt: at(1) }] })), true);
+  assert.equal(listed(closedCard('22', 'A fix', '', { comments: [{ body: 'Done.', createdAt: at(-0.01) }, { ...good, createdAt: at(1) }] })), false);
 });
 
 test('planCloseOut: the verify cap applies to the remaining budget', () => {
@@ -423,7 +474,7 @@ test('public output contains only typed counts in plan, census and apply, with p
       generatedAt: report.generatedAt, apply: args.includes('--apply'), census: args.includes('--census'),
       paused: { open: 1, planned: 1, deferred: 0, park: 1, rescope: 0, surface: 0 },
       inReview: { total: 1, noEvidence: 1, derivable: 1, underivable: 0 },
-      done: { dropped: 1, derivable: 0, hasPrEvidence: 0, underivable: 1 },
+      done: { dropped: 1, derivable: 0, closedWithProof: 0, underivable: 1 },
       applied: { park: applied, surface: 0, rescope: 0, verify: applied, batch: applied, batchExists: 0, changed: 0 },
       failed: 0, partialParks: 0, labelWarnings: 0, batchErrors: 0, batchUncertain: 0,
     });

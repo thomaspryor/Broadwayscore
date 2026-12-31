@@ -28,6 +28,10 @@ const { parseSessionReportStatus } = require('./linear-session-reporting.js');
 const { evaluateVerifiability } = require('./verify-gate.js');
 const { MAC_SPECIFIC_RE } = require('./mac-only-marker.js');
 const { extractPrRef } = require('./linear-pr-evidence.js');
+const { isMergedDeployedChecked } = require('./done-semantics-gate.js');
+const { evidenceForDone } = require('./linear-done-gate.js');
+const { extractEvidenceRefs } = require('./done-evidence-verify.js');
+const { completionBypassedDoneGate } = require('./linear-dead-completion-source.js');
 
 const DAY_MS = 24 * 3600 * 1000;
 const PARK_MARKER = '[dead-end-handler BRO-8498]';
@@ -344,33 +348,57 @@ function buildVerifyComment({ cmd }) {
 }
 
 /**
- * PURE. Does the card carry a PR-EVIDENCE line with a commit/PR URL (description or any comment)?
- * The Done gate accepts that as proof, so such a card is not "nothing the Done gate can verify".
- * BRO-9087: the Done population (the recheck's DROPPED rows) is filtered on a runnable VERIFY only,
- * so 15 of the 20 cards listed in close-out batches BRO-8501/8975/9084 already had PR-EVIDENCE.
+ * PURE. Did this Done card close with something the Done gate accepts, or by a --force with a written reason?
+ * BRO-9087: 24 cards were listed in close-out batches BRO-8501/8975/9084/10407 as having nothing the gate can
+ * verify. 15 had PR-EVIDENCE, 5 a forced close with its reason, 1 a release run, 3 were self-tests. This file kept
+ * its own list of accepted proof, so each kind it lacked filed another batch. It now asks the gate. The verifiers
+ * are answered yes because the real ones ran at the close; only a card with no evidence at all is refused here.
+ * @param {{title?:string, description?:string, completedAt?:string, comments?:Array<{body:string,createdAt?:string}>}} card
  */
-function hasPrEvidenceUrl(card) {
-  const comments = Array.isArray(card && card.comments) ? card.comments : [];
-  // Oldest first, like the Done gate: extractPrRef takes the LAST marker, so a later retraction must win.
-  const ordered = [...comments].sort((a, b) => String((a && a.createdAt) || '').localeCompare(String((b && b.createdAt) || '')));
-  const text = [card && card.description, ...ordered.map((c) => c && c.body)].filter(Boolean).join('\n');
-  const ref = extractPrRef(unescapeMd(text));
-  // The Done gate needs all three claims plus a URL: 'not merged yet' or 'none, see <url>' is not proof.
-  return !!(ref && ref.url && ref.merged && ref.deployed && ref.checked);
+function closedWithProof(card) {
+  if (!card) return false;
+  // Oldest first, like the gate: the last PR-EVIDENCE line wins, so a later retraction counts.
+  const comments = sortedComments(card.comments).reverse();
+  if (completionBypassedDoneGate({ completedAt: card.completedAt, comments: { nodes: comments } }, { forcedOnly: true })) return true;
+  const text = (c) => unescapeMd(c && c.body);
+  const namesLandedWork = (prRef) => {
+    const refs = extractEvidenceRefs(prRef.body);
+    return refs.commits.length + refs.prs.length + refs.foreign.length > 0;
+  };
+  // A PR-EVIDENCE line posted after the close (added by a worker, or a retraction) has the last word.
+  const closedMs = Date.parse(card.completedAt || '');
+  const isLater = (c) => Date.parse(c.createdAt) > closedMs;
+  const later = extractPrRef(comments.filter(isLater).map(text).join('\n'));
+  if (later) return isMergedDeployedChecked(later) && namesLandedWork(later);
+  // The gate reads release evidence from the closing comment only: the newest one at the time of the close.
+  const upTo = comments.filter((c) => !isLater(c));
+  const closing = upTo.pop();
+  const result = evidenceForDone({
+    targetStateType: 'completed',
+    title: card.title,
+    description: unescapeMd(card.description),
+    existingComments: upTo.map(text),
+    commentText: text(closing),
+    // 'merged deployed checked' with no commit or PR named is a claim the real verifier refuses.
+    verifyEvidence: (prRef) => ({ verified: namesLandedWork(prRef), reason: 'checked at close' }),
+    verifyCmdEvidence: () => ({ allowed: true }),
+    verifyReleaseRun: () => ({ allowed: true, reason: 'checked at close' }),
+  });
+  return result.allowed === true;
 }
 
 /**
  * PURE. Sort cards that have no armed check into derivable (comment a VERIFY) and underivable.
- * Cards that already carry a derived-VERIFY comment or a batch marker are skipped. A card with
- * PR-EVIDENCE still gets a derived VERIFY when its Outcome names a guard test (a recheck command is
+ * Cards that already carry a derived-VERIFY comment or a batch marker are skipped. A Done card closed
+ * with proof still gets a derived VERIFY when its Outcome names a guard test (a recheck command is
  * worth adding), but it is never batched: the Done gate already had proof for it (BRO-9087).
  * @param {Array<{identifier:string,title?:string,description?:string,comments?:Array}>} cards
  */
 function planCloseOut(cards, fileExists, caps = {}) {
   const maxVerify = caps.maxVerify ?? MAX_VERIFY_PER_RUN;
   // Only the Done population: those cards already cleared the Done gate on that evidence. An In Review card here
-  // was rejected as 'no-evidence' by the closer, so its PR-EVIDENCE line must not hide it (BRO-9087 review).
-  const skipDoneEvidence = caps.skipPrEvidence === true;
+  // was rejected as 'no-evidence' by the closer, so an evidence line must not hide it (BRO-9087 review).
+  const skipProven = caps.skipProven === true;
   const derive = []; const underivable = []; let skipped = 0; let hasEvidence = 0;
   for (const card of cards || []) {
     const comments = Array.isArray(card.comments) ? card.comments : [];
@@ -380,7 +408,7 @@ function planCloseOut(cards, fileExists, caps = {}) {
     const d = deriveVerifyFromOutcome({ description: card.description, comments }, fileExists);
     if (d && derive.length < maxVerify) derive.push({ card, ...d });
     else if (!d) {
-      if (skipDoneEvidence && hasPrEvidenceUrl({ description: card.description, comments })) { hasEvidence++; continue; }
+      if (skipProven && closedWithProof({ ...card, comments })) { hasEvidence++; continue; }
       underivable.push(card);
     }
   }
@@ -393,7 +421,7 @@ function buildCloseOutBatch(cards, now = new Date()) {
   return {
     title: `${BATCH_TITLE_PREFIX} ${cards.length} card(s) with no runnable check (${now.toISOString().slice(0, 10)})`,
     body: [
-      'These cards are In Review (idle 3+ days) or were closed in the last day, and carry nothing the Done gate can verify (no PR-EVIDENCE line, no safe-form VERIFY, no CLASS-GUARD test named in the Outcome).',
+      'These cards are In Review (idle 3+ days) or were closed in the last day, and carry nothing the Done gate can verify (no PR-EVIDENCE or RELEASE-EVIDENCE line, no safe-form VERIFY, no recorded --force reason, no CLASS-GUARD test named in the Outcome).',
       'Worker: for each card, read its Outcome. If the work landed, add a PR-EVIDENCE line (merged commit URL) or a VERIFY command and close it Done through linear-brain. If it did not land, move it to Todo with a comment saying what is left. A closed card with no way to check it: add a VERIFY command or a RECHECK-AFTER stamp.',
       '',
       list,
@@ -409,5 +437,5 @@ module.exports = {
   PARK_MARKER, RESCOPE_MARKER, VERIFY_MARKER, BATCH_TITLE_PREFIX, PARK_TEXT,
   MAX_PARKS_PER_RUN, MAX_RESCOPES_PER_RUN, MAX_VERIFY_PER_RUN,
   classifyBlocker, decidePaused, planPaused, parkLine, parkGoesToMacLane, parkedDescription, buildParkComment, buildRescopeComment,
-  deriveVerifyFromOutcome, buildVerifyComment, planCloseOut, buildCloseOutBatch, hasPrEvidenceUrl,
+  deriveVerifyFromOutcome, buildVerifyComment, planCloseOut, buildCloseOutBatch, closedWithProof,
 };
