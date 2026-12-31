@@ -565,6 +565,9 @@ export interface PipelineRunSummary {
   /** Reviews processed (scored) */
   processed: number;
 
+  /** Of `processed`, reviews no model had scored before (BRO-7576). Missing in older summaries. */
+  firstScored?: number;
+
   /** Reviews skipped (already scored or too short) */
   skipped: number;
 

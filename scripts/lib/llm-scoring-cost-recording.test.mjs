@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const {
   checkRepeatSignature, sumCostUsdForUtcDay, reportRollingCostAlerts,
   appendRunSummary, loadCostThresholdUsd, DAILY_COST_CONDITION_KEY,
+  neverScored, firstScoredUsd, llmScoringDay,
 } = require('./llm-scoring-cost-recording.js');
 const { llmScoringBreach } = require('./provider-spend-core.js');
 const now = new Date('2026-10-01T11:00:00Z');
@@ -57,9 +58,9 @@ test('a UTC day sums across run ids, and is unknown when the log does not cover 
   const at = (iso, costUsd, extra = {}) => run({ completedAt: iso, costUsd, ...extra });
   const runs = [at('2026-09-29T23:59:59Z', 100), at('2026-09-30T00:00:00Z', 6), at('2026-09-30T12:00:00Z', 0),
     at('2026-09-30T23:59:59.999Z', 4), at('2026-10-01T00:00:00Z', 100)];
-  assert.deepEqual(sumCostUsdForUtcDay(runs, day, { now }), { day, usd: 10, covered: true, runs: 3 });
+  assert.deepEqual(sumCostUsdForUtcDay(runs, day, { now }), { day, usd: 10, covered: true, runs: 3, firstScoredUsd: 0 });
   // Oldest retained summary is after 00:00Z: earlier runs may have been capped away.
-  assert.deepEqual(sumCostUsdForUtcDay(runs.slice(2), day, { now }), { day, usd: null, covered: false, runs: 2 });
+  assert.deepEqual(sumCostUsdForUtcDay(runs.slice(2), day, { now }), { day, usd: null, covered: false, runs: 2, firstScoredUsd: null });
   // A run with no usable cost makes the day unknown, never a smaller total.
   for (const costUsd of [undefined, null, '50', NaN, Infinity, -10]) {
     assert.equal(sumCostUsdForUtcDay([...runs, at('2026-09-30T12:00:00Z', costUsd)], day, { now }).covered, false, String(costUsd));
@@ -131,7 +132,8 @@ test('BRO-7576: the 7-day average rule stops the flapping that re-filed the card
   assert.equal(opens(oneDay), 5, 'the old one-day rule re-opens with every busy day');
   assert.equal(opens(sevenDay), 2, 'the 7-day average opens only on sustained spend');
   const v = llmScoringBreach(records[27], records.slice(0, 27), 10);
-  assert.deepEqual({ ...v }, { avg: 20.13, days: 7, today: 3.43, threshold: 10, breached: true });
+  assert.deepEqual({ avg: v.avg, avgTotal: v.avgTotal, days: v.days, today: v.today, breached: v.breached, reason: v.reason },
+    { avg: 20.13, avgTotal: 20.13, days: 7, today: 3.43, breached: true, reason: 're-scoring' });
 });
 
 test('llmScoringBreach: unmeasured days neither alarm nor clear, and do not count as $0', () => {
@@ -140,8 +142,8 @@ test('llmScoringBreach: unmeasured days neither alarm nor clear, and do not coun
     rec('2026-11-10', { status: 'ok', cost: 30 }), rec('2026-11-11', { status: 'unknown' }),
     rec('2026-11-12', undefined), rec('2026-11-01', { status: 'ok', cost: 999 })];
   // 11-01 is outside the 7-day window; unknown/missing days are skipped, not zeroed.
-  assert.deepEqual({ ...llmScoringBreach(rec('2026-11-13', { status: 'ok', cost: 0 }), hist, 10) },
-    { avg: 15, days: 4, today: 0, threshold: 10, breached: true });
+  const v = llmScoringBreach(rec('2026-11-13', { status: 'ok', cost: 0 }), hist, 10);
+  assert.deepEqual({ avg: v.avg, days: v.days, today: v.today, breached: v.breached }, { avg: 15, days: 4, today: 0, breached: true });
   // Under 4 measured days is not a trend: no verdict either way.
   assert.equal(llmScoringBreach(rec('2026-11-13', { status: 'ok', cost: 0 }), hist.slice(1), 10), null);
   assert.equal(llmScoringBreach(rec('2026-11-13', { status: 'unknown' }), hist, 10), null);
@@ -151,6 +153,42 @@ test('llmScoringBreach: unmeasured days neither alarm nor clear, and do not coun
   }
   assert.equal(llmScoringBreach(rec('2026-11-13', { status: 'ok', cost: 10 }),
     hist.slice(0, 3).map(r => ({ ...r, llmScoring: { status: 'ok', cost: 10 } })), 10).breached, false, 'at the line is not over it');
+});
+
+// Whole days as stored in provider-spend-daily.jsonl. Dec 25-29 2026 was an import
+// of thousands of new reviews (BRO-10125): 7-day average $17.8, nothing to act on.
+const importWeek = [['2026-12-24', 2.12, 0], ['2026-12-25', 7.3, 4.76], ['2026-12-26', 31.67, 21.2], ['2026-12-27', 49.67, 29.46],
+  ['2026-12-28', 8.36, 6.44], ['2026-12-29', 18.18, 15.05], ['2026-12-30', 12.38, 0]]
+  .map(([day, cost, firstScoredCost]) => ({ day, llmScoring: { status: 'ok', cost, firstScoredCost } }));
+
+test('BRO-7576: first scores of new reviews do not alarm; the same money on re-scoring does', () => {
+  for (let i = 3; i < importWeek.length; i++) {
+    const v = llmScoringBreach(importWeek[i], importWeek.slice(0, i), 10);
+    // Dec 27 and 28 still alarm: under a week of history, and the 27th re-scored a lot too.
+    if (i >= 5) assert.equal(v.breached, false, `${importWeek[i].day}: ${v.avg}`);
+  }
+  const v = llmScoringBreach(importWeek[6], importWeek.slice(0, 6), 10);
+  assert.ok(v.avgTotal > 10 && v.avg < 10, JSON.stringify(v));
+  const rescored = importWeek.map((r) => ({ day: r.day, llmScoring: { status: 'ok', cost: r.llmScoring.cost } }));
+  assert.equal(llmScoringBreach(rescored[6], rescored.slice(0, 6), 10).reason, 're-scoring');
+  // A runaway of first scores still alarms past three lines.
+  const runaway = importWeek.map((r) => ({ day: r.day, llmScoring: { status: 'ok', cost: 40, firstScoredCost: 40 } }));
+  assert.equal(llmScoringBreach(runaway[6], runaway.slice(0, 6), 10).reason, 'total');
+});
+
+test('BRO-7576: the first-score share of a run, and what is not known stays judged spend', () => {
+  assert.equal(firstScoredUsd({ costUsd: 4, processed: 400, firstScored: 300 }), 3);
+  assert.equal(firstScoredUsd({ costUsd: 4, processed: 10, firstScored: 10 }), 0.3, 'an abnormal price per review is capped');
+  for (const r of [{ costUsd: 4, processed: 0, firstScored: 0 }, { costUsd: 4, processed: 400 }, { costUsd: null, processed: 1, firstScored: 1 }, null]) {
+    assert.equal(firstScoredUsd(r), 0, JSON.stringify(r));
+  }
+  assert.equal(neverScored({ assignedScore: 80, originalScore: '4/5' }), true, 'a printed rating is not a model score');
+  assert.equal(neverScored({ llmMetadata: { promptVersion: '5.4.0' } }), false, 'a flag that deletes assignedScore leaves the history');
+  assert.equal(neverScored({ llmScore: { score: 70 } }), false);
+  // A re-measure from rows without the count keeps the stored figure, never above the day's cost.
+  assert.deepEqual(llmScoringDay({ usd: 12, runs: 2, firstScoredUsd: 0 }, { firstScoredCost: 9 }), { status: 'ok', cost: 12, runs: 2, firstScoredCost: 9 });
+  assert.equal(llmScoringDay({ usd: 5, runs: 2, firstScoredUsd: 0 }, { firstScoredCost: 9 }).firstScoredCost, 5);
+  assert.equal(llmScoringDay({ usd: 12, runs: 2, firstScoredUsd: 4 }, undefined).firstScoredCost, 4);
 });
 
 test('daily spend CLI records yesterday\'s LLM scoring cost only when the run log covers it', t => {
@@ -201,7 +239,7 @@ test('daily spend CLI records yesterday\'s LLM scoring cost only when the run lo
   const withHistory = cli(runsWithDayBefore, [day('2026-09-27', { status: 'ok', cost: 20 }),
     day('2026-09-28', { status: 'ok', cost: 20 }), day('2026-09-29', { status: 'unknown' })]);
   assert.equal(withHistory.status, 0, withHistory.stdout + withHistory.stderr);
-  assert.match(withHistory.stdout, /2026-09-30: LLM scoring \$12\.5 \(2 run summaries\); 4-day average \$14\.13 vs \$10 line: OVER/);
+  assert.match(withHistory.stdout, /2026-09-30: LLM scoring \$12\.5 \(2 run summaries\); 4-day average \$14\.13 without first scores vs \$10 line, \$14\.13 in all: OVER/);
   const uncovered = cli([run({ completedAt: '2026-09-30T08:00:00Z', costUsd: 50 })]);
   assert.equal(uncovered.status, 0, uncovered.stdout + uncovered.stderr);
   assert.match(uncovered.stdout, /2026-09-30: LLM scoring could not measure/);

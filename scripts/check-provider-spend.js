@@ -139,7 +139,7 @@ async function main() {
   const now = new Date();
   // Also check scoring across GitHub runs, even if today's scoring queue is empty.
   const {
-    DEFAULT_RUNS_LOG_PATH, reportRollingCostAlerts, sumCostUsdForUtcDay,
+    DEFAULT_RUNS_LOG_PATH, reportRollingCostAlerts, sumCostUsdForUtcDay, llmScoringDay,
   } = require('./lib/llm-scoring-cost-recording');
   // BRO-7576: DAY's whole-UTC-day LLM scoring cost, recorded on the day record
   // below; the daily spend condition is judged on its 7-day average here.
@@ -212,7 +212,7 @@ async function main() {
   // whole day keeps the figure an earlier run measured instead of erasing it.
   const earlierLlm = ledger.find((r) => r.day === DAY)?.llmScoring;
   record.llmScoring = llmDay.covered
-    ? { status: 'ok', cost: +llmDay.usd.toFixed(2), runs: llmDay.runs }
+    ? llmScoringDay(llmDay, earlierLlm)
     : (earlierLlm?.status === 'ok' ? earlierLlm : { status: 'unknown' });
   // Billed-unit denominator per provider — reuses provider-telemetry.js's
   // BILLING_COUNT_FIELD directly (not a re-typed copy) so this can't drift
@@ -293,12 +293,12 @@ async function main() {
     const dayBefore = new Date(Date.parse(`${DAY}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
     const prevRec = series.find((r) => r.day === dayBefore);
     const re = prevRec ? sumCostUsdForUtcDay(scoringRuns, dayBefore, { now }) : null;
-    if (re?.covered) prevRec.llmScoring = { status: 'ok', cost: +re.usd.toFixed(2), runs: re.runs };
+    if (re?.covered) prevRec.llmScoring = llmScoringDay(re, prevRec.llmScoring);
   }
   const llmVerdict = llmScoringBreach(record, series, thresholds.llmScoringDailyUsd);
   console.log(`[provider-spend] ${DAY}: LLM scoring ${record.llmScoring.status === 'ok'
     ? `$${record.llmScoring.cost} (${record.llmScoring.runs} run summaries)` : 'could not measure (run log does not cover the day)'}${llmVerdict
-    ? `; ${llmVerdict.days}-day average $${llmVerdict.avg} vs $${llmVerdict.threshold} line: ${llmVerdict.breached ? 'OVER' : 'ok'}` : ''}`);
+    ? `; ${llmVerdict.days}-day average $${llmVerdict.avg} without first scores vs $${llmVerdict.threshold} line, $${llmVerdict.avgTotal} in all: ${llmVerdict.breached ? 'OVER' : 'ok'}` : ''}`);
 
   // BRO-8116: reviewer (session LLM) spend, fed by readRows() so the tracked and home ledgers count once.
   let sessionVerdict = null;
@@ -372,20 +372,24 @@ async function main() {
     const router = require('./lib/owner-alert-router');
     if (llmVerdict?.breached) {
       const title = 'LLM scoring daily spend over budget';
+      const spent = llmVerdict.reason === 'total'
+        ? `averaging $${llmVerdict.avgTotal}/day in all over the last ${llmVerdict.days} measured days, more than ${llmVerdict.totalFactor} times the $${llmVerdict.threshold} llmScoringDailyUsd line`
+        : `averaging $${llmVerdict.avg}/day on re-scoring over the last ${llmVerdict.days} measured days, above the $${llmVerdict.threshold} llmScoringDailyUsd line`;
       await router.routeAlert({
         conditionKey: DAILY_COST_CONDITION_KEY,
         title,
-        description: `${title}: averaging $${llmVerdict.avg}/day over the last ${llmVerdict.days} measured days, above the $${llmVerdict.threshold} llmScoringDailyUsd line (${DAY}: $${llmVerdict.today}).`,
+        description: `${title}: ${spent}. ${DAY}: $${llmVerdict.today}, of which $${llmVerdict.todayFirst} for first scores.`,
         hint: 'Per-day totals: llmScoring.cost in data/audit/provider-spend-daily.jsonl. Per-run detail: data/llm-scoring-runs.json (source, processed, costUsd). Loops are alarmed separately (llm-scoring:cost-repeat-signature, llm-scoring:cost-breach).',
         severity: 'warning',
         disposition: 'digest',
         cooldownHours: 20,
         decision: true, // person-hold-ok: raising the scoring budget is a money decision
-        decisionPrompt: `${title}: about $${llmVerdict.avg}/day for the last ${llmVerdict.days} days against a $${llmVerdict.threshold}/day line. Raise the line to what scoring new reviews really costs, or cut how many reviews get scored each day?`,
+        // Never offers fewer first scores: every new review gets scored (owner rule).
+        decisionPrompt: `${title}: ${spent}. Raise the line, or re-score old reviews less often? New reviews keep being scored either way.`,
       });
     } else if (llmVerdict) {
       router.resolveCondition(DAILY_COST_CONDITION_KEY, {
-        reason: `LLM scoring averaged $${llmVerdict.avg}/day over ${llmVerdict.days} measured days through ${DAY}, at or below the $${llmVerdict.threshold} line.`,
+        reason: `LLM scoring averaged $${llmVerdict.avg}/day beyond first scores ($${llmVerdict.avgTotal} in all) over ${llmVerdict.days} measured days through ${DAY}, at or below the $${llmVerdict.threshold} line.`,
       });
     }
   } catch (err) {

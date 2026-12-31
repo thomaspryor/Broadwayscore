@@ -229,22 +229,34 @@ function budgetBreaches(record, thresholds, history = []) {
  * BRO-6646 gave Bright Data. The old rolling-24h test went over and back under
  * the line with each scheduled batch (15 times in 51 days of real history),
  * each time closing and re-filing a card; the 7-day average crossed 3 times.
+ * First scores of new reviews (firstScoredCost) are left out: every new review
+ * is scored, so an import of thousands is not something to act on (Dec 25-29
+ * 2026, BRO-10125). Total spend past LLM_SCORING_TOTAL_FACTOR lines still
+ * alarms, whatever it went on.
  * Returns null when there is no line or this day is not measured (an
- * unmeasured day neither alarms nor clears), else
- * { avg, days, today, threshold, breached }. Pure.
+ * unmeasured day neither alarms nor clears), else { avg (without first
+ * scores), avgTotal, days, today, todayFirst, threshold, breached, reason }. Pure.
  */
 const LLM_SCORING_MIN_DAYS = 4;
+const LLM_SCORING_TOTAL_FACTOR = 3;
 function llmScoringBreach(record, history, thresholdUsd) {
   if (typeof thresholdUsd !== 'number' || !Number.isFinite(thresholdUsd) || thresholdUsd <= 0) return null;
   const today = record?.llmScoring;
   if (today?.status !== 'ok' || typeof today.cost !== 'number' || !Number.isFinite(today.cost)) return null;
-  const costs = [today.cost, ...windowDays(record, history)
-    .map((r) => (r.llmScoring?.status === 'ok' ? r.llmScoring.cost : null))
-    .filter((n) => typeof n === 'number' && Number.isFinite(n))];
+  const days = [today, ...windowDays(record, history).map((r) => r.llmScoring)]
+    .filter((d) => d?.status === 'ok' && Number.isFinite(d.cost));
   // Too few measured days to call it a trend: neither alarm nor clear.
-  if (costs.length < LLM_SCORING_MIN_DAYS) return null;
-  const avg = +(costs.reduce((a, b) => a + b, 0) / costs.length).toFixed(2);
-  return { avg, days: costs.length, today: today.cost, threshold: thresholdUsd, breached: avg > thresholdUsd };
+  if (days.length < LLM_SCORING_MIN_DAYS) return null;
+  const first = (d) => (Number.isFinite(d.firstScoredCost) ? Math.min(d.cost, Math.max(0, d.firstScoredCost)) : 0);
+  const mean = (f) => +(days.reduce((sum, d) => sum + f(d), 0) / days.length).toFixed(2);
+  const avgTotal = mean((d) => d.cost);
+  const avg = mean((d) => d.cost - first(d));
+  const overTotal = avgTotal > thresholdUsd * LLM_SCORING_TOTAL_FACTOR;
+  const reason = avg > thresholdUsd ? 're-scoring' : (overTotal ? 'total' : null);
+  return {
+    avg, avgTotal, days: days.length, today: today.cost, todayFirst: +first(today).toFixed(2),
+    threshold: thresholdUsd, totalFactor: LLM_SCORING_TOTAL_FACTOR, breached: reason !== null, reason,
+  };
 }
 
 /**
