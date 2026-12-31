@@ -101,6 +101,7 @@ jobs:
       code_changed: ${{ steps.check.outputs.code_changed }}
       # BRO-10386: set only when the pending private reviews hold a reveal.
       reveal_blob: ${{ steps.check.outputs.reveal_blob }}
+      no_reveal_blob: ${{ steps.check.outputs.no_reveal_blob }}
     steps:
       # BRO-7766: a pre-warm run must start its setup now, while the rebuild runs.
       # The gate is judged later, inside the deploy job's "Wait for rebuild" step,
@@ -488,7 +489,7 @@ jobs:
           if grep -q '^proceed=false' "$GATE_OUT"; then handoff "deploy gate held it ($(sed -n 's/^reason=//p' "$GATE_OUT" | head -1))"; fi
           # BRO-10386: the pre-upload stop below reads this run's own verdict (17 of 82 deploys on 2026-12-30 were pre-warm).
           # lint-allow-swallow: a crashed gate wrote nothing; the stop step then sees no verdict and never stops this run
-          grep -E '^(reason|urgent|code_changed|baseline_url|baseline_created_ms|reveal_blob)=' "$GATE_OUT" >> "$GITHUB_OUTPUT" || true
+          grep -E '^(reason|urgent|code_changed|baseline_url|baseline_created_ms|reveal_blob|no_reveal_blob)=' "$GATE_OUT" >> "$GITHUB_OUTPUT" || true
           echo "head_sha=$NEW" >> "$GITHUB_OUTPUT"
           echo "go=true" >> "$GITHUB_OUTPUT"
       - name: Checkout core data
@@ -704,6 +705,8 @@ jobs:
           GATE_BASELINE_URL: ${{ needs.should-deploy.outputs.baseline_url || steps.prewarm.outputs.baseline_url }}
           GATE_BASELINE_CREATED_MS: ${{ needs.should-deploy.outputs.baseline_created_ms || steps.prewarm.outputs.baseline_created_ms }}
           GATE_REVEAL_BLOB: ${{ needs.should-deploy.outputs.reveal_blob || steps.prewarm.outputs.reveal_blob }}
+          GATE_NO_REVEAL_BLOB: ${{ needs.should-deploy.outputs.no_reveal_blob || steps.prewarm.outputs.no_reveal_blob }}
+          BUILT_REVIEWS_BLOB: ${{ steps.data_sha.outputs.reviews_sha }}
           # BRO-10386: a pre-warm run builds the main it reset to, not the SHA it was dispatched on, and only ever stops itself.
           GATE_HEAD_SHA: ${{ steps.prewarm.outputs.head_sha }}
           COALESCE_PREWARM: ${{ inputs.wait_for_run && '1' || '' }}

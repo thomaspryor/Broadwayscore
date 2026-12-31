@@ -7,7 +7,7 @@
 // to GITHUB_OUTPUT; the workflow's next step then stops the run. Errors => redundant=false.
 // Env: GH_TOKEN, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_REF_NAME, COALESCE_DRY_RUN=1 (log only),
 //   GATE_URGENT, GATE_REASON, GATE_CODE_CHANGED, GATE_BASELINE_URL, GATE_BASELINE_CREATED_MS (should-deploy outputs),
-//   GATE_REVEAL_BLOB (reviews.json blob a private-data reveal was judged on), GATE_HEAD_SHA (pre-warm: the commit it really
+//   GATE_REVEAL_BLOB / GATE_NO_REVEAL_BLOB (reviews.json blob the gate read, by its answer), BUILT_REVIEWS_BLOB (the one built), GATE_HEAD_SHA (pre-warm: the commit it really
 //   built), COALESCE_PREWARM=1 (never cancel other runs), GATE_MIN_INTERVAL_MIN / GATE_CODE_MIN_INTERVAL_MIN,
 //   VERCEL_TOKEN, REDUNDANT_STOP_DISABLED=true (kill switch: never redundant).
 const { execFileSync } = require('child_process');
@@ -82,6 +82,8 @@ async function main() {
       selfRunId,
       headSha: process.env.GATE_HEAD_SHA || process.env.GITHUB_SHA,
       revealBlob: process.env.GATE_REVEAL_BLOB || '',
+      builtBlob: process.env.BUILT_REVIEWS_BLOB || '', // '' = unknown, which never stops
+      noRevealBlob: process.env.GATE_NO_REVEAL_BLOB || '',
       codeFloorMs: resolveGateTiming(process.env).codeMinIntervalSec * 1000,
       // Compare API works with the workflow's shallow checkout. Errors fail open.
       isAncestor,
