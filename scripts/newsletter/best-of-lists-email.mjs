@@ -78,7 +78,7 @@ export function buildBestOfListsEmail({ lists, shows, ours }) {
     const n = ones(r);
     return row({
       rank: i + 1, show, href: `${SITE}/show/${show.slug}`, title: show.title, last: i === top.length - 1,
-      sub: `${fmtPoints(r.points)} points${n ? ` · #1 for ${n} critic${n > 1 ? 's' : ''}` : ''}`,
+      sub: `${fmtPoints(r.points)} points${n ? ` · #1 on ${n} list${n > 1 ? 's' : ''}` : ''}`,
       right: `<div style="font-size:22px;line-height:1.1;font-weight:700;color:${TOKENS.brand};">${r.count}</div><div style="font-size:12px;color:${TOKENS.textMuted};">lists</div>`,
     });
   });
