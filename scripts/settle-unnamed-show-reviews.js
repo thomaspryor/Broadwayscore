@@ -118,6 +118,7 @@ function collectRows({ only = null, recentDays = 21, now = Date.now(), dataDir =
         if (!/"showNotMentioned":\s*true/.test(text)) continue; // cheap test first: ~100,000 files
         d = JSON.parse(text);
         if (d._locked === true || !S.isUnscoredForMark(d, show, filePath)) continue;
+        if (laneBypasses(d, 'wrongProduction', show)) continue; // the opening-night lane's to rule on, as above
         if (S.liveSettlement(d) && !S.votedThisShow(d)) continue; // asked, and the models did not agree it is this show
       } catch (err) { checkErrors++; console.error(`[settle-unnamed] could not judge ${file}: ${err && err.message}`); continue; }
       if (rows.some((r) => r.file === file)) continue;
