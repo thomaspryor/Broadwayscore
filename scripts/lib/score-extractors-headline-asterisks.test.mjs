@@ -4,6 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture');
+process.on('exit', useShowsFixture([{ id: 'x', title: 'The Lives of Others' }]));
 const { extractScore, OUTLET_VERIFIED_SOURCES } = require('./score-extractors');
 const { recoverScoreFromHtml } = require('./ingest-html-score');
 const { getBestScore } = require('./rebuild-helpers');
