@@ -857,9 +857,9 @@ function holdsSlot(issue) {
  * (a blank return estimate, an unconfirmed deposit) got the same ones, so a worker
  * was told an earlier fix had failed when it had not. PURE.
  */
-function cameBackNote(gen, cameBack) {
+function cameBackNote(gen, cameBack, key) {
   if (gen.key !== 'private-tracker') return `This came back after ${cameBack} was closed, so that fix did not hold. Find out why before patching again.`;
-  return `This came back after ${cameBack} was closed, matched by the item's name or report line only: it can be a different problem with the same item. Read that card first. If it is a different problem, its fix is not in question and this is a new one.`;
+  return `This came back after ${cameBack} was closed, matched by ${isItemKey(key) ? 'the item\'s name or report line only: it can be a different problem with the same item' : 'topic words only: tracker findings about different shows or items can share them'}. Read that card first. If it is a different problem, its fix is not in question and this is a new one.`;
 }
 
 /** A newly filed card's status in the owner's note: an item-only tracker match is not claimed as "came back" (BRO-9981). PURE. */
@@ -890,7 +890,7 @@ function issueCardFor(found, { cameBack = null } = {}) {
   const notes = [
     `${KEY_PREFIX}-key: ${found.key}`,
     '',
-    ...(cameBack ? [cameBackNote(gen, cameBack), ''] : []),
+    ...(cameBack ? [cameBackNote(gen, cameBack, found.key), ''] : []),
     `The daily inbox reviewer (scripts/inbox-review.js) read the owner's automated emails and found a problem they report. He should not have to spot it himself or ask a session about it.`,
     '',
     `Problem: ${redact(found.issue)}`,
