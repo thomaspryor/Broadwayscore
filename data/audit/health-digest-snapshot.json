@@ -1,33 +1,48 @@
 {
-  "generatedAt": "2026-12-31T03:06:16.235Z",
-  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 181)",
-  "bannerText": "2 errors, 8 warnings",
-  "consecutiveErrorDays": 181,
+  "generatedAt": "2026-12-31T04:31:15.630Z",
+  "subject": "BSC Daily: 1 internal issue, no visitor-facing errors (day 182)",
+  "bannerText": "1 error, 11 warnings",
+  "consecutiveErrorDays": 182,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3788 left, no net progress in the last day, over the 14-day limit (1170 recovered in 7 days, 3214 new ones arrived; 1066 more are parked with nothing to try now) (nightly row 19h old)",
+      "message": "FAIL: 3788 left, no net progress in the last day, over the 14-day limit (1170 recovered in 7 days, 3214 new ones arrived; 1066 more are parked with nothing to try now) (nightly row 20h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
-    },
-    {
-      "name": "Push-retry deadman",
-      "message": "63 push-retry failure(s) in the last 7d across Broadwayscore:main [Ingest Review URLs x42, Gather Review Data x7, Collect Review Texts x4, Collect WE/OB Review Texts x2, City Finder Daily x1, Rebuild Reviews Data x1, Test Suite x1, NYT Critics Picks Refresh x1, Rebuild Reviews (Fast) x1, Outlet Listing Poller (Opening Window) x1, Scrape New Aggregators x1, Audit WE Closing Dates x1]. Most recent reason: api-fallback-exhausted(race-or-other,early-fallback). 420 committed file(s) discarded across 63 run(s). 14 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line).",
-      "firstSeen": "1970-01-01T00:00:00.000Z"
     }
   ],
   "warns": [
     {
       "name": "Quality: star-vs-score mismatch",
-      "message": "4 review(s) whose star contradicts their text are still open after the automatic vote: the-heiress-2012 Time Out NY (5/5, gap 70): 2 of 3 model(s) answered. The automatic repair ran this morning and this is still listed.",
+      "message": "1 review(s) whose star contradicts their text are still open after the automatic vote: the-wiz-2024 Entertainment Weekly (A, gap 45): every model says this text cannot carry A, but the page could not be opened yet. The automatic repair ran this morning and this is still listed.",
       "firstSeen": "2026-12-21T08:57:25.599Z"
+    },
+    {
+      "name": "Data quality: cv-wrongproduction lifetime sweep",
+      "message": "2 NEW unhandled CV.wrongProduction review(s) since last run (2 total across 2 show(s), 0h ago). The automatic repair ran this morning and this is still listed.",
+      "firstSeen": "1970-01-01T00:00:00.000Z"
     },
     {
       "name": "Data: closed national tour lists new dates",
       "message": "charlie-and-the-chocolate-factory-tour-2018 (closed 2019-10-13, listed again from 2020-01-01: Tours To You lists no tour history); hadestown-tour-2021 (closed 2024-05-26, listed again from 2024-10-03: Tours To You lists no tour history). Left closed: the page doesn't say whether it is the same tour.",
       "firstSeen": "2026-12-30T23:52:10.178Z"
+    },
+    {
+      "name": "Data: published scores outside the critic's rating",
+      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (3 more already queued for rescore), of 68140 checked",
+      "firstSeen": "2026-12-27T08:54:41.612Z"
+    },
+    {
+      "name": "Autofix: persistent visitor rows with no open card",
+      "message": "1 visitor-facing row(s) red for 4+ days with no open card: Data quality: cv-wrongproduction lifetime sweep (14d, BRO-9511 closed)",
+      "firstSeen": "2026-12-31T04:31:12.205Z"
     }
   ],
   "cleared": {
+    "Push-retry deadman": {
+      "at": "2026-12-31T04:31:12.205Z",
+      "firstSeen": "1970-01-01T00:00:00.000Z",
+      "status": "error"
+    },
     "Data: UK regional opening dates": {
       "at": "2026-12-31T03:06:15.994Z",
       "firstSeen": "2026-12-26T08:46:14.327Z",
@@ -108,19 +123,9 @@
       "firstSeen": "2026-12-27T08:54:41.612Z",
       "status": "warn"
     },
-    "Data: published scores outside the critic's rating": {
-      "at": "2026-12-30T10:26:39.902Z",
-      "firstSeen": "2026-12-27T08:54:41.612Z",
-      "status": "warn"
-    },
     "Data quality: cross-outlet attribution drift": {
       "at": "2026-12-30T09:27:23.079Z",
       "firstSeen": "2026-12-18T08:18:53.089Z",
-      "status": "warn"
-    },
-    "Data quality: cv-wrongproduction lifetime sweep": {
-      "at": "2026-12-30T09:27:23.079Z",
-      "firstSeen": "1970-01-01T00:00:00.000Z",
       "status": "warn"
     },
     "Backlog forecast: closing unfindable reviews": {
@@ -261,8 +266,10 @@
         ]
       ],
       "days": {
-        "2026-12-31": "listed"
-      }
+        "2026-12-31": "gone"
+      },
+      "reports": true,
+      "absentSince": "2026-12-31T04:31:12.205Z"
     },
     "Workflow repeat-failure: Test Suite": {
       "name": "Workflow repeat-failure: Test Suite",
@@ -722,13 +729,16 @@
         [
           "2026-12-08T06:47:05.660Z",
           "2026-12-08T06:47:05.660Z"
+        ],
+        [
+          "2026-12-31T04:31:12.205Z",
+          "2026-12-31T04:31:12.205Z"
         ]
       ],
-      "returnedAt": "2026-12-08T06:47:05.660Z",
-      "absentSince": "2026-12-11T04:38:09.321Z",
+      "returnedAt": "2026-12-31T04:31:12.205Z",
       "reports": true,
       "days": {
-        "2026-12-31": "gone"
+        "2026-12-31": "listed"
       }
     },
     "Data freshness: shows missing poster/synopsis/tickets": {
@@ -836,14 +846,13 @@
         ],
         [
           "2026-12-27T08:54:41.612Z",
-          "2026-12-30T09:27:23.079Z"
+          "2026-12-31T04:31:12.205Z"
         ]
       ],
-      "returnedAt": "2026-12-30T07:01:43.928Z",
+      "returnedAt": "2026-12-31T04:31:12.205Z",
       "reports": true,
-      "absentSince": "2026-12-30T10:26:39.902Z",
       "days": {
-        "2026-12-31": "gone"
+        "2026-12-31": "listed"
       }
     },
     "Data: reviewed shows missing from shows.json": {
@@ -940,7 +949,7 @@
         ],
         [
           "2026-12-27T08:54:41.612Z",
-          "2026-12-31T03:06:15.994Z"
+          "2026-12-31T04:31:12.205Z"
         ]
       ],
       "returnedAt": "2026-12-30T07:01:43.928Z",
@@ -982,14 +991,13 @@
         ],
         [
           "2026-12-26T08:46:14.327Z",
-          "2026-12-30T07:01:43.928Z"
+          "2026-12-31T04:31:12.205Z"
         ]
       ],
-      "returnedAt": "2026-12-26T08:46:14.327Z",
+      "returnedAt": "2026-12-31T04:31:12.205Z",
       "reports": true,
-      "absentSince": "2026-12-30T09:27:23.079Z",
       "days": {
-        "2026-12-31": "gone"
+        "2026-12-31": "listed"
       }
     },
     "Data quality: revival-unverified lifetime sweep": {
@@ -2594,7 +2602,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2026-12-31T03:06:15.994Z"
+          "2026-12-31T04:31:12.205Z"
         ]
       ],
       "days": {
@@ -2735,7 +2743,7 @@
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2026-12-31T03:06:15.994Z"
+          "2026-12-31T04:31:12.205Z"
         ]
       ],
       "reports": true,
@@ -2873,7 +2881,7 @@
       "ep": [
         [
           "2026-12-30T23:52:10.178Z",
-          "2026-12-31T03:06:15.994Z"
+          "2026-12-31T04:31:12.205Z"
         ]
       ],
       "days": {
@@ -2883,159 +2891,22 @@
   },
   "queued": [
     {
-      "conditionKey": "land:land/bro-10335-lou-tours",
-      "title": "Landing blocked: unit-tests-node red on land/bro-10335-lou-tours",
-      "description": "land.yml did not land land/bro-10335-lou-tours: the unit-tests-node gate went red at 4f141c61d7. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52753631622",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "branch",
-          "value": "land/bro-10335-lou-tours"
-        },
-        {
-          "name": "gate",
-          "value": "unit-tests-node"
-        },
-        {
-          "name": "tip",
-          "value": "4f141c61d7168c9ee0dc8590a7767c46d5115997"
-        },
-        {
-          "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52753631622"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2026-12-30T12:58:22.945Z"
-    },
-    {
-      "conditionKey": "health-check:Quality: outlet feed staleness",
-      "title": "BSC Daily: Quality: outlet feed staleness",
-      "description": "Of 114 feed(s), outlet still publishing but feed 1 failing: washington-square-news (All scraping methods failed)\n\nProbe a replacement feed with `node scripts/probe-outlet-feeds.js --outlets <id>` and update OUTLET_STRATEGY_CONFIG in scripts/outlet-listing-poller.js.",
+      "conditionKey": "llm-scoring:daily-cost-breach",
+      "title": "LLM scoring daily spend over budget (still open — BRO-10125)",
+      "description": "Still firing after 33 notifications since it was filed. Tracked at BRO-10125.\n\nLLM scoring daily spend over budget: averaging $18.53/day over the last 7 measured days, above the $10 llmScoringDailyUsd line (2026-12-30: $12.38).",
       "severity": "warning",
       "url": null,
-      "decision": false,
+      "decision": true,
       "info": false,
-      "decisionPrompt": null,
+      "decisionPrompt": "LLM scoring daily spend over budget: about $18.53/day for the last 7 days against a $10/day line. Raise the line to what scoring new reviews really costs, or cut how many reviews get scored each day?",
       "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Quality: outlet feed staleness"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2026-12-30T23:52:10.480Z"
-    },
-    {
-      "conditionKey": "health-check:Data: UK regional opening dates",
-      "title": "BSC Daily: Data: UK regional opening dates — still happening after 3 days",
-      "description": "Filed BRO-10365: this has been happening for 3+ days without clearing.\n\n1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. aladdin-stephen-joseph-regional-2024).\n\nnode scripts/reconcile-uk-regional-opening-dates.js --plan=bro-N writes the data-edit plan (BRO-6725).",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-10365",
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Data: UK regional opening dates"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2026-12-30T23:52:12.683Z"
-    },
-    {
-      "conditionKey": "health-check:Data: closed national tour lists new dates",
-      "title": "BSC Daily: Data: closed national tour lists new dates",
-      "description": "charlie-and-the-chocolate-factory-tour-2018 (closed 2019-10-13, listed again from 2020-01-01: Tours To You lists no tour history); hadestown-tour-2021 (closed 2024-05-26, listed again from 2024-10-03: Tours To You lists no tour history). Left closed: the page doesn't say whether it is the same tour.\n\nIf it is the same tour, clear its closingDate; if a new one, it is created once the Tours To You history names it.",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Data: closed national tour lists new dates"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2026-12-30T23:52:12.752Z"
-    },
-    {
-      "conditionKey": "live-data-test:scripts/verify-prior-run-former-cast-sweep.test.mjs::excerptMentionsFormerCast flags exactly the known-good set across every priorRuns show",
-      "title": "Live-data test failing: excerptMentionsFormerCast flags exactly the known-good set across every priorRuns show (scripts/verify-prior-run-former-cast-sweep.test.mjs)",
-      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"excerptMentionsFormerCast flags exactly the known-good set across every priorRuns show\" in scripts/verify-prior-run-former-cast-sweep.test.mjs is red against the live corpus.\n\nchristmas-carol-goes-wrong-west-end-2026::timeout-london--anya-ryan.json was expected to be flagged as a former-cast mention but wasn't — a guard change regressed the original BRO-1397 fix.",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": "scripts/verify-prior-run-former-cast-sweep.test.mjs::excerptMentionsFormerCast flags exactly the known-good set across every priorRuns show",
-      "queuedAt": "2026-12-31T00:10:57.441Z"
-    },
-    {
-      "conditionKey": "live-data-test:tests/unit/multi-verdict-sections.test.mjs::corpus: no stored star contradicts the row headed with the show's own title",
-      "title": "Live-data test failing: corpus: no stored star contradicts the row headed with the show's own title (tests/unit/multi-verdict-sections.test.mjs)",
-      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"corpus: no stored star contradicts the row headed with the show's own title\" in tests/unit/multi-verdict-sections.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'the-curious-case-of-benjamin-button-off-west-end-2023/sunday-times--quentin-letts.json 2/5 stars -> 4/5 stars',\n+   'the-ocean-at-the-end-of-the-lane-west-end-2019/times-uk--quentin-letts.json null -> 4/5 stars'\n+ ]\n- []\n",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": "tests/unit/multi-verdict-sections.test.mjs::corpus: no stored star contradicts the row headed with the show's own title",
-      "queuedAt": "2026-12-31T00:10:57.470Z"
-    },
-    {
-      "conditionKey": "live-data-test:tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs::no shipped pull quote starts inside a quotation (live data)",
-      "title": "Live-data test failing: no shipped pull quote starts inside a quotation (live data) (tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs)",
-      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no shipped pull quote starts inside a quotation (live data)\" in tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs is red against the live corpus.\n\npull quotes that start inside a quotation: and-juliet-tour-2024/chicagotribune\n+ actual - expected\n\n+ [\n+   'and-juliet-tour-2024/chicagotribune'\n+ ]\n- []\n",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": "tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs::no shipped pull quote starts inside a quotation (live data)",
-      "queuedAt": "2026-12-31T00:10:57.496Z"
-    },
-    {
-      "conditionKey": "corpus-drift:monitor-only",
-      "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +20 more). Checked 2026-12-31.",
-      "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-      "severity": "info",
-      "url": null,
-      "decision": false,
-      "info": true,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
+      "tracked": "BRO-10125",
       "fields": [],
       "testId": null,
-      "queuedAt": "2026-12-31T01:39:25.836Z"
+      "queuedAt": "2026-12-31T03:13:19.919Z"
     }
   ],
   "autoFixedCount": 0,
-  "passedCount": 154,
+  "passedCount": 152,
   "totalCount": 169
 }

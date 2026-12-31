@@ -282,13 +282,13 @@
       "firstSeen": "2026-07-27T08:00:24.727Z",
       "incidentOpenedAt": "2026-12-27T08:54:41.724Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T03:06:16.065Z",
+      "lastSeen": "2026-12-31T04:31:12.318Z",
       "lastNotifiedAt": "2026-12-27T08:54:41.724Z",
       "lastSurfacedAt": "2026-12-27T08:54:41.724Z",
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-10066",
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "health-check:Credits: ScrapingBee": {
       "status": "resolved",
@@ -17096,18 +17096,17 @@
     },
     "health-check:Data quality: cv-wrongproduction lifetime sweep": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "BSC Daily: Data quality: cv-wrongproduction lifetime sweep",
       "firstSeen": "2026-10-13T09:28:34.744Z",
       "incidentOpenedAt": "2026-12-17T08:30:33.433Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T07:01:44.739Z",
-      "lastNotifiedAt": "2026-12-27T08:54:44.476Z",
-      "lastSurfacedAt": "2026-12-27T08:54:44.476Z",
-      "notifyCount": 13,
+      "lastSeen": "2026-12-31T04:31:12.508Z",
+      "lastNotifiedAt": "2026-12-31T04:31:12.508Z",
+      "lastSurfacedAt": "2026-12-31T04:31:12.508Z",
+      "notifyCount": 14,
       "cardId": null,
-      "linearIdentifier": "BRO-9511",
-      "silentRefires": 3
+      "linearIdentifier": "BRO-10375"
     },
     "health-check:Data quality: fulltext-mentions-show lifetime sweep": {
       "status": "open",
@@ -17248,13 +17247,13 @@
       "firstSeen": "2026-10-13T09:28:34.818Z",
       "incidentOpenedAt": "2026-12-30T23:52:12.752Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T03:06:16.215Z",
+      "lastSeen": "2026-12-31T04:31:15.456Z",
       "lastNotifiedAt": "2026-12-30T23:52:12.752Z",
       "lastSurfacedAt": "2026-12-30T23:52:12.752Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "health-check:Commercial model drift": {
       "status": "resolved",
@@ -21556,13 +21555,13 @@
       "firstSeen": "2026-10-19T07:49:05.192Z",
       "incidentOpenedAt": "2026-12-27T08:54:44.933Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T09:27:24.586Z",
+      "lastSeen": "2026-12-31T04:31:15.489Z",
       "lastNotifiedAt": "2026-12-30T07:01:47.907Z",
       "lastSurfacedAt": "2026-12-30T07:01:47.907Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-10318",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "opening-night-publish-date-pre-opening:missing:other-desert-cities-2026": {
       "status": "resolved",
@@ -65127,7 +65126,7 @@
       "resolvedAt": "2026-12-23T18:02:43.150Z"
     },
     "opening-night-cv-wrongproduction-unhandled-the-nutcracker-and-the-mouse-king-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Unhandled CV.wrongProduction on The Nutcracker And The Mouse King",
       "firstSeen": "2026-12-23T17:27:20.235Z",
@@ -65138,7 +65137,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-31T04:31:15.632Z",
+      "resolveReason": "absent"
     },
     "cron-fire-rate:ceo-dashboard.yml": {
       "status": "resolved",

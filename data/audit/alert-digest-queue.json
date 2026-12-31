@@ -124,37 +124,6 @@
     "queuedAt": "2026-12-31T01:08:59.962Z"
   },
   {
-    "conditionKey": "land:land/bro-10365-false-alarms",
-    "title": "Landing blocked: unit-tests-tsx red on land/bro-10365-false-alarms",
-    "description": "land.yml did not land land/bro-10365-false-alarms: the unit-tests-tsx gate went red at b604174fe2. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52874421760",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10365-false-alarms"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-tsx"
-      },
-      {
-        "name": "tip",
-        "value": "b604174fe2ef860a8261a7b3ee40f6cc2c324f59"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52874421760"
-      }
-    ],
-    "queuedAt": "2026-12-31T01:06:41.457Z"
-  },
-  {
     "conditionKey": "land:land/bro-10151",
     "title": "Landing blocked: rebase red on land/bro-10151",
     "description": "land.yml did not land land/bro-10151: the rebase gate went red at c839ff2b79. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52881431584",
@@ -186,51 +155,6 @@
     "queuedAt": "2026-12-31T01:51:34.193Z"
   },
   {
-    "conditionKey": "land:land/bro-10151-v2",
-    "title": "Landing blocked: unit-tests-node red on land/bro-10151-v2",
-    "description": "land.yml did not land land/bro-10151-v2: the unit-tests-node gate went red at 78820ff2f9. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52883045011",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10151-v2"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "78820ff2f95082eac5d702d119066ccc7f2816d0"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52883045011"
-      }
-    ],
-    "queuedAt": "2026-12-31T02:10:12.406Z"
-  },
-  {
-    "conditionKey": "llm-scoring:daily-cost-breach",
-    "title": "LLM scoring daily spend over budget (still open — BRO-10125)",
-    "description": "Still firing after 33 notifications since it was filed. Tracked at BRO-10125.\n\nLLM scoring daily spend over budget: averaging $18.53/day over the last 7 measured days, above the $10 llmScoringDailyUsd line (2026-12-30: $12.38).",
-    "severity": "warning",
-    "url": null,
-    "decision": true,
-    "info": false,
-    "decisionPrompt": "LLM scoring daily spend over budget: about $18.53/day for the last 7 days against a $10/day line. Raise the line to what scoring new reviews really costs, or cut how many reviews get scored each day?",
-    "model": null,
-    "tracked": "BRO-10125",
-    "fields": [],
-    "queuedAt": "2026-12-31T03:13:19.919Z"
-  },
-  {
     "conditionKey": "land:land/bro-10270-reviewer-verdict",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-10270-reviewer-verdict",
     "description": "land.yml did not land land/bro-10270-reviewer-verdict: the scripts-lib-tests gate went red at 23a1f53aa3. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52895852068",
@@ -260,5 +184,24 @@
       }
     ],
     "queuedAt": "2026-12-31T03:50:17.986Z"
+  },
+  {
+    "conditionKey": "health-check:Data quality: cv-wrongproduction lifetime sweep",
+    "title": "BSC Daily: Data quality: cv-wrongproduction lifetime sweep — still happening after 3 days",
+    "description": "Filed BRO-10375: this has been happening for 3+ days without clearing.\n\n2 NEW unhandled CV.wrongProduction review(s) since last run (2 total across 2 show(s), 0h ago). The automatic repair ran this morning and this is still listed.\n\nnode scripts/audit-cv-wrongproduction-lifetime.js --json to triage; check newViolationKeys in the snapshot for which ones are new",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-10375",
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Data quality: cv-wrongproduction lifetime sweep"
+      }
+    ],
+    "queuedAt": "2026-12-31T04:31:15.422Z"
   }
 ]
