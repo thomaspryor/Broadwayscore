@@ -28,6 +28,13 @@ test('numbers come from the tally; links are tagged; unsubscribe token stays int
   assert.match(html, /collections\/best-of-2026\?utm_source=newsletter/);
   assert.match(html, /\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/);
   assert.doesNotMatch(html, /undefined|NaN|—/);
+  // Show 1 wins and has the most #1s, so there is no "but it's only on" line about it.
+  assert.doesNotMatch(html, /got the most #1s/);
+});
+
+test('a pick without a show page is named in the error', () => {
+  const bad = lists.map((l) => ({ ...l, entries: l.entries.map((e, i) => (i ? e : { title: 'Mystery Play', showId: null })) }));
+  assert.throws(() => buildBestOfListsEmail({ lists: bad, shows, ours: parseOverallTopFive(page) }), /Mystery Play.*no show page/);
 });
 
 test('the script has no send path', () => {

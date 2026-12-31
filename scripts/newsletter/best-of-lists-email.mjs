@@ -68,16 +68,22 @@ export function buildBestOfListsEmail({ lists, shows, ours }) {
   const ones = (r) => Object.values(r.ranks).filter((x) => x === 1).length;
   const single = t.rows.filter((r) => r.count === 1).length;
   const top = t.rows.slice(0, 10);
-  const winner = byId.get(top[0].showId).title;
-  // The most No. 1 picks, named only when one show leads outright.
+  const showOf = (r) => {
+    const show = byId.get(r.showId);
+    if (!show) throw new Error(`"${r.title}" has no show page, so the email cannot link it`);
+    return show;
+  };
+  const winner = showOf(top[0]).title;
+  // The most No. 1 picks, named only when one show leads outright and it isn't the winner.
   const byOnes = [...t.rows].sort((a, b) => ones(b) - ones(a));
-  const mostOnes = ones(byOnes[0]) > ones(byOnes[1]) ? byOnes[0] : null;
+  const mostOnes = byOnes[0] !== top[0] && byOnes[0].count < top[0].count && ones(byOnes[0]) > ones(byOnes[1]) ? byOnes[0] : null;
 
   const listRows = top.map((r, i) => {
-    const show = byId.get(r.showId);
+    const show = showOf(r);
     const n = ones(r);
     return row({
-      rank: i + 1, show, href: `${SITE}/show/${show.slug}`, title: show.title, last: i === top.length - 1,
+      rank: t.rows.filter((x) => x.points > r.points).length + 1, show, // ties share a place, as on the page
+      href: `${SITE}/show/${show.slug}`, title: show.title, last: i === top.length - 1,
       sub: `${fmtPoints(r.points)} points${n ? ` · #1 on ${n} list${n > 1 ? 's' : ''}` : ''}`,
       right: `<div style="font-size:22px;line-height:1.1;font-weight:700;color:${TOKENS.brand};">${r.count}</div><div style="font-size:12px;color:${TOKENS.textMuted};">lists</div>`,
     });
@@ -95,7 +101,7 @@ export function buildBestOfListsEmail({ lists, shows, ours }) {
   const subject = `${t.listCount} "Best Theater of ${YEAR}" lists, added up`;
   const preheader = `${winner} came out on top. ${single} of the ${t.showCount} shows named are on just one list.`;
   const onesLine = mostOnes
-    ? ` ${esc(byId.get(mostOnes.showId).title)} got the most #1s, with ${['zero', 'one', 'two', 'three', 'four', 'five'][ones(mostOnes)] || ones(mostOnes)}, but it's only on ${mostOnes.count} lists.`
+    ? ` ${esc(showOf(mostOnes).title)} got the most #1s, with ${['zero', 'one', 'two', 'three', 'four', 'five'][ones(mostOnes)] || ones(mostOnes)}, but it's only on ${mostOnes.count} lists.`
     : '';
   const body = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:${TOKENS.surface};" bgcolor="${TOKENS.surface}">
