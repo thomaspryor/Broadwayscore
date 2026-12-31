@@ -31,6 +31,11 @@ Usage:
 const ROOT = path.join(__dirname, '..');
 const REVIEW_DIR = path.join(ROOT, 'data', 'review-texts');
 
+/** A row filed on another run or another show is off the site, so its star is nobody's. */
+function isHiddenRow(d) {
+  return Boolean(d && (d.wrongProduction || d.wrongShow));
+}
+
 function scan() {
   const rows = [];
   for (const dir of listShowDirs(REVIEW_DIR)) {
@@ -44,6 +49,7 @@ function scan() {
         if (!/[★☆]/.test(raw)) continue;
         data = JSON.parse(raw);
       } catch { continue; }
+      if (isHiddenRow(data)) continue; // BRO-10418: no visitor sees its star
       const res = multiVerdictStarStatus(data, data.showTitle || require('./lib/known-show-titles').showTitleForId(dir));
       if (res.kind === 'single') continue;
       rows.push({ file: `${dir}/${file}`, kind: res.kind, stored: res.stored ?? null, want: res.want || null,
@@ -102,4 +108,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { buildPlan, scan };
+module.exports = { buildPlan, isHiddenRow, scan };

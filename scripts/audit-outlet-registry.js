@@ -865,7 +865,7 @@ async function updateRegistry(auditResult, dryRun = false) {
   const { wouldCauseDomainCollision } = require('./lib/outlet-registry-domain-collisions');
   // Same register-or-stage rule as the rebuild's auto-register pass
   // (BRO-4370 / BRO-4401): never write a domain:null row from here either.
-  const { decideOutletAutoRegistration, criticNameSlugs, deriveOutletDisplayName, resolveMastheadName } = require('./lib/outlet-auto-register');
+  const { decideOutletAutoRegistration, criticNameSlugs, deriveOutletDisplayName, isMastheadConfirmedOneWordName, resolveMastheadName } = require('./lib/outlet-auto-register');
   const criticSlugs = criticNameSlugs(
     normalization && typeof normalization.loadCriticRegistry === 'function' ? normalization.loadCriticRegistry() : null,
   );
@@ -920,6 +920,7 @@ async function updateRegistry(auditResult, dryRun = false) {
       continue;
     }
     const safeEntry = { ...entry, displayName, domain: decision.domain };
+    if (isMastheadConfirmedOneWordName(entry.outletId, { displayName, inferred: nameUnresolved })) safeEntry.displayNameReviewed = true; // BRO-10418
     registry.outlets[entry.outletId] = safeEntry;
     safeAdditions.push(safeEntry);
   }

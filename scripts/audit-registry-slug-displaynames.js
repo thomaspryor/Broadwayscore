@@ -79,12 +79,21 @@ async function fetchMastheads({ apply }) {
   const outlets = registry.outlets || registry;
   const fixes = [];
   const unresolved = [];
+  let confirmed = 0;
   for (const { outletId, displayName: current } of findRunTogetherSlugDisplayNames(outlets)) {
     const domain = outlets[outletId].domain;
     if (!domain) { unresolved.push({ outletId, current, reason: 'no domain' }); continue; }
     const r = await resolveMastheadName({ outletId, domain, fetchPage });
     if (r.error) { unresolved.push({ outletId, current, reason: r.error }); continue; }
-    if (!r.displayName || r.displayName === current) unresolved.push({ outletId, current, reason: `no masthead spells the id (page offered: ${r.siteNames.slice(0, 3).join(' / ') || 'nothing'})` });
+    if (r.displayName && r.displayName === current) {
+      // BRO-10418: the homepage confirms the one-word name; stamp it so it is not asked again.
+      confirmed++;
+      console.log(`  ${outletId}: "${current}" confirmed by its homepage`);
+      if (apply) {
+        outlets[outletId].displayNameReviewed = true;
+        fs.writeFileSync(registryPath, JSON.stringify(registry, null, 2));
+      }
+    } else if (!r.displayName) unresolved.push({ outletId, current, reason: `no masthead spells the id (page offered: ${r.siteNames.slice(0, 3).join(' / ') || 'nothing'})` });
     else {
       fixes.push({ outletId, current, proposed: r.displayName });
       // Written per fix, so a run cut off by its step timeout keeps what it found.
@@ -117,7 +126,7 @@ async function fetchMastheads({ apply }) {
   console.log(`[audit-registry-slug-displaynames --fetch] ${stagedFound} staged masthead(s) found; ${fixes.length} masthead name(s) found${apply ? ' and applied' : ''}, ${unresolved.length} left`);
   // Every fetch failing means the scraper is down, not that nothing is fixable.
   // Two or more, so one permanently dead site is not reported as an outage.
-  if (!fixes.length && !stagedFound && unresolved.filter((u) => /^fetch failed/.test(u.reason)).length >= 2 && unresolved.every((u) => /^fetch failed|^no domain/.test(u.reason))) {
+  if (!fixes.length && !confirmed && !stagedFound && unresolved.filter((u) => /^fetch failed/.test(u.reason)).length >= 2 && unresolved.every((u) => /^fetch failed|^no domain/.test(u.reason))) {
     console.error('::warning::every masthead fetch failed (scraper keys or credits?)');
     process.exitCode = 1;
   }

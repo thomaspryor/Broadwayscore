@@ -267,6 +267,19 @@ function deriveOutletDisplayName({ outletId, reviewOutletNames = [], siteNames =
 }
 
 /**
+ * BRO-10418: true when a new outlet's name looks like the capitalized id and is
+ * still its real name. deriveOutletDisplayName ignores a review label of that
+ * shape and marks the slug fallback `inferred`, so the only way to get one
+ * un-inferred is the outlet's own homepage ("Cooglife"). The writer stamps
+ * `displayNameReviewed`; without it the registry test turned red on main.
+ */
+function isMastheadConfirmedOneWordName(outletId, { displayName, inferred }) {
+  const id = String(outletId);
+  return !inferred && !id.includes('-') && id.length >= 8
+    && displayName === id.charAt(0).toUpperCase() + id.slice(1);
+}
+
+/**
  * Fetch an outlet's homepage and return its masthead name when one spells the
  * id or domain (BRO-5336). The fetcher is injected (pass scraper.fetchPage)
  * so this file stays network-free and testable. Never throws: a failed fetch
@@ -481,6 +494,7 @@ function recentlyStagedOutletIds(stagingDoc, nowMs, graceDays = STAGED_GRACE_DAY
 }
 
 module.exports = {
+  isMastheadConfirmedOneWordName,
   STAGED_GRACE_DAYS,
   recentlyStagedOutletIds,
   STAGING_RELATIVE_PATH,
