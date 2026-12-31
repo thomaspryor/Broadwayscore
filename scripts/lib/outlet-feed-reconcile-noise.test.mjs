@@ -67,4 +67,12 @@ test('a UK outlet review counts against a US show only when it names that produc
   assert.equal(run('trib', 'A Christmas Carol review'), 1);
   assert.equal(run('dual', 'A Christmas Carol review'), 1);
   assert.equal(run('hub', 'A Christmas Carol, The Lowry review', ukShow), 1);
+  assert.equal(run('hub', 'A Christmas Carol (Goodman) review'), 1);
+  const booth = { ...show, id: 'b', category: 'broadway', city: undefined, venue: 'Bernard B. Jacobs Theatre' };
+  assert.equal(run('hub', 'A Christmas Carol review at the Jacobs', booth), 1);
+  assert.equal(run('hub', 'A Christmas Carol review', booth), 0);
+  assert.equal(reconcileFeedItems({ activeShows: [booth], targetShows: [booth], nowMs, ukOnlyOutlets, items: [{ outletId: 'hub', url: 'https://example.com/carol', headline: 'A Christmas Carol review', description: 'A stunning night on Broadway', publishDate: '2026-12-18' }] }).gaps.length, 1);
+  const paperMill = { ...show, id: 'p', city: undefined, venue: 'Paper Mill Playhouse, Millburn, NJ' };
+  assert.equal(run('hub', 'A Christmas Carol, The Lowry review', paperMill), 0);
+  assert.equal(run('hub', 'A Christmas Carol review in Millburn', paperMill), 1);
 });

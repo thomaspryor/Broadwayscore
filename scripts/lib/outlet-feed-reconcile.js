@@ -95,20 +95,25 @@ function inOpeningWindow(show, item, windowDays) {
   return pub >= open - PRE_OPENING_DAYS * DAY_MS && pub <= open + (windowDays + 3) * DAY_MS;
 }
 
-// A New York show, or a regional one in a US city ("chicago-il"). UK regional shows carry no such city.
+// A New York show, or a regional one in a US city ("chicago-il", or a venue ending ", NJ"). UK ones carry neither.
 function isUsShow(show) {
   if (show.category === 'broadway' || show.category === 'off-broadway') return true;
-  return show.category === 'regional' && /-[a-z]{2}$/.test(show.city || '');
+  return show.category === 'regional' && (/-[a-z]{2}$/.test(show.city || '') || /, [A-Z]{2}$/.test(show.venue || ''));
 }
 
+// Words in a house name that many theatres share, so they do not pick one out.
+const COMMON_HOUSE_WORDS = new Set(['theatre', 'theater', 'theatres', 'center', 'centre', 'company', 'playhouse', 'repertory', 'players', 'national', 'royal', 'stage', 'arts', 'hall', 'house', 'court', 'lyric', 'music', 'city', 'memorial', 'performing', 'american', 'the', 'and', 'for']);
+
 // What a UK outlet's item must name to be about this US production rather than a same-title UK one.
+// Deliberately generous: a wrongly kept row is noise, a wrongly dropped one is a missed review.
 function namesUsProduction(show, item) {
-  const head = normalizeTitle(`${item.headline || ''} ${slugOf(item.url).replace(/[-‐‑‒–—_/.]+/g, ' ')}`);
-  if (/\b(broadway|new york|nyc)\b/.test(head)) return true;
-  const hay = ` ${head} ${normalizeTitle(String(item.description || ''))} `;
-  const house = normalizeTitle(String(show.venue || '').split(/[,(]/)[0]).replace(/^the /, '').replace(/ (theatre|theater|center|centre)$/, '');
-  const city = String(show.city || '').replace(/-[a-z]{2}$/, '').replace(/-/g, ' ');
-  return [house, city].some((name) => name.length >= 5 && hay.includes(` ${name} `));
+  const clean = (text) => normalizeTitle(String(text || '').replace(/[()[\]]/g, ' ').replace(/[-‐‑‒–—_/.]+/g, ' '));
+  const hay = ` ${clean(item.headline)} ${clean(slugOf(item.url))} ${clean(item.description)} `;
+  if (/ (broadway|new york|nyc) /.test(hay)) return true;
+  const [house = '', town = ''] = String(show.venue || '').replace(/\([^)]*\)/g, ' ').split(',');
+  const names = [clean(house), clean(town), String(show.city || '').replace(/-[a-z]{2}$/, '').replace(/-/g, ' '),
+    ...clean(house).split(' ').filter((w) => w.length >= 4 && !COMMON_HOUSE_WORDS.has(w))];
+  return names.some((name) => name.length >= 4 && hay.includes(` ${name} `));
 }
 
 /**
