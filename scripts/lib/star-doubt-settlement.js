@@ -128,8 +128,10 @@ function pageVerdict(d, votes, page, now = Date.now()) {
   const no = `every model says this text cannot carry ${doubtedRating(d)}`;
   if (page.none) return { result: 'cleared', reason: `${no}, and the page prints no rating` };
   if (page.unreachable && !isLastTry(d, now)) return { result: 'unread', reason: `${no}, but the page could not be opened yet` };
+  // A link that now opens another review says as little about this star as a dead one, so it can't be what keeps it.
+  const where = page.unreachable ? 'its page is gone' : page.other ? 'its link now opens another review' : 'no star was found on its page';
+  if (!page.seen && require('./unsourced-star').readWithoutLuck(d)) return { result: 'cleared', reason: `${no}, no source is recorded for it, and ${where}` };
   if (page.other) return { result: 'kept', reason: `${no}, but its link opens another review, so the rating could not be checked` };
-  if (!page.seen && require('./unsourced-star').readWithoutLuck(d)) return { result: 'cleared', reason: `${no}, no source is recorded for it, and ${page.unreachable ? 'its page is gone' : 'no star was found on its page'}` };
   if (!page.unreachable) return { result: 'kept', reason: `${no}, but the page opened and does not contradict the rating` };
   return { result: 'kept', reason: `${no}, but the page cannot be opened and nothing else proves the rating wrong` };
 }

@@ -56,13 +56,14 @@ test('a rating with no source and no star on its page is cleared when every mode
   const tried = U.apply(review({ originalScore: '1/5' }), { result: 'unread' }, NOW);
   assert.equal(U.needsVote(tried), true);
   assert.equal(S.pageVerdict(tried, no, { unclear: true }, NOW).result, 'cleared');
-  assert.equal(S.pageVerdict(tried, no, { unclear: true, other: true }, NOW).result, 'kept', "another review's page says nothing about this star");
+  assert.equal(S.pageVerdict(tried, no, { unclear: true, other: true }, NOW).result, 'cleared', 'a link that now opens another review can not vouch for a star nobody can source');
   assert.equal(S.pageVerdict(tried, no, { unreachable: true }, NOW).result, 'unread', 'an unreachable page still gets its second try');
   assert.equal(S.pageVerdict(tried, no, { unclear: true, seen: true }, NOW).result, 'kept', 'some star was found on the page, so the text alone does not decide');
   assert.equal(S.pageVerdict(tried, [no[0], { verdict: { about: true, fits: true } }], { unclear: true }, NOW).result, 'kept', 'one model that disagrees is enough to keep it');
   const sourced = { ...tried, originalScoreSource: 'json-ld' };
   assert.equal(U.needsVote(sourced), false);
   assert.equal(S.pageVerdict(sourced, no, { unclear: true }, NOW).result, 'kept', 'a star we know the source of is not cleared on opinion');
+  assert.equal(S.pageVerdict(sourced, no, { unclear: true, other: true }, NOW).result, 'kept', 'nor when its link opens another review');
   const kept = S.applyVerdict({ ...tried }, { result: 'kept', reason: 'r' }, { now: NOW });
   assert.equal(U.needsVote(kept), false, 'one vote per text and rating');
   const cleared = S.applyVerdict({ ...tried }, S.pageVerdict(tried, no, { unclear: true }, NOW), { now: NOW });
