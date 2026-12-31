@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-31T14:13:08.198Z",
-  "windowDays": 21,
-  "targets": 1,
-  "auditedThisRun": 1,
-  "carriedForward": 3585,
+  "generatedAt": "2026-12-31T15:17:36.990Z",
+  "windowDays": 1095,
+  "targets": 7,
+  "auditedThisRun": 7,
+  "carriedForward": 3579,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 743,
+    "withGap": 742,
     "missingCurrentRun": 1968,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 897,
@@ -16,7 +16,7 @@
     "humanExcluded": 69,
     "automatedExcluded": 925,
     "automatedExcludedListed": 728,
-    "priorProductionCitations": 10860
+    "priorProductionCitations": 10861
   },
   "results": [
     {
@@ -33703,6 +33703,7 @@
         "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
         "https://www.theaterscene.net/plays/offbway-plays/a-view-from-the-bridge-2/victor-gluck/",
         "https://theaterscene.com/reviews/a-view-from-the-bridge-2/",
+        "https://www.curtainup.com/viewsec7",
         "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama",
         "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
         "https://theaterscene.com/reviews/a-view-from-the-bridge-2",
@@ -33720,6 +33721,18 @@
       "dirClean": 28,
       "inReviewsJson": 27,
       "missing": [
+        {
+          "url": "https://www.curtainup.com/viewsec7",
+          "host": "curtainup.com",
+          "knownOutletId": "curtainup",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.mypaperonline.com/a-view-from-the-bridge-review",
           "host": "mypaperonline.com",
@@ -33867,20 +33880,97 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"A View from the Bridge\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A View from the Bridge\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"A View from the Bridge\" review mama",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"A View from the Bridge\" Miller review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 413,
+        "count": 422,
         "byReason": {
           "not-http-url": 96,
           "production-database-listing": 8,
           "aggregator-section-root": 9,
           "aggregator-internal-nav": 251,
-          "non-review-host": 43,
+          "non-review-host": 47,
           "non-stage-review": 2,
-          "bare-host": 2,
-          "roundup-page": 2
+          "bare-host": 4,
+          "roundup-page": 2,
+          "venue-production-page": 1,
+          "write-path-blocked": 1,
+          "show-hub": 1
         }
       },
       "dedupedVariants": [],
@@ -33904,9 +33994,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
-          "host": "onstageblog.com",
-          "outletId": "onstage-blog",
+          "url": "https://larchmontbuzz.com/larchmont-village-life/theatre-review-a-view-from-the-bridge/",
+          "host": "larchmontbuzz.com",
+          "outletId": "larchmont-buzz",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -33916,7 +34006,22 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=onstageblog.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Cross-market reroute: a-view-from-the-bridge-off-broadway-2026 → a-view-from-the-bridge-regional-2023 (sibling opening 12d from publishDate vs current 1199d)\n\n❌ Stale merge: fullText still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/a-view-from-the-bridge-regional-2023/larchmont-buzz--laura-foti-cohen.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+        },
+        {
+          "url": "https://www.curtainup.com/viewsec7",
+          "host": "curtainup.com",
+          "outletId": "curtainup",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=curtainup.com): Scrapingdog HTTP 400: {\"message\":\"The site could not be reached securely: the certificate has expired for \\\"www.curtainup.com\\\". This is a problem with the target site's SSL certificate, not with the scrape, and it will ke\n⚠️  Playwright failed: page.goto: net::ERR_CERT_AUTHORITY_INVALID at https://www.curtainup.com/viewsec7\nCall log:\n  - navigating to \"https://www.curtainup.com/viewsec7\", waiting until \"domcontentloaded\"\n\nFetch failed: fetch failed: All scraping me"
         },
         {
           "url": "https://stageraw.com/a-view-from-the-bridge-2/",
@@ -33946,7 +34051,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.theatermania.com/news/review-arthur-millers-a-view-from-the-bridge-gets-a-view-of-the-harbor_1732440/",
@@ -33962,34 +34067,31 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "a-view-from-the-bridge-off-broadway-2026: https://www.theatermania.com/news/review-arthur-millers-a-view-from-the-bridge-gets-a-view-of-the-harbor_1732440/ dated 2024-03-07, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
-          "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-view-from-the-bridge-off-broadway-2026: https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/ has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://larchmontbuzz.com/larchmont-village-life/theatre-review-a-view-from-the-bridge/",
-          "host": "larchmontbuzz.com",
-          "outletId": "larchmont-buzz"
+          "url": "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
+          "host": "aroundthetownchicago.com",
+          "outletId": "around-the-town-chicago"
+        },
+        {
+          "url": "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
+          "host": "onstageblog.com",
+          "outletId": "onstage-blog"
         }
       ],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "curtainup",
+            "outlet": "curtainup",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.curtainup.com/viewsec7"
+          },
           {
             "outletId": "mypaperonline.com",
             "outlet": "mypaperonline.com",
@@ -34158,6 +34260,13 @@
             "firstSeenAt": "2026-12-13T01:13:03.564Z"
           },
           {
+            "url": "https://www.curtainup.com/viewsec7",
+            "outletId": "curtainup",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-31T15:17:36.990Z"
+          },
+          {
             "url": "https://www.mypaperonline.com/a-view-from-the-bridge-review",
             "outletId": "mypaperonline.com",
             "state": "GAP",
@@ -34217,9 +34326,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 14,
-        "candidateCount": 22
+        "candidateCount": 23
       },
-      "computedAt": "2026-12-31T03:14:00.865Z"
+      "computedAt": "2026-12-31T15:17:36.990Z"
     },
     {
       "showId": "a-view-from-the-bridge-regional-2026",
@@ -317518,191 +317627,37 @@
       "status": "open",
       "category": "off-broadway",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-        "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1"
-      ],
-      "dirFiles": 1,
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
-      "missing": [
-        {
-          "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1",
-          "host": "weebly.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [],
-      "flaggedMisses": [
-        {
-          "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nytimes--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"La Fanciulla del West\" review metropolitan",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p0",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "La Fanciulla del West Metropolitan Opera House review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "no-review-evidence": 1,
-          "aggregator-internal-nav": 1,
-          "non-stage-review": 1,
-          "non-review-host": 2,
-          "cast-album-review": 4,
-          "show-listing-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 0,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1",
-          "host": "weebly.com",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "weebly.com",
-            "outlet": "weebly.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1"
-          }
-        ],
+        "verdict": "no-census-yet",
+        "missing": [],
         "suppressedMissing": [],
-        "candidates": [
-          {
-            "url": "https://peterschofieldsreviews.weebly.com/la-fanciulla-del-west1",
-            "outletId": "weebly.com",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-31T13:53:07.734Z"
-          }
-        ],
+        "candidates": [],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-            "host": "nytimes.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
-        "candidateCount": 1
+        "candidateCount": 0
       },
-      "computedAt": "2026-12-31T13:53:07.734Z"
+      "computedAt": "2026-12-31T15:17:36.990Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -355134,7 +355089,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -355209,7 +355165,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (rate_limited: web.archive.org ECONNREFUSED (shared backoff 2), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://theartsdesk.com/dance/cinderella-sadlers-wells-review-matthew-bourne-puts-cinderella-through-blitz",
@@ -355467,7 +355423,7 @@
         "liveCount": 26,
         "candidateCount": 31
       },
-      "computedAt": "2026-12-31T03:14:00.865Z"
+      "computedAt": "2026-12-31T15:17:36.990Z"
     },
     {
       "showId": "maybe-happy-ending-2024",
@@ -489226,11 +489182,13 @@
         "https://www.talkinbroadway.com/page/ob/12_14_26b.html",
         "https://www.theguardian.com/stage/2026/dec/spring-awakening-review",
         "https://www.vulture.com/review-spring-awakening-revived-theater-studio-seaview",
+        "https://www.nytimes.com/2026/12/17/theater/spring-awakening-review",
+        "https://www.vogue.com/article/spring-awakening-studio-seaview",
+        "https://www.nytimes.com/theater/spring-awakening-revival-casting",
+        "https://stagebuddy.com/theater/theater-review/review-spring-awakening",
         "https://culturesauce.com/spring-awakening-danya-taymor-off-broadway-review",
         "https://www.theguardian.com/stage/dec/spring-awakening-review",
-        "https://www.nytimes.com/2026/12/17/theater/spring-awakening-review",
         "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission",
-        "https://www.nytimes.com/theater/spring-awakening-revival-casting",
         "https://stageraw.com/spring-awakening-3",
         "https://castalbumreviews.com/spring-awakening"
       ],
@@ -489239,9 +489197,9 @@
       "inReviewsJson": 16,
       "missing": [
         {
-          "url": "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission",
-          "host": "tobyverabercovici.com",
-          "knownOutletId": null,
+          "url": "https://www.nytimes.com/theater/spring-awakening-revival-casting",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
           "serpCensus": true,
           "sources": [
             {
@@ -489251,9 +489209,23 @@
           ]
         },
         {
-          "url": "https://www.nytimes.com/theater/spring-awakening-revival-casting",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
+          "url": "https://stagebuddy.com/theater/theater-review/review-spring-awakening",
+          "host": "stagebuddy.com",
+          "knownOutletId": "stagebuddy",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "sibling-held:spring-awakening-2015",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission",
+          "host": "tobyverabercovici.com",
+          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -489297,29 +489269,147 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.vogue.com/article/spring-awakening-studio-seaview",
+          "host": "vogue.com",
+          "knownOutletId": "vogue",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "vogue--marley-marius.json",
+              "flag": "clean",
+              "urlInDir": "https://www.vogue.com/article/spring-awakening-studio-seaview"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Spring Awakening\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Spring Awakening\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Spring Awakening\" review seaview",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Spring Awakening\" Taymor review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 1
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Spring Awakening Studio Seaview review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 4
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Spring Awakening Studio Seaview review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Spring Awakening Studio Seaview review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 3,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 8,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 419,
+        "count": 428,
         "byReason": {
           "not-http-url": 104,
           "production-database-listing": 9,
           "aggregator-section-root": 9,
           "aggregator-internal-nav": 250,
-          "non-review-host": 44,
+          "non-review-host": 49,
           "non-stage-review": 2,
-          "bare-host": 1
+          "bare-host": 1,
+          "roundup-page": 1,
+          "show-listing-page": 2,
+          "venue-production-page": 1
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-spring-awakening",
+          "host": "stagebuddy.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission",
           "host": "tobyverabercovici.com",
@@ -489349,7 +489439,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 54 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
         },
         {
           "url": "https://stageraw.com/spring-awakening-3",
@@ -489373,18 +489463,18 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "tobyverabercovici.com",
-            "outlet": "tobyverabercovici.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission"
-          },
-          {
             "outletId": "nytimes",
             "outlet": "nytimes",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.nytimes.com/theater/spring-awakening-revival-casting"
+          },
+          {
+            "outletId": "tobyverabercovici.com",
+            "outlet": "tobyverabercovici.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission"
           },
           {
             "outletId": "stage-raw",
@@ -489494,6 +489584,12 @@
             "firstSeenAt": "2026-12-14T17:49:34.458Z"
           },
           {
+            "url": "https://www.nytimes.com/2026/12/17/theater/spring-awakening-review",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-18T12:55:53.379Z"
+          },
+          {
             "url": "https://culturesauce.com/spring-awakening-danya-taymor-off-broadway-review",
             "outletId": "culturesauce.com",
             "state": "live",
@@ -489506,10 +489602,11 @@
             "firstSeenAt": "2026-12-15T03:01:13.495Z"
           },
           {
-            "url": "https://www.nytimes.com/2026/12/17/theater/spring-awakening-review",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-18T12:55:53.379Z"
+            "url": "https://www.nytimes.com/theater/spring-awakening-revival-casting",
+            "outletId": "nytimes",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-21T01:06:42.702Z"
           },
           {
             "url": "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission",
@@ -489517,13 +489614,6 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-14T17:49:34.458Z"
-          },
-          {
-            "url": "https://www.nytimes.com/theater/spring-awakening-revival-casting",
-            "outletId": "nytimes",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-21T01:06:42.702Z"
           },
           {
             "url": "https://stageraw.com/spring-awakening-3",
@@ -489541,11 +489631,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.vogue.com/article/spring-awakening-studio-seaview",
+            "host": "vogue.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 12,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-31T03:14:00.865Z"
+      "computedAt": "2026-12-31T15:17:36.990Z"
     },
     {
       "showId": "spring-dances-2026-off-broadway-2026",
@@ -515072,7 +515168,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-31T01:29:36.807Z"
+      "computedAt": "2026-12-31T15:17:36.990Z"
     },
     {
       "showId": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025",
@@ -587876,8 +587972,8 @@
         "https://aroundthetownchicago.com/theatre-reviews/the-other-cinderella-2",
         "https://aroundthetownchicago.com/theatre-reviews/the-other-cinderella-2/",
         "https://chicagoreader.com/theater/other-cinderella-2026-black-ensemble-theater",
-        "https://www.spotlightonlake.com/posts/other-cinderella-review-carol-moore",
-        "https://aroundthetownchicago.com/theatre-reviews/the-other-cinderella"
+        "https://aroundthetownchicago.com/theatre-reviews/the-other-cinderella",
+        "https://www.spotlightonlake.com/posts/other-cinderella-review-carol-moore"
       ],
       "dirFiles": 4,
       "dirClean": 3,
@@ -587906,81 +588002,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"The Other Cinderella\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Other Cinderella\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Other Cinderella\" review black",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Other Cinderella Black Ensemble Theater, Chicago, IL review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Other Cinderella Black Ensemble Theater, Chicago, IL review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Other Cinderella Black Ensemble Theater, Chicago, IL review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 1,
-          "bare-host": 1,
-          "no-review-evidence": 2,
-          "ticketing-reseller": 3,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -588060,7 +588087,7 @@
         "liveCount": 2,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-31T03:14:00.865Z"
+      "computedAt": "2026-12-31T15:17:36.990Z"
     },
     {
       "showId": "the-other-place-off-broadway-2026",
@@ -609008,13 +609035,12 @@
         "http://www.houstonpress.com/arts/review-the-secret-garden-at-the-hobby-center-9874524",
         "https://splashmags.com/index.php/2023/02/27/the-secret-garden-review-the-magic-of-love/",
         "https://www.broadwayworld.com/washington-dc/article/Review-THE-SECRET-GARDEN-at-Signature-Theatre-20261220",
-        "https://www.theatermania.com/news/review-signature-theatres-the-secret-garden-nurtured-for-growth_1862455/",
-        "https://1minutecritic.com/secret-garden-musical-review-signature-theatre",
-        "https://www.metroweekly.com/the-secret-garden-review-signature-theatre",
-        "https://kirksheppard.substack.com/review-the-secret-garden-7896a394edb",
-        "https://www.metroweekly.com/2026/12/the-secret-garden-review-signature-theatre/",
-        "https://mdtheatreguide.com/2026/12/theatre-review-the-secret-garden-at-signature-theatre/",
         "https://1minutecritic.com/secret-garden-musical-review-signature-theatre/",
+        "https://www.theatermania.com/news/review-signature-theatres-the-secret-garden-nurtured-for-growth_1862455/",
+        "https://www.metroweekly.com/the-secret-garden-review-signature-theatre",
+        "https://mdtheatreguide.com/2026/12/theatre-review-the-secret-garden-at-signature-theatre/",
+        "https://1minutecritic.com/secret-garden-musical-review-signature-theatre",
+        "https://www.metroweekly.com/2026/12/the-secret-garden-review-signature-theatre/",
         "https://thelittletheatre.co.uk/review-the-secret-garden-the-musical"
       ],
       "dirFiles": 9,
@@ -609234,10 +609260,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
-            "accepted": 0,
+            "results": 3,
+            "accepted": 2,
             "error": null,
-            "hidden": 0
+            "hidden": 7
           },
           {
             "arm": "scoped1",
@@ -609245,10 +609271,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
-            "accepted": 4,
+            "results": 4,
+            "accepted": 2,
             "error": null,
-            "hidden": 5
+            "hidden": 6
           },
           {
             "arm": "naive-p0",
@@ -609256,10 +609282,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 1,
+            "results": 5,
+            "accepted": 2,
             "error": null,
-            "hidden": 6
+            "hidden": 5
           },
           {
             "arm": "naive-p1",
@@ -609267,10 +609293,10 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 2,
             "accepted": 0,
             "error": null,
-            "hidden": 6
+            "hidden": 8
           },
           {
             "arm": "naive-p2",
@@ -609279,7 +609305,7 @@
             "geo": "us",
             "ok": true,
             "results": 4,
-            "accepted": 1,
+            "accepted": 0,
             "error": null,
             "hidden": 6
           }
@@ -609290,19 +609316,15 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 726,
+        "count": 714,
         "byReason": {
           "not-http-url": 134,
           "production-database-listing": 11,
           "aggregator-section-root": 12,
-          "aggregator-internal-nav": 485,
-          "non-review-host": 77,
+          "aggregator-internal-nav": 478,
+          "non-review-host": 76,
           "non-stage-review": 2,
-          "no-review-evidence": 1,
-          "census-junk-host": 1,
-          "roundup-page": 1,
-          "show-hub": 1,
-          "news-roundup-site": 1
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [],
@@ -609318,16 +609340,6 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Aimed-THE-SECRET-GARDEN-Opens-In-Los-Angeles-20230228",
           "publishDate": "2023-02-28"
-        }
-      ],
-      "nonReviewCandidates": [
-        {
-          "url": "https://kirksheppard.substack.com/review-the-secret-garden-7896a394edb",
-          "host": "kirksheppard.substack.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2020-03-08"
         }
       ],
       "automatedExcludedListed": 0,
@@ -609447,16 +609459,16 @@
             "firstSeenAt": "2026-12-22T00:23:02.485Z"
           },
           {
+            "url": "https://1minutecritic.com/secret-garden-musical-review-signature-theatre/",
+            "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-29T13:31:25.690Z"
+          },
+          {
             "url": "https://www.theatermania.com/news/review-signature-theatres-the-secret-garden-nurtured-for-growth_1862455/",
             "outletId": "theatermania.com",
             "state": "live",
             "firstSeenAt": "2026-12-22T00:23:02.485Z"
-          },
-          {
-            "url": "https://1minutecritic.com/secret-garden-musical-review-signature-theatre",
-            "outletId": "1minutecritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-28T11:48:18.780Z"
           },
           {
             "url": "https://www.metroweekly.com/the-secret-garden-review-signature-theatre",
@@ -609465,22 +609477,22 @@
             "firstSeenAt": "2026-12-25T07:19:01.123Z"
           },
           {
-            "url": "https://www.metroweekly.com/2026/12/the-secret-garden-review-signature-theatre/",
-            "outletId": "metroweekly.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-30T14:14:49.919Z"
-          },
-          {
             "url": "https://mdtheatreguide.com/2026/12/theatre-review-the-secret-garden-at-signature-theatre/",
             "outletId": "mdtheatreguide.com",
             "state": "live",
             "firstSeenAt": "2026-12-20T21:05:29.283Z"
           },
           {
-            "url": "https://1minutecritic.com/secret-garden-musical-review-signature-theatre/",
+            "url": "https://1minutecritic.com/secret-garden-musical-review-signature-theatre",
             "outletId": "1minutecritic.com",
             "state": "live",
-            "firstSeenAt": "2026-12-29T13:31:25.690Z"
+            "firstSeenAt": "2026-12-28T11:48:18.780Z"
+          },
+          {
+            "url": "https://www.metroweekly.com/2026/12/the-secret-garden-review-signature-theatre/",
+            "outletId": "metroweekly.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-30T14:14:49.919Z"
           },
           {
             "url": "https://thelittletheatre.co.uk/review-the-secret-garden-the-musical",
@@ -609491,17 +609503,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://kirksheppard.substack.com/review-the-secret-garden-7896a394edb",
-            "host": "kirksheppard.substack.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 5,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-31T03:14:00.865Z"
+      "computedAt": "2026-12-31T15:17:36.990Z"
     },
     {
       "showId": "the-secret-garden-royal-bath-regional-2026",
@@ -685236,22 +685242,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-31T13:53:07.734Z",
+    "at": "2026-12-31T15:17:36.990Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "mother-russia-off-west-end-2026",
-      "the-nutcracker-and-the-mouse-king-off-west-end-2026",
-      "monument-west-end-2026"
+      "spring-awakening-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "the-rise-and-fall-of-little-voice-west-end-2026"
+      "that-tap-dance-show-off-broadway-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
-      "computedAt": "2026-12-30T17:22:48.056Z",
-      "ageHours": 20.3
+      "showId": "that-tap-dance-show-off-broadway-2026",
+      "computedAt": "2026-12-31T01:29:36.807Z",
+      "ageHours": 13.7
     },
     "oldestDueRowAfterRun": null
   }
