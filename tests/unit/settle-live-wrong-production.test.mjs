@@ -380,10 +380,13 @@ test('a rating the page prints shields a paywalled teaser from a "not a review" 
 });
 
 test('a review a person confirmed is never asked again whether it is one', () => {
-  const d = { ...base(), contentVerification: { isValid: false, wrongArticle: true, wrongProduction: false }, nonReviewManualClear: true };
+  const d = { ...base(), url: 'https://example.com/p/jack', contentVerification: { isValid: false, wrongArticle: true, wrongProduction: false }, nonReviewManualClear: true };
   assert.equal(S.whyNotRow(d, { live: true, promotion: null, articleDoubt: true, now: NOW }), 'hand-cleared');
   // It may still cover another production: that question stays open, but "not a review" is no longer an answer that hides it.
   const doubted = { ...d, contentVerification: { ...d.contentVerification, wrongProduction: true } };
   assert.equal(S.whyNotRow(doubted, { live: true, promotion: { promote: false, reason: 'cv-advisory' }, articleDoubt: true, now: NOW }), null);
-  assert.notEqual(S.planRow(doubted, { tally: unanimous('not_review'), articleDoubt: true, doubted: false, now: NOW }).action, 'flag-not-a-review');
+  const plan = (rec, verdict) => S.planRow(rec, { tally: unanimous(verdict), articleDoubt: true, doubted: true, now: NOW }).action;
+  assert.equal(plan(doubted, 'not_review'), 'kept-live');
+  assert.equal(plan({ ...doubted, nonReviewManualClear: undefined }, 'not_review'), 'flag-not-a-review', 'the hand clear is what keeps it');
+  assert.equal(plan(doubted, 'other_production'), 'flag-wrong-production');
 });

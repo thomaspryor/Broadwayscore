@@ -267,7 +267,7 @@ function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = 
   // "not a review" to all of them, and stayed up).
   // Only for a doubt about this very text, read whole: the prompt cuts a long page, and the review may sit past the cut.
   // And not when every model said "not a review" of a page that says it is one: that is a bad copy (presentsAsReview).
-  const badCopy = !(votes.review > 0) && !(votes.other_production > 0) && presentsAsReview(d);
+  const badCopy = !(votes.review > 0) && !(votes.other_production > 0) && (presentsAsReview(d) || d.nonReviewManualClear === true); // or a person said it is one
   const nobodyKeeps = !(votes.review > 0) && tally.answered >= 2 && doubted && !badCopy && String(d.fullText || '').length <= MAX_TEXT_CHARS;
   if (!nobodyKeeps && round < 2 && (tally.outcome === 'split' || notUnanimous(votes))) return { action: 'deliberate', needsDeliberation: true, votes };
   if (!nobodyKeeps && tally.outcome === 'split') {
@@ -279,7 +279,7 @@ function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = 
   if (!nobodyKeeps && tally.verdict === 'other_production' && votes.other_production !== tally.answered) {
     return { action: 'split-kept-live', stamp: stamped({ verdict: 'split-kept-live', votes, reason: 'not every model said another production, after a second round; kept live (final for this text)' }) };
   }
-  if (articleDoubt && !badCopy && d.nonReviewManualClear !== true && tally.verdict === 'not_review' && (tally.counts || {}).not_review === tally.answered) {
+  if (articleDoubt && !badCopy && tally.verdict === 'not_review' && (tally.counts || {}).not_review === tally.answered) {
     return {
       action: 'flag-not-a-review',
       // lane-guarded: collectRows hands whyNotRow laneHolds, and an article-doubt row on a lane review is carve-out:lane
