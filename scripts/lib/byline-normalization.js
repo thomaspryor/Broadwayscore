@@ -214,6 +214,15 @@ function looksLikeUrlCriticName(raw) {
 }
 
 /**
+ * Several critics signing one article: "Jane Edwardes, David Dougill, Fiona Mountford and Maxie Szalwinska"
+ * (BRO-9295). At least three parts, each two to four name-shaped words, so a headline never passes. Pure.
+ */
+function isCriticNameList(raw) {
+  const parts = String(raw || '').split(/\s*,\s*(?:and\s+|&\s*)?|\s+and\s+|\s+&\s+/).filter(Boolean);
+  return parts.length >= 3 && parts.every((p) => /^\p{Lu}[\p{L}.'’-]*(?:\s+(?:de|di|da|van|von|le|la)|\s+\p{Lu}[\p{L}.'’-]*){1,3}$/u.test(p));
+}
+
+/**
  * Save-time guard: coerce a URL-shaped criticName into a clean personal name
  * (via normalizeCriticName) or 'Unknown' when the URL yields no usable name.
  * A clean, non-URL name passes through untouched. This is the write-time mirror
@@ -368,6 +377,7 @@ module.exports = {
   stripBylineSuffixes,
   normalizeCriticName,
   looksLikeUrlCriticName,
+  isCriticNameList,
   sanitizeCriticName,
   stripCriticNameDecoration,
   extractBodyByline,
