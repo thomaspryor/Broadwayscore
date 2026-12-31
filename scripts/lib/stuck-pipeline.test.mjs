@@ -180,3 +180,20 @@ test('BRO-9666: the Codex runner\'s own slot folders are never stuck work', () =
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
+
+test('BRO-7276: a dead session is only a stuck line when nothing restarts the card by itself', () => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'stuck-pipeline-alerts-'));
+  try {
+    fs.mkdirSync(path.join(repo, 'data', 'audit'), { recursive: true });
+    const line = (issue, reason) => JSON.stringify({ ts: new Date().toISOString(), kind: 'linear-orphaned-owner-alert', taskId: `linear:${issue}`, reason,
+      detail: `${issue} lost its session and was NOT auto-restarted (${reason}): title` });
+    // BRO-9628 is the 2026-12-20 line: the reclaim sweep requeued it 5 hours later.
+    fs.writeFileSync(path.join(repo, 'data', 'audit', 'reconcile-report.jsonl'), [
+      line('BRO-9628', 'attempts-exhausted:substantive'), line('BRO-1', 'watchdog-would-refuse:cap'),
+      line('BRO-2', 'owner-card-session-died'), line('BRO-3', 'some-new-reason')].join('\n') + '\n');
+    const { stuck } = digest.gatherDigest({ repo, skipFetch: true, skipCmux: true });
+    assert.deepEqual(stuck.ownerAlerts.map((x) => x.split(' ')[0]), ['BRO-2', 'BRO-3']);
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});

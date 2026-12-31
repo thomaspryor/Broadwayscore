@@ -384,7 +384,11 @@ function gatherDigest({ repo, hours = 24, skipFetch = false, skipCmux = false, i
       });
       // BRO-2989: a card that lost its session and was NOT restarted gets its own
       // line, ahead of the noisy headless list (a 24h window held ~300 other lines).
-      const ownerAlerts = recent.filter(e => e.kind === 'linear-orphaned-owner-alert');
+      // Only owner cards: any other card goes back to the queue by itself
+      // (land-retry-cancelled.yml's reclaim sweep, then stuck-cards.js). BRO-9628
+      // raised this row on 2026-12-20 and was back in the queue 5 hours later (BRO-7276).
+      const ownerAlerts = recent.filter(e => e.kind === 'linear-orphaned-owner-alert'
+        && !/^(attempts-exhausted|watchdog-would-refuse):/.test(String(e.reason || '')));
       if (ownerAlerts.length) digest.stuck.ownerAlerts = ownerAlerts.map(e => String(e.detail).slice(0, 300));
       const rest = recent.filter(e => e.kind !== 'linear-orphaned-owner-alert');
       if (rest.length) {
