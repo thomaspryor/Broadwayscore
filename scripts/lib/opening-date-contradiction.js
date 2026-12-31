@@ -209,14 +209,14 @@ function seededOpeningCorrection(show, reviewFiles, { acks = [], now } = {}) {
   const earlyCutoff = new Date(Date.parse(openingDate) - EARLY_DAYS * DAY_MS).toISOString().slice(0, 10);
   // Critics drop the town from the house's name ("Marriott Theatre" for "Marriott Lincolnshire Theatre, Lincolnshire").
   const [house, town] = String(show.venue || '').split(',').map((p) => p.trim());
-  const short = town && house.includes(` ${town}`) ? { venue: house.replace(` ${town}`, '') } : null;
+  const short = town && house.includes(` ${town}`) ? house.replace(` ${town}`, '') : null;
   const here = new Set();
   for (const review of reviewFiles || []) {
     if (!countsAsRunReview(review)) continue;
     const day = reviewDay(review.publishDate || review.date);
     const key = outletKey(review);
     if (!key || !day || day >= earlyCutoff || day < pressNight) continue;
-    if (namesVenue(show, review.fullText) || (short && namesVenue(short, review.fullText))) here.add(key);
+    if (namesVenue(show, review.fullText) || (short && namesHouse(short, review.fullText))) here.add(key);
   }
   if (here.size < 2) return null;
   return { openingDate: pressNight, gapDays: Math.round((Date.parse(openingDate) - Date.parse(pressNight)) / DAY_MS) };
@@ -365,11 +365,15 @@ const NAMED_VENUE_EARLY_DAYS = 3;
 const normText = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 /** Does the text name the show's venue? "Royal Exchange Theatre, Manchester" matches "at the Royal Exchange". */
 function namesVenue(show, text) {
-  const venue = normText(String((show && show.venue) || '').split(',')[0]).replace(/^the /, '').replace(/ (theatre|theater|playhouse)$/, '');
+  return namesHouse(show && show.venue, text);
+}
+
+function namesHouse(name, text) {
+  const venue = normText(String(name || '').split(',')[0]).replace(/^the /, '').replace(/ (theatre|theater|playhouse)$/, '');
   // Whole words: "Hope Theatre" is not "hopes", "Court" is not "courtroom".
   if (venue.length <= 3 || !` ${normText(text)} `.includes(` ${venue} `)) return false;
   // One ordinary word ("I hope it returns") must be used as the house's name; textNamesVenue holds that rule.
-  return venue.includes(' ') || require('./content-filters').textNamesVenue(text, show.venue);
+  return venue.includes(' ') || require('./content-filters').textNamesVenue(text, name);
 }
 
 /**
