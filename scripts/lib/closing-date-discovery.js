@@ -241,6 +241,16 @@ function publishedDateOf(html) {
   return all.sort()[0] || null;
 }
 
+/**
+ * Is the model's sentence really in the article? Compared on letters and digits only,
+ * so markup, entities and curly quotes do not matter.
+ */
+function quoteInText(quote, text) {
+  const bare = t => String(t || '').toLowerCase().replace(/&#?\w+;/g, '').replace(/[^a-z0-9]/g, '');
+  const q = bare(quote);
+  return q.length >= 12 && bare(text).includes(q);
+}
+
 // Cluster dates by proximity: returns the date with the most agreements
 // within ±CLUSTER_TOLERANCE_DAYS, plus the contributing sources. Tie-broken
 // by distinct-host count (more independent publishers > more agreeing
@@ -357,7 +367,7 @@ async function discoverAnnouncedDate(showTitle, fieldType, opts = {}, budget = n
       if (parsed && cfg.verifyQuote && (!parsed.quote || !norm(fullText).includes(norm(parsed.quote).slice(0, 60)))) {
         log(`  [discovery:${fieldType}] quote not found in article, dropped: ${c.url}`);
       } else if (parsed) {
-        extractions.push({ ...parsed, sourceUrl: c.url, sourceTitle: c.title || null, publishedAt: publishedDateOf(page.content) });
+        extractions.push({ ...parsed, sourceUrl: c.url, sourceTitle: c.title || null, publishedAt: publishedDateOf(page.content), quoteVerified: quoteInText(parsed.quote, fullText) });
       }
     } catch (e) {
       log(`  [discovery:${fieldType}] candidate ${c.url} failed: ${e.message.slice(0, 80)}`);
@@ -376,7 +386,7 @@ async function discoverAnnouncedDate(showTitle, fieldType, opts = {}, budget = n
   }
   return {
     date: cluster.centerDate,
-    sources: cluster.cluster.map(c => ({ url: c.sourceUrl, title: c.sourceTitle, quote: c.quote, date: c.date, publishedAt: c.publishedAt || null })),
+    sources: cluster.cluster.map(c => ({ url: c.sourceUrl, title: c.sourceTitle, quote: c.quote, date: c.date, publishedAt: c.publishedAt || null, quoteVerified: c.quoteVerified === true })),
     extractions,
     fieldType,
   };
@@ -396,6 +406,7 @@ async function discoverWestEndClosingDate(showTitle, opts = {}, budget = null, m
 
 module.exports = {
   publishedDateOf,
+  quoteInText,
   discoverAnnouncedDate,
   discoverAnnouncedClosingDate,
   discoverWestEndClosingDate,

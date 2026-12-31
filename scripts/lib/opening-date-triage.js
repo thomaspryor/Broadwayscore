@@ -12,8 +12,13 @@
  *
  * Rule: for an `opening` field of a status='open' show whose stored date is
  * already in the past, a press date exactly 1 day later is an artifact.
- * Everything else (previews-start shifts, >1 day, not-yet-opened shows,
- * press date EARLIER than stored) still flags.
+ *
+ * The same mistake reaches first previews and later days ("Video: Inside the First
+ * Preview of Much Ado", published Monday 11-02, stored Saturday 10-31): a date that is
+ * only the articles' own publication day, just after the stored one, is an artifact too,
+ * unless a story talks of a delay.
+ * Everything else (previews-start shifts, not-yet-opened shows, press date EARLIER
+ * than stored) still flags.
  */
 const DAY = 86400000;
 
@@ -21,9 +26,26 @@ function dayDiff(a, b) {
   return Math.round((Date.parse(a) - Date.parse(b)) / DAY);
 }
 
+const COVERAGE_LAG_MAX_DAYS = 4; // opened before a holiday weekend, photos on Tuesday
+
+/** Is the story (headline, address or sentence) about a changed date? */
+function isDelayStory({ title, url, quote } = {}) {
+  const text = [title, String(url || '').replace(/[-_/]/g, ' '), quote].join(' ');
+  return /\b(?:delay(?:s|ed|ing)?|postpon\w*|push(?:es|ed|ing)? back|pushed|reschedul\w*)\b/i.test(text);
+}
+
+/** Every story's "date" is just the day it was published, soon after the stored date. */
+function isPublicationDay({ stored, discoveredDate, sources }) {
+  const lag = dayDiff(discoveredDate, stored);
+  return lag >= 1 && lag <= COVERAGE_LAG_MAX_DAYS && Array.isArray(sources) && sources.length > 0
+    && sources.every(s => s.publishedAt && s.publishedAt === s.date && !isDelayStory(s));
+}
+
 /** @returns {{flag: boolean, reason: string}} */
-function triageOpeningFinding({ fieldType, stored, discoveredDate, today, status }) {
+function triageOpeningFinding({ fieldType, stored, discoveredDate, today, status, sources }) {
   if (!stored || !discoveredDate) return { flag: true, reason: 'no-stored-date-or-no-press-date' };
+  if ((fieldType === 'previews-start' || status === 'open') && Date.parse(stored) < Date.parse(today)
+    && isPublicationDay({ stored, discoveredDate, sources })) return { flag: false, reason: 'publication-date-of-coverage' };
   if (fieldType !== 'opening') return { flag: true, reason: 'not-opening-field' };
   // Only a show that has actually opened: a show still in previews with a past
   // stored date is the likeliest real delay and must still flag.
@@ -33,4 +55,4 @@ function triageOpeningFinding({ fieldType, stored, discoveredDate, today, status
   return { flag: true, reason: 'date-differs' };
 }
 
-module.exports = { triageOpeningFinding };
+module.exports = { triageOpeningFinding, isDelayStory };

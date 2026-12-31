@@ -230,7 +230,7 @@ async function main() {
           continue;
         }
         // BRO-7275: next-day opening-night coverage is not a discrepancy.
-        const triage = triageOpeningFinding({ fieldType, stored, discoveredDate: discovered.date, today: TODAY, status: show.status });
+        const triage = triageOpeningFinding({ fieldType, stored, discoveredDate: discovered.date, today: TODAY, status: show.status, sources: discovered.sources });
         if (!triage.flag) {
           suppressed.push({ id: show.id, fieldType, stored, discoveredDate: discovered.date, reason: triage.reason });
           continue;
@@ -277,9 +277,10 @@ async function main() {
   console.log(`  ❌ Errors:     ${errors.length}`);
 
   for (const m of matches) console.log(`  MATCH ${m.id}: ${m.fieldType}=${m.stored} agrees with press`);
+  for (const s of suppressed) console.log(`  NOCARD ${s.id}: ${s.fieldType} ${s.stored} vs press ${s.discoveredDate} [${s.reason}]`);
   for (const f of flagged) console.log(`  FLAG  ${f.id}: stored ${f.fieldType}=${f.stored} vs press ${f.discovered.date} (${f.discovered.sources.length} source${f.discovered.sources.length > 1 ? 's' : ''})`);
 
-  if (flagged.length > 0) await notifyLinear(flagged, TODAY);
+  if (flagged.length > 0 && !DRY_RUN) await notifyLinear(flagged, TODAY);
 
   await cleanup();
   process.exit(0);

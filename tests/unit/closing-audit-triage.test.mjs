@@ -19,8 +19,9 @@ const { discoverWestEndTheatreUrl, rejectWestEndTheatreUrl, loadSlugMap } = requ
 const { extractWestEndClosingDateDetailed } = require('../../scripts/lib/we-closing-date-extract.js');
 const { decideWeRow } = require('../../scripts/lib/we-closing-audit-decision.js');
 const { routeWeAuditResult } = require('../../scripts/lib/we-closing-date-classify.js');
-const { publishedDateOf } = require('../../scripts/lib/closing-date-discovery.js');
+const { publishedDateOf, quoteInText } = require('../../scripts/lib/closing-date-discovery.js');
 const { findOpenTitlePrefix } = require('../../scripts/lib/card-dedupe.js');
+const { decideFirstPreviewMove } = require('../../scripts/lib/first-preview-settlement.js');
 const { decidePreviewsRefresh } = require('../../scripts/lib/ibdb-opening-refresh.js');
 
 const src = (url, quote, publishedAt) => ({ url, quote, publishedAt });
@@ -500,6 +501,101 @@ test('daily IBDB pass, whole script: plans the postponed first preview and nothi
   const planned = r.out.split('Planned Changes')[1] || '';
   assert.match(planned, /previewsStartDate: 2026-11-10 → 2026-11-11/);
   assert.equal(planned.includes('played-2026'), false);
+});
+
+// What Playbill and broadway.com really printed about Downstate (BRO-5556) and Inter Alia.
+const delay = (host, slug, date, publishedAt, quote) => ({ url: `https://${host}/${slug}`, title: null, date, publishedAt, quote, quoteVerified: true });
+const DOWNSTATE = { id: 'downstate-2026', slug: 'downstate', title: 'Downstate', name: 'Downstate', status: 'previews', category: 'broadway', previewsStartDate: '2026-10-17', openingDate: '2026-11-15' };
+const downstateStory = (date, publishedAt) => ({ date, sources: [delay('playbill.com', 'article/downstate-delays-first-broadway-preview', date, publishedAt, `Now the first preview will begin October ${Number(date.slice(8))} at the Booth Theatre.`)] });
+
+test('BRO-5556 Downstate, both whole scripts: each postponement is written the day it is announced, and never carded', (t) => {
+  let show = DOWNSTATE;
+  for (const [day, announced, published] of [['2026-10-17', '2026-10-20', '2026-10-17'], ['2026-10-19', '2026-10-22', '2026-10-19'], ['2026-10-20', '2026-10-22', '2026-10-19']]) {
+    const scenario = { now: `${day}T17:00:00Z`, previews: { Downstate: downstateStory(announced, published) } };
+    // Before: the opening-date audit on the stored date files the card.
+    if (show.previewsStartDate !== announced) assert.equal(runAudit(t, 'audit-opening-dates.js', { ...scenario, shows: [show] }).cards.length, 1, day);
+    const saved = runAudit(t, 'audit-closing-dates.js', { ...scenario, shows: [show] }).read('saved.json');
+    show = saved ? saved[0] : show;
+    assert.equal(show.previewsStartDate, announced, day);
+    const audit = runAudit(t, 'audit-opening-dates.js', { ...scenario, shows: [show] });
+    assert.equal(audit.cards.length, 0, day);
+    assert.equal(audit.read('data/audit/opening-date-discrepancies.json').summary.matches, 1, day);
+  }
+});
+
+test('opening audit, whole script: coverage published after the first preview is not a finding (Much Ado, 2026-11-27)', (t) => {
+  const show = { id: 'much-ado-about-nothing-2026', title: 'Much Ado About Nothing', name: 'Much Ado About Nothing', status: 'open', category: 'broadway', previewsStartDate: '2026-10-31', openingDate: '2026-11-19' };
+  const video = { url: 'https://www.broadwayworld.com/article/Video-Inside-the-First-Preview-of-MUCH-ADO-ABOUT-NOTHING-on-Broadway-20261102', date: '2026-11-02', publishedAt: '2026-11-02', quote: 'Inside the first preview' };
+  const r = runAudit(t, 'audit-opening-dates.js', { now: '2026-11-27T23:00:00Z', shows: [show], previews: { [show.title]: { date: video.date, sources: [video] } } });
+  assert.equal(r.cards.length, 0);
+  assert.equal(r.read('data/audit/opening-date-discrepancies.json').suppressed[0].reason, 'publication-date-of-coverage');
+});
+
+test('first preview: only a dated delay story moves it, only later, only around the day', () => {
+  const ask = (story, over = {}, todayStr = '2026-10-19') => decideFirstPreviewMove({ ...DOWNSTATE, ...over }, story, { todayStr });
+  const good = downstateStory('2026-10-22', '2026-10-19');
+  const change = patch => ({ ...good, sources: good.sources.map(s => ({ ...s, ...patch })) });
+  assert.deepEqual(ask(good), { apply: true, reason: 'press-announced-delay', date: '2026-10-22', sources: [good.sources[0].url] });
+  // Inter Alia, on the day; the sentence names both days.
+  assert.equal(decideFirstPreviewMove({ ...DOWNSTATE, previewsStartDate: '2026-11-10', openingDate: '2026-12-01' }, { sources: [delay('playbill.com', 'article/inter-alia-delays-broadway-start', '2026-11-11', '2026-11-10',
+    'The play, which was scheduled to begin previews tonight, November 10, is now scheduled to begin performances November 11 at the Music Box Theatre')] }, { todayStr: '2026-11-10' }).date, '2026-11-11');
+  // The newer story replaces the older one.
+  assert.equal(ask({ sources: [...downstateStory('2026-10-20', '2026-10-17').sources, ...good.sources] }).date, '2026-10-22');
+  assert.equal(ask({ sources: [...downstateStory('2026-10-20', '2026-10-19').sources, ...good.sources] }).reason, 'newest-stories-disagree');
+  for (const [label, patch] of [['sentence not in the article', { quoteVerified: false }], ['no publication date', { publishedAt: null }], ['old story', { publishedAt: '2026-10-08' }],
+    ['not about a delay', { url: 'https://playbill.com/article/meet-the-cast' }], ['sentence names another day', { quote: 'Now the first preview will begin October 2 at the Booth Theatre.' }],
+    ['sentence is not about previews', { quote: 'The box office reopens October 22.' }]]) assert.equal(ask(change(patch)).reason, 'no-dated-delay-story', label);
+  assert.equal(ask(good, { previewsStartDate: '2026-10-22' }).reason, 'stored-date-is-current');
+  assert.equal(ask(good, { previewsStartDate: '2026-10-25' }).reason, 'earlier-than-stored');
+  assert.equal(ask(good, { openingDate: '2026-10-22' }).reason, 'not-before-opening');
+  assert.equal(ask(change({ date: '2026-10-18', quote: 'The first preview will begin October 18.' })).reason, 'before-the-story');
+  for (const over of [{ category: 'off-broadway' }, { status: 'closed' }, { humanCorrectedPreviewsStartDate: true }, { humanCorrectedOpeningDate: '2026-11-15' }, { previewsStartDate: '2026-10-01' }, { previewsStartDate: '2026-11-20' }]) {
+    assert.equal(ask(good, over).reason, 'not-around-its-first-preview', JSON.stringify(over));
+  }
+  assert.equal(ask(null).apply, false);
+  assert.equal(quoteInText('Broadway’s “Downstate” begins October 22', '<b>Broadway&rsquo;s</b> "Downstate"  begins October 22.'.replace(/<[^>]+>/g, ' ')), true);
+  assert.equal(quoteInText('The first preview is October 22', 'The first preview is October 20'), false);
+  assert.equal(quoteInText('', 'anything'), false);
+});
+
+test('BRO-7253 Rocky Horror, whole script: a loosely worded extension two outlets headline is written after a vote, else carded', (t) => {
+  const show = bw('the-rocky-horror-show-2026', 'The Rocky Horror Show', '2027-04-14', { venue: 'Studio 54', closingDateSource: 'TodayTix (NYC (Broadway/OB))' });
+  const urls = ['https://www.broadwaynews.com/broadways-the-rocky-horror-show-extends-through-the-spring/', 'https://www.broadway.com/buzz/207910/broadways-the-rocky-horror-show-extends-through-the-spring/'];
+  const article = `<title>Broadway's The Rocky Horror Show Extends Through the Spring</title><script>{"datePublished":"2026-11-02"}</script><h1>Extends</h1><p>The musical revival will now run through May 30, 2027 at Studio 54.</p>`;
+  const quote = 'The musical revival will now run through May 30, 2027 at Studio 54';
+  const scenario = {
+    now: '2026-11-09T17:00:00Z', shows: [show], serp: urls.map(url => ({ url, title: "Broadway's The Rocky Horror Show Extends Through the Spring" })),
+    pages: { [LIST_URL]: REAL_INDEX, [schedule('the-rocky-horror-show')]: 'The Rocky Horror Show April 16, 2027', [urls[0]]: article, [urls[1]]: article },
+    press: { 'The Rocky Horror Show': { date: '2027-05-30', sources: urls.map(url => ({ url, quote, date: '2027-05-30', publishedAt: '2026-11-02' })) } },
+  };
+  const agreed = runAudit(t, 'audit-closing-dates.js', { ...scenario, votes: { claude: '2027-05-30', gemini: '2027-05-30' } });
+  assert.deepEqual(agreed.saved, { 'the-rocky-horror-show-2026': '2027-05-30' });
+  assert.equal(agreed.cards.length, 0);
+  assert.deepEqual(agreed.read('saved.json')[0].closingExtensions.map(e => [e.from, e.to]), [['2027-04-14', '2027-05-30']], 'recorded as an extension');
+  for (const votes of [{ claude: '2027-05-30', gemini: null }, { claude: '2027-05-30' }, {}]) {
+    const r = runAudit(t, 'audit-closing-dates.js', { ...scenario, votes });
+    assert.equal(r.read('saved.json'), null, JSON.stringify(votes));
+    assert.equal(r.cards.length, 1, 'no agreement: a person looks');
+  }
+});
+
+test('a dry run of any date audit files no card and saves nothing', (t) => {
+  const gone = bw('celebrity-autobiography-2026', 'Celebrity Autobiography', '2027-02-01');
+  const elsewhere = { id: 'elsewhere-west-end-2026', title: 'Silver Birches', name: 'Silver Birches', venue: 'Garrick Theatre', status: 'open', category: 'west-end', openingDate: '2026-12-01', closingDate: '2027-01-10' };
+  const page = 'https://www.westendtheatre.com/2/shows/x-tickets/';
+  for (const [script, scenario] of [
+    ['audit-closing-dates.js', { shows: [gone], pages: { [schedule('celebrity-autobiography')]: 'Page not found', [LIST_URL]: REAL_INDEX } }],
+    ['audit-we-closing-dates.js', { shows: [elsewhere], pages: { [page]: wePage('Silver Birches', 'Lyric Theatre', 'Booking to 24 January 2027') }, files: { 'data/westend-slug-map.json': { _meta: {}, shows: { [elsewhere.id]: { url: page } } } } }],
+    ['audit-opening-dates.js', { now: '2026-10-17T17:00:00Z', shows: [DOWNSTATE], previews: { Downstate: downstateStory('2026-10-20', '2026-10-17') } }],
+  ]) {
+    assert.equal(runAudit(t, script, scenario).cards.length, 1, `${script}: a real run files it`);
+    const dry = runAudit(t, script, scenario, ['--dry-run']);
+    assert.equal(dry.cards.length, 0, script);
+    assert.equal(dry.read('saved.json'), null, script);
+  }
+  const moved = runAudit(t, 'audit-closing-dates.js', { now: '2026-10-17T17:00:00Z', shows: [DOWNSTATE], previews: { Downstate: downstateStory('2026-10-20', '2026-10-17') } }, ['--dry-run']);
+  assert.match(moved.out, /PREVIEW-MOVE downstate-2026: 2026-10-17 → 2026-10-20/);
+  assert.equal(moved.read('saved.json'), null);
 });
 
 // A rule about source, so it reads source: audits find their own open card by title prefix.

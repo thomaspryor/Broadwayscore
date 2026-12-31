@@ -233,24 +233,26 @@ function within(ms, promise) {
 }
 
 /** Shows whose date the ordinary writers may not move. */
-function needsExtensionCheck(show, todayStr) {
+function needsExtensionCheck(show, todayStr, { anyClose = false } = {}) {
   if (!show || !RUNNING.has(show.status) || !(MARKETS.has(show.category) || isBroadwayCategory(show))) return false;
   if (!show.closingDate || show.closingDate < todayStr) return false;
-  return show.humanCorrectedClosingDate === true || isAnnouncedClose(show.closingDateSource);
+  return anyClose || show.humanCorrectedClosingDate === true || isAnnouncedClose(show.closingDateSource);
 }
 
 /**
  * Search the press for each such show and move the dates both locks confirm. Mutates `shows` unless dryRun.
+ * `anyClose`: also check a close that is neither hand-set nor announced. The audit passes the
+ * rows where press named another date than the ticket calendar allows it to write (BRO-7275).
  * `deps` = { serpQuery, fetchPage, voters } (injected in tests).
  */
-async function settlePinnedExtensions(shows, { todayStr, dryRun = false, log = console.log, deps = {} } = {}, budget = null) {
+async function settlePinnedExtensions(shows, { todayStr, dryRun = false, anyClose = false, log = console.log, deps = {} } = {}, budget = null) {
   const serpQuery = deps.serpQuery || require('./url-discovery').serpQuery;
   const fetchPage = deps.fetchPage || require('./scraper').fetchPage;
   const { castVote, buildVoters } = require('./model-vote');
   const voters = (deps.voters || buildVoters({ maxUsd: MAX_USD }).voters).map(v => ({ ...v, ask: prompt => within(VOTE_TIMEOUT_MS, v.ask(prompt)) }));
   const startedAt = Date.now();
   const canStart = ms => (!budget || budget.canStartItem(ms)) && Date.now() - startedAt + ms <= MAX_PASS_MS;
-  const due = shows.filter(s => needsExtensionCheck(s, todayStr)).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  const due = shows.filter(s => needsExtensionCheck(s, todayStr, { anyClose })).sort((a, b) => String(a.id).localeCompare(String(b.id)));
   // Start one show further along each day, so whatever a short day leaves out is reached on the next ones.
   const first = due.length ? Math.floor(Date.parse(`${todayStr}T00:00:00Z`) / 86400000) % due.length : 0;
   const queue = [...due.slice(first), ...due.slice(0, first)].slice(0, MAX_SHOWS);

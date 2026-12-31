@@ -366,7 +366,7 @@ async function main() {
     console.log(`\n✅ Wrote ${changed} closingDate updates to shows.json`);
   }
 
-  if (ambiguous.length > 0) {
+  if (ambiguous.length > 0 && !DRY_RUN) {
     await notifyBoardAfterSave(() => notifyLinear(ambiguous, TODAY), 'audit-we-closing-dates', {
       summary: ambiguous.map(a => `• ${describeAmbiguous(a)}`).join('\n'),
     });

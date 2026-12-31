@@ -6,7 +6,9 @@
  *   now    ISO time the script believes it is
  *   shows  shows.json rows
  *   pages  { url: html }; any other fetch throws
+ *   previews, openings  { show title: discovery | null } for the first preview / opening night
  *   press  { show title: discovery | null }, ibdb { show title: dates }, serp [results]
+ *   votes  { model: 'YYYY-MM-DD' } what each model answers in a final-performance vote
  *   board  open Linear issues [{ identifier, title, body }]
  *   files  { 'data/x.json': contents }, seen by the script instead of the repo's
  * Lives here, not under tests/: the live-data lane counts data/ reads by code under tests/
@@ -20,6 +22,7 @@ const Module = require('module');
 const ROOT = path.resolve(__dirname, '..', '..');
 const DIR = process.env.AUDIT_E2E_DIR;
 const scenario = JSON.parse(fs.readFileSync(path.join(DIR, 'scenario.json'), 'utf8'));
+const votersFor = votes => Object.entries(votes || {}).map(([model, date]) => ({ model, ask: async () => JSON.stringify({ finalPerformance: date }) }));
 const real = { read: fs.readFileSync, write: fs.writeFileSync, mkdir: fs.mkdirSync, load: Module._load };
 const put = (name, value) => real.write(path.join(DIR, name), JSON.stringify(value));
 
@@ -40,6 +43,8 @@ for (const [rel, value] of Object.entries(scenario.files || {})) {
   real.mkdir(path.dirname(path.join(DIR, rel)), { recursive: true });
   put(rel, value);
 }
+real.mkdir(path.join(DIR, 'data'), { recursive: true });
+put('data/shows.json', { shows: scenario.shows });
 fs.readFileSync = (p, ...a) => { const s = shadow(p); return real.read(s && fs.existsSync(s) ? s : p, ...a); };
 fs.writeFileSync = (p, ...a) => {
   const s = shadow(p);
@@ -70,9 +75,12 @@ const STUBS = {
     },
     cleanup: async () => {},
   }),
-  'closing-date-discovery': () => ({ discoverAnnouncedClosingDate: press, discoverWestEndClosingDate: press }),
+  'closing-date-discovery': () => ({
+    discoverAnnouncedDate: async (title, field) => ((field === 'opening' ? scenario.openings : scenario.previews) || {})[title] || null,
+    discoverAnnouncedClosingDate: press, discoverWestEndClosingDate: press }),
   'shows-write-guard': () => ({ loadShows: () => ({ shows: scenario.shows }), saveShows: data => put('saved.json', data.shows) }),
   'url-discovery': () => ({ serpQuery: async () => scenario.serp || [] }),
+  'model-vote': () => ({ buildVoters: () => ({ voters: votersFor(scenario.votes) }) }),
   'ibdb-dates': () => ({ batchLookupIBDBDates: async list => new Map(list.map(s => [s.title, (scenario.ibdb || {})[s.title] || { found: false }])) }),
 };
 Module._load = function load(request, ...rest) {

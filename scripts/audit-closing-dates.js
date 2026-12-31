@@ -50,7 +50,7 @@ require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { fetchPage, cleanup } = require('./lib/scraper');
-const { discoverAnnouncedClosingDate } = require('./lib/closing-date-discovery');
+const { discoverAnnouncedClosingDate, discoverAnnouncedDate } = require('./lib/closing-date-discovery');
 const { writeClosingDate, canWriteClosingDate } = require('./lib/closing-date-guard');
 const { classifyScheduleEvidence, AMBIGUOUS_DELTA_THRESHOLD_DAYS } = require('./lib/closing-date-evidence');
 const { classifyMissingSchedule } = require('./lib/closing-audit-classify');
@@ -58,6 +58,7 @@ const { pageMatchesShowTitle } = require('./lib/show-title-match');
 const { triageClosingFinding, decidePressWrite, storedCloseAsOf } = require('./lib/closing-audit-triage');
 const { createShowIndexLoader, resolveSchedule } = require('./lib/broadway-com-slug');
 const { settlePinnedExtensions } = require('./lib/pinned-closing-extension');
+const { settleFirstPreviews } = require('./lib/first-preview-settlement');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
@@ -108,6 +109,8 @@ const POSSIBLY_CLOSED_MIN_DAYS = 5;
 // caps a runaway audit (e.g., 50 ambiguous after a broadway.com layout
 // change) at ~$1. Excess flows through to the Notion card path normally.
 const MAX_TRIPLE_SIGNAL_ATTEMPTS = 10;
+// One search plus one fetchPage() chain at its slowest (as FETCH_WORST_CASE_MS in audit-opening-dates.js).
+const PREVIEW_FETCH_WORST_CASE_MS = 2.5 * 60_000;
 // Flood guard: shows genuinely disappear from broadway.com one at a time.
 // If MANY title-mismatch possibly-closed flags appear in a single run, the
 // far more likely cause is pageMatchesShow() breaking against a broadway.com
@@ -388,6 +391,20 @@ async function main() {
   for (const f of pinned.failed) console.log(`::warning::hand-set closing date not checked for a change: ${f.id} (${f.reason})`);
   if (pinned.moved.length && !DRY_RUN) saveShows(data);
 
+  // BRO-7275: a first preview the press says was postponed. Here, not in audit-opening-dates.js,
+  // because this job pushes core data, and it runs before that audit would card the same finding.
+  if (process.env.ANTHROPIC_API_KEY) {
+    const previews = await settleFirstPreviews(data.shows.filter(s => !SHOWS_FILTER.length || SHOWS_FILTER.includes(s.id)), {
+      todayStr: TODAY, dryRun: DRY_RUN, canStart: () => timeBudget.canStartItem(PREVIEW_FETCH_WORST_CASE_MS),
+      discover: show => discoverAnnouncedDate(show.name || show.title, 'previews-start', { log: msg => console.log(msg) }, timeBudget, PREVIEW_FETCH_WORST_CASE_MS),
+    });
+    console.log(`First previews: ${previews.checked} checked, ${previews.moved.length} moved, ${previews.failed.length} failed, ${previews.deferred} deferred`);
+    for (const m of previews.moved) console.log(`  PREVIEW-MOVE ${m.id}: ${m.from} → ${m.to} (${m.sources.join(', ')})`);
+    for (const u of previews.unchanged) console.log(`  preview ${u.id}: stays ${u.stored} [${u.reason}]`);
+    for (const f of previews.failed) console.log(`::warning::first preview not checked: ${f.id} (${f.reason})`);
+    if (previews.moved.length && !DRY_RUN) saveShows(data);
+  }
+
   console.log(`Auditing ${candidates.length} open Broadway shows...`);
   console.log('');
 
@@ -630,6 +647,19 @@ async function main() {
     if (!triage.card) noCard.unshift(...ambiguous.splice(i, 1));
   }
 
+  // Press names another date, but too loosely for decidePressWrite ("will now run through May 30":
+  // Rocky Horror, BRO-7253). Same two locks as a hand-set close: two publishers' headlines, then the models' vote.
+  const contested = new Set(ambiguous.filter(a => a.triage === 'press-names-another-date').map(a => a.id));
+  if (contested.size > 0) {
+    const settled = await settlePinnedExtensions(data.shows.filter(s => contested.has(s.id)), { todayStr: TODAY, dryRun: DRY_RUN, anyClose: true }, timeBudget)
+      .catch(e => ({ moved: [], unchanged: [], failed: [{ id: [...contested].join(', '), reason: String(e.message).slice(0, 200) }] }));
+    for (const u of [...settled.unchanged, ...settled.failed]) console.log(`  press date not confirmed for ${u.id}: ${u.reason}`);
+    for (const m of settled.moved) {
+      const [row] = ambiguous.splice(ambiguous.findIndex(a => a.id === m.id), 1);
+      autoFixedTripleSignal.push({ id: m.id, previousStored: m.from, newClosingDate: m.to, scheduleDate: row.latestScheduled, scheduleSignal: `models ${m.votes}`, pressDate: m.to, dayDelta: null, sources: m.sources.map(url => ({ url })) });
+    }
+  }
+
   const report = {
     generatedAt: new Date().toISOString(),
     mode: DRY_RUN ? 'dry-run' : 'live',
@@ -679,7 +709,7 @@ async function main() {
     console.log(`\n✅ Wrote ${changed} closingDate updates to shows.json`);
   }
 
-  if (ambiguous.length > 0) {
+  if (ambiguous.length > 0 && !DRY_RUN) {
     const lines = ambiguous.map(a => `• ${describeAmbiguous(a)}`).join('\n');
     await notifyDiscord(`⚠️ Closing-date audit found ${ambiguous.length} show(s) where stored closingDate is >30d after schedule end. Verify whether stored is correct (calendar window short) or stale.\n\n${lines}`);
     await notifyBoardAfterSave(() => notifyLinear(ambiguous, TODAY), 'audit-closing-dates', {
