@@ -139,6 +139,10 @@ test('an edited reviewer cannot judge', async (t) => {
 test('only code the reviewer was really shown counts', async (t) => {
   const r = repo(t);
   assert.match((await r.ask(pad('Change README.md to say hello.'))).fail, /names no critical shared-infrastructure file/);
+  // BRO-10371 paused for a record on a file the gate only observes.
+  const observed = 'scripts/lib/code-checkout-staleness.js';
+  assert.match((await r.ask(pad(`Change ${observed}.`))).fail, /no plan record is needed/);
+  assert.notEqual(r.may(observed), 'block');
   assert.match((await r.ask(pad(`Change ${BIG}.`))).fail, /could not be shown \.github\/workflows\/test\.yml.*path:120-180/);
   for (const bad of ['999999', '0', '180-120']) assert.match((await r.ask(pad(`Change ${BIG}:${bad} now.`))).fail, /is not in that file \(4000 lines\)/, bad);
   let prompt = '';

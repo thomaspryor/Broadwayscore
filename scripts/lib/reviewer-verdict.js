@@ -229,7 +229,7 @@ async function runPlanReview({ root, planText, sessionId, rules = '', buildBundl
   const plan = String(planText || '').trim();
   if (plan.length < PLAN_MIN_CHARS || plan.length > PLAN_MAX_CHARS) return { fail: `the plan is ${plan.length} characters (${PLAN_MIN_CHARS} to ${PLAN_MAX_CHARS} allowed)` };
   const gated = gatedInPlan(plan);
-  if (!gated.length) return { fail: 'the plan names no critical shared-infrastructure file (write each as a repo path), so there is nothing to review here' };
+  if (!gated.length) return { fail: 'the plan names no critical shared-infrastructure file (write each as a repo path). The gate does not stop edits to other files, so no plan record is needed for them: have the plan read by a review-panelist and build' };
   const hash = planHash(plan);
   const rows = planRows(readVerdicts(root));
   if (rows.some((e) => e.planHash === hash && e.verdict === 'fix')) return { fail: 'the reviewer said FIX on this exact plan: record that (--from-reviewer), settle the findings, and ask about the changed plan' };

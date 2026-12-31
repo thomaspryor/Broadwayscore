@@ -168,7 +168,10 @@ For each card:
    pass or fail, with
    `node scripts/lib/review-gate.mjs --query=record-plan --from-reviewer=<file>`.
    On FIX, settle the findings in the plan and ask again. The pass covers only the
-   files the plan names. If it is refused, report blocked.
+   files the plan names. If it answers "names no critical shared-infrastructure
+   file", the gate does not stop those edits: no record is needed, so build
+   (BRO-10371 paused for a record nothing asked for). Any other refusal: report
+   blocked.
    Data changes go through approved-fix plans (`data/pending-fixes/`, see
    .claude/CLOUD.md); cloud `data/*.json` are disposable copies, so an edit
    to them is lost, and never write into the core-data clone (BRO-5217).
