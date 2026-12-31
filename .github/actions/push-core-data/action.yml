@@ -216,6 +216,20 @@ runs:
           mkdir -p /tmp/push-core-data-ours
           cp -f shows.json /tmp/push-core-data-ours/shows.json
         fi
+        # BRO-10189: the same for every registered file this job changed. The
+        # rebase below drops our side of each conflicting hunk, so the merge
+        # after it needs our clean copy (scripts/lib/rebased-ours.js).
+        rm -rf /tmp/our-core-data /tmp/remote-core-data
+        mkdir -p /tmp/our-core-data
+        node -e '
+          const { activeEntriesFor } = require(require("path").join(process.env.GITHUB_WORKSPACE, "scripts/lib/core-data-merge-registry"));
+          for (const e of activeEntriesFor("private-core-data")) console.log(e.file);
+        ' > /tmp/.core-data-registry-files 2>/dev/null || true
+        while IFS= read -r f; do
+          if [ -n "$f" ] && [ -f "$f" ] && grep -qxF "$f" /tmp/.core-data-changed-files 2>/dev/null; then
+            cp -f "$f" "/tmp/our-core-data/$f"
+          fi
+        done < /tmp/.core-data-registry-files
 
         # BRO-4966: every network op in the loop below is bounded, so a
         # transport hang (push/fetch that never returns, 2026-09-08) counts as
@@ -407,10 +421,6 @@ runs:
           # or "ours" is a stale on-disk copy that can out-vote a concurrent
           # fix. Generic reconciliation itself runs post-rebase, below.
           mkdir -p /tmp/remote-core-data
-          node -e '
-            const { activeEntriesFor } = require(require("path").join(process.env.GITHUB_WORKSPACE, "scripts/lib/core-data-merge-registry"));
-            for (const e of activeEntriesFor("private-core-data")) console.log(e.file);
-          ' > /tmp/.core-data-registry-files 2>/dev/null || true
           while IFS= read -r f; do
             [ -n "$f" ] || continue
             if grep -qxF "$f" /tmp/.core-data-changed-files 2>/dev/null; then
@@ -606,7 +616,7 @@ runs:
                 const path = require("path");
                 const { reconcileAudienceBuzz } = require(path.join(process.env.GITHUB_WORKSPACE, "scripts/lib/reconcile-audience-buzz"));
                 const remote = JSON.parse(fs.readFileSync("/tmp/remote-audience-buzz.json", "utf8"));
-                const current = JSON.parse(fs.readFileSync("audience-buzz.json", "utf8"));
+                let current = JSON.parse(fs.readFileSync("audience-buzz.json", "utf8"));
                 // BRO-3248: a remote-only key is copied back only for a live,
                 // non-retired show id, so a deliberately dropped orphan key stays
                 // dropped. Live = the post-rebase shows.json, which the shows
@@ -621,6 +631,10 @@ runs:
                 let base; let ours;
                 try { if (fs.existsSync("/tmp/core-data-snapshot/audience-buzz.json")) base = JSON.parse(fs.readFileSync("/tmp/core-data-snapshot/audience-buzz.json", "utf8")); } catch (e) { console.log("::warning::audience-buzz snapshot unreadable (" + e.message + "); no 3-way delete rule this run"); }
                 try { ours = JSON.parse(fs.readFileSync("/tmp/our-audience-buzz.json", "utf8")); } catch (e) { base = undefined; console.log("::warning::our audience-buzz copy unreadable (" + e.message + "); no 3-way delete rule this run"); }
+                // BRO-10189: put back our edits the rebase dropped (rebased-ours.js) before filling gaps from remote.
+                const rebasedText = JSON.stringify(current);
+                current = require(path.join(process.env.GITHUB_WORKSPACE, "scripts/lib/rebased-ours")).recoverOurs({ base, mine: ours, remote, rebased: current });
+                if (JSON.stringify(current) !== rebasedText) fs.writeFileSync("audience-buzz.json", JSON.stringify(current, null, 2) + "\n");
                 const { recovered, skippedOrphans, skippedDeleted } = reconcileAudienceBuzz(current, remote, { liveIds, retiredIds, base, ours });
                 if (skippedDeleted.length > 0) {
                   fs.writeFileSync("audience-buzz.json", JSON.stringify(current, null, 2) + "\n");
@@ -832,7 +846,7 @@ runs:
           # three-way mergers (reviews.json), so a row our rebuild excluded is
           # not unioned back from remote's older copy.
           if [ -d /tmp/remote-core-data ]; then
-            RECONCILED_REGISTRY_FILES=$(node "${GITHUB_WORKSPACE}/scripts/lib/reconcile-core-data-registry.js" /tmp/remote-core-data /tmp/core-data-snapshot 2>&1 >/tmp/.reconciled-registry-files) || true
+            RECONCILED_REGISTRY_FILES=$(node "${GITHUB_WORKSPACE}/scripts/lib/reconcile-core-data-registry.js" /tmp/remote-core-data /tmp/core-data-snapshot /tmp/our-core-data 2>&1 >/tmp/.reconciled-registry-files) || true
             [ -n "$RECONCILED_REGISTRY_FILES" ] && echo "$RECONCILED_REGISTRY_FILES"
             if [ -s /tmp/.reconciled-registry-files ]; then
               # `|| [ -n "$f" ]` keeps an unterminated last line (BRO-4809: the
