@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-12-31T13:53:07.734Z",
+  "generatedAt": "2026-12-31T14:13:08.198Z",
   "windowDays": 21,
-  "targets": 15,
-  "auditedThisRun": 15,
-  "carriedForward": 3571,
+  "targets": 1,
+  "auditedThisRun": 1,
+  "carriedForward": 3585,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 743,
-    "missingCurrentRun": 1969,
+    "missingCurrentRun": 1968,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 900,
+    "totalFlaggedMisses": 897,
     "totalRecoverable": 43,
     "totalRecovered": 286,
     "humanExcluded": 69,
-    "automatedExcluded": 928,
-    "automatedExcludedListed": 731,
+    "automatedExcluded": 925,
+    "automatedExcludedListed": 728,
     "priorProductionCitations": 10860
   },
   "results": [
@@ -93563,21 +93563,9 @@
         "https://therecs.co.uk/bill-bailey-vaudevillean-edinburgh-playhouse-touring/"
       ],
       "dirFiles": 10,
-      "dirClean": 4,
-      "inReviewsJson": 4,
+      "dirClean": 7,
+      "inReviewsJson": 7,
       "missing": [
-        {
-          "url": "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
           "host": "timeout.com",
@@ -93640,98 +93628,7 @@
         }
       ],
       "dirOnly": [],
-      "flaggedMisses": [
-        {
-          "url": "https://www.whatsonstage.com/news/bill-bailey-vaudevillean-review-a-jack-of-all-trades-and-a-master-of-fun_1736401/",
-          "host": "whatsonstage.com",
-          "knownOutletId": "whatsonstage",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "whatsonstage--keiran-potter.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.whatsonstage.com/news/bill-bailey-vaudevillean-review-a-jack-of-all-trades-and-a-master-of-fun_1736401/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/uk/london/west-end-shows/bill-bailey-vaudevillean-west-end"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "reverify": true
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "guardian--brian-logan.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        },
-        {
-          "url": "https://therecs.co.uk/bill-bailey-vaudevillean-edinburgh-playhouse-touring/",
-          "host": "therecs.co.uk",
-          "knownOutletId": "the-recs",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "the-recs--james-mcluckie.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://therecs.co.uk/bill-bailey-vaudevillean-edinburgh-playhouse-touring/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 0,
@@ -93748,7 +93645,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -93848,8 +93746,8 @@
         "count": 6,
         "byReason": {
           "non-review-host": 3,
-          "write-path-blocked": 1,
           "ticketing-listing": 1,
+          "write-path-blocked": 1,
           "ticketing-reseller": 1
         }
       },
@@ -93864,7 +93762,7 @@
           "nonReviewDetail": "2024-02-14"
         }
       ],
-      "automatedExcludedListed": 3,
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -93898,21 +93796,6 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review",
-          "host": "theguardian.com",
-          "outletId": "guardian",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
-        },
-        {
           "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
           "host": "timeout.com",
           "outletId": "timeout-london",
@@ -93935,13 +93818,6 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "guardian",
-            "outlet": "guardian",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review"
-          },
           {
             "outletId": "timeout-london",
             "outlet": "timeout-london",
@@ -93976,27 +93852,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://hitthetheatre.co.uk/london/shows/bill-bailey"
-          },
-          {
-            "outletId": "whatsonstage",
-            "outlet": "whatsonstage",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.whatsonstage.com/news/bill-bailey-vaudevillean-review-a-jack-of-all-trades-and-a-master-of-fun_1736401/"
-          },
-          {
-            "outletId": "guardian",
-            "outlet": "guardian",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review"
-          },
-          {
-            "outletId": "the-recs",
-            "outlet": "the-recs",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://therecs.co.uk/bill-bailey-vaudevillean-edinburgh-playhouse-touring/"
           }
         ],
         "suppressedMissing": [],
@@ -94014,10 +93869,22 @@
             "firstSeenAt": "2026-12-21T10:07:37.689Z"
           },
           {
+            "url": "https://www.whatsonstage.com/news/bill-bailey-vaudevillean-review-a-jack-of-all-trades-and-a-master-of-fun_1736401/",
+            "outletId": "whatsonstage.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-17T07:02:19.777Z"
+          },
+          {
             "url": "https://www.chortle.co.uk/review/2026/12/18/62251/bill_bailey%3A_vaudevillean",
             "outletId": "chortle.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-31T07:41:58.631Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review",
+            "outletId": "theguardian.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T23:13:32.692Z"
           },
           {
             "url": "https://theartsdesk.com/comedy/bill-bailey-theatre-royal-haymarket-review-one-man-variety-show",
@@ -94026,11 +93893,16 @@
             "firstSeenAt": "2026-12-22T18:13:40.513Z"
           },
           {
-            "url": "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review",
-            "outletId": "guardian",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-16T23:13:32.692Z"
+            "url": "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review",
+            "outletId": "theguardian.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
+            "url": "https://therecs.co.uk/bill-bailey-vaudevillean-edinburgh-playhouse-touring/",
+            "outletId": "therecs.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-22T02:17:58.270Z"
           },
           {
             "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
@@ -94066,27 +93938,6 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-16T23:13:32.692Z"
-          },
-          {
-            "url": "https://www.whatsonstage.com/news/bill-bailey-vaudevillean-review-a-jack-of-all-trades-and-a-master-of-fun_1736401/",
-            "outletId": "whatsonstage",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-17T07:02:19.777Z"
-          },
-          {
-            "url": "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review",
-            "outletId": "guardian",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-19T12:24:06.383Z"
-          },
-          {
-            "url": "https://therecs.co.uk/bill-bailey-vaudevillean-edinburgh-playhouse-touring/",
-            "outletId": "the-recs",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-22T02:17:58.270Z"
           }
         ],
         "censusSchema": 4,
@@ -94097,10 +93948,10 @@
             "reason": "page-date-before-run"
           }
         ],
-        "liveCount": 4,
+        "liveCount": 7,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-31T07:41:58.631Z"
+      "computedAt": "2026-12-31T14:13:08.198Z"
     },
     {
       "showId": "bill-w-and-dr-bob-regional-2024",

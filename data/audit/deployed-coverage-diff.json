@@ -1,15 +1,40 @@
 {
-  "generatedAt": "2026-12-31T13:56:32.910Z",
+  "generatedAt": "2026-12-31T14:15:24.212Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 331,
-  "clean": 329,
-  "defective": 2,
+  "clean": 328,
+  "defective": 3,
   "byType": {
-    "score-drift": 2
+    "score-drift": 3,
+    "missing-from-prod": 1
   },
   "shows": [
+    {
+      "showId": "bill-bailey-vaudevillean-off-west-end-2026",
+      "title": "Bill Bailey: Vaudevillean",
+      "openingDate": "2026-12-16",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "3 scored outlet(s) absent from the deployed payload: guardian, the-recs, whatsonstage"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 91.45 vs local 87.89 (Δ3.56)"
+        }
+      ],
+      "missingFromProd": [
+        "guardian",
+        "the-recs",
+        "whatsonstage"
+      ],
+      "localCount": 7,
+      "deployedCount": 4,
+      "firstDefectAt": "2026-12-31T14:15:20.062Z"
+    },
     {
       "showId": "the-lion-king-west-end-2021",
       "title": "The Lion King",
