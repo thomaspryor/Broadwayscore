@@ -115,3 +115,11 @@ test('BRO-7895: the daily job corrects any market and label the reviews disprove
   assert.deepEqual([shows[1].openingDate, shows[2].openingDate], ['2025-10-15', '2025-10-15']);
   assert.equal(applyMoves(shows, reviews, opts).length, 0, 'idempotent');
 });
+
+test('the job that publishes a review also moves the date it proves late (BRO-10359)', () => {
+  const yml = readFileSync(new URL('../.github/workflows/rebuild-reviews.yml', import.meta.url), 'utf8');
+  const at = (s) => { const i = yml.indexOf(s); assert.ok(i > 0, s); return i; };
+  const move = at('run: node scripts/reconcile-uk-regional-opening-dates.js --apply');
+  assert.ok(at('id: rebuild\n') < move, 'after reviews.json is written');
+  assert.ok(move < at('id: push-core-data'), 'before shows.json is pushed');
+});

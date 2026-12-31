@@ -321,7 +321,30 @@ function findOpenTitlePrefix(open, prefix) {
   return (open || []).find((i) => i && String(i.title || '').startsWith(prefix)) || null;
 }
 
+/**
+ * BRO-6839: a work card can declare which digest row it covers with a
+ * description line `covers-digest-row: <row title>` (linear-brain.js create
+ * --covers-row writes it), so a row whose fix lives on a differently titled
+ * card still reads 'tracked'. Returns a Set of number-free row titles from
+ * open-issue descriptions; several lines per card are allowed. Pure. Lives here,
+ * not in digest-autofix.js, so a scheduled job can read it without loading the
+ * retired board's mirror (notion-schedule-coupling row, BRO-10359).
+ */
+const COVERS_ROW_RE = /^[ \t]*covers-digest-row:[ \t]*(.+?)[ \t]*$/gim;
+function coveredRowTitles(issues) {
+  const out = new Set();
+  if (!Array.isArray(issues)) return out;
+  for (const i of issues) {
+    // Linear stores * _ [ ] escaped; a row title with one of them never matched its own covers line (BRO-10187).
+    const d = i && typeof i.description === 'string' ? require('./dead-end-card-handler.js').unescapeMd(i.description) : '';
+    if (!d) continue;
+    for (const m of d.matchAll(COVERS_ROW_RE)) out.add(numberFreeTitle(m[1]));
+  }
+  return out;
+}
+
 module.exports = {
+  coveredRowTitles,
   DEDUPE_OPT_OUTS,
   NEAR_DUP_MIN_SCORE, NEAR_DUP_MIN_TOKENS, FLOOD_THRESHOLD, FLOOD_WINDOW_MS, ALERT_ROUTER_MARKER, ROLLUP_TITLE_PREFIX, FOOTER_RE,
   findOpenTitleMatch, findOpenTitlePrefix, titleCore, titleTokens, countFreeTitle, findCountOnlyTwin, distinctiveParts, titleKind, jaccard, findNearDuplicate, hasPerCardContract,

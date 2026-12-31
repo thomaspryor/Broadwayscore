@@ -12,6 +12,11 @@
  *
  *   node scripts/reconcile-uk-regional-opening-dates.js                 # report
  *   node scripts/reconcile-uk-regional-opening-dates.js --plan=bro-6725 # also write data/pending-fixes plan(s)
+ *   node scripts/reconcile-uk-regional-opening-dates.js --apply         # write shows.json (CI)
+ *
+ * rebuild-reviews.yml runs --apply right after it writes reviews.json, so the date moves with the
+ * review that proves it late. The daily status job alone ran after the health check, so each such
+ * show was a digest row for a day (6 of 40 days, BRO-10359).
  */
 const fs = require('fs');
 const os = require('os');
@@ -54,8 +59,16 @@ function plan(shows, reviews, { acks = [], now } = {}) {
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv.slice(2))) {
-    console.log('Usage: node scripts/reconcile-uk-regional-opening-dates.js [--plan=bro-N]\nPrints how many review-seeded UK regional opening dates should move; --plan writes pending-fix plans.');
+    console.log('Usage: node scripts/reconcile-uk-regional-opening-dates.js [--plan=bro-N | --apply]\nPrints how many review-seeded UK regional opening dates should move; --plan writes pending-fix plans, --apply writes data/shows.json.');
     process.exit(0);
+  }
+  if (process.argv.includes('--apply')) {
+    const { loadShows, saveShows } = require('./lib/shows-write-guard');
+    const data = loadShows();
+    const moved = applyMoves(data.shows, require(path.join(root, 'data/reviews.json')).reviews, { acks: loadAcks() });
+    if (moved.length) saveShows(data);
+    console.log(`Moved ${moved.length} review-seeded opening date(s) to the earliest review${moved.length ? `: ${moved.map((m) => `${m.show.id} ${m.prev.openingDate} -> ${m.show.openingDate}`).join(', ')}` : ''}`);
+    return;
   }
   const raw = require(path.join(root, 'data/shows.json'));
   const shows = Array.isArray(raw) ? raw : raw.shows;

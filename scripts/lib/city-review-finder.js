@@ -17,6 +17,7 @@
  */
 
 const { foldDiacritics } = require('./title-match');
+const { unwrapBrowserText } = require('./browser-wrapped-text');
 const { extractPublishDate } = require('./article-extractor');
 
 const DAY = 86400000;
@@ -146,8 +147,7 @@ const jsonOf = (r) => {
   let raw = (r && r.content) || 'null';
   // Plain JSON first: a valid body whose strings contain "<pre>" must not be sliced (BRO-7239 review).
   try { return JSON.parse(raw); } catch { /* maybe browser-tier wrapped */ }
-  const pre = /<pre[^>]*>([\s\S]*?)<\/pre>/i.exec(raw);
-  if (pre) raw = pre[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  raw = unwrapBrowserText(raw);
   try { return JSON.parse(raw); } catch { return null; }
 };
 

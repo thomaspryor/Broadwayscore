@@ -163,6 +163,20 @@ test('reopenBlocker: a hand-checked closing or a later tour covering the dates s
   assert.equal(reopenBlocker(NOISE_TOUR, [NOISE_TOUR], '2026-10-30'), null);
 });
 
+test('new dates that belong to a later tour we already track are not a question (BRO-10359)', () => {
+  const segments = segmentTourRows(parseTourSchedule(table(NOISE_ROWS)));
+  const later = { id: 'a-beautiful-noise-tour-2026', category: 'tour', title: NOISE_TOUR.title, openingDate: '2026-10-30', closingDate: null };
+  // The page says nothing about its tours (the Hadestown and Charlie case).
+  assert.deepEqual(lifecyclePlan({ segments, html: '', tours: [NOISE_TOUR, later] }).undecided, []);
+  // A hand-checked closing with the same later tour is settled too.
+  const hand = { ...NOISE_TOUR, closingDateSource: 'hand-verified (producer site)' };
+  assert.deepEqual(lifecyclePlan({ segments, html: history(['North American Tour (2024–']), tours: [hand, later] }).undecided, []);
+  // A later tour that opens only after the new dates start does not explain them.
+  assert.equal(lifecyclePlan({ segments, html: '', tours: [NOISE_TOUR, { ...later, openingDate: '2027-03-01' }] }).undecided.length, 1);
+  // Nor does one that ended before them.
+  assert.equal(lifecyclePlan({ segments, html: '', tours: [NOISE_TOUR, { ...later, openingDate: '2026-08-01', closingDate: '2026-09-01' }] }).undecided.filter(u => u.id === NOISE_TOUR.id).length, 1);
+});
+
 // Shucked-like: a running first tour, and a second booked after a long layoff.
 const SHUCK_ROWS = [
   row('Pittsburgh, PA', 'Benedum', 'January 10-21, 2025'),

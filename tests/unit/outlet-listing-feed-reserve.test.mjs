@@ -87,3 +87,21 @@ test('a bot-checked WordPress outlet is read through its own slot after the shar
     await assert.rejects(poller.fetchViaWpApi('nysr', { apiBase: 'http://127.0.0.1:1/posts', params: 'per_page=50' }, CUTOFF), /paid fetch budget exhausted/);
   } finally { FEED_OVERRIDE.body = null; }
 });
+
+// BRO-10359: nyunews.com's feed came back every day from a browser tier as <pre>-wrapped escaped text. The poller paid
+// for it, called it "an unexpected page" and put the outlet in the morning digest as a failing feed.
+test('a feed returned in the browser text view is read, a real block page is still refused', async () => {
+  const esc = FEED.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const { unwrapBrowserText } = require('../../scripts/lib/browser-wrapped-text.js');
+  const read = () => { poller._setPaidBudgetForTest(createPaidBudget(8)); return poller.fetchViaRss('washington-square-news', CFG, CUTOFF); };
+  try {
+    FEED_OVERRIDE.body = `<html><head><meta name="color-scheme" content="light dark"></head><body><pre style="word-wrap: break-word;">${esc}</pre></body></html>`;
+    assert.equal(unwrapBrowserText(FEED_OVERRIDE.body), FEED);
+    assert.deepEqual((await read()).map((i) => i.url), ['https://newyorknotebook.substack.com/p/review-inter-alia']);
+    FEED_OVERRIDE.body = '<html><head><title>Just a moment...</title></head><body><h1>Checking</h1></body></html>';
+    await assert.rejects(read(), /unexpected page/);
+    // An article that merely contains a <pre> block is left alone.
+    const article = '<html><body><p>Text</p><pre>&lt;rss&gt;</pre></body></html>';
+    assert.equal(unwrapBrowserText(article), article);
+  } finally { FEED_OVERRIDE.body = null; }
+});

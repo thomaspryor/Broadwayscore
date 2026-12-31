@@ -7,7 +7,7 @@ name: Rebuild Reviews Data
 # With cancel-in-progress: false, a second trigger queues rather than cancelling.
 # GitHub keeps at most 1 pending run, so rapid-fire triggers naturally debounce.
 concurrency:
-  # shows-json-writer-exempt: its job already holds the rebuild-reviews resource group (shared with gather-reviews.yml), and joining shows-json-writer too would make every review rebuild wait behind the morning shows.json writers. enrich-cast-from-files.js only refreshes cast fields (BRO-5803)
+  # shows-json-writer-exempt: its job already holds the rebuild-reviews resource group (shared with gather-reviews.yml), and joining shows-json-writer too would make every review rebuild wait behind the morning shows.json writers. enrich-cast-from-files.js only refreshes cast fields (BRO-5803) and reconcile-uk-regional-opening-dates.js only moves a review-seeded opening date; push-core-data merges both per show
   # concurrency-queue-ok: a full rebuild from current data; the newest pending run covers any it
   # evicts (the `reason` input is a label). A rare evicted force_write/skip_enrichment manual run
   # shows as cancelled in Actions and is re-run by hand. Debounce is the intent (BRO-4870).
@@ -67,7 +67,7 @@ jobs:
     # step adds its own 5-minute budget.
     # 45->52 (BRO-7841): the "Recheck recent review urls" step adds its own 6-minute budget.
     # 52->69 (BRO-10190): the checkout pair caps at 5+10 min; the push-budget audit needs 68.
-    timeout-minutes: 69
+    timeout-minutes: 71 # +2: the opening-date step (BRO-10359)
 
     steps:
       - name: Checkout repository
@@ -640,6 +640,15 @@ jobs:
         if: always() && steps.rebuild.outcome == 'success' && steps.staleness.outputs.safe_to_publish == 'true'
         run: node scripts/enrich-cast-from-files.js
         continue-on-error: true
+
+      # BRO-10359: a review dated before a review-seeded opening date proves the date late. Move it in
+      # the run that publishes the review: the daily status job did it hours after the health check had
+      # already reported the show. Touches openingDate/openingDateSource of those rows only.
+      - name: Move opening dates the new reviews prove late
+        if: always() && steps.rebuild.outcome == 'success' && steps.staleness.outputs.safe_to_publish == 'true'
+        run: node scripts/reconcile-uk-regional-opening-dates.js --apply
+        continue-on-error: true
+        timeout-minutes: 2
 
       # Regenerate BOTH mobile artifacts in lockstep via the shared wrapper. The
       # committed mobile INDEX (public/data/mobile-shows.json) is git-tracked and

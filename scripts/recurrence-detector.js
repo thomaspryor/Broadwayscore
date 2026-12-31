@@ -573,7 +573,7 @@ function oneTicketPlan(classes, cards, openIssues, subjects = loadSubjects()) {
   const held = (c) => require('./lib/recheck-past-date.js').isHeldForHandoff(unescapeMd(c.description).replace(NO_PROGRESS_LINE_RE, ''));
   for (const c of (openIssues || []).filter((x) => digest(x) && !held(x))) openDigest.set(rc.cardClassKey(c, { subjects }), c.identifier);
   const { numberFreeTitle } = require('./lib/card-dedupe.js');
-  const { coveredRowTitles } = require('./lib/digest-autofix.js');
+  const { coveredRowTitles } = require('./lib/card-dedupe.js');
   const hold = new Map();
   const covers = [];
   for (const cls of classes || []) {
@@ -598,7 +598,7 @@ const COVERS_PER_RUN = 10; // each is a read and a write inside the CI step's ti
 async function writeCovers(list, lc = require('./lib/linear-client.js')) {
   const done = [];
   const { numberFreeTitle } = require('./lib/card-dedupe.js');
-  const { coveredRowTitles } = require('./lib/digest-autofix.js');
+  const { coveredRowTitles } = require('./lib/card-dedupe.js');
   for (const c of list.slice(0, COVERS_PER_RUN)) {
     try {
       const fresh = await lc.getIssue(c.identifier);

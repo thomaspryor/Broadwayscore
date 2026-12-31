@@ -62,7 +62,7 @@ const fs = require('fs');
 const { FILER_REFRESH_MARKER } = require('./filer-refresh-marker.js');
 const path = require('path');
 const { isTestRun } = require('./test-run-guard');
-const { numberFreeTitle, titleCore } = require('./card-dedupe');
+const { numberFreeTitle, titleCore, coveredRowTitles } = require('./card-dedupe');
 const { spawn, execFileSync } = require('child_process');
 const dispatchLedger = require('./dispatch-ledger.js');
 const dispatchReconcile = require('./dispatch-reconcile.js');
@@ -336,26 +336,6 @@ function markTrackedReportOnly(plan, openTitles, coveredTitles = null) {
     if ((hasOpen && (openTitles.has(row.title) || free.has(numberFreeTitle(row.title)))) || rowIsCovered(row, coveredTitles)) row.state = 'tracked';
   }
   return plan;
-}
-
-/**
- * BRO-6839: a work card can declare which digest row it covers with a
- * description line `covers-digest-row: <row title>` (linear-brain.js create
- * --covers-row writes it), so a row whose fix lives on a differently titled
- * card still reads 'tracked'. Returns a Set of number-free row titles from
- * open-issue descriptions; several lines per card are allowed. Pure.
- */
-const COVERS_ROW_RE = /^[ \t]*covers-digest-row:[ \t]*(.+?)[ \t]*$/gim;
-function coveredRowTitles(issues) {
-  const out = new Set();
-  if (!Array.isArray(issues)) return out;
-  for (const i of issues) {
-    // Linear stores * _ [ ] escaped; a row title with one of them never matched its own covers line (BRO-10187).
-    const d = i && typeof i.description === 'string' ? require('./dead-end-card-handler.js').unescapeMd(i.description) : '';
-    if (!d) continue;
-    for (const m of d.matchAll(COVERS_ROW_RE)) out.add(numberFreeTitle(m[1]));
-  }
-  return out;
 }
 
 function rowIsCovered(row, coveredTitles) {

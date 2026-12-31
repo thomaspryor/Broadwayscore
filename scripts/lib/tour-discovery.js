@@ -197,10 +197,15 @@ function reopenBlocker(tour, tours, resumes) {
   if (tour.humanCorrectedClosingDate === true || /hand-verified/i.test(String(tour.closingDateSource || ''))) {
     return `closing ${tour.closingDate} was checked by hand`;
   }
-  const close = String(tour.closingDate || '').slice(0, 10);
-  const other = (tours || []).find(o => o.id !== tour.id && o.openingDate && o.openingDate > close
-    && (!o.closingDate || String(o.closingDate).slice(0, 10) >= resumes));
+  const other = laterTourCovering(tour, tours, resumes);
   return other ? `${other.id} launched after it closed and covers ${resumes}` : null;
+}
+
+/** The tracked tour of the title that launched after this one closed and still runs at `resumes`, or null. */
+function laterTourCovering(tour, tours, resumes) {
+  const close = String((tour && tour.closingDate) || '').slice(0, 10);
+  return (tours || []).find(o => o.id !== tour.id && o.openingDate && o.openingDate > close
+    && (!o.closingDate || String(o.closingDate).slice(0, 10) >= resumes)) || null;
 }
 
 function lifecyclePlan({ segments, html, tours }) {
@@ -215,6 +220,11 @@ function lifecyclePlan({ segments, html, tours }) {
       if (!after.length) continue;
       const d = isSeparateTour({ html, earlierLaunch: t.openingDate, laterStart: after[0].start });
       const facts = { id: t.id, closingDate: close, resumes: isoDay(after[0].start), reason: d.reason };
+      // The new dates already belong to a later tour we track, opened by then:
+      // nothing is undecided, whatever the page's History tab says. Asking
+      // anyway put Hadestown's 2024 tour in the digest (BRO-10359).
+      const later = d.separate === true ? null : laterTourCovering(t, tours, facts.resumes);
+      if (later && later.openingDate <= facts.resumes) continue;
       const blocked = d.separate === false ? reopenBlocker(t, tours, facts.resumes) : null;
       if (d.separate === true) plan.cuts.push(close);
       else if (d.separate === false && !blocked) plan.reopen.push(facts);

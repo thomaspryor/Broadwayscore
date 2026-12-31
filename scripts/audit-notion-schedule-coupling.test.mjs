@@ -330,3 +330,11 @@ test('wrapper outside the repo: shell signals catch a frozen-store dispatcher, $
   for (const g of got) assert.match(g, /\/Broadwayscore\/scripts\/bsc-next\.js$/);
   fs.rmSync(home, { recursive: true, force: true });
 });
+
+// BRO-10359: the daily check found this only after it was live, and filed it as
+// a digest row. Scheduled jobs in this repo must be clean before landing.
+test('no scheduled workflow in this repo reads the retired board', () => {
+  const r = src.scanWorkflowsForCoupling();
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.findings, []);
+});

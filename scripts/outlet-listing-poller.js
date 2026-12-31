@@ -53,6 +53,7 @@ const { toDateMs } = require('./lib/date-utils'); // BRO-8865: ordinal-safe publ
 const path = require('path');
 const https = require('https');
 
+const { unwrapBrowserText } = require('./lib/browser-wrapped-text');
 const { fetchPage } = require('./lib/scraper');
 const { serpQuery } = require('./lib/url-discovery');
 const { createOrMergeReviewFile } = require('./lib/review-file-writer');
@@ -1081,11 +1082,12 @@ async function fetchXmlWithProxyRetry(url, label, isExpected, { proxyRetry = tru
     if (health) health.directBlocked = true;
     if (paidBudget.max !== 0) console.log(`  [${label}] direct fetch failed (${err.message}); retrying via fetchPage`);
     const result = await paidFetchPage(url, { renderJs: false, ...(ignoreDomainSkips ? { ignoreDomainSkips } : {}) }, reserveKey);
-    if (!isExpected(result && result.content)) {
+    const content = result && unwrapBrowserText(result.content);
+    if (!isExpected(content)) {
       throw new Error(`fetchPage returned an unexpected page for ${url}`);
     }
     console.log(`  [${label}] via fetchPage (${result.source || 'unknown'})`);
-    return result.content;
+    return content;
   }
 }
 
