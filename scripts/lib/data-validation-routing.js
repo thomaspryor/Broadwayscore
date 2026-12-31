@@ -22,6 +22,7 @@ const JOB_NAME = 'Data Validation';
 const KEY_PREFIX = 'test-yml:data-validation-red:';
 // The single shared key this replaces. Resolved on sight, never routed again.
 const LEGACY_KEY = 'test-yml:data-validation-red';
+const SETUP_STEP_RE = /^(Checkout|Setup|Set up|Install)\b/;
 const DEFER_FILING_HOURS = 24;
 const ESCALATION_HOURS = 48;
 const COOLDOWN_HOURS = 24;
@@ -66,6 +67,11 @@ function planDataValidationRouting({ steps, advisory = new Set(), ledgerConditio
   if (legacy && legacy.status === 'open') resolve.push({ key: LEGACY_KEY, reason: 'retired: per-step keys (BRO-7130)' });
   if (!Array.isArray(steps) || !steps.length) return { route: [], resolve };
 
+  // One failed checkout or install fails every audit that reads the missing files (10 to 28 steps at once on
+  // 2026-11-10, 12-15 and 12-27). Those say nothing about the data: report only the setup step, and leave open
+  // conditions as they are.
+  const setupFailed = steps.some((s) => s && SETUP_STEP_RE.test(s.name || '') && s.conclusion === 'failure' && !advisory.has(s.name));
+
   const route = [];
   const failingKeys = new Set();
   const passedKeys = new Set();
@@ -76,7 +82,7 @@ function planDataValidationRouting({ steps, advisory = new Set(), ledgerConditio
     if (advisory.has(s.name)) continue; // advisory: never routed, and its key reads as absent below
     presentKeys.add(key);
     if (s.conclusion === 'failure') {
-      if (!failingKeys.has(key)) route.push(s.name);
+      if (!failingKeys.has(key) && (!setupFailed || SETUP_STEP_RE.test(s.name))) route.push(s.name);
       failingKeys.add(key);
     } else if (s.conclusion === 'success') {
       passedKeys.add(key);

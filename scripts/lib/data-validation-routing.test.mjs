@@ -129,3 +129,18 @@ test('the market-expansion VERIFY command stays read-only (its safe-form entry d
   const r = scanReadOnly('scripts/validate-market-expansion.js');
   assert.equal(r.clean, true, JSON.stringify(r.hazards));
 });
+
+test('BRO-8228: a failed checkout is one alert, not one per audit it starves (run 42845160378: 18 failed steps)', () => {
+  const steps = [
+    { name: 'Checkout review-texts (private repo)', conclusion: 'failure' },
+    { name: 'Run data validation', conclusion: 'failure' },
+    { name: MARKET, conclusion: 'failure' },
+  ];
+  const openKey = stepConditionKey('Run data validation');
+  const plan = planDataValidationRouting({ steps, ledgerConditions: { [openKey]: open() } });
+  assert.deepEqual(plan.route, ['Checkout review-texts (private repo)']);
+  assert.deepEqual(plan.resolve, [], 'an audit that could not run neither opens nor clears its condition');
+  // A first try that is allowed to fail and be retried is advisory, and must not silence real failures.
+  const retried = planDataValidationRouting({ steps, advisory: new Set(['Checkout review-texts (private repo)']) });
+  assert.deepEqual(retried.route, ['Run data validation', MARKET]);
+});

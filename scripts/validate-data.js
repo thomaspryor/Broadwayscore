@@ -58,7 +58,8 @@ const { nonSundayWeekKeys } = require('./lib/grosses-history-repair');
 const { checkGrossOutsideRun } = require('./lib/grosses-integrity');
 const auditMode = require('./lib/cloud-data-copy').cloudAuditDryRun(process.argv);
 if (auditMode.note) console.log(auditMode.note);
-const DRY_RUN = auditMode.dryRun;
+const SHOWS_ONLY = process.argv.includes('--shows-only');
+const DRY_RUN = auditMode.dryRun || SHOWS_ONLY;
 const dryRunLedger = { showsWrites: null, artifactWrites: [] };
 let dryRunSummaryPrinted = false;
 
@@ -207,6 +208,9 @@ Options:
               default is --dry-run; --write turns writes back on.
   --critic-log-slugs=PATH  Check an additional JSON array of retired critic route
               slugs seen in logs; unregistered live outlet twins fail validation.
+  --shows-only  Run only the checks that read shows.json (about 30 s), write
+              nothing (implies --dry-run). execute-approved-fix.js runs it on
+              the rows a fix plan leaves, before they are pushed (BRO-8228).
   --strict    Label the run STRICT in the header. Accepted for CI/workflow
               compatibility; no check currently changes severity under it.
 
@@ -2520,7 +2524,9 @@ function validateReviewsJson() {
       shows = showsJson.shows || [];
       const allShowIds = new Set((showsJson.shows || []).map(s => s.id));
       const reviewShowIds = new Set(reviews.map(r => r.showId));
-      const orphanIds = [...reviewShowIds].filter(id => !allShowIds.has(id));
+      const { orphans: orphanIds, awaitingRebuild } = require('./lib/retired-show-reviews').splitOrphanShowIds(
+        reviewShowIds, allShowIds, loadRetiredIdsSafe().retired.map(e => e.id));
+      if (awaitingRebuild.length) warn(`${awaitingRebuild.length} retired show(s) still have rows in reviews.json; the next rebuild drops them: ${awaitingRebuild.slice(0, 10).join(', ')}`);
       if (orphanIds.length > 0) {
         error(`${orphanIds.length} orphan showIds in reviews.json (no matching show): ${orphanIds.slice(0, 10).join(', ')}${orphanIds.length > 10 ? '...' : ''}`);
       } else {
@@ -5555,7 +5561,9 @@ function validateCrossMarketContamination() {
     entry[bucket].add(r.showId);
     if (r.outlet && entry.displayName === canon) entry.displayName = r.outlet;
   };
-  const nonWeReviews = reviews.filter(r => !isLondonMarket(showCategoryMap[r.showId]));
+  // A review of a show that is not in shows.json has no market to judge; the orphan check reports it (BRO-8228:
+  // a retired London show read as Broadway and failed here too).
+  const nonWeReviews = reviews.filter(r => Object.hasOwn(showCategoryMap, r.showId) && !isLondonMarket(showCategoryMap[r.showId]));
   for (const r of nonWeReviews) {
     const oid = (r.outletId || r.outlet || '').toLowerCase();
     const region = outletRegionMap[oid];
@@ -5852,6 +5860,10 @@ function runValidation() {
   validateSynopsisQuality(shows);
   validateCreativeTeamQuality(shows);
   validateCreativeTeamCompleteness(shows);
+  if (SHOWS_ONLY) {
+    console.log(errors.length ? `\n❌ FAILED: ${errors.length} error(s) found\n` : '\n✅ SHOW CHECKS PASSED\n');
+    process.exit(errors.length ? 1 : 0);
+  }
   console.log('');
   validateMinimumCounts(shows);
   console.log('');

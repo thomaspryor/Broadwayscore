@@ -143,3 +143,14 @@ test('BRO-8228 review: the rebuild requires the baseline file to exist before de
   assert.match(src, /loadSameUrlBaseline\(undefined, \{ mustExist: true \}\)/);
   assert.match(src, /if \(d\.dropped\.manualEntry === true\) heldManualEntries\.push\(d\.dropped\)/);
 });
+
+test('BRO-8228: between two outlets, the one that owns the URL keeps the review', () => {
+  const base = { showId: 'aladdin-tour-2017', criticName: 'André Hereford', contentTier: 'complete', url: 'https://www.metroweekly.com/2019/07/dc-theater-review-disneys-aladdin-at-the-kennedy-center/' };
+  const borrowed = { ...base, outletId: 'nysr' };
+  const owner = { ...base, outletId: 'metro-weekly', contentTier: 'excerpt' };
+  for (const rows of [[borrowed, owner], [owner, borrowed]]) {
+    assert.deepEqual(dedupeBySameUrl(rows).reviews.map((r) => r.outletId), ['metro-weekly']);
+  }
+  // A person's row still wins over the registry.
+  assert.equal(dedupeBySameUrl([owner, { ...borrowed, manualEntry: true }]).reviews[0].outletId, 'nysr');
+});

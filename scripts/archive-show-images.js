@@ -44,6 +44,8 @@ const { isPlaceholderFile } = require('./lib/show-images');
 const { sharedArtRefusal } = require('./lib/duplicate-images');
 const { canReuseArchivedFile, missingFileRedownload, localImageAction, imagePathOwner, isRejectedImage } = require('./lib/image-source-match');
 const { IMAGE_SOURCES_PATH: SOURCES_PATH, loadImageSources, saveImageSources } = require('./lib/image-sources-store');
+const { dropUnservableRemoteImages } = require('./lib/image-pointers');
+const { imageRemotePatterns } = require('./lib/image-remote-patterns');
 const { buildSourceIndex, addToSourceIndex, sourceConflict } = require('./lib/shared-image-source');
 
 const FORMATS = ['poster', 'thumbnail', 'hero'];
@@ -425,6 +427,12 @@ async function main() {
 
   // Save image sources backup
   saveImageSources(imageSources);
+
+  // A CDN URL no download turned into a local file cannot be shown on the site and fails validate-data (BRO-8228).
+  for (const d of dropUnservableRemoteImages(shows, { remotePatterns: imageRemotePatterns() })) {
+    console.warn(`  ⚠ ${d.id} ${d.key}: could not be archived, leaving null (${d.value})`);
+    showsUpdated++;
+  }
 
   // Save updated shows.json with local paths
   saveShows(showsData);

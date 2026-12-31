@@ -9,7 +9,7 @@ const IMAGE_POINTER_BASELINE = require('./image-pointer-baseline.json');
  * repaired. Match the exact pointer and failure, so a baselined show cannot
  * acquire another broken image without failing validation.
  */
-function imagePointerSeverity(problem, { onMain = fileOnOriginMain } = {}) {
+function imagePointerSeverity(problem, { onMain = fileOnOriginMain, planned = pointerReplacedByPendingPlan } = {}) {
   if (IMAGE_POINTER_BASELINE.some(entry =>
     entry.id === problem.id && entry.key === problem.key &&
     entry.value === problem.value && entry.reason === problem.reason
@@ -18,7 +18,46 @@ function imagePointerSeverity(problem, { onMain = fileOnOriginMain } = {}) {
   // run's sha. A show promoted after that sha points at an image already pushed to main, so the file
   // "does not exist" only in this stale checkout. That is a race, not a broken pointer: warn.
   if (problem.reason === 'local image file does not exist' && onMain(problem.value)) return 'warn';
+  // The same race the other way round: a commit that takes wrong art down deletes the file and lands the plan
+  // that clears the pointer, and the plan runs some minutes later (5 incidents, 2026-12-02..12-28).
+  if (problem.reason === 'local image file does not exist' && planned(problem)) return 'warn';
   return 'error';
+}
+
+const PENDING_PLANS_DIR = path.join(__dirname, '..', '..', 'data', 'pending-fixes');
+// A plan normally runs within the hour. One still pending after this long is stuck, and the pointer is really broken.
+const PENDING_PLAN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+let _pendingPlans = null;
+/** Pending plans in the checkout. Read once, and only when a pointer is already known to be broken. */
+function loadPendingPlans(dir = PENDING_PLANS_DIR) {
+  const plans = [];
+  let names = [];
+  try { names = fs.readdirSync(dir); } catch { return plans; }
+  for (const name of names) {
+    if (!name.endsWith('.json')) continue;
+    try {
+      const plan = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+      if (plan && plan.status === 'pending') plans.push(plan);
+    } catch { /* an unreadable plan excuses nothing */ }
+  }
+  return plans;
+}
+
+/**
+ * True when a recently written plan, not yet run, replaces exactly this pointer. A plan that has run (or failed)
+ * is no longer pending, so a pointer it left behind stays an error.
+ */
+function pointerReplacedByPendingPlan(problem, { plans, now = Date.now() } = {}) {
+  const list = plans || _pendingPlans || (_pendingPlans = loadPendingPlans());
+  return list.some((plan) => {
+    const age = now - Date.parse(plan.createdAt || '');
+    if (plan.status !== 'pending' || !(age <= PENDING_PLAN_MAX_AGE_MS)) return false;
+    const actions = plan.plan && Array.isArray(plan.plan.actions) ? plan.plan.actions : [];
+    return actions.some((a) => a && a.type === 'data-edit' && a.file === 'shows.json' && a.showId === problem.id
+      && a.field === 'images' && a.oldValue && a.oldValue[problem.key] === problem.value
+      && (!a.newValue || a.newValue[problem.key] !== problem.value));
+  });
 }
 
 let _mainTree = null;
@@ -140,7 +179,29 @@ function danglingImageNullingActions(shows, dangling) {
   return actions;
 }
 
+/**
+ * Clears hero/poster URLs the site cannot show: a remote host next.config.js does not allow, left in the row
+ * because the archiver could not download it (the-ocean-at-the-end-of-the-lane-west-end-2023, 28 red runs on
+ * 2026-12-26). The next image run searches again. Mutates `shows`; returns [{ id, key, value }].
+ */
+function dropUnservableRemoteImages(shows, { remotePatterns = [] } = {}) {
+  const dropped = [];
+  for (const show of shows || []) {
+    for (const key of ['hero', 'poster']) {
+      const value = show && show.images && show.images[key];
+      if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) continue;
+      let allowed = false;
+      try { allowed = remotePatterns.some((p) => matchRemotePattern(p, new URL(value))); } catch { /* unparseable: not servable */ }
+      if (allowed) continue;
+      show.images[key] = null;
+      dropped.push({ id: show.id, key, value });
+    }
+  }
+  return dropped;
+}
+
 module.exports = {
+  pointerReplacedByPendingPlan, loadPendingPlans, dropUnservableRemoteImages,
   findImagePointerProblems, imagePointerSeverity, fileOnOriginMain, isSparseTree,
   findDanglingLocalImageRefs, danglingImageNullingActions, DANGLING_IMAGE_KEYS,
 };

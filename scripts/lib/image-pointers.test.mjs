@@ -6,13 +6,13 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { findImagePointerProblems, imagePointerSeverity } = require('./image-pointers');
+const { findImagePointerProblems, imagePointerSeverity, pointerReplacedByPendingPlan, loadPendingPlans, dropUnservableRemoteImages } = require('./image-pointers');
 const publicDir = fs.mkdtempSync(path.join(os.tmpdir(), 'image-pointers-'));
 after(() => fs.rmSync(publicDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
 fs.mkdirSync(path.join(publicDir, 'images', 'shows', 'show'), { recursive: true });
 fs.writeFileSync(path.join(publicDir, 'images', 'shows', 'show', 'poster.jpg'), 'image');
 fs.writeFileSync(path.join(publicDir, 'outside.jpg'), 'image');
-const NO_MAIN = { onMain: () => false }; // hermetic: no git fetch in tests
+const NO_MAIN = { onMain: () => false, planned: () => false }; // hermetic: no git fetch in tests
 const poster = '/images/shows/show/poster.jpg';
 const options = { publicDir, remotePatterns: [{ protocol: 'https', hostname: 'images.ctfassets.net', pathname: '/our-space/**' }] };
 const check = images => findImagePointerProblems([{ id: 'show', images }], options);
@@ -160,4 +160,55 @@ test('BRO-8228: missing file already on origin/main warns (stale-checkout race);
   assert.equal(imagePointerSeverity(problem, { onMain: () => true }), 'warn');
   assert.equal(imagePointerSeverity(problem, { onMain: () => false }), 'error');
   assert.equal(imagePointerSeverity({ ...problem, reason: 'remote image is not allowed by next.config.js images.remotePatterns' }, { onMain: () => true }), 'error');
+});
+
+// BRO-8228: the commit that deletes wrong art lands the plan that clears the pointer; the plan runs minutes later.
+const MISANTHROPE = { id: 'the-misanthrope-1975', key: 'poster', value: '/images/shows/the-misanthrope-1975/poster.jpg', reason: 'local image file does not exist' };
+const clearingPlan = (over = {}) => ({
+  status: 'pending', createdAt: '2026-12-14T14:09:57.765Z',
+  plan: { actions: [{ type: 'data-edit', file: 'shows.json', showId: MISANTHROPE.id, field: 'images', oldValue: { poster: MISANTHROPE.value, hero: null }, newValue: { poster: null, hero: null } }] },
+  ...over,
+});
+const RUN_AT = Date.parse('2026-12-14T15:35:55Z'); // run 49317405666
+
+test('a missing file whose pointer a pending plan replaces is a warning until the plan runs', () => {
+  const planned = (plans, now = RUN_AT) => (p) => pointerReplacedByPendingPlan(p, { plans, now });
+  const severity = (plans, problem = MISANTHROPE, now) => imagePointerSeverity(problem, { ...NO_MAIN, planned: planned(plans, now) });
+  assert.equal(severity([clearingPlan()]), 'warn');
+  assert.equal(severity([]), 'error');
+  assert.equal(severity([clearingPlan({ status: 'applied' })]), 'error', 'the plan ran and the pointer is still broken');
+  assert.equal(severity([clearingPlan()], MISANTHROPE, RUN_AT + 48 * 3600e3), 'error', 'a plan stuck for two days excuses nothing');
+  assert.equal(severity([clearingPlan({ createdAt: undefined })]), 'error');
+  assert.equal(severity([clearingPlan()], { ...MISANTHROPE, id: 'other-show' }), 'error');
+  assert.equal(severity([clearingPlan()], { ...MISANTHROPE, key: 'hero' }), 'error');
+  assert.equal(severity([clearingPlan()], { ...MISANTHROPE, reason: 'invalid or unreadable image pointer' }), 'error');
+  const keeps = clearingPlan();
+  keeps.plan.actions[0].newValue = { poster: MISANTHROPE.value, hero: null };
+  assert.equal(severity([keeps]), 'error', 'a plan that keeps the pointer does not repair it');
+});
+
+test('loadPendingPlans reads only pending plans and skips unreadable files', () => {
+  const dir = fs.mkdtempSync(path.join(publicDir, 'plans-'));
+  fs.writeFileSync(path.join(dir, 'a.json'), JSON.stringify(clearingPlan()));
+  fs.writeFileSync(path.join(dir, 'b.json'), JSON.stringify(clearingPlan({ status: 'applied' })));
+  fs.writeFileSync(path.join(dir, 'c.json'), '{');
+  assert.equal(loadPendingPlans(dir).length, 1);
+  assert.deepEqual(loadPendingPlans(path.join(dir, 'missing')), []);
+});
+
+test('a remote picture the archiver could not download is cleared, allowed hosts and local files stay', () => {
+  const remote = 'https://www.theaterdiary.com/parse/files/x/ocean.jpg';
+  const allowed = 'https://images.ctfassets.net/our-space/a.jpg';
+  const shows = [{ id: 'the-ocean-at-the-end-of-the-lane-west-end-2023', images: { hero: allowed, poster: remote, thumbnail: remote } }, { id: 'show', images: { poster } }, { id: 'none' }];
+  assert.deepEqual(dropUnservableRemoteImages(shows, options), [{ id: 'the-ocean-at-the-end-of-the-lane-west-end-2023', key: 'poster', value: remote }]);
+  assert.equal(shows[0].images.poster, null);
+  assert.equal(shows[0].images.hero, allowed);
+  assert.equal(shows[1].images.poster, poster);
+  assert.deepEqual(findImagePointerProblems(shows, options), []);
+});
+
+test('the archiver clears them before it saves shows.json', () => {
+  const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'archive-show-images.js'), 'utf8');
+  const clear = src.indexOf('of dropUnservableRemoteImages(shows');
+  assert.ok(clear > 0 && clear < src.lastIndexOf('saveShows(showsData)'));
 });

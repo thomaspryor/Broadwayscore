@@ -73,10 +73,19 @@ function hasNamedCritic(r) {
   const c = String(r.criticName || '').trim().toLowerCase();
   return !!c && c !== 'unknown';
 }
+/** 1 when the row's outlet owns the URL's domain in the outlet registry, else 0. */
+function ownsUrlRank(r) {
+  try {
+    // Lazy: review-normalization lazily requires review-url-collision.js, required above.
+    return require('./review-normalization').outletOwnsUrlDomain(r.outletId, r.url) ? 1 : 0;
+  } catch { return 0; }
+}
 /** Higher sorts first; ties keep input order (the rebuild's own priority sort). */
 function sameUrlRank(r) {
   return [
     humanRank(r),
+    // metroweekly.com is Metro Weekly's review, not New York Stage Review's (aladdin-tour-2017).
+    ownsUrlRank(r),
     TIER_RANK[r.contentTier] != null ? TIER_RANK[r.contentTier] : -1,
     hasNamedCritic(r) ? 1 : 0,
   ];
@@ -100,8 +109,8 @@ function rankGreater(a, b) {
  *
  * This collapses every non-baselined same-URL group to one row, using the
  * gate's own key and baseline, so the rebuild can never emit what the gate
- * rejects (path-case-only differences excepted, see exactUrlSig). Keep order: manual/human row, then richer contentTier, then a
- * named critic, then the first in input order.
+ * rejects (path-case-only differences excepted, see exactUrlSig). Keep order: manual/human row, then the outlet that owns
+ * the URL's domain, then richer contentTier, then a named critic, then the first in input order.
  *
  * Mutates nothing: returns { reviews, dropped: [{ dropped, kept, key }] }.
  */

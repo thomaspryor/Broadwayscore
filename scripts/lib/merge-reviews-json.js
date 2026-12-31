@@ -71,6 +71,9 @@
 //     narrowly: only rescues a pair where at least one side is
 //     `manualEntry: true`, applied once over the already-merged output
 //     (see the pass below) rather than during identity matching itself.
+//     SUPERSEDED for the final output since BRO-8228: validate-data.js fails any
+//     same-show+URL pair outside its baseline and the rebuild collapses them, so
+//     the last pass here does too. Only baselined pairs still survive.
 //   * disjoint identities (present on only one side): union — both sides'
 //     additions survive. Safe by the same reasoning as mergeDiaryShows:
 //     every writer only adds/updates review-texts files (or, for
@@ -127,6 +130,7 @@
 //     union's length.
 
 const { canonicalizeUrlForDedup } = require('./review-guards');
+const { dedupeBySameUrl, loadSameUrlBaseline } = require('./final-key-dedup');
 const { criticKey, tierRank, isUnknownByline, isMergeFossilAnchor, manualEntryKey } = require('./manual-entry-merge');
 const { foldDiacritics } = require('./title-match');
 
@@ -248,7 +252,15 @@ function planHeldRows(ours, remote, base, oursNewer) {
   return { isHeldAgain, held, version, keepAsHeld };
 }
 
-function mergeReviewsJson(ours, remote, base) {
+/** The validator's tolerated pairs; null when unreadable, and then no row is deleted on a guess. */
+function readSameUrlBaseline() {
+  try { return loadSameUrlBaseline(undefined, { mustExist: true }); } catch (e) {
+    console.error(`  ::warning::merge-reviews-json: same-URL pass skipped (${String(e.message).slice(0, 120)})`);
+    return null;
+  }
+}
+
+function mergeReviewsJson(ours, remote, base, { sameUrlBaseline = readSameUrlBaseline() } = {}) {
   ours = ours && typeof ours === 'object' ? ours : { reviews: [] };
   remote = remote && typeof remote === 'object' ? remote : { reviews: [] };
   const heldPlan = planHeldRows(ours, remote, base, snapshotIsNewer(ours, remote));
@@ -612,6 +624,20 @@ function mergeReviewsJson(ours, remote, base) {
     }
   }
 
+  // One URL in one show is one review (BRO-8228): the rebuild already collapses every pair validate-data.js would
+  // fail on, but two rebuilds can credit one article to different outlets or critics, and the union above then
+  // publishes both (four times 2026-12-02..12-30, each red until the next uncontended rebuild). Same pass, key and
+  // baseline as the rebuild. Ours comes first in the list, so ours wins a full tie.
+  const sameUrlPairsCollapsedKeys = [];
+  if (sameUrlBaseline) {
+    const { reviews: unique, dropped } = dedupeBySameUrl(mergedReviews, sameUrlBaseline);
+    for (const { dropped: d, kept } of dropped) {
+      if (d.manualEntry === true) heldPlan.keepAsHeld(d); // the only copy of a hand row
+      sameUrlPairsCollapsedKeys.push({ showId: d.showId, outlet: d.outlet, criticName: d.criticName || null, url: d.url, keptOutlet: kept.outlet, keptCritic: kept.criticName || null });
+    }
+    if (dropped.length) mergedReviews.splice(0, mergedReviews.length, ...unique);
+  }
+
   const merged = { ...ours, reviews: mergedReviews };
   const oursLu = ours._meta && ours._meta.lastUpdated;
   const remoteLu = remote._meta && remote._meta.lastUpdated;
@@ -653,6 +679,8 @@ function mergeReviewsJson(ours, remote, base) {
       unknownBylineFossilsDroppedKeys,
       droppedByOurs,
       droppedByOursKeys,
+      sameUrlPairsCollapsed: sameUrlPairsCollapsedKeys.length,
+      sameUrlPairsCollapsedKeys,
       totalReviews: mergedReviews.length,
     },
   };

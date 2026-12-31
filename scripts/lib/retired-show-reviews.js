@@ -32,4 +32,22 @@ function dropRetiredShowReviews(reviews, retiredIds, liveShowIds) {
   return { kept, dropped };
 }
 
-module.exports = { dropRetiredShowReviews };
+/**
+ * Review show ids with no live show, split by cause (BRO-8228). A fix plan that retires a show pushes shows.json
+ * at once, while its rows leave reviews.json at the next rebuild (up to 1h48 on 2026-11-09), so a retired id is
+ * that wait, not a broken link.
+ * @returns {{orphans: string[], awaitingRebuild: string[]}}
+ */
+function splitOrphanShowIds(reviewShowIds, liveShowIds, retiredIds) {
+  const live = new Set(liveShowIds);
+  const retired = new Set(retiredIds);
+  const orphans = [];
+  const awaitingRebuild = [];
+  for (const id of new Set(reviewShowIds)) {
+    if (live.has(id)) continue;
+    (retired.has(id) ? awaitingRebuild : orphans).push(id);
+  }
+  return { orphans, awaitingRebuild };
+}
+
+module.exports = { dropRetiredShowReviews, splitOrphanShowIds };

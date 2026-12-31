@@ -7,6 +7,10 @@ import { mergeReviewsJson, keyOf, outletKey, urlKeyOf, resolveConflict, snapshot
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// The manual and unknown-byline passes are narrower than the final same-URL pass (BRO-8228), which would hide what
+// they decide. A null baseline switches the final pass off, as an unreadable baseline file does.
+const mergeWithoutSameUrlPass = (ours, remote, base) => mergeReviewsJson(ours, remote, base, { sameUrlBaseline: null });
+
 function review(overrides = {}) {
   // Default URL is derived from the (possibly overridden) criticName so two
   // fixtures with different critics don't accidentally collide via the URL
@@ -140,10 +144,10 @@ test('mergeReviewsJson: byline swap works regardless of which side (ours/remote)
   assert.equal(stats.urlRescueConflicts, 1);
 });
 
-test('mergeReviewsJson: legitimate same-URL/different-critic pairs with NO manual entry involved are never collapsed (anastasia-2017 WSJ shape — real corpus case)', () => {
+test('mergeReviewsJson before the final same-URL pass: legitimate same-URL/different-critic pairs with NO manual entry involved are never collapsed (anastasia-2017 WSJ shape — real corpus case)', () => {
   const isherwood = review({ criticName: 'Charles Isherwood', outlet: 'The Wall Street Journal', assignedScore: 60, url: 'https://www.wsj.com/articles/anastasia-review-the-real-thing-1493152968' });
   const rothstein = review({ criticName: 'Edward Rothstein', outlet: 'The Wall Street Journal', assignedScore: 80, url: 'https://www.wsj.com/articles/anastasia-review-the-real-thing-1493152968' });
-  const { merged, stats } = mergeReviewsJson({ reviews: [isherwood] }, { reviews: [rothstein] });
+  const { merged, stats } = mergeWithoutSameUrlPass({ reviews: [isherwood] }, { reviews: [rothstein] });
   assert.equal(merged.reviews.length, 2, 'both distinct critics must survive — a bare same-URL rule would wrongly collapse them');
   assert.equal(stats.urlRescueConflicts, 0);
   assert.equal(stats.conflicts, 0);
@@ -366,12 +370,12 @@ test('mergeReviewsJson: fossil is dropped regardless of which side carries it', 
   assert.equal(stats.unknownBylineFossilsDropped, 1);
 });
 
-test('mergeReviewsJson: two REAL bylines on one URL are never collapsed (anastasia-2017 WSJ shape)', () => {
+test('mergeReviewsJson before the final same-URL pass: two REAL bylines on one URL are never collapsed (anastasia-2017 WSJ shape)', () => {
   // The 6 legitimate live pairs. If this ever starts failing, the fossil pass
   // has widened past the sentinel and is eating real reviews.
   const a = review({ criticName: 'Charles Isherwood', url: SHARED_URL, contentTier: 'complete' });
   const b = review({ criticName: 'Edward Rothstein', url: SHARED_URL, contentTier: 'complete' });
-  const { merged, stats } = mergeReviewsJson(
+  const { merged, stats } = mergeWithoutSameUrlPass(
     { _meta: { lastUpdated: '2026-09-06T09:00:00Z' }, reviews: [a] },
     { _meta: { lastUpdated: '2026-09-05T09:00:00Z' }, reviews: [b] },
   );
@@ -379,7 +383,7 @@ test('mergeReviewsJson: two REAL bylines on one URL are never collapsed (anastas
   assert.equal(stats.unknownBylineFossilsDropped, 0);
 });
 
-test('mergeReviewsJson: an outlet-as-critic row may not anchor a deletion (isPlaceholderByline needs the outlet argument)', () => {
+test('mergeReviewsJson before the final same-URL pass: an outlet-as-critic row may not anchor a deletion (isPlaceholderByline needs the outlet argument)', () => {
   // placeholder-byline.js's `norm === normOutlet` branch is only reachable
   // when `outlet` is passed. Called with the name alone it can never fire, so
   // a record whose criticName is literally its outlet read as a real byline
@@ -392,7 +396,7 @@ test('mergeReviewsJson: an outlet-as-critic row may not anchor a deletion (isPla
     criticName: 'Unknown', outlet: 'Radio Times', outletId: 'radio-times',
     url: SHARED_URL, contentTier: 'complete',
   });
-  const { merged, stats } = mergeReviewsJson(
+  const { merged, stats } = mergeWithoutSameUrlPass(
     { _meta: { lastUpdated: '2026-09-06T09:00:00Z' }, reviews: [outletAsCritic] },
     { _meta: { lastUpdated: '2026-09-05T09:00:00Z' }, reviews: [sentinel] },
   );
@@ -400,7 +404,7 @@ test('mergeReviewsJson: an outlet-as-critic row may not anchor a deletion (isPla
   assert.equal(merged.reviews.length, 2, 'the genuine sentinel row must survive');
 });
 
-test('mergeReviewsJson: a self-branded critic also declines to anchor (known, bounded cost of omitting defaultCritic)', () => {
+test('mergeReviewsJson before the final same-URL pass: a self-branded critic also declines to anchor (known, bounded cost of omitting defaultCritic)', () => {
   // Pinned rather than left silent. Some review sites are named after their one
   // critic (placeholder-byline.js:52-61); without opts.defaultCritic — which
   // this merge driver cannot resolve, having no I/O — such a byline reads as a
@@ -415,7 +419,7 @@ test('mergeReviewsJson: a self-branded critic also declines to anchor (known, bo
     criticName: 'Unknown', outlet: 'Carole Di Tosti', outletId: 'carole-di-tosti',
     url: SHARED_URL, contentTier: 'complete',
   });
-  const { merged, stats } = mergeReviewsJson(
+  const { merged, stats } = mergeWithoutSameUrlPass(
     { _meta: { lastUpdated: '2026-09-06T09:00:00Z' }, reviews: [selfBranded] },
     { _meta: { lastUpdated: '2026-09-05T09:00:00Z' }, reviews: [sentinel] },
   );
@@ -423,12 +427,12 @@ test('mergeReviewsJson: a self-branded critic also declines to anchor (known, bo
   assert.equal(merged.reviews.length, 2, 'declining to anchor keeps both rows — no review is ever deleted');
 });
 
-test('mergeReviewsJson: two sentinel rows with NO bylined twin are both kept (nothing to prefer)', () => {
+test('mergeReviewsJson before the final same-URL pass: two sentinel rows with NO bylined twin are both kept (nothing to prefer)', () => {
   // Different outlets, same URL, both unbylined — the pass has no real byline to
   // anchor on, so it must not pick a winner arbitrarily.
   const a = review({ criticName: 'Unknown', outlet: 'Radio Times', url: SHARED_URL, contentTier: 'stub' });
   const b = review({ criticName: null, outlet: 'Time Out', url: SHARED_URL, contentTier: 'stub' });
-  const { merged, stats } = mergeReviewsJson(
+  const { merged, stats } = mergeWithoutSameUrlPass(
     { _meta: { lastUpdated: '2026-09-06T09:00:00Z' }, reviews: [a] },
     { _meta: { lastUpdated: '2026-09-05T09:00:00Z' }, reviews: [b] },
   );
@@ -527,11 +531,11 @@ test('mergeReviewsJson: named manual URL rescue still works across outlet and pa
     [manual, otherShow]);
 });
 
-test('mergeReviewsJson: dropping stale manual attribution preserves multiple real bylines and tracks one drop', () => {
+test('mergeReviewsJson before the final same-URL pass: dropping stale manual attribution preserves multiple real bylines and tracks one drop', () => {
   const manual = review({ criticName: 'Unknown', url: SHARED_URL, manualEntry: true });
   const first = review({ criticName: 'Olivia Garrett', url: SHARED_URL });
   const second = review({ criticName: 'Another Critic', url: SHARED_URL });
-  const { merged, stats } = mergeReviewsJson({ reviews: [manual] }, { reviews: [first, second] });
+  const { merged, stats } = mergeWithoutSameUrlPass({ reviews: [manual] }, { reviews: [first, second] });
   assert.deepEqual(merged.reviews, [first, second]);
   assert.equal(stats.urlRescueConflicts, 1);
 });
@@ -609,14 +613,14 @@ test('mergeReviewsJson: every dropped fossil is recorded with provenance, not ju
   assert.equal(rec.supersededBy, 'Olivia Garrett', 'the record must name which byline superseded it');
 });
 
-test('mergeReviewsJson: a bylined STUB never evicts a sentinel COMPLETE row', () => {
+test('mergeReviewsJson before the final same-URL pass: a bylined STUB never evicts a sentinel COMPLETE row', () => {
   // The inverse of the live shape, and the direction the first tests left
   // unpinned (codebase-review finding, Claude). Every other resolution path in
   // this module falls back to tierRank; deleting the richer row would lose its
   // text and score until the next uncontended rebuild.
   const bylinedStub = review({ criticName: 'Olivia Garrett', url: SHARED_URL, contentTier: 'stub' });
   const sentinelComplete = review({ criticName: 'Unknown', url: SHARED_URL, contentTier: 'complete' });
-  const { merged, stats } = mergeReviewsJson(
+  const { merged, stats } = mergeWithoutSameUrlPass(
     { _meta: { lastUpdated: '2026-09-06T09:00:00Z' }, reviews: [bylinedStub] },
     { _meta: { lastUpdated: '2026-09-05T09:00:00Z' }, reviews: [sentinelComplete] },
   );
@@ -636,7 +640,7 @@ test('mergeReviewsJson: an equal-tier bylined row DOES still evict the sentinel'
   assert.equal(stats.unknownBylineFossilsDropped, 1);
 });
 
-test('mergeReviewsJson: a generic placeholder byline cannot anchor a deletion', () => {
+test('mergeReviewsJson before the final same-URL pass: a generic placeholder byline cannot anchor a deletion', () => {
   // placeholder-byline.js's GENERIC_BYLINE_TERMS are distinct primary-key
   // identities (criticKey('Staff') is 'staff', not 'unknown'), so they DO reach
   // the fossil pass — and must not anchor it. Without isPlaceholderByline in
@@ -645,7 +649,7 @@ test('mergeReviewsJson: a generic placeholder byline cannot anchor a deletion', 
   for (const junk of ['Staff', 'News Desk', 'Editorial Team']) {
     const junkRow = review({ criticName: junk, url: SHARED_URL, contentTier: 'complete' });
     const sentinel = review({ criticName: 'Unknown', url: SHARED_URL, contentTier: 'stub' });
-    const { merged, stats } = mergeReviewsJson(
+    const { merged, stats } = mergeWithoutSameUrlPass(
       { _meta: { lastUpdated: '2026-09-06T09:00:00Z' }, reviews: [junkRow] },
       { _meta: { lastUpdated: '2026-09-05T09:00:00Z' }, reviews: [sentinel] },
     );
@@ -673,7 +677,7 @@ test('mergeReviewsJson: a punctuation-only byline is resolved by the PRIMARY key
   }
 });
 
-test('mergeReviewsJson: a cross-outlet pair sharing one aggregator URL is NEVER collapsed', () => {
+test('mergeReviewsJson before the final same-URL pass: a cross-outlet pair sharing one aggregator URL is NEVER collapsed', () => {
   // urlKeyOf deliberately carries no outlet, and the source writer documents
   // that aggregator roundup URLs are legitimately shared ACROSS outlets. On URL
   // alone, a named Guardian row and a genuinely unbylined FT row backed by one
@@ -682,7 +686,7 @@ test('mergeReviewsJson: a cross-outlet pair sharing one aggregator URL is NEVER 
   // "within same show+outlet", so this pass is scoped the same way.
   const guardianNamed = review({ criticName: 'Arifa Akbar', outlet: 'Guardian', url: SHARED_URL, contentTier: 'complete' });
   const ftUnbylined = review({ criticName: 'Unknown', outlet: 'Financial Times', url: SHARED_URL, contentTier: 'complete' });
-  const { merged, stats } = mergeReviewsJson(
+  const { merged, stats } = mergeWithoutSameUrlPass(
     { _meta: { lastUpdated: '2026-09-06T09:00:00Z' }, reviews: [guardianNamed] },
     { _meta: { lastUpdated: '2026-09-05T09:00:00Z' }, reviews: [ftUnbylined] },
   );
@@ -922,4 +926,36 @@ test('mergeReviewsJson: an already published blend (one version live AND held in
       assert.deepEqual(merged._meta.heldManualEntries.map((r) => r.outletId), ['piedmontexedra']);
     }
   }
+});
+
+// BRO-8228: the four pairs that reached main after the rebuild's own same-URL pass landed (2026-11-27). Each is one
+// article two racing rebuilds credited to different outlets; `keep` is the row the next clean rebuild kept.
+const RACED_PAIRS = [
+  { showId: 'aladdin-tour-2017', url: 'https://www.metroweekly.com/2019/07/dc-theater-review-disneys-aladdin-at-the-kennedy-center/', critic: 'André Hereford', ours: 'nysr', remote: 'metro-weekly', keep: 'metro-weekly' },
+  { showId: 'wendy-and-peter-off-west-end-2025', url: 'https://www.britishtheatreguide.info/reviews/wendy-peter-p-barbican-centre-25041', critic: 'Howard Loxton', ours: 'all-that-dazzles-uk', remote: 'british-theatre', keep: 'british-theatre' },
+  { showId: 'a-single-man-off-west-end-2022', url: 'https://www.thetimes.co.uk/article/a-single-man-review-isherwoods-tale-impresses-on-stage-jpqjvpkzj', critic: 'Clive Davis', ours: 'sunday-times', remote: 'times-uk', keep: 'sunday-times' },
+  { showId: 'the-ministry-of-lesbian-affairs-off-west-end-2025', url: 'https://www.westendbestfriend.co.uk/news/review-the-ministry-of-lesbian-affairs-kiln-theatre', critic: "Megan O'Neill", ours: 'whatsonstage', remote: 'west-end-best-friend', keep: 'west-end-best-friend' },
+];
+
+for (const c of RACED_PAIRS) {
+  test(`mergeReviewsJson: one article credited to two outlets by racing rebuilds is published once (${c.showId})`, () => {
+    const row = (outletId) => review({ showId: c.showId, url: c.url, criticName: c.critic, outletId, outlet: outletId });
+    const { merged, stats } = mergeReviewsJson({ reviews: [row(c.ours)] }, { reviews: [row(c.remote)] });
+    assert.deepEqual(merged.reviews.map((r) => r.outletId), [c.keep]);
+    assert.equal(stats.sameUrlPairsCollapsed, 1);
+    assert.equal(stats.totalReviews, 1);
+  });
+}
+
+test('mergeReviewsJson: a pair the validator tolerates survives the final same-URL pass', () => {
+  const url = 'https://www.wsj.com/articles/anastasia-review-the-real-thing-1493152968';
+  const a = review({ criticName: 'Charles Isherwood', url });
+  const b = review({ criticName: 'Edward Rothstein', url });
+  const opts = { sameUrlBaseline: new Set([`${a.showId}|${url}`]) };
+  assert.equal(mergeReviewsJson({ reviews: [a] }, { reviews: [b] }, undefined, opts).merged.reviews.length, 2);
+  assert.equal(mergeReviewsJson({ reviews: [a] }, { reviews: [b] }).merged.reviews.length, 1);
+});
+
+test('mergeReviewsJson: the registry still sees a three-argument merge, so the base is passed', () => {
+  assert.equal(mergeReviewsJson.length, 3);
 });

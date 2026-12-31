@@ -209,6 +209,15 @@ function priorCommercialShows(snapshot) {
   try { return buf ? JSON.parse(buf.toString('utf8')).shows || null : null; } catch { return null; }
 }
 
+// shows.json as it stood before the plan, checked against what the plan left. [] when nothing new fails.
+function newShowErrors(snapshot) {
+  let target = path.join(ROOT, 'data/shows.json');
+  try { target = fs.realpathSync(target); } catch { /* absent or dangling */ }
+  const beforeShows = snapshot.get(target);
+  if (beforeShows && fs.readFileSync(target).equals(beforeShows)) return []; // every shows.json action was refused
+  return require('./lib/plan-shows-gate.js').planShowErrors({ root: ROOT, beforeShows });
+}
+
 function rollbackDataFiles(snapshot) {
   try {
     execSync('git checkout -- data/', { cwd: ROOT, stdio: 'pipe' });
@@ -737,7 +746,10 @@ async function main() {
       .filter(a => a.type === 'add-commercial-entry' || a.file === 'commercial.json')
       .map(a => a.slug || a.showSlug || a.showId)
       .filter(Boolean);
-    if (!runValidation(changedFiles, touchedCommercialKeys, priorCommercialShows(coreSnapshot))) {
+    // The show rules validate-data.js fails main on (BRO-8228): a plan that adds a new error is refused, not pushed.
+    const showErrors = changedFiles.includes('shows.json') ? newShowErrors(coreSnapshot) : [];
+    for (const e of showErrors) console.error(`  ✗ this plan would fail data validation: ${e}`);
+    if (showErrors.length || !runValidation(changedFiles, touchedCommercialKeys, priorCommercialShows(coreSnapshot))) {
       console.error('Validation failed — rolling back');
       rollbackDataFiles(coreSnapshot);
       if (rollbackReviewTexts(path.join(ROOT, 'data/review-texts'))) console.log('  review-texts edits of this plan undone too');
@@ -746,6 +758,7 @@ async function main() {
       planData.status = 'validation-failed';
       planData.executedAt = new Date().toISOString();
       planData.results = results;
+      if (showErrors.length) planData.validationErrors = showErrors.slice(0, 10);
       planData.executedIn = planRunOrigin();
       fs.writeFileSync(planFile, JSON.stringify(planData, null, 2) + '\n');
 
