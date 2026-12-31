@@ -1898,6 +1898,7 @@ function safeWriteReview(filePath, newData, options = {}) {
   // Existing callers that only check `wrote`/`skipped` are unaffected — this
   // is purely additive (Codex adversarial review, task #1678).
   let autoFlaggedWrongProduction = false;
+  let clearedWrongProductionFrom = null; // disk record whose wrongProduction this write cleared (BRO-7575)
 
   // Google-redirect unwrap at the write choke point. Enrichment writers that
   // fill `url` from SERP results can store the google.com/url?q=... WRAPPER
@@ -2461,16 +2462,9 @@ function safeWriteReview(filePath, newData, options = {}) {
         }
       }
 
-      // BRO-10292 / BRO-7575: the clear of wrongProduction was honored above, so the trail that explained it goes
-      // too, whether it came back from disk in the merge or the caller forgot it. Left behind, the record reads
-      // "flagged, flag lost". Files hidden by another flag count: their orphan surfaces when that flag clears. A
-      // trail value the caller CHANGED stays, as does one kept beside a recorded clear.
-      if (existing.wrongProduction === true
-          && require('./orphaned-wrongprod-provenance').isOrphanedWrongProdProvenance(newData, { includeExcluded: true })) {
-        for (const f of require('./wrongproduction-provenance').WRONG_PRODUCTION_PROVENANCE_FIELDS) {
-          if (f in newData && JSON.stringify(newData[f]) === JSON.stringify(existing[f])) delete newData[f];
-        }
-      }
+      // BRO-10292 / BRO-7575: a flag still standing on disk and gone here was cleared deliberately (the loop above
+      // restores any other loss). Its trail is dropped below, once no later step can put the flag back.
+      if (existing.wrongProduction === true && newData.wrongProduction == null) clearedWrongProductionFrom = existing;
 
   // BRO-5162: a url that is not an absolute http(s) URL with a dotted host (relative
   // byline paths, review text stored as a url) is never stored. Runs BEFORE
@@ -3205,6 +3199,17 @@ function safeWriteReview(filePath, newData, options = {}) {
     let disk = null;
     try { disk = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* unreadable: nothing on disk to keep */ }
     pinnedApprovedExclusions = require('./approved-fix-writer-guards').keepApprovedExclusions(newData, disk, { name: path.basename(filePath) });
+  }
+
+  // BRO-10292 / BRO-7575: an honoured clear of wrongProduction takes along the trail that explained the flag,
+  // whether it came back from disk in the merge or the caller forgot it. Left behind, the record reads "flagged,
+  // flag lost". Files hidden by another flag count: their orphan surfaces when that flag clears. A trail value the
+  // caller CHANGED stays, as does one kept beside a recorded clear. After the pin above: a restored flag keeps its trail.
+  if (clearedWrongProductionFrom
+      && require('./orphaned-wrongprod-provenance').isOrphanedWrongProdProvenance(newData, { includeExcluded: true })) {
+    for (const f of require('./wrongproduction-provenance').WRONG_PRODUCTION_PROVENANCE_FIELDS) {
+      if (f in newData && JSON.stringify(newData[f]) === JSON.stringify(clearedWrongProductionFrom[f])) delete newData[f];
+    }
   }
 
   // BRO-5367: a cleared wrongShow/wrongProduction leaves the 'invalid' tier it
