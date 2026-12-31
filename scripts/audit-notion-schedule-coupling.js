@@ -210,6 +210,7 @@ function readScriptWithLocalDeps(absScriptPath) {
   while ((m = localReqRe.exec(codeOnly))) {
     let depPath = path.resolve(dir, m[1]);
     if (!path.extname(depPath)) depPath += '.js';
+    if (depPath.endsWith('.json')) continue; // data, not code (shows.json alone is 15 MB per caller)
     if (isAllowlisted(repoRelativeStable(depPath))) continue;
     try {
       combined += '\n' + fs.readFileSync(depPath, 'utf8');

@@ -125,11 +125,11 @@ test('quiet-alert note recognises the message the real check writes', () => {
   const iso = (h) => new Date(now - h * 36e5).toISOString();
   const key = `opening-night-revival-unverified-${'x'.repeat(100)}`; // long key: the hours still survive
   const ledgers = [{ path: 'fx', conditions: { [key]: { status: 'open', lastSeen: iso(107.9) }, 'heartbeat:x': { status: 'open', lastSeen: iso(1) } } }];
-  const quiet = decide(ledgers, key, now);
+  const quiet = decide(ledgers, key, now, { replay: null });
   assert.equal(quiet.code, 1);
   const row = { cardId: 'BRO-1', status: 'fail', verifyCmd: 'node scripts/check-alert-condition-absent.js --key-b64 abc', detail: `[check-alert-condition-absent] ${quiet.message}\n` };
   assert.equal(quietAlertHold(row), 107.9);
-  const recent = decide([{ ...ledgers[0], conditions: { ...ledgers[0].conditions, [key]: { status: 'open', lastSeen: iso(5) } } }], key, now);
+  const recent = decide([{ ...ledgers[0], conditions: { ...ledgers[0].conditions, [key]: { status: 'open', lastSeen: iso(5) } } }], key, now, { replay: null });
   assert.equal(quietAlertHold({ ...row, detail: `[check-alert-condition-absent] ${recent.message}` }), null);
 });
 
