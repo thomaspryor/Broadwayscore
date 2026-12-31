@@ -468,12 +468,15 @@ async function main() {
   let showsToProcess = eligibleShows.filter(s =>
     needsRefresh(existingData.shows[s.id], { force, named: Boolean(showFilter), today }));
 
-  // Sort: missing shows first (never processed), then stale shows by age (oldest first)
+  const skippedToday = force ? eligibleShows.length - showsToProcess.length : 0;
+  if (skippedToday > 0) console.log(`Skipping ${skippedToday} already refreshed today (--show=<id> redoes one)`);
+
+  // Sort: missing shows first (never processed, or never ranked by the model), then stale shows by age (oldest first)
   showsToProcess.sort((a, b) => {
     const aExisting = existingData.shows[a.id];
     const bExisting = existingData.shows[b.id];
-    const aMissing = !aExisting;
-    const bMissing = !bExisting;
+    const aMissing = !aExisting || aExisting.fallback;
+    const bMissing = !bExisting || bExisting.fallback;
     if (aMissing !== bMissing) return aMissing ? -1 : 1;
     if (aMissing && bMissing) return 0;
     // Both stale — oldest first
@@ -503,7 +506,7 @@ async function main() {
 
   let processed = 0;
   let failed = 0;
-  let usedAlgorithmic = 0;
+  const fallbackIds = new Set();
 
   // Helper: process LLM results for a pool and fill from candidates
   function processPoolResults(result, batchInput, pool) {
@@ -530,6 +533,7 @@ async function main() {
       } else {
         // Algorithmic fallback
         recs = candidates.slice(0, 6).map(c => c.id);
+        if (candidates.length > 0) fallbackIds.add(show.id);
       }
 
       if (!existingData.shows[show.id]) {
@@ -601,6 +605,12 @@ async function main() {
     }
     processPoolResults(closedResult, batchInput, 'closed');
 
+    // A list the model never ranked is marked, so needsRefresh() picks it again next run.
+    for (const { show } of batchInput) {
+      if (fallbackIds.has(show.id)) existingData.shows[show.id].fallback = true;
+      else delete existingData.shows[show.id].fallback;
+    }
+
     processed += batch.length;
 
     for (const item of batchInput) {
@@ -640,7 +650,7 @@ async function main() {
 
   console.log(`\n=== Done ===`);
   console.log(`LLM processed: ${processed}`);
-  console.log(`Algorithmic fallback: ${usedAlgorithmic}`);
+  console.log(`Algorithmic fallback: ${fallbackIds.size}`);
   console.log(`Failed batches: ${failed}`);
   console.log(`Total in file: ${Object.keys(existingData.shows).length}`);
 }

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: 'Force regenerate all shows'
+        description: 'Force regenerate all shows not already refreshed today'
         required: false
         default: 'false'
         type: boolean

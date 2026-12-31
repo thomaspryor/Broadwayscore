@@ -57,4 +57,9 @@ test('a second force run on the same day carries on instead of starting over', (
   assert.equal(needsRefresh({ lastUpdated: '2026-11-30' }, { today }), true);
   assert.equal(needsRefresh({ lastUpdated: '2026-11-01' }, { today: '2026-12-01' }), true, 'monthly run after a 30-day month');
   assert.equal(needsRefresh(undefined, { today }), true);
+  assert.equal(needsRefresh({ ...done, fallback: true }, { force: true, today }), true, 'the model never ranked it');
+  assert.equal(needsRefresh({ ...done, fallback: true }, { today }), true);
+  const script = read('scripts/generate-related-shows.js');
+  assert.match(script, /showsToProcess = eligibleShows\.filter\(s =>\s+needsRefresh\(existingData\.shows\[s\.id\], \{ force, named: Boolean\(showFilter\), today \}\)\)/);
+  assert.match(script, /if \(fallbackIds\.has\(show\.id\)\) existingData\.shows\[show\.id\]\.fallback = true;/);
 });

@@ -30,10 +30,11 @@ function qualityBonus(score) {
 /**
  * Does this show's list need (re)generating? `existing` is its current entry, if any.
  * A force run skips lists refreshed today: one that stopped at its time budget is
- * continued by a second, which must not pay for the same shows again.
+ * continued by a second, which must not pay for the same shows again. `fallback` marks a
+ * list the model never ranked (its call failed), so it is always due.
  */
 function needsRefresh(existing, { force = false, named = false, today }) {
-  if (!existing) return true;
+  if (!existing || existing.fallback) return true;
   if (force) return named || existing.lastUpdated !== today;
   return (Date.parse(today) - Date.parse(existing.lastUpdated)) / 86400000 >= 30;
 }
