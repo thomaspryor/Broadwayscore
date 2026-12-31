@@ -67,11 +67,41 @@ function guessedVenueSites(show) {
   const { name, city } = splitVenue(show && show.venue);
   const market = MARKET_PREFIX[show && show.category] || null;
   const mustNameCity = city || MARKET_CITY[market] || null;
-  const compact = venueKey(name).replace(/ /g, '');
-  if (!mustNameCity || compact.length < MIN_GUESS_LENGTH || venueKey(name).split(' ').length < 2) return [];
-  return (TLDS[market] || TLDS.other)
-    .map((tld) => ({ host: `${compact}.${tld}`, website: `https://${compact}.${tld}/`, mustNameCity, mustNameVenue: name, known: false }))
+  if (!mustNameCity) return [];
+  return houseNames(name, city)
+    .filter((n) => venueKey(n).replace(/ /g, '').length >= MIN_GUESS_LENGTH && venueKey(n).split(' ').length >= 2)
+    .flatMap((n) => (TLDS[market] || TLDS.other).map((tld) => {
+      const host = `${venueKey(n).replace(/ /g, '')}.${tld}`;
+      return { host, website: `https://${host}/`, mustNameCity, mustNameVenue: n, known: false };
+    }))
     .filter((s) => !isBlockedOfficialUrl(s.website));
+}
+
+/**
+ * The names a theatre's own site goes by, fullest first. Ours can carry the town
+ * ("Marriott Lincolnshire Theatre, Lincolnshire" is marriotttheatre.com) or the
+ * company word the site drops ("Huntington Theatre Company"). BRO-10359.
+ */
+function houseNames(name, city) {
+  const words = String(name || '').split(/\s+/).filter(Boolean);
+  const town = city ? venueKey(city) : '';
+  const names = [name];
+  // Only from the middle: in "Olney Theatre Center" the town is the name, and what is left ("Theatre Center") is anybody's.
+  const at = town ? words.findIndex((w) => venueKey(w) === town) : -1;
+  if (at > 0 && at < words.length - 1) names.push(words.filter((_, i) => i !== at).join(' '));
+  if (/^(company|center|centre)$/i.test(words[words.length - 1] || '')) names.push(words.slice(0, -1).join(' '));
+  return [...new Set(names.filter(Boolean))].slice(0, 2); // each name costs up to three reads (VENUE_WEBSITE_ITEM_WORST_MS)
+}
+
+/**
+ * BRO-10359: open shows whose only button is a matched TodayTix listing. That listing
+ * stops selling some days before the last performance, and the theatre's own page was
+ * only looked for once it had gone, so each run ended with a page without a button.
+ */
+function listingOnlyShows(shows, regionalTickets) {
+  const listed = regionalTickets || {};
+  return (shows || []).filter((s) => s && (s.status === 'open' || s.status === 'previews')
+    && !(s.ticketLinks && s.ticketLinks.length) && !s.officialUrl && !!(listed[s.id] && listed[s.id].onSale));
 }
 
 /**
@@ -167,6 +197,13 @@ function serpTurnOrder(targets, limit, day) {
   return head.concat(spare).slice(0, limit);
 }
 
+/** The same list starting one place further on each day, so a cap never leaves out the same rows. */
+function rotateByDay(list, day) {
+  const at = list.length ? day % list.length : 0;
+  return list.slice(at).concat(list.slice(0, at));
+}
+
 module.exports = {
   venueInfoSite, guessedVenueSites, venueSitesForShow, searchedVenueSites, pageNames, isSiteRoot, serpTurnOrder, splitVenue,
+  houseNames, listingOnlyShows, rotateByDay,
 };

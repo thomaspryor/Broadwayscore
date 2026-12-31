@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  venueInfoSite, guessedVenueSites, venueSitesForShow, pageNames, isSiteRoot, serpTurnOrder, searchedVenueSites,
+  venueInfoSite, guessedVenueSites, venueSitesForShow, pageNames, isSiteRoot, serpTurnOrder, searchedVenueSites, listingOnlyShows, rotateByDay,
 } = require('./venue-site-pages.js');
 const { discoverVenueWebsitePage, linksNamingShow } = require('../enrich-fallback-ticket-links.js');
 
@@ -167,4 +167,33 @@ test('BRO-9840: the ticket search asks for Google\'s opaque links to be resolved
   assert.match(src, /searchedVenueSites\(\[\.\.\.results, \.\.\.hiddenSites/);
   const chain = fs.readFileSync(new URL('./url-discovery.js', import.meta.url), 'utf8');
   assert.match(chain.slice(chain.indexOf('async function serpQuery(')), /resolveOpaque: options\.resolveOpaque === true/);
+});
+
+test('BRO-10359: a house name carrying its town or "Company" also spells the name its own site uses (Frozen, Marriott Theatre)', () => {
+  const hosts = (venue) => guessedVenueSites({ venue, category: 'regional' }).map((s) => s.host);
+  assert.ok(hosts('Marriott Lincolnshire Theatre, Lincolnshire, IL').includes('marriotttheatre.com'));
+  assert.ok(hosts('Huntington Theatre Company, Boston, MA').includes('huntingtontheatre.org'));
+  // The page must still name the town, and the house by the name the site uses.
+  const s = guessedVenueSites({ venue: 'Marriott Lincolnshire Theatre, Lincolnshire, IL', category: 'regional' }).find((x) => x.host === 'marriotttheatre.com');
+  assert.deepEqual([s.mustNameCity, s.mustNameVenue], ['Lincolnshire', 'Marriott Theatre']);
+  // A town that opens or ends the name is part of it: what is left would be anybody's.
+  assert.deepEqual(hosts('Olney Theatre Center, Olney, MD'), ['olneytheatrecenter.org', 'olneytheatrecenter.com', 'olneytheatre.org', 'olneytheatre.com']);
+  assert.deepEqual(hosts('Berkeley Repertory Theatre, Berkeley, CA'), ['berkeleyrepertorytheatre.org', 'berkeleyrepertorytheatre.com']);
+  assert.ok(!hosts('Lyric Stage Company of Boston, Boston, MA').includes('lyricstagecompanyof.org'));
+});
+
+test('BRO-10359: a show whose only button is a TodayTix listing gets the theatre\'s page before the listing stops selling', () => {
+  const show = { id: 'frozen', status: 'open', ticketLinks: [] };
+  const listed = { frozen: { onSale: true, url: 'https://www.todaytix.com/x' } };
+  assert.deepEqual(listingOnlyShows([show], listed).map((s) => s.id), ['frozen']);
+  assert.deepEqual(listingOnlyShows([{ ...show, officialUrl: 'https://a.org/frozen' }], listed), []);
+  assert.deepEqual(listingOnlyShows([{ ...show, status: 'closed' }], listed), []);
+  assert.deepEqual(listingOnlyShows([show], { frozen: { onSale: false } }), []); // the no-button list has it
+  const src = fs.readFileSync(new URL('../enrich-fallback-ticket-links.js', import.meta.url), 'utf8');
+  // Both free phases read these shows, after the no-button ones; the paid search list never gets them.
+  assert.match(src, /targets\.filter\(hasPageToRead\)\s*\.concat\(listingOnly\.filter\(hasPageToRead\)\.slice\(0, 2\)\)/);
+  assert.match(src, /const siteAll = targets\.concat\(listingOnly\)/);
+  assert.equal((src.match(/listingOnly\b/g) || []).length, 4, 'a new use of this list needs a look: it must not reach the paid search');
+  assert.match(src, /spare\.has\(show\) \? 1 : 0/);
+  assert.deepEqual([rotateByDay([1, 2, 3], 4), rotateByDay([], 4)], [[2, 3, 1], []]);
 });

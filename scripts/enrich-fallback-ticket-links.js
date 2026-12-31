@@ -56,7 +56,7 @@ const {
   needsListingConfirmation, foldTitle,
 } = require('./lib/ticket-link-discovery');
 const { parseSitemapLocs } = require('./lib/gap-url-find');
-const { venueSitesForShow, searchedVenueSites, pageNames, serpTurnOrder } = require('./lib/venue-site-pages');
+const { venueSitesForShow, searchedVenueSites, pageNames, serpTurnOrder, listingOnlyShows, rotateByDay } = require('./lib/venue-site-pages');
 const { isFirstPartyVenueUrl, pickFirstPartyVenueUrl } = require('./lib/first-party-venue-url');
 const { parseSitemapLines } = require('./lib/sitemap-urls');
 const { findTicketUrlHolder } = require('./lib/show-duplicate-detection');
@@ -110,10 +110,10 @@ function officialItemWorstMs(show) {
   const hub = pickFirstPartyVenueUrl(show) || hubDetailUrl(show) ? OFFICIAL_ITEM_WORST_MS : 0;
   return hub + (companySitePages(show).length ? COMPANY_ITEM_WORST_MS : 0);
 }
-// BRO-7976 venue-website item: up to three spelled front pages (10s each), one
-// what's-on page and the show page (10s each), and two probeCompanyPage calls
+// BRO-7976 venue-website item: up to six spelled front pages (two names,
+// three endings in London; 10s each), one what's-on page and the show page (10s each), and two probeCompanyPage calls
 // (one hop is the norm; 3 x 15s worst, and a dead host fails the read first).
-const VENUE_WEBSITE_ITEM_WORST_MS = 115_000;
+const VENUE_WEBSITE_ITEM_WORST_MS = 145_000;
 const MAX_VENUE_FETCHES = 8;
 // Politeness gap between consecutive reads of one venue host.
 const VENUE_REQUEST_GAP_MS = 500;
@@ -771,6 +771,9 @@ async function main() {
       !(regionalTickets[s.id] && regionalTickets[s.id].onSale)
   );
   if (ONLY_SHOW) targets = targets.filter((s) => s.id === ONLY_SHOW);
+  // BRO-10359: free official-page phases only (never the paid search), after the shows with no button at all.
+  const epochDay = Math.floor(Date.now() / 86_400_000);
+  const listingOnly = rotateByDay(listingOnlyShows(shows, regionalTickets).filter((s) => !ONLY_SHOW || s.id === ONLY_SHOW), epochDay);
 
   console.log(`Open/previews shows without ticketLinks: ${targets.length}`);
 
@@ -811,8 +814,10 @@ async function main() {
   // Only shows with a source to read (a first-party evidenceUrl or a theatreinX
   // listing); the cap then never spends itself on shows with nothing to read.
   // BRO-7976: or an allowlisted company's configured site (companySitePages).
-  const officialTargets = targets
-    .filter((s) => needsOfficialPage(s) && (pickFirstPartyVenueUrl(s) || hubDetailUrl(s) || companySitePages(s).length > 0))
+  // Two a day here: one slow company site can take 135 s, and the no-button shows still wait for the venue-website phase.
+  const hasPageToRead = (s) => needsOfficialPage(s) && (pickFirstPartyVenueUrl(s) || hubDetailUrl(s) || companySitePages(s).length > 0);
+  const officialTargets = targets.filter(hasPageToRead)
+    .concat(listingOnly.filter(hasPageToRead).slice(0, 2))
     .slice(0, VENUE_LIMIT);
   console.log(`\nFirst-party official page: ${officialTargets.length} show(s) with no ticket or official link and a page to read.`);
   let officialAdded = 0;
@@ -854,9 +859,9 @@ async function main() {
   // button first, then for shows whose button is only that site's front page,
   // then a re-check of pages this phase stored. Rotated by day within each.
   const venueInfo = loadVenueInfo();
-  const epochDay = Math.floor(Date.now() / 86_400_000);
-  const siteRank = ({ show }) => (!show.officialUrl ? 0 : /^venue-site:/.test(show.officialUrlSource || '') ? 2 : 1);
-  const siteAll = targets
+  const spare = new Set(listingOnly);
+  const siteRank = ({ show }) => (!show.officialUrl ? (spare.has(show) ? 1 : 0) : /^venue-site:/.test(show.officialUrlSource || '') ? 2 : 1);
+  const siteAll = targets.concat(listingOnly)
     .filter((s) => s.category !== 'tour')
     .map((show) => ({ show, sites: venueSitesForShow(show, venueInfo) }))
     .filter((t) => t.sites.length > 0);
