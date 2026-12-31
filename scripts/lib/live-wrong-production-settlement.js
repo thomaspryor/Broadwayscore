@@ -54,10 +54,11 @@ const KEPT_RECHECK_SHOW_DAYS = 90;
 const STUCK_ALERT_KEY = 'live-wrong-production:settler-stuck';
 const MAX_FAILURES = 3;
 // cvWrongProductionPromotion() reasons that leave a cv.wrongProduction=true verdict advisory on a live review. The
-// others ('skip-audit', 'prior-run', 'tour-leg', 'allow-early-date', 'venue-carveout') are deliberate carve-outs by
+// others ('skip-audit', 'prior-run', 'tour-leg', 'venue-carveout') are deliberate carve-outs by
 // another rule with its own evidence, and a hand verdict (manual clear, humanReviewedWrongProduction) is never
-// re-asked.
-const ADVISORY_REASONS = new Set(['cv-advisory', 'own-cast-evidence']);
+// re-asked. 'allow-early-date' waives a date guard and says nothing about the production, so its row is asked (BRO-10375:
+// the vote skipped it as a carve-out while the lifetime sweep called it unhandled, so nobody ever ruled on it).
+const ADVISORY_REASONS = new Set(['cv-advisory', 'own-cast-evidence', 'allow-early-date']);
 
 /** The live verdict, or null (none, judged other content, a failure, or past its recheck). */
 function liveSettlement(d, now = Date.now()) {
