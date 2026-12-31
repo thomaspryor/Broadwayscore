@@ -138,7 +138,8 @@ function whyNotRow(d, { live, promotion, venueMismatch = false, articleDoubt = f
   if (d.wrongProduction === true || d.wrongShow === true) return 'already-flagged';
   if (!live) return 'not-live';
   if (d._locked === true) return 'locked';
-  if (articleDoubt && d.nonReviewManualClear === true) return 'hand-cleared'; // a person already said it is a review
+  // A person already said it is a review; which production it covers may still be asked.
+  if (articleDoubt && d.nonReviewManualClear === true && venueMismatch !== true && !(cv && cv.wrongProduction === true)) return 'hand-cleared';
   if (handSettledProduction(d)) return d.wrongProductionManualClear === true || d.wrongProductionOverride === true ? 'hand-cleared' : 'hand-reviewed';
   if (venueRow) {
     // cvWrongProductionPromotion answers before its lane check when the cv verdict is not wrong-production, so the
@@ -278,7 +279,7 @@ function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = 
   if (!nobodyKeeps && tally.verdict === 'other_production' && votes.other_production !== tally.answered) {
     return { action: 'split-kept-live', stamp: stamped({ verdict: 'split-kept-live', votes, reason: 'not every model said another production, after a second round; kept live (final for this text)' }) };
   }
-  if (articleDoubt && !badCopy && tally.verdict === 'not_review' && (tally.counts || {}).not_review === tally.answered) {
+  if (articleDoubt && !badCopy && d.nonReviewManualClear !== true && tally.verdict === 'not_review' && (tally.counts || {}).not_review === tally.answered) {
     return {
       action: 'flag-not-a-review',
       // lane-guarded: collectRows hands whyNotRow laneHolds, and an article-doubt row on a lane review is carve-out:lane
