@@ -56,16 +56,18 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           INPUT_SHOW_FILTER: ${{ inputs.show_filter }}
+          INPUT_FORCE: ${{ inputs.force }}
         run: |
-          ARGS=""
-          if [ "${{ inputs.force }}" = "true" ]; then
+          # Stops cleanly before the 90-minute job limit, which would lose the LLM usage rows.
+          ARGS="--time-budget-min=70"
+          if [ "${INPUT_FORCE}" = "true" ]; then
             ARGS="$ARGS --force"
           fi
+          # Every run is capped (new shows first) unless it names one show or asks for force.
+          # Only force works through more than 200, a time budget at a time, oldest first.
           if [ -n "${INPUT_SHOW_FILTER}" ]; then
             ARGS="$ARGS --show=${INPUT_SHOW_FILTER}"
-          fi
-          # Cap scheduled runs to ensure completion within timeout (new shows processed first)
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          elif [ "${INPUT_FORCE}" != "true" ]; then
             ARGS="$ARGS --max=200"
           fi
           node scripts/generate-related-shows.js $ARGS

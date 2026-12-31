@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10189-weed4-c",
   "planId": "0d3dc309-59b5-490f-81b4-eddde7ec1748",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T08:14:48.500Z",
   "afterPlan": "bro-10189-weed4-b",
   "submitter": {
@@ -87,5 +87,53 @@
         "description": "charlie-and-the-chocolate-factory-tour-2020/themommyavenger--unknown.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T08:54:33.243Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fiddler-on-the-roof-tour-2018/broadstreetreview--unknown.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.broadstreetreview.com/reviews/national-yiddish-theatre-folksbiene-presents-fiddler-on-the-roof-in-yiddish"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fiddler-on-the-roof-tour-2018/broadstreetreview--unknown.json wrongProductionReason: null -> \"Reviews another production, not the North American tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fiddler-on-the-roof-tour-2018/latimes--barbara-isenberg.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.latimes.com/entertainment/arts/la-et-cm-yehezkel-lazarov-fiddler-roof-pantages-20190424-story.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fiddler-on-the-roof-tour-2018/latimes--barbara-isenberg.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "charlie-and-the-chocolate-factory-tour-2020/kristidrillien--kristi.json wrongProduction: null -> true",
+      "reviewUrl": "https://kristidrillien.com/2021/10/08/book-review-charlie-and-the-chocolate-factory/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "charlie-and-the-chocolate-factory-tour-2020/kristidrillien--kristi.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "charlie-and-the-chocolate-factory-tour-2020/themommyavenger--unknown.json wrongProduction: null -> true",
+      "reviewUrl": "https://themommyavenger.com/2022/06/10/charlie-and-the-chocolate-factory"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "charlie-and-the-chocolate-factory-tour-2020/themommyavenger--unknown.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    }
+  ],
+  "executedIn": "ci"
 }

@@ -13,6 +13,7 @@
  *   node scripts/generate-related-shows.js --force       # Regenerate all
  *   node scripts/generate-related-shows.js --show=hamilton  # Single show
  *   node scripts/generate-related-shows.js --max=200     # Cap at 200 shows (new first)
+ *   node scripts/generate-related-shows.js --time-budget-min=70  # Stop cleanly after 70 minutes
  *   node scripts/generate-related-shows.js --dry-run     # Print without saving
  */
 
@@ -29,11 +30,12 @@ const { buildScoreMap } = require('./lib/related-shows-scores');
 const { isEligibleSource, closedPoolAllows, qualityBonus } = require('./lib/related-shows-eligibility');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
 // --help must exit before any data load or LLM call: a bare run is LIVE and
 // spends OpenAI/Gemini credits (it once started a full paid run on --help).
 if (hasHelpFlag(process.argv.slice(2))) {
-  console.log(`Usage: node scripts/generate-related-shows.js [--force] [--show=<id>] [--max=N] [--dry-run]
+  console.log(`Usage: node scripts/generate-related-shows.js [--force] [--show=<id>] [--max=N] [--time-budget-min=N] [--dry-run]
 
 LLM-ranked related-show recommendations → data/related-shows.json.
 A run without --dry-run is LIVE (paid LLM calls, writes the file).
@@ -41,6 +43,7 @@ A run without --dry-run is LIVE (paid LLM calls, writes the file).
   --force      Regenerate every eligible show, not just new/stale ones.
   --show=<id>  Only this show.
   --max=N      Cap at N shows (new first).
+  --time-budget-min=N  Stop cleanly after N minutes; the next run carries on.
   --dry-run    Print results without saving.
 `);
   process.exit(0);
@@ -57,6 +60,7 @@ const force = args.includes('--force');
 const dryRun = args.includes('--dry-run');
 const showFilter = args.find(a => a.startsWith('--show='))?.split('=')[1];
 const maxShows = parseInt(args.find(a => a.startsWith('--max='))?.split('=')[1] || '0', 10) || 0;
+const budget = createRunBudget(parseTimeBudgetMin(args));
 
 // Meta tags to strip from LLM input (not useful for recommendations)
 const META_TAGS = new Set(['lottery', 'rush', 'sro', 'tony-winner', 'new', 'classic', 'limited-run', 'upcoming']);
@@ -545,6 +549,10 @@ async function main() {
   }
 
   for (let bi = 0; bi < batches.length; bi++) {
+    if (budget.exceeded()) {
+      console.log(`\nTime budget (${budget.minutes} min) reached: ${showsToProcess.length - processed} shows left${force ? '; run again with force to continue' : ' for the next run'}`);
+      break;
+    }
     const batch = batches[bi];
     console.log(`\nBatch ${bi + 1}/${batches.length} (${batch.length} shows):`);
 

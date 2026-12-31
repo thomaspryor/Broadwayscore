@@ -28,7 +28,7 @@ const { findMatchingShows } = require('./outlet-listing-helpers');
 const { normalizeTitle } = require('./title-match');
 const { normalizeUrl } = require('./url-utils');
 const { toDateMs } = require('./date-utils');
-const { isLondonMarket } = require('./venue-classification');
+const { isLondonMarket, isBroadwayCategory, isOffBroadwayCategory } = require('./venue-classification');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_WINDOW_DAYS = 7;
@@ -45,6 +45,15 @@ function urlKey(url) {
 
 function slugOf(url) {
   try { return new URL(url).pathname; } catch { return String(url || ''); }
+}
+
+/** Outlet ids that cover the UK only, from outlet-registry.json's entries. PURE. */
+function ukOnlyOutletIds(registry) {
+  const outlets = (registry && (registry.outlets || registry)) || {};
+  return new Set(Object.entries(outlets)
+    // No region set: a .uk web address says the same.
+    .filter(([, o]) => o && !o.isDualMarket && (o.region === 'london' || o.region === 'uk' || (!o.region && /\.uk$/.test(o.domain || ''))))
+    .map(([id]) => id));
 }
 
 /**
@@ -87,8 +96,30 @@ function inOpeningWindow(show, item, windowDays) {
   return pub >= open - PRE_OPENING_DAYS * DAY_MS && pub <= open + (windowDays + 3) * DAY_MS;
 }
 
+// A New York show, or a regional one in a US city ("chicago-il", or a venue ending ", NJ"). UK ones carry neither.
+function isUsShow(show) {
+  if (isBroadwayCategory(show) || isOffBroadwayCategory(show)) return true;
+  return show.category === 'regional' && (/-[a-z]{2}$/.test(show.city || '') || /, [A-Z]{2}$/.test(show.venue || ''));
+}
+
+// Words in a house name that many theatres share, so they do not pick one out.
+const COMMON_HOUSE_WORDS = new Set(['theatre', 'theater', 'theatres', 'center', 'centre', 'company', 'playhouse', 'repertory', 'players', 'national', 'royal', 'stage', 'arts', 'hall', 'house', 'court', 'lyric', 'music', 'city', 'memorial', 'performing', 'american', 'the', 'and', 'for']);
+
+// What a UK outlet's item must name to be about this US production rather than a same-title UK one.
+// Deliberately generous: a wrongly kept row is noise, a wrongly dropped one is a missed review.
+function namesUsProduction(show, item) {
+  const clean = (text) => normalizeTitle(String(text || '').replace(/[()[\]]/g, ' ').replace(/[-‐‑‒–—_/.]+/g, ' '));
+  const hay = ` ${clean(item.headline)} ${clean(slugOf(item.url))} ${clean(item.description)} `;
+  if (/ (broadway|new york|nyc) /.test(hay)) return true;
+  const [house = '', town = ''] = String(show.venue || '').replace(/\([^)]*\)/g, ' ').split(',');
+  const names = [clean(house), clean(town), String(show.city || '').replace(/-[a-z]{2}$/, '').replace(/-/g, ' '),
+    ...clean(house).split(' ').filter((w) => w.length >= 4 && !COMMON_HOUSE_WORDS.has(w))];
+  return names.some((name) => name.length >= 4 && hay.includes(` ${name} `));
+}
+
 /**
  * @param {Object}   input
+ * @param {Set}      [input.ukOnlyOutlets]   outletIds that cover the UK only (BRO-10229)
  * @param {Array}    input.activeShows     all open/previews shows (the matcher needs the
  *                                         full set for its same-venue and title guards)
  * @param {Array}    input.targetShows     shows to reconcile (recentlyOpenedShows(...) or an explicit one)
@@ -99,7 +130,7 @@ function inOpeningWindow(show, item, windowDays) {
  * @param {number}   [input.windowDays]
  * @returns {{gaps: Array, matchedCount: number, possibleCount: number}}
  */
-function reconcileFeedItems({ activeShows, targetShows, items, knownUrls = {}, nowMs = Date.now(), windowDays = DEFAULT_WINDOW_DAYS }) {
+function reconcileFeedItems({ activeShows, targetShows, items, knownUrls = {}, nowMs = Date.now(), windowDays = DEFAULT_WINDOW_DAYS, ukOnlyOutlets = new Set() }) {
   const known = new Map();
   for (const show of targetShows) {
     known.set(show.id, new Set([...(knownUrls[show.id] || [])].map(urlKey)));
@@ -127,6 +158,8 @@ function reconcileFeedItems({ activeShows, targetShows, items, knownUrls = {}, n
       // target venue is not evidence that this review belongs to another market.
       const targetVenue = normalizeTitle(String(show.venue || '')).replace(/^the /, '');
       if (londonHouses.size && !londonHouses.has(targetVenue) && show.category && !isLondonMarket(show.category)) continue;
+      // A UK outlet's same-title review (a Christmas Carol in Hull) is not a gap on a US production.
+      if (ukOnlyOutlets.has(item.outletId) && isUsShow(show) && !namesUsProduction(show, item)) continue;
       if (known.get(show.id).has(urlKey(item.url))) continue;
       let level = null;
       if (matchedIds.has(show.id)) {
@@ -205,4 +238,4 @@ function readinessVerdict(report) {
 }
 
 module.exports = {
-  looksTheatrical, readinessVerdict, reconcileFeedItems, recentlyOpenedShows, digestItems, urlKey, DEFAULT_WINDOW_DAYS };
+  ukOnlyOutletIds, looksTheatrical, readinessVerdict, reconcileFeedItems, recentlyOpenedShows, digestItems, urlKey, DEFAULT_WINDOW_DAYS };
