@@ -465,6 +465,9 @@ function runVerify(cwd, cmd, { attempts = 2, timeoutMs = CHECK_TIMEOUT_MS, prepa
       // BRO-8773: `node --test` traps SIGTERM and exits 1 by itself, so its
       // timeout has a status and no signal; only err.code says so. A test that
       // failed before the kill, or on an earlier attempt, is still a real fail.
+      // Limit: with several files node holds a later file's output until the
+      // earlier ones end, so a failure behind a hanging file reads as no
+      // verdict. That row says timeout, so the recheck still shows it as one.
       if ((err.code === 'ETIMEDOUT' || (err.signal && err.status == null)) && !(argv.includes('--test') && FAILED_TEST_LINE_RE.test(String(err.stdout || '')))) {
         if (last !== null) break;
         return { status: 'unverifiable', detail: `check killed by ${err.signal || 'SIGTERM'} after ${timeoutMs}ms (timeout — no verdict)` };
