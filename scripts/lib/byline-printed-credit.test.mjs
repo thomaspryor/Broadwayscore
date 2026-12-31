@@ -139,3 +139,12 @@ test('class="author" link is read only on The Arts Desk; prose "</a>by X" does n
   const prose = '<p>Splendidly <a href="/x">designed </a>by Hildegard Bechtler.</p><p>By Mark Shenton</p>';
   assert.equal(html.extractByline(prose, {}), 'Mark Shenton');
 });
+
+// BRO-10427: The American prints the playwright first ("By Edward Albee") and its critic on a dated
+// line, sometimes inside an HTML comment. The Woolf review was refused and two others stored under the writer.
+test('a "By <Name> | Published on <date>" line beats a play credit printed above it', () => {
+  const page = (line) => `<p>By Edward Albee</p><p>Sohoplace, London</p>${line}<p>The play turns.</p>`;
+  assert.equal(html.extractByline(page('<!--\r\n<p><SPAN class="footer">By Jarlath O’Connell | \r\nPublished on October 2, 2026</SPAN></p>'), { outletId: 'theamerican' }), 'Jarlath O’Connell');
+  assert.equal(html.extractByline('<p>By Editorial Team | Published on May 1, 2026</p>', {}), null, 'a desk is not a critic');
+  assert.equal(html.extractByline(page(''), { outletId: 'theamerican' }), 'Edward Albee');
+});

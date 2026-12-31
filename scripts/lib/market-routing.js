@@ -573,6 +573,23 @@ function isStrictlyUkUrl(url) {
   } catch { return false; }
 }
 
+const LATE_REVIEW_DAYS = 60;
+// Open-ended, or closed with no date stored (280 London rows): years later says nothing about this run.
+const UNKNOWN_CLOSING_DAYS = 180;
+/** The review date falls in the run, or within LATE_REVIEW_DAYS of its closing. */
+function onOrJustAfterRun(sibData, publishDate) {
+  const pub = parseDate(typeof publishDate === 'string' ? publishDate : null);
+  const start = sibData.previewsStartDate || sibData.openingDate;
+  return Boolean(pub && start) && pub >= start && (sibData.closingDate
+    ? pub - sibData.closingDate <= LATE_REVIEW_DAYS * DAY : pub - start <= UNKNOWN_CLOSING_DAYS * DAY);
+}
+
+/** Registered as UK-side and not as covering both markets. */
+function isUkOnlyOutlet(outletId) {
+  const outlet = (require('../../data/outlet-registry.json').outlets || {})[outletId];
+  return Boolean(outlet) && (outlet.region === 'london' || outlet.region === 'uk') && !outlet.isDualMarket;
+}
+
 function tourTargetDecision(showId, sibData, { url, publishDate, dateSource }) {
   if (!sibData || sibData.category !== 'tour') return null;
   // The shared writer forwards this reason to ingest's "Skipped:" output.
@@ -733,8 +750,15 @@ function classifyMarketRouting(args) {
   // A New York headline can say "London" or "West End" too, so this needs a London section
   // (/london/, /west-end/) or a UK outlet, not just the word in the slug.
   const londonSectionOrUk = londonReview && (/\/(london|west-end)\//i.test(url) || isStrictlyUkUrl(url));
-  const isOtherSideOfOcean = s => londonSectionOrUk && getShowMarketPool(s) !== 'london'
-    && !urlPathSlug(url).includes('-broadway-');
+  const ukOutletOnLondonShow = Boolean(sibData) && getShowMarketPool(sibData) === 'london' && isUkOnlyOutlet(outletId);
+  const londonRunIsRecent = Boolean(sibData) && onOrJustAfterRun(sibData, publishDate);
+  const isOtherSideOfOcean = s => (londonSectionOrUk && getShowMarketPool(s) !== 'london'
+    && !urlPathSlug(url).includes('-broadway-'))
+    // BRO-10427: a UK-only outlet writes up a London run it saw late, so a date alone never sends it
+    // overseas: not to a regional house at all, and not to New York while the London run is on or just
+    // over. The Boar's Harold Pinter Romeo and Juliet, 18 days after closing, went to California.
+    || (ukOutletOnLondonShow && getShowMarketPool(s) !== 'london' && !/-(?:broadway|new-york|nyc)-/.test(urlPathSlug(url))
+      && (s.category === 'regional' || londonRunIsRecent));
   const atOwnVenue = namesOwnVenueDuringRun(sibData, url, publishDate);
   const dateSibData = sibData && {
     ...sibData,

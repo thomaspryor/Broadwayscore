@@ -84,6 +84,8 @@ const PUBLISHER_RE = /^(?:cond[eé] nast|the new yorker$|plasa media|dotdash mer
 // following ',' or '&', and a captured " and " tail is cut in extractByline.
 // Without the ',' / '&' stops the capture backtracked to the first word only
 // ("Meg") because "<word> <Capital>" was the only shape the lookahead allowed.
+// "By Jarlath O’Connell | Published on April 23, 2026" (The American): the dated line is the critic's.
+const DATED_BY_LINE_RE = />\s{0,20}By\s{1,5}([^<>|]{3,45}?)\s{0,5}\|\s{0,20}Published\s{1,5}on\b/;
 const INLINE_BY_RE = />[Bb]y:?\s+([A-Z][A-Za-z](?:[A-Za-z .'’-]|&rsquo;|&#8217;){1,38})(?=\s*[<\/,&]|\s+(?:[A-Z]|—))/;
 // A paragraph that is only the printed credit, "Review by Stuart Miller . . ." (Theater Pizzazz,
 // Seven Guitars 2026-11-23: meta and RSS name the site account, so the record said Unknown). The
@@ -235,6 +237,8 @@ function extractByline(html, { outletId, text } = {}) {
     // Condé Nast (verso) bylines: <span>By </span><a class="byline__name-link">
     // Name</a>. Its meta author is the publisher (BRO-3414).
     /<a[^>]+class=["'][^"']*byline__name-link[^"']*["'][^>]*>([^<]+)<\/a>/i,
+    // Before INLINE_BY_RE, which took the playwright from "By Bertolt Brecht" above the review (BRO-10427).
+    DATED_BY_LINE_RE,
     // Inline "By Name" prose near top of article — FMJ-style "By Ross" right
     // after the headline. Capture follows the literal "By " token. The name
     // class accepts the curly apostrophe (’) and its entity forms (&rsquo;,
@@ -268,7 +272,7 @@ function extractByline(html, { outletId, text } = {}) {
   for (const re of candidates) {
     const m = re === INLINE_BY_RE ? firstInlineByline(html) : html.match(re);
     if (m && m[1]) {
-      let name = decodeHtmlEntities(m[1]).trim();
+      let name = decodeHtmlEntities(m[1]).replace(/\s+/g, ' ').trim();
       // Strip Jetpack-style "View all posts by X" prefix that leaks through
       // some <a rel=author> matches.
       name = name.replace(/^(?:view\s+all|see\s+all|read\s+more|more)\s+(?:posts|articles|stories|reviews)\s+by\s+/i, '');
@@ -295,7 +299,7 @@ function extractByline(html, { outletId, text } = {}) {
       }
       // "Review by Stuart Miller..." leaves the first dot on the last word; an initial ("J.") keeps it.
       if (re === REVIEW_BY_PARA_RE) name = name.replace(/([A-Za-z\u00C0-\u024F'’-]{2,})\.$/, (m, w) => (/^(?:Jr|Sr)$/.test(w) ? m : w));
-      if ((re === INLINE_BY_RE || re === SIGN_OFF_RE || re === REVIEW_BY_PARA_RE) && !looksLikeProseName(name)) continue;
+      if ((re === INLINE_BY_RE || re === DATED_BY_LINE_RE || re === SIGN_OFF_RE || re === REVIEW_BY_PARA_RE) && !looksLikeProseName(name)) continue;
       // Capitalize lowercase author slugs from class="author-name" (e.g. "ross" → "Ross").
       if (/^[a-z][a-z\s.'’-]*$/.test(name)) {
         name = name.split(/\s+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');

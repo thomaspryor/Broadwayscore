@@ -435,3 +435,27 @@ test('BRO-10073: a London URL during the London run is not moved to the Broadway
   ]) assert.equal(run(url).targetShowId, 'mamma-mia-2025', url);
   assert.notDeepEqual(run('https://www.example.com/london/mamma-mia-swansea-review'), { action: 'accept' });
 });
+
+// BRO-10427: a reader sent The Boar's review of the Harold Pinter Romeo and Juliet, written
+// after the run; the nearest opening by date was a California company's.
+test('a UK-only outlet is never moved from a London run overseas on dates alone', () => {
+  const show = (id, category, venue, openingDate, closingDate) => ({ id, title: 'Romeo & Juliet', category, venue, openingDate, closingDate });
+  const shows = [
+    show('rj-west-end', 'west-end', 'Harold Pinter Theatre', '2026-03-31', '2026-06-20'),
+    show('rj-california', 'regional', 'Will Geer Theatricum Botanicum, Topanga, CA', '2026-06-25', '2026-09-26'),
+  ];
+  const route = (outletId, list = shows) => classifyMarketRouting({
+    showId: 'rj-west-end', url: 'https://example.org/2026/07/romeo-and-juliet/', outletId, publishDate: '2026-07-08',
+    category: 'west-end', siblingIndex: buildSiblingIndex(list),
+  });
+  assert.equal(route('theboar').action, 'accept');
+  const nyc = [...shows, show('rj-new-york', 'off-broadway', 'Delacorte Theater', '2026-06-11', '2026-06-28')];
+  assert.equal(route('theboar', nyc).action, 'accept', 'nor to New York just after the London run');
+  const long = nyc.map((s) => (s.id === 'rj-west-end' ? { ...s, openingDate: '2025-03-31', closingDate: '2025-06-20' } : s));
+  assert.equal(route('theboar', long).targetShowId, 'rj-new-york', 'a London run that closed a year ago does not hold it');
+  const undated = long.map((s) => (s.id === 'rj-west-end' ? { ...s, closingDate: null } : s));
+  assert.equal(route('theboar', undated).targetShowId, 'rj-new-york', 'nor does one with no closing date, a year in');
+  assert.equal(route('some-unregistered-blog').targetShowId, 'rj-california', 'other outlets keep the date vote');
+  const uk = shows.map((s) => (s.id === 'rj-california' ? { ...s, id: 'rj-bath', venue: 'Theatre Royal Bath, Bath' } : s));
+  assert.equal(route('theboar', uk).targetShowId, 'rj-bath', 'a UK regional run still gets its vote');
+});
