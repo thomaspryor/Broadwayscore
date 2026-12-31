@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10414",
   "planId": "552302cb-66a3-4560-9767-31b3e25968ba",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T19:35:38.439Z",
   "submitter": {
     "name": null,
@@ -140,5 +140,79 @@
         "description": "war-horse-west-end-2026/theupcoming--sophie-humphrey.json: originalScore"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T20:02:06.774Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "abigails-party-west-end-2026/theupcoming--madison-sotos.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beetlejuice-west-end-2026/theupcoming--natallia-pearmain.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cyrano-de-bergerac-west-end-2026/theupcoming--james-humphrey.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "death-of-a-salesman-west-end-2019/theupcoming--cristiana-ferrauti.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "electra-persona-west-end-2026/theupcoming--james-humphrey.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "equus-west-end-2019/theupcoming--jonathan-marshall.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "high-society-off-west-end-2026/theupcoming--sophia-moss.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "john-proctor-is-the-villain-west-end-2026/theupcoming--gala-woolley.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-liaisons-dangereuses-west-end-2026/theupcoming--antonia-georgiou.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tender-off-west-end-2026/theupcoming--natallia-pearmain.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-great-gatsby-west-end-2025/theupcoming--antonia-georgiou.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-truth-a-comedy-by-florian-zeller-west-end-2026/theupcoming--thomas-messner.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "uncle-vanya-west-end-2020/theupcoming--connor-campbell.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "war-horse-west-end-2026/theupcoming--sophie-humphrey.json originalScore: \"5/5 stars\" -> null (retracted originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource)"
+    }
+  ],
+  "executedIn": "ci"
 }
