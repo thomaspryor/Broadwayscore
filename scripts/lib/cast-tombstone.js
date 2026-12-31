@@ -161,9 +161,9 @@ function castFileNeedsReread(castFile, show, now = Date.now()) {
   return castReadFromAnotherPage(castFile, show) || ibdbPageAppearedSinceTombstone(castFile, show) || closedTombstoneIsStale(castFile, show, now);
 }
 
-/** In previews and not opened yet (no opening date set counts: IBDB lists the cast at opening). */
+/** In previews with an opening date still ahead: IBDB lists the cast at opening. No date set = not exempt, so a stale status cannot hide a gap. */
 function isPreOpening(show, today) {
-  return show.status === 'previews' && (!show.openingDate || show.openingDate > today);
+  return show.status === 'previews' && !!show.openingDate && show.openingDate > today;
 }
 /** Opened at most TOMBSTONE_RETRY_WINDOW_DAYS ago: IBDB may still be about to list the cast. */
 function inOpeningWindow(show, today) {
@@ -186,8 +186,8 @@ function shouldRetryTombstone(castFile, show, now = Date.now()) {
   if (isPreOpening(show, today)) return false;
   // Whatever the health row reports, the daily pass must try (BRO-7504). Until Dec 31 2026 it gave up 7 days after
   // opening, so an emptied long-runner (MJ, opened 2022) was reported every morning and repaired by nobody until the
-  // weekly run. Cost: one free page a day per listed show; a show with no credited cast goes on
-  // CAST_NOT_APPLICABLE_SHOW_IDS. A page that lists a current cast is not a gap, so it waits for the weekly run.
+  // weekly run. Cost per listed show per day: one page (plus one search when it has no IBDB link), until its cast
+  // is found or, for a show with no credited cast, it goes on CAST_NOT_APPLICABLE_SHOW_IDS. A page that lists a current cast is not a gap, so it waits for the weekly run.
   if (!inOpeningWindow(show, today) && hasCast(castFile)) return false;
   const at = Date.parse(castFile.scrapedAt);
   return !Number.isFinite(at) || now - at >= TOMBSTONE_RETRY_MS;

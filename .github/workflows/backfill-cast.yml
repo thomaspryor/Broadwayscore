@@ -4,8 +4,8 @@ on:
   # Weekly: refresh current cast for open shows
   schedule:
     - cron: '0 6 * * 3'
-    # Daily missing-file pass (BRO-5819): scrape only open/previews Broadway
-    # shows with NO data/cast/{id}.json. A new show gets one dispatch from
+    # Daily pass (BRO-5819, BRO-7504): scrape only Broadway shows with NO
+    # data/cast/{id}.json, or an empty one: every show the health row lists. A new show gets one dispatch from
     # update-show-status.yml; when that run died (2026-10-22, playwright
     # install-deps timeout) nothing retried until Wednesday, so the health
     # check's "Sync: cast coverage" row fired for up to a week. Skips the

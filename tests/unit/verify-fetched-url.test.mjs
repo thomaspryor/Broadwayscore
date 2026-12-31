@@ -285,6 +285,16 @@ describe('verifyFetchedUrl', () => {
       assert.equal(result.reason, 'post_id_match');
     });
 
+    test('ibdb.com re-spelled slug with the same production id → verified; another id or another directory → mismatch (BRO-7504)', () => {
+      const page = (u) => `<html><head><link rel="canonical" href="${u}"></head></html>`;
+      const url = 'https://www.ibdb.com/broadway-production/romance--romance-4505';
+      const ok = verifyFetchedUrl(page('www.ibdb.com/broadway-production/romance-romance-4505'), url);
+      assert.equal(ok.verified, true);
+      assert.equal(verifyFetchedUrl(page('https://www.ibdb.com/broadway-production/romance-romance-4505'), url).reason, 'post_id_match');
+      assert.equal(verifyFetchedUrl(page('https://www.ibdb.com/broadway-production/romance-romance-4506'), url).verified, false);
+      assert.equal(verifyFetchedUrl(page('https://www.ibdb.com/broadway-show/romance-romance-4505'), url).verified, false);
+    });
+
     test('ft.com different UUIDs on the same host → still url_mismatch', () => {
       const html = '<html><head><link rel="canonical" href="https://www.ft.com/content/aaaaaaaa-1111-2222-3333-444444444444"></head></html>';
       const url = 'https://www.ft.com/cms/s/2/bbbbbbbb-1111-2222-3333-444444444444.html';

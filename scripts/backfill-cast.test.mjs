@@ -77,16 +77,20 @@ test('backfill-cast.js default pass is wired to shouldRetryTombstone (BRO-7479 g
 });
 
 test('shouldRetryTombstone: an open show with no cast is retried however long ago it opened (BRO-7504)', () => {
-  const { shouldRetryTombstone } = require('./lib/cast-tombstone.js');
+  const { classifyCastCoverage, shouldRetryTombstone } = require('./lib/cast-tombstone.js');
   const old = { openingNightCast: [], currentCast: null, scrapedAt: '2026-01-01T00:00:00Z' };
   const now = Date.parse('2026-11-14T12:00:00Z');
   assert.strictEqual(shouldRetryTombstone(old, { status: 'open', openingDate: '2026-11-10' }, now), true);
   assert.strictEqual(shouldRetryTombstone(old, { status: 'open', openingDate: '2022-02-01' }, now), true);
   assert.strictEqual(shouldRetryTombstone(old, { status: 'open' }, now), true);
-  assert.strictEqual(shouldRetryTombstone(old, { status: 'previews' }, now), false);
+  assert.strictEqual(shouldRetryTombstone(old, { status: 'previews' }, now), true); // no date: not exempt, so it is tried
   // At most once a day, and never daily for a page that already lists a current cast.
   assert.strictEqual(shouldRetryTombstone({ ...old, scrapedAt: '2026-11-14T08:00:00Z' }, { status: 'open', openingDate: '2022-02-01' }, now), false);
-  assert.strictEqual(shouldRetryTombstone({ ...old, currentCast: [{ name: 'x' }] }, { status: 'open', openingDate: '2022-02-01' }, now), false);
+  const currentOnly = { ...old, currentCast: [{ name: 'x' }] };
+  assert.strictEqual(shouldRetryTombstone(currentOnly, { status: 'open', openingDate: '2022-02-01' }, now), false);
+  assert.strictEqual(classifyCastCoverage({ status: 'open', openingDate: '2022-02-01' }, currentOnly, now), 'ok');
+  // No opening date set: a gap is reported, not hidden as "not opened yet".
+  assert.strictEqual(classifyCastCoverage({ status: 'previews' }, null, now), 'missing');
 });
 
 // BRO-7504 class guard: the health row ("Sync: cast coverage") and the backfill's default pass

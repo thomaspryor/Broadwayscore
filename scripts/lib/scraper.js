@@ -2386,6 +2386,14 @@ const TRAILING_ID_EXTRACTORS = {
   'standard.co.uk': UK_ARTICLE_ID,
   'independent.co.uk': UK_ARTICLE_ID,
   'the-independent.com': UK_ARTICLE_ID,
+  // BRO-7504: ibdb.com/broadway-production/<slug>-<production id>. IBDB re-spells the slug (romance--romance-4505 ->
+  // romance-romance-4505) and redirects, so the stored link failed on every provider, every day, and that show's cast
+  // could never be read. Same directory required: show, person and production ids are separate number series.
+  'ibdb.com': {
+    extract: (s) => { const m = s && s.match(/-(\d{3,})$/); return m && m[1]; },
+    exactActual: false,
+    sameDir: true,
+  },
 };
 
 // BRO-151: show-score.com re-categorizes shows across market/venue-type
@@ -2466,7 +2474,10 @@ function verifyFetchedUrl(html, expectedUrl) {
   const ogUrlMatch = html.match(/<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']+)["']/i)
     || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:url["']/i);
 
-  const actualUrl = (canonicalMatch && canonicalMatch[1]) || (ogUrlMatch && ogUrlMatch[1]) || null;
+  let actualUrl = (canonicalMatch && canonicalMatch[1]) || (ogUrlMatch && ogUrlMatch[1]) || null;
+  // BRO-7504: ibdb.com prints its canonical with no scheme ("www.ibdb.com/broadway-production/..."). new URL() throws on
+  // that, so none of the same-host rules below ever ran for it.
+  if (actualUrl && /^www\.[a-z0-9.-]+\.[a-z]{2,}\//i.test(actualUrl)) actualUrl = `https://${actualUrl}`;
 
   // No canonical/og:url — can't verify, but can't disprove either. Pass through.
   // Only homepage-title detection (above) and explicit URL mismatch (below) should block.
@@ -2624,7 +2635,8 @@ function verifyFetchedUrl(html, expectedUrl) {
         const expId = idCfg.extract(expLast);
         const actId = idCfg.extract(actLast);
         const actualIsBareId = !idCfg.exactActual || (actLast && actLast.toLowerCase() === actId);
-        if (expId && actId && expId === actId && actualIsBareId) {
+        const dirOk = !idCfg.sameDir || expSegments.join('/') === actSegments.join('/');
+        if (expId && actId && expId === actId && actualIsBareId && dirOk) {
           return { verified: true, reason: 'post_id_match' };
         }
       }
