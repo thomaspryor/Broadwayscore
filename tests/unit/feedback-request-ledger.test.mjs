@@ -15,6 +15,8 @@ const {
   evaluateEntry,
   describeReview,
   staleEntries,
+  entriesForWorker,
+  HAND_OFF_AFTER_DAYS,
   mergeEntries,
   STALE_AFTER_DAYS,
   MAX_NAMED_REVIEWS,
@@ -246,4 +248,46 @@ test('no owner email address is ever written into this public-repo module', () =
   );
   assert.doesNotMatch(src, /[\w.+-]+@(?:gmail|googlemail|outlook|yahoo)\./i,
     'a personal email address must never be committed here');
+});
+
+// BRO-10408: the Little Shop of Horrors request, Dec 31 2026. The add job failed two minutes in and the request
+// was not due to reach a worker for 3 days.
+const LS = { key: 'ls', kind: 'missing-show', status: 'open', issueNumber: 1270, workflow: 'add-requested-show.yml', requestedAt: '2026-12-31T11:44:10Z' };
+const LS_NOW = Date.parse('2026-12-31T12:16:00Z');
+const runs = (...list) => new Map([['add-requested-show.yml', { ok: true, runs: list.map(([startedAt, conclusion]) => ({ startedAt, conclusion, status: conclusion ? 'completed' : 'in_progress' })) }]]);
+
+test('a request whose own run failed goes to a worker at the next check', () => {
+  assert.deepEqual(entriesForWorker([LS], runs(['2026-12-31T11:44:09Z', 'failure']), LS_NOW), [LS]);
+  assert.deepEqual(entriesForWorker([LS], runs(['2026-12-31T11:44:09Z', 'cancelled']), LS_NOW), [LS]);
+});
+
+test('a request is not handed over while its run works, succeeded, or cannot be told apart', () => {
+  for (const r of [
+    runs(['2026-12-31T11:44:09Z', null]),
+    runs(['2026-12-31T11:44:09Z', 'success']),
+    runs(['2026-12-31T11:44:09Z', 'failure'], ['2026-12-31T11:45:00Z', 'success']),
+    runs(['2026-12-30T09:00:00Z', 'failure']), // before the request
+    runs(['2026-12-31T12:15:30Z', 'failure']), // someone else's, later
+    new Map([['add-requested-show.yml', { ok: false }]]),
+    new Map(),
+  ]) assert.deepEqual(entriesForWorker([LS], r, LS_NOW), []);
+  assert.deepEqual(entriesForWorker([{ ...LS, status: 'live' }, { ...LS, handedToWorkerAt: 'x' }], runs(['2026-12-31T11:44:09Z', 'failure']), LS_NOW), []);
+});
+
+test('any open request is handed over after a day, while its card can still start by itself', () => {
+  assert.deepEqual(entriesForWorker([LS], new Map(), LS_NOW + 86400000), [LS]);
+  assert.ok(HAND_OFF_AFTER_DAYS < require('../../scripts/lib/feedback-card-filer.js').START_NOW_MAX_AGE_DAYS);
+});
+
+test('handing over labels the issue once, and a failed label is retried', async () => {
+  const { handStuckToWorker } = require('../../scripts/verify-feedback-requests-live.js');
+  const a = { ...LS }, b = { ...LS, key: 'ls2' };
+  await handStuckToWorker([a], { token: 't', post: async () => { throw new Error('down'); } });
+  assert.equal(a.handedToWorkerAt, undefined);
+  const urls = [];
+  await handStuckToWorker([a, b], { token: 't', post: async (u, body) => { urls.push([u, body.labels]); } });
+  assert.equal(urls.length, 1);
+  assert.match(urls[0][0], /issues\/1270\/labels$/);
+  assert.deepEqual(urls[0][1], ['needs-review']);
+  assert.ok(a.handedToWorkerAt && b.handedToWorkerAt);
 });

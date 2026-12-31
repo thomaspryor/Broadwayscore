@@ -309,6 +309,34 @@ function staleEntries(ledger, now = Date.now()) {
   );
 }
 
+/** Days an open request may wait on its workflow before a worker takes it, when nothing failed outright. Kept
+ * under the card filer's START_NOW_MAX_AGE_DAYS: past that a card joins the slow queue instead of starting. */
+const HAND_OFF_AFTER_DAYS = 1;
+const RUN_SLACK_MS = 2 * 60 * 1000; // the run can start just before the ledger entry is written
+const RUN_WINDOW_MS = 30 * 60 * 1000; // later runs of a shared workflow belong to someone else
+
+/**
+ * PURE. Did the workflow run this request started fail? BRO-10408: a reader's missing-show request sat with a
+ * failed add job, and nobody was due to pick it up for 3 days. Only true when every run started around the
+ * request finished badly: with a mix we cannot tell whose failed, and HAND_OFF_AFTER_DAYS catches it.
+ * @param {{ok: boolean, runs?: Array<{status, conclusion, startedAt}>}} fetched
+ */
+function requestRunFailed(entry, fetched) {
+  const asked = Date.parse(entry && entry.requestedAt);
+  if (!fetched || !fetched.ok || Number.isNaN(asked)) return false;
+  const mine = fetched.runs.filter((r) => {
+    const t = Date.parse(r.startedAt);
+    return t >= asked - RUN_SLACK_MS && t <= asked + RUN_WINDOW_MS;
+  });
+  return mine.length > 0 && mine.every((r) => r.status === 'completed' && !['success', 'skipped', 'neutral'].includes(r.conclusion));
+}
+
+/** PURE. Open requests a worker should take now: the run failed, or a day passed and it is still not live. */
+function entriesForWorker(entries, runsByWorkflow, now = Date.now()) {
+  return (entries || []).filter((e) => e.status === 'open' && e.issueNumber && !e.handedToWorkerAt
+    && (daysSince(e.requestedAt, now) >= HAND_OFF_AFTER_DAYS || requestRunFailed(e, runsByWorkflow.get(e.workflow))));
+}
+
 /** Add entries, skipping any key already tracked (a resubmitted request is not a new one). */
 function mergeEntries(ledger, newEntries) {
   const out = { entries: Array.isArray(ledger?.entries) ? [...ledger.entries] : [] };
@@ -344,6 +372,9 @@ module.exports = {
   describeReview,
   newReviewsFor,
   staleEntries,
+  HAND_OFF_AFTER_DAYS,
+  requestRunFailed,
+  entriesForWorker,
   mergeEntries,
   daysSince,
 };

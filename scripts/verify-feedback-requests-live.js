@@ -43,6 +43,7 @@ const { fetchGitHubJSON } = require('./lib/gh-api-client.js');
 const {
   evaluateEntry,
   staleEntries,
+  entriesForWorker,
   daysSince,
   STALE_AFTER_DAYS,
   describeContentFixClaim,
@@ -522,18 +523,20 @@ async function closeIssue(issueNumber, evidence, url, { close = true } = {}) {
 }
 
 /**
- * A request still not live after STALE_AFTER_DAYS: its workflow did not do the
- * job, so hand the issue to a worker. needs-review is what card-parked-feedback.js
+ * A request whose workflow failed, or that is still not live after a day: hand
+ * the issue to a worker (BRO-10408; it used to wait 3 days, by which time the
+ * card no longer started by itself). needs-review is what card-parked-feedback.js
  * files a card from (BRO-10023); it skips issues already carded.
  */
-async function handStuckToWorker(stale) {
-  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+async function handStuckToWorker(entries, { post = postJSON, token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN } = {}) {
   if (!token) return;
-  for (const n of new Set(stale.map((e) => e.issueNumber).filter(Boolean))) {
+  for (const n of new Set(entries.map((e) => e.issueNumber))) {
     try {
-      await postJSON(`https://api.github.com/repos/${REPO}/issues/${n}/labels`, { labels: ['needs-review'] }, { Authorization: `Bearer ${token}`, 'User-Agent': 'broadwayscorecard-feedback-verifier' });
+      await post(`https://api.github.com/repos/${REPO}/issues/${n}/labels`, { labels: ['needs-review'] }, { Authorization: `Bearer ${token}`, 'User-Agent': 'broadwayscorecard-feedback-verifier' });
+      for (const e of entries) if (e.issueNumber === n) e.handedToWorkerAt = new Date().toISOString();
+      console.log(`  #${n}: handed to a worker`);
     } catch (err) {
-      console.log(`  Could not hand #${n} to a worker: ${err.message}`);
+      console.log(`  Could not hand #${n} to a worker, next run retries: ${err.message}`);
     }
   }
 }
@@ -580,6 +583,16 @@ async function main() {
     .map((e) => ({ entry: e, showId: e.showId, url: showUrl(e, e.showId, shows) }));
 
   const stale = staleEntries(ledger);
+  // One API call per distinct workflow, not per entry: several open requests
+  // routinely share one. Each entry is then matched against its own requestedAt.
+  const runsByWorkflow = new Map();
+  for (const wf of new Set(ledger.entries.filter((e) => e.status === 'open').map((e) => e.workflow).filter(Boolean))) {
+    runsByWorkflow.set(wf, await fetchWorkflowRuns(wf));
+  }
+  const forWorker = entriesForWorker(ledger.entries, runsByWorkflow);
+  // Before the reporting below, which can exit early or fail: starting the work must not depend on it.
+  if (DRY_RUN) for (const e of forWorker) console.log(`[dry-run] would hand #${e.issueNumber} to a worker (${e.key})`);
+  else await handStuckToWorker(forWorker);
   // Closing the issue is what tells the owner (draft-fixed-replies.js, one email per
   // report). Only an entry with no issue still gets its draft from here.
   const ownDrafts = nowLive.filter((r) => entryNeedsOwnDraft(r.entry));
@@ -598,13 +611,6 @@ async function main() {
   const alerts = [];
   if (nowLive.length > 0) alerts.push(buildLiveAlert(nowLive));
   if (stale.length > 0) {
-    // One API call per distinct workflow, not per entry — several stuck
-    // requests routinely share one workflow. The per-request pick then happens
-    // in memory, against each entry's own requestedAt.
-    const runsByWorkflow = new Map();
-    for (const wf of new Set(stale.map((e) => e.workflow).filter(Boolean))) {
-      runsByWorkflow.set(wf, await fetchWorkflowRuns(wf));
-    }
     alerts.push(buildStuckAlert(stale, runsByWorkflow, ambiguityNotes));
   }
 
@@ -685,7 +691,6 @@ async function main() {
       delete r.entry.satisfiedAt;
     }
   }
-  await handStuckToWorker(stale);
 
   saveLedger(ledger);
   console.log(`Ledger updated: ${nowLive.length} marked live, ${stale.length} still stuck.`);
@@ -696,6 +701,7 @@ module.exports = {
   githubPatch,
   buildLiveAlert,
   buildStuckAlert,
+  handStuckToWorker,
   describeRun,
   pickRunForRequest,
   showUrl,
