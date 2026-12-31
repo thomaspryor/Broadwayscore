@@ -4099,5 +4099,51 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-29T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T03:00:20.886Z",
+    "completedAt": "2026-12-31T03:07:07.743Z",
+    "totalReviews": 105481,
+    "processed": 391,
+    "skipped": 104699,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 2399144,
+      "output": 130148,
+      "cacheRead": 1487316,
+      "cacheWrite": 30137,
+      "total": 6027053
+    },
+    "costUsd": 2.250036475,
+    "runId": "52889615768",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "ravens-spassky-vs-fischer-off-west-end-2019",
+        "outletId": "artsdesk",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-29T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T03:07:23.223Z",
+    "completedAt": "2026-12-31T03:10:42.433Z",
+    "totalReviews": 149,
+    "processed": 149,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 406447,
+      "output": 34398,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 440845
+    },
+    "costUsd": 0.3794199,
+    "runId": "52889615768",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-29T00:00:00.000Z"
   }
 ]
