@@ -2198,7 +2198,7 @@
       ],
       "domain": "theglobeandmail.com",
       "accessModel": "paywalled",
-      "defaultCritic": "J. Kelly Nestruck",
+      "defaultCritic": "Kelly Nestruck",
       "multiAuthor": true,
       "multiAuthorNote": "BRO-6056: Aisling Murphy and Ilana Lucas write the 2025-2026 reviews; J. Kelly Nestruck files end in 2016, so a blank byline must stay Unknown rather than take the default critic."
     },
@@ -3297,9 +3297,8 @@
       "domainAliases": [
         "edgesandiego.com"
       ],
-      "defaultCritic": "Kilian Melloy",
       "multiAuthor": true,
-      "multiAuthorNote": "BRO-6056: Will Demers and Winnie McCroy; no file carries Kilian Melloy, so a blank byline must stay Unknown rather than take the default critic."
+      "multiAuthorNote": "BRO-6056: Will Demers and Winnie McCroy; no file carries Kilian Melloy, so the unused default critic was removed and a blank byline stays Unknown."
     },
     "kget": {
       "displayName": "KGET",
@@ -4893,7 +4892,7 @@
         "staten-island-advance"
       ],
       "accessModel": "paywalled",
-      "defaultCritic": "Micael J. Fressola",
+      "defaultCritic": "Michael J. Fressola",
       "domain": "silive.com"
     },
     "abc14": {
@@ -5198,6 +5197,8 @@
       ],
       "accessModel": "free",
       "defaultCritic": "Chris Silk",
+      "multiAuthor": true,
+      "multiAuthorNote": "The only signed review on file is by Harriet Howard Heithaus, not Chris Silk, so a blank byline must stay Unknown rather than take the default critic.",
       "domain": "naplesnews.com"
     },
     "nuvo": {
@@ -6695,7 +6696,7 @@
         "the-artswire-weekly"
       ],
       "accessModel": "defunct",
-      "defaultCritic": "Mateo Moreno (Critic)",
+      "defaultCritic": "Mateo Moreno",
       "domain": "theartswireweekly.com"
     },
     "the-musiccom": {
@@ -7293,7 +7294,9 @@
         "asheville-movies"
       ],
       "accessModel": "free",
-      "defaultCritic": "Edward Arnaudin",
+      "defaultCritic": "Edwin Arnaudin",
+      "multiAuthor": true,
+      "multiAuthorNote": "Edwin Arnaudin and Bruce Steele both review here, so a blank byline must stay Unknown rather than take the default critic.",
       "domain": "ashevillemovies.com"
     },
     "blue-ridge-now": {
@@ -7708,6 +7711,8 @@
       ],
       "accessModel": "paywalled",
       "defaultCritic": "Wendell Brock",
+      "multiAuthor": true,
+      "multiAuthorNote": "Several critics besides Wendell Brock (Jim Farmer and others) review here, so a blank byline must stay Unknown rather than take the default critic.",
       "domain": "ajc.com"
     },
     "show-me-shows": {
@@ -8231,7 +8236,7 @@
       "domainAliases": [
         "lohud.com"
       ],
-      "defaultCritic": "Jacques Le Sourd"
+      "defaultCritic": "Jacques le Sourd"
     },
     "san-francisco-chronicle": {
       "displayName": "San Francisco Chronicle",
@@ -8284,7 +8289,7 @@
       "domainAliases": [
         "theatrebee.com"
       ],
-      "defaultCritic": "Theatre Bee (UK)"
+      "defaultCritic": "Theatre Bee"
     },
     "tim-talks-theatre-uk": {
       "displayName": "Tim Talks Theatre",
@@ -9311,7 +9316,7 @@
       ],
       "domain": "americamagazine.org",
       "accessModel": "free",
-      "defaultCritic": "Rob Weinert- Kendt"
+      "defaultCritic": "Rob Weinert-Kendt"
     },
     "new-york-city-theatre": {
       "displayName": "New York City Theatre",
@@ -17473,6 +17478,7 @@
     },
     "metawitches": {
       "displayName": "Metawitches",
+      "displayNameReviewed": true,
       "tier": 3,
       "aliases": [
         "metawitches"

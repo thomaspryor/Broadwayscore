@@ -37,6 +37,7 @@ const VERIFIED_SINGLE_WORD_DISPLAY_NAMES = Object.freeze({
   metrosource: 'Metrosource',
   letterboxd: 'letterboxd',
   // BRO-9989: homepage title and og:site_name read "Speakeysie" on 2026-12-29.
+  metawitches: 'Metawitches',
   speakeysie: 'Speakeysie',
 });
 

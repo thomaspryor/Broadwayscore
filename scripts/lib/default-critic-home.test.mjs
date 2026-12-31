@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
-const { findHomelessDefaultCritics, buildEvidencedDefaultHomes } = createRequire(import.meta.url)('./default-critic-home.js');
+const { findMisspelledDefaultCritics, findHomelessDefaultCritics, buildEvidencedDefaultHomes } = createRequire(import.meta.url)('./default-critic-home.js');
 
 const reg = {
   _aliasIndex: { 'a-alias': 'a' },
@@ -50,4 +50,18 @@ test('BRO-10065: a single review at the home is no evidence when the critic revi
   // A second, weaker home survives beside an established one, or its own reviews would become suspects.
   const two = { outlets: { a: { defaultCritic: 'Ann' }, b: { defaultCritic: 'Ann' } } };
   assert.deepStrictEqual(buildEvidencedDefaultHomes(two, [row('a', 's1'), row('a', 's2'), row('b', 's3')]).get('Ann'), ['a', 'b']);
+});
+
+test('flags a default spelled differently from the byline its own outlet prints', () => {
+  const r = { outlets: {
+    advance: { defaultCritic: 'Micael J. Fressola' }, artswire: { defaultCritic: 'Mateo Moreno (Critic)' },
+    america: { defaultCritic: 'Rob Weinert- Kendt' }, asheville: { defaultCritic: 'Edward Arnaudin' },
+    naples: { defaultCritic: 'Chris Silk' }, right: { defaultCritic: 'Ann Lee' }, blog: { defaultCritic: 'Bee' },
+  } };
+  const reviews = [['advance', 'Michael J. Fressola'], ['artswire', 'Mateo Moreno'], ['america', 'Rob Weinert-Kendt'],
+    ['asheville', 'Edwin Arnaudin'], ['naples', 'Harriet Howard Heithaus'], ['right', 'Ann Lee'], ['right', 'Anne Lee'], ['blog', 'Ben']]
+    .map(([outletId, criticName]) => ({ outletId, criticName }));
+  assert.deepStrictEqual(findMisspelledDefaultCritics(r, reviews).map((x) => `${x.outletId}:${x.byline}`),
+    ['advance:Michael J. Fressola', 'america:Rob Weinert-Kendt', 'artswire:Mateo Moreno', 'asheville:Edwin Arnaudin']);
+  assert.throws(() => findMisspelledDefaultCritics(r, []), /non-empty/);
 });
