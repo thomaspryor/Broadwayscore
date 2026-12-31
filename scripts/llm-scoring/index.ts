@@ -969,6 +969,9 @@ function recordManualClearFallbackFailure(filePath: string, fileData: any, reaso
   saveReviewFile(filePath, fileData);
 }
 
+/** No model has scored this review before (BRO-7576). Not `assignedScore`: a new review can carry its printed rating there. */
+const { neverScored } = require('../lib/llm-scoring-cost-recording') as { neverScored: (review: unknown) => boolean };
+
 /**
  * Save run summary. Returns the updated run log (including this summary) so
  * callers can check cumulative cost without re-reading the file — see
@@ -1445,6 +1448,7 @@ async function main(): Promise<void> {
   const startedAt = new Date().toISOString();
   const startTime = Date.now();
   let processed = 0;
+  let firstScored = 0; // BRO-7576: of `processed`, reviews no model had scored before
   let skipped = 0;
   let errors = 0;
   let garbageSkipped = 0;
@@ -1529,6 +1533,7 @@ async function main(): Promise<void> {
     reviewFile: ReviewTextFile,
     priorEmergencyRetryCount: number
   ): Promise<boolean> {
+    const firstScore = neverScored(reviewFile);
 
     // Handle scoreability rejection (v5.2+)
     if (result.success && (result as any).rejected) {
@@ -1729,6 +1734,7 @@ async function main(): Promise<void> {
               if (!options.dryRun) saveReviewFile(filePath, scoredAny);
               console.log(`  ✓ FALLBACK SCORED (Haiku): ${scoredAny.assignedScore} (${scoredAny.llmScore?.bucket})`);
               processed++;
+              if (firstScore) firstScored++;
               return true;
             }
             console.log(`  ⚠ Haiku fallback did not produce a score: ${fbResult.error || 'unknown'}`);
@@ -1899,6 +1905,7 @@ async function main(): Promise<void> {
 
       console.log(`${score} (${bucket}, ${confidence})${ensembleInfo}`);
       processed++;
+      if (firstScore) firstScored++;
     } else {
       console.log(`FAILED: ${result.error}`);
       errors++;
@@ -2769,6 +2776,7 @@ async function main(): Promise<void> {
       completedAt,
       totalReviews: allFiles.length,
       processed,
+      firstScored,
       skipped: allFiles.length - validFiles.length,
       errors,
       tokensUsed: normalizedTokenUsage,

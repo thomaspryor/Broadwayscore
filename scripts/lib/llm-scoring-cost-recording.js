@@ -213,11 +213,12 @@ function sumCostUsdForUtcDay(runs, day, { now = new Date() } = {}) {
   let usd = 0;
   let count = 0;
   let badCost = false;
+  let first = 0;
   for (const r of list) {
     const t = Date.parse(r?.completedAt);
     if (!(t >= start && t < end)) continue;
     count++;
-    if (typeof r.costUsd === 'number' && Number.isFinite(r.costUsd) && r.costUsd >= 0) usd += r.costUsd;
+    if (typeof r.costUsd === 'number' && Number.isFinite(r.costUsd) && r.costUsd >= 0) { usd += r.costUsd; first += firstScoredUsd(r); }
     else badCost = true;
   }
   // Whole day present: the log reaches back to 00:00Z (a retained row from
@@ -226,7 +227,37 @@ function sumCostUsdForUtcDay(runs, day, { now = new Date() } = {}) {
   // the day carries a real cost (a missing cost is unknown, never $0).
   const covered = times.length > 0 && (Math.min(...times) <= start || keeps <= start)
     && times.some(t => t >= end) && !badCost && new Date(now).getTime() >= end;
-  return { day, usd: covered ? +usd.toFixed(4) : null, covered, runs: count };
+  return { day, usd: covered ? +usd.toFixed(4) : null, covered, runs: count, firstScoredUsd: covered ? +first.toFixed(4) : null };
+}
+
+/** Has no model scored this review file yet? Read it before the new score is written. Pure. */
+function neverScored(review) {
+  return !(review && (review.llmMetadata || review.llmScore));
+}
+
+// A first score has cost $0.007-0.018 since October 2026. Anything above this per
+// review is not a normal first score, so it stays in the judged spend.
+const FIRST_SCORE_MAX_USD = 0.03;
+
+/**
+ * The part of one run's cost that paid for first scores of new reviews
+ * (BRO-7576). A row without the count, or that processed nothing, gives 0:
+ * unknown spend is judged as spend. Pure.
+ */
+function firstScoredUsd(run) {
+  const { costUsd, processed, firstScored } = run || {};
+  if (![costUsd, processed, firstScored].every((n) => Number.isFinite(n) && n > 0)) return 0;
+  return Math.min(costUsd * Math.min(1, firstScored / processed), firstScored * FIRST_SCORE_MAX_USD);
+}
+
+/**
+ * The llmScoring record check-provider-spend.js stores for a measured day.
+ * Rows from before the count existed give 0 first scores, so a re-measure
+ * never lowers a first-score figure already stored for that day. Pure.
+ */
+function llmScoringDay(measured, earlier) {
+  const first = Math.min(measured.usd, Math.max(measured.firstScoredUsd || 0, earlier?.firstScoredCost || 0));
+  return { status: 'ok', cost: +measured.usd.toFixed(2), runs: measured.runs, firstScoredCost: +first.toFixed(2) };
 }
 
 /**
@@ -310,6 +341,9 @@ module.exports = {
   checkCostBreach,
   checkRepeatSignature,
   sumCostUsdForUtcDay,
+  neverScored,
+  firstScoredUsd,
+  llmScoringDay,
   retentionCutoffMs,
   DAILY_COST_CONDITION_KEY,
   reportRollingCostAlerts,
