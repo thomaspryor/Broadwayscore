@@ -462,8 +462,9 @@ const OUTLET_STRATEGY_CONFIG = {
   theatreandtonic:           { strategy: 'rss', url: 'https://theatreandtonic.co.uk/blog?format=rss', extraUrls: squarespaceDeepPages('https://theatreandtonic.co.uk/blog?format=rss'), titleOrUrlFilter: /\breviews?\b/i }, // BRO-8828: 20 items = 1.5 days, read ?page=2..4
   // BRO-9656: theatre-south-east had no listing strategy (SERP-only, skipped in opening-window runs) and the first
   // pass missed It's a Wonderful Life, One Day and Sherlock's Last Tape (found days later by audit-aggregator-gap).
-  // Its WP feed carries every review; the slug ends in -review (listings/round-ups/features do not).
-  'theatre-south-east':      { strategy: 'rss', url: 'https://theatresoutheast.com/feed/', urlFilter: /-reviews?(-\d+)?\/?(\?|$)/ },
+  // The Reviews category feed carries only reviews, so no slug filter: /feed/ filtered on "-review" slugs dropped 2 of the
+  // outlet's 66 reviews of Aug-Dec 2026 (/sherlock-holmes-the-12-days-of-christmas/), and news used up part of its 10 items.
+  'theatre-south-east':      { strategy: 'rss', url: 'https://theatresoutheast.com/category/reviews/feed/', reviewsOnly: true },
   // BRO-8509: London Living Large (Blogger) posts press-night reviews days late and SERP never
   // surfaced them (Desire Under the Elms, Eurotrash, The Afronauts all arrived via audit-aggregator-gap).
   // The Blogger Atom feed lists every post with the show and star rating in the title.
