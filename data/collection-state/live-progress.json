@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-31T18:13:11.671Z",
-  "processed": 37,
-  "failed": 63,
-  "successRate": "37.0%",
+  "updatedAt": "2026-12-31T18:45:01.172Z",
+  "processed": 72,
+  "failed": 78,
+  "successRate": "48.0%",
   "tierBreakdown": {
-    "playwright": 25,
+    "playwright": 41,
     "amp": 0,
-    "browserbase": 2,
-    "directCookies": 0,
-    "scrapingdog": 5,
+    "browserbase": 6,
+    "directCookies": 2,
+    "scrapingdog": 7,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 15,
-    "archive": 4
+    "brightdata": 8,
+    "archiveToday": 26,
+    "archive": 14
   },
-  "browserbaseSessions": 6,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
       "t": "2026-12-31T17:56:44.405Z",
@@ -76,6 +76,50 @@
       "t": "2026-12-31T18:10:26.852Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T18:20:14.278Z",
+      "event": "bb-session",
+      "session": "bab5e72b",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/on-a-clear-day-you-can-se"
+    },
+    {
+      "t": "2026-12-31T18:20:14.551Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-31T18:20:25.254Z",
+      "event": "bb-session",
+      "session": "0e0fe791",
+      "url": "https://www.wsj.com/articles/on-a-clear-day-you-can-see-forever-review-confusion"
+    },
+    {
+      "t": "2026-12-31T18:20:25.556Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-31T18:23:25.287Z",
+      "event": "bb-session",
+      "session": "7c2b2c4f",
+      "url": "https://www.wsj.com/articles/carmen-jones-review-the-return-of-a-troubled-love-s"
+    },
+    {
+      "t": "2026-12-31T18:23:25.593Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-31T18:24:13.526Z",
+      "event": "bb-session",
+      "session": "a390990d",
+      "url": "https://www.newyorker.com/magazine/2018/07/09/anika-noni-roses-star-making-self-"
+    },
+    {
+      "t": "2026-12-31T18:24:13.773Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
     }
   ]
 }
