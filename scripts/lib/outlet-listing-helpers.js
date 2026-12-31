@@ -697,8 +697,11 @@ function preferOneWordHouse(shows, headline, urlSlug) {
   if (!named.length) return shows;
   const mine = shows.map((s) => [...venueWordsOf(s)]);
   const keep = shows.filter((_, i) => named.some((w) => mine[i].includes(w)));
-  const drop = shows.filter((s, i) => !keep.includes(s) && keep.some((k) => relatedTitles(k.title, s.title))
-    && !mine[i].some((w) => w.length >= 4 && !AT_KEEP_IGNORED.has(w) && words.has(w))); // its own house named too: keep it
+  // Same title only (a shared title form): "Matthew Bourne's Cinderella" in a double review with the Palladium's stays.
+  const sameTitle = (a, b) => titleForms(a).some((f) => titleForms(b).includes(f));
+  const generic = new Set([...AT_KEEP_IGNORED].map(stemWord)); // venueWordsOf and words are stemmed
+  const drop = shows.filter((s, i) => !keep.includes(s) && keep.some((k) => sameTitle(k, s))
+    && !mine[i].some((w) => w.length >= 4 && !generic.has(w) && words.has(w))); // its own house named too: keep it
   return shows.filter((s) => !drop.includes(s));
 }
 

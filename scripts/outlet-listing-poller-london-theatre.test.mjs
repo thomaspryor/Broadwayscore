@@ -215,3 +215,13 @@ test('a full house name outranks the one-word rule: a third production named in 
   const kept = preferNamedVenue([palladium, lyric], 'Cinderella review: Palladium glamour', '/reviews/cinderella-theatre-royal-stratford-east', { allShows: [...cinderellas, stratford] });
   assert.deepEqual(kept, []);
 });
+
+test('only a same-titled rival is dropped: a double review keeps the longer-titled Cinderella', () => {
+  const bourne = cinderellas[3];
+  assert.deepEqual(keptIds([palladium, lyric, bourne], ["Matthew Bourne's Cinderella and the Palladium Cinderella: festive double review", '/reviews/x']), [palladium.id, bourne.id]);
+});
+
+test('a generic house word does not count as naming the rival house, singular or plural', () => {
+  const arts = lt('cinderella-arts-off-west-end-2026', 'Cinderella', { venue: 'Arts Theatre' });
+  assert.deepEqual(keptIds([palladium, arts], ["'Cinderella' review \u2014 the arts of panto at their best, a Palladium treat", '/reviews/x']), [palladium.id]);
+});
