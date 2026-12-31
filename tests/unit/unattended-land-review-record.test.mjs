@@ -1,5 +1,5 @@
 // BRO-10270: an unattended worker's review pass must come from the reviewer's own verdict on the exact code.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -8,12 +8,13 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const rv = require('../../scripts/lib/reviewer-verdict.js');
 const { buildBundle } = require('../../scripts/gemini/review-bundle.js');
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 
 function scratch() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rv-'));
+  const root = makeTmpDir(after, 'rv-');
   const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   git('init', '-q', '-b', 'main');
   git('config', 'user.email', 't@example.com');
@@ -81,7 +82,7 @@ test('the reviewer sees the whole committed diff, refuses a dirty tree, and a tr
 
 test('--record --from-reviewer refuses without a verdict; plain coverage checks still run first', () => {
   // A transcript whose ship-check has no reviewers: --from-reviewer must not stand in for them.
-  const t = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rv-t-')), 't.jsonl');
+  const t = path.join(makeTmpDir(after, 'rv-t-'), 't.jsonl');
   fs.writeFileSync(t, JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 's', name: 'Skill', input: { skill: 'ship-check' } }] } }) + '\n');
   const r = spawnSync('node', ['scripts/lib/review-coverage.mjs', '--record', '--from-reviewer', `--transcript=${t}`], { cwd: repoRoot, encoding: 'utf8' });
   assert.equal(r.status, 3);
