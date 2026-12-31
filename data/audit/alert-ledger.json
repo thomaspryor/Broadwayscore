@@ -22919,22 +22919,20 @@
       "resolvedAt": "2026-10-20T22:22:57.440Z"
     },
     "live-data-test:tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts (tests/unit/review-pullquotes-live-data.test.mjs)",
       "firstSeen": "2026-10-20T21:59:17.665Z",
-      "incidentOpenedAt": "2026-12-28T19:46:17.792Z",
+      "incidentOpenedAt": "2026-12-31T17:23:45.897Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T19:46:17.792Z",
-      "lastNotifiedAt": "2026-12-28T19:46:17.792Z",
-      "lastSurfacedAt": "2026-12-28T19:46:17.792Z",
-      "notifyCount": 24,
+      "lastSeen": "2026-12-31T17:23:45.897Z",
+      "lastNotifiedAt": "2026-12-31T17:23:45.897Z",
+      "lastSurfacedAt": "2026-12-31T17:23:45.897Z",
+      "notifyCount": 25,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 13,
-      "sweptTracker": "BRO-7012",
-      "resolvedAt": "2026-12-28T21:40:11.473Z",
-      "resolveReason": "live-data test green"
+      "sweptTracker": "BRO-7012"
     },
     "land:land/bro-5776-commercial-coverage": {
       "status": "resolved",
@@ -66009,13 +66007,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2026-12-31T00:10:57.495Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T15:50:55.262Z",
+      "lastSeen": "2026-12-31T17:23:45.935Z",
       "lastNotifiedAt": "2026-12-31T00:10:57.495Z",
       "lastSurfacedAt": "2026-12-31T00:10:57.495Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "open",
@@ -66893,13 +66891,13 @@
       "firstSeen": "2026-12-27T22:36:56.609Z",
       "incidentOpenedAt": "2026-12-31T10:25:55.240Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T15:50:55.192Z",
+      "lastSeen": "2026-12-31T17:23:45.827Z",
       "lastNotifiedAt": "2026-12-31T10:25:55.240Z",
       "lastSurfacedAt": "2026-12-31T10:25:55.240Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "cron-health-failed:Scrape New Aggregators": {
       "status": "open",
@@ -68174,12 +68172,13 @@
       "firstSeen": "2026-12-29T16:03:36.562Z",
       "incidentOpenedAt": "2026-12-31T15:50:55.113Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T15:50:55.113Z",
+      "lastSeen": "2026-12-31T17:23:45.746Z",
       "lastNotifiedAt": "2026-12-31T15:50:55.113Z",
       "lastSurfacedAt": "2026-12-31T15:50:55.113Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land-preexisting:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together #82d5baf0da": {
       "status": "resolved",
@@ -68812,13 +68811,13 @@
       "firstSeen": "2026-12-31T00:10:57.440Z",
       "incidentOpenedAt": "2026-12-31T00:10:57.440Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T15:50:55.155Z",
+      "lastSeen": "2026-12-31T17:23:45.791Z",
       "lastNotifiedAt": "2026-12-31T00:10:57.440Z",
       "lastSurfacedAt": "2026-12-31T00:10:57.440Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "live-data-test:tests/unit/multi-verdict-sections.test.mjs::corpus: no stored star contradicts the row headed with the show's own title": {
       "status": "open",
@@ -68827,13 +68826,13 @@
       "firstSeen": "2026-12-31T00:10:57.470Z",
       "incidentOpenedAt": "2026-12-31T00:10:57.470Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T15:50:55.229Z",
+      "lastSeen": "2026-12-31T17:23:45.865Z",
       "lastNotifiedAt": "2026-12-31T00:10:57.470Z",
       "lastSurfacedAt": "2026-12-31T00:10:57.470Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "land:land/job/linear-BRO-10310-myaof5zk": {
       "status": "open",
