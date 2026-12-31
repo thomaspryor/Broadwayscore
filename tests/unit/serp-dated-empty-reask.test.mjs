@@ -66,7 +66,7 @@ test('an empty that could not be asked again is not stored as an answer, and the
 const show = { id: 'anastasia-tour-2018', title: 'Anastasia', market: 'tour', category: 'tour', venue: 'North American Tour', openingDate: '2018-10-09' };
 const stop = { city: 'Columbus, OH', venue: 'Ohio Theatre', start: '2019-02-26', end: '2019-03-03' };
 const hidden = { link: 'https://www.google.com/url?q=CAESabcdefghijklmnopqrstuvwxyz0123456789', title: hit.title, snippet: 'Columbus', displayed_link: 'https://www.dispatch.com › story' };
-const run = (looked = {}, budget = { ingests: 0 }) => searchStop({ show, stop }, [show], budget, {}, Date.now() + 60000, looked);
+const run = (looked = {}, budget = { ingests: 0 }) => searchStop({ show, stop }, [show], budget, {}, Date.now() + 60000, looked, new Set());
 
 test('a stop finds the review whose link the provider hid', async () => {
   script = [[hidden], [hit]];

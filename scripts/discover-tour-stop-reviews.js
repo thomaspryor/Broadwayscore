@@ -173,7 +173,7 @@ async function findHiddenPages(show, hiddenRows, visible, looked, search = serpQ
   return { pages, complete };
 }
 
-async function searchStop({ show, stop }, shows, budget, refused, deadline, looked = {}) {
+async function searchStop({ show, stop }, shows, budget, refused, deadline, looked = {}, known = familyUrls(show, shows)) {
   const query = buildStopQuery(show, stop);
   if (!query) return { searched: false };
   const hiddenRows = [];
@@ -182,7 +182,6 @@ async function searchStop({ show, stop }, shows, budget, refused, deadline, look
   // An answer whose links were all hidden comes back null when no other provider can help: use its rows.
   const visible = answer || (hiddenRows.length ? [] : null);
   if (visible == null || outcome.unprovenEmpty) return { searched: false, serpFailed: true, query };
-  const known = familyUrls(show, shows);
   const hidden = await findHiddenPages(show, hiddenRows, visible, looked);
   const results = visible.concat(hidden.pages);
   const row = { query, candidates: results.length, ingested: [], outOfWindow: 0, errors: 0, complete: hidden.complete };
