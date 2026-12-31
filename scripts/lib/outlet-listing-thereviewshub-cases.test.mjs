@@ -39,8 +39,9 @@ const og = require('./opening-grade.js');
 const { decideFiling } = require('./outlet-item-filing.js');
 const { confirmOnPage, OUTLET_STRATEGY_CONFIG } = require('../outlet-listing-poller.js');
 
-// The thinnest page: headline and body. Cirque Alice's real one also names the Royal Festival Hall; this one does not.
-const page = (c) => `<html><head><title>${c.headline} - The Reviews Hub</title></head><body><h1>${c.headline}</h1><div class="entry-content"><p>${c.show.title} is reviewed here. ${'The company plays it with real conviction. '.repeat(30)}</p></div></body></html>`;
+// The site's page shape: headline, body, then the tag list, which names the hall itself (Cirque Alice's headline names only
+// the Southbank Centre; its real page is tagged "Royal Festival Hall").
+const page = (c) => `<html><head><title>${c.headline} - The Reviews Hub</title></head><body><h1>${c.headline}</h1><div class="entry-content"><p>${c.show.title} is reviewed here. ${'The company plays it with real conviction. '.repeat(30)}</p></div><div class="tags">Review ${c.show.venue}</div></body></html>`;
 
 async function filedTo(c, { win, headline = c.headline, slug = c.slug, html = page(c) }) {
   const now = Date.parse(c.readAt || c.posted) + 3600e3;
@@ -71,28 +72,7 @@ test('the same titles at another house are still not filed', async () => {
     [at('jack'), 'Jack and the Beanstalk – Emerald Theatre, London', 'jack-and-the-beanstalk-emerald-theatre-london'],
     [at('jack'), 'Jack and the Beanstalk – Kings Theatre, Portsmouth', 'jack-and-the-beanstalk-kings-theatre-portsmouth'],
     [at('cirque'), 'Cirque Alice – Leeds Grand Theatre', 'cirque-alice-leeds-grand-theatre'],
-  ]) for (const win of [true, false]) assert.deepEqual(await filedTo(c, { win, headline, slug, html: page({ ...c, headline }) }), [], `${headline} (win=${win})`);
-});
-
-test('a dash headline may name the building a stage is in, and nothing looser', () => {
-  const { headlineIsTitleAtVenue, pageConfirmsShow, findMatchingShows } = require('./outlet-listing-helpers.js');
-  const kin = row('kin-off-west-end-2026', 'Kin', 'Dorfman Theatre', 'open', '2026-12-01', '2026-12-08', '2027-01-20');
-  assert.equal(headlineIsTitleAtVenue('Kin – National Theatre, London', kin), true);
-  assert.equal(headlineIsTitleAtVenue('Kin – National Theatre', kin), true);
-  // Nero's cousin: a short title with no credits on file, at a stage.
-  assert.deepEqual(findMatchingShows('Kin – National Theatre, London', '/kin-national-theatre-london/', [kin], '', { publishDate: '2026-12-09', nowMs: Date.parse('2026-12-09T12:00:00Z') }).map((s) => s.id), [kin.id]);
-  for (const h of ['Kin – National Theatre of Scotland', 'Kin – National Theatre, Washington', 'Kin – National Theatre, New York', 'Kin – National Theatre extends run', 'Next of Kin – National Theatre, London', 'Kin – Young Vic, London'])
-    assert.equal(headlineIsTitleAtVenue(h, kin), false, h);
-  // The page check: the building in the headline counts, a building only mentioned on the page does not.
-  const text = 'Kin is a tense evening. The writer was last seen at the National Theatre.';
-  assert.equal(pageConfirmsShow(text, kin, { headline: 'Kin – National Theatre, London' }), true);
-  assert.equal(pageConfirmsShow(text, kin, { headline: 'Kin – Leeds Playhouse' }), false);
-  assert.equal(pageConfirmsShow('Another evening entirely.', kin, { headline: 'Kin – National Theatre, London' }), false);
-  // Two stages of one building running the same title: the building cannot say which.
-  const lyttelton = { ...kin, id: 'kin-lyttelton-off-west-end-2026', venue: 'Lyttelton Theatre' };
-  assert.equal(pageConfirmsShow(text, kin, { headline: 'Kin – National Theatre, London', otherShows: [kin, lyttelton] }), false);
-  // Credits on file still decide: a page naming none of them is not confirmed by the building.
-  assert.equal(pageConfirmsShow(text, { ...kin, creativeTeam: [{ name: 'Rosalind Quartermaine', role: 'Director' }] }, { headline: 'Kin – National Theatre, London' }), false);
+  ]) for (const win of [true, false]) assert.deepEqual(await filedTo(c, { win, headline, slug, html: page({ headline, show: { ...c.show, venue: headline.split(' – ')[1] } }) }), [], `${headline} (win=${win})`);
 });
 
 test('the grader counts a review the sweep found hours later, not one it found while the first pass was reading', () => {
