@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7756-3",
   "planId": "2d5517f1-f2dd-4ce0-ab19-86b1a141a45a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T13:40:01.977Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,21 @@
         "description": "end-of-the-pier-off-west-end-2018/islingtontribune--unknown.json: duplicateOf"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T13:55:58.827Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anna-x-west-end-2021/camdennewjournal--unknown.json duplicateOf: null -> \"islingtontribune--lucy-popescu.json\"",
+      "reviewUrl": "https://www.camdennewjournal.co.uk/article/review-anna-x-at-harold-pinter-theatre"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "end-of-the-pier-off-west-end-2018/islingtontribune--unknown.json duplicateOf: null -> \"camdennewjournal--billie-manning.json\"",
+      "reviewUrl": "https://www.islingtontribune.co.uk/article/review-end-of-the-pier-at-park-theatre"
+    }
+  ],
+  "executedIn": "ci"
 }
