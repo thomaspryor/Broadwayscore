@@ -175,5 +175,24 @@
       }
     ],
     "queuedAt": "2026-12-31T15:33:11.671Z"
+  },
+  {
+    "conditionKey": "feedback-requests-live:missing-show:little shop of horrors:2026-12-31T11:40:53.535091+00:00",
+    "title": "1 user request(s) now live on the site",
+    "description": "\"Little Shop of Horrors\" is now on the site — live with 1 review(s) in regional: Jack Zink, Variety · 2003-05-21 · score 80.\n  See it: https://broadwayscorecard.com/show/little-shop-of-horrors-regional-2003\n  Jack Zink, Variety · 2003-05-21 · score 80 — https://variety.com/2003/legit/reviews/little-shop-of-horrors-7-1200541515/\n  Handled by the missing-show route — future identical requests dispatch themselves.\n  Asked 0.2 day(s) ago — https://github.com/thomaspryor/Broadwayscore/issues/1270",
+    "severity": "info",
+    "url": "https://broadwayscorecard.com/show/little-shop-of-horrors-regional-2003",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Now live",
+        "value": "1"
+      }
+    ],
+    "queuedAt": "2026-12-31T15:57:51.425Z"
   }
 ]
