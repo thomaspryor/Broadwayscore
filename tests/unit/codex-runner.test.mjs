@@ -695,9 +695,9 @@ test('swf carry: Codex\'s change and the attempt survive the round trip; only th
 test('fixRoundDeadline: a SHIP-WITH-FIXES round is not cut by the 60-min card budget (no card ever got one)', () => {
   const t0 = Date.parse('2026-10-15T10:00:00Z');
   const card = t0 + 60 * 60_000; // --card-max-minutes 60
-  const runEnd = t0 + 104 * 60_000; // --hard-stop-minutes 112 minus wrap-up
-  const now = t0 + 40 * 60_000; // first exec, land checks and review used 40 min
-  const hard = t0 + 112 * 60_000;
+  const runEnd = t0 + 224 * 60_000; // --hard-stop-minutes 232 minus wrap-up
+  const now = t0 + 65 * 60_000; // first exec, land checks and review used 65 min (BRO-10428: a round holds the slot 39 to 46)
+  const hard = t0 + 232 * 60_000;
   const fits = (deadline) => r.fixRoundFits({ deadlineMs: deadline, nowMs: now, hardEndMs: hard, wrapUpMs: 8 * 60_000 });
   assert.equal(fits(r.fixRoundDeadline({ verdict: 'SHIP-WITH-FIXES', swfRoundUsed: false, cardDeadlineMs: card, runEndMs: runEnd })), true);
   // BRO-6260: a REJECT's one fix round gets the rest of the run too (it was banned 14 days before it ran).
@@ -705,41 +705,41 @@ test('fixRoundDeadline: a SHIP-WITH-FIXES round is not cut by the 60-min card bu
   assert.equal(r.fixRoundDeadline({ verdict: 'REJECT', swfRoundUsed: true, cardDeadlineMs: card, runEndMs: runEnd }), runEnd);
   assert.equal(fits(r.fixRoundDeadline({ verdict: 'REJECT', swfRoundUsed: false, cardDeadlineMs: card, runEndMs: runEnd, rejectRunEnd: false })), false, 'kill switch: a REJECT keeps to the card budget');
   assert.equal(r.fixRoundDeadline({ verdict: 'SHIP-WITH-FIXES', swfRoundUsed: true, cardDeadlineMs: card, runEndMs: runEnd }), card, 'only the first one');
-  // A verdict at minute 50 leaves under exec + land checks + review before the hard stop: that
+  // A verdict at minute 160 leaves under exec + land checks + review before the hard stop: that
   // round is carried to the next run (swfCarryBody) instead of being dropped.
-  assert.equal(r.fixRoundFits({ deadlineMs: runEnd, nowMs: t0 + 50 * 60_000, hardEndMs: hard, wrapUpMs: 8 * 60_000 }), false);
+  assert.equal(r.fixRoundFits({ deadlineMs: runEnd, nowMs: t0 + 160 * 60_000, hardEndMs: hard, wrapUpMs: 8 * 60_000 }), false);
   assert.equal(r.fixRoundDeadline({ verdict: 'SHIP-WITH-FIXES', swfRoundUsed: false, cardDeadlineMs: card, runEndMs: Infinity }), Infinity);
 });
 
 test('execBudgetMs / cardStartMs: every exec leaves the land checks and the review before the hard stop (BRO-5384)', () => {
   const t0 = Date.parse('2026-10-18T10:00:00Z');
-  const until = t0 + 104 * 60_000; // 112-min hard stop minus 8-min wrap-up
+  const until = t0 + 224 * 60_000; // 232-min hard stop minus 8-min wrap-up
   const cap = 45 * 60_000;
   const min = (ms) => ms / 60_000;
   // Early in the run the 45-min cap binds.
   assert.equal(min(r.execBudgetMs({ untilMs: until, nowMs: t0 + 5 * 60_000, capMs: cap })), 45);
-  // Minute 40 (a fix round after a 60-min card budget would have allowed 30 min): 64 left - 15 - 30 = 19.
-  assert.equal(min(r.execBudgetMs({ untilMs: until, nowMs: t0 + 40 * 60_000, capMs: cap })), 19);
-  // Slow, queued land checks (3 slots share the mutex) shrink the exec, never the review.
-  assert.equal(min(r.execBudgetMs({ untilMs: until, nowMs: t0 + 40 * 60_000, capMs: cap, landChecksMs: 25 * 60_000 })), 15, 'floored at the minimum exec');
+  // Minute 140: 84 left - 42 for the land checks - 10 for the review = 32.
+  assert.equal(min(r.execBudgetMs({ untilMs: until, nowMs: t0 + 140 * 60_000, capMs: cap })), 32);
+  // Slow, queued land checks (the slots share the mutex) shrink the exec, never the review.
+  assert.equal(min(r.execBudgetMs({ untilMs: until, nowMs: t0 + 140 * 60_000, capMs: cap, landChecksMs: 60 * 60_000 })), 15, 'floored at the minimum exec');
   // Exec + land checks + review always fit when the card was allowed to start.
-  for (const land of [15, 25]) {
+  for (const land of [42, 60]) {
     const startLatest = until - r.cardStartMs(land * 60_000);
     const execStart = startLatest + 10 * 60_000; // after the slowest verify (its 10-min timeout)
     const exec = r.execBudgetMs({ untilMs: until, nowMs: execStart, capMs: cap, landChecksMs: land * 60_000 });
     assert.ok(execStart + exec + land * 60_000 + r.REVIEW_RESERVE_MS <= until, `land ${land} min`);
   }
   // A card is no longer started with 60 min left before the hard stop (52 usable): its review would not fit.
-  assert.equal(min(r.cardStartMs()), 70);
+  assert.equal(min(r.cardStartMs()), 77);
   assert.ok(60 * 60_000 - 8 * 60_000 < r.cardStartMs());
-  assert.equal(r.fixRoundFits({ deadlineMs: until, nowMs: t0 + 50 * 60_000, hardEndMs: t0 + 112 * 60_000, wrapUpMs: 8 * 60_000, landChecksMs: 15 * 60_000 }), false);
-  assert.equal(r.fixRoundFits({ deadlineMs: until, nowMs: t0 + 40 * 60_000, hardEndMs: t0 + 112 * 60_000, wrapUpMs: 8 * 60_000, landChecksMs: 15 * 60_000 }), true);
-  assert.equal(r.fixRoundFits({ deadlineMs: until, nowMs: t0 + 40 * 60_000, hardEndMs: t0 + 112 * 60_000, wrapUpMs: 8 * 60_000, landChecksMs: 25 * 60_000 }), false, 'measured slow land checks close the round');
+  assert.equal(r.fixRoundFits({ deadlineMs: until, nowMs: t0 + 158 * 60_000, hardEndMs: t0 + 232 * 60_000, wrapUpMs: 8 * 60_000 }), false);
+  assert.equal(r.fixRoundFits({ deadlineMs: until, nowMs: t0 + 150 * 60_000, hardEndMs: t0 + 232 * 60_000, wrapUpMs: 8 * 60_000 }), true);
+  assert.equal(r.fixRoundFits({ deadlineMs: until, nowMs: t0 + 150 * 60_000, hardEndMs: t0 + 232 * 60_000, wrapUpMs: 8 * 60_000, landChecksMs: 60 * 60_000 }), false, 'measured slow land checks close the round');
 });
 
 test('daily-runner: execs, fix rounds and card starts use the measured land-check time (BRO-5384)', () => {
   const src = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
-  assert.match(src, /finally \{ landChecksMs = Math\.min\(2 \* R\.LAND_CHECKS_MS, Math\.max\(R\.LAND_CHECKS_MS, Date\.now\(\) - t0\)\); \}/);
+  assert.match(src, /landChecksMs = R\.landEstimateMs\(Date\.now\(\) - t0\);/);
   assert.match(src, /const runExecMs = \(\) => R\.execBudgetMs\(\{ untilMs: HARD_END_MS - WRAP_UP_MS, nowMs: Date\.now\(\), capMs: CODEX_TIMEOUT_MS, landChecksMs \}\)/);
   assert.match(src, /const fixExecMs = \(\) => Math\.min\(runExecMs\(\),/);
   assert.match(src, /fitsBeforeHardStop\(R\.cardStartMs\(landChecksMs, \{ laterCard: worked > 0 \}\)\)/);
@@ -750,7 +750,7 @@ test('daily-runner: execs, fix rounds and card starts use the measured land-chec
 test('daily-runner: a SHIP-WITH-FIXES with no time left is carried, never bounced; a carry is resumed', () => {
   const src = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
   assert.match(src, /if \(swfRound\) \{ carryOver = true; break; \}/);
-  assert.match(src, /R\.swfCarryBody\(\{ attempt, patch, summary \}\)/);
+  assert.match(src, /R\.swfHandBackBody\(\{ attempt, patch, summary, comments, nowMs: Date\.now\(\) \}\)/);
   assert.match(src, /const patch = R\.carryPatch\(WT, cardBase\)/, 'never a trimmed git() diff');
   assert.match(src, /execFits = \(deadline = roundDeadline\) => R\.fixRoundFits\(/);
   assert.match(src, /const carry = R\.parseSwfCarry\(comments, Date\.now\(\)\)/);
@@ -867,15 +867,17 @@ test('reviewerSandboxAuth and REVIEWER_READ_DENY', () => {
   assert.ok(r.REVIEWER_READ_DENY.every((x) => /^Read\((\/\/|\*\*\/)/.test(x)), 'absolute rules need the // prefix');
 });
 
-test('board-workers.md starts three slots with budgets that leave a SHIP-WITH-FIXES round', () => {
+test('board-workers.md starts two or more slots with budgets that leave a SHIP-WITH-FIXES round', () => {
   const doc = readFileSync(join(ROOT, 'docs/cloud-routines/board-workers.md'), 'utf8');
   const cmd = (doc.match(/`(?:CODEX_CAN_DISPATCH=1 )?(node scripts\/codex\/daily-runner\.js --slots[^`]+)`/) || [])[1] || '';
   // BRO-6260: the cloud lane applies data-fix plans (cloud sessions dispatch through scripts/cloud-dispatch.js).
   assert.match(doc, /`CODEX_CAN_DISPATCH=1 node scripts\/codex\/daily-runner\.js --slots/);
   const flag = (n) => Number((cmd.match(new RegExp(`--${n} (\\d+)`)) || [])[1]);
-  assert.ok(flag('slots') >= 3 && flag('slots') <= 4, cmd);
+  assert.ok(flag('slots') >= 2 && flag('slots') <= 4, cmd); // BRO-10428: a third slot only queued for the one land-check mutex
   assert.ok(flag('limit') >= flag('slots') * 2, 'at least two cards per slot');
-  assert.ok(flag('hard-stop-minutes') <= 115, 'inside the routine\'s 120-min background limit');
+  // The runner detaches (BRO-7356), so the tool's 120-min limit no longer binds. The next-but-one firing is the bound: past 240 it would skip too.
+  assert.ok(flag('hard-stop-minutes') < 240, 'done before the second firing after it');
+  assert.ok(flag('hard-stop-minutes') - flag('max-minutes') >= 30, 'no card starts just before the stop');
 });
 
 // BRO-7356 class guard: the cloud routine's Bash tool killed the runner (and every slot) at its
@@ -1673,7 +1675,7 @@ test('land-check mutex wait: giving up via onWait leaves the held lock alone; th
   assert.equal(readFileSync(p, 'utf8'), String(process.pid));
   const src = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
   // BRO-9921: the wait gives up on what the waiter needs. The land checks by default; the site build passes its own fit.
-  assert.match(src, /const withLandMutex = \(fn, fits = \(\) => fitsBeforeHardStop\(landChecksMs\)\) => \{/);
+  assert.match(src, /const withLandMutex = \(fn, fits = \(\) => fitsBeforeHardStop\(landChecksMs \+ R\.REVIEW_RESERVE_MS\)\) => \{/);
   assert.match(src, /if \(!fits\(\)\) throw new LandWaitTimeout/);
   // BRO-7636: the build-retry path re-runs the land checks too. BRO-10360: unjudgedBy names what the error leaves unjudged.
   assert.equal((src.match(/catch \(e\) \{ \(\{ outOfTime, notCompared \} = unjudgedBy\(e\)\); break; \}/g) || []).length, 3);
@@ -1794,11 +1796,11 @@ test('staleClaudeWorktrees: only idle, clean, pushed, unlocked, unwatched non-ru
 
 test('cardStartMs: a later card starts earlier but never below the unmeasured minimum (BRO-6304)', () => {
   const min = (ms) => ms / 60_000;
-  assert.equal(min(r.cardStartMs(30 * 60_000)), 85, 'measured land checks are clamped to 30 min by the runner');
-  assert.equal(min(r.cardStartMs(30 * 60_000, { laterCard: true })), 70, 'the 20-min discount hits the floor');
-  assert.equal(min(r.cardStartMs(30 * 60_000, { laterCard: true, discountMs: 5 * 60_000 })), 80);
-  assert.equal(min(r.cardStartMs(15 * 60_000, { laterCard: true })), 70, 'never under the minimum');
-  assert.equal(min(r.cardStartMs(30 * 60_000, { laterCard: true, discountMs: 0 })), 85, 'discount 0 = off');
+  assert.equal(min(r.cardStartMs(60 * 60_000)), 95, 'measured land checks are clamped to 60 min by the runner');
+  assert.equal(min(r.cardStartMs(60 * 60_000, { laterCard: true })), 77, 'the 20-min discount hits the floor');
+  assert.equal(min(r.cardStartMs(60 * 60_000, { laterCard: true, discountMs: 5 * 60_000 })), 90);
+  assert.equal(min(r.cardStartMs(42 * 60_000, { laterCard: true })), 77, 'never under the minimum');
+  assert.equal(min(r.cardStartMs(60 * 60_000, { laterCard: true, discountMs: 0 })), 95, 'discount 0 = off');
 });
 
 test('worktree facts: locked paths, cwd match, ignored work, mtime walk (BRO-6304)', () => {

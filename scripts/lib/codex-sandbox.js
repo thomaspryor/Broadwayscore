@@ -68,7 +68,7 @@ function parseMarked(out) {
 
 const run = (cmd, args, opts = {}) => {
   const r = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, ...opts });
-  return { code: r.status == null ? -1 : r.status, out: `${r.stdout || ''}${r.stderr || ''}${r.error ? `\n${r.error.message}` : ''}`, stdout: r.stdout || '' };
+  return { code: r.status == null ? -1 : r.status, out: `${r.stdout || ''}${r.stderr || ''}${r.error ? `\n${r.error.message}` : ''}`, stdout: r.stdout || '', timedOut: !!r.error && r.error.code === 'ETIMEDOUT' };
 };
 const isRoot = () => Boolean(process.getuid && process.getuid() === 0);
 /** As root: directly when this process is root, else through passwordless sudo. */

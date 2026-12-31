@@ -477,6 +477,9 @@ function skipReason(issue, nowMs, { tier = 'p0p1', codex = false } = {}) {
   if (unfit) return unfit;
   const updatedMs = effectiveTouchMs(issue);
   if (!Number.isFinite(updatedMs)) return 'no-updatedAt';
+  // BRO-10428: the runner handing a card over to this lane is not activity either: it is this lane's turn.
+  const nodes = issue.comments && issue.comments.nodes;
+  const handedOver = !codex && Array.isArray(nodes) && nodes.length > 0 && require('./codex-runner.js').handOverIsNewest(nodes);
   // For the Codex runner only (codex: true): a fix round it carried to its next run (BRO-5384) is
   // its own hand-back note, not someone working the card. The Claude lane keeps the 6 h wait, so
   // it does not take the card first and redo it without Codex's carried change.
@@ -488,7 +491,7 @@ function skipReason(issue, nowMs, { tier = 'p0p1', codex = false } = {}) {
   // counts touches after the NOT-BEFORE time, so a short hold is not stretched to 6 h.
   const heldUntil = NB.parseNotBeforeMs(issue.description);
   const touchedAfterHold = heldUntil === null || updatedMs > heldUntil;
-  if (touchedAfterHold && nowMs - updatedMs < IDLE_MS && (fallback || !(isStartNow(issue, nowMs) || isOwnerTaskResume(issue, nowMs))) && !carry) return 'recent-activity';
+  if (touchedAfterHold && nowMs - updatedMs < IDLE_MS && (fallback || !(isStartNow(issue, nowMs) || isOwnerTaskResume(issue, nowMs))) && !carry && !handedOver) return 'recent-activity';
   return null;
 }
 

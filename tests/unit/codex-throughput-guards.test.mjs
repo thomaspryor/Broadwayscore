@@ -170,16 +170,19 @@ test('a card that keeps running out of time is bounded: the plain hand-back is a
   const carry1 = body({ patch });
   const carry2 = body({ patch, priorUnjudged: 1 });
   const plain = body({ patch, priorUnjudged: 2 });
-  // Carries are Codex's own unfinished work: never a bounce, never counted.
+  // Carries are Codex's own unfinished work: never a bounce. They do count as hand-backs (BRO-10428).
   for (const c of [carry1, carry2]) assert.equal(R.isCodexBounce(c), false);
   assert.equal(R.isCodexBounce(plain), true);
   assert.equal(R.bounceClassOf(plain), R.OUT_OF_TIME_CLASS);
   assert.match(plain, /free for any worker, Codex included/);
   const cycle1 = [claim('2026-12-20T19:01:00Z'), at('2026-12-20T20:47:00Z', carry1), claim('2026-12-20T20:59:00Z'), at('2026-12-20T22:39:00Z', carry2), claim('2026-12-20T22:57:00Z'), at('2026-12-20T23:27:00Z', plain)];
-  assert.equal(R.codexBouncedRecently(cycle1, now), false, 'one timed-out cycle: Codex may try again, in either lane');
-  assert.equal(R.codexBounceCapped(cycle1, now), false);
-  assert.equal(R.leaveToCodex({ title: 'Fix the thing', description: 'small', comments: { nodes: cycle1 } }, { nowMs: now }), true, 'still left for Codex after one cycle');
-  // The second cycle ends in the note that caps the card, and the note says so.
+  const two = cycle1.slice(0, 4);
+  assert.equal(R.codexBouncedRecently(two, now), false, 'two carries: Codex may try again, in either lane');
+  assert.equal(R.leaveToCodex({ title: 'Fix the thing', description: 'small', comments: { nodes: two } }, { nowMs: now }), true, 'still left for Codex');
+  // BRO-10428: the third hand-back caps the card, whatever its kind. It used to take two full cycles, six runs.
+  assert.equal(R.codexBounceCapped(cycle1, now), true);
+  assert.equal(R.leaveToCodex({ title: 'Fix the thing', description: 'small', comments: { nodes: cycle1 } }, { nowMs: now }), false);
+  // A plain bounce on top of it says so too.
   const secondNow = Date.parse('2026-12-21T11:39:00Z');
   const before2 = [...cycle1, claim('2026-12-21T06:56:00Z'), at('2026-12-21T07:32:00Z', carry1), claim('2026-12-21T08:56:00Z'), at('2026-12-21T10:11:00Z', carry2), claim('2026-12-21T10:57:00Z')];
   const plain2 = body({ patch, priorUnjudged: 2, comments: before2, nowMs: secondNow });
@@ -205,10 +208,9 @@ test('a card that keeps running out of time is bounded: the plain hand-back is a
 test('the site-build gate reserves the build and the review, not the land checks a second time (BRO-9921)', () => {
   const min = 60_000;
   const run = { hardEndMs: 112 * min, wrapUpMs: 8 * min, siteBuildMs: 20 * min };
-  // A resumed carry: 5 min to claim, 30 min of land checks. 69 minutes are left; the old gate asked for 20 + 30 + 30.
   assert.equal(R.siteBuildFits({ ...run, nowMs: 35 * min }), true);
-  assert.equal(R.siteBuildFits({ ...run, nowMs: 54 * min }), true, 'exactly the build and the review');
-  assert.equal(R.siteBuildFits({ ...run, nowMs: 55 * min }), false, 'a review the hard stop would cut is never started');
+  assert.equal(R.siteBuildFits({ ...run, nowMs: 74 * min }), true, 'exactly the build and the review');
+  assert.equal(R.siteBuildFits({ ...run, nowMs: 75 * min }), false, 'a review the hard stop would cut is never started');
   assert.equal(R.siteBuildFits({ ...run, hardEndMs: Infinity, nowMs: 500 * min }), true, 'no hard stop, no gate');
   // The runner: both gates and the wait for the build slot ask this one question, and a wait that outlasts it is an
   // unjudged hand-back (LandWaitTimeout), never a "stopped mid-card" crash note.
@@ -221,7 +223,7 @@ test('the site-build gate reserves the build and the review, not the land checks
   assert.match(fn, /if \(j\.outOfTime\) throw new LandWaitTimeout\(/);
   assert.match(fn, /return j\.failure;/);
   assert.match(fn, /timings\.locked\('build', enter => withLandMutex\(enter, siteBuildFitsNow\), \(\) => \{/);
-  assert.match(src, /timings\.locked\('land', enter => withLandMutex\(enter\), newLandFailuresNow\)/);
+  assert.match(src, /timings\.locked\('land', enter => withLandMutex\(enter\), \(\) => \{ started = Date\.now\(\); return newLandFailuresNow\(\); \}\)/);
   assert.match(src, /priorUnjudged: carry \? carry\.unjudgedRuns : 0, comments, nowMs: Date\.now\(\) \}\)/, 'the hand-back note is given the card history');
 });
 
@@ -235,20 +237,20 @@ test('the site build asks for time before EACH build: a red build never starts a
     const build = (name, result) => () => { ran.push(name); now += 20 * min; return result; };
     return { j: R.judgeSiteBuild({ fits, buildBranch: build('branch', branch), buildBase: build('base', base) }), ran, leftMin: 104 - now / min };
   };
-  // Green at the tightest moment the gate allows: one build, and the review's 30 minutes are still there.
-  let p = play({ startMin: 54, branch: null, base: null });
-  assert.deepEqual([p.j, p.ran, p.leftMin], [{ failure: null }, ['branch'], 30]);
-  // Red at that same moment: the comparison build would leave 10 minutes for a 30-minute review. Before this
+  // Green at the tightest moment the gate allows: one build, and the review's 10 minutes are still there.
+  let p = play({ startMin: 74, branch: null, base: null });
+  assert.deepEqual([p.j, p.ran, p.leftMin], [{ failure: null }, ['branch'], 10]);
+  // Red at that same moment: the comparison build would run past the end. Before this
   // check both builds ran (the gate reserved one), and the run reached its wrap-up with the card mid-build.
-  p = play({ startMin: 54, branch: 'TS2322', base: null });
-  assert.deepEqual([p.j, p.ran, p.leftMin], [{ outOfTime: 'before the comparison build on fresh main' }, ['branch'], 30]);
+  p = play({ startMin: 74, branch: 'TS2322', base: null });
+  assert.deepEqual([p.j, p.ran, p.leftMin], [{ outOfTime: 'before the comparison build on fresh main' }, ['branch'], 10]);
   // Red with room for both: main builds, so the failure is Codex's; main red too, so it is not.
   p = play({ startMin: 30, branch: 'TS2322', base: null });
   assert.deepEqual([p.j, p.ran, p.leftMin], [{ failure: 'TS2322' }, ['branch', 'base'], 34]);
   p = play({ startMin: 30, branch: 'TS2322', base: 'ENOSPC' });
   assert.deepEqual([p.j, p.ran], [{ failure: null, baseFailure: 'ENOSPC' }, ['branch', 'base']]);
   // The wait for the build slot used the time up: nothing is built.
-  p = play({ startMin: 55, branch: null, base: null });
+  p = play({ startMin: 75, branch: null, base: null });
   assert.deepEqual([p.j, p.ran], [{ outOfTime: 'before the build' }, []]);
 });
 

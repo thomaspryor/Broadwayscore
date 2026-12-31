@@ -367,9 +367,9 @@ async function cloudBreaker(nowMs) {
   return { skip, report, alert };
 }
 
-// Cards one Codex firing works per lane (docs/cloud-routines/board-workers.md: --slots 3 --limit 9;
-// .github/workflows/codex-runner.yml: --lane gha with its default --limit 6).
-const CODEX_FIRING_CARDS = { cloud: 9, gha: 6 };
+// Cards one live Codex run really finishes per lane, not its --limit: the cloud lane judges about 4 a run
+// (BRO-10428, one land-check slot of 39 to 46 min). A higher number parks cards behind a run that never reaches them.
+const CODEX_FIRING_CARDS = { cloud: 4, gha: 6 };
 
 /**
  * Cards the live Codex lanes will take: the sum over lanes holding a run lock

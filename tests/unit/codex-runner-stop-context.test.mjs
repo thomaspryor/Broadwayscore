@@ -5,9 +5,9 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { runnerTimeLimits, runnerLockBody, lockRun, lockCards, lockMessage, orphanStopDetails, slotArgs, landWaitMinutes } = require('../../scripts/lib/codex-runner.js');
 
-test('bare cloud launches finish before the 120-minute host limit', () => {
-  assert.deepEqual(runnerTimeLimits(), { maxMinutes: 105, hardStopMinutes: 112 });
-  assert.deepEqual(runnerTimeLimits({ maxMinutes: 420 }), { maxMinutes: 420, hardStopMinutes: 112 });
+test('bare cloud launches get the documented clock (detached since BRO-7356, so no longer inside the 120-minute tool limit; BRO-10428)', () => {
+  assert.deepEqual(runnerTimeLimits(), { maxMinutes: 195, hardStopMinutes: 232 });
+  assert.deepEqual(runnerTimeLimits({ maxMinutes: 420 }), { maxMinutes: 420, hardStopMinutes: 232 });
 });
 
 test('GHA and explicit launch limits retain their budgets', () => {

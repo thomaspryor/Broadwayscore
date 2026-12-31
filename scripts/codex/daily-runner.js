@@ -7,9 +7,9 @@
  * hand); no Claude session supervises the work itself.
  *
  *   node scripts/codex/daily-runner.js [--limit 10] [--ids BRO-1,BRO-2]
- *        [--max-minutes 105] [--max-weekly-pct 85] [--no-land] [--dry-run]
+ *        [--max-minutes 195] [--max-weekly-pct 85] [--no-land] [--dry-run]
  *        [--check-max-usd 4] [--check-budget-usd 10] [--card-max-minutes 120]
- *        [--hard-stop-minutes 112] [--slots 3] [--lane cloud|gha]
+ *        [--hard-stop-minutes 232] [--slots 2] [--lane cloud|gha]
  *   node scripts/codex/daily-runner.js --lock-status [--lane cloud|gha|all]   (exit 0 free, 3 a live run holds it, 4 unreadable)
  *   node scripts/codex/daily-runner.js --pr N [--head-sha SHA] [--no-land] [--retry]
  *        (BRO-5646, codex-pr-lander.yml: one Codex cloud PR through the same land checks,
@@ -248,12 +248,14 @@ const takeCardInRun = (id) => LAUNCH.takeCard(id);
 // A wait that would leave no time to run the checks before the hard stop gives up (LandWaitTimeout)
 // instead of holding the run past it: the card is handed back unjudged, not crashed mid-land-checks.
 class LandWaitTimeout extends Error {}
-const withLandMutex = (fn, fits = () => fitsBeforeHardStop(landChecksMs)) => {
+const withLandMutex = (fn, fits = () => fitsBeforeHardStop(landChecksMs + R.REVIEW_RESERVE_MS)) => {
   let lastStamp = Date.now();
   const onWait = () => {
     if (!fits()) throw new LandWaitTimeout('no time left to wait for the land-check slot before the hard stop');
     if (Date.now() - lastStamp > 10 * 60_000) { keepLock(); lastStamp = Date.now(); }
   };
+  // Before asking for the slot too: a free slot never calls onWait, and a round that cannot finish must not take it (BRO-10428).
+  if (!fits()) throw new LandWaitTimeout('no time left for a land-check round before the hard stop');
   // Slots of this launch first, then any other land check in the container (land-local-check.js).
   return LAUNCH.withMutex('land-checks', () => R.withFileMutex(R.CONTAINER_LAND_MUTEX, fn, { onWait }), onWait);
 };
@@ -712,17 +714,24 @@ function runCheckNow(card, body, codexReport, tag, data) {
   ];
   // BRO-7596: the subscription token whenever it is set (the API key is withheld from the reviewer),
   // the API key if the token fails on auth. recorded as auth=oauth|api-key in the cost ledger.
+  let cutShort = false; // the hard stop, not the reviewer, ended the check
   const runReviewer = (a) => {
+    const limit = R.reviewTimeout({ nowMs: Date.now(), hardEndMs: HARD_END_MS, wrapUpMs: WRAP_UP_MS });
+    const res = runReviewerFor(a, limit.ms);
+    cutShort = limit.cut && !!res.timedOut;
+    return res;
+  };
+  const runReviewerFor = (a, timeoutMs) => {
     const settings = ['--settings', JSON.stringify({ permissions: { deny: R.REVIEWER_READ_DENY } })];
     if (R.reviewerSandboxAuth(process.env)) {
       // Auth is an env key (the GitHub lanes): run as the sandbox too, so a read the diff talks it
       // into cannot reach runner-only files. The key goes through a file, never argv.
       // Only the login itself (and ANTHROPIC_* endpoint config): the session's other CLAUDE_* tokens stay out.
-      return SB.run(WT, 'claude', [...args, ...settings], { timeoutMs: 30 * 60_000, input: prompt, secretEnv: a.env });
+      return SB.run(WT, 'claude', [...args, ...settings], { timeoutMs, input: prompt, secretEnv: a.env });
     }
     // A cloud container's login is a root-only file the sandbox cannot use, so the reviewer runs as
     // the runner with its reads denied on the places runner secrets live.
-    return sh('claude', [...args, ...settings], { cwd: WT, timeoutMs: 30 * 60_000, env: RA.applyAuthToEnv(R.scrubEnv(process.env, { reviewer: true }), a), input: prompt });
+    return sh('claude', [...args, ...settings], { cwd: WT, timeoutMs, env: RA.applyAuthToEnv(R.scrubEnv(process.env, { reviewer: true }), a), input: prompt });
   };
   let authPick = RA.chooseReviewerAuth(process.env, { oauthFailed: oauthTokenFailed });
   let r = runReviewer(authPick);
@@ -763,7 +772,7 @@ function runCheckNow(card, body, codexReport, tag, data) {
   require(path.join(ROOT, 'scripts/lib/gemini-usage-ledger.js')).recordClaudeCheck({ model: modelId, costUsd: out.costUsd, error: out.error, card: card.identifier, auth: RA.ledgerAuth(authPick) }); // BRO-7522, BRO-7596
   log(`${card.identifier} ${tag}: Claude check (${modelId}) cost $${out.costUsd.toFixed(2)}${out.error ? ` (${out.error})` : ''}`);
   const verdict = r.code === 0 && !tampered && !out.error ? R.parseVerdict(out.text) : 'NONE';
-  return { verdict, text: tampered ? 'The reviewer changed the worktree, so its verdict was discarded.' : tail(out.text || r.out, 3000) };
+  return { verdict, text: tampered ? 'The reviewer changed the worktree, so its verdict was discarded.' : tail(out.text || r.out, 3000), cutShort: verdict === 'NONE' && cutShort };
 }
 
 /** The check's model for the committed change (--check-model, else R.checkModel on its numstat). */
@@ -865,9 +874,16 @@ function prepareBaseNow() {
 }
 function newLandFailures() {
   const t0 = Date.now();
+  let started = 0; // 0: refused before the round ran, so there is nothing to measure
   try {
-    return timings.locked('land', enter => withLandMutex(enter), newLandFailuresNow);
-  } finally { landChecksMs = Math.min(2 * R.LAND_CHECKS_MS, Math.max(R.LAND_CHECKS_MS, Date.now() - t0)); }
+    return timings.locked('land', enter => withLandMutex(enter), () => { started = Date.now(); return newLandFailuresNow(); });
+  } finally {
+    if (started) {
+      landChecksMs = R.landEstimateMs(Date.now() - t0);
+      const heldMin = Math.round((Date.now() - started) / 60_000);
+      if (heldMin * 60_000 > R.LAND_CHECKS_MAX_MS) log(`::warning::a land-check round took ${heldMin} min, over the ${R.LAND_CHECKS_MAX_MS / 60_000} the runner plans for: raise LAND_CHECKS_MS and LAND_CHECKS_MAX_MS, or cards run out of time again (BRO-10428)`);
+    }
+  }
 }
 function newLandFailuresNow() {
   const D = require(path.join(ROOT, 'scripts/lib/land-gate-delta.js'));
@@ -1514,6 +1530,8 @@ async function workCard(pick, stats, inFlight) {
         check = runCheck(card, body, report, `check${execs}`, data);
         if (check.verdict !== 'SHIP') throwIfDisk(check.text, 'the Claude check');
         log(`${id}: attempt ${attempt} verdict ${check.verdict}${c.hasDiff ? '' : ' (no diff)'}`);
+        // The hard stop cut the review: unjudged, like a review that never started. The run goes on to its wrap-up.
+        if (check.cutShort) { outOfTime = 'the review'; break; }
         // No verdict means the reviewer is broken (auth, crash), not that the work is bad.
         if (check.verdict === 'NONE') { abort = `the Claude check gave no verdict: ${tail(R.redactSecrets(check.text, process.env), 400)}`; break; }
         envBlocked = c.hasDiff ? null : R.parseEnvBlocked(report);
@@ -1547,7 +1565,7 @@ async function workCard(pick, stats, inFlight) {
       stats.carried.push(id);
       const patch = R.carryPatch(WT, cardBase);
       const summary = `### Independent check (SHIP-WITH-FIXES)\n${fence(tail(check.text, 2500))}\n\n### Codex report\n${fence(tail(report, 1500))}`;
-      handedBack = (await moveCard(id, 'Todo', R.swfCarryBody({ attempt, patch, summary }))).code === 0;
+      handedBack = (await moveCard(id, 'Todo', R.swfHandBackBody({ attempt, patch, summary, comments, nowMs: Date.now() }))).code === 0;
       disposed = true;
       return 'done';
     }

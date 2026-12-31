@@ -87,6 +87,11 @@ function sh(cmd, args, opts = {}) {
   return { code: r.status == null ? -1 : r.status, out: `${r.stdout || ''}${r.stderr || ''}`, stdout: r.stdout || '' };
 }
 
+/** Why the check must not run beside a live runner (the login could be refreshed by both), or null to run it. */
+function besideRunnerSkipReason(authText, nowMs) {
+  return R.loginExpiryWhy({ authText, nowMs, runMs: CODEX_TIMEOUT_MS });
+}
+
 async function main() {
   const say = (msg) => console.log(`[codex-crosscheck] ${msg}`);
   const opts = parseArgs(process.argv.slice(2));
@@ -97,9 +102,12 @@ async function main() {
   if (skip) { say(`${opts.card}: skipped, ${skip}`); return; }
   // A live daily runner (any container) shares the Codex login, and refresh tokens rotate:
   // the cloud lane's (the GitHub lane runs only when the login outlives its run, so never refreshes).
-  // a second Codex process refreshing alongside it could log it out. Its work comes first.
+  // a second Codex process refreshing alongside it could log it out. So beside a live runner this runs only
+  // while the login outlives the check (below), the rule that lets the two runner lanes run at once. A run
+  // can hold the lock for almost four hours (BRO-10428); skipping all that time left most changes unchecked.
   const lock = sh('node', ['scripts/codex/daily-runner.js', '--lock-status', '--lane', 'cloud'], { timeoutMs: 180_000 });
-  if (lock.code !== 0) { say(`${opts.card}: skipped, the daily Codex runner is live or its lock is unreadable (exit ${lock.code})`); return; }
+  const runnerLive = lock.code === 3;
+  if (lock.code !== 0 && !runnerLive) { say(`${opts.card}: skipped, the Codex runner's lock is unreadable (exit ${lock.code})`); return; }
   if (sh('codex', ['--version']).code !== 0) { say(`${opts.card}: skipped, Codex CLI not installed`); return; }
   if (sh('git', ['cat-file', '-e', `${opts.commit}^{commit}`], { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }).code !== 0) { say(`${opts.card}: skipped, commit ${opts.commit} not found (git fetch first)`); return; }
   opts.commit = sh('git', ['rev-parse', `${opts.commit}^{commit}`]).stdout.trim(); // full sha, so the re-run check matches
@@ -116,6 +124,12 @@ async function main() {
 
   const restore = sh('node', ['scripts/codex/auth-store.js', 'restore'], { timeoutMs: 300_000 });
   if (restore.code !== 0) { say(`${opts.card}: skipped, no usable Codex login`); return; }
+  if (runnerLive) {
+    let authText = '';
+    try { authText = fs.readFileSync(path.join(CODEX_HOME, 'auth.json'), 'utf8'); } catch { /* unreadable: skipped below */ }
+    const why = besideRunnerSkipReason(authText, Date.now());
+    if (why) { say(`${opts.card}: skipped, the Codex runner is live and ${why}`); return; }
+  }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-crosscheck-'));
   const last = path.join(tmp, 'last.md');
   // Prompt on stdin (`-`): card plus diff can pass the 128 KiB single-argument limit.
@@ -132,7 +146,7 @@ async function main() {
   say(`${opts.card}: verdict ${verdict}${r.code !== 0 ? ` (codex exit ${r.code})` : ''}${body ? ', comment posted' : ''}`);
 }
 
-module.exports = { parseArgs, quotaSkipReason, buildPrompt, commentFor, alreadyCommented };
+module.exports = { parseArgs, quotaSkipReason, buildPrompt, commentFor, alreadyCommented, besideRunnerSkipReason };
 
 if (require.main === module) {
   // Shadow mode: never fail the caller.

@@ -45,7 +45,7 @@ the run lock. Exit 0 means no live runner anywhere: start it. Exit 4 (lock
 unreadable): start it anyway, the runner re-checks and waits its turn.
 
 1. `codex --version` must print 0.160.0; otherwise `npm i -g --no-audit --no-fund @openai/codex@0.160.0`.
-2. Start `CODEX_CAN_DISPATCH=1 node scripts/codex/daily-runner.js --slots 3 --limit 9 --max-minutes 105 --card-max-minutes 60 --hard-stop-minutes 112 > /tmp/codex-run.log 2>&1`
+2. Start `CODEX_CAN_DISPATCH=1 node scripts/codex/daily-runner.js --slots 2 --limit 6 --max-minutes 195 --card-max-minutes 60 --hard-stop-minutes 232 > /tmp/codex-run.log 2>&1`
    with run_in_background AND timeout 7200000. In this cloud session the runner
    detaches itself (BRO-7356): it re-launches in its own session, keeps writing
    to /tmp/codex-run.log and the command returns within about 15 seconds. That
@@ -56,18 +56,23 @@ unreadable): start it anyway, the runner re-checks and waits its turn.
    task, and the tool's limit (30 minutes by default, 120 at most) or a turn end
    killed every slot mid-card (41 stops, 2026-10-23..12-07), each counted as a
    crash on the "Codex runner: landing cards" health row. Codex works on the owner's ChatGPT plan, so it takes
-   up to 6 cards a firing (owner decision 2026-10-11); --max-minutes stops it
-   starting a new card that could not finish inside the 2-hour limit, and
-   --hard-stop-minutes 112 makes it cut cards, fix rounds and landing waits so it
-   posts its summary and frees its lock before that limit kills it (a kill
-   mid-card left a stale lock and a stranded card on 2026-10-13). It restores the owner's Codex login, has Codex fix
+   up to 6 cards a run (owner decision 2026-10-11). The run may last almost four
+   hours: it no longer lives inside the tool's 2-hour limit, and one land-check
+   round alone holds the container's only check slot 39 to 46 minutes. With 3
+   slots and a 112-minute stop, 142 of 318 tries in ten days ended before their
+   own checks did and the cards went back unfinished (BRO-10428). The firing two
+   hours later finds the lock held and skips this lane; that is intended.
+   --hard-stop-minutes makes the runner cut cards, fix rounds and landing waits so it
+   posts its summary and frees its lock. Change these numbers only with
+   tests/unit/codex-runner-time-budget.test.mjs, which checks they leave every slot
+   room for its checks. It restores the owner's Codex login, has Codex fix
    each card, gates every result on a Claude check, lands what passes and
-   returns the rest to Todo. --slots 3 runs three runners side by side, two
-   minutes apart, each with its own worktree and lock, and up to 3 cards each
-   (BRO-5384: one at a time used 1-4% of the weekly Codex allowance). It runs
+   returns the rest to Todo. --slots 2 runs two runners side by side, two
+   minutes apart, each with its own worktree and lock, and up to 3 cards each. It runs
    one when the Codex login could expire during the run. A SHIP-WITH-FIXES
-   verdict always gets its fix round, past --card-max-minutes, or in the next
-   firing when this one has no time left. Do not touch .claude/worktrees/codex-runner*.
+   verdict gets its fix round, past --card-max-minutes, or in the next
+   firing when this one has no time left. A card Codex has handed back three times
+   in any way goes to the Claude lane with its change attached (BRO-10428). Do not touch .claude/worktrees/codex-runner*.
 
 ## 1b. Stalled sessions
 
@@ -112,7 +117,7 @@ For each card:
 1. `node scripts/cloud-worker-pick.js` (background it if slow). Non-zero exit or
    a null `pick`: stop this lane. A `pick.resume`: follow its instructions. A `pick.appRepo` (an iPhone-app card, owner decision BRO-8796): follow `pick.appRepo.instructions` for steps 3 to 5 (the app repo is attached to this routine's sessions with push access: run the card's checks there, follow its CLAUDE.md, push its main, close with the app commit's PR-EVIDENCE). A `pick.uiHold` (BRO-7639): Codex's UI change is on that ref; follow `pick.uiHold.instructions` (fetch the ref, /visual-qa, `visual-approval.js request`) instead of redoing it. A `pick.automationHold` (BRO-9942): Codex drafted the card's whole change, an automation file included, and nothing from it has landed; follow `pick.automationHold.instructions` (read the draft with `scripts/codex/held-automation-patch.js <card> --show`, treat it as an unreviewed first draft, run /second-opinion and record the plan verdict, then `--out <file>` and `git apply`, the card's checks, /ship-check, land).
    While a Codex runner is live the pick leaves to it the cards one Codex
-   firing will take (up to 9, listed in `leftToCodex`; owner 2026-10-15, BRO-5384: Codex carries the
+   run will finish (about 4, listed in `leftToCodex`; owner 2026-10-15, BRO-5384: Codex carries the
    load, this lane is the fallback for what Codex cannot do, Urgent and
    START-NOW cards, and everything once Codex stops). Cards Codex would skip
    for their pause history stay in this lane's queue (BRO-5407). A null pick then means
@@ -124,7 +129,10 @@ For each card:
 2. Claim: `node scripts/linear-session.js claim --issue=<pick.identifier> --worker-model=<pick.model>`. A
    `"action": "noop"` or a failure means the Codex lane or another worker has
    it: pick again once, then stop this lane.
-3. Read the full card. If a comment starts "SAME ROOT CAUSE" and lists sibling
+3. Read the full card. If Codex handed it back with a change attached ("Carried
+   change" in a runner note), start from that change instead of from nothing:
+   `node scripts/codex/carried-patch.js <id> --out /tmp/<id>.patch`, read it, then
+   `git apply --3way` in your worktree. It is an unreviewed draft. If a comment starts "SAME ROOT CAUSE" and lists sibling
    cards, take the group: claim each open sibling (skip any another worker
    holds), fix them together in one branch and one landing, and close each
    card with the same evidence. A group counts as one card toward the 4.
@@ -187,7 +195,7 @@ For each card:
    `node scripts/codex/check-claude.js --card <id> --commit <landed sha> | tail -3`.
    It reviews the landed diff with Codex, comments on the card on REJECT or
    SHIP-WITH-FIXES, skips itself when the Codex weekly allowance is 75%+ or
-   unknown or the Codex runner is live, and always exits 0. It never stops or
+   unknown or the Codex login could be renewed while the Codex runner is live, and always exits 0. It never stops or
    delays closing the card: do not wait on it here, and ignore its failures
    (section 3 lets it finish so it can save the Codex login). VERIFY passes:
    `node scripts/linear-brain.js update <id> --state Done --comment "<Outcome + PR-EVIDENCE: merged deployed checked (<commit url>)>\n\nFOLLOW-UPS: none"` (or `FOLLOW-UPS: BRO-123, BRO-456` naming the cards you filed for leftovers)`.
@@ -208,9 +216,10 @@ For each card:
 ## 3. Finish
 
 Before replying, wait for every land waiter you started (finish step 6 for
-each), every Codex cross-check you started, and for the Codex lane to exit: every few
-minutes (never in a tight loop) run `kill -0 <pid>` with the pid from step 2; it
-fails once the runner has ended (if the pid is lost: `pgrep -f '^[^ ]*node [^ ]*scripts/codex/daily-runner[.]js'`
+each), every Codex cross-check you started, and for the Codex lane to exit: run
+`timeout 6900 tail --pid=<pid> -f /dev/null` with the pid from step 2, in the background
+with timeout 7200000. It ends when the runner does. A run can outlast it (exit 124): check
+`kill -0 <pid>` and start the same wait again until `kill -0` fails (if the pid is lost: `pgrep -f '^[^ ]*node [^ ]*scripts/codex/daily-runner[.]js'`
 finds none; it matches only node processes, never the shell that launched them). Then read the
 end of /tmp/codex-run.log and its "## Codex runner" summary. Then re-run, in the foreground, each cross-check from step 6 that
 skipped because the Codex runner was live (same command; it posts nothing

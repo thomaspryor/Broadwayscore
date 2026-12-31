@@ -40,6 +40,10 @@ const PARTIAL_MAX_PER_MEMORY = 2;
 // the Claude lane until a person comments or a CODEX-OK line follows the newest bounce. The retry note does not reset it:
 // the one retry per card (codex-retry-backfill) is the second try, so a bounce after it is the cap.
 const BOUNCE_CAP = 2;
+// BRO-10428: hand-backs of any kind (bounces plus carried changes) before the card goes to the Claude lane. A card that
+// alternated "out of time" and "fix round carried" was never capped: BRO-10169 and BRO-10151 were handed back 7 times
+// each over two days (Dec 2026), then a Claude worker finished each in one claim. After three hand-backs, 22 more Codex tries landed 5.
+const HANDBACK_CAP = 3;
 // BRO-6144: a card Codex cannot work for a structural reason (the work needs the owner, the Mac,
 // a credential the runner lacks, or files Codex may not edit; or it is already fixed) was offered
 // again whenever the 14-day timer ran out: 5 of 6 cards of the 2026-10-24 live run. The runner writes
@@ -76,8 +80,8 @@ const HKDF_SALT = 'bsc-codex-runner-auth-v1';
 /** Bound card runs to their host; PR landings keep an unlimited default. */
 function runnerTimeLimits({ lane = 'cloud', pr = false, maxMinutes, hardStopMinutes } = {}) {
   const limits = {
-    maxMinutes: Number(maxMinutes ?? (lane === 'gha' ? 240 : 105)),
-    hardStopMinutes: Number(hardStopMinutes ?? (pr ? 0 : lane === 'gha' ? 290 : 112)),
+    maxMinutes: Number(maxMinutes ?? (lane === 'gha' ? 240 : 195)),
+    hardStopMinutes: Number(hardStopMinutes ?? (pr ? 0 : lane === 'gha' ? 290 : 232)),
   };
   if (!Number.isFinite(limits.maxMinutes) || limits.maxMinutes <= 0
     || !Number.isFinite(limits.hardStopMinutes)
@@ -834,14 +838,23 @@ function codexBouncedRecently(comments, nowMs) {
  * BRO-6857. True when Codex has failed this card BOUNCE_CAP times (plain or structural bounce notes, not partial
  * landings or runner crashes) within STRUCTURAL_MEMORY_MS and nothing has lifted it since: a person's comment or a
  * CODEX-OK line after the newest bounce. Retry notes are ignored. Pure; `comments` are the card's comment nodes.
+ * BRO-10428: HANDBACK_CAP hand-backs of any kind cap it too, carried changes included, counted since the last lift
+ * (so a CODEX-OK really gives Codex a fresh start). A change carried because fresh main gave nothing to compare with
+ * is the runner's trouble, never the card's, and is not counted.
  */
+function isCountedCarry(body) {
+  const b = String(body || '');
+  return b.startsWith(SWF_CARRY_MARKER) && !b.startsWith(`${SWF_CARRY_MARKER}\n${NOT_COMPARED_CARRY_HEADING}`);
+}
 function codexBounceCapped(comments, nowMs) {
   const raw = (Array.isArray(comments) ? comments : []).filter((c) => c && Number.isFinite(Date.parse(c.createdAt)));
   const isPartial = (c) => String(c.body || '').startsWith(`${BOUNCED_MARKER}\n${PARTIAL_HEADING}`);
   const bounces = raw.filter((c) => isCodexBounce(c.body) && !isPartial(c) && nowMs - Date.parse(c.createdAt) < STRUCTURAL_MEMORY_MS);
-  if (bounces.length < BOUNCE_CAP) return false;
-  const newest = Math.max(...bounces.map((c) => Date.parse(c.createdAt)));
-  return !raw.some((c) => Date.parse(c.createdAt) > newest && (CODEX_OK_RE.test(String(c.body || '')) || isPersonComment(c.body)));
+  const lifts = raw.filter((c) => CODEX_OK_RE.test(String(c.body || '')) || (!isCountedCarry(c.body) && isPersonComment(c.body))).map((c) => Date.parse(c.createdAt));
+  const lastLift = lifts.length ? Math.max(...lifts) : -Infinity;
+  if (bounces.length >= BOUNCE_CAP && lastLift <= Math.max(...bounces.map((c) => Date.parse(c.createdAt)))) return true;
+  const handBacks = raw.filter((c) => (bounces.includes(c) || isCountedCarry(c.body)) && nowMs - Date.parse(c.createdAt) < STRUCTURAL_MEMORY_MS && Date.parse(c.createdAt) >= lastLift);
+  return handBacks.length >= HANDBACK_CAP;
 }
 
 /**
@@ -1645,6 +1658,44 @@ function decodeCarriedPatch(body, label = SWF_PATCH_LABEL, { maxBytes } = {}) {
   const m = String(body || '').match(carriedBlockRe(label, ''));
   return m ? inflateCarried(m[1], maxBytes) : null;
 }
+/**
+ * BRO-10428. The hand-back that reaches the cap: instead of one more carry, a bounce note of the out-of-time class
+ * (no 14-day wait of its own; codexBounceCapped holds the card) that hands the card to the Claude lane with Codex's
+ * change still attached. The heading never says "out of time": handback-carry-evidence.js counts those as lost work.
+ */
+const HANDED_OVER_HEADING = '## Codex runner: handed over to the Claude lane';
+function handOverBody({ patch, summary, why }) {
+  const block = encodeCarriedPatch(patch);
+  return [
+    BOUNCED_MARKER,
+    HANDED_OVER_HEADING,
+    bounceClassLine(OUT_OF_TIME_CLASS),
+    '',
+    `${why} Codex has now handed this card back ${HANDBACK_CAP} times or more without finishing it, so it stays with the Claude lane until a person comments or a CODEX-OK line sends it back. Nothing was landed.`,
+    '',
+    block ? 'Codex\'s change is attached below as an unreviewed draft. `node scripts/codex/carried-patch.js <card> --out <file>` writes it out for `git apply --3way`; read it, finish it, and review it like your own work.'
+      : 'There is no change to pick up, so start from the card.',
+    '',
+    summary || '',
+    ...(block || []),
+  ].join('\n');
+}
+/** True while a hand-over is the card's newest note: nobody is working it, so the Claude lane need not wait out the idle time. */
+function handOverIsNewest(comments) {
+  const list = (Array.isArray(comments) ? comments : []).filter((c) => c && Number.isFinite(Date.parse(c.createdAt)));
+  const newest = list.reduce((m, c) => (!m || Date.parse(c.createdAt) > Date.parse(m.createdAt) ? c : m), null);
+  return !!newest && String(newest.body || '').startsWith(`${BOUNCED_MARKER}\n${HANDED_OVER_HEADING}`);
+}
+/** Whether a carry written now would be the hand-back that reaches the cap. `comments` is the card's history. */
+function carryReachesCap({ body, comments, nowMs }) {
+  return codexBounceCapped([...(Array.isArray(comments) ? comments : []), { createdAt: new Date(nowMs).toISOString(), body }], nowMs);
+}
+/** The note for a SHIP-WITH-FIXES round that did not fit: a carry, or the hand-over once the cap is reached (BRO-10428). */
+function swfHandBackBody({ attempt, patch, summary, comments = [], nowMs = Date.now() }) {
+  const body = swfCarryBody({ attempt, patch, summary });
+  if (!carryReachesCap({ body, comments, nowMs })) return body;
+  return handOverBody({ patch, summary, why: 'The independent check found the approach right but asked for fixes, and this run had no time left for them.' });
+}
 function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudgedRuns = 1, notCompared = null }) {
   const block = encodeCarriedPatch(patch);
   const carried = !!block;
@@ -1682,8 +1733,9 @@ function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudged
  * BOUNCE_CAP like the REJECT that ran out of time: the second one (two full carry cycles, or any
  * earlier Codex bounce plus one) keeps the card with the Claude lane until a person comments or a
  * CODEX-OK line follows it. Both lanes share the cap; a CODEX-OK older than the newest bounce does
- * not lift it. Carry notes stay outside the bounce history. `comments` is the card's history, so
- * the note says truthfully which of the two it is.
+ * not lift it. `comments` is the card's history, so the note says truthfully which of the two it is.
+ * BRO-10428: carries count toward HANDBACK_CAP (codexBounceCapped), and the carry that would reach it is
+ * written as the hand-over (handOverBody) instead, with the change still attached.
  */
 const NOT_COMPARED_CARRY_HEADING = '## Codex runner: land checks not compared, unjudged change carried to the next run';
 const NOT_COMPARED_HEADING = '### Land checks (not compared with fresh main)'; // BRO-10360: one run's record, never part of Codex's report
@@ -1694,14 +1746,19 @@ function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = ''
   // the plain note is filed under the same class (no 14-day wait, counts toward BOUNCE_CAP); only
   // the words differ, and the note names no check (it has no codex-land-failures line).
   const seen = notCompared ? `\n\n${NOT_COMPARED_HEADING}\n${notCompared}` : '';
-  if (patch && priorUnjudged < UNJUDGED_CARRY_MAX) return swfCarryBody({ attempt, patch, summary: `### Codex report\n${report}${seen}`, unjudgedBefore: outOfTime, unjudgedRuns: priorUnjudged + 1, notCompared });
+  if (patch && priorUnjudged < UNJUDGED_CARRY_MAX) {
+    const summary = `### Codex report\n${report}${seen}`;
+    const body = swfCarryBody({ attempt, patch, summary, unjudgedBefore: outOfTime, unjudgedRuns: priorUnjudged + 1, notCompared });
+    if (notCompared || !carryReachesCap({ body, comments, nowMs })) return body;
+    return handOverBody({ patch, summary, why: `The run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged.` });
+  }
   const note = (next) => (notCompared
     ? `${BOUNCED_MARKER}\n## Codex runner: land checks could not be compared with fresh main\n${bounceClassLine(OUT_OF_TIME_CLASS)}\n\nThe land checks failed, but the comparison run on fresh main gave no usable result, so nothing shows whether the change causes the failures. Codex's change was not judged and nothing was landed${priorUnjudged ? ` (the card's ${priorUnjudged + 1} runs in a row without a verdict)` : ''}. ${patch && priorUnjudged >= UNJUDGED_CARRY_MAX ? `The change was carried ${UNJUDGED_CARRY_MAX} times and is not carried again, so whoever takes the card redoes it. ` : ''}${next}${seen}`
     : `${BOUNCED_MARKER}\n## Codex runner: out of time before ${outOfTime}\n${bounceClassLine(OUT_OF_TIME_CLASS)}\n\nThe run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged and nothing was landed. ${next}`);
   const free = 'The card is free for any worker, Codex included.';
   const capped = codexBounceCapped([...(Array.isArray(comments) ? comments : []), { createdAt: new Date(nowMs).toISOString(), body: note(free) }], nowMs);
   return note(capped
-    ? `Codex has now handed this card back ${BOUNCE_CAP} times or more without finishing it (running out of time counts), so it stays with the Claude lane until a person comments or a CODEX-OK line sends it back.`
+    ? `Codex has now handed this card back ${BOUNCE_CAP} times or more without finishing it (running out of time and carried changes count), so it stays with the Claude lane until a person comments or a CODEX-OK line sends it back.`
     : free);
 }
 /**
@@ -1751,8 +1808,31 @@ function carryPatch(cwd, base, { plain = false } = {}) {
  * wrap-up time (daily-runner.js; BRO-5287 sizes, BRO-5384 per-round deadline).
  */
 const FIX_EXEC_MIN_MS = 15 * 60_000;
-const REVIEW_RESERVE_MS = 30 * 60_000;
-const LAND_CHECKS_MS = 15 * 60_000;
+// BRO-10428, measured Dec 2026. The Claude check takes about a minute (longest of 41: 132 s; 0.6 to 2.1 min on Dec 31), so 30
+// min threw away 45 finished, green changes in a week that had 10 to 29 min left. One land-check round holds
+// the container's single slot 39 to 46 min; the old 15-min guess let slots start or wait for rounds they
+// could not finish. The clamp covers a queued round. Rounds that hold longer log a warning: re-measure then.
+const REVIEW_RESERVE_MS = 10 * 60_000;
+const LAND_CHECKS_MS = 42 * 60_000;
+const LAND_CHECKS_MAX_MS = 60 * 60_000;
+/** The next round's estimate from the last round that ran (wait for the slot included). */
+const landEstimateMs = (tookMs) => Math.min(LAND_CHECKS_MAX_MS, Math.max(LAND_CHECKS_MS, tookMs));
+/**
+ * The Claude check's timeout: 30 min, or what is left before the hard stop's wrap-up. `cut` says the clock, not a
+ * stuck reviewer, set it: a check killed by a cut timeout leaves the change unjudged (a carry), it does not stop the run.
+ */
+const REVIEW_TIMEOUT_MS = 30 * 60_000;
+function reviewTimeout({ nowMs, hardEndMs, wrapUpMs }) {
+  const left = hardEndMs - wrapUpMs - nowMs;
+  return left < REVIEW_TIMEOUT_MS ? { ms: Math.max(2 * 60_000, left), cut: true } : { ms: REVIEW_TIMEOUT_MS, cut: false };
+}
+/**
+ * Whether a launch's worst first pass fits its hard stop: every slot starts one card and the last one waits for
+ * all the others' land checks. tests/unit/codex-runner-time-budget.test.mjs holds both lanes' real flags to it.
+ */
+function launchFits({ slots, hardStopMinutes, wrapUpMs = 8 * 60_000 }) {
+  return CARD_VERIFY_MS + FIX_EXEC_MIN_MS + slots * LAND_CHECKS_MS + REVIEW_RESERVE_MS + wrapUpMs <= hardStopMinutes * 60_000;
+}
 function fixRoundFits({ deadlineMs, nowMs, hardEndMs, wrapUpMs, landChecksMs = LAND_CHECKS_MS }) {
   return deadlineMs - nowMs >= FIX_EXEC_MIN_MS + REVIEW_RESERVE_MS
     && hardEndMs - wrapUpMs - nowMs >= FIX_EXEC_MIN_MS + landChecksMs + REVIEW_RESERVE_MS;
@@ -1812,7 +1892,7 @@ function cardStartMs(landChecksMs = LAND_CHECKS_MS, { laterCard = false, discoun
   const floor = CARD_VERIFY_MS + FIX_EXEC_MIN_MS + LAND_CHECKS_MS + REVIEW_RESERVE_MS;
   return Math.max(floor, full - discountMs);
 }
-// The measured land checks (mutex wait included, clamped to 30 min) put the full gate at 85 min,
+// The measured land checks (mutex wait included, then clamped to 30 min) put the full gate at 85 min,
 // so a cloud slot that finished one card never had room for a second although 11 of 45 cards in
 // 2 days took under 40 min (BRO-6304). After a first card the gate drops by this much, floored above.
 const LATER_CARD_DISCOUNT_MS = Number(process.env.CODEX_LATER_CARD_DISCOUNT_MS ?? 20 * 60_000);
@@ -2834,6 +2914,16 @@ module.exports = {
   FIX_EXEC_MIN_MS,
   REVIEW_RESERVE_MS,
   LAND_CHECKS_MS,
+  LAND_CHECKS_MAX_MS,
+  landEstimateMs,
+  reviewTimeout,
+  launchFits,
+  handOverIsNewest,
+  swfHandBackBody,
+  handOverBody,
+  isCountedCarry,
+  HANDBACK_CAP,
+  SWF_PATCH_LABEL,
   fixRoundFits,
   siteBuildFits,
   judgeSiteBuild,
