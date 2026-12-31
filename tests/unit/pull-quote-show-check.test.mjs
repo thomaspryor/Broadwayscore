@@ -8,6 +8,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([])); // never the live data/shows.json
 const C = require('../../scripts/lib/pull-quote-show-check.js');
 const { settleRows, judgeItems, findRecord, scoredOnRefusedQuote } = require('../../scripts/settle-pull-quote-shows.js');
 const { buildUserPrompt } = require('../../scripts/extract-pull-quotes.js');
@@ -56,6 +57,14 @@ test('a wrong replacement is refused too; with nothing left the review shows no 
   assert.equal(row.pullQuote, null);
   assert.equal(saved().pullQuoteOtherShow.length, 2);
   assert.equal(stat.blank, 1);
+});
+
+test('the models are shown the text around the quote, which is how a column that moved on to another show is spotted', async () => {
+  const seen = [];
+  const screen = async (p) => { seen.push(p); return model([])(p); };
+  const { o } = world({ data: { fullText: `First Play closes Sunday. Now to the double bill next door. ${OTHER} It runs an hour.` }, models: { screens: [screen, screen], judge: down } });
+  await settleRows(o);
+  assert.match(seen[0], /TEXT JUST BEFORE THE QUOTE: .*double bill next door/);
 });
 
 test('one cheap model alone never takes a quote down', async () => {

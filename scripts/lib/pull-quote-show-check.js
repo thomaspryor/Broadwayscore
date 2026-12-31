@@ -68,11 +68,11 @@ function showFacts(show, id) {
 }
 
 /**
- * @param {Array<{show:object, showId:string, quote:string, fullText?:string}>} items
+ * @param {Array<{show:object, showId:string, quote:string, article?:string}>} items
  */
 function buildPrompt(items) {
   const blocks = items.map((it, i) => {
-    const ctx = quoteContext(it.quote, it.fullText);
+    const ctx = quoteContext(it.quote, it.article);
     return `#${i + 1}\nSHOW: ${showFacts(it.show, it.showId)}\nQUOTE: ${String(it.quote).replace(/\s+/g, ' ')}\n`
       + (ctx ? `TEXT JUST BEFORE THE QUOTE: ${ctx.before || '(start of article)'}\nTEXT JUST AFTER: ${ctx.after || '(end of article)'}` : 'CONTEXT: none available');
   });

@@ -63,7 +63,7 @@ async function askBatch(ask, items) {
 }
 
 /**
- * @param {Array<{showId:string, show:object, quote:string, fullText?:string}>} items
+ * @param {Array<{showId:string, show:object, quote:string, article?:string}>} items
  * @param {{screens:Function[], judge:Function}} models each takes a prompt and resolves to the reply text
  * @returns {Promise<string[]>} 'ok' | 'refuse' | 'unanswered' per item
  */
@@ -116,7 +116,7 @@ async function settleRows(o) {
   for (let round = 0; round < ROUNDS && queue.length; round++) {
     if (o.stop()) { stat.left += queue.length; break; }
     const ask = queue.filter((it) => !known(it.row));
-    const items = ask.map((it) => ({ showId: it.row.showId, show: it.show, quote: it.row.pullQuote, fullText: it.file && it.file.data.fullText }));
+    const items = ask.map((it) => ({ showId: it.row.showId, show: it.show, quote: it.row.pullQuote, article: it.file && it.file.data.fullText }));
     const answers = await judgeItems(items, o.models);
     stat.asked += ask.length;
     const refused = queue.filter((it) => known(it.row) === 'refused');
