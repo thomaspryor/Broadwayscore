@@ -45,3 +45,16 @@ test('a first star on a record that had none keeps it (no verdict was judged aga
   applyVerifiedOriginalScore(d, '3/5 stars', 'found on the page');
   assert.equal(d.adjudicatedScore, 80);
 });
+
+// Dec 31: nine London Pub Theatres reviews got their printed 3.5/5 or 4.5/5 from a plan, and the site kept a score from outside that band.
+test('BRO-10359: a star that contradicts the score a model gave without it queues the anchored read', () => {
+  const body = 'The company brings warmth to this revival and the direction keeps the evening moving. '.repeat(20);
+  const review = (extra) => ({ outletId: 'londonpubtheatres', outlet: 'London Pub Theatres', criticName: 'A Critic', url: 'https://www.londonpubtheatres.com/x',
+    fullText: body, contentTier: 'complete', originalScore: null, scoreSource: 'anchored-v6', assignedScore: 57, llmScore: { score: 57 }, ...extra });
+  const set = (extra) => { const d = review(extra); assert.equal(applyVerifiedOriginalScore(d, '3.5/5 stars', 'printed 3.5').ok, true); return d; };
+  assert.equal(set().needsRescore, true);
+  assert.match(set().rescoreReason, /landed after the score/);
+  assert.equal(set({ assignedScore: 75, llmScore: { score: 75 } }).needsRescore, undefined); // already inside the band
+  assert.equal(set({ humanReviewScore: 57 }).needsRescore, undefined); // a person chose the score
+  assert.equal(set({ _locked: true }).needsRescore, undefined);
+});

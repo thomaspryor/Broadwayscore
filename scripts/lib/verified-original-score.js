@@ -35,6 +35,7 @@ function applyVerifiedOriginalScore(data, raw, reason) {
   if (err) return { ok: false, reason: err };
   const why = reason || 'rating verified against the outlet page';
   const prior = data.originalScore == null ? null : data.originalScore;
+  const priorScoreSource = data.scoreSource;
   if (raw === null) {
     data.originalScore = null;
     data.originalScoreNormalized = null;
@@ -69,7 +70,17 @@ function applyVerifiedOriginalScore(data, raw, reason) {
   const parse = (v) => (v == null ? null : require('./score-parsers').parseOriginalScore(v, data.outletId));
   const changed = prior != null && (raw == null || (parse(prior) ?? String(prior)) !== (parse(raw) ?? String(raw)));
   require('./star-reliability').invalidateStarSidedAdjudication(data, why, { anySide: changed });
+  // BRO-10359: a score a model gave without this star can sit outside its band (nine London Pub Theatres reviews,
+  // Dec 31: 3.5/5 shown as 57 to 68). Queue the anchored read now, so the site is right on the next scoring run.
+  if (raw !== null) queueContradictedScore(data, priorScoreSource, why);
   return { ok: true };
+}
+
+function queueContradictedScore(data, scoreSource, why) {
+  const { isLlmScoreSource, markRescoreNeeded } = require('./rescore-flagging');
+  if (data._locked === true || !(isLlmScoreSource(scoreSource) || (data.llmScore && data.llmScore.band))) return;
+  if (!require('./published-score-star-band').rescoreFixesBandContradiction(data) || !require('./is-scoreable').isScoreable(data)) return;
+  markRescoreNeeded(data, `outlet rating landed after the score (${why}; BRO-10359)`, undefined, { requeue: true });
 }
 
 /**
