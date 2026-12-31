@@ -69,9 +69,6 @@ function duplicateCopyVerdicts(records) {
  */
 function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = recentDays === null, now = Date.now(), reviewDir = path.join(ROOT, 'data', 'review-texts'), showsPath = path.join(ROOT, 'data', 'shows.json') } = {}) {
   const { explainExclusion } = require('./lib/review-guards');
-  const { cvWrongProductionPromotion } = require('./lib/cv-wrongproduction-promotion');
-  const { hasStrongDifferentShowSignal } = require('./lib/review-guards');
-  const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
   const raw = JSON.parse(fs.readFileSync(showsPath, 'utf8'));
   const shows = Array.isArray(raw) ? raw : raw.shows || [];
   const showsById = Object.fromEntries(shows.filter((s) => s && s.id).map((s) => [s.id, s]));
@@ -131,17 +128,7 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       if (venueOnly ? !venueMismatch : !(cvRow || venueMismatch || articleDoubt)) continue; // cheap pre-filter
       let live = false;
       try { live = explainExclusion(d, show, filePath) === null; } catch { live = false; }
-      let promotion = null;
-      // Same inputs the rebuild's CV pre-pass hands it (rebuild-all-reviews.js laneHolds / cvLowButStrong), so a lane
-      // review comes back reason 'lane' and is never voted on.
-      const cv = d.contentVerification || {};
-      const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
-      let laneHolds = false;
-      try { laneHolds = laneBypasses(d, 'wrongProduction', show); } catch { laneHolds = true; }
-      try { promotion = S.rebuildEffectivePromotion(d, cvWrongProductionPromotion(d, show, { cvLowButStrong, laneHolds }), cvLowButStrong); } catch { promotion = null; }
-      // The rebuild never sees a borrowed verdict (it reads the kept copy's own fields), so it stays advisory there.
-      if (borrowed && promotion && promotion.promote) promotion = { promote: false, reason: 'cv-advisory' };
-      const why = S.whyNotRow(d, { live, promotion, venueMismatch, articleDoubt, laneHolds, now });
+      const { why } = S.queueDecision(d, show, { live, borrowed: !!borrowed, venueMismatch, articleDoubt, now });
       // A row due its daily retry (BRO-9988) is still stuck until a vote lands, or the alert would clear by itself.
       if (why === 'settler-failing' || (why === null && S.failureCount(d) >= S.MAX_FAILURES)) stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
       if (why !== null) continue;
@@ -159,8 +146,6 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
  * @returns {{rows:Array<{show:string,file:string}>, waiting:number}} waiting = unchecked files before the live test
  */
 function collectUnchecked({ only = null, limit = Infinity, reviewDir = path.join(ROOT, 'data', 'review-texts'), showsPath = path.join(ROOT, 'data', 'shows.json') } = {}) {
-  const { explainExclusion } = require('./lib/review-guards');
-  const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
   const raw = JSON.parse(fs.readFileSync(showsPath, 'utf8'));
   const showsById = Object.fromEntries((Array.isArray(raw) ? raw : raw.shows || []).filter((s) => s && s.id).map((s) => [s.id, s]));
   const waiting = [];
@@ -186,8 +171,7 @@ function collectUnchecked({ only = null, limit = Infinity, reviewDir = path.join
     const filePath = path.join(reviewDir, w.file);
     try {
       const d = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      const show = showsById[w.show];
-      if (explainExclusion(d, show, filePath) !== null || laneBypasses(d, 'wrongProduction', show)) continue;
+      if (!F.awaitsFirstCheck(d, showsById[w.show], filePath)) continue;
     } catch { continue; }
     rows.push({ show: w.show, file: w.file });
   }

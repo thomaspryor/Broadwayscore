@@ -178,12 +178,14 @@ function takedownAwaitsRebuild(data, show, filePath, now = Date.now()) {
 
 function handledReason(data, show, filePath, opts = {}) {
   const reason = settledReason(data, show, filePath, opts);
-  // The first-seen clock runs under every "awaiting" class, so a verdict's own grace and this one overlap, never add up.
   if (reason && !reason.startsWith('awaiting-')) return reason;
   // A row the last sweep already reported stays listed until it is settled: hiding it while it waits (a daily retry, a
   // re-check, a lost clock) would list it again later as new.
   if (opts.isOpen && show && opts.isOpen(`${show.id}::${path.basename(filePath)}`, data.url)) return null;
-  return firstSeenWaiting(data, show, filePath, opts) || reason;
+  // With clocks, the clock alone decides how long a row may wait. A stamp on the file (a re-check, a new takedown) can be
+  // rewritten every day, so falling back to it would let a stuck row wait for ever. Without clocks (the build gate, a
+  // sweep with no usable last snapshot) the stamp is all there is.
+  return opts.pendingSince ? firstSeenWaiting(data, show, filePath, opts) : reason;
 }
 
 function settledReason(data, show, filePath, opts) {
@@ -267,10 +269,18 @@ function nextSettler(data, show, filePath, now = Date.now()) {
     if (explainExclusion(data, show, filePath) == null) return queuedSettler(data, show, now);
     if (!data.duplicateOf || data.wrongProduction === true || data.isNonReview === true) return 'awaiting-rebuild';
   } catch { return null; }
-  // The live row is the kept copy's; the vote step checks it when no model has yet (first check, or this copy's doubt).
+  // The live row is the kept copy's. The vote step takes that one when it votes on this copy's doubt (same url, borrowed
+  // verdict) or gives it a first check. Both are asked with the settler's own functions.
   try {
-    const kept = JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), data.duplicateOf), 'utf8'));
-    return require('../first-content-check').needsFirstCheck(kept) ? 'awaiting-live-vote' : null;
+    const keptPath = path.join(path.dirname(filePath), data.duplicateOf);
+    const kept = JSON.parse(fs.readFileSync(keptPath, 'utf8'));
+    if (kept.contentVerification || kept.url !== data.url) {
+      return require('../first-content-check').awaitsFirstCheck(kept, show, keptPath) ? 'awaiting-live-vote' : null;
+    }
+    const S = require('../live-wrong-production-settlement');
+    const row = { ...kept, contentVerification: data.contentVerification };
+    if (S.failureCount(row) >= S.MAX_FAILURES || !S.rowInScope(show, row, { now })) return null;
+    return S.queueDecision(row, show, { live: explainExclusion(row, show, keptPath) === null, borrowed: true, now }).why === null ? 'awaiting-live-vote' : null;
   } catch { return null; }
 }
 
@@ -285,7 +295,7 @@ function nextSettler(data, show, filePath, now = Date.now()) {
  * Only the lifetime sweep passes opts.pendingSince; opts.onPending hears the row's clock.
  */
 function firstSeenWaiting(data, show, filePath, opts) {
-  if (!opts.pendingSince || !show) return null;
+  if (!show) return null;
   const now = opts.now == null ? Date.now() : opts.now;
   const key = `${show.id}::${path.basename(filePath)}`;
   const settler = nextSettler(data, show, filePath, now);
@@ -342,26 +352,18 @@ function awaitingSettlement(data, show, now = Date.now(), { forBuild = false } =
  */
 function queuedSettler(data, show, now, forBuild = false) {
   const S = require('../live-wrong-production-settlement');
-  const cv = data.contentVerification || {};
-  const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
-  let laneHolds = false;
-  let effective = null;
-  try {
-    laneHolds = laneBypasses(data, 'wrongProduction', show);
-    // Same effective promotion the settler's collectRows hands whyNotRow: the rebuild's own confidence and staleness
-    // gates are folded in, so promote:true here means the next rebuild really flags it.
-    const promotion = cvWrongProductionPromotion(data, show, { cvLowButStrong, laneHolds });
-    const confident = cv.confidence === 'high' || cv.confidence === 'medium' || cvLowButStrong;
-    if (forBuild && confident && promotion.promote && computeCvIsStale(data)) return null;
-    effective = S.rebuildEffectivePromotion(data, promotion, cvLowButStrong);
-  } catch { return null; }
-  if (effective && effective.promote === true) return 'awaiting-rebuild';
+  const conf = (data.contentVerification || {}).confidence;
+  // live: true: callers only reach here for a row that shipped in reviews.json, or (the gate) is about to.
+  const { why, promotion, raw, cvLowButStrong } = S.queueDecision(data, show, { live: true, now });
+  // Only a verdict the rebuild would act on if it were current. One a confident ensemble score outweighs is advisory at
+  // any age, and ships while it waits (as before this rule).
+  if (forBuild && (conf === 'high' || conf === 'medium' || cvLowButStrong) && raw && raw.promote && computeCvIsStale(data)) return null;
+  // The rebuild's own confidence and staleness gates are folded in: promote:true means the next rebuild really flags it.
+  if (promotion && promotion.promote === true) return 'awaiting-rebuild';
   // A vote that keeps failing is not a settler, even in the hours its daily retry is due: the row would leave the list
   // and come back as new every day.
   if ((!forBuild && S.failureCount(data) >= S.MAX_FAILURES) || !S.rowInScope(show, data, { now })) return null;
-  // live: true: the sweep only reaches here for a row that shipped in reviews.json.
-  if (S.whyNotRow(data, { live: true, promotion: effective, laneHolds, now }) !== null) return null;
-  return 'awaiting-live-vote';
+  return why === null ? 'awaiting-live-vote' : null;
 }
 
 /** Back-compat boolean for the live-vote half (tests). */

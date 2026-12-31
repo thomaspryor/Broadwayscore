@@ -185,9 +185,15 @@ test('a flag this settler placed is never re-voted and released by the held-out 
   assert.ok(queueCandidate(kept, show, FP, opts), 'kept-live stamp does not block the held-out queue');
 });
 
-test('collectRows passes the lane predicate: a lane-bypassed review is never voted on', () => {
-  const src = fs.readFileSync(new URL('../../scripts/settle-live-wrong-production.js', import.meta.url), 'utf8');
-  assert.match(src, /laneBypasses\(d, 'wrongProduction', show\)/);
+test('the queue decision asks the lane predicate: a lane-bypassed review is never voted on', () => {
+  const lane = require('../../scripts/lib/opening-night-lane/trust-model.js');
+  const real = lane.laneBypasses;
+  const why = () => S.queueDecision(base(), show, { live: true, now: NOW }).why;
+  assert.equal(why(), null, 'fixture: a row without the lane');
+  try {
+    lane.laneBypasses = (d, guard) => guard === 'wrongProduction';
+    assert.equal(why(), 'carve-out:lane');
+  } finally { lane.laneBypasses = real; }
   assert.equal(S.whyNotRow(base(), { live: true, promotion: { promote: false, reason: 'lane' }, now: NOW }), 'carve-out:lane');
 });
 

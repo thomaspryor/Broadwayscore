@@ -149,6 +149,10 @@ test('BRO-7894: a confident verdict on a since-replaced text is held until the v
   const restore = require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([show]);
   try {
     for (const c of ['high', 'medium']) assert.deepEqual(decide(d(c)), { hold: true, reason: 'cv-wrongproduction-unhandled' }, c);
+    // A medium doubt a confident ensemble score outweighs is advisory at any age, so it ships while it waits, as it
+    // always has: holding it would take live reviews down on the weaker of two model opinions.
+    assert.deepEqual(decide(d('medium', { assignedScore: 80, llmScore: { score: 80, confidence: 'high' } })), { hold: false, reason: 'awaiting-live-vote' });
+    assert.equal(decide(d('high', { assignedScore: 80, llmScore: { score: 80, confidence: 'high' } })).hold, true, 'a high one still is held');
     // An advisory doubt may ship while it waits, as before, and also when three votes failed and the daily retry is due.
     const low = d('low');
     low.contentVerification.issues = []; low.contentVerification.reasoning = '';

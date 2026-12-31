@@ -54,9 +54,11 @@ const MAX_SNAPSHOT_AGE_HOURS = 48;
 
 /**
  * BRO-7894: what the last snapshot tells this sweep about rows still waiting for the vote or the rebuild.
- * pendingSince = the clocks it holds. undefined = no first-seen grace at all, when the snapshot is missing or older than
- * 48h: its commit step may be failing, and clocks that are never saved would start again every run and hide a stuck row
- * for good. isOpen = did it already report this row (it then stays listed until settled).
+ * pendingSince = the clocks it holds. undefined = no clocks, when the snapshot is missing or older than 48h: its commit
+ * step may be failing, and clocks that are never saved would start again every run and hide a stuck row for good. A row
+ * then waits only on its own stamps (a verdict or takedown under 36h old), and the digest reports the old snapshot itself.
+ * Accepted limit: when one save fails, a clock that was only in the lost copy starts again. That needs a saved snapshot
+ * under 48h old, and once any save succeeds the clock is kept, so it adds at most 48h to a row's wait. isOpen = did it already report this row (it then stays listed until settled).
  */
 function waitingContext(prevSnapshot, now = Date.now()) {
   const age = now - Date.parse((prevSnapshot && prevSnapshot.updatedAt) || '');

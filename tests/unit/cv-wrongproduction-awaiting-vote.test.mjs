@@ -291,8 +291,19 @@ test('BRO-7894: a vote that takes a review down hands over to the rebuild, and t
 test('BRO-7894: a duplicate copy waits only while the vote step still has to check the kept copy', () => {
   const dup = oldRow({ duplicateOf: 'south-london--mike-holland.json' });
   const kept = rec({ contentVerification: undefined, criticName: 'Mike Holland' });
-  assert.equal(sweep(dup, {}, NOW, { kept }).handled, 'awaiting-live-vote');
-  assert.equal(sweep(dup, {}, NOW, { kept: { ...kept, fullText: '' } }).alarm, true, 'no text to check');
+  const other = { ...kept, url: 'https://southlondon.co.uk/another-address' };
+  const ask = (k, d = dup) => { const r = sweep(d, {}, NOW, { kept: k }); return r.alarm ? 'alarm' : r.handled; };
+  assert.equal(ask(kept), 'awaiting-live-vote', 'same url: the vote borrows this doubt');
+  assert.equal(ask(other), 'awaiting-live-vote', 'another url: the kept copy gets its first check');
+  // Nothing is coming: alarm at once, whichever of the two would have taken it, and also while the doubt is fresh.
+  for (const k of [kept, other]) {
+    assert.equal(ask({ ...k, fullText: '' }), 'alarm', 'no text to check');
+    assert.equal(ask({ ...k, wrongShow: true, wrongShowReason: 'x' }), 'alarm', 'the rebuild leaves the kept copy out');
+    assert.equal(ask({ ...k, fullText: '' }, { ...dup, contentVerification: rec().contentVerification }), 'alarm', 'fresh doubt');
+  }
+  const failing = { ...kept };
+  failing[S.STAMP] = { failures: S.MAX_FAILURES, boundTo: S.binding(kept), at: new Date(NOW - 24 * H).toISOString() };
+  assert.equal(ask(failing), 'alarm', 'the vote keeps failing on the kept copy');
 });
 
 test('BRO-7894: a row already reported stays listed until settled, also after a rename or a re-check', () => {
@@ -347,4 +358,33 @@ test('BRO-7894: the audit script loads the last snapshot, saves the clocks, and 
     assert.deepEqual([after.status, after.snap.newSinceLastRun], [1, 0], 'still listed, not new');
     assert.equal(run({ ...base, updatedAt: ago(60), pendingSince: {} }).status, 1, 'an old snapshot gives no grace');
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('BRO-7894: a file re-stamped every day cannot outwait its clock', () => {
+  const stamped = (h) => rec({ contentVerification: { ...rec().contentVerification, verifiedAt: new Date(NOW + h * H).toISOString() } });
+  let clocks = {};
+  const alarms = [];
+  for (let h = 0; h <= 96; h += 12) {
+    const r = sweep(stamped(h), clocks, NOW + h * H);
+    clocks = r.next;
+    if (r.alarm) alarms.push(h);
+  }
+  assert.deepEqual(alarms, [48, 60, 72, 84, 96], 'every sweep after 36 hours, though the verdict is always minutes old');
+  // The same for a takedown stamped again: at most two windows from when the row was first seen.
+  const down = (h) => oldRow({ wrongProduction: true, wrongProductionDetectedAt: new Date(NOW + h * H).toISOString() });
+  const first = new Date(NOW).toISOString();
+  const clock = { [KEY]: { settler: 'awaiting-live-vote', since: first, first } };
+  assert.equal(sweep(down(70), clock, NOW + 70 * H).alarm, false, 'just handed over to the rebuild');
+  assert.equal(sweep(down(74), clock, NOW + 74 * H).alarm, true);
+});
+
+test('BRO-7894: one lost save restarts a clock once, never for good', () => {
+  const save = (h, pendingSince) => ({ updatedAt: new Date(NOW + h * H).toISOString(), violationKeys: [], hits: [], pendingSince });
+  let saved = save(-1, {}); // the last save before the row existed
+  const at = (h, ok) => {
+    const r = sweep(oldRow(), waitingContext(saved, NOW + h * H).pendingSince, NOW + h * H);
+    if (ok) saved = save(h, r.next);
+    return r.alarm;
+  };
+  assert.deepEqual([at(0, false), at(24, true), at(48, false), at(61, false)], [false, false, false, true]);
 });

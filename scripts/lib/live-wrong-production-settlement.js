@@ -191,6 +191,29 @@ function rebuildEffectivePromotion(d, promotion, cvLowButStrong = false) {
 }
 
 /**
+ * BRO-7894: the vote's queue decision for one record, shared by the settler (collectRows) and the lifetime sweep, so the
+ * sweep never waits for a vote that is not coming. `borrowed`: the verdict is a same-url duplicate copy's, which the
+ * rebuild never sees, so it stays advisory. `raw` is the promotion gate's answer, `promotion` the one the rebuild acts on.
+ * @returns {{why:string|null, promotion:object|null, raw:object|null, cvLowButStrong:boolean}} why = whyNotRow's answer
+ */
+function queueDecision(d, show, { live, borrowed = false, venueMismatch = false, articleDoubt = false, now = Date.now() }) {
+  const { hasStrongDifferentShowSignal } = require('./review-guards');
+  const cv = d.contentVerification || {};
+  // Same inputs the rebuild's CV pre-pass uses, so a lane review comes back reason 'lane' and is never voted on.
+  const cvLowButStrong = cv.confidence === 'low' && hasStrongDifferentShowSignal(cv.issues, cv.reasoning);
+  let laneHolds = false;
+  try { laneHolds = require('./opening-night-lane/trust-model').laneBypasses(d, 'wrongProduction', show); } catch { laneHolds = true; }
+  let raw = null;
+  let promotion = null;
+  try {
+    raw = require('./cv-wrongproduction-promotion').cvWrongProductionPromotion(d, show, { cvLowButStrong, laneHolds });
+    promotion = rebuildEffectivePromotion(d, raw, cvLowButStrong);
+  } catch { promotion = null; }
+  if (borrowed && promotion && promotion.promote) promotion = { promote: false, reason: 'cv-advisory' };
+  return { why: whyNotRow(d, { live, promotion, venueMismatch, articleDoubt, laneHolds, now }), promotion, raw, cvLowButStrong };
+}
+
+/**
  * Default --recent-days of the settler run in enrich-reviews.yml (every 6h): null = every show (BRO-10082). At 90 days,
  * 1,168 doubted reviews on older shows had no vote coming, and every review of a page added for an earlier run was out
  * of scope from the start.
@@ -457,5 +480,5 @@ function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = fa
 module.exports = {
   presentsAsReview,
   STAMP, SETTLER, STUCK_ALERT_KEY, decideStuckAlert, SECOND_ROUND_FROM, KEEP_RECHECK_DAYS, MAX_FAILURES, ADVISORY_REASONS, VERDICTS,
-  binding, liveSettlement, contentCheckDoubts, inDeclaredRun, promptContext, queuedAgainSince, failureCount, whyNotRow, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, buildPrompt, tallyVotes, parseVerdict,
+  binding, liveSettlement, contentCheckDoubts, inDeclaredRun, promptContext, queuedAgainSince, failureCount, whyNotRow, queueDecision, rebuildEffectivePromotion, inScope, DEFAULT_RECENT_DAYS, FRESH_VERDICT_DAYS, freshVerdict, rowInScope, handSettledProduction, venueQuestionSettled, planRow, applyPlan, settleRecord, namesAnotherVenue, buildPrompt, tallyVotes, parseVerdict,
 };

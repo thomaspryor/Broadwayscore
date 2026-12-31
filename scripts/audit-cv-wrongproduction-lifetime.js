@@ -159,8 +159,8 @@ function main() {
   // `handled` instead of as violations. Lifetime sweep only.
   let prev = null;
   try { prev = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8')); } catch { /* first run: every hit counts as new */ }
-  // BRO-7894: when the sweep first saw each waiting row (waitingContext: a missing or old snapshot gives no grace, so
-  // losing the file makes the sweep louder, never quieter). A row that leaves the queue drops out of the next snapshot.
+  // BRO-7894: when the sweep first saw each waiting row (waitingContext: a missing or old snapshot gives no clocks, only
+  // the shorter grace on a fresh stamp, so losing the file makes the sweep louder). A row that leaves the queue drops out of the next snapshot.
   const pendingSince = {};
   const context = {
     reviewTextsRoot: REVIEW_TEXTS_DIR, reviewsDoc, setAsideHandled: true,

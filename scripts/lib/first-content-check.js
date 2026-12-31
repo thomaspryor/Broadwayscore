@@ -27,6 +27,15 @@ function needsFirstCheck(d) {
   return !handSettledProduction(d);
 }
 
+/** Will the vote step's first content check take this record: never judged, live, and no lane of its own? */
+function awaitsFirstCheck(d, show, filePath) {
+  if (!needsFirstCheck(d)) return false;
+  try {
+    return require('./review-guards').explainExclusion(d, show, filePath) === null
+      && !require('./opening-night-lane/trust-model').laneBypasses(d, 'wrongProduction', show);
+  } catch { return false; }
+}
+
 /** Newest text first, so a review that landed today is checked today whatever the backlog. */
 function arrivedAt(d) {
   const t = Date.parse((d && (d.textFetchedAt || d.firstSeenAt)) || '');
@@ -68,4 +77,4 @@ function isArticleDoubt(d) {
   return !!(cv && cv.firstCheck && typeof cv.firstCheck === 'object' && (cv.wrongArticle || cv.isFilmTv || (cv.articleType && cv.articleType !== 'review')));
 }
 
-module.exports = { MIN_TEXT, isArticleDoubt, needsFirstCheck, arrivedAt, isDoubt, firstCheckRecord };
+module.exports = { MIN_TEXT, isArticleDoubt, needsFirstCheck, awaitsFirstCheck, arrivedAt, isDoubt, firstCheckRecord };
