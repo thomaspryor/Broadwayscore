@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-31T00:29:10.550Z",
-  "processed": 70,
-  "failed": 111,
-  "successRate": "38.7%",
+  "updatedAt": "2026-12-31T00:56:23.719Z",
+  "processed": 124,
+  "failed": 197,
+  "successRate": "38.6%",
   "tierBreakdown": {
-    "playwright": 46,
+    "playwright": 82,
     "amp": 0,
     "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 11,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 14,
-    "archive": 13
+    "brightdata": 7,
+    "archiveToday": 26,
+    "archive": 22
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2026-12-30T23:01:44.723Z",
@@ -32,6 +32,17 @@
       "event": "bb-session",
       "session": "0a4d9aaa",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-31T00:45:12.634Z",
+      "event": "bb-session",
+      "session": "cf991bef",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-31T00:45:13.291Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
