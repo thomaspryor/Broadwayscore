@@ -319,5 +319,36 @@
     "testId": "scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under",
     "fields": [],
     "queuedAt": "2026-12-31T07:27:58.424Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10169-tracker-key",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10169-tracker-key",
+    "description": "land.yml did not land land/bro-10169-tracker-key: the unit-tests-node gate went red at d36d5a3fbe. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52924708485",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10169-tracker-key"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "d36d5a3fbe3323d773b2126b4dcbb1b2dcdfb387"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52924708485"
+      }
+    ],
+    "queuedAt": "2026-12-31T07:43:23.837Z"
   }
 ]
