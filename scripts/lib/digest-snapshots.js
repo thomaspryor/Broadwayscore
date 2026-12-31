@@ -225,6 +225,15 @@ function readFreshnessReport({ dataDir = DEFAULT_DATA_DIR, now = Date.now() } = 
   return readSnapshot(path.join(dataDir, 'freshness-report.json'), 36, now);
 }
 
+// The health check is newer than the stored report and lists no such row: it
+// looked at current data and found the gaps filled, so the report is out of date.
+function freshnessSettledByHealth(report, health, rowName) {
+  const checked = Date.parse(health && health.generatedAt);
+  if (!(checked > Date.parse(report && report.generatedAt))) return false;
+  if (!Array.isArray(health.errors) || !Array.isArray(health.warns)) return false;
+  return ![...health.errors, ...health.warns].some((r) => r && (r.name || r) === rowName);
+}
+
 // Flattens the report to the {generatedAt, bannerText, items, moreCount}
 // shape renderNamedDigestBlock already knows how to render (same shape as
 // backlogDrain/providerSpend) — no new render code needed. Keeps only what
@@ -390,7 +399,7 @@ function readSyncRefused({ auditDir = DEFAULT_AUDIT_DIR, maxItems = 8, ignoreTag
 
 module.exports = {
   SNAPSHOTS, readSnapshot, readAllSnapshots, describeProblems, DEFAULT_AUDIT_DIR,
-  DEFAULT_DATA_DIR, readFreshnessReport, summarizeFreshnessHighSeverity,
+  DEFAULT_DATA_DIR, readFreshnessReport, freshnessSettledByHealth, summarizeFreshnessHighSeverity,
   readSyncRefused,
   SYNC_REFUSED_READ_FAILED,
 };

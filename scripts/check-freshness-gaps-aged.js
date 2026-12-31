@@ -97,7 +97,7 @@ function main(argv) {
   let report;
   let shows;
   try {
-    report = JSON.parse(fs.readFileSync(path.join(dataDir, 'freshness-report.json'), 'utf8'));
+    report = require('./check-show-freshness.js').readCurrentFreshness({ dataDir, now }).snapshot || {};
     shows = loadShows(path.join(dataDir, 'shows.json'));
   } catch (err) {
     console.error(`[check-freshness-gaps-aged] CANNOT VERIFY: ${err.message}`);

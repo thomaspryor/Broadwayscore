@@ -3645,7 +3645,7 @@ function checkStuckPipelineItems() {
 // extraIssues list, so it never existed in computeCoreHealthResults() and
 // the auto-filed card's check-health-row-absent.js --live verify could only
 // ever say 'unknown'. Same source and same 36h staleness bar as the digest
-// (digest-snapshots.js readFreshnessReport / summarizeFreshnessHighSeverity),
+// (check-show-freshness.js readCurrentFreshness / digest-snapshots.js summarizeFreshnessHighSeverity),
 // so the row and the digest's own freshness section cannot disagree.
 // Distinct from checkFreshness() above, which checks file AGE, not content.
 const DATA_FRESHNESS_GAPS_CHECK = 'Data freshness: shows missing poster/synopsis/tickets';
@@ -3680,8 +3680,8 @@ function dataFreshnessGapsResult(r) {
 
 function checkDataFreshnessGaps({ dataDir = DATA_DIR, now = Date.now() } = {}) {
   return [runCheck(DATA_FRESHNESS_GAPS_CHECK, () => {
-    const { readFreshnessReport } = require('./lib/digest-snapshots.js');
-    return dataFreshnessGapsResult(readFreshnessReport({ dataDir, now }));
+    const { readCurrentFreshness } = require('./check-show-freshness.js');
+    return dataFreshnessGapsResult(readCurrentFreshness({ dataDir, now }));
   })];
 }
 

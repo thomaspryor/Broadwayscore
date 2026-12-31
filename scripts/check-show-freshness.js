@@ -277,6 +277,42 @@ function checkShowCompleteness(show, tourTickets = {}, tourSchedules = {}) {
   return issues;
 }
 
+/**
+ * What every open show still lacks. Shared by the report and by the health check
+ * (readCurrentFreshness below), so the two cannot disagree.
+ */
+function openShowDataQuality(shows, { tourTickets = {}, tourSchedules = {}, openIds = null } = {}) {
+  const quality = { complete: [], hasIssues: [], byIssueType: {} };
+  for (const show of shows) {
+    if (openIds ? !openIds.has(show.id) : show.status !== 'open') continue;
+    if (show.closingDate && isDatePassed(show.closingDate)) continue;
+    const issues = checkShowCompleteness(show, tourTickets, tourSchedules);
+    if (issues.every((i) => i.severity === 'info')) { quality.complete.push(show.id); continue; }
+    quality.hasIssues.push({ id: show.id, title: show.title, issues });
+    for (const issue of issues) (quality.byIssueType[issue.type] ||= []).push(show.title);
+  }
+  return quality;
+}
+
+/**
+ * The same report, worked out from the show data as it is now. The stored one is
+ * rebuilt two or three times a day, so a show repaired after it stayed in the
+ * digest (BRO-10359: a tour listed at 22:39 from a 14:11 report, its link long
+ * filled). Falls back to the stored report where the show data or the
+ * image files are not checked out.
+ */
+function readCurrentFreshness({ dataDir = path.dirname(SHOWS_FILE), imagesDir = path.join(__dirname, '..', 'public', 'images', 'shows'), now = Date.now() } = {}) {
+  let shows = null;
+  try { shows = JSON.parse(fs.readFileSync(path.join(dataDir, 'shows.json'), 'utf8')).shows; } catch { /* not checked out here */ }
+  if (!Array.isArray(shows) || !shows.length || !fs.existsSync(imagesDir)) return require('./lib/digest-snapshots.js').readFreshnessReport({ dataDir, now });
+  const generatedAt = new Date(now).toISOString();
+  return {
+    status: 'fresh',
+    generatedAt,
+    snapshot: { generatedAt, dataQuality: openShowDataQuality(shows, { tourTickets: loadTourTickets(), tourSchedules: loadTourSchedules() }) },
+  };
+}
+
 function checkFreshness() {
   const timestamp = new Date().toISOString();
   const dateStr = timestamp.split('T')[0];
@@ -346,34 +382,12 @@ function checkFreshness() {
   report.closingSoon.sort((a, b) => a.daysLeft - b.daysLeft);
 
   // Check data completeness for open shows
-  const tourTickets = loadTourTickets();
-  const tourSchedules = loadTourSchedules();
-  // A show auto-closed above is no longer open (live mode flips its status;
-  // dry runs must report the same set), so its gaps are not open-show gaps.
-  const autoClosedIds = new Set(report.statusChanges.autoClosed.map(s => s.id));
-  for (const show of openShows) {
-    if (autoClosedIds.has(show.id)) continue;
-    const issues = checkShowCompleteness(show, tourTickets, tourSchedules);
-    const significantIssues = issues.filter(i => i.severity !== 'info');
-
-    if (significantIssues.length === 0) {
-      report.dataQuality.complete.push(show.id);
-    } else {
-      report.dataQuality.hasIssues.push({
-        id: show.id,
-        title: show.title,
-        issues: issues,
-      });
-
-      // Aggregate by issue type
-      for (const issue of issues) {
-        if (!report.dataQuality.byIssueType[issue.type]) {
-          report.dataQuality.byIssueType[issue.type] = [];
-        }
-        report.dataQuality.byIssueType[issue.type].push(show.title);
-      }
-    }
-  }
+  report.dataQuality = openShowDataQuality(allShows, {
+    tourTickets: loadTourTickets(), tourSchedules: loadTourSchedules(),
+    // A show auto-closed above is no longer open (live mode flips its status;
+    // dry runs must report the same set), so its gaps are not open-show gaps.
+    openIds: new Set(openShows.map((s) => s.id)),
+  });
 
   // Save shows if changes made
   if (!dryRun && report.statusChanges.autoClosed.length > 0) {
@@ -477,7 +491,7 @@ function printReport(report) {
   console.log(`Open shows with issues: ${report.dataQuality.hasIssues.length}`);
 }
 
-module.exports = { checkShowCompleteness, hasTourTickets, hasTourSchedule, hasOfficialSiteButton, posterRendersFromFallback };
+module.exports = { checkShowCompleteness, openShowDataQuality, readCurrentFreshness, hasTourTickets, hasTourSchedule, hasOfficialSiteButton, posterRendersFromFallback };
 
 // Run
 if (require.main === module) checkFreshness();

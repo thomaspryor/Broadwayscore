@@ -65,7 +65,7 @@ function loadDotEnv() {
 }
 if (require.main === module) loadDotEnv();
 
-const { readAllSnapshots, describeProblems, readFreshnessReport, summarizeFreshnessHighSeverity, readSyncRefused, SYNC_REFUSED_READ_FAILED } = require('./lib/digest-snapshots.js');
+const { readAllSnapshots, describeProblems, readFreshnessReport, freshnessSettledByHealth, summarizeFreshnessHighSeverity, readSyncRefused, SYNC_REFUSED_READ_FAILED } = require('./lib/digest-snapshots.js');
 const { renderTrunkDigestLine } = require('./lib/trunk-status.js');
 const {
   esc,
@@ -1479,7 +1479,8 @@ async function main() {
       // the "stale silently vanishes" failure this file's SNAPSHOTS design
       // already guards against for every other source (ship-check finding).
       if (Array.isArray(r.snapshot?.dataQuality?.hasIssues)) {
-        sections.freshness = summarizeFreshnessHighSeverity(r.snapshot);
+        sections.freshness = freshnessSettledByHealth(r.snapshot, sections.health, 'Data freshness: shows missing poster/synopsis/tickets')
+          ? null : summarizeFreshnessHighSeverity(r.snapshot);
       } else {
         problems.push({ key: 'freshness', label: 'data freshness', status: 'invalid', generatedAt: r.generatedAt });
       }
