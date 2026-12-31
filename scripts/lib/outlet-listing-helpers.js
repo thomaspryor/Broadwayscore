@@ -1349,8 +1349,10 @@ function pageText(html) {
     .replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<(nav|aside|footer)\b[^>]*>[\s\S]*?<\/\1>/gi, ` ${BLOCK_EDGE} `)
     .replace(PAGE_BLOCK_RE, ` ${BLOCK_EDGE} `)
-    .replace(/<[^>]+>/g, ' '));
+    .replace(/<[^>]+>/g, ' ')).replace(/\s+/g, collapseSpace);
 }
+// A long run of white space (empty nested blocks) makes SENTENCE_END_RE's lookbehind quadratic: one page hung it for over 100s.
+const collapseSpace = (run) => (run.includes(BLOCK_EDGE) ? BLOCK_EDGE : ' ');
 
 /**
  * Does the article page name this production? A title form, plus one of its own
@@ -1438,6 +1440,8 @@ const LEADS_HOUSE_RE = / (?:at|the|on|broadway|broadways) $/;
 const SENTENCE_END_RE = new RegExp(`${BLOCK_EDGE}|(?<!(?:^|[^\\p{L}])(?:\\p{L}|St|Ste|Dr|Mr|Mrs|Ms|Jr|Sr|Ft|Mt|vs|No)\\.)(?<=[.!?]\\s*["'’”)]*)\\s+(?=\\p{Lu}|["'‘“])`, 'u');
 // A clause ends here: "<title> is now playing; at the Lyceum Theatre, a revival opens".
 const CLAUSE_MARK_RE = /[;:–—]|\s-+\s/g;
+// After the house: "... and is currently in Boston", "... and now plays Boston", "..., and Boston now has it".
+const MOVED_ON_RE = / (?:currently in (?!previews )|now (?:at|in|on|playing|running|plays) |(?:and|but) (?:[a-z]+ )?now )/;
 /** One sentence says the show, by its whole title, is at this house now: nothing between them but "is now playing at the", nothing in it that points to another place or time. */
 function houseBesideTitle(text, show, house, nowMs) {
   const title = oneTheatreSpelling(titleForms(show)[0]);
@@ -1447,7 +1451,7 @@ function houseBesideTitle(text, show, house, nowMs) {
   // "Title (the Lyceum Theatre)" reads as "Title at the Lyceum Theatre"; any other bracket stays in the way as one word.
   // (House forms never start with "the": normalizeTitle drops it.)
   const openHouse = (s) => s.replace(/[([]([^()[\]]*)[)\]]/g, (m, inner) => (norm(inner).replace(/^ (?:at )?(?:the )?/, ' ') === H ? ` at ${inner.replace(/^\s*at\s+/i, '')} ` : ' bracketed '));
-  return String(text || '').split(SENTENCE_END_RE).some((raw) => {
+  return String(text || '').replace(/\s+/g, collapseSpace).split(SENTENCE_END_RE).some((raw) => {
     const sentence = openHouse(raw);
     const s = norm(sentence);
     // The house is looked for outside the title: "The Ghosts of the Kit Kat Club is in Boston" does not name its house.
@@ -1462,8 +1466,8 @@ function houseBesideTitle(text, show, house, nowMs) {
     // The clause marks between the two names (a mark inside the title or the house is not one).
     const marks = [...sentence.matchAll(CLAUSE_MARK_RE)].filter(({ index }) => { const n = words(norm(sentence.slice(0, index))); return n >= gapStart && n <= gapEnd; }).map(([m]) => m);
     // "opened at the Lyceum Theatre and is now playing in Boston"
-    if (h > t) return !marks.length && TITLE_TO_HOUSE_RE.test(s.slice(t + T.length, h + 1)) && !/ now (?:at|in|on|playing|running) /.test(s.slice(h + H.length - 1));
-    if (/ (?:after|since|following|before) /.test(s.slice(0, h + 1))) return false;
+    if (h > t) return !marks.length && TITLE_TO_HOUSE_RE.test(s.slice(t + T.length, h + 1)) && !MOVED_ON_RE.test(s.slice(h + H.length - 1));
+    if (/ (?:after|since|following|before) | now in /.test(s.slice(0, h + 1))) return false;
     // "their Broadway debut at the Lunt-Fontanne Theatre: <title>": a colon, or a word that says the house is staging it.
     return marks.length ? gapStart === gapEnd && marks.join('') === ':' : HOUSE_TO_TITLE_RE.test(s.slice(h + H.length, t + 1));
   });

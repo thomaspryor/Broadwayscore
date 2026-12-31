@@ -196,3 +196,18 @@ test('Specimen: the July news post the sweep filed and we rejected is not a lost
   assert.equal(missesFor(c, { url, publishDate: '2026-07-27', contentTier: 'invalid', wrongProduction: true, firstSeenAt: seen }, '2026-10-31T10:22:02Z'), 0);
   assert.equal(missesFor(c, { publishDate: '2026-10-31', firstSeenAt: seen }, '2026-10-31T10:22:02Z'), 1, 'a live review would count');
 });
+
+test('a house the show has since left does not confirm, and a page of empty blocks does not hang the split', () => {
+  const show = row('blue-man-group-off-broadway-2026', 'The Long Way Home', 'Lunt-Fontanne Theatre', '2026-11-05', '2026-11-12', people('A Performer'));
+  const opts = { nowMs: Date.parse('2026-11-13'), headline: 'Review: The Long Way Home' };
+  const T = 'The Long Way Home';
+  const H = 'the Lunt-Fontanne Theatre';
+  for (const text of [`${T} opened at ${H} and is currently in Boston.`, `${T} opened at ${H} and now plays Boston.`, `${T} opened at ${H}, and Boston now has it.`, `Now in Boston, a hit on Broadway at ${H}: ${T}.`]) {
+    assert.equal(helpers.pageConfirmsShow(text, show, opts), false, text);
+  }
+  assert.equal(helpers.pageConfirmsShow(`${T} is now playing at ${H}.`, show, opts), true);
+  const started = Date.now();
+  helpers.pageConfirmsShow(helpers.pageText(`<p>${T} at ${H}.</p>${'<div> </div>\n'.repeat(5000)}`), show, opts);
+  helpers.pageConfirmsShow(helpers.pageText(`${T} is here.${' '.repeat(100000)}x`), show, opts);
+  assert.ok(Date.now() - started < 3000, `took ${Date.now() - started} ms`);
+});
