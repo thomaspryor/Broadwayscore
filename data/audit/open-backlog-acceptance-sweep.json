@@ -1,26 +1,34 @@
 {
-  "generatedAt": "2026-12-31T00:06:30.977Z",
+  "generatedAt": "2026-12-31T03:16:38.665Z",
   "shadow": true,
-  "checkoutSha": "7acee692029d019e91bba6d65960a254265adb01",
-  "totalCandidates": 287,
-  "eligibleCandidates": 185,
+  "checkoutSha": "d3bd39f922fea83e31465a56476296daac5fe851",
+  "totalCandidates": 260,
+  "eligibleCandidates": 164,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 2,
+    "pass": 3,
     "fail": 2,
-    "unverifiable": 26,
+    "unverifiable": 25,
     "generic": 0,
-    "prepassed": 1
+    "prepassed": 2
   },
   "genericVerify": [],
   "prepassed": [
+    {
+      "id": "BRO-10368"
+    },
     {
       "id": "BRO-10341"
     }
   ],
   "alreadyDone": [
+    {
+      "id": "BRO-10368",
+      "verifyCmd": "node --test scripts/lib/round-up-initials-credit.test.mjs",
+      "detail": null
+    },
     {
       "id": "BRO-10341",
       "verifyCmd": "node --test tests/unit/stage-short-archive-rows.test.mjs",
@@ -115,9 +123,6 @@
     },
     {
       "id": "BRO-10289"
-    },
-    {
-      "id": "BRO-10288"
     }
   ],
   "landedButOpen": [
