@@ -194,8 +194,24 @@ test('a playwright in the headline is not a house (Hay Fever at Wyndham\u2019s v
   assert.deepEqual(keptIds([now, then], ['', '/reviews/hay-fever-review-christine-baranski-richard-e-grant-noel-coward']), [now.id, then.id]);
 });
 
-test('an item naming both houses settles nothing (southlondon.co.uk: /area/southwark/ ... at-the-sam-wanamaker)', () => {
-  const globe = lt('julius-caesar-globe-off-west-end-2026', 'Julius Caesar', { venue: 'Sam Wanamaker Playhouse' });
-  const southwark = lt('julius-caesar-off-west-end-2024', 'Julius Caesar', { venue: 'Southwark Playhouse Borough' });
-  assert.ok(keptIds([globe, southwark], ['', '/area/southwark/review-julius-caesar-at-the-sam-wanamaker/']).includes(globe.id));
+test('an item naming both houses settles nothing', () => {
+  assert.deepEqual(keptIds([palladium, lyric], ["'Cinderella' review \u2014 Hammersmith outdoes the Palladium", '/reviews/x']), [palladium.id, lyric.id]);
+});
+
+test('ordinary words and URL sections are not houses (ship-check repros)', () => {
+  const at = (id, venue) => lt(`hamlet-${id}-west-end-2026`, 'Hamlet', { venue });
+  const [bridge, pinter, globe, court, southwark] = [at('a', 'Bridge Theatre'), at('b', 'Harold Pinter Theatre'), at('c', "Shakespeare's Globe"), at('d', 'Royal Court Theatre'), at('e', 'Southwark Playhouse Borough')];
+  const both = (a, b, h, slug = '/reviews/hamlet-review') => assert.deepEqual(keptIds([a, b], [h, slug]), [a.id, b.id], h || slug);
+  both(bridge, pinter, 'Hamlet review: a bridge between grief and madness');
+  both(globe, pinter, 'Hamlet review: a production to tour the globe');
+  both(court, pinter, 'Hamlet review: a court of schemers');
+  both(southwark, pinter, 'Hamlet review', '/area/southwark/reviews/hamlet');
+  const lyricHamlet = at('f', 'Lyric Hammersmith Theatre');
+  both(lyricHamlet, pinter, 'Hamlet review', '/area/hammersmith/reviews/hamlet');
+});
+
+test('a full house name outranks the one-word rule: a third production named in the slug drops both', () => {
+  const stratford = lt('cinderella-stratford-off-west-end-2026', 'Cinderella', { venue: 'Theatre Royal Stratford East' });
+  const kept = preferNamedVenue([palladium, lyric], 'Cinderella review: Palladium glamour', '/reviews/cinderella-theatre-royal-stratford-east', { allShows: [...cinderellas, stratford] });
+  assert.deepEqual(kept, []);
 });
