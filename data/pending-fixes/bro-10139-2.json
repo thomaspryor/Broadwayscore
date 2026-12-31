@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10139-2",
   "planId": "65bdbd37-9804-4014-be40-0f5b1a870bac",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-29T03:13:21.753Z",
   "submitter": {
     "name": null,
@@ -30,5 +30,19 @@
         "description": "BRO-10139: display byline"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T15:47:10.690Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-manual-review.js successfully"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-view-from-the-bridge-2015/huffpost--michael-giltz.json criticName: \"michael-giltz\" -> \"Michael Giltz\""
+    }
+  ],
+  "executedIn": "ci"
 }
