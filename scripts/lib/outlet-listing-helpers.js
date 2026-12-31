@@ -452,6 +452,54 @@ function headlineIsTitleAtVenue(headline, show, { loose = false, labelled = fals
   });
 }
 
+/**
+ * PURE (BRO-8952). Does the article's URL slug read exactly "<this show's title> [at] <its own house> review" (or "<title> review [at]
+ * <house>")? A sitemap item has no headline at all, so venueHeadlineMatches had nothing to read: the Evening Standard's Speculations
+ * review (2026-11-05, .../speculations-at-marylebone-theatre-review-b1303733.html) is on no list but the 24h sitemap, and shows.json
+ * kept the show "announced" and undated until after the item had left it.
+ * This only NOMINATES a show for the page check (CLAUDE.md section 3: a URL proves nothing). No free words are allowed anywhere: "film review",
+ * "review revisited" and "review 2019" are other pieces. Only a house's known sites (HOUSE_SITES) may lengthen its name.
+ */
+function slugIsTitleAtVenueReview(url, show) {
+  let last;
+  try { last = decodeURIComponent(new URL(url).pathname.split('/').filter(Boolean).pop() || ''); } catch { return false; }
+  const words = hyphenSpaced(last.replace(/\.(?:html?|php|aspx?)$/i, '').replace(/_/g, ' ')).split(/\s+/).filter(Boolean);
+  const id = words[words.length - 1] || '';
+  if (/^[a-z]?\d{4,}$/.test(id) && !/^(?:19|20)\d{2}$/.test(id)) words.pop(); // article id (b1303733, 1858817), never a year
+  const title = hyphenSpaced(show && show.title);
+  if (!title) return false;
+  // Slugs join or split at an apostrophe ("the-king-s-ransom", "the-kings-ransom"): compare whole words run together.
+  const after = (from, phrase) => {
+    const want = phrase.replace(/\s+/g, '');
+    let run = '';
+    for (let i = from; i < words.length && run.length < want.length; i++) { run += words[i]; if (run === want) return i + 1; }
+    return -1;
+  };
+  let i = after(0, title);
+  if (i < 0) return false;
+  const reviewFirst = words[i] === 'review';
+  if (reviewFirst) i++;
+  if (words[i] === 'at') i++;
+  const own = [...venueForms(show), ...require('./venue-aliases').unambiguousVenueNames(show.venue, show.market || show.category).map(hyphenSpaced)];
+  return headlineHouses(show, own).some((f) => {
+    if (f.split(/\s+/).length < 2 && f.length < 6) return false; // same strictness as headlineIsTitleAtVenue
+    let end = after(i, f);
+    if (end < 0 && words[i] === 'the') end = after(i + 1, f);
+    if (end < 0) return false;
+    return words.slice(end).join(' ') === (reviewFirst ? '' : 'review');
+  });
+}
+
+/**
+ * The one show an item's slug nominates for a page check, or null. `pageDateOk` is the date rule the page's OWN publish date
+ * must pass: a sitemap's <lastmod> is when the article was last saved, so an old review saved again looks new.
+ */
+function slugReviewNominee(url, shows, { allShows = shows, nowMs = Date.now() } = {}) {
+  const hits = (shows || []).filter((show) => show && slugIsTitleAtVenueReview(url, show));
+  if (hits.length !== 1) return null;
+  return { show: hits[0], needsPageDate: true, pageDateOk: (d) => venueMatchDateOk(hits[0], d, { allShows, nowMs, exact: true }) };
+}
+
 // BRO-8743: last-resort match for an item no title rule matched, read from the "<Show> – <Venue>"
 // headline The Recs (and The Reviews Hub) put on every review. Two first-pass misses:
 //  - Speculations (Marylebone Theatre, 2026-11-05) was still status "announced" with no dates when the
@@ -463,32 +511,38 @@ function headlineIsTitleAtVenue(headline, show, { loose = false, labelled = fals
 const UNDATED_ANNOUNCED_MAX_AGE_DAYS = 14;
 const REVIEW_SIGNAL_RE = /[★☆]|\breview(?:s|ed)?\b|\b[1-5]\s*(?:\/|out of)\s*5\b|\bstars?\b/i;
 function venueHeadlineMatches(headline, shows, publishDate, { allShows = shows, nowMs = Date.now() } = {}) {
-  const pub = toDateMs(publishDate);
-  if (!headline || Number.isNaN(pub)) return [];
+  if (!headline || Number.isNaN(toDateMs(publishDate))) return [];
   const hits = (shows || []).filter((show) => {
     if (!show) return false;
     const announced = show.status === 'announced';
     if (!headlineIsTitleAtVenue(headline, show, { loose: !announced })) return false;
-    const dated = !!(show.previewsStartDate || show.openingDate);
-    // BRO-8695: a running show named by its exact title and own house is reviewed all through its run (Rent, 23 days
-    // after opening); only the loose title form keeps the press-weeks tail.
-    // A closed show with no closing date keeps the tail too: its run would never end.
-    if (!announced || dated) {
-      if (publishedInRunWindow(show, publishDate)) return true;
-      const closing = toDateMs(show.closingDate);
-      return !announced && headlineIsTitleAtVenue(headline, show) && pastLookbackDateOk(show, publishDate)
-        && (Number.isNaN(closing) ? show.status !== 'closed' : pub <= closing + RUN_TAIL_DAYS * DAY_MS);
-    }
-    // Undated announced row: nothing pins the item to THIS production, so ask for more. The headline must
-    // read as a review, the item must be recent, and no other row (any status, a closed earlier run
-    // included) may carry the same title at the same house (a return engagement would take its reviews).
-    if (!REVIEW_SIGNAL_RE.test(String(headline))) return false;
-    if (pub < nowMs - UNDATED_ANNOUNCED_MAX_AGE_DAYS * DAY_MS || pub > nowMs + 2 * DAY_MS) return false;
-    const norm = hyphenSpaced(show.title);
-    return !(allShows || []).some((o) => o && o !== show && o.id !== show.id
-      && hyphenSpaced(o.title) === norm && sharesVenueForm(o, show));
+    // An undated announced row: the headline must read as a review.
+    if (announced && !show.previewsStartDate && !show.openingDate && !REVIEW_SIGNAL_RE.test(String(headline))) return false;
+    return venueMatchDateOk(show, publishDate, { allShows, nowMs, exact: headlineIsTitleAtVenue(headline, show) });
   });
   return hits.length === 1 ? hits : [];
+}
+/** The date half of a title-and-house match. `exact`: the title was the show's exact one, not the loose plural form. */
+function venueMatchDateOk(show, publishDate, { allShows = [], nowMs = Date.now(), exact = false } = {}) {
+  const pub = toDateMs(publishDate);
+  if (Number.isNaN(pub)) return false;
+  const announced = show.status === 'announced';
+  // BRO-8695: a running show named by its exact title and own house is reviewed all through its run (Rent, 23 days
+  // after opening); only the loose title form keeps the press-weeks tail.
+  // A closed show with no closing date keeps the tail too: its run would never end.
+  if (!announced || show.previewsStartDate || show.openingDate) {
+    if (publishedInRunWindow(show, publishDate)) return true;
+    const closing = toDateMs(show.closingDate);
+    return !announced && exact && pastLookbackDateOk(show, publishDate)
+      && (Number.isNaN(closing) ? show.status !== 'closed' : pub <= closing + RUN_TAIL_DAYS * DAY_MS);
+  }
+  // Undated announced row: nothing pins the item to THIS production, so ask for more. The item must be recent, and no
+  // other row (any status, a closed earlier run included) may carry the same title at the same house (a return
+  // engagement would take its reviews).
+  if (pub < nowMs - UNDATED_ANNOUNCED_MAX_AGE_DAYS * DAY_MS || pub > nowMs + 2 * DAY_MS) return false;
+  const norm = hyphenSpaced(show.title);
+  return !(allShows || []).some((o) => o && o !== show && o.id !== show.id
+    && hyphenSpaced(o.title) === norm && sharesVenueForm(o, show));
 }
 
 // BRO-8743: one item matching several productions of ONE title (the Broadway "It's a Wonderful Life: A Live Radio
@@ -2387,7 +2441,7 @@ module.exports = {
   looksLikeBookReview,
   headlineReadsAsFeature, playTagTitles, outletCritics, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow, // BRO-8125
   findMatchingShows,
-  pastLookbackDateOk, venueHeadlineMatches,
+  pastLookbackDateOk, venueHeadlineMatches, slugIsTitleAtVenueReview, slugReviewNominee,
   headlineIsTitleAtVenue,
   preferNamedMarket,
   preferOutletHomeMarket, outletHomeMarketCounts, // BRO-8742

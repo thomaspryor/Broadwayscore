@@ -8,7 +8,7 @@ const censusListing = require('./outlet-listing-census');
 const { jsonLdReviewAuthor } = require('./outlet-census');
 const { laneFeedAccepts } = require('./daily-lane-feeds');
 const {
-  findMatchingShows, venueHeadlineMatches, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
+  findMatchingShows, venueHeadlineMatches, slugReviewNominee, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
   findPageConfirmCandidates, feedMatchCandidates, dropShowsOutrankedByConfirmed, itemReadsAsReview, headlineLooksLikeNews,
   titleOnlyHookFor, titleOnlyAtOpening, titleMentions, commonTitlePrinted, creditNames, pastLookbackDateOk, headlineReadsAsFeature, playTagTitles, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow,
   REVIEW_WORD_RE, headlineIsTitleAtVenue, publishedInRun, pageIsStarRated, starLineNamesRun,
@@ -126,12 +126,18 @@ async function decideFiling(item, ctx) {
   if (venueKept.length < houseKept.length) log(`  [home-market] ${outletId}: kept ${venueKept.map((s) => s.id).join(', ')}; dropped ${houseKept.filter((s) => !venueKept.includes(s)).map((s) => s.id).join(', ')} (${url})`);
   const venueDropped = new Set(titleMatched.filter((s) => !venueKept.includes(s)).map((s) => s.id));
   let feedMatched = venueKept.filter(censusOk);
+  let slugNominee = null;
   // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
   // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).
   if (feedMatched.length === 0 && !viaCensus && venueDropped.size === 0) {
-    feedMatched = venueHeadlineMatches(headline, [...showPool, ...ow.poolForMarkets(announcedShows, outletCfg.markets)], publishDate, { allShows }).filter(censusOk)
+    feedMatched = venueHeadlineMatches(headline, [...showPool, ...ow.poolForMarkets(announcedShows, outletCfg.markets)], publishDate, { allShows, nowMs: now }).filter(censusOk)
       .filter((s) => !barePage || nearOpening(s, now));
     if (feedMatched.length) log(`  Venue-headline match (BRO-8743): "${(headline || '').slice(0, 80)}" → ${feedMatched[0].id}`);
+    // BRO-8952: a sitemap item has no headline. Its slug may only nominate a show; the page must confirm it, with its own date.
+    else if (!unlabeled && !(headline && (headlineLooksLikeNews(headline) || headlineReadsAsFeature(headline)))) {
+      slugNominee = slugReviewNominee(url, [...new Map([...showPool, ...ow.poolForMarkets(announcedShows, outletCfg.markets)].map((s) => [s.id, s])).values()], { allShows, nowMs: now });
+      if (slugNominee && barePage && !nearOpening(slugNominee.show, now)) slugNominee = null;
+    }
   }
   // BRO-8034: on an outlet that prints a star rating on every review (starsProof), a title match whose headline does not
   // read as a review is not dropped: the article page decides, and only a star-rated page is filed. SERP hits too ("Tidings
@@ -189,6 +195,8 @@ async function decideFiling(item, ctx) {
     ...feedMatchCandidates(feedMatched, { confirmAll, publishDate, needsPage: (show) => lateOnly.has(show.id) }), // undated → page date must be in the run (BRO-7470)
     ...(unlabeled || (starCheck.length && !starsOnly) ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: [...feedMatched, ...starCheck], reviewOnlyFeed, titleLedReviews: titleLed || titleLedExtra })),
   ];
+  if (slugNominee && named.length === 0) named.push(slugNominee);
+  else slugNominee = null;
   // BRO-8945: titleMatched, not feedMatched: a headline that names a show the rules above refused stays refused.
   const bylined = fromFeed && !viaCensus && isBylinedReview(item, outletCfg);
   const byline = bylined && named.length === 0 && titleMatched.length === 0 && !isHeld()
@@ -222,7 +230,8 @@ async function decideFiling(item, ctx) {
   }
   if (candidates.length > 0) {
     let confirmed = await confirm(url, candidates, {
-      activeShows: showPool, rivalShows: rivalPool, publishDate,
+      activeShows: showPool, rivalShows: rivalPool,
+      publishDate: slugNominee ? null : publishDate, // null: the page's own date is read, and must pass (BRO-8952)
       // BRO-8820: the publisher's headline can name the house (pageConfirmsShow). Census headlines can be built from
       // the URL slug, which is not house evidence.
       headline: viaCensus ? '' : (headline || ''),
@@ -252,7 +261,7 @@ async function decideFiling(item, ctx) {
       const dated = (show) => ow.closedShowMatchOk(show, { liveShows, publishDate: publishDate || confirmed.pageDate });
       if (confirmed.length !== 1 || !dated(confirmed[0]) || !lateOk(confirmed[0])) return { matchedShows, stubDate };
     }
-    if (!publishDate && confirmed.pageDate) stubDate = confirmed.pageDate;
+    if ((!publishDate || slugNominee) && confirmed.pageDate) stubDate = confirmed.pageDate;
     for (const show of confirmed) {
       log(`  Page-confirmed: "${(headline || url).slice(0, 80)}" → ${show.id}`);
       matchedShows.push(show);

@@ -1662,9 +1662,10 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
   const out = [];
   out.pageDate = pageDate;
   out.text = text;
-  for (const { show, needsPageDate, pastPressWeeks } of candidates) {
+  for (const { show, needsPageDate, pageDateOk, pastPressWeeks } of candidates) {
     // BRO-7574: past the press weeks a credit alone is not proof (a tour shares the writer and stars): the page names the house too.
-    const dated = (!needsPageDate || (pageDate && publishedInRunWindow(show, pageDate))) && (!pastPressWeeks || pageNamesHouse(text, show));
+    // pageDateOk: slugReviewNominee (BRO-8952).
+    const dated = (!needsPageDate || (pageDate && (pageDateOk ? pageDateOk(pageDate) : publishedInRunWindow(show, pageDate)))) && (!pastPressWeeks || pageNamesHouse(text, show));
     // titleOnly gets the item's date (feed date, else the page's own) for titleOnlyAtOpening (BRO-8189).
     if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows, headline }) || (titleOnly && names(text, show) && titleOnly(show, { pageDate: publishDate || pageDate, pageText: text })))) { out.push(show); stats.confirmed++; }
     else {
