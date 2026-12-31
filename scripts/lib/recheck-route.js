@@ -186,7 +186,7 @@ async function refreshRewatchTargets(targets, { getIssue, toCard, gateFor } = {}
     if (card.stateType !== 'completed') { dropped.push({ cardId: t.cardId, why: `card is ${card.status}, not Done` }); continue; }
     const gate = gateFor(card);
     if (gate && gate.kind === 'retracted') { dropped.push({ cardId: t.cardId, why: 'VERIFY retracted on the card' }); continue; }
-    out.push({ ...t, name: card.name || t.name, verifyCmd: (gate && gate.cmd) || t.verifyCmd, ...(gate && gate.cmd && gate.cmd !== t.verifyCmd ? { cmdChanged: true } : {}) });
+    out.push({ ...t, name: card.name || t.name, completedAt: card.completedAt || null, verifyCmd: (gate && gate.cmd) || t.verifyCmd, ...(gate && gate.cmd && gate.cmd !== t.verifyCmd ? { cmdChanged: true } : {}) });
   }
   return { targets: out, dropped };
 }

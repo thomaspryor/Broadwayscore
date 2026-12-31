@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const B = require('../../scripts/lib/cross-outlet-byline.js');
-const { pageAuthor } = require('../../scripts/settle-cross-outlet-bylines.js');
+const { readPage } = require('../../scripts/settle-cross-outlet-bylines.js');
 const { isTriagedOut } = require('../../scripts/lib/cross-outlet-triage.js');
 const { REPAIRS } = require('../../scripts/lib/morning-repairs.js');
 
@@ -18,45 +18,82 @@ const page = (author, text = body, title = 'Lobby Hero') => `<html><head><title>
 const fetching = (html) => async () => ({ content: html });
 const NOW = '2026-12-31T03:00:00Z';
 
-test('the page confirms or corrects the name; without a page a doubtful name goes after two separate days', () => {
-  assert.equal(B.decide(review(), 'William Wolf', true), 'confirm');
-  assert.equal(B.decide(review(), 'Kathleen Campion', true), 'correct');
+const names = (only, ...more) => ({ names: [only, ...more].filter(Boolean), only });
+const none = () => null;
+
+test('the page confirms or corrects the name; an unreadable page never takes a name away', () => {
+  assert.equal(B.decide(review(), names('William Wolf'), true), 'confirm');
+  assert.equal(B.decide(review(), names('Kathleen Campion'), true), 'correct');
+  assert.equal(B.decide(review(), names('Kathleen Campion', 'William Wolf'), true), 'confirm', 'any author on the page counts');
+  assert.equal(B.decide(review(), { names: ['Kathleen Campion'], only: null }, true), 'retry', 'a page that may not correct');
   assert.equal(B.decide(review(), null, true), 'retry');
-  const tried = B.apply(review(), 'retry', NOW);
+  const tried = B.apply(review(), 'retry', NOW, 'the page did not open');
   assert.equal(B.tooSoon(tried, Date.parse(NOW) + 3_600_000), true, 'an hour later is the same failure');
   assert.equal(B.tooSoon(tried, Date.parse(NOW) + 24 * 3_600_000), false);
-  assert.equal(B.decide(tried, null, true), 'unname');
-  assert.equal(B.decide({ ...tried, url: 'https://x.com/other' }, null, true), 'retry', 'a new link starts again');
-  assert.equal(B.decide(tried, null, false), 'keep', 'an accepted credit is never removed for an unreadable page');
+  assert.equal(B.decide(tried, null, true), 'unverifiable');
+  for (const other of [{ url: 'https://x.com/other' }, { criticName: 'Gillian Russo' }]) {
+    assert.equal(B.decide({ ...tried, ...other }, null, true), 'retry', 'a new link or name starts again');
+    assert.equal(B.tooSoon({ ...tried, ...other }, Date.parse(NOW)), false);
+  }
+  assert.equal(B.decide(tried, null, false), 'keep');
+  assert.equal(B.apply(tried, 'unverifiable', NOW).criticName, 'William Wolf');
+  assert.equal(B.decide(B.apply(review(), 'refused', NOW), null, true), 'retry', 'a refused correction is not a page without a name');
 });
 
 test('a settled review no longer counts as a suspect, and keeps the name it had on record', () => {
-  const none = () => null;
   assert.equal(isTriagedOut(review(), none), false);
   assert.equal(isTriagedOut(B.apply(review(), 'confirm', NOW), none), true);
   const c = B.corrected(review(), 'Kathleen Campion', NOW);
   assert.equal(isTriagedOut(c, none), true);
   assert.equal(c.crossOutletOriginalCritic, 'William Wolf');
-  assert.equal(B.unnamed(review(), NOW).criticName, 'Unknown'); // the audit skips Unknown, the backfill looks for the name
-  assert.equal(B.unnamed(review(), NOW).crossOutletOriginalCritic, 'William Wolf');
+  assert.equal(isTriagedOut(B.copy(review(), 'nytg--kathleen-campion.json', 'Kathleen Campion', NOW), none), true);
+  const gone = B.apply(review(), 'unverifiable', NOW);
+  assert.equal(isTriagedOut(gone, none), true);
+  assert.equal(isTriagedOut({ ...gone, criticName: 'Gillian Russo' }, none), false, 'a later name is a new question');
+  assert.equal(isTriagedOut({ ...gone, url: `${URL_}-2` }, none), false);
   assert.equal(isTriagedOut(B.apply(review(), 'retry', NOW), none), false, 'an unread page stays listed');
+  assert.equal(isTriagedOut(B.apply(review(), 'refused', NOW), none), false, 'a name the page contradicts stays listed');
+  assert.equal(isTriagedOut(review({ criticNameManual: true }), none), true);
 });
 
-test('each accepted credit gets one read of its page', () => {
+test('each accepted credit gets one read of its page; hand-set and locked ones none', () => {
   const ok = review({ crossOutletVerified: true });
   assert.equal(B.verifiedUnread(ok), true);
   assert.equal(B.verifiedUnread(B.apply(ok, 'keep', NOW)), false);
   assert.equal(B.verifiedUnread({ ...ok, duplicateOf: 'x.json' }), false);
+  assert.equal(B.verifiedUnread({ ...ok, criticNameManual: true }), false);
+  assert.equal(B.verifiedUnread({ ...ok, _locked: true }), false);
   assert.equal(B.verifiedUnread(review()), false);
 });
 
+test('page data never overrides what the outlet rule or the printed credit says', () => {
+  assert.deepEqual(B.namesOnPage({ criticName: null, source: 'outlet-rule-none' }, ['David Gordon']), { names: [], only: null }, 'TheaterMania posting editor');
+  assert.deepEqual(B.namesOnPage({ criticName: 'Zachary Stewart', source: 'outlet-rule' }, ['David Gordon']), names('Zachary Stewart'));
+  assert.deepEqual(B.namesOnPage({ criticName: null, source: null }, ['Kenneth Lonergan'], ['Kenneth Lonergan']), names(null), 'the playwright did not review it');
+  assert.equal(B.namesOnPage({ criticName: null, source: null }, ['A Person', 'B Person']).only, null);
+  assert.equal(B.namesOnPage({ criticName: 'A Person', source: 'markup', bylineConflict: { visible: 'B Person' } }, []).only, null);
+});
+
 test('the name is read off this review\'s page only', async () => {
-  assert.equal(await pageAuthor(review(), show, { fetchPage: fetching(page('Kathleen Campion')) }), 'Kathleen Campion');
+  const registry = { outlets: { nytg: { domain: 'newyorktheatreguide.com' } } };
+  const read = (over, html, opts = {}) => readPage(review(over), show, { registry, fetchPage: fetching(html), ...opts });
+  assert.equal((await read({}, page('Kathleen Campion'))).page.only, 'Kathleen Campion');
   // Cult of Love, Hollywood Reporter: the link opens a film still credited to a photo editor.
-  assert.equal(await pageAuthor(review(), show, { fetchPage: fetching(page('Peter Tomka', 'The Beekeeper Everett H 2024', 'Still 6')) }), null);
-  assert.equal(await pageAuthor(review({ fullText: '' }), show, { fetchPage: fetching(page('Peter Tomka', 'The Beekeeper Everett H 2024', 'Still 6')) }), null);
-  assert.equal(await pageAuthor(review({ url: 'https://www.broadwayworld.com/article/Review-Roundup-LOBBY-HERO-20180326' }), show, { fetchPage: fetching(page('A.A. Cristi')) }), null, 'a roundup names its compiler');
-  assert.equal(await pageAuthor(review(), show, { fetchPage: async () => { throw new Error('blocked'); } }), null);
+  assert.equal((await read({}, page('Peter Tomka', 'The Beekeeper Everett H 2024', 'Still 6'))).page, null);
+  assert.equal((await read({ fullText: '' }, page('Peter Tomka', 'The Beekeeper Everett H 2024', 'Still 6'))).page, null);
+  // Nothing stored to compare: a news item names the show too, so it may confirm and never correct.
+  const news = (await read({ fullText: '' }, page('Kathleen Campion'))).page;
+  assert.deepEqual([news.only, news.names.includes('Kathleen Campion')], [null, true]);
+  assert.equal((await read({ url: 'https://www.broadwayworld.com/article/Review-Roundup-LOBBY-HERO-20180326' }, page('A.A. Cristi'))).page, null, 'a roundup names its compiler');
+  assert.equal((await read({ url: 'https://variety.com/2018/lobby-hero' }, page('William Wolf'))).page, null, "another outlet's page says nothing about this one");
+});
+
+test('only a page that did not open is worth a paid try', async () => {
+  const registry = { outlets: { nytg: { domain: 'newyorktheatreguide.com' } } };
+  const blocked = async (fetchPage) => (await readPage(review(), show, { registry, fetchPage })).blocked;
+  assert.equal(await blocked(async () => { throw new Error('blocked'); }), true);
+  assert.equal(await blocked(fetching(page('Peter Tomka', 'A gallery of film stills from the year, chosen by our photo desk for readers. '.repeat(12), 'Stills'))), false);
+  assert.equal(await blocked(fetching(page('Staff'))), false);
 });
 
 test('a copy of a review already filed under its real critic points at it', () => {

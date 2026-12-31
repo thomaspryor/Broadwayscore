@@ -953,7 +953,7 @@ function checkClass(want, quiet, given = null, ledger = given ? null : readJson(
     console.log(`OK: "${key}" quiet for ${quietFor} days (last case ${last.slice(0, 10)})${chances != null ? `, ${chances} graded opening(s) since` : ''}`);
     return 0;
   }
-  if (!quiet) console.log(`FAIL: "${key}" had a new case ${quietFor} day(s) ago (${last.slice(0, 10)}); needs ${need} quiet days`);
+  if (!quiet) console.log(`FAIL: "${key}" had a new case ${quietFor} day(s) ago (${last.slice(0, 10)}); needs ${need} quiet days (newest ${new Date(last).toISOString()})`);
   else console.log(`FAIL: last case ${quietFor}d ago, needs ${need} (newest ${new Date(last).toISOString()})`);
   return 1;
 }

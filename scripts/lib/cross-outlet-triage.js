@@ -21,6 +21,7 @@
 
 const { approvedFixStillBound } = require('./approved-fix-flag');
 const { normalizeCriticForCoverage } = require('./multi-critic-serp');
+const { isUnverifiable } = require('./cross-outlet-byline');
 const { textHash } = require('./junk-page-settlement');
 const { hostMatchesOutletDomain } = require('./outlet-domain-validation');
 
@@ -43,6 +44,8 @@ function isTriagedOut(d, explainExclusion) {
   // audit re-reported every human-verified re-credit (BRO-8038: wicked-2003
   // TheaterMania re-credited to Peter Filichia by plan fc2f07f3).
   if (hasApprovedCriticName(d)) return true;
+  // BRO-10359: a person set the name, or its page gave no name on two separate days (settle-cross-outlet-bylines.js).
+  if (d.criticNameManual === true || isUnverifiable(d)) return true;
   // Already recorded as a bad attribution; reporting it again is noise.
   if (d.wrongAttribution === true) return true;
   // Excluded from scoring for being the wrong production/show. Whatever outlet

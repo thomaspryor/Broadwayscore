@@ -202,7 +202,7 @@ test('buildRouteBatch: an open card that names a failing card skips it; a re-rou
 
 test('refreshRewatchTargets: uses the card\'s current VERIFY; unreadable, open and retracted cards are dropped', async () => {
   const card = (stateType, extra = {}) => ({ id: 'x', name: 'fresh name', stateType, status: stateType === 'completed' ? 'Done' : 'In Progress', ...extra });
-  const issues = { 'BRO-1': card('completed'), 'BRO-2': card('started'), 'BRO-3': card('completed'), 'BRO-4': null };
+  const issues = { 'BRO-1': card('completed', { completedAt: '2026-12-01T00:00:00Z' }), 'BRO-2': card('started'), 'BRO-3': card('completed'), 'BRO-4': null };
   const gates = { 'BRO-1': { cmd: 'node --test new.test.mjs' }, 'BRO-3': { kind: 'retracted', cmd: null } };
   let cur = null;
   const out = await R.refreshRewatchTargets(['BRO-1', 'BRO-2', 'BRO-3', 'BRO-4', 'BRO-5'].map((cardId) => ({ cardId, name: 'old', verifyCmd: 'node --test old.test.mjs', rewatch: true })), {
@@ -211,6 +211,7 @@ test('refreshRewatchTargets: uses the card\'s current VERIFY; unreadable, open a
     gateFor: () => gates[cur],
   });
   assert.deepEqual(out.targets.map((t) => [t.cardId, t.verifyCmd, t.cmdChanged]), [['BRO-1', 'node --test new.test.mjs', true]]);
+  assert.equal(out.targets[0].completedAt, '2026-12-01T00:00:00Z', 'the reopen rule compares the newest case with the close');
   assert.deepEqual(out.dropped.map((d) => d.cardId), ['BRO-2', 'BRO-3', 'BRO-4', 'BRO-5']);
 });
 

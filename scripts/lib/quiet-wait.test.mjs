@@ -45,12 +45,15 @@ test('the daily sweep hands a card parked on quiet days to a worker without aski
 
 test('the nightly recheck does not reopen a card because its quiet period is still running, and does when a case came', () => {
   const row = (detail, completedAt = ago(5)) => ({ completedAt, cardId: 'BRO-1', status: 'fail', verifyCmd: 'node scripts/recurrence-detector.js --check-class x --quiet', detail, sha: 'abc123def4567' });
-  assert.deepEqual(R.decideReopen({ row: row('FAIL: last case 3d ago, needs 21') }), { action: 'none', reason: R.ONLY_CLOCK_REASON });
   assert.equal(R.decideReopen({ row: row('[check-health-row-absent] TOO EARLY: "x" is gone') }).action, 'none');
   assert.equal(R.decideReopen({ row: row('FAIL: last case 0d ago, needs 21 (its alert fired today)') }).action, 'reopen');
   assert.equal(R.decideReopen({ row: row('FAIL: "x" is listed again') }).action, 'reopen');
   const newest = (n) => `FAIL: last case ${Math.floor(n)}d ago, needs 21 (newest ${ago(n)})`;
-  assert.equal(R.decideReopen({ row: row(newest(6)) }).action, 'none', 'the case came before the close');
+  assert.deepEqual(R.decideReopen({ row: row(newest(6)) }), { action: 'none', reason: R.ONLY_CLOCK_REASON }, 'the case came before the close');
+  const loud = (n) => `FAIL: "x" had a new case ${Math.floor(n)} day(s) ago (2026-12-01); needs 21 quiet days (newest ${ago(n)})`;
+  assert.deepEqual([loud(6), loud(4.9)].map((t) => R.decideReopen({ row: row(t) }).action), ['none', 'reopen'], 'the same without --quiet');
+  assert.equal(R.decideReopen({ row: row('FAIL: last case 3d ago, needs 21') }).action, 'reopen', 'no time printed: cannot tell, so it is a failure');
+  assert.equal(R.decideReopen({ row: row(newest(6), null) }).action, 'reopen', 'close time unknown: cannot tell either');
   assert.equal(R.decideReopen({ row: row(newest(4.9)) }).action, 'reopen', 'the case came hours after the close');
   assert.equal(R.decideReopen({ row: row(newest(6)), env: { QUIET_WAIT_ALLOWED: '1' } }).action, 'reopen', 'off switch');
 });

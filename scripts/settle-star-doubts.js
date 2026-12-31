@@ -48,7 +48,7 @@ async function readPage(d, show, voters, starScale, { lastTry = false, filePath 
   try { html = (await fetchPage(d.url, { directOnly: !lastTry, source: 'settle-star-doubts' })).content; } catch { /* below */ }
   if (!html) return { unreachable: true };
   try {
-    if (!pageIsAboutShow(html, d.fullText || '', show.title) || pageIsAnotherCriticsReview(d, html)) return { unclear: true };
+    if (!pageIsAboutShow(html, d.fullText || '', show.title) || pageIsAnotherCriticsReview(d, html)) return { unclear: true, other: true };
     const got = await require('./settle-page-ratings').voteOnPage(html, d, show, voters, starScale);
     if (got.result === 'none') return outletReaderSeesStar(d, html, { show, filePath }) ? { unclear: true, seen: true } : { none: true };
     if (got.result === 'failed') return null;

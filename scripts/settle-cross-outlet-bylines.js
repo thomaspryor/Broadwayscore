@@ -2,13 +2,13 @@
 'use strict';
 /**
  * settle-cross-outlet-bylines.js (BRO-10359): reads the page of every review credited to another outlet's critic and
- * confirms, corrects or removes the name. Rules: scripts/lib/cross-outlet-byline.js. The suspects come from the audit
+ * confirms or corrects the name. Rules: scripts/lib/cross-outlet-byline.js. The suspects come from the audit
  * itself (audit-cross-outlet-attributions.js, its three scans). Also reads, once each, pages of credits that were
  * accepted without anyone reading the page. Runs in enrich-reviews.yml before the Unknown-critic backfill.
  *
  *   node scripts/settle-cross-outlet-bylines.js [--apply] [--recheck=25] [--time-budget-min=N]
  *
- * Dry run by default. No model; direct fetches are free, a suspect that cannot be read that way gets one paid try.
+ * Dry run by default. No model; direct fetches are free; a suspect whose page would not open that way gets one paid try.
  * Prints file names and critic names only, never review text (public CI logs). Exit 1 when a write was refused.
  */
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -39,28 +39,40 @@ function auditSuspects() {
 }
 
 /**
- * The person a page names as its author, or null. A page about many shows names whoever compiled it, so it is not read.
- * Nor is a page that is not this review: the link of Cult of Love's Hollywood Reporter review opened a film still
- * credited to a photo editor. The page must carry the stored text, or name the show when nothing is stored.
+ * Reads the page. Returns { page, why, blocked }: `page` is what namesOnPage read (its `only` is null when the page may
+ * confirm and not correct), or null with the reason. A page about many shows names whoever compiled it, a link on
+ * another outlet's site says nothing about this outlet, and a page that is not this review is no evidence at all: the
+ * link of Cult of Love's Hollywood Reporter review opened a film still credited to a photo editor.
  */
-async function pageAuthor(d, show, { paid = false, fetchPage = require('./lib/scraper').fetchPage } = {}) {
+async function readPage(d, show, { paid = false, fetchPage = require('./lib/scraper').fetchPage, registry = REGISTRY() } = {}) {
   const { isAggregatorPageUrl } = require('./lib/review-slot-guards');
-  if (!d.url || isAggregatorPageUrl(d.url)) return null;
+  const none = (why, blocked = false) => ({ page: null, why, blocked });
+  if (!d.url) return none('no link');
+  if (isAggregatorPageUrl(d.url)) return none('the link is a roundup');
+  const own = require('./lib/outlet-domain-validation').hostMatchesOutletDomain(d.url, d.outletId, registry);
+  if (own === false) return none("the link is on another outlet's site");
   let html;
-  try { html = (await fetchPage(d.url, { directOnly: !paid, source: 'settle-cross-outlet-bylines' })).content; } catch { return null; }
-  if (!html) return null;
+  try { html = (await fetchPage(d.url, { directOnly: !paid, source: 'settle-cross-outlet-bylines' })).content; } catch { /* below */ }
+  if (!html) return none('the page did not open', true);
   const text = require('./lib/article-extractor').extractArticleTextFromUrl(html, d.url) || '';
-  if (!B.isThisReview(d, text, show && show.title)) return null;
+  if (!text) return none('the page opened without its article', true);
+  const match = B.pageIsReview(d, text, show && show.title);
+  if (!match) return none('the page is not this review');
   const team = [...((show && show.cast) || []), ...((show && show.creativeTeam) || [])].map((p) => p && p.name).filter(Boolean);
   const read = require('./lib/page-byline-for-show').readPageBylineForShow({ html, text, url: d.url, outletId: d.outletId, excludeNames: team, publishDate: d.publishDate });
-  return read.criticName || require('./lib/page-critic-mismatch').pageAuthors(html)[0] || null;
+  const page = B.namesOnPage(read, require('./lib/page-critic-mismatch').pageAuthors(html), team);
+  if (!page.names.length) return none('the page names nobody');
+  const mayCorrect = match === 'text' && own === true;
+  return { page: mayCorrect ? page : { ...page, only: null }, why: mayCorrect ? 'the page names several people' : `the page names ${page.names[0]}, and ${match === 'text' ? 'the outlet has no known site' : 'no stored text proves it is this review'}` };
 }
+let registryDoc = null;
+const REGISTRY = () => (registryDoc ||= JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'outlet-registry.json'), 'utf8')));
 
 async function main() {
   const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
   const APPLY = process.argv.includes('--apply');
   const { createRunBudget, parseTimeBudgetMin } = require('./lib/run-budget');
-  const { safeWriteReview, safeRenameReview } = require('./lib/review-write-guard');
+  const { safeWriteReview } = require('./lib/review-write-guard');
   const { applyPageByline } = require('./lib/review-file-writer');
   const { hasApprovedCriticName } = require('./lib/cross-outlet-triage');
   const { isIncludableForRebuild } = require('./lib/review-guards');
@@ -98,39 +110,36 @@ async function main() {
     const showId = rel.split('/')[0];
     const show = shows.get(showId);
     const d = read(rel);
+    if (B.handSet(d)) { count('set by hand, left alone'); say(rel, `${d.criticName} was set by hand`); continue; }
     if (suspect && B.tooSoon(d, Date.now())) { count('waiting for another day'); continue; }
-    let name = await pageAuthor(d, show);
-    if (!name && suspect) name = await pageAuthor(d, show, { paid: true });
-    const what = B.decide(d, name, suspect);
+    let got = await readPage(d, show);
+    if (got.blocked && suspect) got = await readPage(d, show, { paid: true });
+    const what = B.decide(d, got.page, suspect);
     const write = (rec) => {
       if (!APPLY) return;
       const w = safeWriteReview(filePath, rec, { force: true });
       if (!w || w.wrote === false) { refused++; say(rel, `write refused: ${(w && w.skipped) || 'unknown'}`); }
     };
     if (what === 'correct') {
+      const name = got.page.only;
       const others = fs.readdirSync(path.dirname(filePath)).filter((n) => n.endsWith('.json') && n !== path.basename(filePath)).map((n) => { try { return [n, read(`${showId}/${n}`)]; } catch { return [n, null]; } });
       const twin = B.copyOf(d, name, others);
       if (twin) {
         count('copy of a review already on file');
         say(rel, `the page names ${name}; ${twin} already holds that review`);
-        write({ ...B.apply(d, 'copy'), duplicateOf: twin, duplicateReason: 'cross-outlet-byline: same article, credited to its real critic there' });
+        write(B.copy(d, twin, name));
         continue;
       }
       const r = applyPageByline(filePath, B.corrected(d, name), { showId, criticName: name, source: 'settle-cross-outlet', placeholderNamed: true, dryRun: !APPLY });
       count(r.applied ? 'corrected' : `not corrected (${r.reason})`);
       say(rel, r.applied ? `${d.criticName} -> ${name}` : `the page names ${name}, not applied: ${r.reason}`);
-      if (!r.applied) write(B.apply(d, 'retry'));
+      // Still listed by the audit: the page contradicts the name on show. Read again tomorrow, not every run.
+      if (!r.applied) write(B.apply(d, 'refused', undefined, `the page names ${name}: ${r.reason}`));
       continue;
     }
-    count({ confirm: 'confirmed', retry: 'unread, one more try another day', unname: 'name removed', keep: 'kept' }[what]);
-    if (what === 'unname') {
-      say(rel, `${d.criticName} could not be confirmed on two days, name removed`);
-      if (!APPLY) continue;
-      const r = safeRenameReview(filePath, path.join(path.dirname(filePath), `${path.basename(rel).split('--')[0]}--unknown.json`), { newData: B.unnamed(d) });
-      if (!r || !r.wrote) { refused++; say(rel, `rename refused: ${(r && r.skipped) || 'unknown'}`); }
-      continue;
-    }
-    write(B.apply(d, what));
+    count({ confirm: 'confirmed', retry: 'unread, one more try another day', unverifiable: 'cannot be checked, name kept', keep: 'kept' }[what]);
+    if (suspect && what !== 'confirm') say(rel, `${d.criticName}: ${got.why}`);
+    write(B.apply(d, what, undefined, got.why));
   }
   const line = Object.entries(tally).map(([k, n]) => `${k} ${n}`).join(', ') || 'nothing to read';
   console.log(`${TAG} ${line}`);
@@ -140,7 +149,7 @@ async function main() {
   if (refused) { console.error(`${TAG} ${refused} write(s) refused`); process.exitCode = 1; }
 }
 
-module.exports = { pageAuthor, auditSuspects };
+module.exports = { readPage, auditSuspects };
 
 if (require.main === module) {
   main().catch((err) => { console.error(`${TAG} ${err.stack || err.message}`); process.exitCode = 1; });

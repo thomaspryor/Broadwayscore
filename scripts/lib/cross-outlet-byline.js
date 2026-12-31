@@ -14,64 +14,96 @@ const { sameCritic } = require('./printed-byline-conflict');
 const STAMP = 'crossOutletPageRead';
 const RETRY_MS = 20 * 3_600_000;
 
+/** Set or locked by hand: never rewritten here. */
+const handSet = (d) => !!(d && (d.criticNameManual || d._locked === true));
+
 /** A credit verified by hand or web search whose page nobody has read yet: worth one free read. */
 function verifiedUnread(d) {
-  return !!(d && d.crossOutletVerified === true && d.url && !d[STAMP] && !d.duplicateOf && d.criticName && d.criticName !== 'Unknown');
+  return !!(d && d.crossOutletVerified === true && d.url && !d[STAMP] && !d.duplicateOf && !handSet(d) && d.criticName && d.criticName !== 'Unknown');
 }
 
-/** Does the page carry this review? By its stored text; with none stored, the page's text must name the show. */
-function isThisReview(d, pageText, showTitle) {
+/**
+ * Does the page carry this review? 'text': it holds the stored text. 'title': nothing is stored to compare and the page
+ * names the show, which a news item or an interview does too, so it can confirm a credit and never change one.
+ */
+function pageIsReview(d, pageText, showTitle) {
   const { sharedWordShare } = require('./page-critic-mismatch');
-  if (String(d.fullText || '').length >= 500) return sharedWordShare(pageText, d.fullText) >= 0.6;
-  const flat = (s) => ` ${String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  if (String(d.fullText || '').length >= 500) return sharedWordShare(pageText, d.fullText) >= 0.6 ? 'text' : null;
   const title = flat(String(showTitle || '').split(/[:(]/)[0]);
-  return title.trim().length > 1 && flat(pageText).includes(title);
+  return title.trim().length > 1 && flat(pageText).includes(title) ? 'title' : null;
+}
+const flat = (s) => ` ${String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+
+/**
+ * Who a page says wrote it. Returns { names, only }: `names` can confirm a credit, `only` is the one name that may
+ * replace it. An outlet whose rule says "this page names nobody" keeps its posting editor in the page data
+ * (TheaterMania's David Gordon), so that data is not read; a name from the outlet's own rule beats it for the same reason.
+ * Two authors in the page data and no printed byline name nobody in particular.
+ */
+function namesOnPage(read, dataAuthors, team = []) {
+  if (read.source === 'outlet-rule-none') return { names: [], only: null };
+  const ours = new Set(team.map(flat));
+  const data = [...new Set(dataAuthors || [])].filter((n) => !ours.has(flat(n)));
+  if (read.criticName && ['outlet-rule', 'printed-credit'].includes(read.source)) return { names: [read.criticName], only: read.criticName };
+  const seen = read.bylineConflict && read.bylineConflict.visible; // printed on the page, and not who its data names
+  const names = [read.criticName, seen, ...data].filter(Boolean);
+  return { names, only: seen ? null : read.criticName || (data.length === 1 ? data[0] : null) };
 }
 
 /** Tried within the last 20 h: the next run must be another day's page, not the same failure again. */
 function tooSoon(d, nowMs) {
   const at = d && d[STAMP] ? Date.parse(d[STAMP].at) : NaN;
-  return Number.isFinite(at) && d[STAMP].url === d.url && nowMs - at < RETRY_MS;
+  return Number.isFinite(at) && sameSubject(d) && nowMs - at < RETRY_MS;
 }
 
 /**
  * @param {object} d the review record
- * @param {string|null} pageName the person the page names as author, null when it was unreadable or names nobody
+ * @param {{names: string[], only: string|null}|null} page what namesOnPage read, null when the page gave nothing
  * @param {boolean} suspect false for a credit that already counts as verified
- * @returns {'confirm'|'correct'|'retry'|'unname'|'keep'}
- *   unname: two separate days could not confirm a doubtful name. The review stays, without the name; the Unknown-critic
- *   backfill keeps looking for the real one.
+ * @returns {'confirm'|'correct'|'retry'|'unverifiable'|'keep'}
+ *   unverifiable: two separate days gave no name. The credit stays as its source gave it (a page behind a paywall is no
+ *   evidence against it) and stops being listed; the record says why.
  */
-function decide(d, pageName, suspect) {
-  if (pageName) return sameCritic(pageName, d.criticName) ? 'confirm' : 'correct';
+function decide(d, page, suspect) {
+  if (page && page.names.some((n) => sameCritic(n, d.criticName))) return 'confirm';
+  if (page && page.only) return 'correct';
   if (!suspect) return 'keep';
   const before = d[STAMP];
-  return before && before.url === d.url && before.result === 'unconfirmed' ? 'unname' : 'retry';
+  return sameSubject(d) && before.result === 'unread' ? 'unverifiable' : 'retry';
 }
 
-const stamp = (d, result, now) => ({ ...d, [STAMP]: { at: now, result, url: d.url } });
+/** The stamp speaks about this link and this name; a new link or a new name starts again. */
+const sameSubject = (d) => !!(d && d[STAMP] && d[STAMP].url === d.url && d[STAMP].critic === d.criticName);
+const RESULTS = { retry: 'unread', unverifiable: 'unverifiable', keep: 'unread', refused: 'refused' };
+const stamp = (d, result, now, critic = d.criticName) => ({ ...d, [STAMP]: { at: now, result, url: d.url, critic } });
+
+/** Read on two separate days without finding a name: nothing more can be learned from this page. Read by the audit. */
+const isUnverifiable = (d) => sameSubject(d) && d[STAMP].result === 'unverifiable';
 
 /** The record after a decision that keeps its file name. */
-function apply(d, decision, now = new Date().toISOString()) {
+function apply(d, decision, now = new Date().toISOString(), detail = null) {
   if (decision === 'confirm') {
     return { ...stamp(d, 'confirmed', now), crossOutletVerified: true, crossOutletVerifiedNote: `BRO-10359: the review's own page names ${d.criticName}` };
   }
-  return stamp(d, 'unconfirmed', now);
+  const out = stamp(d, RESULTS[decision], now);
+  if (detail) out[STAMP].why = detail;
+  return out;
+}
+
+/** A second file of a review already filed under its real critic: points there, and its credit needs no more checking. */
+function copy(d, twin, pageName, now = new Date().toISOString()) {
+  return { ...stamp(d, 'copy', now), duplicateOf: twin, duplicateReason: 'cross-outlet-byline: same article, credited to its real critic there',
+    crossOutletVerified: true, crossOutletVerifiedNote: `BRO-10359: a copy of ${twin}; the page names ${pageName}` };
 }
 
 /** The record credited to the person its page names (applyPageByline then sets the name and moves the file). */
 function corrected(d, pageName, now = new Date().toISOString()) {
   return {
-    ...stamp(d, 'corrected', now),
+    ...stamp(d, 'corrected', now, pageName),
     crossOutletOriginalCritic: d.crossOutletOriginalCritic || d.criticName,
     crossOutletVerified: true,
     crossOutletVerifiedNote: `BRO-10359: the review's own page names ${pageName}, not ${d.criticName}`,
   };
-}
-
-/** The record without its unconfirmed name. */
-function unnamed(d, now = new Date().toISOString()) {
-  return { ...stamp(d, 'unnamed', now), crossOutletOriginalCritic: d.crossOutletOriginalCritic || d.criticName, criticName: 'Unknown' };
 }
 
 /** The same outlet's file for the same article already credited to the person the page names: this one is its copy. */
@@ -83,4 +115,4 @@ function copyOf(d, pageName, siblings) {
   return hit ? hit[0] : null;
 }
 
-module.exports = { STAMP, RETRY_MS, verifiedUnread, isThisReview, tooSoon, decide, apply, corrected, unnamed, copyOf };
+module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, apply, copy, corrected, copyOf };

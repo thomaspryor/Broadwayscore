@@ -115,7 +115,7 @@ jobs:
     # +20 below for the BRO-9893 scheduled all-pending drain (it runs after the open one)
     # +10 for the hidden-sibling step, +42 more on its backfill (BRO-10305); +4 and +35 for the article download (BRO-10339).
     # +12 for the BRO-10182 page-rating step, +10 for the BRO-10085 junk-page settler step
-    timeout-minutes: ${{ (inputs.held_out_backfill == 'true' || inputs.sibling_refile_limit != '') && 351 || 214 }}  # +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step, +10 for the BRO-10066 star-doubt vote step, +8 for the BRO-10359 unsourced-star step
+    timeout-minutes: ${{ (inputs.held_out_backfill == 'true' || inputs.sibling_refile_limit != '') && 359 || 222 }}  # +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin); +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step, +10 for the BRO-10066 star-doubt vote step, +8 for the BRO-10359 unsourced-star step, +8 for the BRO-10359 cross-outlet critic step
 
     steps:
       - name: Checkout repository

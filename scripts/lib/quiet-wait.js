@@ -40,11 +40,17 @@ const ONLY_CLOCK_RES = [
   /had a new case \d+ day\(s\) ago \([\d-]+\); needs \d+ quiet days/, // the same, without --quiet
   /NO-OPPORTUNITY: /,
 ];
-/** `closedMs`: when the card was closed. A case newer than that (the check prints its time) is a return, not a running clock. */
+const HAD_A_CASE_RE = /FAIL: (?:last case \d+d ago|"[^"]*" had a new case)/;
+/**
+ * `closedMs`: when the card was closed. A case newer than that (the check prints its time) is a return, not a running
+ * clock. Neither is a case when one of the two times is unknown: then nobody can say the problem has not come back.
+ */
 const failsOnlyOnClock = (output, closedMs = null) => {
   const text = String(output || '');
+  if (!ONLY_CLOCK_RES.some((re) => re.test(text))) return false;
+  if (!HAD_A_CASE_RE.test(text)) return true;
   const newest = Date.parse((/\(newest (\d{4}-\d\d-\d\dT[\d:.]+Z)\)/.exec(text) || [])[1]);
-  return !(newest > closedMs && closedMs > 0) && ONLY_CLOCK_RES.some((re) => re.test(text));
+  return closedMs > 0 && newest <= closedMs;
 };
 
 /** Something is left to do or to happen besides days passing, so "only quiet days are left" is not true of this item. */
