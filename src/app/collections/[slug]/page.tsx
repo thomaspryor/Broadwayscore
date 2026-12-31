@@ -176,13 +176,16 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }} />
       <main className="min-h-screen bg-surface">
-        <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10">
+        <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10 lg:pt-6">
           <Breadcrumb className="mb-4" items={[
             { label: 'Home', href: '/' },
             { label: 'Collections', href: '/collections' },
             { label: collection.title },
           ]} />
 
+          {/* Desktop: the seen box sits beside the header and the lists scroll in two rows, so the
+              ranking starts on the first screen (owner 2027-01-01). Phones keep one row, then the box. */}
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-end lg:gap-x-8">
           <header className="max-w-3xl">
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-none">{collection.title}</h1>
             {collection.kicker && (
@@ -201,13 +204,13 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
             )}
           </header>
 
-          <nav aria-label="The lists in this tally" className="mt-2 sm:mt-4 -mx-4 px-4 pt-2 pb-1 overflow-x-auto sm:mx-0 sm:px-0 sm:overflow-visible">
-            <ul className="flex gap-2 sm:grid sm:grid-cols-3 lg:grid-cols-4 sm:gap-3 w-max sm:w-auto">
+          <nav aria-label="The lists in this tally" className="mt-2 sm:mt-4 -mx-4 px-4 pt-2 pb-1 sm:pb-2 overflow-x-auto lg:mx-0 lg:px-0 lg:col-span-2 lg:row-start-2">
+            <ul className="flex gap-2 w-max sm:grid sm:grid-flow-col sm:grid-rows-2 sm:auto-cols-[13rem]">
               {lists.map(l => {
                 const isNew = !!l.addedAt && l.addedAt >= newSince;
                 return (
-                  <li key={l.id} className="relative w-52 sm:w-auto">
-                    <a href={l.url} target="_blank" rel="noopener noreferrer" className="card-interactive flex h-full items-center gap-2.5 p-2 sm:p-2.5">
+                  <li key={l.id} className="relative w-52">
+                    <a href={l.url} target="_blank" rel="noopener noreferrer" className="card-interactive flex h-full items-center gap-2.5 p-2">
                       <OutletMark outlet={l.outlet} short={l.outletShort} large />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-bold text-white">{l.staff ? `${l.outlet} staff` : l.critic}</span>
@@ -227,9 +230,11 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
             showIds={[...namedIds]}
             unmatched={tally.rows.filter(r => !r.showId).length}
             topIds={tally.rows.slice(0, 10).filter(r => r.showId).map(r => r.showId as string)}
+            className="lg:col-start-2 lg:row-start-1"
           />
+          </div>
 
-          <section aria-labelledby="grid-title" className="mt-6 sm:mt-8">
+          <section aria-labelledby="grid-title" className="mt-6 sm:mt-8 lg:mt-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="grid-title" className="text-lg font-bold text-white">Every show, every list</h2>
               <p className="text-xs text-fg-muted">
