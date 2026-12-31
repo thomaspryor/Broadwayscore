@@ -671,6 +671,7 @@ function isReport(email) {
 
 /** Prompt for one model to list the problems one report shows. PURE. */
 function buildIssuePrompt(email, { factsNote = '' } = {}) {
+  const tracker = generatorFor(email).key === 'private-tracker';
   return [
     'Tom runs Broadway Scorecard (a theater review site) alone. Automated reports about the site, its data, its scheduled jobs, money and traffic arrive in his email.',
     'He does not want to read them hunting for trouble. Your job: list every problem this report shows that someone should look into or fix.',
@@ -691,6 +692,7 @@ function buildIssuePrompt(email, { factsNote = '' } = {}) {
     '',
     `Answer with JSON only: {"issues":[{"issue":"<one plain sentence: what is wrong and how big, naming the shows, jobs or items the report lists (up to 4 names, then \"and N more\")>","quote":"<exact words from the report, max 120 chars>","area":"<one of ${AREAS.join('|')}>"}]}`,
     'A report with nothing wrong gets {"issues":[]}. At most 4 issues, most important first.',
+    tracker ? 'This is a tracker report: list each show or record as its own issue, and add "item" to each issue: the name of that one show or record, copied exactly as the report prints it (the name only, no amounts, dates or description).' : '',
   ].filter((x) => x !== '').join('\n');
 }
 
@@ -706,7 +708,7 @@ function parseIssues(text) {
   return o.issues
     .filter((x) => x && typeof x.issue === 'string' && x.issue.trim())
     .slice(0, 4)
-    .map((x) => ({ issue: x.issue.trim().slice(0, 240), quote: String(x.quote || '').slice(0, 160), area: AREAS.includes(x.area) ? x.area : 'other' }));
+    .map((x) => ({ issue: x.issue.trim().slice(0, 240), quote: String(x.quote || '').slice(0, 160), area: AREAS.includes(x.area) ? x.area : 'other', ...(typeof x.item === 'string' && x.item.trim() ? { item: x.item.trim().slice(0, 120) } : {}) }));
 }
 
 /**
@@ -785,11 +787,40 @@ function issueKey(topic) {
   return `${ISSUE_PREFIX}${slug || 'unnamed'}`;
 }
 
+const words = (text) => foldDiacritics(String(text || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const TRACKER_SLUG = 'tracker-';
+
+/**
+ * RULE21 BRO-10169: the topic words are written by a model, so unrelated tracker findings shared one key and
+ * the second was never filed. A tracker finding is keyed on what the report itself prints: the item's name,
+ * else the quoted line without its figures. Only a hash goes in the key. Same item, any day, same key; the
+ * topic is not part of it, so rewording cannot refile. With neither in the report, the topic key. PURE.
+ */
+function findingKey({ email, topic, item, quote } = {}) {
+  if (!email || generatorFor(email).key !== 'private-tracker') return issueKey(topic);
+  const body = ` ${words(email.body)} `;
+  const printed = (text) => Boolean(text) && body.includes(` ${text} `);
+  const name = words(String(item || '').replace(/\([^)]*\)/g, ' ')).replace(/^the /, '');
+  const line = words(quote);
+  const lineWords = line.replace(/\b\d+\b/g, ' ').replace(/\s+/g, ' ').trim();
+  let subject = '';
+  if (name.length >= 3 && /[a-z]/.test(name) && printed(name)) subject = `item:${name}`;
+  else if (printed(line) && lineWords.split(' ').length >= 3) subject = `line:${lineWords}`;
+  if (!subject) return issueKey(topic);
+  return `${ISSUE_PREFIX}${TRACKER_SLUG}${require('node:crypto').createHash('sha256').update(subject, 'utf8').digest('hex').slice(0, 24)}`;
+}
+
+/** A model's "same problem as #n" must not merge two tracker findings keyed on different things. PURE. */
+function sameFinding(a, b) {
+  const own = `${ISSUE_PREFIX}${TRACKER_SLUG}`;
+  return a === b || !(a.startsWith(own) && b.startsWith(own));
+}
+
 /** Topics of this reviewer's earlier problem cards, so a model can reuse one and the key stays stable. PURE. */
 function knownTopics(issues) {
   const re = new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([a-z0-9-]+)`);
   const out = new Set();
-  for (const i of issues || []) { const m = re.exec((i && i.description) || ''); if (m && m[1] !== 'unnamed' && !m[1].startsWith('app-watch-')) out.add(m[1].replace(/-/g, ' ')); }
+  for (const i of issues || []) { const m = re.exec((i && i.description) || ''); if (m && m[1] !== 'unnamed' && !m[1].startsWith('app-watch-') && !/^tracker-[0-9a-f]{24}$/.test(m[1])) out.add(m[1].replace(/-/g, ' ')); }
   return [...out];
 }
 
@@ -813,10 +844,10 @@ function holdsSlot(issue) {
  */
 function cameBackNote(gen, cameBack) {
   if (gen.key !== 'private-tracker') return `This came back after ${cameBack} was closed, so that fix did not hold. Find out why before patching again.`;
-  return `This came back after ${cameBack} was closed, matched by topic words only: tracker findings about different shows or items can share them. Read that card first. If it is a different problem, its fix is not in question and this is a new one.`;
+  return `This came back after ${cameBack} was closed, matched by the item's name or report line only: it can be a different problem with the same item. Read that card first. If it is a different problem, its fix is not in question and this is a new one.`;
 }
 
-/** A newly filed card's status in the owner's note: a topic-only tracker match is not claimed as "came back" (BRO-9981). PURE. */
+/** A newly filed card's status in the owner's note: an item-only tracker match is not claimed as "came back" (BRO-9981). PURE. */
 function filedStatus(email, cameBack) {
   return cameBack && generatorFor(email).key !== 'private-tracker' ? 'came-back' : 'filed';
 }
@@ -853,6 +884,7 @@ function issueCardFor(found, { cameBack = null } = {}) {
     '',
     'What to do: find the cause and fix it at the root (CLAUDE.md rule 21). If the system is fine and the report is wrong (a bad baseline, missing data shown as a real drop), fix the report so it stops raising false alarms.',
     ...fixLocationNotes(gen),
+    ...(gen.key === 'private-tracker' ? ['One card covers one tracker item: check the newest report for every open finding about it before closing.'] : []),
     '',
     '## Acceptance criteria',
     '- The cause is named in the Outcome comment, with the numbers that show it.',
@@ -922,7 +954,7 @@ module.exports = {
   knownTopics,
   htmlToLines,
   ISSUE_PREFIX, AREAS, isReport, buildIssuePrompt, parseIssues, buildVerifyPrompt, parseVerify, mergeVerify,
-  issueKey, isIssueCard, filedStatus, issueCardFor, holdsSlot, problemLine, reportNote,
+  issueKey, findingKey, sameFinding, isIssueCard, filedStatus, issueCardFor, holdsSlot, problemLine, reportNote,
   KEY_PREFIX, RULES, RULE_KEYS, EXTRA_GENERATORS,
   OWN_NOTE, cardsForKey, filingDecision,
   generatorFor, isAutomated, visibleText, ownWords, scrubForModels, deterministicChecks,

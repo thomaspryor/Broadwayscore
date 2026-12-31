@@ -208,8 +208,10 @@ async function findProblems(reports, { facts, panel, work, knownTopics = [] }) {
     const m = R.mergeVerify(answers);
     if (!m) continue;
     if (m.handledBy && !openIds.has(m.handledBy)) m.handledBy = null; // an id the models made up hides nothing
-    if (m.duplicateOf && found[m.duplicateOf - 1]) { found[m.duplicateOf - 1].seen += 1; continue; }
-    found.push({ ...c, ...m, key: R.issueKey(m.topic), seen: 1 });
+    const key = R.findingKey({ email: c.email, topic: m.topic, item: c.item, quote: c.quote });
+    const first = m.duplicateOf ? found[m.duplicateOf - 1] : null;
+    if (first && R.sameFinding(first.key, key)) { first.seen += 1; continue; }
+    found.push({ ...c, ...m, key, seen: 1 });
   }
   return found;
 }
