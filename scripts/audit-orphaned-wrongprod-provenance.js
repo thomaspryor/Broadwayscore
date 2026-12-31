@@ -20,16 +20,15 @@
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
-const { listShowDirs } = require('./lib/list-show-dirs');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
-const { isOrphanedWrongProdProvenance } = require('./lib/orphaned-wrongprod-provenance');
+const { scanForOrphanedProvenance } = require('./lib/orphaned-wrongprod-provenance');
 
 const { computeStaleBaselineKeys, runStaleModes } = require('./lib/stale-baseline');
 const BASELINE_PATH = path.join(__dirname, '..', 'data', 'audit', 'orphaned-wrongprod-provenance-baseline.json');
 // Corpus is ~46k files; a half-synced checkout must not pass vacuously.
 const MIN_FILES = 30000;
 const ARGV = process.argv.slice(2);
-if (require.main === module && hasHelpFlag(ARGV)) {
+if (hasHelpFlag(ARGV)) {
   console.log('Usage: node scripts/audit-orphaned-wrongprod-provenance.js [--gate | --update-baseline]\n  (no flag) report; --gate exit 1 on orphans not in baseline; --update-baseline freeze current set.');
   process.exit(0);
 }
@@ -45,30 +44,13 @@ function loadBaseline() {
   }
 }
 
-function scan(dir) {
-  const orphans = [];
-  let scanned = 0;
-  let unparseable = 0;
-  for (const showId of listShowDirs(dir, { silent: true })) {
-    let files;
-    try { files = fs.readdirSync(path.join(dir, showId)).filter(f => f.endsWith('.json')); } catch { continue; }
-    for (const f of files) {
-      let d;
-      try { d = JSON.parse(fs.readFileSync(path.join(dir, showId, f), 'utf8')); } catch { unparseable++; continue; }
-      scanned++;
-      if (isOrphanedWrongProdProvenance(d, { includeExcluded: true })) orphans.push(`${showId}/${f}`);
-    }
-  }
-  return { orphans: orphans.sort(), scanned, unparseable };
-}
-
 function main() {
   const REVIEW_TEXTS_DIR = resolveReviewTextsDir();
   if (!fs.existsSync(REVIEW_TEXTS_DIR)) {
     console.error(`✗ review-texts not found at ${REVIEW_TEXTS_DIR} (set REVIEW_TEXTS_DIR or run setup-local-data.sh)`);
     process.exit(2);
   }
-  const { orphans, scanned, unparseable } = scan(REVIEW_TEXTS_DIR);
+  const { orphans, scanned, unparseable } = scanForOrphanedProvenance(REVIEW_TEXTS_DIR);
   // A near-empty checkout would pass vacuously; fail loud instead.
   if (scanned < MIN_FILES || unparseable > scanned * 0.01) {
     console.error(`✗ ${scanned} review files scanned (${unparseable} unparseable) from ${REVIEW_TEXTS_DIR}; refusing to pass on a partial/corrupt checkout`);
@@ -108,6 +90,4 @@ function main() {
   if (GATE && fresh.length) process.exit(1);
 }
 
-module.exports = { scan };
-
-if (require.main === module) main();
+main();
