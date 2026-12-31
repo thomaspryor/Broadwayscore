@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10258",
   "planId": "97a8eba5-450c-4fc3-8c41-e3d579f84296",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T09:25:52.325Z",
   "submitter": {
     "name": null,
@@ -167,5 +167,105 @@
         "evidenceUrl": "https://kilntheatre.com/whats-on/babylon/"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T09:38:17.475Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "michael-off-west-end-2026/london-box-office--stuart-king.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved michael-off-west-end-2026/london-box-office--stuart-king.json → death-of-england-michael-delroy-west-end-2024/london-box-office--stuart-king.json",
+      "cleared": [],
+      "removed": "michael-off-west-end-2026/london-box-office--stuart-king.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted michael-off-west-end-2026/daily-mail--emma-powell.json",
+      "removed": "michael-off-west-end-2026/daily-mail--emma-powell.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted michael-off-west-end-2026/mail-on-sunday--holly-williams.json",
+      "removed": "michael-off-west-end-2026/mail-on-sunday--holly-williams.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted giant-the-play-off-west-end-2026/london-box-office--stuart-king.json",
+      "removed": "giant-the-play-off-west-end-2026/london-box-office--stuart-king.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-odyssey-off-west-end-2026/front-row-center--tulis-mccall.json",
+      "removed": "the-odyssey-off-west-end-2026/front-row-center--tulis-mccall.json"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired a-hard-days-night-off-west-end-2026 (\"A Hard Days Night\" @ Kiln Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired prick-up-your-ears-off-west-end-2026 (\"Prick Up Your Ears\" @ Kiln Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired michael-off-west-end-2026 (\"Michael\" @ Kiln Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired rockers-off-west-end-2026 (\"Rockers\" @ Kiln Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired everybody-to-kenmure-street-off-west-end-2026 (\"Everybody To Kenmure Street\" @ Kiln Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired the-last-vikings-off-west-end-2026 (\"The Last Vikings\" @ Kiln Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired ish-off-west-end-2026 (\"Ish\" @ Kiln Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired babymother-3-off-west-end-2026 (\"Babymother 3\" @ Kiln Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired giant-the-play-off-west-end-2026 (\"Giant The Play\" @ Kiln Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired the-invite-off-west-end-2026 (\"The Invite\" @ Kiln Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired the-odyssey-off-west-end-2026 (\"The Odyssey\" @ Kiln Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired babylon-off-west-end-2026 (\"Babylon\" @ Kiln Theatre)"
+    }
+  ],
+  "executedIn": "ci"
 }
