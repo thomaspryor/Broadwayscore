@@ -55,7 +55,7 @@ test('a FIX survives a ledger commit, and a FIX with trailing words or notes sti
   assert.equal(rv.parseVerdict('VERDICT: FIX. Two bugs.\nNOT CHECKED: nothing'), 'fix');
   await run(root, answer('VERDICT: FIX'));
   fs.mkdirSync(path.join(root, 'data/audit'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'data/audit/x.jsonl'), '{}\n');
+  fs.writeFileSync(path.join(root, 'data/audit/x.jsonl'), '{}\n'); // test-data-write-guard-allow: root is a temp scratch repo
   git('add', '.'); git('commit', '-qm', 'ledger');
   await run(root, answer('VERDICT: SHIP'));
   assert.match(rv.checkRecordable(root).reason, /said FIX/);
