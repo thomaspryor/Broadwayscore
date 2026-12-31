@@ -34,6 +34,7 @@ const { tallyVotes, parseVerdict, buildDisputePrompt, MAX_TEXT_CHARS } = require
 const STAMP = 'showMentionSettlement';
 const SETTLER = 'unnamed-show-settler';
 const MAX_FAILURES = 3;
+const READ_BEFORE_STAMPED = 14000; // what the models were shown when a stamp carries no `read` (before Dec 31 2026)
 
 function binding(d) {
   const b = approvedFixBinding(d);
@@ -73,15 +74,15 @@ function votedThisShow(d) {
 
 /**
  * The text a "review" vote stands for, or null. While scoring, fullText may hold a trimmed copy and __preTrimFullText
- * the saved body (llm-scoring/index.ts). Only the part the prompt showed the models: an unread tail is not vouched for.
+ * the saved body (llm-scoring/index.ts). Only the part the prompt showed the models (stamp.read): an unread tail is not vouched for.
  */
 function votedTextOf(d) {
   const saved = d && typeof d.__preTrimFullText === 'string' ? { ...d, fullText: d.__preTrimFullText } : d;
-  return votedThisShow(saved) ? String(saved.fullText || '').slice(0, MAX_TEXT_CHARS) : null;
+  return votedThisShow(saved) ? String(saved.fullText || '').slice(0, saved[STAMP].read || READ_BEFORE_STAMPED) : null;
 }
 
 function stampOf(d, fields, now) {
-  return { ...fields, by: SETTLER, boundTo: binding(d), at: new Date(now).toISOString() };
+  return { ...fields, by: SETTLER, boundTo: binding(d), read: MAX_TEXT_CHARS, at: new Date(now).toISOString() };
 }
 
 /**
@@ -186,7 +187,7 @@ function isUnscoredForMark(d, show, filePath, isScoreable = require('./is-scorea
   if (!isScoreable(d, show, filePath)) return false;
   const { selectScorableText } = require('./scorable-text');
   const opts = { showTitle: show && show.title };
-  return !selectScorableText(d, opts) && !!selectScorableText({ ...d, [STAMP]: { verdict: 'review', boundTo: binding(d) } }, opts);
+  return !selectScorableText(d, opts) && !!selectScorableText({ ...d, [STAMP]: { verdict: 'review', boundTo: binding(d), read: MAX_TEXT_CHARS } }, opts);
 }
 
 /** The vote prompt: the shared dispute question, plus why it is being asked. */

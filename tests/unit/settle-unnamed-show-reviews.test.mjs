@@ -12,7 +12,10 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture(
-  ['Hamilton', 'Hadestown', 'Come From Away', 'Dear Evan Hansen', 'The Phantom of the Opera', 'The Lion King']
+  ['Hamilton', 'Hadestown', 'Come From Away', 'Dear Evan Hansen', 'The Phantom of the Opera', 'The Lion King',
+    // For the long-page test only: over 8,000 characters it takes 15 titles.
+    'Kinky Boots', 'Jersey Boys', 'Spring Awakening', 'Miss Saigon', 'Sweeney Todd', 'The Music Man', 'The Sound of Music',
+    'Death of a Salesman', 'Death Becomes Her', 'The Pirates of Penzance', 'A Christmas Carol']
     .map((title) => ({ id: `${title.toLowerCase().replace(/ /g, '-')}-2015`, title }))));
 
 const S = require('../../scripts/lib/unnamed-show-settlement.js');
@@ -280,12 +283,38 @@ test('a voted review that compares the show with others is handed to the scorer;
   // Never for a text the models did not read, in the record or fetched later.
   assert.equal(selectScorableText({ ...next, fullText: comparing.replace('cousins', 'relatives') }, opts), null);
   assert.equal(assessTextQuality(comparing.replace('cousins', 'relatives'), show.id, show.title, qualityOptsFor(next)).quality, 'garbage');
-  // Nor for the end of a page too long for the vote: only its first 14,000 characters were read.
-  const long = S.applyPlan({ ...stuck, fullText: comparing + ' x'.repeat(7000) + ' Hamilton. The Lion King. Hadestown. Come From Away.' }, { stamp: null });
+  // Nor for the end of a page too long for the vote: only its first 24,000 characters were read.
+  const long = S.applyPlan({ ...stuck, fullText: comparing + ' x'.repeat(12000) + ' Hamilton. The Lion King. Hadestown. Come From Away.' }, { stamp: null });
   long.showMentionSettlement = { ...next.showMentionSettlement, boundTo: S.binding(long) };
   assert.equal(S.votedThisShow(long), true);
   assert.notEqual(qualityOptsFor(long).votedText, long.fullText);
   assert.ok(comparing && qualityOptsFor(long).votedText.startsWith(comparing));
   const split = await S.settleRecord(stuck, { show, filePath: file, explain: explainExclusion, voterCount: 2, prompt: () => 'p', castVote: vote('review', 'other_production'), now: NOW, unscored: true });
   assert.equal(selectScorableText(split.next, opts), null);
+});
+
+// SIX on tour, Dec 31 2026: a 17,000-character review ending in the site's listings, voted when models were shown 14,000.
+test('a voted review longer than the models were shown is asked again with the whole text, then scored', async (t) => {
+  const { collectRows } = require('../../scripts/settle-unnamed-show-reviews.js');
+  const { selectScorableText } = require('../../scripts/lib/scorable-text.js');
+  const opts = { showTitle: show.title };
+  const footer = ' Hamilton. The Lion King. Hadestown. Come From Away. Dear Evan Hansen. The Phantom of the Opera. Kinky Boots. Jersey Boys. Spring Awakening. Mamma Mia! Miss Saigon. Sweeney Todd. The Music Man. The Sound of Music. Death of a Salesman. Death Becomes Her. The Pirates of Penzance. A Christmas Carol.';
+  const body = `${unscoredBase().fullText}${' The staging keeps its nerve and the cast never drops the pace.'.repeat(250)}${footer}`;
+  assert.ok(body.length > 14000 && body.length < 24000);
+  const d = { ...unscoredBase(), url: 'https://thestage.co.uk/reviews/garrick-theatre-london', fullText: body, showNotMentioned: false };
+  d.showMentionSettlement = { verdict: 'review', boundTo: S.binding(d) };
+  assert.equal(selectScorableText(d, opts), null, 'the old vote does not speak for the end of the page');
+  const dir = makeTmpDir(t, 'unnamed-long-');
+  const rt = path.join(dir, 'review-texts', show.id);
+  fs.mkdirSync(rt, { recursive: true });
+  const file = path.join(rt, 'thestage--dave-fargnoli.json');
+  fs.writeFileSync(file, JSON.stringify(d, null, 2));
+  fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify([{ ...show, openingDate: '2026-12-11', status: 'closed' }]));
+  fs.writeFileSync(path.join(dir, 'reviews.json'), JSON.stringify({ reviews: [] }));
+  const rows = () => collectRows({ dataDir: dir, now: Date.parse('2028-01-01') }).rows.map((r) => [r.unscored, r.relift]);
+  assert.deepEqual(rows(), [[true, undefined]], 'asked again, not waved through');
+  const { next } = await S.settleRecord(d, { show, filePath: file, explain: explainExclusion, voterCount: 2, prompt: () => 'p', castVote: vote('review', 'review'), now: NOW, unscored: true });
+  assert.equal(selectScorableText(next, opts).isExcerpt, false);
+  fs.writeFileSync(file, JSON.stringify(next, null, 2));
+  assert.deepEqual(rows(), [], 'and only once');
 });

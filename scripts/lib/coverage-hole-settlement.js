@@ -35,7 +35,7 @@ const NOT_RESCOREABLE_RECHECK_DAYS = 30;
 const MAX_FAILURES = 3;
 const VERDICTS = ['review', 'not_review', 'other_production'];
 const CLEARING_RULES = new Set(['nonReview', 'rejectionReason']); // explainExclusion rules a rejection clear lifts
-const MAX_TEXT_CHARS = 14000;
+const MAX_TEXT_CHARS = 24000; // was 14000: 600 stored texts are longer than that, 126 longer than this (BRO-10359)
 const TEASER_REASON_PREFIX = 'auto (not a review): ';
 
 function binding(d) {

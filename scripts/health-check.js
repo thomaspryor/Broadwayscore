@@ -4844,13 +4844,10 @@ function tourAutomationResults({ sweep, dates, autocreate } = {}, now = new Date
     }
   }
   const created = (autocreate && autocreate.created) || [];
+  // BRO-10359: a tour the job added or reopened is work done, not a problem to list; only a failure or a tour it can't decide is.
   if (created.length) {
-    out.push({
-      name: 'Data: national tours added automatically',
-      status: 'warn',
-      message: `Added ${created.join(', ')} from BroadwayWorld tour roundups or Tours To You schedules (dates from Tours To You + Wikipedia).`,
-      hint: 'Nothing to do unless one is wrong; see data/audit/tour-autocreate.json.',
-    });
+    out.push(pass('Data: national tours added automatically',
+      `Added ${created.join(', ')} from BroadwayWorld tour roundups or Tours To You schedules (dates from Tours To You + Wikipedia).`));
   } else if (autocreate) {
     out.push(pass('Data: national tours added automatically', 'No national tours added automatically this run'));
   }
@@ -4858,12 +4855,8 @@ function tourAutomationResults({ sweep, dates, autocreate } = {}, now = new Date
   // history says it is the same tour, left closed when it can't tell.
   const reopened = (autocreate && autocreate.reopened) || [];
   if (reopened.length) {
-    out.push({
-      name: 'Data: closed national tours reopened automatically',
-      status: 'warn',
-      message: `Reopened ${reopened.join(', ')}: Tours To You lists new dates and its history names them as the same tour.`,
-      hint: 'Nothing to do unless one is wrong; see lifecycle in data/audit/tour-autocreate.json.',
-    });
+    out.push(pass('Data: closed national tours reopened automatically',
+      `Reopened ${reopened.join(', ')}: Tours To You lists new dates and its history names them as the same tour.`));
   } else if (autocreate) {
     out.push(pass('Data: closed national tours reopened automatically', 'No closed national tours reopened'));
   }

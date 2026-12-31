@@ -169,7 +169,7 @@ test('coverage-holes alert never routes a read-and-decide step to a person', asy
     assert.equal(S2.planRow(C, text).needsVote, true);
   });
   test('C: a page longer than the models saw is never excluded, only stamped for a recheck', () => {
-    const long = { url: 'https://example.com/x', fullText: 'Nav link. '.repeat(1500) };
+    const long = { url: 'https://example.com/x', fullText: 'Nav link. '.repeat(2500) };
     const plan = S2.planRow(C, long, { tally: { outcome: 'decided', verdict: 'not_review', counts: { not_review: 3 } } });
     assert.equal(plan.action, 'not-review-unconfirmed');
     assert.equal(plan.edits, undefined);

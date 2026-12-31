@@ -3257,6 +3257,16 @@ function safeWriteReview(filePath, newData, options = {}) {
   // creation. Never guessed from where the process runs; never blocks the write.
   if (!fs.existsSync(filePath)) require('./review-provenance').stampIngestOrigin(newData);
 
+  // BRO-10359: cleaning a stored text does not re-open what the models already decided about it.
+  if (newData && newData.fullTextTrimmed) {
+    let before = null;
+    try { before = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* new or unreadable: no verdict to carry */ }
+    if (before) {
+      newData = JSON.parse(JSON.stringify(newData)); // never change the caller's nested stamps
+      require('./vote-binding-carry').carryVotesOverCut(before, newData);
+    }
+  }
+
   writeReviewFileAtomic(filePath, JSON.stringify(newData, null, 2) + '\n');
   return { wrote: true, preserved, lockedSkipped, ...(pinnedApprovedExclusions.length ? { pinnedApprovedExclusions } : {}), ...(autoFlaggedWrongProduction ? { autoFlaggedWrongProduction: true } : {}), ...(textDowngradeRefused ? { textDowngradeRefused } : {}) };
 }

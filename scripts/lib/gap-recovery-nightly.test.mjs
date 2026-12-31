@@ -457,3 +457,14 @@ test('the plan a round leaves behind has the paid route open again', () => {
   const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'gap-recovery-nightly.js'), 'utf8');
   assert.match(src, /'--dry-run', `--json=\$\{planPath\}`\], N\.planEnv\(env\)/);
 });
+
+test('a catch-up round never sets the pace of the paid queue: it runs with paid fetching off (Dec 31 2026 read 54 days)', () => {
+  const f = (name, daysToEmpty, size, ok) => ({ name, ok, verdict: ok ? 'ok' : 'slow', size, daysToEmpty });
+  const night = { ts: '2026-12-31T08:04:44Z', runId: 'n', status: 'ran', backlogForecast: [f('gap-recovery-open', null, 3648, false), f('paid-fetch-queue', 1.6, 54, true)] };
+  const round = { ts: '2026-12-31T09:00:31Z', runId: 'r', status: 'ran', catchupOf: 'n', backlogForecast: [f('gap-recovery-open', null, 3638, false), f('paid-fetch-queue', 54, 54, false), f('sweep-serp-budget', null, null, true)] };
+  const [one] = N.foldCatchUps([night, round]);
+  assert.deepEqual(one.backlogForecast.map((x) => [x.name, x.size, x.daysToEmpty]), [['gap-recovery-open', 3638, null], ['paid-fetch-queue', 54, 1.6], ['sweep-serp-budget', null, null]]);
+  const grown = { ...round, backlogForecast: [f('paid-fetch-queue', 90, 90, false)] };
+  assert.deepEqual(N.foldCatchUps([night, grown])[0].backlogForecast[0], grown.backlogForecast[0], 'a queue that grew since is never hidden behind the night');
+  assert.equal(N.foldCatchUps([{ ...night, backlogForecast: undefined }, round])[0].backlogForecast.length, 3, 'a night without a forecast takes the round\'s');
+});

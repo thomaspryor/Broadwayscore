@@ -124,7 +124,9 @@ function collectRows({ only = null, recentDays = 21, now = Date.now(), dataDir =
       } catch (err) { checkErrors++; console.error(`[settle-unnamed] could not judge ${file}: ${err && err.message}`); continue; }
       if (rows.some((r) => r.file === file)) continue;
       if (S.failureCount(d) >= S.MAX_FAILURES) { stuck.push({ file, failures: S.failureCount(d) }); continue; }
-      rows.push({ show: show.id, file, failures: S.failureCount(d), unscored: true, ...(S.votedThisShow(d) ? { relift: true } : {}) });
+      // Voted, unmarked and still unscored: the page is longer than the models were shown then, so it is asked again.
+      const relift = S.votedThisShow(d) && d.showNotMentioned === true;
+      rows.push({ show: show.id, file, failures: S.failureCount(d), unscored: true, ...(relift ? { relift: true } : {}) });
     }
   }
   rows.sort((a, b) => (Number(!!a.unscored) - Number(!!b.unscored)) || (a.failures - b.failures) || a.file.localeCompare(b.file));

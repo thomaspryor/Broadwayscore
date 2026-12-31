@@ -211,7 +211,7 @@ const READY_IN_FLIGHT_DAYS = 3;
 
 /** When an old file last became scoreable: its text was fetched, or a vote cleared the flag that hid it (ms, or NaN). */
 function becameScoreableAt(d, nowMs) {
-  const released = ((d && d.approvedFixes) || []).filter((f) => f && ['wrongProduction', 'wrongShow'].includes(f.field) && f.newValue === false).map((f) => f.at);
+  const released = ((d && d.approvedFixes) || []).filter((f) => f && ['wrongProduction', 'wrongShow', 'showNotMentioned'].includes(f.field) && f.newValue === false).map((f) => f.at);
   const ts = [d && d.textFetchedAt, ...released].map((t) => Date.parse(t || '')).filter((t) => Number.isFinite(t) && t <= nowMs);
   return ts.length ? Math.max(...ts) : NaN;
 }
@@ -243,6 +243,27 @@ function inFlight(cls, d, row, now = Date.now()) {
   if (cls === 'C' && row && row.scorer === 'queued' && days < QUEUED_IN_FLIGHT_DAYS) return { verdict: 'in-flight', reason: `the scorer has it queued (stalled after ${QUEUED_IN_FLIGHT_DAYS}d)` };
   if (days >= IN_FLIGHT_DAYS) return null;
   return { verdict: 'in-flight', reason: `found ${Math.floor(days)}d ago; automated ${cls === 'A' ? 'text retries' : 'scoring'} still running (stalled after ${IN_FLIGHT_DAYS}d)` };
+}
+
+/**
+ * A C row with no text at all, whose stored excerpt the scorer refuses for good (an aggregator's plot blurb is not an
+ * opinion). Nothing scores it and the settler needs a text, so it stayed listed. Explained only when its own record proves why:
+ *   - outlet-counted      the show already publishes this same article under this outlet. The Outsiders, 2026-12-31: one
+ *                         Hollywood Reporter review saved under two critics, the second address without its article number;
+ *   - text-unrecoverable  every way to fetch it is spent and closed, still valid for this url (gap-terminal.js; never a running show).
+ */
+function terminalC(d, row, { published = [] } = {}) {
+  if (!d || !row || row.hasText !== false || row.scorer !== 'terminal_text_gate_block') return null;
+  // One address may lack the article number the other ends in. Two different numbers (or BroadwayWorld's -20260503 dates)
+  // are two articles, so the number is dropped only when the other address has none.
+  const clean = (u) => String(u || '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+  const ID = /-\d{9,}$/;
+  const same = (a, b) => sameArticle(a, b) || (ID.test(a) !== ID.test(b) && sameArticle(a.replace(ID, ''), b.replace(ID, '')));
+  if (d.outletId && d.url && (published || []).some((r) => r && r.outletId === d.outletId && r.url && same(clean(d.url), clean(r.url)))) {
+    return { verdict: 'outlet-counted', reason: 'no text to score, and the show already publishes this article from this outlet' };
+  }
+  if (!d.textUnrecoverable || !require('./gap-terminal').validateTerminal(d).valid) return null;
+  return { verdict: 'text-unrecoverable', reason: `no text to score, and every way to fetch it is spent (${d.textUnrecoverable.reason})` };
 }
 
 /** An A row's automatic verdict holds this long (after it was found, or after its last fetch attempt), then rechecks. */
@@ -368,4 +389,4 @@ function terminalA(d, show, { published = [], fetchFailure = null, bucket = null
   return null;
 }
 
-module.exports = { decidedUnderName, terminalA, sameArticle, RETRY_SCHEDULED_MAX_DAYS, TERMINAL_A_RECHECK_DAYS, inFlight, IN_FLIGHT_DAYS, QUEUED_IN_FLIGHT_DAYS, supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };
+module.exports = { decidedUnderName, terminalA, terminalC, sameArticle, RETRY_SCHEDULED_MAX_DAYS, TERMINAL_A_RECHECK_DAYS, inFlight, IN_FLIGHT_DAYS, QUEUED_IN_FLIGHT_DAYS, supersededForumHusk, isTeaserPointer, sameCritic, teaserTwin, EXCLUSION_FLAGS, NO_TEXT_REASONS, NO_SIGNAL_RULES, hasExcerpt, noUsableText, cvSaysReview, rejectedYetVerified, neverScored, blockedUrlUnflagged, uncapturedStar, scoreOutsideBand, classify, isCurrentShow };

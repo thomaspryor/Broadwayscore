@@ -12,12 +12,14 @@ const MIN = 60_000;
 
 /** `rows`: names of the health-check rows this job repairs. */
 const REPAIRS = [
-  { workflow: 'enrich-reviews.yml', inputs: {}, rows: ['Data quality: cv-wrongproduction lifetime sweep', 'Data quality: fulltext-mentions-show lifetime sweep', 'Quality: star-vs-score mismatch', 'Data quality: cross-outlet attribution drift'] },
+  { workflow: 'enrich-reviews.yml', inputs: {}, rows: ['Data quality: cv-wrongproduction lifetime sweep', 'Data quality: fulltext-mentions-show lifetime sweep', 'Quality: star-vs-score mismatch', 'Data quality: cross-outlet attribution drift', 'Data: review coverage holes'] },
   { workflow: 'backfill-cast.yml', inputs: { open_only: 'true' }, rows: ['Sync: cast coverage'] },
   { workflow: 'coverage-adversarial-probe.yml', inputs: { reverify: 'true' }, rows: ['Coverage: adversarial probe'] },
 ];
 
-const RECENT_MS = 2 * 60 * MIN;
+// Counted from the run's START: a repair reads the data as it was then. Two hours after its end let three of them pass on
+// Dec 31 2026 while reviews changed at 09:29, after a repair that had started at 08:30, and they went on the digest.
+const RECENT_MS = 45 * MIN;
 const MAX_WAIT_MS = 75 * MIN;
 // The digest's first send slot is 11:50 UTC and the check itself takes about 40 min.
 const CUTOFF_UTC_HOUR = 10.75;
@@ -32,7 +34,7 @@ function waitUntil(startMs) {
 }
 
 /**
- * What to do about one repair, from its workflow's newest runs: reuse a success from the last 2 h, wait for a run that
+ * What to do about one repair, from its workflow's newest runs: reuse a success that started in the last 45 min, wait for a run that
  * is already going, or start one. GitHub does not say which inputs a run had, so for a repair that needs inputs no other
  * run counts (it may be a one-show cast run): 'after' lets the going one end, then starts ours.
  */
@@ -42,7 +44,7 @@ function plan(repair, runs, nowMs) {
   const ownInputs = Object.keys(repair.inputs).length > 0;
   if (going) return { action: ownInputs ? 'after' : 'wait', runId: going.id, url: going.html_url };
   const last = list.find((r) => r.conclusion === 'success');
-  if (last && !ownInputs && nowMs - Date.parse(last.updated_at) < RECENT_MS) return { action: 'reuse', url: last.html_url };
+  if (last && !ownInputs && nowMs - Date.parse(last.created_at) < RECENT_MS) return { action: 'reuse', url: last.html_url };
   return { action: 'start' };
 }
 

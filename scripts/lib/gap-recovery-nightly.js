@@ -70,6 +70,7 @@ function readNightlyRows(file = nightlyPathDefault()) {
  */
 const CATCHUP_SUMMED = ['attempted', 'accepted', 'recovered', 'landedNoTierGain', 'reopened', 'superseded', 'removed'];
 const CATCHUP_LATEST = ['openArchive', 'openTotal', 'openRecent', 'needsDecision', 'openLive', 'openRecentRecheck', 'openAwaitingOwner', 'openParkedLowImpact', 'terminal', 'excludedRecords', 'openActionable', 'parked', 'openWaiting', 'pendingStuck', 'pendingStuckFiles', 'timeBudgetHit', 'pushFailed', 'outletFloors', 'backlogForecast', 'backlogForecastNotes'];
+const CATCHUP_NIGHT_PACED = ['paid-fetch-queue', 'wayback-prefix-queue'];
 function foldCatchUps(rows) {
   const out = [];
   const seen = new Set();
@@ -83,6 +84,14 @@ function foldCatchUps(rows) {
     const night = { ...out[at], ownAccepted: out[at].ownAccepted ?? out[at].accepted, catchupRounds: (out[at].catchupRounds || 0) + 1 };
     for (const k of CATCHUP_SUMMED) if (Number.isFinite(r[k])) night[k] = (Number(night[k]) || 0) + r[k];
     for (const k of CATCHUP_LATEST) if (r[k] !== undefined && r[k] !== null) night[k] = r[k];
+    // A round runs with paid fetching off and a 5-minute archive lane, so its pace for those queues is the round's, not the
+    // night's: Dec 31 2026 read "54 paid tries, about 54 days" for a queue the night empties in 2. Keep the night's verdict.
+    if (Array.isArray(r.backlogForecast) && Array.isArray(out[at].backlogForecast)) {
+      const nights = new Map(out[at].backlogForecast.map((f) => [f.name, f]));
+      // A queue that grew since is measured again: the night's verdict was about a smaller one.
+      const paced = (f) => CATCHUP_NIGHT_PACED.includes(f.name) && nights.has(f.name) && !(f.size > nights.get(f.name).size);
+      night.backlogForecast = r.backlogForecast.map((f) => (paced(f) ? nights.get(f.name) : f));
+    }
     night.byStrategy = { ...night.byStrategy };
     for (const [k, v] of Object.entries(r.byStrategy || {})) {
       const o = night.byStrategy[k];

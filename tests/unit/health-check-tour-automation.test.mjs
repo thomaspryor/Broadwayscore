@@ -54,8 +54,12 @@ test('held sweep is an error; date problems warn; created tours are reported (BR
   assert.deepEqual(rows.map(r => [r.name, r.status]), [
     ['Data: tour review sweep held', 'error'],
     ['Data: tour dates need a look', 'warn'],
-    ['Data: national tours added automatically', 'warn'],
   ]);
+  // BRO-10359: a tour the job added is work done, so it is said on a pass row, never listed as a problem.
+  const done = tourAutomationResults({ autocreate: { generatedAt: fresh(1, EARLY), created: ['beetlejuice-tour-2026'], reopened: ['shucked-tour-2024'] } }, EARLY);
+  assert.deepEqual(flagged(done), []);
+  assert.match(done.find((r) => r.name === 'Data: national tours added automatically').message, /beetlejuice-tour-2026/);
+  assert.match(done.find((r) => r.name === 'Data: closed national tours reopened automatically').message, /shucked-tour-2024/);
   assert.match(rows[0].hint, /--tour=wicked-tour-2026/);
   for (const r of rows) assert.equal(classifyHealthCheck(r.name), 'visitors', r.name);
 });
@@ -76,10 +80,9 @@ test('reopened tours and closed tours listing new dates are reported (BRO-4724)'
   const rows = flagged(tourAutomationResults({ autocreate: { generatedAt: fresh(1, EARLY), created: [], reopened: ['shucked-tour-2024'],
     lifecycle: { reopen: [], undecided: [{ id: 'a-beautiful-noise-the-neil-diamond-musical-tour-2024', closingDate: '2026-07-12', resumes: '2026-10-30', reason: 'closing 2026-07-12 was checked by hand' }] } } }, EARLY));
   assert.deepEqual(rows.map(r => [r.name, r.status]), [
-    ['Data: closed national tours reopened automatically', 'warn'],
     ['Data: closed national tour lists new dates', 'warn'],
   ]);
-  assert.match(rows[1].message, /checked by hand/);
+  assert.match(rows[0].message, /checked by hand/);
   for (const r of rows) assert.equal(classifyHealthCheck(r.name), 'visitors', r.name);
 });
 
@@ -91,7 +94,7 @@ test('a stale or missing tour report turns every pass row into a Skipped row', (
   const rows = tourAutomationResults({
     sweep: { generatedAt: fresh(24 * 20, now), held: [] },
     dates: { generatedAt: fresh(5, now), tours: [] },
-    autocreate: { generatedAt: fresh(5, now), created: [] },
+    autocreate: { generatedAt: fresh(5, now), created: ['beetlejuice-tour-2026'], reopened: ['shucked-tour-2024'] },
   }, now);
   const passes = rows.filter((r) => r.status === 'pass');
   assert.ok(passes.length > 0);

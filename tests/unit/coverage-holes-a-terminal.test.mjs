@@ -196,3 +196,28 @@ test('unsettledRows: an in-flight C row the scorer will never take goes to the s
   const out = { B: [], F: [], G: [], C: [row('gate.json', 'terminal_text_gate_block', 'in-flight'), row('q.json', 'queued', 'in-flight'), row('done.json', 'no_scorable_text', 'non-review'), row('new.json', 'no_scorable_text')] };
   assert.deepEqual(unsettledRows(out, SHOW.id).map((r) => r.file.split('/')[1]).sort(), ['gate.json', 'new.json']);
 });
+
+// BRO-10359 (Dec 31 2026): two ways a "never scored" row could never leave the digest.
+test('terminalC: one article saved under two critics, or a closed recovery, explains a row with no text to score', () => {
+  const row = { hasText: false, scorer: 'terminal_text_gate_block' };
+  const d = base({ outletId: 'hollywood-reporter', url: 'https://www.hollywoodreporter.com/lifestyle/arts/the-fixture-show-broadway-review/' });
+  const published = [{ outletId: 'hollywood-reporter', url: 'https://www.hollywoodreporter.com/lifestyle/arts/the-fixture-show-broadway-review-1235874615/' }];
+  assert.equal(h.terminalC(d, row, { published }).verdict, 'outlet-counted');
+  assert.equal(h.terminalC(d, row, { published: [{ ...published[0], outletId: 'variety' }] }), null, 'another outlet is another review');
+  assert.equal(h.terminalC({ ...d, url: 'https://www.hollywoodreporter.com/lifestyle/arts/another-critic-notebook/' }, row, { published }), null);
+  // BroadwayWorld ends every address in a date, and two numbered articles are two articles.
+  const bww = (n) => ({ outletId: 'broadwayworld', url: `https://www.broadwayworld.com/atlanta/article/BWW-Review-FIXTURE-SHOW-at-Fox-Theatre-${n}` });
+  assert.equal(h.terminalC(base(bww('20220503')), row, { published: [bww('20240611')] }), null);
+  assert.equal(h.terminalC({ ...d, url: d.url.replace(/\/$/, '-1111111111/') }, row, { published }), null);
+  assert.equal(h.terminalC(d, { ...row, hasText: true }, { published }), null, 'a stored text is the settler\'s to judge');
+  assert.equal(h.terminalC(d, { ...row, scorer: 'queued' }, { published }), null);
+  assert.equal(h.terminalC({ ...d, textUnrecoverable: { reason: 'URL_DEAD_NO_ARCHIVE' } }, row), null, 'an incomplete closure proves nothing');
+});
+
+test('inFlight: a review the models released today waits for the scorer, however long ago it was found', () => {
+  const now = Date.parse('2026-12-31T10:00:00Z');
+  const d = base({ firstSeenAt: '2026-10-11T00:00:00Z', approvedFixes: [{ field: 'showNotMentioned', newValue: false, at: '2026-12-31T08:38:00Z' }] });
+  assert.equal(h.inFlight('C', d, { scorer: 'queued' }, now).verdict, 'in-flight');
+  assert.equal(h.inFlight('C', d, { scorer: 'no_scorable_text' }, now), null);
+  assert.equal(h.inFlight('C', d, { scorer: 'queued' }, now + 4 * 864e5), null, 'three days without a score is a stall');
+});

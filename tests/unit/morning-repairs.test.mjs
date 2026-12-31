@@ -55,10 +55,17 @@ describe('repairs before the health check', () => {
   });
 
   it('does not start a job that just succeeded', async () => {
-    const io = fakeIo({ existing: { 'enrich-reviews.yml': [{ id: 1, status: 'completed', conclusion: 'success', created_at: iso(T0 - 90 * MIN), updated_at: iso(T0 - 30 * MIN) }] } });
+    const io = fakeIo({ existing: { 'enrich-reviews.yml': [{ id: 1, status: 'completed', conclusion: 'success', created_at: iso(T0 - 40 * MIN), updated_at: iso(T0 - 5 * MIN) }] } });
     const rep = await runRepairs(io, quiet);
     assert.ok(!io.sent.some(([w]) => w === 'enrich-reviews.yml'));
     assert.equal(rep.repairs['enrich-reviews.yml'].result, 'recent');
+  });
+
+  it('starts a new one when the last started over 45 min ago: reviews changed since are not in it', async () => {
+    // Dec 31 2026: a repair ran 08:30 to 09:08, reviews changed at 09:29, and the check at 09:34 reused the repair.
+    const io = fakeIo({ existing: { 'enrich-reviews.yml': [{ id: 1, status: 'completed', conclusion: 'success', created_at: iso(T0 - 64 * MIN), updated_at: iso(T0 - 26 * MIN) }] } });
+    await runRepairs(io, quiet);
+    assert.ok(io.sent.some(([w]) => w === 'enrich-reviews.yml'));
   });
 
   it('waits for a run already going when the repair takes no inputs', async () => {

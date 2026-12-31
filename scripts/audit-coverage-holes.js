@@ -160,6 +160,7 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
           || holes.inFlight(k, d, v, now) // BRO-5825: automation still working on it is not a stall
           // BRO-5825: what the A row's own stored record already proves (dead URL, outlet already published, no tie to the show)
           || (k === 'A' ? holes.terminalA(d, show, { published: publishedByShow.get(show.id), fetchFailure: fetchFailures.get(file), bucket: v.bucket, now }) : null)
+          || (k === 'C' ? holes.terminalC(d, v, { published: publishedByShow.get(show.id) }) : null)
           // BRO-5825: a settled verdict that just lapsed stays explained while the settler re-votes it (unsettledRows picks it up)
           || (settlement.revoteDue(d, k, now) && settlerWillTake(k, v) ? { verdict: REVOTE_DUE, reason: 'settled verdict lapsed; the settler re-votes it on its next run' } : null);
         const failures = decision ? 0 : settlement.failureCount(d, k);
