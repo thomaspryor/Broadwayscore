@@ -38,7 +38,7 @@ const { findCrossShowOwners } = require('./lib/url-ownership');
 // An override id is used verbatim, so an unregistered id is refused (BRO-8524), not just warned.
 const { checkOutletOverride } = require('./lib/outlet-override-guard');
 const { ingestOutletForUrl } = require('./lib/ingest-url-outlet');
-const { chooseIngestUrl } = require('./lib/ingest-stored-url');
+const { chooseIngestUrl, movedFromFields } = require('./lib/ingest-stored-url');
 
 // Parse CLI args
 const args = process.argv.slice(2);
@@ -429,8 +429,7 @@ async function main() {
         if (require('./lib/free-first-fetch').clearStageWestSidebarText(preExisting)) console.log('    ↻ Cleared Stage West sidebar text; re-fetching the review body');
       } catch { /* leave the file as is */ }
     }
-    // New files only: a file matched by critic may hold a different article.
-    if (movedFrom && !preExisting) input.fields.mergedDuplicateUrls = [movedFrom];
+    Object.assign(input.fields, movedFromFields({ movedFrom, url, preExisting }));
     const writeResult = createOrMergeReviewFile(showId, input, {
       dryRun, reviewTextsDir, knownShowIds: showsData.shows.map((s) => s.id),
     });

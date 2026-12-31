@@ -2478,7 +2478,12 @@ function _verifyPostShortlink(expectedUrl, actualUrl, finalUrl) {
   const pathOf = (u) => { const p = u.pathname.replace(/\/$/, ''); try { return decodeURIComponent(p); } catch { return p; } };
   const sameSite = (u, v) => domainMatchesExpected(host(u), host(v)); // subdomains and registered aliases of the outlet
   const samePost = (u) => sameSite(requested, u) && pathOf(u) === pathOf(requested) && u.searchParams.get('p') === requested.searchParams.get('p');
-  const permalink = (u) => sameSite(requested, u) && pathOf(u) !== '' && pathOf(u) !== pathOf(requested) && !u.searchParams.has('p');
+  // A removed post answered with /about or /category/theatre is not the article. Refused by name, not by slug shape: real
+  // permalinks can be one word.
+  const articlePath = (u) => !/^\/(category|categories|tags?|author|search|page|section|topics?)(\/|$)|^\/(about(-us)?|contact(-us)?|archives?|reviews)$/i.test(pathOf(u));
+  const permalink = (u) => sameSite(requested, u) && pathOf(u) !== '' && articlePath(u) && pathOf(u) !== pathOf(requested) && !u.searchParams.has('p');
+  // A script page (post.cfm?p=N) may name itself without the query; that passed before and says nothing either way.
+  const bareScript = (u) => sameSite(requested, u) && /\.(cfm|php|aspx?)$/i.test(pathOf(u)) && pathOf(u) === pathOf(requested) && !u.searchParams.has('p');
 
   const actual = parse(actualUrl);
   const landed = parse(finalUrl);
@@ -2492,6 +2497,7 @@ function _verifyPostShortlink(expectedUrl, actualUrl, finalUrl) {
   }
   if (!actual) return refused;
   if (samePost(actual)) return moved && permalink(moved) ? redirectTo(moved) : { verified: true };
+  if (bareScript(actual) && !moved) return { verified: true };
   if (!permalink(actual)) return refused;
   if (moved && (!sameSite(moved, actual) || pathOf(moved) !== pathOf(actual))) return refused;
   return redirectTo(actual);

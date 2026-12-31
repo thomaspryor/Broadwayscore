@@ -84,7 +84,7 @@ test('an alias domain does not make its home page the article', () => {
 });
 
 // The wiring in ingest-urls.js: chooseIngestUrl picks the URL, then the real writer and the real stale check run on it.
-const { chooseIngestUrl } = require('../../scripts/lib/ingest-stored-url.js');
+const { chooseIngestUrl, movedFromFields } = require('../../scripts/lib/ingest-stored-url.js');
 const { createOrMergeReviewFile } = require('../../scripts/lib/review-file-writer.js');
 const { findExistingReviewFile } = require('../../scripts/lib/review-normalization.js');
 const { findStaleFieldsAfterUpdate } = require('../../scripts/lib/stale-merge-check.js');
@@ -105,7 +105,7 @@ function ingest(t, { existing = {}, outletId = 'stage-and-cinema', requestedUrl 
   const { url, movedFrom } = chooseIngestUrl({ requestedUrl, finalUrl, showId: SHOW, outletId, reviewTextsDir });
   const preExisting = findExistingReviewFile(showDir, outletId, criticName, url);
   const result = createOrMergeReviewFile(SHOW, {
-    outletId, outlet: outletId, criticName, url, source: 'ingest-urls', fields: { fullText: BODY, ...(movedFrom && !preExisting ? { mergedDuplicateUrls: [movedFrom] } : {}) },
+    outletId, outlet: outletId, criticName, url, source: 'ingest-urls', fields: { fullText: BODY, ...movedFromFields({ movedFrom, url, preExisting }) },
   }, { reviewTextsDir, knownShowIds: [SHOW] });
   const files = fs.readdirSync(showDir).filter((f) => f.endsWith('.json'));
   const landed = result.filepath ? JSON.parse(fs.readFileSync(result.filepath, 'utf8')) : null;
@@ -185,4 +185,22 @@ test('detects identical bodies under distinct articles of one outlet across show
   // ?p=N is the article id, so two of them are two articles.
   const posts = [1, 2].map((n) => ({ ...rows[0], file: `s${n}/a.json`, url: `https://example.com/post.cfm?p=${n}` }));
   assert.equal(findCrossShowDuplicateBodies(posts).length, 1);
+});
+
+test('?p=N: a section page is not the article; a script page naming itself without the query still passes', () => {
+  const { verifyFetchedUrl } = require('../../scripts/lib/scraper.js');
+  const page = (u) => `<html><head><title>x</title><link rel="canonical" href="${u}"></head></html>`;
+  const req = 'https://stageandcinema.com/?p=5';
+  for (const section of ['https://stageandcinema.com/about/', 'https://stageandcinema.com/category/theatre-news/']) {
+    assert.equal(verifyFetchedUrl(page(section), req).verified, false, section);
+  }
+  const cfm = 'https://www.londontheatrereviews.co.uk/post.cfm?p=28533';
+  assert.equal(verifyFetchedUrl(page('https://www.londontheatrereviews.co.uk/post.cfm'), cfm).verified, true);
+  assert.equal(verifyFetchedUrl(page('https://stageandcinema.com/reviews'), 'https://stageandcinema.com/reviews/?p=2').verified, false);
+});
+
+test('ingest: the old link is remembered on a file that already holds the new address', (t) => {
+  const r = ingest(t, { existing: held({ url: PERMALINK, fullText: BODY, contentTier: 'complete' }), criticName: 'Jane Critic' });
+  assert.deepEqual(r.files, ['stage-and-cinema--jane-critic.json']);
+  assert.deepEqual(r.landed.mergedDuplicateUrls, [REQUESTED]);
 });

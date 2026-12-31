@@ -50,4 +50,15 @@ function chooseIngestUrl({ requestedUrl, finalUrl, showId, outletId, reviewTexts
   return { url: finalUrl, movedFrom: requestedUrl };
 }
 
-module.exports = { chooseIngestUrl };
+/**
+ * The writer fields that remember the old link: on a new file, or on a file that already holds the chosen address. A file
+ * matched only by critic may hold a different article, so it gets nothing.
+ */
+function movedFromFields({ movedFrom, url, preExisting }) {
+  if (!movedFrom) return {};
+  const data = preExisting && preExisting.data;
+  if (preExisting && !(data && data.url && require('./review-url-collision').sameArticleUrl(data.url, url))) return {};
+  return { mergedDuplicateUrls: [...new Set([...((data && data.mergedDuplicateUrls) || []), movedFrom])] };
+}
+
+module.exports = { chooseIngestUrl, movedFromFields };
