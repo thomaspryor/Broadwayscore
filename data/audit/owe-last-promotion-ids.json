@@ -1,13 +1,8 @@
 {
-  "generatedAt": "2026-12-30T21:34:54.344Z",
+  "generatedAt": "2026-12-31T22:00:43.416Z",
   "promoted": [
     {
-      "id": "cliffs-off-west-end-2027",
-      "source": "venue-page:king-s-head-theatre",
-      "sourceUrl": "https://kingsheadtheatre.com/whats-on/"
-    },
-    {
-      "id": "now-fking-what-off-west-end-2027",
+      "id": "katzchen-off-west-end-2027",
       "source": "venue-page:riverside-studios",
       "sourceUrl": "https://riversidestudios.co.uk/whats-on/"
     }
@@ -398,20 +393,20 @@
       "reason": "already in shows.json as mtfestuk-off-west-end-2026 (normalized-equal)"
     },
     {
-      "title": "Garry Starr: Classic Penguins",
-      "venue": "The Other Palace",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as garry-starr-classic-penguins-garrick-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"Garrick Theatre\"))"
-    },
-    {
       "title": "A Homo Alone 2: Yikes, We Did It Again!",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"The Other Palace - Studio\"))"
+    },
+    {
+      "title": "Garry Starr: Classic Penguins",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as garry-starr-classic-penguins-garrick-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"Garrick Theatre\"))"
     },
     {
       "title": "An Evening With...",
@@ -862,6 +857,14 @@
       "reason": "already in shows.json as born-yesterday-off-west-end-2027 (normalized-equal)"
     },
     {
+      "title": "Cliffs",
+      "venue": "King's Head Theatre",
+      "source": "venue-page:king-s-head-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as cliffs-off-west-end-2027 (normalized-equal)"
+    },
+    {
       "title": "Diana: The Untold and Untrue Story",
       "venue": "King's Head Theatre",
       "source": "venue-page:king-s-head-theatre",
@@ -1302,6 +1305,14 @@
       "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-05-30))"
     },
     {
+      "title": "Now F**king What?",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as now-fking-what-off-west-end-2027 (normalized-equal)"
+    },
+    {
       "title": "Rebel Jam: A Cowboy Cabaret",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
@@ -1380,14 +1391,6 @@
       "sourceUrl": null,
       "kind": "skip-unconfirmed",
       "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-08))"
-    },
-    {
-      "title": "Tinderella",
-      "venue": "Riverside Studios",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as tinderella-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "True Story",
@@ -1604,6 +1607,46 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as now-you-see-me-live-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "How's it Going? Featuring Iain Morris",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-23))"
+    },
+    {
+      "title": "KNOTS IV",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-03-15))"
+    },
+    {
+      "title": "Mad Jacks Theatre: Big Sky! / Argo",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: only 2 performance(s) listed — a short booking, not a run"
+    },
+    {
+      "title": "Narcissus as Plot Form: A Transsexual Rage(r)",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-05-30))"
+    },
+    {
+      "title": "The Definition (Rehearsed Reading)",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: only 2 performance(s) listed — a short booking, not a run"
     }
   ]
 }
