@@ -385,7 +385,7 @@ async function main() {
         cooldownHours: 20,
         decision: true, // person-hold-ok: raising the scoring budget is a money decision
         // Never offers fewer first scores: every new review gets scored (owner rule).
-        decisionPrompt: `${title}: ${spent}. Raise the line, or re-score old reviews less often? New reviews keep being scored either way.`,
+        decisionPrompt: `${title}: ${spent}. ${llmVerdict.reason === 'total' ? 'Raise the line for a large import, or stop to find what is being scored so much?' : 'Raise the line, or re-score old reviews less often?'} New reviews keep being scored either way.`,
       });
     } else if (llmVerdict) {
       router.resolveCondition(DAILY_COST_CONDITION_KEY, {
