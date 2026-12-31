@@ -42,9 +42,16 @@
  */
 
 const WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+// One daily check plus its worst start delay, so no failure can fall between two checks.
+const STILL_HAPPENING_MS = 30 * 60 * 60 * 1000;
 const NAME = 'Push-retry deadman';
 
 /**
+ * STILL HAPPENING (BRO-10359): a failure counts only while failures are still arriving. The row used
+ * to stay red for seven days after the cause was fixed (Dec 30: 63 failures, the last one four hours
+ * before the BRO-9632 fix landed), so the digest reported solved work as broken. Nothing since the
+ * last daily check now passes and says when the last one was; any new one brings the week back.
+ *
  * @param {Array<object>|null} entries - parsed JSONL rows, or null if the
  *   ledger file could not be read in this environment (absent, not empty).
  * @param {{now?: number}} [opts]
@@ -66,6 +73,11 @@ function assessPushRetryDeadman(entries, opts = {}) {
     const ts = Date.parse(r && r.ts);
     return Number.isFinite(ts) && ts >= cutoff;
   });
+  const lastMs = Math.max(...inWindow.map((r) => Date.parse(r.ts)));
+  if (inWindow.length > 0 && lastMs < now - STILL_HAPPENING_MS) {
+    return { name: NAME, status: 'pass', message: `No push-retry failures since ${new Date(lastMs).toISOString()} (${inWindow.length} earlier in the trailing 7d)` };
+  }
+
   // autostash-conflict rows (BRO-3668) record a caller's uncommitted edit that
   // could not be merged back after the push; the push itself may have
   // succeeded, so they are reported alongside, never counted as push failures.
@@ -124,4 +136,4 @@ function assessPushRetryDeadman(entries, opts = {}) {
   };
 }
 
-module.exports = { assessPushRetryDeadman, NAME, WINDOW_MS };
+module.exports = { assessPushRetryDeadman, NAME, WINDOW_MS, STILL_HAPPENING_MS };

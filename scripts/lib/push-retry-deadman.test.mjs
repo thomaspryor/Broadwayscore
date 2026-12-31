@@ -57,7 +57,7 @@ test('failures older than the 7-day window are excluded', () => {
 });
 
 test('a record exactly at the 7-day cutoff is still counted', () => {
-  const r = assessPushRetryDeadman([rec(7 * 24)], { now: NOW });
+  const r = assessPushRetryDeadman([rec(1), rec(7 * 24)], { now: NOW });
   assert.equal(r.status, 'warn');
 });
 
@@ -107,4 +107,16 @@ test('BRO-3148: discarded committed files are totalled in the message', () => {
   assert.match(r.message, /5 committed file\(s\) discarded across 2 run\(s\)/);
   const plain = assessPushRetryDeadman([row({})], { now });
   assert.doesNotMatch(plain.message, /discarded/);
+});
+
+test('BRO-10359: failures that stopped are not reported again, one new failure brings the week back', () => {
+  const week = [rec(31), rec(40), rec(100)];
+  const quiet = assessPushRetryDeadman(week, { now: NOW });
+  assert.equal(quiet.status, 'pass');
+  assert.match(quiet.message, /3 earlier in the trailing 7d/);
+  const again = assessPushRetryDeadman([...week, rec(29)], { now: NOW });
+  assert.equal(again.status, 'error');
+  assert.match(again.message, /4 push-retry failure/);
+  // A lone stale-ref abort that stopped is quiet too; a fresh one is still an error.
+  assert.equal(assessPushRetryDeadman([rec(31, 'noop-rebase-abort')], { now: NOW }).status, 'pass');
 });
