@@ -1,21 +1,24 @@
 {
-  "generatedAt": "2026-12-31T03:16:38.665Z",
+  "generatedAt": "2026-12-31T04:43:28.795Z",
   "shadow": true,
-  "checkoutSha": "d3bd39f922fea83e31465a56476296daac5fe851",
-  "totalCandidates": 260,
-  "eligibleCandidates": 164,
+  "checkoutSha": "5dba4a5fe914bd0ce7f175cccc656c4388778ae8",
+  "totalCandidates": 267,
+  "eligibleCandidates": 173,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
     "pass": 3,
-    "fail": 2,
-    "unverifiable": 25,
+    "fail": 3,
+    "unverifiable": 24,
     "generic": 0,
-    "prepassed": 2
+    "prepassed": 3
   },
   "genericVerify": [],
   "prepassed": [
+    {
+      "id": "BRO-10369"
+    },
     {
       "id": "BRO-10368"
     },
@@ -25,6 +28,11 @@
   ],
   "alreadyDone": [
     {
+      "id": "BRO-10369",
+      "verifyCmd": "node --test tests/unit/review-url-swap-other-run.test.mjs",
+      "detail": null
+    },
+    {
       "id": "BRO-10368",
       "verifyCmd": "node --test scripts/lib/round-up-initials-credit.test.mjs",
       "detail": null
@@ -33,14 +41,12 @@
       "id": "BRO-10341",
       "verifyCmd": "node --test tests/unit/stage-short-archive-rows.test.mjs",
       "detail": null
-    },
-    {
-      "id": "BRO-10311",
-      "verifyCmd": "node --test tests/unit/sentry-sessions-access.test.mjs",
-      "detail": null
     }
   ],
   "failing": [
+    {
+      "id": "BRO-10376"
+    },
     {
       "id": "BRO-10316"
     },
@@ -49,6 +55,18 @@
     }
   ],
   "unverifiable": [
+    {
+      "id": "BRO-10374"
+    },
+    {
+      "id": "BRO-10373"
+    },
+    {
+      "id": "BRO-10372"
+    },
+    {
+      "id": "BRO-10371"
+    },
     {
       "id": "BRO-10367"
     },
@@ -108,28 +126,7 @@
     },
     {
       "id": "BRO-10313"
-    },
-    {
-      "id": "BRO-10312"
-    },
-    {
-      "id": "BRO-10300"
-    },
-    {
-      "id": "BRO-10293"
-    },
-    {
-      "id": "BRO-10291"
-    },
-    {
-      "id": "BRO-10289"
     }
   ],
-  "landedButOpen": [
-    {
-      "id": "BRO-10311",
-      "sha": "1bb6c91b0da29e1b569c65ae2518fe6b0144f5f1",
-      "landedAt": "2026-12-30T16:02:24.328Z"
-    }
-  ]
+  "landedButOpen": []
 }
