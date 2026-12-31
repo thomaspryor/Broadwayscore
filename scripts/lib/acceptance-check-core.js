@@ -465,7 +465,7 @@ function runVerify(cwd, cmd, { attempts = 2, timeoutMs = CHECK_TIMEOUT_MS, prepa
       // BRO-8773: `node --test` traps SIGTERM and exits 1 by itself, so its
       // timeout has a status and no signal; only err.code says so. A test that
       // failed before the kill, or on an earlier attempt, is still a real fail.
-      if ((err.code === 'ETIMEDOUT' || (err.signal && err.status == null)) && !FAILED_TEST_LINE_RE.test(String(err.stdout || ''))) {
+      if ((err.code === 'ETIMEDOUT' || (err.signal && err.status == null)) && !(argv.includes('--test') && FAILED_TEST_LINE_RE.test(String(err.stdout || '')))) {
         if (last !== null) break;
         return { status: 'unverifiable', detail: `check killed by ${err.signal || 'SIGTERM'} after ${timeoutMs}ms (timeout — no verdict)` };
       }
@@ -474,7 +474,7 @@ function runVerify(cwd, cmd, { attempts = 2, timeoutMs = CHECK_TIMEOUT_MS, prepa
       // is not evidence the work is broken, and a close-time caller that read
       // it as FAIL would refuse a card over a typo in its own verify string
       // (ship-check finding — it violated this module's fail-open contract).
-      if (err.status == null && err.code) {
+      if (err.status == null && err.code && err.code !== 'ETIMEDOUT') {
         return { status: 'unverifiable', detail: `command could not be started (${err.code}): ${runArgv[0]}` };
       }
       last = (argv.includes('--test') ? tapDetail : defaultDetail)(err);
