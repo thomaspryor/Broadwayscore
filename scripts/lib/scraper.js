@@ -2473,7 +2473,9 @@ function isHomePageLanding(expectedUrl, landedUrl) {
  */
 function _verifyPostShortlink(expectedUrl, actualUrl, finalUrl) {
   const requested = new URL(expectedUrl);
-  const parse = (u) => { try { return u ? new URL(u, expectedUrl) : null; } catch { return null; } };
+  // Only absolute and root-relative values resolve: a bare "#top" or "home" resolved against the request would look like
+  // the same post or a permalink on any page (BRO-151). Anything else counts as no canonical.
+  const parse = (u) => { try { return u && /^(https?:\/\/|\/)/i.test(u) ? new URL(u, expectedUrl) : null; } catch { return null; } };
   const host = (u) => u.hostname.toLowerCase().replace(/^www\./, '');
   const pathOf = (u) => { const p = u.pathname.replace(/\/$/, ''); try { return decodeURIComponent(p); } catch { return p; } };
   const sameSite = (u, v) => domainMatchesExpected(host(u), host(v)); // subdomains and registered aliases of the outlet
@@ -2491,12 +2493,14 @@ function _verifyPostShortlink(expectedUrl, actualUrl, finalUrl) {
   const refused = { verified: false, reason: 'url_mismatch', actual: actualUrl || finalUrl };
   const redirectTo = (u) => ({ verified: true, reason: 'post_shortlink_redirect', resolvedUrl: u.href });
 
-  if (!actualUrl) {
+  if (!actual) {
     if (!moved) return { verified: true, reason: 'no_canonical' };
     return permalink(moved) ? redirectTo(moved) : refused;
   }
-  if (!actual) return refused;
-  if (samePost(actual)) return moved && permalink(moved) ? redirectTo(moved) : { verified: true };
+  if (samePost(actual)) {
+    if (!moved) return { verified: true };
+    return permalink(moved) ? redirectTo(moved) : refused; // the page names this post but the fetch ended somewhere else
+  }
   if (bareScript(actual) && !moved) return { verified: true };
   if (!permalink(actual)) return refused;
   if (moved && (!sameSite(moved, actual) || pathOf(moved) !== pathOf(actual))) return refused;

@@ -204,3 +204,15 @@ test('ingest: the old link is remembered on a file that already holds the new ad
   assert.deepEqual(r.files, ['stage-and-cinema--jane-critic.json']);
   assert.deepEqual(r.landed.mergedDuplicateUrls, [REQUESTED]);
 });
+
+test('?p=N: a landing elsewhere is refused even with a matching canonical, and a fragment canonical says nothing', () => {
+  const { verifyFetchedUrl } = require('../../scripts/lib/scraper.js');
+  const page = (u) => `<html><head><title>x</title><link rel="canonical" href="${u}"></head></html>`;
+  const req = 'https://stageandcinema.com/?p=5';
+  assert.equal(verifyFetchedUrl(page(req), req, 'https://stageandcinema.com/').verified, false);
+  assert.equal(verifyFetchedUrl(page('#top'), req, 'https://stageandcinema.com/about/').verified, false);
+  assert.equal(verifyFetchedUrl(page('home'), req).reason, 'no_canonical');
+  const { findCrossShowDuplicateBodies } = require('../../scripts/lib/soft-404-body.js');
+  const rows = ['?p=1', '?utm_source=x&p=1'].map((q, n) => ({ file: `s${n}/a.json`, outletId: 'o', url: `https://example.com/${q}`, fullText: 'content '.repeat(400) }));
+  assert.deepEqual(findCrossShowDuplicateBodies(rows), []);
+});

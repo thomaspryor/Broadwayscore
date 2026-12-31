@@ -96,7 +96,7 @@ function findDuplicateBodies(entries, minLength = 200) {
 // Report repeated bodies across shows, scoped to an outlet and distinct URLs.
 // These are candidates: syndication and multi-show articles still need review.
 function findCrossShowDuplicateBodies(entries) {
-  const articleOf = (u) => normUrl(u) + ((/[?&]p=\d+/i.exec(u) || [''])[0]); // normUrl drops the query, but ?p=N is the article
+  const articleOf = (u) => normUrl(u) + '|' + ((/[?&]p=(\d+)/i.exec(u) || [])[1] || ''); // normUrl drops the query, but ?p=N is the article
   const groups = new Map();
   for (const e of entries || []) {
     if (!e.outletId || !e.url || typeof e.fullText !== 'string' || e.fullText.trim().length < 200) continue;
