@@ -134,6 +134,9 @@ const REVIEW_TEXT_EDITABLE_FIELDS = [
   // The clear goes through star-reliability.invalidateStarSidedAdjudication, so the dropped score is kept in
   // adjudicatedScoreInvalidated (the write guard's breadcrumb) and a history entry is added.
   'adjudicatedScore',
+  // The aggregator page a review was found on (BRO-10411): CLEAR ONLY. A review moved from Grease to Grace kept the Grease
+  // roundup link. moveReviewFile now drops such a link; this is for rows moved before that.
+  'bwwRoundupUrl', 'dtliUrl', 'showScoreUrl',
   // Aggregator excerpts (BRO-4251): CLEAR ONLY. An aggregator can glue another
   // show's review onto this one's excerpt (NYC Theatre put Fat Ham text on
   // Shucked's Variety quote), and selectBestExcerpt prints it. A plan may null
@@ -311,7 +314,11 @@ function checkedPrintUrlRepair(record, v) {
     && record.fullText.includes("Regent's Park Open Air Theatre");
 }
 
+const clearOnlyLink = (v) => (v === null ? null : 'an aggregator page link may only be cleared (null), never written by a plan');
 const FIELD_VALUE_CHECKS = {
+  bwwRoundupUrl: clearOnlyLink,
+  dtliUrl: clearOnlyLink,
+  showScoreUrl: clearOnlyLink,
   manualContentTier: (v, record) => (v === 'complete' && record.wrongShow !== true && record.wrongProduction !== true
     && typeof record.fullText === 'string' && record.fullText.trim().length >= 1000
     ? null : "manualContentTier may only be set to 'complete', on an unflagged record holding 1000+ chars of text"),

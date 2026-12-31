@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-10411",
+  "planId": "7277f421-e00f-4da5-8aaa-ca236d7d8cfb",
+  "status": "pending",
+  "createdAt": "2026-12-31T16:51:21.764Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Grace: drop a Grease roundup link from a review moved to it",
+    "steps": [
+      "grace-2012/metro-us--michelle-murphy.json: bwwRoundupUrl"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "grace-2012/metro-us--michelle-murphy.json",
+        "field": "bwwRoundupUrl",
+        "oldValue": "https://www.broadwayworld.com/article/Review-Roundup-GREASE-2007",
+        "newValue": null,
+        "description": "grace-2012/metro-us--michelle-murphy.json: bwwRoundupUrl"
+      }
+    ]
+  }
+}

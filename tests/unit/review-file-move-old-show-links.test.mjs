@@ -32,3 +32,13 @@ test('a move between two runs of one title keeps the link, and so does a link na
   assert.deepEqual(dropLinksToOldShow({ bwwRoundupUrl: 'https://www.broadwayworld.com/article/Review-Roundup-20130421' }, 'grease-2007', 'grace-2012').cleared, []);
   assert.deepEqual(dropLinksToOldShow({ dtliUrl: null }, 'grease-2007', 'grace-2012').cleared, []);
 });
+
+test('a fix plan may clear a roundup link on a row moved before this, and may never write one', () => {
+  const { applyReviewFieldEdit } = require('../../scripts/lib/review-field-edit.js');
+  const url = 'https://www.broadwayworld.com/article/Review-Roundup-GREASE-2007';
+  const stamp = { fixId: 'x', at: '2026-12-31T00:00:00Z' };
+  const cleared = applyReviewFieldEdit({ bwwRoundupUrl: url }, { field: 'bwwRoundupUrl', oldValue: url, newValue: null }, stamp);
+  assert.equal(cleared.ok, true, cleared.reason);
+  assert.equal(cleared.record.bwwRoundupUrl, null);
+  assert.equal(applyReviewFieldEdit({ bwwRoundupUrl: null }, { field: 'bwwRoundupUrl', oldValue: null, newValue: url }, stamp).ok, false);
+});
