@@ -1336,6 +1336,7 @@ const PROMO_BOILERPLATE_PATTERNS = [
 const STANDFIRST_MIN = 30;
 const STANDFIRST_MAX = 400;
 const { decodeHTML } = require('entities');
+const { stripOutletTagFooter, OUTLET_HOSTS } = require('./outlet-tag-footer');
 // Tags out first, then entities decoded (stripHtml alone blanks named ones such as &egrave;, and a meta content
 // attribute is entity-encoded where the printed dek is not).
 const standfirstText = (s) => decodeHTML(String(s || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
@@ -1392,8 +1393,10 @@ function withStandfirst(html, text, hostname) {
 function extractArticleText(html, hostname, criticHint, opts = {}) {
   // The dek joins first so the Radio Times promotion guard below judges the text callers actually get.
   const extracted = extractArticleTextUnchecked(html, hostname, criticHint, opts);
-  const text = /(?:^|\.)frontmezzjunkies\.com$/.test(effectiveHost(hostname)) ? extracted : withStandfirst(html, extracted, hostname);
+  let text = /(?:^|\.)frontmezzjunkies\.com$/.test(effectiveHost(hostname)) ? extracted : withStandfirst(html, extracted, hostname);
   const host = effectiveHost(hostname);
+  // BRO-10312: these outlets end the post body with a tag list; new fetches stop before it too.
+  text = (text && stripOutletTagFooter(OUTLET_HOSTS[host], text)) || text;
   const isRadioTimes = host === 'radiotimes.com' || host.endsWith('.radiotimes.com');
   // Reject Radio Times promotions before any caller can save or score them.
   // Match boilerplate phrases, not standalone words that can occur in criticism.

@@ -34,9 +34,9 @@ function stripOnceAWeekFooter(text) {
 }
 
 /** The record with its footer cut (tier not re-graded), or null. Locked rows are left alone. */
-function stripRecord(d, at) {
+function stripRecord(d, at, { strip = stripOnceAWeekFooter, reason = TRIM_REASON } = {}) {
   if (!d || d._locked === true) return null;
-  const text = stripOnceAWeekFooter(d.fullText);
+  const text = strip(d.fullText);
   if (text === null) return null;
   const out = { ...d, fullText: text };
   const words = text.split(/\s+/).filter(Boolean).length;
@@ -45,7 +45,7 @@ function stripRecord(d, at) {
   if (out.llmPullQuote && !norm(text).includes(norm(out.llmPullQuote))) out.llmPullQuote = null;
   // Push restore must not read the old (longer) copy as richer text.
   out.fullTextTrimmed = preserveTrimBreadcrumb(d.fullTextTrimmed, {
-    reason: TRIM_REASON,
+    reason,
     fromLength: d.fullText.length,
     toLength: text.length,
     priorFullTextHash: crypto.createHash('sha256').update(d.fullText).digest('hex'),
@@ -59,8 +59,8 @@ function stripRecord(d, at) {
  * "text may be cut off" warning the footer caused is queued for a rescore (BRO-4804 rule);
  * every other score stands, since a footer holds no verdict.
  */
-function trimAndRegrade(d, at) {
-  const out = stripRecord(d, at);
+function trimAndRegrade(d, at, options) {
+  const out = stripRecord(d, at, options);
   if (!out) return null;
   const tier = classifyContentTier(out);
   out.contentTier = tier.contentTier;

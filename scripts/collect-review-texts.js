@@ -121,7 +121,8 @@ const { applyMultiShowFanoutToFile } = require('./lib/multi-show-review-fanout')
 const { extractExplicitScore } = require('./lib/llm-score-extractor');
 // BRO-912: shared byline-anchored extractor (article-extractor.js) — aliased
 // to avoid colliding with this file's own Playwright-DOM extractArticleText(page).
-const { extractArticleText: extractArticleTextFromHtml, extractZoxNewsBody, extractVarietyBody, isDedicatedExtractorHost, isExclusiveExtractorHost, hasOutletExtractor, stripTags, stripImgTags } = require('./lib/article-extractor');
+const { extractArticleText: extractArticleTextFromHtml, extractZoxNewsBody, extractVarietyBody, isDedicatedExtractorHost, isExclusiveExtractorHost, hasOutletExtractor, stripTags, stripImgTags, effectiveHost } = require('./lib/article-extractor');
+const { stripOutletTagFooter, OUTLET_HOSTS } = require('./lib/outlet-tag-footer');
 
 // Text cleaning (entity decoding, junk stripping)
 const { cleanText, stripTrailingJunk, TRAILING_JUNK_PATTERNS, hasStrippableConsentLayer } = require('./lib/text-cleaning');
@@ -4667,6 +4668,8 @@ function mapSourceMethod(method) {
 }
 
 async function updateReviewJson(review, text, validation, archivePath, method, attempts, archiveData = {}, html = '', contentVerification = null, apiMeta = null) {
+  // BRO-10312: some outlets end the post body with a tag list, on any fetch path (browser, HTML, API).
+  text = stripOutletTagFooter(OUTLET_HOSTS[effectiveHost(review.url)], text) || text;
   // Metadata the publisher's API returned with the text (Guardian Content API).
   const apiScore = (apiMeta && apiMeta.score) || null;
   const data = readReviewForUpdate(review.filePath);
