@@ -7,10 +7,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
+// The writer's critic guard reads the registry: point it at an empty fixture, never the live file (set before any require).
+const registryDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9494-registry-'));
+process.on('exit', () => fs.rmSync(registryDir, { recursive: true, force: true }));
+process.env.BSC_CRITIC_REGISTRY_PATH = path.join(registryDir, 'critic-registry.json');
+fs.writeFileSync(process.env.BSC_CRITIC_REGISTRY_PATH, JSON.stringify({ critics: {} }));
 const ow = require('../../scripts/lib/outlet-opening-window.js');
 const { findMatchingShows, preferNamedMarket, collisionBylineRetry } = require('../../scripts/lib/outlet-listing-helpers.js');
 const poller = require('../../scripts/outlet-listing-poller.js');

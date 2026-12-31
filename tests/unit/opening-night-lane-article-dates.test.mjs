@@ -10,6 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const ls = require('../../scripts/lib/opening-night-lane/lane-sources.js');
 const d = require('../../scripts/lib/opening-night-lane/discovery.js');
