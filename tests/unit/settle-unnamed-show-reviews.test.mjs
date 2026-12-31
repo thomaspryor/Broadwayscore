@@ -280,6 +280,12 @@ test('a voted review that compares the show with others is handed to the scorer;
   // Never for a text the models did not read, in the record or fetched later.
   assert.equal(selectScorableText({ ...next, fullText: comparing.replace('cousins', 'relatives') }, opts), null);
   assert.equal(assessTextQuality(comparing.replace('cousins', 'relatives'), show.id, show.title, qualityOptsFor(next)).quality, 'garbage');
+  // Nor for the end of a page too long for the vote: only its first 14,000 characters were read.
+  const long = S.applyPlan({ ...stuck, fullText: comparing + ' x'.repeat(7000) + ' Hamilton. The Lion King. Hadestown. Come From Away.' }, { stamp: null });
+  long.showMentionSettlement = { ...next.showMentionSettlement, boundTo: S.binding(long) };
+  assert.equal(S.votedThisShow(long), true);
+  assert.notEqual(qualityOptsFor(long).votedText, long.fullText);
+  assert.ok(comparing && qualityOptsFor(long).votedText.startsWith(comparing));
   const split = await S.settleRecord(stuck, { show, filePath: file, explain: explainExclusion, voterCount: 2, prompt: () => 'p', castVote: vote('review', 'other_production'), now: NOW, unscored: true });
   assert.equal(selectScorableText(split.next, opts), null);
 });

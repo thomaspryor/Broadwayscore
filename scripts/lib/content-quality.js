@@ -2056,15 +2056,18 @@ function qualityOptsFor(record) {
   // While scoring, fullText may hold a trimmed copy and __preTrimFullText the saved body (llm-scoring/index.ts).
   if (record.showMentionSettlement) {
     const saved = typeof record.__preTrimFullText === 'string' ? { ...record, fullText: record.__preTrimFullText } : record;
-    if (require('./unnamed-show-settlement').votedThisShow(saved)) opts.votedText = saved.fullText;
+    if (require('./unnamed-show-settlement').votedThisShow(saved)) {
+      // Only the part the prompt showed them: a tail they never read is not vouched for.
+      opts.votedText = saved.fullText.slice(0, require('./coverage-hole-settlement').MAX_TEXT_CHARS);
+    }
   }
   return opts;
 }
 
 /** Is `text` the body the models voted on, whole or with page chrome/scripts cut out? */
 function isVotedText(text, votedText) {
-  if (!text || !votedText) return false;
-  return votedText.includes(text.trim()) || stripScriptResidue(votedText) === text;
+  if (!text || !text.trim() || !votedText) return false;
+  return votedText.includes(text.trim()) || stripScriptResidue(votedText).includes(text.trim());
 }
 
 /**
