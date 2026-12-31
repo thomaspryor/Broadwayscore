@@ -404,7 +404,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-8952: the topic page is curated (Speculations b1303733 never appeared on it) and the monthly
   // sitemap lags (the December one was empty on 12-07), so the 24h sitemap-recent is read as well.
   standard:          { strategy: 'listing-html', url: 'https://www.standard.co.uk/topic/theatre-reviews', mainPageCovers: /\/culture\/theatre\//, usePlainFetch: true,
-                       sitemapUrlFilter: STANDARD_REVIEW_URL_FILTER, extraSitemaps: ['https://www.standard.co.uk/sitemaps/sitemap-recent.xml'] },
+                       sitemapUrlFilter: STANDARD_REVIEW_URL_FILTER, serpUrlFilter: STANDARD_REVIEW_URL_FILTER, extraSitemaps: ['https://www.standard.co.uk/sitemaps/sitemap-recent.xml'] },
   // WhatsOnStage: /news/?categories=reviews is a React SPA — plain fetch returns only the shell.
   // /news/feed/ is a WordPress RSS feed with reviews mixed in; urlFilter keeps review slugs.
   // BRO-9430: the big London openings slug as "<show>-review-<standfirst>_NNN" ("one-day-musical-review-more-of-an-
@@ -1514,6 +1514,16 @@ async function fetchViaSerpPerShow(outletId, domain, cutoff, opts, shows, serp =
   return [...seen.values()];
 }
 
+/**
+ * The backup search (used when an outlet's own listing refuses us) answers with anything on the site. An outlet with a
+ * serpUrlFilter keeps only its review addresses: the Standard's "what the critics said" round-up under /showbiz/ was
+ * filed as its review of the Palladium Cinderella (BRO-8348).
+ */
+function serpHitAllowed(outletId, url) {
+  const filter = OUTLET_STRATEGY_CONFIG[outletId] && OUTLET_STRATEGY_CONFIG[outletId].serpUrlFilter;
+  return !filter || filter.test(url);
+}
+
 async function fetchViaSerp(outletId, domain, cutoff, opts) {
   if (freePreview(opts)) return [];
   // UK outlets (thestage, times-uk) use "theatre" spelling; US outlets use "theater"
@@ -1536,7 +1546,7 @@ async function fetchViaSerp(outletId, domain, cutoff, opts) {
     url: r.url || r.link || '',
     headline: r.title || '',
     publishDate: null, // SERP doesn't return dates reliably
-  })).filter(r => r.url && r.url.startsWith('http'));
+  })).filter(r => r.url && r.url.startsWith('http') && serpHitAllowed(outletId, r.url));
 
   console.log(`  [serp] ${items.length} results`);
   return items;
@@ -2201,7 +2211,7 @@ module.exports = {
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS, RESERVED_WP_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, WINDOW_SKIP_OUTLETS, BWW_WESTEND_REVIEW_URL_FILTER, resolveGoogleNewsArticles, hasFiledArticle, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER, TIMEOUT_LONDON_ANY_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, WINDOW_SKIP_OUTLETS, BWW_WESTEND_REVIEW_URL_FILTER, resolveGoogleNewsArticles, hasFiledArticle, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER, TIMEOUT_LONDON_ANY_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList, serpHitAllowed,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
