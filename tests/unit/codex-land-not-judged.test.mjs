@@ -143,7 +143,11 @@ test('a resumed not-compared card hands on Codex\'s report, not the last run\'s 
   const carry2 = R.parseSwfCarry([at(now, first), at(now + 10, second)], now + 11);
   assert.ok(carry2.unjudged && carry2.unjudgedRuns === 2 && carry2.patch === PATCH);
   assert.doesNotMatch(carry2.findings, /not compared|not judged/);
-  // An out-of-time carry is read as before.
+  // Only the runner's own record is cut: the last one, and only from an unjudged carry.
+  const quoting = R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the land checks', hardStopMinutes: 112, report: `changed the note\n${R.NOT_COMPARED_HEADING}\nand kept going`, notCompared: seen });
+  assert.match(R.parseSwfCarry([at(now, quoting)], now + 1).findings, /and kept going$/, 'a report that quotes the heading keeps its text');
+  const swf = R.swfCarryBody({ attempt: 1, patch: PATCH, summary: `### Independent check\n1. fix a\n${R.NOT_COMPARED_HEADING}\n2. fix b` });
+  assert.match(R.parseSwfCarry([at(now, swf)], now + 1).findings, /2\. fix b$/, 'a SHIP-WITH-FIXES carry hands on every finding');
   const oot = R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the review', hardStopMinutes: 112, report: '```\ndid it\n```' });
   assert.match(R.parseSwfCarry([at(now, oot)], now + 1).findings, /^### Codex report\n```\ndid it\n```$/);
 });
@@ -176,11 +180,13 @@ test('a comparison that stays broken is bounded: two carries, then a note that n
   assert.ok(R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the review', hardStopMinutes: 112, priorUnjudged: R.UNJUDGED_CARRY_MAX }).startsWith(R.BOUNCED_MARKER));
 });
 
-test('two not-compared cards in a row stop the slot, and the run summary names them', () => {
+test('two not-compared cards in one run stop the launch, and the run summary names them', () => {
   const base = { startedMs: 0, nowMs: 1, maxMinutes: 300, weeklyPct: 10, maxWeeklyPct: 85, rejectStreak: 0, doneRefusals: 0 };
-  assert.equal(R.stopReason({ ...base, notComparedStreak: 1 }), null);
-  assert.match(R.stopReason({ ...base, notComparedStreak: 2 }), /could not be compared with fresh main on 2 cards in a row/);
+  assert.equal(R.stopReason({ ...base, notCompared: 1 }), null);
+  assert.match(R.stopReason({ ...base, notCompared: 2 }), /could not be compared with fresh main on 2 cards in this run/);
   assert.equal(R.stopReason(base), null);
+  assert.deepEqual([R.notComparedStop(0), R.notComparedStop(1), R.notComparedStop(undefined)], [null, null, null]);
+  assert.equal(R.notComparedStop(3), R.stopReason({ ...base, notCompared: 3 }), 'one wording, at the loop and after it');
   const empty = { landed: [], landedPartial: [], alreadyFixed: [], bounced: [], inReview: [], landFailed: [], crashed: [], recoveredStops: [], carried: [], outOfTime: [], wouldLand: [] };
   const summary = (stats) => R.runnerSummaryText({ heading: 'h', stats, worked: 0, skipped: 0, picks: [], stop: null, settingsLine: '', weeklyPct: null, checkCount: 0, checkSpentUsd: 0, checkByModel: {} });
   assert.match(summary({ ...empty, notCompared: ['BRO-1', 'BRO-2'] }), /^- Land checks could not be compared with fresh main, not judged \(back to Todo; the change is carried on the card for up to two runs\): BRO-1, BRO-2$/m);
@@ -199,19 +205,18 @@ test('the runner wires it: every land-check call can throw not-judged, a card ca
   // The hand-back: counted apart from out of time, the change kept, the note told why.
   const start = RUNNER_SRC.indexOf('if (outOfTime) {');
   const block = RUNNER_SRC.slice(start, RUNNER_SRC.indexOf('\n    }\n', start));
-  assert.ok(block.includes('stats.notCompared.push(id)') && block.includes('stats.notComparedStreak = (stats.notComparedStreak || 0) + 1'));
+  assert.ok(block.includes('stats.notCompared.push(id)'));
   assert.ok(block.indexOf('stats.notCompared.push(id)') < block.indexOf('} else {') && block.indexOf('} else {') < block.indexOf('stats.outOfTime.push(id)'), 'one list or the other');
   assert.match(block, /R\.carryPatch\(WT, cardBase\)/);
   assert.match(block, /notCompared: notCompared \? fence\(tail\(R\.redactSecrets\(notCompared, process\.env\), 600\)\) : null/);
-  assert.match(RUNNER_SRC, /notComparedStreak: stats\.notComparedStreak,/);
-  // The streak ends only when fresh main really compared for a card; a green, held or timed-out card proves nothing.
-  assert.match(RUNNER_SRC, /const comparedBefore = baseComparisons\.usable;/);
-  assert.match(RUNNER_SRC, /if \(baseComparisons\.usable > comparedBefore\) stats\.notComparedStreak = 0;/);
-  assert.doesNotMatch(RUNNER_SRC, /stats\.notComparedStreak = 0;[^\n]*\n[^\n]*stats\.notComparedStreak = 0;/);
-  assert.match(RUNNER_SRC, /if \(!d\.baseUnusable\) baseComparisons\.usable \+= 1;\n\s+if \(d\.verdict === 'pass'\) continue;/, 'counted before a passing gate is skipped');
-  assert.match(RUNNER_SRC, /if \(stop && \(stats\.aborted \|\| stats\.doneRefusals \|\| diskLow \|\| stats\.notComparedStreak >= 2\)\) stopAllSlots\(stop\);/, 'every slot of the launch shares fresh main');
+  assert.match(RUNNER_SRC, /notCompared: stats\.notCompared\.length,/, 'the loop gives the count to R.stopReason');
+  // A plain count per run, no reset: the launch stops at the loop's top, and after the loop when it ended first.
+  assert.doesNotMatch(RUNNER_SRC, /notComparedStreak|baseComparisons/);
+  assert.match(RUNNER_SRC, /if \(stop && \(stats\.aborted \|\| stats\.doneRefusals \|\| diskLow \|\| R\.notComparedStop\(stats\.notCompared\.length\)\)\) stopAllSlots\(stop\);/, 'every slot of the launch shares fresh main');
+  const after = RUNNER_SRC.slice(RUNNER_SRC.indexOf('await Promise.all(inFlight.map((e) => e.promise));'));
+  assert.match(after, /^\s+if \(!stop\) stop = R\.notComparedStop\(stats\.notCompared\.length\);\n\s+if \(stats\.aborted \|\| stats\.doneRefusals \|\| R\.notComparedStop\(stats\.notCompared\.length\)\) stopAllSlots\(stop \|\|/m, 'the last pick or the slot limit ends the loop before its top');
   // A mixed report keeps the words around it true, at the fix prompt and in the REJECT.
-  assert.equal((RUNNER_SRC.match(/R\.landMixedNote\(landFails\) \? /g) || []).length, 2);
+  assert.equal((RUNNER_SRC.match(/R\.landMixedNote\(landFails\) \? /g) || []).length, 3, 'the fix prompt, the card REJECT and the pull-request rejection');
   // The pull-request path has nothing to carry: the throw reaches its catch, which reports an error (retried), never "rejected".
   const pr = RUNNER_SRC.indexOf("const landFails = throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks'));");
   const prCatch = RUNNER_SRC.indexOf("say('error', { details: e && e.message ? e.message : String(e) });", pr);

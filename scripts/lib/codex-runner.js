@@ -1719,7 +1719,9 @@ function parseSwfCarry(comments, nowMs) {
   const after = body.split(/^attempt: \d+$/m)[1] || '';
   // BRO-10360: a not-compared carry records what that run's land checks showed. It is no finding and no
   // part of Codex's report: a resumed run that handed it on would have the reviewer read stale failures.
-  const findings = after.split(`\n${SWF_PATCH_LABEL}`)[0].split(`\n${NOT_COMPARED_HEADING}`)[0].trim();
+  const said = after.split(`\n${SWF_PATCH_LABEL}`)[0];
+  const cut = unjudged ? said.lastIndexOf(`\n${NOT_COMPARED_HEADING}\n`) : -1; // the runner appends it last; a report that quotes the heading keeps its text
+  const findings = (cut >= 0 ? said.slice(0, cut) : said).trim();
   return { attempt, patch, findings, unjudged, unjudgedRuns };
 }
 
@@ -2365,7 +2367,17 @@ function orphanAction({ stateName, startedAtMs, lockMs, onMain, landRefMs }) {
 // A card's worktrees, data copies, unit batches and Codex session logs; below this a card can
 // fail half-way with "No space left on device".
 const MIN_FREE_DISK_BYTES = 3e9;
-function stopReason({ startedMs, nowMs, maxMinutes, weeklyPct, maxWeeklyPct, rejectStreak, doneRefusals, checkSpentUsd = 0, checkBudgetUsd = null, crashStreak = 0, lastCrash = '', freeDiskBytes = null, notComparedStreak = 0 }) {
+/**
+ * BRO-10360. The comparison run on fresh main is what tells a new failure from an old one. When it
+ * gave nothing usable for this many cards of one run, it is main or the machine, not the cards: the
+ * launch stops instead of carrying the queue. Counted per run with no reset, so the reason is plainly
+ * true (a green or held card says nothing about fresh main). -> the stop reason, or null.
+ */
+const NOT_COMPARED_STOP = 2;
+const notComparedStop = (count) => (Number(count) >= NOT_COMPARED_STOP
+  ? `the land checks could not be compared with fresh main on ${Number(count)} cards in this run (the base run gave no usable result)`
+  : null);
+function stopReason({ startedMs, nowMs, maxMinutes, weeklyPct, maxWeeklyPct, rejectStreak, doneRefusals, checkSpentUsd = 0, checkBudgetUsd = null, crashStreak = 0, lastCrash = '', freeDiskBytes = null, notCompared = 0 }) {
   if (checkBudgetUsd != null && checkSpentUsd >= checkBudgetUsd) return `Claude check spend $${checkSpentUsd.toFixed(2)} reached the run cap of $${checkBudgetUsd}`;
   if (maxMinutes && nowMs - startedMs > maxMinutes * 60_000) return `time budget of ${maxMinutes} min used`;
   if (weeklyPct != null && maxWeeklyPct != null && weeklyPct >= maxWeeklyPct) return `Codex weekly allowance at ${weeklyPct}% (cap ${maxWeeklyPct}%)`;
@@ -2374,9 +2386,7 @@ function stopReason({ startedMs, nowMs, maxMinutes, weeklyPct, maxWeeklyPct, rej
   // Runner errors in a row mean the machine is broken (disk full, lost lock), not the cards:
   // stop instead of crashing through the queue (17 cards in 2 min on 2026-10-15, BRO-5287).
   if (crashStreak >= 2) return `${crashStreak} runner errors in a row (the last: ${String(lastCrash || '').slice(0, 160)})`;
-  // BRO-10360: the comparison run on fresh main is what tells a new failure from an old one. Broken
-  // for two cards in a row, it is the runner's, not the cards': stop instead of carrying the queue.
-  if (notComparedStreak >= 2) return `the land checks could not be compared with fresh main on ${notComparedStreak} cards in a row (the base run gave no usable result)`;
+  if (notComparedStop(notCompared)) return notComparedStop(notCompared);
   if (freeDiskBytes != null && freeDiskBytes < MIN_FREE_DISK_BYTES) return `only ${(freeDiskBytes / 1e9).toFixed(1)} GB of disk left (needs ${MIN_FREE_DISK_BYTES / 1e9} GB to start a card)`;
   return null;
 }
@@ -2720,6 +2730,7 @@ module.exports = {
   landReport,
   landNotJudged,
   landMixedNote,
+  notComparedStop,
   NOT_COMPARED_HEADING,
   LAND_NOT_JUDGED_LINE,
   LAND_NOT_COMPARED_MARK,

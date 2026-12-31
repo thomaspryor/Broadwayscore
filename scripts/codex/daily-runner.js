@@ -906,9 +906,6 @@ function isolatedBranchRuns(D, red, branch) {
   }
   return out;
 }
-// BRO-10360: red gates that fresh main gave a usable result for, this process. The slot loop reads it:
-// only a card that got a real comparison shows the comparison works (R.stopReason's not-compared streak).
-const baseComparisons = { usable: 0 };
 function landFailuresWith(D, gauntlet) {
   requireSandbox();
   for (const d of R.DATA_DIRS) R.dropDataDir(path.join(WT, 'data', d), WT); // the link, or a dir a test made
@@ -968,7 +965,6 @@ function landFailuresWith(D, gauntlet) {
           : { exit: 0, text: '', root: BASE_WT };
       } else base = timings.time('base', () => b.run(BASE_WT), b.gate);
       const d = D.decideGateDelta({ gate: b.gate, base, branch: br });
-      if (!d.baseUnusable) baseComparisons.usable += 1;
       if (d.verdict === 'pass') continue;
       // BRO-10360: say why the base gave nothing to compare with (until now nothing recorded it).
       if (d.baseUnusable) log(`land checks: ${b.gate} could not be compared with fresh main (base exit ${base && base.exit}): ${tail(R.redactSecrets(String((base && base.text) || ''), process.env), 400) || 'no output'}`);
@@ -1556,11 +1552,10 @@ async function workCard(pick, stats, inFlight) {
     }
     if (outOfTime) {
       if (notCompared) {
-        // BRO-10360: not out of time. Counted apart, and two in a row stop the slot (R.stopReason):
-        // a comparison that is broken for every card must not walk through the queue.
+        // BRO-10360: not out of time. Counted apart; R.notComparedStop ends the launch at two in one run,
+        // so a comparison that is broken for every card does not walk through the queue.
         log(`${id}: the land checks could not be compared with fresh main; handed back unjudged, the change stays on the card`);
         stats.notCompared.push(id);
-        stats.notComparedStreak = (stats.notComparedStreak || 0) + 1;
       } else {
         log(`${id}: no time left before the hard stop for ${outOfTime}; handed back unjudged`);
         stats.outOfTime.push(id);
@@ -2193,7 +2188,7 @@ async function recoverOrphans(stats) {
 }
 
 async function runLocked(startedMs) {
-  const stats = { claimed: [], landed: [], landedPartial: [], alreadyFixed: [], bounced: [], inReview: [], landFailed: [], crashed: [], recoveredStops: [], outOfTime: [], notCompared: [], notComparedStreak: 0, carried: [], wouldLand: [], rejectStreak: 0, doneRefusals: 0 };
+  const stats = { claimed: [], landed: [], landedPartial: [], alreadyFixed: [], bounced: [], inReview: [], landFailed: [], crashed: [], recoveredStops: [], outOfTime: [], notCompared: [], carried: [], wouldLand: [], rejectStreak: 0, doneRefusals: 0 };
   // Tidying an earlier run's cards needs only git and Linear, so it runs even without a Codex login.
   // reconcileLanded scans every runner commit on main, so one slot does it (two would settle a card twice).
   if (!OPTS.dryRun) { if (SLOT === 0) await reconcileLanded(stats); else if (SLOT === R.LANES[OPTS.lane].base) await reconcileLanded(stats, { onlyDeferred: true }); await recoverOrphans(stats); }
@@ -2225,12 +2220,12 @@ async function runLocked(startedMs) {
     let freeDiskBytes = freeDisk();
     if (freeDiskBytes != null && freeDiskBytes < R.MIN_FREE_DISK_BYTES) { pruneDisk(); freeDiskBytes = freeDisk(); }
     const diskLow = freeDiskBytes != null && freeDiskBytes < R.MIN_FREE_DISK_BYTES;
-    stop = R.stopReason({ startedMs, nowMs: Date.now(), maxMinutes: OPTS.maxMinutes, weeklyPct: weeklyPct(), maxWeeklyPct: OPTS.maxWeeklyPct, rejectStreak: stats.rejectStreak, doneRefusals: stats.doneRefusals, checkSpentUsd, checkBudgetUsd: OPTS.checkBudgetUsd, crashStreak: stats.crashStreak, lastCrash: stats.lastCrash, notComparedStreak: stats.notComparedStreak, freeDiskBytes });
+    stop = R.stopReason({ startedMs, nowMs: Date.now(), maxMinutes: OPTS.maxMinutes, weeklyPct: weeklyPct(), maxWeeklyPct: OPTS.maxWeeklyPct, rejectStreak: stats.rejectStreak, doneRefusals: stats.doneRefusals, checkSpentUsd, checkBudgetUsd: OPTS.checkBudgetUsd, crashStreak: stats.crashStreak, lastCrash: stats.lastCrash, notCompared: stats.notCompared.length, freeDiskBytes });
     if (!stop && stats.aborted) stop = stats.aborted;
     // Launch-wide: a broken reviewer/gate, or a full disk (the slots share it). Two runner errors
     // in a row stop only this slot: they can be this slot's cards.
-    // BRO-10360: so is a fresh-main comparison that gave nothing usable for two cards in a row (main and the machine, not the cards).
-    if (stop && (stats.aborted || stats.doneRefusals || diskLow || stats.notComparedStreak >= 2)) stopAllSlots(stop);
+    // BRO-10360: so is a fresh-main comparison that gave nothing usable for two cards of this run (main and the machine, not the cards).
+    if (stop && (stats.aborted || stats.doneRefusals || diskLow || R.notComparedStop(stats.notCompared.length))) stopAllSlots(stop);
     if (!stop) { const other = runStop(); if (other) stop = `another slot stopped this launch (${other})`; }
     if (!stop && !fitsBeforeHardStop(R.cardStartMs(landChecksMs, { laterCard: worked > 0 }))) stop = `under ${Math.round((R.cardStartMs(landChecksMs, { laterCard: worked > 0 }) + WRAP_UP_MS) / 60_000)} min left before the ${OPTS.hardStopMinutes}-min hard stop (a card's exec, land checks and review would not fit)`;
     let held = true;
@@ -2239,19 +2234,19 @@ async function runLocked(startedMs) {
     if (stop) { log(`stopping: ${stop}`); break; }
     try {
       const crashedBefore = stats.crashed.length;
-      const comparedBefore = baseComparisons.usable;
       const outcome = await workCard(pick, stats, inFlight);
       if (outcome === 'done') worked += 1;
       else if (outcome === 'skip') skipped += 1;
       if (stats.crashed.length === crashedBefore) stats.crashStreak = 0;
-      if (baseComparisons.usable > comparedBefore) stats.notComparedStreak = 0; // BRO-10360: fresh main compared for this card, so the comparison works
     } catch (e) {
       log(`${pick.identifier}: error ${e && e.message ? e.message : e}`);
     }
   }
   await Promise.all(inFlight.map((e) => e.promise));
   if (!stop && stats.aborted) stop = stats.aborted;
-  if (stats.aborted || stats.doneRefusals) stopAllSlots(stop || 'the Done gate refused a card the Claude check passed');
+  // BRO-10360: the loop can end (last pick, the slot's limit) before its top sees the second not-compared card.
+  if (!stop) stop = R.notComparedStop(stats.notCompared.length);
+  if (stats.aborted || stats.doneRefusals || R.notComparedStop(stats.notCompared.length)) stopAllSlots(stop || 'the Done gate refused a card the Claude check passed');
   else if (stats.crashStreak >= 1 && R.isDiskFailure(stats.lastCrash, freeDisk())) stopAllSlots(`out of disk: ${String(stats.lastCrash).slice(0, 160)}`);
   saveLogin();
 
@@ -2382,7 +2377,7 @@ async function runPr(n) {
     if (prUi) { say('blocked', { details: `Held, not landed: ${prUi.note}` }); return; }
     site = R.touchesSite(changedNames(), require(path.join(ROOT, 'scripts/lib/should-deploy-gate.js')).SITE_PATHS);
     const landFails = throwIfNotJudged(throwIfDisk(newLandFailures(), 'the land checks'));
-    if (landFails) { say('rejected', { why: 'tests failed', details: `The tests land runs fail on this change and pass on main:\n${landFails}` }); return; }
+    if (landFails) { say('rejected', { why: 'tests failed', details: `The tests land runs fail on this change and pass on main:${R.landMixedNote(landFails) ? ` (${R.landMixedNote(landFails)})` : ''}\n${landFails}` }); return; }
     // BRO-7636: land.yml does not build; a PR cannot be sent back to Codex mid-run, so a failing build is a rejection.
     if (R.siteBuildNeeded(changedNames())) {
       const bf = throwIfDisk(siteBuildFailure(), 'the site build');
