@@ -167,3 +167,23 @@ test("a double bill joined by 'and' keeps the plain show: 'Matthew Bourne's Swan
   assert.ok(!ids.includes('matthew-bournes-cinderella-off-west-end-2026'), ids.join());
   assert.ok(ids.includes('cinderella-west-end-2026'), ids.join());
 });
+
+// ---- BRO-7470 follow-up 3: the same cross-filing in the other direction. londontheatre's 2026-12-22 headline names the
+// house by one word only ("the Palladium panto"), so the daily poll matched the Lyric Hammersmith panto as well.
+const { preferNamedVenue } = require('./lib/outlet-listing-helpers');
+const PALLADIUM = ["'Cinderella' review \u2014 French and Saunders are a glass act in the Palladium panto", '/reviews/cinderella-review-french-saunders-julian-clary-palladium-panto'];
+const keptIds = (pool, [headline, slug]) => preferNamedVenue(pool, headline, slug, { allShows: cinderellas }).map((s) => s.id);
+const [palladium, lyric] = cinderellas;
+
+test('a headline naming the house by one distinctive word files to that house only', () => {
+  assert.deepEqual(keptIds([palladium, lyric], PALLADIUM), [palladium.id]);
+  assert.deepEqual(keptIds([palladium, lyric], ["'Cinderella' review \u2014 a riot", '/reviews/cinderella-review-hammersmith-panto']), [lyric.id]);
+});
+
+test('the one-word house rule only breaks ties: no house word keeps both, a lone match is never dropped', () => {
+  assert.deepEqual(keptIds([palladium, lyric], ["'Cinderella' review \u2014 a riot of London theatre", '/reviews/cinderella-review']), [palladium.id, lyric.id]);
+  assert.deepEqual(keptIds([lyric], ["'Cinderella' review \u2014 better than any in the West End", '/reviews/x']), [lyric.id]);
+  // an unrelated show in the same item is kept: a double review names both titles
+  const nut = lt('nutcracker-west-end-2026', 'Nutcracker', { venue: 'London Coliseum' });
+  assert.deepEqual(keptIds([palladium, lyric, nut], ["Nutcracker and the Palladium Cinderella review", '/reviews/x']), [palladium.id, nut.id]);
+});

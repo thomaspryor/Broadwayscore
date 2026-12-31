@@ -676,6 +676,19 @@ function slugNamesOtherHouse(show, urlSlug, allShows) {
   return rest.some((w) => houses.has(w) && !mine.has(w));
 }
 
+// BRO-7470: londontheatre headlined the London Palladium's Cinderella "a glass act in the Palladium panto" (slug
+// "...-palladium-panto"): no full house name, so the daily poll filed it to the Lyric Hammersmith panto too. Only a
+// tie-break between London productions the item already matched by title: a distinctive word of this show's house that
+// no other matched show's house or any matched title carries. It never drops the only match.
+function namesOwnHouseWord(show, shows, hay) {
+  const { isLondonMarket } = require('./venue-classification');
+  if (shows.length < 2 || !shows.every((s) => isLondonMarket(s.category)) || !venuePhrase(show)) return false;
+  const itemWords = new Set(hay.trim().split(/\s+/).map(stemWord));
+  const titleWords = new Set(shows.flatMap((s) => titleForms(s).flatMap((f) => f.split(/\s+/))).map(stemWord));
+  const theirs = new Set(shows.filter((o) => o !== show).flatMap((o) => [...venueWordsOf(o)]));
+  return [...venueWordsOf(show)].some((w) => w.length >= 5 && !SLUG_HOUSE_IGNORED.has(w) && itemWords.has(w) && !titleWords.has(w) && !theirs.has(w));
+}
+
 function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate = null, outletId = null } = {}) {
   if (!Array.isArray(shows) || shows.length === 0) return shows;
   shows = shows.filter((s) => {
@@ -687,7 +700,10 @@ function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate
   const hay = itemHay(headline, urlSlug);
   const namesHouse = (s) => itemNamesShowHouse(s, headline, urlSlug, hay);
   const named = shows.filter(namesHouse);
-  if (named.length) return shows.filter((s) => named.includes(s) || !named.some((k) => relatedTitles(k.title, s.title)));
+  const keepNamed = (keep) => shows.filter((s) => keep.includes(s) || !keep.some((k) => relatedTitles(k.title, s.title)));
+  if (named.length) return keepNamed(named);
+  const byWord = shows.filter((s) => namesOwnHouseWord(s, shows, hay));
+  if (byWord.length) return keepNamed(byWord);
   const ids = new Set(shows.map((s) => s.id));
   // A return run in the same building under another name ("Barbican Centre" 2026, "Barbican Theatre" 2027)
   // is the same house: its name on the page says nothing against the matched run.
