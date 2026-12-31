@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T21:14:29.273Z",
+  "generatedAt": "2026-12-31T22:21:14.217Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -13,16 +13,20 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
       "outletId": "theupcoming",
       "error": "HTTP 403 for https://www.theupcoming.co.uk/category/theatre/feed/"
+    },
+    {
+      "outletId": "bachtrack",
+      "error": "HTTP 403 for https://bachtrack.com/rss.xml"
+    },
+    {
+      "outletId": "sierz-co-uk",
+      "error": "Timeout fetching https://sierz.co.uk/reviews/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -39,9 +43,21 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "openingnight",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1004,
+  "itemsScanned": 959,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []

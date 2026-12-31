@@ -1,96 +1,13 @@
 {
-  "generatedAt": "2026-12-31T21:14:09.713Z",
+  "generatedAt": "2026-12-31T22:20:49.994Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 328,
-  "clean": 323,
-  "defective": 5,
-  "byType": {
-    "score-drift": 5
-  },
-  "shows": [
-    {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "openingDate": "2026-12-17",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 78.16 vs local 78 (Δ0.16)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 32,
-      "deployedCount": 32,
-      "firstDefectAt": "2026-12-31T21:14:06.185Z"
-    },
-    {
-      "showId": "sherlocks-last-tape-off-west-end-2026",
-      "title": "Sherlock's Last Tape",
-      "openingDate": "2026-12-15",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 57.33 vs local 57.52 (Δ0.19)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 31,
-      "deployedCount": 31,
-      "firstDefectAt": "2026-12-31T21:14:06.185Z"
-    },
-    {
-      "showId": "cirque-alice-west-end-2026",
-      "title": "Cirque Alice",
-      "openingDate": "2026-12-15",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 74.17 vs local 74.67 (Δ0.5)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 26,
-      "deployedCount": 26,
-      "firstDefectAt": "2026-12-31T21:14:06.185Z"
-    },
-    {
-      "showId": "traitorz-the-unauthorized-musical-parody-off-broadway-2026",
-      "title": "Traitorz: The Unauthorized Musical Parody",
-      "openingDate": "2026-11-13",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 76.3 vs local 75.88 (Δ0.42)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 7,
-      "deployedCount": 7,
-      "firstDefectAt": "2026-12-31T21:14:06.185Z"
-    },
-    {
-      "showId": "middlemarch-rsc-regional-2026",
-      "title": "Middlemarch",
-      "openingDate": "2026-10-29",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 78.35 vs local 78.47 (Δ0.12)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 18,
-      "deployedCount": 18,
-      "firstDefectAt": "2026-12-31T21:14:06.185Z"
-    }
-  ],
+  "clean": 328,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

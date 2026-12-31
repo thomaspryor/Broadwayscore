@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T21:12:11.736Z",
+  "generatedAt": "2026-12-31T22:18:38.063Z",
   "windowDays": 1095,
   "targets": 5,
   "auditedThisRun": 5,
@@ -16,7 +16,7 @@
     "humanExcluded": 69,
     "automatedExcluded": 926,
     "automatedExcludedListed": 729,
-    "priorProductionCitations": 10859
+    "priorProductionCitations": 10860
   },
   "results": [
     {
@@ -23646,14 +23646,15 @@
         "http://variety.com/2013/legit/reviews/off-broadway-review-julie-taymors-a-midsummer-nights-dream-1200785807/",
         "http://www.newsday.com/entertainment/theater/a-midsummer-night-s-dream-review-julie-taymor-brings-magic-to-brooklyn-1.6364071",
         "http://www.nydailynews.com/entertainment/music-arts/midsummer-night-dream-theater-review-article-1.1504232",
-        "https://featurepresentationvideo.substack.com/p/review-a-midsummer-nights-dream-at",
-        "https://www.metrmag.com/latest-reviews/a-midsummer-night-s-dream-by-william-shakespeare-hanover-theatre-tht-rep-worcester-ma-review",
-        "http://www.curtainup.com/midsummer.html",
-        "https://forallevents.com/reviews/review-midsummer-nights-dream",
-        "https://fairypoweredproductions.com/a-midsummer-nights-dream-review-3/",
+        "https://www.broadwayworld.com/chicago/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Chicago-Shakespeare-Theater-20261121",
+        "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
+        "https://mdtheatreguide.com/2026/12/theatre-review-a-midsummer-nights-dream-at-shakespeare-theatre-company/",
+        "https://morristheatredc.com/reviews/a-midsummer-night-s-dream",
+        "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
+        "https://forallevents.com/reviews/review-midsummer-nights-dream/",
         "https://quayslife.com/reviews/a-midsummer-nights-dream-at-shakespeare-north-playhouse-review/",
         "https://secretstagereviews.co.uk/reviews/midsummer-nights-dream-review",
-        "https://morristheatredc.com/reviews/a-midsummer-night-s-dream"
+        "https://www.metrmag.com/latest-reviews/a-midsummer-night-s-dream-by-william-shakespeare-hanover-theatre-tht-rep-worcester-ma-review"
       ],
       "dirFiles": 12,
       "dirClean": 10,
@@ -23751,9 +23752,9 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "http://www.curtainup.com/midsummer.html",
-          "host": "curtainup.com",
-          "knownOutletId": "curtainup",
+          "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
+          "host": "letsplaytheatricalreview.com",
+          "knownOutletId": "letsplaytheatricalreview",
           "serpCensus": true,
           "sources": [
             {
@@ -23763,7 +23764,21 @@
           ]
         },
         {
-          "url": "https://forallevents.com/reviews/review-midsummer-nights-dream",
+          "url": "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "sibling-held:a-midsummer-nights-dream-jentes-regional-2026",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://forallevents.com/reviews/review-midsummer-nights-dream/",
           "host": "forallevents.com",
           "knownOutletId": null,
           "serpCensus": true,
@@ -23777,15 +23792,11 @@
       ],
       "dirOnly": [
         {
-          "host": "broadwayworld.com",
-          "count": 1
-        },
-        {
           "host": "dctheaterarts.org",
           "count": 1
         },
         {
-          "host": "mdtheatreguide.com",
+          "host": "featurepresentationvideo.substack.com",
           "count": 1
         },
         {
@@ -23854,10 +23865,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
-            "accepted": 0,
+            "results": 5,
+            "accepted": 2,
             "error": null,
-            "hidden": 0
+            "hidden": 5
           },
           {
             "arm": "scoped1",
@@ -23865,10 +23876,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
-            "accepted": 1,
+            "results": 4,
+            "accepted": 2,
             "error": null,
-            "hidden": 0
+            "hidden": 6
           },
           {
             "arm": "scoped2",
@@ -23876,10 +23887,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
-            "accepted": 0,
+            "results": 3,
+            "accepted": 1,
             "error": null,
-            "hidden": 0
+            "hidden": 7
           },
           {
             "arm": "naive-p0",
@@ -23887,10 +23898,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 6,
-            "accepted": 3,
+            "results": 4,
+            "accepted": 0,
             "error": null,
-            "hidden": 4
+            "hidden": 6
           },
           {
             "arm": "naive-p1",
@@ -23909,24 +23920,26 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null,
-            "hidden": 5
+            "hidden": 6
           }
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 7,
+        "resultCount": 8,
         "error": null
       },
       "candidatesRejected": {
-        "count": 287,
+        "count": 290,
         "byReason": {
           "not-http-url": 44,
           "aggregator-internal-nav": 209,
           "aggregator-section-root": 4,
-          "non-review-host": 30
+          "non-review-host": 30,
+          "date-archive-page": 2,
+          "no-review-evidence": 1
         }
       },
       "dedupedVariants": [],
@@ -23937,14 +23950,6 @@
         }
       ],
       "nonReviewCandidates": [
-        {
-          "url": "https://fairypoweredproductions.com/a-midsummer-nights-dream-review-3/",
-          "host": "fairypoweredproductions.com",
-          "knownOutletId": "fairypoweredproductions",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2018-06-28"
-        },
         {
           "url": "https://quayslife.com/reviews/a-midsummer-nights-dream-at-shakespeare-north-playhouse-review/",
           "host": "quayslife.com",
@@ -24015,7 +24020,14 @@
           "censusGateOn": true
         },
         {
-          "url": "https://forallevents.com/reviews/review-midsummer-nights-dream",
+          "url": "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://forallevents.com/reviews/review-midsummer-nights-dream/",
           "host": "forallevents.com",
           "priorRun": false,
           "reason": "unregistered-host",
@@ -24024,19 +24036,19 @@
       ],
       "ingestResults": [
         {
-          "url": "http://www.curtainup.com/midsummer.html",
-          "host": "curtainup.com",
-          "outletId": "curtainup",
+          "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
+          "host": "letsplaytheatricalreview.com",
+          "outletId": "letsplaytheatricalreview",
           "provisional": false,
           "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
-          "zeroChar": true,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+          "zeroChar": false,
+          "reason": "a-midsummer-nights-dream-harman-regional-2026: https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream is already owned by a-midsummer-nights-dream-jentes-regional-2026 — one of the two is contaminated. Inspect data/review-texts/a-midsummer-nights-dream-jentes-regional-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         }
       ],
       "ingestSkippedByCap": [],
@@ -24045,18 +24057,18 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "curtainup",
-            "outlet": "curtainup",
+            "outletId": "letsplaytheatricalreview",
+            "outlet": "letsplaytheatricalreview",
             "critic": "Unknown",
             "stars": null,
-            "url": "http://www.curtainup.com/midsummer.html"
+            "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream"
           },
           {
             "outletId": "forallevents.com",
             "outlet": "forallevents.com",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://forallevents.com/reviews/review-midsummer-nights-dream"
+            "url": "https://forallevents.com/reviews/review-midsummer-nights-dream/"
           },
           {
             "outletId": "metrmag",
@@ -24069,10 +24081,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://featurepresentationvideo.substack.com/p/review-a-midsummer-nights-dream-at",
-            "outletId": "featurepresentationvideo.substack.com",
+            "url": "https://www.broadwayworld.com/chicago/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Chicago-Shakespeare-Theater-20261121",
+            "outletId": "broadwayworld.com",
             "state": "live",
-            "firstSeenAt": "2026-12-29T19:42:16.332Z"
+            "firstSeenAt": "2026-12-31T22:18:38.063Z"
+          },
+          {
+            "url": "https://mdtheatreguide.com/2026/12/theatre-review-a-midsummer-nights-dream-at-shakespeare-theatre-company/",
+            "outletId": "mdtheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-31T22:18:38.063Z"
           },
           {
             "url": "https://morristheatredc.com/reviews/a-midsummer-night-s-dream",
@@ -24081,18 +24099,18 @@
             "firstSeenAt": "2026-12-24T11:32:37.233Z"
           },
           {
-            "url": "http://www.curtainup.com/midsummer.html",
-            "outletId": "curtainup",
+            "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
+            "outletId": "letsplaytheatricalreview",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-30T21:50:09.324Z"
+            "firstSeenAt": "2026-12-31T22:18:38.063Z"
           },
           {
-            "url": "https://forallevents.com/reviews/review-midsummer-nights-dream",
+            "url": "https://forallevents.com/reviews/review-midsummer-nights-dream/",
             "outletId": "forallevents.com",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-30T21:50:09.324Z"
+            "firstSeenAt": "2026-12-31T22:18:38.063Z"
           },
           {
             "url": "https://www.metrmag.com/latest-reviews/a-midsummer-night-s-dream-by-william-shakespeare-hanover-theatre-tht-rep-worcester-ma-review",
@@ -24105,11 +24123,6 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://fairypoweredproductions.com/a-midsummer-nights-dream-review-3/",
-            "host": "fairypoweredproductions.com",
-            "reason": "page-date-before-run"
-          },
-          {
             "url": "https://quayslife.com/reviews/a-midsummer-nights-dream-at-shakespeare-north-playhouse-review/",
             "host": "quayslife.com",
             "reason": "page-date-before-run"
@@ -24120,10 +24133,10 @@
             "reason": "page-date-before-run"
           }
         ],
-        "liveCount": 2,
-        "candidateCount": 5
+        "liveCount": 3,
+        "candidateCount": 6
       },
-      "computedAt": "2026-12-31T09:45:57.161Z"
+      "computedAt": "2026-12-31T22:18:38.063Z"
     },
     {
       "showId": "a-midsummer-nights-dream-jentes-regional-2026",
@@ -266604,12 +266617,80 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"How to Write a Holiday\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"How to Write a Holiday\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"How to Write a Holiday\" review coast",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p0",
+            "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 0,
+            "error": null,
+            "hidden": 3
+          },
+          {
+            "arm": "naive-p2",
+            "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 17,
+        "byReason": {
+          "aggregator-internal-nav": 3,
+          "non-review-host": 12,
+          "date-archive-page": 1,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -266624,7 +266705,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T01:29:36.807Z"
+      "computedAt": "2026-12-31T22:18:38.063Z"
     },
     {
       "showId": "hugo-marchand-artists-at-the-center-off-broadway-2026",
@@ -314717,10 +314798,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null,
-            "hidden": 2
+            "hidden": 6
           },
           {
             "arm": "scoped1",
@@ -314731,7 +314812,7 @@
             "results": 2,
             "accepted": 0,
             "error": null,
-            "hidden": 8
+            "hidden": 7
           },
           {
             "arm": "scoped2",
@@ -314739,10 +314820,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null,
-            "hidden": 7
+            "hidden": 8
           },
           {
             "arm": "naive-p0",
@@ -314750,10 +314831,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 3,
             "accepted": 0,
             "error": null,
-            "hidden": 6
+            "hidden": 7
           },
           {
             "arm": "naive-p1",
@@ -314772,10 +314853,10 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 3,
             "accepted": 0,
             "error": null,
-            "hidden": 5
+            "hidden": 7
           }
         ],
         "queriesOk": 6,
@@ -314786,9 +314867,9 @@
       "candidatesRejected": {
         "count": 13,
         "byReason": {
-          "aggregator-internal-nav": 1,
-          "non-review-host": 10,
-          "venue-production-page": 1,
+          "aggregator-internal-nav": 2,
+          "non-review-host": 7,
+          "venue-production-page": 3,
           "show-listing-page": 1
         }
       },
@@ -314805,7 +314886,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T09:45:57.161Z"
+      "computedAt": "2026-12-31T22:18:38.063Z"
     },
     {
       "showId": "kinky-boots-the-musical-west-end-2026",
@@ -317585,7 +317666,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-31T21:12:11.736Z"
+      "computedAt": "2026-12-31T22:18:38.063Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -453061,9 +453142,9 @@
         "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/rent-review-west-end-gaten-matarazzo-b3063561.html",
         "https://www.encoremichigan.com/2019/01/rent-rolls-into-fisher-for-anniversary-tour/",
         "https://www.theoaklandpress.com/entertainment/rent-remains-joyous-and-relevant-in-its-return-to-fisher/article_be39f090-140a-11e9-9583-bf12ec2f3981.html",
+        "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview/",
         "https://www.broadwayworld.com/san-francisco/article/Review-RENT-at-SF-Playhouse-20261218",
         "https://www.sfchronicle.com/entertainment/theater/article/sf-playhouse-rent-review-22560767.php",
-        "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview",
         "https://broadwaywithaj.com/2026/12/19/review-rent-at-san-francisco-playhouse",
         "https://www.marinij.com/2026/12/26/review-while-dated-sf-playhouses-production-of-rent-is-still-significant/",
         "https://mountainx.com/arts/theater/review_of_rent/",
@@ -453269,7 +453350,7 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview",
+          "url": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview/",
           "host": "picturethispost.com",
           "knownOutletId": "picture-this-post",
           "recoverable": false,
@@ -453403,10 +453484,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 1,
+            "results": 1,
+            "accepted": 0,
             "error": null,
-            "hidden": 6
+            "hidden": 1
           },
           {
             "arm": "scoped1",
@@ -453414,10 +453495,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null,
-            "hidden": 7
+            "hidden": 3
           },
           {
             "arm": "naive-p0",
@@ -453425,7 +453506,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null,
             "hidden": 6
@@ -453436,10 +453517,10 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 1,
+            "results": 5,
+            "accepted": 0,
             "error": null,
-            "hidden": 7
+            "hidden": 5
           },
           {
             "arm": "naive-p2",
@@ -453455,18 +453536,19 @@
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 3,
+        "resultCount": 1,
         "error": null
       },
       "candidatesRejected": {
-        "count": 613,
+        "count": 611,
         "byReason": {
           "not-http-url": 115,
-          "aggregator-internal-nav": 431,
+          "aggregator-internal-nav": 429,
           "aggregator-section-root": 8,
-          "non-review-host": 57,
-          "non-stage-review": 1,
-          "review-index-page": 1
+          "non-review-host": 56,
+          "news-roundup-site": 1,
+          "bare-host": 1,
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [],
@@ -453740,7 +453822,7 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview",
+            "url": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview/",
             "host": "picturethispost.com",
             "reason": "confirmed-non-review"
           }
@@ -453748,7 +453830,7 @@
         "liveCount": 4,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-31T09:45:57.161Z"
+      "computedAt": "2026-12-31T22:18:38.063Z"
     },
     {
       "showId": "rent-west-end-2026",
@@ -684745,18 +684827,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-31T21:12:11.735Z",
+    "at": "2026-12-31T22:18:38.063Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "book-of-mormon-tour-2022"
+      "a-midsummer-nights-dream-harman-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "book-of-mormon-tour-2022",
-      "computedAt": "2026-11-28T01:04:44.600Z",
-      "ageHours": 812.1
+      "showId": "how-to-write-a-holiday-regional-2026",
+      "computedAt": "2026-12-31T01:29:36.807Z",
+      "ageHours": 20.8
     },
     "oldestDueRowAfterRun": null
   }
