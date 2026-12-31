@@ -865,7 +865,7 @@ async function updateRegistry(auditResult, dryRun = false) {
   const { wouldCauseDomainCollision } = require('./lib/outlet-registry-domain-collisions');
   // Same register-or-stage rule as the rebuild's auto-register pass
   // (BRO-4370 / BRO-4401): never write a domain:null row from here either.
-  const { decideOutletAutoRegistration, criticNameSlugs, deriveOutletDisplayName, isMastheadConfirmedOneWordName, resolveMastheadName } = require('./lib/outlet-auto-register');
+  const { decideOutletAutoRegistration, criticNameSlugs, deriveOutletDisplayName, isMastheadConfirmedOneWordName, registryRowForNewOutlet, resolveMastheadName } = require('./lib/outlet-auto-register');
   const criticSlugs = criticNameSlugs(
     normalization && typeof normalization.loadCriticRegistry === 'function' ? normalization.loadCriticRegistry() : null,
   );
@@ -979,14 +979,7 @@ async function updateRegistry(auditResult, dryRun = false) {
   }
 
   for (const entry of safeAdditions) {
-    registry.outlets[entry.outletId] = {
-      displayName: entry.displayName,
-      tier: entry.tier,
-      aliases: entry.aliases,
-      // Inferred from this outlet's own review URLs (task #766) — only null
-      // when no review URL yielded a usable, non-blocked host.
-      domain: entry.domain || null
-    };
+    registry.outlets[entry.outletId] = registryRowForNewOutlet(entry);
   }
 
   // Update lastUpdated in _meta
