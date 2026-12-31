@@ -176,7 +176,7 @@ function dayOverDay(history, nowMs = Date.now(), { newCases = [] } = {}) {
     before: names(was).length, now: names(is).length,
     gone: names((v) => was(v) && v.days[today] === 'gone'),
     unmeasured: names((v) => was(v) && v.days[today] === 'unmeasured'),
-    fresh: names((v) => is(v) && !was(v) && isNew(v)),
+    fresh: names((v) => is(v) && !was(v) && isNew(v) && !unread(v)),
     back: names((v) => is(v) && !was(v) && !isNew(v) && !unread(v)),
     checkedAgain: names((v) => is(v) && unread(v)),
   };

@@ -98,17 +98,21 @@ async function readPageOnce(file, show, voters, starScale) {
   const base = { at: new Date().toISOString(), url: d.url, v: V.PROMPT_VERSION };
   // A site that refuses us may still have given us the text once, stars included (Substack, from GitHub's servers).
   const fromStoredText = async (why) => {
-    const v = require('./lib/page-rating-view').storedTextView(d.fullText, show.title);
+    const v = require('./lib/page-rating-view').storedTextView(d.fullText);
     if (!v) return { ...base, result: why };
     const got = await voteOnView(v, d, show, voters, starScale);
-    return { ...base, ...(got.result === 'rating' ? got : { result: why }), fromText: true };
+    if (got.result === 'failed') return { ...base, result: 'failed' }; // the models did not answer: tomorrow
+    return { ...base, ...(got.result === 'rating' ? got : { result: why }), fromText: why };
   };
+  if (file.hostRefuses) return fromStoredText('nopage'); // eight pages in a row refused: don't ask again
   let html;
   try { html = (await fetchPage(d.url, { directOnly: true, source: 'settle-page-ratings' })).content; } catch { return fromStoredText('nopage'); }
-  if (!pageIsAboutShow(html, d.fullText || '', show.title) || pageIsAnotherCriticsReview(d, html)) return fromStoredText('noview');
+  // Not this review's page: the text stored from that address is no better a witness.
+  if (!pageIsAboutShow(html, d.fullText || '', show.title) || pageIsAnotherCriticsReview(d, html)) return { ...base, result: 'noview' };
   const own = findPublishedStarInPage(d, html, { show, filePath: file.filePath });
   if (own) return { ...base, result: 'rating', own };
-  return { ...base, ...await voteOnPage(html, d, show, voters, starScale) };
+  const read = await voteOnPage(html, d, show, voters, starScale);
+  return read.result === 'noview' ? fromStoredText('noview') : { ...base, ...read };
 }
 
 /** What the models agree the page prints for this show: {result, rating?, shownScale?, iconsOnly?, evidence?}. */
@@ -218,6 +222,7 @@ async function main() {
         if (!pending) { queue.splice(i, 1); i--; }
         continue;
       }
+      f.hostRefuses = P.hostRefuses(refusals[host(f)] || 0);
       queue.splice(i, 1);
       started++;
       return f;
@@ -239,7 +244,7 @@ async function main() {
       planned[o] = (planned[o] || 0) + 1;
       const check = detach(await readPage(f, shows.get(f.showId), voters, scaleOf(f.d.outletId)));
       busy[h]--;
-      refusals[h] = check.result === 'nopage' || check.fromText ? (refusals[h] || 0) + 1 : 0;
+      refusals[h] = check.result === 'nopage' || check.fromText === 'nopage' ? (refusals[h] || 0) + 1 : 0;
       if (refusals[h] === P.REFUSALS) console.log(`[page-ratings] ${h} is refusing us; its other pages wait for another run`);
       planned[o]--;
       const s = P.outletStats([{ outletId: o, pageRatingCheck: check }])[o];

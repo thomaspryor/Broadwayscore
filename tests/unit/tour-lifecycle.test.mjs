@@ -89,6 +89,8 @@ test('2a: a closed tour whose page resumes is a new tour, the same tour back, or
   assert.equal(back.reopen.length, 1);
   assert.equal(back.reopen[0].id, NOISE_TOUR.id);
   assert.equal(back.reopen[0].resumes, '2026-10-30');
+  const quiet = lifecyclePlan({ segments, html: '', tours: [{ ...NOISE_TOUR, closingDateSource: 'tourstoyou+wikipedia+nothing-listed' }] });
+  assert.deepEqual(quiet.reopen.map(x => x.id), [NOISE_TOUR.id], 'closed only because nothing was listed: new dates reopen it (BRO-10359)');
   const silent = lifecyclePlan({ segments, html: '', tours: [NOISE_TOUR] });
   assert.deepEqual(silent.cuts, []);
   assert.deepEqual(silent.reopen, []);

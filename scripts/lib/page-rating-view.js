@@ -168,11 +168,11 @@ const drawsMarks = (text) => {
 };
 
 /** The same view, made from the stored review text when the page can't be opened (BRO-10414). */
-function storedTextView(text, title) {
+function storedTextView(text) {
   if (!drawsMarks(text)) return null;
   const t = countRuns(String(text).trim());
   const cut = t.length > HEAD_CHARS + TAIL_CHARS ? `${t.slice(0, HEAD_CHARS)}\n[... middle of the review ...]\n${middleRatings(t.slice(HEAD_CHARS, -TAIL_CHARS))}${t.slice(-TAIL_CHARS)}` : t;
-  return { view: `REVIEW OF: ${title}\nPAGE TEXT:\n${cut}` };
+  return { view: `PAGE TEXT:\n${cut}` };
 }
 
 module.exports = { drawsMarks, storedTextView, ratingView, countRuns, structuredRatings };

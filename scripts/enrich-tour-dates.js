@@ -170,7 +170,7 @@ async function main() {
         show.openingDateSource = SOURCE;
         done.openingDate = r.write.openingDate;
       }
-      if (r.write.closingDate && !show.closingDate && writeClosingDate(show, r.write.closingDate, SOURCE, { todayStr: today })) {
+      if (r.write.closingDate && !show.closingDate && writeClosingDate(show, r.write.closingDate, r.closedBy ? `${SOURCE}+${r.closedBy}` : SOURCE, { todayStr: today })) {
         done.closingDate = r.write.closingDate;
       }
       if (Object.keys(done).length) applied.push({ id: r.id, ...done });

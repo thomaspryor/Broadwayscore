@@ -1919,13 +1919,8 @@ function checkQuality() {
     // dark (stale/missing snapshot) — see that script's header for the full
     // false-positive-rate discussion before tightening this to 'error'.
     //
-    // Keys off newSinceLastRun, NOT totalViolations (ship-check/Codex
-    // adversarial finding): with an 800+ known baseline, a raw-total-driven
-    // digest would warn every single day forever — indistinguishable from
-    // always passing, and trains the owner to ignore it. The script diffs
-    // each run's violation-key set against the previous snapshot; only a
-    // NEW (showId+filename) hit since last run trips the warn. totalViolations
-    // still rides in the message as informational context, not the trigger.
+    // Any open violation warns (BRO-10359). It used to key off newSinceLastRun because of an 800+ backlog; that is 0 since
+    // Dec 2026, and each case now has its own date, so a standing one shows only once the repairs have failed on it.
     runCheck('Data quality: cv-wrongproduction lifetime sweep', () => {
       const name = 'Data quality: cv-wrongproduction lifetime sweep';
       const snapFile = path.join(AUDIT_DIR, 'cv-wrongproduction-lifetime.json');
@@ -1937,10 +1932,8 @@ function checkQuality() {
       if (age > 48) {
         return { name, status: 'error', message: `Lifetime-sweep snapshot is ${formatAge(age)} old (>48h) — the daily sweep itself has stopped running`, hint: 'Check the "cv-wrongproduction lifetime sweep" step in data-health-check.yml' };
       }
-      // BRO-10359: any open one, not only today's new ones: the list has been 0 since Dec 2026, and a case that outlives the
-      // repairs must stay listed until it is settled.
       if (snap.totalViolations > 0) {
-        return { name, status: 'warn', items: snap.violationKeys, message: `${snap.newSinceLastRun || 0} NEW unhandled CV.wrongProduction review(s) since last run (${snap.totalViolations} total across ${snap.showsWithViolations} show(s), ${formatAge(age)} ago)`, hint: 'node scripts/audit-cv-wrongproduction-lifetime.js --json to triage; check newViolationKeys in the snapshot for which ones are new' };
+        return { name, status: 'warn', items: snap.violationKeys, message: `Unhandled CV.wrongProduction review(s): ${snap.newSinceLastRun || 0} new since last run (${snap.totalViolations} total across ${snap.showsWithViolations} show(s), ${formatAge(age)} ago)`, hint: 'node scripts/audit-cv-wrongproduction-lifetime.js --json to triage; check newViolationKeys in the snapshot for which ones are new' };
       }
       return { name, status: 'pass', message: `No new unhandled violations since last run (${snap.totalViolations} known baseline across ${snap.scanned} show(s), ${formatAge(age)} ago)` };
     }),
@@ -1973,7 +1966,7 @@ function checkQuality() {
         scriptName: 'audit-roundup-url-mismatch-lifetime.js',
         stepName: 'roundup-url-mismatch lifetime sweep',
         unit: 'roundup attribution mismatch(es)',
-        evidenceLabel: 'the review live on the site',
+        evidenceLabel: 'an address that does not name this show',
         openRemedy: 'correct the roundup link or the show it is filed under',
       },
       {

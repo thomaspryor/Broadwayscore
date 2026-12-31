@@ -262,8 +262,8 @@ test('stars drawn in the stored text are read when the page refuses us', () => {
   const prose = ' A plain sentence about the staging.'.repeat(30);
   for (const t of ['The Show **** at The Adelphi', '★★★★☆ The Show', 'SHOW * 1/2 out of ****', `${prose} Rating: * * *`]) assert.equal(drawsMarks(t), true, t);
   for (const t of ['a **bold** word', 'terms* apply', 'Say f*** it', prose, `${prose} **** ${prose}`, null]) assert.equal(drawsMarks(t), false, String(t).slice(0, 30));
-  assert.match(storedTextView('The Show **** at The Adelphi', 'The Show').view, /\(4 asterisks\)/);
-  assert.equal(storedTextView(prose, 'The Show'), null);
+  assert.match(storedTextView('The Show **** at The Adelphi').view, /\(4 asterisks\)/);
+  assert.equal(storedTextView(prose), null);
   const c = { result: 'nopage', url: 'https://x.org/1', at: new Date().toISOString() };
   const d = { url: c.url, pageRatingCheck: c };
   assert.equal(P.wantsRead(d, { read: 1, printed: 1 }), false, 'the page is retried later');
@@ -274,6 +274,8 @@ test('stars drawn in the stored text are read when the page refuses us', () => {
 test('"out of ****" says the scale; a longer run does not say four', () => {
   assert.equal(P.shownScale(4, '* 1/2 out of ****', 'SHOW * 1/2 out of **** THEATRE', 1.5), 4);
   assert.equal(P.shownScale(4, '***', 'SHOW *** out of ***** THEATRE', 3), null);
+  assert.equal(P.shownScale(4, '***', 'SHOW *** out of * * * * * THEATRE', 3), null);
+  assert.equal(P.shownScale(4, '***', 'SHOW *** out of * * * * THEATRE', 3), 4);
 });
 
 test('a review with no score is read before one that only needs checking', () => {

@@ -22,7 +22,7 @@ process.exit(runLifetimeSweep({
   // every roundup mismatch object) — no override needed, unlike slug-mismatch
   // whose mismatch objects key on `url` instead.
   extractViolations: (result) => (result.details && result.details.mismatches) || [],
-  // BRO-10359: a published review with another show's roundup stays listed until it is fixed, not for one run.
-  isActionable: roundupUrlMismatch.isShippedMismatch,
+  // BRO-10359: listed until fixed when the review itself may be another show's; a stale label on the right review is backlog.
+  isActionable: roundupUrlMismatch.isMisfiledEvidence,
   argv: process.argv.slice(2),
 }));

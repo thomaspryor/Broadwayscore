@@ -11,19 +11,10 @@ const name = 'roundup-url-mismatch';
 const description = 'Source review-text file has bwwRoundupUrl whose slug does not match this show (cross-show attribution)';
 
 /**
- * BRO-10359: a review moved here from the show it was wrongly filed under keeps the roundup link of the page that listed
- * it. The link names the OLD show because the old filing was the mistake, now corrected. (grease-2007 -> grace-2012,
- * Metro's review of Grace, 2026-12-31: the correction itself was listed as a new problem 40 minutes later.)
+ * Is the REVIEW perhaps on the wrong show, or only its roundup link? When the review's own address names this show, the link
+ * is a stale label no page shows (BRO-10359: 25 of the 27 on live reviews; the other two were read by hand and are right).
  */
-function movedWithItsRoundup(data, show, urlSlug) {
-  const from = String((data._renamedFrom && data._renamedFrom.file) || '').split('/')[0];
-  if (!from || from === show.id) return false;
-  const old = from.replace(/-(?:off-)?(?:west-end|broadway)(?=-\d{4}$)|-(?:tour|regional)(?=-\d{4}$)/, '').replace(/-\d{4}$/, '');
-  return old.length >= 4 && urlMentionsAnySlug(urlSlug, [old]);
-}
-
-/** A mismatch on a review the site shows. An excluded copy is backlog. */
-const isShippedMismatch = (v) => !!v && v.shipped === true;
+const isMisfiledEvidence = (v) => !!v && v.shipped === true && v.ownUrlNamesShow === false;
 
 function run(show, context) {
   const showDir = path.join(context.reviewTextsRoot, show.id);
@@ -64,7 +55,6 @@ function run(show, context) {
 
     const urlSlug = urlSearchSlug(roundupUrl);
     if (urlMentionsAnySlug(urlSlug, acceptSlugs)) continue;
-    if (movedWithItsRoundup(data, show, urlSlug)) continue;
 
     // BRO-8697: an excluded copy that shares the live review's URL did not ship.
     const shipped = data.url && shippedByUrl.has(data.url)
@@ -74,6 +64,7 @@ function run(show, context) {
       bwwRoundupUrl: roundupUrl,
       url: data.url || null,
       shipped: Boolean(shipped),
+      ownUrlNamesShow: urlMentionsAnySlug(urlSearchSlug(data.url), acceptSlugs),
     });
   }
 
@@ -118,4 +109,4 @@ function run(show, context) {
   };
 }
 
-module.exports = { name, description, run, isShippedMismatch };
+module.exports = { name, description, run, isMisfiledEvidence };

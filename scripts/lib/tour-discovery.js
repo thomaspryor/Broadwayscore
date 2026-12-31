@@ -18,7 +18,7 @@
  */
 
 const { foldDiacritics } = require('./title-match');
-const { parseTourSchedule, segmentTourRows, currentSegment, pickSegment, tooFewStops, wikiDatesNewTour } = require('./tour-schedule');
+const { parseTourSchedule, segmentTourRows, currentSegment, pickSegment, tooFewStops, wikiDatesNewTour, NOTHING_LISTED } = require('./tour-schedule');
 const { isSeparateTour, splitSegmentsAt } = require('./tour-history');
 const { toursOfTitle, normTitle, TOUR_PARENT_CATEGORIES, AUTO_TOUR_PARENT_CATEGORIES, tourParentCategory } = require('./tour-family');
 const { classifyTourPage, SKIPPED_CLASSES, pageTitleFromHtml, decodeTitle } = require('./tour-page-class');
@@ -224,6 +224,10 @@ function lifecyclePlan({ segments, html, tours, launchWikiText = '' }) {
       // day the rows resume does (Pretty Woman's non-Equity tour, 2 October 2023; BRO-10359).
       if (d.separate === null && launchWikiText && wikiDatesNewTour(launchWikiText, after[0].start)) {
         d = { separate: true, reason: `Wikipedia dates a tour launch to ${isoDay(after[0].start)}` };
+      }
+      // We closed it only because its page had nothing more: new dates undo that (BRO-10359).
+      if (d.separate === null && String(t.closingDateSource || '').endsWith(`+${NOTHING_LISTED}`)) {
+        d = { separate: false, reason: 'it was closed only because no later stop was listed' };
       }
       const facts = { id: t.id, closingDate: close, resumes: isoDay(after[0].start), reason: d.reason };
       // The new dates already belong to a later tour we track, opened by then:
