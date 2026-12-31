@@ -59,7 +59,23 @@
     "long-lost-off-broadway-2019/timeout--diane-snyder.json",
     "long-lost-off-broadway-2019/broadwaylover--eleanore-jenks.json",
     "long-lost-off-broadway-2019/front-row-center--david-walters.json",
-    "curse-of-the-starving-class-off-broadway-2019/front-row-center--donna-herman.json"
+    "curse-of-the-starving-class-off-broadway-2019/front-row-center--donna-herman.json",
+    "curse-of-the-starving-class-off-broadway-2019/walterthinnes--walter-thinnes.json",
+    "the-brothers-paranormal-off-broadway-2019/newyorker--conde-nast.json",
+    "the-brothers-paranormal-off-broadway-2019/broadwayworld--carissa-chesanek.json",
+    "white-noise-off-broadway-2019/nytg--kathleen-campion.json",
+    "white-noise-off-broadway-2019/front-row-center--kathleen-campion.json",
+    "nantucket-sleigh-ride-off-broadway-2019/front-row-center--sarah-downs.json",
+    "merrily-we-roll-along-off-broadway-2019/wsj--terry-teachout.json",
+    "sea-wall-a-life-off-broadway-2019/hollywood-reporter--frank-scheck.json",
+    "sea-wall-a-life-off-broadway-2019/newsday--barbara-schuler.json",
+    "sea-wall-a-life-off-broadway-2019/nydailynews--chris-jones.json",
+    "sea-wall-a-life-off-broadway-2019/amny--matt-windman.json",
+    "fabulation-or-the-re-education-of-undine-off-broadway-2018/newyorker--rollo-romig.json",
+    "fabulation-or-the-re-education-of-undine-off-broadway-2018/theatermania--hayley-levitt.json",
+    "fabulation-or-the-re-education-of-undine-off-broadway-2018/wsj--terry-teachout.json",
+    "the-resistible-rise-of-arturo-ui-off-broadway-2018/hollywood-reporter--frank-scheck.json",
+    "the-resistible-rise-of-arturo-ui-off-broadway-2018/nytg--sarah-downs.json"
   ],
   "failed": [
     "heathers-the-musical-off-broadway-2025/west-end-best-friend--unknown.json",
@@ -131,7 +147,11 @@
     "long-lost-off-broadway-2019/thewrap--robert-hofler.json",
     "long-lost-off-broadway-2019/curtainup--deirdre-donovan.json",
     "curse-of-the-starving-class-off-broadway-2019/theater-news-online--joe-dziemianowicz.json",
-    "curse-of-the-starving-class-off-broadway-2019/scribicide--aaron-botwick.json"
+    "curse-of-the-starving-class-off-broadway-2019/scribicide--aaron-botwick.json",
+    "nantucket-sleigh-ride-off-broadway-2019/curtainup--deirdre-donovan.json",
+    "sea-wall-a-life-off-broadway-2019/financialtimes--max-mcguinness.json",
+    "fabulation-or-the-re-education-of-undine-off-broadway-2018/theater-news-online--brian-scott-lipton.json",
+    "the-resistible-rise-of-arturo-ui-off-broadway-2018/newyorker--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -177,14 +197,29 @@
       "american-moor-off-broadway-2019/front-row-center--sarah-downs.json",
       "broadway-bounty-hunter-off-broadway-2019/front-row-center--kathleen-campion.json",
       "long-lost-off-broadway-2019/front-row-center--david-walters.json",
-      "curse-of-the-starving-class-off-broadway-2019/front-row-center--donna-herman.json"
+      "curse-of-the-starving-class-off-broadway-2019/front-row-center--donna-herman.json",
+      "white-noise-off-broadway-2019/nytg--kathleen-campion.json",
+      "white-noise-off-broadway-2019/front-row-center--kathleen-campion.json",
+      "nantucket-sleigh-ride-off-broadway-2019/front-row-center--sarah-downs.json",
+      "fabulation-or-the-re-education-of-undine-off-broadway-2018/theatermania--hayley-levitt.json",
+      "the-resistible-rise-of-arturo-ui-off-broadway-2018/nytg--sarah-downs.json"
     ],
     "amp": [],
     "browserbase": [
       "data/review-texts/on-a-clear-day-you-can-see-forever-off-broadway-2018/hollywood-reporter--frank-scheck.json",
-      "on-a-clear-day-you-can-see-forever-off-broadway-2018/hollywood-reporter--frank-scheck.json"
+      "on-a-clear-day-you-can-see-forever-off-broadway-2018/hollywood-reporter--frank-scheck.json",
+      "data/review-texts/merrily-we-roll-along-off-broadway-2019/wsj--terry-teachout.json",
+      "merrily-we-roll-along-off-broadway-2019/wsj--terry-teachout.json",
+      "data/review-texts/sea-wall-a-life-off-broadway-2019/hollywood-reporter--frank-scheck.json",
+      "sea-wall-a-life-off-broadway-2019/hollywood-reporter--frank-scheck.json",
+      "data/review-texts/fabulation-or-the-re-education-of-undine-off-broadway-2018/wsj--terry-teachout.json",
+      "fabulation-or-the-re-education-of-undine-off-broadway-2018/wsj--terry-teachout.json",
+      "data/review-texts/the-resistible-rise-of-arturo-ui-off-broadway-2018/hollywood-reporter--frank-scheck.json",
+      "the-resistible-rise-of-arturo-ui-off-broadway-2018/hollywood-reporter--frank-scheck.json"
     ],
-    "directCookies": [],
+    "directCookies": [
+      "the-brothers-paranormal-off-broadway-2019/newyorker--conde-nast.json"
+    ],
     "scrapingdog": [
       "much-ado-about-nothing-off-broadway-2019/the-globe-and-mail--marsha-lederman.json",
       "summer-and-smoke-off-broadway-2018/the-globe-and-mail--aisling-murphy.json",
@@ -196,7 +231,8 @@
       "curse-of-the-starving-class-off-broadway-2019/backstage--leigh-kennicott.json",
       "fabulation-or-the-re-education-of-undine-off-broadway-2018/backstage--david-sheward.json",
       "marlise-off-broadway-2026/broadwayworld--unknown.json",
-      "long-lost-off-broadway-2019/variety--marilyn-stasio.json"
+      "long-lost-off-broadway-2019/variety--marilyn-stasio.json",
+      "the-brothers-paranormal-off-broadway-2019/broadwayworld--carissa-chesanek.json"
     ],
     "archiveToday": [
       "data/review-texts/merrily-we-roll-along-off-broadway-2019/whatsonstage--unknown.json",
@@ -215,7 +251,8 @@
       "data/review-texts/make-believe-off-broadway-2019/nyt-theater--jonathan-mandell.json",
       "data/review-texts/make-believe-off-broadway-2019/curtainup--dan-rubins.json",
       "data/review-texts/broadway-bounty-hunter-off-broadway-2019/nyt-theater--jonathan-mandell.json",
-      "data/review-texts/long-lost-off-broadway-2019/curtainup--deirdre-donovan.json"
+      "data/review-texts/long-lost-off-broadway-2019/curtainup--deirdre-donovan.json",
+      "data/review-texts/nantucket-sleigh-ride-off-broadway-2019/curtainup--deirdre-donovan.json"
     ],
     "archive": [
       "sea-wall-a-life-off-broadway-2019/frontmezzjunkies--steven-ross.json",
@@ -226,11 +263,16 @@
       "mexodus-off-broadway-2026/dailybeast--tim-teeman.json",
       "much-ado-about-nothing-off-broadway-2019/timeout--raven-snook.json",
       "long-lost-off-broadway-2019/timeout--diane-snyder.json",
-      "long-lost-off-broadway-2019/broadwaylover--eleanore-jenks.json"
+      "long-lost-off-broadway-2019/broadwaylover--eleanore-jenks.json",
+      "curse-of-the-starving-class-off-broadway-2019/walterthinnes--walter-thinnes.json",
+      "sea-wall-a-life-off-broadway-2019/newsday--barbara-schuler.json",
+      "sea-wall-a-life-off-broadway-2019/nydailynews--chris-jones.json",
+      "sea-wall-a-life-off-broadway-2019/amny--matt-windman.json",
+      "fabulation-or-the-re-education-of-undine-off-broadway-2018/newyorker--rollo-romig.json"
     ]
   },
   "startTime": "2026-12-31T16:52:57.889Z",
-  "lastProcessed": "curse-of-the-starving-class-off-broadway-2019/scribicide--aaron-botwick.json",
+  "lastProcessed": "the-resistible-rise-of-arturo-ui-off-broadway-2018/nytg--sarah-downs.json",
   "log": [
     {
       "t": "2026-12-31T16:57:39.211Z",
@@ -269,7 +311,52 @@
     {
       "t": "2026-12-31T17:19:44.275Z",
       "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T17:25:25.567Z",
+      "event": "bb-session",
+      "session": "daf37c88",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-brothers-paranormal-0"
+    },
+    {
+      "t": "2026-12-31T17:25:26.211Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-31T17:27:09.902Z",
+      "event": "bb-session",
+      "session": "a04d6356",
+      "url": "https://www.wsj.com/articles/merrily-we-roll-along-review-shorter-travel-time-11"
+    },
+    {
+      "t": "2026-12-31T17:27:10.673Z",
+      "event": "bb-cookie-inject",
       "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-31T17:27:35.339Z",
+      "event": "bb-session",
+      "session": "94235a2c",
+      "url": "https://www.hollywoodreporter.com/review/sea-wall-a-life-1186357"
+    },
+    {
+      "t": "2026-12-31T17:29:02.588Z",
+      "event": "bb-session",
+      "session": "b71fb319",
+      "url": "https://www.wsj.com/articles/fabulation-or-the-re-education-of-undine-review-a-n"
+    },
+    {
+      "t": "2026-12-31T17:29:03.248Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-31T17:29:18.996Z",
+      "event": "bb-session",
+      "session": "302a11d5",
+      "url": "https://www.hollywoodreporter.com/review/resistible-rise-arturo-ui-theater-revie"
     }
   ]
 }
