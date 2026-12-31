@@ -1,0 +1,127 @@
+{
+  "issueNumber": "bro-10370-b-d",
+  "planId": "f5edfed9-f58a-4d75-8758-04ef8482e3f3",
+  "status": "pending",
+  "createdAt": "2026-12-31T14:37:21.064Z",
+  "afterPlan": "bro-10370-b-c",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 42 interviews, previews, news items and film reviews filed as reviews of older US tours (part 4 of 4)",
+    "steps": [
+      "cats-tour-2019/northwest-arkansas-democrat-gazette--becca-martin-brown.json: wrongProduction",
+      "cats-tour-2019/northwest-arkansas-democrat-gazette--becca-martin-brown.json: wrongProductionReason",
+      "cats-tour-2019/thecrimson--unknown.json: wrongProduction",
+      "cats-tour-2019/thecrimson--unknown.json: wrongProductionReason",
+      "cats-tour-2019/wbur--sean-burns.json: wrongProduction",
+      "cats-tour-2019/wbur--sean-burns.json: wrongProductionReason",
+      "cats-tour-2019/thehollywoodtimes--gordon-durich.json: wrongProduction",
+      "cats-tour-2019/thehollywoodtimes--gordon-durich.json: wrongProductionReason",
+      "the-play-that-goes-wrong-tour-2018/palm-beach-daily-news--jan-sjostrom.json: wrongProduction",
+      "the-play-that-goes-wrong-tour-2018/palm-beach-daily-news--jan-sjostrom.json: wrongProductionReason",
+      "the-play-that-goes-wrong-tour-2018/san-jose-mercury-news--randy-mcmullen.json: wrongProduction",
+      "the-play-that-goes-wrong-tour-2018/san-jose-mercury-news--randy-mcmullen.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/northwest-arkansas-democrat-gazette--becca-martin-brown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/northwest-arkansas-democrat-gazette--becca-martin-brown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/northwest-arkansas-democrat-gazette--becca-martin-brown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "cats-tour-2019/northwest-arkansas-democrat-gazette--becca-martin-brown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/thecrimson--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/thecrimson--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/thecrimson--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "cats-tour-2019/thecrimson--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/wbur--sean-burns.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/wbur--sean-burns.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/wbur--sean-burns.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "cats-tour-2019/wbur--sean-burns.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/thehollywoodtimes--gordon-durich.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/thehollywoodtimes--gordon-durich.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/thehollywoodtimes--gordon-durich.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "cats-tour-2019/thehollywoodtimes--gordon-durich.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-play-that-goes-wrong-tour-2018/palm-beach-daily-news--jan-sjostrom.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-play-that-goes-wrong-tour-2018/palm-beach-daily-news--jan-sjostrom.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-play-that-goes-wrong-tour-2018/palm-beach-daily-news--jan-sjostrom.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-play-that-goes-wrong-tour-2018/palm-beach-daily-news--jan-sjostrom.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-play-that-goes-wrong-tour-2018/san-jose-mercury-news--randy-mcmullen.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-play-that-goes-wrong-tour-2018/san-jose-mercury-news--randy-mcmullen.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-play-that-goes-wrong-tour-2018/san-jose-mercury-news--randy-mcmullen.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-play-that-goes-wrong-tour-2018/san-jose-mercury-news--randy-mcmullen.json: wrongProductionReason"
+      }
+    ]
+  }
+}

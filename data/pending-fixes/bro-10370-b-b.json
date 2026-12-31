@@ -1,0 +1,235 @@
+{
+  "issueNumber": "bro-10370-b-b",
+  "planId": "b1c0278e-b255-4e70-bbb6-039736348c08",
+  "status": "pending",
+  "createdAt": "2026-12-31T14:37:21.064Z",
+  "afterPlan": "bro-10370-b",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 42 interviews, previews, news items and film reviews filed as reviews of older US tours (part 2 of 4)",
+    "steps": [
+      "come-from-away-tour-2018/the-spokesman-review--carolyn-lamberson.json: wrongProduction",
+      "come-from-away-tour-2018/the-spokesman-review--carolyn-lamberson.json: wrongProductionReason",
+      "come-from-away-tour-2018/the-spokesman-review--dan-webster.json: wrongProduction",
+      "come-from-away-tour-2018/the-spokesman-review--dan-webster.json: wrongProductionReason",
+      "come-from-away-tour-2018/thelantern--morgan-gibbs.json: wrongProduction",
+      "come-from-away-tour-2018/thelantern--morgan-gibbs.json: wrongProductionReason",
+      "waitress-tour-2017/baystatebanner--colette-greenstein.json: wrongProduction",
+      "waitress-tour-2017/baystatebanner--colette-greenstein.json: wrongProductionReason",
+      "waitress-tour-2017/dctheatrescene--roy-maurer.json: wrongProduction",
+      "waitress-tour-2017/dctheatrescene--roy-maurer.json: wrongProductionReason",
+      "waitress-tour-2017/munroreview--donald-munro.json: wrongProduction",
+      "waitress-tour-2017/munroreview--donald-munro.json: wrongProductionReason",
+      "waitress-tour-2017/seattle-times--unknown.json: wrongProduction",
+      "waitress-tour-2017/seattle-times--unknown.json: wrongProductionReason",
+      "waitress-tour-2017/theatermania--bethany-rickwald.json: wrongProduction",
+      "waitress-tour-2017/theatermania--bethany-rickwald.json: wrongProductionReason",
+      "waitress-tour-2017/theatermania--kenji-fujishima.json: wrongProduction",
+      "waitress-tour-2017/theatermania--kenji-fujishima.json: wrongProductionReason",
+      "waitress-tour-2017/theatermania--tricia-baron.json: wrongProduction",
+      "waitress-tour-2017/theatermania--tricia-baron.json: wrongProductionReason",
+      "waitress-tour-2017/theatermania--unknown.json: wrongProduction",
+      "waitress-tour-2017/theatermania--unknown.json: wrongProductionReason",
+      "waitress-tour-2019/the-blade--jeff-schmucker.json: wrongProduction",
+      "waitress-tour-2019/the-blade--jeff-schmucker.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/the-spokesman-review--carolyn-lamberson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2018/the-spokesman-review--carolyn-lamberson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/the-spokesman-review--carolyn-lamberson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2018/the-spokesman-review--carolyn-lamberson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/the-spokesman-review--dan-webster.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2018/the-spokesman-review--dan-webster.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/the-spokesman-review--dan-webster.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2018/the-spokesman-review--dan-webster.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/thelantern--morgan-gibbs.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2018/thelantern--morgan-gibbs.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/thelantern--morgan-gibbs.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2018/thelantern--morgan-gibbs.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/baystatebanner--colette-greenstein.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2017/baystatebanner--colette-greenstein.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/baystatebanner--colette-greenstein.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2017/baystatebanner--colette-greenstein.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/dctheatrescene--roy-maurer.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2017/dctheatrescene--roy-maurer.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/dctheatrescene--roy-maurer.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2017/dctheatrescene--roy-maurer.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/munroreview--donald-munro.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2017/munroreview--donald-munro.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/munroreview--donald-munro.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2017/munroreview--donald-munro.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/seattle-times--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2017/seattle-times--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/seattle-times--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2017/seattle-times--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/theatermania--bethany-rickwald.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2017/theatermania--bethany-rickwald.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/theatermania--bethany-rickwald.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2017/theatermania--bethany-rickwald.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/theatermania--kenji-fujishima.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2017/theatermania--kenji-fujishima.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/theatermania--kenji-fujishima.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2017/theatermania--kenji-fujishima.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/theatermania--tricia-baron.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2017/theatermania--tricia-baron.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/theatermania--tricia-baron.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2017/theatermania--tricia-baron.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/theatermania--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2017/theatermania--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2017/theatermania--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2017/theatermania--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/the-blade--jeff-schmucker.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2019/the-blade--jeff-schmucker.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/the-blade--jeff-schmucker.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2019/the-blade--jeff-schmucker.json: wrongProductionReason"
+      }
+    ]
+  }
+}

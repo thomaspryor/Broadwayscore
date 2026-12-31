@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10370-b",
+  "planId": "a745e825-dd9e-48b9-bf15-7dfbe3b35461",
+  "status": "pending",
+  "createdAt": "2026-12-31T14:37:21.064Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 42 interviews, previews, news items and film reviews filed as reviews of older US tours (part 1 of 4)",
+    "steps": [
+      "mean-girls-tour-2019/hartford-courant--christopher-arnott.json: wrongProduction",
+      "mean-girls-tour-2019/hartford-courant--christopher-arnott.json: wrongProductionReason",
+      "mean-girls-tour-2019/nashvilleparent--michael-aldrich.json: wrongProduction",
+      "mean-girls-tour-2019/nashvilleparent--michael-aldrich.json: wrongProductionReason",
+      "mean-girls-tour-2019/oklahoman--brandy-mcdonnell.json: wrongProduction",
+      "mean-girls-tour-2019/oklahoman--brandy-mcdonnell.json: wrongProductionReason",
+      "mean-girls-tour-2019/san-diego-union-tribune--david-l-coddon.json: wrongProduction",
+      "mean-girls-tour-2019/san-diego-union-tribune--david-l-coddon.json: wrongProductionReason",
+      "mean-girls-tour-2019/south-florida-sun-sentinel--scott-travis.json: wrongProduction",
+      "mean-girls-tour-2019/south-florida-sun-sentinel--scott-travis.json: wrongProductionReason",
+      "mean-girls-tour-2019/south-pasadenan--unknown.json: wrongProduction",
+      "mean-girls-tour-2019/south-pasadenan--unknown.json: wrongProductionReason",
+      "mean-girls-tour-2019/tampa-bay-times--maggie-duffy.json: wrongProduction",
+      "mean-girls-tour-2019/tampa-bay-times--maggie-duffy.json: wrongProductionReason",
+      "mean-girls-tour-2023/rollingstone--jon-blistein.json: wrongProduction",
+      "mean-girls-tour-2023/rollingstone--jon-blistein.json: wrongProductionReason",
+      "come-from-away-tour-2018/musical-theatre-review--angela-thomas.json: wrongProduction",
+      "come-from-away-tour-2018/musical-theatre-review--angela-thomas.json: wrongProductionReason",
+      "come-from-away-tour-2018/hollywood-reporter--caitlin-huston.json: wrongProduction",
+      "come-from-away-tour-2018/hollywood-reporter--caitlin-huston.json: wrongProductionReason",
+      "come-from-away-tour-2018/orlando-sentinel--matthew-j-palm.json: wrongProduction",
+      "come-from-away-tour-2018/orlando-sentinel--matthew-j-palm.json: wrongProductionReason",
+      "come-from-away-tour-2018/phindie--debra-danese.json: wrongProduction",
+      "come-from-away-tour-2018/phindie--debra-danese.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/hartford-courant--christopher-arnott.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/hartford-courant--christopher-arnott.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/hartford-courant--christopher-arnott.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2019/hartford-courant--christopher-arnott.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/nashvilleparent--michael-aldrich.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/nashvilleparent--michael-aldrich.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/nashvilleparent--michael-aldrich.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2019/nashvilleparent--michael-aldrich.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/oklahoman--brandy-mcdonnell.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/oklahoman--brandy-mcdonnell.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/oklahoman--brandy-mcdonnell.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2019/oklahoman--brandy-mcdonnell.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/san-diego-union-tribune--david-l-coddon.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/san-diego-union-tribune--david-l-coddon.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/san-diego-union-tribune--david-l-coddon.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2019/san-diego-union-tribune--david-l-coddon.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/south-florida-sun-sentinel--scott-travis.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/south-florida-sun-sentinel--scott-travis.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/south-florida-sun-sentinel--scott-travis.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2019/south-florida-sun-sentinel--scott-travis.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/south-pasadenan--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/south-pasadenan--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/south-pasadenan--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2019/south-pasadenan--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/tampa-bay-times--maggie-duffy.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2019/tampa-bay-times--maggie-duffy.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2019/tampa-bay-times--maggie-duffy.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2019/tampa-bay-times--maggie-duffy.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/rollingstone--jon-blistein.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/rollingstone--jon-blistein.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/rollingstone--jon-blistein.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2023/rollingstone--jon-blistein.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/musical-theatre-review--angela-thomas.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2018/musical-theatre-review--angela-thomas.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/musical-theatre-review--angela-thomas.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2018/musical-theatre-review--angela-thomas.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/hollywood-reporter--caitlin-huston.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2018/hollywood-reporter--caitlin-huston.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/hollywood-reporter--caitlin-huston.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2018/hollywood-reporter--caitlin-huston.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/orlando-sentinel--matthew-j-palm.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2018/orlando-sentinel--matthew-j-palm.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/orlando-sentinel--matthew-j-palm.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2018/orlando-sentinel--matthew-j-palm.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/phindie--debra-danese.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2018/phindie--debra-danese.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2018/phindie--debra-danese.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2018/phindie--debra-danese.json: wrongProductionReason"
+      }
+    ]
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "issueNumber": "bro-10370-b-c",
+  "planId": "5662bb88-41fd-4595-be14-89fcf3947c08",
+  "status": "pending",
+  "createdAt": "2026-12-31T14:37:21.064Z",
+  "afterPlan": "bro-10370-b-b",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 42 interviews, previews, news items and film reviews filed as reviews of older US tours (part 3 of 4)",
+    "steps": [
+      "hadestown-tour-2021/indianapolisrecorder--chloe-mcgowan.json: wrongProduction",
+      "hadestown-tour-2021/indianapolisrecorder--chloe-mcgowan.json: wrongProductionReason",
+      "hadestown-tour-2021/san-jose-mercury-news--anne-gelhaus.json: wrongProduction",
+      "hadestown-tour-2021/san-jose-mercury-news--anne-gelhaus.json: wrongProductionReason",
+      "hadestown-tour-2021/theatermania--david-gordon.json: wrongProduction",
+      "hadestown-tour-2021/theatermania--david-gordon.json: wrongProductionReason",
+      "hadestown-tour-2021/theatermania--hayley-levitt.json: wrongProduction",
+      "hadestown-tour-2021/theatermania--hayley-levitt.json: wrongProductionReason",
+      "hadestown-tour-2021/theatermania--zachary-stewart.json: wrongProduction",
+      "hadestown-tour-2021/theatermania--zachary-stewart.json: wrongProductionReason",
+      "hadestown-tour-2021/toronto-star--joshua-chong-staff-reporter.json: wrongProduction",
+      "hadestown-tour-2021/toronto-star--joshua-chong-staff-reporter.json: wrongProductionReason",
+      "frozen-tour-2019/cleveland-plain-dealer--joey-morona.json: wrongProduction",
+      "frozen-tour-2019/cleveland-plain-dealer--joey-morona.json: wrongProductionReason",
+      "frozen-tour-2019/deadline--bruce-haring.json: wrongProduction",
+      "frozen-tour-2019/deadline--bruce-haring.json: wrongProductionReason",
+      "frozen-tour-2019/hollywood-reporter--trilby-beresford.json: wrongProduction",
+      "frozen-tour-2019/hollywood-reporter--trilby-beresford.json: wrongProductionReason",
+      "frozen-tour-2019/indianapolisrecorder--chloe-mcgowan.json: wrongProduction",
+      "frozen-tour-2019/indianapolisrecorder--chloe-mcgowan.json: wrongProductionReason",
+      "the-bands-visit-tour-2019/freep--julie-hinds.json: wrongProduction",
+      "the-bands-visit-tour-2019/freep--julie-hinds.json: wrongProductionReason",
+      "cats-tour-2019/boston-globe--chris-wallenberg.json: wrongProduction",
+      "cats-tour-2019/boston-globe--chris-wallenberg.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/indianapolisrecorder--chloe-mcgowan.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hadestown-tour-2021/indianapolisrecorder--chloe-mcgowan.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/indianapolisrecorder--chloe-mcgowan.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hadestown-tour-2021/indianapolisrecorder--chloe-mcgowan.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/san-jose-mercury-news--anne-gelhaus.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hadestown-tour-2021/san-jose-mercury-news--anne-gelhaus.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/san-jose-mercury-news--anne-gelhaus.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hadestown-tour-2021/san-jose-mercury-news--anne-gelhaus.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/theatermania--david-gordon.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hadestown-tour-2021/theatermania--david-gordon.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/theatermania--david-gordon.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hadestown-tour-2021/theatermania--david-gordon.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/theatermania--hayley-levitt.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hadestown-tour-2021/theatermania--hayley-levitt.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/theatermania--hayley-levitt.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hadestown-tour-2021/theatermania--hayley-levitt.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/theatermania--zachary-stewart.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hadestown-tour-2021/theatermania--zachary-stewart.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/theatermania--zachary-stewart.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hadestown-tour-2021/theatermania--zachary-stewart.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/toronto-star--joshua-chong-staff-reporter.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hadestown-tour-2021/toronto-star--joshua-chong-staff-reporter.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2021/toronto-star--joshua-chong-staff-reporter.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hadestown-tour-2021/toronto-star--joshua-chong-staff-reporter.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/cleveland-plain-dealer--joey-morona.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-tour-2019/cleveland-plain-dealer--joey-morona.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/cleveland-plain-dealer--joey-morona.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "frozen-tour-2019/cleveland-plain-dealer--joey-morona.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/deadline--bruce-haring.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-tour-2019/deadline--bruce-haring.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/deadline--bruce-haring.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "frozen-tour-2019/deadline--bruce-haring.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/hollywood-reporter--trilby-beresford.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-tour-2019/hollywood-reporter--trilby-beresford.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/hollywood-reporter--trilby-beresford.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "frozen-tour-2019/hollywood-reporter--trilby-beresford.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/indianapolisrecorder--chloe-mcgowan.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-tour-2019/indianapolisrecorder--chloe-mcgowan.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-tour-2019/indianapolisrecorder--chloe-mcgowan.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "frozen-tour-2019/indianapolisrecorder--chloe-mcgowan.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/freep--julie-hinds.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-bands-visit-tour-2019/freep--julie-hinds.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-tour-2019/freep--julie-hinds.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-bands-visit-tour-2019/freep--julie-hinds.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/boston-globe--chris-wallenberg.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/boston-globe--chris-wallenberg.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/boston-globe--chris-wallenberg.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "cats-tour-2019/boston-globe--chris-wallenberg.json: wrongProductionReason"
+      }
+    ]
+  }
+}
