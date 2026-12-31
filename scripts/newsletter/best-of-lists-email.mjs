@@ -57,7 +57,7 @@ function row({ rank, show, href, title, sub, right, last }) {
     + `<td width="60" style="width:60px;${cell}">${posterImg(show, { width: 48, href })}</td>`
     + `<td style="${cell}"><a href="${esc(href)}" style="font-size:16px;line-height:1.3;font-weight:700;color:#ffffff;text-decoration:none;">${esc(title)}</a>`
     + `${sub ? `<div style="padding-top:3px;font-size:13px;line-height:1.4;color:${TOKENS.textMuted};">${sub}</div>` : ''}${pill}</td>`
-    + `<td align="right" width="68" style="width:68px;padding-left:8px;${cell}">${right}</td></tr>`;
+    + `<td align="right" width="${sub === undefined ? 56 : 92}" style="width:${sub === undefined ? 56 : 92}px;padding-left:8px;${cell}">${right}</td></tr>`;
 }
 const table = (rows) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows.join('')}</table>`;
 
@@ -84,8 +84,9 @@ export function buildBestOfListsEmail({ lists, shows, ours }) {
     return row({
       rank: t.rows.filter((x) => x.points > r.points).length + 1, show, // ties share a place, as on the page
       href: `${SITE}/show/${show.slug}`, title: show.title, last: i === top.length - 1,
-      sub: `On ${r.count} list${r.count > 1 ? 's' : ''}${n ? ` · #1 on ${n}` : ''}`,
-      right: `<div style="font-size:22px;line-height:1.1;font-weight:700;color:${TOKENS.brand};">${fmtPoints(r.points)}</div><div style="font-size:12px;color:${TOKENS.textMuted};">points</div>`,
+      sub: n ? `#1 on ${n} list${n > 1 ? 's' : ''}` : '',
+      right: `<div style="white-space:nowrap;font-size:22px;line-height:1.15;font-weight:700;color:${TOKENS.brand};">${fmtPoints(r.points)}<span style="font-size:13px;font-weight:400;"> pts</span></div>`
+        + `<div style="white-space:nowrap;padding-top:2px;font-size:16px;line-height:1.3;font-weight:700;color:#ffffff;">${r.count} list${r.count > 1 ? 's' : ''}</div>`,
     });
   });
   const ourRows = ours.map((o, i) => {
