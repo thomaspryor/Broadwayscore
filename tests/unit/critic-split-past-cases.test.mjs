@@ -157,6 +157,17 @@ test('the settler sees an alias that landed under a same-letters key', () => {
   assert.equal(S.aliasLanded({ 'mary-odell': ['mary odell'] }, pair), false);
 });
 
+test('a canonical routed to a same-letters key is listed there too, or the merge has not landed', () => {
+  const pairs = split(['JX Deeterly', 1, 'Test Outlet'], ['J. X. Deeterly', 9, 'Test Outlet']);
+  const table = { 'jx-deeterly': ['jx deeterly'] };
+  assert.equal(pairs[0].canonical.slug, 'j-x-deeterly');
+  assert.equal(S.aliasLanded(table, pairs[0]), false);
+  assert.ok(recordMergeAliases(table, pairs) > 0);
+  assert.deepEqual(Object.keys(table), ['jx-deeterly']);
+  for (const form of ['j x deeterly', 'j. x. deeterly']) assert.ok(table['jx-deeterly'].includes(form), form);
+  assert.equal(S.aliasLanded(table, pairs[0]), true);
+});
+
 test('the registry spelling with the apostrophe wins, in either order', () => {
   for (const other of ['John O Brien', 'John OBrien']) {
     assert.equal(betterRegistrySpelling("John O'Brien", other), true, other);
@@ -185,9 +196,9 @@ test('build-slug-redirects sends a merged critic page to the surviving one, neve
 
 test('a registry holding only the spelling without the apostrophe does not undo the alias spelling', (t) => {
   // Last definition wins; this file's process has no later test that reads the registry's display names.
-  require('../../scripts/lib/critic-registry-reads.js').defineLookup('display-names', (key) => ({ zeddoquillby: 'Zedd O Quillby', annmcbee: 'Ann McBee' })[key]);
-  Object.assign(CRITIC_ALIASES, { 'zedd-oquillby': ['zedd oquillby', "zedd o'quillby"], 'ann-mcbee': ['ann mcbee'] });
-  t.after(() => { delete CRITIC_ALIASES['zedd-oquillby']; delete CRITIC_ALIASES['ann-mcbee']; });
+  require('../../scripts/lib/critic-registry-reads.js').defineLookup('display-names', (key) => ({ zeddoquillby: 'Zedd O Quillby', annmacbee: 'Ann MacBee' })[key]);
+  Object.assign(CRITIC_ALIASES, { 'zedd-oquillby': ['zedd oquillby', "zedd o'quillby"], 'ann-macbee': ['ann macbee'] });
+  t.after(() => { delete CRITIC_ALIASES['zedd-oquillby']; delete CRITIC_ALIASES['ann-macbee']; });
   assert.equal(displayFormForCanonical('zedd-oquillby'), "Zedd O'Quillby");
-  assert.equal(displayFormForCanonical('ann-mcbee'), 'Ann McBee', 'an equal registry spelling still wins');
+  assert.equal(displayFormForCanonical('ann-macbee'), 'Ann MacBee', 'the registry capital, which title-casing cannot produce');
 });

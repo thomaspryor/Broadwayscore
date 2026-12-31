@@ -198,7 +198,7 @@ function findSplitPairs(pages, opts = {}) {
  * Returns the number of alias strings added.
  */
 function recordMergeAliases(aliases, pairs) {
-  const { recordAlias } = require('./lib/critic-alias-picker');
+  const { recordAlias, aliasTarget } = require('./lib/critic-alias-picker');
   const { slugify: fileSlug } = require('./lib/review-normalization');
   let added = 0;
   for (const p of pairs.filter(x => x.verdict === 'merge')) {
@@ -211,9 +211,11 @@ function recordMergeAliases(aliases, pairs) {
     // critic by the filename form, and record their real spelling so the display form keeps the apostrophe.
     const apostrophe = hasApostrophe(p.canonical.name);
     const key = apostrophe ? fileSlug(p.canonical.name) : p.canonical.slug;
-    if (apostrophe) {
+    // The same when the alias goes under another key with the same letters ("j-d-knapp" under "jd-knapp"): without the
+    // canonical's own forms there, its page would stay apart.
+    if (apostrophe || aliasTarget(aliases, key) !== p.canonical.slug) {
       forms.add(p.canonical.slug.replace(/-/g, ' '));
-      forms.add(p.canonical.name.toLowerCase().trim().replace(/[\u2018\u2019]/g, "'"));
+      if (p.canonical.name) forms.add(p.canonical.name.toLowerCase().trim().replace(/[\u2018\u2019]/g, "'"));
     }
     for (const form of forms) {
       const res = recordAlias(aliases, key, form, { exact: form !== spaced });

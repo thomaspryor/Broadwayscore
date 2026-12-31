@@ -146,13 +146,15 @@ function addDistinctPairs(text, keys, { note, noteKey }) {
 
 /**
  * Does the alias table already send this pair's variant (its spaced slug) to the key recordAlias writes for the
- * canonical (its own, the one it is an alias of, or one with the same letters)?
+ * canonical (its own, the one it is an alias of, or one with the same letters)? Under any key but its own, the
+ * canonical must be listed too, or its page stays apart.
  */
 function aliasLanded(aliases, pair) {
   const { aliasTarget } = require('./critic-alias-picker');
   const target = aliasTarget(aliases, pair.canonical.slug);
-  const forms = (aliases && aliases[target]) || [];
-  return forms.map((f) => String(f).toLowerCase()).includes(pair.variant.slug.replace(/-/g, ' '));
+  const forms = ((aliases && aliases[target]) || []).map((f) => String(f).toLowerCase());
+  const has = (slug) => forms.includes(slug.replace(/-/g, ' ')) || forms.includes(slug);
+  return has(pair.variant.slug) && (target === pair.canonical.slug || has(pair.canonical.slug));
 }
 
 module.exports = { aliasLanded, lostMerges, mergeBlock, buildPrompt, parseReply, decide, isDue, nextState, addDistinctPairs, MAX_ATTEMPTS, RETRY_DAYS, WAIT_RETRY_DAYS };
