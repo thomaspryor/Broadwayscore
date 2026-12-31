@@ -1407,20 +1407,29 @@ function commonTitlePrinted(text, show) {
  * filled in. Then the show's own house can stand in for a credit (the house rules in pageConfirmsShow still apply), but
  * only when the headline names the show, the page prints its whole title (three words or more) and no other running show
  * carries that title: New York reviews of A Christmas Carol name the Old Vic, whose own staging was running in London.
- * A house named only as where the show used to play, or a page about a tour, proves nothing (housePlaysNow).
+ * The house must stand beside that whole title (houseBesideTitle): named elsewhere on the page it can be a past home, a
+ * tour's last stop or another show's.
  */
 function fullTitleReview(show, hay, headline, otherShows) {
   const forms = titleForms(show);
   if (!headline || !forms.length || forms[0].split(/\s+/).length < 3 || !formInHay(forms[0], hay)) return false;
-  if (otherShows.some((o) => o.id !== show.id && titleForms(o).includes(forms[0]))) return false;
+  // "Charles Dickens' A Christmas Carol" is a rival of "A Christmas Carol" too.
+  if (otherShows.some((o) => o.id !== show.id && titleForms(o).some((f) => formWithin(forms[0], f)))) return false;
   const head = pageHay(decodeEntities(String(headline)));
   return forms.some((f) => formInHay(f, head));
 }
-const TOURING_RE = / (?:on tour|touring|(?:national|north american|us|uk) tour) /;
-const PAST_HOUSE_RE = /(?:^| )(?:previously|formerly|originally|earlier|last|premiered|transferred|transfers|transfer|following|after|since|closed|closing|from)(?: \S+){0,6}$/;
-/** Some mention of the house is not led by a "used to play there" word in the seven words before it. */
-function housePlaysNow(hay, house) {
-  return !TOURING_RE.test(hay) && hay.split(` ${house} `).slice(0, -1).some((before) => !PAST_HOUSE_RE.test(before));
+const HOUSE_GAP_WORDS = 6;
+const ELSEWHERE_RE = / (?:theatre|after|since|previously|formerly|originally|earlier|played|ran|seen|premiered|transferred|following|before|unlike|tour|touring) /;
+const PAST_TAIL_RE = /^(?:(?:in|from) (?:19|20)\d\d|last (?:year|season|spring|summer|fall|autumn|winter)|where it|before) /;
+/** The house within a few words of the show's whole title, on either side, with no word between that points to another place or time. */
+function houseBesideTitle(hay, title, house) {
+  const beside = (a, b) => hay.split(` ${a} `).slice(1).some((after) => {
+    const at = ` ${after}`.indexOf(` ${b} `);
+    const gap = at < 0 ? null : ` ${after}`.slice(0, at + 1);
+    if (gap === null || gap.includes('|') || gap.trim().split(/\s+/).length > HOUSE_GAP_WORDS || ELSEWHERE_RE.test(gap)) return false;
+    return a === house || !PAST_TAIL_RE.test(after.slice(at + b.length + 1));
+  });
+  return beside(title, house) || beside(house, title);
 }
 
 const JOINED_HOUSE_MIN = 8; // shorter joins read as ordinary words
@@ -1481,7 +1490,7 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
     // BRO-9900: publishers also join a house's words ("AsylumNYC" for our "Asylum NYC"), and a show with no credits
     // on file has only its venue to confirm it. oneTheatreSpelling cannot reach inside a joined word, so try both.
     .some((f) => {
-      if (venueHay.includes(` ${f} `)) return !houseAsCredit || housePlaysNow(venueHay, f);
+      if (venueHay.includes(` ${f} `)) return !houseAsCredit || houseBesideTitle(venueHay, oneTheatreSpelling(titleForms(show)[0]), f);
       if (houseAsCredit) return false;
       const joined = f.replace(/ /g, '');
       return joined.length >= JOINED_HOUSE_MIN && [joined, joined.replace('theatre', 'theater')].some((j) => venueHay.includes(` ${j} `));

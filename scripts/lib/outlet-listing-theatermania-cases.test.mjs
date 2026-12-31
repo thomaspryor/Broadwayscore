@@ -78,17 +78,31 @@ test('title and house stand in for a credit only when both are the show\'s own',
   const bmg = find('blue-man');
   assert.deepEqual(await filedTo(bmg, { page: 'Blue Man Group “A New Holiday Surprise” is on tour at the Fox Theatre, Atlanta.' }), [], 'another house');
   assert.deepEqual(await filedTo(bmg, { page: 'Blue Man Group is at the Lunt-Fontanne Theatre.' }), [], 'main title alone');
-  const past = 'Blue Man Group “A New Holiday Surprise” is at the Fox Theatre in Atlanta. The production previously played the Lunt-Fontanne Theatre on Broadway.';
-  assert.deepEqual(await filedTo(bmg, { page: past }), [], 'our house only as a past home');
-  assert.deepEqual(await filedTo(bmg, { page: `${bmg.page} It goes on tour next.` }), [], 'a page about a tour');
+  const bmgOpts = { nowMs: Date.parse('2026-11-18'), headline: bmg.headline };
+  const says = (text) => helpers.pageConfirmsShow(text, bmg.show, bmgOpts);
+  const T = 'Blue Man Group “A New Holiday Surprise”';
+  const H = 'the Lunt-Fontanne Theatre';
+  for (const ok of [`${T} opened last night at ${H}.`, `${T} runs from November 12 at ${H}.`, `${T} is at ${H}. They have been touring for years.`]) assert.equal(says(ok), true, ok);
+  for (const no of [
+    `${T} is at the Fox Theatre in Atlanta. The production previously played ${H} on Broadway.`,
+    `${T} is at the Fox Theatre in Atlanta. It played ${H} in 2024.`,
+    `${T} is in Atlanta after its Broadway engagement at the famous old and storied ${H}.`,
+    `${T} is at the Fox Theatre. Unlike Wanted, now at ${H}.`,
+    `${T} has launched its U.S. tour in Atlanta. New York saw it at ${H}.`,
+    `${T} was at ${H} last year.`,
+  ]) assert.equal(says(no), false, no);
   // New York reviews of A Christmas Carol name the Old Vic, whose own staging was running in London (14 stored reviews).
   const london = row('a-christmas-carol-west-end-2026', 'A Christmas Carol', 'The Old Vic', '2026-11-14', '2026-11-25', people('Somebody Else'), { category: 'west-end', market: 'west-end' });
   const newYork = row('a-christmas-carol-off-broadway-2026', 'A Christmas Carol', 'PAC NYC', '2026-11-20', '2026-12-01', people('A Performer'));
-  const text = 'A Christmas Carol is at PAC NYC, and also at The Old Vic.';
+  const text = 'A Christmas Carol is at The Old Vic, and also at PAC NYC.';
   const opts = { nowMs: Date.parse('2026-12-02'), headline: 'Review: A Christmas Carol Returns' };
   assert.equal(helpers.pageConfirmsShow(text, london, opts), true, 'title, house and headline alone would pass');
   assert.equal(helpers.pageConfirmsShow(text, london, { ...opts, otherShows: [newYork] }), false, 'same title running elsewhere');
-  assert.equal(helpers.pageConfirmsShow('A Christmas Carol previously played The Old Vic. After The Old Vic it moved on.', london, opts), false, 'every mention is past');
+  const dickens = { ...newYork, title: 'Charles Dickens’ A Christmas Carol' };
+  assert.equal(helpers.pageConfirmsShow(text, london, { ...opts, otherShows: [dickens] }), false, 'the same title inside a longer one');
+  // A title holding a time word is not a time word.
+  const bridge = find('a-view');
+  assert.equal(helpers.pageConfirmsShow('A View from the Bridge at La MaMa Experimental Theatre Club is strong.', bridge.show, { nowMs: Date.parse('2026-12-14'), headline: 'Review: A View from the Bridge Is Back' }), true);
   assert.equal(helpers.pageConfirmsShow(text, london, { ...opts, headline: '' }), false, 'no headline, no stand-in');
 });
 
