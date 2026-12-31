@@ -35,6 +35,9 @@ const joinRuns = (pieces) => {
 // still running?", "Where does Closing without Recouping sit here?". Every show sits in exactly one row
 // (a recouped show still running counts as recouped), running shows split by whether a closing date is
 // set, and the outcome rows must add up to Opened.
+/** $31M of $58M read "almost half" (BRO-10396's screen check): the word has to agree with the numbers beside it. */
+const halfWords = share => (share > 0.52 ? 'more than half' : share >= 0.48 ? 'about half' : 'almost half');
+
 function seasonTiles(b) {
   const closing = b.runningClosing || 0;
   const rows = [[b.recouped.length, 'Recouped'], [b.lost.length, 'Closed, not recouped'], [b.closedPending, 'Closed, result not in yet'],
@@ -213,7 +216,7 @@ function boxOfficeWords(y, w = null) {
     const share = Math.abs(sw.delta) / Math.abs(g.now - g.then);
     const sameWay = Math.sign(sw.delta) === Math.sign(total);
     const dir = total < 0 ? 'drop' : 'rise';
-    const part = !sameWay ? '' : share > 1 ? ` That is more than the whole ${dir}.` : share >= 0.6 ? ` That is most of the ${dir}.` : share >= 0.4 ? ` That is almost half of Broadway's ${usd(Math.abs(total))} ${dir}.` : '';
+    const part = !sameWay ? '' : share > 1 ? ` That is more than the whole ${dir}.` : share >= 0.6 ? ` That is most of the ${dir}.` : share >= 0.4 ? ` That is ${halfWords(share)} of Broadway's ${usd(Math.abs(total))} ${dir}.` : '';
     finds.push({ lead: `${sw.title} alone ${sw.delta < 0 ? 'fell' : 'rose'} ${usd(Math.abs(rnd(sw.delta)))}.`, body: `${part.trim()} It played every week of both seasons.${swingWhy(sw)}`.trim() });
   }
   const findings = finds.slice(0, 4);
@@ -239,4 +242,4 @@ function boxOfficeWords(y, w = null) {
   return { isSeason, heading, lead, tiles, whyHead, context, findings, rowsHead: 'By how long shows have been running', rows, total: signedUsd(total), totalDelta: total, first: y.first, last: y.last, weeks: y.weeks };
 }
 
-module.exports = { MINUS, seasonTiles, scoreboardWords, boxOfficeWords, dayNoYear, shortDay, pctTxt, price, tix, signedUsd };
+module.exports = { MINUS, halfWords, seasonTiles, scoreboardWords, boxOfficeWords, dayNoYear, shortDay, pctTxt, price, tix, signedUsd };

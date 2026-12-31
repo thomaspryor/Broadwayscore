@@ -106,3 +106,9 @@ test('no data path built from process.cwd() with a variable file name (Next trac
   assert.deepEqual(bad, []);
   assert.ok(!DYN.test(fs.readFileSync(path.join(ROOT, 'scripts/lib/bundled-data-path.js'), 'utf8')));
 });
+
+test('"half" agrees with the numbers beside it: $31M of $58M is more than half', () => {
+  assert.equal(W.halfWords(31 / 58), 'more than half');
+  assert.equal(W.halfWords(0.5), 'about half');
+  assert.equal(W.halfWords(0.42), 'almost half');
+});
