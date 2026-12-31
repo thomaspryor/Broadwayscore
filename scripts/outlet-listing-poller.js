@@ -337,8 +337,9 @@ const OUTLET_STRATEGY_CONFIG = {
   // essay posts do not match. The First pass missed The Good Thief, Fantasma and The Conversation (all found later
   // by audit-aggregator-gap) because the outlet was SERP-only and opening-window runs skip SERP-only outlets.
   // No pageConfirmAll (same call as london-box-office): the slug must name show and venue to match, and a 100-word
-  // page carries too little cast text to pass the page check.
-  'the-100-word-review': { strategy: 'sitemap', urlTemplate: () => 'https://www.the100wordreview.com/sitemap.xml', urlFilter: THE_100_WORD_REVIEW_URL_FILTER },
+  // page carries too little cast text to pass the page check. `markets`: it reviews US stages only; without it its Studio
+  // Seaview Garry Starr review was filed to the London run (2026-12-17) and NYCB's Nutcracker matched a London one.
+  'the-100-word-review': { strategy: 'sitemap', urlTemplate: () => 'https://www.the100wordreview.com/sitemap.xml', urlFilter: THE_100_WORD_REVIEW_URL_FILTER, markets: ['broadway', 'off-broadway', 'regional', 'tour'] },
   // BRO-9466: theatrely (Webflow, no feed: probe-outlet-feeds tried 6 URLs) was SERP-only, so the opening-window runs skipped it
   // and the first pass missed Specimen, Wanted and Spring Awakening. Its sitemap lists every /post/ with a lastmod. Slugs are
   // headline-style ("an-astonishing-new-spring-awakening-for-today" has no "review"), so news slugs are filtered out and the

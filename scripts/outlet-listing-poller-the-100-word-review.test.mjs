@@ -15,6 +15,7 @@ process.on('exit', useShowsFixture([]));
 const poller = require('./outlet-listing-poller.js');
 const helpers = require('./lib/outlet-listing-helpers');
 const { selectWindowOutlets } = require('./lib/outlet-opening-window');
+const { decideFiling } = require('./lib/outlet-item-filing');
 
 const XML = fs.readFileSync(new URL('./fixtures/the100wordreview-sitemap-2026-12-12.xml', import.meta.url), 'utf8');
 const BASE = 'https://www.the100wordreview.com/';
@@ -49,4 +50,24 @@ test('sitemap filter keeps the three missed reviews and drops the index, essays 
     assert.ok(!urls.includes(BASE + slug), `${slug} must be dropped`);
   }
   assert.ok(!urls.some((u) => /300-word-commentary/.test(u)), 'commentary dropped');
+});
+
+// The poller's real filing decision for one sitemap item, with this outlet's real config. No page check: a title and house match files it.
+const file = async (slug, day, shows, win) => (await decideFiling({ url: BASE + slug, headline: '', publishDate: `${day}T00:00:00.000Z` }, {
+  outletId: 'the-100-word-review', outletCfg: poller.OUTLET_STRATEGY_CONFIG['the-100-word-review'], win,
+  activeShows: shows, feedPool: shows, liveShows: shows, allShows: shows, now: Date.parse(`${day}T23:00:00Z`), log: () => {}, confirm: async () => [],
+})).matchedShows.map((s) => s.id);
+
+test('replay: each of the three missed reviews is filed to its show by an opening-window run and by the daily run', async () => {
+  const shows = [CONVERSATION, FANTASMA, GOOD_THIEF];
+  for (const [slug, day, s] of [['the-good-thief-at-irish-rep', '2026-11-19', GOOD_THIEF], ['fantasma-at-59e59-theaters', '2026-11-24', FANTASMA], ['the-conversation-at-astor-place-theatre', '2026-12-08', CONVERSATION]]) {
+    for (const win of [true, false]) assert.deepEqual(await file(slug, day, shows, win), [s.id], `${slug} window=${win}`);
+  }
+});
+
+test('a New York review is never filed to a London production of the same title', async () => {
+  const london = { ...show('garry-starr-classic-penguins-off-west-end-2026', 'Garry Starr Classic Penguins', 'The Other Palace - Main Theatre', '2026-10-23'), category: 'off-west-end' };
+  for (const win of [true, false]) assert.deepEqual(await file('garry-starr-classic-penguins-at-studio-seaview-1-2', '2026-12-16', [london], win), []);
+  const nyc = show('garry-starr-classic-penguins-off-broadway-2026', 'Garry Starr: Classic Penguins', 'Studio Seaview', '2026-12-15');
+  assert.deepEqual(await file('garry-starr-classic-penguins-at-studio-seaview-1-2', '2026-12-16', [london, nyc], true), [nyc.id]);
 });
