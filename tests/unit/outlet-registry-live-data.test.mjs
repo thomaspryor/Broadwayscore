@@ -104,3 +104,9 @@ describe('outlet domain moves (BRO-7822)', () => {
     assert.equal(findProbableDomainMoves(outlets, [{ host: 'someoutlet.co.uk' }]).length, 0);
   });
 });
+
+// Both papers were unknown, so a reader's review from each was refused while the reply said success.
+test('the outlets of two refused reader reviews stay registered (BRO-10427)', () => {
+  assert.equal(registry.outlets.theverdictnyc?.domain, 'theverdictnyc.com');
+  assert.equal(registry.outlets.theboar?.domain, 'theboar.org');
+});

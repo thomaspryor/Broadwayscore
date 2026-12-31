@@ -63,11 +63,8 @@ test('a hand-picked review is kept without a critic when its byline is the playw
   for (const f of ['ingest-urls.js', 'ingest-review-from-url.js']) assert.match(src(f), /dropCreditedByline\(show,/);
 });
 
-test('a refused URL shows on the run page, and both reader-sent outlets are known (BRO-10427)', () => {
+test('a refused URL shows on the run page (BRO-10427)', () => {
   const src = fs.readFileSync(new URL('../ingest-urls.js', import.meta.url), 'utf8');
   assert.match(src, /results\.refusals\.push/);
   assert.match(src, /::warning::\$\{refused\.length\}/);
-  const { outlets } = JSON.parse(fs.readFileSync(new URL('../../data/outlet-registry.json', import.meta.url), 'utf8'));
-  assert.equal(outlets.theverdictnyc.domain, 'theverdictnyc.com');
-  assert.equal(outlets.theboar.domain, 'theboar.org');
 });
