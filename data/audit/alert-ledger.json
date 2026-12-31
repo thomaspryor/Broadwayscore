@@ -10028,13 +10028,13 @@
       "title": "Overdue P0/P1 queue: 4 P0 older than 24h, 20 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-31T04:34:10.771Z",
+      "lastSeen": "2026-12-31T09:41:53.207Z",
       "lastNotifiedAt": "2026-12-31T03:08:35.542Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 87,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18883,13 +18883,13 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2026-12-28T10:06:36.624Z",
-      "lastSeen": "2026-12-31T04:37:23.642Z",
+      "lastSeen": "2026-12-31T09:45:04.627Z",
       "lastNotifiedAt": "2026-12-31T03:13:19.781Z",
       "lastSurfacedAt": "2026-12-31T03:13:19.781Z",
       "notifyCount": 33,
       "cardId": null,
       "linearIdentifier": "BRO-10125",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40558,28 +40558,26 @@
       "title": "Same-critic outlet pairs: 2 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-30T16:28:09.634Z",
-      "lastSeen": "2026-12-31T04:34:37.715Z",
+      "lastSeen": "2026-12-31T09:42:14.700Z",
       "lastNotifiedAt": "2026-12-30T16:28:09.634Z",
       "lastSurfacedAt": null,
       "notifyCount": 49,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "default-critic-diversity:unflagged": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
-      "incidentOpenedAt": "2026-12-30T16:29:05.247Z",
-      "lastSeen": "2026-12-30T16:29:05.247Z",
-      "lastNotifiedAt": "2026-12-30T16:29:05.247Z",
+      "incidentOpenedAt": "2026-12-31T09:43:06.669Z",
+      "lastSeen": "2026-12-31T09:43:06.669Z",
+      "lastNotifiedAt": "2026-12-31T09:43:06.669Z",
       "lastSurfacedAt": null,
-      "notifyCount": 28,
+      "notifyCount": 29,
       "cardId": null,
-      "linearIdentifier": "BRO-10320",
-      "resolvedAt": "2026-12-30T23:56:19.177Z",
-      "resolveReason": "every multi-critic defaultCritic outlet is marked multiAuthor"
+      "linearIdentifier": "BRO-10320"
     },
     "approved-fix-drift:unexplained": {
       "status": "resolved",
@@ -68931,7 +68929,7 @@
       "resolvedAt": "2026-12-31T05:16:10.624Z"
     },
     "land:land/dead-links-date-votes": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/dead-links-date-votes",
       "firstSeen": "2026-12-31T05:22:50.877Z",
@@ -68942,7 +68940,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-31T09:43:43.205Z",
+      "resolveReason": "superseded: land/dead-links-date-votes-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10169-tracker-key": {
       "status": "resolved",
