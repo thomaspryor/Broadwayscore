@@ -31,37 +31,6 @@
     "queuedAt": "2026-12-31T10:04:41.169Z"
   },
   {
-    "conditionKey": "land:land/fewer-publishes",
-    "title": "Landing blocked: merged-tree-tests red on land/fewer-publishes",
-    "description": "land.yml did not land land/fewer-publishes: the merged-tree-tests gate went red at 2c6e70a62f. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/fewer-publishes @ 2c6e70a62f (origin/land/fewer-publishes) → origin/main @ a6d741edd0 [land] attempt 1/3: rebased onto a6d741edd0, 19 file(s) changed — running checks [land] verified-base: main moved 8a9041914c → a6d741edd0 across 184 file(s), substantive — re-checking on the merged tree (+3 test file(s) changed on main since the verified base); full re-check: branch and main both chan Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52942795050",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/fewer-publishes"
-      },
-      {
-        "name": "gate",
-        "value": "merged-tree-tests"
-      },
-      {
-        "name": "tip",
-        "value": "2c6e70a62f658ea47c8b7395ad15a6484450d719"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52942795050"
-      }
-    ],
-    "queuedAt": "2026-12-31T10:36:34.793Z"
-  },
-  {
     "conditionKey": "land:land/stalled-tickets-dec31c-v2",
     "title": "Landing blocked: rebase red on land/stalled-tickets-dec31c-v2",
     "description": "land.yml did not land land/stalled-tickets-dec31c-v2: the rebase gate went red at 80afbc7b9f. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/stalled-tickets-dec31c-v2 @ 80afbc7b9f (origin/land/stalled-tickets-dec31c-v2) → origin/main @ 24d897a322 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 24d897a322: Rebasing (1/8) Rebasing (2/8) Rebasing (3/8) Rebasing (4/8) Rebasing (5/8) error: could not apply 9875bd35071... BRO-7576 BRO-10125: the scoring spend alarm no longer counts first scores of new reviews  Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52946070587",
@@ -124,51 +93,6 @@
     "queuedAt": "2026-12-31T12:56:49.572Z"
   },
   {
-    "conditionKey": "land:land/bro-10401-wrong-show-quotes",
-    "title": "Landing blocked: unit-tests-node red on land/bro-10401-wrong-show-quotes",
-    "description": "land.yml did not land land/bro-10401-wrong-show-quotes: the unit-tests-node gate went red at aa186bb2b9. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52965940786",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10401-wrong-show-quotes"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "aa186bb2b923864f1d4a2a21a203961059b6bf27"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52965940786"
-      }
-    ],
-    "queuedAt": "2026-12-31T12:48:00.685Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2026-12-31.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-31T15:21:57.420Z"
-  },
-  {
     "conditionKey": "land:land/bro-8945-cititour-bylined",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-8945-cititour-bylined",
     "description": "land.yml did not land land/bro-8945-cititour-bylined: the scripts-lib-tests gate went red at e645dc925b. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52985277241",
@@ -200,31 +124,41 @@
     "queuedAt": "2026-12-31T15:04:41.291Z"
   },
   {
-    "conditionKey": "land-preexisting:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the#c3471b02c4",
-    "title": "Test red on main: registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] (outlet-registry.test.mjs)",
-    "description": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8830-moved-review-url. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52982544805",
+    "conditionKey": "health-check:Data quality: roundup-url-mismatch lifetime sweep",
+    "title": "BSC Daily: Data quality: roundup-url-mismatch lifetime sweep — still happening after 3 days",
+    "description": "Filed BRO-10411: this has been happening for 3+ days without clearing.\n\n1 NEW roundup attribution mismatch(es) since last run (37 total across 15 show(s), 0h ago)\n\nnode scripts/audit-roundup-url-mismatch-lifetime.js --json to triage; check newViolationKeys in the snapshot for which ones are new",
     "severity": "warning",
     "url": null,
     "decision": false,
     "info": false,
     "decisionPrompt": null,
     "model": null,
-    "tracked": null,
-    "testId": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
+    "tracked": "BRO-10411",
     "fields": [
       {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "test",
-        "value": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure]"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52982544805"
+        "name": "Check",
+        "value": "Data quality: roundup-url-mismatch lifetime sweep"
       }
     ],
-    "queuedAt": "2026-12-31T15:13:38.690Z"
+    "queuedAt": "2026-12-31T15:33:09.613Z"
+  },
+  {
+    "conditionKey": "health-check:Feedback: needs-manual-review backlog",
+    "title": "BSC Daily: Feedback: needs-manual-review backlog — still happening after 3 days",
+    "description": "Filed BRO-10412: this has been happening for 3+ days without clearing.\n\n1 open user-feedback issue(s) awaiting manual review (oldest 0d). Newest: #1271 [Review Submission] Little London Whispers review of The Lives of Othe\n\ngh issue list --label needs-manual-review — these have NO other notification channel (repo is unwatched by design).",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-10412",
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Feedback: needs-manual-review backlog"
+      }
+    ],
+    "queuedAt": "2026-12-31T15:33:11.671Z"
   }
 ]

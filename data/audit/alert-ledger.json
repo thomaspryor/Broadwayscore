@@ -17119,14 +17119,15 @@
       "firstSeen": "2026-10-13T09:28:34.752Z",
       "incidentOpenedAt": "2026-12-27T08:54:44.600Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T16:25:15.708Z",
+      "lastSeen": "2026-12-31T15:33:07.314Z",
       "lastNotifiedAt": "2026-12-30T16:25:15.708Z",
       "lastSurfacedAt": "2026-12-30T16:25:15.708Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": "BRO-10241",
       "notifyCountAtRelease": 7,
-      "sweptTracker": "BRO-3634"
+      "sweptTracker": "BRO-3634",
+      "silentRefires": 1
     },
     "health-check:Data quality: slug-mismatch lifetime sweep": {
       "status": "resolved",
@@ -17299,29 +17300,27 @@
       "firstSeen": "2026-10-13T09:28:34.841Z",
       "incidentOpenedAt": "2026-10-13T09:28:34.841Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T16:25:16.561Z",
+      "lastSeen": "2026-12-31T15:33:09.645Z",
       "lastNotifiedAt": "2026-12-30T09:27:23.551Z",
       "lastSurfacedAt": "2026-12-30T09:27:23.551Z",
       "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": "BRO-7976",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "health-check:Feedback: needs-manual-review backlog": {
-      "status": "resolved",
-      "disposition": "digest",
+      "status": "open",
+      "disposition": "auto",
       "title": "BSC Daily: Feedback: needs-manual-review backlog",
       "firstSeen": "2026-10-13T09:28:34.851Z",
-      "incidentOpenedAt": "2026-12-27T08:54:44.892Z",
+      "incidentOpenedAt": "2026-12-31T15:33:09.792Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T08:54:44.892Z",
-      "lastNotifiedAt": "2026-12-27T08:54:44.892Z",
-      "lastSurfacedAt": "2026-12-27T08:54:44.892Z",
-      "notifyCount": 9,
+      "lastSeen": "2026-12-31T15:33:09.792Z",
+      "lastNotifiedAt": "2026-12-31T15:33:09.792Z",
+      "lastSurfacedAt": "2026-12-31T15:33:09.792Z",
+      "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-31T09:39:31.414Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": "BRO-10412"
     },
     "health-check:Data: T1/T2 silent review gaps": {
       "status": "resolved",
@@ -21566,13 +21565,13 @@
       "firstSeen": "2026-10-19T07:49:05.192Z",
       "incidentOpenedAt": "2026-12-27T08:54:44.933Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T04:31:15.489Z",
+      "lastSeen": "2026-12-31T15:33:11.703Z",
       "lastNotifiedAt": "2026-12-30T07:01:47.907Z",
       "lastSurfacedAt": "2026-12-30T07:01:47.907Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-10318",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "opening-night-publish-date-pre-opening:missing:other-desert-cities-2026": {
       "status": "resolved",
@@ -22493,17 +22492,17 @@
     },
     "health-check:Data quality: roundup-url-mismatch lifetime sweep": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "BSC Daily: Data quality: roundup-url-mismatch lifetime sweep",
       "firstSeen": "2026-10-20T07:35:23.371Z",
       "incidentOpenedAt": "2026-12-28T10:00:05.254Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T10:00:05.254Z",
-      "lastNotifiedAt": "2026-12-28T10:00:05.254Z",
-      "lastSurfacedAt": "2026-12-28T10:00:05.254Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-31T15:33:07.462Z",
+      "lastNotifiedAt": "2026-12-31T15:33:07.462Z",
+      "lastSurfacedAt": "2026-12-31T15:33:07.462Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": "BRO-10411"
     },
     "land:land/codex-bro-4279": {
       "status": "resolved",
@@ -35423,7 +35422,7 @@
       "firstSeen": "2026-11-01T14:12:22.241Z",
       "incidentOpenedAt": "2026-12-23T08:53:37.334Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T10:26:40.157Z",
+      "lastSeen": "2026-12-31T15:33:07.151Z",
       "lastNotifiedAt": "2026-12-30T09:27:23.349Z",
       "lastSurfacedAt": "2026-12-30T09:27:23.349Z",
       "notifyCount": 10,
@@ -35431,7 +35430,7 @@
       "linearIdentifier": "BRO-9544",
       "notifyCountAtRelease": 2,
       "sweptTracker": "BRO-6969",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "coverage-holes:tosca-off-broadway-2026": {
       "status": "resolved",
