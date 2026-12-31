@@ -450,13 +450,32 @@ test('evaluateSourceDropAlerts: a removed prompt (last7 = 0) fires; it clears on
   assert.equal(agedOut.firing, false, 'baseline now under the floor');
   assert.equal(agedOut.resolvable, false, 'still at zero: an aged-out baseline is not a recovery');
   assert.match(gone.title, /Profitability Scorecard sign-ups/);
-  const half = m.evaluateSourceDropAlerts([{ src: 'menu', last7: 6, prior28: 40 }])[0];
+  const half = m.evaluateSourceDropAlerts([{ src: 'menu', last7: 24, prior28: 160 }])[0];
   assert.equal(half.firing, false);
   assert.equal(half.resolvable, false, 'between half and three quarters: neither fires nor clears');
   const back = m.evaluateSourceDropAlerts([{ src: 'menu', last7: 8, prior28: 40 }])[0];
   assert.equal(back.resolvable, true);
   assert.deepEqual(m.evaluateSourceDropAlerts(null), [], 'a failed query is not a drop');
   assert.deepEqual(m.evaluateSourceDropAlerts([{ src: null, last7: 0, prior28: 99 }]), [], 'rows with no source are skipped');
+});
+
+// BRO-10364: Christmas week 2026. Every source fell together after a Dec 7 spike, and four of these alarms were open at
+// once although the menu sign-in worked for everyone who used it. Rows are the real PostHog numbers for Dec 24 to 30.
+test('evaluateSourceDropAlerts: a quiet week everywhere, or ordinary chance on small counts, is not a drop', () => {
+  const rows = [
+    { src: 'menu', last7: 2, prior28: 23 }, { src: 'header', last7: 4, prior28: 26 }, { src: 'show_rating_save', last7: 7, prior28: 53 },
+    { src: 'one_tap', last7: 10, prior28: 66 }, { src: 'biz_gate', last7: 9, prior28: 26 }, { src: 'watchlist_saved', last7: 2, prior28: 7 },
+    { src: 'other', last7: 14, prior28: 27 },
+  ];
+  const alerts = m.evaluateSourceDropAlerts(rows);
+  assert.deepEqual(alerts.filter((a) => a.firing).map((a) => a.key), []);
+  const stillOpen = alerts.filter((a) => !a.resolvable).map((a) => a.key.slice(m.ALERT_KEYS.signupSourceDrop.length));
+  assert.deepEqual(stillOpen, ['show_rating_save', 'one_tap'], 'menu and header clear; the two biggest sources wait for a better week');
+  // The same small source really switched off still fires, and so does a big one that falls alone.
+  const off = m.evaluateSourceDropAlerts(rows.map((r) => (r.src === 'menu' ? { ...r, last7: 0 } : r)));
+  assert.deepEqual(off.filter((a) => a.firing).map((a) => a.key), [m.ALERT_KEYS.signupSourceDrop + 'menu']);
+  const alone = m.evaluateSourceDropAlerts(rows.map((r) => (r.src === 'one_tap' ? { ...r, last7: 3 } : r)));
+  assert.deepEqual(alone.filter((a) => a.firing).map((a) => a.key), [m.ALERT_KEYS.signupSourceDrop + 'one_tap']);
 });
 
 test('sourceTrend query keys on the path that finished, not the first prompt seen', () => {

@@ -122,6 +122,13 @@ test('idle count: no worker for 7 days and nothing scheduled', () => {
   assert.equal(r.far, 1);
 });
 
+test('the runner log card is not idle work, whatever id the next one gets', () => {
+  const { nextCardTitle } = require('./codex-runner-card.js');
+  const log = (title) => card({ title, createdAt: ago(30) });
+  assert.deepEqual(I.idleCounts([log(nextCardTitle(new Date(NOW))), log('Codex runner log 2026-12 (summaries only, no work)')], { nowMs: NOW }).ids, []);
+  assert.equal(I.idleCounts([log('Fix the Codex runner log 2026-12 (summaries only, no work)')], { nowMs: NOW }).count, 1);
+});
+
 test('claiming and pausing an old card does not take it out of the count', () => {
   const r = I.idleCounts([card({ createdAt: ago(30), comments: { nodes: [c('Claimed by x', 1), c('**Session report (paused)**\nlater', 1)] } })], { nowMs: NOW });
   assert.equal(r.count, 1);

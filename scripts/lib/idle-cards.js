@@ -32,6 +32,10 @@ const STANDING_CARDS = Object.freeze({
   'BRO-4799': 'holds the encrypted Codex login',
   'BRO-9243': 'app release log that every app release reads',
 });
+// The one exception: the runner starts a new log card by itself when the last is full (codex-runner-card.js nextCardTitle),
+// so no hand-kept id can keep up. BRO-9098 counted as idle from its 21st day while taking a summary every hour or so.
+const RUNNER_LOG_TITLE_RE = /^Codex runner log \d{4}-\d{2}(?:-\d{2})? \(summaries only, no work\)$/;
+const isStandingCard = (issue) => Boolean(STANDING_CARDS[issue.identifier]) || RUNNER_LOG_TITLE_RE.test(String(issue.title || ''));
 
 const commentsOf = (issue) => ((issue && issue.comments && issue.comments.nodes) || []).filter((c) => c && Number.isFinite(Date.parse(c.createdAt)));
 
@@ -69,7 +73,7 @@ function idleCounts(issues, { nowMs, waitingOwnerIds = new Set() }) {
   let dated = 0;
   let far = 0;
   for (const issue of issues || []) {
-    if (!issue || STANDING_CARDS[issue.identifier] || waitingOwnerIds.has(issue.identifier)) continue;
+    if (!issue || isStandingCard(issue) || waitingOwnerIds.has(issue.identifier)) continue;
     const idleDays = (nowMs - lastWorkedMs(issue)) / DAY_MS;
     const date = dateAheadMs(issue, nowMs);
     const old = (nowMs - Date.parse(issue.createdAt)) / DAY_MS >= AGED_DAYS;

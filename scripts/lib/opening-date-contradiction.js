@@ -198,6 +198,18 @@ function isSettledAsRight(show, finding) {
 // Past it the row warns whatever the reason, so a corrector that stopped running is still reported.
 const SETTLING_DAYS = 5;
 
+/**
+ * When a review last became able to count, in ms (null when nothing says). A review can sit hidden for months and be
+ * released later (BRO-10365: collected Oct 29, released and scored Dec 30), so the day we first saw it is not enough.
+ */
+function liveSince(file) {
+  if (!file) return null;
+  const fixes = (Array.isArray(file.approvedFixes) ? file.approvedFixes : []).map((f) => f && f.at);
+  const days = [file.firstSeenAt, file.addedAt, file.wrongProductionAutoClearedAt, file.rejectionAutoClearedAt, file.reroutedAt,
+    file.llmMetadata && file.llmMetadata.scoredAt, ...fixes].map((at) => Date.parse(at || '')).filter(Number.isFinite);
+  return days.length ? Math.max(...days) : null;
+}
+
 /** Is this finding too new for the automatic corrections to have had their turn? Missing timestamps count as old. */
 function isSettling(show, reviewFiles, opts = {}) {
   const nowMs = opts.now == null ? Date.now() : +new Date(opts.now);
@@ -205,7 +217,7 @@ function isSettling(show, reviewFiles, opts = {}) {
   const seenLately = (at) => Date.parse(at || '') > cutoff;
   if (Date.parse(normalizeDate(show.openingDate)) + openingGraceDays(show) * DAY_MS > cutoff) return true;
   if (seenLately(show.discoveredAt)) return true;
-  return !findOpeningDateContradiction(show, (reviewFiles || []).filter((f) => !seenLately(f && f.firstSeenAt)), opts);
+  return !findOpeningDateContradiction(show, (reviewFiles || []).filter((f) => !(liveSince(f) > cutoff)), opts);
 }
 
 // BRO-8955: the mirror case. A stored date that is too EARLY (the previews start
@@ -447,6 +459,7 @@ module.exports = {
   SETTLING_DAYS,
   strongOpeningCorrection,
   isSettling,
+  liveSince,
   reviewDay,
   countsAsRunReview,
   findOpeningDateContradiction,

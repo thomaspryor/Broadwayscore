@@ -95,9 +95,22 @@ function reconcileOpeningDate(show, publishDates, { minReviews = 1, wideGapDays 
   return { action: 'move', openingDate: first, openingDateSource: FIRST_REVIEW_SOURCE, gapDays: gap };
 }
 
+/**
+ * BRO-10365: the daily status job (auto-close-expired-shows.js) moves these dates by itself, so a date is only late once a
+ * review has been live for UNMOVED_HOURS, two of its turns, and the date still has not moved. Seeded UK regional rows only.
+ * @param liveSinceOf (review) => ms the review started to count, or null when unknown (counts as old)
+ */
+const UNMOVED_HOURS = 48;
+function lateSeededDate(show, reviews, liveSinceOf, now = Date.now()) {
+  const late = (rows) => reconcileOpeningDate(show, rows.map((r) => r.publishDate)).action !== 'none';
+  if (!SEEDED_SOURCES.has(show.openingDateSource) || !late(reviews || [])) return 'none';
+  const cutoff = now - UNMOVED_HOURS * 36e5;
+  return late(reviews.filter((r) => !(liveSinceOf(r) > cutoff))) ? 'late' : 'waiting';
+}
+
 /** No published opening night, only review dates: site and app show the month, never a day (BRO-10089, BRO-10192). */
 function isEstimatedOpening(show) {
   return !!(show.openingDate && !show.humanCorrectedOpeningDate && (SEEDED_SOURCES.has(show.openingDateSource) || REVIEW_WAVE_SOURCES.has(show.openingDateSource)));
 }
 
-module.exports = { REVIEW_WAVE_SOURCES, isEstimatedOpening, reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates, earliestReviewDate, SEEDED_SOURCES, MAX_GAP_DAYS, WIDE_GAP_DAYS, WIDE_GAP_MIN_OUTLETS, CLUSTER_DAYS, FIRST_REVIEW_SOURCE };
+module.exports = { lateSeededDate, UNMOVED_HOURS, REVIEW_WAVE_SOURCES, isEstimatedOpening, reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates, earliestReviewDate, SEEDED_SOURCES, MAX_GAP_DAYS, WIDE_GAP_DAYS, WIDE_GAP_MIN_OUTLETS, CLUSTER_DAYS, FIRST_REVIEW_SOURCE };

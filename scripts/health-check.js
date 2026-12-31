@@ -5590,19 +5590,30 @@ function checkStarBandDrift() {
 // is an upper bound on press night; a review dated before it means the date is late.
 function checkUkRegionalOpeningDates() {
   try {
-    const { reconcileOpeningDate, SEEDED_SOURCES } = require('./lib/uk-regional-opening-date');
+    const { lateSeededDate } = require('./lib/uk-regional-opening-date');
+    const { liveSince, readShowReviewFiles } = require('./lib/opening-date-contradiction');
     const { isUkRegionalVenue } = require('./lib/market-label');
     const raw = require('../data/shows.json');
     const all = Array.isArray(raw) ? raw : raw.shows;
     const byShow = {};
-    for (const r of require('../data/reviews.json').reviews) (byShow[r.showId] = byShow[r.showId] || []).push(r.publishDate);
-    const late = all.filter((s) => s.category === 'regional' && isUkRegionalVenue(s.venue)
-      && reconcileOpeningDate(s, byShow[s.id]).action !== 'none' && SEEDED_SOURCES.has(s.openingDateSource));
-    if (!late.length) return [{ name: 'Data: UK regional opening dates', status: 'pass', message: 'No UK regional opening date sits after its earliest review' }];
+    for (const r of require('../data/reviews.json').reviews) (byShow[r.showId] = byShow[r.showId] || []).push(r);
+    const rtDir = path.join(__dirname, '..', 'data', 'review-texts');
+    const late = []; const waiting = [];
+    for (const s of all) {
+      if (s.category !== 'regional' || !isUkRegionalVenue(s.venue) || !byShow[s.id]) continue;
+      let files;
+      const state = lateSeededDate(s, byShow[s.id], (r) => {
+        files = files || readShowReviewFiles(rtDir, s.id);
+        return liveSince(files.find((f) => f.url && f.url === r.url));
+      });
+      if (state !== 'none') (state === 'late' ? late : waiting).push(s);
+    }
+    const note = waiting.length ? `; ${waiting.length} waiting for the daily automatic move: ${waiting.slice(0, 3).map((s) => s.id).join(', ')}` : '';
+    if (!late.length) return [{ name: 'Data: UK regional opening dates', status: 'pass', message: `No UK regional opening date sits after its earliest review${note}` }];
     return [{
       name: 'Data: UK regional opening dates',
       status: 'warn',
-      message: `${late.length} UK regional show(s) have a review dated before the review-seeded opening date (e.g. ${late.slice(0, 3).map((s) => s.id).join(', ')}).`,
+      message: `${late.length} UK regional show(s) have a review dated before the review-seeded opening date (e.g. ${late.slice(0, 3).map((s) => s.id).join(', ')})${note}.`,
       hint: 'node scripts/reconcile-uk-regional-opening-dates.js --plan=bro-N writes the data-edit plan (BRO-6725).',
     }];
   } catch (e) {
