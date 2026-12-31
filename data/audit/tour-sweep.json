@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T09:19:25.130Z",
+  "generatedAt": "2026-12-31T09:50:40.821Z",
   "moved": 0,
   "held": [],
   "repaired": 0,
@@ -935,7 +935,7 @@
       ],
       "held": false,
       "counts": {
-        "undated-before-launch": 2,
+        "ambiguous-tour": 2,
         "duplicate": 16,
         "non-review": 1,
         "before-tour-launch": 1
@@ -1043,6 +1043,18 @@
         "undated-perennial": 3,
         "no-tour-evidence": 1,
         "uk-production": 1
+      }
+    },
+    {
+      "tourId": "pretty-woman-the-musical-tour-2023",
+      "fromIds": [
+        "pretty-woman-the-musical-2018"
+      ],
+      "held": false,
+      "counts": {
+        "ambiguous-tour": 2,
+        "duplicate": 16,
+        "before-tour-launch": 1
       }
     }
   ]
