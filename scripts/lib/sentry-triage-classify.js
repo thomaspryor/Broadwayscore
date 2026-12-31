@@ -141,6 +141,18 @@ function isInjectedDocumentFrame(f) {
   return typeof line === 'number' && line > MAX_DOCUMENT_LINE;
 }
 
+// A script a bot evaluates into the page (BRO-10100, Sentry 7921577142: one
+// Chrome build walking season pages from four countries in four minutes) fails
+// at line 1, column 1 of the document. That spot is `<!DOCTYPE` in the served
+// HTML, and none of the scripts we inject at runtime begins with `await`.
+function isEvaluatedScriptParseError(issue, frames) {
+  if (!/^SyntaxError: await is only valid in /.test(issue.title || '')) return false;
+  if (parseInt(issue.userCount || '0', 10) > MAX_TRUNCATION_USERS) return false;
+  if (frames.length !== 1) return false;
+  const [f] = frames;
+  return !/\.(m?js|cjs)(\?|$)/i.test(frameUrl(f)) && (f.lineNo ?? f.lineno) === 1 && (f.colNo ?? f.colno) === 1;
+}
+
 // --- Classification ---
 
 function classifyIssue(issue, latestEvent) {
@@ -171,6 +183,10 @@ function classifyIssue(issue, latestEvent) {
 
     if (isBundleParseError(issue, frames)) {
       return { noise: true, reason: 'Bundle failed to parse (truncated download, usually a crawler); our build cannot ship unparseable JS' };
+    }
+
+    if (isEvaluatedScriptParseError(issue, frames)) {
+      return { noise: true, reason: 'Parse error at line 1 column 1 of the page document (script evaluated into the page by a bot)' };
     }
 
     // Check if any frame is from a noisy URL
