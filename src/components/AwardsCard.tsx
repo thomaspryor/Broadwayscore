@@ -1,6 +1,7 @@
 'use client';
 
 import { tonyTally } from '../../scripts/lib/tony-tally';
+import { awardNominationCount } from '../../scripts/lib/award-nomination-count';
 import { useId, useState } from 'react';
 import Link from 'next/link';
 import type { AwardsSummary } from '@/lib/data-awards';
@@ -279,15 +280,15 @@ function OtherAwardsExpandableSection({ awards }: { awards: ShowAwards }) {
   const dramaLeagueNoms = awards.dramaLeague?.nominatedFor || [];
   const nydcccNoms = awards.nyDramaCritics?.nominatedFor || [];
 
-  const dramaDeskNomCount = nomCount(awards.dramadesk?.nominations) ?? (dramaDeskNoms.length || null);
-  const occNomCount = nomCount(awards.outerCriticsCircle?.nominations) ?? (occNoms.length || null);
+  const dramaDeskNomCount = Math.max(nomCount(awards.dramadesk?.nominations) ?? 0, awardNominationCount(awards.dramadesk)) || null;
+  const occNomCount = Math.max(nomCount(awards.outerCriticsCircle?.nominations) ?? 0, awardNominationCount(awards.outerCriticsCircle)) || null;
 
   // Header total must use the SAME nom source as the per-chip label
   // (max of nominations count and nominatedFor.length) so a header that reads
   // "(5 noms)" can't disagree with chips that sum to 8.
   const dramaDeskNomTotal = dramaDeskNomCount ?? dramaDeskNoms.length;
   const occNomTotal = occNomCount ?? occNoms.length;
-  const dramaLeagueNomTotal = dramaLeagueNoms.length;
+  const dramaLeagueNomTotal = Math.max(dramaLeagueNoms.length, awardNominationCount(awards.dramaLeague));
   const nydcccNomTotal = nydcccNoms.length;
 
   const hasWinsOrNoms =

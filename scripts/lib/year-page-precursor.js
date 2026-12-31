@@ -205,19 +205,12 @@ function parseWinnersNomineesCell(cellText) {
     const title = bulletTitle(b);
     if (title) nominees.push(title);
   }
-  // De-dup nominees while preserving order.
-  const seen = new Set();
-  const unique = nominees.filter((n) => {
-    const key = n.toLowerCase();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
   // Back-compat scalar fields point at the first winner; winnerEntries carries
   // the full set (so tie co-winners survive — e.g. Henry + Levy, Ragtime 2026).
   const winner = (winnerEntries.find((e) => e.show) || {}).show || null;
   const winnerPersonName = (winnerEntries.find((e) => e.person) || {}).person || null;
-  return { winner, nominees: unique, winnerPersonName, winnerEntries };
+  // Each bullet is a nomination, even when another nominee has the same show.
+  return { winner, nominees, winnerPersonName, winnerEntries };
 }
 
 /**
