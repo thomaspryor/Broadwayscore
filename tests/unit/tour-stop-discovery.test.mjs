@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { normalizeUrl } = require('../../scripts/lib/regional-serp-discovery.js');
 const { selectDueStops, buildStopQuery, buildStopDateRange, stopDateWindowArg, looksLikeScreenVersion, unregisteredLooksLikeStopReview, stopKey } = require('../../scripts/lib/tour-stop-discovery.js');
 
 const now = new Date('2026-10-05T12:00:00Z');
@@ -201,4 +202,30 @@ test('a dated empty answer is asked again; undated, press-night and all-hidden o
   assert.equal(datedEmptyReasks({ ...base, sdResults: null }, {}), 0);
   assert.equal(datedEmptyReasks({ ...base, sdResults: [{}] }, {}), 0);
   assert.equal(datedEmptyReasks(base, { SERP_DATED_REASK: '0' }), 0);
+});
+
+test('each stop is asked a second time with the kind and year; only results naming the stop are kept from it', async () => {
+  const { searchStop } = require('../../scripts/discover-tour-stop-reviews.js');
+  const show = { id: 'rent-tour-2021', title: 'Rent', type: 'musical', market: 'tour', openingDate: '2021-09-30', closingDate: '2022-04-22' };
+  const stop = { city: 'Detroit, MI', venue: 'Fisher Theatre', start: '2021-10-19', end: '2021-10-24' };
+  const page = (url, title) => ({ url, title, description: '' });
+  const bww = page('https://www.broadwayworld.com/michigan/article/Review-RENT', 'Review: RENT at Fisher Theatre');
+  const car = page('https://cars.example.com/detroit', 'Car rental reviews');
+  const chicago = page('https://www.broadwayworld.com/chicago/article/Review-RENT', 'Review: RENT National Tour in Chicago');
+  const asked = [];
+  // Every page is already known, so nothing is fetched; `candidates` counts what the search kept.
+  const known = new Set([bww, car, chicago].map((p) => normalizeUrl(p.url)));
+  const run = (dated, year) => searchStop({ show, stop }, [show], { ingests: 0 }, {}, Infinity, {}, known, async (q, o) => {
+    asked.push(q); return o.dateRange ? dated : year;
+  });
+  const both = await run([car], [bww, { ...car }, chicago]);
+  assert.deepEqual(asked, ['"Rent" review Detroit', '"Rent" musical review Detroit 2021']);
+  assert.equal(both.candidates, 2);
+  assert.equal(both.complete, true);
+  // Either question failing leaves the stop open; only a dated failure is reported as one.
+  const noDated = await run(null, [bww]);
+  assert.deepEqual([noDated.searched, noDated.complete, noDated.serpFailed], [true, false, true]);
+  const noYear = await run([car], null);
+  assert.deepEqual([noYear.complete, noYear.serpFailed], [false, false]);
+  assert.equal((await run(null, null)).searched, false);
 });

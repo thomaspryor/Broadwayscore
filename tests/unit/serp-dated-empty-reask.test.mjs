@@ -68,8 +68,11 @@ const stop = { city: 'Columbus, OH', venue: 'Ohio Theatre', start: '2019-02-26',
 const hidden = { link: 'https://www.google.com/url?q=CAESabcdefghijklmnopqrstuvwxyz0123456789', title: hit.title, snippet: 'Columbus', displayed_link: 'https://www.dispatch.com › story' };
 const run = (looked = {}, budget = { ingests: 0 }) => searchStop({ show, stop }, [show], budget, {}, Date.now() + 60000, looked, new Set());
 
+// What the second, undated question answers here: nothing about this stop.
+const elsewhere = { title: 'Anastasia tickets', link: 'https://tickets.example.com/anastasia', snippet: 'Buy now' };
+
 test('a stop finds the review whose link the provider hid', async () => {
-  script = [[hidden], [hit]];
+  script = [[hidden], [elsewhere], [hit]];
   const looked = {};
   const row = await run(looked);
   assert.deepEqual(row.ingested.map((i) => i.url), [hit.link]);
@@ -80,13 +83,13 @@ test('a stop finds the review whose link the provider hid', async () => {
 test('a stop is not finished when a hidden link could not be looked up, or its page not stored', async () => {
   const city = stop.city;
   stop.city = 'Louisville, KY'; // a fresh query, so no cached answer
-  script = [[{ ...hidden, title: "Theater review | 'Anastasia' in Louisville tonight" }]];
+  script = [[{ ...hidden, title: "Theater review | 'Anastasia' in Louisville tonight" }], [elsewhere]];
   const looked = {};
   assert.equal((await run(looked)).complete, false);
   assert.deepEqual(looked, {});
   stop.city = 'Memphis, TN';
   const title = "Theater review | 'Anastasia' dazzles Memphis";
-  script = [[{ ...hidden, title }], [{ ...hit, title }]];
+  script = [[{ ...hidden, title }], [elsewhere], [{ ...hit, title }]];
   assert.equal((await run(looked, { ingests: 80 })).complete, false);
   assert.deepEqual(looked, {}, 'looked up again next time');
   stop.city = city;

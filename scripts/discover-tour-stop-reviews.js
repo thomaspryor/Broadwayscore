@@ -54,7 +54,7 @@ const { urlLooksLikeReview } = require('./lib/review-guards');
 const { isBlockedReviewUrl } = require('./lib/domain-filters');
 const { validateSerpCandidate } = require('./lib/serp-candidate-validator');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight');
-const { selectDueStops, buildStopQuery, buildStopDateRange, stopDateWindowArg, looksLikeScreenVersion, unregisteredLooksLikeStopReview, searchTitle, hiddenReviewQuery, pickHiddenPage, HIDDEN_FOLLOW_UPS, SEARCH_VERSION, searchedBlind } = require('./lib/tour-stop-discovery');
+const { stopKey, selectDueStops, buildStopQuery, buildStopYearQuery, namesStop, buildStopDateRange, stopDateWindowArg, looksLikeScreenVersion, unregisteredLooksLikeStopReview, searchTitle, hiddenReviewQuery, pickHiddenPage, HIDDEN_FOLLOW_UPS, SEARCH_VERSION, searchedBlind } = require('./lib/tour-stop-discovery');
 const { isBroadwayCategory } = require('./lib/venue-classification');
 const { toursOfTitle } = require('./lib/tour-family');
 
@@ -173,25 +173,36 @@ async function findHiddenPages(show, hiddenRows, visible, looked, search = serpQ
   return { pages, complete };
 }
 
-async function searchStop({ show, stop }, shows, budget, refused, deadline, looked = {}, known = familyUrls(show, shows)) {
+async function searchStop({ show, stop }, shows, budget, refused, deadline, looked = {}, known = familyUrls(show, shows), search = serpQuery) {
   const query = buildStopQuery(show, stop);
   if (!query) return { searched: false };
-  const hiddenRows = [];
+  const datedHidden = [];
+  const yearHidden = [];
   const outcome = {};
-  const answer = await serpQuery(query, { nbResults: 10, dateRange: buildStopDateRange(stop), preferSpeed: false, hiddenRows, outcome, emptyReasks: 3 });
+  const [dated, year] = await Promise.all([
+    search(query, { nbResults: 10, dateRange: buildStopDateRange(stop), preferSpeed: false, hiddenRows: datedHidden, outcome, emptyReasks: 3 }),
+    search(buildStopYearQuery(show, stop), { nbResults: 10, preferSpeed: false, hiddenRows: yearHidden }),
+  ]);
   // An answer whose links were all hidden comes back null when no other provider can help: use its rows.
-  const visible = answer || (hiddenRows.length ? [] : null);
-  if (visible == null || outcome.unprovenEmpty) return { searched: false, serpFailed: true, query };
-  const hidden = await findHiddenPages(show, hiddenRows, visible, looked);
+  const datedOk = (dated != null || datedHidden.length > 0) && !outcome.unprovenEmpty;
+  const yearOk = year != null || yearHidden.length > 0;
+  if (!datedOk && !yearOk) return { searched: false, serpFailed: true, query };
+  const fits = (r) => namesStop(stop, r);
+  const hiddenRows = datedHidden.concat(yearHidden.filter(fits));
+  const visible = [];
+  for (const r of (dated || []).concat((year || []).filter(fits))) if (!visible.some((x) => normalizeUrl(x.url) === normalizeUrl(r.url))) visible.push(r);
+  const hidden = await findHiddenPages(show, hiddenRows, visible, looked, search);
   const results = visible.concat(hidden.pages);
-  const row = { query, candidates: results.length, ingested: [], outOfWindow: 0, errors: 0, complete: hidden.complete };
+  const row = { query, candidates: results.length, ingested: [], outOfWindow: 0, errors: 0, serpFailed: !datedOk, complete: hidden.complete && datedOk && yearOk };
   // A found page that was never stored must be looked up again, so its headline is forgotten until it is.
   for (const p of hidden.pages) delete looked[p.hiddenKey];
+  // Dated outside this stop says nothing about the next one: that refusal is kept per stop.
+  const stopRef = stopKey(show.id, stop);
   for (const r of results) {
     if (budget.ingests >= maxIngests || Date.now() > deadline) { row.complete = false; break; }
     if (r.hiddenKey) looked[r.hiddenKey] = new Date().toISOString().slice(0, 10);
     const norm = normalizeUrl(r.url);
-    if (!r.url || known.has(norm) || isRefused(refused[norm])) continue;
+    if (!r.url || known.has(norm) || isRefused(refused[norm]) || isRefused(refused[`${stopRef}|${norm}`])) continue;
     // Social, ticketing and UGC pages (a Facebook post, a Reddit thread) are
     // refused by ingest anyway; dropping them here keeps them off the cap.
     if (isBlockedReviewUrl(r.url) || !urlLooksLikeReview(r.url, searchTitle(show)) || looksLikeAggregationOrReaction(r.url, r.title, searchTitle(show)) || looksLikeScreenVersion(r)) continue;
@@ -216,7 +227,7 @@ async function searchStop({ show, stop }, shows, budget, refused, deadline, look
       if (r.hiddenKey) delete looked[r.hiddenKey];
     } else {
       if (action === 'out-of-window') row.outOfWindow++;
-      refused[norm] = new Date().toISOString().slice(0, 10);
+      refused[action === 'out-of-window' ? `${stopRef}|${norm}` : norm] = new Date().toISOString().slice(0, 10);
       console.log(`    (${action})`);
     }
   }
@@ -238,7 +249,8 @@ async function main() {
   const schedules = (readJson(path.join(ROOT, 'data', 'tour-schedules.json'), {}) || {}).tours || {};
   const state = readJson(STATE_PATH, {});
   state.searched = state.searched || {};
-  state.refused = state.refused || {};
+  // Refusals saved before v3 were not kept per stop, so they could block the right stop.
+  if (state.refusedV !== SEARCH_VERSION) { state.refused = {}; state.refusedV = SEARCH_VERSION; }
   state.lookedUp = state.lookedUp || {};
   const tours = shows.filter((s) => s.market === 'tour' && (!showFilter || s.id === showFilter));
   const due = selectDueStops(tours, schedules, state.searched, { backfill });
@@ -265,7 +277,7 @@ async function main() {
       const prev = before && !searchedBlind(before) ? before : {};
       state.searched[item.key] = {
         at: new Date().toISOString().slice(0, 10), v: SEARCH_VERSION, done: res.complete,
-        attempts: (prev.attempts || 0) + 1, candidates: res.candidates, ingested: (prev.ingested || 0) + res.ingested.length,
+        attempts: (prev.attempts || 0) + (res.serpFailed ? 0 : 1), candidates: res.candidates, ingested: (prev.ingested || 0) + res.ingested.length,
       };
     }
     runRows.push({ key: item.key, why: item.why, ...res });

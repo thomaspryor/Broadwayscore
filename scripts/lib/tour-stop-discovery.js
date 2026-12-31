@@ -31,7 +31,8 @@ function stopKey(tourId, stop) {
 const RESEARCH_DAYS = 6;
 // BRO-10189: from about 2026-11-08 the search provider hid most links and answered dated queries empty at
 // random, so an older stop searched since then by the old code (no `v`) counts as never searched.
-const SEARCH_VERSION = 2;
+// v3 also asks buildStopYearQuery: a plain-word title ("Rent", "Cats") found car rentals, not reviews.
+const SEARCH_VERSION = 3;
 const BLIND_SINCE = '2026-11-08';
 const searchedBlind = (prev) => !!prev && !(prev.v >= SEARCH_VERSION) && String(prev.at || '') >= BLIND_SINCE;
 const MAX_ATTEMPTS = 3;
@@ -74,6 +75,23 @@ function buildStopQuery(show, stop) {
   return city ? `"${searchTitle(show)}" review ${city}` : null;
 }
 
+/**
+ * The same stop asked a second way, sent without a date window: the show's kind and the year. On 24 stops
+ * of 12 tours it found tour reviews the dated query missed on 6 (BRO-10189); the publish-date check still applies.
+ */
+function buildStopYearQuery(show, stop) {
+  const city = cityName(stop.city);
+  const kind = show.type === 'play' ? 'play' : 'musical';
+  return city ? `"${searchTitle(show)}" ${kind} review ${city} ${String(stop.start).slice(0, 4)}` : null;
+}
+
+/** Whether a result of the undated question can be this stop: it names the city or the theater. */
+function namesStop(stop, r) {
+  const text = ` ${foldText(`${r.title} ${r.description || r.snippet || ''} ${r.url || ''} ${r.displayed_link || ''}`)} `;
+  if (/-theat(?:er|re)\.com\/reviews\/(?:our|customer)-reviews?\//.test(r.url)) return false; // ticket resellers' own blurbs
+  return [cityName(stop.city), stop.venue].map(foldText).some((n) => n && text.includes(` ${n} `));
+}
+
 /** The title the press prints: "School of Rock – The Musical" is reviewed as "School of Rock". */
 function searchTitle(show) {
   const full = String((show && show.title) || '').trim();
@@ -86,7 +104,7 @@ const hostOf = (link) => {
   return m ? m[1].toLowerCase().replace(/^www\./, '') : null;
 };
 const { isOverseasHost } = require('./domain-filters');
-const HIDDEN_FOLLOW_UPS = 4;
+const HIDDEN_FOLLOW_UPS = 6;
 const INDEX_CRUMB = /›\s*(?:tags?|topics?|categor(?:y|ies)|authors?|people|search|thread)\b/i;
 
 /**
@@ -169,6 +187,6 @@ function unregisteredLooksLikeStopReview(show, result) {
 
 module.exports = {
   RECENT_DAYS, WINDOW_BEFORE_DAYS, WINDOW_AFTER_DAYS, MAX_ATTEMPTS, SEARCH_VERSION, HIDDEN_FOLLOW_UPS, searchedBlind,
-  searchTitle, hiddenReviewQuery, pickHiddenPage,
+  searchTitle, buildStopYearQuery, namesStop, hiddenReviewQuery, pickHiddenPage,
   stopKey, selectDueStops, buildStopQuery, buildStopDateRange, stopDateWindowArg, looksLikeScreenVersion, isOverseasHost, unregisteredLooksLikeStopReview,
 };
