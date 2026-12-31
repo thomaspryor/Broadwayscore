@@ -105,14 +105,15 @@ function mergePageConfirmCache(local, remote, base) {
 }
 
 // data/audit/outlet-poller-rejected-urls.json: [{url, showId, rejectedAt}], written by the
-// daily and the opening-window poller. Union by url + show; a row we dropped since base
-// (expired or over the cap) stays dropped. Oldest first, capped like the writer (BRO-10310).
+// daily and the opening-window poller. Union by url + show; a row either side dropped
+// since base (expired or over the cap) stays dropped. Oldest first, capped like the writer (BRO-10310).
 const REJECTED_URL_CACHE_MAX = 1000;
 function mergeRejectedUrlCache(local, remote, base) {
   if (!Array.isArray(local) || !Array.isArray(remote)) return { merged: local || remote, stats: { oneSided: true } };
   const keyOf = (e) => `${e.url}|||${e.showId}`;
   const inBase = new Set((Array.isArray(base) ? base : []).map(keyOf));
-  const rows = new Map(local.map((e) => [keyOf(e), e]));
+  const theirs = new Set(remote.map(keyOf));
+  const rows = new Map(local.filter((e) => theirs.has(keyOf(e)) || !inBase.has(keyOf(e))).map((e) => [keyOf(e), e]));
   let added = 0;
   for (const e of remote) if (!rows.has(keyOf(e)) && !inBase.has(keyOf(e))) { rows.set(keyOf(e), e); added++; }
   const merged = [...rows.values()].sort((a, b) => String(a.rejectedAt).localeCompare(String(b.rejectedAt))).slice(-REJECTED_URL_CACHE_MAX);

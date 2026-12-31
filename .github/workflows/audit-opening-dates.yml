@@ -154,5 +154,5 @@ jobs:
             echo "No report changes to commit"
           else
             git commit -m "audit: opening-date report [skip ci]"
-            bash scripts/lib/push-with-retry.sh 5 main
+            timeout -k 10 90 bash scripts/lib/push-with-retry.sh 5 main # a run that used its whole audit budget has little job time left
           fi
