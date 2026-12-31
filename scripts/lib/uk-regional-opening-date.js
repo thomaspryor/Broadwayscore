@@ -102,10 +102,12 @@ function reconcileOpeningDate(show, publishDates, { minReviews = 1, wideGapDays 
  */
 const UNMOVED_HOURS = 48;
 function lateSeededDate(show, reviews, liveSinceOf, now = Date.now()) {
-  const late = (rows) => reconcileOpeningDate(show, rows.map((r) => r.publishDate)).action !== 'none';
-  if (!SEEDED_SOURCES.has(show.openingDateSource) || !late(reviews || [])) return 'none';
+  const step = (rows) => reconcileOpeningDate(show, rows.map((r) => r.publishDate)).action;
+  const today = SEEDED_SOURCES.has(show.openingDateSource) ? step(reviews || []) : 'none';
+  if (today === 'none') return 'none';
+  if (today !== 'move') return 'late'; // the daily job leaves this one alone, so waiting changes nothing
   const cutoff = now - UNMOVED_HOURS * 36e5;
-  return late(reviews.filter((r) => !(liveSinceOf(r) > cutoff))) ? 'late' : 'waiting';
+  return step(reviews.filter((r) => !(liveSinceOf(r) > cutoff))) === 'none' ? 'waiting' : 'late';
 }
 
 /** No published opening night, only review dates: site and app show the month, never a day (BRO-10089, BRO-10192). */

@@ -89,12 +89,13 @@ test('BRO-10365: a review released today waits for the daily move; one live for 
   const { liveSince } = require('./opening-date-contradiction.js');
   const now = Date.parse('2026-12-30T23:52:00Z');
   const aladdin = show({ openingDate: '2024-12-07', openingDateSource: 'first-review-date' });
-  // Collected in October, hidden, released and scored on Dec 30, hours before the check ran.
-  const released = { publishDate: '2024-12-04', firstSeenAt: '2026-10-29T19:22:10Z', approvedFixes: [{ at: '2026-12-30T12:16:17Z' }], llmMetadata: { scoredAt: '2026-12-30T18:09:48Z' } };
+  // Collected in October, hidden, released on Dec 30, hours before the check ran.
+  const released = { publishDate: '2024-12-04', firstSeenAt: '2026-10-29T19:22:10Z', approvedFixes: [{ field: 'wrongProduction', at: '2026-12-30T12:16:17Z' }] };
   const old = { publishDate: '2024-12-07', firstSeenAt: '2026-10-29T19:22:10Z' };
   assert.equal(lateSeededDate(aladdin, [old, released], liveSince, now), 'waiting');
   assert.equal(lateSeededDate(aladdin, [old, released], liveSince, now + 3 * 864e5), 'late');
   assert.equal(lateSeededDate(aladdin, [old, { publishDate: '2024-12-04' }], liveSince, now), 'late', 'no timestamp counts as old');
+  assert.equal(lateSeededDate(aladdin, [old, { ...released, publishDate: '2024-11-01' }], liveSince, now), 'late', 'over 14 days early: the job never moves it');
   assert.equal(lateSeededDate(aladdin, [old], liveSince, now), 'none');
   assert.equal(lateSeededDate({ ...aladdin, openingDateSource: 'manual' }, [released], liveSince, now), 'none');
 });

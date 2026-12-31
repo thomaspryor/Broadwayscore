@@ -474,6 +474,8 @@ test('evaluateSourceDropAlerts: a quiet week everywhere, or ordinary chance on s
   // The same small source really switched off still fires, and so does a big one that falls alone.
   const off = m.evaluateSourceDropAlerts(rows.map((r) => (r.src === 'menu' ? { ...r, last7: 0 } : r)));
   assert.deepEqual(off.filter((a) => a.firing).map((a) => a.key), [m.ALERT_KEYS.signupSourceDrop + 'menu']);
+  const outage = (last7) => m.evaluateSourceDropAlerts(['menu', 'header', 'one_tap', 'biz_gate'].map((src) => ({ src, last7, prior28: 80 })));
+  for (const n of [0, 4]) assert.ok(outage(n).every((a) => a.firing && !a.resolvable), `all sources down to ${n} of 20 is an outage, not a quiet week`);
   const alone = m.evaluateSourceDropAlerts(rows.map((r) => (r.src === 'one_tap' ? { ...r, last7: 3 } : r)));
   assert.deepEqual(alone.filter((a) => a.firing).map((a) => a.key), [m.ALERT_KEYS.signupSourceDrop + 'one_tap']);
 });

@@ -162,6 +162,7 @@ const THRESHOLDS = {
   // BRO-10364: 2 sign-ups against 5.8 a week is what chance does one week in ten, and over Christmas every source fell
   // together (4 of these alarms open at once). Expect less when the other sources fell too, then ask if chance explains it.
   sourceDropMaxChance: 0.05,
+  sourceDropSiteFloor: 0.7, // a shared outage makes every source fall too: never excuse more than a slow week (Christmas 2026 was 0.8 to 0.9)
   sourceDropClearChance: 0.10, // or once an ordinary quiet week explains what is left
   unfinishedEmailCodesClear: 10, // resolve only well below the trigger, so 3-hourly runs do not flap
   // Google One Tap (BRO-7936): the site sees about a dozen desktop One Tap
@@ -664,7 +665,8 @@ function chanceOfAtMost(count, expected) {
  * average over the 28 days before (BRO-9174). rows = sourceTrend query rows; null
  * (query failed) = no alerts either way. A source that disappears entirely (prompt
  * removed) shows up as last7 = 0 and fires; it clears only when sign-ups come back.
- * The average is scaled down when every OTHER source fell too (a holiday, the week after a spike), never up, and a gap
+ * The average is scaled down when every OTHER source fell too (a holiday, the week after a spike), never
+ * up and never below sourceDropSiteFloor, so an outage that hits all of them still fires. A gap
  * that chance alone explains does not fire (BRO-10364).
  */
 function evaluateSourceDropAlerts(rows) {
@@ -680,7 +682,7 @@ function evaluateSourceDropAlerts(rows) {
     const weekly = num(r.prior28) / 4;
     // With hardly any other sign-ups to compare with, trust the source's own average.
     const others = allWeekly - weekly;
-    const siteWide = others >= T.sourceDropMinWeekly ? Math.min(1, (all7 - last7) / others) : 1;
+    const siteWide = others >= T.sourceDropMinWeekly ? Math.max(T.sourceDropSiteFloor, Math.min(1, (all7 - last7) / others)) : 1;
     const expected = weekly * siteWide;
     const label = SOURCE_LABELS[src] || src;
     const big = weekly >= T.sourceDropMinWeekly;

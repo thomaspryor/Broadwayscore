@@ -200,13 +200,16 @@ const SETTLING_DAYS = 5;
 
 /**
  * When a review last became able to count, in ms (null when nothing says). A review can sit hidden for months and be
- * released later (BRO-10365: collected Oct 29, released and scored Dec 30), so the day we first saw it is not enough.
+ * released later (BRO-10365: collected Oct 29, released Dec 30), so the day we first saw it is not enough. Only
+ * events that change whether it counts: a rescore or a fix to the critic's name must not restart the wait.
  */
+const RELEASE_FIELDS = new Set(['wrongProduction', 'wrongShow', 'isNonReview', 'wrongAttribution', 'duplicateOf', 'rejectionReason', 'showNotMentioned',
+  'isSyndicatedDuplicate', 'crossOutletDuplicate', 'showId', 'publishDate']);
 function liveSince(file) {
   if (!file) return null;
-  const fixes = (Array.isArray(file.approvedFixes) ? file.approvedFixes : []).map((f) => f && f.at);
+  const fixes = (Array.isArray(file.approvedFixes) ? file.approvedFixes : []).filter((f) => f && RELEASE_FIELDS.has(f.field)).map((f) => f.at);
   const days = [file.firstSeenAt, file.addedAt, file.wrongProductionAutoClearedAt, file.rejectionAutoClearedAt, file.reroutedAt,
-    file.llmMetadata && file.llmMetadata.scoredAt, ...fixes].map((at) => Date.parse(at || '')).filter(Number.isFinite);
+    ...fixes].map((at) => Date.parse(at || '')).filter(Number.isFinite);
   return days.length ? Math.max(...days) : null;
 }
 
