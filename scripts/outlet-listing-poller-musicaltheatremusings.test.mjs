@@ -102,6 +102,8 @@ test('an amateur staging of a running title is not filed', async () => {
 });
 
 test('a UK panto is never filed to Broadway, nor an exhibition to a musical', async () => {
-  assert.deepEqual((await file(ALADDIN, 'Aladdin at Floral Pavillion', 'aladdin-at-floral-pavillion', '2026-12-12T16:17:33Z', '2026-12-14T02:30:00Z', { win: false })).filed, []);
-  assert.deepEqual((await file(LION, 'Disney&#8217;s The Lion King Exhibition at London Zoo', 'the-lion-king-exhibition-at-london-zoo', '2026-06-11T21:54:00Z', '2026-06-12T11:00:00Z', { win: false })).filed, []);
+  // A page that would confirm: only the market limit and the headline filter stand between these and filing.
+  const page = (s) => `<html><body><p>${s.title} is on at ${s.venue}.</p></body></html>`;
+  assert.deepEqual(await file(ALADDIN, 'Aladdin at Floral Pavillion', 'aladdin-at-floral-pavillion', '2026-12-12T16:17:33Z', '2026-12-14T02:30:00Z', { win: false, page: page(ALADDIN) }), { filed: [], pagesRead: 0 });
+  assert.deepEqual(await file(LION, 'Disney&#8217;s The Lion King Exhibition at London Zoo', 'the-lion-king-exhibition-at-london-zoo', '2026-06-11T21:54:00Z', '2026-06-12T11:00:00Z', { win: false, page: page(LION) }), { filed: [], pagesRead: 0 });
 });
