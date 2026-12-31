@@ -91,10 +91,19 @@ function unsourcedRows(shows, onlyShow) {
       const filePath = path.join(REVIEW_DIR, showId, file);
       let d;
       try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { continue; }
-      if (U.needsVote(d) && isIncludableForRebuild(d, shows.get(showId), filePath)) out.push({ showId, file, originalRating: d.originalScore, openReason: S.openReason(d) });
+      if (U.needsVote(d) && isIncludableForRebuild(d, shows.get(showId), filePath)) out.push({ showId, file, originalRating: d.originalScore, openReason: S.openReason(d), doubt: U.doubt(d) });
     }
   }
   return out;
+}
+
+/**
+ * PURE. Rows no vote has looked at come first, so rows that stay open cannot use up the limit; then the digest's own rows,
+ * then the most doubtful star (BRO-10359: War Horse's false 1/5 stood behind 600 harmless ones).
+ */
+function voteOrder(findings, unsourced) {
+  return [...findings.map((f) => ({ ...f, doubt: Infinity })), ...unsourced]
+    .sort((a, b) => Number(!!a.openReason) - Number(!!b.openReason) || (a.doubt === b.doubt ? 0 : b.doubt - a.doubt));
 }
 
 async function main() {
@@ -124,8 +133,7 @@ async function main() {
   const budget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
   let writeProblems = 0;
   const tally = {};
-  // Rows no vote has looked at come first, so rows that stay open cannot use up the limit.
-  const rows = [...findings, ...unsourced].sort((a, b) => Number(!!a.openReason) - Number(!!b.openReason));
+  const rows = voteOrder(findings, unsourced);
   for (const row of rows.slice(0, LIMIT)) {
     if (budget.exceeded()) { console.log('[star-doubts] out of time; the rest wait for the next run'); break; }
     if (totalUsd() >= MAX_USD) { console.log(`[star-doubts] spend cap $${MAX_USD} reached; the rest wait for the next run`); break; }
@@ -164,7 +172,7 @@ async function main() {
   if (writeProblems) { console.error(`[star-doubts] ${writeProblems} write(s) refused`); process.exitCode = 1; }
 }
 
-module.exports = { judge, readPage, outletReaderSeesStar };
+module.exports = { judge, readPage, outletReaderSeesStar, voteOrder };
 
 if (require.main === module) {
   main().catch((err) => { console.error(`[star-doubts] ${err.stack || err.message}`); process.exitCode = 1; });

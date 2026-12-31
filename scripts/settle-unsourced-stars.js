@@ -78,6 +78,7 @@ async function main() {
         const v = U.decide(d, await readStar(d, f.show, f.filePath));
         tally[v.result] = (tally[v.result] || 0) + 1;
         if (v.result === 'corrected') console.log(`[unsourced-stars] ${f.rel}: ${d.originalScore} -> ${v.found.originalScore} [${v.found.source}]`);
+        if (v.result === 'cleared') console.log(`[unsourced-stars] ${f.rel}: ${d.originalScore ?? d.originalRating} cleared, ${d.outletId} gives no letter grades`);
         report.push({ file: f.rel, outlet: d.outletId, url: d.url, stored: d.originalScore, result: v.result, found: v.found && v.found.originalScore, source: v.found && v.found.source });
         if (!APPLY) continue;
         // Re-read before writing: another job may have changed the star or the link meanwhile.

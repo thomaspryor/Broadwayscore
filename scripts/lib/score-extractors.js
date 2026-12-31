@@ -1869,9 +1869,11 @@ function extractGenericLetterGrade(html, text) {
   // HuffPost's list "Da no rating A Month In The Country" stored Misery/Old Times as A.
   // An explicit colon ("Grade: A Raisin In The Sun") is a label, not a list run-on.
   const articleBeforeTitle = (m, src) => m[1] === 'A' && !/:/.test(m[0]) && /^[ \t]+[A-Z][a-z]+[ \t]+(?:[A-Z][a-z]+|of|the|in|and)\b/.test(src.slice(m.index + m[0].length));
+  // BRO-10359: "providing Grade A rollercoaster entertainment" (Plays To See) and "a grade A Johnny Cash" praise something; no grade.
+  const gradeAsAdjective = (m, src) => /^grade\s+[A-F]$/i.test(m[0]) && /^[ \t]+[A-Za-z]/.test(src.slice(m.index + m[0].length));
   const firstGrade = (src) => {
     const g = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : pattern.flags + 'g');
-    for (const m of String(src || '').matchAll(g)) if (!articleBeforeTitle(m, src)) return m;
+    for (const m of String(src || '').matchAll(g)) if (!articleBeforeTitle(m, src) && !gradeAsAdjective(m, src)) return m;
     return null;
   };
   let pattern;

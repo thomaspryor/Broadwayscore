@@ -2781,6 +2781,17 @@ function safeWriteReview(filePath, newData, options = {}) {
     }
   }
 
+  // BRO-10359: a letter grade the outlet never gives and the text does not print is not a rating. One already on disk is
+  // left for settle-unsourced-stars.js, which reads the page and queues the re-score.
+  if (typeof newData.originalScore === 'string' && require('./star-reliability').falseLetterGrade(newData) === newData.originalScore) {
+    let disk = null;
+    try { disk = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* new file */ }
+    if (!disk || disk.originalScore !== newData.originalScore) {
+      console.warn(`[review-write-guard] not storing letter grade ${JSON.stringify(newData.originalScore)} in ${path.basename(filePath)}: ${newData.outletId} gives no letter grades and the text prints none`);
+      for (const k of ['originalScore', 'originalScoreSource', 'originalScoreType', 'originalScoreNormalized']) newData[k] = disk && disk[k] != null ? disk[k] : null;
+    }
+  }
+
   // Pattern Card #7: schema validation — originalScore must be a string, not a bare integer.
   // A bare number like 5 is ambiguous (5/100 or 5 stars?). The canonical form is always a
   // string ("5/5", "★★★★★", "5 stars"). Log a warning but don't block the write.

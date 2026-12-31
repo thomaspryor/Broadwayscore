@@ -240,10 +240,31 @@ const LETTER_GRADE_BANDS = {
 const LETTER_GRADE_OUTLETS = new Set(['ew', 'culturesauce']);
 const normGrade = (g) => String(g).trim().replace(/[\u2013\u2014\u2212]/g, '-').toUpperCase();
 
-/** Grades the article text prints as "Grade: B+" (case-sensitive letter, so "grade-A spoilsport" never matches). */
+/**
+ * Grades the article text prints: "Grade: B+", "GRADE B+", "Rating: A-". The letter is case-sensitive, so "grade-A
+ * spoilsport" never matches; without a colon a bare letter must end its phrase, so "a Grade A rollercoaster" doesn't either.
+ */
 function printedLetterGrades(data) {
   const text = String((data && (data.fullText || data.excerpt)) || '');
-  return [...text.matchAll(/\b[Gg]rade\s*:?\s*\**\s*([A-DF][+\-\u2013\u2212]?)(?![A-Za-z])/g)].map(m => normGrade(m[1]));
+  const printed = /\b(?:(?:[Gg]rade|GRADE|[Rr]ating|RATING)\s*:\s*\**\s*([A-DF][+\-\u2013\u2212]?)(?![A-Za-z])|(?:[Gg]rade|GRADE)\s+\**\s*([A-DF](?:[+\-\u2013\u2212](?![A-Za-z])|(?![A-Za-z+\-\u2013\u2212]|[ \t]+[A-Za-z]))))/g;
+  return [...text.matchAll(printed)].map(m => normGrade(m[1] || m[2]));
+}
+
+/** Ratings read off the outlet's own page by two agreeing models, or by a person. */
+const PAGE_READ_SOURCES = new Set(['page-rating-vote', 'manual-verified']);
+
+/**
+ * PURE. The stored letter grade the critic never gave, or null: the outlet doesn't grade in letters, the text doesn't
+ * print this one, and nobody read it off the page (BRO-10359: Time Out "D+", New York Theatre Guide "D" and 78 more,
+ * most of them a drop cap or "a grade A cast". The score had been written inside the letter's band, so Moulin Rouge's
+ * amNY rave stood at 37).
+ */
+function falseLetterGrade(data) {
+  if (!data) return null;
+  const letter = [data.originalScore, data.originalRating].find(v => typeof v === 'string' && /^[A-DF][+\-\u2013\u2014\u2212]?$/.test(v.trim()));
+  if (!letter || PAGE_READ_SOURCES.has(data.originalScoreSource)) return null;
+  if (LETTER_GRADE_OUTLETS.has(data.outletId) || require('./score-parsers').LETTER_GRADE_OUTLETS.has(data.outletId)) return null;
+  return printedLetterGrades(data).includes(normGrade(letter)) ? null : letter;
 }
 
 /** The text prints the star fraction ("2.5 out of 5 stars", "4/5") or ends on the letter grade ("C+ (Tickets:") that the record stores. */
@@ -453,6 +474,8 @@ module.exports = {
   GENERIC_PATTERN_STAR_SOURCES,
   isHighReliabilityStar,
   letterGradeCredible,
+  falseLetterGrade,
+  printedLetterGrades,
   ratingPrintedInText,
   adjudicationStandsAgainstRating,
   printedLetterGrades,

@@ -79,3 +79,54 @@ test('it runs by itself, before the step that re-scores', () => {
   assert.ok(y.indexOf('settle-unsourced-stars.js --apply') < y.indexOf('settle-star-doubts.js --apply'), 'the vote reads what the page check could not settle');
   assert.match(y, /settle-unsourced-stars=\$\{\{ steps\.settle-unsourced-stars\.outcome \}\}/);
 });
+
+// 82 stored letters nobody gave: Time Out "D+", New York Theatre Guide "D", amNY "D" on a rave of Moulin Rouge (shown as 37).
+const long = (s) => `${s} ${'The show delights at every turn. '.repeat(40)}`;
+const amny = (over = {}) => review({ outletId: 'amny', originalScore: 'D', originalScoreSource: 'letter-grade', llmScore: { score: 37, band: { floor: 35, ceiling: 40 } }, previousLlmScore: 76, ...over });
+
+test('a letter grade from an outlet that gives none is replaced by the page star, or cleared and re-scored', () => {
+  assert.equal(U.isUnsourced(amny(), NOW), true, 'whatever its source says');
+  assert.equal(U.needsVote(amny({ originalScoreSource: null, unsourcedStarCheck: { result: 'unread', rating: 'D', at: '2026-12-30T00:00:00Z' } })), false, 'no vote needed');
+  const cleared = U.apply(amny(), U.decide(amny(), null), NOW);
+  assert.deepEqual([cleared.originalScore, cleared.originalScoreCorrectedFrom, cleared.needsRescore, U.isUnsourced(cleared, NOW)], [null, 'D', true, false]);
+  const old = amny({ originalScore: null, originalRating: 'D' });
+  assert.deepEqual([U.apply(old, U.decide(old, null), NOW).originalRating, old.needsRescore], [null, true], 'held in the older field');
+  const star = U.apply(amny(), U.decide(amny(), { originalScore: '3/4 stars', normalizedScore: 75, source: 'json-ld' }), NOW);
+  assert.deepEqual([star.originalScore, star.needsRescore], ['3/4 stars', true]);
+});
+
+test('letters the critic did give stay', () => {
+  for (const d of [amny({ outletId: 'ew' }), amny({ outletId: 'bobs-theater-blog' }), amny({ outletId: 'culturesauce' }), amny({ originalScoreSource: 'page-rating-vote' }), amny({ fullText: long('Grade: D') }), amny({ fullText: long('BS Rating: D') })]) {
+    assert.equal(U.isUnsourced(d, NOW), false, `${d.outletId} ${d.originalScoreSource}`);
+  }
+  const plus = U.apply(amny({ originalScore: 'B', fullText: long('Grade: B+ Read the original article') }), U.decide(amny({ originalScore: 'B', fullText: long('Grade: B+ Read the original article') }), null), NOW);
+  assert.deepEqual([plus.originalScore, U.isUnsourced(plus, NOW)], ['B+', false], 'the text prints the full grade');
+  const onPage = U.apply(amny(), U.decide(amny(), { originalScore: 'D', normalizedScore: 35, source: 'letter-grade' }), NOW);
+  assert.deepEqual([onPage.originalScore, U.isUnsourced(onPage, NOW)], ['D', false], 'the page prints it');
+});
+
+test('"a Grade A rollercoaster" is praise, not a grade, and such a letter is not stored again', async () => {
+  const { extractScore } = require('../../scripts/lib/score-extractors.js');
+  assert.equal(extractScore('', long('A phenom providing Grade A rollercoaster entertainment.'), 'plays-to-see'), null);
+  assert.equal(extractScore('', long('It works. GRADE: B+ BASED ON THE FILM'), 'the-artswire-weekly').originalScore, 'B+');
+  assert.equal(U.isUnsourced(amny({ originalScore: 'A', fullText: long('Lance Guest is an authentic, grade A Johnny Cash.') }), NOW), true);
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const dir = mkdtempSync(`${require('node:os').tmpdir()}/letter-`);
+  try {
+    const { safeWriteReview } = require('../../scripts/lib/review-write-guard.js');
+    const file = `${dir}/amny--matt-windman.json`;
+    safeWriteReview(file, amny(), { force: true });
+    assert.equal(JSON.parse(readFileSync(file, 'utf8')).originalScore, null, 'a new false letter is refused at the door');
+    writeFileSync(file, JSON.stringify(amny()));
+    safeWriteReview(file, { ...amny(), dtliThumb: 'Up' }, { force: true });
+    assert.equal(JSON.parse(readFileSync(file, 'utf8')).originalScore, 'D', 'one on disk waits for the page check, which also queues its re-score');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the most doubtful star is voted on first', () => {
+  const { voteOrder } = require('../../scripts/settle-star-doubts.js');
+  const row = (file, over) => ({ file, doubt: U.doubt(review(over)) });
+  const harmless = Array.from({ length: 50 }, (_, i) => row(`plain-${i}`, { originalScore: 60 }));
+  const rows = voteOrder([{ file: 'digest-row' }], [...harmless, row('unread-pan', { originalScore: '1/5' }), row('war-horse', { originalScore: '1/5', previousLlmScore: 88, bwwScore: 9 }), { ...row('tried', { originalScore: '1/5', previousLlmScore: 99 }), openReason: 'x' }]);
+  assert.deepEqual([...rows.slice(0, 3).map((r) => r.file), rows.at(-1).file], ['digest-row', 'war-horse', 'unread-pan', 'tried']);
+});
