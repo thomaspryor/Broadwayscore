@@ -195,7 +195,7 @@ function awardCounts(entry) {
     const n = key === 'pulitzer'
       ? w + (Array.isArray(c.finalist) ? c.finalist.length : 0)
       : (typeof c.nominations === 'number' ? c.nominations : (c.nominatedFor || []).length);
-    if (n || w) out[key] = { n: Math.max(n, w), t: Math.max(n, w, c.nominationCount || 0), w, y: awardSeasonEnd(c) };
+    if (n || w) out[key] = { n: Math.max(n, w), t: Math.max(n, w, c.nominationCount || 0, (c.nominatedFor || []).length), w, y: awardSeasonEnd(c) };
   }
   return out;
 }
@@ -330,7 +330,7 @@ function diffShowUpdates(prev, cur, ctx = {}) {
       const total = c.t ?? c.n;
       if (c.w > p.w) {
         changes.push({ type: `award-win:${key}`, body: key, count: c.w, message: `Won ${plural(c.w, label)}` });
-      } else if (c.n > p.n || (p.t !== undefined && total > p.t)) {
+      } else if (p.t === undefined ? c.n > p.n : total > p.t) {
         // A snapshot from before t existed can only be compared on n: a new way of counting is not news.
         changes.push({ type: `award-nom:${key}`, body: key, count: total, message: `Nominated for ${plural(total, label)}` });
       }

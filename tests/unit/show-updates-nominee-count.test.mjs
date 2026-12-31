@@ -28,3 +28,7 @@ test('switching to the nominee count is not news for a show already recorded the
 test('a second nominee added to a category later is news', () => {
   assert.deepEqual(lines(awardCounts(entry(['Lead Performance'], 1)), awardCounts(entry(['Lead Performance'], 2))), ['Nominated for 2 Drama Desk Awards']);
 });
+
+test('a category filled in later without changing the total is not news', () => {
+  assert.deepEqual(lines(awardCounts(entry(['Lead Performance'], 2)), awardCounts(entry(['Lead Performance', 'Musical'], 2))), []);
+});
