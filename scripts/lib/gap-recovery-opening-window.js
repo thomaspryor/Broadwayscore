@@ -129,13 +129,13 @@ function selectRecentGapShows(shows, gaps, { nowMs = Date.now(), days = WINDOW_D
   return [...out];
 }
 
-/** Open text gaps of the candidate shows, by the driver's own definition of open (text-gap-metric). Reads files. */
-function readOpenGaps({ dir, shows, nowMs = Date.now(), registry } = {}) {
+/** Open text gaps of the candidate shows, by the driver's own definition of open (text-gap-metric; `published` as there). Reads files. */
+function readOpenGaps({ dir, shows, nowMs = Date.now(), registry, published } = {}) {
   const fs = require('fs');
   const path = require('path');
   const { rows } = require('./text-gap-metric').scanCorpus({
     dir, shows: new Map((shows || []).filter((s) => s && s.id).map((s) => [s.id, s])), outlets: registry || loadRegistry(),
-    nowMs, showFilter: new Set(gapCandidateShows(shows, { nowMs })),
+    nowMs, published, showFilter: new Set(gapCandidateShows(shows, { nowMs })),
   });
   const out = [];
   for (const r of rows) {

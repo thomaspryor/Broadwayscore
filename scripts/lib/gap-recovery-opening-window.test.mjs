@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([])); // never the live shows.json
 const { selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, subscriberOutletsFor, outletHomeMarket, loadRegistry, NIGHTLY_GUARD_MARGIN_MIN } = require('./gap-recovery-opening-window.js');
 const { ADAPTERS } = require('./browser-outlet-adapters.js');
 // The tracked outlet registry, loaded the way the module loads it (a code-reviewed config table, BRO-7101).
@@ -227,7 +228,7 @@ test('BRO-8491: readOpenGaps reads real files: a textless Times stub is a gap, a
     fs.writeFileSync(path.join(dir, id, 'times-uk--clive-davis.json'), JSON.stringify({ showId: id, ...stub }));
   }
   fs.writeFileSync(path.join(dir, c.id, 'telegraph--a-critic.json'), JSON.stringify({ showId: c.id, ...stub, outletId: 'telegraph', url: 'https://www.telegraph.co.uk/theatre/x-review/', contentTier: 'complete', incompleteReason: undefined, fullText: 'A fine evening at the theatre. '.repeat(120) }));
-  const gaps = readOpenGaps({ dir, shows: [c, old], nowMs: Date.parse(c.seen) + 3600000 });
+  const gaps = readOpenGaps({ dir, shows: [c, old], published: null, nowMs: Date.parse(c.seen) + 3600000 });
   assert.deepEqual(gaps.map((g) => `${g.showId}/${g.outletId}`), [`${c.id}/times-uk`]);
   assert.equal(gaps[0].firstSeenAt, c.seen);
 });

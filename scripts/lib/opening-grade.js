@@ -30,20 +30,17 @@ const { handSteps, GATING_FIX_FIELDS, originFor } = require('./review-provenance
 // (tests/unit/morning-digest-action.test.mjs walks literal require()s), so the
 // rule loads at first grade, which only grade-openings.js does.
 const INCLUSION_RULE_MODULE = './review-guards';
-let _includable = null;
-function isIncludableForRebuild(f, show, filePath) {
+let _guards = null;
+function reviewGuards() {
   // build-deps: ./review-guards.js
-  if (!_includable) _includable = require(INCLUSION_RULE_MODULE).isIncludableForRebuild;
-  return _includable(f, show, filePath);
+  if (!_guards) _guards = require(INCLUSION_RULE_MODULE);
+  return _guards;
 }
+const isIncludableForRebuild = (f, show, filePath) => reviewGuards().isIncludableForRebuild(f, show, filePath);
 
 // BRO-8491: a recovered page the scorer then rejected as not a review (Cloud 9: a Charlotte Ritchie interview filed
-// under the Times) is not a review the first pass missed. Same lazy load as above.
-let _rejectedNonReview = null;
-function isRejectedNonReview(f) {
-  if (!_rejectedNonReview) _rejectedNonReview = require(INCLUSION_RULE_MODULE).isRejectedNonReview;
-  return _rejectedNonReview(f);
-}
+// under the Times) is not a review the first pass missed.
+const isRejectedNonReview = (f) => reviewGuards().isRejectedNonReview(f);
 
 const HOUR = 3600000;
 const MARKETS = ['broadway', 'off-broadway', 'west-end', 'off-west-end'];

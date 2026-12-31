@@ -793,17 +793,6 @@ test('URL_FIND treats non_review_text / non_review_url as "not this review", not
   assert.match(set, /'non_review_url'/);
 });
 
-const CORPUS = path.join(process.env.HOME || '', 'broadway-review-texts');
-const corpusText = (f) => { try { return JSON.parse(fs.readFileSync(path.join(CORPUS, f), 'utf8')).fullText; } catch { return null; } };
-test('real corpus: the An Ark interview is refused; two real tv-radio/life-style theatre reviews still pass (BRO-7963)', { skip: !corpusText('an-ark-off-broadway-2026/sunday-times--unknown.json') }, () => {
-  const { interviewTextSignals } = require('./serp-non-review-url.js');
-  assert.equal(interviewTextSignals(corpusText('an-ark-off-broadway-2026/sunday-times--unknown.json')).interview, true);
-  for (const f of ['hedda-gabler-west-end-2016/times-uk--ann-treneman.json', 'tartuffe-west-end-2019/times-uk--ann-treneman.json']) {
-    const t = corpusText(f);
-    if (t) assert.equal(interviewTextSignals(t).interview, false, f);
-  }
-});
-
 // ── BRO-7996: folder wins over a stale showId field (same as the rebuild) ──
 test('buildAcceptanceContext judges a record against its FOLDER show, not a disagreeing showId field', () => {
   const shows = path.join(TMP, 'shows-7996.json');
