@@ -66,6 +66,7 @@ const {
 } = require('./lib/review-normalization');
 const { normalizeUrl, sameArticleUrl } = require('./lib/url-utils');
 const { dailyLaneFeedConfigs, laneFeedAccepts } = require('./lib/daily-lane-feeds');
+const { GUARDIAN_REVIEWS_FEED } = require('./lib/opening-night-lane/lane-sources');
 const { extractPublishDate } = require('./lib/article-extractor');
 const ow = require('./lib/outlet-opening-window');
 const { decideFiling, pageBudgetFor } = require('./lib/outlet-item-filing');
@@ -214,13 +215,16 @@ const TIMEOUT_NY_INDEX_URL_FILTER = new RegExp(`${TIMEOUT_NY_REVIEW_URL_FILTER.s
 // pages (hamilton-tickets-and-review). A trailing slash, query or fragment on the link still passes.
 const TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER = /\/london\/news\/[^/?#]+-review-[^/?#]+\/?(?:[?#].*)?$/;
 const CITITOUR_URL_FILTER = /cititour\.com\/NYC_(?:News|Broadway)\/[^/?#]+\/\d+/; // exported for the class guard (BRO-8945)
-// BRO-9419: Guardian stage pieces filed outside /stage/rss. urlFilter keeps stage articles out of the culture feed's film/TV.
+// BRO-9419: more Guardian stage feeds. urlFilter keeps out the culture feed's film/TV and the weekly /culture/ "entertainment guide",
+// tagged stage/theatre, which matched Anything Goes on 2026-12-19.
 const GUARDIAN_STAGE_URL_FILTER = /theguardian\.com\/stage\//;
+// GUARDIAN_REVIEWS_FEED (lane-sources.js) is the primary: every stage review the Guardian prints is in it.
 const GUARDIAN_EXTRA_FEEDS = [
   // noPaid: best-effort extra reads must never spend the paid-fetch chain (Guardian RSS answers plain fetches).
-  { url: 'https://www.theguardian.com/stage/theatre/rss', noPaid: true },
-  { url: 'https://www.theguardian.com/stage/musicals/rss', noPaid: true },
-  { url: 'https://www.theguardian.com/stage/off-broadway/rss', noPaid: true },
+  { url: 'https://www.theguardian.com/stage/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true },
+  { url: 'https://www.theguardian.com/stage/theatre/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true },
+  { url: 'https://www.theguardian.com/stage/musicals/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true },
+  { url: 'https://www.theguardian.com/stage/off-broadway/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true },
   { url: 'https://www.theguardian.com/us/culture/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true },
 ];
 // BRO-9215: londonbornandbred headlines that are never reviews ("Christmas Shows 2026: ...", "Adult Pantomime 2026: ...",
@@ -230,9 +234,11 @@ const LBB_NOT_REVIEW_HEADLINE = /^(?=.*\breview)|^(?!.*(?:\b20\d\d:|\bupdate\b|\
 
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies
-  // BRO-9419: /stage/rss is the UK stage desk; Guardian US reviews (Spring Awakening, 2026-12-14) are in the
-  // section feeds below and /us/culture/rss, never in it. Exported GUARDIAN_EXTRA_FEEDS for the class guard.
-  guardian:            { strategy: 'rss', url: 'https://www.theguardian.com/stage/rss', extraUrls: GUARDIAN_EXTRA_FEEDS },
+  // BRO-9419: the primary is the Guardian's own "stage + reviews" tag feed. /stage/rss is a hand-picked front that leaves
+  // reviews out (Spring Awakening, 2026-12-14), and the theatre/musicals/off-broadway feeds miss dance (Matthew Bourne's
+  // Cinderella, 2026-12-11, is tagged only stage/dance). It is the primary so that a blocked runner's one paid read gets
+  // the complete list. The section feeds stay as extras. Exported GUARDIAN_EXTRA_FEEDS for the class guard.
+  guardian:            { strategy: 'rss', url: GUARDIAN_REVIEWS_FEED, extraUrls: GUARDIAN_EXTRA_FEEDS },
   'one-minute-critic': { strategy: 'rss', url: 'https://1minutecritic.com/feed' },
   // culturesauce: use .net canonical (registry domain); urlFilter guards against film/TV posts
   culturesauce:        { strategy: 'rss', url: 'https://culturesauce.net/feed', urlFilter: /\/[^/]*-review\b/ },

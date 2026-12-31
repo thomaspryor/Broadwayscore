@@ -243,14 +243,16 @@ function wpPostMatchesShow(post, titleWords) {
  * BRO-4899: Guardian stage-section RSS <link>s that look like reviews. RSS items
  * carry no tone tag, so keep /stage/ article URLs whose slug says "review";
  * the dispatcher's urlLooksLikeReview() then narrows to the polled show.
+ * reviewsOnly (BRO-9419): the feed is the Guardian's reviews tag, so a slug without "review" is kept too
+ * (/stage/2026/dec/06/global-majority-bush-theatre-london).
  */
 const _sectionCache = new Map();
 
-function extractGuardianRssReviewUrls(xml) {
+function extractGuardianRssReviewUrls(xml, { reviewsOnly = false } = {}) {
   const urls = [];
-  const re = /<link>(https:\/\/www\.theguardian\.com\/stage\/\d{4}\/[a-z]{3}\/\d{1,2}\/[^<\s]*review[^<\s]*)<\/link>/gi;
+  const re = /<link>(https:\/\/www\.theguardian\.com\/stage\/\d{4}\/[a-z]{3}\/\d{1,2}\/[^<\s]+)<\/link>/gi;
   let m;
-  while ((m = re.exec(xml || '')) !== null) urls.push(m[1]);
+  while ((m = re.exec(xml || '')) !== null) if (reviewsOnly || /review/i.test(m[1].split('/').pop())) urls.push(m[1]);
   return [...new Set(urls)];
 }
 
@@ -468,8 +470,8 @@ const SITE_SEARCH_ENDPOINTS = {
         console.warn(`    Site search [Guardian]: API failed (${e.message}) — relying on section RSS`);
       }
       try {
-        const rss = await fetchSSR('https://www.theguardian.com/stage/theatre/rss');
-        urls.push(...extractGuardianRssReviewUrls(rss));
+        const rss = await fetchSSR(require('./opening-night-lane/lane-sources').GUARDIAN_REVIEWS_FEED);
+        urls.push(...extractGuardianRssReviewUrls(rss, { reviewsOnly: true }));
       } catch (e) {
         console.warn(`    Site search [Guardian]: section RSS failed (${e.message})`);
       }

@@ -61,10 +61,15 @@ const LANE_SECTION_INDEXES = {
   columbiaspectator: 'https://www.columbiaspectator.com/arts-and-culture/',
 };
 
+// BRO-9419: the Guardian's combined "stage + reviews" tag feed: every piece filed as a stage review, any section or desk.
+// The one Guardian feed the lane, the listing poller and the site search all read.
+const GUARDIAN_REVIEWS_FEED = 'https://www.theguardian.com/stage/stage+tone/reviews/rss';
+
 // Feeds for on-time outlets that rss-discovery.js does not read. The first block is the listing poller's; the second is
 // lane-only (probed 2026-11-03: 200 with items). Adding those to the regular pipeline is a separate change with a backfill.
 const LANE_FEEDS = [
-  { url: 'https://www.theguardian.com/stage/rss', outletId: 'guardian', name: 'Guardian Stage' },
+  // reviewsOnly (BRO-9419): Guardian headlines often carry no "review" ("Political thriller Global Majority is wild ...").
+  { url: GUARDIAN_REVIEWS_FEED, outletId: 'guardian', name: 'Guardian Stage Reviews', reviewsOnly: true },
   { url: 'https://1minutecritic.com/feed', outletId: 'one-minute-critic', name: 'One Minute Critic' },
   { url: 'https://culturesauce.net/feed', outletId: 'culturesauce', name: 'Culture Sauce' },
   { url: 'https://www.thewrap.com/creative-content/theater/feed/', outletId: 'thewrap', name: 'TheWrap Theater' },
@@ -184,7 +189,7 @@ function laneFeeds(show) {
   for (const f of LANE_FEEDS) {
     if (haveOutlet.has(f.outletId) || haveUrl.has(f.url) || !outletInMarket(f.outletId, market)) continue;
     haveUrl.add(f.url);
-    base.push({ url: f.url, outletId: f.outletId, name: f.name, directOnly: true, ...(f.titledReviews ? { titledReviews: true } : {}), ...(f.retryBlocked ? { retryBlocked: true } : {}) });
+    base.push({ url: f.url, outletId: f.outletId, name: f.name, directOnly: true, ...(f.reviewsOnly ? { reviewsOnly: true } : {}), ...(f.titledReviews ? { titledReviews: true } : {}), ...(f.retryBlocked ? { retryBlocked: true } : {}) });
   }
   return base;
 }
@@ -256,6 +261,6 @@ function onTimeOutlets(reviews, shows, { since, until, minNights = 2, category =
 
 module.exports = {
   onTimeOutlets,
-  T1_SECTION_INDEXES, LANE_SECTION_INDEXES, LANE_FEEDS, LANE_SOURCE_GAPS,
+  T1_SECTION_INDEXES, LANE_SECTION_INDEXES, LANE_FEEDS, LANE_SOURCE_GAPS, GUARDIAN_REVIEWS_FEED,
   laneMarket, outletInMarket, laneFeeds, laneSectionIndexes, laneSourceCoverage,
 };

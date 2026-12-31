@@ -249,6 +249,30 @@ function foundSoonAfterPosting(addedPaths, files, atMs) {
   });
 }
 
+// BRO-9419: a sweep find the first pass did not miss. Either
+//  - 'first-pass-had-it': the listing poller had already filed the same article when the sweep found it. Global Majority's
+//    Guardian review: poller 10:45 on 2026-12-06, sweep 10:54; the sweep's commit landed first and its copy was kept.
+//  - 'not-published-yet': the sweep filed another page (the Guardian's film topic page for The Lives of Others, 2026-10-31),
+//    and the outlet's review came out later (2026-11-02), replacing the url within a day of publication.
+// Every path the commit added must qualify; an unknown time or a url nobody corrected proves nothing, so it still counts.
+function sweepFindNotAMiss(addedPaths, files, atMs, show, rtDir, outletId) {
+  if (atMs == null || !addedPaths.length) return null;
+  const { sameArticleUrl } = require('./url-utils');
+  const mine = (files || []).filter((x) => x && x._file && outletIdFromFile(x._file, show.id) === outletId);
+  const reasons = addedPaths.map((p) => {
+    const f = mine.find((x) => x._file === p) || mine.find((x) => x._renamedFrom && x._renamedFrom.file === p);
+    const seen = f ? toMs(f.firstSeenAt) : null;
+    if (seen == null || !f.url) return null;
+    // The poller's copy is usually marked a duplicate of the sweep's; any other flag (wrong production ...) disqualifies it.
+    if (mine.some((o) => o !== f && o.source === 'outlet-listing-poller' && toMs(o.firstSeenAt) != null && toMs(o.firstSeenAt) < seen
+      && o.url && sameArticleUrl(o.url, f.url) && isLiveFile({ ...o, duplicateOf: null, duplicateReason: null }, show, rtDir))) return 'first-pass-had-it';
+    const day = /^\d{4}-\d{2}-\d{2}/.test(String(f.publishDate || '')) ? Date.parse(`${String(f.publishDate).slice(0, 10)}T00:00:00Z`) : NaN;
+    if ((f.urlCorrectedFrom || f.urlUpdatedFrom) && day > atMs && seen > atMs && seen - day < 24 * HOUR) return 'not-published-yet';
+    return null;
+  });
+  return reasons.every(Boolean) ? reasons[0] : null;
+}
+
 /** Outlets the listing poller itself filed a review for among these files: proof the first pass can read them. */
 function firstPassOutletsOf(files) {
   return new Set((files || []).filter((f) => f && f._file && (f.source === 'outlet-listing-poller' || f.ingestOriginBy === 'source:outlet-listing-poller'))
@@ -561,8 +585,10 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
         const pool = present.length ? present : files.filter((f) => outletIdFromFile(f._file, show.id) === o);
         if (!pool.some((f) => isLiveFile(f, show, rtDir))) continue;
       }
-      const soon = firstPassOutlets && firstPassOutlets.has(o) && foundSoonAfterPosting(mine.filter((p) => outletIdFromFile(p, show.id) === o && c.added.includes(p)), files, at);
-      sweepFinds.push({ kind: 'sweep-find', at: new Date(at).toISOString(), outletId: o, cause: 'discovery-gap', fileChange: 'added', source: `${String(c.sha).slice(0, 8)} ${String(c.subject).slice(0, 120)}`, ...(soon ? { soonAfterPosting: true } : {}) });
+      const added = mine.filter((p) => outletIdFromFile(p, show.id) === o && c.added.includes(p));
+      const soon = firstPassOutlets && firstPassOutlets.has(o) && foundSoonAfterPosting(added, files, at);
+      const notAMiss = sweepFindNotAMiss(added, files, at, show, rtDir, o);
+      sweepFinds.push({ kind: 'sweep-find', at: new Date(at).toISOString(), outletId: o, cause: 'discovery-gap', fileChange: 'added', source: `${String(c.sha).slice(0, 8)} ${String(c.subject).slice(0, 120)}`, ...(soon ? { soonAfterPosting: true } : {}), ...(notAMiss ? { notAMiss } : {}) });
     }
   }
   // BRO-8618: finds that came with a show added late are the show's miss, not the outlet's.
@@ -727,6 +753,7 @@ function firstPassMisses(grades) {
       // BRO-8618: the show was not in shows.json when this outlet published; no outlet path could find it.
       if (s.showLate) continue;
       if (s.soonAfterPosting) continue; // BRO-8035: found within one full-read slot of posting
+      if (s.notAMiss) continue; // BRO-9419: the first pass already had it, or it was not out yet
       let cause = s.cause || null;
       if (COMMIT_SIGNAL_KINDS.has(s.kind) && s.source) cause = causeOfSignal(s);
       else if (s.kind === 'hand-created-file') cause = 'discovery-gap';

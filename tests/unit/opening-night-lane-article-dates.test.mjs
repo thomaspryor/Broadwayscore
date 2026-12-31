@@ -18,7 +18,7 @@ const REPLAY = path.join(ROOT, 'tests/fixtures/opening-night-lane/replay-wanted'
 
 // Outlets whose section page is read but whose article pages need no fixture here, each with the reason.
 const NO_FIXTURE = {
-  guardian: 'dated by its feed (LANE_FEEDS: theguardian.com/stage/rss); article pages serve runners a challenge page',
+  guardian: 'dated by its feed (LANE_FEEDS: theguardian.com/stage/stage+tone/reviews/rss); article pages serve runners a challenge page',
   'lighting-and-sound-america': 'own listing parser (SECTION_INDEX_PARSERS) vouches for the link',
   'the-100-word-review': 'no review page has ever been ingested from it; add a fixture when one is',
 };

@@ -519,3 +519,34 @@ test('BRO-8035: a sweep find within one full-read slot of posting is not a first
   assert.equal(misses(dickens, { outlets: new Set(['timeout']) }), 1, 'an outlet the first pass never files from still counts');
   assert.equal(misses(dickens, { outlets: null }), 1);
 });
+
+// BRO-9419: two of guardian's four "first-pass misses", with the real file fields and commit times.
+test('BRO-9419: a sweep find is no miss when the poller already had the article or the review was not out yet', () => {
+  const text = 'A thoughtful and well acted evening at the theatre. '.repeat(30);
+  const misses = (show, files, at, added) => {
+    const c = { sha: '21a65df6aa', at, author: 'github-actions[bot]', email: 'github-actions[bot]@users.noreply.github.com', subject: 'ingest: audit-aggregator-gap auto-ingested review-texts', files: [added], added: [added], deleted: [] };
+    const g = og.gradeOpening({ show, files, commits: [c], nowMs: Date.parse(at) + 14 * 86400000 });
+    assert.equal((g.sweepFinds || []).length, 1, 'the find stays visible on the grade');
+    return og.firstPassMisses([g]).length;
+  };
+  const gm = { id: 'global-majority-off-west-end-2026', title: 'Global Majority', category: 'off-west-end', openingDate: '2026-12-03' };
+  const url = 'https://www.theguardian.com/stage/2026/dec/06/global-majority-bush-theatre-london';
+  const swept = { _file: `${gm.id}/guardian--arifa-akbar.json`, outletId: 'guardian', criticName: 'Arifa Akbar', url, source: 'submit-review-form', publishDate: '2026-12-06', firstSeenAt: '2026-12-06T10:54:41.824Z', contentTier: 'complete', fullText: text };
+  const polled = { ...swept, _file: `${gm.id}/guardian--unknown.json`, criticName: 'Unknown', source: 'outlet-listing-poller', firstSeenAt: '2026-12-06T10:45:40.690Z', duplicateOf: 'guardian--arifa-akbar.json' };
+  const gmMisses = (files) => misses(gm, files, '2026-12-06T11:10:53.000Z', swept._file);
+  assert.equal(gmMisses([swept, polled]), 0, 'the poller filed it nine minutes earlier');
+  assert.equal(gmMisses([swept]), 1, 'no poller copy: a real miss');
+  assert.equal(gmMisses([swept, { ...polled, firstSeenAt: '2026-12-06T10:58:00.000Z' }]), 1, 'the poller came second');
+  assert.equal(gmMisses([swept, { ...polled, url: 'https://www.theguardian.com/stage/2026/dec/01/another-piece' }]), 1, 'another article');
+  assert.equal(gmMisses([swept, { ...polled, wrongProduction: true }]), 1, 'a poller copy flagged as another production is no find');
+
+  const lo = { id: 'the-lives-of-others-west-end-2026', title: 'The Lives of Others', category: 'west-end', openingDate: '2026-10-29' };
+  const review = { _file: `${lo.id}/guardian--arifa-akbar.json`, _renamedFrom: { file: `${lo.id}/guardian--unknown.json` }, outletId: 'guardian', criticName: 'Arifa Akbar', source: 'submit-review-form',
+    url: 'https://www.theguardian.com/stage/2026/nov/02/the-lives-of-others-review-keira-knightley-brings-star-power-to-robert-ickes-stasi-drama',
+    urlCorrectedFrom: 'https://www.theguardian.com/film/the-lives-of-others', publishDate: '2026-11-02', firstSeenAt: '2026-11-02T00:32:22.395Z', contentTier: 'complete', fullText: text };
+  const loMisses = (patch) => misses(lo, [{ ...review, ...patch }], '2026-10-31T20:57:36.000Z', `${lo.id}/guardian--unknown.json`);
+  assert.equal(loMisses({}), 0, 'the review came out two days after the "find"');
+  assert.equal(loMisses({ urlCorrectedFrom: undefined }), 1, 'a late date alone may just be a wrong date');
+  assert.equal(loMisses({ publishDate: '2026-10-30' }), 1, 'already out when the sweep found it');
+  assert.equal(loMisses({ firstSeenAt: '2026-11-04T00:32:22.395Z' }), 1, 'the real review was itself found late');
+});
