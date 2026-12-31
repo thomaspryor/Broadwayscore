@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  updateHeartbeatState, getActionableOutletRows, isIncidentalRow, ackDocForRows, stampAckSilence,
+  updateHeartbeatState, getActionableOutletRows, isIncidentalRow, ackDocForRows, dropLapsedAcks, stampAckSilence, baselineKeysToWrite,
 } = require('./outlet-heartbeat-state.js');
 const { activeBaselineKeys, buildBaseline } = require('./baseline-ttl.js');
 const { missesNeededForCoverage } = require('./outlet-cadence.js');
@@ -67,6 +67,16 @@ describe('an ack follows the silence it was given for', () => {
   test('a pair missing from this run keeps the plain 90-day ack', () => {
     assert.equal(active(null, '2026-12-20T00:00:00Z'), true);
     assert.equal(active(null, '2027-03-15T00:00:00Z'), false);
+  });
+  test('writing the baseline for one pair does not re-ack the new silence of another', () => {
+    // amny resumed 2026-11-23, then went quiet-red again; an operator writes the baseline for people.
+    const amny = { ...row('2026-11-23'), status: 'red', silentDays: 60, thresholdDays: 45, coverageRate: 0.3, windowOpenings: 40, missedOpenings: 5, missesNeeded: 20 };
+    const people = red({ lastReviewDate: '2026-10-21' });
+    const state = { [key]: { redStreak: 2 }, 'people::broadway': { redStreak: 2 } };
+    const prev = dropLapsedAcks(doc, [amny, people]);
+    assert.deepEqual(baselineKeysToWrite([amny, people], state, new Set(prev.keys)), ['people::broadway']);
+    const same = { ...amny, lastReviewDate: '2026-10-19' };
+    assert.deepEqual(dropLapsedAcks(doc, [same]), doc);
   });
   test('stampAckSilence: new acks take the current silence, kept acks keep theirs', () => {
     const { doc: next } = buildBaseline([key, 'people::broadway'], doc, { nowMs: Date.parse('2026-12-31T00:00:00Z') });
@@ -138,5 +148,13 @@ describe('a fetch that never answers cannot end the audit quietly (BRO-6698)', (
     const main = src.slice(src.indexOf("armUnfinishedExitGuard('audit-critic-coverage')"));
     assert.ok(main.indexOf('await runOutletHeartbeat()') > 0);
     assert.ok(main.indexOf('await runOutletHeartbeat()') < main.indexOf('await runBatch()'));
+  });
+
+  test('the workflow commits the heartbeat even when the audit step fails', () => {
+    const yml = fs.readFileSync(new URL('../../.github/workflows/audit-critic-coverage.yml', import.meta.url), 'utf8');
+    const at = yml.indexOf('- name: Commit and push audit reports');
+    const step = yml.slice(at, yml.indexOf('\n      - name:', at + 1));
+    assert.match(step, /outlet-heartbeat-state\.json/);
+    assert.match(step.slice(0, step.indexOf('run:')), /if: always\(\)/);
   });
 });

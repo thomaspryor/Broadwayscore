@@ -44,7 +44,7 @@ function isCoverageExplained(row) {
  * BRO-7758 (third pass): a pair that reviewed almost nothing even while active
  * never covered that market, so its silence says nothing about an extractor:
  * 2 or fewer reviews in its last active year (nysr, 2 of 168 West End
- * openings), or under 5% of openings (nypost, 3 West End reviews a year). An
+ * openings), or under 5% of openings (nypost, 3 West End reviews a year; up to ~8 in London's 170). An
  * alert there could only come after 90+ misses, most of a year late, and a
  * broken extractor shows first in the market the outlet does cover (nypost on
  * Broadway: 3 misses). Needs a real sample (20+ openings), so a small window
@@ -118,6 +118,21 @@ function ackDocForRows(doc, rows) {
     }
   }
   return { ...doc, keys, entries };
+}
+
+/**
+ * The baseline document without acks whose outlet has published since. A write
+ * starts from this, so acking one pair can't also re-ack another pair's new,
+ * never-triaged silence. Kept entries stay as they are on disk.
+ */
+function dropLapsedAcks(doc, rows) {
+  if (!doc || !Array.isArray(doc.keys)) return doc;
+  const live = new Set(ackDocForRows(doc, rows).keys);
+  return {
+    ...doc,
+    keys: doc.keys.filter((k) => live.has(k)),
+    entries: Object.fromEntries(Object.entries(doc.entries || {}).filter(([k]) => live.has(k))),
+  };
 }
 
 /**
@@ -227,4 +242,4 @@ function baselineKeysToWrite(rows, state, prevAckKeys) {
   return [...keys];
 }
 
-module.exports = { ackDocForRows, stampAckSilence, isIncidentalRow, STREAK_MIN_GAP_DAYS, ACK_SAME_SILENCE_DAYS, baselineKeysToWrite, updateHeartbeatState, getActionableOutletRows, isDormantRow, isCoverageExplained, isQuietRow, DORMANT_SILENT_DAYS };
+module.exports = { ackDocForRows, dropLapsedAcks, stampAckSilence, isIncidentalRow, STREAK_MIN_GAP_DAYS, ACK_SAME_SILENCE_DAYS, baselineKeysToWrite, updateHeartbeatState, getActionableOutletRows, isDormantRow, isCoverageExplained, isQuietRow, DORMANT_SILENT_DAYS };

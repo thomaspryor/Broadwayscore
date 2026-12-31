@@ -105,7 +105,10 @@ jobs:
             head -30 data/audit/critic-coverage-buckets.md
           fi
 
+      # BRO-7758: the outlet heartbeat is written before the scrape starts. Commit
+      # it even when the scrape then fails, or a week of heartbeat is lost.
       - name: Commit and push audit reports
+        if: always()
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'

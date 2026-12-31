@@ -32,7 +32,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildCadenceReport } = require('./lib/outlet-cadence');
-const { baselineKeysToWrite, isQuietRow, ackDocForRows, stampAckSilence } = require('./lib/outlet-heartbeat-state');
+const { baselineKeysToWrite, isQuietRow, dropLapsedAcks, stampAckSilence } = require('./lib/outlet-heartbeat-state');
 const { buildBaseline, parseRenewArg, unknownRenewKeys } = require('./lib/baseline-ttl');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 
@@ -103,9 +103,7 @@ function main() {
     const p = baselinePath();
     let prev = null;
     try { prev = JSON.parse(fs.readFileSync(p, 'utf8')); } catch { /* first write */ }
-    // An ack whose outlet has published since is about an old silence: a write re-acks it as new.
-    const live = ackDocForRows(prev, flagged);
-    if (prev) prev = { ...prev, entries: Object.fromEntries(Object.entries(prev.entries || {}).filter(([k]) => live.keys.includes(k))) };
+    prev = dropLapsedAcks(prev, flagged);
     // BRO-7758: quiet (dormant/selective) pairs keep an ack they already hold.
     const keys = baselineKeysToWrite(flagged, state, new Set((prev && prev.keys) || []));
     const unknown = unknownRenewKeys(renewBaseline, keys);

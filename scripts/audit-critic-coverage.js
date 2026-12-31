@@ -154,7 +154,7 @@ if (!discover) console.error(`Auditing ${critics.length} ${modeLabel} (full miss
 
 // ── Core ─────────────────────────────────────────────────────────────────────
 const CONC = 4;
-const SOURCE_TIMEOUT_MS = 10 * 60_000;
+const SOURCE_TIMEOUT_MS = 30 * 60_000;
 const REPORT = [];
 let processed = 0;
 
@@ -173,8 +173,8 @@ async function processCritic(c) {
   if (override.vulture)   sourceCalls.push({ source: 'vulture',   promise: vulture.fetch(override.vulture) });
 
   // BRO-7758: a fetch that never answers must fail this critic, not end the run
-  // (Node exits 0 once nothing else is pending). Worst real case is ~5 min: two
-  // pages of a ~2.5 min fetchPage() chain.
+  // (Node exits 0 once nothing else is pending). Worst real case is ~25 min:
+  // ten bww/nysr pages, each a ~2.5 min fetchPage() chain.
   const settled = await Promise.allSettled(sourceCalls.map(s => withTimeout(s.promise, SOURCE_TIMEOUT_MS, { label: `${s.source} ${c.slug}` })));
 
   const externalArts = [];
@@ -303,7 +303,8 @@ const exitGuard = armUnfinishedExitGuard('audit-critic-coverage');
   }
   // Outlet heartbeat runs alongside the default weekly sweep only — historical
   // mode and single-critic debug runs (--only) don't touch the shared state file.
-  // It needs no network, so it goes first: a scrape problem can't cost it a week
+  // It needs no network, so it goes first, and the workflow commits
+  // it even when the scrape then fails: a scrape problem can't cost it a week
   // (BRO-7758: on 2026-10-26 it did, and the stale file became card BRO-6698).
   if (mode === 'default' && !onlyArg) {
     await runOutletHeartbeat();
