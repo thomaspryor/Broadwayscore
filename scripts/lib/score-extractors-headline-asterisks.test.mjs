@@ -22,6 +22,9 @@ test('every headline form the outlet uses is read', () => {
     ['One Day - The Musical ***', 'One Day: The Musical', '3/5 stars'],
     ['Who’s Afraid of Virginia Woolf *****', "Who's Afraid of Virginia Woolf?", '5/5 stars'],
     ['Who&#8217;s Afraid of Virginia Woolf *****', "Who's Afraid of Virginia Woolf?", '5/5 stars'],
+    ['Les Miserables ****', 'Les Misérables', '4/5 stars'],
+    ['Romeo and Juliet ****', 'Romeo & Juliet', '4/5 stars'],
+    ['Romeo &amp; Juliet ****', 'Romeo and Juliet', '4/5 stars'],
     ['Hay Fever *', 'Hay Fever', '1/5 stars'],
     ['Hay Fever *** 1/2', 'Hay Fever', '3.5/5 stars'],
   ]) assert.equal(recoverScoreFromHtml(page(h), 'A plot teaser.', ID, show)?.originalScore, want, h);
@@ -30,6 +33,11 @@ test('every headline form the outlet uses is read', () => {
 test('the stored text alone is enough', () => {
   const t = 'Culture The Lives of Others **** at The Adelphi Theatre Little London Whispers Nov 06, 2026 ∙ Paid 4 2 It started life as a movie';
   assert.equal(extractScore('', t, ID, 'The Lives of Others')?.originalScore, '4/5 stars');
+  // Writers that save text without the page HTML stamp the rating through this path.
+  const rec = { showId: 'x', outletId: ID, criticName: 'Little London Whispers', fullText: t };
+  const { captureStarFromTextOrPage } = require('./published-star-capture');
+  assert.equal(captureStarFromTextOrPage(rec, '', { show: { id: 'x', title: 'The Lives of Others' } }), true);
+  assert.equal(rec.originalScore, '4/5 stars');
 });
 
 test('never another title, a mid-text asterisk, a clash, or another outlet', () => {
@@ -38,6 +46,8 @@ test('never another title, a mid-text asterisk, a clash, or another outlet', () 
   assert.equal(extractScore(page('Hay Fever'), `${'x '.repeat(200)} Hay Fever ***`, ID, 'Hay Fever'), null);
   assert.equal(extractScore(page('Hay Fever ***'), 'Culture Hay Fever ****', ID, 'Hay Fever'), null);
   assert.equal(extractScore(page('Hay Fever ******'), '', ID, 'Hay Fever'), null);
+  assert.equal(extractScore('', '**Hay Fever**\nA new production', ID, 'Hay Fever'), null);
+  assert.equal(extractScore('', 'Hay Fever \\*\\*\\*\\*', ID, 'Hay Fever'), null);
   assert.equal(recoverScoreFromHtml(page('Hay Fever ***'), '', 'variety', 'Hay Fever'), null);
 });
 

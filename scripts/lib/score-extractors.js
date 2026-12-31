@@ -2112,12 +2112,14 @@ const HEADLINE_ASTERISK_SOURCE = 'headline-asterisk-stars';
 // What may stand before the show's name in a headline: a review label, or the section name the stored
 // text starts with. Anything else ("Wild Cats ***" for Cats) is another title.
 const HEADLINE_LABEL_RE = /^$|(?:^|\s)(?:review(?: for| in| is in)?|culture)$/;
+const _headlineTitle = (t) => _decodeTitle(String(t || '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/&(?:amp;)?(?!#?\w+;)/gi, ' and '));
 function headlineAsteriskValues(heading, want) {
   const out = [];
+  if (/^\s*\*|\\\*/.test(heading)) return out; // Markdown bold or escapes ("**Hay Fever**"), not a rating
   const re = /(?<![*\w])(\*{1,5})(?!\*)(?:\s*(½|1\/2)(?![\d/]))?|(?<=\w)(\*{1,5})(?!\*)(?:\s*(½|1\/2)(?![\d/]))?/g;
   let m;
   while ((m = re.exec(heading))) {
-    const before = _decodeTitle(heading.slice(0, m.index));
+    const before = _headlineTitle(heading.slice(0, m.index));
     if (before !== want && !before.endsWith(` ${want}`)) continue;
     if (!HEADLINE_LABEL_RE.test(before.slice(0, before.length - want.length).trim())) continue;
     const n = (m[1] || m[3]).length + (m[2] || m[4] ? 0.5 : 0);
@@ -2126,7 +2128,7 @@ function headlineAsteriskValues(heading, want) {
   return out;
 }
 function extractHeadlineAsteriskStars(html, text, showTitle) {
-  const want = _decodeTitle(showTitle);
+  const want = _headlineTitle(showTitle);
   if (!want) return null;
   const { decodeHtmlEntities } = require('./text-cleaning');
   const headings = [...String(html || '').matchAll(/<(h1|title)\b[^>]*>([\s\S]*?)<\/\1>/gi)]

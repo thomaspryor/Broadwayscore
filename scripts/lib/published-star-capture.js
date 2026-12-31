@@ -31,7 +31,7 @@ function isIncludable(data, show, filePath) {
   const { isIncludableForRebuild } = require('./review-guards');
   return isIncludableForRebuild(data, show, filePath);
 }
-const TEXT_STAR_SOURCES = new Set(['unicode-stars', 'unicode-stars-fallthrough', 'word-stars']);
+const TEXT_STAR_SOURCES = new Set(['unicode-stars', 'unicode-stars-fallthrough', 'word-stars', 'headline-asterisk-stars']);
 
 function hasRealExtractor(outletId) {
   const extractor = OUTLET_EXTRACTORS[outletId];
