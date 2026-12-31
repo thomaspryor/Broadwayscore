@@ -118,3 +118,10 @@ test('BRO-7575 a trail already orphaned on disk is left for the audit, never era
   const out = save(disk, { ...disk, criticName: 'A Critic' });
   assert.equal(orphan(out), true);
 });
+test('BRO-7575 an approved flag the save guard puts back keeps its trail', () => {
+  const approved = { approvedFixes: [{ fixId: 'bro-1', field: 'wrongProduction', oldValue: null, newValue: true, at: '2026-08-01T00:00:00.000Z' }] };
+  const out = save(onDisk(approved), withoutFlag(onDisk(approved)));
+  assert.equal(out.wrongProduction, true, 'the approved flag must be pinned, or this test proves nothing');
+  assert.equal(out.wrongProductionDetectedBy, 'ingest-anticipatory-gate');
+  assert.equal(out.wrongProductionDetail, 'published 15d before openingDate');
+});
