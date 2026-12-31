@@ -1,26 +1,20 @@
 {
-  "generatedAt": "2026-12-31T03:21:18.374Z",
+  "generatedAt": "2026-12-31T04:49:40.880Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-31T03:17:12.502Z",
+  "auditGeneratedAt": "2026-12-31T04:43:36.576Z",
   "counts": {
     "skip:command-multi-file-test": 3,
+    "skip:no-verify-command": 2,
     "bounce:recent-activity": 1,
-    "recent-activity": 6,
+    "recent-activity": 8,
     "sweep:eligible": 1,
     "sweep:recheck-after-pending": 1,
-    "backlog:recent-activity": 2,
-    "backlog:state-Paused": 1
+    "backlog:recent-activity": 3
   },
   "rows": [
     {
       "id": "BRO-10310",
       "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-10151",
-      "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
     },
@@ -31,7 +25,19 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-10364",
+      "id": "BRO-9876",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9251",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-4688",
       "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
@@ -49,6 +55,12 @@
       "reason": "recent-activity"
     },
     {
+      "id": "BRO-10253",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
       "id": "BRO-10185",
       "state": "In Review",
       "action": "leave",
@@ -61,6 +73,12 @@
       "reason": "recheck-after-pending"
     },
     {
+      "id": "BRO-10369",
+      "state": "Todo",
+      "action": "backlog-leave",
+      "reason": "recent-activity"
+    },
+    {
       "id": "BRO-10368",
       "state": "Todo",
       "action": "backlog-leave",
@@ -71,13 +89,7 @@
       "state": "Todo",
       "action": "backlog-leave",
       "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-10311",
-      "state": "Paused",
-      "action": "backlog-leave",
-      "reason": "state-Paused"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-31T03:16:38.665Z"
+  "backlogSweepGeneratedAt": "2026-12-31T04:43:28.795Z"
 }
