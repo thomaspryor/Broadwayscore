@@ -364,6 +364,37 @@
     "queuedAt": "2026-12-31T00:36:05.952Z"
   },
   {
+    "conditionKey": "land:land/codex-bro-10258",
+    "title": "Landing blocked: colocated-tests red on land/codex-bro-10258",
+    "description": "land.yml did not land land/codex-bro-10258: the colocated-tests gate went red at ebb3663cea. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/codex-bro-10258 @ ebb3663cea (origin/land/codex-bro-10258) → origin/main @ 09577fdef7 [land] attempt 1/3: rebased onto 09577fdef7, 5 file(s) changed — running checks [land] verified-base: main moved 87ffa45df1 → 09577fdef7 across 93 file(s), substantive — re-checking on the merged tree (+14 test file(s) changed on main since the verified base); small re-check: no file changed on both s Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52872070383",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/codex-bro-10258"
+      },
+      {
+        "name": "gate",
+        "value": "colocated-tests"
+      },
+      {
+        "name": "tip",
+        "value": "ebb3663cea735110d888e602051b4f50b2d06cab"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52872070383"
+      }
+    ],
+    "queuedAt": "2026-12-31T01:08:59.962Z"
+  },
+  {
     "conditionKey": "land:land/bro-10365-false-alarms",
     "title": "Landing blocked: unit-tests-tsx red on land/bro-10365-false-alarms",
     "description": "land.yml did not land land/bro-10365-false-alarms: the unit-tests-tsx gate went red at b604174fe2. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52874421760",
