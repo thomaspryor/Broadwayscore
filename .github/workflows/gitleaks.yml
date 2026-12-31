@@ -38,7 +38,7 @@ jobs:
     # pure headroom. Do NOT widen either scan to the whole repo: an unscoped scan
     # walks the data corpus in every commit diff and does not finish (measured:
     # killed at 15 min unscoped, vs 1.4s scoped over the same 45-day window).
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       # Shallow ON PURPOSE. fetch-depth: 0 clones the full ~2.1GB history and does
       # NOT finish on a GitHub runner — measured 2026-07-26, run 30219369031: the
@@ -46,6 +46,15 @@ jobs:
       # every scan step below was skipped. A secret scan whose checkout times out
       # reports nothing and is indistinguishable from a clean run.
       - name: Checkout
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 1
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 1

@@ -59,6 +59,9 @@ jobs:
           git config --global http.lowSpeedTime 45
 
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -68,6 +71,14 @@ jobs:
           # root) but stops downloading every historical blob of this repo's data/*.json
           # rewrites: ~24 min -> ~30 s per checkout (llm-ensemble-score runs 36523767401
           # -> 36672742657). Full rationale: opening-night-poller.yml's Checkout step.
+          filter: blob:none
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
           filter: blob:none
 
       - name: Checkout core data

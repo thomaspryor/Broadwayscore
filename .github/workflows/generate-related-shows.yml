@@ -30,15 +30,25 @@ jobs:
   generate:
     if: (github.event_name != 'schedule' && !inputs.taste_all) || github.event.schedule == '0 3 1 * *'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 105
 
     steps:
       - name: Checkout
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 90-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 300
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 300
 
 
@@ -109,13 +119,23 @@ jobs:
   taste-matches:
     if: github.event.schedule == '40 4 * * *' || (github.event_name == 'workflow_dispatch' && !inputs.show_filter)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     concurrency:
       group: taste-matches
       cancel-in-progress: false
 
     steps:
       - name: Checkout
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 300
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

@@ -39,10 +39,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # Keep root files and all helpers. Under data, notify-failure only
           # needs the alert records and owner email log. Order matters here.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /.github/
+            /scripts/
+            /src/
+            /config/
+            /data/
+            !/data/*
+            /data/audit/
+            !/data/audit/*
+            /data/audit/alert-*
+            /data/audit/owner-email-log.jsonl
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*

@@ -51,7 +51,7 @@ permissions:
 jobs:
   fetch-images:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 195
     env:
       # BRO-6393: the daily 07:40 run (or a full_size_posters_only dispatch) only
       # searches full-size social-card posters; it writes data/full-size-posters.json
@@ -64,11 +64,21 @@ jobs:
       group: fetch-images
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.ref }}
           # BRO-2388 (task #466 class): depth 1000 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 180-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 1000
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.ref }}
           fetch-depth: 1000
 
 

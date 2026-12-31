@@ -118,16 +118,27 @@ jobs:
     # +70 on a backfill; BRO-6342: the alert-ledger push step joins the summed step budgets (audit-push-retry-budgets.js job-timeout-margin).
     # +10 for the BRO-9070 settler step, +10 for the BRO-9281 held-out settler step, +10 for the BRO-9286 live wrong-production settler step, +10 for the BRO-9400 rating-dispute vote step,
     # +10 for the BRO-10066 star-doubt vote step, +8 for the BRO-10359 unsourced-star step, +8 for the BRO-10359 cross-outlet critic step.
-    timeout-minutes: ${{ (inputs.held_out_backfill == 'true' || inputs.sibling_refile_limit != '') && 359 || 222 }}
+    timeout-minutes: ${{ (inputs.held_out_backfill == 'true' || inputs.sibling_refile_limit != '') && 360 || 237 }}
 
     steps:
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
           # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 50-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 1000
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 1000
 
       - name: Checkout core data

@@ -22,14 +22,25 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     outputs:
       dispatch_workflows: ${{ steps.audit.outputs.dispatch_workflows }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           # Full history, no blobs: the audit reads 5 days of commit trees (git log --name-only), not file contents.
+          fetch-depth: 0
+          filter: blob:none
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
           fetch-depth: 0
           filter: blob:none
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5

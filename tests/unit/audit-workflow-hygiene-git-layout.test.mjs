@@ -52,7 +52,12 @@ for (const [name, script] of [
     const workflow = require('js-yaml').load(readFileSync(file, 'utf8'));
     const { steps } = workflow.jobs.check;
     const checkouts = steps.filter(s => s.uses?.startsWith('actions/checkout@'));
-    assert.equal(checkouts.length, 1);
+    // BRO-10272: the scheduled one carries the adjacent retry pair.
+    assert.equal(checkouts.length, name === 'demo-alias-watchdog' ? 2 : 1);
+    for (const [i, retry] of checkouts.entries()) {
+      assert.equal(steps[i], retry);
+      assert.deepEqual(retry.with, checkouts[0].with);
+    }
     assert.equal(steps[0], checkouts[0]);
     assert.deepEqual(steps[0].with, {
       'sparse-checkout-cone-mode': false,

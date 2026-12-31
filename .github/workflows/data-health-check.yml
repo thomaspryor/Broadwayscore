@@ -71,12 +71,21 @@ jobs:
   repairs:
     if: ${{ inputs.skip_repairs != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 105
     permissions:
       contents: read
       actions: write # starts and reads the repair workflows
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -110,16 +119,26 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     # 88 (was 30, then 55, 60, 63): the LLM triage step adds up to 12 min, the model-question dry run 3 and the weekly audit 5 (BRO-7139), the board targets check 25 (BRO-8799: a 28-day history read plus Linear 429 back-off measured at 17 min); 88 keeps the ledger commit's push-budget margin with residual positive (scripts/audit-push-retry-budgets.js).
-    timeout-minutes: 88
+    timeout-minutes: 103
     permissions:
       contents: write
       actions: read # llm-triage reads the run record of workflows a card names
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 63-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 300
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
           fetch-depth: 300
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
@@ -399,17 +418,27 @@ jobs:
     # BRO-9161: 397->400 for the 3-min unknown-keeper rise alert step (job-timeout-margin gate).
     # BRO-9372: 400->404 for the 3-min short-title akaTitles sweep step (job-timeout-margin gate, 15% blocking margin).
     # BRO-10187: 404->410 for the dead-end handler step going 3->8 min (job-timeout-margin gate).
-    timeout-minutes: 410
+    timeout-minutes: 430
     permissions:
       contents: write
       issues: write
       actions: write
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main # not the commit this run started on: the repairs above have pushed since
           # BRO-2388 (task #466 class): depth 1000 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 374-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 1000
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main # not the commit this run started on: the repairs above have pushed since
           fetch-depth: 1000
 
       - name: Checkout core data
@@ -2465,11 +2494,20 @@ jobs:
   # Output is counts only (--quiet): the public Actions log must never carry an unopened-show forecast.
   review-forecast-pilot:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
       - name: Checkout core data

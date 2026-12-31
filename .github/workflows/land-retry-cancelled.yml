@@ -52,7 +52,7 @@ jobs:
     name: Re-run stranded Land jobs
     if: github.event.schedule != '23 * * * *' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'sweep')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     concurrency:
       # One sweep at a time, so two sweeps never re-run the same stranded run.
       # A newer pending sweep replacing an older one loses nothing: it makes
@@ -63,7 +63,19 @@ jobs:
       # Sparse: run 37360514150 was cancelled at the 5-min timeout inside a
       # full checkout of the 2.5 GB repo (BRO-4754). The sweep needs only
       # scripts/ and the notify-failure action.
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          sparse-checkout: |
+            scripts
+            .github/actions
+            src/lib
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           sparse-checkout: |
             scripts
@@ -100,13 +112,25 @@ jobs:
     name: Route land refs stranded outside the fast retry
     if: github.event.schedule == '23 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'stranded')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     concurrency:
       # Own group: the pass must not queue behind (or evict) the sweep.
       group: land-stranded-pass
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          sparse-checkout: |
+            scripts
+            .github/actions
+            src/lib
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           sparse-checkout: |
             scripts
@@ -135,12 +159,24 @@ jobs:
     name: Reclaim In Progress cards abandoned by dead sessions
     if: github.event.schedule == '23 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'reclaim')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     concurrency:
       group: linear-reclaim-abandoned
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          sparse-checkout: |
+            scripts
+            .github/actions
+            src/lib
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           sparse-checkout: |
             scripts
