@@ -108,7 +108,7 @@ const {
   normalizeShowTitle: normalizeTitle,
 } = require('./lib/cross-market-contamination');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard');
-const { countStrictHits, shouldBlockContaminationGate, isAlreadyExcludedFromScoring, isClassGExempt, isClassAPossiblyLive, countLiveCrossMarketLeaks } = require('./lib/contamination-gate');
+const { countStrictHits, shouldBlockContaminationGate, isAlreadyExcludedFromScoring, isClassGExempt, isClassAPossiblyLive, countLiveCrossMarketLeaks, liveCrossMarketLeakFiles } = require('./lib/contamination-gate');
 const { buildLiveScoredIndex, isGenuineDoubleCount } = require('./lib/c2-live-scored-check');
 const { buildWpLiveIndex, isLiveScored } = require('./lib/wp-live-scored-check');
 const { olderProductionLiveReason } = require('./lib/older-production-live-guard');
@@ -796,6 +796,8 @@ if (GATE) {
     console.log(`\nℹ️  GATE: ${pendingClassA} class-A file(s) not in reviews.json yet — the next rebuild's class-A sibling-run guard flags them before they are shown (BRO-8229). Not counted.`);
   }
   const gateStrictHits = strictHits - pendingClassA; // pending class-A files count in --strict only
+  // For a caller that must tell its own leaks from ones already there (publish-date-backfill-triage.js, BRO-7355).
+  console.log(`GATE-LEAKS: ${JSON.stringify({ leaks: liveCrossMarketLeakFiles(hits.A_cross_market), strictHits: gateStrictHits, floor: GATE_FLOOR })}`);
   if (shouldBlockContaminationGate({ crossMarketLeaks, strictHits: gateStrictHits, floor: GATE_FLOOR })) {
     console.error(`\n❌ GATE: ${crossMarketLeaks} cross-market leak(s) (class A, zero-tolerance) + ${gateStrictHits} strict hit(s) vs floor ${GATE_FLOOR}. Failing.`);
     process.exit(1);
