@@ -91,6 +91,24 @@ function routineLogCancelReason(issue, now) {
   return `Routine ${m[1]} log for ${m[2]}: the night is over and the card has had no activity for ${LOG_DONE_DAYS}+ days. Sweep (BRO-4956 follow-up).`;
 }
 
+// The daily dispatch probe (autofix-canary.js): one card per day, its verdict kept in the probe's own ledger from the
+// marker and the job, never from the card. A probe whose job never ran left its card open for good, because every other
+// lane must skip it (BRO-8798, BRO-10017): 4 were open on 2026-12-31 and read as one alert filed four times (BRO-8774).
+const CANARY_TITLE_RE = /^CANARY: touch data\/audit\/canary-(\d{4}-\d{2}-\d{2})\.marker$/;
+const CANARY_IDLE_MS = 4 * 3600000;
+
+/** PURE. Cancel reason for a dispatch probe whose day is over, or null. A started one gets a day more to finish. */
+function canaryCancelReason(issue, now) {
+  const m = String((issue && issue.title) || '').trim().match(CANARY_TITLE_RE);
+  if (!m) return null;
+  const daysOver = Math.round((Date.parse(new Date(now).toISOString().slice(0, 10)) - Date.parse(m[1])) / DAY_MS);
+  const type = issue.state && issue.state.type;
+  const waiting = type === 'backlog' || type === 'unstarted';
+  if (!(waiting ? daysOver >= 1 : type === 'started' && daysOver >= 2)) return null;
+  if (!(now - Date.parse(issue.updatedAt || '') >= CANARY_IDLE_MS)) return null;
+  return `Dispatch probe for ${m[1]}: its day is over and the probe's own ledger holds the verdict, so nothing is left to do here. Sweep (BRO-8774).`;
+}
+
 /**
  * PURE. Given the live issue for a ledger candidate, is it safe to cancel?
  * @returns {string|null} null when eligible, else the reason it is skipped
@@ -124,4 +142,4 @@ function canceledBySweep(issue, conditionKey) {
   return ((issue.comments && issue.comments.nodes) || []).some((c) => String((c && c.body) || '').includes(want));
 }
 
-module.exports = { AUTO_FILED_LINE, clearsByAgeing, cardConditionIndex, ledgerCandidates, skipReason, cancelReason, canceledBySweep, routineLogCancelReason };
+module.exports = { AUTO_FILED_LINE, clearsByAgeing, cardConditionIndex, ledgerCandidates, skipReason, cancelReason, canceledBySweep, routineLogCancelReason, canaryCancelReason };

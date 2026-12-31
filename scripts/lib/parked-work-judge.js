@@ -159,6 +159,7 @@ function candidates(cards, { rowHistory = null, nowMs = Date.now() } = {}) {
 function waitsOnSomeone(report) {
   const { namedPauseBlocks } = require('./pause-report-guard.js');
   const body = unescapeMd(report);
+  if (require('./quiet-wait.js').isClockCheck(body)) return require('./prove-now-gate.js').clockCheckBlocked(body); // BRO-8774
   return /\bDECISION NEEDED:/.test(body) || require('./prove-now-gate.js').namesRealBlock(body) || namedPauseBlocks(body, '').some((b) => ['owner', 'access', 'mac', 'spend'].includes(b));
 }
 
@@ -173,7 +174,7 @@ function quietWaits(cards, { nowMs = Date.now(), env = process.env } = {}) {
     if (isHeldForHandoff(description) || /^\s*(?:MAC-ONLY|NOT-BEFORE):/im.test(unescapeMd(description))) return false;
     const body = unescapeMd(wait.report.body);
     if (waitsOnSomeone(body)) return false;
-    return quiet.isQuietWaitText(body) && recentMoves(card, nowMs) < MAX_MOVES;
+    return (quiet.isClockCheck(body) || quiet.isQuietWaitText(body)) && recentMoves(card, nowMs) < MAX_MOVES;
   }).map(({ card, wait }) => ({ card, ...wait, fact: null, deadEnd: false, quiet: true })).sort((x, y) => y.untilMs - x.untilMs);
 }
 

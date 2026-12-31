@@ -20,12 +20,28 @@ const QUIET_WAIT_RE = new RegExp([
   String.raw`\b\d+\s*(?:days?|hours?|h)\s+(?:after|since)\s+(?:(?:the|this|that|its)\s+)?(?:land(?:ing|ed)?|fix|deploy|merge)\b`,
   String.raw`\b\d+\s*(?:days?|hours?|h)\s+(?:with|of)\s+no\s+(?:new\s+)?(?:fire|case|miss|alert|recurrence)`,
   String.raw`\b(?:quiet|soak)\s+(?:window|period)\b|\bstays?\s+(?:quiet|gone)\b|\bages?\s+out\b`,
-  String.raw`\bfails?\s+only\s+on\s+time\b`,
+  String.raw`\bfails?\s+only\s+on\s+time\b|\b\d+-day\s+(?:quiet|wait)\b`,
 ].join('|'), 'i');
 
 /** A wait this short is the next scheduled run or the 48 h alert flap hold (alert-flap-close.js), which rounds up to day 3. */
 const SHORT_WAIT_DAYS = 3;
 const DAY_MS = 86400000;
+
+/**
+ * BRO-8774: the check a wait is for, when that check can only count quiet days. `recurrence-detector.js --check-class`
+ * is the 21/28 day counter itself, so a report dated for it is a quiet wait whether or not its prose says so. On
+ * 2026-12-31, 11 dated tickets were parked for it and passed every rule, because the prose named no clock or mentioned
+ * "Mac logs" in passing. Reads the report's own last VERIFY:/recheck: command; a command quoted elsewhere is not it.
+ */
+// Any command counts as the later check (`test -f x`, `owner-judgment`), and a bold `**VERIFY:**` is still a check line.
+const CHECK_LINE_RE = /(?<![\w-])(?:VERIFY(?:[ \t]*\([^)\n]*\))?|recheck)(?:\*\*)?:(?:\*\*)?[ \t]*`?([^\s`*][^\n`]*)/gi;
+const CLOCK_CHECK_RE = /^node\s+scripts\/recurrence-detector\.js\s[^\n]*--check-class\b/;
+// A first-pass miss class also needs a graded opening in its market (recurrence-detector.js), a real event.
+const NEEDS_OPENING_RE = /--check-class[ \t=]+["']?(?:text-)?missed-at-first-pass\b/;
+const isClockCheck = (report) => {
+  const last = [...String(report || '').replace(/\\([_*`~-])/g, '$1').matchAll(CHECK_LINE_RE)].pop();
+  return !!last && CLOCK_CHECK_RE.test(last[1]) && !NEEDS_OPENING_RE.test(last[1]);
+};
 
 const allowed = (env = process.env) => env.QUIET_WAIT_ALLOWED === '1';
 const isQuietWaitText = (text) => QUIET_WAIT_RE.test(String(text || ''));
@@ -61,4 +77,4 @@ const isOnlyQuietDays = (item) => isQuietWaitText(item) && !MORE_THAN_DAYS_RE.te
 const CLOSE_TODAY = 'Close it the same day: replay the change on every past case, put what it did to each in the report (CASES-COVERED, EFFECT with today\'s numbers), and close with PR-EVIDENCE. '
   + 'Do not pause it to see whether the problem stays away: a return puts it back in the queue by itself.';
 
-module.exports = { QUIET_WAIT_RE, SHORT_WAIT_DAYS, isQuietWaitText, isOnlyQuietDays, isLongWait, failsOnlyOnClock, allowed, CLOSE_TODAY };
+module.exports = { QUIET_WAIT_RE, SHORT_WAIT_DAYS, isQuietWaitText, isClockCheck, isOnlyQuietDays, isLongWait, failsOnlyOnClock, allowed, CLOSE_TODAY };

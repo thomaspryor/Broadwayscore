@@ -66,6 +66,24 @@ test('routine log cards close once the night and the last touch are 3+ days old 
   assert.equal(routineLogCancelReason(card('Opening-night watch notes', '2026-10-02T08:00:00Z'), now), null);
 });
 
+test('BRO-8774: a daily dispatch probe card closes once its day is over, whoever never ran it', () => {
+  const { canaryCancelReason } = require('./resolved-alert-card-sweep.js');
+  const { canaryCardTitle } = require('./autofix-canary.js'); // the filer's own title, so a rename there fails here
+  const now = Date.parse('2026-12-31T13:00:00Z');
+  const card = (day, type, updatedAt = '2026-12-30T16:43:00Z') => ({ title: canaryCardTitle(day), updatedAt, state: { type } });
+  // The four open on 2026-12-31: BRO-9990 paused, BRO-10160 and BRO-10239 never claimed, BRO-10345 in review.
+  for (const [day, type, touched] of [['2026-12-26', 'backlog', '2026-12-26T21:16:38Z'], ['2026-12-28', 'unstarted', '2026-12-28T19:36:41Z'], ['2026-12-29', 'unstarted', '2026-12-29T12:36:00Z']]) {
+    assert.match(canaryCancelReason(card(day, type, touched), now), /its day is over/);
+  }
+  assert.equal(canaryCancelReason(card('2026-12-30', 'started'), now), null, 'a started one has a day more');
+  assert.ok(canaryCancelReason(card('2026-12-30', 'started'), now + 86400000));
+  assert.ok(canaryCancelReason(card('2026-12-30', 'unstarted'), now));
+  assert.equal(canaryCancelReason(card('2026-12-31', 'unstarted', '2026-12-31T02:00:00Z'), now), null, 'today is still running');
+  assert.equal(canaryCancelReason(card('2026-12-30', 'unstarted', '2026-12-31T12:00:00Z'), now), null, 'touched an hour ago');
+  assert.equal(canaryCancelReason(card('2026-12-28', 'completed'), now), null);
+  assert.equal(canaryCancelReason({ ...card('2026-12-28', 'unstarted'), title: 'Fix CANARY: touch data/audit/canary-2026-12-28.marker' }, now), null);
+});
+
 test('a repeat-filing note does not count as activity on an alert card (BRO-4956)', () => {
   const { skipReason, AUTO_FILED_LINE } = require('./resolved-alert-card-sweep.js');
   const issue = { state: { type: 'backlog' }, description: `PARKED: ${AUTO_FILED_LINE}k)`, comments: { nodes: [{ body: 'Filed again on 2026-10-10T10:00Z with the same title; added here' }] } };

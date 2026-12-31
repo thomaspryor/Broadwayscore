@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { ledgerCandidates, skipReason, cancelReason, canceledBySweep, routineLogCancelReason } = require('./lib/resolved-alert-card-sweep.js');
+const { ledgerCandidates, skipReason, cancelReason, canceledBySweep, routineLogCancelReason, canaryCancelReason } = require('./lib/resolved-alert-card-sweep.js');
 
 const REPO = path.join(__dirname, '..');
 const LEDGER = path.join(REPO, 'data', 'audit', 'alert-ledger.json');
@@ -83,14 +83,14 @@ async function main(argv = process.argv.slice(2)) {
     }
     else { counts['cancel-failed'] = (counts['cancel-failed'] || 0) + 1; console.error(`cancel failed for ${identifier}: ${(r.stderr || r.stdout || '').trim().split('\n').pop()}`); }
   }
-  // Finished opening-night routine logs (no ledger entry; matched by title).
+  // Finished opening-night routine logs and past dispatch probes (no ledger entry; matched by title).
   let open = [];
   try { open = await linear.listOpenIssuesWithDescriptions(); } catch (err) {
     console.error(`[sweep-resolved-alert-cards] could not list open issues: ${err.message}`);
     return 3;
   }
   for (const issue of open) {
-    const why = routineLogCancelReason(issue, now);
+    const why = routineLogCancelReason(issue, now) || canaryCancelReason(issue, now);
     if (!why) continue;
     if (!apply) { console.log(`would cancel ${issue.identifier} (${issue.title})`); counts['log-eligible'] = (counts['log-eligible'] || 0) + 1; continue; }
     if (cancelled >= MAX_PER_RUN) { counts['over-run-cap'] = (counts['over-run-cap'] || 0) + 1; continue; }

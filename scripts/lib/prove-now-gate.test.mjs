@@ -148,6 +148,8 @@ test('BRO-10359: parking a live fix only to see that the problem stays away is r
     'RECHECK-AFTER: 2026-12-30 needs 21 quiet days\nPROVE-NOW: `node scripts/failing-drill.js --live` — it failed',
     'RECHECK-AFTER: 2026-12-30\nPROVE-NOW-BLOCKED: the detector needs 21 quiet days after landing',
     'RECHECK-AFTER: 2026-12-16 counts as fixed after 7 days with no new case',
+    // BRO-8774: the check itself is the quiet-day counter; passing words and the end of the count are no block.
+    'Landed. Mac logs show the spend.\nFIRST-REAL: 2026-12-28\nRECHECK-AFTER: 2026-12-29\nVERIFY: node scripts/recurrence-detector.js --check-class x --quiet',
   ]) {
     const r = classify(t, now);
     assert.ok(kinds(r).includes('quiet-wait'), t);
@@ -158,6 +160,8 @@ test('BRO-10359: parking a live fix only to see that the problem stays away is r
   for (const t of [
     'RECHECK-AFTER: 2026-12-11 the alert needs 48 quiet hours before it can close, quiet for 48h',
     'RECHECK-AFTER: 2026-12-18 needs 21 quiet days. The Telegraph returns 402.',
+    'RECHECK-AFTER: 2026-12-29\nVERIFY: node scripts/recurrence-detector.js --check-class x --quiet\nDECISION NEEDED: a or b',
+    'RECHECK-AFTER: 2026-12-29\nVERIFY: node scripts/recurrence-detector.js --check-class x --quiet\nPROVE-NOW-BLOCKED: the run needs the owner\'s login',
     'RECHECK-AFTER: 2026-12-20\nFIRST-REAL: 2026-12-19\nPROVE-NOW-BLOCKED: needs the next opening night to happen',
   ]) assert.ok(!kinds(classify(t, now)).includes('quiet-wait'), t);
   assert.ok(!kinds(classifyDeferral({ text: 'RECHECK-AFTER: 2026-12-29 needs 21 quiet days', nowMs: Date.parse(now), env: { QUIET_WAIT_ALLOWED: '1' } })).includes('quiet-wait'), 'off switch');

@@ -40,6 +40,28 @@ test('pickFoldTarget: skips In Progress and cards touched in the last 6h, takes 
   assert.equal(fold.pickFoldTarget(null, NOW), null);
 });
 
+test('BRO-8774: the recheck\'s own last write is not a claim, so a second run the same night files no second card', async () => {
+  const { routeRealFailures } = require('../autonomous-acceptance-recheck.js');
+  const ledgerPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'fold-own-')), 'ledger.jsonl');
+  const env = { RECHECK_ROUTE_FROM: '2020-01-01' };
+  const results = (n) => [{ ...rows[n], ts: new Date(NOW).toISOString(), skip: null, exitCode: 1 }];
+  // As on 2026-12-31: appended at 03:15:35, the next run at 04:41 found updatedAt 1h24m old and filed BRO-10376.
+  const run = async ({ updatedAt, state = 'Paused', event = {} }) => {
+    fs.writeFileSync(ledgerPath, `${JSON.stringify({ ts: '2026-12-06T06:35:35Z', event: 'recheck-route', mode: 'live', filed: true, identifier: 'BRO-9830', cardIds: ['BRO-1'], ...event })}\n`);
+    const open = issue('BRO-9830', batchA, { updatedAt, state });
+    const writes = [];
+    const deps = { createComment: async () => {}, updateIssue: async (id) => writes.push(id), getIssue: async () => ({ description: open.description, state: open.state, updatedAt }) };
+    const r = await routeRealFailures({ runId: 'own', results: results(6), handedOff: [], env, now: NOW, file: async () => ({ filed: true, identifier: 'BRO-NEW', error: null }), ledgerPath, openIssues: [open], fold: deps });
+    return r.identifier;
+  };
+  assert.equal(await run({ updatedAt: '2026-12-06T06:35:35Z' }), 'BRO-9830', 'its own append');
+  assert.equal(await run({ updatedAt: '2026-12-06T06:35:35Z', event: { event: 'recheck-fold', filed: undefined } }), 'BRO-9830', 'its own fold');
+  assert.equal(await run({ updatedAt: '2026-12-06T07:10:00Z' }), 'BRO-NEW', 'somebody wrote after it');
+  assert.equal(await run({ updatedAt: '2026-12-06T06:36:05Z' }), 'BRO-NEW', 'a claim half a minute after it');
+  assert.equal(await run({ updatedAt: '2026-12-06T06:35:35Z', state: 'In Progress' }), 'BRO-NEW', 'being worked');
+  assert.equal(await run({ updatedAt: '2026-12-06T06:35:35Z', event: { filed: false } }), 'BRO-NEW', 'a row that wrote nothing');
+});
+
 test('appendRouteBatch: description gains items + VERIFY lines, same ledger shape as a filed card', async () => {
   const target = issue('BRO-2', batchA);
   const calls = [];

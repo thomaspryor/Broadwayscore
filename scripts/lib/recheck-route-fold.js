@@ -29,10 +29,25 @@ function isRecheckBatchCard(issue) {
   return !!issue && TITLE_RE.test(String(issue.title || '')) && SOURCE_RE.test(String(issue.description || ''));
 }
 
-/** PURE. True when the card is being worked: In Progress/In Review, or touched (claim comments bump updatedAt) in the last 6h. */
+// BRO-8774: the recheck's own append bumps updatedAt too, so a second run 1h24m later read its own write as a claim and
+// filed a second card (BRO-9830, then BRO-10376 on 2026-12-31). `ownWriteMs` is that write's time from the recheck ledger.
+const OWN_WRITE_SLACK_MS = 10000; // the row is written after the card, so only clock skew is left to cover
+
+/** PURE. Copies of the open issues, each batch card carrying when the recheck itself last wrote to it. */
+function withOwnWrites(openIssues, ledgerEntries) {
+  const at = new Map();
+  for (const e of ledgerEntries || []) {
+    const ms = Date.parse(e && e.ts);
+    if (e && ((e.event === 'recheck-route' && e.filed) || e.event === 'recheck-fold') && e.identifier && ms > (at.get(e.identifier) || 0)) at.set(e.identifier, ms);
+  }
+  return (openIssues || []).map((i) => (i && at.has(i.identifier) ? { ...i, ownWriteMs: at.get(i.identifier) } : i));
+}
+
+/** PURE. True when the card is being worked: In Progress/In Review, or touched by someone else (claim comments bump updatedAt) in the last 6h. */
 function isBeingWorked(issue, now = Date.now()) {
   if (WORKING_STATES.test(String((issue.state && issue.state.name) || ''))) return true;
   const t = Date.parse(issue.updatedAt);
+  if (t <= issue.ownWriteMs + OWN_WRITE_SLACK_MS) return false;
   return Number.isFinite(t) && now - t < CLAIM_WINDOW_H * 3600000;
 }
 
@@ -210,4 +225,4 @@ async function foldExistingBatches({ openIssues, deps, markDuplicate, now = Date
   return { ...plan, applied: true, done, description };
 }
 
-module.exports = { criteriaCount, isRecheckBatchCard, isBeingWorked, classifyBatchCards, pickFoldTarget, parseBatchItems, itemsOfBatch, appendItemsToDescription, planFold, appendRouteBatch, foldExistingBatches, CLAIM_WINDOW_H };
+module.exports = { criteriaCount, isRecheckBatchCard, withOwnWrites, isBeingWorked, classifyBatchCards, pickFoldTarget, parseBatchItems, itemsOfBatch, appendItemsToDescription, planFold, appendRouteBatch, foldExistingBatches, CLAIM_WINDOW_H };

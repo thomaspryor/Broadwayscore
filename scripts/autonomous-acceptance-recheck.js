@@ -67,7 +67,7 @@ const { decideHandoff, handoffCard, earlyWindowHold, HANDOFF_STATE_NAMES } = req
 const { decideLevelRule, levelRulesMode } = require('./lib/recheck-level-rules.js');
 const reopenLib = require('./lib/recheck-reopen.js');
 const { earliestPassFor } = require('./lib/recheck-earliest-pass.js');
-const { pickFoldTarget, appendRouteBatch, foldExistingBatches, classifyBatchCards } = require('./lib/recheck-route-fold.js');
+const { pickFoldTarget, withOwnWrites, appendRouteBatch, foldExistingBatches, classifyBatchCards } = require('./lib/recheck-route-fold.js');
 const { routeMode, heldForOwner, buildRouteBatch, fileRouteBatch, buildCoverIndex, coveredBy, selectRewatchTargets, refreshRewatchTargets, MAX_REWATCH } = require('./lib/recheck-route.js');
 const { recheckVerdict } = require('./lib/check-env-cause.js');
 const { verifiabilityForCard } = require('./lib/autonomous-recheck-core.js');
@@ -230,6 +230,8 @@ async function routeRealFailures({ runId, results, handedOff, held = [], sha = n
     // BRO-7557: a backlog sweep can fail more cards than one batch holds; each filed batch's cards
     // join the hand-off list so the next pass builds the next batch from the rest.
     const done = [...(handedOff || [])];
+    // BRO-8774: the recheck's own last append is not somebody working the card.
+    if (Array.isArray(openIssues)) openIssues = withOwnWrites(openIssues, ledger.readEntries(ledgerPath).entries);
     // BRO-8811: self-heal. Free batch cards older runs left behind fold into the newest one, so the
     // board never keeps two open recheck cards. Failure here must not cost the night's routing.
     if (mode.mode === 'live' && fold && fold.markDuplicate && Array.isArray(openIssues) && classifyBatchCards(openIssues, now).free.length > 1) {
@@ -238,6 +240,7 @@ async function routeRealFailures({ runId, results, handedOff, held = [], sha = n
         console.error(`[recheck] folded ${(r.done || []).length} older batch card(s) into ${r.survivor && r.survivor.identifier}`);
         // The fold's own comment/update bumped the survivor's updatedAt: it is ours, not a claim. Keep the snapshot current.
         if (r.applied && r.survivor) {
+          ledger.appendEntry({ event: 'recheck-fold', runId, identifier: r.survivor.identifier }, ledgerPath);
           const s0 = openIssues.find((x) => x.identifier === r.survivor.identifier);
           if (s0) { s0.__ours = true; if (r.description) s0.description = r.description; }
           for (const d of r.done || []) { const k = openIssues.findIndex((x) => x.identifier === d); if (k >= 0) openIssues.splice(k, 1); }

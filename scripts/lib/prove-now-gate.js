@@ -121,7 +121,16 @@ function firstRealDate(text) {
 /** PURE (BRO-10359). Does the report name a real event or outside party it waits on: a PROVE-NOW-BLOCKED line with a real
  * block, or a FIRST-REAL date? Then the "quiet days" in it are not the reason for the wait. */
 function namesRealBlock(body) {
-  return FIRST_REAL_LINE_RE.test(body) || [...String(body).matchAll(BLOCK_LINE_RE)].some((m) => m[1].length >= 20 && BLOCK_CATEGORY_RE.test(m[1]));
+  return FIRST_REAL_LINE_RE.test(body) || declaresBlock(body);
+}
+const declaresBlock = (body) => [...String(body).matchAll(BLOCK_LINE_RE)].some((m) => m[1].length >= 20 && BLOCK_CATEGORY_RE.test(m[1]));
+
+/** PURE (BRO-8774). For a report whose own check is the quiet-day counter (quiet-wait.js isClockCheck) only a block it
+ * declares counts: a wait on the owner or a PROVE-NOW-BLOCKED line. A passing "Mac logs", or a FIRST-REAL date that is just
+ * the end of the count, is not one. */
+const OWNER_YES_RE = /\bpaused\s+for\s+the\s+owner\b|\bowner['’]s\s+(?:visual\s+)?(?:yes|ok|approval|decision|go[- ]?ahead|sign[- ]?off|call|answer)\b/i;
+function clockCheckBlocked(body) {
+  return /\bDECISION NEEDED:/.test(body) || OWNER_YES_RE.test(body) || require('./cloud-worker-pick.js').namesOwnerHold(body) || declaresBlock(body);
 }
 
 /** True when `cmd` runs something that could prove a fix (not a look, a static check, an echo or a Linear write). */
@@ -208,8 +217,9 @@ function classifyDeferral({ text, description = '', nowMs, shows = null, session
   }
 
   // BRO-10359: waiting for days to pass proves nothing a replay cannot prove today, whatever else the report shows.
-  const realBlock = pauseBlocks.length > 0 || namesRealBlock(body);
-  if (!quiet.allowed(env) && !realBlock && quiet.isLongWait(dayMs(out.deferral), nowMs) && quiet.isQuietWaitText(body)) {
+  const clock = quiet.isClockCheck(body);
+  const realBlock = clock ? clockCheckBlocked(body) : pauseBlocks.length > 0 || namesRealBlock(body);
+  if (!quiet.allowed(env) && !realBlock && quiet.isLongWait(dayMs(out.deferral), nowMs) && (clock || quiet.isQuietWaitText(body))) {
     out.flags.push({ kind: 'quiet-wait', detail: `parked until ${out.deferral} only to see that the problem stays away. ${quiet.CLOSE_TODAY}` });
   }
 
@@ -366,7 +376,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  namesRealBlock,
+  namesRealBlock, clockCheckBlocked,
   classifyDeferral, checkDeferral, loadSessionCommands, deferredUntil, citedCommand, isProofCommand, gateMode,
   ADVISORY_MARKER, PROVE_NOW_DEFAULT_MODE, BLOCKABLE,
 };

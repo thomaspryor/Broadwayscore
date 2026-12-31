@@ -43,6 +43,35 @@ test('the daily sweep hands a card parked on quiet days to a worker without aski
   assert.match(asks[0].ask, /Close it the same day[\s\S]*A past case it does not stop is work/);
 });
 
+test('BRO-8774: a card whose own check is the quiet-day counter waits on the clock, whatever its report says', () => {
+  const CHECK = 'node scripts/recurrence-detector.js --check-class some-slug --quiet';
+  const n = (body) => J.quietWaits([card(body)], { nowMs: NOW, env: {} }).length;
+  // The shapes that were still parked on 2026-12-31 (BRO-9754, BRO-9323, BRO-8511, BRO-9605).
+  for (const t of [
+    `Fix live on prod.\nRECHECK-AFTER: 2027-01-20\nVERIFY: ${CHECK}`,
+    `Landed.\nRECHECK-AFTER: 2027-01-20\n**VERIFY:** ${CHECK}`,
+    `Landed abc1234de. RECHECK-AFTER: 2027-01-20 LEVEL: L3. Recheck: ${CHECK}`,
+    `Landed. Mac logs show the spend, needs no owner approval.\nRECHECK-AFTER: 2027-01-20\nVERIFY: \`${CHECK}\``,
+    `Landed. Sessions wrote "VERIFY: owner-judgment".\nFIRST-REAL: 2027-01-19\nRECHECK-AFTER: 2027-01-20\nVERIFY: ${CHECK}`,
+    `Landed.\nRECHECK-AFTER: 2027-01-20\nVERIFY: node scripts/recurrence-detector.js \\--check-class some-slug --quiet`,
+  ]) assert.equal(n(t), 1, t);
+  // A declared block, a short wait, another check, or the command only quoted in passing: today's rules.
+  for (const t of [
+    `RECHECK-AFTER: 2027-01-20\nVERIFY: ${CHECK}\nDECISION NEEDED: a or b`,
+    `RECHECK-AFTER: 2027-01-20\nVERIFY: ${CHECK}\nPROVE-NOW-BLOCKED: a full run spends the owner's Codex plan`,
+    `Waiting for the owner's OK. RECHECK-AFTER: 2027-01-20 VERIFY: ${CHECK}`,
+    `RECHECK-AFTER: 2027-01-20\nVERIFY: ${CHECK}\nVERIFY: owner-judgment`,
+    `RECHECK-AFTER: 2027-01-20 when the first preview plays\nVERIFY: node scripts/recurrence-detector.js --check-class missed-at-first-pass-nytimes --quiet`,
+    `Paused for the owner's visual yes. RECHECK-AFTER: 2027-01-20 VERIFY: ${CHECK}`,
+    `RECHECK-AFTER: 2027-01-01\nVERIFY: ${CHECK}`,
+    `RECHECK-AFTER: 2027-01-20 when the first preview plays\nVERIFY: node --test scripts/lib/x.test.mjs`,
+    `RECHECK-AFTER: 2027-01-20 when the first preview plays\nRan ${CHECK}`,
+    `RECHECK-AFTER: 2027-01-20 when the first preview plays\nVERIFY: ${CHECK}\nVERIFY: ./scripts/check-opening.sh`,
+    `RECHECK-AFTER: 2027-01-20 when the first preview plays\nVERIFY: ${CHECK}\nVERIFY: node --test scripts/lib/x.test.mjs`,
+  ]) assert.equal(n(t), 0, t);
+  assert.ok(Q.isQuietWaitText('The 21-day wait restarts from the new case.'));
+});
+
 test('the nightly recheck does not reopen a card because its quiet period is still running, and does when a case came', () => {
   const row = (detail, completedAt = ago(5)) => ({ completedAt, cardId: 'BRO-1', status: 'fail', verifyCmd: 'node scripts/recurrence-detector.js --check-class x --quiet', detail, sha: 'abc123def4567' });
   assert.equal(R.decideReopen({ row: row('[check-health-row-absent] TOO EARLY: "x" is gone') }).action, 'none');
