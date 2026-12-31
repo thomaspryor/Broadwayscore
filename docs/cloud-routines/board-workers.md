@@ -161,14 +161,15 @@ For each card:
    the record is refused, report blocked.
    Shared infrastructure (CLAUDE.md rule 18) needs a plan review on record
    BEFORE the first edit (a plan verdict, not the review pass above). Never type
-   its result either (BRO-10433). Write the plan to a file: what changes and why,
-   each file as a repo path, a big file with the lines (`path:120-180`), and the
-   test that fails without the change. Then
+   its result either (BRO-10433). Write the plan to a file: a line
+   `EDITS: <repo path>, <repo path>` with every shared file it changes, then what
+   changes and why, the lines of a big file as `path:120-180`, and the test that
+   fails without the change. Then
    `node scripts/gemini/review.js --plan-verdict=<file>`, and record what it said,
    pass or fail, with
    `node scripts/lib/review-gate.mjs --query=record-plan --from-reviewer=<file>`.
    On FIX, settle the findings in the plan and ask again. The pass covers only the
-   files the plan names. If it answers "names no critical shared-infrastructure
+   files on that line. If it answers "names no critical shared-infrastructure
    file", the gate does not stop those edits: no record is needed, so build
    (BRO-10371 paused for a record nothing asked for). Any other refusal: report
    blocked.

@@ -21,7 +21,7 @@ const GATE = 'scripts/lib/non-review-gate.js';
 const HOOK = '.claude/hooks/some-hook.sh';
 const BIG = '.github/workflows/test.yml';
 const pad = (s) => `${s}\n${'The change is small and the test fails without it. '.repeat(12)}`;
-const PLAN = pad(`Change ${GATE} so that it reads the second argument.`);
+const PLAN = pad(`EDITS: ${GATE}\nChange ${GATE} so that it reads the second argument.`);
 const say = (last, finishReason = 'STOP') => async () => ({ parsed: { text: `looked at it\n${last}`, finishReason, usage: { prompt: 1, output: 1 } } });
 const SHIP = say('VERDICT: SHIP');
 const FIX = say('scripts/lib/non-review-gate.js:1 the reader is missed\nVERDICT: FIX');
@@ -68,9 +68,21 @@ test('a reviewer SHIP unblocks exactly the critical file the plan names', async 
   assert.equal(planning.isApproved({ verdicts: r.ledger, sessionId: 's1' }).ok, false, 'never the substantial tier');
 });
 
+test('a critical file named only as context is shown to the reviewer and stays locked', async (t) => {
+  const r = repo(t);
+  const plan = pad(`EDITS: ${GATE}\nIt is called from ${HOOK}, which does not change.`);
+  let prompt = '';
+  const a = await r.ask(plan, async (x) => { prompt = x; return SHIP(x); });
+  assert.deepEqual(a.entry.gated, [GATE]);
+  assert.match(prompt, /=== FILE \.claude\/hooks\/some-hook\.sh/);
+  r.record(plan);
+  assert.equal(r.may(HOOK), 'block');
+  assert.match((await r.ask(pad(`Change ${GATE}.`))).fail, /needs a line `EDITS:/);
+});
+
 test('two separately approved files do not add up in one edit; other reviewers read as before', async (t) => {
   const r = repo(t);
-  const other = pad(`Change ${HOOK} to exit 2.`);
+  const other = pad(`EDITS: ${HOOK}\nChange ${HOOK} to exit 2.`);
   await r.ask(PLAN); r.record(PLAN); await r.ask(other); r.record(other);
   assert.equal(r.may(HOOK), 'allow');
   assert.equal(r.may(GATE), 'allow');
@@ -91,7 +103,7 @@ test('a FIX blocks, is final for that plan, and its findings reach the next plan
   assert.match((await r.ask(PLAN.replace(/ /g, '  '), count)).fail, /said FIX on this exact plan/, 'spacing is not a new plan');
   assert.equal(asked, 0);
   let prompt = '';
-  const next = pad(`Change ${GATE} and its reader.`);
+  const next = pad(`EDITS: ${GATE}\nChange ${GATE} and its reader.`);
   await r.ask(next, async (x) => { prompt = x; return SHIP(x); });
   assert.match(prompt, /EARLIER FINDINGS ===\nlooked at it\nscripts\/lib\/non-review-gate\.js:1 the reader is missed/);
   assert.equal(r.record(next).result, 'pass');
@@ -102,7 +114,7 @@ test('it cannot overrule another reviewer, not even after a FIX of its own in be
   const r = repo(t);
   r.typed('second-opinion', 'fail');
   await r.ask(PLAN, FIX); r.record(PLAN);
-  const next = pad(`Change ${GATE} again.`);
+  const next = pad(`EDITS: ${GATE}\nChange ${GATE} again.`);
   await r.ask(next);
   assert.match(r.check(next).reason, /second-opinion said no/);
   assert.equal(r.may(GATE), 'block');
@@ -138,22 +150,22 @@ test('an edited reviewer cannot judge', async (t) => {
 
 test('only code the reviewer was really shown counts', async (t) => {
   const r = repo(t);
-  assert.match((await r.ask(pad('Change README.md to say hello.'))).fail, /names no critical shared-infrastructure file/);
+  assert.match((await r.ask(pad('EDITS: README.md\nSay hello.'))).fail, /names no critical shared-infrastructure file/);
   // BRO-10371 paused for a record on a file the gate only observes.
   const observed = 'scripts/lib/code-checkout-staleness.js';
-  assert.match((await r.ask(pad(`Change ${observed}.`))).fail, /no plan record is needed/);
+  assert.match((await r.ask(pad(`EDITS: ${observed}\nChange it.`))).fail, /no plan record is needed/);
   assert.notEqual(r.may(observed), 'block');
-  assert.match((await r.ask(pad(`Change ${BIG}.`))).fail, /could not be shown \.github\/workflows\/test\.yml.*path:120-180/);
-  for (const bad of ['999999', '0', '180-120']) assert.match((await r.ask(pad(`Change ${BIG}:${bad} now.`))).fail, /is not in that file \(4000 lines\)/, bad);
+  assert.match((await r.ask(pad(`EDITS: ${BIG}\nChange ${BIG}.`))).fail, /could not be shown \.github\/workflows\/test\.yml.*path:120-180/);
+  for (const bad of ['999999', '0', '180-120']) assert.match((await r.ask(pad(`EDITS: ${BIG}\nChange ${BIG}:${bad} now.`))).fail, /is not in that file \(4000 lines\)/, bad);
   let prompt = '';
-  const ok = await r.ask(pad(`Change ${BIG}:2000-2010 and create .claude/hooks/new-one.sh.`), async (x) => { prompt = x; return SHIP(x); });
+  const ok = await r.ask(pad(`EDITS: ${BIG}, .claude/hooks/new-one.sh\nChange ${BIG}:2000-2010 and create .claude/hooks/new-one.sh.`), async (x) => { prompt = x; return SHIP(x); });
   assert.equal(ok.entry.verdict, 'ship');
   assert.match(prompt, /2005: line 2005 /);
   assert.match(prompt, /only the lines the plan names are shown/);
   assert.doesNotMatch(prompt, /changed lines \d/);
   assert.match(prompt, /the plan creates them: \.claude\/hooks\/new-one\.sh/);
   r.put('.claude/hooks/loose.sh', 'x\n');
-  assert.match((await r.ask(pad('Change .claude/hooks/loose.sh.'))).fail, /loose\.sh \(not a tracked file\)/);
+  assert.match((await r.ask(pad('EDITS: .claude/hooks/loose.sh\nChange it.'))).fail, /loose\.sh \(not a tracked file\)/);
 });
 
 test('no clear verdict saves no pass: a missing last line, a cut answer, a failed call', async (t) => {
