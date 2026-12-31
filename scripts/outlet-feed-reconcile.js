@@ -111,7 +111,7 @@ async function main() {
     }
   } catch { /* review files remain the primary source */ }
   let rejected = [];
-  try { rejected = JSON.parse(fs.readFileSync(REJECTED_PATH, 'utf8')); } catch { /* no cache yet */ }
+  try { rejected = require('./outlet-listing-poller.js').unexpiredRejections(JSON.parse(fs.readFileSync(REJECTED_PATH, 'utf8'))); } catch { /* no cache yet */ }
 
   const knownUrls = {};
   const skipped = [];

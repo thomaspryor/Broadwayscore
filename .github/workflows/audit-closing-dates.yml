@@ -218,3 +218,20 @@ jobs:
         uses: ./.github/actions/commit-scraper-spend-ledger
         with:
           workflow-name: audit-closing-dates
+
+      # BRO-10310: its own step and commit, so a report that cannot push never holds back
+      # anything else (an unregistered audit file disqualifies the whole commit's API fallback).
+      - name: Commit closing-date report
+        if: always() && github.event.inputs.dry_run != 'true'
+        continue-on-error: true  # lint-allow-swallow: a report is diagnostics only, and a failed push must not fail a job whose real work is done
+        timeout-minutes: 6
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          bash scripts/lib/git-add-existing.sh data/audit/closing-date-discrepancies.json
+          if git diff --staged --quiet; then
+            echo "No report changes to commit"
+          else
+            git commit -m "audit: closing-date report [skip ci]"
+            bash scripts/lib/push-with-retry.sh 5 main
+          fi

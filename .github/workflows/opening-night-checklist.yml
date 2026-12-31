@@ -515,3 +515,20 @@ jobs:
         uses: ./.github/actions/commit-scraper-spend-ledger
         with:
           workflow-name: opening-night-checklist
+
+      # BRO-10310: its own step and commit, so a report that cannot push never holds back
+      # anything else (an unregistered audit file disqualifies the whole commit's API fallback).
+      - name: Commit score history
+        if: always()
+        continue-on-error: true  # lint-allow-swallow: a report is diagnostics only, and a failed push must not fail a job whose real work is done
+        timeout-minutes: 6 # the push itself is capped at 60s below; job budget is tight
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          bash scripts/lib/git-add-existing.sh data/audit/score-history.jsonl
+          if git diff --staged --quiet; then
+            echo "No report changes to commit"
+          else
+            git commit -m "audit: daily score history [skip ci]"
+            timeout -k 10 60 bash scripts/lib/push-with-retry.sh 5 main
+          fi

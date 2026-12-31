@@ -137,6 +137,8 @@ const REVIEW_TEXTS_DIR = path.join(__dirname, '..', 'data', 'review-texts');
 //   [{ url, showId, outletId, reason, rejectedAt }]
 const REJECTED_URL_CACHE = path.join(__dirname, '..', 'data', 'audit', 'outlet-poller-rejected-urls.json');
 const REJECTED_URL_CACHE_MAX = 1000;
+// BRO-10310: the cache now survives between CI runs, so a wrong rejection must age out.
+const REJECTED_URL_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
 // ---------------------------------------------------------------------------
 // Outlet strategy overrides (all other qualifying outlets fall back to serp)
@@ -880,6 +882,10 @@ function withFeedReserve(budget, outletIds) {
   return budget;
 }
 
+function unexpiredRejections(entries, now = Date.now()) {
+  return entries.filter(e => e && now - Date.parse(e.rejectedAt) < REJECTED_URL_TTL_MS);
+}
+
 function _loadRejectedCache() {
   if (_rejectedCache) return _rejectedCache;
   _rejectedCache = new Set();
@@ -888,8 +894,8 @@ function _loadRejectedCache() {
     if (fs.existsSync(REJECTED_URL_CACHE)) {
       const raw = JSON.parse(fs.readFileSync(REJECTED_URL_CACHE, 'utf-8'));
       if (Array.isArray(raw)) {
-        _rejectedCacheList = raw;
-        for (const e of raw) {
+        _rejectedCacheList = unexpiredRejections(raw);
+        for (const e of _rejectedCacheList) {
           if (e && e.url && e.showId) _rejectedCache.add(`${e.url}|||${e.showId}`);
         }
       }
@@ -948,7 +954,7 @@ function shouldCacheSkipReason(reason) {
   // credited-person-as-critic is durable in the same sense: the byline is a
   // credited member of this show's creative team, and retrying the same URL
   // cannot change that. Without it the poller re-attempts every cycle forever.
-  return /cross-market|^domain-mismatch|junk-outlet|suspicious-outlet-id|credited-person-as-critic/.test(reason);
+  return /cross-market|junk-outlet|suspicious-outlet-id|credited-person-as-critic/.test(reason);
 }
 
 // ---------------------------------------------------------------------------
@@ -2124,5 +2130,6 @@ module.exports = {
   fetchFreshPlain, // BRO-7470
   confirmOnPage, skipFilingCandidate, loadUnconfirmedCache, isUnconfirmedCached,
   alreadyFiled, stubCriticName,
+  shouldCacheSkipReason, unexpiredRejections, // BRO-10310
   buildFeedHealthReport, fetchViaSerpPerShow, fetchViaListingConfigWithSerp,
 };

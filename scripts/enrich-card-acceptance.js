@@ -79,6 +79,7 @@ const { execFileSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { redactEmails } = require('./lib/pii-scan.js');
 const { FOOTER_RE } = require('./lib/card-dedupe.js');
+const { acceptanceShaOf } = require('./lib/card-rearm.js');
 const { evaluateVerifiability, isSafeCheckCommand, candidatesFrom, SECTION_RE, OWNER_JUDGMENT_RE } = (() => {
   const gate = require('./lib/verify-gate.js');
   const { SECTION_RE } = require('./lib/autonomous-verify-cmd.js');
@@ -651,7 +652,14 @@ const ENRICHMENT_LOG_PATH = path.join(REPO, 'data', 'audit', 'card-enrichment-lo
 function logEnrichmentWrite(card, action, newNotes, logPath = ENRICHMENT_LOG_PATH, extra = {}) {
   try {
     fs.mkdirSync(path.dirname(logPath), { recursive: true });
-    const entry = {
+    // BRO-10310: CI commits this log to the public repo every day, so there it
+    // records no card text at all (no title, body or draft), only ids and the
+    // fingerprint card-rearm compares. Linear keeps description history.
+    const compact = process.env.CARD_ENRICH_LOG_COMPACT === '1';
+    const entry = compact ? {
+      ts: new Date().toISOString(), id: card.id, identifier: card.identifier || null, action,
+      acceptanceSha: acceptanceShaOf(newNotes),
+    } : {
       ts: new Date().toISOString(), id: card.id,
       // Redacted (BRO-3866 ship-check, Codex adversarial finding): the FIRST
       // version of this fix only redacted previousNotes/newNotes and left

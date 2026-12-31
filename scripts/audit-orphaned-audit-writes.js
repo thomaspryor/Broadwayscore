@@ -251,9 +251,26 @@ const EXEMPT = {
     "read-only: DEFAULT_LOG is the stage-event input; this script writes time-to-publish-sla.json, already staged by data-health-check.yml",
   "scripts/update-cron-health-state.js|data/audit/cron-health-state.json":
     "staged: check-cron-health.yml lists this file in its for-f loop and git adds \"$f\"",
+  // BRO-10310 (the last baselined pairs that are not committed, with reasons):
+  "scripts/classify-non-reviews.js|data/audit/non-review-classification.json":
+    "per-run summary, deliberately not committed: its reasoning text can quote a review and this repo is public; verdicts are stamped on the private review files",
+  "scripts/classify-wrong-production.js|data/audit/wrong-production-classified.json":
+    "per-run summary, deliberately not committed: its reasoning text can quote a review and this repo is public; verdicts are stamped on the private review files",
+  "scripts/classify-wrong-show.js|data/audit/wrong-show-classified.json":
+    "per-run summary, deliberately not committed: its reasoning text can quote a review and this repo is public; verdicts are stamped on the private review files",
+  "scripts/classify-non-reviews.js|data/audit/non-review-reclassify-audit.json":
+    "written only under --reclassify-flagged, a manual mode no workflow passes",
+  "scripts/classify-wrong-production.js|data/audit/pre2005-wrong-production.json":
+    "read-only input: audit-pre2005-reviews.js is its writer",
+  "scripts/classify-wrong-production.js|data/audit/.classify-wp-checkpoint.json":
+    "gitignored crash-recovery scratch for --resume",
+  "scripts/classify-wrong-show.js|data/audit/.classify-ws-checkpoint.json":
+    "gitignored crash-recovery scratch for --resume",
+  "scripts/opening-night-checklist.js|data/audit/score-history.jsonl":
+    "committed by opening-night-checklist.yml only (one writer; a union merge is refused for this file). opening-night-broadcast.yml's QA-gate copy is discarded on purpose; tests/unit/orphaned-audit-writes-empty.test.mjs pins the committing step",
 };
 
-// Remaining reviewed persistence gaps (BRO-5316). --check fails on NEW
+// Reviewed persistence gaps; empty since BRO-10310. --check fails on NEW
 // orphans; --update-baseline must remove resolved gaps in the same change.
 const { computeStaleBaselineKeys, runStaleModes } = require('./lib/stale-baseline');
 const BASELINE_PATH = path.join(__dirname, '.orphaned-audit-writes-baseline.json');

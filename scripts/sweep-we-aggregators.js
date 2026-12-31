@@ -346,37 +346,14 @@ function verifyPage(aggregator, url, html, show, { cachedPath = null } = {}) {
   if (!verdict.ok) {
     console.log(`  [${aggregator}] ${verdict.by} rejected ${url} — ${verdict.reason}`);
     bumpUrlGuessTier(aggregator, 'rejectedByVerifier', show.id);
-    // The archive guard is the audit's own deterministic check: nothing to review by hand.
-    if (verdict.by === 'verifier') {
-      appendNeedsHumanReview({
-        aggregator, showId: show.id, url, rejectReason: verdict.reason, signals: verdict.signals,
-      });
-    } else if (cachedPath && !DRY_RUN) {
+    // A rejected page is logged above and counted in url-guess-hits.json. It is never written to
+    // needs-human-review.json: that is the scoring audit's queue, and a second writer replaced it (BRO-10310).
+    if (verdict.by !== 'verifier' && cachedPath && !DRY_RUN) {
       quarantineArchive(cachedPath);
     }
     return false;
   }
   return true;
-}
-
-const NEEDS_HUMAN_REVIEW_PATH = path.join(__dirname, '..', 'data', 'audit', 'needs-human-review.json');
-function appendNeedsHumanReview(entry) {
-  try {
-    if (!fs.existsSync(path.dirname(NEEDS_HUMAN_REVIEW_PATH))) {
-      fs.mkdirSync(path.dirname(NEEDS_HUMAN_REVIEW_PATH), { recursive: true });
-    }
-    let arr;
-    try {
-      const existing = JSON.parse(fs.readFileSync(NEEDS_HUMAN_REVIEW_PATH, 'utf8'));
-      arr = Array.isArray(existing) ? existing : (existing.entries || []);
-    } catch {
-      arr = [];
-    }
-    arr.push({ ...entry, recordedAt: new Date().toISOString(), source: 'sweep-we-aggregators-verifier' });
-    fs.writeFileSync(NEEDS_HUMAN_REVIEW_PATH, JSON.stringify(arr, null, 2));
-  } catch (e) {
-    console.error(`  [needs-human-review] write failed: ${e.message}`);
-  }
 }
 
 // SERP-first aggregator-URL discovery via existing lib/url-discovery.

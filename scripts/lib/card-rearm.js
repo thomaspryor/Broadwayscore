@@ -31,6 +31,7 @@ const { evaluateVerifiability } = require('./verify-gate.js');
 const { classifyVacuousCheck, VACUOUS_TEST_F_UNRESOLVED } = require('./card-premises-auditor.js');
 const { SECTION_RE } = require('./autonomous-verify-cmd.js');
 const fs = require('fs');
+const crypto = require('crypto');
 const path = require('path');
 
 const ENRICHMENT_LOG_PATH = path.join(__dirname, '../../data/audit/card-enrichment-log.jsonl');
@@ -103,8 +104,8 @@ function matchesLoggedAcceptance(card, logPath) {
     const latest = entries.reverse().find(entry => entry && entry.id === card.id);
     if (!latest || latest.action !== 'llm-enriched') return false;
     if (card.identifier && latest.identifier !== card.identifier) return false;
-    const drafted = SECTION_RE.exec(latest.newNotes || '');
-    return !!drafted && drafted[0].trim() === current[0].trim();
+    const drafted = latest.acceptanceSha || acceptanceShaOf(latest.newNotes);
+    return !!drafted && drafted === acceptanceShaOf(card.notes);
   } catch {
     // Missing/unreadable/partial log: retain the existing refusal behavior.
     return false;
@@ -127,4 +128,14 @@ function refuseRearmWrite(card, opts = {}) {
   return "card's acceptance criteria carries no 'auto-enriched' marker or matching logged draft (looks human-written); refusing to rewrite without --allow-human-written";
 }
 
-module.exports = { isAutoEnrichedTag, selectRearmCandidates, refuseRearmWrite, linearIssueNumber };
+/**
+ * Fingerprint of the "## Acceptance criteria" section, or ''. The CI log is
+ * public, and the section can run on into the rest of the card (no later
+ * heading), so CI records this instead of any card text (BRO-10310).
+ */
+function acceptanceShaOf(notes) {
+  const m = SECTION_RE.exec(notes || '');
+  return m ? crypto.createHash('sha256').update(m[0].trim()).digest('hex') : '';
+}
+
+module.exports = { acceptanceShaOf, isAutoEnrichedTag, selectRearmCandidates, refuseRearmWrite, linearIssueNumber };
