@@ -54,7 +54,7 @@ const { urlLooksLikeReview } = require('./lib/review-guards');
 const { isBlockedReviewUrl } = require('./lib/domain-filters');
 const { validateSerpCandidate } = require('./lib/serp-candidate-validator');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight');
-const { selectDueStops, buildStopQuery, buildStopDateRange, stopDateWindowArg, looksLikeScreenVersion, unregisteredLooksLikeStopReview } = require('./lib/tour-stop-discovery');
+const { selectDueStops, buildStopQuery, buildStopDateRange, stopDateWindowArg, looksLikeScreenVersion, unregisteredLooksLikeStopReview, searchTitle, hiddenReviewQuery, pickHiddenPage, HIDDEN_FOLLOW_UPS, SEARCH_VERSION } = require('./lib/tour-stop-discovery');
 const { isBroadwayCategory } = require('./lib/venue-classification');
 const { toursOfTitle } = require('./lib/tour-family');
 
@@ -148,21 +148,39 @@ function isRefused(day) {
   return !Number.isNaN(t) && Date.now() - t < REFUSED_TTL_DAYS * 86400000;
 }
 
+// Pages the provider listed without a readable link (BRO-10189): one search each, at most HIDDEN_FOLLOW_UPS.
+async function findHiddenPages(show, hiddenRows, visible) {
+  const have = new Set(visible.map((r) => normalizeUrl(r.url)));
+  const wanted = hiddenRows.map((row) => hiddenReviewQuery(show, row, (u) => !!resolveRegisteredOutlet(u)))
+    .filter((w) => w && !isBlockedReviewUrl(`https://${w.host}/`)).slice(0, HIDDEN_FOLLOW_UPS);
+  const found = [];
+  for (const w of wanted) {
+    const page = pickHiddenPage(await serpQuery(w.query, { nbResults: 5, preferSpeed: false }), w);
+    if (!page || have.has(normalizeUrl(page.url))) continue;
+    have.add(normalizeUrl(page.url));
+    found.push(page);
+  }
+  if (hiddenRows.length) console.log(`  hidden links: ${hiddenRows.length}, worth a search: ${wanted.length}, found: ${found.length}`);
+  return found;
+}
+
 async function searchStop({ show, stop }, shows, budget, refused, deadline) {
   const query = buildStopQuery(show, stop);
   if (!query) return { searched: false };
-  const results = await serpQuery(query, { nbResults: 10, dateRange: buildStopDateRange(stop), preferSpeed: false });
-  if (results == null) return { searched: false, serpFailed: true, query };
+  const hiddenRows = [];
+  const visible = await serpQuery(query, { nbResults: 10, dateRange: buildStopDateRange(stop), preferSpeed: false, hiddenRows });
+  if (visible == null) return { searched: false, serpFailed: true, query };
   const known = familyUrls(show, shows);
+  const results = visible.concat(await findHiddenPages(show, hiddenRows, visible));
   const row = { query, candidates: results.length, ingested: [], outOfWindow: 0, errors: 0, complete: true };
   for (const r of results) {
     const norm = normalizeUrl(r.url);
     if (!r.url || known.has(norm) || isRefused(refused[norm])) continue;
     // Social, ticketing and UGC pages (a Facebook post, a Reddit thread) are
     // refused by ingest anyway; dropping them here keeps them off the cap.
-    if (isBlockedReviewUrl(r.url) || !urlLooksLikeReview(r.url, show.title) || looksLikeAggregationOrReaction(r.url, r.title, show.title) || looksLikeScreenVersion(r)) continue;
+    if (isBlockedReviewUrl(r.url) || !urlLooksLikeReview(r.url, searchTitle(show)) || looksLikeAggregationOrReaction(r.url, r.title, show.title) || looksLikeScreenVersion(r)) continue;
     const candidate = { url: r.url, title: r.title, snippet: r.description };
-    if (!validateSerpCandidate({ show, candidate }).ok || !tourCandidateIsTour(show, candidate)) continue;
+    if (!validateSerpCandidate({ show: { ...show, tourStop: stop }, candidate }).ok || !tourCandidateIsTour(show, candidate)) continue;
     const outletId = resolveRegisteredOutlet(r.url);
     if (!outletId && !unregisteredLooksLikeStopReview(show, r)) continue;
     if (budget.ingests >= maxIngests || Date.now() > deadline) { row.complete = false; break; }
@@ -228,7 +246,7 @@ async function main() {
     if (res.searched && !dryRun) {
       const prev = state.searched[item.key] || {};
       state.searched[item.key] = {
-        at: new Date().toISOString().slice(0, 10), done: res.complete,
+        at: new Date().toISOString().slice(0, 10), v: SEARCH_VERSION, done: res.complete,
         attempts: (prev.attempts || 0) + 1, candidates: res.candidates, ingested: (prev.ingested || 0) + res.ingested.length,
       };
     }

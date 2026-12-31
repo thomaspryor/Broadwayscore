@@ -131,6 +131,16 @@ function findYearOrVenue(show, text) {
     const y = String(d || '').slice(0, 4);
     if (/^\d{4}$/.test(y) && hasPhrase(hay, y)) return { signal: 'year', term: y };
   }
+  // BRO-10189: a tour's own venue is "North American Tour" and its opening year is its first city's. The
+  // stop being searched ({ city, venue, start }) is what a local review names, or its date in the URL.
+  const stop = show.tourStop;
+  if (stop) {
+    const city = norm(String(stop.city || '').split(',')[0]);
+    if (hasPhrase(hay, city)) return { signal: 'venue', term: city };
+    for (const t of venueTerms(stop.venue)) if (hasPhrase(hay, t)) return { signal: 'venue', term: t };
+    const y = String(stop.start || '').slice(0, 4);
+    if (/^\d{4}$/.test(y) && new RegExp(`(?:^| )${y}(?:[01]\\d[0-3]\\d)?(?: |$)`).test(hay)) return { signal: 'year', term: y };
+  }
   return { signal: null };
 }
 

@@ -29,6 +29,11 @@ function stopKey(tourId, stop) {
 // A recent stop is searched again once a week while it plays; an older stop is
 // retried (ingest error, cap cut it short) at most MAX_ATTEMPTS runs.
 const RESEARCH_DAYS = 6;
+// BRO-10189: from about 2026-11-08 the search provider hid most links and answered dated queries empty at
+// random, so an older stop searched since then by the old code (no `v`) counts as never searched.
+const SEARCH_VERSION = 2;
+const BLIND_SINCE = '2026-11-08';
+const searchedBlind = (prev) => !!prev && !(prev.v >= SEARCH_VERSION) && String(prev.at || '') >= BLIND_SINCE;
 const MAX_ATTEMPTS = 3;
 
 /**
@@ -55,7 +60,7 @@ function selectDueStops(tours, schedules, searched, { now = new Date(), backfill
       // under two weeks ago (a seven-week Boston run keeps getting reviewed).
       if (t - start <= RECENT_DAYS * DAY || t - end <= 14 * DAY) {
         if (!prev || t - Date.parse(prev.at) >= RESEARCH_DAYS * DAY) recent.push({ ...row, why: 'recent' });
-      } else if (!prev || (!prev.done && (prev.attempts || 0) < MAX_ATTEMPTS)) {
+      } else if (!prev || searchedBlind(prev) || (!prev.done && (prev.attempts || 0) < MAX_ATTEMPTS)) {
         older.push({ ...row, why: 'backfill' });
       }
     }
@@ -66,7 +71,50 @@ function selectDueStops(tours, schedules, searched, { now = new Date(), backfill
 
 function buildStopQuery(show, stop) {
   const city = cityName(stop.city);
-  return city ? `"${show.title}" review ${city}` : null;
+  return city ? `"${searchTitle(show)}" review ${city}` : null;
+}
+
+/** The title the press prints: "School of Rock – The Musical" is reviewed as "School of Rock". */
+function searchTitle(show) {
+  const full = String((show && show.title) || '').trim();
+  return full.replace(/\s*[:\-\u2013\u2014]\s*(?:the|a new)\s+musical$/i, '').trim() || full;
+}
+
+const foldText = (s) => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const hostOf = (link) => {
+  const m = String(link || '').match(/^(?:https?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)/i);
+  return m ? m[1].toLowerCase().replace(/^www\./, '') : null;
+};
+const HIDDEN_FOLLOW_UPS = 4;
+const INDEX_CRUMB = /›\s*(?:tags?|topics?|categor(?:y|ies)|authors?|people|search|thread)\b/i;
+
+/**
+ * BRO-10189: the search provider returns most results with an unreadable link but a readable headline and
+ * site. A second search for that headline on that site puts it first, and the first result's link is
+ * readable. Only for rows that name the show and look like a review page: a known outlet, or "review" in
+ * the headline. Null when the row is not worth the search.
+ * @param {{title, snippet, displayed_link}} row a hiddenRows entry (url-discovery serpQuery)
+ * @param {(url:string) => boolean} isOutlet whether a site is a registered outlet
+ */
+function hiddenReviewQuery(show, row, isOutlet) {
+  const host = hostOf(row && row.displayed_link);
+  if (!host || INDEX_CRUMB.test(row.displayed_link)) return null;
+  const headline = String(row.title || '').replace(/\s*(?:\.\.\.|…)\s*$/, '').replace(/["“”|]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (foldText(headline).length < 8) return null;
+  const named = ` ${foldText(`${row.title} ${row.snippet} ${row.displayed_link}`)} `.includes(` ${foldText(searchTitle(show))} `);
+  if (!named || !(isOutlet(`https://${host}/`) || /\breview/i.test(`${row.title} ${row.displayed_link}`))) return null;
+  return { host, headline, query: `site:${host} ${headline}` };
+}
+
+/** The follow-up's result for that same page: same site, same headline start. Null when it is not there. */
+function pickHiddenPage(results, { host, headline }) {
+  const want = foldText(headline).slice(0, 40);
+  return (results || []).find((r) => {
+    const h = hostOf(r && r.url);
+    const got = foldText(r && r.title).slice(0, 40);
+    const n = Math.min(want.length, got.length);
+    return h && (h === host || h.endsWith(`.${host}`) || host.endsWith(`.${h}`)) && n >= 8 && want.slice(0, n) === got.slice(0, n);
+  }) || null;
 }
 
 function buildStopDateRange(stop, now = new Date()) {
@@ -107,19 +155,20 @@ function looksLikeScreenVersion(result) {
  * Registered outlets skip this (their pages are known review sources).
  */
 function unregisteredLooksLikeStopReview(show, result) {
-  const name = String(show.title || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const name = searchTitle(show).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const title = String(result.title || '');
   if (!name || !/\breview/i.test(title)) return false;
   const whole = (flags) => new RegExp(`(?:^|[^\\w])${name}(?:[^\\w]|$)`, flags).test(title);
   // A short title is a common word ("Six Flags", "Boop"): it must match in the
   // show's own casing or sit next to a theatre word.
-  if (String(show.title).length <= 5) return whole('') || (whole('i') && /\b(?:musical|stage|tour(?:ing)?|theat(?:er|re))\b/i.test(title));
+  if (searchTitle(show).length <= 5) return whole('') || (whole('i') && /\b(?:musical|stage|tour(?:ing)?|theat(?:er|re))\b/i.test(title));
   return whole('i');
 }
 
 const { isOverseasHost } = require('./domain-filters');
 
 module.exports = {
-  RECENT_DAYS, WINDOW_BEFORE_DAYS, WINDOW_AFTER_DAYS, MAX_ATTEMPTS,
+  RECENT_DAYS, WINDOW_BEFORE_DAYS, WINDOW_AFTER_DAYS, MAX_ATTEMPTS, SEARCH_VERSION, HIDDEN_FOLLOW_UPS,
+  searchTitle, hiddenReviewQuery, pickHiddenPage,
   stopKey, selectDueStops, buildStopQuery, buildStopDateRange, stopDateWindowArg, looksLikeScreenVersion, isOverseasHost, unregisteredLooksLikeStopReview,
 };

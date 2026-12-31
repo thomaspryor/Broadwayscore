@@ -114,3 +114,72 @@ test('an overseas production on a country domain is never a tour stop review (BR
   // Non-tour shows are untouched (a West End review on a .co.uk site).
   assert.equal(tourCandidateIsTour({ id: 'x', market: 'west-end' }, { url: 'https://www.thestage.co.uk/reviews/x' }), true);
 });
+
+// BRO-10189: the provider hid most links and sent false empties; Anastasia's tour had 2 reviews.
+const lib = () => require('../../scripts/lib/tour-stop-discovery.js');
+const outlet = (u) => /washingtonpost|broadwayworld/.test(u);
+const anastasia = { id: 'anastasia-tour-2018', title: 'Anastasia', market: 'tour' };
+
+test('a hidden review is searched by its headline on its own site, and only that page is taken', () => {
+  const { hiddenReviewQuery, pickHiddenPage } = lib();
+  const row = { displayed_link: 'https://www.washingtonpost.com › Arts & Entertainment › Theater', title: "If you've seen one princess fairy tale, you know what to expect with ...", snippet: 'Anastasia at the Kennedy Center' };
+  const w = hiddenReviewQuery(anastasia, row, outlet);
+  assert.equal(w.query, "site:washingtonpost.com If you've seen one princess fairy tale, you know what to expect with");
+  const page = { url: 'https://www.washingtonpost.com/lifestyle/x.html', title: 'If you\u2019ve seen one princess fairy tale, you know what to expect with Anastasia' };
+  assert.equal(pickHiddenPage([{ url: 'https://www.washingtonpost.com/other', title: 'Anastasia at the Kennedy Center: tickets' }, page], w), page);
+  assert.equal(pickHiddenPage([{ ...page, url: 'https://example.com/x' }], w), null);
+});
+
+test('hidden rows that do not name the show or do not look like a review are not paid for', () => {
+  const { hiddenReviewQuery } = lib();
+  for (const row of [
+    { displayed_link: 'https://www.washingtonpost.com › theater', title: "Review: 'Contemporary Masters' by The Washington Ballet", snippet: '' },
+    { displayed_link: 'https://www.zocdoc.com › Chicago', title: 'Dr. Anastasia Boksa, Optometrist', snippet: '' },
+    { displayed_link: 'https://forum.broadwayworld.com › thread › Frozen-or-Anastasia', title: 'Frozen or Anastasia!? Or neither?', snippet: '' },
+    { displayed_link: '', title: 'Anastasia review', snippet: '' },
+  ]) assert.equal(hiddenReviewQuery(anastasia, row, outlet), null, row.title);
+  assert.ok(hiddenReviewQuery(anastasia, { displayed_link: 'https://coolcleveland.com › 2020/02', title: 'Theater review: Anastasia at Playhouse Square', snippet: '' }, outlet));
+});
+
+test('the search uses the title the press prints', () => {
+  const { searchTitle, buildStopQuery } = lib();
+  assert.equal(searchTitle({ title: 'School of Rock – The Musical' }), 'School of Rock');
+  assert.equal(searchTitle({ title: 'Back to the Future: The Musical' }), 'Back to the Future');
+  assert.equal(searchTitle({ title: 'The Prom' }), 'The Prom');
+  assert.equal(searchTitle({ title: 'High School Musical' }), 'High School Musical');
+  assert.equal(buildStopQuery({ title: 'School of Rock – The Musical' }, { city: 'Houston, TX' }), '"School of Rock" review Houston');
+});
+
+test('a stop searched while the provider was failing is searched again, once', () => {
+  const { SEARCH_VERSION } = lib();
+  const stop = { city: 'Houston, TX', start: '2019-03-05', end: '2019-03-10' };
+  const due = (prev) => selectDueStops([anastasia], { 'anastasia-tour-2018': { stops: [stop] } }, { 'anastasia-tour-2018|2019-03-05|Houston': prev }, { now: new Date('2026-12-31'), backfill: 5 }).length;
+  assert.equal(due({ at: '2026-12-30', done: true, attempts: 1 }), 1);
+  assert.equal(due({ at: '2026-10-20', done: true, attempts: 1 }), 0);
+  assert.equal(due({ at: '2026-12-31', done: true, attempts: 1, v: SEARCH_VERSION }), 0);
+});
+
+test('a one-word title is confirmed by the stop it was searched for', () => {
+  const { findYearOrVenue } = require('../../scripts/lib/generic-title-matching.js');
+  const tour = { ...anastasia, venue: 'North American Tour', openingDate: '2018-10-09' };
+  const bww = 'Got Kids? Get Em to ANASTASIA broadwayworld.com/x/BWW-Review-Get-Em-to-ANASTASIA-20190307';
+  const stop = { city: 'Houston, TX', venue: 'Hobby Center', start: '2019-03-05' };
+  assert.equal(findYearOrVenue(tour, bww).signal, null);
+  assert.equal(findYearOrVenue({ ...tour, tourStop: stop }, bww).signal, 'year');
+  assert.equal(findYearOrVenue({ ...tour, tourStop: { ...stop, city: 'Detroit, MI', venue: 'Fisher Theatre', start: '2019-06-11' } }, 'Anastasia delights at the Fisher').signal, 'venue');
+  assert.equal(findYearOrVenue({ ...tour, tourStop: stop }, 'Anastasia Steele returns').signal, null);
+});
+
+test('a dated empty answer is asked again; undated, press-night and all-hidden ones are not', () => {
+  const { datedEmptyReasks } = require('../../scripts/lib/serp-second-opinion-policy.js');
+  const base = { query: '"Cats" review McAllen', dated: true, sdResults: [] };
+  assert.equal(datedEmptyReasks(base, {}), 3);
+  assert.equal(datedEmptyReasks({ ...base, preferSpeed: true }, {}), 1);
+  assert.equal(datedEmptyReasks({ ...base, dated: false, query: 'cats after:2019-10-11' }, {}), 3);
+  assert.equal(datedEmptyReasks({ ...base, dated: false }, {}), 0);
+  assert.equal(datedEmptyReasks({ ...base, emptyAuthoritative: false }, {}), 0);
+  assert.equal(datedEmptyReasks({ ...base, opaqueDropped: 6 }, {}), 0);
+  assert.equal(datedEmptyReasks({ ...base, sdResults: null }, {}), 0);
+  assert.equal(datedEmptyReasks({ ...base, sdResults: [{}] }, {}), 0);
+  assert.equal(datedEmptyReasks(base, { SERP_SITE_REASK: '0' }), 0);
+});

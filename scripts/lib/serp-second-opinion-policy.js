@@ -59,6 +59,22 @@ function shouldReaskEmptyWithoutSecondOpinion(sdResults, emptyAuthoritative, sec
   return shouldSkipSecondOpinion(sdResults, emptyAuthoritative, secondOpinion, opaqueDropped);
 }
 
+const EMPTY_REASKS_DATED = 3;
+/**
+ * BRO-10189: how many times to re-ask Scrapingdog after a clean empty that this flow would take as final.
+ * Since about 2026-11-08 it answers a date-ranged query with no organic list at random: 16 of 16 sampled
+ * empties had results on a repeat ask (2026-12-31), and about 4 asks in 10 come back empty, so one empty
+ * says nothing. Undated queries did not do it (0 of 32), so they are not re-asked. Three re-asks leave
+ * about 2 false empties in 100. Paid only on an empty (5 credits each).
+ * Kill switch: SERP_SITE_REASK=0.
+ */
+function datedEmptyReasks({ query, dated, sdResults, emptyAuthoritative, opaqueDropped = 0, preferSpeed = false }, env = process.env) {
+  if (env && env.SERP_SITE_REASK === '0') return 0;
+  if (!Array.isArray(sdResults) || sdResults.length || opaqueDropped > 0 || emptyAuthoritative === false) return 0;
+  if (!dated && !/\b(?:after|before):\d{4}/.test(String(query || ''))) return 0;
+  return preferSpeed ? 1 : EMPTY_REASKS_DATED;
+}
+
 /**
  * Scrapingdog answered a site: query with off-domain results only (after its
  * one re-ask). On a press-night flow that keeps the second opinion, that is an
@@ -154,7 +170,7 @@ function shouldAuditThirdOpinion(rand = Math.random, env = process.env) {
 
 module.exports = {
   isSlowTrickleMarket, serpSecondOpinionForShow, shouldSkipSecondOpinion,
-  shouldReaskEmptyWithoutSecondOpinion, shouldEscalateOffDomainAnswer,
+  shouldReaskEmptyWithoutSecondOpinion, datedEmptyReasks, shouldEscalateOffDomainAnswer,
   shouldAskOtherSecondOpinion, shouldAuditThirdOpinion, isParsedSerpAnswer,
   sbSecondOpinionRestored, effectivePreferSpeed,
 };

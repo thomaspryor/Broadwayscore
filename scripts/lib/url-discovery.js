@@ -967,7 +967,7 @@ const _serpCache = require('./serp-cache');
 const _serpNegativeCache = require('./serp-negative-cache');
 const _serpGatherNegativeCache = require('./serp-gather-negative-cache'); // BRO-8323
 const { isOffDomainOnlyAnswer, shouldReaskIgnoredSiteFilter, preferReaskAnswer } = require('./serp-site-filter');
-const { shouldSkipSecondOpinion, shouldReaskEmptyWithoutSecondOpinion, shouldEscalateOffDomainAnswer, shouldAskOtherSecondOpinion, shouldAuditThirdOpinion, isParsedSerpAnswer, effectivePreferSpeed } = require('./serp-second-opinion-policy');
+const { shouldSkipSecondOpinion, shouldReaskEmptyWithoutSecondOpinion, datedEmptyReasks, shouldEscalateOffDomainAnswer, shouldAskOtherSecondOpinion, shouldAuditThirdOpinion, isParsedSerpAnswer, effectivePreferSpeed } = require('./serp-second-opinion-policy');
 
 /**
  * Pure decision function: ordered BD/SB provider names for the SERP chain.
@@ -1232,6 +1232,16 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
         log(`    ↻ Scrapingdog SERP: ${why} — re-ask ${again === null ? 'failed' : again.length === 0 ? 'came back empty' : 'was off-domain again'}, keeping the first answer`);
       }
     }
+    // BRO-10189: a date-ranged empty is wrong more often than right; ask again before believing it.
+    const _emptyReasks = datedEmptyReasks({ query, dated: !!dateRange, sdResults, emptyAuthoritative, opaqueDropped: sdAttempt.opaque, preferSpeed });
+    for (let i = 1; i <= _emptyReasks; i++) {
+      const reAttempt = { resolveOpaque: _resolveOpaque, hiddenSites: _hiddenSites, hiddenRows: _hiddenRows ? [] : null };
+      const again = await _serpViaScrapingdog(query, log, dateRange, resolvedGeo, preferSpeed, page, reAttempt);
+      if (again === null) { _reaskFailed = true; break; } // unproven empty: kept for this ask, not cached
+      sdResults = again;
+      sdAttempt = reAttempt;
+      if (again.length > 0 || reAttempt.opaque > 0) { log(`    ↻ Scrapingdog SERP: empty answer to a dated query was false, re-ask ${i} returned results`); break; }
+    }
     // Only the kept answer's hidden rows, so a re-ask is not counted twice.
     if (_hiddenRows) _hiddenRows.push(...sdAttempt.hiddenRows);
     // Relevant results Scrapingdog hid behind unresolved tokens: the chain's
@@ -1264,7 +1274,7 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
     // answer. NOT gated on preferSpeed — see shouldAcceptEmptyScrapingdogSerp.
     if (shouldAcceptEmptyScrapingdogSerp(sdResults, emptyAuthoritative, sdAttempt.opaque)) {
       log('    ✓ Scrapingdog SERP: 0 organic results — accepting as authoritative, skipping BD/SB');
-      if (!_pressWindowEmptyGuard) _serpCache.set(query, cacheOpts, { results: [], provider: 'scrapingdog-empty' }); // BRO-9733
+      if (!_pressWindowEmptyGuard && !_reaskFailed) _serpCache.set(query, cacheOpts, { results: [], provider: 'scrapingdog-empty' }); // BRO-9733
       return { results: [], provider: 'scrapingdog-empty' };
     }
     // BRO-7531: markets that opted out of the second opinion (OB / off-West-End
