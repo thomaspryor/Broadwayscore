@@ -81,7 +81,7 @@ const EXTENDABLE_STATUSES = new Set(['open', 'previews']);
  * Watch can tell a repeatedly extended run from a real announced closing.
  * Call BEFORE show.closingDate is overwritten (writeClosingDate does).
  * No event for: first-time dates (from is empty), same or earlier dates,
- * closed shows, malformed dates, or a repeat of the last recorded `to`.
+ * closed shows, malformed dates, or a repeated ordinary extension.
  *
  * @returns {object|null} the appended event, or null
  */
@@ -91,7 +91,11 @@ function recordClosingExtension(show, newDate, source, todayStr) {
   if (typeof from !== 'string' || typeof newDate !== 'string') return null;
   if (!ISO_DATE.test(from) || !ISO_DATE.test(newDate) || newDate <= from) return null;
   const list = Array.isArray(show.closingExtensions) ? show.closingExtensions : [];
-  if (list.length && list[list.length - 1].to === newDate) return null;
+  const last = list.at(-1);
+  // A reprieve after an announced cut is a fresh event even at the original
+  // date. It supersedes a final marker or invalidates a pending confirmation.
+  // Keep deduplicating repeat listings without an announced change.
+  if (last?.to === newDate && last.isFinal !== true && !EARLY_CLOSE_SOURCE.test(show.closingDateSource || '')) return null;
   const event = {
     announcedAt: todayStr || new Date().toISOString().slice(0, 10),
     from,

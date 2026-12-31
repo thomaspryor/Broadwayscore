@@ -331,3 +331,17 @@ test('Stuck tile: the glance says what the cards are (BRO-9301), the in-report c
   assert.match(tilesFor(m, { startedIdle: 7, compact: true })[2][2], /worker started/);
   assert.match(tilesFor(m, { startedIdle: 7 })[2][2], /row below/);
 });
+
+test('the baseline row says what was lost, never "fewer than yesterday" (BRO-10319)', () => {
+  const say = (msg) => plainHealthLine('Sync: baseline drift', msg);
+  assert.equal(say('1 show(s) lost many of their reviews: the-robber-bridegroom-1976 5 to 0'), 'One show page lost most of its reviews with no recorded reason (The Robber Bridegroom, 5 to 0)');
+  assert.equal(say('2 show(s) lost many of their reviews: dick-whittington-and-his-cat-off-west-end-2026 13 to 5, a-christmas-carol-off-west-end-2022 3 to 0'),
+    '2 show pages lost most of their reviews with no recorded reason (Dick Whittington And His Cat, 13 to 5; A Christmas Carol, 3 to 0)');
+  assert.equal(say('Reviews dropped: 57901 vs baseline 58100'), 'The site has 199 fewer reviews than at its last clean check');
+  assert.equal(say('Shows dropped: 6517 vs baseline 6520 (2 retired since the baseline)'), '1 show page left the site with no recorded reason');
+  assert.equal(say('Open shows dropped by 5 beyond 2 scheduled closing(s): 290 vs baseline 297'), '5 shows stopped being listed as playing with no recorded closing');
+  // every loss is said: 40 closed-looking shows must not hide behind one page
+  assert.equal(say('Open shows dropped by 40 beyond 0 scheduled closing(s): 250 vs baseline 290; 1 show(s) lost many of their reviews: x-2020 5 to 0'),
+    '40 shows stopped being listed as playing with no recorded closing, and one show page lost most of its reviews with no recorded reason (X, 5 to 0)');
+  for (const m of ['', undefined, 'No baseline file found']) assert.doesNotMatch(say(m), /yesterday/);
+});

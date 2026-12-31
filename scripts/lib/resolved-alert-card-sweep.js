@@ -18,7 +18,8 @@
  *   - the card's own description carries the router's auto-filed line for
  *     exactly this conditionKey (it was filed FOR this condition),
  *   - it is still waiting (backlog/unstarted), never started,
- *   - nobody has commented on it (no session or person has touched it).
+ *   - nobody has commented on it (no session or person has touched it),
+ *   - the condition does not clear by ageing (clearsByAgeing, BRO-10361).
  */
 
 const AUTO_FILED_LINE = 'Auto-filed by owner-alert-router (condition: ';
@@ -56,6 +57,19 @@ function ledgerCandidates(ledger) {
   return out;
 }
 
+/**
+ * BRO-10361. PURE. Conditions whose "resolved" is not evidence of a fix: they are raised by counting
+ * events inside a time window, so they clear by themselves when the oldest event leaves it. A card
+ * filed for one must outlive that, or the signal is thrown away with nothing fixed. Measured by
+ * replaying the armed Codex repeat-rejection alarm over the real notes of Dec 25 to 30 2026: card
+ * filed 12-27 23:37Z, condition cleared 12-28 08:37Z, cause fixed 12-29 00:33Z. By key, not by a
+ * line in the card: Linear escapes description text and a reused card never gains new lines.
+ * A filer adds its own predicate here; everything else keeps the cancel (18 sweep cancels in the
+ * 30 days before this, 18 different conditions, none filed again).
+ */
+const AGEING_KEY_TESTS = Object.freeze([require('./codex-lane-health.js').isRepeatRejectionKey]);
+const clearsByAgeing = (conditionKey) => AGEING_KEY_TESTS.some((t) => t(String(conditionKey || '')));
+
 const DAY_MS = 86400000;
 
 // Opening-night routine logs ("Opening-night watch 2026-10-06"): one card per
@@ -87,6 +101,7 @@ function skipReason(issue, conditionKey) {
   if (type !== 'backlog' && type !== 'unstarted') return `state-${type || 'unknown'}`;
   const desc = String(issue.description || '');
   if (!filedForCondition(desc, conditionKey)) return 'not-filed-for-this-condition';
+  if (clearsByAgeing(conditionKey)) return 'clears-by-ageing';
   // A repeat-filing note (linear-issue-create reuseOpenTwin) is not activity.
   const comments = ((issue.comments && issue.comments.nodes) || []).filter((c) => !/^Filed again on /.test(String((c && c.body) || '')));
   if (comments.length > 0) return 'has-comments';
@@ -109,4 +124,4 @@ function canceledBySweep(issue, conditionKey) {
   return ((issue.comments && issue.comments.nodes) || []).some((c) => String((c && c.body) || '').includes(want));
 }
 
-module.exports = { AUTO_FILED_LINE, cardConditionIndex, ledgerCandidates, skipReason, cancelReason, canceledBySweep, routineLogCancelReason };
+module.exports = { AUTO_FILED_LINE, clearsByAgeing, cardConditionIndex, ledgerCandidates, skipReason, cancelReason, canceledBySweep, routineLogCancelReason };

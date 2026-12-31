@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-30T23:11:43.607Z",
-  "processed": 18,
+  "updatedAt": "2026-12-31T00:00:46.369Z",
+  "processed": 19,
   "failed": 3,
-  "successRate": "85.7%",
+  "successRate": "86.4%",
   "tierBreakdown": {
-    "playwright": 12,
+    "playwright": 13,
     "amp": 0,
-    "browserbase": 2,
+    "browserbase": 3,
     "directCookies": 0,
     "scrapingdog": 0,
     "scrapingbee": 0,
@@ -26,6 +26,12 @@
       "t": "2026-12-30T23:01:45.235Z",
       "event": "bb-cookie-inject",
       "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-30T23:38:13.067Z",
+      "event": "bb-session",
+      "session": "0a4d9aaa",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ]
 }

@@ -24,6 +24,8 @@
  *    defers to, so it is skipped only when one of them really survived.
  */
 const { getSyndicationPrimaries, isPrimaryFileFor, getSyndicationPrimariesInDir, isBylinelessPortalOutlet, bylinelessPortalPrimaryFiles } = require('./syndication-pairs');
+const { parsePointer } = require('./cross-outlet-cycle');
+const { copyOf } = require('./hidden-sibling-refile');
 
 /**
  * Per-file transactional claims on the dedup maps/sets. begin() at the top of
@@ -182,6 +184,77 @@ function shadowShieldDecision({ targets, released }) {
   return targets.some(t => !released.has(t));
 }
 
+const MIN_COPY_WORDS = 100;
+const UNSIGNED = /^(unknown|unnamed)$/i;
+const isSigned = (d) => !!d && !!String(d.criticName || '').trim() && !UNSIGNED.test(String(d.criticName).trim());
+
+/**
+ * The sibling files a flagged copy names as its original (duplicateOf, duplicateTextOf, crossOutletPrimaryFile).
+ * An original in another show's folder is left out: this show's loop cannot know its fate.
+ * @param {object} data @param {string} showId
+ * @returns {string[]}
+ */
+function copyOriginals(data, showId) {
+  const names = [data.duplicateOf, data.duplicateTextOf, data.crossOutletDuplicate === true ? data.crossOutletPrimaryFile : null]
+    .map(parsePointer).filter((p) => p && (p.showId === null || p.showId === showId)).map((p) => p.file);
+  return [...new Set(names)];
+}
+
+/**
+ * BRO-10319: a signed copy must not be skipped for an original that is not on the page.
+ * The Times review of My Neighbour Totoro (2022, Clive Davis) was flagged as a copy of an unsigned Sunday Times file.
+ * That file was then dropped because the Sunday Times already had a named critic, so the review showed nowhere.
+ * Two ways an original is gone without its article being at fault:
+ *   shadowed  it was unsigned and gave way to its outlet's named critic. Only a copy at another outlet is kept: the
+ *             original's own outlet is on the page already.
+ *   unscored  it had no score, and the copy may have one.
+ * An original dropped for its content (wrong production, tour, not a review) or as a copy of something else still
+ * takes its copies with it. The copy needs a body, and neither that body nor its critic may be on the page already.
+ * @param {{data:object, original:string, sameOutlet:boolean, emitted:Set<string>, shadowed:Set<string>,
+ *   unscored:Set<string>, shown:()=>Array<{f:string, d:object}>}} args  shown: the reviews already on this page
+ * @returns {boolean}
+ */
+function originalIsGone({ data, original, sameOutlet, emitted, shadowed, unscored, shown }) {
+  if (!isSigned(data) || emitted.has(original)) return false;
+  if (!unscored.has(original) && !(shadowed.has(original) && !sameOutlet)) return false;
+  if (String(data.fullText || '').trim().split(/\s+/).length < MIN_COPY_WORDS) return false;
+  const page = shown();
+  // The same critic already on the page is the same notice, even when that row holds no text to compare.
+  const critic = String(data.criticName).trim().toLowerCase();
+  if (page.some(({ d }) => String((d && d.criticName) || '').trim().toLowerCase() === critic)) return false;
+  return !copyOf(data, page);
+}
+
+/**
+ * The originals a copy must be processed after, so originalIsGone knows their fate. Kept to originals that may really
+ * drop out (unsigned, or no score yet) and that copy nothing themselves: moving any other copy changed which twin
+ * ships (a full rebuild swapped the Topdog/Underdog Variety byline and lost the scored Great Gatsby one).
+ * @param {object} data @param {string} showId @param {(file:string)=>object|null} load
+ * @returns {string[]}
+ */
+function originalsToWaitFor(data, showId, load) {
+  if (!isSigned(data)) return [];
+  return copyOriginals(data, showId).filter((name) => {
+    const original = load(name);
+    return !!original && copyOriginals(original, showId).length === 0
+      && (!isSigned(original) || original.assignedScore == null);
+  });
+}
+
+/**
+ * orderAfterDependencies, plus copies after the originals they wait for. A file that others depend on is never moved
+ * for its own original: that dragged Chris Jones's Bad Cinderella notice in the Daily News behind the unsigned Daily
+ * News copy it replaces, and both showed.
+ */
+function orderWithCopies(files, primariesOf, originalsOf) {
+  const awaited = new Set(files.flatMap((f) => primariesOf(f, files)));
+  return orderAfterDependencies(files, (f, list) => [
+    ...primariesOf(f, list),
+    ...(awaited.has(f) ? [] : originalsOf(f).filter((o) => o !== f)),
+  ]);
+}
+
 module.exports = {
+  copyOriginals, originalIsGone, originalsToWaitFor, orderWithCopies,
   createClaimLedger, primaryFilesFor, unknownOutletShadowTargets, orderAfterDependencies, syndicationShieldDecision, shadowShieldDecision,
 };

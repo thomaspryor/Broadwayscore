@@ -17,7 +17,8 @@
     "the-rise-and-fall-of-little-voice-west-end-2026/islingtontribune--lucy-popescu.json",
     "monument-west-end-2026/lovelondonloveculture--emma-clarendon.json",
     "monument-west-end-2026/north-west-end--shivangi-nigam.json",
-    "monument-west-end-2026/north-west-end--unknown.json"
+    "monument-west-end-2026/north-west-end--unknown.json",
+    "the-choir-of-man-marble-arch-off-west-end-2026/theatre-vibe--lizzie-loveridge.json"
   ],
   "failed": [
     "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
@@ -38,12 +39,14 @@
       "one-day-the-musical-west-end-2026/londontheatredirect--unknown.json",
       "monument-west-end-2026/lovelondonloveculture--emma-clarendon.json",
       "monument-west-end-2026/north-west-end--shivangi-nigam.json",
-      "monument-west-end-2026/north-west-end--unknown.json"
+      "monument-west-end-2026/north-west-end--unknown.json",
+      "the-choir-of-man-marble-arch-off-west-end-2026/theatre-vibe--lizzie-loveridge.json"
     ],
     "amp": [],
     "browserbase": [
       "data/review-texts/after-miss-julie-2009/wsj--unknown.json",
-      "after-miss-julie-2009/wsj--unknown.json"
+      "after-miss-julie-2009/wsj--unknown.json",
+      "data/review-texts/one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json"
     ],
     "directCookies": [],
     "scrapingdog": [],
@@ -59,7 +62,7 @@
     ]
   },
   "startTime": "2026-12-30T23:01:06.817Z",
-  "lastProcessed": "monument-west-end-2026/north-west-end--unknown.json",
+  "lastProcessed": "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
   "log": [
     {
       "t": "2026-12-30T23:01:44.723Z",
@@ -71,6 +74,12 @@
       "t": "2026-12-30T23:01:45.235Z",
       "event": "bb-cookie-inject",
       "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-30T23:38:13.067Z",
+      "event": "bb-session",
+      "session": "0a4d9aaa",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ]
 }

@@ -224,7 +224,7 @@ function closingExtensionsValueProblem(v) {
   let prevTo = null;
   for (const [i, e] of v.entries()) {
     if (!e || typeof e !== 'object' || Array.isArray(e)) return `closingExtensions[${i}]: must be an object`;
-    const extra = Object.keys(e).filter(k => !['announcedAt', 'from', 'to', 'source'].includes(k));
+    const extra = Object.keys(e).filter(k => !['announcedAt', 'from', 'to', 'source', 'isFinal'].includes(k));
     if (extra.length) return `closingExtensions[${i}]: unexpected key "${extra[0]}"`;
     if (e.announcedAt != null && !iso(e.announcedAt)) return `closingExtensions[${i}].announcedAt: must be YYYY-MM-DD or null`;
     if (e.from != null && !iso(e.from)) return `closingExtensions[${i}].from: must be YYYY-MM-DD or null`;
@@ -232,6 +232,14 @@ function closingExtensionsValueProblem(v) {
     if (e.from != null && e.to <= e.from) return `closingExtensions[${i}]: to (${e.to}) must be later than from (${e.from})`;
     if (prevTo && e.to <= prevTo && !(e.from != null && e.from < prevTo)) return `closingExtensions[${i}]: to (${e.to}) must be later than the previous entry's to (${prevTo})`;
     if (e.source != null && typeof e.source !== 'string') return `closingExtensions[${i}].source: must be a string or null`;
+    if ('isFinal' in e && typeof e.isFinal !== 'boolean') return `closingExtensions[${i}].isFinal: must be a boolean`;
+    if (e.isFinal) {
+      // This validator also runs in isolated plan checks without the site's src tree.
+      const validDay = s => iso(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+      if (!validDay(e.announcedAt) || !validDay(e.to) || e.announcedAt > e.to || !e.source?.trim()) {
+        return `closingExtensions[${i}].isFinal: requires a source and an announcement no later than the final date`;
+      }
+    }
     prevTo = e.to;
   }
   return null;

@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-30T21:50:09.324Z",
+  "generatedAt": "2026-12-31T00:05:29.360Z",
   "windowDays": 1095,
-  "targets": 18,
-  "auditedThisRun": 18,
-  "carriedForward": 3568,
+  "targets": 1,
+  "auditedThisRun": 1,
+  "carriedForward": 3585,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 744,
+    "withGap": 743,
     "missingCurrentRun": 1965,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 903,
     "totalRecoverable": 43,
     "totalRecovered": 286,
-    "humanExcluded": 70,
-    "automatedExcluded": 932,
-    "automatedExcludedListed": 732,
-    "priorProductionCitations": 10792
+    "humanExcluded": 71,
+    "automatedExcluded": 931,
+    "automatedExcludedListed": 731,
+    "priorProductionCitations": 10852
   },
   "results": [
     {
@@ -13743,26 +13743,20 @@
       "category": "regional",
       "aggregatorArticles": [
         "https://playbill.com/article/what-are-the-reviews-for-andy-karl-in-a-christmas-carol-off-broadway",
-        "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway",
         "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
       ],
       "aggregatorListedUrls": [
-        "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
-        "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/",
+        "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
         "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
         "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
+        "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
         "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
-        "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
-        "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
-        "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
-        "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
-        "https://thirdcoastreview.com/stages/2026/11/27/review-a-christmas-carol-goodman-theatre",
         "https://www.onthereels.com/p/after-46-years-a-christmas-carol",
         "https://stageraw.com/stage-raw-review-a-christmas-carol-6-2",
-        "https://laexcites.com/2026/11/16/a-christmas-carol-south-coast-repertory-costa-mesa/",
         "https://www.onthereels.com/after-46-years-a-christmas-carol",
         "https://laexcites.com/a-christmas-carol-south-coast-repertory-costa-mesa",
         "https://www.theatrebythelake.com/2026/11/18/bah-humbug-a-christmas-carol-review-by-keith-richardson/",
+        "https://laexcites.com/2026/11/16/a-christmas-carol-south-coast-repertory-costa-mesa/",
         "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/"
       ],
       "dirFiles": 12,
@@ -13770,44 +13764,23 @@
       "inReviewsJson": 2,
       "missing": [
         {
-          "url": "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
-          "host": "1minutecritic.com",
-          "knownOutletId": "one-minute-critic",
+          "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/",
-          "host": "culturesauce.com",
-          "knownOutletId": "culturesauce",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         },
         {
           "url": "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
           "host": "nystagereview.com",
           "knownOutletId": "nysr",
           "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
@@ -13823,8 +13796,17 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
+          "host": "1minutecritic.com",
+          "knownOutletId": "one-minute-critic",
+          "sources": [
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
@@ -13840,86 +13822,11 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
-          "host": "therecs.co.uk",
-          "knownOutletId": "the-recs",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "sibling-held:a-christmas-carol-off-broadway-2026",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://thirdcoastreview.com/stages/2026/11/27/review-a-christmas-carol-goodman-theatre",
-          "host": "thirdcoastreview.com",
-          "knownOutletId": "third-coast-review",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "sibling-held:a-christmas-carol-regional-2026-goodman-theatre",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
         },
         {
           "url": "https://laexcites.com/a-christmas-carol-south-coast-repertory-costa-mesa",
@@ -14010,84 +13917,18 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"A Christmas Carol\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Christmas Carol\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Christmas Carol\" review coast",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Christmas Carol South Coast Repertory, Costa Mesa, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Christmas Carol South Coast Repertory, Costa Mesa, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Christmas Carol South Coast Repertory, Costa Mesa, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null,
-            "hidden": 5
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 515,
+        "count": 407,
         "byReason": {
-          "non-review-host": 73,
-          "roundup-page": 1,
-          "not-http-url": 93,
-          "production-database-listing": 19,
-          "aggregator-section-root": 13,
-          "aggregator-internal-nav": 310,
-          "non-stage-review": 4,
-          "no-review-evidence": 1,
-          "bare-host": 1
+          "non-review-host": 47,
+          "aggregator-internal-nav": 252,
+          "not-http-url": 88,
+          "production-database-listing": 9,
+          "aggregator-section-root": 9,
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
@@ -14102,10 +13943,6 @@
       ],
       "priorRunArticles": [
         {
-          "url": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway",
-          "publishDate": "2025-12-05"
-        },
-        {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204",
           "publishDate": "2025-12-04"
         }
@@ -14114,15 +13951,8 @@
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
-          "host": "1minutecritic.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/",
-          "host": "culturesauce.com",
+          "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
+          "host": "vulture.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -14142,43 +13972,15 @@
           "censusGateOn": true
         },
         {
+          "url": "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
+          "host": "1minutecritic.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
           "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
-          "host": "therecs.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
-          "host": "theatermania.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://thirdcoastreview.com/stages/2026/11/27/review-a-christmas-carol-goodman-theatre",
-          "host": "thirdcoastreview.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -14296,7 +14098,7 @@
         "liveCount": 2,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-30T03:27:58.965Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "a-christmas-carol-the-musical-off-broadway-2026",
@@ -36109,12 +35911,13 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
         "https://stageraw.com/stage-raw-review-a-wonderful-life",
         "https://www.theatreinla.com/a-wonderful-life",
-        "https://www.discoverhollywood.com/this-wonderful-life-review",
         "https://stageraw.com/stage-raw-review-a-wonderful-life/",
+        "https://stageraw.com/stage-raw-feature-a-wonderful-life",
+        "https://www.discoverhollywood.com/this-wonderful-life-review",
         "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
-        "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
         "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://alangodwin.substack.com/a-wonderful-life",
         "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
@@ -36130,9 +35933,9 @@
       "inReviewsJson": 3,
       "missing": [
         {
-          "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
-          "host": "thewaxconspiracy.com",
-          "knownOutletId": null,
+          "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
           "serpCensus": true,
           "sources": [
             {
@@ -36142,9 +35945,9 @@
           ]
         },
         {
-          "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
+          "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
+          "host": "thewaxconspiracy.com",
+          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -36432,10 +36235,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 3,
+            "accepted": 1,
             "error": null,
-            "hidden": 8
+            "hidden": 7
           },
           {
             "arm": "scoped1",
@@ -36447,6 +36250,17 @@
             "accepted": 2,
             "error": null,
             "hidden": 5
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"A Wonderful Life\" Barr review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null,
+            "hidden": 4
           },
           {
             "arm": "naive-p0",
@@ -36482,17 +36296,18 @@
             "hidden": 4
           }
         ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 6,
         "error": null
       },
       "candidatesRejected": {
-        "count": 11,
+        "count": 13,
         "byReason": {
-          "live-under-other-show": 3,
-          "non-review-host": 6,
-          "roundup-page": 2
+          "live-under-other-show": 2,
+          "non-review-host": 8,
+          "roundup-page": 2,
+          "aggregator-internal-nav": 1
         }
       },
       "dedupedVariants": [],
@@ -36575,18 +36390,18 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "thewaxconspiracy.com",
-            "outlet": "thewaxconspiracy.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515"
-          },
-          {
             "outletId": "nytimes",
             "outlet": "nytimes",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html"
+          },
+          {
+            "outletId": "thewaxconspiracy.com",
+            "outlet": "thewaxconspiracy.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515"
           },
           {
             "outletId": "mickeyjotheatre",
@@ -36674,11 +36489,10 @@
             "firstSeenAt": "2026-12-15T12:04:08.083Z"
           },
           {
-            "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
-            "outletId": "thewaxconspiracy.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-29T03:54:21.372Z"
+            "url": "https://stageraw.com/stage-raw-feature-a-wonderful-life",
+            "outletId": "stageraw.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-30T23:47:53.295Z"
           },
           {
             "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
@@ -36686,6 +36500,13 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-20T00:05:12.249Z"
+          },
+          {
+            "url": "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
+            "outletId": "thewaxconspiracy.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-29T03:54:21.372Z"
           },
           {
             "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
@@ -36769,7 +36590,7 @@
         "liveCount": 1,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-30T09:44:41.174Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -125960,12 +125781,11 @@
         "https://www.londonlivinglarge.com/2026/11/cloud-9-national-theatre-nov-2-2026-jan.html",
         "https://test.theatre-news.com/review/UK/6719/Theatre/Cloud-9-National-Theatre",
         "https://www.beyondthejoke.co.uk/content/theatre-review-cloud-9",
-        "https://www.beyondthejoke.co.uk/content/18097/theatre-review-cloud-9",
-        "https://www.ft.com/content/ef9eec04-6960-4997-a0ca-f974b7eddc9e"
+        "https://www.beyondthejoke.co.uk/content/18097/theatre-review-cloud-9"
       ],
-      "dirFiles": 54,
-      "dirClean": 42,
-      "inReviewsJson": 43,
+      "dirFiles": 55,
+      "dirClean": 43,
+      "inReviewsJson": 44,
       "missing": [
         {
           "url": "https://www.beyondthejoke.co.uk/content/theatre-review-cloud-9",
@@ -126010,6 +125830,10 @@
           "count": 1
         },
         {
+          "host": "ft.com",
+          "count": 1
+        },
+        {
           "host": "islingtontribune.co.uk",
           "count": 1
         },
@@ -126031,6 +125855,10 @@
         },
         {
           "host": "observer.co.uk",
+          "count": 1
+        },
+        {
+          "host": "onceaweektheatre.com",
           "count": 1
         },
         {
@@ -126106,67 +125934,7 @@
         }
       ],
       "citedNoUrl": [],
-      "weReference": {
-        "rowCount": 25,
-        "sources": {
-          "westendtheatre": {
-            "found": true,
-            "rows": 5,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "theatre-reviews": {
-            "found": true,
-            "rows": 10,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "lbo-roundup": {
-            "found": true,
-            "rows": 1,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "bestoftheatre": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "thestage-archive": {
-            "found": true,
-            "rows": 9,
-            "emptyParse": false,
-            "error": null,
-            "passive": true
-          }
-        },
-        "allSourcesFailed": false,
-        "currentRunRows": 25,
-        "corroborated": 12,
-        "perSource": {
-          "westendtheatre": {
-            "cited": 5,
-            "corroborated": 5
-          },
-          "theatre-reviews": {
-            "cited": 10,
-            "corroborated": 10
-          },
-          "thestage-archive": {
-            "cited": 9,
-            "corroborated": 9
-          },
-          "lbo-roundup": {
-            "cited": 1,
-            "corroborated": 1
-          }
-        }
-      },
+      "weReference": null,
       "serpCensus": {
         "ran": false,
         "reason": "out-of-window"
@@ -126174,11 +125942,11 @@
       "candidatesRejected": {
         "count": 296,
         "byReason": {
+          "not-http-url": 50,
+          "aggregator-internal-nav": 215,
           "non-review-host": 25,
-          "aggregator-internal-nav": 214,
-          "roundup-page": 2,
-          "not-http-url": 51,
-          "aggregator-section-root": 4
+          "aggregator-section-root": 4,
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [
@@ -126210,6 +125978,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -126393,12 +126162,6 @@
             "firstSeenAt": "2026-11-25T06:42:33.148Z"
           },
           {
-            "url": "https://www.ft.com/content/ef9eec04-6960-4997-a0ca-f974b7eddc9e",
-            "outletId": "ft.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-16T16:01:28.510Z"
-          },
-          {
             "url": "https://www.beyondthejoke.co.uk/content/theatre-review-cloud-9",
             "outletId": "beyondthejoke.co.uk",
             "state": "GAP",
@@ -126421,10 +126184,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 23,
-        "candidateCount": 24
+        "liveCount": 22,
+        "candidateCount": 23
       },
-      "computedAt": "2026-12-23T23:47:38.742Z"
+      "computedAt": "2026-12-31T00:05:29.360Z"
     },
     {
       "showId": "cloud-nine-off-broadway-2015",
@@ -201428,12 +201191,6 @@
         "http://stagebuddy.com/reviews/review-fly-fools",
         "http://www.onstageblog.com/reviews/2016/3/28/review-recent-cutbacks-does-it-again-fly-you-fools-at-the-pit",
         "http://offoffonline.com/?p=20992",
-        "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review.html",
-        "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review",
-        "https://www.britishtheatreguide.info/reviews/fly-you-fools-southwark-playh-26254",
-        "https://stagebuddy.com/theater/theater-review/review-fly-fools",
-        "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
-        "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review/",
         "https://www.theatrelandadventures.com/post/review-fly-you-fools",
         "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
         "https://www.thetheatrereviewer.com/post/fly-you-fools",
@@ -201455,74 +201212,6 @@
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/fly-you-fools"
-            }
-          ]
-        },
-        {
-          "url": "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review.html",
-          "host": "beyondthecurtain.co.uk",
-          "knownOutletId": "beyondthecurtain",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "other-market-held:fly-you-fools-off-west-end-2026",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review",
-          "host": "closeupculture.com",
-          "knownOutletId": "closeupculture",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "other-market-held:fly-you-fools-off-west-end-2026",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.britishtheatreguide.info/reviews/fly-you-fools-southwark-playh-26254",
-          "host": "britishtheatreguide.info",
-          "knownOutletId": "british-theatre",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "other-market-held:fly-you-fools-off-west-end-2026",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools",
-          "host": "stagebuddy.com",
-          "knownOutletId": "stagebuddy",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review/",
-          "host": "closeupculture.com",
-          "knownOutletId": "closeupculture",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "other-market-held:fly-you-fools-off-west-end-2026",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
             }
           ]
         },
@@ -201653,137 +201342,22 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Fly, You Fools!\" review soho",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Fly, You Fools!\" Parker review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Fly, You Fools! SoHo Playhouse review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Fly, You Fools! SoHo Playhouse review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 3,
-            "error": null,
-            "hidden": 2
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Fly, You Fools! SoHo Playhouse review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 6
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 13,
+        "count": 1,
         "byReason": {
-          "non-review-host": 7,
-          "write-path-blocked": 1,
-          "other-place": 4,
-          "show-hub": 1
+          "non-review-host": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
-          "host": "mixuptheatre.com",
-          "knownOutletId": "mixuptheatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-08-10"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
           "url": "http://www.onstageblog.com/reviews/2016/3/28/review-recent-cutbacks-does-it-again-fly-you-fools-at-the-pit",
           "host": "onstageblog.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review.html",
-          "host": "beyondthecurtain.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review",
-          "host": "closeupculture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.britishtheatreguide.info/reviews/fly-you-fools-southwark-playh-26254",
-          "host": "britishtheatreguide.info",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review/",
-          "host": "closeupculture.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -201804,21 +201378,6 @@
         }
       ],
       "ingestResults": [
-        {
-          "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools",
-          "host": "stagebuddy.com",
-          "outletId": "stagebuddy",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "fly-you-fools-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-fly-fools dated 2016-06-30, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
         {
           "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
           "host": "londontheatre1.com",
@@ -201871,13 +201430,6 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "stagebuddy",
-            "outlet": "stagebuddy",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools"
-          },
-          {
             "outletId": "theatrelandadventures.com",
             "outlet": "theatrelandadventures.com",
             "critic": "Unknown",
@@ -201916,13 +201468,6 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools",
-            "outletId": "stagebuddy",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-30T03:27:58.965Z"
-          },
-          {
             "url": "https://www.theatrelandadventures.com/post/review-fly-you-fools",
             "outletId": "theatrelandadventures.com",
             "state": "GAP",
@@ -201959,17 +201504,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
-            "host": "mixuptheatre.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
-        "candidateCount": 6
+        "candidateCount": 5
       },
-      "computedAt": "2026-12-30T03:27:58.965Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -317902,7 +317441,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-30T19:25:10.977Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -323258,9 +322797,9 @@
         "https://itsnotaboutme.tv/news/theatre-les-miserables-at-5-star-theatricals/",
         "https://oazis.app/en/event/les-miserables-olney-2026-11-11-2"
       ],
-      "dirFiles": 8,
-      "dirClean": 4,
-      "inReviewsJson": 4,
+      "dirFiles": 9,
+      "dirClean": 5,
+      "inReviewsJson": 5,
       "missing": [
         {
           "url": "https://itsnotaboutme.tv/news/theatre-les-miserables-at-5-star-theatricals/",
@@ -323290,6 +322829,10 @@
       "dirOnly": [
         {
           "host": "broadwayworld.com",
+          "count": 1
+        },
+        {
+          "host": "dctheaterarts.org",
           "count": 1
         },
         {
@@ -323340,10 +322883,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⛔ Refusing write: oazis--unknown.json is a flagged/rejected record (wrongProduction/duplicateOf/rejectionReason) and the incoming critic is unresolved — a human/override flow must clear it first\n\n❌ Write-guard refused the write — nothing changed on disk (flagged-filename-collision)"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -323396,7 +322940,7 @@
         "liveCount": 2,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-23T23:47:38.742Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "les-miserables-west-end-2021",
@@ -335280,8 +334824,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -335308,12 +334851,79 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 1
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" review lyric",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 4,
+          "census-junk-host": 1,
+          "non-review-path": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -335328,7 +334938,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-30T03:27:58.965Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "lizzie-the-musical-hope-mill-regional-2024",
@@ -399626,79 +399236,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Nut/Cracked\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Nut/Cracked\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 9
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Nut/Cracked\" review 92nd",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 1
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Nut/Cracked 92nd Street Y review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Nut/Cracked 92nd Street Y review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Nut/Cracked 92nd Street Y review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null,
-            "hidden": 6
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 4,
-          "aggregator-internal-nav": 2,
-          "venue-production-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -399717,7 +399260,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.timeout.com/newyork/dance/the-bang-group-nut-cracked",
@@ -399777,7 +399320,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-30T03:27:58.965Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "nutcracker-west-end-2026",
@@ -408793,21 +408336,21 @@
         "https://au.variety.com/t/just-for-one-day-the-live-aid-musical/",
         "https://www.thetimes.com/culture/theatre-dance/article/just-for-one-day-review-do-they-know-its-live-aid-6r9hwwmwc",
         "https://monstagigz.com/2026/12/02/theatre-review-one-day-starring-jamie-muscato-and-sharon-rose-at-the-garrick-theatre/",
-        "https://everything-theatre.co.uk/2026/12/review-one-day-the-musical-garrick-theatre/",
         "https://theatreandtonic.co.uk/blog/one-day-the-muscial-at-garrick-theatre-review",
         "https://www.jonathanbaz.com/2026/12/one-day-musical-review",
         "https://musicaltheatrereview.com/one-day-the-musical-garrick-theatre",
+        "https://www.allthatdazzles.co.uk/post/review-one-day-the-musical-garrick-theatre",
         "https://www.londontheatrereviews.co.uk/post.cfm?p=30058",
-        "https://musicaltheatrereview.com/one-day-the-musical-garrick-theatre/",
-        "https://juliarank.substack.com/review-one-day-garrick-theatre",
+        "https://www.timeout.com/london/news/one-day-musical-garrick-theatre-review-2026-121126",
         "https://www.londontheatre1.com/reviews/one-day-the-musical-garrick-theatre",
+        "https://juliarank.substack.com/review-one-day-garrick-theatre",
+        "https://everything-theatre.co.uk/2026/12/review-one-day-the-musical-garrick-theatre/",
+        "https://musicaltheatrereview.com/one-day-the-musical-garrick-theatre/",
         "https://matineemouse.substack.com/one-day-the-musical-review",
         "https://www.theguardian.com/dec/one-day-the-musical-garrick-theatre-london",
         "https://theatresoutheast.com/one-day-the-musical-garrick-theatre-review/",
         "https://matineemouse.substack.com/p/one-day-the-musical-review",
-        "https://www.allthatdazzles.co.uk/post/review-one-day-the-musical-garrick-theatre",
         "http://www.jonathanbaz.com/2026/12/one-day-musical-review.html",
-        "https://www.timeout.com/london/news/one-day-musical-garrick-theatre-review-2026-121126",
         "https://www.broadwayworld.com/westend/article/Review-ONE-DAY-Garrick-Theatre-20261210",
         "https://www.jonathanbaz.com/2026/12/one-day-musical-review.html",
         "https://www.londonboxoffice.co.uk/news/post/one-day-the-musical-garrick-theatre-review",
@@ -409135,10 +408678,10 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 5,
-            "accepted": 5,
+            "results": 4,
+            "accepted": 4,
             "error": null,
-            "hidden": 5
+            "hidden": 6
           },
           {
             "arm": "scoped1",
@@ -409147,7 +408690,7 @@
             "geo": "gb",
             "ok": true,
             "results": 4,
-            "accepted": 0,
+            "accepted": 1,
             "error": null,
             "hidden": 6
           },
@@ -409157,10 +408700,10 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 6,
+            "results": 5,
             "accepted": 1,
             "error": null,
-            "hidden": 4
+            "hidden": 5
           },
           {
             "arm": "naive-p1",
@@ -409168,10 +408711,10 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 5,
+            "results": 6,
             "accepted": 4,
             "error": null,
-            "hidden": 5
+            "hidden": 4
           },
           {
             "arm": "naive-p2",
@@ -409180,21 +408723,22 @@
             "geo": "gb",
             "ok": true,
             "results": 2,
-            "accepted": 1,
+            "accepted": 0,
             "error": null,
             "hidden": 8
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 11,
+        "resultCount": 10,
         "error": null
       },
       "candidatesRejected": {
-        "count": 3,
+        "count": 5,
         "byReason": {
-          "write-path-blocked": 2,
-          "non-review-path": 1
+          "non-review-host": 2,
+          "non-review-path": 2,
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [
@@ -409318,12 +408862,6 @@
             "firstSeenAt": "2026-12-03T16:17:01.794Z"
           },
           {
-            "url": "https://everything-theatre.co.uk/2026/12/review-one-day-the-musical-garrick-theatre/",
-            "outletId": "everything-theatre.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-17T01:12:37.067Z"
-          },
-          {
             "url": "https://theatreandtonic.co.uk/blog/one-day-the-muscial-at-garrick-theatre-review",
             "outletId": "theatreandtonic.co.uk",
             "state": "live",
@@ -409342,14 +408880,26 @@
             "firstSeenAt": "2026-12-16T09:03:04.085Z"
           },
           {
+            "url": "https://www.allthatdazzles.co.uk/post/review-one-day-the-musical-garrick-theatre",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T20:25:48.625Z"
+          },
+          {
             "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058",
             "outletId": "londontheatrereviews.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-29T07:19:06.999Z"
           },
           {
-            "url": "https://musicaltheatrereview.com/one-day-the-musical-garrick-theatre/",
-            "outletId": "musicaltheatrereview.com",
+            "url": "https://www.timeout.com/london/news/one-day-musical-garrick-theatre-review-2026-121126",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-12T16:53:58.339Z"
+          },
+          {
+            "url": "https://www.londontheatre1.com/reviews/one-day-the-musical-garrick-theatre",
+            "outletId": "londontheatre1.com",
             "state": "live",
             "firstSeenAt": "2026-12-15T05:26:37.735Z"
           },
@@ -409360,8 +408910,14 @@
             "firstSeenAt": "2026-12-15T05:26:37.735Z"
           },
           {
-            "url": "https://www.londontheatre1.com/reviews/one-day-the-musical-garrick-theatre",
-            "outletId": "londontheatre1.com",
+            "url": "https://everything-theatre.co.uk/2026/12/review-one-day-the-musical-garrick-theatre/",
+            "outletId": "everything-theatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-17T01:12:37.067Z"
+          },
+          {
+            "url": "https://musicaltheatrereview.com/one-day-the-musical-garrick-theatre/",
+            "outletId": "musicaltheatrereview.com",
             "state": "live",
             "firstSeenAt": "2026-12-15T05:26:37.735Z"
           },
@@ -409390,22 +408946,10 @@
             "firstSeenAt": "2026-12-19T02:10:25.228Z"
           },
           {
-            "url": "https://www.allthatdazzles.co.uk/post/review-one-day-the-musical-garrick-theatre",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T20:25:48.625Z"
-          },
-          {
             "url": "http://www.jonathanbaz.com/2026/12/one-day-musical-review.html",
             "outletId": "jonathanbaz.com",
             "state": "live",
             "firstSeenAt": "2026-12-16T09:03:04.085Z"
-          },
-          {
-            "url": "https://www.timeout.com/london/news/one-day-musical-garrick-theatre-review-2026-121126",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-12T16:53:58.339Z"
           },
           {
             "url": "https://www.broadwayworld.com/westend/article/Review-ONE-DAY-Garrick-Theatre-20261210",
@@ -409493,7 +409037,7 @@
         "liveCount": 25,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-30T03:27:58.965Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "one-flew-over-the-cuckoos-nest-west-end-2026",
@@ -513933,7 +513477,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -513968,80 +513513,13 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Taylor Mac: Holiday Sauce\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Taylor Mac: Holiday Sauce\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 7,
-            "accepted": 5,
-            "error": null,
-            "hidden": 3
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Taylor Mac: Holiday Sauce\" review soho",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 4
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null,
-            "hidden": 4
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 13,
+        "count": 2,
         "byReason": {
-          "non-review-host": 8,
-          "write-path-blocked": 1,
-          "ticket-seller-product-page": 1,
-          "venue-production-page": 1,
-          "ticketing-listing": 2
+          "non-review-host": 2
         }
       },
       "dedupedVariants": [],
@@ -514125,7 +513603,7 @@
         "liveCount": 7,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-30T03:27:58.965Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "ted-talks-and-talks-regional-2026",
@@ -570903,10 +570381,29 @@
       "category": "broadway",
       "previewsStartDate": "1997-10-15",
       "aggregatorArticles": [
+        "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake",
         "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217",
         "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
       ],
       "aggregatorListedUrls": [
+        "https://www.chicagotribune.com/entertainment/movies/michael-phillips/sc-mov-lion-king-rev-phillips-0711-20190711-5hkoqt3gs5btbayyfwat6bfmu4-story.html",
+        "https://www.cinemablend.com/news/2476328/the-lion-king-reviews-are-in-heres-what-the-critics-think",
+        "http://collider.com/the-lion-king-review/",
+        "https://ew.com/movie-reviews/2019/07/11/lion-king-movie-review/",
+        "https://www.forbes.com/sites/scottmendelson/2019/07/11/the-lion-king-review-be-prepared-for-a-crushing-disappointment/",
+        "https://www.theguardian.com/film/2019/jul/11/the-lion-king-review-anthro-leonine-clones-original",
+        "https://www.hollywoodreporter.com/review/lion-king-review-1223757",
+        "https://www.ign.com/articles/2019/07/11/the-lion-king-2019-review",
+        "https://www.indiewire.com/2019/07/the-lion-king-review-2019-1202157153/",
+        "https://mashable.com/article/lion-king-review/",
+        "https://www.nytimes.com/2019/07/11/movies/the-lion-king-review.html",
+        "https://www.polygon.com/2019/7/11/20690363/the-lion-king-2019-review",
+        "https://screenrant.com/lion-king-2019-movie-reviews/",
+        "https://time.com/5624607/the-lion-king-live-action-review/",
+        "https://www.usmagazine.com/entertainment/news/the-lion-king-review-remake-doesnt-roar/",
+        "https://variety.com/2019/film/reviews/the-lion-king-review-1203264678/",
+        "https://www.vox.com/culture/2019/7/11/20689387/lion-king-review-new-remake-live-action",
+        "https://www.thewrap.com/the-lion-king-film-review-2019-jon-favreau/",
         "https://www.hollywoodreporter.com/movies/movie-reviews/mufasa-the-lion-king-review-barry-jenkins-1236087876/",
         "https://deadline.com/2024/12/mufasa-the-lion-king-review-barry-jenkins-turns-origin-story-into-rousing-action-adventure-buddy-movie-1236205310/",
         "https://variety.com/2024/film/reviews/mufasa-the-lion-king-review-1236250945/",
@@ -570985,10 +570482,218 @@
         "http://www.streetdirectory.com/etoday/the-lion-king-in-broadway-plafuj.html",
         "http://www.familyvacationcritic.com/attraction/lion-king/new-york-city/"
       ],
-      "dirFiles": 75,
+      "dirFiles": 73,
       "dirClean": 26,
       "inReviewsJson": 25,
       "missing": [
+        {
+          "url": "https://www.chicagotribune.com/entertainment/movies/michael-phillips/sc-mov-lion-king-rev-phillips-0711-20190711-5hkoqt3gs5btbayyfwat6bfmu4-story.html",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.cinemablend.com/news/2476328/the-lion-king-reviews-are-in-heres-what-the-critics-think",
+          "host": "cinemablend.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://collider.com/the-lion-king-review/",
+          "host": "collider.com",
+          "knownOutletId": "collider",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.forbes.com/sites/scottmendelson/2019/07/11/the-lion-king-review-be-prepared-for-a-crushing-disappointment/",
+          "host": "forbes.com",
+          "knownOutletId": "forbes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/film/2019/jul/11/the-lion-king-review-anthro-leonine-clones-original",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/lion-king-review-1223757",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.ign.com/articles/2019/07/11/the-lion-king-2019-review",
+          "host": "ign.com",
+          "knownOutletId": "ign",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.indiewire.com/2019/07/the-lion-king-review-2019-1202157153/",
+          "host": "indiewire.com",
+          "knownOutletId": "indiewire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://mashable.com/article/lion-king-review/",
+          "host": "mashable.com",
+          "knownOutletId": "mashable",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.polygon.com/2019/7/11/20690363/the-lion-king-2019-review",
+          "host": "polygon.com",
+          "knownOutletId": "polygon",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://screenrant.com/lion-king-2019-movie-reviews/",
+          "host": "screenrant.com",
+          "knownOutletId": "screen-rant",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://time.com/5624607/the-lion-king-live-action-review/",
+          "host": "time.com",
+          "knownOutletId": "time",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.usmagazine.com/entertainment/news/the-lion-king-review-remake-doesnt-roar/",
+          "host": "usmagazine.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://variety.com/2019/film/reviews/the-lion-king-review-1203264678/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vox.com/culture/2019/7/11/20689387/lion-king-review-new-remake-live-action",
+          "host": "vox.com",
+          "knownOutletId": "vox",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/the-lion-king-film-review-2019-jon-favreau/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.hollywoodreporter.com/movies/movie-reviews/mufasa-the-lion-king-review-barry-jenkins-1236087876/",
           "host": "hollywoodreporter.com",
@@ -571172,6 +570877,19 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
+          "url": "https://www.wildcat.arizona.edu/article/2022/09/a-lion-king-review",
+          "host": "arizona.edu",
+          "knownOutletId": "arizona",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
           "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-lion-king-chicago-review-20221121-rhztwmjoznczzkppxx74w257ya-story.html",
           "host": "chicagotribune.com",
           "knownOutletId": "chicagotribune",
@@ -571188,6 +570906,32 @@
           "url": "https://chicago.suntimes.com/2022/11/20/23469505/lion-king-review-chicago-cadillac-palace-disney-musical-gugwana-dlamini-peter-hargrave",
           "host": "suntimes.com",
           "knownOutletId": "chicago-sun-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.dailyherald.com/entlife/20221121/the-pride-of-broadway-returns-with-purrfect-the-lion-king",
+          "host": "dailyherald.com",
+          "knownOutletId": "daily-herald",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://captimes.com/entertainment/theater/disneys-the-lion-king-still-rules-at-madisons-overture-hall/article_17750c4d-eb75-55cc-a1f1-737068cd0880.html",
+          "host": "captimes.com",
+          "knownOutletId": "the-cap-times",
           "sources": [
             {
               "source": "aggregator-article",
@@ -571226,7 +570970,7 @@
         {
           "url": "https://qcitymetro.com/2024/08/12/lion-king-charlotte-blumenthal-2024/",
           "host": "qcitymetro.com",
-          "knownOutletId": null,
+          "knownOutletId": "qcitymetro",
           "sources": [
             {
               "source": "aggregator-article",
@@ -571473,11 +571217,11 @@
       ],
       "dirOnly": [
         {
-          "host": "ew.com",
+          "host": "archive.org",
           "count": 1
         },
         {
-          "host": "archive.org",
+          "host": "newyorktheatreguide.com",
           "count": 1
         },
         {
@@ -571486,6 +571230,74 @@
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://ew.com/movie-reviews/2019/07/11/lion-king-movie-review/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "ew--leah-greenblatt.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://ew.com/movie-reviews/2019/07/11/lion-king-movie-review/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "ensemble-3-agree"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "https://www.nytimes.com/2019/07/11/movies/the-lion-king-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nytimes--ao-scott.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.nytimes.com/2019/07/11/movies/the-lion-king-review.html"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "ensemble-3-agree"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
         {
           "url": "https://variety.com/2024/film/reviews/mufasa-the-lion-king-review-1236250945/",
           "host": "variety.com",
@@ -571510,10 +571322,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
             }
           ],
           "priorRun": true,
@@ -571641,36 +571449,6 @@
           "reverify": false
         },
         {
-          "url": "https://www.wildcat.arizona.edu/article/2022/09/a-lion-king-review",
-          "host": "arizona.edu",
-          "knownOutletId": "arizona",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "the-daily-wildcat--lynn-kingsbury.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.wildcat.arizona.edu/article/2022/09/a-lion-king-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "reverify": false
-        },
-        {
           "url": "https://gephardtdaily.com/local/review-the-lion-king-tour-brings-amazing-visuals-vitality-to-eccles-stage/",
           "host": "gephardtdaily.com",
           "knownOutletId": "gephardt-daily",
@@ -571714,66 +571492,6 @@
               "file": "salt-lake-city-weekly--scott-renshaw.json",
               "flag": "wrongProduction",
               "urlInDir": "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-king-at-broadway-at-the-eccles"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "reverify": false
-        },
-        {
-          "url": "https://www.dailyherald.com/entlife/20221121/the-pride-of-broadway-returns-with-purrfect-the-lion-king",
-          "host": "dailyherald.com",
-          "knownOutletId": "daily-herald",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "daily-herald--marni-pyke.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.dailyherald.com/entlife/20221121/the-pride-of-broadway-returns-with-purrfect-the-lion-king"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "reverify": false
-        },
-        {
-          "url": "https://captimes.com/entertainment/theater/disneys-the-lion-king-still-rules-at-madisons-overture-hall/article_17750c4d-eb75-55cc-a1f1-737068cd0880.html",
-          "host": "captimes.com",
-          "knownOutletId": "the-cap-times",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "the-cap-times--sydney-vasquez.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://captimes.com/entertainment/theater/disneys-the-lion-king-still-rules-at-madisons-overture-hall/article_17750c4d-eb75-55cc-a1f1-737068cd0880.html"
             }
           ],
           "exclusion": "automatedExcluded",
@@ -572098,6 +571816,38 @@
             }
           ],
           "reverify": true
+        },
+        {
+          "url": "http://www.familyvacationcritic.com/attraction/lion-king/new-york-city/",
+          "host": "familyvacationcritic.com",
+          "knownOutletId": "familyvacationcritic",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "familyvacationcritic--unknown.json",
+              "flag": "nonReview",
+              "urlInDir": "https://www.familyvacationcritic.com/attraction/lion-king/new-york-city/"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "nonReview"
+          ],
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/broadway-shows/the-lion-king"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "reverify": false
         }
       ],
       "citedNoUrl": [],
@@ -572107,17 +571857,22 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 649,
+        "count": 750,
         "byReason": {
-          "non-review-host": 53,
-          "aggregator-internal-nav": 414,
-          "not-http-url": 173,
-          "aggregator-section-root": 8,
-          "non-stage-review": 1
+          "non-review-host": 73,
+          "aggregator-internal-nav": 475,
+          "not-http-url": 177,
+          "production-database-listing": 11,
+          "aggregator-section-root": 12,
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake",
+          "publishDate": "2019-07-11"
+        },
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217",
           "publishDate": "2024-12-17"
@@ -572130,6 +571885,118 @@
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.chicagotribune.com/entertainment/movies/michael-phillips/sc-mov-lion-king-rev-phillips-0711-20190711-5hkoqt3gs5btbayyfwat6bfmu4-story.html",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cinemablend.com/news/2476328/the-lion-king-reviews-are-in-heres-what-the-critics-think",
+          "host": "cinemablend.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://collider.com/the-lion-king-review/",
+          "host": "collider.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.forbes.com/sites/scottmendelson/2019/07/11/the-lion-king-review-be-prepared-for-a-crushing-disappointment/",
+          "host": "forbes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/film/2019/jul/11/the-lion-king-review-anthro-leonine-clones-original",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/lion-king-review-1223757",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.ign.com/articles/2019/07/11/the-lion-king-2019-review",
+          "host": "ign.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.indiewire.com/2019/07/the-lion-king-review-2019-1202157153/",
+          "host": "indiewire.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://mashable.com/article/lion-king-review/",
+          "host": "mashable.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.polygon.com/2019/7/11/20690363/the-lion-king-2019-review",
+          "host": "polygon.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://screenrant.com/lion-king-2019-movie-reviews/",
+          "host": "screenrant.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://time.com/5624607/the-lion-king-live-action-review/",
+          "host": "time.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.usmagazine.com/entertainment/news/the-lion-king-review-remake-doesnt-roar/",
+          "host": "usmagazine.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2019/film/reviews/the-lion-king-review-1203264678/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vox.com/culture/2019/7/11/20689387/lion-king-review-new-remake-live-action",
+          "host": "vox.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/the-lion-king-film-review-2019-jon-favreau/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.hollywoodreporter.com/movies/movie-reviews/mufasa-the-lion-king-review-barry-jenkins-1236087876/",
           "host": "hollywoodreporter.com",
@@ -572229,6 +572096,13 @@
           "censusGateOn": true
         },
         {
+          "url": "https://www.wildcat.arizona.edu/article/2022/09/a-lion-king-review",
+          "host": "arizona.edu",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-lion-king-chicago-review-20221121-rhztwmjoznczzkppxx74w257ya-story.html",
           "host": "chicagotribune.com",
           "priorRun": true,
@@ -572238,6 +572112,20 @@
         {
           "url": "https://chicago.suntimes.com/2022/11/20/23469505/lion-king-review-chicago-cadillac-palace-disney-musical-gugwana-dlamini-peter-hargrave",
           "host": "suntimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.dailyherald.com/entlife/20221121/the-pride-of-broadway-returns-with-purrfect-the-lion-king",
+          "host": "dailyherald.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://captimes.com/entertainment/theater/disneys-the-lion-king-still-rules-at-madisons-overture-hall/article_17750c4d-eb75-55cc-a1f1-737068cd0880.html",
+          "host": "captimes.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -572390,7 +572278,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Bright Data failed: Bright Data request timeout\n⚠️  Playwright failed: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://www.jasonraize.net/pr_tlk_nd111497.html\", waiting until \"domcontentloaded\"\n\nArchive snapshot 20220703195334 holds no review body (659 chars extracted); refusing to write"
+          "reason": "Archive snapshot 20220703195334 holds no review body (747 chars extracted); refusing to write"
         },
         {
           "url": "http://www.jasonraize.net/pr_tlk_usa111497.html",
@@ -572405,10 +572293,15 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Playwright failed: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"http://www.jasonraize.net/pr_tlk_usa111497.html\", waiting until \"domcontentloaded\"\n\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "http://www.jasonraize.net/pr_tlk_nd111497.html": "2026-12-22T10:00:12.677Z",
+        "http://www.jasonraize.net/pr_tlk_usa111497.html": "2026-12-22T10:00:12.677Z",
+        "http://flyingthenest.tv/the-lion-king-musical-review/": "2026-12-22T10:00:12.677Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -572551,12 +572444,6 @@
             "firstSeenAt": "2026-11-04T06:38:21.233Z"
           },
           {
-            "url": "http://www.familyvacationcritic.com/attraction/lion-king/new-york-city/",
-            "outletId": "familyvacationcritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-04T06:38:21.233Z"
-          },
-          {
             "url": "http://www.jasonraize.net/pr_tlk_nd111497.html",
             "outletId": "jasonraize",
             "state": "GAP",
@@ -572594,12 +572481,17 @@
             "url": "http://www.jasonraize.net/pr_tlk_wt112397.html",
             "host": "jasonraize.net",
             "reason": "collected-and-excluded"
+          },
+          {
+            "url": "http://www.familyvacationcritic.com/attraction/lion-king/new-york-city/",
+            "host": "familyvacationcritic.com",
+            "reason": "collected-and-excluded"
           }
         ],
-        "liveCount": 7,
-        "candidateCount": 9
+        "liveCount": 6,
+        "candidateCount": 8
       },
-      "computedAt": "2026-12-22T10:00:12.677Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "the-lion-king-regional-2026",
@@ -612088,7 +611980,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-30T09:44:41.174Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -633951,9 +633843,10 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://thefrontrowcenter.com/2026/12/tim-and-scrooge",
+        "https://stephenkearley.substack.com/p/tony-marinelli-reviews-tim-and-scrooge",
+        "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
         "https://synthesizer-accordion-e2w3.squarespace.com/tim-and-scrooge-at-59e59-theaters-review",
         "https://thefrontrowcenter.com/2026/12/tim-and-scrooge/",
-        "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
         "https://theaterscene.com/reviews/tim-and-scrooge",
         "https://theaterpizzazz.com/tim-and-scrooge-a-lovely-holiday-bonbon-not-too-too-sweet/",
         "https://www.neilberg.com/tim-and-scrooge",
@@ -633963,6 +633856,18 @@
       "dirClean": 5,
       "inReviewsJson": 5,
       "missing": [
+        {
+          "url": "https://stephenkearley.substack.com/p/tony-marinelli-reviews-tim-and-scrooge",
+          "host": "stephenkearley.substack.com",
+          "knownOutletId": "stephenkearley",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.neilberg.com/tim-and-scrooge",
           "host": "neilberg.com",
@@ -634002,12 +633907,82 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Tim and Scrooge\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tim and Scrooge\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tim and Scrooge\" review 59e59",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 9
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 9
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "non-review-host": 4,
+          "aggregator-internal-nav": 2,
+          "news-roundup-site": 2,
+          "show-listing-page": 1,
+          "no-review-evidence": 1,
+          "bare-host": 1
+        }
       },
       "dedupedVariants": [
         {
@@ -634043,12 +634018,35 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [],
+      "ingestResults": [
+        {
+          "url": "https://stephenkearley.substack.com/p/tony-marinelli-reviews-tim-and-scrooge",
+          "host": "stephenkearley.substack.com",
+          "outletId": "stephenkearley",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
       "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "stephenkearley",
+            "outlet": "stephenkearley",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://stephenkearley.substack.com/p/tony-marinelli-reviews-tim-and-scrooge"
+          },
           {
             "outletId": "neilberg.com",
             "outlet": "neilberg.com",
@@ -634073,6 +634071,12 @@
             "firstSeenAt": "2026-12-23T02:40:35.844Z"
           },
           {
+            "url": "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
+            "outletId": "theaterscene.net",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T16:27:20.854Z"
+          },
+          {
             "url": "https://synthesizer-accordion-e2w3.squarespace.com/tim-and-scrooge-at-59e59-theaters-review",
             "outletId": "synthesizer-accordion-e2w3.squarespace.com",
             "state": "live",
@@ -634085,12 +634089,6 @@
             "firstSeenAt": "2026-12-22T17:34:40.748Z"
           },
           {
-            "url": "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
-            "outletId": "theaterscene.net",
-            "state": "live",
-            "firstSeenAt": "2026-12-19T16:27:20.854Z"
-          },
-          {
             "url": "https://theaterscene.com/reviews/tim-and-scrooge",
             "outletId": "theaterscene.com",
             "state": "live",
@@ -634101,6 +634099,13 @@
             "outletId": "theaterpizzazz.com",
             "state": "live",
             "firstSeenAt": "2026-12-23T02:40:35.844Z"
+          },
+          {
+            "url": "https://stephenkearley.substack.com/p/tony-marinelli-reviews-tim-and-scrooge",
+            "outletId": "stephenkearley",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-30T23:47:53.295Z"
           },
           {
             "url": "https://www.neilberg.com/tim-and-scrooge",
@@ -634120,9 +634125,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 5,
-        "candidateCount": 7
+        "candidateCount": 8
       },
-      "computedAt": "2026-12-30T03:27:58.965Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "time-and-the-conways-2017",
@@ -676125,26 +676130,81 @@
       "category": "broadway",
       "previewsStartDate": "2003-10-08",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+        "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good",
+        "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118",
+        "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
       ],
       "aggregatorListedUrls": [
-        "https://variety.com/2025/film/reviews/wicked-for-good-review-1236581742/",
+        "https://www.theguardian.com/film/2025/nov/18/wicked-for-good-review-cynthia-erivo-ariana-grande-jeff-goldblum",
+        "https://www.avclub.com/wicked-for-good-review",
+        "https://awardswatch.com/wicked-for-good-review-jon-m-chu-fails-to-cast-a-spell-with-bloated-fan-service-filled-finale-c/",
         "https://www.bbc.com/culture/article/20251118-wicked-for-good-review",
-        "https://www.usatoday.com/story/entertainment/movies/2025/11/18/wicked-for-good-movie-review/87258174007/",
+        "https://www.bostonglobe.com/2025/11/18/arts/wicked-for-good-cynthia-erivo/",
+        "https://www.cbr.com/wicked-for-good-review/",
+        "https://collider.com/wicked-for-good-review-ariana-grande-cynthia-erivo/",
+        "https://consequence.net/2025/11/wicked-for-good-review-cynthia-erivo/",
+        "https://www.thedailybeast.com/obsessed/wicked-for-good-review-give-ariana-grande-the-oscar-now/",
+        "https://www.denofgeek.com/movies/wicked-for-good-review-muddled-finale/",
+        "https://www.empireonline.com/movies/reviews/wicked-for-good/",
+        "https://freshfiction.tv/wicked-for-good-review-a-bewitching-conclusion-to-a-subversive-showstopper-that-improves-on-the-stage-musical/",
+        "https://gizmodo.com/wicked-for-good-review-ariana-grande-cynthia-erivo-2000686161",
+        "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-for-good-review-cynthia-erivo-ariana-grande-musical-1236426337/",
+        "https://www.michigansthumb.com/entertainment/article/movie-review-sorry-my-pretty-wicked-for-21194677.php",
         "https://www.the-independent.com/arts-entertainment/films/reviews/wicked-for-good-review-sequel-b2866672.html",
+        "https://www.indiewire.com/criticism/movies/wicked-for-good-review-part-2-1235160567/",
+        "https://www.inverse.com/wicked-for-good-review",
+        "https://joysauce.com/jon-m-chus-wicked-for-good-is-a-major-step-down/",
+        "https://www.latimes.com/entertainment-arts/movies/story/2025-11-18/wicked-for-good-ariana-grande-cynthia-erivo-jeff-goldblum-jonathan-bailey",
+        "https://mamasgeeky.com/2025/11/wicked-for-good-review.html",
+        "https://mashable.com/article/wicked-for-good-review",
+        "https://www.moviefone.com/news/movie-review-wicked-for-good/",
+        "https://www.newsweek.com/entertainment/movies/wicked-for-good-shows-the-magnitude-of-ariana-grande-and-cynthia-erivos-talent-review-11066767",
+        "https://www.nexuspointnews.com/post/review-wicked-for-good",
+        "https://www.radiotimes.com/movies/wicked-for-good-review/",
+        "https://www.rollingstone.com/tv-movies/tv-movie-reviews/wicked-for-good-review-ariana-grande-cynthia-erivo-1235464329/",
+        "https://www.sfchronicle.com/entertainment/article/wicked-for-good-review-21170489.php",
+        "https://www.screendaily.com/reviews/wicked-for-good-review-cynthia-erivo-sparkles-but-musical-sequel-fails-to-hit-the-high-notes/5210962.article",
+        "https://www.scmp.com/lifestyle/entertainment/article/3333066/wicked-good-movie-review-ariana-grande-and-cynthia-erivo-dazzle-part-2",
+        "https://www.showbiz411.com/2025/11/18/review-wicked-for-good-casts-a-spell-for-better-or-worse-as-two-part-blockbuster-comes-to-an-end-cynthia-erivo-steals-the-show",
+        "https://www.slantmagazine.com/film/wicked-for-good-review-cynthia-erivo-ariana-grande-jonathan-bailey/",
+        "https://www.soundspheremag.com/reviews/wicked-for-good-review-an-unforgettable-musical-experience-that-will-change-your-lives-for-good/",
+        "https://solzyatthemovies.com/2025/11/18/wicked-for-good/",
+        "https://www.thetimes.com/culture/film/article/wicked-for-good-review-give-cynthia-erivo-the-oscar-now-nhwjq3zf2",
+        "https://www.telegraph.co.uk/films/2025/11/18/wicked-for-good-review-second-part-fails-to-take-flight/",
+        "https://www.theatermania.com/news/review-wicked-for-good-flies-to-epic-heights-with-cynthia-and-ariana-at-their-very-best_1812519/",
+        "https://www.upi.com/Entertainment_News/Movies/2025/11/18/Wicked-For-Good-movie-review/5891763404911/",
+        "https://www.usatoday.com/story/entertainment/movies/2025/11/18/wicked-for-good-movie-review/87258174007/",
+        "https://variety.com/2025/film/reviews/wicked-for-good-review-1236581742/",
+        "https://www.vulture.com/article/review-wicked-for-good-is-actually-better-than-the-first.html",
+        "https://weliveentertainment.com/welivefilm/wicked-for-good-review-delivers-in-its-bubble/",
+        "https://www.yahoo.com/entertainment/movies/article/wicked-for-good-review-sequel-to-smash-hit-movie-musical-proves-that-the-2nd-half-of-the-play-was-always-bad-170035688.html",
         "https://deadline.com/2025/11/wicked-for-good-review-jon-chus-part-2-musical-adaptation-1236620980/",
         "https://www.slashfilm.com/2029647/wicked-for-good-review/",
-        "https://www.vulture.com/article/review-wicked-for-good-is-actually-better-than-the-first.html",
-        "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-for-good-review-cynthia-erivo-ariana-grande-musical-1236426337/",
         "https://www.thewrap.com/wicked-for-good-review-cynthia-erivo-ariana-grande/",
-        "https://www.indiewire.com/criticism/movies/wicked-for-good-review-part-2-1235160567/",
         "http://rogerebert.com/reviews/wicked-2-for-good-film-review-2025",
-        "https://mashable.com/article/wicked-for-good-review",
         "https://www.ign.com/articles/wicked-for-good-part-2-review-cynthia-erivo-ariana-grande",
-        "https://www.empireonline.com/movies/reviews/wicked-for-good/",
-        "https://collider.com/wicked-for-good-review-ariana-grande-cynthia-erivo/",
-        "https://www.theguardian.com/film/2025/nov/18/wicked-for-good-review-cynthia-erivo-ariana-grande-jeff-goldblum",
-        "https://www.latimes.com/entertainment-arts/movies/story/2025-11-18/wicked-for-good-ariana-grande-cynthia-erivo-jeff-goldblum-jonathan-bailey",
+        "https://www.nytimes.com/2024/11/21/movies/wicked-review.html",
+        "https://chicago.suntimes.com/movies-and-tv/2024/11/19/wicked-review-movie-cynthia-eriva-ariana-grande",
+        "https://variety.com/2024/film/reviews/wicked-review-cynthia-erivo-ariana-grande-1236214272/",
+        "https://www.bbc.com/culture/article/20241119-wicked-review",
+        "https://ew.com/wicked-review-musical-adaptation-hits-right-notes-lacks-visual-variety-8747457",
+        "https://www.usatoday.com/story/entertainment/movies/2024/11/19/wicked-2024-movie-review/76400544007/",
+        "https://www.independent.co.uk/arts-entertainment/films/reviews/wicked-movie-review-ariana-grande-b2649890.html",
+        "https://deadline.com/2024/11/wicked-review-cynthia-erivo-ariana-grande-movie-musical-adaptation-1236181476/",
+        "https://www.slashfilm.com/1713820/wicked-movie-review/",
+        "https://www.vulture.com/article/review-wicked-is-as-enchanting-as-it-is-exhausting.html",
+        "https://www.vanityfair.com/hollywood/story/wicked-movie-review",
+        "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-review-cynthia-erivo-ariana-grande-1236062372/",
+        "https://www.thewrap.com/wicked-review-ariana-grande-cynthia-erivo-universal/",
+        "https://www.indiewire.com/criticism/movies/wicked-review-jon-m-chu-adaptation-ariana-grande-cynthia-erivo-1235065351/",
+        "https://www.rogerebert.com/reviews/wicked-film-review",
+        "https://mashable.com/article/wicked-part-1-review",
+        "https://www.npr.org/2024/11/19/nx-s1-5175607/wicked-movie-review-ariana-grande-cynthia-erivo",
+        "https://www.ign.com/articles/wicked-review-ariana-grande-cynthia-erivo-jon-m-chu",
+        "https://www.empireonline.com/movies/reviews/wicked/",
+        "https://collider.com/wicked-movie-review/",
+        "https://www.theguardian.com/film/2024/nov/19/wicked-review-cynthia-erivo-ariana-grande-wizard-of-oz-stephen-schwartz",
+        "https://www.latimes.com/entertainment-arts/movies/story/2024-11-19/wicked-review-part-i-cynthia-erivo-ariana-grande-john-chu-musical",
         "http://www.nytimes.com/2014/08/22/theater/a-decade-later-wicked-continues-to-be-catnip-for-tweens.html",
         "http://www.timeout.com/newyork/theater/wicked-on-broadway-tickets-and-information",
         "http://nymag.com/nymetro/arts/theater/reviews/n_9454/",
@@ -676152,19 +676212,21 @@
         "https://observer.com/2003/11/crowe-is-master-of-briny-boys-domain/",
         "http://nypost.com/2003/10/31/broom-shtick-wicked-witches-most-entrancing/",
         "http://www.ew.com/article/2003/11/21/wicked",
-        "http://www.theatermania.com/new-york-city-theater/news/11-2003/defying-gravity_4071.html",
-        "https://variety.com/2024/film/reviews/wicked-review-cynthia-erivo-ariana-grande-1236214272/",
-        "https://www.vulture.com/article/review-wicked-is-as-enchanting-as-it-is-exhausting.html"
+        "http://www.theatermania.com/new-york-city-theater/news/11-2003/defying-gravity_4071.html"
       ],
-      "dirFiles": 104,
-      "dirClean": 25,
-      "inReviewsJson": 24,
+      "dirFiles": 102,
+      "dirClean": 27,
+      "inReviewsJson": 26,
       "missing": [
         {
-          "url": "https://www.bbc.com/culture/article/20251118-wicked-for-good-review",
-          "host": "bbc.com",
-          "knownOutletId": "bbc-news",
+          "url": "https://www.theguardian.com/film/2025/nov/18/wicked-for-good-review-cynthia-erivo-ariana-grande-jeff-goldblum",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
@@ -676174,10 +676236,169 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.usatoday.com/story/entertainment/movies/2025/11/18/wicked-for-good-movie-review/87258174007/",
-          "host": "usatoday.com",
-          "knownOutletId": "usatoday",
+          "url": "https://www.avclub.com/wicked-for-good-review",
+          "host": "avclub.com",
+          "knownOutletId": "av-club",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://awardswatch.com/wicked-for-good-review-jon-m-chu-fails-to-cast-a-spell-with-bloated-fan-service-filled-finale-c/",
+          "host": "awardswatch.com",
+          "knownOutletId": "awards-watch",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.bbc.com/culture/article/20251118-wicked-for-good-review",
+          "host": "bbc.com",
+          "knownOutletId": "bbc-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.bostonglobe.com/2025/11/18/arts/wicked-for-good-cynthia-erivo/",
+          "host": "bostonglobe.com",
+          "knownOutletId": "boston-globe",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.cbr.com/wicked-for-good-review/",
+          "host": "cbr.com",
+          "knownOutletId": "cbr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://collider.com/wicked-for-good-review-ariana-grande-cynthia-erivo/",
+          "host": "collider.com",
+          "knownOutletId": "collider",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thedailybeast.com/obsessed/wicked-for-good-review-give-ariana-grande-the-oscar-now/",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.denofgeek.com/movies/wicked-for-good-review-muddled-finale/",
+          "host": "denofgeek.com",
+          "knownOutletId": "den-of-geek",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.empireonline.com/movies/reviews/wicked-for-good/",
+          "host": "empireonline.com",
+          "knownOutletId": "empire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://freshfiction.tv/wicked-for-good-review-a-bewitching-conclusion-to-a-subversive-showstopper-that-improves-on-the-stage-musical/",
+          "host": "freshfiction.tv",
+          "knownOutletId": "fresh-fiction",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://gizmodo.com/wicked-for-good-review-ariana-grande-cynthia-erivo-2000686161",
+          "host": "gizmodo.com",
+          "knownOutletId": "gizmodo",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-for-good-review-cynthia-erivo-ariana-grande-musical-1236426337/",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            },
             {
               "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
@@ -676193,7 +676414,274 @@
           "sources": [
             {
               "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            },
+            {
+              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.indiewire.com/criticism/movies/wicked-for-good-review-part-2-1235160567/",
+          "host": "indiewire.com",
+          "knownOutletId": "indiewire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.inverse.com/wicked-for-good-review",
+          "host": "inverse.com",
+          "knownOutletId": "inverse",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://joysauce.com/jon-m-chus-wicked-for-good-is-a-major-step-down/",
+          "host": "joysauce.com",
+          "knownOutletId": "joysauce",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.latimes.com/entertainment-arts/movies/story/2025-11-18/wicked-for-good-ariana-grande-cynthia-erivo-jeff-goldblum-jonathan-bailey",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://mashable.com/article/wicked-for-good-review",
+          "host": "mashable.com",
+          "knownOutletId": "mashable",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.moviefone.com/news/movie-review-wicked-for-good/",
+          "host": "moviefone.com",
+          "knownOutletId": "moviefone",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.newsweek.com/entertainment/movies/wicked-for-good-shows-the-magnitude-of-ariana-grande-and-cynthia-erivos-talent-review-11066767",
+          "host": "newsweek.com",
+          "knownOutletId": "newsweek",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nexuspointnews.com/post/review-wicked-for-good",
+          "host": "nexuspointnews.com",
+          "knownOutletId": "nexus-point-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.rollingstone.com/tv-movies/tv-movie-reviews/wicked-for-good-review-ariana-grande-cynthia-erivo-1235464329/",
+          "host": "rollingstone.com",
+          "knownOutletId": "rolling-stone-au",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.sfchronicle.com/entertainment/article/wicked-for-good-review-21170489.php",
+          "host": "sfchronicle.com",
+          "knownOutletId": "san-francisco-chronicle",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.screendaily.com/reviews/wicked-for-good-review-cynthia-erivo-sparkles-but-musical-sequel-fails-to-hit-the-high-notes/5210962.article",
+          "host": "screendaily.com",
+          "knownOutletId": "screen-daily",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.showbiz411.com/2025/11/18/review-wicked-for-good-casts-a-spell-for-better-or-worse-as-two-part-blockbuster-comes-to-an-end-cynthia-erivo-steals-the-show",
+          "host": "showbiz411.com",
+          "knownOutletId": "showbiz411",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.slantmagazine.com/film/wicked-for-good-review-cynthia-erivo-ariana-grande-jonathan-bailey/",
+          "host": "slantmagazine.com",
+          "knownOutletId": "slantmagazine",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://solzyatthemovies.com/2025/11/18/wicked-for-good/",
+          "host": "solzyatthemovies.com",
+          "knownOutletId": "solzy-at-the-movies",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.telegraph.co.uk/films/2025/11/18/wicked-for-good-review-second-part-fails-to-take-flight/",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-wicked-for-good-flies-to-epic-heights-with-cynthia-and-ariana-at-their-very-best_1812519/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.upi.com/Entertainment_News/Movies/2025/11/18/Wicked-For-Good-movie-review/5891763404911/",
+          "host": "upi.com",
+          "knownOutletId": "upi",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/movies/2025/11/18/wicked-for-good-movie-review/87258174007/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.yahoo.com/entertainment/movies/article/wicked-for-good-review-sequel-to-smash-hit-movie-musical-proves-that-the-2nd-half-of-the-play-was-always-bad-170035688.html",
+          "host": "yahoo.com",
+          "knownOutletId": "yahoo",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
             }
           ],
           "priorRun": true,
@@ -676226,35 +676714,9 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-for-good-review-cynthia-erivo-ariana-grande-musical-1236426337/",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
           "url": "https://www.thewrap.com/wicked-for-good-review-cynthia-erivo-ariana-grande/",
           "host": "thewrap.com",
           "knownOutletId": "thewrap",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.indiewire.com/criticism/movies/wicked-for-good-review-part-2-1235160567/",
-          "host": "indiewire.com",
-          "knownOutletId": "indiewire",
           "sources": [
             {
               "source": "aggregator-article",
@@ -676278,19 +676740,6 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://mashable.com/article/wicked-for-good-review",
-          "host": "mashable.com",
-          "knownOutletId": "mashable",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
           "url": "https://www.ign.com/articles/wicked-for-good-part-2-review-cynthia-erivo-ariana-grande",
           "host": "ign.com",
           "knownOutletId": "ign",
@@ -676304,52 +676753,247 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.empireonline.com/movies/reviews/wicked-for-good/",
+          "url": "https://www.nytimes.com/2024/11/21/movies/wicked-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://chicago.suntimes.com/movies-and-tv/2024/11/19/wicked-review-movie-cynthia-eriva-ariana-grande",
+          "host": "suntimes.com",
+          "knownOutletId": "chicago-sun-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.bbc.com/culture/article/20241119-wicked-review",
+          "host": "bbc.com",
+          "knownOutletId": "bbc-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/movies/2024/11/19/wicked-2024-movie-review/76400544007/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/films/reviews/wicked-movie-review-ariana-grande-b2649890.html",
+          "host": "independent.co.uk",
+          "knownOutletId": "independent",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://deadline.com/2024/11/wicked-review-cynthia-erivo-ariana-grande-movie-musical-adaptation-1236181476/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.slashfilm.com/1713820/wicked-movie-review/",
+          "host": "slashfilm.com",
+          "knownOutletId": "slash-film",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vanityfair.com/hollywood/story/wicked-movie-review",
+          "host": "vanityfair.com",
+          "knownOutletId": "vanityfair",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-review-cynthia-erivo-ariana-grande-1236062372/",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/wicked-review-ariana-grande-cynthia-erivo-universal/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.indiewire.com/criticism/movies/wicked-review-jon-m-chu-adaptation-ariana-grande-cynthia-erivo-1235065351/",
+          "host": "indiewire.com",
+          "knownOutletId": "indiewire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.rogerebert.com/reviews/wicked-film-review",
+          "host": "rogerebert.com",
+          "knownOutletId": "roger-ebert",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://mashable.com/article/wicked-part-1-review",
+          "host": "mashable.com",
+          "knownOutletId": "mashable",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.npr.org/2024/11/19/nx-s1-5175607/wicked-movie-review-ariana-grande-cynthia-erivo",
+          "host": "npr.org",
+          "knownOutletId": "npr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.ign.com/articles/wicked-review-ariana-grande-cynthia-erivo-jon-m-chu",
+          "host": "ign.com",
+          "knownOutletId": "ign",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.empireonline.com/movies/reviews/wicked/",
           "host": "empireonline.com",
           "knownOutletId": "empire",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://collider.com/wicked-for-good-review-ariana-grande-cynthia-erivo/",
+          "url": "https://collider.com/wicked-movie-review/",
           "host": "collider.com",
           "knownOutletId": "collider",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.theguardian.com/film/2025/nov/18/wicked-for-good-review-cynthia-erivo-ariana-grande-jeff-goldblum",
+          "url": "https://www.theguardian.com/film/2024/nov/19/wicked-review-cynthia-erivo-ariana-grande-wizard-of-oz-stephen-schwartz",
           "host": "theguardian.com",
           "knownOutletId": "guardian",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.latimes.com/entertainment-arts/movies/story/2025-11-18/wicked-for-good-ariana-grande-cynthia-erivo-jeff-goldblum-jonathan-bailey",
+          "url": "https://www.latimes.com/entertainment-arts/movies/story/2024-11-19/wicked-review-part-i-cynthia-erivo-ariana-grande-john-chu-musical",
           "host": "latimes.com",
           "knownOutletId": "latimes",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
             }
           ],
           "priorRun": true,
@@ -676394,6 +677038,10 @@
           "count": 1
         },
         {
+          "host": "lohud.com",
+          "count": 1
+        },
+        {
           "host": "theasy.com",
           "count": 1
         },
@@ -676411,6 +677059,216 @@
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://consequence.net/2025/11/wicked-for-good-review-cynthia-erivo/",
+          "host": "consequence.net",
+          "knownOutletId": "consequence",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "consequence--liz-shannon-miller.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://consequence.net/2025/11/wicked-for-good-review-cynthia-erivo/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "https://www.michigansthumb.com/entertainment/article/movie-review-sorry-my-pretty-wicked-for-21194677.php",
+          "host": "michigansthumb.com",
+          "knownOutletId": "huron-daily",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "huron-daily--jake-coyle.json",
+              "flag": "emptyBody",
+              "urlInDir": "https://www.michigansthumb.com/entertainment/article/movie-review-sorry-my-pretty-wicked-for-21194677.php"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "scoreStatusToBeCalculated"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "https://mamasgeeky.com/2025/11/wicked-for-good-review.html",
+          "host": "mamasgeeky.com",
+          "knownOutletId": "mamas-geeky",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "mamas-geeky--tessa-smith.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://mamasgeeky.com/2025/11/wicked-for-good-review.html"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "https://www.radiotimes.com/movies/wicked-for-good-review/",
+          "host": "radiotimes.com",
+          "knownOutletId": "radio-times",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "radio-times--james-mottram.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.radiotimes.com/movies/wicked-for-good-review/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "https://www.scmp.com/lifestyle/entertainment/article/3333066/wicked-good-movie-review-ariana-grande-and-cynthia-erivo-dazzle-part-2",
+          "host": "scmp.com",
+          "knownOutletId": "scmp",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "scmp--james-mottram.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.scmp.com/lifestyle/entertainment/article/3333066/wicked-good-movie-review-ariana-grande-and-cynthia-erivo-dazzle-part-2"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "https://www.soundspheremag.com/reviews/wicked-for-good-review-an-unforgettable-musical-experience-that-will-change-your-lives-for-good/",
+          "host": "soundspheremag.com",
+          "knownOutletId": "soundsphere-magazine",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "soundsphere-magazine--christopher-mills.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.soundspheremag.com/reviews/wicked-for-good-review-an-unforgettable-musical-experience-that-will-change-your-lives-for-good/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "https://www.thetimes.com/culture/film/article/wicked-for-good-review-give-cynthia-erivo-the-oscar-now-nhwjq3zf2",
+          "host": "thetimes.com",
+          "knownOutletId": "sunday-times",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "times-uk--kevin-maher.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.thetimes.com/culture/film/article/wicked-for-good-review-give-cynthia-erivo-the-oscar-now-nhwjq3zf2"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
         {
           "url": "https://variety.com/2025/film/reviews/wicked-for-good-review-1236581742/",
           "host": "variety.com",
@@ -676434,7 +677292,71 @@
           "sources": [
             {
               "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            },
+            {
+              "source": "aggregator-article",
               "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "https://weliveentertainment.com/welivefilm/wicked-for-good-review-delivers-in-its-bubble/",
+          "host": "weliveentertainment.com",
+          "knownOutletId": "weliveentertainment",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "weliveentertainment--aaron-neuwirth.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://weliveentertainment.com/welivefilm/wicked-for-good-review-delivers-in-its-bubble/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "https://ew.com/wicked-review-musical-adaptation-hits-right-notes-lacks-visual-variety-8747457",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "ew--christian-holub.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://ew.com/wicked-review-musical-adaptation-hits-right-notes-lacks-visual-variety-8747457"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119"
             }
           ],
           "priorRun": true,
@@ -676472,40 +677394,6 @@
             }
           ],
           "reverify": false
-        },
-        {
-          "url": "http://www.ew.com/article/2003/11/21/wicked",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "ew--alice-king.json",
-              "flag": "clean",
-              "urlInDir": "http://www.ew.com/article/2003/11/21/wicked"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/broadway-shows/wicked"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "listingDate": "2003-11-21",
-          "listingSource": "show-score",
-          "reverify": true
         }
       ],
       "citedNoUrl": [],
@@ -676515,13 +677403,14 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 290,
+        "count": 679,
         "byReason": {
-          "non-review-host": 25,
-          "aggregator-internal-nav": 212,
-          "not-http-url": 47,
-          "aggregator-section-root": 4,
-          "non-stage-review": 2
+          "non-review-host": 70,
+          "aggregator-internal-nav": 489,
+          "not-http-url": 90,
+          "production-database-listing": 12,
+          "aggregator-section-root": 12,
+          "non-stage-review": 6
         }
       },
       "dedupedVariants": [
@@ -676542,16 +677431,234 @@
       ],
       "priorRunArticles": [
         {
+          "url": "https://playbill.com/article/what-do-the-critics-think-of-wicked-for-good",
+          "publishDate": "2025-11-18"
+        },
+        {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-Ariana-Grande-and-Cynthia-Erivo-Return-in-WICKED-FOR-GOOD-20251118",
           "publishDate": "2025-11-18"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Is-WICKED-Part-One-Popular-with-Critics-20241119",
+          "publishDate": "2024-11-19"
         }
       ],
-      "automatedExcludedListed": 1,
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
+          "url": "https://www.theguardian.com/film/2025/nov/18/wicked-for-good-review-cynthia-erivo-ariana-grande-jeff-goldblum",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.avclub.com/wicked-for-good-review",
+          "host": "avclub.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://awardswatch.com/wicked-for-good-review-jon-m-chu-fails-to-cast-a-spell-with-bloated-fan-service-filled-finale-c/",
+          "host": "awardswatch.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "https://www.bbc.com/culture/article/20251118-wicked-for-good-review",
           "host": "bbc.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.bostonglobe.com/2025/11/18/arts/wicked-for-good-cynthia-erivo/",
+          "host": "bostonglobe.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cbr.com/wicked-for-good-review/",
+          "host": "cbr.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://collider.com/wicked-for-good-review-ariana-grande-cynthia-erivo/",
+          "host": "collider.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thedailybeast.com/obsessed/wicked-for-good-review-give-ariana-grande-the-oscar-now/",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.denofgeek.com/movies/wicked-for-good-review-muddled-finale/",
+          "host": "denofgeek.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.empireonline.com/movies/reviews/wicked-for-good/",
+          "host": "empireonline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://freshfiction.tv/wicked-for-good-review-a-bewitching-conclusion-to-a-subversive-showstopper-that-improves-on-the-stage-musical/",
+          "host": "freshfiction.tv",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://gizmodo.com/wicked-for-good-review-ariana-grande-cynthia-erivo-2000686161",
+          "host": "gizmodo.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-for-good-review-cynthia-erivo-ariana-grande-musical-1236426337/",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.the-independent.com/arts-entertainment/films/reviews/wicked-for-good-review-sequel-b2866672.html",
+          "host": "the-independent.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.indiewire.com/criticism/movies/wicked-for-good-review-part-2-1235160567/",
+          "host": "indiewire.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.inverse.com/wicked-for-good-review",
+          "host": "inverse.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://joysauce.com/jon-m-chus-wicked-for-good-is-a-major-step-down/",
+          "host": "joysauce.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.latimes.com/entertainment-arts/movies/story/2025-11-18/wicked-for-good-ariana-grande-cynthia-erivo-jeff-goldblum-jonathan-bailey",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://mashable.com/article/wicked-for-good-review",
+          "host": "mashable.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.moviefone.com/news/movie-review-wicked-for-good/",
+          "host": "moviefone.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newsweek.com/entertainment/movies/wicked-for-good-shows-the-magnitude-of-ariana-grande-and-cynthia-erivos-talent-review-11066767",
+          "host": "newsweek.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nexuspointnews.com/post/review-wicked-for-good",
+          "host": "nexuspointnews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.rollingstone.com/tv-movies/tv-movie-reviews/wicked-for-good-review-ariana-grande-cynthia-erivo-1235464329/",
+          "host": "rollingstone.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.sfchronicle.com/entertainment/article/wicked-for-good-review-21170489.php",
+          "host": "sfchronicle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.screendaily.com/reviews/wicked-for-good-review-cynthia-erivo-sparkles-but-musical-sequel-fails-to-hit-the-high-notes/5210962.article",
+          "host": "screendaily.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.showbiz411.com/2025/11/18/review-wicked-for-good-casts-a-spell-for-better-or-worse-as-two-part-blockbuster-comes-to-an-end-cynthia-erivo-steals-the-show",
+          "host": "showbiz411.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.slantmagazine.com/film/wicked-for-good-review-cynthia-erivo-ariana-grande-jonathan-bailey/",
+          "host": "slantmagazine.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://solzyatthemovies.com/2025/11/18/wicked-for-good/",
+          "host": "solzyatthemovies.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.telegraph.co.uk/films/2025/11/18/wicked-for-good-review-second-part-fails-to-take-flight/",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-wicked-for-good-flies-to-epic-heights-with-cynthia-and-ariana-at-their-very-best_1812519/",
+          "host": "theatermania.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.upi.com/Entertainment_News/Movies/2025/11/18/Wicked-For-Good-movie-review/5891763404911/",
+          "host": "upi.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -676564,8 +677671,8 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.the-independent.com/arts-entertainment/films/reviews/wicked-for-good-review-sequel-b2866672.html",
-          "host": "the-independent.com",
+          "url": "https://www.yahoo.com/entertainment/movies/article/wicked-for-good-review-sequel-to-smash-hit-movie-musical-proves-that-the-2nd-half-of-the-play-was-always-bad-170035688.html",
+          "host": "yahoo.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -676585,22 +677692,8 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-for-good-review-cynthia-erivo-ariana-grande-musical-1236426337/",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
           "url": "https://www.thewrap.com/wicked-for-good-review-cynthia-erivo-ariana-grande/",
           "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.indiewire.com/criticism/movies/wicked-for-good-review-part-2-1235160567/",
-          "host": "indiewire.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -676613,13 +677706,6 @@
           "censusGateOn": true
         },
         {
-          "url": "https://mashable.com/article/wicked-for-good-review",
-          "host": "mashable.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
           "url": "https://www.ign.com/articles/wicked-for-good-part-2-review-cynthia-erivo-ariana-grande",
           "host": "ign.com",
           "priorRun": true,
@@ -676627,28 +677713,133 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.empireonline.com/movies/reviews/wicked-for-good/",
+          "url": "https://www.nytimes.com/2024/11/21/movies/wicked-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://chicago.suntimes.com/movies-and-tv/2024/11/19/wicked-review-movie-cynthia-eriva-ariana-grande",
+          "host": "suntimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.bbc.com/culture/article/20241119-wicked-review",
+          "host": "bbc.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/movies/2024/11/19/wicked-2024-movie-review/76400544007/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/films/reviews/wicked-movie-review-ariana-grande-b2649890.html",
+          "host": "independent.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://deadline.com/2024/11/wicked-review-cynthia-erivo-ariana-grande-movie-musical-adaptation-1236181476/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.slashfilm.com/1713820/wicked-movie-review/",
+          "host": "slashfilm.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vanityfair.com/hollywood/story/wicked-movie-review",
+          "host": "vanityfair.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/wicked-review-cynthia-erivo-ariana-grande-1236062372/",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/wicked-review-ariana-grande-cynthia-erivo-universal/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.indiewire.com/criticism/movies/wicked-review-jon-m-chu-adaptation-ariana-grande-cynthia-erivo-1235065351/",
+          "host": "indiewire.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.rogerebert.com/reviews/wicked-film-review",
+          "host": "rogerebert.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://mashable.com/article/wicked-part-1-review",
+          "host": "mashable.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.npr.org/2024/11/19/nx-s1-5175607/wicked-movie-review-ariana-grande-cynthia-erivo",
+          "host": "npr.org",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.ign.com/articles/wicked-review-ariana-grande-cynthia-erivo-jon-m-chu",
+          "host": "ign.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.empireonline.com/movies/reviews/wicked/",
           "host": "empireonline.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "https://collider.com/wicked-for-good-review-ariana-grande-cynthia-erivo/",
+          "url": "https://collider.com/wicked-movie-review/",
           "host": "collider.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "https://www.theguardian.com/film/2025/nov/18/wicked-for-good-review-cynthia-erivo-ariana-grande-jeff-goldblum",
+          "url": "https://www.theguardian.com/film/2024/nov/19/wicked-review-cynthia-erivo-ariana-grande-wizard-of-oz-stephen-schwartz",
           "host": "theguardian.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "https://www.latimes.com/entertainment-arts/movies/story/2025-11-18/wicked-for-good-ariana-grande-cynthia-erivo-jeff-goldblum-jonathan-bailey",
+          "url": "https://www.latimes.com/entertainment-arts/movies/story/2024-11-19/wicked-review-part-i-cynthia-erivo-ariana-grande-john-chu-musical",
           "host": "latimes.com",
           "priorRun": true,
           "reason": "prior-run",
@@ -676657,35 +677848,26 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
-      "recoveryResults": [
-        {
-          "url": "https://www.michigansthumb.com/entertainment/article/movie-review-sorry-my-pretty-wicked-for-21194677.php",
-          "host": "michigansthumb.com",
-          "file": "huron-daily--jake-coyle.json",
-          "recovered": false,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture",
-          "recoveryCount": 3,
-          "uncited": true
-        }
-      ],
+      "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "ew",
-            "outlet": "ew",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "http://www.ew.com/article/2003/11/21/wicked"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
             "url": "https://www.vulture.com/article/review-wicked-for-good-is-actually-better-than-the-first.html",
+            "outletId": "vulture.com",
+            "state": "live",
+            "firstSeenAt": "2026-10-11T22:49:53.446Z"
+          },
+          {
+            "url": "https://variety.com/2024/film/reviews/wicked-review-cynthia-erivo-ariana-grande-1236214272/",
+            "outletId": "variety.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T08:38:21.980Z"
+          },
+          {
+            "url": "https://www.vulture.com/article/review-wicked-is-as-enchanting-as-it-is-exhausting.html",
             "outletId": "vulture.com",
             "state": "live",
             "firstSeenAt": "2026-10-11T22:49:53.446Z"
@@ -676721,28 +677903,15 @@
             "firstSeenAt": "2026-10-11T22:49:53.446Z"
           },
           {
+            "url": "http://www.ew.com/article/2003/11/21/wicked",
+            "outletId": "ew.com",
+            "state": "live",
+            "firstSeenAt": "2026-10-11T22:49:53.446Z"
+          },
+          {
             "url": "http://www.theatermania.com/new-york-city-theater/news/11-2003/defying-gravity_4071.html",
             "outletId": "theatermania.com",
             "state": "live",
-            "firstSeenAt": "2026-10-11T22:49:53.446Z"
-          },
-          {
-            "url": "https://variety.com/2024/film/reviews/wicked-review-cynthia-erivo-ariana-grande-1236214272/",
-            "outletId": "variety.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T08:38:21.980Z"
-          },
-          {
-            "url": "https://www.vulture.com/article/review-wicked-is-as-enchanting-as-it-is-exhausting.html",
-            "outletId": "vulture.com",
-            "state": "live",
-            "firstSeenAt": "2026-10-11T22:49:53.446Z"
-          },
-          {
-            "url": "http://www.ew.com/article/2003/11/21/wicked",
-            "outletId": "ew",
-            "state": "GAP",
-            "reason": "sla-breach",
             "firstSeenAt": "2026-10-11T22:49:53.446Z"
           }
         ],
@@ -676754,10 +677923,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 8,
+        "liveCount": 9,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-22T10:00:12.677Z"
+      "computedAt": "2026-12-30T23:47:53.295Z"
     },
     {
       "showId": "wicked-tour-2021",
@@ -683942,23 +685111,16 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-30T21:50:09.324Z",
+    "at": "2026-12-31T00:05:29.360Z",
     "reserveEvery": 4,
-    "reservedAttempted": [
-      "rent-san-regional-2026",
-      "an-irish-carol-regional-2026",
-      "pinocchio-globe-off-west-end-2026"
-    ],
+    "reservedAttempted": [],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "a-midsummer-nights-dream-jentes-regional-2026",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "mamma-mia-west-end-2021",
-      "computedAt": "2026-12-08T07:38:18.873Z",
-      "ageHours": 542.1
+      "showId": "cloud-9-west-end-2026",
+      "computedAt": "2026-12-23T23:47:38.742Z",
+      "ageHours": 168.3
     },
     "oldestDueRowAfterRun": null
   }

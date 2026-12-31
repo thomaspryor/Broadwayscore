@@ -49,7 +49,19 @@ const FLOORS = Object.freeze({
   repeatRejectWindowH: 24,
   repeatRejectMinCards: 3,
   repeatRejectFreshH: 6,      // the newest such note must be this recent, so the alarm clears after a fix
-  repeatRejectMaxOpenCards: 3, // the alarm keeps at most this many cards of this class open at once, most cards first
+  repeatRejectMaxOpenCards: 3, // at most this many cards of this class open at once (cards, not ledger conditions: BRO-10361), most cards first
+  // BRO-10361: what a repeat card's own VERIFY needs before it passes. The alarm's count clears by
+  // itself as notes age, so the card's check asks for more: no card turned back by the check across
+  // the whole window the alarm reads, while the runner kept landing cards. Measured on the runner's
+  // summaries, Dec 2026: 12 to 20 different cards landed in any 48h of Dec 27-30, 6 to 9 across Dec
+  // 25-26 when two checks were refusing most cards. The three real offenders each turned back 1.5
+  // to 2.3 cards a day, so 48 clean hours of normal running happen by chance about 1 time in 30.
+  repeatCleanWindowH: 48,
+  repeatCleanMinLanded: 10,
+  // BRO-10361: a card that stays open after its condition cleared keeps one of the three slots for
+  // this long, then stops blocking new checks: three forgotten cards must not silence the alarm
+  // for good. A worker is started at filing, so three days is ample for a fix to land.
+  repeatRetainedSlotH: 72,
   // Before this time it is reported as a fact only: the two checks behind BRO-10027 were fixed in
   // the same change, and their last pre-fix notes must age out before the alarm may file a card.
   repeatRejectLiveFromMs: Date.parse('2026-12-28T00:00:00Z'),
@@ -68,14 +80,16 @@ const BENIGN_STAND_DOWN = new Set(['lock-held', 'login-refresh']);
 /** A stable, short key for a check name: readable start plus a hash of the whole name. */
 const REPEAT_REJECTION = 'repeat-rejection:';
 const isRepeatRejection = (b) => String(b && b.cls).startsWith(REPEAT_REJECTION);
+/** PURE. Is this alert-ledger key a repeat-rejection condition (`<prefix><lane>:repeat-rejection:<slug>`)? */
+const isRepeatRejectionKey = (key) => String(key).includes(`:${REPEAT_REJECTION}`);
 
 /**
  * PURE. Which confirmed breaches the alarm may card this run. Every other class: all of them. A
- * repeat rejection whose card is already open is always kept (routeAlert refreshes it). A new one
- * is filed only while fewer than `max` cards of this class are open (openCount: every open one in
- * the ledger, confirmed this hour or not), most cards first (the order codexLaneHealth emits). So
- * a runner-wide breakage that fails dozens of checks at once files three cards, not dozens, and
- * the rest get theirs as those close.
+ * repeat rejection whose card is already open is always kept (routeAlert finds that card). A new
+ * one is filed only while fewer than `max` cards of this class are open (openCount: every check
+ * with an open ledger condition or a card still open after its condition cleared, alertPlan),
+ * most cards first (the order codexLaneHealth emits). So a runner-wide breakage that fails dozens
+ * of checks at once files three cards, not dozens, and the rest get theirs as those close.
  */
 function repeatRejectionCardCap(confirmed, isOpen, openCount = 0, max = FLOORS.repeatRejectMaxOpenCards) {
   let slots = Math.max(0, max - openCount);
@@ -84,11 +98,12 @@ function repeatRejectionCardCap(confirmed, isOpen, openCount = 0, max = FLOORS.r
 
 /**
  * PURE. May the alarm close an open card for this ledger key now? Only when the source that raised
- * it was readable (and, the caller checks, clean). A repeat-rejection card has one source, the
- * hand-back notes: it closes on them alone, since an open one holds a slot a new check may need.
+ * it was readable (and, the caller checks, clean). A repeat-rejection condition has one source,
+ * the hand-back notes, and clears on them alone. Clearing closes the ledger condition only: the
+ * card stays open and keeps its slot until someone closes it (BRO-10361).
  */
 function conditionSourceReadable(key, { unknown = [], handBacksReadable = false } = {}) {
-  return String(key).includes(`:${REPEAT_REJECTION}`) ? !!handBacksReadable : unknown.length === 0;
+  return isRepeatRejectionKey(key) ? !!handBacksReadable : unknown.length === 0;
 }
 
 /**
@@ -100,7 +115,9 @@ function conditionSourceReadable(key, { unknown = [], handBacksReadable = false 
  * It reads repeatOpen (codexLaneHealth: checks still at the card count inside the window, however
  * old their newest note), not the breaches: a check that merely went quiet for a few hours has
  * not been shown fixed. repeatCheck (a slug) narrows it to one card's own check, so check A's
- * card verifies while check B is still refusing cards.
+ * card verifies while check B is still refusing cards. For one check, leaving repeatOpen is not
+ * enough either (BRO-10361: that happens by itself as notes age): repeatClean must be true
+ * (repeatShownClean), and anything else, missing included, is a failure.
  */
 /**
  * BRO-10184. The two ways a --strict run says it could not look, as the exact lines the alarm prints.
@@ -117,10 +134,10 @@ function strictRunCannotTell({ status, stderr = '' } = {}) {
   return status !== 0 && err.includes(HAND_BACKS_UNREADABLE);
 }
 
-function strictExitCode({ confirmed = [], unknown = [], handBacksReadable = false, unknownOk = false, repeatOnly = false, repeatOpen = [], repeatCheck = null } = {}) {
+function strictExitCode({ confirmed = [], unknown = [], handBacksReadable = false, unknownOk = false, repeatOnly = false, repeatOpen = [], repeatCheck = null, repeatClean = null } = {}) {
   if (repeatOnly) {
     if (!handBacksReadable) return 1;
-    if (repeatCheck) return repeatOpen.includes(repeatCheck) ? 1 : 0;
+    if (repeatCheck) return repeatOpen.includes(repeatCheck) || repeatClean !== true ? 1 : 0;
     return confirmed.some(isRepeatRejection) || repeatOpen.length ? 1 : 0;
   }
   return confirmed.length || !handBacksReadable || (unknown.length && !unknownOk) ? 1 : 0;
@@ -178,18 +195,112 @@ function alarmMode({ armed = false, alert = false, env = {} } = {}) {
  *  toFile: confirmed breaches this mode files, after the repeat-rejection open-card cap (counted
  *    on the ledger before this run's resolves).  watchOnly: confirmed, not filed in this mode.
  *  deferred: repeat rejections held back by the cap.
+ *  retainedOpenKeys (BRO-10361): repeat-rejection keys whose condition has cleared but whose card
+ *    is still open (the card is not cancelled when the count ages out). Such a check already has
+ *    its card, and the card still holds one of the three slots; without this the limit counted
+ *    ledger conditions, which clear by themselves, and six cards could sit open. The caller
+ *    passes the cards cleared inside repeatRetainedSlotH and those of checks breaching now
+ *    (clearedRepeatCards), so a forgotten card stops blocking new checks after that time.
  */
-function alertPlan({ mode, confirmed = [], liveKeys = new Set(), conditions = {}, keyPrefix, sourceReadable = () => false }) {
+function alertPlan({ mode, confirmed = [], liveKeys = new Set(), conditions = {}, keyPrefix, sourceReadable = () => false, retainedOpenKeys = new Set(), closedCardKeys = new Set() }) {
   if (mode === 'shadow') return { toResolve: [], toFile: [], watchOnly: [...confirmed], deferred: 0 };
   const keyOf = (b) => `${keyPrefix}${b.lane}:${b.cls}`;
   const isOpen = (key) => !!conditions[key] && conditions[key].status === 'open';
+  const hasCard = (key) => isOpen(key) || retainedOpenKeys.has(key);
   const toResolve = Object.keys(conditions).filter((key) => key.startsWith(keyPrefix) && isOpen(key) && !liveKeys.has(key) && sourceReadable(key));
   const fileable = mode === 'all' ? [...confirmed]
     : mode === 'armed' ? confirmed.filter((b) => isArmedClass(b.cls))
       : mode === 'all-but-armed' ? confirmed.filter((b) => !isArmedClass(b.cls)) : [];
-  const openRepeats = Object.keys(conditions).filter((k) => k.startsWith(keyPrefix) && k.includes(`:${REPEAT_REJECTION}`) && isOpen(k)).length;
-  const toFile = repeatRejectionCardCap(fileable, (b) => isOpen(keyOf(b)), openRepeats);
+  const openRepeats = new Set([
+    // An open condition whose card someone already closed (the fix landed, the count has not aged out yet) holds no place.
+    ...Object.keys(conditions).filter((k) => k.startsWith(keyPrefix) && isRepeatRejectionKey(k) && isOpen(k) && !closedCardKeys.has(k)),
+    ...[...retainedOpenKeys].filter((k) => k.startsWith(keyPrefix) && isRepeatRejectionKey(k)),
+  ]).size;
+  const toFile = repeatRejectionCardCap(fileable, (b) => hasCard(keyOf(b)), openRepeats);
   return { toResolve, toFile, watchOnly: confirmed.filter((b) => !fileable.includes(b)), deferred: fileable.length - toFile.length };
+}
+
+/** PURE. Ledger keys that must stay open this run: breached now or an hour ago, plus every repeat check still at the card count. */
+function liveConditionKeys({ now, prev = [], keyPrefix }) {
+  const live = new Set([...now.breaches, ...prev.flatMap((p) => p.breaches)].map((b) => `${keyPrefix}${b.lane}:${b.cls}`));
+  // A few quiet hours (usage limit, empty queue) are not a fix: the condition stays open while the check is still at the count.
+  for (const slug of now.repeatOpen || []) live.add(`${keyPrefix}codex:${REPEAT_REJECTION}${slug}`);
+  return live;
+}
+
+/**
+ * BRO-10361. PURE. Repeat-rejection conditions that have cleared and name a card, whose card
+ * state the alarm must read (alertPlan retainedOpenKeys): those cleared inside holdH (an open
+ * card holds a slot that long), and any in alsoKeys (a check breaching again must find its own
+ * open card however old). Newest cleared first, at most `max`. -> [{ key, identifier }]
+ */
+function clearedRepeatCards(conditions = {}, keyPrefix, { nowMs = Date.now(), holdH = FLOORS.repeatRetainedSlotH, alsoKeys = new Set(), max = 20 } = {}) {
+  const all = Object.keys(conditions || {})
+    .filter((k) => k.startsWith(keyPrefix) && isRepeatRejectionKey(k) && conditions[k] && conditions[k].status !== 'open' && conditions[k].linearIdentifier)
+    .map((k) => ({ key: k, identifier: String(conditions[k].linearIdentifier), at: Date.parse(conditions[k].resolvedAt) }))
+    .sort((a, b) => (b.at || 0) - (a.at || 0) || (a.key < b.key ? -1 : 1));
+  // A check breaching now is never cut by `max`: its card must be found, however many there are.
+  const breaching = all.filter((c) => alsoKeys.has(c.key));
+  const held = all.filter((c) => !alsoKeys.has(c.key) && Number.isFinite(c.at) && nowMs - c.at <= holdH * HOUR);
+  return [...breaching, ...held.slice(0, Math.max(0, max - breaching.length))].map(({ key, identifier }) => ({ key, identifier }));
+}
+
+/** PURE. Repeat-rejection conditions that are open in the ledger and name a card -> [{ key, identifier }]. */
+function openRepeatCards(conditions = {}, keyPrefix) {
+  return Object.keys(conditions || {})
+    .filter((k) => k.startsWith(keyPrefix) && isRepeatRejectionKey(k) && conditions[k] && conditions[k].status === 'open' && conditions[k].linearIdentifier)
+    .map((k) => ({ key: k, identifier: String(conditions[k].linearIdentifier) }));
+}
+
+/**
+ * BRO-10361. PURE. The comment for a card that stayed open after its condition cleared, when its
+ * check turns cards back again. The router finds the open card and files nothing, so without this
+ * the card would still describe the earlier burst only. -> string | null (not a repeat rejection)
+ */
+function recurrenceNote(breach) {
+  if (!breach || !isRepeatRejection(breach)) return null;
+  return `The alarm had cleared for this check (fewer than three cards inside 24 hours) and this card stayed open. The check is turning Codex cards back again. Now: ${breach.why}.`;
+}
+
+/**
+ * PURE. How many different Codex cards landed (in full or in part) inside the window, by the
+ * runner's own run summaries: the one source a card's VERIFY can read wherever it runs (a cloud
+ * checkout is shallow, so git landings are unreadable there). null when the summaries are.
+ */
+function runnerLandedCards({ nowMs, windowH, summaries = null }) {
+  if (!Array.isArray(summaries)) return null;
+  const ids = new Set();
+  for (const c of summaries) {
+    const ms = c && Date.parse(c.createdAt);
+    if (!Number.isFinite(ms) || ms > nowMs || nowMs - ms > windowH * HOUR || !parseSummaryHeading(c.body)) continue;
+    for (const id of runnerSummaryFacts(c.body).landedIds) ids.add(id);
+  }
+  return ids.size;
+}
+
+/**
+ * BRO-10361. PURE. Has one check (a slug from checkSlug(checkGroup(name))) been shown clean? Not
+ * being at three cards inside 24 hours is not that: the count drops by itself as notes age. Clean
+ * means no card turned back by any test of the check across repeatCleanWindowH, while at least
+ * repeatCleanMinLanded Codex cards landed in that time (a stopped runner turns nothing back).
+ * This is evidence, not proof: the landings are not known to have run this check (a check that
+ * only runs for some paths can stay broken while other work lands). It is as strong as the alarm
+ * itself, which fires on a check that refused three unrelated cards in a day. The card says so,
+ * and a landed fix with its own test is the better way to close.
+ * handBacks: the notes of at least that window. landedCount: runnerLandedCards. -> { clean, why }
+ */
+function repeatShownClean({ nowMs, handBacks, landedCount = null, slug, floors = FLOORS }) {
+  const H = floors.repeatCleanWindowH;
+  if (!Array.isArray(handBacks)) return { clean: false, why: 'the hand-back notes could not be read' };
+  const hits = handBacks.filter((h) => h && Number.isFinite(h.ms) && h.ms <= nowMs && nowMs - h.ms <= H * HOUR
+    && (h.names || []).some((n) => checkSlug(checkGroup(String(n))) === slug));
+  if (hits.length) {
+    const newest = hits.reduce((a, b) => (b.ms > a.ms ? b : a));
+    return { clean: false, why: `it turned back ${new Set(hits.map((h) => h.card)).size} card(s) in the last ${H}h, most recently ${newest.card} ${((nowMs - newest.ms) / HOUR).toFixed(1)}h ago; it is shown clean after ${H}h without one` };
+  }
+  if (!Number.isFinite(landedCount)) return { clean: false, why: 'Codex landings could not be counted (the runner summaries were unreadable), so a quiet runner cannot be told from a fixed check' };
+  if (landedCount < floors.repeatCleanMinLanded) return { clean: false, why: `only ${landedCount} Codex card(s) landed in the last ${H}h (${floors.repeatCleanMinLanded} needed): too little running to show the check is clean` };
+  return { clean: true, why: `no card turned back by it in ${H}h while ${landedCount} Codex cards landed` };
 }
 
 /**
@@ -233,7 +344,11 @@ function checkGroup(name) {
  * check's group (checkGroup), names the tests in it that each reached the card count. Every one
  * is a breach: the cap on cards is the alarm's (repeatRejectionCardCap), so a filed card is never
  * closed by a busier check. fresh:false drops the newest-note age test: what is still counting
- * inside the window, which is what keeps a filed card open and its VERIFY red.
+ * inside the window, which is what keeps the ledger condition open and the card's VERIFY red.
+ * That count drops by itself when the oldest note leaves the window, with nothing fixed (replay,
+ * Dec 27 2026: filed 23:37Z, cleared 08:37Z, cause fixed a day later), so clearing only lets a new
+ * burst file again; the card itself is never cancelled on it (resolved-alert-card-sweep.js
+ * clearsByAgeing, BRO-10361).
  */
 function repeatRejections({ nowMs, handBacks, floors = FLOORS, fresh = true }) {
   const by = new Map();
@@ -441,4 +556,4 @@ function confirmedBreaches(inputs, { consecutive = 2 } = {}) {
   return { now, prev, confirmed };
 }
 
-module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, checkGroup, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder, conditionSourceReadable, strictExitCode, strictRunCannotTell, NO_SOURCE_READABLE, HAND_BACKS_UNREADABLE, ARMED_CLASSES, WATCH_ONLY_CLASSES, isArmedClass, alarmMode, alertPlan };
+module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, checkGroup, REPEAT_REJECTION, isRepeatRejectionKey, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder, conditionSourceReadable, strictExitCode, strictRunCannotTell, NO_SOURCE_READABLE, HAND_BACKS_UNREADABLE, ARMED_CLASSES, WATCH_ONLY_CLASSES, isArmedClass, alarmMode, alertPlan, liveConditionKeys, clearedRepeatCards, openRepeatCards, recurrenceNote, runnerLandedCards, repeatShownClean };

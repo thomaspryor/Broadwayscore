@@ -1,8 +1,11 @@
 // BRO-10173 VERIFY for a "one check keeps turning back different cards" card. Reads the runner's
 // real hand-back notes. A card runs it as
 //   node --test --test-name-pattern=<check slug> tests/live/codex-repeat-rejection-clean.test.mjs
-// and it passes only when THAT check is no longer at the card count inside the window, so one
-// card verifies while another check is still refusing cards. Run bare, it covers every check.
+// and it passes only when THAT check has been shown clean: no Codex card turned back by it for 48
+// hours while the runner kept landing cards (codex-lane-health.js repeatShownClean, BRO-10361).
+// Being below three cards inside 24 hours is not enough: that happens by itself as notes age.
+// One card verifies while another check is still refusing cards. Run bare, it covers every check
+// still at the card count.
 // Other lane classes do not count here (tests/live/codex-lane-alarm-clean.test.mjs covers those).
 // Read-only: a run of the alarm without --armed or --alert never files a card.
 import { test } from 'node:test';

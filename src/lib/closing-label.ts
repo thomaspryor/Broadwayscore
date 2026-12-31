@@ -1,18 +1,16 @@
 /**
  * Closing-date wording for running shows (BRO-7252, owner decision 2026-11-09).
  *
- * A run that keeps extending (Operation Mincemeat ~12 times, Rocky Horror,
- * Schmigadoon) has no real announced final performance: its closingDate is
- * only the latest extension. Those shows read "Extended through <date> (Nth
- * extension)", never "Closes <date>". A run with no recorded extension keeps
- * "Closes <date>" (Buena Vista Social Club, Two Strangers).
+ * Ordinary extensions read "Extended through <date> (Nth extension)".
+ * A final extension with an explicit announcement for that exact date
+ * reads "Closes <date>", just like a run without extensions (BRO-10336).
  *
  * Extension history lives on the show as `closingExtensions`, appended by the
  * closing-date writers (scripts/lib/closing-date-guard.js):
- *   { announcedAt, from, to, source }
+ *   { announcedAt, from, to, source, isFinal? }
  *
- * Every surface that renders a closing label goes through formatClosingLabel
- * so one rule covers hero, cards, homepage and guides. The class guard is
+ * Extension-aware labels share this rule. The hero retains its own date
+ * line by design. The class guard is
  * tests/unit/closing-label.test.mjs, which also fails if a component renders
  * a raw "Closes ..." string again.
  *
@@ -30,6 +28,8 @@ export interface ClosingExtension {
   /** New closing date (YYYY-MM-DD). */
   to: string;
   source?: string | null;
+  /** A dated announcement explicitly names this extension as the final one. */
+  isFinal?: boolean;
 }
 
 export interface ClosingLabelInput {

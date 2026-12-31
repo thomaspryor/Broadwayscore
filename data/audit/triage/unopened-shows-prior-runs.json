@@ -1,24 +1,11 @@
 {
-  "generatedAt": "2026-12-30T16:47:38.525Z",
+  "generatedAt": "2026-12-31T00:15:19.391Z",
   "linearIssue": "BRO-80",
-  "scannedShows": 7589,
+  "scannedShows": 7597,
   "flaggedShows": 31,
   "flaggedFiles": 75,
-  "readmissionRiskFiles": 2,
-  "readmissionRisks": [
-    {
-      "showId": "counting-and-cracking-off-broadway-2026",
-      "file": "theater-life--samuel-l-leiter.json",
-      "publishDate": "2024-09-23T07:42:13",
-      "outletId": "theater-life"
-    },
-    {
-      "showId": "mother-off-west-end-2026",
-      "file": "theater-life--david-sheward.json",
-      "publishDate": "2019-03-14T10:18:34",
-      "outletId": "theater-life"
-    }
-  ],
+  "readmissionRiskFiles": 0,
+  "readmissionRisks": [],
   "unevaluatedFiles": 0,
   "unevaluated": [],
   "unreadableFiles": 0,
@@ -567,7 +554,7 @@
       "showId": "dreamgirls-2026",
       "title": "Dreamgirls",
       "market": "broadway",
-      "status": "announced",
+      "status": "upcoming",
       "venue": "Broadhurst Theatre",
       "previewsStartDate": "2027-09-23",
       "openingDate": "2027-10-21",
@@ -1028,7 +1015,7 @@
       "market": "west-end",
       "status": "upcoming",
       "venue": "Noël Coward Theatre",
-      "previewsStartDate": "2027-04-16",
+      "previewsStartDate": "2027-04-17",
       "openingDate": null,
       "verdict": "likely-contamination",
       "reasoning": "2/2 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
@@ -1628,21 +1615,21 @@
           2024
         ],
         "spanDays": 0,
-        "flaggedCount": 0,
+        "flaggedCount": 1,
         "venueMentionCount": 0
       },
       "suggestedPriorRun": null,
       "reviews": [
         {
           "file": "theater-life--samuel-l-leiter.json",
-          "readmissionRisk": "readmits-on-open",
-          "beforeReason": "prematureForUnopenedShow",
-          "afterReason": null,
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongProduction",
+          "afterReason": "wrongProduction",
           "outletId": "theater-life",
           "criticName": "Samuel L. Leiter",
           "publishDate": "2024-09-23T07:42:13",
           "url": "https://theaterlife.com/counting-and-cracking-1-2/",
-          "wrongProduction": false,
+          "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null
         }
@@ -1700,22 +1687,22 @@
           2019
         ],
         "spanDays": 0,
-        "flaggedCount": 0,
+        "flaggedCount": 1,
         "venueMentionCount": 0
       },
       "suggestedPriorRun": null,
       "reviews": [
         {
           "file": "theater-life--david-sheward.json",
-          "readmissionRisk": "readmits-on-open",
-          "beforeReason": "prematureForUnopenedShow",
-          "afterReason": null,
+          "readmissionRisk": "durably-excluded",
+          "beforeReason": "wrongShow",
+          "afterReason": "wrongShow",
           "outletId": "theater-life",
           "criticName": "David Sheward",
           "publishDate": "2019-03-14T10:18:34",
           "url": "https://theaterlife.com/the-mother/",
           "wrongProduction": false,
-          "wrongShow": false,
+          "wrongShow": true,
           "evaluationError": null
         }
       ]

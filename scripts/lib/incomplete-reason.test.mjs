@@ -2,6 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// The text checks read show titles; three shows are enough here.
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([
+  { id: 'eric-and-little-ern-west-end-2013', title: 'Eric and Little Ern' }, { id: 'home-west-end-2025', title: 'Home' }, { id: 'hamilton-2015', title: 'Hamilton' },
+]));
 const { classifyIncompleteReason, isManuallyVerifiedAfterFetch } = require('./incomplete-reason.js');
 
 const base = {
@@ -130,4 +134,26 @@ test('missing timestamps keep the mismatch (ignore a ledger entry only on positi
   assert.equal(classifyIncompleteReason(noFetch, mismatch).incompleteReason, 'url_content_mismatch');
   const { lastFailedAt, ...noFail } = mismatch;
   assert.equal(classifyIncompleteReason({ ...healed }, noFail).incompleteReason, 'url_content_mismatch');
+});
+
+// BRO-10319: Eric and Little Ern (The Stage, 2013): junk page logged 2026-10-29, good text fetched 2026-11-25.
+const goodText = `${'Eric and Little Ern at the Vaudeville. This lovingly created tribute delivers a pitch perfect evening of theatre, and the cast and director keep the audience laughing on a bare stage. '.repeat(8)}`;
+const oldJunk = { ...garbage, lastFailedAt: '2026-10-29T16:04:12Z' };
+const refetched = { ...base, showId: 'eric-and-little-ern-west-end-2013', url: 'https://www.thestage.co.uk/reviews/eric-and-little-ern-review-at-vaudeville-theatre-london', textFetchedAt: '2026-11-25T10:24:27Z', publishDate: '2013-11-21', fullText: goodText };
+
+test('a junk page logged before the good text on file no longer hides the review (BRO-10319)', () => {
+  assert.notEqual(classifyIncompleteReason(refetched, oldJunk)?.incompleteReason, 'scraper_garbage');
+});
+
+test('the junk label stays when the text is older than the failure, short, or junk itself (BRO-10319)', () => {
+  const label = (over, entry = oldJunk) => classifyIncompleteReason({ ...refetched, ...over }, entry)?.incompleteReason;
+  assert.equal(label({ textFetchedAt: '2026-10-01T00:00:00Z' }), 'scraper_garbage');
+  assert.equal(label({ textFetchedAt: undefined }), 'scraper_garbage');
+  assert.equal(label({ fullText: 'A fine evening at the theatre.' }), 'scraper_garbage');
+  assert.equal(label({ showId: undefined }), 'scraper_garbage'); // nothing to check the text against
+  // a later fetch stored another show's article
+  assert.equal(label({ fullText: 'Hamilton at the Victoria Palace is a dazzling musical, and Lin-Manuel Miranda gives the cast plenty to do on a revolving stage. '.repeat(8) }), 'scraper_garbage');
+  // "Home" (2025) is not named by an article that only says "homes"
+  assert.equal(label({ showId: 'home-west-end-2025', fullText: 'Hamilton at the Victoria Palace is a dazzling musical about homes and hopes, and the cast get plenty to do on a revolving stage. '.repeat(8) }), 'scraper_garbage');
+  assert.equal(label({ fullText: `We use cookies to improve your experience. Please disable your ad blocker. ${'Accept all cookies and continue. '.repeat(40)}` }), 'scraper_garbage');
 });

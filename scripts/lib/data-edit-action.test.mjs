@@ -243,6 +243,23 @@ test('localOnly is plan-editable as a boolean only (BRO-8709)', () => {
   assert.equal(data.shows[0].localOnly, true);
 });
 
+test('an extension can only be marked final for the current date (BRO-10336)', () => {
+  const event = { from: '2027-04-04', to: '2027-06-13', announcedAt: '2026-12-08', source: 'Press' };
+  const data = { shows: [{ id: 'a', closingDate: event.to, closingExtensions: [event] }] };
+  const edit = { file: 'shows.json', showId: 'a', field: 'closingExtensions', oldValue: [event], newValue: [{ ...event, isFinal: true }] };
+  for (const date of [null, event.from, '2027-06-20']) {
+    const stale = structuredClone(data);
+    stale.shows[0].closingDate = date;
+    assert.equal(applyDataEdit(stale, edit).ok, false);
+    assert.deepEqual(stale.shows[0].closingExtensions, [event]);
+  }
+  assert.ok(applyDataEdit(data, edit).ok);
+  assert.ok(applyDataEdit(data, edit).noop);
+  const next = { from: event.to, to: '2027-06-20', announcedAt: '2027-05-15', source: 'New extension' };
+  data.shows[0].closingDate = next.to;
+  assert.ok(applyDataEdit(data, { ...edit, oldValue: edit.newValue, newValue: [...edit.newValue, next] }).ok);
+});
+
 test('closingExtensions: chain shape and ordering are enforced (BRO-7252)', () => {
   const ev = (from, to) => ({ announcedAt: '2026-05-12', from, to, source: 'press' });
   const mk = () => ({ shows: [{ id: 'm-2025', status: 'open', closingDate: '2027-07-04' }] });

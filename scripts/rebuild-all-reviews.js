@@ -165,7 +165,7 @@ const { safeWriteReview, writeReviewOrThrow, invalidateWrongProductionAutoClear,
 const { KNOWN_SYNDICATION_PAIRS, getSyndicationPrimaries, getSyndicationPrimariesInDir, isBylinelessPortalOutlet, bylinelessPortalPrimaryFiles, hasLiveBylinelessPortalPrimary, hasLiveSyndicationPrimary, hasFullerSecondary, isSyndicatedDuplicateActive } = require('./lib/syndication-pairs');
 const { checkExcerptDuplicate } = require('./lib/excerpt-fingerprint-dedup');
 const { isTrByline, checkTheatreRecordDuplicate } = require('./lib/tr-review-identity');
-const { createClaimLedger, primaryFilesFor, unknownOutletShadowTargets, orderAfterDependencies, syndicationShieldDecision, shadowShieldDecision } = require('./lib/dedup-survivor');
+const { createClaimLedger, primaryFilesFor, unknownOutletShadowTargets, orderWithCopies, copyOriginals, originalIsGone, originalsToWaitFor, syndicationShieldDecision, shadowShieldDecision } = require('./lib/dedup-survivor');
 const { logExclusion: _sharedLogExclusion } = require('./lib/exclusion-logger');
 const { writeShowExclusionsFile, writeDailyExclusionTotals } = require('./lib/rebuild-exclusion-audit');
 const { isRebuildPaused, readRebuildPause, REBUILD_PAUSE_PATH } = require('./lib/rebuild-pause');
@@ -3383,10 +3383,11 @@ const processShowBody = (showId) => {
   // copy) is processed after it, so the decision below can use what was
   // really emitted instead of guessing from the file on disk.
   const dedupMetaByFile = new Map(bylineRecoveryRecords.map(r => [r.file, { criticName: r.criticName, outletKey: r.outletId }]));
-  const files = orderAfterDependencies(allJsonFiles, (f, list) => [
+  // BRO-10319: a copy whose original may drop out follows it, so the copy gates below know whether that one shipped.
+  const files = orderWithCopies(allJsonFiles, (f, list) => [
     ...primaryFilesFor(f, dedupMetaByFile.get(f), list, { show: showById[showId] }),
     ...unknownOutletShadowTargets(f, list),
-  ]);
+  ], (f) => originalsToWaitFor(_loadDupCycleSibling(f) || {}, showId, _loadDupCycleSibling));
 
   // Preserve any exclusions already buffered for this showId (e.g. a prior
   // skippedPreviewsShows/skippedUpcomingShows logExclusion call for the same
@@ -3431,6 +3432,27 @@ const processShowBody = (showId) => {
   const processedFiles = new Set();
   const emittedFiles = new Set();
   const releasedFiles = new Set();
+  const shadowedFiles = new Set(); // unsigned files that gave way to another critic at their outlet (BRO-10319)
+  const unscoredFiles = new Set(); // dropped only for having no score (BRO-10319)
+  const keptCopies = new Set();
+  const emittedCritics = new Map(); // the byline each emitted row shows, which can differ from the file's
+  const outletKeyOf = (d) => normalizeOutletCanonical((d && (d.outletId || d.outlet)) || '');
+  // original: a file name or a stored pointer. A pointer into another show's folder is never "gone": its fate is unknown here.
+  const originalGone = (data, original, file) => {
+    const [name] = copyOriginals({ duplicateOf: original }, showId);
+    const outletKey = outletKeyOf(data);
+    if (!name || !originalIsGone({
+      data, original: name, sameOutlet: !outletKey || outletKey === 'unknown' || outletKey === outletKeyOf(_loadDupCycleSibling(name)),
+      emitted: emittedFiles, shadowed: shadowedFiles, unscored: unscoredFiles,
+      shown: () => [...emittedFiles].map((f) => ({ f, d: { ...(_loadDupCycleSibling(f) || {}), criticName: emittedCritics.get(f) } })),
+    })) return false;
+    if (!keptCopies.has(file)) {
+      keptCopies.add(file);
+      stats.copyKeptOriginalGone = (stats.copyKeptOriginalGone || 0) + 1;
+      console.log(`  [COPY KEPT] ${showId}/${file}: ${name}, which it copies, is not on the page`);
+    }
+    return true;
+  };
 
   files.forEach(file => {
     processedFiles.add(file);
@@ -3664,7 +3686,7 @@ const processShowBody = (showId) => {
           inheritedFlag: (d, ref, refPath) => duplicateOfInheritedFlag(d, ref, showById[showId], refPath),
         });
         if (dupe.recovered && dupe.refExcluded) stats.dupeRefExcludedRecovered = (stats.dupeRefExcludedRecovered || 0) + 1;
-        if (dupe.reason) {
+        if (dupe.reason && !(dupe.reason === 'skippedDuplicateOf' && originalGone(data, data.duplicateOf, file))) {
           const details = dupe.reason === 'skippedDuplicateOfInheritedFlag'
             ? { inheritedFrom: data.duplicateOf, inheritedReason: dupe.inheritedReason } : undefined;
           logExclusion(dupe.reason, showId, file, data, details);
@@ -3763,7 +3785,7 @@ const processShowBody = (showId) => {
           logExclusion("skippedDuplicateTextInheritedFlag", showId, file, data, { inheritedFrom: data.duplicateTextOf, inheritedReason: refInheritedFlag });
           stats.skippedDuplicateTextInheritedFlag = (stats.skippedDuplicateTextInheritedFlag || 0) + 1;
           return;
-        } else if (dtoReason === 'skippedDuplicateText') {
+        } else if (dtoReason === 'skippedDuplicateText' && !originalGone(data, data.duplicateTextOf, file)) {
           logExclusion("skippedDuplicateText", showId, file, data);
           stats.skippedDuplicateText = (stats.skippedDuplicateText || 0) + 1;
           return;
@@ -3771,7 +3793,7 @@ const processShowBody = (showId) => {
           logExclusion("skippedCircularDuplicateTiebreak", showId, file, data);
           stats.skippedCircularDuplicateTiebreak = (stats.skippedCircularDuplicateTiebreak || 0) + 1;
           return;
-        } else if (dtoReason) {
+        } else if (dtoReason && dtoReason !== 'skippedDuplicateText') {
           throw new Error(`duplicateTextOfDecision returned an unhandled reason: ${dtoReason}`);
         } else {
           // Circular (kept side), ref excluded, or stale pointer — let through
@@ -5115,7 +5137,7 @@ const processShowBody = (showId) => {
       if (data.crossOutletDuplicate === true && require('./lib/cross-outlet-cycle').excludeAsCrossOutletCopy(
         data, filePath,
         (d, p) => !isIncludableForRebuild(d, showById[showId], p, { ignoreCrossOutletDuplicate: true }),
-      )) {
+      ) && !(copyOriginals({ crossOutletDuplicate: true, crossOutletPrimaryFile: data.crossOutletPrimaryFile }, showId).some((o) => originalGone(data, o, file)))) {
         logExclusion("skippedCrossOutletDupe", showId, file, data);
         stats.skippedCrossOutletDupe = (stats.skippedCrossOutletDupe || 0) + 1;
         return;
@@ -5673,7 +5695,7 @@ const processShowBody = (showId) => {
             stats.crossShowDupeDetails.push(`${showId}/${file} duplicates ${existing.showId}/${existing.file}`);
             return;
           }
-          if (existing && existing.showId === showId) {
+          if (existing && existing.showId === showId && !originalGone(data, existing.file, file)) {
             // Within-show duplicate. Skip the second one — but if the kept copy
             // is the URL-less named twin (e.g. a Theatre Record copy processed
             // first) and THIS copy carries the outlet's own URL, carry the url
@@ -5697,7 +5719,7 @@ const processShowBody = (showId) => {
             stats.withinShowDupeDetails.push(`${showId}/${file} duplicates ${showId}/${existing.file}`);
             return;
           }
-          if (!existing) {
+          if (!existing || existing.showId === showId) { // same show here: the earlier owner is not on the page (BRO-10319)
             fpRecorder.set(fp, { showId, file, url: data.url, isCombinedReview: data.isCombinedReview, combinedWith: data.combinedWith });
           } else if (existing.showId !== showId && data.isCombinedReview === true) {
             // Kept joint sibling: later copies compare against every sibling, not just the first (BRO-4305).
@@ -5840,6 +5862,7 @@ const processShowBody = (showId) => {
             if (carry.carry) applyTwinUrlCarry(keptCandidates[carry.index], carry.url, outletKey, `${showId}/${file}`, 'unknownTwinUrlCarried');
           }
           logExclusion("skippedUnknownCriticDedup", showId, file, data);
+          shadowedFiles.add(file);
           stats.skippedUnknownCriticDedup = (stats.skippedUnknownCriticDedup || 0) + 1;
           return;
         }
@@ -6297,6 +6320,7 @@ const processShowBody = (showId) => {
         // read of fields already on `data`) — enough to distinguish "no
         // scoring input existed" from "a single-model LLM score was
         // blocked pending ensemble" without a manual REBUILD_VERBOSE rerun.
+        if (!data._urlChangedClear) unscoredFiles.add(file); // url-wipe-hold puts such a row back below
         logExclusion("skippedNoScore", showId, file, data, {
           hasOriginalScore: !!data.originalScore,
           hasAggregatorStars: !!data.aggregatorStars,
@@ -6519,6 +6543,7 @@ const processShowBody = (showId) => {
       allReviews.push(review);
       reviewSourceFile.set(review, file);
       emittedFiles.add(file);
+      emittedCritics.set(file, review.criticName);
       ledger.commit();
       if (!/^(unknown|unnamed)$/.test(criticKey)) {
         if (!keptNamedByOutlet.has(outletKey)) keptNamedByOutlet.set(outletKey, []);
@@ -7897,6 +7922,7 @@ console.log(`  Skipped (non-review): ${stats.skippedNonReview || 0}`);
 console.log(`  Skipped (syndicated duplicate): ${stats.skippedSyndicated || 0}`);
 console.log(`  Dedup winners dropped later, claims released (BRO-5901): ${stats.dedupClaimsReleased || 0}`);
 console.log(`  Skipped (cross-outlet duplicate): ${stats.skippedCrossOutletDupe || 0}`);
+console.log(`  Copies kept because their original is not on the page: ${stats.copyKeptOriginalGone || 0}`);
 console.log(`  Skipped (previews shows): ${stats.skippedPreviewsShows || 0}`);
 console.log(`  Skipped (upcoming shows): ${stats.skippedUpcomingShows || 0}`);
 console.log(`  Skipped (orphan directories): ${stats.skippedOrphanDirs || 0}`);
