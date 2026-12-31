@@ -1,13 +1,23 @@
 {
-  "generatedAt": "2026-12-31T13:21:18.026Z",
-  "total": 226,
-  "armedCount": 224,
-  "refusedCount": 2,
+  "generatedAt": "2026-12-31T16:18:58.096Z",
+  "total": 192,
+  "armedCount": 189,
+  "refusedCount": 3,
   "byKind": {
+    "no-section": 1,
     "shape": 1,
     "retracted": 1
   },
   "refused": [
+    {
+      "id": "BRO-10407",
+      "name": "Close-out batch: 2 card(s) with no runnable check (2026-12-31)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10407/close-out-batch-2-cards-with-no-runnable-check-2026-12-31",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-31T13:36:04.610Z"
+    },
     {
       "id": "BRO-10140",
       "name": "Gmail reader on the Mac is signed out since the Dec 25 password reset (needs new app password)",
@@ -36,20 +46,48 @@
     "BRO-4745"
   ],
   "ownerJudgmentLimbo": {
-    "total": 106,
-    "checked": 106,
+    "total": 109,
+    "checked": 109,
     "complete": true,
-    "cards": [
-      {
-        "id": "BRO-10281",
-        "name": "Auto-filed human-territory cards with no VERIFY line still land in the owner-judgment limbo row (PostHog friction, alert-router)",
-        "priority": 3,
-        "url": "https://linear.app/broadway-scorecard/issue/BRO-10281/auto-filed-human-territory-cards-with-no-verify-line-still-land-in-the",
-        "source": "comment:2"
-      }
-    ]
+    "cards": []
   },
   "missingCheckPaths": [
+    {
+      "id": "BRO-10415",
+      "name": "Real reviews with stars sit unpublished because their text was judged garbage once and never re-read",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10415/real-reviews-with-stars-sit-unpublished-because-their-text-was-judged",
+      "cmd": "node --test tests/unit/garbage-text-reread.test.mjs",
+      "missingPaths": [
+        "tests/unit/garbage-text-reread.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10414",
+      "name": "Printed star ratings written as asterisks are missed when the review page can't be opened",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10414/printed-star-ratings-written-as-asterisks-are-missed-when-the-review",
+      "cmd": "node --test tests/unit/page-rating-from-stored-text.test.mjs",
+      "missingPaths": [
+        "tests/unit/page-rating-from-stored-text.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10413",
+      "name": "land-local-check: per-file timeout can be fractional, so changed test files never run",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10413/land-local-check-per-file-timeout-can-be-fractional-so-changed-test",
+      "cmd": "node --test scripts/lib/land-local-check-fractional-timeout.test.mjs",
+      "missingPaths": [
+        "scripts/lib/land-local-check-fractional-timeout.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-10408",
+      "name": "Reader's missing-show request died when the add job failed: Little Shop of Horrors, Florida tryout 2003",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10408/readers-missing-show-request-died-when-the-add-job-failed-little-shop",
+      "cmd": "node --test tests/unit/missing-show-request.test.mjs",
+      "missingPaths": [
+        "tests/unit/missing-show-request.test.mjs"
+      ]
+    },
     {
       "id": "BRO-10406",
       "name": "Triage review files that share one text across different shows (site boilerplate saved as reviews)",
@@ -93,15 +131,6 @@
       "cmd": "node --test tests/unit/reader-facing-tags-and-faq.test.mjs",
       "missingPaths": [
         "tests/unit/reader-facing-tags-and-faq.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10396",
-      "name": "App: diary entries on tours and older shows lose their name and picture",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10396/app-diary-entries-on-tours-and-older-shows-lose-their-name-and-picture",
-      "cmd": "node --test tests/unit/diary-entries-show-pictures.test.mjs",
-      "missingPaths": [
-        "tests/unit/diary-entries-show-pictures.test.mjs"
       ]
     },
     {
@@ -312,15 +341,6 @@
       ]
     },
     {
-      "id": "BRO-10335",
-      "name": "LouReviews: UK tour and regional reviews are never collected, one team credit wrong",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10335/loureviews-uk-tour-and-regional-reviews-are-never-collected-one-team",
-      "cmd": "node --test tests/unit/loureviews-uk-regional-matcher.test.mjs",
-      "missingPaths": [
-        "tests/unit/loureviews-uk-regional-matcher.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-10334",
       "name": "test.yml is 503 KB and may be close to GitHub's workflow file limit: verify the limit, add a size guard, trim push paths",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-10334/testyml-is-503-kb-and-may-be-close-to-githubs-workflow-file-limit",
@@ -420,6 +440,15 @@
       ]
     },
     {
+      "id": "BRO-10281",
+      "name": "Auto-filed human-territory cards with no VERIFY line still land in the owner-judgment limbo row (PostHog friction, alert-router)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-10281/auto-filed-human-territory-cards-with-no-verify-line-still-land-in-the",
+      "cmd": "node --test scripts/lib/owner-judgment-unarmed-filers.test.mjs",
+      "missingPaths": [
+        "scripts/lib/owner-judgment-unarmed-filers.test.mjs"
+      ]
+    },
+    {
       "id": "BRO-10278",
       "name": "Free page fetch refuses every The List review: list.co.uk canonical drops the numeric id",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-10278/free-page-fetch-refuses-every-the-list-review-listcouk-canonical-drops",
@@ -444,15 +473,6 @@
       "cmd": "node --test scripts/tic-daily.test.mjs",
       "missingPaths": [
         "scripts/tic-daily.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10263",
-      "name": "iOS nightly E2E failing",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10263/ios-nightly-e2e-failing",
-      "cmd": "node --test tests/unit/maestro-e2e-flows.test.mjs",
-      "missingPaths": [
-        "tests/unit/maestro-e2e-flows.test.mjs"
       ]
     },
     {
@@ -483,15 +503,6 @@
       ]
     },
     {
-      "id": "BRO-10139",
-      "name": "Move two reviews to the production they are about: AP on Indecent (Vineyard 2016) and HuffPost on A View From the Bridge (2015)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10139/move-two-reviews-to-the-production-they-are-about-ap-on-indecent",
-      "cmd": "node --test tests/unit/refile-indecent-bridge-plan.test.mjs",
-      "missingPaths": [
-        "tests/unit/refile-indecent-bridge-plan.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-10129",
       "name": "gather-reviews stores round-up quotes from any source as DTLI and Show Score excerpts",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-10129/gather-reviews-stores-round-up-quotes-from-any-source-as-dtli-and-show",
@@ -507,15 +518,6 @@
       "cmd": "node --test scripts/show-page-snapshot.test.mjs",
       "missingPaths": [
         "scripts/show-page-snapshot.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-10100",
-      "name": "Sentry error: SyntaxError: await is only valid in async functions and the top level bodies of…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10100/sentry-error-syntaxerror-await-is-only-valid-in-async-functions-and",
-      "cmd": "npx tsx --test tests/unit/sentry-7921577142.test.mjs",
-      "missingPaths": [
-        "tests/unit/sentry-7921577142.test.mjs"
       ]
     },
     {
