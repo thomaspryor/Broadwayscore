@@ -1877,7 +1877,7 @@ async function auditShow(show, opts = {}) {
           ...(copyOfLiveReview ? { copyOfLiveReview: true } : {}),
           ...(isLiveItself(dirFiles, showLiveUrls, liveUrlNorm) ? { liveInReviews: true } : {}),
           // Stored flagged files dated before this run: permanent prior-run (see policy).
-          ...(() => { const d = recoverableFile ? null : flaggedFilePriorRunDate(dirFiles, show); return d ? { priorRun: true, priorRunSource: `flagged-file-date:${d}` } : {}; })(),
+          ...(() => { const d = recoverableFile ? null : flaggedFilePriorRunDate(dirFiles, show, dirData); return d ? { priorRun: true, priorRunSource: `flagged-file-date:${d}` } : {}; })(),
         });
       }
     }

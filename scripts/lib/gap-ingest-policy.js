@@ -475,21 +475,43 @@ function oldProductionRefusalDate(output) {
  * "Fish" held the roundup-gap alert open forever. Unlike pendingPriorRunUrls there
  * is no press-night-cluster exemption, because the content check (venue/cast)
  * independently rejected the file rather than relying on its date alone.
+ *
+ * BRO-7756: the margin is the date guard's own (UK_DAYS_BEFORE_PREVIEW, 35 days). With the 90-day default a
+ * review the guard had correctly excluded 36 to 90 days before the first performance (Bill Bailey: a November
+ * tour stop, listed by Show Score for the December London run) held the alert open for three weeks.
+ * Inside that 36 to 90 day band the flag may rest on the same stored start date as this check, so it is trusted
+ * only when the date is not a declared tour stop, the file is flagged as another production (not another show),
+ * and fewer than three hosts were flagged around that night: a cluster there means the stored start is late.
  * @param {Array<{publishDate?:string, wrongProduction?:boolean, wrongShow?:boolean}>} dirFiles files stored for the URL's host
  * @param {object} show shows.json record
+ * @param {Array<{url?:string, publishDate?:string, wrongProduction?:boolean}>} [showFiles] every stored file of the show
  * @returns {string|null} the first stored publishDate when every file qualifies, else null
  */
-function flaggedFilePriorRunDate(dirFiles, show) {
+function flaggedFilePriorRunDate(dirFiles, show, showFiles = []) {
   if (process.env.GAP_FLAGGED_PRIOR_RUN_DISABLED === '1') return null; // kill switch
   const files = (dirFiles || []).filter((d) => d && (d.wrongProduction || d.wrongShow));
   if (files.length === 0 || files.length !== (dirFiles || []).length) return null; // a clean/other-state file means no verdict
   let label = null;
   for (const d of files) {
-    const before = isPublishDateBeforeRun(d.publishDate, show);
+    const before = isPublishDateBeforeRun(d.publishDate, show) || isLoneNearMissBeforeRun(d, show, showFiles);
     if (!before && !isVenueVerifiedOtherProduction(d, show)) return null;
     if (!label) label = before ? d.publishDate : `venue-verified:${d.contentVerification.reviewedVenue}`;
   }
   return label;
+}
+
+/** The 36 to 90 day band of flaggedFilePriorRunDate (BRO-7756). */
+function isLoneNearMissBeforeRun(d, show, showFiles) {
+  const { UK_DAYS_BEFORE_PREVIEW } = require('./date-guard');
+  const { isWithinTourLeg } = require('./wrong-production-autoclear');
+  if (!d.wrongProduction || !isPublishDateBeforeRun(d.publishDate, show, UK_DAYS_BEFORE_PREVIEW)) return false;
+  if (isWithinTourLeg(d.publishDate, show.tourLegs)) return false;
+  const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return null; } };
+  const t = toDateMs(d.publishDate);
+  const hosts = new Set((showFiles || [])
+    .filter((f) => f && f.wrongProduction && Math.abs(toDateMs(f.publishDate) - t) <= 14 * 86400000)
+    .map((f) => hostOf(f.url)).filter(Boolean));
+  return hosts.size < 3;
 }
 
 /**

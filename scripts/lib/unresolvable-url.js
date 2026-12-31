@@ -63,6 +63,30 @@ function unwrapGoogleRedirect(url) {
   return null;
 }
 
+// BRO-7756: Google's breadcrumb leaves the date out of a dated address ("theguardian.com › stage › nov
+// › bill-bailey-vaudevillean-review" for /stage/2026/nov/25/...), so the rebuilt link is a 404. The gap
+// audit then listed the review as missing for ever and re-fetched the dead page on every run, and the
+// lane that finds a hidden review by title (census-hidden-discovery.js) never saw the row.
+// Checked live 2026-12-31: these sites answer 404 for their own review addresses with the date removed.
+// Sites that redirect to the dated address (most WordPress blogs) are left out on purpose.
+const DATED_ADDRESS_HOSTS = new Set([
+  'theguardian.com', 'variety.com', 'deadline.com', 'chicago.suntimes.com', 'offoffonline.com',
+  'conversationswithedtracy.com', 'interestedbystander.com', 'bostonglobe.com', 'news.wttw.com',
+  'stageleft.nyc', 'jonathanbaz.com', 'lavocedinewyork.com', 'londonlivinglarge.com', 'reviewingthedrama.com',
+  'beyondthecurtain.co.uk', 'metro.co.uk', 'wbur.org', 'onstageblog.com', 'theatreeddys.com',
+  'theaterinthenow.com', 'stagetopage.co.uk', 'thecrimson.com', 'mdtheatreguide.com', 'fringereview.co.uk',
+]);
+const MONTH_SEGMENT = /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)$/i;
+
+/** True when a rebuilt address lost the date its site puts in every article address. Pure. */
+function lostItsDate(host, segments) {
+  const parts = segments.flatMap((p) => p.split('/')).filter(Boolean);
+  if (parts.some((p) => /^(?:19|20)\d\d$/.test(p))) return false;
+  if (parts.slice(0, -1).some((p) => MONTH_SEGMENT.test(p))) return true;
+  const h = String(host).toLowerCase().replace(/^www\./, '');
+  return DATED_ADDRESS_HOSTS.has(h) || h.endsWith('.blogspot.com');
+}
+
 /**
  * Rebuild a result URL from Google's breadcrumb display ("https://site.com › a › b").
  * Only an untruncated breadcrumb with a scheme and at least one path segment is
@@ -85,7 +109,8 @@ function urlFromDisplayedLink(displayed) {
   const last = parts[parts.length - 1];
   if (/[A-Z]/.test(last) || !/[-\d]/.test(last)) return null;
   try {
-    return new URL(`${origin}/${parts.slice(1).join('/')}`).toString();
+    const rebuilt = new URL(`${origin}/${parts.slice(1).join('/')}`);
+    return lostItsDate(rebuilt.hostname, parts.slice(1)) ? null : rebuilt.toString();
   } catch {
     return null;
   }
@@ -130,6 +155,7 @@ module.exports = {
   isOpaqueGoogleRedirect,
   unwrapGoogleRedirect,
   urlFromDisplayedLink,
+  lostItsDate,
   resolveSerpLink,
   dropUnresolvableSerpResults,
 };

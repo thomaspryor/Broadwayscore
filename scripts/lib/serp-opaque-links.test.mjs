@@ -137,6 +137,26 @@ test('breadcrumb rebuild needs a slug-like last segment (site labels are not pat
   assert.equal(U.urlFromDisplayedLink('https://nystagereview.com › 2026/04/12 › titanique-what-did-i-miss'), 'https://nystagereview.com/2026/04/12/titanique-what-did-i-miss');
 });
 
+test('BRO-7756: a breadcrumb that lost the date in the address is not rebuilt (every such link was a 404)', () => {
+  const dead = [
+    'https://www.theguardian.com › stage › nov › bill-bailey-vaudevillean-review',
+    'https://www.theguardian.com › the-little-match-girl-review-sadlers-wells-arthur-pita',
+    'https://variety.com › legit › reviews › assassins-2-1200441492',
+    'https://fringereview.co.uk › review › fringereview-uk › a-room-with-a-view',
+    'https://stuonbroadway.blogspot.com › hamilton-review.html',
+    'https://unknown-paper.com › arts › dec › a-christmas-carol-review',
+  ];
+  for (const d of dead) {
+    assert.equal(U.urlFromDisplayedLink(d), null, d);
+    assert.equal(U.resolveSerpLink({ link: OPAQUE, displayed_link: d }), null, `${d}: goes to the hidden-review lane instead`);
+  }
+  assert.equal(U.urlFromDisplayedLink('https://www.theguardian.com › stage › 2026 › nov › 25 › bill-bailey-vaudevillean-review'),
+    'https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review', 'a breadcrumb that kept its date is fine');
+  assert.equal(U.urlFromDisplayedLink('https://laexcites.com › a-christmas-carol-south-coast-repertory-costa-mesa'),
+    'https://laexcites.com/a-christmas-carol-south-coast-repertory-costa-mesa', 'a site that redirects to the dated address is still rebuilt');
+  assert.equal(U.resolveSerpLink({ link: 'https://www.theguardian.com/stage/nov/x-review' }).url, 'https://www.theguardian.com/stage/nov/x-review', 'a real link is never judged');
+});
+
 test('dropUnresolvableSerpResults unwraps google /url?q=https wrappers instead of dropping them', () => {
   const r = U.dropUnresolvableSerpResults([{ url: '/url?q=https://a.com/review' }, { url: 'https://www.google.com/url?q=https%3A%2F%2Fb.com%2Fr' }, { url: GOTO }]);
   assert.deepEqual(r.results.map((x) => x.url), ['https://a.com/review', 'https://b.com/r']);

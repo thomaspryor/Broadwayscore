@@ -250,6 +250,25 @@ test('flagged wrongProduction files dated before the run are prior-run, press-ni
   try { assert.strictEqual(flaggedFilePriorRunDate([old], show), null); } finally { delete process.env.GAP_FLAGGED_PRIOR_RUN_DISABLED; }
 });
 
+test('a review the date guard excluded 36 to 90 days before the run is not a gap (BRO-7756 Bill Bailey)', () => {
+  const { flaggedFilePriorRunDate } = require('./gap-ingest-policy.js');
+  const show = { previewsStartDate: '2026-12-16', openingDate: '2026-12-16' };
+  const at = (publishDate) => flaggedFilePriorRunDate([{ publishDate, wrongProduction: true }], show);
+  assert.strictEqual(at('2026-11-06'), '2026-11-06', 'WhatsOnStage, a tour stop 40 days before London');
+  assert.strictEqual(at('2026-11-25'), null, '21 days before: inside the guard margin, stays listed');
+  assert.strictEqual(at('2026-12-17'), null, 'a review of this run that was flagged by mistake stays listed');
+  assert.strictEqual(flaggedFilePriorRunDate([{ publishDate: '2026-11-06' }], show), null, 'an unflagged file is never tagged by date');
+  // Review findings: the flag can rest on the same stored start date, so these stay listed.
+  const flagged = (host, publishDate) => ({ url: `https://${host}/r`, publishDate, wrongProduction: true });
+  const night = ['a.com', 'b.com', 'c.com'].map((h) => flagged(h, '2026-11-06'));
+  assert.strictEqual(flaggedFilePriorRunDate([night[0]], show, night), null, 'three outlets on one night: the stored start may be late');
+  assert.strictEqual(flaggedFilePriorRunDate([night[0]], show, night.slice(0, 2)), '2026-11-06');
+  assert.strictEqual(at('2026-08-01'), '2026-08-01', 'over 90 days: as before');
+  assert.strictEqual(flaggedFilePriorRunDate([{ publishDate: '2026-11-06', wrongShow: true }], show), null, 'another-show flags say nothing about dates');
+  const toured = { ...show, tourLegs: [{ startDate: '2026-11-01', endDate: '2026-11-10' }] };
+  assert.strictEqual(flaggedFilePriorRunDate([night[0]], toured), null, 'a declared tour stop of this production');
+});
+
 test('undated wrongProduction file with a high-confidence venue verdict is prior-run (BRO-5380 UNCONDITIONAL LA roundup)', () => {
   const { flaggedFilePriorRunDate } = require('./gap-ingest-policy.js');
   const show = { openingDate: '2026-10-15' };
