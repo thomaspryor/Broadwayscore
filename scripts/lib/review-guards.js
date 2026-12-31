@@ -4258,6 +4258,11 @@ function evaluateShowMentionGuard(review, cleanedText, cleanedWordCount, showChe
   if (typeof review?.showNotMentionedManualClear === 'string' && review.showNotMentionedManualClear.trim()) {
     return { action: 'skip', reason: 'human show-mention clear', repairStaleFlags: false };
   }
+  // BRO-10383: the models voted that exactly this text (bound to its hash) reviews this show. No reason is returned,
+  // so a stale mark is cleared, as for the reader verdict below. A refetched body is judged afresh.
+  if (review && review.showMentionSettlement && require('./unnamed-show-settlement').votedThisShow(review)) {
+    return { action: 'skip', repairStaleFlags: false };
+  }
   // BRO-7171 Stage 2b: gap-acceptance accepted this text because the fetched
   // page's OWN headline (og:title/h1, never the url) names the show (The Stage
   // only, whole-phrase + generic-title gate; see gap-acceptance headlineIdentity).

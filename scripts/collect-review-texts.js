@@ -5390,7 +5390,8 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       }
     } catch (e) { /* shows.json unavailable — skip check */ }
 
-    if (llmKwCheck && !llmKwCheck.passed) {
+    // BRO-10383: unless the models voted that exactly this text reviews the show ("Six", "Hex" and "Job" fail any keyword test).
+    if (llmKwCheck && !llmKwCheck.passed && !require('./lib/unnamed-show-settlement').votedThisShow(data)) {
       // LLM said isValid:true but no show keyword in fullText — high-confidence hallucination.
       console.log(`    ⚠ LLM-verified but no show keyword in text — quarantining as suspected hallucination`);
       console.log(`       keywords checked: ${llmKwCheck.keywordsChecked.slice(0, 8).join(', ')}${llmKwCheck.keywordsChecked.length > 8 ? '…' : ''}`);

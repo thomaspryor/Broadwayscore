@@ -17,8 +17,10 @@
  *   no quorum                                -> a failure; the check keeps reporting it until a vote lands
  *
  * A second kind of row (`unscored`): a review that is not hidden but carries showNotMentioned, so the scorer skips it and
- * it never reaches the page. Same question, and a unanimous "review" also lifts the mark through its own clear
- * marker (showNotMentionedManualClear, which every setter honours). Anything else leaves the mark where it is.
+ * it never reaches the page. Same question, and a unanimous "review" also lifts the mark. No permanent clear marker is
+ * written: the setters (evaluateShowMentionGuard, the collector's keyword gate) read this stamp, which only speaks for
+ * the text the models judged. If another writer puts the mark back on the same text, it is lifted again without a new
+ * vote. Anything else leaves the mark where it is.
  *
  * Every verdict is bound to the url + body judged (approved-fix-flag.js), so a refetched body re-opens the question.
  * Pure (CLAUDE.md §15): scripts/settle-unnamed-show-reviews.js reads files and casts votes.
@@ -63,6 +65,12 @@ function settledAsThisShow(d) {
   return !!s && s.verdict !== 'other_production' && s.verdict !== 'kept-unscored';
 }
 
+/** The models agreed that exactly this text reviews this show, so a missing title is not evidence of a wrong page. */
+function votedThisShow(d) {
+  const s = liveSettlement(d);
+  return !!s && s.verdict === 'review';
+}
+
 function stampOf(d, fields, now) {
   return { ...fields, by: SETTLER, boundTo: binding(d), at: new Date(now).toISOString() };
 }
@@ -83,7 +91,7 @@ function planRow(d, { tally = null, now = Date.now(), unscored = false } = {}) {
     if (unscored) {
       return {
         action: 'mark-lifted',
-        edits: { showNotMentionedManualClear: `Model vote (${tally.answered} of ${tally.answered}): the text reviews this production without printing its title`, showNotMentioned: false },
+        edits: { showNotMentioned: false },
         reason: 'model vote: a review of this production that never prints its title',
         stamp: stampOf(d, { verdict: 'review', votes }, now), votes,
       };
@@ -180,5 +188,5 @@ function buildPrompt(show, d, siblings, { flaggedCopy = false } = {}) {
 
 module.exports = {
   STAMP, SETTLER, MAX_FAILURES,
-  binding, liveSettlement, failureCount, settledAsThisShow, liveCopiesOf, isUnscoredForMark, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
+  binding, liveSettlement, failureCount, settledAsThisShow, votedThisShow, liveCopiesOf, isUnscoredForMark, planRow, applyPlan, settleRecord, buildPrompt, tallyVotes, parseVerdict,
 };

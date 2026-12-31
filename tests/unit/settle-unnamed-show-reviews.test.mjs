@@ -222,6 +222,16 @@ test('an unscored review stuck on the show-not-named mark is asked about on any 
   assert.deepEqual(rows().map((r) => [r.file, r.unscored]), [[`${show.id}/stuck.json`, true]]);
   write('stuck.json', S.applyPlan(unscoredBase(), S.planRow(unscoredBase(), { tally: { outcome: 'split', counts: { review: 1, not_review: 1 }, answered: 2 }, unscored: true })));
   assert.deepEqual(rows(), [], 'a settled answer is not asked again');
+  // A rebase put the mark back beside a "review" stamp for the same text: lifted again, no new vote.
+  const lifted = S.applyPlan(unscoredBase(), S.planRow(unscoredBase(), { tally: unanimous('review'), unscored: true }));
+  write('stuck.json', { ...lifted, showNotMentioned: true });
+  assert.deepEqual(rows().map((r) => r.relift), [true]);
+  // Kept unscored, then an aggregator star put it on the site: the checklist question is open again and gets its vote.
+  const kept = S.applyPlan(unscoredBase(), S.planRow(unscoredBase(), { tally: { outcome: 'split', counts: { review: 1, not_review: 1 }, answered: 2 }, unscored: true }));
+  write('stuck.json', { ...kept, assignedScore: 80, llmScore: { score: 80, confidence: 'high' } });
+  fs.writeFileSync(path.join(dir, 'reviews.json'), JSON.stringify({ reviews: [{ showId: show.id, url: URL }] }));
+  const now = collectRows({ dataDir: dir, now: NOW }).rows;
+  assert.deepEqual(now.map((r) => [r.file, r.unscored]), [[`${show.id}/stuck.json`, undefined]]);
 });
 
 test('a unanimous "review" makes the stuck review scoreable and no setter marks it again; a split or not_review leaves it', async () => {
@@ -235,6 +245,8 @@ test('a unanimous "review" makes the stuck review scoreable and no setter marks 
   assert.equal(isScoreable(yes.next, show, file), true);
   assert.ok(yes.next.approvedFixes.every((f) => !/different production/.test(f.reason)));
   assert.equal(evaluateShowMentionGuard(yes.next, yes.next.fullText, 300, { valid: false, confidence: 'high' }, show).action, 'skip');
+  const other = { ...yes.next, fullText: 'A different article about gardening and tulips in spring. '.repeat(40) };
+  assert.equal(evaluateShowMentionGuard(other, other.fullText, 300, { valid: false, confidence: 'high' }, show).action, 'null-text', 'the vote never vouches for another text');
   for (const v of [['review', 'other_production'], ['not_review', 'not_review'], ['review', 'not_review', 'review']]) {
     const r = await settle(vote(...v));
     assert.equal(r.action, 'mark-kept', v.join());

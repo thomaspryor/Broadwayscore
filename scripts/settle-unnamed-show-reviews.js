@@ -37,6 +37,9 @@ function inScope(show, { recentDays, now = Date.now() }) {
   return open >= now - recentDays * 864e5;
 }
 
+/** A vote that left a review unscored does not answer for it once it is on the site (an excerpt or a star arrived). */
+const settledForSite = (d) => { const s = S.liveSettlement(d); return !!s && s.verdict !== 'kept-unscored'; };
+
 /** `<show>::<file>` of reviews on older shows that the last all-shows sweep has evidence against. */
 function sweepKeys(dataDir) {
   try {
@@ -88,7 +91,7 @@ function collectRows({ only = null, recentDays = 21, now = Date.now(), dataDir =
       if (flaggedCopy && !saved) saved = fs.readdirSync(path.join(reviewTextsRoot, show.id)).filter((f) => f.endsWith('.json')).map(read).filter(Boolean);
       for (const { filename, filePath, data: d } of flaggedCopy ? S.liveCopiesOf(reported, saved, isLive) : [reported]) {
         const file = `${show.id}/${filename}`;
-        if (d._locked === true || !String(d.fullText || '').trim() || S.liveSettlement(d) || rows.some((r) => r.file === file)) continue;
+        if (d._locked === true || !String(d.fullText || '').trim() || settledForSite(d) || rows.some((r) => r.file === file)) continue;
         // Only reviews the rebuild includes: a duplicate sharing the shipped URL, or a file excluded for another reason,
         // is not what the site shows and must not collect a flag.
         if (!isLive(d, filePath)) continue;
@@ -114,11 +117,12 @@ function collectRows({ only = null, recentDays = 21, now = Date.now(), dataDir =
         const text = fs.readFileSync(filePath, 'utf8');
         if (!/"showNotMentioned":\s*true/.test(text)) continue; // cheap test first: ~100,000 files
         d = JSON.parse(text);
-        if (d._locked === true || S.liveSettlement(d) || !S.isUnscoredForMark(d, show, filePath)) continue;
+        if (d._locked === true || !S.isUnscoredForMark(d, show, filePath)) continue;
+        if (S.liveSettlement(d) && !S.votedThisShow(d)) continue; // asked, and the models did not agree it is this show
       } catch (err) { checkErrors++; console.error(`[settle-unnamed] could not judge ${file}: ${err && err.message}`); continue; }
       if (rows.some((r) => r.file === file)) continue;
       if (S.failureCount(d) >= S.MAX_FAILURES) { stuck.push({ file, failures: S.failureCount(d) }); continue; }
-      rows.push({ show: show.id, file, failures: S.failureCount(d), unscored: true });
+      rows.push({ show: show.id, file, failures: S.failureCount(d), unscored: true, ...(S.votedThisShow(d) ? { relift: true } : {}) });
     }
   }
   rows.sort((a, b) => (Number(!!a.unscored) - Number(!!b.unscored)) || (a.failures - b.failures) || a.file.localeCompare(b.file));
@@ -155,13 +159,17 @@ async function main() {
     let d;
     try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); return; }
     const show = showsById[row.show];
-    const r = await S.settleRecord(d, {
+    const r = row.relift ? { action: 'mark-lifted (voted before)', changed: true, next: { ...d, showNotMentioned: false } } : await S.settleRecord(d, {
       show, filePath, explain: explainExclusion, voterCount: voters.length, unscored: row.unscored === true,
       prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), { flaggedCopy: row.flaggedCopy }),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });
     let action = r.action;
     if (APPLY && r.changed) {
+      // The vote is about the text read above: never write it over a file that changed while the models answered.
+      let same = false;
+      try { same = S.binding(JSON.parse(fs.readFileSync(filePath, 'utf8'))) === S.binding(d); } catch { /* gone */ }
+      if (!same) { results.push({ ...row, action: 'text changed during the vote; asked again next run' }); return; }
       const w = safeWriteReview(filePath, r.next);
       if (!w || w.wrote === false) { action += ` [write refused: ${(w && w.skipped) || 'unknown'}]`; writeProblems++; }
       else {
