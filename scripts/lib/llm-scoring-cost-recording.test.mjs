@@ -58,9 +58,9 @@ test('a UTC day sums across run ids, and is unknown when the log does not cover 
   const at = (iso, costUsd, extra = {}) => run({ completedAt: iso, costUsd, ...extra });
   const runs = [at('2026-09-29T23:59:59Z', 100), at('2026-09-30T00:00:00Z', 6), at('2026-09-30T12:00:00Z', 0),
     at('2026-09-30T23:59:59.999Z', 4), at('2026-10-01T00:00:00Z', 100)];
-  assert.deepEqual(sumCostUsdForUtcDay(runs, day, { now }), { day, usd: 10, covered: true, runs: 3, firstScoredUsd: 0 });
+  assert.deepEqual(sumCostUsdForUtcDay(runs, day, { now }), { day, usd: 10, covered: true, runs: 3, firstScoredUsd: 0, firstScoredKnown: false });
   // Oldest retained summary is after 00:00Z: earlier runs may have been capped away.
-  assert.deepEqual(sumCostUsdForUtcDay(runs.slice(2), day, { now }), { day, usd: null, covered: false, runs: 2, firstScoredUsd: null });
+  assert.deepEqual(sumCostUsdForUtcDay(runs.slice(2), day, { now }), { day, usd: null, covered: false, runs: 2, firstScoredUsd: null, firstScoredKnown: false });
   // A run with no usable cost makes the day unknown, never a smaller total.
   for (const costUsd of [undefined, null, '50', NaN, Infinity, -10]) {
     assert.equal(sumCostUsdForUtcDay([...runs, at('2026-09-30T12:00:00Z', costUsd)], day, { now }).covered, false, String(costUsd));
@@ -185,8 +185,11 @@ test('BRO-7576: the first-score share of a run, and what is not known stays judg
   assert.equal(neverScored({ assignedScore: 80, originalScore: '4/5' }), true, 'a printed rating is not a model score');
   assert.equal(neverScored({ llmMetadata: { promptVersion: '5.4.0' } }), false, 'a flag that deletes assignedScore leaves the history');
   assert.equal(neverScored({ llmScore: { score: 70 } }), false);
+  assert.equal(neverScored({ llmScore: null, llmMetadata: null, staleScoredBeforeOpening: true }), false, 'a stripped score was still a score');
+  assert.equal(firstScoredUsd({ costUsd: 4, processed: 200, firstScored: 200, errors: 200 }), 2, 'failed calls stay judged');
   // A re-measure from rows without the count keeps the stored figure, never above the day's cost.
   assert.deepEqual(llmScoringDay({ usd: 12, runs: 2, firstScoredUsd: 0 }, { firstScoredCost: 9 }), { status: 'ok', cost: 12, runs: 2, firstScoredCost: 9 });
+  assert.equal(llmScoringDay({ usd: 12, runs: 2, firstScoredUsd: 3, firstScoredKnown: true }, { firstScoredCost: 9 }).firstScoredCost, 3, 'a full measure corrects the stored figure');
   assert.equal(llmScoringDay({ usd: 5, runs: 2, firstScoredUsd: 0 }, { firstScoredCost: 9 }).firstScoredCost, 5);
   assert.equal(llmScoringDay({ usd: 12, runs: 2, firstScoredUsd: 4 }, undefined).firstScoredCost, 4);
 });
@@ -377,6 +380,7 @@ test('full scoring runs persist Claude cache usage in ensemble and single-model 
     assert.equal(summaries[0].tokensUsed.cacheRead, 400);
     assert.equal(summaries[0].tokensUsed.cacheWrite, 200);
     assert.ok(summaries[0].costUsd > 0);
+    assert.equal(summaries[0].firstScored, 1, 'the run log keeps the first-score count');
   }
 });
 
