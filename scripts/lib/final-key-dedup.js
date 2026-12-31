@@ -77,7 +77,7 @@ function hasNamedCritic(r) {
 function ownsUrlRank(r) {
   try {
     // Lazy: review-normalization lazily requires review-url-collision.js, required above.
-    return require('./review-normalization').outletOwnsUrlDomain(r.outletId, r.url) ? 1 : 0;
+    return require('./review-normalization').outletOwnsUrlDomainIgnoringPath(r.outletId, r.url) ? 1 : 0;
   } catch { return 0; }
 }
 /** Higher sorts first; ties keep input order (the rebuild's own priority sort). */
