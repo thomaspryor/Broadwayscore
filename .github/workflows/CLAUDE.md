@@ -125,7 +125,7 @@ Structural workflow linting runs in `test.yml` (`lint-workflows` job). Shellchec
 - First checkout has its own `if:`? The retry repeats it in brackets: `if: (<that if>) && steps.root_checkout.outcome != 'success'`.
 - The pair adds 15 min to the job's worst case: raise the job's `timeout-minutes` (`node scripts/audit-push-retry-budgets.js --fail-on-job-timeout`). Put the new keys above `uses:`.
 - If the retry hangs too, the job ends `failure` and `if: failure()` steps run (proven on run 52567383822).
-- Unconverted scheduled workflows: `node scripts/lib/root-checkout-retry.js`. Converted ones are pinned in `tests/unit/root-checkout-retry.test.mjs`; add yours there.
+- Every scheduled workflow needs this (`tests/unit/scheduled-checkout-retry-complete.test.mjs`, BRO-10272); list misses with `node scripts/lib/root-checkout-retry.js`. Also add yours to `tests/unit/root-checkout-retry.test.mjs`.
 
 ---
 

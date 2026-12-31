@@ -37,14 +37,25 @@ permissions:
 jobs:
   land:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           # Full commit graph (patch-id needs the merge-base with main) but no
           # historical blobs: a plain fetch-depth 0 takes ~35 min on this repo
           # and hit the 10 min timeout on both dry runs (land.yml, BRO-423).
+          fetch-depth: 0
+          filter: blob:none
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
           fetch-depth: 0
           filter: blob:none
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}

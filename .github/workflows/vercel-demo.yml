@@ -45,7 +45,7 @@ jobs:
   # runs skip the whole build while that pin is live. See scripts/lib/demo-pin.js.
   gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     outputs:
       skip: ${{ steps.decide.outputs.skip }}
       ref: ${{ steps.decide.outputs.ref }}
@@ -58,6 +58,17 @@ jobs:
       # branch for a dispatch), never the dispatched `ref` input: that feature
       # branch may predate scripts/lib/demo-pin.js.
       - name: Checkout workflow commit
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Checkout workflow commit (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.sha }}
@@ -115,6 +126,16 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Checkout
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ needs.gate.outputs.ref || 'main' }}
+          fetch-depth: 1
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ needs.gate.outputs.ref || 'main' }}
