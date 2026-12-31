@@ -139,6 +139,10 @@ test('Theatre Weekly news, photo and interview posts are refused as reviews; its
     'https://theatreweekly.com/orange-tree-theatre-reveals-full-cast-for-cranford-starring-tamsin-greig/', // the 2026-11-04 Cranford "miss"
     'https://theatreweekly.com/interview-tom-powell-on-the-silence-and-the-noise-at-park-theatre/',
     'https://theatreweekly.com/first-look-production-images-released-as-club-nvrlnd-begins-previews/',
+    // The only matching phrase starts the slug.
+    'https://theatreweekly.com/first-look-at-club-nvrlnd/',
+    'https://theatreweekly.com/full-cast-for-cranford/',
+    'https://theatreweekly.com/cast-announced-for-nine-night/',
     'https://theatreweekly.com/cranford-extends-run-after-rave-reviews/',
     'https://theatreweekly.com/mother-russia-extends-hampstead-theatre-run-after-selling-out-before-opening/'];
   for (const u of news) {

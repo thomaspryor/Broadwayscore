@@ -726,7 +726,7 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   // ("First look production images released for ... Club NVRLND"); once rejected, each held the outlet's file slot and the
   // real review was refused. Its reviews are /review-<show>-at-<house>/. Named news shapes only, not "no review word": 40
   // of the 2,600 posts in its review categories (2016-2020) lack the word. Only a standalone "review" exempts (not "previews", "rave-reviews"). None of the 2,600, and 0 reviews.json rows, match.
-  { host: /(^|\.)theatreweekly\.com$/, path: /^\/(?!(?:.*[-/])?review(?:[-/]|$))(?:interview-|.*(?:^|[-/])(?:first-look|(?:images?|photos?|photographs?)-(?:released|revealed|unveiled)|images-reveal|(?:full|further|complete)-cast|cast-(?:announced|revealed|for)|announce[sd]?|reveal(?:s|ed)|unveil(?:s|ed)|extend(?:s|ed)|to-(?:star|premiere|transfer|open|conclude|make-(?:its|london|west-end)|play-further)|set-for-london)(?:[-/]|$))/i, reason: 'outlet-news-not-review', allSources: true },
+  { host: /(^|\.)theatreweekly\.com$/, path: /^\/(?!(?:.*[-/])?review(?:[-/]|$))(?:interview-|(?:.*[-/])?(?:first-look|(?:images?|photos?|photographs?)-(?:released|revealed|unveiled)|images-reveal|(?:full|further|complete)-cast|cast-(?:announced|revealed|for)|announce[sd]?|reveal(?:s|ed)|unveil(?:s|ed)|extend(?:s|ed)|to-(?:star|premiere|transfer|open|conclude|make-(?:its|london|west-end)|play-further)|set-for-london)(?:[-/]|$))/i, reason: 'outlet-news-not-review', allSources: true },
   { host: /(^|\.)londontheatredirect\.com$/, path: /^\/(?:[a-z]{2}\/)?(?:play|musical|dance|opera|concert|comedy|experience|booking|show|event)s?\//i, reason: 'ticket-seller-product-page', allSources: true },
 ];
 
