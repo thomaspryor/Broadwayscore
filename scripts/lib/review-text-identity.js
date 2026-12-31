@@ -21,7 +21,7 @@
 const { stripQuotedSpans, stripBoilerplate, normalizeForShingles, isCastListLike } = require('./aggregator-outlet-byline-audit');
 const { isExclusionFlagged } = require('./merge-review-fields');
 const { criticIsCompatibleMergeTarget, storedCriticConflicts } = require('./review-normalization');
-const { hasProductionHeaderBleed } = require('./tr-pdf-parse');
+const { hasProductionHeaderBleed, isHistoricalProductionTailCut } = require('./tr-pdf-parse');
 const { markRescoreNeeded } = require('./rescore-flagging');
 const { urlDeadActive, isRetiredPageUrl } = require('./review-url-dead');
 
@@ -217,7 +217,7 @@ function isRunOnTailCut(storedText, freshText) {
   return stored.startsWith(fresh.slice(0, fresh.length - RUN_ON_EDGE_CHARS));
 }
 
-function mergeTheatreRecordIntoExisting(existing, reviewData, { fillCritic = false } = {}) {
+function mergeTheatreRecordIntoExisting(existing, reviewData, { fillCritic = false, showTitle = existing.showTitle } = {}) {
   const merged = { ...existing };
   // BRO-4490: whenever the TR text is taken, its fetch date comes with it.
   const takeText = () => {
@@ -238,6 +238,28 @@ function mergeTheatreRecordIntoExisting(existing, reviewData, { fillCritic = fal
     takeText();
     merged.textWordCount = reviewData.fullText.split(/\s+/).filter(Boolean).length;
     markRescoreNeeded(merged, 'theatre-record: text trimmed to own section (BRO-5141)');
+  }
+  // BRO-10293: accepted historical reviews can have the same foreign tail as
+  // rejected ones. Only replace a verified prefix ending at the parser's full
+  // venue/run/title boundary, never merely a shorter extraction or a footer.
+  if (existing.source === 'theatre-record' && merged.fullText === existing.fullText
+      && !isExclusionFlagged(merged) && !hasHumanProductionVerdict(merged) && !merged.manualContentTier
+      && isRunOnTailCut(existing.fullText, reviewData.fullText)
+      && isHistoricalProductionTailCut(existing.fullText, reviewData.fullText, showTitle)) {
+    const at = new Date().toISOString();
+    merged.fullTextTrimmed = require('./trim-breadcrumb').preserveTrimBreadcrumb(merged.fullTextTrimmed, {
+      reason: 'theatre-record historical production tail removed (BRO-10293)',
+      fromLength: existing.fullText.length, toLength: reviewData.fullText.length,
+      priorFullTextHash: require('crypto').createHash('sha256').update(existing.fullText).digest('hex'), at,
+    });
+    takeText();
+    merged.textWordCount = reviewData.fullText.split(/\s+/).filter(Boolean).length;
+    if (merged.wordCount != null) merged.wordCount = merged.textWordCount;
+    // Explicit null survives merge-mode saves; absence restores the old quote.
+    merged.llmPullQuote = null;
+    const parked = require('./stale-automated-text-verdict').parkTextDerivedScore(merged, at);
+    if (parked) merged.runOnLiftParkedScore = parked;
+    markRescoreNeeded(merged, 'theatre-record: historical production tail removed (BRO-10293)', at, { requeue: true });
   }
   // BRO-6154: the scorer's ensemble gate rejected this file as another show's
   // review, and a re-extraction with the section-aware parser now yields

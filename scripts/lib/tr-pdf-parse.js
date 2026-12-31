@@ -246,6 +246,20 @@ function historicalSections(lines) {
   return sections;
 }
 
+// BRO-10293: corroborate a fresh extraction before replacing accepted text.
+// A footer or a shorter body alone cannot distinguish mixed columns from a
+// legitimate continuation. Require the parser's exact cut at a full historical
+// venue/run/title block, with the rest of the review unchanged.
+function isHistoricalProductionTailCut(storedText, freshText, showTitle) {
+  if (!showTitle || !storedText || !freshText) return false;
+  const lines = splitPdfLines(storedText);
+  const kept = cutAtProductionHeader(lines, showTitle);
+  if (kept.length === lines.length) return false;
+  if (!historicalSections(lines).some(s => s.hasVenue && s.start === kept.length)) return false;
+  const normalize = t => String(t).replace(/\s+/g, ' ').trim();
+  return normalize(kept.join('\n')) === normalize(freshText);
+}
+
 // `stats` (optional) is filled for the BRO-6097 coverage probe: whether the
 // production's Reviews section was found, how many outlet+date headers it
 // holds, and how many headers produced no review (text under 50 chars).
@@ -1156,6 +1170,7 @@ module.exports = {
   isDateLine,
   parseShortDate,
   cutAtProductionHeader,
+  isHistoricalProductionTailCut,
   hasProductionHeaderBleed,
   parsePdfReviews,
   parseRawPdfReviews,

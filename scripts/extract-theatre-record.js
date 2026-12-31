@@ -815,7 +815,7 @@ async function main() {
         const targetName = path.basename(target.path);
         const existing = target.data;
         touchedFiles.add(target.path);
-        const merged = mergeTheatreRecordIntoExisting(existing, reviewData, { fillCritic: target.fillCritic });
+        const merged = mergeTheatreRecordIntoExisting(existing, reviewData, { fillCritic: target.fillCritic, showTitle: show.title });
         if (dryRun) {
           console.log(`    MERGE: ${filename} -> ${targetName} (${target.reason}; adding TR data to existing review)`);
         } else {
