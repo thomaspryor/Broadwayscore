@@ -5,15 +5,16 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { timesRoundUpItem } = require('./times-round-up.js');
+const { timesRoundUpItem, criticForInitials } = require('./times-round-up.js');
 const { isolateMultiShowSection, applySectionCritic } = require('./multi-show-section-extract.js');
 const { quoteOutsideTargetSection } = require('./pull-quote-guards.js');
 
 const URL_ = 'https://www.thetimes.com/culture/article/theatre-reviews-example';
+const FILL = 'The evening is staged with care and the company works hard throughout, though the middle stretch loses pace and the design does most of the heavy lifting for long minutes at a time. ';
 const PAGE = [
   'Lantern Harbour Donmar Warehouse, London WC2 ★★★★',
   '',
-  'A first paragraph about the lantern show.',
+  FILL + 'A first paragraph about the lantern show.',
   '',
   'Its second paragraph praises the sound design. MS',
   '',
@@ -21,19 +22,23 @@ const PAGE = [
   '',
   'Copper Orchard Savoy, London WC2 ★★★',
   '',
-  'The orchard musical has a sagging middle. TWH',
+  FILL + 'The orchard musical has a sagging middle. TWH',
   '',
   'The Glass Ferry Old Vic, London SE1 ★★',
   '',
-  'The ferry drifts for three long hours. ZQ',
+  FILL + 'The ferry drifts for three long hours. ZQ',
 ].join('\n');
 
 test('an item runs from its heading to the first initials, and names that writer', () => {
   const item = timesRoundUpItem(URL_, PAGE, 'Lantern Harbour');
-  assert.equal(item.criticName, 'Maxie Szalwinska');
+  assert.equal(criticForInitials(item.initials), 'Maxie Szalwinska');
   assert.match(item.text, /sound design\. MS$/);
   assert.doesNotMatch(item.text, /shipwreck|orchard/);
-  assert.equal(timesRoundUpItem(URL_, PAGE, 'Copper Orchard').criticName, 'Thomas W Hodgkinson');
+  assert.equal(timesRoundUpItem(URL_, PAGE, 'Copper Orchard').initials, 'TWH');
+  // The page byline resolves initials the known-writer list does not hold.
+  const data = { criticName: 'Zed Quill' };
+  applySectionCritic(data, URL_, isolateMultiShowSection(URL_, PAGE, 'The Glass Ferry'));
+  assert.equal(data.criticName, 'Zed Quill');
 });
 
 test('unknown initials are never credited to the page byline', () => {
@@ -41,6 +46,11 @@ test('unknown initials are never credited to the page byline', () => {
   const iso = isolateMultiShowSection(URL_, PAGE, 'The Glass Ferry');
   assert.equal(applySectionCritic(data, URL_, iso).criticName, 'Unknown');
   assert.equal(data.criticName, 'Unknown');
+});
+
+test('headings printed in one block ahead of the reviews are never cut', () => {
+  const stackedPage = ['Lantern Harbour Donmar, London ★★★★', '', 'Copper Orchard Savoy, London ★★★', '', FILL + 'Good. QL', FILL + 'Bad. QL'].join('\n');
+  for (const title of ['Lantern Harbour', 'Copper Orchard']) assert.equal(timesRoundUpItem(URL_, stackedPage, title), null, title);
 });
 
 test('a manual credit stays', () => {

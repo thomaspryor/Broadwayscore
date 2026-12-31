@@ -251,8 +251,11 @@ function isolatedSectionByline(url, sectionText) {
  */
 function sectionCriticFor(url, iso, fallbackCritic) {
   // BRO-10226: a Times round-up item names its writer by initials.
-  if (iso && iso.action === 'isolated' && iso.roundUpCritic) {
-    return { creditsSection: true, criticName: iso.roundUpCritic };
+  if (iso && iso.action === 'isolated' && iso.signOff) {
+    const { criticForInitials } = require('./times-round-up');
+    // Initials that name nobody we know: never the page byline, it is another item's.
+    const name = iso.signOff.name || criticForInitials(iso.signOff.initials, fallbackCritic) || 'Unknown';
+    return { creditsSection: true, criticName: name };
   }
   if (iso && iso.action === 'isolated' && sectionCreditsCritic(url)) {
     return { creditsSection: true, criticName: isolatedSectionByline(url, iso.text) || null };
@@ -320,7 +323,7 @@ function isolateMultiShowSection(url, text, showTitle, aliases = []) {
   // row; a show without one keeps the page (never refused).
   // Lazy require: times-round-up reads this module through multi-verdict-sections.
   const item = text ? require('./times-round-up').timesRoundUpItem(url, text, showTitle) : null;
-  if (item) return { action: 'isolated', text: item.text, roundUpCritic: item.criticName };
+  if (item) return { action: 'isolated', text: item.text, signOff: { initials: item.initials, name: item.name } };
   const st = text ? multiShowStrategyFor(url) : null;
   if (!st) return { action: 'not-multi-show', text };
   if (st.findHeadings(text).length < 2) return { action: 'single-section', text };

@@ -8,9 +8,12 @@
 const { headingRows, rowIsForShow } = require('./multi-verdict-sections');
 
 const HOST_RE = /^(?:www\.)?thetimes\.(?:co\.uk|com)$/i;
-const INITIALS_RE = /[.!?…’”"')][ \t]+([A-Z]{2,3})[ \t]*$/;
+// An item ends with initials, or now and then the writer's full name.
+const SIGN_OFF_RE = /[.!?…’”"')][ \t]+([A-Z]{2,3})[ \t]*$/;
+// Below this an "item" is headings, not a review.
+const MIN_BODY_CHARS = 200;
 // Sunday Times theatre writers, by the initials they sign with.
-const CRITICS = ['Patricia Nicol', 'Maxie Szalwinska', 'David Jays', 'Jane Edwardes', 'Thomas W Hodgkinson', 'Christopher Hart'];
+const CRITICS = ['Patricia Nicol', 'Maxie Szalwinska', 'David Jays', 'Jane Edwardes', 'Thomas W Hodgkinson', 'Christopher Hart', 'David Dougill'];
 const initialsOf = (name) => String(name || '').split(/\s+/).map((w) => w.charAt(0).toUpperCase()).join('');
 
 /** The one critic these initials name, among the page byline and known writers. */
@@ -19,14 +22,30 @@ function criticForInitials(initials, pageCritic) {
   return hits.length === 1 ? hits[0] : null;
 }
 
+/** The writer a line signs off with: { initials, name } (name when written in full), or null. */
+function signOff(line) {
+  const m = line.match(SIGN_OFF_RE);
+  if (m) return { initials: m[1], name: null };
+  const name = CRITICS.find((n) => line.trimEnd().endsWith(` ${n}`));
+  return name ? { initials: initialsOf(name), name } : null;
+}
+
+/** True when the nearest non-blank line before or after `at` is another heading row (stacked headings). */
+function stacked(lines, rowLines, at) {
+  return [-1, 1].some((step) => {
+    let i = at + step;
+    while (i >= 0 && i < lines.length && !lines[i].trim()) i += step;
+    return rowLines.has(i);
+  });
+}
+
 /**
- * This show's item of a round-up page, or null when the page is not one or the
- * show has no heading row of its own (the caller then keeps the page as is).
- * @returns {null|{text:string, initials:string|null, criticName:string|null}}
- *   criticName null: no initials, keep the page byline. 'Unknown': initials
- *   that name nobody we know (never the page byline, it is another item's).
+ * This show's item of a round-up page, or null (the caller then keeps the page
+ * as is): not a round-up, no heading row for this show, headings printed in one
+ * block ahead of the reviews, or no signed item under the heading.
+ * @returns {null|{text:string, initials:string, name:string|null}}
  */
-function timesRoundUpItem(url, text, showTitle, pageCritic) {
+function timesRoundUpItem(url, text, showTitle) {
   let host = '';
   try { host = new URL(url).hostname; } catch { return null; }
   if (!HOST_RE.test(host) || !text || !showTitle) return null;
@@ -36,18 +55,15 @@ function timesRoundUpItem(url, text, showTitle, pageCritic) {
   const own = rows.filter((r) => rowIsForShow(r.name, showTitle));
   if (own.length !== 1) return null; // absent or ambiguous: never guess
   const start = own[0].line;
-  const next = rows.find((r) => r.line > start);
-  let end = next ? next.line : lines.length;
-  let initials = null;
-  for (let i = start + 1; i < end; i++) {
-    const m = lines[i].match(INITIALS_RE);
-    if (m) { initials = m[1]; end = i + 1; break; }
+  const rowLines = new Set(rows.map((r) => r.line));
+  if (stacked(lines, rowLines, start)) return null;
+  for (let i = start + 1; i < lines.length && !rowLines.has(i); i++) {
+    const signed = signOff(lines[i]);
+    if (!signed) continue;
+    if (lines.slice(start + 1, i + 1).join(' ').trim().length < MIN_BODY_CHARS) return null;
+    return { text: lines.slice(start, i + 1).join('\n').trim(), ...signed };
   }
-  return {
-    text: lines.slice(start, end).join('\n').trim(),
-    initials,
-    criticName: initials ? criticForInitials(initials, pageCritic) || 'Unknown' : null,
-  };
+  return null;
 }
 
 module.exports = { timesRoundUpItem, criticForInitials };
