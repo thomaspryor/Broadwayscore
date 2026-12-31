@@ -661,6 +661,7 @@ test('namedNonReviewReason: Musical Theatre Review cd-review slugs are album rev
   // Classical Source record reviews (/cd/) are album reviews; its stage reviews (/concert/) stay reviews.
   assert.equal(namedNonReviewReason('https://www.classicalsource.com/cd/jenufa-haitink/', { allSourcesOnly: true }), 'cast-album-review');
   assert.equal(namedNonReviewReason('https://www.classicalsource.com/concert/some-opera-review/'), null);
+  assert.equal(namedNonReviewReason('https://theclassicreview.com/album-reviews/review-puccini-tosca-buratto-tetelman/', { allSourcesOnly: true }), 'cast-album-review');
 });
 
 // BRO-6588: pre-opening news/feature pages on review outlets (A Few Good Men

@@ -703,6 +703,9 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   // (classicalsource.com/cd/jenufa-haitink/ was a Jenufa census candidate); its stage reviews sit under /concert/.
   // 0 classicalsource.com/cd/ URLs in reviews.json (2026-12-31).
   { host: /(^|\.)classicalsource\.com$/, path: /^\/cd\//i, reason: 'cast-album-review', allSources: true },
+  // theclassicreview.com/album-reviews/review-puccini-tosca-... was a tosca-off-broadway-2026 census candidate.
+  // 0 theclassicreview.com URLs in reviews.json (2026-12-31).
+  { host: /(^|\.)theclassicreview\.com$/, path: /^\/album-reviews\//i, reason: 'cast-album-review', allSources: true },
   // BRO-6804: sites the SERP census returned for a show that publish no review
   // of the production. Each host/path was checked against every reviews.json URL
   // (zero hits, except goldderby: its one stored review is a "-revival-reviews"
