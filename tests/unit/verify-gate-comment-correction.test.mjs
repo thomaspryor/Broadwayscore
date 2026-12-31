@@ -107,3 +107,15 @@ test('source is null when no document has an acceptance section or VERIFY line',
   assert.equal(r.kind, 'no-section');
   assert.equal(r.source, null);
 });
+
+// RULE21 BRO-10078: a carried Codex review on BRO-10281 listed its search pattern, and the card was read as held for a person.
+test('BRO-10078: a comment that only quotes the owner-judgment marker does not hold the card', () => {
+  const notes = '## Acceptance criteria\n\nVERIFY: node --test scripts/lib/example.test.mjs\n';
+  const quoted = "COUSINS: Repo-wide `grep -rnE 'createFrictionIssue|VERIFY: owner-judgment|issue.acceptance_criteria' scripts/` found 312 matches.";
+  const r = evaluateVerifiability(notes, [quoted]);
+  assert.equal(r.ownerJudgment, false);
+  assert.equal(r.cmd, 'node --test scripts/lib/example.test.mjs');
+  for (const line of ['VERIFY: owner-judgment', 'VERIFY**: owner-judgment', 'Paused.\nVERIFY (correction): owner-judgment']) {
+    assert.equal(evaluateVerifiability(notes, [line]).ownerJudgment, true, line);
+  }
+});

@@ -19,7 +19,7 @@ const { isSafeCheckCommand, explainUnsafeCheckCommand } = require('./check-paths
 // and cannot require THIS file without closing a cycle (task #1154 — see the
 // header of owner-judgment-marker.js). Still re-exported below so existing
 // importers of verify-gate's OWNER_JUDGMENT_RE are unchanged.
-const { OWNER_JUDGMENT_RE } = require('./owner-judgment-marker.js');
+const { OWNER_JUDGMENT_RE, OWNER_JUDGMENT_LINE_RE } = require('./owner-judgment-marker.js');
 
 // A standalone directive, so prose discussing this marker cannot revoke a
 // command. Horizontal whitespace only: the directive must fit on one line.
@@ -90,7 +90,9 @@ function evaluateVerifiability(notes, comments) {
       };
     }
     const { cmd } = extractVerifyCmd(text, isSafeCheckCommand, explainUnsafeCheckCommand);
-    const ownerJudgment = OWNER_JUDGMENT_RE.test(text);
+    // A comment declares the hold on its own line. One that quotes the marker (a pasted review, a search pattern) held
+    // BRO-10281 for a person although its description carries a safe command (BRO-10078). Descriptions keep the loose form.
+    const ownerJudgment = (i === 0 ? OWNER_JUDGMENT_RE : OWNER_JUDGMENT_LINE_RE).test(text);
     if (cmd || ownerJudgment) {
       return { armed: true, cmd, reason: null, ownerJudgment, kind: null, source: sourceLabel(i) };
     }
