@@ -91,8 +91,8 @@
       "candidates": [
         {
           "url": "https://www.mtc.com.au/plays-and-tickets/whats-on/season-2026/a-room-with-a-view",
-          "state": "gap",
-          "reason": null
+          "state": "excluded",
+          "reason": "shows-own-site"
         },
         {
           "url": "https://theblurb.com.au/wp/a-room-with-a-view-mtc-co-production-at-southbank-theatre-the-sumner-theatre-review/",
@@ -120,12 +120,10 @@
     }
   ],
   "summary": {
-    "verdict": "gaps-found",
+    "verdict": "clean",
     "measured": 5,
-    "gapCount": 1,
-    "gapShows": [
-      "a-room-with-a-view-regional-2026"
-    ]
+    "gapCount": 0,
+    "gapShows": []
   },
   "autoIngest": {
     "at": "2026-12-30T20:30:20.879Z",
