@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: runs the real review writer, which reads data/critic-registry.json and data/retired-show-ids.json (bot-committed).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -5,6 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
+process.on('exit', useShowsFixture([{ id: 'redirect-show', title: 'Redirect Show' }, { id: 'other-show', title: 'Other Show' }]));
 const { verifyFetchedUrl, isHomePageLanding } = require('../../scripts/lib/scraper.js');
 const page = url => `<title>Article</title><link rel="canonical" href="${url}">`;
 
