@@ -469,7 +469,7 @@ async function main() {
     needsRefresh(existingData.shows[s.id], { force, named: Boolean(showFilter), today }));
 
   const skippedToday = force ? eligibleShows.length - showsToProcess.length : 0;
-  if (skippedToday > 0) console.log(`Skipping ${skippedToday} already refreshed today (--show=<id> redoes one)`);
+  if (skippedToday > 0) console.log(`Skipping ${skippedToday} already refreshed today (--force --show=<id> redoes one)`);
 
   // Sort: missing shows first (never processed), then stale shows by age (oldest first)
   showsToProcess.sort((a, b) => {
