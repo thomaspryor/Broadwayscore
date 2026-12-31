@@ -1,7 +1,7 @@
 {
   "system": "coverage",
-  "status": "warn",
-  "lastChecked": "2026-12-30T23:52:10.185Z",
+  "status": "pass",
+  "lastChecked": "2026-12-31T03:06:15.999Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -13,8 +13,8 @@
     },
     {
       "name": "Coverage: adversarial probe",
-      "status": "warn",
-      "message": "The naive search found 1 review URL(s) this pipeline hasn't discovered yet and auto-ingest did not settle: a-room-with-a-view-regional-2026"
+      "status": "pass",
+      "message": "Every discovered review URL was live or named-excluded (2d ago)"
     }
   ]
 }

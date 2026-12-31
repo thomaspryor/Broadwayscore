@@ -1,7 +1,7 @@
 {
   "system": "infra",
-  "status": "warn",
-  "lastChecked": "2026-12-30T23:52:10.190Z",
+  "status": "pass",
+  "lastChecked": "2026-12-31T03:06:16.004Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -13,8 +13,8 @@
     },
     {
       "name": "Infra: notion-schedule-coupling audit",
-      "status": "warn",
-      "message": "1 live schedule(s) still reference the frozen Notion mirror (0h ago)"
+      "status": "pass",
+      "message": "No live schedules coupled to the frozen Notion mirror (0h ago) — GitHub workflow schedules only; Mac launchd agents not scanned on this host"
     }
   ]
 }

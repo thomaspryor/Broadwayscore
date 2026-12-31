@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-30T23:52:10.183Z",
+  "lastChecked": "2026-12-31T03:06:15.998Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -13,8 +13,8 @@
     },
     {
       "name": "Data: UK regional opening dates",
-      "status": "warn",
-      "message": "1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. aladdin-stephen-joseph-regional-2024)."
+      "status": "pass",
+      "message": "No UK regional opening date sits after its earliest review"
     },
     {
       "name": "Data: OB shows no closing signal can detect",
@@ -83,33 +83,33 @@
     },
     {
       "name": "Data: undispatchable Linear backlog cards",
-      "status": "warn",
-      "message": "1 of 290 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-10074 Keep decisions in this chat when the web reviewer suggests two unnamed changes or a board handoff"
+      "status": "pass",
+      "message": "All 276 open Linear card(s) have a runnable acceptance-criteria command"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-12-30"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-12-31"
     },
     {
       "name": "Data: review coverage holes",
-      "status": "warn",
-      "message": "Unexplained: 1 review(s) with no usable text, 0 rejected although verified as a review, 4 never scored; 12 with a blocked URL (0 published on the site), across 905 current shows"
+      "status": "pass",
+      "message": "No unexplained coverage holes across 900 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (67694 checked)"
+      "message": "No published review score contradicts the critic's rating (67699 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "39 early publish date(s) awaiting recheck (limit 40); 297 already attempted and not yet confirmed"
+      "message": "37 early publish date(s) awaiting recheck (limit 40); 297 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 10824 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 10846 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
