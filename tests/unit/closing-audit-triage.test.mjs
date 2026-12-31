@@ -565,6 +565,9 @@ test('first preview: only a dated delay story moves it, only later, only around 
     ['no first preview named', { quote: 'The play will now continue performances October 22.' }], ['a performer', { quote: 'Jane Smith will now begin previews in her role October 22.' }],
     ['moved from', { quote: 'The first preview is delayed from October 22 to October 25.' }], ['its old date', { quote: 'The production has postponed its October 22 first preview to October 25.' }],
     ['not', { quote: 'Previews will not begin October 22 as planned.' }], ['old date first', { quote: 'The first preview will not be October 22 but will now begin October 25.' }],
+    ['two candidate days', { quote: 'The first preview will now begin October 22, or October 25 for members.' }],
+    ['given up again', { quote: 'The first preview, postponed to October 22, has now been delayed indefinitely.' }], ['given up again, no other hint', { quote: 'The first preview was postponed to October 22 and is being rescheduled.' }],
+    ['only the earliest day', { quote: 'The first preview has been postponed to October 22 at the earliest.' }], ['only expected', { quote: 'The first preview is now expected to begin October 22.' }],
     ['instead of', { quote: 'The first preview moves to October 25 instead of October 22.' }],
     ['a later date in the same sentence', { quote: 'The first preview will now begin October 22, then moved to October 25.' }], ['sentence is not about previews', { quote: 'The box office reopens October 22.' }]]) assert.equal(ask(change(patch)).reason, 'no-dated-delay-story', label);
   for (const quote of ['Previews will now begin Thursday, October 22.', 'Now the first preview will begin Thurs., Oct. 22 at the Booth Theatre.', 'The production has postponed its October 20 first preview to October 22.',
@@ -598,6 +601,7 @@ test('BRO-7253 Rocky Horror, whole script: a loosely worded extension two outlet
   const agreed = runAudit(t, 'audit-closing-dates.js', { ...scenario, votes: { claude: '2027-05-30', gemini: '2027-05-30' } });
   assert.deepEqual(agreed.saved, { 'the-rocky-horror-show-2026': '2027-05-30' });
   assert.equal(agreed.cards.length, 0);
+  assert.equal(agreed.read('data/audit/closing-date-discrepancies.json').contestedPress.moved.length, 1, 'in the report');
   assert.deepEqual(agreed.read('saved.json')[0].closingExtensions.map(e => [e.from, e.to]), [['2027-04-14', '2027-05-30']], 'recorded as an extension');
   for (const votes of [{ claude: '2027-05-30', gemini: null }, { claude: '2027-05-30' }, {}]) {
     const r = runAudit(t, 'audit-closing-dates.js', { ...scenario, votes });

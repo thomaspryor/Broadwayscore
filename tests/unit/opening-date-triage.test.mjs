@@ -38,7 +38,7 @@ test('a date that is only the publication day of coverage is not flagged; a dela
   assert.equal(t({ ...base, fieldType: 'opening', status: 'previews' }).flag, true, 'not open yet: likeliest a real delay');
   for (const sources of [undefined, [], [{ ...video, publishedAt: null }], [{ ...video, publishedAt: '2026-10-30' }], [video, { ...video, publishedAt: '2026-11-01' }],
     [{ ...video, url: 'https://playbill.com/article/much-ado-delays-first-preview' }], [{ ...video, quote: 'The first preview was postponed.' }], [{ ...video, quote: 'First previews begin tonight, November 2.' }]]) assert.equal(t({ ...base, sources }).flag, true, JSON.stringify(sources));
-  for (const quote of ['Much Ado About Nothing began previews November 2.', 'The revival officially opened November 2.', 'Previews started Monday.', 'The first preview was held on Monday, November 2.', null]) {
+  for (const quote of ['Much Ado About Nothing began previews November 2.', 'The revival officially opened November 2.', 'Previews started Monday.', 'The production gave its first preview November 2.', 'Opening night took place November 2.', 'Opening night, November 2, drew a crowd.', 'The first preview was held on Monday, November 2.', null]) {
     for (const fieldType of ['previews-start', 'opening']) assert.equal(t({ ...base, fieldType, sources: [{ ...video, quote }] }).flag, true, `${fieldType}: ${quote}`);
   }
   assert.equal(t({ fieldType: 'opening', stored: '2026-11-02', discoveredDate: '2026-11-03', today: '2026-11-10', status: 'open', sources: [{ ...video, date: '2026-11-03', publishedAt: '2026-11-03', quote: 'It officially opened November 3.' }] }).flag, true, 'a day out, and the story says so');

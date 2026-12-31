@@ -31,8 +31,8 @@ const days = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
 const DATE = new RegExp(`\\b(${MONTHS.join('|')})[a-z]*\\.? (\\d{1,2})(?!\\d)`, 'gi');
 // The sentence has to be about the run's first preview starting, not about performances in general.
 const STARTS = /\b(?:first|1st)\s+(?:\w+\s+){0,2}preview\b|\b(?:begin|start|commence)(?:s|ning|ing)?\s+previews\b|\bpreviews\s+(?:\w+\s+){0,4}(?:begin|start|commence)/i;
-// Anything here and the sentence may mean something else: a run picking up again, a performer, another production.
-const UNSURE = /\b(?:not|never|no longer|resum\w*|return\w*|re-?open\w*|again|since|cancel\w*|his|her|their|role|debut|joins?|joining|star|understudy|tour|west end|london|off-broadway)\b|n['\u2019]t\b/i;
+// Anything here and the sentence may mean something else: a run picking up again, a performer, another production, a date nobody is sure of.
+const UNSURE = /\b(?:not|never|no longer|resum\w*|return\w*|re-?open\w*|again|since|cancel\w*|his|her|their|role|debut|joins?|joining|star|understudy|tour|west end|london|off-broadway|indefinite\w*|earliest|tentativ\w*|hop(?:e|es|ed|ing)|expect\w*|likely|might|could|may (?:be|now|begin|start)|if|around|approximately|or later|further|announced later|tba|tbd)\b|n['\u2019]t\b/i;
 
 /** Weekdays out, so "begin Thursday, October 22" reads as one phrase. */
 const plain = quote => String(quote || '').replace(/\b(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?\b\.?,?\s+/gi, '').replace(/\s+/g, ' ');
@@ -44,7 +44,7 @@ function datesIn(quote, iso) {
     const at = y => `${y}-${String(m).padStart(2, '0')}-${hit[2].padStart(2, '0')}`;
     const year = Number(iso.slice(0, 4));
     const date = [at(year - 1), at(year), at(year + 1)].sort((a, b) => Math.abs(days(a, iso)) - Math.abs(days(b, iso)))[0];
-    return { date, before: plain(quote).slice(0, hit.index) };
+    return { date, before: plain(quote).slice(0, hit.index), after: plain(quote).slice(hit.index + hit[0].length) };
   });
 }
 
@@ -58,7 +58,9 @@ function quoteGivesNewDate(quote, iso) {
   const text = plain(quote);
   if (!STARTS.test(text) || UNSURE.test(text)) return false;
   const hits = datesIn(quote, iso).filter(h => h.date === iso);
-  return hits.length > 0 && hits.every(({ before }) => {
+  return hits.length > 0 && hits.every(({ before, after }) => {
+    // "postponed to October 22, has now been delayed": the day was given up again.
+    if (/\b(?:push|postpon|delay|mov(?:e|ing)|reschedul)\w*/i.test(after)) return false;
     const clause = before.split(/[,;]|\. /).pop();
     if (/\b(?:originally|previously|initially|supposed|had been|instead of|rather than)\b/i.test(clause)) return false;
     return /\b(?:now|will|new)\b.*\b(?:begin|start|commence|on|is|for|previews|performances)\s*$/i.test(clause)

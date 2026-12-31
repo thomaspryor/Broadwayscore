@@ -39,7 +39,10 @@ function isDelayStory({ title, url, quote } = {}) {
  * "began November 2")? Then the date is a claim about the show, not the page's own date.
  */
 function statesTheDay(quote) {
-  return !quote || /\b(?:tonight|today|will|now|beg[aiu]n(?:s|ning)?|start(?:s|ed|ing)?|open(?:s|ed)|premier\w*|bow(?:s|ed)|launch\w*|kick\w*|pushed|moved)\b|\bopening night (?:was|is)\b|\bon (?:\w+day,? )?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d/i.test(quote);
+  // Photo credits print the page's date with its year ("Oct 19, 2026"); a sentence usually does not.
+  const month = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
+  if (!quote || new RegExp(`\\b${month} \\d{1,2}(?!\\d)(?!(?:st|nd|rd|th)?,? \\d{4})`, 'i').test(quote)) return true;
+  return /\b(?:tonight|today|will|now|beg[aiu]n(?:s|ning)?|start(?:s|ed|ing)?|open(?:s|ed)|premier\w*|bow(?:s|ed)|launch\w*|kick\w*|pushed|moved|gave|held|took place|played|marked|debuted)\b|\bopening night (?:was|is)\b|\bon (?:\w+day,? )?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d/i.test(quote);
 }
 
 /** Every story's "date" is just the day it was published, soon after the stored date. */

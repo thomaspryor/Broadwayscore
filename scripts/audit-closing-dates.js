@@ -109,10 +109,10 @@ const POSSIBLY_CLOSED_MIN_DAYS = 5;
 // caps a runaway audit (e.g., 50 ambiguous after a broadway.com layout
 // change) at ~$1. Excess flows through to the Notion card path normally.
 const MAX_TRIPLE_SIGNAL_ATTEMPTS = 10;
-// One search plus one fetchPage() chain at its slowest (as in audit-opening-dates.js).
-const FETCH_WORST_CASE_MS = 2.5 * 60_000;
+// One search, one fetchPage() chain at its slowest and one model call.
+const FETCH_WORST_CASE_MS = 3.5 * 60_000;
 // The whole first-preview pass, so slow searches cannot eat the closing audit's time.
-const PREVIEW_PASS_MIN = 6;
+const PREVIEW_PASS_MIN = 7;
 // Flood guard: shows genuinely disappear from broadway.com one at a time.
 // If MANY title-mismatch possibly-closed flags appear in a single run, the
 // far more likely cause is pageMatchesShow() breaking against a broadway.com
@@ -657,8 +657,9 @@ async function main() {
   // Shows that check already looked at today are not searched and voted on again.
   const askedToday = new Set([...pinned.moved, ...pinned.unchanged, ...pinned.failed].map(x => x.id));
   const contested = new Set(ambiguous.filter(a => a.triage === 'press-names-another-date' && !askedToday.has(a.id)).map(a => a.id));
+  let settled = null;
   if (contested.size > 0) {
-    const settled = await settlePinnedExtensions(data.shows.filter(s => contested.has(s.id)), { todayStr: TODAY, dryRun: DRY_RUN, anyClose: true }, timeBudget)
+    settled = await settlePinnedExtensions(data.shows.filter(s => contested.has(s.id)), { todayStr: TODAY, dryRun: DRY_RUN, anyClose: true }, timeBudget)
       .catch(e => ({ moved: [], unchanged: [], failed: [{ id: [...contested].join(', '), reason: String(e.message).slice(0, 200) }] }));
     for (const u of [...settled.unchanged, ...settled.failed]) console.log(`  press date not confirmed for ${u.id}: ${u.reason}`);
     for (const m of settled.moved) {
@@ -684,6 +685,7 @@ async function main() {
     },
     pinned,
     firstPreviews: previews,
+    contestedPress: settled,
     extensions,
     autoFixedTripleSignal,
     newClosings,
