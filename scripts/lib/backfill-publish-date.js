@@ -46,11 +46,32 @@ function resolveGuardReviewDate(data, show) {
   if (!data) return null;
   const pd = parseDate(guardPublishDate(data, show).publishDate);
   if (pd && !isNaN(pd.getTime())) return pd;
-  if (!data.url) return null;
-  const urlDate = resolveBackfillPublishDate(data);
+  const urlDate = data.url ? resolveBackfillPublishDate(data) : null;
   if (urlDate && urlDate.date && /^\d{4}-\d{2}-\d{2}$/.test(urlDate.date)) {
     const parsed = parseDate(urlDate.date);
     if (parsed && !isNaN(parsed.getTime())) return parsed;
+  }
+  // An undated review can carry a page date refused as outside the run.
+  // Give the production guard that evidence, without publishing the date or
+  // replacing a stored date that disagrees with it.
+  const candidate = data.pageDateCandidate;
+  const source = data.pageDateCandidateSource;
+  // A page-wide date does not date an individual review on a rolling page
+  // or a page that covers multiple productions.
+  const rollingPage = /^https?:\/\/(?:www\.)?maratapp\.org\/theater-raves\/?(?:[?#]|$)/i.test(data.url || '');
+  if (!data.publishDate && typeof candidate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(candidate)
+      && !rollingPage && data.isCombinedReview !== true && data.isMultiShowReview !== true
+      && typeof source === 'string' && /^(?:html-|page-)/.test(source)
+      && !require('./stale-flag-after-url-correction').isAwaitingUrlCorrectionRefetch(data)) {
+    const parsed = new Date(`${candidate}T00:00:00Z`);
+    const { earliestShowDate, PRE_WINDOW_DAYS } = require('./date-guard');
+    const earliest = earliestShowDate(show);
+    const start = earliest && new Date(`${earliest}T00:00:00Z`);
+    const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
+    if (!isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === candidate
+        && parsed.getTime() <= Date.now() + 86400000 && start && !isNaN(start.getTime())
+        && (start - parsed > PRE_WINDOW_DAYS * 86400000
+          || isWithinPriorRun(parsed, show.priorRuns) || isWithinTourLeg(parsed, show.tourLegs))) return parsed;
   }
   return null;
 }

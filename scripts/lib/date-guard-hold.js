@@ -120,7 +120,13 @@ function rebuildExcludesHeld({ review, show, corrob }) {
 function rebuildPreWindowHold({ review, show }) {
   const corrob = evaluateCurrentRunCorroboration({ review, show });
   if (corrob.strength !== 'strong') return { hold: false, corrob };
-  const implausible = evaluateDatePlausibility({ review, show }).implausible;
+  // A held page date can be the dated guard's evidence even before it is
+  // published. Judge corroboration against that same date, not a dateless copy.
+  const resolved = !review.publishDate && review.pageDateCandidate
+    ? require('./backfill-publish-date').resolveGuardReviewDate(review, show) : null;
+  const candidate = resolved && resolved.toISOString().slice(0, 10) === review.pageDateCandidate;
+  const dated = candidate ? { ...review, publishDate: review.pageDateCandidate, dateSource: review.pageDateCandidateSource } : review;
+  const implausible = evaluateDatePlausibility({ review: dated, show }).implausible;
   return { hold: shouldHoldDateGuardFlag({ corrob, implausible }), corrob };
 }
 
