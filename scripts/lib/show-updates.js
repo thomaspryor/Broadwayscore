@@ -180,7 +180,11 @@ function isRecentAward(key, seasonEnd, now) {
   return now.getTime() < until;
 }
 
-/** { [awardKey]: { n: nominations, w: wins, y: season end year } } for one awards.json show entry. */
+/**
+ * { [awardKey]: { n, t, w: wins, y: season end year } } for one awards.json show entry.
+ * n counts categories for most bodies. t counts nominees (two actors in one category
+ * is 2), the total the show page prints (nominationCount), so t is what a reader is told.
+ */
 function awardCounts(entry) {
   const out = {};
   if (!entry) return out;
@@ -191,7 +195,7 @@ function awardCounts(entry) {
     const n = key === 'pulitzer'
       ? w + (Array.isArray(c.finalist) ? c.finalist.length : 0)
       : (typeof c.nominations === 'number' ? c.nominations : (c.nominatedFor || []).length);
-    if (n || w) out[key] = { n: Math.max(n, w), w, y: awardSeasonEnd(c) };
+    if (n || w) out[key] = { n: Math.max(n, w), t: Math.max(n, w, c.nominationCount || 0), w, y: awardSeasonEnd(c) };
   }
   return out;
 }
@@ -323,10 +327,12 @@ function diffShowUpdates(prev, cur, ctx = {}) {
       const c = (cur.awards || {})[key];
       if (!c || !isRecentAward(key, c.y, now)) continue;
       const p = prev.awards[key] || { n: 0, w: 0 };
+      const total = c.t ?? c.n;
       if (c.w > p.w) {
         changes.push({ type: `award-win:${key}`, body: key, count: c.w, message: `Won ${plural(c.w, label)}` });
-      } else if (c.n > p.n) {
-        changes.push({ type: `award-nom:${key}`, body: key, count: c.n, message: `Nominated for ${plural(c.n, label)}` });
+      } else if (c.n > p.n || (p.t !== undefined && total > p.t)) {
+        // A snapshot from before t existed can only be compared on n: a new way of counting is not news.
+        changes.push({ type: `award-nom:${key}`, body: key, count: total, message: `Nominated for ${plural(total, label)}` });
       }
     }
   }
