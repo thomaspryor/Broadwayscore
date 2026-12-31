@@ -131,9 +131,10 @@ test('the job that publishes a review also moves the date it proves late (BRO-10
 test('BRO-7895: a seed further out than the rebuild window is moved from the review files, not reviews.json', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'bro-7895-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const venueText = { 'frozen-marriott-regional-2026': 'At the Marriott Theatre', // critics drop the town 'elsewhere-regional-2024': 'At the Octagon Bolton' };
   const put = (id, list) => {
     mkdirSync(join(dir, id));
-    list.forEach(([outletId, publishDate, extra], i) => writeFileSync(join(dir, id, `${outletId}--${i}.json`), JSON.stringify({ outletId, publishDate, url: `https://${outletId}.example/r`, ...extra })));
+    list.forEach(([outletId, publishDate, extra], i) => writeFileSync(join(dir, id, `${outletId}--${i}.json`), JSON.stringify({ outletId, publishDate, url: `https://${outletId}.example/r`, fullText: `${venueText[id] || 'At the Royal Exchange Theatre'} this week.`, ...extra })));
   };
   const spend = { ...row('spend-spend-spend-royal-exchange-regional-2024', 'Spend Spend Spend', '2024-12-22'), venue: 'Royal Exchange Theatre, Manchester', status: 'closed' };
   const early = [['british-theatre', '2024-11-29'], ['guardian', '2024-11-29'], ['theatreandtonic', '2024-12-02'], ['whatsonstage', '2024-11-29']];
@@ -143,6 +144,8 @@ test('BRO-7895: a seed further out than the rebuild window is moved from the rev
     // Another production's reviews, held back by the ingest gate: outside the scan's window.
     ['thestage', '2024-05-07', { wrongProduction: true, wrongProductionReason: 'anticipatory_pre_opening_post' }]]);
   const variants = { pinned: { humanCorrectedOpeningDate: '2024-12-22' }, returning: { priorRuns: [{ openingDate: '2024-11-20', closingDate: '2024-11-25' }] }, sourced: { openingDateSource: 'playbill' }, fenced: { previewsStartDate: '2024-12-10' } };
+  variants.elsewhere = {}; // an earlier run at another house: the reviews never name this venue
+  variants.broadway = { category: 'broadway' };
   const others = Object.entries(variants).map(([k, extra]) => { put(`${k}-regional-2024`, [...early, ['observer', '2024-12-22']]); return { ...spend, id: `${k}-regional-2024`, slug: k, title: `Play ${k}`, ...extra }; });
   const shows = [spend, frozen, ...others];
   const reviews = [{ showId: spend.id, outletId: 'observer', publishDate: '2024-12-22' }, { showId: frozen.id, outletId: 'broadwayworld', publishDate: '2026-12-02' }, { showId: frozen.id, outletId: 'chicagoonstage', publishDate: '2026-11-18' }];

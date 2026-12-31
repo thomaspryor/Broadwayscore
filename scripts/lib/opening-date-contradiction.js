@@ -192,18 +192,31 @@ function strongOpeningCorrection(show, rows, { acks = [], now } = {}) {
  * review-text files. reviews.json cannot show the case: rebuild drops regional reviews dated 14+ days before the stored
  * opening, so a seed further out than that hid the very reviews that prove it late (frozen-marriott-regional-2026,
  * spend-spend-spend-royal-exchange-regional-2024, little-shop-of-horrors-crucible-regional-2025).
- * A returning run is left alone: its earlier reviews can form the same cluster.
+ * A returning run is left alone: its earlier reviews can form the same cluster. An earlier run or a transfer nobody
+ * recorded can too, so this is regional only and 2+ of the early outlets must name this venue in what they wrote.
  * @returns {null|{openingDate:string, gapDays:number}}
  */
 function seededOpeningCorrection(show, reviewFiles, { acks = [], now } = {}) {
   const { SEEDED_SOURCES } = require('./uk-regional-opening-date');
   if (!show || show.humanCorrectedOpeningDate || !SEEDED_SOURCES.has(show.openingDateSource)) return null;
+  if (show.category !== 'regional') return null;
   if (Array.isArray(show.priorRuns) ? show.priorRuns.length : show.priorRuns) return null;
   const finding = findOpeningDateContradiction(show, reviewFiles, { now });
   if (!finding || isAcked(finding, acks) || isSettledAsRight(show, finding)) return null;
   const { pressNight, openingDate } = finding;
   const previews = show.previewsStartDate ? normalizeDate(show.previewsStartDate) : null;
   if (previews && pressNight < previews) return null; // opening before the first preview fails validate-data
+  const earlyCutoff = new Date(Date.parse(openingDate) - EARLY_DAYS * DAY_MS).toISOString().slice(0, 10);
+  // Critics drop the town from the house's name ("Marriott Theatre" for "Marriott Lincolnshire Theatre, Lincolnshire").
+  const [house, town] = String(show.venue || '').split(',').map((p) => p.trim());
+  const short = town && house.includes(` ${town}`) ? { venue: house.replace(` ${town}`, '') } : null;
+  const here = new Set();
+  for (const review of reviewFiles || []) {
+    const day = reviewDay(review.publishDate || review.date);
+    if (!countsAsRunReview(review) || !day || day >= earlyCutoff || day < pressNight) continue;
+    if (namesVenue(show, review.fullText) || (short && namesVenue(short, review.fullText))) here.add(outletKey(review));
+  }
+  if (here.size < 2) return null;
   return { openingDate: pressNight, gapDays: Math.round((Date.parse(openingDate) - Date.parse(pressNight)) / DAY_MS) };
 }
 
