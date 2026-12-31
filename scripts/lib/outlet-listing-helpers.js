@@ -1508,7 +1508,10 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
   // spelling alone refused Kilgallen.
   const venueHay = oneTheatreSpelling(hay);
   const headHay = headline ? oneTheatreSpelling(openedHay(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/[.,;:!?)\]'"’”\s]+$/, ''))) : '';
-  const headlineGivesHouse = (f) => headHay.trimEnd().endsWith(` ${f}`) || headHay.includes(` at ${f} `);
+  // BRO-8610: or as a comma-separated part by itself: "Dog Mom by Tate Elizabeth Hanyok, Southwark Playhouse, The Little | until ..."
+  // was refused because Jane Eyre was running at "Southwark Playhouse Elephant".
+  const headParts = headline ? decodeEntities(String(headline)).split(/[,|]/).map((x) => oneTheatreSpelling(hyphenSpaced(x))) : [];
+  const headlineGivesHouse = (f) => headHay.trimEnd().endsWith(` ${f}`) || headHay.includes(` at ${f} `) || headParts.includes(f);
   const extraWords = (f, x) => x.split(/\s+/).filter((w) => w.length >= 3 && !f.split(/\s+/).includes(w));
   // Every run of the longer name's words that holds ours and more ("wembley park theatre", "troubadour wembley park theatre").
   const longerPieces = (f, x) => {

@@ -356,6 +356,29 @@ const VENUE_ALIASES = [
     spoken: ['royal shakespeare theatre', 'rsc rst'],
     spokenFor: /^\s*royal\s+shakespeare\s+theat(?:re|er)\s*(?:,\s*stratford[\s\-‐-―]+upon[\s\-‐-―]+avon\s*(?:,\s*(?:uk|england)\s*)?)?$/i, // any dash (ship-check)
   },
+  // BRO-8610: Middlemarch played the RSC's Swan Theatre (shows.json was corrected to it after the entry above landed) and
+  // ReviewsGate's page still says "RSC, RST", so the corrected row stopped confirming. The company's name with either
+  // of its Stratford stages is proof for a Swan show; the title still has to be on the page, and a rival the page names voids it.
+  {
+    canonical: 'rsc swan theatre',
+    matches: [],
+    spoken: ['rsc swan', 'rscs swan', 'rsc rst'],
+    spokenFor: /^\s*(?:the\s+)?swan\s+theat(?:re|er)\s*,\s*stratford[\s\-‐-―]+upon[\s\-‐-―]+avon\s*(?:,\s*(?:uk|england)\s*)?$/i,
+  },
+  // BRO-8610: UK critics write "The Coliseum, London" (ReviewsGate's Angel's Bone, 2026-10-16); shows.json says "London Coliseum".
+  {
+    canonical: 'london coliseum',
+    matches: [],
+    spoken: ['coliseum london'],
+    spokenFor: /^\s*(?:the\s+)?london\s+coliseum\s*$/i,
+  },
+  // BRO-8610: "The Arcola Studio, 24 Ashwin Street" (ReviewsGate's Fire Fire, 2026-09-29); shows.json says "Arcola Theatre".
+  {
+    canonical: 'arcola theatre',
+    matches: [],
+    spoken: ['arcola studio'],
+    spokenFor: /^\s*(?:the\s+)?arcola\s+theat(?:re|er)\s*$/i,
+  },
 ];
 
 /**

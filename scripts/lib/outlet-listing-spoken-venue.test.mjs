@@ -66,14 +66,16 @@ test('BRO-8610: ReviewsGate\'s Middlemarch page confirms the credit-less RSC sho
   assert.equal(pageConfirmsShow(RG_PAGE, MIDDLEMARCH, { nowMs: Date.parse('2026-12-04'), otherShows: [], headline: RG_HEADLINE }), true);
 });
 
-test('BRO-8610: the RSC forms stay narrow (Swan, the London RSC run, and dedup keys are untouched)', () => {
-  assert.deepEqual(spokenVenueForms('Swan Theatre, Stratford-upon-Avon'), []);
+test('BRO-8610: the RSC forms stay narrow (another Swan, the London RSC run, and dedup keys are untouched)', () => {
+  // The Stratford Swan got its own RSC forms once shows.json moved Middlemarch there; a Swan elsewhere is not the RSC's.
+  assert.deepEqual(spokenVenueForms('Swan Theatre, Stratford-upon-Avon'), ['rsc swan', 'rscs swan', 'rsc rst']);
+  for (const v of ['Swan Theatre', 'Swan Theatre, Worcester', 'Swan Theatre, High Wycombe']) assert.deepEqual(spokenVenueForms(v), [], v);
   assert.deepEqual(spokenVenueForms('Barbican Theatre'), []);
   const { canonicalVenue } = require('./title-match');
   assert.equal(canonicalVenue('Royal Shakespeare Theatre, Stratford-upon-Avon'), 'royal', 'matches: [] keeps the dedup key');
   // A page naming only "RSC" (a Barbican transfer review) is not house proof for the Stratford run.
   const london = 'Middlemarch review: the RSC brings Nina Raine\'s adaptation to the Barbican Theatre, London.';
-  assert.equal(pageConfirmsShow(london, MIDDLEMARCH, { nowMs: Date.parse('2026-12-04'), otherShows: [] }), false);
+  for (const venue of [MIDDLEMARCH.venue, 'Swan Theatre, Stratford-upon-Avon']) assert.equal(pageConfirmsShow(london, { ...MIDDLEMARCH, venue }, { nowMs: Date.parse('2026-12-04'), otherShows: [] }), false, venue);
 });
 
 test('BRO-8610: two running RST shows: the page must name the right title', () => {
