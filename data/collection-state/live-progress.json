@@ -1,104 +1,81 @@
 {
-  "updatedAt": "2026-12-31T17:51:30.248Z",
-  "processed": 77,
-  "failed": 74,
-  "successRate": "51.0%",
+  "updatedAt": "2026-12-31T18:13:11.671Z",
+  "processed": 37,
+  "failed": 63,
+  "successRate": "37.0%",
   "tierBreakdown": {
-    "playwright": 47,
+    "playwright": 25,
     "amp": 0,
-    "browserbase": 10,
-    "directCookies": 1,
-    "scrapingdog": 4,
+    "browserbase": 2,
+    "directCookies": 0,
+    "scrapingdog": 5,
     "scrapingbee": 0,
-    "brightdata": 5,
-    "archiveToday": 18,
-    "archive": 15
+    "brightdata": 3,
+    "archiveToday": 15,
+    "archive": 4
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 6,
   "recentActivity": [
     {
-      "t": "2026-12-31T16:57:39.211Z",
+      "t": "2026-12-31T17:56:44.405Z",
       "event": "bb-session",
-      "session": "fb2e3ef8",
-      "url": "https://www.hollywoodreporter.com/review/a-clear-day-you-can-see-forever-theater"
+      "session": "d2b88b84",
+      "url": "http://www.publictheater.org/"
     },
     {
-      "t": "2026-12-31T17:09:58.889Z",
+      "t": "2026-12-31T17:57:40.150Z",
       "event": "bb-session",
-      "session": "777d95d2",
+      "session": "4e7e3b97",
       "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
     },
     {
-      "t": "2026-12-31T17:09:59.611Z",
+      "t": "2026-12-31T17:57:40.433Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-31T17:13:38.787Z",
+      "t": "2026-12-31T18:01:41.760Z",
       "event": "bb-session",
-      "session": "70ce9cb9",
+      "session": "151eea86",
       "url": "https://www.nytimes.com/theater/stereophonic-review-david-adjmi-will-butler"
     },
     {
-      "t": "2026-12-31T17:13:39.437Z",
+      "t": "2026-12-31T18:01:42.078Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-31T17:19:43.604Z",
+      "t": "2026-12-31T18:03:19.076Z",
       "event": "bb-session",
-      "session": "7d93c94c",
+      "session": "f0669a80",
+      "url": "https://www.wsj.com/articles/assassins-stephen-sondheim-john-weidman-charles-gui"
+    },
+    {
+      "t": "2026-12-31T18:03:19.372Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-31T18:09:22.160Z",
+      "event": "bb-session",
+      "session": "e590e6f0",
+      "url": "https://www.wsj.com/articles/caesar-and-cleopatra-review-kitten-into-queen-11569"
+    },
+    {
+      "t": "2026-12-31T18:09:22.446Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-31T18:10:26.566Z",
+      "event": "bb-session",
+      "session": "ec8d571e",
       "url": "https://www.nytimes.com/2020/01/17/arts/dance/porgy-and-bess-camille-a-brown.htm"
     },
     {
-      "t": "2026-12-31T17:19:44.275Z",
+      "t": "2026-12-31T18:10:26.852Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-31T17:25:25.567Z",
-      "event": "bb-session",
-      "session": "daf37c88",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-brothers-paranormal-0"
-    },
-    {
-      "t": "2026-12-31T17:25:26.211Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-31T17:27:09.902Z",
-      "event": "bb-session",
-      "session": "a04d6356",
-      "url": "https://www.wsj.com/articles/merrily-we-roll-along-review-shorter-travel-time-11"
-    },
-    {
-      "t": "2026-12-31T17:27:10.673Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-31T17:27:35.339Z",
-      "event": "bb-session",
-      "session": "94235a2c",
-      "url": "https://www.hollywoodreporter.com/review/sea-wall-a-life-1186357"
-    },
-    {
-      "t": "2026-12-31T17:29:02.588Z",
-      "event": "bb-session",
-      "session": "b71fb319",
-      "url": "https://www.wsj.com/articles/fabulation-or-the-re-education-of-undine-review-a-n"
-    },
-    {
-      "t": "2026-12-31T17:29:03.248Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-31T17:29:18.996Z",
-      "event": "bb-session",
-      "session": "302a11d5",
-      "url": "https://www.hollywoodreporter.com/review/resistible-rise-arturo-ui-theater-revie"
     }
   ]
 }
