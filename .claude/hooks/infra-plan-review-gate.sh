@@ -266,8 +266,7 @@ files=$(printf '%s' "$verdict_out" | jq -r '[.matched[].path] | join(", ")' 2>/d
 cat >&2 <<EOF
 [automation note — owner can ignore] 🛑 INFRA PLAN REVIEW GATE: shared-infrastructure edit needs a review first ($label: $files). Why: $why
 1. Run /second-opinion (or /plan-review if structural). If the reviewer says no, the reviewer wins.
-2. node scripts/lib/review-gate.mjs --query=record-plan --reviewer=second-opinion --result=pass --session-id=$session_id
-   No person in this session? Never type a result: node scripts/gemini/review.js --plan-verdict=<plan file>, then node scripts/lib/review-gate.mjs --query=record-plan --from-reviewer=<plan file>
+2. node scripts/lib/review-gate.mjs --query=record-plan --reviewer=second-opinion --result=pass --session-id=$session_id  No person in this session? Never type a result: node scripts/gemini/review.js --plan-verdict=<plan file>, then node scripts/lib/review-gate.mjs --query=record-plan --from-reviewer=<plan file>
 3. Retry this edit. Genuine exception (audited): NO-PLAN-REVIEW: <reason, at least 15 characters>
 Full rules: ~/.claude/hooks/GATES.md
 EOF
