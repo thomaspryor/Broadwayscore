@@ -46,6 +46,8 @@ test('never another title, a mid-text asterisk, a clash, or another outlet', () 
   assert.equal(extractScore(page('Hay Fever'), `${'x '.repeat(200)} Hay Fever ***`, ID, 'Hay Fever'), null);
   assert.equal(extractScore(page('Hay Fever ***'), 'Culture Hay Fever ****', ID, 'Hay Fever'), null);
   assert.equal(extractScore(page('Hay Fever ******'), '', ID, 'Hay Fever'), null);
+  for (const t of ['Culture Review: **Hay Fever** at Wyndhams', 'Review | *Hay Fever* opens', 'Culture Hay Fever* tickets'])
+    assert.equal(extractScore('', t, ID, 'Hay Fever'), null, t);
   assert.equal(extractScore('', '**Hay Fever**\nA new production', ID, 'Hay Fever'), null);
   assert.equal(extractScore('', 'Hay Fever \\*\\*\\*\\*', ID, 'Hay Fever'), null);
   assert.equal(recoverScoreFromHtml(page('Hay Fever ***'), '', 'variety', 'Hay Fever'), null);
