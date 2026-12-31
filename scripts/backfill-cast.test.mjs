@@ -76,18 +76,23 @@ test('backfill-cast.js default pass is wired to shouldRetryTombstone (BRO-7479 g
   assert.match(src, /shouldRetryTombstone\(JSON\.parse/);
 });
 
-test('shouldRetryTombstone: bounded window, and no openingDate means no daily retry (BRO-7479 review)', () => {
+test('shouldRetryTombstone: an open show with no cast is retried however long ago it opened (BRO-7504)', () => {
   const { shouldRetryTombstone } = require('./lib/cast-tombstone.js');
-  const old = { openingNightCast: [], scrapedAt: '2026-01-01T00:00:00Z' };
+  const old = { openingNightCast: [], currentCast: null, scrapedAt: '2026-01-01T00:00:00Z' };
   const now = Date.parse('2026-11-14T12:00:00Z');
   assert.strictEqual(shouldRetryTombstone(old, { status: 'open', openingDate: '2026-11-10' }, now), true);
-  assert.strictEqual(shouldRetryTombstone(old, { status: 'open', openingDate: '2026-10-01' }, now), false);
+  assert.strictEqual(shouldRetryTombstone(old, { status: 'open', openingDate: '2022-02-01' }, now), true);
+  assert.strictEqual(shouldRetryTombstone(old, { status: 'open' }, now), true);
   assert.strictEqual(shouldRetryTombstone(old, { status: 'previews' }, now), false);
-  assert.strictEqual(shouldRetryTombstone(old, { status: 'open' }, now), false);
+  // At most once a day, and never daily for a page that already lists a current cast.
+  assert.strictEqual(shouldRetryTombstone({ ...old, scrapedAt: '2026-11-14T08:00:00Z' }, { status: 'open', openingDate: '2022-02-01' }, now), false);
+  assert.strictEqual(shouldRetryTombstone({ ...old, currentCast: [{ name: 'x' }] }, { status: 'open', openingDate: '2022-02-01' }, now), false);
 });
 
 // BRO-7504 class guard: the health row ("Sync: cast coverage") and the backfill's default pass
-// must agree. Any state the classifier calls a gap-in-flight must be selected by the backfill,
+// must agree. Every empty cast, quiet ('retrying') or reported ('exhausted'), must be selected by the
+// backfill. Until Dec 31 2026 this test demanded the opposite of a reported one ("exhausted <=> the
+// backfill will not pick it up"), which is how MJ and Billy Crystal were listed with no repair trying,
 // and the health check must use the shared classifier (not its own copy of the rules).
 test('classifyCastCoverage agrees with backfill default-pass selection (BRO-7504)', async () => {
   const { classifyCastCoverage, shouldRetryTombstone } = await import('./lib/cast-tombstone.js').then(m => m.default || m);
@@ -99,6 +104,8 @@ test('classifyCastCoverage agrees with backfill default-pass selection (BRO-7504
     { status: 'open' },
     { status: 'previews', openingDate: '2026-12-01' },
     { status: 'previews', openingDate: '2026-11-10' },
+    { status: 'previews' },
+    { status: 'open', openingDate: '2022-02-01' },
   ];
   // Tombstones from inside the last 48h (>20h old so the backfill 20h gate is open), plus one
   // written during previews before the show opened (BRO-7665 shape), which the first daily pass
@@ -109,8 +116,8 @@ test('classifyCastCoverage agrees with backfill default-pass selection (BRO-7504
   ];
   for (const [show, file] of showsWithFiles) {
     const state = classifyCastCoverage(show, file, now);
-    // retrying <=> backfill will pick it up; exhausted <=> it will not (and the row must fire)
-    assert.strictEqual(state === 'retrying', shouldRetryTombstone(file, show, now), JSON.stringify(show));
+    // a gap, reported or not <=> the backfill will pick it up
+    assert.strictEqual(state !== 'pre-opening', shouldRetryTombstone(file, show, now), `${state} ${JSON.stringify(show)}`);
     if (state === 'pre-opening') continue;
     assert.ok(['retrying', 'exhausted'].includes(state));
   }
@@ -138,6 +145,30 @@ test('classifyCastCoverage: previews-era tombstone gets 48h grace from opening, 
   const rescraped = { openingNightCast: [], scrapedAt: '2026-11-18T14:20:00Z' };
   assert.strictEqual(classifyCastCoverage(show, rescraped, Date.parse('2026-11-19T06:45:00Z')), 'retrying');
   assert.strictEqual(classifyCastCoverage(show, rescraped, Date.parse('2026-11-20T15:00:00Z')), 'exhausted');
+});
+
+// Every row this class ever raised (health-digest-snapshot.json history, Oct 21 - Dec 30 2026), as the
+// files and dates were that morning. A row must be quiet, or be one the daily pass retries.
+test('replay of every past "Sync: cast coverage" case (BRO-7504)', () => {
+  const { classifyCastCoverage, shouldRetryTombstone, shouldTombstone } = require('./lib/cast-tombstone.js');
+  const empty = (scrapedAt) => ({ openingNightCast: [], currentCast: null, scrapedAt });
+  const cases = [
+    ['Downstate', '2026-10-21T07:40:13Z', { status: 'previews', openingDate: '2026-11-15' }, null, 'pre-opening'],
+    ['The Fantasticks', '2026-10-23T07:33:24Z', { status: 'previews', openingDate: '2026-11-16' }, null, 'pre-opening'],
+    ['Here There Are Blueberries', '2026-11-02T12:54:30Z', { status: 'previews', openingDate: '2026-11-09' }, null, 'pre-opening'],
+    ['Wanted, first morning', '2026-11-11T09:30:15Z', { status: 'open', openingDate: '2026-11-08' }, empty('2026-11-10T20:57:35Z'), 'retrying'],
+    ['Wanted, had the daily pass skipped it', '2026-11-14T09:07:42Z', { status: 'open', openingDate: '2026-11-08' }, empty('2026-11-11T13:43:34Z'), 'exhausted'],
+    ['Blue Man Group', '2026-11-17T10:49:01Z', { id: 'blue-man-group-a-new-holiday-surprise-2026', status: 'open', openingDate: '2026-11-17' }, empty('2026-09-24T13:56:13Z'), 'not-applicable'],
+    ['MJ, next morning', '2026-12-31T10:30:00Z', { status: 'open', openingDate: '2022-02-01' }, empty('2026-12-30T14:01:21Z'), 'exhausted'],
+    ['Billy Crystal 860, next morning', '2026-12-31T10:30:00Z', { status: 'open', openingDate: '2026-10-21' }, empty('2026-12-30T14:00:36Z'), 'exhausted'],
+  ];
+  for (const [name, at, show, file, want] of cases) {
+    const now = Date.parse(at);
+    assert.strictEqual(classifyCastCoverage(show, file, now), want, name);
+    if (want === 'exhausted') assert.ok(shouldRetryTombstone(file, show, now), `${name}: listed, so the daily pass must try it`);
+  }
+  // The Dec 30 wipe itself: an empty answer never replaces a stored cast.
+  assert.strictEqual(shouldTombstone({ found: true, openingNightCast: [], titleMismatch: true }, { openingNightCast: [{ name: 'Myles Frost' }] }), false);
 });
 
 test('health-check cast coverage uses the shared classifier (BRO-7504 guard)', async () => {

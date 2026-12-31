@@ -123,6 +123,7 @@ function castFileMismatchReason(castData, show) {
 // listed the cast, then skipped by every default run until the weekly --force pass). The default
 // (non-force) pass retries such tombstones once they are RETRY_MS old, so a late IBDB listing is
 // picked up within a day instead of a week. Pre-opening previews keep the weekly cadence.
+// TOMBSTONE_RETRY_WINDOW_DAYS only sets how long the health row stays quiet meanwhile.
 // Shows whose performers are anonymous/rotating (no individually credited cast on IBDB or
 // elsewhere), so an empty cast is permanent and correct, not a coverage gap (BRO-7665: Blue Man
 // Group's IBDB page has no cast section; the weekly --force pass can never fill it).
@@ -160,6 +161,16 @@ function castFileNeedsReread(castFile, show, now = Date.now()) {
   return castReadFromAnotherPage(castFile, show) || ibdbPageAppearedSinceTombstone(castFile, show) || closedTombstoneIsStale(castFile, show, now);
 }
 
+/** In previews and not opened yet (no opening date set counts: IBDB lists the cast at opening). */
+function isPreOpening(show, today) {
+  return show.status === 'previews' && (!show.openingDate || show.openingDate > today);
+}
+/** Opened at most TOMBSTONE_RETRY_WINDOW_DAYS ago: IBDB may still be about to list the cast. */
+function inOpeningWindow(show, today) {
+  return !!show.openingDate && show.openingDate <= today &&
+    today <= new Date(Date.parse(show.openingDate) + TOMBSTONE_RETRY_WINDOW_DAYS * 864e5).toISOString().slice(0, 10);
+}
+
 function shouldRetryTombstone(castFile, show, now = Date.now()) {
   if (!castFile || !show) return false;
   if (castReadFromAnotherPage(castFile, show)) return true;
@@ -171,14 +182,13 @@ function shouldRetryTombstone(castFile, show, now = Date.now()) {
   // stamps ibdbUrl into the file, so a still-empty page is not retried again.
   if (castFileNeedsReread(castFile, show, now)) return true;
   if (show.status !== 'open' && show.status !== 'previews') return false;
-  // Bounded: only within TOMBSTONE_RETRY_WINDOW_DAYS after openingDate, so a show that is
-  // genuinely empty on IBDB is not re-scraped (and the daily job not woken) forever. No
-  // openingDate = weekly cadence only.
-  if (!show.openingDate) return false;
   const today = new Date(now).toISOString().slice(0, 10);
-  if (show.openingDate > today) return false;
-  const windowEnd = new Date(Date.parse(show.openingDate) + TOMBSTONE_RETRY_WINDOW_DAYS * 864e5).toISOString().slice(0, 10);
-  if (today > windowEnd) return false;
+  if (isPreOpening(show, today)) return false;
+  // Whatever the health row reports, the daily pass must try (BRO-7504). Until Dec 31 2026 it gave up 7 days after
+  // opening, so an emptied long-runner (MJ, opened 2022) was reported every morning and repaired by nobody until the
+  // weekly run. Cost: one free page a day per listed show; a show with no credited cast goes on
+  // CAST_NOT_APPLICABLE_SHOW_IDS. A page that lists a current cast is not a gap, so it waits for the weekly run.
+  if (!inOpeningWindow(show, today) && hasCast(castFile)) return false;
   const at = Date.parse(castFile.scrapedAt);
   return !Number.isFinite(at) || now - at >= TOMBSTONE_RETRY_MS;
 }
@@ -193,18 +203,15 @@ function shouldRetryTombstone(castFile, show, now = Date.now()) {
 //   missing     no file; the daily missing-file pass repairs it
 //   retrying    empty tombstone inside the retry window; the daily pass is still repairing it,
 //               so it is NOT reported (automation in flight, same rule as BRO-7472)
-//   exhausted   empty tombstone the default pass will no longer retry; only a human or the
-//               weekly --force pass can fix it, so it is the real gap
+//   exhausted   empty tombstone past the retry window, or not retried for 48h: reported, and still
+//               retried by every daily pass, so the row never lists a show no repair is trying
 function classifyCastCoverage(show, castFile, now = Date.now()) {
   if (show && CAST_NOT_APPLICABLE_SHOW_IDS.has(show.id)) return 'not-applicable';
   const today = new Date(now).toISOString().slice(0, 10);
-  const preOpening = show.status === 'previews' && show.openingDate && show.openingDate > today;
-  if (preOpening) return 'pre-opening';
+  if (isPreOpening(show, today)) return 'pre-opening';
   if (castFile === null || castFile === undefined) return 'missing';
-  if (Array.isArray(castFile.openingNightCast) && castFile.openingNightCast.length > 0) return 'ok';
-  const eligible = show.openingDate && show.openingDate <= today &&
-    today <= new Date(Date.parse(show.openingDate) + TOMBSTONE_RETRY_WINDOW_DAYS * 864e5).toISOString().slice(0, 10);
-  if (!(eligible && (show.status === 'open' || show.status === 'previews'))) return 'exhausted';
+  if (hasCast(castFile)) return 'ok'; // the page lists either section
+  if (!(inOpeningWindow(show, today) && (show.status === 'open' || show.status === 'previews'))) return 'exhausted';
   // Grace only while the daily job is demonstrably retrying: a tombstone older than 48h that is
   // still empty means the job is failing/disabled or IBDB still has nothing, so report it.
   // The 48h clock starts at the LATER of the scrape and the opening date: a tombstone written
