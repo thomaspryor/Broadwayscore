@@ -571,9 +571,16 @@ test('first preview: only a dated delay story moves it, only later, only around 
     ['instead of', { quote: 'The first preview moves to October 25 instead of October 22.' }],
     ['a later date in the same sentence', { quote: 'The first preview will now begin October 22, then moved to October 25.' }], ['sentence is not about previews', { quote: 'The box office reopens October 22.' }]]) assert.equal(ask(change(patch)).reason, 'no-dated-delay-story', label);
   for (const quote of ['Previews will now begin Thursday, October 22.', 'Now the first preview will begin Thurs., Oct. 22 at the Booth Theatre.', 'The production has postponed its October 20 first preview to October 22.',
-    'The first preview has been delayed from October 17 to October 22.', 'The first preview was pushed back to October 19 and later to October 22.', 'Previews will now begin on October 22, with opening set for November 15.']) assert.equal(ask(change({ quote })).date, '2026-10-22', quote);
+    'The first preview has been delayed from October 17 to October 22.', 'Previews have been pushed back to October 22.', 'The first preview will now be Thursday, October 22.', 'The musical will now begin previews on October 22.', 'The first preview was pushed back to Oct. 19 and later to Oct. 22.', 'Previews will now begin on October 22, with opening set for November 15.']) assert.equal(ask(change({ quote })).date, '2026-10-22', quote);
   assert.equal(ask(change({ date: '2026-10-20', quote: 'The production has postponed its October 20 first preview to October 22.' })).apply, false);
   assert.equal(ask(change({ date: '2026-10-20', quote: 'Previews will not begin October 20 as planned.' })).apply, false);
+  // A date that belongs to something else in a sentence about the delay, or a day that was given up.
+  for (const quote of ['The first preview is delayed; a new date will be announced on October 22.', 'The first preview is delayed; producers will have an update on October 22.',
+    'The first preview is delayed; a new performance schedule will be released on October 22.', 'The first preview is delayed; ticket holders will be contacted about exchanges on October 22.',
+    'Previews have been delayed; producers will share an update on when previews will begin on October 22.', 'Previews have been delayed; producers will say when previews will begin on October 22.',
+    'The first preview, moved to October 22, has now been called off.', 'The first preview, pushed to October 22, has been scrapped.', 'The first preview, now moved to October 22, is off.', 'The first preview was moved to October 22 but has been scrapped.',
+    'The first preview is delayed; the box office will now open on October 22.', 'The first preview is delayed and tickets will now be valid until October 22.', 'The first preview is delayed; the understudy rehearsal is now set for October 22.',
+    'The play will now begin performances October 22.']) assert.equal(ask(change({ quote })).apply, false, quote);
   assert.equal(ask(change({ sourceUrl: 'https://playbill.com/article/what-pushed-the-writer' })).reason, 'no-dated-delay-story', 'a loose "pushed" is no delay story');
   assert.equal(ask(good, { previewsStartDate: '2026-10-22' }).reason, 'stored-date-is-current');
   assert.equal(ask(good, { previewsStartDate: '2026-10-25' }).reason, 'earlier-than-stored');
