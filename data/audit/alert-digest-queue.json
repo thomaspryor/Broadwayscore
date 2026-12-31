@@ -172,5 +172,65 @@
       }
     ],
     "queuedAt": "2026-12-31T10:22:29.355Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical",
+    "title": "Live-data test failing: every BWW hub in the review corpus has a HUB_REGIONS row or is topical (scripts/lib/bww-hub-city-corpus.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"every BWW hub in the review corpus has a HUB_REGIONS row or is topical\" in scripts/lib/bww-hub-city-corpus.test.mjs is red against the live corpus.\n\nBWW hubs with no region row (add to HUB_REGIONS or TOPICAL_HUBS): detroit\n+ actual - expected\n\n+ [\n+   'detroit'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical",
+    "fields": [],
+    "queuedAt": "2026-12-31T10:25:55.056Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names",
+    "title": "Live-data test failing: the whole registry has no unreviewed run-together display names (scripts/lib/outlet-registry-field-shape.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"the whole registry has no unreviewed run-together display names\" in scripts/lib/outlet-registry-field-shape.test.mjs is red against the live corpus.\n\nExpected values to be loosely deep-equal:\n\n[\n{\ndisplayName: 'Metawitches',\noutletId: 'metawitches'\n}\n]\n\nshould loosely deep-equal\n\n[]",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names",
+    "fields": [],
+    "queuedAt": "2026-12-31T10:25:55.135Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
+    "title": "Live-data test failing: registry has no unreviewed slug-shaped display names after the proposals (scripts/lib/outlet-registry.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"registry has no unreviewed slug-shaped display names after the proposals\" in scripts/lib/outlet-registry.test.mjs is red against the live corpus.\n\nreview these outlets (rename from the homepage or stamp displayNameReviewed): metawitches\n+ actual - expected\n\n+ [\n+   'metawitches'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
+    "fields": [],
+    "queuedAt": "2026-12-31T10:25:55.172Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
+    "title": "Live-data test failing: urlNamesOtherNyHouse never fires on a live review of its own show (tests/unit/census-other-ny-house-live-reviews.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"urlNamesOtherNyHouse never fires on a live review of its own show\" in tests/unit/census-other-ny-house-live-reviews.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'the-government-inspector-off-broadway-2017 https://caroleditosti.com/2017/07/25/the-government-inspector-starring-michael-urie-at-new-world-stages/'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
+    "fields": [],
+    "queuedAt": "2026-12-31T10:25:55.241Z"
   }
 ]
