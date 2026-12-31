@@ -133,3 +133,7 @@ test('BRO-7575 a trail field the record itself protects is kept', () => {
   assert.equal(out.wrongProductionDetectedBy, 'ingest-anticipatory-gate');
   assert.equal(orphan(out), true);
 });
+test('BRO-7575 a caller that nulls part of the trail still leaves no orphan', () => {
+  const out = save(onDisk(), { ...withoutFlag(onDisk()), wrongProductionDetectedBy: null });
+  assert.equal(orphan(out, { includeExcluded: true }), false, JSON.stringify(out));
+});
