@@ -8,7 +8,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import StickyScoreHeader from '@/components/StickyScoreHeader';
 import ReviewsList, { type ReviewListItem } from '@/components/ReviewsList';
-import { ScoreBreakdownBar } from '@/components/show-cards';
+import { ScoreBadge, ScoreBreakdownBar } from '@/components/show-cards';
 import { CallResultStrip } from '@/components/show-page/CallTheScore';
 import type { ScoreRegionView } from '@/lib/live-score/view';
 // Pure, CommonJS, unit-tested (tests/unit/runtime-score-json.test.mjs).
@@ -73,10 +73,36 @@ export function LiveStickyScoreHeader(props: React.ComponentProps<typeof StickyS
   return <StickyScoreHeader {...props} score={stickyScore(props.score, overlay as never)} />;
 }
 
-export function LiveReviewCount({ staticCount }: { staticCount: number }) {
+/**
+ * Header of the Critic Scorecard card: label and review count on the left, the show's critic score at the top right, so
+ * the reviews read as what the score is made of (owner 2026-12-31, BRO-10431). Below the display gate there is no score
+ * and the count takes the right side instead. `score` is null when the build shows TBD.
+ */
+export function LiveCriticScorecardHeader({ score: staticScore, reviewCount: staticCount, category }: { score: number | null; reviewCount: number; category?: string }) {
   const overlay = useLiveOverlay();
+  const score = overlay ? (overlay.view.showTBD ? null : overlay.view.score ?? null) : staticScore;
   const n = overlay ? overlay.view.reviewCount : staticCount;
-  return <>{n} {n === 1 ? 'review' : 'reviews'}</>;
+  const heading = <h2 id="critic-scorecard-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0">Critic Scorecard</h2>;
+  const count = `${n} ${n === 1 ? 'review' : 'reviews'}`;
+  if (score == null) {
+    return (
+      <header className="flex items-center justify-between gap-3 mb-2.5 sm:mb-4">
+        {heading}
+        <span className="text-[11px] font-medium tracking-[0.06em] text-fg-muted lowercase shrink-0">{count}</span>
+      </header>
+    );
+  }
+  return (
+    <header className="flex items-center justify-between gap-3 mb-3 sm:mb-4" data-testid="critic-scorecard-header">
+      <div className="min-w-0">
+        {heading}
+        <p className="text-[13px] mt-2 leading-snug text-fg-muted">Based on {count}</p>
+      </div>
+      <div className="shrink-0" data-testid="critic-scorecard-score">
+        <ScoreBadge score={score} category={category} size="md" showCrown />
+      </div>
+    </header>
+  );
 }
 
 export function LiveCallResultStrip({ show, critic }: { show: React.ComponentProps<typeof CallResultStrip>['show']; critic: number }) {
@@ -107,12 +133,7 @@ export function LiveReviewsSectionIfAbsent({ category, showId, showTiers, static
   const score = overlay.view.showTBD ? null : overlay.view.score;
   return (
     <section id="critic-reviews" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-20" aria-labelledby="critic-scorecard-heading">
-      <header className="flex items-center justify-between gap-3 mb-4">
-        <h2 id="critic-scorecard-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0">Critic Scorecard</h2>
-        <span className="text-[11px] font-medium tracking-[0.06em] text-fg-muted lowercase shrink-0">
-          {overlay.view.reviewCount} {overlay.view.reviewCount === 1 ? 'review' : 'reviews'}
-        </span>
-      </header>
+      <LiveCriticScorecardHeader score={score ?? null} reviewCount={overlay.view.reviewCount} category={category} />
       {score != null && <CallResultStrip show={{ id: showId, category }} critic={score} />}
       <ReviewsList reviews={overlay.reviews} initialCount={5} category={category} showTiers={showTiers} />
     </section>
