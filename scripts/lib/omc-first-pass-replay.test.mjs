@@ -18,7 +18,7 @@ process.on('exit', require('./shows-json-fixture.js').useShowsFixture(all));
 const poller = require('../outlet-listing-poller.js');
 const ow = require('./outlet-opening-window');
 const { decideFiling } = require('./outlet-item-filing');
-const { pageConfirmsShow, findPageConfirmCandidates, publishedWhileRunning, publishedInRunWindow } = require('./outlet-listing-helpers');
+const { findPageConfirmCandidates, publishedWhileRunning, publishedInRunWindow } = require('./outlet-listing-helpers');
 const { itemMatchesShow } = require('./omc-discovery');
 
 const OMC = 'one-minute-critic';
@@ -31,7 +31,8 @@ async function file({ headline, url, publishDate, page = '', at, win = true, sho
   const out = await decideFiling({ url, headline, publishDate, description: '' }, {
     outletId: OMC, outletCfg: cfg, win, now, activeShows, lateShows: win ? ow.selectLateWindowShows(shows, now) : [],
     feedPool: activeShows, liveShows: shows, allShows: shows, log: () => {},
-    confirm: async (u, candidates, o) => { read.push(u); return candidates.map((c) => c.show).filter((s) => pageConfirmsShow(page, s, { nowMs: Date.parse(publishDate), otherShows: o.rivalShows, headline: o.headline })); },
+    // The poller's real page check, on a canned page.
+    confirm: (u, candidates, o) => { read.push(u); return poller.confirmOnPage(u, candidates, { fetched: 0, confirmed: 0, unconfirmed: 0, overBudget: 0, failed: 0 }, { ...o, fetcher: async () => `<article><p>${page}</p></article>` }); },
   });
   return { ids: out.matchedShows.map((s) => s.id), read: read.length };
 }
@@ -69,8 +70,10 @@ test('Traitorz: a review on day 33 of a running show is page-checked and filed',
 });
 
 test('a late item is still filed only when the page proves the show', async () => {
-  const r = await file({ ...TRAITORZ, page: 'Traitorz, a drag brunch in Leeds.', at: '2026-12-17T10:00:00Z', win: false });
-  assert.deepEqual(r, { ids: [], read: 1 });
+  for (const page of ['Traitorz, a drag brunch in Leeds.', 'Dylan Adler leads the Traitorz tour at the Chicago Theatre.']) {
+    const r = await file({ ...TRAITORZ, page, at: '2026-12-17T10:00:00Z', win: false });
+    assert.deepEqual(r, { ids: [], read: 1 }, page);
+  }
 });
 
 test('publishedWhileRunning ends with the run, and never opens an endless one', () => {
@@ -82,7 +85,7 @@ test('publishedWhileRunning ends with the run, and never opens an endless one', 
   assert.equal(publishedWhileRunning(t, '2026-09-01'), false, 'before the run');
   assert.equal(publishedWhileRunning({ ...t, closingDate: null }, '2026-12-16'), false, 'no closing date: press weeks only');
   assert.equal(publishedWhileRunning({ ...t, openingDate: null }, '2026-12-16'), false, 'no opening date: press weeks only');
-  assert.equal(publishedWhileRunning({ ...t, status: 'closed' }, '2026-12-16'), false);
+  assert.equal(publishedWhileRunning({ ...t, status: 'closed' }, '2026-12-16'), true, 'closed since: still a review of that run');
 });
 
 test('a sibling still running makes a late item ambiguous', () => {
@@ -90,4 +93,7 @@ test('a sibling still running makes a late item ambiguous', () => {
   const item = { ...TRAITORZ, description: '' };
   assert.deepEqual(findPageConfirmCandidates(item, [SHOWS.traitorz]).map((c) => c.show.id), [SHOWS.traitorz.id]);
   assert.deepEqual(findPageConfirmCandidates(item, [SHOWS.traitorz, sibling]), []);
+  const open = { ...sibling, openingDate: '2026-09-01', previewsStartDate: '2026-09-01', closingDate: null };
+  assert.deepEqual(findPageConfirmCandidates(item, [SHOWS.traitorz, open]), [], 'no closing date: still running');
+  assert.equal(findPageConfirmCandidates(item, [SHOWS.traitorz, { ...open, status: 'closed' }]).length, 1);
 });

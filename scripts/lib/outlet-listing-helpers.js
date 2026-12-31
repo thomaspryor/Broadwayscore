@@ -230,14 +230,24 @@ function publishedInRun(show, publishDate) {
  * BRO-7574: the date rule for a match the article page still has to prove (title plus the show's own credit or house).
  * 1 Minute Critic reviewed Traitorz (opened 2026-11-13, running to 2027-01-31) on 2026-12-16, day 33: past the 21-day
  * tail, so its page, which names the cast member on file, was never read. A dated item is in time until the last
- * performance. No opening or closing date on file: the usual window, since such a run would never end.
+ * performance (closed since or not). No opening or closing date on file: the usual window, since such a run would never
+ * end. Past the usual window the page must also name the house (pastPressWeeks), so a tour with a shared writer or star is not filed.
  */
 function publishedWhileRunning(show, publishDate) {
   if (publishedInRunWindow(show, publishDate)) return true;
   const pub = toDateMs(publishDate);
   const opened = Date.parse((show && show.openingDate) || '');
   const end = Date.parse((show && show.closingDate) || '');
-  return show.status !== 'closed' && pub >= opened && pub <= end + DAY_MS - 1;
+  return pub >= opened && pub <= end + DAY_MS - 1;
+}
+/** Could this sibling have been running on that date? A missing closing date counts as still running unless it has closed. */
+function mayRunOn(show, publishDate) {
+  if (publishedWhileRunning(show, publishDate)) return true;
+  const pub = toDateMs(publishDate);
+  const start = Date.parse(show.previewsStartDate || show.openingDate || '');
+  const end = Date.parse(show.closingDate || '');
+  if (Number.isNaN(end) && show.status === 'closed') return false;
+  return !(pub < start) && !(pub > end + DAY_MS - 1);
 }
 
 /**
@@ -1293,7 +1303,7 @@ function differentMarkets(a, b) {
  *   so a headline with no "review" word still counts as one (NYSR, Theater Scene).
  *   titleLedReviews: the outlet's feed mixes reviews and news, and a headline that
  *   leads with the title (titleLedHeadline) counts as a review (TSC, Gay City News).
- * @returns {Array<{show: object, form: string}>}
+ * @returns {Array<{show: object, form: string, needsPageDate?: boolean, pastPressWeeks?: boolean}>}
  */
 // BRO-9420: a title-only feed match is a guess; a page-confirmed show in another market (credits proved on the page)
 // outranks it. Without this the London "It's a Wonderful Life" kept a stub (and a false multi-show flag) beside Broadway's.
@@ -1330,7 +1340,7 @@ function findPageConfirmCandidates(item, activeShows, { alreadyMatched = [], rev
     // of Broadway's "It's A Wonderful Life: A Live Radio Play": the feed match put NYSR's review on the London
     // show, the cross-market guard refused it, and the Broadway show (dropped here as ambiguous) never got it.
     // BRO-7574: past the show's own press weeks, any sibling still running then is a rival, not only a newly opened one.
-    const rivalRuns = item.publishDate && publishedInRunWindow(show, item.publishDate) ? publishedInRunWindow : publishedWhileRunning;
+    const rivalRuns = item.publishDate && publishedInRunWindow(show, item.publishDate) ? publishedInRunWindow : mayRunOn;
     if (activeShows.some((o) => o.id !== show.id && !differentMarkets(o, show) && titleForms(o).includes(form)
       && (!item.publishDate || rivalRuns(o, item.publishDate)))) continue;
     // A review: the review-only feed, the word "review", or a headline that is the bare title.
@@ -1343,7 +1353,7 @@ function findPageConfirmCandidates(item, activeShows, { alreadyMatched = [], rev
     // page's own publish date to fall in the run window (needsPageDate).
     if (item.publishDate) {
       if (!publishedWhileRunning(show, item.publishDate)) continue;
-      out.push({ show, form });
+      out.push(publishedInRunWindow(show, item.publishDate) ? { show, form } : { show, form, pastPressWeeks: true });
     } else {
       if (!publishedInRunWindow(show, new Date(nowMs).toISOString().slice(0, 10))) continue;
       out.push({ show, form, needsPageDate: true });
@@ -1401,6 +1411,12 @@ const oneTheatreSpelling = (t) => t.replace(/\btheater(s?)\b/g, 'theatre$1');
 
 /** Does the page text carry one of the show's title forms at all? (A bot wall or paywall stub does not.) */
 function pageNamesTitle(text, show) { const hay = openedHay(text); return titleForms(show).some((f) => formInHay(f, hay)); }
+
+/** Does the page text name the show's own house (a form of two or more words)? Theater/theatre compare equal. */
+function pageNamesHouse(text, show) {
+  const hay = oneTheatreSpelling(openedHay(text));
+  return venueForms(show).map(oneTheatreSpelling).some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${f} `));
+}
 
 /** How often the text prints the show's title (BRO-8945): a review names its show again and again, a passing mention once. */
 function titleMentions(text, show) {
@@ -2328,6 +2344,7 @@ module.exports = {
   headlineOnlyInCompound,
   publishedInRunWindow,
   publishedWhileRunning,
+  pageNamesHouse,
   publishedInRun,
   titleOnlyAtOpening, titleOnlyHookFor, // BRO-8189
   OUTLET_FEED_HEALTH_REL,
