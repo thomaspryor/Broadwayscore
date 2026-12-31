@@ -41833,7 +41833,7 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:run-bro-1397-prior-run-former-cast-sweep-needs-review-texts": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Run BRO-1397 prior-run former-cast sweep (needs review-texts)",
       "firstSeen": "2026-11-10T15:36:09.363Z",
@@ -41845,7 +41845,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 47
+      "silentRefires": 47,
+      "resolvedAt": "2026-12-31T19:07:03.325Z",
+      "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:run-bro-3092-addams-wsj-dedup-acceptance-test-needs-review-texts": {
       "status": "resolved",
