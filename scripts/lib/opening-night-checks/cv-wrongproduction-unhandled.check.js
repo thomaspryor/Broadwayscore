@@ -155,14 +155,14 @@ function settledForChecklist(data, show, filePath, opts = {}) {
   return handledReason(data, show, filePath, opts) === 'not-shipped' ? 'not-shipped' : null;
 }
 
-/** When this file was last taken off the site: by the live vote, by a collection-time check, or by an approved fix. ms or NaN. */
+/** When this file was last taken off the site: by the live vote, by a collection-time check, or by an approved fix. ms, or -Infinity. */
 function takenDownAt(data, now) {
   const s = require('../live-wrong-production-settlement').liveSettlement(data, now);
   const fixes = (Array.isArray(data.approvedFixes) ? data.approvedFixes : [])
-    .filter((f) => f && (f.field === 'wrongProduction' || f.field === 'isNonReview') && f.newValue === true).map((f) => f.at);
-  const ats = [s && voteTookItDown(data, s) && s.at,
+    .filter((f) => f && (f.field === 'wrongProduction' || f.field === 'isNonReview') && f.newValue === true && data[f.field] === true).map((f) => f.at);
+  const ats = [s && s.verdict !== 'review' && voteTookItDown(data, s) && s.at,
     ...(data.wrongProduction === true ? [data.wrongProductionDetectedAt, data.wrongProductionFlaggedAt] : []), ...fixes];
-  return Math.max(...ats.map((t) => Date.parse(t || '')).filter(Number.isFinite), -Infinity);
+  return Math.max(...ats.map((t) => Date.parse(t || '')).filter((t) => t <= now), -Infinity);
 }
 
 /**

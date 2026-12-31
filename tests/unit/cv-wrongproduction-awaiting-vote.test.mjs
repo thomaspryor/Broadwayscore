@@ -145,6 +145,9 @@ test('BRO-10359: a review any check took down hours ago waits for the rebuild to
   const late = check.AWAITING_VOTE_GRACE_HOURS + 1;
   assert.equal(read({ wrongProductionDetectedAt: at(0.1), wrongProductionDetectedBy: 'ingest-anticipatory-gate' }), 'awaiting-rebuild');
   assert.equal(read({ approvedFixes: [{ field: 'wrongProduction', newValue: true, at: at(2) }] }), 'awaiting-rebuild');
+  assert.equal(read({ wrongProductionFlaggedAt: at(2) }), 'awaiting-rebuild');
+  assert.equal(read({ wrongProductionDetectedAt: at(late), approvedFixes: [{ field: 'isNonReview', newValue: true, at: at(1) }] }), null,
+    'a fix on a flag that was lifted again does not excuse the old one');
   assert.equal(read({ wrongProductionDetectedAt: at(late) }), null, 'still on the site after the window: the flag did not work');
   assert.equal(read({ wrongProduction: false, wrongProductionDetectedAt: at(1) }), null, 'a lifted flag waits for nothing');
   assert.notEqual(read({ wrongProductionDetectedAt: at(1), wrongProductionManualClear: true }), 'awaiting-rebuild', 'the rebuild ships it, so nothing is pending');
