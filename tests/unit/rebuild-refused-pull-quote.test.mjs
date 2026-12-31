@@ -27,3 +27,14 @@ test('a refused quote parked as a last resort is not used either', () => {
   if (got) assert.equal(pick({ dtliExcerpt: soft, pullQuoteOtherShow: [quoteHash(got)] }), null);
   else assert.fail('fixture no longer yields a parked quote');
 });
+
+const LOGIN = ' Please note: To view this review you may need to log in to a free New York Times account.';
+const PROSE = 'The revival is a bright and generous evening that earns its long applause.';
+
+test('the rebuild publishes the prose of a noticed quote, and the critic sentence on hand comes first', () => {
+  const HEDGE = 'Even given these lapses, however, this remains the most lucid account of the play that I have ever seen.';
+  assert.equal(pick({ llmScore: { score: 85 }, dtliExcerpt: PROSE + LOGIN }), PROSE);
+  assert.equal(pick({ llmScore: { score: 85 }, llmPullQuote: HEDGE, dtliExcerpt: PROSE + LOGIN }), HEDGE);
+  // An aside is not a critic's sentence, so it does not keep the clean one out.
+  assert.equal(pick({ llmScore: { score: 85 }, showScoreExcerpt: '(and the whole evening somehow never takes flight at all in this telling', dtliExcerpt: PROSE + LOGIN }), PROSE);
+});
