@@ -182,7 +182,7 @@ test('a card that keeps running out of time is bounded: the plain hand-back is a
   // BRO-10428: the third hand-back caps the card, whatever its kind. It used to take two full cycles, six runs.
   assert.equal(R.codexBounceCapped(cycle1, now), true);
   assert.equal(R.leaveToCodex({ title: 'Fix the thing', description: 'small', comments: { nodes: cycle1 } }, { nowMs: now }), false);
-  // A plain bounce on top of it says so too.
+  // A later time-out on top of it says so too.
   const secondNow = Date.parse('2026-12-21T11:39:00Z');
   const before2 = [...cycle1, claim('2026-12-21T06:56:00Z'), at('2026-12-21T07:32:00Z', carry1), claim('2026-12-21T08:56:00Z'), at('2026-12-21T10:11:00Z', carry2), claim('2026-12-21T10:57:00Z')];
   const plain2 = body({ patch, priorUnjudged: 2, comments: before2, nowMs: secondNow });
@@ -202,7 +202,8 @@ test('a card that keeps running out of time is bounded: the plain hand-back is a
   assert.match(body({ patch: '' }), /free for any worker, Codex included/);
   // The carry-evidence reader still files the new note under plain hand-backs.
   const E = require('../../scripts/lib/handback-carry-evidence.js');
-  assert.deepEqual([E.classify([{ createdAt: '2026-12-21T11:39:00Z', body: plain2, issue: 'BRO-1' }]).plain, E.classify([{ createdAt: '2026-12-21T07:32:00Z', body: carry1, issue: 'BRO-1' }]).carried], [1, 1]);
+  assert.equal(E.classify([{ createdAt: '2026-12-21T11:39:00Z', body: plain2, issue: 'BRO-1' }]).plain, 0, 'the hand-over keeps the change, so it is no lost work');
+  assert.deepEqual([E.classify([{ createdAt: '2026-12-21T11:39:00Z', body: plain, issue: 'BRO-1' }]).plain, E.classify([{ createdAt: '2026-12-21T07:32:00Z', body: carry1, issue: 'BRO-1' }]).carried], [1, 1]);
 });
 
 test('the site-build gate reserves the build and the review, not the land checks a second time (BRO-9921)', () => {

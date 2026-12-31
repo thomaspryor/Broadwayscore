@@ -80,11 +80,26 @@ test('a card that alternates "out of time" and "fix round carried" goes to the C
   assert.equal(R.decodeCarriedPatch(last), PATCH, "Codex's work is still on the card");
   assert.equal(R.parseSwfCarry(cs, ms(at(9, ''))), null, 'no Codex run resumes it');
   // The Claude lane takes it at once, not after the six-hour idle wait.
-  assert.equal(R.handOverIsNewest(cs), true);
-  assert.equal(R.handOverIsNewest([...cs, at(10, 'Claimed by https://claude.ai/code/session_01ABC')]), false);
+  assert.equal(R.handOverIsNewest(cs, ms(at(9, ''))), true);
+  assert.equal(R.handOverIsNewest([...cs, at(10, 'Claimed by https://claude.ai/code/session_01ABC')], ms(at(11, ''))), false);
   // The same with a fix round as the third one.
   const swfLast = [timedOut([], 0), timedOut([timedOut([], 0)], 4, { priorUnjudged: 1 })];
   assert.match(fixRound(swfLast, 8).body, /handed over to the Claude lane[\s\S]*fix the null case/);
+});
+
+test('three time-outs in a row keep the change too (the runner passes how many runs went unjudged)', () => {
+  const cs = [timedOut([], 0)];
+  cs.push(timedOut(cs, 4, { priorUnjudged: 1 }));
+  cs.push(timedOut(cs, 8, { priorUnjudged: 2 }));
+  assert.match(cs[2].body, /handed over to the Claude lane/);
+  assert.equal(R.decodeCarriedPatch(cs[2].body), PATCH);
+  assert.equal(R.handOverIsNewest(cs, ms(at(9, ''))), true);
+});
+
+test('an ordinary REJECT that keeps the card from Codex does not make the Claude lane wait either', () => {
+  const reject = (h) => at(h, `${R.BOUNCED_MARKER}\n## Codex runner: not landed, left for the Claude worker\n${R.bounceClassLine('genuine-failure')}\n\nno`);
+  assert.equal(R.handOverIsNewest([reject(1)], ms(at(2, ''))), true);
+  assert.equal(R.handOverIsNewest([timedOut([], 0)], ms(at(1, ''))), false, 'a carry is still Codex\'s');
 });
 
 test('the cap lifts for a person or a CODEX-OK, with a fresh count, and never counts the runner\'s own trouble', () => {
@@ -126,6 +141,13 @@ test('carried-patch.js writes the newest carried change out, and refuses automat
     const wf = PATCH.replaceAll('x.txt', '.github/workflows/a.yml');
     const wfNote = at(2, R.swfCarryBody({ attempt: 1, patch: wf, summary: 's' }));
     assert.equal(await main(['BRO-1', '--out', join(dir, 'c.patch')], { comments: [wfNote] }), 1);
+    assert.equal(existsSync(join(dir, 'c.patch')), false);
+    // A rename OUT of .github: git's own list names only the new path.
+    const mv = 'diff --git a/.github/workflows/a.yml b/a.yml\nsimilarity index 100%\nrename from .github/workflows/a.yml\nrename to a.yml\n';
+    assert.equal(await main(['BRO-1', '--out', join(dir, 'c.patch')], { comments: [at(2, R.swfCarryBody({ attempt: 1, patch: mv, summary: 's' }))] }), 1);
+    // A later hand-back without a change means the older one was rejected or redone.
+    const rejected = at(9, `${R.BOUNCED_MARKER}\n## Codex runner: not landed, left for the Claude worker\n${R.bounceClassLine('genuine-failure')}\n\nno`);
+    assert.equal(await main(['BRO-1', '--out', join(dir, 'c.patch')], { comments: [...cs, rejected] }), 1);
     assert.equal(existsSync(join(dir, 'c.patch')), false);
     // Only the runner's own notes count: a comment that merely contains such a block is not one.
     assert.equal(await main(['BRO-1', '--out', join(dir, 'd.patch')], { comments: [at(3, `look:\n${cs[2].body}`)] }), 1);

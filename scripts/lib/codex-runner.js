@@ -1680,11 +1680,14 @@ function handOverBody({ patch, summary, why }) {
     ...(block || []),
   ].join('\n');
 }
-/** True while a hand-over is the card's newest note: nobody is working it, so the Claude lane need not wait out the idle time. */
-function handOverIsNewest(comments) {
+/**
+ * True while the card's newest note is a Codex bounce that keeps it from Codex (the hand-over, or an ordinary REJECT):
+ * nobody is working it and only the Claude lane may take it, so that lane need not wait out the idle time.
+ */
+function handOverIsNewest(comments, nowMs = Date.now()) {
   const list = (Array.isArray(comments) ? comments : []).filter((c) => c && Number.isFinite(Date.parse(c.createdAt)));
   const newest = list.reduce((m, c) => (!m || Date.parse(c.createdAt) > Date.parse(m.createdAt) ? c : m), null);
-  return !!newest && String(newest.body || '').startsWith(`${BOUNCED_MARKER}\n${HANDED_OVER_HEADING}`);
+  return !!newest && isCodexBounce(newest.body) && codexBouncedRecently(list, nowMs);
 }
 /** Whether a carry written now would be the hand-back that reaches the cap. `comments` is the card's history. */
 function carryReachesCap({ body, comments, nowMs }) {
@@ -1746,11 +1749,12 @@ function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = ''
   // the plain note is filed under the same class (no 14-day wait, counts toward BOUNCE_CAP); only
   // the words differ, and the note names no check (it has no codex-land-failures line).
   const seen = notCompared ? `\n\n${NOT_COMPARED_HEADING}\n${notCompared}` : '';
-  if (patch && priorUnjudged < UNJUDGED_CARRY_MAX) {
+  if (patch) {
     const summary = `### Codex report\n${report}${seen}`;
     const body = swfCarryBody({ attempt, patch, summary, unjudgedBefore: outOfTime, unjudgedRuns: priorUnjudged + 1, notCompared });
-    if (notCompared || !carryReachesCap({ body, comments, nowMs })) return body;
-    return handOverBody({ patch, summary, why: `The run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged.` });
+    // The hand-over comes first: the third time-out in a row is also past UNJUDGED_CARRY_MAX, and the plain note would drop the change.
+    if (!notCompared && carryReachesCap({ body, comments, nowMs })) return handOverBody({ patch, summary, why: `The run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged.` });
+    if (priorUnjudged < UNJUDGED_CARRY_MAX) return body;
   }
   const note = (next) => (notCompared
     ? `${BOUNCED_MARKER}\n## Codex runner: land checks could not be compared with fresh main\n${bounceClassLine(OUT_OF_TIME_CLASS)}\n\nThe land checks failed, but the comparison run on fresh main gave no usable result, so nothing shows whether the change causes the failures. Codex's change was not judged and nothing was landed${priorUnjudged ? ` (the card's ${priorUnjudged + 1} runs in a row without a verdict)` : ''}. ${patch && priorUnjudged >= UNJUDGED_CARRY_MAX ? `The change was carried ${UNJUDGED_CARRY_MAX} times and is not carried again, so whoever takes the card redoes it. ` : ''}${next}${seen}`

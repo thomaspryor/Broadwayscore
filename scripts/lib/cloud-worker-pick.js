@@ -479,7 +479,7 @@ function skipReason(issue, nowMs, { tier = 'p0p1', codex = false } = {}) {
   if (!Number.isFinite(updatedMs)) return 'no-updatedAt';
   // BRO-10428: the runner handing a card over to this lane is not activity either: it is this lane's turn.
   const nodes = issue.comments && issue.comments.nodes;
-  const handedOver = !codex && Array.isArray(nodes) && nodes.length > 0 && require('./codex-runner.js').handOverIsNewest(nodes);
+  const handedOver = !codex && Array.isArray(nodes) && nodes.length > 0 && require('./codex-runner.js').handOverIsNewest(nodes, nowMs);
   // For the Codex runner only (codex: true): a fix round it carried to its next run (BRO-5384) is
   // its own hand-back note, not someone working the card. The Claude lane keeps the 6 h wait, so
   // it does not take the card first and redo it without Codex's carried change.

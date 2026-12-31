@@ -122,12 +122,14 @@ async function main() {
   const prompt = buildPrompt(tpl, { id: opts.card, title: card.title, body: R.cardBody(card.description, comments), commit: opts.commit, diff, root: ROOT });
   if (opts.dryRun) { say(`${opts.card}: dry run, prompt ${prompt.length} chars, no Codex call`); return; }
 
+  const loginText = () => { try { return fs.readFileSync(path.join(CODEX_HOME, 'auth.json'), 'utf8'); } catch { return ''; } };
+  // Before the restore too: a runner in this container refreshing a login near its end must not have it overwritten.
+  const early = runnerLive && loginText() ? besideRunnerSkipReason(loginText(), Date.now()) : null;
+  if (early) { say(`${opts.card}: skipped, the Codex runner is live and ${early}`); return; }
   const restore = sh('node', ['scripts/codex/auth-store.js', 'restore'], { timeoutMs: 300_000 });
   if (restore.code !== 0) { say(`${opts.card}: skipped, no usable Codex login`); return; }
   if (runnerLive) {
-    let authText = '';
-    try { authText = fs.readFileSync(path.join(CODEX_HOME, 'auth.json'), 'utf8'); } catch { /* unreadable: skipped below */ }
-    const why = besideRunnerSkipReason(authText, Date.now());
+    const why = besideRunnerSkipReason(loginText(), Date.now());
     if (why) { say(`${opts.card}: skipped, the Codex runner is live and ${why}`); return; }
   }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-crosscheck-'));

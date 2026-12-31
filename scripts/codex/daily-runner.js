@@ -1561,11 +1561,14 @@ async function workCard(pick, stats, inFlight) {
     }
     if (carryOver) {
       // Not a bounce (no BOUNCED_MARKER, outside the REJECT streak): the next run resumes it first.
-      log(`${id}: SHIP-WITH-FIXES with no time left for the fix round; carried to the next run`);
-      stats.carried.push(id);
       const patch = R.carryPatch(WT, cardBase);
       const summary = `### Independent check (SHIP-WITH-FIXES)\n${fence(tail(check.text, 2500))}\n\n### Codex report\n${fence(tail(report, 1500))}`;
-      handedBack = (await moveCard(id, 'Todo', R.swfHandBackBody({ attempt, patch, summary, comments, nowMs: Date.now() }))).code === 0;
+      const body = R.swfHandBackBody({ attempt, patch, summary, comments, nowMs: Date.now() });
+      // BRO-10428: at the cap the note is the hand-over, which no Codex run resumes: never reported as carried.
+      const handedOver = R.isCodexBounce(body);
+      log(`${id}: SHIP-WITH-FIXES with no time left for the fix round; ${handedOver ? 'handed over to the Claude lane' : 'carried to the next run'}`);
+      if (handedOver) stats.outOfTime.push(id); else stats.carried.push(id);
+      handedBack = (await moveCard(id, 'Todo', body)).code === 0;
       disposed = true;
       return 'done';
     }

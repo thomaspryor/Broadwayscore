@@ -13,16 +13,18 @@ const path = require('path');
 const R = require('../lib/codex-runner.js');
 const { patchNames } = require('./held-automation-patch.js');
 
-/** The newest runner note on the card that carries a change. -> { patch, at } | null. Only the runner's own notes count. */
+/**
+ * The change on the runner's NEWEST hand-back. -> { patch, at, later } | null. Only the runner's own notes count, and an
+ * older note's change is never handed out: a later hand-back without one means that version was rejected or redone.
+ * later: how many comments came after it.
+ */
 function newestCarried(comments) {
   const notes = (Array.isArray(comments) ? comments : [])
     .filter((c) => c && Number.isFinite(Date.parse(c.createdAt)) && (R.isCountedCarry(c.body) || R.isCodexBounce(c.body) || String(c.body || '').startsWith(R.SWF_CARRY_MARKER)))
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-  for (const c of notes) {
-    const patch = R.decodeCarriedPatch(c.body);
-    if (patch) return { patch, at: c.createdAt };
-  }
-  return null;
+  const patch = notes.length ? R.decodeCarriedPatch(notes[0].body) : null;
+  if (!patch) return null;
+  return { patch, at: notes[0].createdAt, later: comments.filter((c) => c && Date.parse(c.createdAt) > Date.parse(notes[0].createdAt)).length };
 }
 
 /** deps (tests only): comments in place of the card's Linear comments. */
@@ -36,10 +38,12 @@ async function main(argv, deps = {}) {
   if (!found) { console.error(`${id}: no carried change on the card, so start from the card`); return 1; }
   const names = patchNames(found.patch);
   if (!names) { console.error(`${id}: git cannot read the carried change as a patch, so start from the card`); return 1; }
-  const automation = names.filter((n) => path.posix.normalize(n).startsWith('.github/'));
+  // patchNames can miss the old name of a rename or copy, so read those header lines too (a changed line starts with +, - or a space).
+  const from = [...found.patch.matchAll(/^(?:rename|copy) from "?(.+?)"?$/gm)].map((m) => m[1]);
+  const automation = [...names, ...from].filter((n) => path.posix.normalize(n).startsWith('.github/'));
   if (automation.length) { console.error(`${id}: the carried change touches ${automation.join(', ')} (automation files), so it is not handed out here`); return 1; }
   fs.writeFileSync(out, found.patch);
-  console.log(`${id}: Codex's change of ${found.at.slice(0, 16)}Z written to ${out}. Files: ${names.join(', ')}\nAn unreviewed draft: read every line, finish it, then test and review it like your own work.`);
+  console.log(`${id}: Codex's change of ${found.at.slice(0, 16)}Z written to ${out}. Files: ${names.join(', ')}\nAn unreviewed draft: read every line, finish it, then test and review it like your own work.${found.later ? `\nThe card has ${found.later} newer comment(s): read them first, the change may be out of date.` : ''}`);
   return 0;
 }
 
