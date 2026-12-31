@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([{ id: 'some-show-2020', title: 'Some Show' }])); // never the live show list
+const { finalizePullQuote } = require('../../scripts/rebuild-all-reviews.js');
 const { stripPageNotices, stripCaptionChrome, hasCopyrightChrome } = require('../../scripts/lib/pull-quote-guards.js');
 
 const PROSE = 'The revival is a bright and generous evening that earns its long applause.';
@@ -40,9 +42,20 @@ test('a quote that is only a notice leaves nothing to publish', () => {
 
 test("critics' own sentences with the same words are untouched", () => {
   for (const q of [
-    'Share in that joy as the company takes its bow.', 'Close plays these big moments with rare intelligence.',
+    'Share Hamlet\u2019s grief for three hours and you will leave shaken.', 'Share in that joy as the company takes its bow.', 'Close plays these big moments with rare intelligence.',
     'There are moments when it feels like an advertisement for good manners.', 'Save yourself a long drive and see it here.',
     'The updates include buzzwords like \u201cclickbait\u201d and \u201cpaywall\u201d.', 'Written by a newcomer, it is punchy and funny.',
     'Updated by its author to the era of podcasts, it falls between farce and drama.', 'Book tickets for this one while you can get tickets.',
   ]) { assert.equal(stripPageNotices(q), q); assert.equal(hasCopyrightChrome(q), false, q); }
+});
+
+const LOGIN = ' Please note: To view this review you may need to log in to a free New York Times account.';
+const pick = (d) => finalizePullQuote({ showId: 'some-show-2020', outletId: 'paper', criticName: 'Jo Bloggs', ...d }, 'Some Show', 'closed');
+
+test('the rebuild publishes the prose of a noticed quote, and the critic sentence on hand comes first', () => {
+  const HEDGE = 'Even given these lapses, however, this remains the most lucid account of the play that I have ever seen.';
+  assert.equal(pick({ llmScore: { score: 85 }, dtliExcerpt: PROSE + LOGIN }), PROSE);
+  assert.equal(pick({ llmScore: { score: 85 }, llmPullQuote: HEDGE, dtliExcerpt: PROSE + LOGIN }), HEDGE);
+  // An aside is not a critic's sentence, so it does not keep the clean one out.
+  assert.equal(pick({ llmScore: { score: 85 }, showScoreExcerpt: '(and the whole evening somehow never takes flight at all in this telling', dtliExcerpt: PROSE + LOGIN }), PROSE);
 });

@@ -793,6 +793,7 @@ const VERBOSE_EXCERPTS = process.argv.includes('--verbose');
 
 // isGenericQuote, trimToCompleteSentence — imported from ./lib/rebuild-helpers
 
+const NOT_A_WHOLE_SENTENCE = new Set(['parenthetical-aside', 'lowercase-fragment', 'starts-inside-quotation', 'page-chrome']);
 function selectBestExcerpt(data, showTitle) {
   const showId = data.showId;
 
@@ -968,7 +969,7 @@ function selectBestExcerpt(data, showTitle) {
     }
 
     // BRO-10401: a candidate that needs a login or share notice cut off it does not displace the critic's sentence already on hand.
-    if (deferred.length && stripPageNotices(excerpt) !== excerpt) return null;
+    if (stripPageNotices(excerpt) !== excerpt && deferred.some((d) => !NOT_A_WHOLE_SENTENCE.has(d.reason))) return null;
     excerpt = stripLeadingParenAside(stripCaptionChrome(excerpt));
     if (!abbreviationChecked) excerpt = trimToCompleteSentence(excerpt); // a finished "...and T.R. Knight" would be cut back
     if (!excerpt) return null; // a caption-only candidate has nothing left to quote

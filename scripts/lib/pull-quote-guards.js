@@ -159,6 +159,8 @@ const COPYRIGHT_CHROME_PATTERNS = [
   /purchase through links/i,
   /through links on our site/i,
   /\(Opens in new window\)|\bClear this text input\b/i, // share buttons and a search box (BRO-10401)
+  /\bAn assessment or critique of a service, product, or creative endeavor\b/, // a newspaper's label for the word Review
+  /\bPosted on [A-Z][a-z]+ \d{1,2}, \d{4} by\b/,
   /\bShare Button Disabled\b/, // a tribune-paper toolbar whose end could not be found (BRO-10401)
   /journalism is supported by/i,
   /supported by our readers/i,
@@ -1609,7 +1611,7 @@ const NOTICE_HEAD_RES = [
   /^(?:Advertisement\s+|(?:SKIP )?ADVERTISEMENT\s+|Article continues below this ad\s+)+(?=["'\u201c\u2018]?[\p{Lu}\d])/u,
   /^(?:(?:Share\s+)?(?:(?:On|Via)\s+)?(?:Facebook|Twitter|X|Pinterest|Email|Whats[Aa]pp|LinkedIn|Reddit)\s+){2,}/,
   /^(?:Culture\s+)?Our review is in \| .{2,120}? this is our latest review\.\s*/s,
-  /^(?:Log in|Share)\s+(?!Button\b|On\b|Via\b)(?=["'\u201c\u2018]?\p{Lu})/u,
+  /^(?:Log in|Share)\s+(?=(?:The|This|That|There|It|In|At|On|For|With|After|When|If|As|A|An)\s(?!(?:Facebook|X|Twitter|Whats[Aa]pp|Pinterest)\b))/, // before a sentence opener only: "Share Hamlet's grief" is the critic's
   /^.{0,200}?\b[A-Z][a-z]{2} \d{1,2}, \d{4} \u2219 (?:Paid\s+)?(?:\d+\s+)*Share\s+/s, // Substack: "<title> <publication> Jun 10, 2026 ∙ Paid 4 1 Share"
   /^(?:[^.]{2,60}\.\s+)?All production photos courtesy of [^.]{2,60}\.\s+/,
   /^Updated: \d{1,2}:\d{2}, [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{4}(?: PH)?\s+/,
