@@ -279,6 +279,14 @@ function isMastheadConfirmedOneWordName(outletId, { displayName, inferred }) {
     && displayName === id.charAt(0).toUpperCase() + id.slice(1);
 }
 
+/** The registry row audit-outlet-registry.js --update writes. A homepage-confirmed name keeps its stamp (BRO-10418). */
+function registryRowForNewOutlet({ displayName, tier, aliases, domain, displayNameReviewed }) {
+  // domain is inferred from the outlet's own review URLs (task #766); null only when none gave a usable host.
+  const row = { displayName, tier, aliases, domain: domain || null };
+  if (displayNameReviewed) row.displayNameReviewed = true;
+  return row;
+}
+
 /**
  * Fetch an outlet's homepage and return its masthead name when one spells the
  * id or domain (BRO-5336). The fetcher is injected (pass scraper.fetchPage)
@@ -495,6 +503,7 @@ function recentlyStagedOutletIds(stagingDoc, nowMs, graceDays = STAGED_GRACE_DAY
 
 module.exports = {
   isMastheadConfirmedOneWordName,
+  registryRowForNewOutlet,
   STAGED_GRACE_DAYS,
   recentlyStagedOutletIds,
   STAGING_RELATIVE_PATH,

@@ -241,4 +241,10 @@ test('a one-word name the homepage itself gave is confirmed, a guessed one is no
   for (const f of ['rebuild-all-reviews.js', 'audit-outlet-registry.js']) {
     assert.match(readFileSync(new URL(`../../scripts/${f}`, import.meta.url), 'utf8'), /if \(isMastheadConfirmedOneWordName\(/, `${f} registers outlets, so it must stamp a confirmed name`);
   }
+  // The row that is written must carry the stamp, not only the working copy.
+  const { registryRowForNewOutlet } = require('../../scripts/lib/outlet-auto-register.js');
+  const row = { outletId: 'cooglife', displayName: 'Cooglife', tier: 3, aliases: ['cooglife'], domain: 'cooglife.com', reviewCount: 1 };
+  assert.deepEqual(registryRowForNewOutlet({ ...row, displayNameReviewed: true }), { displayName: 'Cooglife', tier: 3, aliases: ['cooglife'], domain: 'cooglife.com', displayNameReviewed: true });
+  assert.deepEqual(registryRowForNewOutlet({ ...row, domain: undefined }), { displayName: 'Cooglife', tier: 3, aliases: ['cooglife'], domain: null });
+  assert.match(readFileSync(new URL('../../scripts/audit-outlet-registry.js', import.meta.url), 'utf8'), /= registryRowForNewOutlet\(entry\);/);
 });
