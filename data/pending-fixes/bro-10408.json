@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10408",
   "planId": "64a8b19f-56cf-4461-9459-82c0268ede82",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T13:45:09.039Z",
   "submitter": {
     "name": null,
@@ -127,5 +127,14 @@
         "inheritReviews": false
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T13:59:26.967Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added little-shop-of-horrors-regional-2003 (priorRuns link on little-shop-of-horrors-2003)"
+    }
+  ],
+  "executedIn": "ci"
 }
