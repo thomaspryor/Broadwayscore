@@ -8,6 +8,8 @@ const fs = require('fs');
 const path = require('path');
 const { normalizeOutlet, normalizeCritic } = require('./lib/review-normalization');
 const { updateFileUrlWithInvariant } = require('./lib/url-change-invariant');
+const { findExcerptWriteConflict } = require('./lib/excerpt-other-run');
+const { loadShows } = require('./lib/show-matching');
 
 const REVIEW_TEXTS_DIR = 'data/review-texts';
 const SHOW_SCORE_FILE = 'data/show-score.json';
@@ -106,6 +108,12 @@ function main() {
           };
           if (ssReview.excerpt && !match.data.showScoreExcerpt) {
             metadata.showScoreExcerpt = ssReview.excerpt;
+          }
+          if (findExcerptWriteConflict({
+            filePath: match.path, review: { ...metadata, url: newUrl }, shows: loadShows,
+          })) {
+            console.log(`  Refused foreign excerpt: ${match.filename}`);
+            continue;
           }
           const written = updateFileUrlWithInvariant(match.path, newUrl, metadata, { stampOnNoop: true });
           if (written) {

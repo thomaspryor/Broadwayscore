@@ -1985,32 +1985,14 @@ function safeWriteReview(filePath, newData, options = {}) {
     }
   }
 
-  // BRO-10209: never create a textless review whose aggregator excerpt is word
-  // for word in the same outlet's dated full review of another run of this title
-  // (title-matched listings put the 2011 Godspell AP review on the 1976 page).
-  // Brand-new files in a show dir only, so it costs nothing on updates.
-  if (newData && !fs.existsSync(filePath)) {
-    // Resolved, so a caller's relative path is judged the same way.
-    const showDirName = path.basename(path.dirname(path.resolve(filePath)));
-    const rootDir = path.dirname(path.dirname(path.resolve(filePath)));
-    if (!path.basename(rootDir).startsWith('_') && !showDirName.startsWith('_') && !showDirName.startsWith('.')) {
-      const lib = require('./excerpt-other-run');
-      // The excerpt-only test comes first so full-text writes never load shows.json.
-      if (lib.isExcerptOnly(newData)) {
-        _getShowById(showDirName);
-        const match = lib.findStoredExcerptOtherRun({
-          showId: showDirName,
-          review: { ...newData, outletId: newData.outletId || newData.outlet || path.basename(filePath).split('--')[0] },
-          rootDir,
-          shows: _getShowsList(),
-          allowListedHere: true,
-        });
-        if (match) {
-          console.error(`[review-write-guard] BLOCKED new ${showDirName}/${path.basename(filePath)}: its excerpt is from ${match.showId}/${match.file}, another run of this title (BRO-10209)`);
-          return { wrote: false, skipped: 'excerpt-other-run', siblingFile: `${match.showId}/${match.file}` };
-        }
-      }
-    }
+  // BRO-10328: new files AND new excerpts merged into textless files must
+  // belong to this run. The helper also resolves _pending/<show> paths.
+  const excerptConflict = require('./excerpt-other-run').findExcerptWriteConflict({
+    filePath, review: newData, shows: _getShowsList,
+  });
+  if (excerptConflict) {
+    console.error(`[review-write-guard] BLOCKED ${path.basename(filePath)}: excerpt from ${excerptConflict.showId}/${excerptConflict.file} (BRO-10328)`);
+    return { wrote: false, skipped: 'excerpt-other-run', siblingFile: `${excerptConflict.showId}/${excerptConflict.file}` };
   }
 
   // BRO-5198: Dow Jones page chrome (WSJ registration interstitial, nav rail,

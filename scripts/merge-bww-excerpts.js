@@ -9,9 +9,12 @@
  * 3. Adds bwwExcerpt field to matching files
  */
 
+require('./lib/cli-help').exitOnHelp(module);
+
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { safeWriteReview } = require('./lib/review-write-guard');
 
 const { normalizeOutlet, normalizeCritic } = require('./lib/review-normalization');
 
@@ -125,7 +128,7 @@ function main() {
         const excerpt = bwwReview.pullQuote || bwwReview.fullText;
         if (excerpt) {
           match.data.bwwExcerpt = excerpt;
-          fs.writeFileSync(match.filepath, JSON.stringify(match.data, null, 2) + '\n');
+          if (!safeWriteReview(match.filepath, match.data).wrote) { stats.skipped++; continue; }
           stats.added++;
           showAdded++;
         }

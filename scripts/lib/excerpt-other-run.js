@@ -150,4 +150,35 @@ function readReviewDir(dir) {
   return reviews;
 }
 
-module.exports = { findExcerptOtherRun, findStoredExcerptOtherRun, isExcerptOnly, readReviewDir };
+/** Judge newly arriving excerpts before either a create or an existing-stub merge.
+ * Unchanged excerpts are not a new listing. Check only the new quotes, so an old
+ * bad quote cannot block an unrelated repair. Pending files use the same corpus.
+ */
+function findExcerptWriteConflict({ filePath, review, shows }) {
+  if (!isExcerptOnly(review)) return null;
+  const dir = path.dirname(path.resolve(filePath));
+  const showId = path.basename(dir);
+  if (showId.startsWith('_') || showId.startsWith('.')) return null;
+  let rootDir = path.dirname(dir);
+  const pending = path.basename(rootDir) === '_pending';
+  if (pending) rootDir = path.dirname(rootDir);
+  else if (path.basename(rootDir).startsWith('_')) return null;
+  let existing = null;
+  try { existing = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { /* new file */ }
+  const { urlCanonicallyChanged, applyUrlChangeInvariant } = require('./url-change-invariant');
+  const changedArticle = existing && urlCanonicallyChanged(existing.url, review.url);
+  // A body from an article being replaced cannot vouch for the new quote.
+  if (!changedArticle && existing && typeof existing.fullText === 'string' && existing.fullText.trim()) return null;
+  const oldQuotes = new Set(changedArticle ? [] : excerptsOf(existing || {}));
+  const candidate = { ...existing, ...review };
+  if (changedArticle) applyUrlChangeInvariant(existing, candidate);
+  for (const field of EXCERPT_FIELDS) {
+    if (oldQuotes.has(normalize(candidate[field]))) candidate[field] = null;
+  }
+  candidate.outletId = candidate.outletId || candidate.outlet || path.basename(filePath).split('--')[0];
+  if (!isExcerptOnly(candidate)) return null;
+  return findStoredExcerptOtherRun({ showId, review: candidate, rootDir,
+    shows: typeof shows === 'function' ? shows() : shows, allowListedHere: !existing && !pending });
+}
+
+module.exports = { findExcerptOtherRun, findStoredExcerptOtherRun, findExcerptWriteConflict, isExcerptOnly, readReviewDir };

@@ -5,6 +5,9 @@
  * Extracts excerpts from DTLI HTML archives and adds them as dtliExcerpt
  */
 
+require('./lib/cli-help').exitOnHelp(module);
+const { safeWriteReview } = require('./lib/review-write-guard');
+
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');
@@ -125,7 +128,7 @@ for (const file of dtliFiles) {
         totalMatched++;
 
         if (applyDtliExcerpt(review, dtliReview)) {
-          fs.writeFileSync(filePath, JSON.stringify(review, null, 2));
+          if (!safeWriteReview(filePath, review).wrote) break;
           added++;
           totalAdded++;
         } else {

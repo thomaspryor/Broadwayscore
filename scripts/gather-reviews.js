@@ -4010,6 +4010,9 @@ function createReviewFile(showId, reviewData, options = {}) {
             // invariant call above. The legacy needsRecollection flag set here
             // was written by this one line and read by nothing (ship-check
             // 2026-07-11), so it was dropped.
+            if (require('./lib/excerpt-other-run').findExcerptWriteConflict({
+              filePath: path.join(showDir, existingFile), review: replacement, shows: _allShows,
+            })) return 'excerpt-other-run';
             // RAW-WRITE-OK (BRO-5791): deliberately clears wrongShow/wrongProduction, which safeWriteReview would restore.
             fs.writeFileSync(path.join(showDir, existingFile), JSON.stringify(replacement, null, 2) + '\n');
             if (existingFile !== filename) {
@@ -4421,6 +4424,9 @@ function createReviewFile(showId, reviewData, options = {}) {
       }
     }
     if (!fs.existsSync(pendingDir)) fs.mkdirSync(pendingDir, { recursive: true });
+    if (require('./lib/excerpt-other-run').findExcerptWriteConflict({
+      filePath: pendingPath, review: _record, shows: _allShows,
+    })) return 'excerpt-other-run';
     fs.writeFileSync(pendingPath, JSON.stringify(_record, null, 2));
     console.log(`    → no byline — routing to pending: _pending/${pendingShowId}/${pendingFilename}`);
     return true;
@@ -6134,10 +6140,8 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
             if (!data.sources) data.sources = [];
             if (!data.sources.includes('bww-roundup')) data.sources.push('bww-roundup');
 
-            // Atomic write: .tmp then rename
-            const tmpPath = filePath + '.tmp';
-            fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2) + '\n');
-            fs.renameSync(tmpPath, filePath);
+            // BRO-10328: a new quote in an existing stub needs the write guard too.
+            if (!safeWriteReview(filePath, data, { merge: false }).wrote) { matched = true; break; }
             console.log(`    [BWW merged] ${file}`);
             merged++;
             reviewFilesTouched++;
@@ -6229,9 +6233,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
             if (!data.sources) data.sources = [];
             if (!data.sources.includes('lbo-roundup')) data.sources.push('lbo-roundup');
 
-            const tmpPath = filePath + '.tmp';
-            fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2) + '\n');
-            fs.renameSync(tmpPath, filePath);
+            if (!safeWriteReview(filePath, data, { merge: false }).wrote) { matched = true; break; }
             console.log(`    [LBO merged] ${file}`);
             lboMerged++;
           }
