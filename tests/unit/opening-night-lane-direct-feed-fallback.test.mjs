@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const d = require('../../scripts/lib/opening-night-lane/discovery.js');
+const pe = require('../../scripts/lib/opening-night-lane/preembargo-window.js');
 const ls = require('../../scripts/lib/opening-night-lane/lane-sources.js');
 
 const SHOW = { id: 'a-few-good-men-2026', title: 'A Few Good Men', category: 'broadway' };
@@ -54,6 +55,24 @@ test('BRO-8749: a paid read that is not a feed either counts as a failed one and
   const adapter = d.rssAdapter({ feeds: [feed] });
   for (let i = 0; i < d.PAID_FEED_REST_PASSES * (d.PAID_FEED_MAX_FAILS + 3); i++) await adapter.discover({ show: SHOW, fetchText });
   assert.equal(paidCalls, d.PAID_FEED_MAX_FAILS);
+});
+
+test('BRO-8749: guarded passes before the embargo never use up the paid retry', async () => {
+  const feed = ls.laneFeeds(SHOW).find(f => f.outletId === 'front-row-center');
+  let guarded = true;
+  let paidCalls = 0;
+  const fetchPage = async (url, opts) => {
+    if (opts.directOnly) return { body: REFUSALS['200 captcha page']() };
+    paidCalls += 1; return { body: XML };
+  };
+  const ports = pe.guardPorts({ enabled: true, fetchPage, search: async () => [], isActive: () => guarded });
+  const fetchText = async (url, opts) => (await ports.fetchPage(url, opts)).body;
+  const adapter = d.rssAdapter({ feeds: [feed] });
+  for (let i = 0; i < 20; i++) await adapter.discover({ show: SHOW, fetchText });
+  assert.equal(paidCalls, 0, 'nothing paid inside the window');
+  guarded = false;
+  await adapter.discover({ show: SHOW, fetchText });
+  assert.equal(paidCalls, 1, 'the first open pass pays');
 });
 
 function fetcher(direct) {

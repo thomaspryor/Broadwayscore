@@ -899,6 +899,8 @@ function rssAdapter({ feeds, matchOpts } = {}) {
             p.fails = 0;
             return body;
           } catch (paidErr) {
+            // Withheld by the pre-embargo window: nothing was read or billed, so ask again next pass.
+            if (paidErr.laneDeferred) { paidReads -= 1; p.at = -Infinity; throw paidErr; }
             p.fails += 1;
             throw paidErr;
           }

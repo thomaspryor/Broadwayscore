@@ -138,6 +138,9 @@ function guardPorts({ enabled, fetchPage, search, isActive }) {
   return {
     fetchPage: async (url, opts = {}) => {
       if (!isActive()) return fetchPage(url, opts);
+      // BRO-8749: a caller naming paid tiers asked for nothing else. A direct-only substitute would answer with the same
+      // blocked page and count against the paid read, which then stops paying before the window even closes.
+      if (opts.tiers) throw deferred(new Error('paid tiers refused: pre-embargo window'), 'paid fetch in the pre-embargo window');
       try { const r = await fetchPage(url, { ...opts, directOnly: true }); return r && typeof r === 'object' ? { ...r, laneDirectOnly: true } : r; } catch (e) { throw deferred(e, 'direct-only fetch in the pre-embargo window'); }
     },
     search: async (query, ...rest) => {
