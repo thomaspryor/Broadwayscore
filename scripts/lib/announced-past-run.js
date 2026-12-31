@@ -36,7 +36,7 @@ const NOT_A_HOUSE = /\bcompany\b|\bmain ?stage\b/i;
 /** Does the text name the row's house? namesVenue on the whole field, then on each house name in it, then a short name in full ("AMT Theater"). */
 function namesAnyVenue(show, text) {
   if (namesVenue(show, text)) return true;
-  const names = String(show.venue || '').split(/[()/]/).map((s) => s.trim()).filter((s) => s.includes(' ') && HOUSE.test(s) && !NOT_A_HOUSE.test(s));
+  const names = foldDiacritics(String(show.venue || '')).split(/[()/]/).map((s) => s.trim()).filter((s) => s.includes(' ') && HOUSE.test(s) && !NOT_A_HOUSE.test(s));
   return names.some((venue) => namesVenue({ ...show, venue }, text) || ` ${squash(text)} `.includes(` ${squash(venue)} `));
 }
 
