@@ -218,6 +218,12 @@ test('coverage-holes alert never routes a read-and-decide step to a person', asy
     assert.equal(H.inFlight('C', { firstSeenAt: new Date(now - 10 * day).toISOString() }, { scorer: 'queued' }, now).verdict, 'in-flight');
     assert.equal(H.inFlight('C', { firstSeenAt: new Date(now - 10 * day).toISOString() }, { scorer: 'terminal_text_gate_block' }, now), null);
     assert.equal(H.inFlight('C', { firstSeenAt: '2026-01-01' }, { scorer: 'queued' }, now), null);
+    // BRO-10359: an old file a vote released yesterday waits for tonight's scoring; one released last week is stalled.
+    const freed = (d) => ({ firstSeenAt: '2026-01-01', approvedFixes: [{ field: 'wrongProduction', newValue: false, at: new Date(now - d * day).toISOString() }] });
+    assert.equal(H.inFlight('C', freed(1), { scorer: 'queued' }, now).verdict, 'in-flight');
+    assert.equal(H.inFlight('C', freed(4), { scorer: 'queued' }, now), null);
+    assert.equal(H.inFlight('C', freed(1), { scorer: 'terminal_text_gate_block' }, now), null, 'the scorer will never take it: still a hole');
+    assert.equal(H.inFlight('C', { firstSeenAt: '2026-01-01', textFetchedAt: new Date(now - day).toISOString() }, { scorer: 'queued' }, now).verdict, 'in-flight');
     assert.equal(H.inFlight('C', {}, { scorer: 'queued' }, now), null);
   });
   test('inFlight: a missing or future firstSeenAt, and other classes, are never in flight', () => {

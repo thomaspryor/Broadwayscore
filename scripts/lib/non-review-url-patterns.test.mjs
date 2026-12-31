@@ -1042,3 +1042,11 @@ test("BRO-10262: BroadwayWorld's own Broadway reviews at /article/BWW-Review-…
   assert.equal(classifyReviewUrl(`${base}BWW-Review-Roundup-THE-PROM-20181115`).ok, false);
   assert.equal(classifyReviewUrl('https://www.broadwayworld.com/seattle/article/BWW-Review-THE-PROM-at-5th-Avenue-20190101').ok, false, "another city's hub");
 });
+
+test('listingPageUrlReason: a bare date folder is an archive, an article under it is not (BRO-10359)', () => {
+  const { listingPageUrlReason } = require('./non-review-url-patterns.js');
+  for (const u of ['https://splashmags.com/2026/12', 'https://www.sandiegouniontribune.com/2026/11/19/', 'https://www.chicagotribune.com/2026/11/23',
+    'https://www.nydailynews.com/2026/12/06', 'https://www.chortle.co.uk/review/2026/11/19', 'https://example.com/2026/']) assert.equal(listingPageUrlReason(u), 'date-archive-page', u);
+  for (const u of ['https://www.chicagotribune.com/2026/12/09/galileo-review/', 'https://dctheatrescene.com/2026/11/20/x/', 'https://example.com/2026/12/?p=123',
+    'http://www.newnownext.com/the-prom-broadway-review/11/2018/', 'https://saysmesaysmom.blogspot.com/2017/06/', 'https://www.theatermania.com/news/review-1984_81000/', 'https://example.com/2026/13']) assert.equal(listingPageUrlReason(u), null, u);
+});

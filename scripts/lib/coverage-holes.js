@@ -206,6 +206,15 @@ function teaserTwin(d, included) {
 const IN_FLIGHT_DAYS = 7;
 /** A C row the scorer has queued gets longer (the scoring queue drains over days), but not forever. */
 const QUEUED_IN_FLIGHT_DAYS = 14;
+/** A review only just made scoreable (its text arrived, or a vote released it) waits for the next nightly scoring runs. */
+const READY_IN_FLIGHT_DAYS = 3;
+
+/** When an old file last became scoreable: its text was fetched, or a vote cleared the flag that hid it (ms, or NaN). */
+function becameScoreableAt(d, nowMs) {
+  const released = ((d && d.approvedFixes) || []).filter((f) => f && ['wrongProduction', 'wrongShow'].includes(f.field) && f.newValue === false).map((f) => f.at);
+  const ts = [d && d.textFetchedAt, ...released].map((t) => Date.parse(t || '')).filter((t) => Number.isFinite(t) && t <= nowMs);
+  return ts.length ? Math.max(...ts) : NaN;
+}
 
 /**
  * BRO-5825: a hole the automation is still working on is not a stall. The daily
@@ -222,6 +231,10 @@ const QUEUED_IN_FLIGHT_DAYS = 14;
 function inFlight(cls, d, row, now = Date.now()) {
   const nowMs = typeof now === 'number' ? now : new Date(now).getTime();
   if (cls !== 'A' && cls !== 'C') return null;
+  // BRO-10359: an old file a vote released an hour before the check read as "never scored" for its first-seen date.
+  if (cls === 'C' && row && row.scorer === 'queued' && nowMs - becameScoreableAt(d, nowMs) < READY_IN_FLIGHT_DAYS * 86400000) {
+    return { verdict: 'in-flight', reason: `became scoreable in the last ${READY_IN_FLIGHT_DAYS}d; the scorer has it queued` };
+  }
   const first = Date.parse((d && d.firstSeenAt) || '');
   if (!Number.isFinite(first) || !Number.isFinite(nowMs)) return null;
   const days = (nowMs - first) / 86400000;

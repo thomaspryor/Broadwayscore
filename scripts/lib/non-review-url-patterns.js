@@ -768,6 +768,11 @@ function namedNonReviewReason(url, opts) {
  * listingPageUrlManualClear).
  */
 const LISTING_PAGE_URL_PATTERNS = [
+  // A date folder of a news site or blog (splashmags.com/2026/12, chicagotribune.com/2026/11/18): every post of that
+  // day or month, never one review. Search handed these to the finders, the collector could never read a review off
+  // them, and each sat in the coverage-holes row (13 files by 2026-12-31, BRO-10359). Blogger keeps a small blog's only
+  // post there (a live Sweetee review), so its hosts are left out.
+  { host: /./, path: /^(?:\/(?:reviews?|blog|news|archives?))?\/20\d{2}(?:\/(?:0?[1-9]|1[0-2])(?:\/(?:0?[1-9]|[12]\d|3[01]))?)?\/?$/, query: /^$/, exceptHosts: /(^|\.)blogspot\./, reason: 'date-archive-page' },
   // BRO-5925: theatre.reviews linked the Almeida's what's-on index in its
   // Triumph roundup. The shared writer treated that venue listing as a
   // critic review, leaving an unfetched stub in the live-review strand audit.
