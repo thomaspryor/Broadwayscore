@@ -1,34 +1,26 @@
 {
-  "generatedAt": "2026-12-30T16:36:42.691Z",
+  "generatedAt": "2026-12-31T00:06:30.977Z",
   "shadow": true,
-  "checkoutSha": "9af5e4601dadd9c673dd57f618be785d5c148837",
-  "totalCandidates": 294,
-  "eligibleCandidates": 194,
+  "checkoutSha": "7acee692029d019e91bba6d65960a254265adb01",
+  "totalCandidates": 287,
+  "eligibleCandidates": 185,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 4,
+    "pass": 2,
     "fail": 2,
-    "unverifiable": 24,
+    "unverifiable": 26,
     "generic": 0,
-    "prepassed": 2
+    "prepassed": 1
   },
   "genericVerify": [],
   "prepassed": [
-    {
-      "id": "BRO-10344"
-    },
     {
       "id": "BRO-10341"
     }
   ],
   "alreadyDone": [
-    {
-      "id": "BRO-10344",
-      "verifyCmd": null,
-      "detail": null
-    },
     {
       "id": "BRO-10341",
       "verifyCmd": "node --test tests/unit/stage-short-archive-rows.test.mjs",
@@ -37,11 +29,6 @@
     {
       "id": "BRO-10311",
       "verifyCmd": "node --test tests/unit/sentry-sessions-access.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-10280",
-      "verifyCmd": null,
       "detail": null
     }
   ],
@@ -55,10 +42,37 @@
   ],
   "unverifiable": [
     {
-      "id": "BRO-10342"
+      "id": "BRO-10367"
     },
     {
-      "id": "BRO-10339"
+      "id": "BRO-10366"
+    },
+    {
+      "id": "BRO-10362"
+    },
+    {
+      "id": "BRO-10358"
+    },
+    {
+      "id": "BRO-10357"
+    },
+    {
+      "id": "BRO-10353"
+    },
+    {
+      "id": "BRO-10352"
+    },
+    {
+      "id": "BRO-10350"
+    },
+    {
+      "id": "BRO-10349"
+    },
+    {
+      "id": "BRO-10348"
+    },
+    {
+      "id": "BRO-10342"
     },
     {
       "id": "BRO-10334"
@@ -82,9 +96,6 @@
       "id": "BRO-10321"
     },
     {
-      "id": "BRO-10319"
-    },
-    {
       "id": "BRO-10314"
     },
     {
@@ -92,9 +103,6 @@
     },
     {
       "id": "BRO-10312"
-    },
-    {
-      "id": "BRO-10310"
     },
     {
       "id": "BRO-10300"
@@ -110,21 +118,6 @@
     },
     {
       "id": "BRO-10288"
-    },
-    {
-      "id": "BRO-10287"
-    },
-    {
-      "id": "BRO-10286"
-    },
-    {
-      "id": "BRO-10285"
-    },
-    {
-      "id": "BRO-10281"
-    },
-    {
-      "id": "BRO-10278"
     }
   ],
   "landedButOpen": [
@@ -132,11 +125,6 @@
       "id": "BRO-10311",
       "sha": "1bb6c91b0da29e1b569c65ae2518fe6b0144f5f1",
       "landedAt": "2026-12-30T16:02:24.328Z"
-    },
-    {
-      "id": "BRO-10280",
-      "sha": "7b36e6f58e11c0d5c380dbd85dd3d484227ca773",
-      "landedAt": "2026-12-30T00:35:01.241Z"
     }
   ]
 }
