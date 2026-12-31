@@ -39546,23 +39546,20 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "resolved",
-      "disposition": "digest",
+      "status": "open",
+      "disposition": "auto",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
-      "incidentOpenedAt": "2026-12-29T07:56:13.837Z",
+      "incidentOpenedAt": "2026-12-31T12:46:28.585Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T10:18:33.308Z",
-      "lastNotifiedAt": "2026-12-29T07:56:13.837Z",
-      "lastSurfacedAt": "2026-12-29T07:56:13.837Z",
-      "notifyCount": 29,
+      "lastSeen": "2026-12-31T12:46:28.585Z",
+      "lastNotifiedAt": "2026-12-31T12:46:28.585Z",
+      "lastSurfacedAt": "2026-12-31T12:46:28.585Z",
+      "notifyCount": 30,
       "cardId": null,
-      "linearIdentifier": null,
+      "linearIdentifier": "BRO-10405",
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-8639",
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-29T11:21:44.544Z",
-      "resolveReason": "live-data test green"
+      "sweptTracker": "BRO-8639"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -44603,7 +44600,7 @@
       "resolvedAt": "2026-11-16T00:29:33.895Z"
     },
     "live-data-test:scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no new registry defaultCritic that the outlet has never published under (scripts/lib/default-critic-home.live.test.mjs)",
       "firstSeen": "2026-11-16T00:13:12.731Z",
@@ -44615,7 +44612,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-31T12:46:31.779Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:scripts/rebuild-all-reviews.test.mjs::BRO-7523: requiring rebuild-all-reviews does not read the reviews corpus": {
       "status": "resolved",
@@ -55524,12 +55523,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-31T10:25:55.055Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T10:25:55.055Z",
+      "lastSeen": "2026-12-31T12:46:31.555Z",
       "lastNotifiedAt": "2026-12-31T10:25:55.055Z",
       "lastSurfacedAt": "2026-12-31T10:25:55.055Z",
       "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
@@ -66003,13 +66003,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2026-12-31T00:10:57.495Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T10:25:55.312Z",
+      "lastSeen": "2026-12-31T12:46:31.740Z",
       "lastNotifiedAt": "2026-12-31T00:10:57.495Z",
       "lastSurfacedAt": "2026-12-31T00:10:57.495Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "open",
@@ -66887,12 +66887,13 @@
       "firstSeen": "2026-12-27T22:36:56.609Z",
       "incidentOpenedAt": "2026-12-31T10:25:55.240Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T10:25:55.240Z",
+      "lastSeen": "2026-12-31T12:46:31.631Z",
       "lastNotifiedAt": "2026-12-31T10:25:55.240Z",
       "lastSurfacedAt": "2026-12-31T10:25:55.240Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "cron-health-failed:Scrape New Aggregators": {
       "status": "open",
@@ -68144,7 +68145,7 @@
       "linearIdentifier": null
     },
     "live-data-test:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: the whole registry has no unreviewed run-together display names (scripts/lib/outlet-registry-field-shape.test.mjs)",
       "firstSeen": "2026-12-29T16:03:36.525Z",
@@ -68155,10 +68156,12 @@
       "lastSurfacedAt": "2026-12-31T10:25:55.135Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T12:46:31.817Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: registry has no unreviewed slug-shaped display names after the proposals (scripts/lib/outlet-registry.test.mjs)",
       "firstSeen": "2026-12-29T16:03:36.562Z",
@@ -68169,7 +68172,9 @@
       "lastSurfacedAt": "2026-12-31T10:25:55.172Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T12:46:31.856Z",
+      "resolveReason": "live-data test green"
     },
     "land-preexisting:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together #82d5baf0da": {
       "status": "open",
@@ -68798,13 +68803,13 @@
       "firstSeen": "2026-12-31T00:10:57.440Z",
       "incidentOpenedAt": "2026-12-31T00:10:57.440Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T10:25:55.205Z",
+      "lastSeen": "2026-12-31T12:46:31.592Z",
       "lastNotifiedAt": "2026-12-31T00:10:57.440Z",
       "lastSurfacedAt": "2026-12-31T00:10:57.440Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "live-data-test:tests/unit/multi-verdict-sections.test.mjs::corpus: no stored star contradicts the row headed with the show's own title": {
       "status": "open",
@@ -68813,13 +68818,13 @@
       "firstSeen": "2026-12-31T00:10:57.470Z",
       "incidentOpenedAt": "2026-12-31T00:10:57.470Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T10:25:55.274Z",
+      "lastSeen": "2026-12-31T12:46:31.705Z",
       "lastNotifiedAt": "2026-12-31T00:10:57.470Z",
       "lastSurfacedAt": "2026-12-31T00:10:57.470Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/job/linear-BRO-10310-myaof5zk": {
       "status": "open",
@@ -69029,6 +69034,20 @@
       "lastSeen": "2026-12-31T11:44:19.937Z",
       "lastNotifiedAt": "2026-12-31T11:44:19.937Z",
       "lastSurfacedAt": "2026-12-31T11:44:19.937Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own (tests/unit/fetch-same-article-redirect.test.mjs)",
+      "firstSeen": "2026-12-31T12:46:31.666Z",
+      "incidentOpenedAt": "2026-12-31T12:46:31.666Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-31T12:46:31.666Z",
+      "lastNotifiedAt": "2026-12-31T12:46:31.666Z",
+      "lastSurfacedAt": "2026-12-31T12:46:31.666Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
