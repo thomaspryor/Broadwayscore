@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10189-weed4-b",
   "planId": "9d57896e-03c6-46d8-80d7-73410714a04d",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T08:14:48.500Z",
   "afterPlan": "bro-10189-weed4",
   "submitter": {
@@ -231,5 +231,130 @@
         "description": "cats-tour-2019/metrmag--kevin-t-baldwin.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T08:47:49.381Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mean-girls-tour-2023/yahoo--carly-levy.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.yahoo.com/entertainment/mean-girls-jonathan-bennett-reveals-142425717.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mean-girls-tour-2023/yahoo--carly-levy.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "come-from-away-tour-2023/12thnight--liz-nicholls.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "come-from-away-tour-2023/12thnight--liz-nicholls.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "come-from-away-tour-2023/the-oakland-press--gary-graff.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "come-from-away-tour-2023/the-oakland-press--gary-graff.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rent-tour-2016/cbc--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rent-tour-2016/cbc--unknown.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rent-tour-2016/rent--ellen-sirull.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rent-tour-2016/rent--ellen-sirull.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rent-tour-2016/the-blade--jeff-schmucker.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rent-tour-2016/the-blade--jeff-schmucker.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/columbus-dispatch--michael-grossberg.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/columbus-dispatch--michael-grossberg.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/chicago-sun-times--miriam-di-nunzio.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/chicago-sun-times--miriam-di-nunzio.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/fwtx--samantha-calimbahin.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/fwtx--samantha-calimbahin.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/hourdetroit--jordan-jewell.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/hourdetroit--jordan-jewell.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/pittsburgh-post-gazette--sharon-eberson.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/pittsburgh-post-gazette--sharon-eberson.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/metrmag--kevin-t-baldwin.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/metrmag--kevin-t-baldwin.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    }
+  ],
+  "executedIn": "ci"
 }
