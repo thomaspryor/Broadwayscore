@@ -3210,7 +3210,7 @@ function safeWriteReview(filePath, newData, options = {}) {
       && require('./orphaned-wrongprod-provenance').isOrphanedWrongProdProvenance(newData, { includeExcluded: true })) {
     const was = clearedWrongProductionFrom;
     const own = Array.isArray(was.protectedFields) ? was.protectedFields : [];
-    const trail = require('./wrongproduction-provenance').WRONG_PRODUCTION_PROVENANCE_FIELDS.filter((f) => newData[f] !== undefined);
+    const trail = require('./wrongproduction-provenance').WRONG_PRODUCTION_PROVENANCE_FIELDS.filter((f) => newData[f] != null);
     if (trail.every((f) => !own.includes(f) && JSON.stringify(newData[f]) === JSON.stringify(was[f]))) {
       for (const f of trail) {
         delete newData[f];
