@@ -1,0 +1,43 @@
+{
+  "issueNumber": "bro-10319-4",
+  "planId": "065a6c14-68e2-432a-9264-454afe6ba8e3",
+  "status": "pending",
+  "createdAt": "2026-12-31T01:04:22.650Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Count the Telegraph review of the 2022 To Kill a Mockingbird on its own page",
+    "steps": [
+      "Hidden second copy of the 2022 press-night review, which has its own page.",
+      "to-kill-a-mockingbird-west-end-2022/telegraph--dominic-cavendish.json: isSyndicatedDuplicate",
+      "to-kill-a-mockingbird-west-end-2022/telegraph--dominic-cavendish.json: syndicatedPrimaryFile"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "to-kill-a-mockingbird-west-end-2026/telegraph--dominic-cavendish.json",
+        "description": "Hidden second copy of the 2022 press-night review, which has its own page."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "to-kill-a-mockingbird-west-end-2022/telegraph--dominic-cavendish.json",
+        "field": "isSyndicatedDuplicate",
+        "oldValue": true,
+        "newValue": false,
+        "description": "to-kill-a-mockingbird-west-end-2022/telegraph--dominic-cavendish.json: isSyndicatedDuplicate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "to-kill-a-mockingbird-west-end-2022/telegraph--dominic-cavendish.json",
+        "field": "syndicatedPrimaryFile",
+        "oldValue": "to-kill-a-mockingbird-west-end-2026/telegraph--dominic-cavendish.json",
+        "newValue": null,
+        "description": "to-kill-a-mockingbird-west-end-2022/telegraph--dominic-cavendish.json: syndicatedPrimaryFile"
+      }
+    ]
+  }
+}
