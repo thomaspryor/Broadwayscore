@@ -53153,12 +53153,13 @@
       "firstSeen": "2026-11-29T01:27:34.166Z",
       "incidentOpenedAt": "2026-12-30T21:28:16.106Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T21:28:16.106Z",
+      "lastSeen": "2026-12-31T00:10:57.519Z",
       "lastNotifiedAt": "2026-12-30T21:28:16.106Z",
       "lastSurfacedAt": "2026-12-30T21:28:16.106Z",
       "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -55509,7 +55510,7 @@
       "resolveReason": "absent"
     },
     "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: every BWW hub in the review corpus has a HUB_REGIONS row or is topical (scripts/lib/bww-hub-city-corpus.test.mjs)",
       "firstSeen": "2026-12-04T05:49:35.336Z",
@@ -55521,7 +55522,9 @@
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 11
+      "silentRefires": 11,
+      "resolvedAt": "2026-12-31T00:10:57.543Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
@@ -65975,21 +65978,18 @@
       "resolvedAt": "2026-12-26T06:31:53.430Z"
     },
     "live-data-test:tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs::no shipped pull quote starts inside a quotation (live data)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no shipped pull quote starts inside a quotation (live data) (tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs)",
       "firstSeen": "2026-12-26T08:01:32.210Z",
-      "incidentOpenedAt": "2026-12-26T08:01:32.210Z",
+      "incidentOpenedAt": "2026-12-31T00:10:57.495Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T09:52:00.924Z",
-      "lastNotifiedAt": "2026-12-26T08:01:32.210Z",
-      "lastSurfacedAt": "2026-12-26T08:01:32.210Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-31T00:10:57.495Z",
+      "lastNotifiedAt": "2026-12-31T00:10:57.495Z",
+      "lastSurfacedAt": "2026-12-31T00:10:57.495Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3,
-      "resolvedAt": "2026-12-26T10:39:41.127Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "open",
@@ -68626,7 +68626,7 @@
       "linearIdentifier": null
     },
     "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece (tests/unit/revival-promo-older-broadway.test.mjs)",
       "firstSeen": "2026-12-30T15:07:00.528Z",
@@ -68638,7 +68638,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-31T00:10:57.566Z",
+      "resolveReason": "live-data test green"
     },
     "land-preexisting:tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves throug#2bdb210a08": {
       "status": "open",
@@ -68773,6 +68775,34 @@
       "lastSeen": "2026-12-30T23:51:43.117Z",
       "lastNotifiedAt": "2026-12-30T23:51:43.117Z",
       "lastSurfacedAt": "2026-12-30T23:51:43.117Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:scripts/verify-prior-run-former-cast-sweep.test.mjs::excerptMentionsFormerCast flags exactly the known-good set across every priorRuns show": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: excerptMentionsFormerCast flags exactly the known-good set across every priorRuns show (scripts/verify-prior-run-former-cast-sweep.test.mjs)",
+      "firstSeen": "2026-12-31T00:10:57.440Z",
+      "incidentOpenedAt": "2026-12-31T00:10:57.440Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-31T00:10:57.440Z",
+      "lastNotifiedAt": "2026-12-31T00:10:57.440Z",
+      "lastSurfacedAt": "2026-12-31T00:10:57.440Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:tests/unit/multi-verdict-sections.test.mjs::corpus: no stored star contradicts the row headed with the show's own title": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: corpus: no stored star contradicts the row headed with the show's own title (tests/unit/multi-verdict-sections.test.mjs)",
+      "firstSeen": "2026-12-31T00:10:57.470Z",
+      "incidentOpenedAt": "2026-12-31T00:10:57.470Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-31T00:10:57.470Z",
+      "lastNotifiedAt": "2026-12-31T00:10:57.470Z",
+      "lastSurfacedAt": "2026-12-31T00:10:57.470Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
