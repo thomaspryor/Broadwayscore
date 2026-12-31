@@ -155,15 +155,25 @@ function settledForChecklist(data, show, filePath, opts = {}) {
   return handledReason(data, show, filePath, opts) === 'not-shipped' ? 'not-shipped' : null;
 }
 
-/**
- * BRO-9988: the vote took this review down within AWAITING_VOTE_GRACE_HOURS and the rebuild's own rules leave it out;
- * the reviews.json the sweep read is from before the vote. On 2026-12-29 that was 16 of the 17 rows, all flagged by a
- * vote minutes old. Still shipping after the window means the flag did not work, and it alarms.
- */
-function voteAwaitsRebuild(data, show, filePath, now = Date.now()) {
-  if (!show || (data.wrongProduction !== true && data.isNonReview !== true)) return false;
+/** When this file was last taken off the site: by the live vote, by a collection-time check, or by an approved fix. ms or NaN. */
+function takenDownAt(data, now) {
   const s = require('../live-wrong-production-settlement').liveSettlement(data, now);
-  return !!s && voteTookItDown(data, s) && withinGrace(Date.parse(s.at || ''), now) && explainExclusion(data, show, filePath) != null;
+  const fixes = (Array.isArray(data.approvedFixes) ? data.approvedFixes : [])
+    .filter((f) => f && (f.field === 'wrongProduction' || f.field === 'isNonReview') && f.newValue === true).map((f) => f.at);
+  const ats = [s && voteTookItDown(data, s) && s.at,
+    ...(data.wrongProduction === true ? [data.wrongProductionDetectedAt, data.wrongProductionFlaggedAt] : []), ...fixes];
+  return Math.max(...ats.map((t) => Date.parse(t || '')).filter(Number.isFinite), -Infinity);
+}
+
+/**
+ * BRO-9988: this review was taken down within AWAITING_VOTE_GRACE_HOURS and the rebuild's own rules leave it out; the
+ * reviews.json the sweep read is from before that. On 2026-12-29 that was 16 of the 17 rows, all flagged by a vote
+ * minutes old. BRO-10359: it holds whoever took it down. On 2026-12-31 the collector flagged a 2015 Tempest at 13:04 and
+ * the 13:10 sweep listed it. Still shipping after the window means the flag did not work, and it alarms.
+ */
+function takedownAwaitsRebuild(data, show, filePath, now = Date.now()) {
+  if (!show || (data.wrongProduction !== true && data.isNonReview !== true)) return false;
+  return withinGrace(takenDownAt(data, now), now) && explainExclusion(data, show, filePath) != null;
 }
 
 function handledReason(data, show, filePath, opts = {}) {
@@ -185,7 +195,7 @@ function handledReason(data, show, filePath, opts = {}) {
   // yet the shipped row it matched is its sibling's all the same.
   if (data.wrongProduction === true && show && !opts.exactShipped
       && explainExclusion(data, show, filePath) != null) return 'not-shipped';
-  if (voteAwaitsRebuild(data, show, filePath, opts.now)) return 'awaiting-rebuild';
+  if (takedownAwaitsRebuild(data, show, filePath, opts.now)) return 'awaiting-rebuild';
   // A duplicate copy (same url+outlet+critic as its duplicateOf target, so
   // exactShipped is always true for it) that the rebuild drops: the shipped
   // row is the target's, and the target is judged on its own in this sweep.

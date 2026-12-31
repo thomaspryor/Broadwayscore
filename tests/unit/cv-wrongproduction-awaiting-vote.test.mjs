@@ -133,7 +133,21 @@ test('BRO-9988: a review the vote just took down waits for the rebuild; still li
   assert.equal(read(flagged(1)), 'awaiting-rebuild');
   assert.equal(read(flagged(check.AWAITING_VOTE_GRACE_HOURS + 1)), null, 'the flag did not work');
   const byHand = rec({ wrongProduction: true });
-  assert.equal(read(byHand), null, 'a flag no vote set is not waiting for anything known');
+  assert.equal(read(byHand), null, 'a flag with no date is not waiting for anything known');
+});
+
+// Dec 31 2026: the collector took a 2015 review off The Tempest (2023) at 13:04; the 13:10 sweep read the older site data.
+test('BRO-10359: a review any check took down hours ago waits for the rebuild too, and alarms after the window', () => {
+  const read = (over) => check.handledReason(rec({ firstSeenAt: '2026-10-01T00:00:00Z', wrongProduction: true,
+    contentVerification: { isValid: false, wrongProduction: true, confidence: 'high', verifiedAt: '2026-10-01T00:00:00Z' }, ...over }),
+  show, '/x/south-london--michael-holland.json', { exactShipped: true, now: NOW });
+  const at = (h) => new Date(NOW - h * H).toISOString();
+  const late = check.AWAITING_VOTE_GRACE_HOURS + 1;
+  assert.equal(read({ wrongProductionDetectedAt: at(0.1), wrongProductionDetectedBy: 'ingest-anticipatory-gate' }), 'awaiting-rebuild');
+  assert.equal(read({ approvedFixes: [{ field: 'wrongProduction', newValue: true, at: at(2) }] }), 'awaiting-rebuild');
+  assert.equal(read({ wrongProductionDetectedAt: at(late) }), null, 'still on the site after the window: the flag did not work');
+  assert.equal(read({ wrongProduction: false, wrongProductionDetectedAt: at(1) }), null, 'a lifted flag waits for nothing');
+  assert.notEqual(read({ wrongProductionDetectedAt: at(1), wrongProductionManualClear: true }), 'awaiting-rebuild', 'the rebuild ships it, so nothing is pending');
 });
 
 test('BRO-9988: a vote that failed three times is asked again a day later, and alarms in between', () => {
