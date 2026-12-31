@@ -1,0 +1,90 @@
+{
+  "issueNumber": "bro-10319-3",
+  "planId": "c8bf24d1-afda-4b03-b97b-9f3d70a6a908",
+  "status": "pending",
+  "createdAt": "2026-12-31T00:16:32.829Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Put back real reviews hidden by a verdict or pointer from the page they were moved from",
+    "steps": [
+      "amelie-off-west-end-2019/standard--jessie-thompson.json: wrongProductionManualClear",
+      "amelie-off-west-end-2019/standard--jessie-thompson.json: wrongProduction",
+      "amelie-off-west-end-2019/london-theatre--mark-shenton.json: wrongProductionManualClear",
+      "amelie-off-west-end-2019/london-theatre--mark-shenton.json: wrongProduction",
+      "amelie-off-west-end-2019/telegraph--fiona-mountford.json: wrongProductionManualClear",
+      "amelie-off-west-end-2019/telegraph--fiona-mountford.json: wrongProduction",
+      "my-neighbour-totoro-off-west-end-2022/standard--nick-curtis.json: wrongProductionManualClear",
+      "to-kill-a-mockingbird-west-end-2022/telegraph--dominic-cavendish.json: isSyndicatedDuplicate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "amelie-off-west-end-2019/standard--jessie-thompson.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "amelie-off-west-end-2019/standard--jessie-thompson.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "amelie-off-west-end-2019/standard--jessie-thompson.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "amelie-off-west-end-2019/standard--jessie-thompson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "amelie-off-west-end-2019/london-theatre--mark-shenton.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "amelie-off-west-end-2019/london-theatre--mark-shenton.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "amelie-off-west-end-2019/london-theatre--mark-shenton.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "amelie-off-west-end-2019/london-theatre--mark-shenton.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "amelie-off-west-end-2019/telegraph--fiona-mountford.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "amelie-off-west-end-2019/telegraph--fiona-mountford.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "amelie-off-west-end-2019/telegraph--fiona-mountford.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "amelie-off-west-end-2019/telegraph--fiona-mountford.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-neighbour-totoro-off-west-end-2022/standard--nick-curtis.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "my-neighbour-totoro-off-west-end-2022/standard--nick-curtis.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "to-kill-a-mockingbird-west-end-2022/telegraph--dominic-cavendish.json",
+        "field": "isSyndicatedDuplicate",
+        "oldValue": true,
+        "newValue": false,
+        "description": "to-kill-a-mockingbird-west-end-2022/telegraph--dominic-cavendish.json: isSyndicatedDuplicate"
+      }
+    ]
+  }
+}

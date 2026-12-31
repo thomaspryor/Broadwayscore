@@ -221,6 +221,26 @@ describe('moveReviewFile retags a cross-folder move (BRO-4317: 29 of 69 rehomed 
     assert.equal(read(dir, 'spamalot-2023/e.json').showId, 'spamalot-2023');
   });
 
+  test("the content verifier's wrong-production verdict on the old page does not hide the review on the new one (BRO-10319)", () => {
+    const { cvWrongProductionPromotion } = require('./cv-wrongproduction-promotion');
+    const cv = { wrongProduction: true, wrongArticle: false, confidence: 'high', reasoning: 'Reviews the 2019 run, not 2021' };
+    const base = { showId: 'spamalot', publishDate: '2023-11-17', contentVerification: cv };
+    const dir = tmpCorpus({ spamalot: [] });
+    write(dir, 'spamalot/a.json', { ...base, url: 'https://x.com/a' });
+    write(dir, 'spamalot/b.json', { ...base, url: 'https://x.com/b', wrongProduction: true, wrongProductionReason: 'ambiguous-production' });
+    write(dir, 'spamalot/c.json', { ...base, url: 'https://x.com/c', contentVerification: { ...cv, wrongArticle: true } });
+    const promotes = (f) => cvWrongProductionPromotion(read(dir, f), { id: 'spamalot-2023' }).promote;
+    assert.equal(promotes('spamalot/a.json'), true, 'hidden on the old page');
+    for (const f of ['a', 'b', 'c']) assert.equal(moveReviewFile(dir, `spamalot/${f}.json`, `spamalot-2023/${f}.json`).ok, true);
+    assert.equal(promotes('spamalot-2023/a.json'), false, 'counts on the new one');
+    assert.match(read(dir, 'spamalot-2023/a.json').contentVerification.reasoning, /judged against spamalot \| Reviews the 2019 run/);
+    assert.equal(read(dir, 'spamalot-2023/b.json').contentVerification.wrongProduction, true, 'a flag that stands keeps its evidence');
+    assert.equal(read(dir, 'spamalot-2023/c.json').contentVerification.wrongProduction, true, 'a verdict on the text stands');
+    // A rename inside one folder is not a move to another run.
+    assert.equal(moveReviewFile(dir, 'spamalot-2023/c.json', 'spamalot-2023/c2.json').ok, true);
+    assert.equal(read(dir, 'spamalot-2023/c2.json').contentVerification.wrongArticle, true);
+  });
+
   test('a locked file is refused and an overwritten destination is restored when the move is refused', () => {
     const dir = tmpCorpus({ spamalot: [], 'spamalot-2023': [] });
     write(dir, 'spamalot/l.json', { showId: 'spamalot', url: 'https://x.com/l', _locked: true });

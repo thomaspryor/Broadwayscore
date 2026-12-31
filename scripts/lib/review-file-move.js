@@ -48,6 +48,14 @@ function clearStaleLocationFlags(data, srcFolder) {
     if (typeof next.assignedScore === 'number') require('./rescore-flagging').markRescoreNeeded(next, 'moved to the run it reviews; the old page had rejected it'); // unscored files queue on their own
     cleared.push('rejectionReason');
   }
+  // Same rule for the content verifier's "wrong production": it compared the text with the page the file is leaving, and
+  // the next rebuild would promote it to a flag on the right page (BRO-10319: three Amelie 2019 reviews, hidden 20
+  // minutes after they were moved). "Not a review" is about the text, so it stands.
+  const cv = next.contentVerification;
+  if (!next.wrongProduction && !next.wrongShow && next._locked !== true && cv?.wrongProduction === true && cv.wrongArticle !== true) {
+    next.contentVerification = { ...cv, wrongProduction: false, reasoning: `Superseded by review-file-move: judged against ${srcFolder} | ${cv.reasoning || ''}` };
+    cleared.push('contentVerification');
+  }
   return { next, cleared };
 }
 
