@@ -10028,13 +10028,13 @@
       "title": "Overdue P0/P1 queue: 4 P0 older than 24h, 20 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-31T19:05:01.651Z",
+      "lastSeen": "2026-12-31T22:42:18.516Z",
       "lastNotifiedAt": "2026-12-31T03:08:35.542Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 87,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -40559,13 +40559,13 @@
       "title": "Same-critic outlet pairs: 4 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-30T16:28:09.634Z",
-      "lastSeen": "2026-12-31T19:05:27.694Z",
+      "lastSeen": "2026-12-31T22:42:35.633Z",
       "lastNotifiedAt": "2026-12-31T13:21:45.249Z",
       "lastSurfacedAt": null,
       "notifyCount": 50,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -68753,7 +68753,7 @@
       "resolveReason": "branch land/bro-9627-idle-clones no longer exists on origin (BRO-9066)"
     },
     "land:land/bro-10339-hidden-text": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-10339-hidden-text",
       "firstSeen": "2026-12-30T19:47:26.395Z",
@@ -68763,7 +68763,9 @@
       "lastSurfacedAt": "2026-12-30T19:47:26.395Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T22:43:54.877Z",
+      "resolveReason": "card BRO-10339 is completed; the branch was left behind (BRO-9066)"
     },
     "land:land/bro-10354-new-reviews-email": {
       "status": "resolved",
@@ -69157,7 +69159,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-10310-audit-reports": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: merged-tree-tests red on land/bro-10310-audit-reports",
       "firstSeen": "2026-12-31T18:09:25.109Z",
@@ -69167,7 +69169,9 @@
       "lastSurfacedAt": "2026-12-31T18:09:25.109Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T22:43:55.251Z",
+      "resolveReason": "superseded: land/bro-10310-audit-reports-2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10412-stalled-fixes": {
       "status": "open",
@@ -69211,7 +69215,7 @@
       "resolvedAt": "2026-12-31T20:58:27.481Z"
     },
     "land:land/bro-8618-theatre-weekly": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-8618-theatre-weekly",
       "firstSeen": "2026-12-31T20:39:45.133Z",
@@ -69221,7 +69225,9 @@
       "lastSurfacedAt": "2026-12-31T20:39:45.133Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T22:43:55.510Z",
+      "resolveReason": "superseded: land/bro-8618-theatre-weekly-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10419-whole-review": {
       "status": "resolved",
