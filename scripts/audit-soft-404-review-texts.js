@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { isSoft404Body, findDuplicateBodies } = require('./lib/soft-404-body');
+const { isSoft404Body, findDuplicateBodies, findCrossShowDuplicateBodies } = require('./lib/soft-404-body');
 
 const ROOT = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', 'review-texts');
 const showArg = (process.argv.find((a) => a.startsWith('--show=')) || '').slice(7);
@@ -17,6 +17,7 @@ const asJson = process.argv.includes('--json');
 
 const shows = showArg ? [showArg] : listShowDirs(ROOT, { silent: true });
 const findings = [];
+const allEntries = [];
 for (const show of shows) {
   const dir = path.join(ROOT, show);
   if (!fs.existsSync(dir)) continue;
@@ -25,6 +26,7 @@ for (const show of shows) {
     try {
       const d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
       entries.push({ file: f, fullText: d.fullText, url: d.url });
+      allEntries.push({ file: `${show}/${f}`, fullText: d.fullText, url: d.url, outletId: d.outletId });
     } catch (e) { /* skip unreadable */ }
   }
   const flagged = new Map();
@@ -33,6 +35,15 @@ for (const show of shows) {
     for (const f of g) if (!flagged.has(f)) flagged.set(f, { reason: `identical-body x${g.length}`, url: (entries.find((e) => e.file === f) || {}).url });
   }
   for (const [file, info] of flagged) findings.push({ show, file, ...info });
+}
+
+for (const group of findCrossShowDuplicateBodies(allEntries)) {
+  for (const key of group) {
+    const [show, file] = key.split('/');
+    if (!findings.some(f => f.show === show && f.file === file)) {
+      findings.push({ show, file, reason: `cross-show-identical-body x${group.length}`, url: allEntries.find(e => e.file === key).url });
+    }
+  }
 }
 
 if (asJson) console.log(JSON.stringify(findings, null, 2));

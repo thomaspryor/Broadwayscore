@@ -93,6 +93,21 @@ function findDuplicateBodies(entries, minLength = 200) {
   return [...byBody.values()].filter((g) => new Set(g.map((f) => urlOf.get(f))).size > 1);
 }
 
+// Report repeated bodies across shows, scoped to an outlet and distinct URLs.
+// These are candidates: syndication and multi-show articles still need review.
+function findCrossShowDuplicateBodies(entries) {
+  const { sameUrlKey } = require('./review-url-collision'); // keeps ?p=N, which normUrl drops
+  const groups = new Map();
+  for (const e of entries || []) {
+    if (!e.outletId || !e.url || typeof e.fullText !== 'string' || e.fullText.trim().length < 200) continue;
+    const key = JSON.stringify([e.outletId, e.fullText.trim()]);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(e);
+  }
+  return [...groups.values()].filter(g => new Set(g.map(e => sameUrlKey(e.url))).size > 1 &&
+    new Set(g.map(e => e.file.split('/')[0])).size > 1).map(g => g.map(e => e.file));
+}
+
 // BRO-7147: unlocker services (Bright Data) hand back a site's not-found
 // template with HTTP 200 and full theme chrome (susanelkin.co.uk: "Page not
 // found - Susan Elkin", 32 KB), so a length check takes it for the page and
@@ -127,4 +142,4 @@ function isNotFoundHtml(html) {
     && NOT_FOUND_BODY.test(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&rsquo;|&#8217;/g, "'"));
 }
 
-module.exports = { isSoft404Body, isNotFoundHtml, findDuplicateBodies, SOFT_404_MAX_LENGTH };
+module.exports = { isSoft404Body, isNotFoundHtml, findDuplicateBodies, findCrossShowDuplicateBodies, SOFT_404_MAX_LENGTH };

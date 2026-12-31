@@ -38,6 +38,7 @@ const { findCrossShowOwners } = require('./lib/url-ownership');
 // An override id is used verbatim, so an unregistered id is refused (BRO-8524), not just warned.
 const { checkOutletOverride } = require('./lib/outlet-override-guard');
 const { ingestOutletForUrl } = require('./lib/ingest-url-outlet');
+const { chooseIngestUrl } = require('./lib/ingest-stored-url');
 
 // Parse CLI args
 const args = process.argv.slice(2);
@@ -236,12 +237,18 @@ async function main() {
         // template counts as a failed live fetch, so a removed or moved review
         // is read from its archive copy instead of ending with no text.
         let liveSource = null;
+        let liveFinalUrl = null;
         const got = await fetchWithArchiveFallback(fetchUrl, {
-          fetchPageFn: async (u) => { const r = await fetchPage(u); if (u === fetchUrl) liveSource = r && r.source; return r; },
+          fetchPageFn: async (u) => { const r = await fetchPage(u); if (u === fetchUrl) { liveSource = r && r.source; liveFinalUrl = r && r.resolvedUrl; } return r; },
         });
         const result = got.html ? { content: got.html, source: got.via === 'archive' ? 'archive' : liveSource } : null;
         if (!result) throw new Error(got.error || 'no usable HTML');
         if (got.via === 'archive') archiveSnapshot = got.snapshot || null;
+        if (got.via === 'live') { // the site moved the article: store its new address, unless a file already holds this one (BRO-10289)
+          const storedUrl = chooseIngestUrl({ requestedUrl: url, finalUrl: liveFinalUrl, showId, outletId, reviewTextsDir });
+          if (storedUrl !== url && verbose) console.log(`    → Storing under ${storedUrl}`);
+          url = storedUrl;
+        }
         if (got.via === 'archive' && verbose) console.log(`    → Live fetch failed; read the archive.org copy from ${got.snapshot}`);
         if (result && result.content) {
           fetchMethod = result.source;

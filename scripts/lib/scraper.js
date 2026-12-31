@@ -1716,7 +1716,7 @@ async function fetchPage(url, options = {}) {
   url = require('./review-url-entity-decode').decodeUrlEntities(unwrapRedirectUrl(url)); // BRO-4403
   // Direct-only reads share the provider chain's verification and explicit exemptions (BRO-7282).
   const shouldVerify = options.skipVerify !== true && (() => {
-    try { return new URL(url).pathname.length > 1; } catch { return false; }
+    try { return new URL(url).pathname.length > 1 || !!_postShortlinkId(url); } catch { return false; }
   })();
   if (options.directOnly) {
     // Our own name, as tryDirect sends: with none (undici's "node") The Stage answers 200 with an empty page, which read
@@ -1772,9 +1772,10 @@ async function fetchPage(url, options = {}) {
       console.log(`  ✅ Success (${source}, ${result.format})`);
       return result;
     }
-    const vr = verifyFetchedUrl(result.content, url);
+    const vr = verifyFetchedUrl(result.content, url, result.finalUrl);
     if (vr.verified) {
       console.log(`  ✅ Success (${source}, ${result.format})`);
+      if (vr.resolvedUrl) result.resolvedUrl = vr.resolvedUrl;
       return result;
     }
     if (vr.reason === 'url_mismatch') {
@@ -2412,7 +2413,10 @@ const TRAILING_ID_EXTRACTORS = {
 // "-offline-productions") but eliminates that false-accept class entirely.
 // BRO-9259: chicagoreader.com (WordPress, slugs unique per post) re-files the
 // same post across /arts-culture/... and /performing-arts/theater/... sections.
-const CATEGORY_DRIFT_HOSTS = new Set(['show-score.com', 'chicagoreader.com']);
+// BRO-10289: culturesauce.com dropped the date directories, whatsonstage.com re-files
+// /reviews/ as /news/ (its slugs end in the article id), inews.co.uk adds a section
+// (same id-bearing slugs). 53 logged refusals, all the same article.
+const CATEGORY_DRIFT_HOSTS = new Set(['show-score.com', 'chicagoreader.com', 'culturesauce.com', 'whatsonstage.com', 'inews.co.uk']);
 
 // BRO-3501: nypost.com's pre-2013 CMS URLs (/p/entertainment/theater/<slug>_<22-char
 // opaque id>) are 301-redirected BY NYPOST ITSELF to a dated article
@@ -2440,6 +2444,43 @@ const LEGACY_ID_REDIRECTS = {
   },
 };
 
+/** Numeric WordPress-style ?p=N of a URL, or null. */
+function _postShortlinkId(u) {
+  try { const p = new URL(u).searchParams.get('p') || ''; return /^\d+$/.test(p) ? p : null; } catch { return null; }
+}
+
+/**
+ * BRO-10289: decide a ?p=N request. Host and path alone cannot (every post on the site shares them), so the page must
+ * name either the same ?p=N or a same-host permalink. `finalUrl` is optional (the paid providers do not report it); one
+ * that is still the requested ?p=N says nothing about a redirect (metroweekly.com serves the post without redirecting).
+ * Live shapes checked 2026-12-31: nystagereview.com redirects but keeps ?p=N as canonical; offoffonline.com and
+ * careypurcell.com answer dead ?p=N links with their home page, which must stay refused.
+ */
+function _verifyPostShortlink(expectedUrl, actualUrl, finalUrl) {
+  const requested = new URL(expectedUrl);
+  const parse = (u) => { try { return u ? new URL(u, expectedUrl) : null; } catch { return null; } };
+  const host = (u) => u.hostname.toLowerCase().replace(/^www\./, '');
+  const pathOf = (u) => { const p = u.pathname.replace(/\/$/, ''); try { return decodeURIComponent(p); } catch { return p; } };
+  const samePost = (u) => host(u) === host(requested) && pathOf(u) === pathOf(requested) && u.searchParams.get('p') === requested.searchParams.get('p');
+  const permalink = (u) => host(u) === host(requested) && pathOf(u) !== '' && pathOf(u) !== pathOf(requested) && !u.searchParams.has('p');
+
+  const actual = parse(actualUrl);
+  const landed = parse(finalUrl);
+  const moved = landed && !samePost(landed) ? landed : null;
+  const refused = { verified: false, reason: 'url_mismatch', actual: actualUrl || finalUrl };
+  const redirectTo = (u) => ({ verified: true, reason: 'post_shortlink_redirect', resolvedUrl: u.href });
+
+  if (!actualUrl) {
+    if (!moved) return { verified: true, reason: 'no_canonical' };
+    return permalink(moved) ? redirectTo(moved) : refused;
+  }
+  if (!actual) return refused;
+  if (samePost(actual)) return moved && permalink(moved) ? redirectTo(moved) : { verified: true };
+  if (!permalink(actual)) return refused;
+  if (moved && (host(moved) !== host(actual) || pathOf(moved) !== pathOf(actual))) return refused;
+  return redirectTo(actual);
+}
+
 /**
  * Verify that fetched HTML actually corresponds to the requested URL.
  * Detects Cloudflare redirects, homepage returns, and canonical URL mismatches.
@@ -2448,9 +2489,11 @@ const LEGACY_ID_REDIRECTS = {
  * @param {string} expectedUrl - The URL that was requested
  *   Exact listing URLs in SAME_HOST_INDEX_REDIRECTS may canonicalise to another
  *   path on the same host; every other same-host path change is a mismatch.
- * @returns {{ verified: boolean, reason?: string, actual?: string }}
+ * @param {string} [finalUrl] - Where the fetch landed, when the provider reports it (used for ?p=N links only)
+ * @returns {{ verified: boolean, reason?: string, actual?: string, resolvedUrl?: string }} resolvedUrl: the article's
+ *   new address when the site moved it
  */
-function verifyFetchedUrl(html, expectedUrl) {
+function verifyFetchedUrl(html, expectedUrl, finalUrl) {
   if (!html || !expectedUrl) return { verified: false, reason: 'missing_input' };
   // BRO-5874: a pinned Wayback snapshot is verified against the page it archived, not archive.org.
   expectedUrl = require('./archive-snapshot-url').unwrapArchiveSnapshotUrl(expectedUrl);
@@ -2462,7 +2505,7 @@ function verifyFetchedUrl(html, expectedUrl) {
     // Only flag if we requested an article URL (not root or /article)
     try {
       const { pathname } = new URL(expectedUrl);
-      if (pathname && pathname.length > 1) {
+      if ((pathname && pathname.length > 1) || _postShortlinkId(expectedUrl)) {
         return { verified: false, reason: 'title_matches_homepage', actual: pageTitle };
       }
     } catch { /* invalid URL, fall through */ }
@@ -2478,6 +2521,7 @@ function verifyFetchedUrl(html, expectedUrl) {
   // BRO-7504: ibdb.com prints its canonical with no scheme ("www.ibdb.com/broadway-production/..."). new URL() throws on
   // that, so none of the same-host rules below ever ran for it.
   if (actualUrl && /^www\.[a-z0-9.-]+\.[a-z]{2,}\//i.test(actualUrl)) actualUrl = `https://${actualUrl}`;
+  if (_postShortlinkId(expectedUrl)) return _verifyPostShortlink(expectedUrl, actualUrl && stripInvisibleUnicode(actualUrl), finalUrl);
 
   // No canonical/og:url — can't verify, but can't disprove either. Pass through.
   // Only homepage-title detection (above) and explicit URL mismatch (below) should block.
@@ -2489,9 +2533,8 @@ function verifyFetchedUrl(html, expectedUrl) {
   // Confirmed 2026-07-30: theatre.reviews canonical URLs carry a trailing U+200E
   // (LEFT-TO-RIGHT MARK) that byte-for-byte differs from the requested URL despite
   // being visually and semantically identical — 1,412 wasted provider escalations.
-  const INVISIBLE_UNICODE_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g;
   function stripInvisibleUnicode(u) {
-    return u.normalize('NFC').replace(INVISIBLE_UNICODE_RE, '');
+    return u.normalize('NFC').replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '');
   }
 
   // Normalize both URLs to hostname + pathname (drop scheme, query string, and hash).
@@ -2534,6 +2577,24 @@ function verifyFetchedUrl(html, expectedUrl) {
   const normExpected = normalizeForVerify(expectedUrl);
   const normActual = normalizeForVerify(actualUrl);
 
+  // BRO-10289: the same article moved under a city (BroadwayWorld, either way) or to a sister paper (Embarcadero Media).
+  // Limited to the outlets seen doing it; the article slug (or the whole path) must be unchanged.
+  {
+    const noWww = (norm) => norm.replace(/^www\./, '');
+    const target = stripInvisibleUnicode(actualUrl);
+    const moved = (reason) => ({ verified: true, reason, resolvedUrl: new URL(/^(?:https?:|\/)/i.test(target) ? target : `https://${target}`, expectedUrl).href });
+    const bwwSlug = (norm) => (/^broadwayworld\.com\/(?:[a-z-]+\/)?article\/([^/]+)$/i.exec(noWww(norm)) || [])[1];
+    const slug = bwwSlug(normExpected);
+    if (slug && normExpected !== normActual && slug.toLowerCase() === (bwwSlug(normActual) || '').toLowerCase()) return moved('city_article_redirect');
+    const sisterPath = (norm) => (/^(?:paloaltoonline|almanacnews)\.com(\/.+)$/.exec(noWww(norm)) || [])[1];
+    const paper = sisterPath(normExpected);
+    if (paper && noWww(normExpected) !== noWww(normActual)) {
+      if (paper === sisterPath(normActual)) return moved('sister_article_redirect');
+      // The registry lists the two as one outlet, so without this the alias rule below would accept any page of the other.
+      if (/^(?:paloaltoonline|almanacnews)\.com/.test(noWww(normActual))) return { verified: false, reason: 'url_mismatch', actual: actualUrl };
+    }
+  }
+
   if (normExpected === normActual) return { verified: true };
 
   // BRO-8455 item 2: Stage West serves /theatre-reviews/<slug> with og:url /2/post/YYYY/MM/<slug>.html (its old
@@ -2572,6 +2633,10 @@ function verifyFetchedUrl(html, expectedUrl) {
     const expHost = new URL(stripInvisibleUnicode(expectedUrl)).hostname.replace(/^www\./, '');
     const actHost = new URL(stripInvisibleUnicode(actualUrl)).hostname.replace(/^www\./, '');
     if (expHost !== actHost) {
+      // BRO-10289: an old domain that redirects every article to the new domain's home page (thehollywoodtimes.today ->
+      // hollywoodtimes.net/) is an alias, but the home page is not the article: four reviews were stored with its text.
+      const isHome = (u) => new URL(stripInvisibleUnicode(u)).pathname.replace(/\/+$/, '') === '';
+      if (isHome(actualUrl) && !isHome(expectedUrl)) return { verified: false, reason: 'url_mismatch', actual: actualUrl };
       // Different domains: allow subdomain relationships and known alias groups
       if (actHost.endsWith('.' + expHost) || expHost.endsWith('.' + actHost)) {
         return { verified: true };
