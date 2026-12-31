@@ -24,7 +24,7 @@
 require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
-const { reconcileFeedItems, recentlyOpenedShows, DEFAULT_WINDOW_DAYS } = require('./lib/outlet-feed-reconcile');
+const { reconcileFeedItems, recentlyOpenedShows, ukOnlyOutletIds, DEFAULT_WINDOW_DAYS } = require('./lib/outlet-feed-reconcile');
 const poller = require('./outlet-listing-poller');
 
 const ROOT = path.join(__dirname, '..');
@@ -124,7 +124,8 @@ async function main() {
   }
 
   const feeds = reconcilable.length ? await gatherFeedItems(o.lookbackDays) : { items: [], failed: [], feedsChecked: 0 };
-  const result = reconcileFeedItems({ activeShows, targetShows: reconcilable, items: feeds.items, knownUrls, nowMs, windowDays: o.windowDays });
+  const result = reconcileFeedItems({ activeShows, targetShows: reconcilable, items: feeds.items, knownUrls, nowMs, windowDays: o.windowDays,
+    ukOnlyOutlets: ukOnlyOutletIds(require('../data/outlet-registry.json')) });
 
   const report = {
     generatedAt: new Date(nowMs).toISOString(),

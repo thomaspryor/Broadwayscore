@@ -50,3 +50,21 @@ for (const broadway of sharedHouses.filter(s => s.category === 'broadway')) {
     }
   }
 }
+
+test('a UK outlet review counts against a US show only when it names that production', () => {
+  const { reconcileFeedItems, ukOnlyOutletIds } = createRequire(import.meta.url)('./outlet-feed-reconcile.js');
+  const nowMs = Date.parse('2026-12-20');
+  const show = { id: 'carol-goodman', title: 'A Christmas Carol', category: 'regional', city: 'chicago-il', venue: 'Goodman Theatre, Chicago, IL', status: 'open', openingDate: '2026-12-15' };
+  const ukShow = { ...show, id: 'carol-uk', city: undefined, venue: 'Lowry' };
+  const registry = { outlets: { hub: { region: 'london' }, dual: { region: 'london', isDualMarket: true }, trib: { region: 'chicago' } } };
+  const ukOnlyOutlets = ukOnlyOutletIds(registry);
+  assert.deepEqual([...ukOnlyOutlets], ['hub']);
+  const run = (outletId, headline, target = show) => reconcileFeedItems({ activeShows: [target], targetShows: [target], nowMs, ukOnlyOutlets,
+    items: [{ outletId, url: `https://example.com/${headline.replace(/\W+/g, '-').toLowerCase()}`, headline, publishDate: '2026-12-18' }] }).gaps.length;
+  assert.equal(run('hub', 'A Christmas Carol, The Lowry review'), 0);
+  assert.equal(run('hub', 'A Christmas Carol at the Goodman review'), 1);
+  assert.equal(run('hub', 'A Christmas Carol review, Chicago'), 1);
+  assert.equal(run('trib', 'A Christmas Carol review'), 1);
+  assert.equal(run('dual', 'A Christmas Carol review'), 1);
+  assert.equal(run('hub', 'A Christmas Carol, The Lowry review', ukShow), 1);
+});
