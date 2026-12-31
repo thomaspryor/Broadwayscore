@@ -887,7 +887,7 @@ const HEADLINE_WORD_THRESHOLD = 6;
 /**
  * BRO-9707: "closed" judged on the day the roundup was published (asOf), not today. A roundup of a run that has
  * ended since still names the catalogued show, not an uncatalogued revival: THE GOOD THIEF and KILGALLEN read
- * as missing again once they closed, and SAFE HOUSE closed 2 days after its opening. No asOf or closingDate: status decides. A closed run that opened more than
+ * as missing again once they closed, and SAFE HOUSE closed 2 days after its opening. No asOf, openingDate or closingDate: status decides. A closed run that opened more than
  * 3 days after the roundup is not the reviewed one either.
  */
 const DAY_MS = 86400000;
@@ -899,8 +899,8 @@ function asOfDay(asOf, days = 0) {
 function isClosedAsOf(e, asOf) {
   if (e.status !== 'closed') return false;
   const day = asOfDay(asOf);
-  if (!day || !e.closingDate) return true;
-  return e.closingDate < day || Boolean(e.openingDate && e.openingDate > asOfDay(asOf, 3));
+  if (!day || !e.closingDate || !e.openingDate) return true;
+  return e.closingDate < day || e.openingDate > asOfDay(asOf, 3);
 }
 
 /**

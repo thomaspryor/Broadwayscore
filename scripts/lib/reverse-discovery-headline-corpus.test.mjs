@@ -133,7 +133,7 @@ test('caps run is BWW-only and never makes an evidence match ambiguous', () => {
 });
 
 test('a run that closes after its roundup is still catalogued; one that closed before it is not', () => {
-  const closing = (closingDate) => makeCtx(shows.map((s) => (s.status === 'open' ? { ...s, status: 'closed', closingDate } : s)));
+  const closing = (closingDate) => makeCtx(shows.map((s) => (s.status === 'open' ? { openingDate: '2026-11-20', ...s, status: 'closed', closingDate } : s)));
   const after = closing('2026-12-20'); // roundup is dated 2026-12-01
   const bad = CATALOGUED.filter((h) => verdict(h, after) !== false);
   assert.deepEqual(bad, [], `read as missing once the run closed: ${bad.join(' | ')}`);
@@ -143,6 +143,8 @@ test('a run that closes after its roundup is still catalogued; one that closed b
     assert.equal(verdict(h, before), true, `${h}: an earlier closed run must not hide a revival`);
   }
   assert.equal(verdict('KILGALLEN', closing(null)), true, 'no closing date: status decides');
+  const noOpening = makeCtx([S('hamlet-x', 'Hamlet', 'off-broadway', 'closed', { closingDate: '2026-12-20' })]);
+  assert.equal(verdict('HAMLET', noOpening), true, 'no opening date: cannot prove the run covers the roundup');
   const later = makeCtx([S('hamlet-dec', 'Hamlet', 'off-broadway', 'closed', { openingDate: '2026-12-10', closingDate: '2026-12-20' })]);
   assert.equal(verdict('HAMLET', later), true, 'a run that opened well after the roundup is a different production');
   const staleOpen = makeCtx(shows.map((s) => (s.id === 'the-good-thief' ? { ...s, closingDate: '2026-12-05' } : s)));
@@ -152,7 +154,7 @@ test('a run that closes after its roundup is still catalogued; one that closed b
 test('closed-as-of applies to the stored roundup URL and to West End / tour runs; evidence never attaches to a closed show', () => {
   const url = 'https://x.test/safe-house';
   const list = [
-    S('safe-house', 'Safe House', 'off-broadway', 'closed', { closingDate: '2026-12-02', bwwRoundupUrl: url }),
+    S('safe-house', 'Safe House', 'off-broadway', 'closed', { openingDate: '2026-11-30', closingDate: '2026-12-02', bwwRoundupUrl: url }),
     S('hay-we', 'Hay Fever', 'west-end', 'closed', { openingDate: '2026-11-30', closingDate: '2026-12-12' }),
   ];
   const c = makeCtx(list);
