@@ -366,6 +366,10 @@ function sameHouseExactly(phrase, forms) {
   const bare = (x) => oneTheatreSpelling(x).replace(/ london$/, '');
   const short = (x) => x.replace(/ theatre$/, '');
   const a = bare(hyphenSpaced(phrase));
+  // BRO-8126: "ExCel London" is the house's whole name; without its "london" the one short word left ("excel") proves nothing.
+  const whole = oneTheatreSpelling(hyphenSpaced(phrase));
+  if (whole.split(/\s+/).length >= 2 && whole.split(/\s+/).some((w) => w !== 'london' && !HOUSE_FILLER.has(w) && !GENERIC_VENUE_WORDS.has(w))
+    && forms.map(oneTheatreSpelling).includes(whole)) return true;
   return forms.map(bare).some((f) => {
     if (a === f) return f.split(/\s+/).length >= 2 || (f.length >= 6 && !HOUSE_FILLER.has(f) && !GENERIC_VENUE_WORDS.has(f));
     const s = short(a);

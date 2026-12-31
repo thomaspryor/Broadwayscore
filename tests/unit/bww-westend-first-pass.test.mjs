@@ -32,6 +32,8 @@ const CASES = [
   [row('matthew-bournes-cinderella-off-west-end-2026', "Matthew Bourne's Cinderella", "Sadler's Wells", '2026-12-01', '2026-12-01', '2027-01-17'), "Review: MATTHEW BOURNE'S CINDERELLA, Sadler's Wells Theatre", '2026-12-10', '2026-12-11T10:30:00Z'],
   [row('cirque-alice-west-end-2026', 'Cirque Alice', 'Royal Festival Hall', '2026-12-12', '2026-12-15', '2027-01-03', { category: 'off-west-end' }), 'Review: CIRQUE ALICE, Royal Festival Hall', '2026-12-15', '2026-12-18T00:00:00Z'],
   [row('the-choir-of-man-marble-arch-off-west-end-2026', 'The Choir of Man', 'The Arts at Marble Arch', '2026-12-10', '2026-12-10', '2027-02-14'), 'Review: THE CHOIR OF MAN, The Arts At Marble Arch', '2026-12-18', '2026-12-19T16:00:00Z'],
+  // Dec 29, after the fix: a five-letter house name plus "London" was cut to "excel" and refused.
+  [row('scrooge-cirque-extravaganza-off-west-end-2026', 'Scrooge: Cirque Extravaganza', 'Excel London', '2026-12-23', '2026-12-23', '2027-01-10'), 'Review: SCROOGE! CIRQUE EXTRAVAGANZA, ExCel London at info@example.com, UK / West End', '2026-12-29', '2026-12-29T18:17:00Z'],
 ];
 
 async function run(show, headline, publishDate, at, { shows = [show], cfg = CFG, confirm = async () => [] } = {}) {
@@ -49,6 +51,15 @@ async function run(show, headline, publishDate, at, { shows = [show], cfg = CFG,
 for (const [show, headline, date, at] of CASES) {
   test(`files ${show.id} from its headline`, async () => assert.deepEqual(await run(show, headline, date, at), [show.id]));
 }
+
+test('a short house name counts only when the headline gives it whole', () => {
+  const show = { id: 'x-off-west-end-2026', title: 'Scrooge: Cirque Extravaganza', category: 'off-west-end' };
+  const proves = (venue, house) => headlineIsTitleAtVenue(`Review: SCROOGE! CIRQUE EXTRAVAGANZA, ${house}`, { ...show, venue }, { labelled: true });
+  assert.equal(proves('Excel London', 'ExCel London'), true);
+  assert.equal(proves('Excel London', 'ExCel'), false);
+  assert.equal(proves('Excel London', 'Olympia London'), false);
+  assert.equal(proves('Theatre London', 'Theatre London'), false);
+});
 
 test('a window run with a London show reads BroadwayWorld; a Broadway-only window and the daily run do not', () => {
   const london = CASES[8][0]; const bway = { id: 'x-2026', category: 'broadway', openingDate: '2026-12-17', status: 'open' };
