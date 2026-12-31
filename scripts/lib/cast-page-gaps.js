@@ -13,6 +13,9 @@ const { rotateShowWindow, isTombstoneShape } = require('./rotate-show-window');
 
 const GAP_RETRY_DAYS = 6; // under the weekly cadence of backfill-cast-web.yml, so every run retries
 
+// cast-from-app.js: a page cast copied from shows.json, so it follows later edits of that cast by itself.
+const APP_CAST_SOURCE = 'app-cast-named-in-reviews';
+
 const nonEmpty = (a) => Array.isArray(a) && a.length > 0;
 
 /** Would the show page have anything to list? Mirrors CastSection.tsx and build-cast-manifest.js. */
@@ -95,4 +98,4 @@ function castEditWarnings(actions, readCastFile) {
   return out;
 }
 
-module.exports = { castRecheckDue, recheckReplaces, pageHasCast, isCastPageGap, shouldRetryCastPageGap, findCastPageGaps, castEditWarnings, gapShowsFirst, overdueCastPageGaps, GAP_RETRY_DAYS, GAP_SLOTS, GAP_REPORT_DAYS };
+module.exports = { APP_CAST_SOURCE, castRecheckDue, recheckReplaces, pageHasCast, isCastPageGap, shouldRetryCastPageGap, findCastPageGaps, castEditWarnings, gapShowsFirst, overdueCastPageGaps, GAP_RETRY_DAYS, GAP_SLOTS, GAP_REPORT_DAYS };
