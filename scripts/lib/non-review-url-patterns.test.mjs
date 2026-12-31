@@ -656,6 +656,11 @@ test('namedNonReviewReason: Musical Theatre Review cd-review slugs are album rev
   // Opening-night audit 2026-12-31: Gramophone record reviews are not reviews of a staging.
   assert.equal(namedNonReviewReason('https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-val%C4%8Duha'), 'cast-album-review');
   assert.equal(namedNonReviewReason('https://www.gramophone.co.uk/features/some-interview'), null);
+  // allSources: refused whatever the source (rebuild's allSourcesOnly pass), not just for automated discovery.
+  assert.equal(namedNonReviewReason('https://www.gramophone.co.uk/reviews/adams-nixon-in-china-1', { allSourcesOnly: true }), 'cast-album-review');
+  // Classical Source record reviews (/cd/) are album reviews; its stage reviews (/concert/) stay reviews.
+  assert.equal(namedNonReviewReason('https://www.classicalsource.com/cd/jenufa-haitink/', { allSourcesOnly: true }), 'cast-album-review');
+  assert.equal(namedNonReviewReason('https://www.classicalsource.com/concert/some-opera-review/'), null);
 });
 
 // BRO-6588: pre-opening news/feature pages on review outlets (A Few Good Men

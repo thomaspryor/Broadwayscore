@@ -699,6 +699,10 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   // (recording reviews) as missing reviews of the Met's Fanciulla staging. Gramophone's /reviews/ section is its
   // record-review catalogue. 0 gramophone URLs in reviews.json (2026-12-31).
   { host: /(^|\.)gramophone\.co\.uk$/, path: /^\/reviews\//i, reason: 'cast-album-review', allSources: true },
+  // Same class (second-opinion cousin, 2026-12-31): Classical Source files record reviews under /cd/
+  // (classicalsource.com/cd/jenufa-haitink/ was a Jenufa census candidate); its stage reviews sit under /concert/.
+  // 0 classicalsource.com/cd/ URLs in reviews.json (2026-12-31).
+  { host: /(^|\.)classicalsource\.com$/, path: /^\/cd\//i, reason: 'cast-album-review', allSources: true },
   // BRO-6804: sites the SERP census returned for a show that publish no review
   // of the production. Each host/path was checked against every reviews.json URL
   // (zero hits, except goldderby: its one stored review is a "-revival-reviews"
