@@ -69,6 +69,15 @@ const KNOWN_GOOD_FLAGS = new Set([
   'christmas-carol-goes-wrong-west-end-2026::times-uk--clive-davis.json',
 ]);
 
+// Who the hand check found departed, per show. Once that person is credited on
+// the show itself (Henry Lewis was added as playwright on 2026-12-31), naming
+// them is no longer a former-cast mention and the guard is right not to flag it.
+const DEPARTED_PERSON = {
+  'christmas-carol-goes-wrong-west-end-2026': 'Henry Lewis',
+};
+const creditedNow = (show) => [...(show.creativeTeam || []), ...(show.cast || [])]
+  .some((c) => c.name === DEPARTED_PERSON[show.id]);
+
 // NOT former-cast mentions — the guard's suppression is still the right
 // outcome, but for an adjacent, PRE-EXISTING data-quality reason unrelated
 // to BRO-1397, filed separately rather than fixed here (would need its own
@@ -179,7 +188,7 @@ test(
         try {
           const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
           const show = showsById.get(showId);
-          checkable = !!show && isWithinPriorRun(data.publishDate, show.priorRuns);
+          checkable = !!show && !creditedNow(show) && isWithinPriorRun(data.publishDate, show.priorRuns);
         } catch {
           // unreadable known-good file: keep it "present" so the assertion fails loudly
         }
@@ -187,7 +196,7 @@ test(
       (checkable ? presentKnownGood : absentKnownGood).push(key);
     }
     if (absentKnownGood.length) {
-      console.warn(`[former-cast sweep] ${absentKnownGood.length} KNOWN_GOOD_FLAGS file(s) no longer in the corpus or no longer inside an inheriting prior run, skipped: ${absentKnownGood.join(', ')}`);
+      console.warn(`[former-cast sweep] ${absentKnownGood.length} KNOWN_GOOD_FLAGS file(s) no longer in the corpus or no longer inside an inheriting prior run, or naming someone now credited on the show, skipped: ${absentKnownGood.join(', ')}`);
     }
     if (presentKnownGood.length === 0) {
       console.warn('[former-cast sweep] no KNOWN_GOOD_FLAGS file remains: real-data recall check is vacuous; re-baseline KNOWN_GOOD_FLAGS against a show with a confirmed former-cast quote (fixture recall tests still apply)');
