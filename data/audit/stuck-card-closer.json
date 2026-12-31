@@ -1,16 +1,28 @@
 {
-  "generatedAt": "2026-12-31T10:34:58.988Z",
+  "generatedAt": "2026-12-31T13:34:56.810Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-31T10:30:06.316Z",
+  "auditGeneratedAt": "2026-12-31T13:28:59.856Z",
   "counts": {
-    "skip:no-verify-command": 1,
-    "skip:command-multi-file-test": 4,
+    "skip:command-multi-file-test": 3,
     "recent-activity": 8,
-    "sweep:eligible": 1,
+    "sweep:eligible": 2,
     "sweep:recheck-after-pending": 1,
+    "sweep:bounced": 1,
     "backlog:recent-activity": 3
   },
   "rows": [
+    {
+      "id": "BRO-10125",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-10078",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
     {
       "id": "BRO-10023",
       "state": "In Progress",
@@ -18,19 +30,13 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-7575",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-4688",
+      "id": "BRO-8749",
       "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-10383",
+      "id": "BRO-4688",
       "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
@@ -42,7 +48,7 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-10305",
+      "id": "BRO-10321",
       "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
@@ -54,16 +60,21 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-10185",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
       "id": "BRO-9654",
       "state": "In Review",
       "action": "sweep-leave",
       "reason": "recheck-after-pending"
+    },
+    {
+      "id": "BRO-9690",
+      "state": "In Review",
+      "action": "sweep-bounced"
+    },
+    {
+      "id": "BRO-10402",
+      "state": "Todo",
+      "action": "backlog-leave",
+      "reason": "recent-activity"
     },
     {
       "id": "BRO-10369",
@@ -76,13 +87,7 @@
       "state": "Todo",
       "action": "backlog-leave",
       "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-10341",
-      "state": "Todo",
-      "action": "backlog-leave",
-      "reason": "recent-activity"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-31T10:29:59.990Z"
+  "backlogSweepGeneratedAt": "2026-12-31T13:28:17.702Z"
 }
