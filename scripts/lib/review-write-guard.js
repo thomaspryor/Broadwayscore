@@ -1874,6 +1874,16 @@ function safeWriteReview(filePath, newData, options = {}) {
       return { wrote: false, skipped: 'on-disk-conflict-markers' };
     }
   }
+  // Approved link-only fixes have already-verified stored text. Validate the
+  // entire patch again here, then preserve every other field verbatim. Ordinary
+  // URL discovery still runs the destructive article-change invariant below.
+  if (options.approvedLinkOnly) {
+    const res = require('./link-only-url-edit').prepareLinkOnlyWrite(filePath, newData, options.approvedLinkOnly);
+    if (!res.ok) return { wrote: false, skipped: 'invalid-link-only-edit', reason: res.reason };
+    require('./approved-fix-writer-guards').keepApprovedExclusions(res.record, res.before, { name: path.basename(filePath) });
+    writeReviewFileAtomic(filePath, JSON.stringify(res.record, null, 2) + '\n');
+    return { wrote: true };
+  }
   const preserved = [];
   let lockedSkipped = false;
   // BRO-8646: explicit permission to store a shorter text (review-text-downgrade-guard).

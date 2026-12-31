@@ -570,6 +570,9 @@ function isScalar(v) {
  */
 function applyReviewFieldEdit(record, action, stamp, ctx = {}) {
   if (!record || typeof record !== 'object') return { ok: false, reason: 'record is not an object' };
+  if (action && Object.hasOwn(action, 'linkOnly')) {
+    return require('./link-only-url-edit').applyLinkOnlyUrlEdit(record, action, stamp, ctx);
+  }
   const { field, oldValue, oldValueHash, newValue } = action || {};
   const hashedExcerpt = oldValueHash !== undefined;
   if (hashedExcerpt && (!EXCERPT_FIELDS.includes(field) || newValue !== null || oldValue !== undefined || !/^[a-f0-9]{64}$/.test(oldValueHash))) {
@@ -974,6 +977,19 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
   const abs = fs.existsSync(requested) ? requested : resolveRenamedReviewPath(reviewTextsDir, action.file);
   if (!abs) return { ok: false, reason: `Review file not found: ${action.file}` };
   const record = JSON.parse(fs.readFileSync(abs, 'utf8'));
+  if (Object.hasOwn(action, 'linkOnly')) {
+    const { readLinkOnlySibling } = require('./link-only-url-edit');
+    const res = applyReviewFieldEdit(record, action, stamp, {
+      folder: path.basename(path.dirname(abs)), file: path.basename(abs),
+      linkOnlySibling: readLinkOnlySibling(reviewTextsDir, action),
+    });
+    if (!res.ok) return res;
+    const written = require('./review-write-guard').safeWriteReview(abs, res.record, {
+      approvedLinkOnly: { action, stamp, reviewTextsDir },
+    });
+    return written.wrote ? { ok: true, msg: `${action.file} ${res.msg}` }
+      : { ok: false, reason: written.reason || written.skipped };
+  }
   // url edits (BRO-4430) may repair a url that a sibling file holds for a
   // different named critic; that needs the show dir, so it is computed here.
   const ctx = { folder: path.basename(path.dirname(abs)), file: path.basename(abs), reviewTextsDir };
