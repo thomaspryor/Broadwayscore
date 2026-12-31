@@ -146,6 +146,9 @@ test('a resumed not-compared card hands on Codex\'s report, not the last run\'s 
   // Only the runner's own record is cut: the last one, and only from an unjudged carry.
   const quoting = R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the land checks', hardStopMinutes: 112, report: `changed the note\n${R.NOT_COMPARED_HEADING}\nand kept going`, notCompared: seen });
   assert.match(R.parseSwfCarry([at(now, quoting)], now + 1).findings, /and kept going$/, 'a report that quotes the heading keeps its text');
+  // An out-of-time carry has no record of the runner's, so nothing is cut from it, whatever the report quotes.
+  const ootQuoting = R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the review', hardStopMinutes: 112, report: `\`\`\`\nchanged the note\n${R.NOT_COMPARED_HEADING}\nand kept going\n\`\`\`` });
+  assert.match(R.parseSwfCarry([at(now, ootQuoting)], now + 1).findings, /and kept going\n```$/, 'an out-of-time carry keeps the whole report');
   const swf = R.swfCarryBody({ attempt: 1, patch: PATCH, summary: `### Independent check\n1. fix a\n${R.NOT_COMPARED_HEADING}\n2. fix b` });
   assert.match(R.parseSwfCarry([at(now, swf)], now + 1).findings, /2\. fix b$/, 'a SHIP-WITH-FIXES carry hands on every finding');
   const oot = R.outOfTimeBody({ attempt: 1, patch: PATCH, outOfTime: 'the review', hardStopMinutes: 112, report: '```\ndid it\n```' });

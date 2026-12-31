@@ -1647,7 +1647,7 @@ function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudged
   // BRO-10360: the same carry when the land checks failed but fresh main gave nothing to compare them with.
   const next = carried ? 'The next Codex run re-applies the change below and finishes it first (it skips the Codex pass and goes straight to the land checks and the review).' : 'The change was too large to carry, so the next Codex run redoes it.';
   const head = notCompared
-    ? ['## Codex runner: land checks not compared, unjudged change carried to the next run', '',
+    ? [NOT_COMPARED_CARRY_HEADING, '',
       `The land checks failed, but the comparison run on fresh main gave no usable result, so nothing shows whether the change causes the failures. The change was not judged and nothing was landed. ${next}`]
     : unjudgedBefore
     ? ['## Codex runner: out of time, unjudged change carried to the next run', '',
@@ -1680,6 +1680,7 @@ function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudged
  * not lift it. Carry notes stay outside the bounce history. `comments` is the card's history, so
  * the note says truthfully which of the two it is.
  */
+const NOT_COMPARED_CARRY_HEADING = '## Codex runner: land checks not compared, unjudged change carried to the next run';
 const NOT_COMPARED_HEADING = '### Land checks (not compared with fresh main)'; // BRO-10360: one run's record, never part of Codex's report
 const UNJUDGED_CARRY_MAX = 2; // a card that times out this many times in a row is redone, not resumed again
 function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = '', priorUnjudged = 0, comments = [], nowMs = Date.now(), notCompared = null }) {
@@ -1720,7 +1721,8 @@ function parseSwfCarry(comments, nowMs) {
   // BRO-10360: a not-compared carry records what that run's land checks showed. It is no finding and no
   // part of Codex's report: a resumed run that handed it on would have the reviewer read stale failures.
   const said = after.split(`\n${SWF_PATCH_LABEL}`)[0];
-  const cut = unjudged ? said.lastIndexOf(`\n${NOT_COMPARED_HEADING}\n`) : -1; // the runner appends it last; a report that quotes the heading keeps its text
+  // Only a not-compared carry has the record, and the runner appends it last: any other carry, and a report that quotes the heading, keep their text.
+  const cut = head.split('\n').includes(NOT_COMPARED_CARRY_HEADING) ? said.lastIndexOf(`\n${NOT_COMPARED_HEADING}\n`) : -1;
   const findings = (cut >= 0 ? said.slice(0, cut) : said).trim();
   return { attempt, patch, findings, unjudged, unjudgedRuns };
 }
