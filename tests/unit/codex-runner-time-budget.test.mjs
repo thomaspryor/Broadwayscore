@@ -118,6 +118,7 @@ test('the cap lifts for a person or a CODEX-OK, with a fresh count, and never co
   assert.equal(R.isCountedCarry(third.body), false);
   assert.ok(third.body.startsWith(R.SWF_CARRY_MARKER), 'still a carry');
   assert.equal(R.codexBounceCapped([...two, third], ms(at(9, ''))), false);
+  assert.equal(R.codexBounceCapped([...two, third, timedOut([], 12)], ms(at(13, ''))), true, 'it is skipped, never a lift: the two before it still count');
 });
 
 test('the picker lets the Claude lane take a handed-over card at once', () => {

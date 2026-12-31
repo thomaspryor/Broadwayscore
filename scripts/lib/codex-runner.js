@@ -850,7 +850,7 @@ function codexBounceCapped(comments, nowMs) {
   const raw = (Array.isArray(comments) ? comments : []).filter((c) => c && Number.isFinite(Date.parse(c.createdAt)));
   const isPartial = (c) => String(c.body || '').startsWith(`${BOUNCED_MARKER}\n${PARTIAL_HEADING}`);
   const bounces = raw.filter((c) => isCodexBounce(c.body) && !isPartial(c) && nowMs - Date.parse(c.createdAt) < STRUCTURAL_MEMORY_MS);
-  const lifts = raw.filter((c) => CODEX_OK_RE.test(String(c.body || '')) || (!isCountedCarry(c.body) && isPersonComment(c.body))).map((c) => Date.parse(c.createdAt));
+  const lifts = raw.filter((c) => CODEX_OK_RE.test(String(c.body || '')) || (!String(c.body || '').startsWith(SWF_CARRY_MARKER) && isPersonComment(c.body))).map((c) => Date.parse(c.createdAt));
   const lastLift = lifts.length ? Math.max(...lifts) : -Infinity;
   if (bounces.length >= BOUNCE_CAP && lastLift <= Math.max(...bounces.map((c) => Date.parse(c.createdAt)))) return true;
   const handBacks = raw.filter((c) => (bounces.includes(c) || isCountedCarry(c.body)) && nowMs - Date.parse(c.createdAt) < STRUCTURAL_MEMORY_MS && Date.parse(c.createdAt) >= lastLift);
