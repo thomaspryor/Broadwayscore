@@ -57,4 +57,10 @@ test('BRO-10359: a star that contradicts the score a model gave without it queue
   assert.equal(set({ assignedScore: 75, llmScore: { score: 75 } }).needsRescore, undefined); // already inside the band
   assert.equal(set({ humanReviewScore: 57 }).needsRescore, undefined); // a person chose the score
   assert.equal(set({ _locked: true }).needsRescore, undefined);
+  assert.equal(set({ adjudicatedScore: 57 }).needsRescore, undefined); // the verdict is what the site shows
+  assert.equal(set({ scoreSource: undefined }).needsRescore, true); // a model read with no source label
+  // A second correction, after the first relabelled the source.
+  const twice = set({ assignedScore: 75, llmScore: { score: 75 } });
+  applyVerifiedOriginalScore(twice, '2/5 stars', 'printed 2/5');
+  assert.equal(twice.needsRescore, true);
 });

@@ -83,7 +83,7 @@ function guessedVenueSites(show) {
  * company word the site drops ("Huntington Theatre Company"). BRO-10359.
  */
 function houseNames(name, city) {
-  const words = String(name || '').split(/\s+/).filter(Boolean);
+  const words = String(name || '').replace(/^the\s+/i, '').split(/\s+/).filter(Boolean);
   const town = city ? venueKey(city) : '';
   const names = [name];
   // Only from the middle: in "Olney Theatre Center" the town is the name, and what is left ("Theatre Center") is anybody's.

@@ -78,7 +78,10 @@ function applyVerifiedOriginalScore(data, raw, reason) {
 
 function queueContradictedScore(data, scoreSource, why) {
   const { isLlmScoreSource, markRescoreNeeded } = require('./rescore-flagging');
-  if (data._locked === true || !(isLlmScoreSource(scoreSource) || (data.llmScore && data.llmScore.band))) return;
+  // The stored model read counts whatever scoreSource says: ~17,000 files carry one with no source, and an earlier
+  // verified rating relabels it. A standing adjudication is what the site shows, so a rescore would change nothing.
+  if (data._locked === true || data.adjudicatedScore != null) return;
+  if (!isLlmScoreSource(scoreSource) && !(data.llmScore && typeof data.llmScore.score === 'number')) return;
   if (!require('./published-score-star-band').rescoreFixesBandContradiction(data) || !require('./is-scoreable').isScoreable(data)) return;
   markRescoreNeeded(data, `outlet rating landed after the score (${why}; BRO-10359)`, undefined, { requeue: true });
 }

@@ -178,6 +178,7 @@ test('BRO-10359: a house name carrying its town or "Company" also spells the nam
   assert.deepEqual([s.mustNameCity, s.mustNameVenue], ['Lincolnshire', 'Marriott Theatre']);
   // A town that opens or ends the name is part of it: what is left would be anybody's.
   assert.deepEqual(hosts('Olney Theatre Center, Olney, MD'), ['olneytheatrecenter.org', 'olneytheatrecenter.com', 'olneytheatre.org', 'olneytheatre.com']);
+  assert.ok(!hosts('The Olney Theatre Center, Olney, MD').includes('theatrecenter.org'));
   assert.deepEqual(hosts('Berkeley Repertory Theatre, Berkeley, CA'), ['berkeleyrepertorytheatre.org', 'berkeleyrepertorytheatre.com']);
   assert.ok(!hosts('Lyric Stage Company of Boston, Boston, MA').includes('lyricstagecompanyof.org'));
 });
