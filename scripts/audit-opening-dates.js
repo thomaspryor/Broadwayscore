@@ -44,8 +44,8 @@ const { cleanup } = require('./lib/scraper');
 const { triageOpeningFinding } = require('./lib/opening-date-triage');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { takeDaily } = require('./lib/run-rotation');
+const { loadShows } = require('./lib/shows-write-guard');
 
-const SHOWS_FILE = path.join(__dirname, '..', 'data', 'shows.json');
 const AUDIT_FILE = path.join(__dirname, '..', 'data', 'audit', 'opening-date-discrepancies.json');
 const CONFIG_FILE = path.join(__dirname, '..', 'data', 'closing-date-audit-config.json');
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -181,7 +181,7 @@ async function main() {
     process.exit(0);
   }
 
-  const data = JSON.parse(fs.readFileSync(SHOWS_FILE, 'utf8'));
+  const data = loadShows();
   // BRO-8702: rotate by day before the cap so a pool larger than
   // MAX_DISCOVERY_ATTEMPTS reaches its tail (the old head slice re-audited the
   // same 8 shows every run). A --shows filter is an explicit pick: no rotation.

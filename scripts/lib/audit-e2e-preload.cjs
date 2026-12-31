@@ -43,8 +43,6 @@ for (const [rel, value] of Object.entries(scenario.files || {})) {
   real.mkdir(path.dirname(path.join(DIR, rel)), { recursive: true });
   put(rel, value);
 }
-real.mkdir(path.join(DIR, 'data'), { recursive: true });
-put('data/shows.json', { shows: scenario.shows });
 fs.readFileSync = (p, ...a) => { const s = shadow(p); return real.read(s && fs.existsSync(s) ? s : p, ...a); };
 fs.writeFileSync = (p, ...a) => {
   const s = shadow(p);
