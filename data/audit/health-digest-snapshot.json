@@ -1,43 +1,53 @@
 {
-  "generatedAt": "2026-12-31T04:31:15.630Z",
-  "subject": "BSC Daily: 1 internal issue, no visitor-facing errors (day 182)",
-  "bannerText": "1 error, 11 warnings",
-  "consecutiveErrorDays": 182,
+  "generatedAt": "2026-12-31T09:39:31.456Z",
+  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 183)",
+  "bannerText": "2 errors, 7 warnings",
+  "consecutiveErrorDays": 183,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3788 left, no net progress in the last day, over the 14-day limit (1170 recovered in 7 days, 3214 new ones arrived; 1066 more are parked with nothing to try now) (nightly row 20h old)",
+      "message": "FAIL: 3638 left, no net progress in the last day, over the 14-day limit (1286 recovered in 7 days, 3164 new ones arrived; 1086 more are parked with nothing to try now; 1159 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 2h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
+    },
+    {
+      "name": "Backlog forecast: paid-fetch queue",
+      "message": "FAIL: 54 left, about 54 days at the current pace, over the 14-day limit (nightly row 2h old)",
+      "firstSeen": "2026-12-31T09:39:31.216Z"
     }
   ],
   "warns": [
     {
-      "name": "Quality: star-vs-score mismatch",
-      "message": "1 review(s) whose star contradicts their text are still open after the automatic vote: the-wiz-2024 Entertainment Weekly (A, gap 45): every model says this text cannot carry A, but the page could not be opened yet. The automatic repair ran this morning and this is still listed.",
-      "firstSeen": "2026-12-21T08:57:25.599Z"
-    },
-    {
-      "name": "Data quality: cv-wrongproduction lifetime sweep",
-      "message": "2 NEW unhandled CV.wrongProduction review(s) since last run (2 total across 2 show(s), 0h ago). The automatic repair ran this morning and this is still listed.",
+      "name": "Data: review coverage holes",
+      "message": "Unexplained: 0 review(s) with no usable text, 0 rejected although verified as a review, 7 never scored; 12 with a blocked URL (0 published on the site), across 901 current shows",
       "firstSeen": "1970-01-01T00:00:00.000Z"
-    },
-    {
-      "name": "Data: closed national tour lists new dates",
-      "message": "charlie-and-the-chocolate-factory-tour-2018 (closed 2019-10-13, listed again from 2020-01-01: Tours To You lists no tour history); hadestown-tour-2021 (closed 2024-05-26, listed again from 2024-10-03: Tours To You lists no tour history). Left closed: the page doesn't say whether it is the same tour.",
-      "firstSeen": "2026-12-30T23:52:10.178Z"
-    },
-    {
-      "name": "Data: published scores outside the critic's rating",
-      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (3 more already queued for rescore), of 68140 checked",
-      "firstSeen": "2026-12-27T08:54:41.612Z"
-    },
-    {
-      "name": "Autofix: persistent visitor rows with no open card",
-      "message": "1 visitor-facing row(s) red for 4+ days with no open card: Data quality: cv-wrongproduction lifetime sweep (14d, BRO-9511 closed)",
-      "firstSeen": "2026-12-31T04:31:12.205Z"
     }
   ],
   "cleared": {
+    "Quality: star-vs-score mismatch": {
+      "at": "2026-12-31T09:39:31.216Z",
+      "firstSeen": "2026-12-21T08:57:25.599Z",
+      "status": "warn"
+    },
+    "Data quality: cv-wrongproduction lifetime sweep": {
+      "at": "2026-12-31T09:39:31.216Z",
+      "firstSeen": "1970-01-01T00:00:00.000Z",
+      "status": "warn"
+    },
+    "Data: closed national tour lists new dates": {
+      "at": "2026-12-31T09:39:31.216Z",
+      "firstSeen": "2026-12-30T23:52:10.178Z",
+      "status": "warn"
+    },
+    "Data: published scores outside the critic's rating": {
+      "at": "2026-12-31T09:39:31.216Z",
+      "firstSeen": "2026-12-27T08:54:41.612Z",
+      "status": "warn"
+    },
+    "Autofix: persistent visitor rows with no open card": {
+      "at": "2026-12-31T09:39:31.216Z",
+      "firstSeen": "2026-12-31T04:31:12.205Z",
+      "status": "warn"
+    },
     "Push-retry deadman": {
       "at": "2026-12-31T04:31:12.205Z",
       "firstSeen": "1970-01-01T00:00:00.000Z",
@@ -59,11 +69,6 @@
       "status": "warn"
     },
     "Data: undispatchable Linear backlog cards": {
-      "at": "2026-12-31T03:06:15.994Z",
-      "firstSeen": "1970-01-01T00:00:00.000Z",
-      "status": "warn"
-    },
-    "Data: review coverage holes": {
       "at": "2026-12-31T03:06:15.994Z",
       "firstSeen": "1970-01-01T00:00:00.000Z",
       "status": "warn"
@@ -211,21 +216,6 @@
     "Data: national tours added automatically": {
       "at": "2026-12-26T08:46:14.327Z",
       "firstSeen": "2026-12-25T09:08:51.374Z",
-      "status": "warn"
-    },
-    "Freshness: audit/same-title-confusion.json": {
-      "at": "2026-12-24T08:07:36.918Z",
-      "firstSeen": "2026-12-21T08:57:25.599Z",
-      "status": "warn"
-    },
-    "Freshness: audit/slug-misroute-audit.json": {
-      "at": "2026-12-24T08:07:36.918Z",
-      "firstSeen": "2026-12-21T08:57:25.599Z",
-      "status": "warn"
-    },
-    "Data: reviewed shows missing from shows.json": {
-      "at": "2026-12-24T04:43:18.874Z",
-      "firstSeen": "2026-12-18T08:18:53.089Z",
       "status": "warn"
     }
   },
@@ -738,8 +728,9 @@
       "returnedAt": "2026-12-31T04:31:12.205Z",
       "reports": true,
       "days": {
-        "2026-12-31": "listed"
-      }
+        "2026-12-31": "gone"
+      },
+      "absentSince": "2026-12-31T09:39:31.216Z"
     },
     "Data freshness: shows missing poster/synopsis/tickets": {
       "name": "Data freshness: shows missing poster/synopsis/tickets",
@@ -816,14 +807,14 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-30T23:52:10.178Z"
+          "2026-12-31T09:39:31.216Z"
         ]
       ],
       "reports": true,
-      "absentSince": "2026-12-31T03:06:15.994Z",
       "days": {
-        "2026-12-31": "gone"
-      }
+        "2026-12-31": "listed"
+      },
+      "returnedAt": "2026-12-31T09:39:31.216Z"
     },
     "Data: published scores outside the critic's rating": {
       "name": "Data: published scores outside the critic's rating",
@@ -852,8 +843,9 @@
       "returnedAt": "2026-12-31T04:31:12.205Z",
       "reports": true,
       "days": {
-        "2026-12-31": "listed"
-      }
+        "2026-12-31": "gone"
+      },
+      "absentSince": "2026-12-31T09:39:31.216Z"
     },
     "Data: reviewed shows missing from shows.json": {
       "name": "Data: reviewed shows missing from shows.json",
@@ -955,8 +947,9 @@
       "returnedAt": "2026-12-30T07:01:43.928Z",
       "reports": true,
       "days": {
-        "2026-12-31": "listed"
-      }
+        "2026-12-31": "gone"
+      },
+      "absentSince": "2026-12-31T09:39:31.216Z"
     },
     "Data quality: cv-wrongproduction lifetime sweep": {
       "name": "Data quality: cv-wrongproduction lifetime sweep",
@@ -997,8 +990,9 @@
       "returnedAt": "2026-12-31T04:31:12.205Z",
       "reports": true,
       "days": {
-        "2026-12-31": "listed"
-      }
+        "2026-12-31": "gone"
+      },
+      "absentSince": "2026-12-31T09:39:31.216Z"
     },
     "Data quality: revival-unverified lifetime sweep": {
       "name": "Data quality: revival-unverified lifetime sweep",
@@ -2602,7 +2596,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2026-12-31T04:31:12.205Z"
+          "2026-12-31T09:39:31.216Z"
         ]
       ],
       "days": {
@@ -2743,7 +2737,7 @@
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2026-12-31T04:31:12.205Z"
+          "2026-12-31T09:39:31.216Z"
         ]
       ],
       "reports": true,
@@ -2885,28 +2879,251 @@
         ]
       ],
       "days": {
+        "2026-12-31": "gone"
+      },
+      "reports": true,
+      "absentSince": "2026-12-31T09:39:31.216Z"
+    },
+    "Backlog forecast: paid-fetch queue": {
+      "name": "Backlog forecast: paid-fetch queue",
+      "ep": [
+        [
+          "2026-12-31T09:39:31.216Z",
+          "2026-12-31T09:39:31.216Z"
+        ]
+      ],
+      "days": {
         "2026-12-31": "listed"
       }
     }
   },
   "queued": [
     {
-      "conditionKey": "llm-scoring:daily-cost-breach",
-      "title": "LLM scoring daily spend over budget (still open — BRO-10125)",
-      "description": "Still firing after 33 notifications since it was filed. Tracked at BRO-10125.\n\nLLM scoring daily spend over budget: averaging $18.53/day over the last 7 measured days, above the $10 llmScoringDailyUsd line (2026-12-30: $12.38).",
+      "conditionKey": "land:land/bro-10339-hidden-text",
+      "title": "Landing blocked: rebase red on land/bro-10339-hidden-text",
+      "description": "land.yml did not land land/bro-10339-hidden-text: the rebase gate went red at 411856a72f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52826102086",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "branch",
+          "value": "land/bro-10339-hidden-text"
+        },
+        {
+          "name": "gate",
+          "value": "rebase"
+        },
+        {
+          "name": "tip",
+          "value": "411856a72f72b95f0cffcb7faba1a90890c40a7c"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52826102086"
+        }
+      ],
+      "testId": null,
+      "queuedAt": "2026-12-30T19:47:26.396Z"
+    },
+    {
+      "conditionKey": "health-check:Data quality: cv-wrongproduction lifetime sweep",
+      "title": "BSC Daily: Data quality: cv-wrongproduction lifetime sweep — still happening after 3 days",
+      "description": "Filed BRO-10375: this has been happening for 3+ days without clearing.\n\n2 NEW unhandled CV.wrongProduction review(s) since last run (2 total across 2 show(s), 0h ago). The automatic repair ran this morning and this is still listed.\n\nnode scripts/audit-cv-wrongproduction-lifetime.js --json to triage; check newViolationKeys in the snapshot for which ones are new",
       "severity": "warning",
       "url": null,
-      "decision": true,
+      "decision": false,
       "info": false,
-      "decisionPrompt": "LLM scoring daily spend over budget: about $18.53/day for the last 7 days against a $10/day line. Raise the line to what scoring new reviews really costs, or cut how many reviews get scored each day?",
+      "decisionPrompt": null,
       "model": null,
-      "tracked": "BRO-10125",
+      "tracked": "BRO-10375",
+      "fields": [
+        {
+          "name": "Check",
+          "value": "Data quality: cv-wrongproduction lifetime sweep"
+        }
+      ],
+      "testId": null,
+      "queuedAt": "2026-12-31T04:31:15.422Z"
+    },
+    {
+      "conditionKey": "land-preexisting:scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has nev#4a1eec4bbc",
+      "title": "Test red on main: no new registry defaultCritic that the outlet has never published under [testCodeFailure] (default-critic-home.live.test.mjs)",
+      "description": "scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10359-unsourced-link. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52900315180",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "gate",
+          "value": "scripts-lib-tests"
+        },
+        {
+          "name": "test",
+          "value": "scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under [testCodeFailure]"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52900315180"
+        }
+      ],
+      "testId": "scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under",
+      "queuedAt": "2026-12-31T04:49:17.564Z"
+    },
+    {
+      "conditionKey": "corpus-drift:outlet-identity-hygiene",
+      "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets (still open — BRO-5823)",
+      "description": "Still firing after 69 notifications since it was filed. Tracked at BRO-5823.\n\ncheck-corpus-drift.js audit \"outlet-identity-hygiene\" (node scripts/audit-outlet-identity-hygiene.js --strict) has been drifting. Latest output:\n\nlive reviews scanned: 70859\nlive reviews on look-alike/blocked host: 0\nregistry aliases naming a look-alike host: 0\nlive reviews with unregistered outlet: 3 outlet(s)\n  (+25 staged by the rebuild within the grace window, not failed: miamiartzine, phillymag, writingbookishnotes, foodwinesunshine, ottawacitizen, blacktexasmag, punctualsally, vancityvince, culturemap, edmontonscene, ocmusicnews, theatrecriticism, villanovan, richmondmagazine, mooneyontheatre, rahsville, thefulcrum, peterviney, theartecat-com, focuslgbt, cincinnati, lansingstatejournal, metawitches, whatdidshesay, thegatewayonline)\ncorpus files scanned: 105590; provisional outlets without a decision: 4\n  city-journal (1) e.g. hamilton-off-broadway-2015/city-journal--upton-sahm.json\n  cambridge (1) e.g. matilda-the-musical-west-end-2021/cambridge--matilda-the-musical.json\n  on-the-aisle (1) e.g. mrs-doubtfire-tour-2025/on-the-aisle--tom-alvarez.json\n  usmfreepress (1) e.g. mystic-pizza-tour-2026/usmfreepress--jared-lennon.json\nPROBLEMS: 7",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": "BRO-5823",
       "fields": [],
       "testId": null,
-      "queuedAt": "2026-12-31T03:13:19.919Z"
+      "queuedAt": "2026-12-31T06:59:37.535Z"
+    },
+    {
+      "conditionKey": "corpus-drift:award-category-coverage",
+      "title": "Corpus drift: award category we do not collect or score, or an award article that could not be read",
+      "description": "check-corpus-drift.js audit \"award-category-coverage\" (node scripts/audit-award-category-coverage.js) has been drifting. Latest output:\n\nDrama Desk: 49 categories listed\nDrama League: 2 categories listed\nOlivier: 43 categories listed\nTony: 35 categories listed\n86 source pages looked up\n1 award category problem(s):\n  awards.json was not made by the current rules: run update-precursor-awards.yml",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": null,
+      "queuedAt": "2026-12-31T06:59:37.728Z"
+    },
+    {
+      "conditionKey": "corpus-drift:monitor-only",
+      "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2026-12-31.",
+      "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+      "severity": "info",
+      "url": null,
+      "decision": false,
+      "info": true,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": null,
+      "queuedAt": "2026-12-31T06:59:37.746Z"
+    },
+    {
+      "conditionKey": "live-data-test:scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under",
+      "title": "Live-data test failing: no new registry defaultCritic that the outlet has never published under (scripts/lib/default-critic-home.live.test.mjs)",
+      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no new registry defaultCritic that the outlet has never published under\" in scripts/lib/default-critic-home.live.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'edge-media-network|Kilian Melloy (publishes at wbur:1)'\n+ ]\n- []\n",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": "scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under",
+      "queuedAt": "2026-12-31T07:27:58.424Z"
+    },
+    {
+      "conditionKey": "land-preexisting:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together #82d5baf0da",
+      "title": "Test red on main: the whole registry has no unreviewed run-together display names [testCodeFailure] (outlet-registry-field-shape.test.mjs)",
+      "description": "scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-7504-myb7k6ff. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52923292724",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "gate",
+          "value": "scripts-lib-tests"
+        },
+        {
+          "name": "test",
+          "value": "scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names [testCodeFailure]"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52923292724"
+        }
+      ],
+      "testId": "scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names",
+      "queuedAt": "2026-12-31T08:03:50.162Z"
+    },
+    {
+      "conditionKey": "land-preexisting:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the#c3471b02c4",
+      "title": "Test red on main: registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] (outlet-registry.test.mjs)",
+      "description": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-7504-myb7k6ff. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52923292724",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "gate",
+          "value": "scripts-lib-tests"
+        },
+        {
+          "name": "test",
+          "value": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure]"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52923292724"
+        }
+      ],
+      "testId": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
+      "queuedAt": "2026-12-31T08:03:50.188Z"
+    },
+    {
+      "conditionKey": "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c",
+      "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
+      "description": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10383-unscored-mark. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52926160623",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "gate",
+          "value": "unit-tests-node"
+        },
+        {
+          "name": "test",
+          "value": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52926160623"
+        }
+      ],
+      "testId": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
+      "queuedAt": "2026-12-31T08:25:46.730Z"
     }
   ],
   "autoFixedCount": 0,
-  "passedCount": 152,
+  "passedCount": 155,
   "totalCount": 169
 }

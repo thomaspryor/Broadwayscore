@@ -827,7 +827,7 @@
       "resolvedAt": "2026-12-28T09:49:03.082Z"
     },
     "health-check:Revenue: affiliate health": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "BSC Daily: Revenue: affiliate health",
       "firstSeen": "2026-08-09T07:42:46.513Z",
@@ -839,7 +839,9 @@
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": "BRO-9845",
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2026-12-31T09:39:31.414Z",
+      "resolveReason": "health-check row passing"
     },
     "health-check:Cron failed: Reverse Discovery": {
       "status": "resolved",
@@ -17273,7 +17275,7 @@
       "resolveReason": "health-check row passing"
     },
     "health-check:Stuck pipeline items": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "BSC Daily: Stuck pipeline items",
       "firstSeen": "2026-10-13T09:28:34.834Z",
@@ -17284,7 +17286,9 @@
       "lastSurfacedAt": "2026-12-22T09:05:53.689Z",
       "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": "BRO-9666"
+      "linearIdentifier": "BRO-9666",
+      "resolvedAt": "2026-12-31T09:39:31.458Z",
+      "resolveReason": "absent"
     },
     "health-check:Data freshness: shows missing poster/synopsis/tickets": {
       "status": "open",
@@ -17302,7 +17306,7 @@
       "silentRefires": 2
     },
     "health-check:Feedback: needs-manual-review backlog": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BSC Daily: Feedback: needs-manual-review backlog",
       "firstSeen": "2026-10-13T09:28:34.851Z",
@@ -17313,7 +17317,9 @@
       "lastSurfacedAt": "2026-12-27T08:54:44.892Z",
       "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T09:39:31.414Z",
+      "resolveReason": "health-check row passing"
     },
     "health-check:Data: T1/T2 silent review gaps": {
       "status": "resolved",
@@ -17808,7 +17814,7 @@
       "resolvedAt": "2026-10-14T03:36:20.654Z"
     },
     "health-check:Quality: opening date vs review dates": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BSC Daily: Quality: opening date vs review dates",
       "firstSeen": "2026-10-14T02:45:33.530Z",
@@ -17820,7 +17826,9 @@
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-31T09:39:31.414Z",
+      "resolveReason": "health-check row passing"
     },
     "health-check:Quality: standingCoverage drift": {
       "status": "resolved",
@@ -59201,7 +59209,7 @@
       "resolvedAt": "2026-12-11T06:47:01.112Z"
     },
     "health-check:Quality: Show Score unmapped": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BSC Daily: Quality: Show Score unmapped",
       "firstSeen": "2026-12-11T04:38:08.704Z",
@@ -59212,7 +59220,9 @@
       "lastSurfacedAt": "2026-12-27T08:54:44.110Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T09:39:31.414Z",
+      "resolveReason": "health-check row passing"
     },
     "health-check:Workflow repeat-failure: Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed": {
       "status": "resolved",
@@ -65417,7 +65427,7 @@
       "resolvedAt": "2026-12-25T10:15:07.106Z"
     },
     "slug-misroute:ead5a692446f": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "197 new slug-misroute finding(s)",
       "firstSeen": "2026-12-24T07:55:10.084Z",
@@ -65427,7 +65437,9 @@
       "lastSurfacedAt": "2026-12-24T07:55:10.084Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T09:39:31.458Z",
+      "resolveReason": "absent"
     },
     "land:land/job/linear-BRO-9872-my1lowjo": {
       "status": "resolved",
