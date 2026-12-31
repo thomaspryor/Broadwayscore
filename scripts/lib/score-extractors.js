@@ -1677,7 +1677,13 @@ function leadEmojiStars(text) {
     const num = /^\s*([1-5])(?:\.0)?\s*(?:\/\s*5\s*)?stars?\b/i.exec(lead.slice(run.index + run[0].length));
     if (!num) return null;
     count = Number(num[1]);
-  } else if (count < 5 && HALF_AFTER.test(String(text).slice(run.index + run[0].length))) count += 0.5;
+  }
+  let tail = String(text).slice(run.index + run[0].length);
+  const half = emojiCount > 1 && count < 5 ? HALF_AFTER.exec(tail) : null;
+  if (half) {
+    count += 0.5;
+    tail = tail.slice(half[0].length); // the printed scale sits after the half star
+  }
   if (count < 1 || count > 5) return null;
   const result = {
     originalScore: `${count}/5 stars`,
@@ -1685,7 +1691,7 @@ function leadEmojiStars(text) {
     source: 'unicode-stars',
   };
   // Five is stated only right beside the stars; a date further on ("until 4/5") says nothing.
-  if (/^\s*(?:(?:Rating:?\s*)?\d(?:\.\d)?\s*(?:stars?\s*)?)?\(?\s*(?:out\s+of|\/|of)\s*(?:5|five)\b(?![/.]\d)/i.test(String(text).slice(run.index + run[0].length))) scaleShown.add(result);
+  if (/^\s*(?:(?:Rating:?\s*)?\d(?:\.\d)?\s*(?:stars?\s*)?)?\(?\s*(?:out\s+of|\/|of)\s*(?:5|five)\b(?![/.]\d)/i.test(tail)) scaleShown.add(result);
   return result;
 }
 
@@ -1767,17 +1773,21 @@ function extractGenericStarRating(html, text) {
         if (filled === 0) continue;
         const hasEmpty = match[1].includes('☆');
         // London Pub Theatres prints "★★★ ½"; the half was dropped and 13 reviews stood half a star low (BRO-10412).
-        if (!hasEmpty && filled < 5 && HALF_AFTER.test(match.input.slice(match.index + match[0].length))) filled += 0.5;
+        const half = !hasEmpty && filled < 5 ? HALF_AFTER.exec(match.input.slice(match.index + match[0].length)) : null;
+        if (half) filled += 0.5;
+        // The scale ("out of 4") and a trailing ☆ sit after the half star, so read on from there.
+        const run = { 0: match[0] + (half ? half[0] : ''), index: match.index, input: match.input };
         // If both filled and empty stars shown, total = filled + empty
         // If only filled stars (no ☆), assume /5 scale (standard for theatre reviews)
-        const total = hasEmpty ? match[1].length : (scaleAfter(match) === 4 && filled <= 4 ? 4 : 5);
+        const total = hasEmpty ? match[1].length : (scaleAfter(run) === 4 && filled <= 4 ? 4 : 5);
         const result = {
           originalScore: `${filled}/${total} stars`,
           normalizedScore: starsToNumeric(filled, total),
           source: 'unicode-stars'
         };
-        const after = match.input.slice(match.index + match[0].length, match.index + match[0].length + 2);
-        if (hasEmpty || after.includes('☆') || scaleAfter(match) === 5) scaleShown.add(result);
+        const end = run.index + run[0].length;
+        const after = match.input.slice(end, end + 2);
+        if (hasEmpty || after.includes('☆') || scaleAfter(run) === 5) scaleShown.add(result);
         return result;
       } else {
         const rating = parseFloat(match[1]);

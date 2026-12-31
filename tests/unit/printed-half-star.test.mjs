@@ -19,3 +19,16 @@ test('whole ratings, drawn empty stars, and a "1/2" that is a price or a date st
   assert.equal(read('★★★★ 1/2/2026'), '4/5 stars');
   assert.equal(read('★★★★★ ½'), '5/5 stars');
 });
+
+test('the scale printed after the half star still counts, also at an outlet that rates out of four', () => {
+  assert.equal(read('★★★ ½ (out of 4)'), '3.5/4 stars');
+  assert.equal(read('★★★ 1/2 (out of 4)'), '3.5/4 stars');
+  assert.equal(read('★★★½ out of 4'), '3.5/4 stars');
+  const readAt = (stars) => extractScore('', `${body}${stars}`, 'toronto-star').originalScore;
+  assert.equal(readAt('★★★ ½'), '3.5/4 stars');
+  assert.equal(readAt('★★★ ½ out of 5'), '3.5/5 stars');
+  assert.equal(readAt('★★★ ½ ☆'), '3.5/5 stars');
+  const lead = (stars) => extractScore('', `${stars} ${body}`, 'toronto-star').originalScore;
+  assert.equal(lead('⭐⭐⭐½ out of 5'), '3.5/5 stars');
+  assert.equal(lead('⭐⭐⭐½'), '3.5/4 stars');
+});
