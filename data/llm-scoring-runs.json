@@ -5539,5 +5539,57 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-29T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T18:08:48.768Z",
+    "completedAt": "2026-12-31T20:10:36.001Z",
+    "totalReviews": 106222,
+    "processed": 0,
+    "firstScored": 0,
+    "skipped": 105857,
+    "errors": 2,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "53012777125",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "jesus-christ-superstar-tour-2019",
+        "outletId": "san-jose-mercury-news",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "american-moor-off-broadway-2019",
+        "outletId": "front-row-center",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-29T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T20:10:53.452Z",
+    "completedAt": "2026-12-31T20:14:21.736Z",
+    "totalReviews": 122,
+    "processed": 122,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 328289,
+      "output": 27719,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 356008
+    },
+    "costUsd": 0.3045171,
+    "runId": "53012777125",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-29T00:00:00.000Z"
   }
 ]
