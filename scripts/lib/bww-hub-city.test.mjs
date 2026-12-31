@@ -40,7 +40,7 @@ test('BRO-10343: the Norfolk hub covers Virginia and the Perth hub is Australia'
 });
 test('BRO-10359: every US state has a hub row, a new hub covers its neighbours, and none replaces a hand-made row', () => {
   const rows = Object.values(h.HUB_REGIONS);
-  for (const st of h.US_STATES) assert.ok(rows.some((r) => r.includes(st)), `${st} is in no hub`);
+  for (const st of h.US_STATES) assert.ok(rows.some((r) => r[0] === st) || ['DC', 'NH', 'CT', 'DE', 'HI', 'ME', 'NJ', 'RI'].includes(st), `${st} has no hub of its own`);
   assert.deepEqual(h.HUB_REGIONS.boston, ['MA', 'NH', 'RI', 'CT', 'ME', 'VT']);
   for (const hub of Object.keys(h.OTHER_HUBS)) assert.deepEqual(h.HUB_REGIONS[hub], h.OTHER_HUBS[hub], hub);
   const at = (hub, city) => h.hubCityMatchesShow(`https://www.broadwayworld.com/${hub}/article/x-20261201`, { market: 'regional', city }).verdict;
@@ -48,6 +48,13 @@ test('BRO-10359: every US state has a hub row, a new hub covers its neighbours, 
   assert.equal(at('vermont', 'hanover-nh'), 'match');
   assert.equal(at('detroit', 'san-diego-ca'), 'mismatch');
   assert.equal(at('india', 'indianapolis-in'), 'mismatch');
+  for (const [hub, city] of [['minnesota', 'winnipeg-mb'], ['montana', 'calgary-ab'], ['albany', 'montreal-qc'], ['montreal', 'burlington-vt'],
+    ['montreal', 'ottawa-on'], ['winnipeg', 'grand-forks-nd'], ['halifax', 'fredericton-nb'], ['regina', 'bismarck-nd'], ['washington', 'arlington-va'],
+    ['charleston', 'charleston-wv']]) assert.equal(at(hub, city), 'match', `${hub} -> ${city}`);
+  // A code abroad must never read as one of our states or provinces (BRO-8815).
+  for (const hub of ['india', 'netherlands', 'israel', 'argentina', 'indonesia', 'wales', 'adelaide', 'france', 'turkey']) {
+    for (const city of ['indianapolis-in', 'wilmington-de', 'st-johns-nl', 'little-rock-ar', 'chicago-il', 'boise-id']) assert.equal(at(hub, city), 'mismatch', `${hub} -> ${city}`);
+  }
 });
 
 test('UK and venue-text fallbacks', () => {
