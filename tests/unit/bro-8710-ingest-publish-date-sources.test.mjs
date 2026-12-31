@@ -69,6 +69,15 @@ test('TB regional page: the <title> date fills publishDate', () => {
   assert.equal(extractPublishDate(tbHtml('Chicago - &quot;Constellations&quot; - 11/21/26'), 'https://www.talkinbroadway.com/page/regional/chicago/ch952.html'), '2026-11-21');
 });
 
+test('BRO-9295: the byline year beats a typo in the TB title, and only for the same day', () => {
+  const url = 'https://www.talkinbroadway.com/page/ob/02_28_23b.html';
+  const page = (by) => tbHtml('Talkin\' Broadway Off-Broadway - "The Seagull/Woodstock, NY" - 2/28/22', `<b>Theatre Review by</b> James Wilson - ${by}<br>Review body.`);
+  assert.equal(extractPublishDate(page('February 28, 2023'), url), '2023-02-28');
+  assert.equal(extractPublishDate(page('February 28, 2022'), url), '2022-02-28');
+  assert.equal(extractPublishDate(page('March 5, 2023'), url), '2022-02-28', 'another day is no evidence about the year');
+  assert.equal(extractPublishDate(page('February 28, 2099'), url), '2022-02-28', 'never a future date');
+});
+
 test('TB title date is not read on other hosts, without a quoted show, or when impossible', () => {
   const t = 'Talkin\' Broadway Regional - Chicago - "Who\'s Holiday!" - 12/9/26';
   assert.equal(extractPublishDate(tbHtml(t), 'https://example.com/review.html'), null);

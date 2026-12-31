@@ -96,7 +96,7 @@ const { openingDateSourceHint, venuePageDomainSourceProblem } = require('./lib/o
 const { findTourStopPages } = require('./lib/tour-stop-duplicate');
 const { needsOpeningDate, loadBaselineIds, findStaleBaselineIds } = require('./lib/opening-date-required');
 const MISSING_OPENING_BASELINE = loadBaselineIds();
-const { looksLikeUrlCriticName } = require('./lib/byline-normalization');
+const { looksLikeUrlCriticName, isCriticNameList } = require('./lib/byline-normalization');
 const { hasUndecodedHtmlEntities, hasJsonLdArtifact } = require('./lib/text-cleaning');
 const { isBlockedOfficialUrl, officialUrlOffMarketCity } = require('./lib/official-url-discovery');
 
@@ -4505,7 +4505,7 @@ function validateReviewTextQuality(shows) {
       }
 
       // CHECK 3: Critic name is too long (likely a headline)
-      if (critic.length > 60) {
+      if (critic.length > 60 && !isCriticNameList(critic)) {
         reviewFileError(`[headline-critic] ${showDir}/${file}: critic name "${critic.substring(0, 60)}..." is too long (${critic.length} chars); likely a headline`, `${showDir}/${file}`, data);
         headlineCritics++;
         issues++;
