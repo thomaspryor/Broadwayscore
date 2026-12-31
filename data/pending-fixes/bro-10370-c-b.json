@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-c-b",
   "planId": "888476a5-fe36-481d-a492-012ba2531051",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T19:27:52.650Z",
   "afterPlan": "bro-10370-c",
   "submitter": {
@@ -231,5 +231,137 @@
         "description": "aladdin-tour-2022/metro-weekly--doug-rule.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T19:49:16.489Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-tour-2019/cincinnatifamilymagazine--amanda-miller.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-tour-2019/cincinnatifamilymagazine--amanda-miller.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-tour-2019/hartford-courant--christopher-arnott.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-tour-2019/hartford-courant--christopher-arnott.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-tour-2019/houstonia--holly-beretto.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.houstoniamag.com/arts-and-culture/my-fair-lady-houston-tour-review/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-tour-2019/houstonia--holly-beretto.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-tour-2019/showsiveseen--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-tour-2019/showsiveseen--unknown.json wrongProductionReason: null -> \"Reviews another production, not the North American tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-tour-2019/vogue--lilah-ramzi.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-tour-2019/vogue--lilah-ramzi.json wrongProductionReason: null -> \"Film or television review, not the North American tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-tour-2019/wgntv--dean-richards.json wrongProduction: null -> true",
+      "reviewUrl": "https://wgntv.com/news/the-weekender/deans-reviews/deans-weekend-picks-halsey-santana-zz-top-my-fair-lady-chosen-few-picnic-and-more/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-tour-2019/wgntv--dean-richards.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2017/bluesrockreview--bob-gersztyn.json wrongProduction: null -> true",
+      "reviewUrl": "https://bluesrockreview.com/2018/02/los-lobos-aladdin-theater-concert-review"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2017/bluesrockreview--bob-gersztyn.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2017/screen-rant--rose-graceling-moore.json wrongProduction: null -> true",
+      "reviewUrl": "https://screenrant.com/disney-aladdin-whitewashing-controversy/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2017/screen-rant--rose-graceling-moore.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2017/theatermania--unknown.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.theatermania.com/news/arielle-jacobs-takes-her-first-bows-in-aladdin_84166/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2017/theatermania--unknown.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2022/collider--william-fischer.json wrongProduction: null -> true",
+      "reviewUrl": "https://collider.com/tom-cruise-disney-aladdin/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2022/collider--william-fischer.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2022/fayetteville-flyer--by-dustin-bartholomew.json wrongProduction: null -> true",
+      "reviewUrl": "https://fayettevilleflyer.com/2024/03/28/weekend-flyer-aladdin-james-mcmurtry-jude-brothers-diamond-hogs-laughs-in-spanish-and-more/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2022/fayetteville-flyer--by-dustin-bartholomew.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2022/metro-weekly--doug-rule.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.metroweekly.com/2023/04/editors-pick-disneys-aladdin-at-broadway-at-the-national/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aladdin-tour-2022/metro-weekly--doug-rule.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    }
+  ],
+  "executedIn": "ci"
 }
