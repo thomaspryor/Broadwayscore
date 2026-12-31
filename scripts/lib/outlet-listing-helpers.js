@@ -1419,17 +1419,28 @@ function fullTitleReview(show, hay, headline, otherShows) {
   return forms.some((f) => formInHay(f, head));
 }
 const HOUSE_GAP_WORDS = 6;
-const ELSEWHERE_RE = / (?:theatre|after|since|previously|formerly|originally|earlier|played|ran|seen|premiered|transferred|following|before|unlike|tour|touring) /;
-const PAST_TAIL_RE = /^(?:(?:in|from) (?:19|20)\d\d|last (?:year|season|spring|summer|fall|autumn|winter)|where it|before) /;
-/** The house within a few words of the show's whole title, on either side, with no word between that points to another place or time. */
-function houseBesideTitle(hay, title, house) {
-  const beside = (a, b) => hay.split(` ${a} `).slice(1).some((after) => {
-    const at = ` ${after}`.indexOf(` ${b} `);
-    const gap = at < 0 ? null : ` ${after}`.slice(0, at + 1);
-    if (gap === null || gap.includes('|') || gap.trim().split(/\s+/).length > HOUSE_GAP_WORDS || ELSEWHERE_RE.test(gap)) return false;
-    return a === house || !PAST_TAIL_RE.test(after.slice(at + b.length + 1));
-  });
-  return beside(title, house) || beside(house, title);
+const ELSEWHERE_RE = / (?:theatre|after|since|previously|formerly|originally|earlier|played|ran|seen|premiered|debuted|closed|left|ended|transferred|following|before|unlike|tour|touring) /;
+// The word before the house: "the Bristol Old Vic" is not the Old Vic.
+const LEADS_HOUSE_RE = /(?:^| )(?:at|the|in|to|on|broadway|broadways) $/;
+const PAST_TAIL_RE = /^(?:last (?:year|season|spring|summer|fall|autumn|winter)|where it (?:played|ran|premiered|opened|debuted)|\S+ (?:years|months) ago) /;
+const YEAR_TAIL_RE = /^(?:in|from) (?:\S+ )?((?:19|20)\d\d) /;
+/** The house within a few words of the show's whole title, on either side, with nothing around it that points to another place or time. */
+function houseBesideTitle(hay, title, house, nowMs) {
+  const year = new Date(nowMs).getUTCFullYear();
+  const pastTail = (tail) => PAST_TAIL_RE.test(tail) || (YEAR_TAIL_RE.test(tail) && Number(tail.match(YEAR_TAIL_RE)[1]) < year);
+  const [T, H] = [` ${title} `, ` ${house} `];
+  for (let h = hay.indexOf(H); h !== -1; h = hay.indexOf(H, h + 1)) {
+    const lead = hay.slice(0, h + 1).split('|').pop();
+    const tail = hay.slice(h + H.length).split('|')[0];
+    if (!LEADS_HOUSE_RE.test(lead) || pastTail(tail)) continue;
+    const words = (s) => s.trim().split(/\s+/).filter(Boolean);
+    const clear = (gap) => words(gap).length <= HOUSE_GAP_WORDS && !ELSEWHERE_RE.test(` ${gap} `);
+    const before = lead.lastIndexOf(T);
+    if (before !== -1 && clear(lead.slice(before + T.length))) return true;
+    const after = ` ${tail}`.indexOf(T);
+    if (after !== -1 && clear(tail.slice(0, after)) && clear(words(lead).slice(-HOUSE_GAP_WORDS).join(' '))) return true;
+  }
+  return false;
 }
 
 const JOINED_HOUSE_MIN = 8; // shorter joins read as ordinary words
@@ -1490,7 +1501,7 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
     // BRO-9900: publishers also join a house's words ("AsylumNYC" for our "Asylum NYC"), and a show with no credits
     // on file has only its venue to confirm it. oneTheatreSpelling cannot reach inside a joined word, so try both.
     .some((f) => {
-      if (venueHay.includes(` ${f} `)) return !houseAsCredit || houseBesideTitle(venueHay, oneTheatreSpelling(titleForms(show)[0]), f);
+      if (venueHay.includes(` ${f} `)) return !houseAsCredit || houseBesideTitle(venueHay, oneTheatreSpelling(titleForms(show)[0]), f, nowMs);
       if (houseAsCredit) return false;
       const joined = f.replace(/ /g, '');
       return joined.length >= JOINED_HOUSE_MIN && [joined, joined.replace('theatre', 'theater')].some((j) => venueHay.includes(` ${j} `));

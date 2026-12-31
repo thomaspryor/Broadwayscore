@@ -82,7 +82,8 @@ test('title and house stand in for a credit only when both are the show\'s own',
   const says = (text) => helpers.pageConfirmsShow(text, bmg.show, bmgOpts);
   const T = 'Blue Man Group “A New Holiday Surprise”';
   const H = 'the Lunt-Fontanne Theatre';
-  for (const ok of [`${T} opened last night at ${H}.`, `${T} runs from November 12 at ${H}.`, `${T} is at ${H}. They have been touring for years.`]) assert.equal(says(ok), true, ok);
+  for (const ok of [`${T} opened last night at ${H}.`, `${T} runs from November 12 at ${H}.`, `${T} is at ${H}. They have been touring for years.`,
+    `${T} is at ${H}, where it runs through January 3.`, `${T} opened at ${H} in 2026.`, `${T} opened at ${H} before a packed house.`]) assert.equal(says(ok), true, ok);
   for (const no of [
     `${T} is at the Fox Theatre in Atlanta. The production previously played ${H} on Broadway.`,
     `${T} is at the Fox Theatre in Atlanta. It played ${H} in 2024.`,
@@ -90,6 +91,11 @@ test('title and house stand in for a credit only when both are the show\'s own',
     `${T} is at the Fox Theatre. Unlike Wanted, now at ${H}.`,
     `${T} has launched its U.S. tour in Atlanta. New York saw it at ${H}.`,
     `${T} was at ${H} last year.`,
+    `After a run at ${H}, ${T} is now at the Fox Theatre in Atlanta.`,
+    `It previously played ${H}. ${T} is at the Fox Theatre.`,
+    `${T} closed at ${H} in January 2024.`, `${T} was at ${H} in January 2024.`,
+    `${T}, which debuted at ${H} two years ago, is now in Atlanta.`, `${T} has left ${H} for Boston.`,
+    `${T} is at the Old Lunt-Fontanne Theatre.`,
   ]) assert.equal(says(no), false, no);
   // New York reviews of A Christmas Carol name the Old Vic, whose own staging was running in London (14 stored reviews).
   const london = row('a-christmas-carol-west-end-2026', 'A Christmas Carol', 'The Old Vic', '2026-11-14', '2026-11-25', people('Somebody Else'), { category: 'west-end', market: 'west-end' });
