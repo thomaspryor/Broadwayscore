@@ -1988,7 +1988,8 @@ async function main() {
         const feedCritic = fromFeed && !viaCensus ? feedItemCritic(outletId, { description, author }) : null;
         let result = createStub(show.id, outletId, displayName, url, headline, stubDate, isMultiShow, nytCriticsPick, showMode.itemDry, stubCriticName(show.id, outletId, feedCritic, url));
         // BRO-7821: the unknown slot is held by a flagged file with another url. An item naming this show's own
-        // house is filed under the critic read from its page instead of waiting for the sweep.
+        // house is filed under the critic read from its page instead of waiting for the sweep. So is one naming its title and
+        // market ("'Spring Awakening' Off-Broadway review"), when its page proves the production (BRO-9494).
         if (result && result.action === 'skipped' && result.reason === 'flagged-filename-collision' && !showMode.censusDry
             && !isSameUrlFlaggedTarget(show.id, outletId, url)) {
           const retry = await collisionBylineRetry({
@@ -1996,7 +1997,8 @@ async function main() {
             // Plain fetch only: a refused item recurs every run, so this must never spend paid fetches.
             fetchHtml: (u) => fetchSimple(u, 20000),
             slotCritic: (name) => stubCriticName(show.id, outletId, name, url),
-            write: (critic) => createStub(show.id, outletId, displayName, url, headline, stubDate, isMultiShow, nytCriticsPick, showMode.itemDry, critic),
+            rivalShows: liveShows,
+            write: (critic, pageDate) => createStub(show.id, outletId, displayName, url, headline, stubDate || pageDate, isMultiShow, nytCriticsPick, showMode.itemDry, critic),
           });
           console.log(`  Collision retry (BRO-7821) ${show.id}/${outletId}: ${retry.retried ? `page byline "${retry.criticName}" → ${retry.result && retry.result.action}` : `not retried (${retry.reason})`}`);
           if (retry.retried && retry.result) result = retry.result;

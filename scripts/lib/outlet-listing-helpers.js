@@ -475,6 +475,13 @@ const MARKET_WORDS = [
   { re: /(?<!off[\s-]{1,3})\bbroadway[\s-]+review/i, ok: (s) => require('./venue-classification').isBroadwayCategory(s) },
   { re: /\bwest[\s-]+end[\s-]+review/i, ok: (s) => s.market === 'west-end' || s.category === 'west-end' || s.category === 'off-west-end' },
 ];
+/** BRO-9494: "'<Title>' Off-Broadway review ...": the headline opens with this show's title, then its own market and "review". */
+function headlineIsMarketReview(headline, show) {
+  const text = decodeEntities(String(headline || '')).replace(/[\u2010-\u2015]/g, '-').trim();
+  const hits = MARKET_WORDS.map((m) => ({ m, hit: m.re.exec(text) })).filter((x) => x.hit);
+  if (!show || hits.length !== 1 || !hits[0].m.ok(show)) return false;
+  return titleForms(show).includes(hyphenSpaced(text.slice(0, hits[0].hit.index).replace(/[_/]+/g, ' ')));
+}
 function preferNamedMarket(shows, headline, urlSlug) {
   if (!Array.isArray(shows) || shows.length < 2) return shows;
   const titles = new Set(shows.map((s) => hyphenSpaced(String(s.title || '').replace(/[_/]+/g, ' '))));
@@ -1809,29 +1816,41 @@ function feedItemCritic(outletId, item) {
  * (never read from the URL slug) and does not read as news; it then reads the critic from the article page and files under that
  * name. The named slot must be free or hold this url (slotCritic, i.e. stubCriticName), so nothing merges
  * into another review.
+ * BRO-9494: some outlets never print the house. New York Theatre Guide headlines "'Spring Awakening' Off-Broadway review
+ * — ..." on an undated listing, and its slot held a 2017 review of another production, so the 2026-12-14 review was
+ * refused until someone filed it by hand. Such a headline (headlineIsMarketReview) also gets the page read, but
+ * the page must then prove the production: dated inside this show's run and naming its credits or house (the poller's
+ * own page check, pageConfirmsShow). The page's date is passed on to write() for an undated item.
  * Returns { retried: false, reason } or { retried: true, criticName, result }.
  */
-async function collisionBylineRetry({ show, url, headline, outletId, publishDate, fetchHtml, slotCritic, write }) {
+async function collisionBylineRetry({ show, url, headline, outletId, publishDate, fetchHtml, slotCritic, write, rivalShows = [] }) {
   // Read from the headline only, never the URL slug (CLAUDE.md: no metadata from URLs). The headline must
   // be "<this show's title> – <this show's house>[, City]" (headlineIsTitleAtVenue): the house alone would let
   // another production at the same house (its next panto, a one-night gig) be filed under this show.
   if (!show) return { retried: false, reason: 'not-title-at-venue' };
   if (headlineLooksLikeNews(headline) || /\binterview/i.test(String(headline || ''))) return { retried: false, reason: 'reads-as-news' };
-  if (!headlineIsTitleAtVenue(headline, show, { loose: true })) return { retried: false, reason: 'not-title-at-venue' };
+  const byHouse = headlineIsTitleAtVenue(headline, show, { loose: true });
+  if (!byHouse && !headlineIsMarketReview(headline, show)) return { retried: false, reason: 'not-title-at-venue' };
   let html = null;
   try { html = await fetchHtml(url); } catch { html = null; }
   if (!html) return { retried: false, reason: 'fetch-failed' };
+  let date = publishDate || null;
+  if (!byHouse) {
+    date = date || require('./article-extractor').extractPublishDate(String(html), url) || null;
+    if (!date || !publishedInRunWindow(show, date)) return { retried: false, reason: 'not-dated-in-run' };
+    if (!pageConfirmsShow(pageText(html), show, { nowMs: toDateMs(date), otherShows: rivalShows })) return { retried: false, reason: 'page-not-confirmed' };
+  }
   // The shared page-byline reader (outlet rules, excludeNames veto), never extractAuthorFromHtml directly (BRO-7792).
   const { readPageBylineForShow } = require('./page-byline-for-show');
   const { isPlausiblePersonName, isJunkCriticName } = require('./byline-recovery');
   const excludeNames = [...(show.cast || []), ...(show.creativeTeam || [])].map((p) => p && p.name).filter(Boolean);
   let name = null;
-  try { name = readPageBylineForShow({ html: String(html), text: '', url, outletId, excludeNames, publishDate }).criticName; } catch { name = null; }
+  try { name = readPageBylineForShow({ html: String(html), text: '', url, outletId, excludeNames, publishDate: date }).criticName; } catch { name = null; }
   name = name ? String(name).replace(/\s+/g, ' ').trim() : null;
   if (!name || !isPlausiblePersonName(name) || isJunkCriticName(name)) return { retried: false, reason: 'no-byline' };
   const critic = slotCritic(name);
   if (!critic || String(critic).toLowerCase() === 'unknown') return { retried: false, reason: 'named-slot-taken' };
-  return { retried: true, criticName: critic, result: write(critic) };
+  return { retried: true, criticName: critic, result: write(critic, date) };
 }
 
 /**
