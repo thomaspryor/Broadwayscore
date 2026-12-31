@@ -443,19 +443,61 @@ function decideAll(input) {
   return { block: false, code: null, reason: reasons.join('; '), ...(advisories.length ? { advisories } : {}) };
 }
 
+// Only relinquish a transcript claim when Linear proves a later, distinct
+// session claimed it. Missing identity, incomplete comments and read errors
+// retain the original blocking decision.
+async function resolveOpenClaims(input, { selfRef, readComments } = {}) {
+  const result = decideAll(input);
+  if (result.code !== 'OPENCLAIM') return result;
+  const { claimSessionRef, isSessionSpecificRef } = require('./linear-session-reporting.js');
+  const { latestClaimComment } = require('./claim-holder-guard.js');
+  selfRef = selfRef || claimSessionRef();
+  if (!isSessionSpecificRef(selfRef)) return result;
+  try {
+    const read = readComments || (async (ids) => {
+      const { graphql } = require('./linear-client.js');
+      const { buildIssueCommentsByNumberQuery } = require('./linear-dispatch.js');
+      const pages = await Promise.all(Array.from({ length: Math.ceil(ids.length / 50) }, (_, i) =>
+        graphql(buildIssueCommentsByNumberQuery({ includeArchived: true }),
+          { teamKey: 'BRO', numbers: ids.slice(i * 50, i * 50 + 50).map((id) => Number(id.slice(4))) },
+          { maxAttempts: 1, timeoutMs: 3000 })));
+      return new Map(pages.flatMap((page) => ((page.issues && page.issues.nodes) || [])
+        .map((issue) => [issue.identifier, (issue.comments && issue.comments.nodes) || []])));
+    });
+    let timer;
+    const comments = await Promise.race([
+      read(result.cards),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('claim lookup timed out')), 4000); timer.unref(); }),
+    ]).finally(() => clearTimeout(timer));
+    const open = result.cards.filter((id) => {
+      const nodes = comments.get(id);
+      if (!Array.isArray(nodes)) return true;
+      const latest = latestClaimComment(nodes);
+      const own = latestClaimComment(nodes.filter((c) => String(c.body).startsWith(`Claimed by ${selfRef} at `)));
+      const holder = latest && (String(latest.body).match(/^Claimed by (.+?) at /) || [])[1];
+      return !(own && holder && isSessionSpecificRef(holder) && holder !== selfRef
+        && Date.parse(latest.createdAt) > Date.parse(own.createdAt));
+    });
+    return open.length ? { ...result, cards: open, reason: `no-human session stops with ${open.join(', ')} claimed and still open` }
+      : { block: false, code: null, reason: 'claimed cards were reclaimed by another session' };
+  } catch (_) {
+    return result;
+  }
+}
+
 module.exports = { BG_DEFAULT_MS, landRefusedDecision, isWake,
-  childWaitDecision, childJobsDecision, parentWatchDecision, deadWaitDecision, DEAD_TARGET_RE, firstWatchAdvisories, childStallDecision, openClaimDecision, decideAll, NO_HUMAN_RE,
+  childWaitDecision, childJobsDecision, parentWatchDecision, deadWaitDecision, DEAD_TARGET_RE, firstWatchAdvisories, childStallDecision, openClaimDecision, decideAll, resolveOpenClaims, NO_HUMAN_RE,
   isChildSession, liveBackground, isDetached, CI_WAIT_RE, JOBS_WAIT_RE, CHILD_PROMPT_RE, WATCH_CMD_RE,
 };
 
 if (require.main === module) {
   let raw = '';
   process.stdin.on('data', (d) => { raw += d; });
-  process.stdin.on('end', () => {
+  process.stdin.on('end', async () => {
     try {
       const input = JSON.parse(raw || '{}');
       input.env = input.env || process.env;
-      process.stdout.write(JSON.stringify(input.all ? decideAll(input) : childWaitDecision(input)));
+      process.stdout.write(JSON.stringify(input.all ? await resolveOpenClaims(input) : childWaitDecision(input)));
     } catch (e) {
       process.stderr.write('child-session-wait-guard: failing open: ' + e.message + '\n');
       process.stdout.write(JSON.stringify({ block: false, code: null, reason: 'fail-open: ' + e.message }));
