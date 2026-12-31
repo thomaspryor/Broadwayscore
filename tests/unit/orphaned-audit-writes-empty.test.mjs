@@ -47,8 +47,21 @@ test('a persisted URL rejection ages out, and a domain mismatch is never persist
   assert.equal(shouldCacheSkipReason('cross-market'), true);
 });
 
-test('CI publishes no card text in the enrichment log, and rearm still recognises its own draft', (t) => {
-  const { logEnrichmentWrite } = require('../../scripts/enrich-card-acceptance.js');
+test('two overlapping pollers keep each other\'s rejected URLs, and expired rows stay gone', () => {
+  const { mergeRejectedUrlCache } = require('../../scripts/lib/merge-state-files.js');
+  const { activeEntriesFor } = require('../../scripts/lib/core-data-merge-registry.js');
+  const e = (url, at) => ({ url, showId: 's', rejectedAt: `2026-12-${at}T00:00:00Z` });
+  const { merged } = mergeRejectedUrlCache([e('ours', 20)], [e('expired', 1), e('theirs', 19)], [e('expired', 1)]);
+  assert.deepEqual(merged.map((r) => r.url), ['theirs', 'ours']);
+  assert.ok(activeEntriesFor('public-repo').some((x) => x.file === 'audit/outlet-poller-rejected-urls.json' && x.apiFallbackMerge));
+  for (const wf of ['outlet-listing-poller', 'outlet-listing-poller-window']) {
+    const step = read(`.github/workflows/${wf}.yml`).split('- name: ').find((s) => s.startsWith('Commit rejected-URL cache'));
+    assert.match(step, /PUSH_RECONCILE_MERGED_JSON: '1'/);
+  }
+});
+
+test('the committed enrichment log holds no card text, and rearm still recognises its own draft', (t) => {
+  const { logEnrichmentWrite, isPublicEnrichmentLog, ENRICHMENT_LOG_PATH } = require('../../scripts/enrich-card-acceptance.js');
   const { refuseRearmWrite } = require('../../scripts/lib/card-rearm.js');
   const os = require('node:os');
   const dir = fs.mkdtempSync(`${os.tmpdir()}/enrich-`);
@@ -56,10 +69,9 @@ test('CI publishes no card text in the enrichment log, and rearm still recognise
   const logPath = `${dir}/log.jsonl`;
   // No later heading, so the acceptance section runs into the decision block.
   const notes = 'private body\n\n## Acceptance criteria\n`npx tsc --noEmit`\n\nDECISION NEEDED: private question';
-  process.env.CARD_ENRICH_LOG_COMPACT = '1';
-  try {
-    logEnrichmentWrite({ id: 'a', name: 'private title', notes: 'private body' }, 'llm-enriched', notes, logPath, { demotedSpans: ['private'] });
-  } finally { delete process.env.CARD_ENRICH_LOG_COMPACT; }
+  assert.equal(isPublicEnrichmentLog(ENRICHMENT_LOG_PATH), true);
+  assert.equal(isPublicEnrichmentLog(logPath), false);
+  logEnrichmentWrite({ id: 'a', name: 'private title', notes: 'private body' }, 'llm-enriched', notes, logPath, { demotedSpans: ['private'], compact: true });
   assert.doesNotMatch(fs.readFileSync(logPath, 'utf8'), /private|tsc/);
   assert.equal(refuseRearmWrite({ id: 'a', notes }, { logPath }), null);
   assert.notEqual(refuseRearmWrite({ id: 'a', notes: notes.replace('tsc', 'other') }, { logPath }), null);

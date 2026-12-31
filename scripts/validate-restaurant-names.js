@@ -105,7 +105,6 @@ async function main() {
 
   console.log(`Spot-checking ${sample.length} restaurants via Google Places API...\n`);
 
-  const results = [];
   let found = 0, notFound = 0, closed = 0, errors = 0;
 
   for (const name of sample) {
@@ -115,20 +114,16 @@ async function main() {
 
       if (!place) {
         console.log(`  ❌ NOT FOUND: "${name}" (in ${restaurantMap.get(name).length} theaters)`);
-        results.push({ name, status: 'not_found', theaters: restaurantMap.get(name) });
         notFound++;
       } else if (place.businessStatus === 'CLOSED_PERMANENTLY') {
         console.log(`  🚫 CLOSED: "${name}" → ${place.displayName?.text}`);
-        results.push({ name, status: 'closed', placeName: place.displayName?.text, theaters: restaurantMap.get(name) });
         closed++;
       } else {
         console.log(`  ✅ "${name}" → ${place.displayName?.text} (${place.businessStatus || 'OPERATIONAL'})`);
-        results.push({ name, status: 'found', placeName: place.displayName?.text });
         found++;
       }
     } catch (err) {
       console.log(`  ⚠️  ERROR: "${name}" — ${err.message}`);
-      results.push({ name, status: 'error', error: err.message });
       errors++;
     }
 
