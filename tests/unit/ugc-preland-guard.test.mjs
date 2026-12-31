@@ -127,8 +127,8 @@ test('the arm switch is off before the date, on from it, and off with the kill s
     rmSync(dirname(out), { recursive: true, force: true, maxRetries: 5 });
     return value;
   };
-  assert.equal(armed('2027-01-07'), 'ugc_armed=false');
-  assert.equal(armed('2027-01-08'), 'ugc_armed=true');
+  assert.equal(armed('2026-12-30'), 'ugc_armed=false');
+  assert.equal(armed('2026-12-31'), 'ugc_armed=true');
   assert.equal(armed('2027-03-01', 'true'), 'ugc_armed=false');
 });
 

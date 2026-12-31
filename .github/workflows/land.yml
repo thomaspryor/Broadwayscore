@@ -104,10 +104,12 @@ env:
   # process only, so the unit batches never inherit it. Kill switch: unset
   # repo variable LAND_LIVE_DATA_LANE_BLOCKING.
   LAND_LIVE_DATA_LANE_ARMED: ${{ vars.LAND_LIVE_DATA_LANE_BLOCKING }}
-  # BRO-10315: `ugc-local` only warns before this UTC date and refuses from it
+  # BRO-10315: `ugc-local` only warns before this UTC date and refuses from it.
+  # Armed a week early: of 32 runs that reached the tests, 4 warned, all on one
+  # branch that then landed and turned main red (BRO-10245), and none was false
   # (CLAUDE.md §19; dated so nobody has to remember to arm it). Kill switch:
   # repo variable LAND_UGC_BLOCKING_DISABLED=true (skips the job: no wait).
-  LAND_UGC_ARM_DATE: '2027-01-08'
+  LAND_UGC_ARM_DATE: '2026-12-31'
 
 jobs:
   # BRO-6276: a hand dispatch while a push run for the same branch is live or
