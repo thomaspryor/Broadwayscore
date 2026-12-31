@@ -320,7 +320,16 @@ function ingestGateDate(data, { bylineVetoed = false } = {}) {
   return r && /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : null;
 }
 
-module.exports = {
+/**
+ * PURE (BRO-7355). When the early-date backlog first went over its limit: the last snapshot's own overSince, or that
+ * snapshot's time if it was already over without one, else now.
+ */
+function overLimitSince(prev, nowIso) {
+  if (!prev || !(Number(prev.awaiting) > Number(prev.max))) return nowIso;
+  return [prev.overSince, prev.generatedAt].find((t) => Number.isFinite(Date.parse(t))) || nowIso;
+}
+
+module.exports = { overLimitSince,
   bodyPublishDateFallback,
   ingestGateDate,
   PROVISIONAL_DATE_SOURCES,

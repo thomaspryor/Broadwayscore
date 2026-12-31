@@ -5394,6 +5394,7 @@ const EARLY_PUBLISH_DATES_STALE_MS = 3 * 24 * 60 * 60 * 1000; // audit-early-unm
  * them weekly; a count above the audit's own --max means the sweep is not keeping up (or its ingest sources are
  * writing faster than it clears).
  */
+const EARLY_PUBLISH_DATES_SWEEP_GRACE_MS = 48 * 3600 * 1000;
 function earlyPublishDatesResults(report, now = Date.now()) {
   if (!report || typeof report !== 'object') return [];
   const name = 'Data: early publish dates awaiting page-date recheck';
@@ -5408,7 +5409,12 @@ function earlyPublishDatesResults(report, now = Date.now()) {
   const prevAt = Date.parse(report.previousGeneratedAt);
   const draining = n > max && isCountValue(report.previousAwaiting) && n < report.previousAwaiting
     && Number.isFinite(prevAt) && Number.isFinite(at) && at - prevAt <= EARLY_PUBLISH_DATES_STALE_MS;
-  if (draining && fresh) {
+  // The daily sweep has not had two runs at it yet (Dec 7 2026: 43 at 11:33, 34 by 22:12, and the row had already warned).
+  const overAt = Date.parse(report.overSince);
+  const newBurst = n > max && Number.isFinite(overAt) && now - overAt < EARLY_PUBLISH_DATES_SWEEP_GRACE_MS;
+  if (newBurst && fresh && !draining) {
+    out.push({ name, status: 'pass', message: `${n} early publish date(s) awaiting recheck, over the limit of ${max} for less than 2 days; the daily recheck has not had two runs at them` });
+  } else if (draining && fresh) {
     out.push({ name, status: 'pass', message: `${n} early publish date(s) awaiting recheck, above the limit of ${max} but draining (was ${report.previousAwaiting}); the daily recheck is clearing them` });
   } else if (n > max) {
     out.push({

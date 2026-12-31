@@ -145,6 +145,11 @@ function countLiveCrossMarketLeaks(classAHits) {
   return (classAHits || []).filter((h) => h && h.live !== false).length;
 }
 
+/** The same hits as review file paths, "show/file.json". */
+function liveCrossMarketLeakFiles(classAHits) {
+  return (classAHits || []).filter((h) => h && h.live !== false).map((h) => `${h.showId}/${h.file}`);
+}
+
 // Only identifiers from the audit's first five class-A samples, never review text.
 function classASample(output) {
   const block = String(output).split('--- A_cross_market ---')[1]?.split(/\n--- /)[0];
@@ -162,6 +167,7 @@ module.exports = {
   classASample,
   isClassAPossiblyLive,
   countLiveCrossMarketLeaks,
+  liveCrossMarketLeakFiles,
   shouldBlockContaminationGate, STRICT_CLASSES, countStrictHits, isAlreadyExcludedFromScoring,
   isClassGExempt,
 };
