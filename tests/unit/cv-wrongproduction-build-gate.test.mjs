@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
+// Fixture registry: the gate's grandfather key normalises critic names through data/critic-registry.json, untracked core
+// data a bot rewrites. An empty roster keeps this blocking test off live data (live-data-lane).
+require('../../scripts/lib/critic-registry-reads.js').rawCritics = () => ({});
 const { decideCvWrongProductionHold, buildGrandfatherSet } = require('../../scripts/lib/cv-wrongproduction-build-gate.js');
 
 const show = { id: 'blueberries-2026', title: 'Blueberries', openingDate: '2026-11-09', category: 'Broadway' };
