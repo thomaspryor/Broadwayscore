@@ -59,20 +59,21 @@ function shouldReaskEmptyWithoutSecondOpinion(sdResults, emptyAuthoritative, sec
   return shouldSkipSecondOpinion(sdResults, emptyAuthoritative, secondOpinion, opaqueDropped);
 }
 
-const EMPTY_REASKS_DATED = 3;
 /**
  * BRO-10189: how many times to re-ask Scrapingdog after a clean empty that this flow would take as final.
  * Since about 2026-11-08 it answers a date-ranged query with no organic list at random: 16 of 16 sampled
  * empties had results on a repeat ask (2026-12-31), and about 4 asks in 10 come back empty, so one empty
- * says nothing. Undated queries did not do it (0 of 32), so they are not re-asked. Three re-asks leave
- * about 2 false empties in 100. Paid only on an empty (5 credits each).
- * Kill switch: SERP_SITE_REASK=0.
+ * says nothing. site: queries do it too (nytimes.com Hadestown 2019: 3 of 8). Undated ones did not (0 of 32).
+ * Every flow gets one re-ask, which takes the false empties from about 40 to about 15 in 100 and at most
+ * doubles the price of an empty (5 credits). A job that searches a thing once and never again (tour stops)
+ * passes emptyReasks: 3, which leaves about 2 in 100.
+ * Kill switch: SERP_DATED_REASK=0.
  */
-function datedEmptyReasks({ query, dated, sdResults, emptyAuthoritative, opaqueDropped = 0, preferSpeed = false }, env = process.env) {
-  if (env && env.SERP_SITE_REASK === '0') return 0;
+function datedEmptyReasks({ query, dated, sdResults, emptyAuthoritative, opaqueDropped = 0, emptyReasks = 1 }, env = process.env) {
+  if (env && env.SERP_DATED_REASK === '0') return 0;
   if (!Array.isArray(sdResults) || sdResults.length || opaqueDropped > 0 || emptyAuthoritative === false) return 0;
   if (!dated && !/\b(?:after|before):\d{4}/.test(String(query || ''))) return 0;
-  return preferSpeed ? 1 : EMPTY_REASKS_DATED;
+  return Math.min(3, Math.max(0, emptyReasks));
 }
 
 /**

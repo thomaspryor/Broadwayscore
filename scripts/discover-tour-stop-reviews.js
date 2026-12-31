@@ -54,7 +54,7 @@ const { urlLooksLikeReview } = require('./lib/review-guards');
 const { isBlockedReviewUrl } = require('./lib/domain-filters');
 const { validateSerpCandidate } = require('./lib/serp-candidate-validator');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight');
-const { selectDueStops, buildStopQuery, buildStopDateRange, stopDateWindowArg, looksLikeScreenVersion, unregisteredLooksLikeStopReview, searchTitle, hiddenReviewQuery, pickHiddenPage, HIDDEN_FOLLOW_UPS, SEARCH_VERSION } = require('./lib/tour-stop-discovery');
+const { selectDueStops, buildStopQuery, buildStopDateRange, stopDateWindowArg, looksLikeScreenVersion, unregisteredLooksLikeStopReview, searchTitle, hiddenReviewQuery, pickHiddenPage, HIDDEN_FOLLOW_UPS, SEARCH_VERSION, searchedBlind } = require('./lib/tour-stop-discovery');
 const { isBroadwayCategory } = require('./lib/venue-classification');
 const { toursOfTitle } = require('./lib/tour-family');
 
@@ -148,42 +148,58 @@ function isRefused(day) {
   return !Number.isNaN(t) && Date.now() - t < REFUSED_TTL_DAYS * 86400000;
 }
 
-// Pages the provider listed without a readable link (BRO-10189): one search each, at most HIDDEN_FOLLOW_UPS.
-async function findHiddenPages(show, hiddenRows, visible) {
+// Pages the provider listed without a readable link (BRO-10189): one search each, HIDDEN_FOLLOW_UPS a stop.
+// `looked` ({ key: day }) holds headlines already looked up, so a weekly re-search moves on to the next ones.
+// `complete` is false when a lookup failed or some are left, so the stop is searched again.
+async function findHiddenPages(show, hiddenRows, visible, looked, search = serpQuery) {
   const have = new Set(visible.map((r) => normalizeUrl(r.url)));
-  const wanted = hiddenRows.map((row) => hiddenReviewQuery(show, row, (u) => !!resolveRegisteredOutlet(u)))
-    .filter((w) => w && !isBlockedReviewUrl(`https://${w.host}/`)).slice(0, HIDDEN_FOLLOW_UPS);
-  const found = [];
-  for (const w of wanted) {
-    const page = pickHiddenPage(await serpQuery(w.query, { nbResults: 5, preferSpeed: false }), w);
+  const wanted = [];
+  for (const row of hiddenRows) {
+    const w = hiddenReviewQuery(show, row, (u) => !!resolveRegisteredOutlet(u));
+    if (w && !isBlockedReviewUrl(`https://${w.host}/`) && !isRefused(looked[w.key]) && !wanted.some((x) => x.key === w.key)) wanted.push(w);
+  }
+  const pages = [];
+  let complete = wanted.length <= HIDDEN_FOLLOW_UPS;
+  for (const w of wanted.slice(0, HIDDEN_FOLLOW_UPS)) {
+    const answer = await search(w.query, { nbResults: 5, preferSpeed: false });
+    if (answer == null) { complete = false; continue; }
+    looked[w.key] = new Date().toISOString().slice(0, 10);
+    const page = pickHiddenPage(answer, w);
     if (!page || have.has(normalizeUrl(page.url))) continue;
     have.add(normalizeUrl(page.url));
-    found.push(page);
+    pages.push({ ...page, hiddenKey: w.key });
   }
-  if (hiddenRows.length) console.log(`  hidden links: ${hiddenRows.length}, worth a search: ${wanted.length}, found: ${found.length}`);
-  return found;
+  if (hiddenRows.length) console.log(`  hidden links: ${hiddenRows.length}, worth a search: ${wanted.length}, found: ${pages.length}`);
+  return { pages, complete };
 }
 
-async function searchStop({ show, stop }, shows, budget, refused, deadline) {
+async function searchStop({ show, stop }, shows, budget, refused, deadline, looked = {}) {
   const query = buildStopQuery(show, stop);
   if (!query) return { searched: false };
   const hiddenRows = [];
-  const visible = await serpQuery(query, { nbResults: 10, dateRange: buildStopDateRange(stop), preferSpeed: false, hiddenRows });
-  if (visible == null) return { searched: false, serpFailed: true, query };
+  const outcome = {};
+  const answer = await serpQuery(query, { nbResults: 10, dateRange: buildStopDateRange(stop), preferSpeed: false, hiddenRows, outcome, emptyReasks: 3 });
+  // An answer whose links were all hidden comes back null when no other provider can help: use its rows.
+  const visible = answer || (hiddenRows.length ? [] : null);
+  if (visible == null || outcome.unprovenEmpty) return { searched: false, serpFailed: true, query };
   const known = familyUrls(show, shows);
-  const results = visible.concat(await findHiddenPages(show, hiddenRows, visible));
-  const row = { query, candidates: results.length, ingested: [], outOfWindow: 0, errors: 0, complete: true };
+  const hidden = await findHiddenPages(show, hiddenRows, visible, looked);
+  const results = visible.concat(hidden.pages);
+  const row = { query, candidates: results.length, ingested: [], outOfWindow: 0, errors: 0, complete: hidden.complete };
+  // A found page that was never stored must be looked up again, so its headline is forgotten until it is.
+  for (const p of hidden.pages) delete looked[p.hiddenKey];
   for (const r of results) {
+    if (budget.ingests >= maxIngests || Date.now() > deadline) { row.complete = false; break; }
+    if (r.hiddenKey) looked[r.hiddenKey] = new Date().toISOString().slice(0, 10);
     const norm = normalizeUrl(r.url);
     if (!r.url || known.has(norm) || isRefused(refused[norm])) continue;
     // Social, ticketing and UGC pages (a Facebook post, a Reddit thread) are
     // refused by ingest anyway; dropping them here keeps them off the cap.
-    if (isBlockedReviewUrl(r.url) || !urlLooksLikeReview(r.url, searchTitle(show)) || looksLikeAggregationOrReaction(r.url, r.title, show.title) || looksLikeScreenVersion(r)) continue;
+    if (isBlockedReviewUrl(r.url) || !urlLooksLikeReview(r.url, searchTitle(show)) || looksLikeAggregationOrReaction(r.url, r.title, searchTitle(show)) || looksLikeScreenVersion(r)) continue;
     const candidate = { url: r.url, title: r.title, snippet: r.description };
     if (!validateSerpCandidate({ show: { ...show, tourStop: stop }, candidate }).ok || !tourCandidateIsTour(show, candidate)) continue;
     const outletId = resolveRegisteredOutlet(r.url);
     if (!outletId && !unregisteredLooksLikeStopReview(show, r)) continue;
-    if (budget.ingests >= maxIngests || Date.now() > deadline) { row.complete = false; break; }
     budget.ingests++;
     if (dryRun) {
       console.log(`  [dry-run] would ingest ${outletId || '(provisional)'}: ${r.url}`);
@@ -198,6 +214,7 @@ async function searchStop({ show, stop }, shows, budget, refused, deadline) {
     } else if (action === 'error') {
       row.errors++;
       row.complete = false;
+      if (r.hiddenKey) delete looked[r.hiddenKey];
     } else {
       if (action === 'out-of-window') row.outOfWindow++;
       refused[norm] = new Date().toISOString().slice(0, 10);
@@ -223,6 +240,7 @@ async function main() {
   const state = readJson(STATE_PATH, {});
   state.searched = state.searched || {};
   state.refused = state.refused || {};
+  state.lookedUp = state.lookedUp || {};
   const tours = shows.filter((s) => s.market === 'tour' && (!showFilter || s.id === showFilter));
   const due = selectDueStops(tours, schedules, state.searched, { backfill });
   console.log(`Tour-stop discovery — ${tours.length} tour(s), ${due.length} stop(s) due (${due.filter((d) => d.why === 'recent').length} recent)${dryRun ? ' (dry-run)' : ''}`);
@@ -237,14 +255,15 @@ async function main() {
     console.log(`\n${item.show.id} @ ${item.stop.city} (${item.stop.start} to ${item.stop.end}, ${item.why})`);
     let res;
     try {
-      res = await searchStop(item, shows, budget, state.refused, deadline);
+      res = await searchStop(item, shows, budget, state.refused, deadline, state.lookedUp);
     } catch (e) {
       console.error(`  ✗ ${e.message}`);
       res = { searched: false, error: e.message };
     }
     if (res.serpFailed) serpFailures++;
     if (res.searched && !dryRun) {
-      const prev = state.searched[item.key] || {};
+      const before = state.searched[item.key];
+      const prev = before && !searchedBlind(before) ? before : {};
       state.searched[item.key] = {
         at: new Date().toISOString().slice(0, 10), v: SEARCH_VERSION, done: res.complete,
         attempts: (prev.attempts || 0) + 1, candidates: res.candidates, ingested: (prev.ingested || 0) + res.ingested.length,
@@ -279,4 +298,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { familyUrls };
+module.exports = { familyUrls, findHiddenPages, searchStop };

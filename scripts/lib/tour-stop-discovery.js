@@ -85,6 +85,7 @@ const hostOf = (link) => {
   const m = String(link || '').match(/^(?:https?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)/i);
   return m ? m[1].toLowerCase().replace(/^www\./, '') : null;
 };
+const { isOverseasHost } = require('./domain-filters');
 const HIDDEN_FOLLOW_UPS = 4;
 const INDEX_CRUMB = /›\s*(?:tags?|topics?|categor(?:y|ies)|authors?|people|search|thread)\b/i;
 
@@ -98,12 +99,12 @@ const INDEX_CRUMB = /›\s*(?:tags?|topics?|categor(?:y|ies)|authors?|people|sea
  */
 function hiddenReviewQuery(show, row, isOutlet) {
   const host = hostOf(row && row.displayed_link);
-  if (!host || INDEX_CRUMB.test(row.displayed_link)) return null;
+  if (!host || isOverseasHost(`https://${host}/`) || INDEX_CRUMB.test(row.displayed_link)) return null;
   const headline = String(row.title || '').replace(/\s*(?:\.\.\.|…)\s*$/, '').replace(/["“”|]/g, ' ').replace(/\s+/g, ' ').trim();
   if (foldText(headline).length < 8) return null;
   const named = ` ${foldText(`${row.title} ${row.snippet} ${row.displayed_link}`)} `.includes(` ${foldText(searchTitle(show))} `);
   if (!named || !(isOutlet(`https://${host}/`) || /\breview/i.test(`${row.title} ${row.displayed_link}`))) return null;
-  return { host, headline, query: `site:${host} ${headline}` };
+  return { host, headline, query: `site:${host} ${headline}`, key: `${host}|${foldText(headline).slice(0, 40)}` };
 }
 
 /** The follow-up's result for that same page: same site, same headline start. Null when it is not there. */
@@ -113,7 +114,8 @@ function pickHiddenPage(results, { host, headline }) {
     const h = hostOf(r && r.url);
     const got = foldText(r && r.title).slice(0, 40);
     const n = Math.min(want.length, got.length);
-    return h && (h === host || h.endsWith(`.${host}`) || host.endsWith(`.${h}`)) && n >= 8 && want.slice(0, n) === got.slice(0, n);
+    // Long enough to be this headline: a listing page titled just "Anastasia" is not the review.
+    return h && (h === host || h.endsWith(`.${host}`) || host.endsWith(`.${h}`)) && n >= Math.min(want.length, 20) && want.slice(0, n) === got.slice(0, n);
   }) || null;
 }
 
@@ -165,10 +167,8 @@ function unregisteredLooksLikeStopReview(show, result) {
   return whole('i');
 }
 
-const { isOverseasHost } = require('./domain-filters');
-
 module.exports = {
-  RECENT_DAYS, WINDOW_BEFORE_DAYS, WINDOW_AFTER_DAYS, MAX_ATTEMPTS, SEARCH_VERSION, HIDDEN_FOLLOW_UPS,
+  RECENT_DAYS, WINDOW_BEFORE_DAYS, WINDOW_AFTER_DAYS, MAX_ATTEMPTS, SEARCH_VERSION, HIDDEN_FOLLOW_UPS, searchedBlind,
   searchTitle, hiddenReviewQuery, pickHiddenPage,
   stopKey, selectDueStops, buildStopQuery, buildStopDateRange, stopDateWindowArg, looksLikeScreenVersion, isOverseasHost, unregisteredLooksLikeStopReview,
 };

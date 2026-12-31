@@ -1049,14 +1049,14 @@ function _runMemoKey(query, dateRange, preferSpeed, geoOverride, skipProviders, 
     negativeCacheTtlMs || null, page || 0, chainOpts && chainOpts.secondOpinion === false ? 0 : 1,
     // Every chainOpts field that changes the answer must be in the key (resolveOpaque returns more rows; the negative
     // store picks gather vs poller). A new chainOpts field needs adding here too.
-    !!(chainOpts && chainOpts.resolveOpaque), !!(chainOpts && chainOpts.hiddenSites), !!(chainOpts && chainOpts.hiddenRows), _storeId(chainOpts && chainOpts.negativeCacheStore),
+    !!(chainOpts && chainOpts.resolveOpaque), !!(chainOpts && chainOpts.hiddenSites), !!(chainOpts && chainOpts.hiddenRows), (chainOpts && chainOpts.emptyReasks) || 1, !!(chainOpts && chainOpts.outcome), _storeId(chainOpts && chainOpts.negativeCacheStore),
     // The live chain reads the spend-tagged show (market gates, press-window guard), so answers never cross shows.
     currentSpendShowId() || null]);
 }
 async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative = true, negativeCacheTtlMs = null, page = 0, chainOpts = {}) {
   const run = () => _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, chainOpts);
   // hiddenSites / hiddenRows are filled as a side effect, which a replayed answer cannot do.
-  if (!_runMemoActive() || (chainOpts && (chainOpts.hiddenSites || chainOpts.hiddenRows))) return run();
+  if (!_runMemoActive() || (chainOpts && (chainOpts.hiddenSites || chainOpts.hiddenRows || chainOpts.outcome))) return run();
   const key = _runMemoKey(query, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, chainOpts);
   const now = Date.now();
   for (const [k, v] of _runMemo) if (now - v.at > RUN_MEMO_TTL_MS) _runMemo.delete(k);
@@ -1233,11 +1233,21 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
       }
     }
     // BRO-10189: a date-ranged empty is wrong more often than right; ask again before believing it.
-    const _emptyReasks = datedEmptyReasks({ query, dated: !!dateRange, sdResults, emptyAuthoritative, opaqueDropped: sdAttempt.opaque, preferSpeed });
+    const _emptyReasks = datedEmptyReasks({ query, dated: !!dateRange, sdResults, emptyAuthoritative, opaqueDropped: sdAttempt.opaque, emptyReasks: (chainOpts && chainOpts.emptyReasks) || 1 });
     for (let i = 1; i <= _emptyReasks; i++) {
+      if (!serpQueryBudgetAllows(_serpQueryCount, process.env.SERP_QUERY_BUDGET).allowed) { // unproven, like a failed re-ask
+        _reaskFailed = true;
+        if (chainOpts && chainOpts.outcome) chainOpts.outcome.unprovenEmpty = true;
+        break;
+      }
+      _serpQueryCount++; // a paid ask, so it counts against SERP_QUERY_BUDGET
       const reAttempt = { resolveOpaque: _resolveOpaque, hiddenSites: _hiddenSites, hiddenRows: _hiddenRows ? [] : null };
       const again = await _serpViaScrapingdog(query, log, dateRange, resolvedGeo, preferSpeed, page, reAttempt);
-      if (again === null) { _reaskFailed = true; break; } // unproven empty: kept for this ask, not cached
+      if (again === null) { // unproven empty: kept for this ask, not cached, and the caller can tell
+        _reaskFailed = true;
+        if (chainOpts && chainOpts.outcome) chainOpts.outcome.unprovenEmpty = true;
+        break;
+      }
       sdResults = again;
       sdAttempt = reAttempt;
       if (again.length > 0 || reAttempt.opaque > 0) { log(`    ↻ Scrapingdog SERP: empty answer to a dated query was false, re-ask ${i} returned results`); break; }
@@ -2260,6 +2270,8 @@ function hasSerpProvider(opts = {}) {
  * @param {number|null} [options.negativeCacheTtlMs] - Opt-in short negative-result cache for emptyAuthoritative:false callers (T11 — see scripts/lib/serp-negative-cache-policy.js). Default null (no negative caching, existing behavior).
  * @param {boolean} [options.secondOpinion] - Default true. Set false (with emptyAuthoritative:false) to accept a clean Scrapingdog empty for this call without re-asking ScrapingBee/Bright Data; the empty is still never written to the 24h cache. Policy: scripts/lib/serp-second-opinion-policy.js (BRO-7531).
  * @param {Array} [options.hiddenRows] - BRO-8829: caller's array, filled with {title, snippet, displayed_link} for each result whose link the provider hid.
+ * @param {number} [options.emptyReasks=1] - BRO-10189: re-asks of an empty answer to a dated query (max 3).
+ * @param {object} [options.outcome] - BRO-10189: caller's object; unprovenEmpty is set when an empty answer could not be re-asked.
  * @returns {Array<{url: string, title: string}>|null} organic results, or null if all providers unavailable
  */
 async function serpQuery(query, options = {}) {
@@ -2289,7 +2301,7 @@ async function serpQuery(query, options = {}) {
     return null;
   }
 
-  const { results } = await _serpWithChain(query, sbKey, bdKey, log, dateRange, preferSpeed, geo, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, { secondOpinion: options.secondOpinion !== false, resolveOpaque: options.resolveOpaque === true, hiddenSites: Array.isArray(options.hiddenSites) ? options.hiddenSites : null, hiddenRows: Array.isArray(options.hiddenRows) ? options.hiddenRows : null });
+  const { results } = await _serpWithChain(query, sbKey, bdKey, log, dateRange, preferSpeed, geo, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, { secondOpinion: options.secondOpinion !== false, resolveOpaque: options.resolveOpaque === true, hiddenSites: Array.isArray(options.hiddenSites) ? options.hiddenSites : null, hiddenRows: Array.isArray(options.hiddenRows) ? options.hiddenRows : null, emptyReasks: options.emptyReasks || 1, outcome: options.outcome || null });
   if (!results) return null;
 
   return results.slice(0, nbResults);

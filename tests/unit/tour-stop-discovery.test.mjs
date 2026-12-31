@@ -160,26 +160,39 @@ test('a stop searched while the provider was failing is searched again, once', (
 });
 
 test('a one-word title is confirmed by the stop it was searched for', () => {
-  const { findYearOrVenue } = require('../../scripts/lib/generic-title-matching.js');
+  const { checkGenericTitleCandidate } = require('../../scripts/lib/generic-title-matching.js');
   const tour = { ...anastasia, venue: 'North American Tour', openingDate: '2018-10-09' };
-  const bww = 'Got Kids? Get Em to ANASTASIA broadwayworld.com/x/BWW-Review-Get-Em-to-ANASTASIA-20190307';
-  const stop = { city: 'Houston, TX', venue: 'Hobby Center', start: '2019-03-05' };
-  assert.equal(findYearOrVenue(tour, bww).signal, null);
-  assert.equal(findYearOrVenue({ ...tour, tourStop: stop }, bww).signal, 'year');
-  assert.equal(findYearOrVenue({ ...tour, tourStop: { ...stop, city: 'Detroit, MI', venue: 'Fisher Theatre', start: '2019-06-11' } }, 'Anastasia delights at the Fisher').signal, 'venue');
-  assert.equal(findYearOrVenue({ ...tour, tourStop: stop }, 'Anastasia Steele returns').signal, null);
+  const ok = (stop, title, snippet = '', url = 'https://x.com/a', show = tour) => checkGenericTitleCandidate({ show: { ...show, tourStop: stop }, candidate: { title, snippet, url }, df: new Map([['anastasia', 2], ['chicago', 2]]) }).ok;
+  const detroit = { city: 'Detroit, MI', venue: 'Fisher Theatre', start: '2019-06-11' };
+  assert.equal(ok(detroit, 'Anastasia delights at the Fisher'), true);
+  assert.equal(ok(detroit, 'Anastasia review', 'The tour plays Detroit this week'), true);
+  assert.equal(ok(undefined, 'Anastasia delights at the Fisher'), false);
+  // Another show whose text mentions the name; the year or city in the URL only; a city that is a common word.
+  assert.equal(ok(detroit, 'On Your Feet! at the Fisher', 'Anastasia follows in June'), false);
+  assert.equal(ok(detroit, 'Anastasia Steele returns', '', 'https://x.com/detroit-20190612'), false);
+  assert.equal(ok({ city: 'Reading, PA', venue: '', start: '2019-06-11' }, 'Anastasia: worth reading'), false);
+  // The title's own word is no proof of the stop.
+  assert.equal(ok({ city: 'Chicago, IL', venue: '' }, 'Chicago review', '', 'https://x.com/a', { ...tour, title: 'Chicago' }), false);
+});
+
+test('a listing page titled with the show name alone is not the hidden review', () => {
+  const { pickHiddenPage } = lib();
+  const w = { host: 'cleveland.com', headline: 'Anastasia at Playhouse Square is a delight' };
+  assert.equal(pickHiddenPage([{ url: 'https://www.cleveland.com/anastasia', title: 'Anastasia' }], w), null);
+  assert.ok(pickHiddenPage([{ url: 'https://www.cleveland.com/r', title: 'Anastasia at Playhouse Square is' }], w));
 });
 
 test('a dated empty answer is asked again; undated, press-night and all-hidden ones are not', () => {
   const { datedEmptyReasks } = require('../../scripts/lib/serp-second-opinion-policy.js');
   const base = { query: '"Cats" review McAllen', dated: true, sdResults: [] };
-  assert.equal(datedEmptyReasks(base, {}), 3);
-  assert.equal(datedEmptyReasks({ ...base, preferSpeed: true }, {}), 1);
-  assert.equal(datedEmptyReasks({ ...base, dated: false, query: 'cats after:2019-10-11' }, {}), 3);
+  assert.equal(datedEmptyReasks(base, {}), 1);
+  assert.equal(datedEmptyReasks({ ...base, emptyReasks: 3 }, {}), 3);
+  assert.equal(datedEmptyReasks({ ...base, emptyReasks: 50 }, {}), 3);
+  assert.equal(datedEmptyReasks({ ...base, dated: false, query: 'cats after:2019-10-11' }, {}), 1);
   assert.equal(datedEmptyReasks({ ...base, dated: false }, {}), 0);
   assert.equal(datedEmptyReasks({ ...base, emptyAuthoritative: false }, {}), 0);
   assert.equal(datedEmptyReasks({ ...base, opaqueDropped: 6 }, {}), 0);
   assert.equal(datedEmptyReasks({ ...base, sdResults: null }, {}), 0);
   assert.equal(datedEmptyReasks({ ...base, sdResults: [{}] }, {}), 0);
-  assert.equal(datedEmptyReasks(base, { SERP_SITE_REASK: '0' }), 0);
+  assert.equal(datedEmptyReasks(base, { SERP_DATED_REASK: '0' }), 0);
 });

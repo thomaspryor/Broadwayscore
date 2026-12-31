@@ -131,17 +131,26 @@ function findYearOrVenue(show, text) {
     const y = String(d || '').slice(0, 4);
     if (/^\d{4}$/.test(y) && hasPhrase(hay, y)) return { signal: 'year', term: y };
   }
-  // BRO-10189: a tour's own venue is "North American Tour" and its opening year is its first city's. The
-  // stop being searched ({ city, venue, start }) is what a local review names, or its date in the URL.
-  const stop = show.tourStop;
-  if (stop) {
-    const city = norm(String(stop.city || '').split(',')[0]);
-    if (hasPhrase(hay, city)) return { signal: 'venue', term: city };
-    for (const t of venueTerms(stop.venue)) if (hasPhrase(hay, t)) return { signal: 'venue', term: t };
-    const y = String(stop.start || '').slice(0, 4);
-    if (/^\d{4}$/.test(y) && new RegExp(`(?:^| )${y}(?:[01]\\d[0-3]\\d)?(?: |$)`).test(hay)) return { signal: 'year', term: y };
-  }
   return { signal: null };
+}
+
+// City names that are everyday words in a review.
+const WORD_CITIES = new Set(['reading', 'mobile', 'orange', 'independence', 'normal', 'enterprise']);
+/**
+ * BRO-10189: a tour's own venue is "North American Tour" and its opening year is its first city's, so a local
+ * review never names either. The stop being searched ({ city, venue }) is what it names. The headline must
+ * carry the show's title too, or an "On Your Feet!" review that mentions Gloria would pass on the city alone.
+ */
+function namesTourStop(show, candidate) {
+  const stop = show.tourStop;
+  if (!stop) return null;
+  const headline = norm(candidate.title);
+  const own = titleTokens(show.title);
+  if (!own.filter(t => !STRUCTURAL.has(t)).every(t => hasPhrase(headline, t))) return null;
+  const hay = norm(`${candidate.title || ''} ${candidate.snippet || ''}`); // never the URL (CLAUDE.md rule 3)
+  const city = norm(String(stop.city || '').split(',')[0]);
+  const terms = venueTerms(stop.venue).concat(WORD_CITIES.has(city) ? [] : [city]);
+  return terms.find(t => t && !t.split(' ').some(w => own.includes(w)) && hasPhrase(hay, t)) || null;
 }
 
 /**
@@ -158,6 +167,7 @@ function checkGenericTitleCandidate({ show, candidate, df }) {
     const text1 = `${candidate.title || ''} ${candidate.snippet || ''} ${candidate.url || ''}`;
     const yv = findYearOrVenue(show, text1);
     if (yv.signal) return { ok: true, signal: yv.signal };
+    if (namesTourStop(show, candidate)) return { ok: true, signal: 'tour-stop' };
     if (!show.openingDate && !show.venue && !show.theater) return { ok: true, signal: 'unverifiable' };
     return {
       ok: false,
@@ -185,5 +195,5 @@ function _resetCachesForTest(df = null) { _dfCache = df; }
 
 module.exports = {
   COMMON_TOKEN_MIN_TITLES, buildTokenDocFreq, isGenericTitle, findCorroboration,
-  checkGenericTitleCandidate, isOneWordTitle, findYearOrVenue, _resetCachesForTest,
+  checkGenericTitleCandidate, isOneWordTitle, findYearOrVenue, namesTourStop, _resetCachesForTest,
 };
