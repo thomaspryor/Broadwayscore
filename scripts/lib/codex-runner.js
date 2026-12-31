@@ -655,13 +655,16 @@ const LAND_FAILURE_LINE_RE = /^- (\S+?)::(.+?)(?: \[[A-Za-z]+\])?\s*$/;
  * subtracted, so every line is indented and marked: landFailureNamesIn reads no name from the
  * block (not from a payload line either), and no check is counted for it.
  */
+// A named function, not an inline arrow: review-write-safety.js follows variable names file-wide, and a
+// variable built from ".file" text would mark every later use of its name as a review-file path.
+function landUncomparedLine(f) {
+  return `${f.file}::${f.name} (not compared)${f.payload ? `\n${String(f.payload).slice(0, 600)}` : ''}`;
+}
 const LAND_NOT_COMPARED_MARK = '[not compared with fresh main, so nothing shows whether the change causes these; not counted against any check]';
 function landGateReport({ gate, decision, branchTail = '' }) {
   const lines = decision.newFailures.map(landFailureLine);
   if (!decision.baseUnusable) return `${gate}: ${decision.reason}\n${lines.join('\n') || branchTail}`;
-  const body = decision.newFailures.length
-    ? decision.newFailures.map((f) => `${f.file}::${f.name} (not compared)${f.payload ? `\n${String(f.payload).slice(0, 600)}` : ''}`).join('\n')
-    : String(branchTail);
+  const body = decision.newFailures.length ? decision.newFailures.map(landUncomparedLine).join('\n') : String(branchTail);
   return `${gate}: ${decision.reason}\n  ${LAND_NOT_COMPARED_MARK}\n${body.split('\n').map((l) => `  ${l}`).join('\n')}`;
 }
 const LAND_NOT_JUDGED_LINE = 'LAND CHECKS NOT JUDGED: no failing gate could be compared with fresh main, because the base run gave no usable result. A runner problem until shown otherwise, not a verdict on the change.';
