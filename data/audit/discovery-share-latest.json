@@ -1,352 +1,370 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "days": 7,
   "recent": {
-    "total": 13168,
-    "noCaller": 158,
-    "backstop": 386,
-    "backstopShare": 0.0293134872417983,
+    "total": 15646,
+    "noCaller": 173,
+    "backstop": 379,
+    "backstopShare": 0.024223443691678385,
     "rows": [
       {
         "pipeline": "serp-discovery",
-        "count": 4195,
-        "share": 0.3185753341433779,
+        "count": 4889,
+        "share": 0.31247603221270615,
         "backstop": false
       },
       {
         "pipeline": "manual",
-        "count": 3393,
-        "share": 0.2576701093560146,
+        "count": 3400,
+        "share": 0.21730793813115173,
         "backstop": false
       },
       {
         "pipeline": "show-score-playwright",
-        "count": 1460,
-        "share": 0.11087484811664641,
+        "count": 1616,
+        "share": 0.10328518471174741,
         "backstop": false
       },
       {
         "pipeline": "discover-tour-stop-reviews",
-        "count": 606,
-        "share": 0.04602065613608748,
-        "backstop": false
-      },
-      {
-        "pipeline": "site-search",
-        "count": 482,
-        "share": 0.036603888213851764,
+        "count": 1353,
+        "share": 0.08647577655630832,
         "backstop": false
       },
       {
         "pipeline": "show-score",
-        "count": 471,
-        "share": 0.0357685297691373,
+        "count": 530,
+        "share": 0.033874472708679534,
         "backstop": false
       },
       {
-        "pipeline": "audit-show-review-gap",
-        "count": 376,
-        "share": 0.028554070473876064,
-        "backstop": true
-      },
-      {
-        "pipeline": "bww-roundup",
-        "count": 304,
-        "share": 0.023086269744835967,
+        "pipeline": "site-search",
+        "count": 521,
+        "share": 0.033299245813626484,
         "backstop": false
       },
       {
         "pipeline": "outlet-listing-poller",
-        "count": 227,
-        "share": 0.01723876063183475,
+        "count": 463,
+        "share": 0.02959222804550684,
         "backstop": false
+      },
+      {
+        "pipeline": "bww-roundup",
+        "count": 438,
+        "share": 0.02799437555924837,
+        "backstop": false
+      },
+      {
+        "pipeline": "audit-show-review-gap",
+        "count": 370,
+        "share": 0.023648216796625335,
+        "backstop": true
       },
       {
         "pipeline": "outlet-serp-discovery",
-        "count": 196,
-        "share": 0.01488456865127582,
-        "backstop": false
-      },
-      {
-        "pipeline": "loureviews-poller",
-        "count": 165,
-        "share": 0.01253037667071689,
+        "count": 251,
+        "share": 0.016042438962035024,
         "backstop": false
       },
       {
         "pipeline": "dtli",
-        "count": 158,
-        "share": 0.011998784933171325,
-        "backstop": false
-      },
-      {
-        "pipeline": "thestage-roundup",
-        "count": 135,
-        "share": 0.010252126366950182,
+        "count": 186,
+        "share": 0.011888022497763006,
         "backstop": false
       },
       {
         "pipeline": "playbill-verdict",
-        "count": 98,
-        "share": 0.00744228432563791,
+        "count": 174,
+        "share": 0.011121053304358941,
+        "backstop": false
+      },
+      {
+        "pipeline": "loureviews-poller",
+        "count": 166,
+        "share": 0.010609740508756231,
         "backstop": false
       },
       {
         "pipeline": "theatre-record",
-        "count": 95,
-        "share": 0.007214459295261239,
+        "count": 159,
+        "share": 0.010162341812603861,
         "backstop": false
       },
       {
-        "pipeline": "submit-review-form (no caller)",
-        "count": 93,
-        "share": 0.007062575941676792,
-        "backstop": false
-      },
-      {
-        "pipeline": "theatre-reviews",
-        "count": 85,
-        "share": 0.0064550425273390034,
+        "pipeline": "thestage-roundup",
+        "count": 148,
+        "share": 0.009459286718650135,
         "backstop": false
       },
       {
         "pipeline": "westendtheatre",
-        "count": 82,
-        "share": 0.0062272174969623326,
+        "count": 146,
+        "share": 0.009331458519749456,
+        "backstop": false
+      },
+      {
+        "pipeline": "submit-review-form (no caller)",
+        "count": 103,
+        "share": 0.0065831522433848905,
+        "backstop": false
+      },
+      {
+        "pipeline": "theatre-reviews",
+        "count": 91,
+        "share": 0.005816183049980826,
         "backstop": false
       },
       {
         "pipeline": "bro-9899-backfill",
         "count": 74,
-        "share": 0.005619684082624544,
-        "backstop": false
-      },
-      {
-        "pipeline": "ingest-urls (no caller)",
-        "count": 64,
-        "share": 0.004860267314702308,
+        "share": 0.0047296433593250675,
         "backstop": false
       },
       {
         "pipeline": "serp-discovery-per-critic",
-        "count": 59,
-        "share": 0.004480558930741191,
+        "count": 71,
+        "share": 0.004537901060974051,
+        "backstop": false
+      },
+      {
+        "pipeline": "ingest-urls (no caller)",
+        "count": 69,
+        "share": 0.004410072862073374,
         "backstop": false
       },
       {
         "pipeline": "lbo-individual",
-        "count": 52,
-        "share": 0.003948967193195626,
+        "count": 63,
+        "share": 0.004026588265371341,
+        "backstop": false
+      },
+      {
+        "pipeline": "bww-reviews",
+        "count": 59,
+        "share": 0.003770931867569986,
         "backstop": false
       },
       {
         "pipeline": "tic-daily",
-        "count": 49,
-        "share": 0.003721142162818955,
+        "count": 36,
+        "share": 0.0023009075802121947,
         "backstop": false
       },
       {
         "pipeline": "bro-9891-backfill",
         "count": 25,
-        "share": 0.0018985419198055892,
+        "share": 0.0015978524862584687,
         "backstop": false
       },
       {
-        "pipeline": "bww-reviews",
+        "pipeline": "bro-7817",
         "count": 21,
-        "share": 0.001594775212636695,
+        "share": 0.0013421960884571137,
         "backstop": false
       },
       {
         "pipeline": "execute-approved-fix",
         "count": 20,
-        "share": 0.0015188335358444715,
+        "share": 0.001278281989006775,
         "backstop": false
       },
       {
         "pipeline": "wp-api-front-row-center",
+        "count": 18,
+        "share": 0.0011504537901060974,
+        "backstop": false
+      },
+      {
+        "pipeline": "(no source)",
         "count": 17,
-        "share": 0.0012910085054678008,
+        "share": 0.0010865396906557586,
         "backstop": false
       },
       {
         "pipeline": "multi-show-split",
         "count": 16,
-        "share": 0.001215066828675577,
+        "share": 0.00102262559120542,
         "backstop": false
       },
       {
         "pipeline": "discover-regional-serp-reviews",
-        "count": 14,
-        "share": 0.00106318347509113,
+        "count": 16,
+        "share": 0.00102262559120542,
         "backstop": false
       },
       {
-        "pipeline": "bro-7817",
-        "count": 14,
-        "share": 0.00106318347509113,
-        "backstop": false
-      },
-      {
-        "pipeline": "google-news-rss",
-        "count": 13,
-        "share": 0.0009872417982989064,
-        "backstop": false
-      },
-      {
-        "pipeline": "(no source)",
-        "count": 13,
-        "share": 0.0009872417982989064,
+        "pipeline": "web-search",
+        "count": 15,
+        "share": 0.0009587114917550812,
         "backstop": false
       },
       {
         "pipeline": "wp-api-theater-life",
-        "count": 11,
-        "share": 0.0008353584447144593,
+        "count": 13,
+        "share": 0.0008308832928544036,
         "backstop": false
       },
       {
-        "pipeline": "audit-t1-silent-gaps",
-        "count": 10,
-        "share": 0.0007594167679222357,
-        "backstop": true
-      },
-      {
-        "pipeline": "web-search",
-        "count": 10,
-        "share": 0.0007594167679222357,
+        "pipeline": "google-news-rss",
+        "count": 12,
+        "share": 0.000766969193404065,
         "backstop": false
       },
       {
         "pipeline": "nyc-theatre",
-        "count": 10,
-        "share": 0.0007594167679222357,
+        "count": 12,
+        "share": 0.000766969193404065,
         "backstop": false
+      },
+      {
+        "pipeline": "audit-t1-silent-gaps",
+        "count": 9,
+        "share": 0.0005752268950530487,
+        "backstop": true
       },
       {
         "pipeline": "dispatch-ingest-batch",
         "count": 9,
-        "share": 0.0006834750911300122,
+        "share": 0.0005752268950530487,
+        "backstop": false
+      },
+      {
+        "pipeline": "bro-10410",
+        "count": 8,
+        "share": 0.00051131279560271,
+        "backstop": false
+      },
+      {
+        "pipeline": "broad-web-serp",
+        "count": 7,
+        "share": 0.0004473986961523712,
         "backstop": false
       },
       {
         "pipeline": "process-review-submission",
         "count": 6,
-        "share": 0.0004556500607533414,
+        "share": 0.0003834845967020325,
         "backstop": false
       },
       {
-        "pipeline": "broad-web-serp",
+        "pipeline": "blogger-feed-broadway-and-me",
         "count": 6,
-        "share": 0.0004556500607533414,
+        "share": 0.0003834845967020325,
+        "backstop": false
+      },
+      {
+        "pipeline": "rss-discovery",
+        "count": 5,
+        "share": 0.00031957049725169374,
         "backstop": false
       },
       {
         "pipeline": "mailplus-edition",
         "count": 5,
-        "share": 0.00037970838396111787,
+        "share": 0.00031957049725169374,
         "backstop": false
       },
       {
-        "pipeline": "bww-roundup-domain-supplement",
+        "pipeline": "stagedoor",
         "count": 4,
-        "share": 0.00030376670716889426,
+        "share": 0.000255656397801355,
         "backstop": false
       },
       {
         "pipeline": "collect-talkinbroadway-index",
         "count": 4,
-        "share": 0.00030376670716889426,
+        "share": 0.000255656397801355,
         "backstop": false
       },
       {
         "pipeline": "opening-night-discovery",
         "count": 4,
-        "share": 0.00030376670716889426,
+        "share": 0.000255656397801355,
         "backstop": false
       },
       {
-        "pipeline": "rss-discovery",
+        "pipeline": "bww-roundup-domain-supplement",
         "count": 3,
-        "share": 0.0002278250303766707,
-        "backstop": false
-      },
-      {
-        "pipeline": "stagedoor",
-        "count": 3,
-        "share": 0.0002278250303766707,
+        "share": 0.00019174229835101624,
         "backstop": false
       },
       {
         "pipeline": "lbo-roundup",
-        "count": 2,
-        "share": 0.00015188335358444713,
+        "count": 3,
+        "share": 0.00019174229835101624,
         "backstop": false
       },
       {
-        "pipeline": "opening-night-lane",
+        "pipeline": "dtli-domain-supplement",
+        "count": 3,
+        "share": 0.00019174229835101624,
+        "backstop": false
+      },
+      {
+        "pipeline": "playwright-scraped",
         "count": 2,
-        "share": 0.00015188335358444713,
+        "share": 0.0001278281989006775,
         "backstop": false
       },
       {
         "pipeline": "nysr-api",
         "count": 1,
-        "share": 0.00007594167679222357,
+        "share": 0.00006391409945033875,
         "backstop": false
       },
       {
-        "pipeline": "bro-7131",
+        "pipeline": "we-major-recovery",
         "count": 1,
-        "share": 0.00007594167679222357,
+        "share": 0.00006391409945033875,
+        "backstop": false
+      },
+      {
+        "pipeline": "opening-night-lane",
+        "count": 1,
+        "share": 0.00006391409945033875,
         "backstop": false
       },
       {
         "pipeline": "bro-7600",
         "count": 1,
-        "share": 0.00007594167679222357,
-        "backstop": false
-      },
-      {
-        "pipeline": "dtli-domain-supplement",
-        "count": 1,
-        "share": 0.00007594167679222357,
+        "share": 0.00006391409945033875,
         "backstop": false
       },
       {
         "pipeline": "manual-entry (no caller)",
         "count": 1,
-        "share": 0.00007594167679222357,
+        "share": 0.00006391409945033875,
         "backstop": false
       },
       {
         "pipeline": "reviews-json-stub",
         "count": 1,
-        "share": 0.00007594167679222357,
+        "share": 0.00006391409945033875,
         "backstop": false
       },
       {
         "pipeline": "theatre-reviews-roundup",
         "count": 1,
-        "share": 0.00007594167679222357,
+        "share": 0.00006391409945033875,
         "backstop": false
       }
     ]
   },
   "all": {
-    "total": 104927,
-    "noCaller": 14696,
-    "backstop": 3259,
-    "backstopShare": 0.031059689117195765
+    "total": 105803,
+    "noCaller": 14697,
+    "backstop": 3264,
+    "backstopShare": 0.03084978686804722
   },
-  "pending": 7710,
+  "pending": 7718,
   "pendingGrowth": {
     "status": "ok",
-    "today": 7710,
-    "floor": 6429,
-    "growth": 1281,
+    "today": 7718,
+    "floor": 6444,
+    "growth": 1274,
     "alert": false
   },
   "noCallerAfterEnforcement": 0,
-  "noCallerRefetchedOld": 129
+  "noCallerRefetchedOld": 151
 }
