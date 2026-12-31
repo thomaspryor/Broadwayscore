@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-31T13:10:51.883Z",
-  "scanned": 6303,
-  "showsWithViolations": 14,
-  "totalViolations": 36,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-31T15:23:30.456Z",
+  "scanned": 6304,
+  "showsWithViolations": 15,
+  "totalViolations": 37,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "grace-2012::metro-us--michelle-murphy.json"
+  ],
   "violationKeys": [
     "joe-turners-come-and-gone-2026::nysr--frank-scheck.json",
     "schmigadoon-2026::amny--matt-windman.json",
@@ -41,6 +43,7 @@
     "the-47th-west-end-2022::hollywood-reporter--demetrios-matheou.json",
     "the-47th-west-end-2022::open-letters-review--christopher-day.json",
     "the-47th-west-end-2022::standard--nick-curtis.json",
+    "grace-2012::metro-us--michelle-murphy.json",
     "oliver-regional-2024::daily-mail--georgina-brown.json"
   ],
   "hits": [
@@ -354,6 +357,20 @@
           "filename": "standard--nick-curtis.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Mike-Bartletts-THE-47TH-at-the-Old-Vic-20220411",
           "url": "https://www.standard.co.uk/culture/theatre/the-47th-theatre-review-old-vic-bertie-carvel-trump-b993628.html",
+          "shipped": true
+        }
+      ]
+    },
+    {
+      "showId": "grace-2012",
+      "title": "Grace",
+      "openingDate": "2012-10-04",
+      "message": "[SHIPPED] metro-us--michelle-murphy.json: bwwRoundupUrl points to different show — https://www.broadwayworld.com/article/Review-Roundup-GREASE-2007",
+      "violations": [
+        {
+          "filename": "metro-us--michelle-murphy.json",
+          "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-GREASE-2007",
+          "url": "https://www.metro.us/newyork/comment/article/1153493--theater-review-saving-grace",
           "shipped": true
         }
       ]

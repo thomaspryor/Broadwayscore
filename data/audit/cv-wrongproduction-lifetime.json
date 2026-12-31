@@ -1,47 +1,20 @@
 {
-  "updatedAt": "2026-12-31T13:10:23.810Z",
-  "scanned": 6303,
-  "showsWithViolations": 1,
-  "totalViolations": 1,
-  "newSinceLastRun": 1,
+  "updatedAt": "2026-12-31T15:22:56.419Z",
+  "scanned": 6304,
+  "showsWithViolations": 0,
+  "totalViolations": 0,
+  "newSinceLastRun": 0,
   "handled": {
     "not-shipped": 89,
-    "live-vote-kept": 2769,
+    "live-vote-kept": 2778,
     "duplicate-not-shipped": 94,
-    "rebuild-skip-audit": 32,
+    "rebuild-skip-audit": 31,
     "manual-clear-reason": 11,
     "prior-run-or-tour-leg": 90,
     "self-healed": 75,
-    "temporal-override-low-confidence": 6,
-    "awaiting-rebuild": 1
+    "temporal-override-low-confidence": 5
   },
-  "newViolationKeys": [
-    "the-tempest-off-broadway-2023::timeout--david-cote.json"
-  ],
-  "violationKeys": [
-    "the-tempest-off-broadway-2023::timeout--david-cote.json"
-  ],
-  "hits": [
-    {
-      "showId": "the-tempest-off-broadway-2023",
-      "title": "The Tempest",
-      "openingDate": "2023-08-27",
-      "message": "timeout/David Cote (timeout--david-cote.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a valid review of The Tempest at the Delacorte Theater, but it reviews a 2015 Shakespeare in the Park production — http://www.timeout.com/newyork/theater/the-tempest-12",
-      "violations": [
-        {
-          "filename": "timeout--david-cote.json",
-          "url": "http://www.timeout.com/newyork/theater/the-tempest-12",
-          "outletId": "timeout",
-          "criticName": "David Cote",
-          "matchedBy": "url",
-          "cvConfidence": "high",
-          "cvReasoning": "This is a valid review of The Tempest at the Delacorte Theater, but it reviews a 2015 Shakespeare in the Park production",
-          "cvIssues": [
-            "Review publish date (2015-06-16) is approximately 8 years before the expected Off-Broadway opening date (2023-08-27), indicating this reviews a different production of The Tempest",
-            "Review mentions Daniel Sullivan as a frequent Shakespeare in the Park director and contrasts his work with Michael Greif's direction, suggesting this is from an earlier Shakespeare in the Park season, not the 2023 production"
-          ]
-        }
-      ]
-    }
-  ]
+  "newViolationKeys": [],
+  "violationKeys": [],
+  "hits": []
 }

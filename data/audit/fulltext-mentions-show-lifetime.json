@@ -1,17 +1,38 @@
 {
-  "updatedAt": "2026-12-31T13:10:38.529Z",
-  "scanned": 6303,
-  "showsWithViolations": 769,
-  "totalViolations": 1069,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
-  "actionableViolations": 1,
-  "newActionableSinceLastRun": 0,
-  "newActionableKeys": [],
-  "openActionableCount": 0,
-  "actionableOpen": {},
+  "updatedAt": "2026-12-31T15:23:14.693Z",
+  "scanned": 6304,
+  "showsWithViolations": 767,
+  "totalViolations": 1068,
+  "newSinceLastRun": 3,
+  "newViolationKeys": [
+    "prima-facie-2023::newyorker--vinson-cunningham.json",
+    "word-play-west-end-2023::london-box-office--stuart-king.json",
+    "the-effect-west-end-2023::times-uk--clive-davis.json"
+  ],
+  "actionableViolations": 6,
+  "newActionableSinceLastRun": 5,
+  "newActionableKeys": [
+    "annie-2012::ap--jennifer-farrar.json",
+    "looped-2010::wsj--terry-teachout.json",
+    "grease-2007::newsday--linda-winer.json",
+    "an-ark-off-broadway-2026::ap--mark-kennedy.json",
+    "the-other-place-off-west-end-2018::times-uk--dominic-maxwell.json"
+  ],
+  "openActionableCount": 5,
+  "actionableOpen": {
+    "annie-2012::ap--jennifer-farrar.json": "2026-12-31T15:22:56.531Z",
+    "looped-2010::wsj--terry-teachout.json": "2026-12-31T15:22:56.531Z",
+    "grease-2007::newsday--linda-winer.json": "2026-12-31T15:22:56.531Z",
+    "an-ark-off-broadway-2026::ap--mark-kennedy.json": "2026-12-31T15:22:56.531Z",
+    "the-other-place-off-west-end-2018::times-uk--dominic-maxwell.json": "2026-12-31T15:22:56.531Z"
+  },
   "actionableKeys": [
-    "take-me-out-2022::variety--frank-rizzo.json"
+    "take-me-out-2022::variety--frank-rizzo.json",
+    "annie-2012::ap--jennifer-farrar.json",
+    "looped-2010::wsj--terry-teachout.json",
+    "grease-2007::newsday--linda-winer.json",
+    "an-ark-off-broadway-2026::ap--mark-kennedy.json",
+    "the-other-place-off-west-end-2018::times-uk--dominic-maxwell.json"
   ],
   "violationKeys": [
     "the-rocky-horror-show-2026::w42st--michael-musto.json",
@@ -27,6 +48,7 @@
     "doubt-2024::thestage--lane-williamson.json",
     "appropriate-2023::thestage--patrick-a-bradford.json",
     "here-lies-love-2023::northjerseycom--robert-feldberg.json",
+    "prima-facie-2023::newyorker--vinson-cunningham.json",
     "parade-2023::thestage--nicole-serratore.json",
     "between-riverside-and-crazy-2022::vulture--jackson-mchenry.json",
     "take-me-out-2022::variety--frank-rizzo.json",
@@ -192,7 +214,6 @@
     "13-2008::talkinbroadway--matthew-murray.json",
     "13-2008::theater-life--eric-march.json",
     "in-the-heights-2008::newyorker--hilton-als.json",
-    "grease-2007::metro-us--michelle-murphy.json",
     "grease-2007::newsday--linda-winer.json",
     "the-vertical-hour-2006::latimes--charles-mcnulty.json",
     "mamma-mia-2001::broadway-voice--kristen-balzano.json",
@@ -495,11 +516,12 @@
     "aint-too-proud-west-end-2023::thestage--siobhan-murphy.json",
     "brokeback-mountain-west-end-2023::guardian--arifa-akbar.json",
     "groundhog-day-west-end-2023::telegraph--dominic-cavendish.json",
-    "patriots-west-end-2023::telegraph--dominic-cavendish.json",
     "the-crucible-west-end-2023::guardian--claire-armitstead.json",
     "the-crucible-west-end-2023::standard--nick-curtis.json",
+    "word-play-west-end-2023::london-box-office--stuart-king.json",
     "word-play-west-end-2023::thestage--natasha-tripney.json",
     "the-effect-west-end-2023::thestage--sam-marlowe.json",
+    "the-effect-west-end-2023::times-uk--clive-davis.json",
     "the-way-old-friends-do-west-end-2023::standard--nick-curtis.json",
     "all-male-as-you-like-it-regional-2026::thestage--dave-fargnoli.json",
     "frozen-west-end-2021::guardian--arifa-akbar.json",
@@ -582,7 +604,6 @@
     "bat-out-of-hell-west-end-2018::standard--henry-hitchings.json",
     "instructions-for-correct-assembly-west-end-2018::guardian--michael-billington.json",
     "instructions-for-correct-assembly-west-end-2018::whatsonstage--sarah-crompton.json",
-    "quiz-west-end-2018::britishtheatrecom--paul-t-davies.json",
     "the-great-wave-west-end-2018::guardian--michael-billington.json",
     "girls-and-boys-west-end-2018::guardian--michael-billington.json",
     "evita-west-end-2017::thestage--sam-marlowe.json",
@@ -626,7 +647,6 @@
     "the-tailor-made-man-west-end-2013::thestage--mark-shenton.json",
     "the-winslow-boy-west-end-2013::thestage--george-hall.json",
     "routes-west-end-2013::guardian--michael-billington.json",
-    "the-weir-west-end-2014::observer--emma-john.json",
     "blithe-spirit-west-end-2014::london-box-office--phil-willmott.json",
     "fatal-attraction-west-end-2014::whatsonstage--michael-coveney.json",
     "bakersfield-mist-west-end-2014::guardian--michael-billington.json",
@@ -1392,6 +1412,30 @@
               "contentTier=excerpt"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "prima-facie-2023",
+      "title": "Prima Facie",
+      "openingDate": "2023-04-23",
+      "message": "newyorker/Vinson Cunningham (newyorker--vinson-cunningham.json) SHIPPED but fullText never mentions 'Prima Facie' (1060 chars): https://www.newyorker.com/goings-on-about-town/theatre/prima-facie-05-15-23",
+      "violations": [
+        {
+          "filename": "newyorker--vinson-cunningham.json",
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/prima-facie-05-15-23",
+          "outletId": "newyorker",
+          "criticName": "Vinson Cunningham",
+          "haystackLength": 1060,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         }
@@ -3355,11 +3399,11 @@
           "haystackLength": 478,
           "textIssuesFlag": false,
           "triage": {
-            "bucket": "excerpt",
+            "bucket": "wrong-production",
             "evidence": [
-              "contentTier=excerpt"
+              "wrongShow=true"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "verify-production-and-existing-flags",
             "requiresArticleReview": true
           }
         }
@@ -4635,11 +4679,11 @@
           "haystackLength": 469,
           "textIssuesFlag": false,
           "triage": {
-            "bucket": "truncated",
+            "bucket": "wrong-production",
             "evidence": [
-              "contentTier=truncated"
+              "wrongShow=true"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "verify-production-and-existing-flags",
             "requiresArticleReview": true
           }
         }
@@ -5049,24 +5093,8 @@
       "showId": "grease-2007",
       "title": "Grease",
       "openingDate": "2007-08-19",
-      "message": "metro-us/Michelle Murphy (metro-us--michelle-murphy.json) SHIPPED but fullText never mentions 'Grease' (303 chars): https://www.metro.us/newyork/comment/article/1153493--theater-review-saving-grace\nnewsday/Linda Winer (newsday--linda-winer.json) SHIPPED but fullText never mentions 'Grease' (303 chars, textIssues flag set): https://www.newsday.com/entertainment/theater/grace-review-fine-cast-in-darkly-comic-drama-1.4070262",
+      "message": "newsday/Linda Winer (newsday--linda-winer.json) SHIPPED but fullText never mentions 'Grease' (303 chars, textIssues flag set): https://www.newsday.com/entertainment/theater/grace-review-fine-cast-in-darkly-comic-drama-1.4070262",
       "violations": [
-        {
-          "filename": "metro-us--michelle-murphy.json",
-          "url": "https://www.metro.us/newyork/comment/article/1153493--theater-review-saving-grace",
-          "outletId": "metro-us",
-          "criticName": "Michelle Murphy",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        },
         {
           "filename": "newsday--linda-winer.json",
           "url": "https://www.newsday.com/entertainment/theater/grace-review-fine-cast-in-darkly-comic-drama-1.4070262",
@@ -5075,11 +5103,11 @@
           "haystackLength": 303,
           "textIssuesFlag": true,
           "triage": {
-            "bucket": "excerpt",
+            "bucket": "wrong-production",
             "evidence": [
-              "contentTier=excerpt"
+              "wrongShow=true"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "verify-production-and-existing-flags",
             "requiresArticleReview": true
           }
         }
@@ -5211,11 +5239,11 @@
           "haystackLength": 214,
           "textIssuesFlag": false,
           "triage": {
-            "bucket": "excerpt",
+            "bucket": "wrong-production",
             "evidence": [
-              "contentTier=excerpt"
+              "wrongShow=true"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "verify-production-and-existing-flags",
             "requiresArticleReview": true
           }
         }
@@ -11382,30 +11410,6 @@
       ]
     },
     {
-      "showId": "patriots-west-end-2023",
-      "title": "Patriots",
-      "openingDate": "2023-06-06",
-      "message": "telegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Patriots' (2692 chars): https://www.telegraph.co.uk/theatre/what-to-see/patriots-noel-coward-theatre-tom-hollander-review/",
-      "violations": [
-        {
-          "filename": "telegraph--dominic-cavendish.json",
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/patriots-noel-coward-theatre-tom-hollander-review/",
-          "outletId": "telegraph",
-          "criticName": "Dominic Cavendish",
-          "haystackLength": 2692,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "the-crucible-west-end-2023",
       "title": "The Crucible",
       "openingDate": "2023-06-15",
@@ -11449,8 +11453,24 @@
       "showId": "word-play-west-end-2023",
       "title": "Word-Play",
       "openingDate": "2023-07-26",
-      "message": "thestage/Natasha Tripney (thestage--natasha-tripney.json) SHIPPED but fullText never mentions 'Word-Play' (2976 chars): https://www.thestage.co.uk/reviews/word-play-review-jerwood-theatre-upstairs-royal-court-theatre-london-rabiah-hussain",
+      "message": "london-box-office/Stuart King (london-box-office--stuart-king.json) SHIPPED but fullText never mentions 'Word-Play' (1675 chars): https://www.londonboxoffice.co.uk/news/post/word-play-review\nthestage/Natasha Tripney (thestage--natasha-tripney.json) SHIPPED but fullText never mentions 'Word-Play' (2976 chars): https://www.thestage.co.uk/reviews/word-play-review-jerwood-theatre-upstairs-royal-court-theatre-london-rabiah-hussain",
       "violations": [
+        {
+          "filename": "london-box-office--stuart-king.json",
+          "url": "https://www.londonboxoffice.co.uk/news/post/word-play-review",
+          "outletId": "london-box-office",
+          "criticName": "Stuart King",
+          "haystackLength": 1675,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        },
         {
           "filename": "thestage--natasha-tripney.json",
           "url": "https://www.thestage.co.uk/reviews/word-play-review-jerwood-theatre-upstairs-royal-court-theatre-london-rabiah-hussain",
@@ -11473,7 +11493,7 @@
       "showId": "the-effect-west-end-2023",
       "title": "The Effect",
       "openingDate": "2023-08-09",
-      "message": "thestage/Sam Marlowe (thestage--sam-marlowe.json) SHIPPED but fullText never mentions 'The Effect' (3831 chars): https://www.thestage.co.uk/reviews/the-effect-review-at-the-national-theatre-london-from-lucy-prebble\n⚠️  times-uk/Clive Davis (times-uk--clive-davis.json) also too short to assess (0 chars): https://www.thetimes.co.uk/article/the-effect-review-medication-drama-fails-to-stimulate-the-emotions-q0cvphnzw",
+      "message": "thestage/Sam Marlowe (thestage--sam-marlowe.json) SHIPPED but fullText never mentions 'The Effect' (3831 chars): https://www.thestage.co.uk/reviews/the-effect-review-at-the-national-theatre-london-from-lucy-prebble\ntimes-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'The Effect' (2427 chars, textIssues flag set): https://www.thetimes.co.uk/article/the-effect-review-medication-drama-fails-to-stimulate-the-emotions-q0cvphnzw",
       "violations": [
         {
           "filename": "thestage--sam-marlowe.json",
@@ -11482,6 +11502,22 @@
           "criticName": "Sam Marlowe",
           "haystackLength": 3831,
           "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "times-uk--clive-davis.json",
+          "url": "https://www.thetimes.co.uk/article/the-effect-review-medication-drama-fails-to-stimulate-the-emotions-q0cvphnzw",
+          "outletId": "times-uk",
+          "criticName": "Clive Davis",
+          "haystackLength": 2427,
+          "textIssuesFlag": true,
           "triage": {
             "bucket": "unresolved",
             "evidence": [
@@ -13262,30 +13298,6 @@
       ]
     },
     {
-      "showId": "quiz-west-end-2018",
-      "title": "Quiz",
-      "openingDate": "2018-04-10",
-      "message": "britishtheatrecom/Paul T Davies (britishtheatrecom--paul-t-davies.json) SHIPPED but fullText never mentions 'Quiz' (4326 chars): https://www.britishtheatre.com/posts/review-quiz-noel-coward-theatre",
-      "violations": [
-        {
-          "filename": "britishtheatrecom--paul-t-davies.json",
-          "url": "https://www.britishtheatre.com/posts/review-quiz-noel-coward-theatre",
-          "outletId": "britishtheatrecom",
-          "criticName": "Paul T Davies",
-          "haystackLength": 4326,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "the-great-wave-west-end-2018",
       "title": "The Great Wave",
       "openingDate": "2018-03-19",
@@ -14209,30 +14221,6 @@
           "outletId": "guardian",
           "criticName": "Michael Billington",
           "haystackLength": 2339,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "the-weir-west-end-2014",
-      "title": "The Weir",
-      "openingDate": "2014-01-21",
-      "message": "observer/Emma John (observer--emma-john.json) SHIPPED but fullText never mentions 'The Weir' (6292 chars): https://www.theguardian.com/stage/2014/feb/02/the-weir-wyndhams-review",
-      "violations": [
-        {
-          "filename": "observer--emma-john.json",
-          "url": "https://www.theguardian.com/stage/2014/feb/02/the-weir-wyndhams-review",
-          "outletId": "observer",
-          "criticName": "Emma John",
-          "haystackLength": 6292,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "unresolved",
@@ -21347,11 +21335,11 @@
           "haystackLength": 2416,
           "textIssuesFlag": true,
           "triage": {
-            "bucket": "unresolved",
+            "bucket": "wrong-production",
             "evidence": [
-              "no-conclusive-triage-metadata"
+              "wrongShow=true"
             ],
-            "nextStep": "read-article-and-verify-title-and-production",
+            "nextStep": "verify-production-and-existing-flags",
             "requiresArticleReview": true
           }
         }
@@ -24343,11 +24331,11 @@
     }
   ],
   "triage": {
-    "total": 1069,
+    "total": 1068,
     "counts": {
-      "excerpt": 151,
-      "unresolved": 872,
-      "wrong-production": 1,
+      "excerpt": 147,
+      "unresolved": 870,
+      "wrong-production": 6,
       "truncated": 45
     },
     "outletPlans": [
@@ -24496,7 +24484,8 @@
         "total": 27,
         "counts": {
           "unresolved": 3,
-          "excerpt": 24
+          "excerpt": 22,
+          "wrong-production": 2
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -24538,20 +24527,20 @@
           },
           {
             "file": "an-ark-off-broadway-2026/ap--mark-kennedy.json",
-            "bucket": "excerpt",
+            "bucket": "wrong-production",
             "evidence": [
-              "contentTier=excerpt"
+              "wrongShow=true"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "verify-production-and-existing-flags",
             "requiresArticleReview": true
           },
           {
             "file": "annie-2012/ap--jennifer-farrar.json",
-            "bucket": "excerpt",
+            "bucket": "wrong-production",
             "evidence": [
-              "contentTier=excerpt"
+              "wrongShow=true"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "verify-production-and-existing-flags",
             "requiresArticleReview": true
           },
           {
@@ -25323,21 +25312,12 @@
       },
       {
         "outletId": "britishtheatrecom",
-        "total": 2,
+        "total": 1,
         "counts": {
-          "unresolved": 2
+          "unresolved": 1
         },
         "requiresArticleReview": true,
         "candidates": [
-          {
-            "file": "quiz-west-end-2018/britishtheatrecom--paul-t-davies.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
           {
             "file": "three-sisters-off-west-end-2019/britishtheatrecom--unknown.json",
             "bucket": "unresolved",
@@ -28387,10 +28367,10 @@
       },
       {
         "outletId": "london-box-office",
-        "total": 10,
+        "total": 11,
         "counts": {
-          "unresolved": 9,
-          "truncated": 1
+          "truncated": 2,
+          "unresolved": 9
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -28482,6 +28462,15 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "word-play-west-end-2023/london-box-office--stuart-king.json",
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         ]
@@ -28702,25 +28691,6 @@
         ]
       },
       {
-        "outletId": "metro-us",
-        "total": 1,
-        "counts": {
-          "excerpt": 1
-        },
-        "requiresArticleReview": true,
-        "candidates": [
-          {
-            "file": "grease-2007/metro-us--michelle-murphy.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        ]
-      },
-      {
         "outletId": "metrosource",
         "total": 1,
         "counts": {
@@ -28762,7 +28732,8 @@
         "outletId": "newsday",
         "total": 5,
         "counts": {
-          "excerpt": 5
+          "excerpt": 4,
+          "wrong-production": 1
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -28777,11 +28748,11 @@
           },
           {
             "file": "grease-2007/newsday--linda-winer.json",
-            "bucket": "excerpt",
+            "bucket": "wrong-production",
             "evidence": [
-              "contentTier=excerpt"
+              "wrongShow=true"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "verify-production-and-existing-flags",
             "requiresArticleReview": true
           },
           {
@@ -28815,9 +28786,9 @@
       },
       {
         "outletId": "newyorker",
-        "total": 6,
+        "total": 7,
         "counts": {
-          "unresolved": 4,
+          "unresolved": 5,
           "excerpt": 2
         },
         "requiresArticleReview": true,
@@ -28842,6 +28813,15 @@
           },
           {
             "file": "miss-saigon-2017/newyorker--unknown.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "prima-facie-2023/newyorker--vinson-cunningham.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -29371,11 +29351,11 @@
       },
       {
         "outletId": "observer",
-        "total": 5,
+        "total": 4,
         "counts": {
           "truncated": 1,
           "excerpt": 1,
-          "unresolved": 3
+          "unresolved": 2
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -29413,15 +29393,6 @@
               "contentTier=excerpt"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "the-weir-west-end-2014/observer--emma-john.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         ]
@@ -30662,9 +30633,9 @@
       },
       {
         "outletId": "telegraph",
-        "total": 28,
+        "total": 27,
         "counts": {
-          "unresolved": 23,
+          "unresolved": 22,
           "excerpt": 3,
           "truncated": 2
         },
@@ -30834,15 +30805,6 @@
           },
           {
             "file": "nw-trilogy-off-west-end-2021/telegraph--claire-allfree.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "patriots-west-end-2023/telegraph--dominic-cavendish.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -33631,11 +33593,12 @@
       },
       {
         "outletId": "times-uk",
-        "total": 80,
+        "total": 81,
         "counts": {
           "unresolved": 74,
           "excerpt": 3,
-          "truncated": 3
+          "truncated": 3,
+          "wrong-production": 1
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -34117,6 +34080,15 @@
             "requiresArticleReview": true
           },
           {
+            "file": "the-effect-west-end-2023/times-uk--clive-davis.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
             "file": "the-estate-west-end-2025/times-uk--clive-davis.json",
             "bucket": "unresolved",
             "evidence": [
@@ -34226,11 +34198,11 @@
           },
           {
             "file": "the-other-place-off-west-end-2018/times-uk--dominic-maxwell.json",
-            "bucket": "unresolved",
+            "bucket": "wrong-production",
             "evidence": [
-              "no-conclusive-triage-metadata"
+              "wrongShow=true"
             ],
-            "nextStep": "read-article-and-verify-title-and-production",
+            "nextStep": "verify-production-and-existing-flags",
             "requiresArticleReview": true
           },
           {
@@ -35202,7 +35174,8 @@
         "outletId": "wsj",
         "total": 2,
         "counts": {
-          "truncated": 2
+          "truncated": 1,
+          "wrong-production": 1
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -35217,11 +35190,11 @@
           },
           {
             "file": "looped-2010/wsj--terry-teachout.json",
-            "bucket": "truncated",
+            "bucket": "wrong-production",
             "evidence": [
-              "contentTier=truncated"
+              "wrongShow=true"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "verify-production-and-existing-flags",
             "requiresArticleReview": true
           }
         ]

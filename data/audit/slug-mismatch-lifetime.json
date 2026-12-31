@@ -1,15 +1,12 @@
 {
-  "updatedAt": "2026-12-31T13:10:45.144Z",
-  "scanned": 6303,
-  "showsWithViolations": 238,
-  "totalViolations": 265,
-  "newSinceLastRun": 5,
+  "updatedAt": "2026-12-31T15:23:22.618Z",
+  "scanned": 6304,
+  "showsWithViolations": 239,
+  "totalViolations": 267,
+  "newSinceLastRun": 2,
   "newViolationKeys": [
-    "in-quietness-regional-2024::https://www.chicagotheatrereview.com/2024/01/hes-always-watching-even-in-ikea/",
-    "aint-misbehavin-regional-2024::https://www.chicagotheatrereview.com/2024/07/heart-and-soul/",
-    "how-to-transcend-a-happy-marriage-regional-2025::https://www.chicagotheatrereview.com/2025/08/polyamory-pythagoras-and-pistachios/",
-    "confederates-regional-2026::https://www.chicagotheatrereview.com/2026/02/gender-bias-and-racism/",
-    "selling-kabul-regional-2024::https://www.chicagotheatrereview.com/2024/02/gripping-and-horrifying/"
+    "grease-2007::https://www.metro.us/newyork/comment/article/1153493--theater-review-saving-grace",
+    "grease-2007::https://www.newsday.com/entertainment/theater/grace-review-fine-cast-in-darkly-comic-drama-1.4070262"
   ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
@@ -84,6 +81,8 @@
     "in-the-heights-2008::https://www.variety.com/review/VE1117936446.html?categoryid=33&cs=1",
     "november-2008::https://www.variety.com/review/VE1117935811.html?categoryid=33&cs=1",
     "august-osage-county-2007::https://www.ny1.com/ny1/content/index.jsp?stid=238&aid=76315",
+    "grease-2007::https://www.metro.us/newyork/comment/article/1153493--theater-review-saving-grace",
+    "grease-2007::https://www.newsday.com/entertainment/theater/grace-review-fine-cast-in-darkly-comic-drama-1.4070262",
     "xanadu-2007::https://www.nypost.com/seven/07112007/entertainment/theater/xanadon_t_theater_clive_barnes.htm",
     "the-pirate-queen-2007::https://www.newspapers.com/image/231429155/",
     "the-vertical-hour-2006::https://www.newspapers.com/image/192791240/",
@@ -1143,6 +1142,28 @@
           "criticName": null,
           "url": "https://www.ny1.com/ny1/content/index.jsp?stid=238&aid=76315",
           "urlSlug": "ny 1 content index.jsp",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "grease-2007",
+      "title": "Grease",
+      "openingDate": "2007-08-19",
+      "message": "Review URL for metro-us/T. Michelle Murphy does not mention show slug (checked: grease-2007, grease): https://www.metro.us/newyork/comment/article/1153493--theater-review-saving-grace\nReview URL for newsday/Linda Winer does not mention show slug (checked: grease-2007, grease): https://www.newsday.com/entertainment/theater/grace-review-fine-cast-in-darkly-comic-drama-1.4070262",
+      "violations": [
+        {
+          "outletId": "metro-us",
+          "criticName": "T. Michelle Murphy",
+          "url": "https://www.metro.us/newyork/comment/article/1153493--theater-review-saving-grace",
+          "urlSlug": "newyork comment article 1153493--theater-review-saving-grace",
+          "namesOtherShow": null
+        },
+        {
+          "outletId": "newsday",
+          "criticName": "Linda Winer",
+          "url": "https://www.newsday.com/entertainment/theater/grace-review-fine-cast-in-darkly-comic-drama-1.4070262",
+          "urlSlug": "entertainment theater grace-review-fine-cast-in-darkly-comic-drama-1.4070262",
           "namesOtherShow": null
         }
       ]
