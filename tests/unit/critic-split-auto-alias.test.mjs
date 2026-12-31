@@ -31,7 +31,7 @@ test('recordMergeAliases writes the real byline spelling for merge pairs only', 
     variant: { slug: 'gaurav-singh', name: 'Gaurav Singh', spellings: ['Gaurav Singh'] },
   };
   assert.ok(recordMergeAliases(aliases, [mergePair, reviewPair]) >= 1);
-  assert.ok(aliases['aubry-d-arminio'].includes("aubrey d'arminio"), JSON.stringify(aliases));
+  assert.ok(aliases['aubry-darminio'].includes("aubrey d'arminio"), JSON.stringify(aliases));
   assert.equal(aliases['gaurav-singh-nijjer'], undefined, 'a review pair must stay for a human');
 });
 

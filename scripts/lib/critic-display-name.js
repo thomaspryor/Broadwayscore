@@ -86,7 +86,7 @@ const { isJunkCriticName, nameFromJunkCriticName } = require('./byline-recovery'
 // neighbours of each. Lowercase; normalized through normalizeForCompare below
 // so punctuation/diacritics ("Condé Nast", "ri-admin") never matter.
 const EXTRA_PLACEHOLDERS = [
-  'archive', 'archives', 'uncredited', 'conde nast', 'written by', 'reviewed by',
+  'west end', 'archive', 'archives', 'uncredited', 'conde nast', 'written by', 'reviewed by',
   'review by', 'posted by', 'words by', 'text by', 'story by', 'article by',
   'staff', 'staff critic', 'staff critics', 'staff reviewer', 'staff reviewers',
   'guest critic', 'guest reviewer', 'guest writer', 'reviewer', 'reviewers',
@@ -217,7 +217,11 @@ function criticRegistryNames() {
     // hyphen is never an artifact either ("Jean-Paul" beats "Jean Paul").
     const prev = _criticRegistryNames.get(key);
     const hyphens = (s) => (s.match(/-/g) || []).length;
-    if (!prev || (clean.split(/\s+/).length > prev.split(/\s+/).length && hyphens(clean) >= hyphens(prev))) {
+    // Nor is an apostrophe: "John O'Brien" beats "John OBrien" (BRO-8217).
+    const words = (s) => s.split(/\s+/).length;
+    const apostrophes = (s) => (s.match(/['\u2019]/g) || []).length;
+    if (!prev || (words(clean) > words(prev) && hyphens(clean) >= hyphens(prev))
+      || (words(clean) === words(prev) && hyphens(clean) >= hyphens(prev) && apostrophes(clean) > apostrophes(prev))) {
       _criticRegistryNames.set(key, clean);
     }
   }
@@ -465,7 +469,9 @@ function displayFormForCanonical(slug, registryEntry) {
   const dc = registryEntry && typeof registryEntry.defaultCritic === 'string' ? registryEntry.defaultCritic.trim() : '';
   if (dc && slugify(dc) === slug) return dc;
   const aliases = CRITIC_ALIASES[slug] || [];
-  const spelled = aliases.find((a) => slugify(a) === slug) || slug.replace(/-/g, ' ');
+  const spellings = aliases.filter((a) => slugify(a) === slug);
+  // An apostrophe is lost at capture, never added: "john o'brien" beats "john obrien" (BRO-8217).
+  const spelled = spellings.find((a) => a.includes("'")) || spellings[0] || slug.replace(/-/g, ' ');
   const fromRegistry = namesLookup(normKey(spelled));
   if (fromRegistry) return fromRegistry;
   return titleCaseName(spelled);

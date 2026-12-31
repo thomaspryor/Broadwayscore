@@ -21,7 +21,7 @@ test('applyMerges records the real byline spelling, apostrophe included', (t) =>
   };
   assert.ok(applyMerges([pair], file) >= 1);
   const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
-  assert.ok(doc.aliases['aubry-d-arminio'].includes("aubrey d'arminio"), JSON.stringify(doc.aliases));
+  assert.ok(doc.aliases['aubry-darminio'].includes("aubrey d'arminio"), JSON.stringify(doc.aliases));
 });
 
 test('applyMerges keeps the hyphen in a hyphenated byline so the exact lookup finds it', (t) => {

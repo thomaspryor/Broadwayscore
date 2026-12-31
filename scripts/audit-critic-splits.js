@@ -23,7 +23,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { criticProfileKey } = require('./lib/url-slug');
-const { classifyVariantPair, foldTokens } = require('./lib/critic-variant-match');
+const { classifyVariantPair, foldTokens, hasApostrophe } = require('./lib/critic-variant-match');
 const { newSplitPairs, triageSplitPairs } = require('./lib/critic-split-resolution');
 
 const ROOT = path.join(__dirname, '..');
@@ -122,6 +122,7 @@ function findSplitPairs(pages, opts = {}) {
     if (t.length >= 3) add('L:' + t[t.length - 1], p);
     // extra leading words: also bucket under the last two tokens
     if (t.length >= 2) add('T:' + t.slice(-2).join(' '), p);
+    add('J:' + t.join(''), p);                  // same letters, other word breaks ("JR Deeter")
     // transposed or typo'd last names: bucket by first 3 letters of last name
     add('P:' + t[0] + ':' + t[t.length - 1].slice(0, 3), p);
     add('S:' + t[0].slice(0, 3) + ':' + t[t.length - 1].slice(-3), p);
@@ -140,6 +141,8 @@ function findSplitPairs(pages, opts = {}) {
       const key = [a.slug, b.slug].sort().join('|');
       if (seen.has(key)) continue;
       seen.add(key);
+      // The distinct list holds page slugs; classifyVariantPair compares folded names, which lose an apostrophe.
+      if (opts.distinct && opts.distinct.has(key)) continue;
       if (isJointOf(a, b, known, outletSlugs) || isJointOf(b, a, known, outletSlugs)) continue;
       const res = classifyVariantPair(a, b, opts);
       if (res.verdict === 'distinct') continue;
@@ -196,6 +199,7 @@ function findSplitPairs(pages, opts = {}) {
  */
 function recordMergeAliases(aliases, pairs) {
   const { recordAlias } = require('./lib/critic-alias-picker');
+  const { slugify: fileSlug } = require('./lib/review-normalization');
   let added = 0;
   for (const p of pairs.filter(x => x.verdict === 'merge')) {
     // normalizeCritic() looks aliases up by the exact lower-cased byline, so a de-slugged
@@ -203,8 +207,16 @@ function recordMergeAliases(aliases, pairs) {
     // real spellings as well as the spaced slug.
     const spaced = p.variant.slug.replace(/-/g, ' ');
     const forms = new Set([spaced, ...(p.variant.spellings || [p.variant.name]).map(n => String(n).toLowerCase().trim())]);
+    // BRO-8217: normalizeCritic() (filenames, review keys) drops an apostrophe, the page slug hyphenates it. Key such a
+    // critic by the filename form, and record their real spelling so the display form keeps the apostrophe.
+    const apostrophe = hasApostrophe(p.canonical.name);
+    const key = apostrophe ? fileSlug(p.canonical.name) : p.canonical.slug;
+    if (apostrophe) {
+      forms.add(p.canonical.slug.replace(/-/g, ' '));
+      forms.add(p.canonical.name.toLowerCase().trim().replace(/[\u2018\u2019]/g, "'"));
+    }
     for (const form of forms) {
-      const res = recordAlias(aliases, p.canonical.slug, form, { exact: form !== spaced });
+      const res = recordAlias(aliases, key, form, { exact: form !== spaced });
       if (res.added) added++;
     }
   }

@@ -218,6 +218,17 @@ function findAliasHome(aliases, slug) {
 }
 
 /**
+ * An existing key with the same letters as `slug`. The filename slug drops an apostrophe ("aubry-darminio") and the
+ * page slug hyphenates it ("aubry-d-arminio"), so the weekly and the daily writer each made a key for one person and
+ * the aliases themselves kept two critic pages alive (BRO-8217).
+ */
+function sameLettersKey(aliases, slug) {
+  if ((aliases || {})[slug]) return null;
+  const letters = slug.replace(/-/g, '');
+  return Object.keys(aliases || {}).find((k) => k.replace(/-/g, '') === letters) || null;
+}
+
+/**
  * Record typo → canonical in an auto-aliases table IN PLACE, never creating a
  * key that is an alias of another key (the alias' home key is used instead)
  * and never adding a typo string that another key already claims.
@@ -226,7 +237,7 @@ function findAliasHome(aliases, slug) {
  */
 function recordAlias(aliases, canonical, typo, { exact = false } = {}) {
   const home = findAliasHome(aliases, canonical);
-  const target = home || canonical;
+  const target = home || sameLettersKey(aliases, canonical) || canonical;
   // exact: store the byline as written (normalizeCritic looks up the exact lower-cased byline, so a
   // hyphenated spelling must keep its hyphen); default stores the de-slugged form.
   const typoSpaced = exact ? typo : typo.replace(/-/g, ' ');
@@ -252,5 +263,6 @@ module.exports = {
   buildOutletSlugs,
   pickCanonical,
   findAliasHome,
+  sameLettersKey,
   recordAlias,
 };
