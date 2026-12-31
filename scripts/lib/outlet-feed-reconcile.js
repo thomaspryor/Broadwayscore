@@ -28,7 +28,7 @@ const { findMatchingShows } = require('./outlet-listing-helpers');
 const { normalizeTitle } = require('./title-match');
 const { normalizeUrl } = require('./url-utils');
 const { toDateMs } = require('./date-utils');
-const { isLondonMarket } = require('./venue-classification');
+const { isLondonMarket, isBroadwayCategory, isOffBroadwayCategory } = require('./venue-classification');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_WINDOW_DAYS = 7;
@@ -98,7 +98,7 @@ function inOpeningWindow(show, item, windowDays) {
 
 // A New York show, or a regional one in a US city ("chicago-il", or a venue ending ", NJ"). UK ones carry neither.
 function isUsShow(show) {
-  if (show.category === 'broadway' || show.category === 'off-broadway') return true;
+  if (isBroadwayCategory(show) || isOffBroadwayCategory(show)) return true;
   return show.category === 'regional' && (/-[a-z]{2}$/.test(show.city || '') || /, [A-Z]{2}$/.test(show.venue || ''));
 }
 
