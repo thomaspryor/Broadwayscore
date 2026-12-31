@@ -102,7 +102,7 @@ test.describe('show page rating', () => {
     const ratingRead = page.waitForRequest(r => r.url().includes('/rest/v1/reviews'), { timeout: 60_000 });
     await page.goto(SHOW_URL);
     await ratingRead;
-    await page.getByRole('button', { name: 'Rate it' }).first().click();
+    await page.getByTestId('star-row').getByRole('button', { name: '3 stars' }).click();
     const editor = page.locator('[data-testid="rating-editor"]');
     await expect(editor).toBeVisible({ timeout: 30_000 });
     await editor.getByRole('button', { name: '4 stars' }).click();
@@ -137,7 +137,7 @@ test.describe('show page rating', () => {
     const editorA = await openEditor(page);
     await other.setViewportSize({ width: 1280, height: 900 });
     await other.goto(SHOW_URL);
-    await other.getByRole('button', { name: 'Rate it' }).first().click();
+    await other.getByTestId('star-row').getByRole('button', { name: '3 stars' }).click();
     const editorB = other.locator('[data-testid="rating-editor"]');
     await expect(editorB).toBeVisible({ timeout: 30_000 });
     await editorB.getByRole('button', { name: '4 stars' }).click();

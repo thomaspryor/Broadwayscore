@@ -1,17 +1,17 @@
 /**
- * Phone "Tap to rate" star row on the show page hero (BRO-7074).
+ * "Tap to rate" star row on the show page hero (BRO-7074; every width since BRO-10432).
  *
- * 'hidden'  - no row, and the Rate it button stays as it was.
+ * 'hidden'  - no row, and the Rate it button shows.
  * 'pending' - the row's space is reserved but invisible and untappable, because
  *             we do not yet know whether this viewer has already rated the show.
  *             Without it, a signed-in viewer who already rated saw the row flash
  *             in and vanish when their ratings loaded, and a tap in that window
  *             opened a "new rating" editor.
- * 'visible' - tappable row; the Rate it button yields to it on phones.
+ * 'visible' - tappable row; the Rate it button yields to it.
  */
-export type MobileStarRowState = 'hidden' | 'pending' | 'visible';
+export type StarRowState = 'hidden' | 'pending' | 'visible';
 
-export interface MobileStarRowInput {
+export interface StarRowInput {
   /** The show could have been seen by this viewer, or they already rated it. */
   showRateButton: boolean;
   /** The signed-in viewer has at least one saved rating for this show. */
@@ -22,7 +22,7 @@ export interface MobileStarRowInput {
   ratingStateKnown: boolean;
 }
 
-export function getMobileStarRowState(input: MobileStarRowInput): MobileStarRowState {
+export function getStarRowState(input: StarRowInput): StarRowState {
   if (!input.showRateButton) return 'hidden';
   if (!input.ratingStateKnown) return 'pending';
   if (input.hasRating || input.hasLocalRating) return 'hidden';

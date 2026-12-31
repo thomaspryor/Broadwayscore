@@ -137,16 +137,13 @@ test.describe('Show Page Rating Section', () => {
     await expect(signInDialog(page)).toBeHidden();
   });
 
-  test('Rate it opens the editor and Save asks a signed-out visitor to sign in', async ({ page }) => {
+  test('a star in the row opens the editor and Save asks a signed-out visitor to sign in', async ({ page }) => {
     await page.goto(`/show/${SHOW_SLUG}`);
     await page.waitForLoadState('networkidle');
 
-    const rateIt = page.getByRole('button', { name: /^rate it$/i });
-    if ((await rateIt.count()) === 0) {
-      test.skip(true, 'User accounts feature not enabled');
-      return;
-    }
-    await rateIt.first().click();
+    const rateIt = page.getByTestId('star-row').getByRole('button', { name: '3 stars' });
+    await expect(rateIt).toBeVisible();
+    await rateIt.click();
     const editor = page.locator('[data-testid="rating-editor"]');
     await expect(editor).toBeVisible({ timeout: 5000 });
 
@@ -295,9 +292,9 @@ test.describe('Show Page - No Layout Overflow', () => {
     );
     expect(sideScroll).toBeLessThanOrEqual(0);
 
-    const rateIt = page.getByRole('button', { name: /^rate it$/i });
-    if ((await rateIt.count()) === 0) return; // accounts not live on this host
-    await rateIt.first().click();
+    const rateIt = page.getByTestId('star-row').getByRole('button', { name: '3 stars' });
+    await expect(rateIt).toBeVisible();
+    await rateIt.click();
     const editor = page.locator('[data-testid="rating-editor"]');
     await expect(editor).toBeVisible({ timeout: 5000 });
 
