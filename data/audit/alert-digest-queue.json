@@ -254,5 +254,36 @@
     "testId": "tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts",
     "fields": [],
     "queuedAt": "2026-12-31T17:23:45.898Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10412-stalled-fixes",
+    "title": "Landing blocked: rebase red on land/bro-10412-stalled-fixes",
+    "description": "land.yml did not land land/bro-10412-stalled-fixes: the rebase gate went red at be9a81c8d3. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10412-stalled-fixes @ be9a81c8d3 (origin/land/bro-10412-stalled-fixes) → origin/main @ a7090c5221 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ a7090c5221: Rebasing (1/13) Rebasing (2/13) Rebasing (3/13) error: could not apply 593906ee557... fix(BRO-10412): read a printed rating from the text we already hold when the page refuses us hint: Resolve all conflicts Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53011086172",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10412-stalled-fixes"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "be9a81c8d36fb36395ed857f0ff35c238bd50b0e"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53011086172"
+      }
+    ],
+    "queuedAt": "2026-12-31T18:21:29.252Z"
   }
 ]
