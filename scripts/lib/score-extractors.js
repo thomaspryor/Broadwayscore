@@ -2104,6 +2104,41 @@ function extractBritishTheatreScore(html) {
   return { originalScore: `${n}/5 stars`, normalizedScore: starsToNumeric(n, 5), source: 'britishtheatre-com-stars' };
 }
 
+// BRO-10410: Little London Whispers (a paid Substack) prints its rating only as asterisks after the show's
+// name in the headline ("The Lives of Others ****", "London Theatre Review | Hay Fever ***"). The public
+// part of the post is a plot teaser, so without the headline the scorer rejects it as "not a review".
+// Out of five: Who's Afraid of Virginia Woolf, High Society and Shadowlands carry "*****".
+const HEADLINE_ASTERISK_SOURCE = 'headline-asterisk-stars';
+// What may stand before the show's name in a headline: a review label, or the section name the stored
+// text starts with. Anything else ("Wild Cats ***" for Cats) is another title.
+const HEADLINE_LABEL_RE = /^$|(?:^|\s)(?:review(?: for| in| is in)?|culture)$/;
+function headlineAsteriskValues(heading, want) {
+  const out = [];
+  const re = /(?<![*\w])(\*{1,5})(?!\*)(?:\s*(½|1\/2)(?![\d/]))?|(?<=\w)(\*{1,5})(?!\*)(?:\s*(½|1\/2)(?![\d/]))?/g;
+  let m;
+  while ((m = re.exec(heading))) {
+    const before = _decodeTitle(heading.slice(0, m.index));
+    if (before !== want && !before.endsWith(` ${want}`)) continue;
+    if (!HEADLINE_LABEL_RE.test(before.slice(0, before.length - want.length).trim())) continue;
+    const n = (m[1] || m[3]).length + (m[2] || m[4] ? 0.5 : 0);
+    if (n <= 5) out.push(n);
+  }
+  return out;
+}
+function extractHeadlineAsteriskStars(html, text, showTitle) {
+  const want = _decodeTitle(showTitle);
+  if (!want) return null;
+  const { decodeHtmlEntities } = require('./text-cleaning');
+  const headings = [...String(html || '').matchAll(/<(h1|title)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+    .map((m) => decodeHtmlEntities(m[2].replace(/<[^>]+>/g, ' ')));
+  // The stored text opens with the same headline; past its first lines an asterisk is a footnote or a divider.
+  headings.push(String(text || '').slice(0, 250));
+  const values = new Set(headings.flatMap((h) => headlineAsteriskValues(h, want)));
+  if (values.size !== 1) return null; // none, or two that disagree: never guess
+  const n = [...values][0];
+  return { originalScore: `${n}/5 stars`, normalizedScore: starsToNumeric(n, 5), source: HEADLINE_ASTERISK_SOURCE };
+}
+
 const OUTLET_EXTRACTORS = {
   // Outlets WITH explicit score formats
   'timeout': extractTimeOutScore,
@@ -2207,6 +2242,8 @@ const OUTLET_EXTRACTORS = {
   '1-minute-critic': extractOneMinuteCriticScore,
   'oneminutecritic': extractOneMinuteCriticScore,
   '1minutecritic': extractOneMinuteCriticScore,
+
+  'littlelondonwhispers': extractHeadlineAsteriskStars, // BRO-10410
 
   // Outlets WITHOUT explicit scores - return null to prevent false positives
   'variety': noScoreExtractor,
@@ -2722,6 +2759,7 @@ const OUTLET_VERIFIED_SOURCES = new Set([
   LONDON_THEATRE_PAGE_SOURCE, // BRO-3139
   UKTW_STARS_SOURCE, // BRO-8633
   TITLE_ADJACENT_STAR_SOURCE, // BRO-8633 class guard
+  HEADLINE_ASTERISK_SOURCE, // BRO-10410
   'reviewshub-percentage', 'explicit-rating', 'afridiziak-star-image', 'manual-verified',
   'letter-grade', // EW and other outlets with letter grade systems
   // 1 Minute Critic — alt-text image rating + "N out of 5 stars" text
@@ -2846,8 +2884,8 @@ function publishesNoCriticRating(outletId, data) {
 // shared by a star-printing and a star-less site). Not in KNOWN_STAR_OUTLETS, so
 // the generic glyph scan never runs for them (BRO-5081).
 // british-theatre keeps the entry for files the rebuild has not relabelled to
-// britishtheatrecom yet (BRO-5128).
-const HOST_GATED_STAR_OUTLETS = new Set(['british-theatre', 'britishtheatrecom']);
+// britishtheatrecom yet (BRO-5128). littlelondonwhispers reads its own headline only (BRO-10410).
+const HOST_GATED_STAR_OUTLETS = new Set(['british-theatre', 'britishtheatrecom', 'littlelondonwhispers']);
 
 module.exports = {
   stripRelatedReviewItems,
@@ -2869,6 +2907,8 @@ module.exports = {
   UKTW_STARS_SOURCE,
   extractTitleAdjacentStarAttr,
   TITLE_ADJACENT_STAR_SOURCE,
+  extractHeadlineAsteriskStars,
+  HEADLINE_ASTERISK_SOURCE,
   extractTimeOutScore,
   extractEWScore,
   extractNYSRScore,

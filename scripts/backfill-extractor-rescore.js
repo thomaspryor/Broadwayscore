@@ -95,6 +95,7 @@ const CALLED_OUT_OUTLETS = new Set([
 // (extractNYPostScore — structured DOM element count, safe).
 const ANCHORED_EXTRACTOR_SOURCES = new Set([
   'uktw-star-span',          // BRO-8633: UK Theatre Web <span class='stars' title='N stars'>
+  'headline-asterisk-stars', // BRO-10410: "<Show> ****" in the outlet's own headline
   // Structured: CSS/DOM counts, JSON-LD, image alt attrs
   'css-stars',              // NYPost rating__star--filled / --half
   'json-ld',                // schema.org review ratings

@@ -117,6 +117,7 @@ const RATED_OUTLETS = new Map([
   ['guardian', { format: 'stars/5', api: 'guardian' }],
   ['the-guardian', { format: 'stars/5', api: 'guardian' }],
   ['the-guardian-uk', { format: 'stars/5', api: 'guardian' }],
+  ['littlelondonwhispers', { format: 'stars/5', api: null }], // asterisks in the headline (BRO-10410)
   ['whatsonstage', { format: 'stars/5', api: null }],
   ['thestage', { format: 'stars/5', api: null }],
   ['the-stage', { format: 'stars/5', api: null }],
