@@ -1,43 +1,21 @@
 {
-  "updatedAt": "2026-12-31T13:41:12.989Z",
-  "processed": 243,
-  "failed": 317,
-  "successRate": "43.4%",
+  "updatedAt": "2026-12-31T13:54:12.810Z",
+  "processed": 270,
+  "failed": 330,
+  "successRate": "45.0%",
   "tierBreakdown": {
-    "playwright": 117,
-    "amp": 9,
-    "browserbase": 7,
+    "playwright": 137,
+    "amp": 12,
+    "browserbase": 9,
     "directCookies": 3,
-    "scrapingdog": 12,
+    "scrapingdog": 13,
     "scrapingbee": 0,
-    "brightdata": 9,
+    "brightdata": 10,
     "archiveToday": 28,
-    "archive": 102
+    "archive": 106
   },
-  "browserbaseSessions": 18,
+  "browserbaseSessions": 21,
   "recentActivity": [
-    {
-      "t": "2026-12-31T12:53:28.917Z",
-      "event": "bb-session",
-      "session": "621fbed2",
-      "url": "https://www.nytimes.com/theater/stereophonic-review-david-adjmi-will-butler"
-    },
-    {
-      "t": "2026-12-31T12:53:29.265Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-31T13:04:48.387Z",
-      "event": "bb-session",
-      "session": "a719b002",
-      "url": "https://www.nytimes.com/2023/08/31/theater/next-to-normal-review-donmar-london.h"
-    },
-    {
-      "t": "2026-12-31T13:04:48.644Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
     {
       "t": "2026-12-31T13:09:54.288Z",
       "event": "bb-session",
@@ -128,6 +106,29 @@
       "t": "2026-12-31T13:38:55.914Z",
       "event": "bb-cookie-inject",
       "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-31T13:49:00.378Z",
+      "event": "bb-session",
+      "session": "2a13de99",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/shucked-broadway-review-1235367"
+    },
+    {
+      "t": "2026-12-31T13:50:07.257Z",
+      "event": "bb-session",
+      "session": "743e9319",
+      "url": "https://www.nytimes.com/2023/04/04/theater/berlusconi-a-new-musical-review.html"
+    },
+    {
+      "t": "2026-12-31T13:50:07.504Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T13:53:11.083Z",
+      "event": "bb-session",
+      "session": "f0e074df",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/bad-cinderella-to-close-on-broa"
     }
   ]
 }
