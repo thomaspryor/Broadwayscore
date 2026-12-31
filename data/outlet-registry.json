@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-31T19:17:03.611Z",
+    "lastUpdated": "2026-12-31T20:52:18.159Z",
     "version": "2.1.0",
     "lastChange": "BRO-9223: added brooklyn-rail (BRO-9589: The Brooklyn Rail (arts and culture monthly) published a review of Mano A Mano (La MaMa, Feb 2026); outlet was)"
   },
@@ -17629,6 +17629,15 @@
       ],
       "autoRegistered": true,
       "domain": "dallas-theater.com"
+    },
+    "buffalo-theatre": {
+      "displayName": "Buffalo Theatre",
+      "tier": 3,
+      "aliases": [
+        "buffalo-theatre"
+      ],
+      "autoRegistered": true,
+      "domain": "buffalo-theatre.com"
     }
   },
   "_aliasIndex": {
