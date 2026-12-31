@@ -121,6 +121,19 @@ jobs:
           echo "Running: node scripts/backfill-cast-web.js $FLAGS"
           node scripts/backfill-cast-web.js $FLAGS
 
+      # BRO-10417: closed shows the pass above never visits. After it, so that pass still runs without review texts.
+      - name: Checkout review-texts (private repo)
+        id: review_texts
+        if: ${{ !cancelled() && !inputs.show_filter }}
+        continue-on-error: true
+        uses: ./.github/actions/checkout-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Fill closed shows' casts from the app, where reviews confirm them
+        if: ${{ !cancelled() && steps.review_texts.outcome == 'success' }}
+        run: node scripts/fill-closed-cast-from-app.js
+
       - name: Check for changes
         if: always()
         id: git-check

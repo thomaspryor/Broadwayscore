@@ -26,6 +26,7 @@
 
 const fs = require('fs');
 const { castFileMismatchReason } = require('./lib/cast-tombstone');
+const { SOURCE } = require('./lib/cast-from-app');
 const { extractCast: extractCastPrincipals } = require('./lib/cast-principals');
 const { enrichCastBillingFromSnapshot } = require('./lib/playbill-cast-billing');
 const path = require('path');
@@ -167,6 +168,9 @@ function main() {
       console.log(`  Warning: Failed to read cast file for ${show.id}: ${e.message}`);
       continue;
     }
+
+    // This file was made from the show's own app cast, minus names no review printed: never shorten the app with it.
+    if (castData.source === SOURCE && Array.isArray(show.cast) && show.cast.length) continue;
 
     // BRO-5809: refuse a cast file from a different production of the same title
     const mismatch = castFileMismatchReason(castData, show);
