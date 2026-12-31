@@ -652,6 +652,7 @@ jobs:
 
       # BRO-10401: same step as rebuild-fast.yml; this job picks new pull quotes itself, so it checks them too.
       - name: Check new pull quotes are about their show
+        # lint-allow-swallow: a failed quote check must not hold back new reviews; quotes it did not record are asked again on the next run
         if: always() && steps.rebuild.outcome == 'success' && steps.staleness.outputs.safe_to_publish == 'true'
         timeout-minutes: 5
         env:

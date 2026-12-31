@@ -458,6 +458,7 @@ jobs:
       # yet (a handful), a third confirms; a refused quote is recorded on the review and replaced here, before the public
       # files are written. Fail-open: models down or out of time leaves the quote up and asks again next run.
       - name: Check new pull quotes are about their show
+        # lint-allow-swallow: a failed quote check must not hold back new reviews; quotes it did not record are asked again on the next run
         if: always() && steps.rebuild.outcome == 'success' && steps.staleness.outputs.safe_to_publish == 'true'
         timeout-minutes: 5
         env:
