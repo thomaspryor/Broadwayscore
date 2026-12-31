@@ -304,5 +304,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-31T06:59:37.746Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under",
+    "title": "Live-data test failing: no new registry defaultCritic that the outlet has never published under (scripts/lib/default-critic-home.live.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no new registry defaultCritic that the outlet has never published under\" in scripts/lib/default-critic-home.live.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'edge-media-network|Kilian Melloy (publishes at wbur:1)'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under",
+    "fields": [],
+    "queuedAt": "2026-12-31T07:27:58.424Z"
   }
 ]
