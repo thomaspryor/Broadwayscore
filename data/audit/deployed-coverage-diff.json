@@ -1,13 +1,34 @@
 {
-  "generatedAt": "2026-12-31T11:38:34.637Z",
+  "generatedAt": "2026-12-31T12:44:03.108Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 331,
-  "clean": 331,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 330,
+  "defective": 1,
+  "byType": {
+    "missing-from-prod": 1
+  },
+  "shows": [
+    {
+      "showId": "the-lion-king-tour-2021",
+      "title": "The Lion King",
+      "openingDate": "2021-10-01",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: arizona"
+        }
+      ],
+      "missingFromProd": [
+        "arizona"
+      ],
+      "localCount": 71,
+      "deployedCount": 70,
+      "firstDefectAt": "2026-12-31T12:43:54.131Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

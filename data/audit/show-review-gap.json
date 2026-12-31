@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-31T11:35:05.661Z",
+  "generatedAt": "2026-12-31T12:42:30.242Z",
   "windowDays": 1095,
-  "targets": 16,
-  "auditedThisRun": 16,
-  "carriedForward": 3570,
+  "targets": 5,
+  "auditedThisRun": 5,
+  "carriedForward": 3581,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 743,
-    "missingCurrentRun": 1972,
+    "missingCurrentRun": 1970,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 900,
     "totalRecoverable": 43,
     "totalRecovered": 286,
     "humanExcluded": 69,
-    "automatedExcluded": 929,
+    "automatedExcluded": 928,
     "automatedExcludedListed": 731,
     "priorProductionCitations": 10861
   },
@@ -35855,17 +35855,18 @@
       "openingDate": "2026-12-10",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
+      ],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
         "https://stageraw.com/stage-raw-review-a-wonderful-life",
-        "https://www.theatreinla.com/a-wonderful-life",
         "https://stageraw.com/stage-raw-review-a-wonderful-life/",
         "https://stageraw.com/stage-raw-feature-a-wonderful-life",
-        "https://www.discoverhollywood.com/this-wonderful-life-review",
+        "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
         "https://thewaxconspiracy.com/reviews/its-a-wonderful-life-a-live-radio-play-515",
         "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://alangodwin.substack.com/a-wonderful-life",
+        "https://www.theatreinla.com/a-wonderful-life",
         "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
         "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
         "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
@@ -36170,101 +36171,29 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"A Wonderful Life\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Wonderful Life\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Wonderful Life\" review ruskin",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"A Wonderful Life\" Barr review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null,
-            "hidden": 4
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null,
-            "hidden": 4
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 1,
-            "error": null,
-            "hidden": 4
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 13,
+        "count": 96,
         "byReason": {
-          "live-under-other-show": 2,
-          "non-review-host": 8,
-          "roundup-page": 2,
-          "aggregator-internal-nav": 1
+          "not-http-url": 20,
+          "production-database-listing": 9,
+          "aggregator-section-root": 5,
+          "aggregator-internal-nav": 38,
+          "non-review-host": 21,
+          "non-stage-review": 2,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
+      "otherShowArticles": [
         {
-          "url": "https://www.discoverhollywood.com/this-wonderful-life-review",
-          "host": "discoverhollywood.com",
-          "knownOutletId": "discoverhollywood",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2021-12-23"
+          "url": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway",
+          "ownerShowId": "its-a-wonderful-life-a-live-radio-play-2026",
+          "owned": 0,
+          "total": 12,
+          "reason": "same-title-new-york-run"
         }
       ],
       "automatedExcludedListed": 8,
@@ -36299,7 +36228,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 54 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); archive.org index unavailable (rate_limited: web.archive.org ECONNREFUSED (shared backoff 6), capture unknown"
         },
         {
           "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
@@ -36314,7 +36243,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (rate_limited: web.archive.org ECONNREFUSED (shared backoff 1), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -36526,17 +36455,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.discoverhollywood.com/this-wonderful-life-review",
-            "host": "discoverhollywood.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 1,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-30T23:47:53.295Z"
+      "computedAt": "2026-12-31T12:42:30.242Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -317894,7 +317817,6 @@
       "category": "off-broadway",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
         "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-val%C4%8Duha",
         "https://www.gramophone.co.uk/reviews/puccini-la-fanciulla-del-west-2"
       ],
@@ -317928,41 +317850,7 @@
         }
       ],
       "dirOnly": [],
-      "flaggedMisses": [
-        {
-          "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nytimes--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -318031,17 +317919,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
-            "host": "nytimes.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-31T11:35:05.661Z"
+      "computedAt": "2026-12-31T12:42:30.242Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -408988,7 +408870,6 @@
         "https://www.jonathanbaz.com/2026/12/one-day-musical-review",
         "https://musicaltheatrereview.com/one-day-the-musical-garrick-theatre",
         "https://www.allthatdazzles.co.uk/post/review-one-day-the-musical-garrick-theatre",
-        "https://www.londontheatrereviews.co.uk/post.cfm?p=30058",
         "https://www.timeout.com/london/news/one-day-musical-garrick-theatre-review-2026-121126",
         "https://www.londontheatre1.com/reviews/one-day-the-musical-garrick-theatre",
         "https://juliarank.substack.com/review-one-day-garrick-theatre",
@@ -409077,6 +408958,10 @@
         },
         {
           "host": "liamodell.com",
+          "count": 1
+        },
+        {
+          "host": "londontheatrereviews.co.uk",
           "count": 1
         },
         {
@@ -409315,79 +409200,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"One Day – The Musical\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"One Day – The Musical\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 4,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"One Day – The Musical\" review garrick",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p0",
-            "query": "One Day – The Musical Garrick Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p1",
-            "query": "One Day – The Musical Garrick Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 4,
-            "error": null,
-            "hidden": 4
-          },
-          {
-            "arm": "naive-p2",
-            "query": "One Day – The Musical Garrick Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 8
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 10,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 5,
-        "byReason": {
-          "non-review-host": 2,
-          "non-review-path": 2,
-          "write-path-blocked": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [
         {
@@ -409534,12 +409352,6 @@
             "firstSeenAt": "2026-12-15T20:25:48.625Z"
           },
           {
-            "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058",
-            "outletId": "londontheatrereviews.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-29T07:19:06.999Z"
-          },
-          {
             "url": "https://www.timeout.com/london/news/one-day-musical-garrick-theatre-review-2026-121126",
             "outletId": "timeout.com",
             "state": "live",
@@ -409682,10 +409494,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 25,
-        "candidateCount": 28
+        "liveCount": 24,
+        "candidateCount": 27
       },
-      "computedAt": "2026-12-30T23:47:53.295Z"
+      "computedAt": "2026-12-31T12:42:30.242Z"
     },
     {
       "showId": "one-flew-over-the-cuckoos-nest-west-end-2026",
@@ -467527,42 +467339,15 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html",
-        "https://www.broadwayworld.com/westend/article/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229",
         "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
-        "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
+        "https://www.broadwayworld.com/westend/article/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229",
         "https://www.broadwayworld.com/translate/nl/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229",
-        "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
         "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house"
       ],
-      "dirFiles": 4,
-      "dirClean": 2,
-      "inReviewsJson": 2,
-      "missing": [
-        {
-          "url": "https://www.broadwayworld.com/westend/article/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229",
-          "host": "broadwayworld.com",
-          "knownOutletId": "broadwayworld",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.broadwayworld.com/translate/nl/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229",
-          "host": "broadwayworld.com",
-          "knownOutletId": "broadwayworld",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "dirFiles": 5,
+      "dirClean": 3,
+      "inReviewsJson": 3,
+      "missing": [],
       "dirOnly": [],
       "flaggedMisses": [
         {
@@ -467611,7 +467396,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -467641,160 +467427,20 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Scrooge: Cirque Extravaganza\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Scrooge: Cirque Extravaganza\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 4,
-            "error": null,
-            "hidden": 4
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Scrooge: Cirque Extravaganza\" review excel",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 5
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Scrooge: Cirque Extravaganza Excel London review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Scrooge: Cirque Extravaganza Excel London review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 2,
-            "error": null,
-            "hidden": 4
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Scrooge: Cirque Extravaganza Excel London review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 5
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 7,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 11,
-        "byReason": {
-          "non-review-host": 4,
-          "ticketing-listing": 3,
-          "bare-host": 1,
-          "ticket-seller-product-page": 1,
-          "no-review-evidence": 1,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "nonReviewVerdict": "timeout-listing-blurb",
-          "nonReviewDetail": "unauthored-and-pre-opening"
-        }
-      ],
       "automatedExcludedListed": 1,
-      "unextractable": [
-        {
-          "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
-          "host": "number9reviews.blogspot.com",
-          "knownOutletId": "number9reviews",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "zeroCharAttempts": 4
-        }
-      ],
-      "ingestResults": [
-        {
-          "url": "https://www.broadwayworld.com/westend/article/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229",
-          "host": "broadwayworld.com",
-          "outletId": "broadwayworld",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
-        {
-          "url": "https://www.broadwayworld.com/translate/nl/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229",
-          "host": "broadwayworld.com",
-          "outletId": "broadwayworld",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/scrooge-cirque-extravaganza-off-west-end-2026/broadwayworld--christiana-rose.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
-        }
-      ],
-      "ingestSkippedByCap": [],
+      "unextractable": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "broadwayworld",
-            "outlet": "broadwayworld",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.broadwayworld.com/westend/article/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229"
-          },
-          {
-            "outletId": "broadwayworld",
-            "outlet": "broadwayworld",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.broadwayworld.com/translate/nl/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229"
-          },
           {
             "outletId": "all-that-dazzles-uk",
             "outlet": "all-that-dazzles-uk",
@@ -467819,16 +467465,14 @@
           },
           {
             "url": "https://www.broadwayworld.com/westend/article/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229",
-            "outletId": "broadwayworld",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "outletId": "broadwayworld.com",
+            "state": "live",
             "firstSeenAt": "2026-12-30T15:41:59.273Z"
           },
           {
             "url": "https://www.broadwayworld.com/translate/nl/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229",
-            "outletId": "broadwayworld",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "outletId": "broadwayworld.com",
+            "state": "live",
             "firstSeenAt": "2026-12-30T15:41:59.273Z"
           },
           {
@@ -467840,17 +467484,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
-            "host": "timeout.com",
-            "reason": "timeout-listing-blurb"
-          }
-        ],
-        "liveCount": 2,
+        "excluded": [],
+        "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-30T15:41:59.273Z"
+      "computedAt": "2026-12-31T12:42:30.242Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -612789,7 +612427,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-30T23:47:53.295Z"
+      "computedAt": "2026-12-31T12:42:30.242Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -686040,22 +685678,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-31T11:35:05.661Z",
+    "at": "2026-12-31T12:42:30.242Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-book-of-mormon-west-end-2024",
-      "an-irish-carol-regional-2026",
-      "pinocchio-globe-off-west-end-2026"
+      "scrooge-cirque-extravaganza-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "flying-monkeys-regional-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-book-of-mormon-west-end-2024",
-      "computedAt": "2026-12-24T11:32:37.233Z",
-      "ageHours": 167.9
+      "showId": "scrooge-cirque-extravaganza-off-west-end-2026",
+      "computedAt": "2026-12-30T15:41:59.273Z",
+      "ageHours": 21
     },
     "oldestDueRowAfterRun": null
   }

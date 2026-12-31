@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T11:38:56.765Z",
+  "generatedAt": "2026-12-31T12:44:18.436Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -13,39 +13,19 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "la-voce-di-new-york",
-      "error": "Timeout fetching https://lavocedinewyork.com/feed/"
-    },
-    {
       "outletId": "theupcoming",
       "error": "HTTP 403 for https://www.theupcoming.co.uk/category/theatre/feed/"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
-    },
-    {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "bachtrack",
+      "error": "HTTP 403 for https://bachtrack.com/rss.xml"
     },
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1037,
+  "itemsScanned": 1027,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []
