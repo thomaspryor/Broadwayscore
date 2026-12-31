@@ -652,7 +652,9 @@ async function main() {
 
   // Press names another date, but too loosely for decidePressWrite ("will now run through May 30":
   // Rocky Horror, BRO-7253). Same two locks as a hand-set close: two publishers' headlines, then the models' vote.
-  const contested = new Set(ambiguous.filter(a => a.triage === 'press-names-another-date').map(a => a.id));
+  // Shows that check already looked at today are not searched and voted on again.
+  const askedToday = new Set([...pinned.moved, ...pinned.unchanged, ...pinned.failed].map(x => x.id));
+  const contested = new Set(ambiguous.filter(a => a.triage === 'press-names-another-date' && !askedToday.has(a.id)).map(a => a.id));
   if (contested.size > 0) {
     const settled = await settlePinnedExtensions(data.shows.filter(s => contested.has(s.id)), { todayStr: TODAY, dryRun: DRY_RUN, anyClose: true }, timeBudget)
       .catch(e => ({ moved: [], unchanged: [], failed: [{ id: [...contested].join(', '), reason: String(e.message).slice(0, 200) }] }));
