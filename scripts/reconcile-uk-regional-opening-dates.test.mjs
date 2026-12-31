@@ -131,7 +131,7 @@ test('the job that publishes a review also moves the date it proves late (BRO-10
 test('BRO-7895: a seed further out than the rebuild window is moved from the review files, not reviews.json', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'bro-7895-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const venueText = { 'frozen-marriott-regional-2026': 'At the Marriott Theatre', // critics drop the town 'elsewhere-regional-2024': 'At the Octagon Bolton' };
+  const venueText = { 'frozen-marriott-regional-2026': 'At the Marriott Theatre' /* critics drop the town */ 'elsewhere-regional-2024': 'At the Octagon Bolton' };
   const put = (id, list) => {
     mkdirSync(join(dir, id));
     list.forEach(([outletId, publishDate, extra], i) => writeFileSync(join(dir, id, `${outletId}--${i}.json`), JSON.stringify({ outletId, publishDate, url: `https://${outletId}.example/r`, fullText: `${venueText[id] || 'At the Royal Exchange Theatre'} this week.`, ...extra })));

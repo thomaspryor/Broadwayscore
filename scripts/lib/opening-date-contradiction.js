@@ -212,9 +212,11 @@ function seededOpeningCorrection(show, reviewFiles, { acks = [], now } = {}) {
   const short = town && house.includes(` ${town}`) ? { venue: house.replace(` ${town}`, '') } : null;
   const here = new Set();
   for (const review of reviewFiles || []) {
+    if (!countsAsRunReview(review)) continue;
     const day = reviewDay(review.publishDate || review.date);
-    if (!countsAsRunReview(review) || !day || day >= earlyCutoff || day < pressNight) continue;
-    if (namesVenue(show, review.fullText) || (short && namesVenue(short, review.fullText))) here.add(outletKey(review));
+    const key = outletKey(review);
+    if (!key || !day || day >= earlyCutoff || day < pressNight) continue;
+    if (namesVenue(show, review.fullText) || (short && namesVenue(short, review.fullText))) here.add(key);
   }
   if (here.size < 2) return null;
   return { openingDate: pressNight, gapDays: Math.round((Date.parse(openingDate) - Date.parse(pressNight)) / DAY_MS) };
