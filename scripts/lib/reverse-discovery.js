@@ -574,6 +574,11 @@ function venueWordsMatch(tail, venue) {
   return common.length === T.size && common.length === V.size;
 }
 
+/** A one-word ":" head is weak proof, so the roundup must also fall in that run's opening weeks ([-3, +21] days). */
+function openedNear(e, asOf) {
+  return Boolean(e.openingDate && asOfDay(asOf) && e.openingDate <= asOfDay(asOf, 3) && e.openingDate >= asOfDay(asOf, -21));
+}
+
 function venueTailShowId(title, index, asOf) {
   const t = String(title || '');
   const re = /\s+at\s+/gi;
@@ -585,9 +590,9 @@ function venueTailShowId(title, index, asOf) {
     if (!tail || tail.length < 5) continue;
     // BRO-9707: the head may carry a lead ("Grace McLean Stars in PENELOPE"); its caps title counts too.
     const heads = new Set(titleCandidates(rawHead, { capsRun: true }).map((c) => normalizeTitle(c)).filter(Boolean));
-    for (const e of [...heads].flatMap((h) => [...((index.statusByVariant && index.statusByVariant.get(h)) || []), ...((index.shortHeads && index.shortHeads.get(h)) || [])])) {
+    for (const e of [...heads].flatMap((h) => [...((index.statusByVariant && index.statusByVariant.get(h)) || []), ...((index.shortHeads && index.shortHeads.get(h)) || []).filter((x) => openedNear(x, asOf))])) {
       if (!e.full || !e.id || !e.status || isClosedAsOf(e, asOf) || !e.venue) continue;
-      if (e.status !== 'closed' && e.closingDate && e.closingDate < new Date().toISOString().slice(0, 10)) continue; // stale 'open' past its closing date
+      if (e.closingDate && e.closingDate < (asOfDay(asOf) || new Date().toISOString().slice(0, 10))) continue; // stale 'open' past its closing date
       if (venueWordsMatch(tail, e.venue)) ids.add(e.id);
     }
   }
@@ -836,7 +841,7 @@ function buildShowTitleIndex(shows, market = null) {
       else if (head && head.length >= 4) {
         // "PENELOPE at Classic Stage Company" for "Penelope: An Epic New Musical" (BRO-9668).
         if (!shortHeads.has(head)) shortHeads.set(head, []);
-        shortHeads.get(head).push({ id: s.id || s.slug || null, status: s.status || null, closingDate: s.closingDate || null, full: true, venue: s.venue ? normalizeTitle(s.venue) : null });
+        shortHeads.get(head).push({ id: s.id || s.slug || null, status: s.status || null, closingDate: s.closingDate || null, openingDate: s.openingDate || null, full: true, venue: s.venue ? normalizeTitle(s.venue) : null });
       }
     }
     // Pre-dash subtitle head ("ANON – a tempest at our kitchen table" is
@@ -869,7 +874,7 @@ function buildShowTitleIndex(shows, market = null) {
       for (const v of titleVariants(n)) {
         exact.add(v);
         if (!statusByVariant.has(v)) statusByVariant.set(v, []);
-        statusByVariant.get(v).push({ id: s.id || s.slug || null, status: s.status || null, closingDate: s.closingDate || null, full: v === n, venue: s.venue ? normalizeTitle(s.venue) : null });
+        statusByVariant.get(v).push({ id: s.id || s.slug || null, status: s.status || null, closingDate: s.closingDate || null, openingDate: s.openingDate || null, full: v === n, venue: s.venue ? normalizeTitle(s.venue) : null });
       }
       if (n.includes(' ') && n.length >= 8) containment.add(n);
     }
@@ -882,13 +887,20 @@ const HEADLINE_WORD_THRESHOLD = 6;
 /**
  * BRO-9707: "closed" judged on the day the roundup was published (asOf), not today. A roundup of a run that has
  * ended since still names the catalogued show, not an uncatalogued revival: THE GOOD THIEF and KILGALLEN read
- * as missing again once they closed, and SAFE HOUSE closed 2 days after its opening. No asOf or closingDate: status decides.
+ * as missing again once they closed, and SAFE HOUSE closed 2 days after its opening. No asOf or closingDate: status decides. A closed run that opened more than
+ * 3 days after the roundup is not the reviewed one either.
  */
+const DAY_MS = 86400000;
+/** YYYY-MM-DD of asOf (shifted by days), or null when asOf is absent/unparseable. */
+function asOfDay(asOf, days = 0) {
+  const ts = Date.parse(asOf);
+  return Number.isFinite(ts) ? new Date(ts + days * DAY_MS).toISOString().slice(0, 10) : null;
+}
 function isClosedAsOf(e, asOf) {
   if (e.status !== 'closed') return false;
-  const ts = Date.parse(asOf);
-  if (!Number.isFinite(ts) || !e.closingDate) return true;
-  return e.closingDate < new Date(ts).toISOString().slice(0, 10);
+  const day = asOfDay(asOf);
+  if (!day || !e.closingDate) return true;
+  return e.closingDate < day || Boolean(e.openingDate && e.openingDate > asOfDay(asOf, 3));
 }
 
 /**

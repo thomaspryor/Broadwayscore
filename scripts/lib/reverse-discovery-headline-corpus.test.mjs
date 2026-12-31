@@ -17,7 +17,7 @@ const S = (id, title, category = 'off-broadway', status = 'open', extra = {}) =>
 const shows = [
   S('the-good-thief', 'The Good Thief', 'off-broadway', 'open', { venue: 'Irish Repertory Theatre' }),
   S('kilgallen', 'Kilgallen'),
-  S('penelope', 'Penelope: An Epic New Musical', 'off-broadway', 'open', { venue: 'Classic Stage Company' }),
+  S('penelope', 'Penelope: An Epic New Musical', 'off-broadway', 'open', { venue: 'Classic Stage Company', openingDate: '2026-11-28' }),
   S('spring-awakening', 'Spring Awakening'),
   S('the-visitors', 'The Visitors'),
   S('anon', 'ANON – a tempest at our kitchen table'),
@@ -143,6 +143,10 @@ test('a run that closes after its roundup is still catalogued; one that closed b
     assert.equal(verdict(h, before), true, `${h}: an earlier closed run must not hide a revival`);
   }
   assert.equal(verdict('KILGALLEN', closing(null)), true, 'no closing date: status decides');
+  const later = makeCtx([S('hamlet-dec', 'Hamlet', 'off-broadway', 'closed', { openingDate: '2026-12-10', closingDate: '2026-12-20' })]);
+  assert.equal(verdict('HAMLET', later), true, 'a run that opened well after the roundup is a different production');
+  const staleOpen = makeCtx(shows.map((s) => (s.id === 'the-good-thief' ? { ...s, closingDate: '2026-12-05' } : s)));
+  assert.equal(verdict('THE GOOD THIEF at Irish Repertory Theatre', staleOpen), false, 'status open or closed, same answer');
 });
 
 test('closed-as-of applies to the stored roundup URL and to West End / tour runs; evidence never attaches to a closed show', () => {
@@ -160,7 +164,9 @@ test('closed-as-of applies to the stored roundup URL and to West End / tour runs
   assert.equal(rd.resolveMatchedShowId('SAFE HOUSE', c.nycIndex), null);
 });
 
-test('a one-word ":" head needs the venue: PENELOPE elsewhere is a different show', () => {
+test('a one-word ":" head needs the venue and the opening weeks: PENELOPE elsewhere is a different show', () => {
   assert.equal(verdict('PENELOPE'), true);
   assert.equal(verdict('PENELOPE at Signature Theatre'), true);
+  const old = makeCtx(shows.map((s) => (s.id === 'penelope' ? { ...s, openingDate: '2026-08-01' } : s)));
+  assert.equal(verdict('PENELOPE at Classic Stage Company', old), true, 'same venue, not in its opening weeks: another production');
 });
