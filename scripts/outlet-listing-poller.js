@@ -137,7 +137,7 @@ const REVIEW_TEXTS_DIR = path.join(__dirname, '..', 'data', 'review-texts');
 // FIFO-capped at REJECTED_URL_CACHE_MAX entries. Schema:
 //   [{ url, showId, outletId, reason, rejectedAt }]
 const REJECTED_URL_CACHE = path.join(__dirname, '..', 'data', 'audit', 'outlet-poller-rejected-urls.json');
-const REJECTED_URL_CACHE_MAX = 1000;
+const { REJECTED_URL_CACHE_MAX } = require('./lib/merge-state-files');
 // BRO-10310: the cache now survives between CI runs, so a wrong rejection must age out.
 const REJECTED_URL_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 

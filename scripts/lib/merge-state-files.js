@@ -104,6 +104,21 @@ function mergePageConfirmCache(local, remote, base) {
   return { merged: tookRemote ? remote : local, stats: { tookRemote } };
 }
 
+// data/audit/outlet-poller-rejected-urls.json: [{url, showId, rejectedAt}], written by the
+// daily and the opening-window poller. Union by url + show; a row we dropped since base
+// (expired or over the cap) stays dropped. Oldest first, capped like the writer (BRO-10310).
+const REJECTED_URL_CACHE_MAX = 1000;
+function mergeRejectedUrlCache(local, remote, base) {
+  if (!Array.isArray(local) || !Array.isArray(remote)) return { merged: local || remote, stats: { oneSided: true } };
+  const keyOf = (e) => `${e.url}|||${e.showId}`;
+  const inBase = new Set((Array.isArray(base) ? base : []).map(keyOf));
+  const rows = new Map(local.map((e) => [keyOf(e), e]));
+  let added = 0;
+  for (const e of remote) if (!rows.has(keyOf(e)) && !inBase.has(keyOf(e))) { rows.set(keyOf(e), e); added++; }
+  const merged = [...rows.values()].sort((a, b) => String(a.rejectedAt).localeCompare(String(b.rejectedAt))).slice(-REJECTED_URL_CACHE_MAX);
+  return { merged, stats: { added } };
+}
+
 // data/tour-page-classes.json: hand-written calls plus the vote's own rows, by slug.
 // Same slug on both sides: theirs, which may be a person's correction of the vote.
 const mergeTourPageClasses = keyedMerge(null, (o, r) => r);
@@ -160,6 +175,6 @@ function mergeRotatingLog(local, remote, base) {
 module.exports = {
   mergeRecoverRatingsState, mergeVerifyAllScoredState, mergeScorePublicSince, mergePruneCandidates,
   mergeOrphanMarker, mergeGeneratedAt, mergeTimestamped, mergeRunReport,
-  mergeLastPromotion, mergeOutletFeedHealth, mergePageConfirmCache, mergeTourPageClasses,
+  mergeLastPromotion, mergeOutletFeedHealth, mergePageConfirmCache, mergeTourPageClasses, mergeRejectedUrlCache, REJECTED_URL_CACHE_MAX,
   mergeStampText, mergeAppendOnlyLog, mergeRotatingLog,
 };

@@ -82,7 +82,7 @@ const { mergeDailyTotalsFile, serializeDailyTotals } = require('./daily-totals-c
 const {
   mergeRecoverRatingsState, mergeVerifyAllScoredState, mergeScorePublicSince, mergePruneCandidates,
   mergeOrphanMarker, mergeGeneratedAt, mergeTimestamped, mergeRunReport,
-  mergeLastPromotion, mergeOutletFeedHealth, mergePageConfirmCache, mergeTourPageClasses,
+  mergeLastPromotion, mergeOutletFeedHealth, mergePageConfirmCache, mergeTourPageClasses, mergeRejectedUrlCache,
   mergeStampText, mergeAppendOnlyLog, mergeRotatingLog,
 } = require('./merge-state-files');
 const { mergeGuardEscalationState } = require('./merge-guard-escalation-state');
@@ -366,6 +366,8 @@ const CORE_DATA_MERGE_REGISTRY = [
     ['audit/ob-promotion-log.jsonl', mergeAppendOnlyLog, { format: 'text' }],
     ['audit/outlet-feed-health.json', mergeOutletFeedHealth],
     ['audit/outlet-page-confirm-unconfirmed.json', mergePageConfirmCache],
+    // BRO-10310: also merged after a clean rebase, by the pollers' own opt-in steps.
+    ['audit/outlet-poller-rejected-urls.json', mergeRejectedUrlCache, { optInReconcile: true }],
     // Not under audit/, so the fallback would overlay it whole; people edit it too.
     ['tour-page-classes.json', mergeTourPageClasses],
     ['audit/landings.jsonl', mergeAppendOnlyLog, { format: 'text' }],

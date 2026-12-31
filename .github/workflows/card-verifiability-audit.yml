@@ -108,7 +108,6 @@ jobs:
       # (BRO-3018: the Notion leg was spending LLM calls on a frozen board).
       - name: Enrich Linear cards
         env:
-          CARD_ENRICH_LOG_COMPACT: '1' # public repo: no card bodies in the log (BRO-10310)
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -142,7 +141,6 @@ jobs:
         # lint-allow-swallow: a failed rearm draft (exitCode 1 when every attempted card fails) must not skip the "Audit Linear cards" step below; the row stays flagged and the next daily run retries
         continue-on-error: true
         env:
-          CARD_ENRICH_LOG_COMPACT: '1' # public repo: no card bodies in the log (BRO-10310)
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
