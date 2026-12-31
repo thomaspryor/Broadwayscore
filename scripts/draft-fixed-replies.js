@@ -37,6 +37,7 @@ const FF = require('./lib/fixed-followup.js');
 const { groupByReader } = require('./lib/feedback-reader-groups.js');
 const WC = require('./lib/wider-check.js');
 const { CARDED_LABEL } = require('./lib/parked-feedback.js');
+const { holdsEmail } = require('./lib/reader-outcome-check.js');
 
 const REPO = process.env.GITHUB_REPO || 'thomaspryor/Broadwayscore';
 const BASE = 'https://broadwayscorecard.com';
@@ -197,6 +198,8 @@ async function main() {
     shows = raw.shows || raw;
   } catch { /* no catalog: drafts go without a link */ }
 
+  let outcomes = null;
+  try { outcomes = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/audit/reader-outcomes.json'), 'utf8')); } catch { /* the check has not run: nothing to wait for */ }
   const store = loadStore();
   const issues = await fetchReports('closed', `${cutoff}T00:00:00Z`, token);
   const todo = selectIssuesNeedingDraft(issues, `${cutoff}T00:00:00Z`, Date.now(), { includeOldReviewed })
@@ -221,6 +224,11 @@ async function main() {
       if (FF.isCoveredClose(issue) && WC.shouldReopen(issue, kind, fixNote, wider)) {
         console.log(`  #${issue.number}: closed without a wider check; ${dryRun ? 'would reopen' : 'reopening'}`);
         if (!dryRun) await reopenForWiderCheck(issue, token);
+        continue;
+      }
+      if (holdsEmail(outcomes, issue)) {
+        console.log(`  #${issue.number}: waiting for the check against the live site`);
+        pending(issue, reader);
         continue;
       }
       const sha = kind === 'fixed' ? FF.landedShaFromNote(fixNote) : null;

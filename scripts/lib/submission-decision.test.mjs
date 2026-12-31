@@ -44,6 +44,13 @@ test('LLM reject of an unknown outlet stays a reject', () => {
   assert.equal(finalizeLlmRecommendation(llm, null).recommendation, 'reject');
 });
 
+test('LLM reject of a review of a show we list goes to the vote, whatever the outlet (six real ones were closed)', () => {
+  const llm = { recommendation: 'reject', reasoning: 'Off-Broadway is not Broadway', validationDetails: { isCoveredMarket: false } };
+  const out = finalizeLlmRecommendation(llm, null, [{ id: 'misterman-theatre-row-off-broadway-2026', title: 'Misterman' }]);
+  assert.equal(out.recommendation, 'needs-manual-review');
+  assert.match(out.reasoning, /Misterman is a show we list/);
+});
+
 test('approve and manual review pass through untouched', () => {
   const outlet = { id: 'nysr', displayName: 'New York Stage Review' };
   assert.equal(finalizeLlmRecommendation({ recommendation: 'approve' }, outlet).recommendation, 'approve');

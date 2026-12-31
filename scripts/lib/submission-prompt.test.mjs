@@ -9,7 +9,7 @@ const { buildValidationPrompt } = require('./submission-prompt.js');
 test('shared prompt includes deterministic matches and declared runs', () => {
   const show = { id: 'example', title: 'Example', tourLegs: [{ startDate: '2026-01-01', endDate: '2026-01-10', venue: 'Tour' }] };
   const prompt = buildValidationPrompt({ submissionData: { reviewUrl: 'https://example.org', showName: 'Example', criticName: 'A Critic' }, shows: [show], candidates: [show], matchedOutlet: { id: 'outlet', displayName: 'Outlet' }, matchedCritic: { knownOutlets: ['outlet'], totalReviews: 4 }, today: '2026-12-01' });
-  for (const phrase of ['DETERMINISTIC TITLE MATCH', 'DETERMINISTIC OUTLET DOMAIN MATCH', 'DETERMINISTIC CRITIC MATCH', 'tour leg 2026-01-01 to 2026-01-10: Tour', 'Exception: a review of a tour leg']) assert.ok(prompt.includes(phrase), phrase);
+  for (const phrase of ['DETERMINISTIC TITLE MATCH', 'DETERMINISTIC OUTLET DOMAIN MATCH', 'DETERMINISTIC CRITIC MATCH', 'tour leg 2026-01-01 to 2026-01-10: Tour', 'including a tour leg or earlier run']) assert.ok(prompt.includes(phrase), phrase);
 });
 
 test('both entry points use the shared prompt and local validation applies the declared-run decision', () => {
