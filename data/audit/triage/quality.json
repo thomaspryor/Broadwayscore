@@ -1,7 +1,7 @@
 {
   "system": "quality",
-  "status": "warn",
-  "lastChecked": "2026-12-31T04:31:12.212Z",
+  "status": "pass",
+  "lastChecked": "2026-12-31T09:39:31.224Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -18,8 +18,8 @@
     },
     {
       "name": "Quality: star-vs-score mismatch",
-      "status": "warn",
-      "message": "1 review(s) whose star contradicts their text are still open after the automatic vote: the-wiz-2024 Entertainment Weekly (A, gap 45): every model says this text cannot carry A, but the page could not be opened yet. The automatic repair ran this morning and this is still listed."
+      "status": "pass",
+      "message": "No unsettled star/score contradictions"
     },
     {
       "name": "Quality: extractor vs hand-corrected ratings",
@@ -29,12 +29,12 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.6% scored (70866/71839)"
+      "message": "98.7% scored (71064/72007)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "34 audit(s) drifting, each reported on its own card or the digest FYI line (3h ago)"
+      "message": "35 audit(s) drifting, each reported on its own card or the digest FYI line (3h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
@@ -69,12 +69,12 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2055 outlet(s), 104929 review(s)"
+      "message": "No broken-extractor signature in 2074 outlet(s), 105116 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2055 outlet(s), 104929 review(s)"
+      "message": "No broken-extractor signature in 2074 outlet(s), 105116 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -94,12 +94,12 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "162 outlet×market rows checked, none NEW silent 2+ consecutive weeks (6 known/baselined, 34 dormant 1y+, 9 selective-coverage, 2d ago)"
+      "message": "162 outlet×market rows checked, none NEW silent 2+ consecutive weeks (6 known/baselined, 34 dormant 1y+, 9 selective-coverage, 3d ago)"
     },
     {
       "name": "Quality: outlet feed staleness",
       "status": "pass",
-      "message": "113 feed(s) checked, none stale or failing"
+      "message": "114 feed(s) checked, none stale or failing"
     }
   ]
 }

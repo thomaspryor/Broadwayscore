@@ -1,7 +1,7 @@
 {
   "system": "improvement",
   "status": "pass",
-  "lastChecked": "2026-12-31T04:31:12.212Z",
+  "lastChecked": "2026-12-31T09:39:31.224Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Improvement: root-cause share",
       "status": "pass",
-      "message": "Fixes that held: 50 of 84 fixes old enough to judge (at least 3 to 4 weeks since they landed). 34 came back. 19 newer fixes have already come back too. Last week: 37 of 63. 92 more are quiet so far but too new to judge. Old problems still showing up: 23 in the week of 2026-12-21 (the 4 weeks before: 24, 18, 16, 14). It should fall. Fixing causes: 82% of the 507 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 70%). An independent check of 5 fixes from this week, reading only the code, found 5 of 5 fixed the cause."
+      "message": "Fixes that held: 50 of 84 fixes old enough to judge (at least 3 to 4 weeks since they landed). 34 came back. 20 newer fixes have already come back too. Last week: 37 of 63. 95 more are quiet so far but too new to judge. Old problems still showing up: 23 in the week of 2026-12-21 (the 4 weeks before: 24, 18, 16, 14). It should fall. Fixing causes: 81% of the 531 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 70%). An independent check of 5 fixes from this week, reading only the code, found 5 of 5 fixed the cause."
     },
     {
       "name": "Improvement: done claims that held",
       "status": "pass",
-      "message": "Done cards whose own test still passes: 92% (993 of 1076) over 30 days, 92% (305 of 332) over 7 days; 26 more could not be checked on the recheck machine. On the first independent check: 87% (953 of 1090)."
+      "message": "Done cards whose own test still passes: 92% (1004 of 1089) over 30 days, 92% (242 of 264) over 7 days; 26 more could not be checked on the recheck machine. On the first independent check: 88% (966 of 1103)."
     }
   ]
 }

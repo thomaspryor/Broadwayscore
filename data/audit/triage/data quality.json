@@ -1,7 +1,7 @@
 {
   "system": "data quality",
-  "status": "warn",
-  "lastChecked": "2026-12-31T04:31:12.213Z",
+  "status": "pass",
+  "lastChecked": "2026-12-31T09:39:31.225Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Data quality: provider spend ledger",
       "status": "pass",
-      "message": "Newest entry (day=2026-12-30) 4h past its end-of-day"
+      "message": "Newest entry (day=2026-12-30) 10h past its end-of-day"
     },
     {
       "name": "Data quality: cross-outlet attribution drift",
@@ -18,28 +18,28 @@
     },
     {
       "name": "Data quality: cv-wrongproduction lifetime sweep",
-      "status": "warn",
-      "message": "2 NEW unhandled CV.wrongProduction review(s) since last run (2 total across 2 show(s), 0h ago). The automatic repair ran this morning and this is still listed."
+      "status": "pass",
+      "message": "No new unhandled violations since last run (0 known baseline across 6306 show(s), 0h ago)"
     },
     {
       "name": "Data quality: fulltext-mentions-show lifetime sweep",
       "status": "pass",
-      "message": "No open violations with contamination evidence (1071 known baseline across 6305 show(s); 2 new hit(s) with no contamination evidence added to the backlog, 0h ago)"
+      "message": "No open violations with contamination evidence (1070 known baseline across 6306 show(s); 5 new hit(s) with no contamination evidence added to the backlog, 0h ago)"
     },
     {
       "name": "Data quality: slug-mismatch lifetime sweep",
       "status": "pass",
-      "message": "No open violations with contamination evidence (254 known baseline across 6305 show(s); 1 new hit(s) with no contamination evidence added to the backlog, 0h ago)"
+      "message": "No open violations with contamination evidence (260 known baseline across 6306 show(s); 9 new hit(s) with no contamination evidence added to the backlog, 0h ago)"
     },
     {
       "name": "Data quality: roundup-url-mismatch lifetime sweep",
       "status": "pass",
-      "message": "No new violations since last run (36 known baseline across 6305 show(s), 0h ago)"
+      "message": "No new violations since last run (36 known baseline across 6306 show(s), 0h ago)"
     },
     {
       "name": "Data quality: revival-unverified lifetime sweep",
       "status": "pass",
-      "message": "No open violations with a same-title earlier production (14 known baseline across 6305 show(s), 0h ago)"
+      "message": "No open violations with a same-title earlier production (14 known baseline across 6306 show(s), 0h ago)"
     },
     {
       "name": "Data quality: missed opening-night broadcasts",
