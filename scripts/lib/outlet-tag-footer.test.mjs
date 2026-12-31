@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { stripOutletTagFooter } = require('./outlet-tag-footer.js');
+const { stripOutletTagFooter, footerRuleFor } = require('./outlet-tag-footer.js');
 const { trimAndRegrade } = require('./onceaweek-footer.js');
 const { extractArticleText } = require('./article-extractor.js');
 
@@ -46,9 +46,19 @@ test('new fetches stop before the tag list', () => {
 });
 
 test('the stored-text script covers these outlets', () => {
-  const src = readFileSync(new URL('../strip-onceaweek-footer.js', import.meta.url), 'utf8');
-  assert.match(src, /footerRuleFor\(f\)/);
-  assert.match(src, /stripOutletTagFooter/);
+  assert.equal(footerRuleFor('stagescenela--unknown.json').strip(LA), BODY);
+  assert.equal(footerRuleFor('alledinburghtheatre--a-critic.json').strip(ED), 'A fine evening.');
+  assert.deepEqual(footerRuleFor('onceaweektheatre--unknown.json'), {});
+  assert.equal(footerRuleFor('nytimes--a-critic.json'), null);
+  assert.match(readFileSync(new URL('../strip-onceaweek-footer.js', import.meta.url), 'utf8'), /footerRuleFor\(f\)/);
+});
+
+test('a footer trim never turns a complete review into a truncated one', () => {
+  const prose = 'The evening builds to a warm and satisfying close for everyone present. '.repeat(40);
+  const row = { outletId: 'alledinburghtheatre', contentTier: 'complete', fullText: `${prose}\n\nA Person with Another. Pic: Someone\n\nTags: A Name , Review` };
+  const out = trimAndRegrade(row, '2026-12-31T00:00:00Z', footerRuleFor('alledinburghtheatre--x.json'));
+  assert.match(out.fullText, /Pic: Someone$/);
+  assert.equal(out.contentTier, 'complete');
 });
 
 test('the collector trims at its save point, whichever fetch path got the text', () => {

@@ -37,4 +37,12 @@ function stripOutletTagFooter(outletId, text) {
   return kept ? kept : null;
 }
 
-module.exports = { stripOutletTagFooter, OUTLET_HOSTS };
+/** The stored-row trim options for a review file name, or null when no footer rule covers its outlet. */
+function footerRuleFor(file) {
+  const outlet = String(file).split('--')[0];
+  if (outlet === 'onceaweektheatre') return {};
+  if (!Object.values(OUTLET_HOSTS).includes(outlet)) return null;
+  return { strip: (text) => stripOutletTagFooter(outlet, text), reason: 'tag list footer removed (BRO-10312)' };
+}
+
+module.exports = { stripOutletTagFooter, footerRuleFor, OUTLET_HOSTS };

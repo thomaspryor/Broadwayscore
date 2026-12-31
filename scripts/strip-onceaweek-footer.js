@@ -22,7 +22,7 @@ const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { trimAndRegrade } = require('./lib/onceaweek-footer');
-const { stripOutletTagFooter, OUTLET_HOSTS } = require('./lib/outlet-tag-footer');
+const { footerRuleFor } = require('./lib/outlet-tag-footer');
 const { sanitizeReviewRecord } = require('./lib/review-url-entity-decode');
 const { safeWriteReview } = require('./lib/review-write-guard');
 
@@ -34,14 +34,6 @@ if (hasHelpFlag(process.argv)) {
 const DIR = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', 'review-texts');
 const apply = process.argv.includes('--apply');
 const expectArg = process.argv.find(a => a.startsWith('--expect='));
-
-/** The trim options for a review file name, or null when no footer rule covers its outlet. */
-function footerRuleFor(file) {
-  const outlet = file.split('--')[0];
-  if (outlet === 'onceaweektheatre') return {};
-  if (!Object.values(OUTLET_HOSTS).includes(outlet)) return null;
-  return { strip: (text) => stripOutletTagFooter(outlet, text), reason: 'tag list footer removed (BRO-10312)' };
-}
 
 /** Show folders, plus the ones under _pending (reviews of shows not on the site yet). */
 function reviewDirs() {

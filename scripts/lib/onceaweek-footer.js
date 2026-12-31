@@ -63,8 +63,12 @@ function trimAndRegrade(d, at, options) {
   const out = stripRecord(d, at, options);
   if (!out) return null;
   const tier = classifyContentTier(out);
-  out.contentTier = tier.contentTier;
-  out.contentTierReason = tier.tierReason;
+  // Cutting a footer removes no review text, so it can never turn a complete review into a truncated one
+  // (BRO-10312: a text then ending on an unpunctuated photo caption graded as cut off).
+  if (!(d.contentTier === 'complete' && tier.contentTier === 'truncated')) {
+    out.contentTier = tier.contentTier;
+    out.contentTierReason = tier.tierReason;
+  }
   if (isFalseTruncationScore(out, null)) {
     markRescoreNeeded(out, 'false-truncation-warning', at, { requeue: true });
     delete out.rescoreCompletedAt;
