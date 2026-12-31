@@ -39,8 +39,10 @@ function ghApi(path) {
     if (err.code !== 'ENOENT') throw err;
     // Cloud containers can lack gh (BRO-4206). curl follows the job-log redirect.
     const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
-    const auth = token ? ['-H', `Authorization: Bearer ${token}`] : [];
-    return execFileSync('curl', ['-fsSL', ...auth, `https://api.github.com/${path}`], opts);
+    // The token goes in on stdin, never on argv: execFileSync errors echo argv.
+    return execFileSync('curl', ['-fsSL', '-K', '-', `https://api.github.com/${path}`], {
+      ...opts, stdio: ['pipe', 'pipe', 'pipe'], input: token ? `header = "Authorization: Bearer ${token}"\n` : '',
+    });
   }
 }
 
