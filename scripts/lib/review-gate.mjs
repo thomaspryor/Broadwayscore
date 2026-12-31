@@ -47,6 +47,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { isMainModule } from './is-main-module.mjs';
 import { isVisualByPath, patchTouchesVisualSurface } from './ui-paths.mjs';
@@ -673,6 +674,20 @@ export function recordPlanVerdict({
   mkdirSync(dirname(p), { recursive: true });
   appendFileSync(p, JSON.stringify(entry) + '\n');
   return { recorded: true, entry, ledger: p };
+}
+
+// BRO-10433: the plan verdict is the one the reviewer script saved (reviewer-verdict.js), never one typed here.
+function recordPlanFromReviewer({ repoRoot, ledgerRoot, args }) {
+  const typed = ['result', 'reviewer', 'note', 'scope', 'session-id'].filter((k) => args[k] !== undefined);
+  if (typed.length) return { recorded: false, reason: `--from-reviewer takes the result from the reviewer: drop --${typed.join(', --')}` };
+  let planText;
+  try { planText = readFileSync(args['from-reviewer'], 'utf8'); } catch (e) { return { recorded: false, reason: `cannot read the plan file: ${e.code || e.message}` }; }
+  const RV = require('./reviewer-verdict.js');
+  const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+  const sessionId = process.env.CLAUDE_CODE_SESSION_ID || null;
+  const v = RV.checkPlanRecordable({ root, planText, sessionId, ledger: readLedger(ledgerRoot || canonicalRoot(repoRoot)) });
+  if (!v.ok) return { recorded: false, reason: v.reason };
+  return recordPlanVerdict({ repoRoot, ledgerRoot, reviewer: require('./infra-review-scope.js').PLAN_VERDICT_REVIEWER, result: v.result, sessionId, scope: v.scope, note: v.note });
 }
 
 // Answer the hook's question: may this session write these paths?
@@ -1497,6 +1512,7 @@ if (__isMain) {
       });
       break;
     case 'record-plan':
+      if (args['from-reviewer'] !== undefined) { result = recordPlanFromReviewer({ repoRoot, ledgerRoot, args }); if (!result.recorded) process.exitCode = 3; break; }
       result = recordPlanVerdict({
         repoRoot, ledgerRoot,
         reviewer: args.reviewer, result: args.result,

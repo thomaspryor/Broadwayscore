@@ -17,6 +17,8 @@
  *         node scripts/gemini/review.js --verdict     (BRO-10270, unattended landing: no stdin, base or
  *           model from the caller; reviews the committed change and saves SHIP/FIX for that tree, see
  *           scripts/lib/reviewer-verdict.js; `review-coverage.mjs --record --from-reviewer` reads it)
+ *         node scripts/gemini/review.js --plan-verdict=<plan file>   (BRO-10433: the same for a PLAN that edits critical
+ *           shared infrastructure; `review-gate.mjs --query=record-plan --from-reviewer=<plan file>` reads it)
  * stdout: the review text (only when exit 0)
  * stderr: one status line: `GEMINI-REVIEW: ok|partial|no-reads model=M reads=N partial=N unbundled=N ...`
  *         (reads = files attached, whole or in part), or `MISSING: <why>`, `EMPTY: <why>`, `FAILED: <why>`
@@ -173,11 +175,14 @@ async function main() {
     process.exit(code);
   };
   const verdictMode = process.argv.includes('--verdict');
-  const caller = verdictMode ? 'ship-check' : arg('caller', 'gemini-review');
+  const planArg = process.argv.find((a) => a.startsWith('--plan-verdict='));
+  const planMode = !!planArg; // BRO-10433: reviewer-verdict.js, "plan verdicts"
+  if (process.argv.includes('--plan-verdict')) return done(1, 'FAILED: usage --plan-verdict=<plan file>');
+  const caller = planMode ? 'plan-review' : verdictMode ? 'ship-check' : arg('caller', 'gemini-review');
   if (ledger) ledger.setSessionUsageCaller(caller);
   // A verdict is the reviewer's own: the caller picks neither the model nor the thinking level.
-  const model = verdictMode ? DEFAULT_MODEL : arg('model', process.env.GEMINI_REVIEW_MODEL || DEFAULT_MODEL);
-  const thinking = verdictMode ? DEFAULT_THINKING : (process.env.GEMINI_REVIEW_THINKING || DEFAULT_THINKING);
+  const model = verdictMode || planMode ? DEFAULT_MODEL : arg('model', process.env.GEMINI_REVIEW_MODEL || DEFAULT_MODEL);
+  const thinking = verdictMode || planMode ? DEFAULT_THINKING : (process.env.GEMINI_REVIEW_THINKING || DEFAULT_THINKING);
   const timeoutSec = Number(arg('timeout-sec', '900'));
   if (!Number.isFinite(timeoutSec) || timeoutSec <= 0) return done(1, `FAILED: --timeout-sec must be a positive number, got '${arg('timeout-sec')}'`);
   const budgetChars = Number(arg('budget-chars', String(DEFAULT_BUDGET_CHARS)));
@@ -189,7 +194,7 @@ async function main() {
   if (!key) return done(3, 'MISSING: GEMINI_API_KEY is not set');
   let prompt = '';
   let bundle = null;
-  if (!verdictMode) {
+  if (!verdictMode && !planMode) {
     try { prompt = fs.readFileSync(0, 'utf8'); } catch { /* empty */ }
     if (!prompt.trim()) return done(1, 'FAILED: no prompt on stdin');
     bundle = buildBundle({ cwd: process.cwd(), base: base || undefined, prompt, budgetChars });
@@ -204,14 +209,18 @@ async function main() {
   // The meter counts only answered calls; a failed one may still be billed, so log it as unknown size.
   const onFailedCall = () => { try { if (ledger) ledger.logSessionCall({ provider: 'gemini', model, response: {}, caller }); } catch { /* record only */ } };
 
-  if (verdictMode) {
+  if (verdictMode || planMode) {
     const path = require('path');
     const root = path.resolve(__dirname, '..', '..');
     let here = '';
     try { here = require('child_process').execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim(); } catch { /* not a checkout */ }
-    if (!here || fs.realpathSync(here) !== fs.realpathSync(root)) return done(1, `FAILED: --verdict reviews the checkout that holds this script (${root}); run it from there`);
-    const out = await require('../lib/reviewer-verdict').runVerdictReview({
+    if (!here || fs.realpathSync(here) !== fs.realpathSync(root)) return done(1, `FAILED: a verdict is about the checkout that holds this script (${root}); run it from there`);
+    let planText = '';
+    if (planMode) { try { planText = fs.readFileSync(planArg.slice('--plan-verdict='.length), 'utf8'); } catch (e) { return done(1, `FAILED: cannot read the plan file: ${e.code || e.message}`); } }
+    const RV = require('../lib/reviewer-verdict');
+    const out = await (planMode ? RV.runPlanReview : RV.runVerdictReview)({
       root,
+      ...(planMode ? { planText, sessionId: process.env.CLAUDE_CODE_SESSION_ID || '' } : {}),
       rules: reviewRulesFor(caller, __dirname).text,
       buildBundle,
       ask: (text) => review({ text: redactSecretDiffs(text).text, model, key, deadline: Date.now() + 900 * 1000, thinking, onFailedCall }),
@@ -219,7 +228,9 @@ async function main() {
     if (out.fail) return done(1, `FAILED: ${out.fail}`);
     process.stdout.write(out.text + '\n');
     const tokens = out.usage.prompt + out.usage.output;
-    process.stderr.write(`REVIEWER-VERDICT: ${out.entry.verdict} commit=${out.entry.commit.slice(0, 12)}\n`);
+    process.stderr.write(planMode
+      ? `REVIEWER-VERDICT: ${out.entry.verdict} plan=${out.entry.planHash.slice(0, 12)} files=${out.entry.gated.join(',')}${out.entry.verdict === 'none' ? '' : `\nNow record it, pass or fail: node scripts/lib/review-gate.mjs --query=record-plan --from-reviewer=${planArg.slice('--plan-verdict='.length)}`}\n`
+      : `REVIEWER-VERDICT: ${out.entry.verdict} commit=${out.entry.commit.slice(0, 12)}\n`);
     return done(0, `GEMINI-REVIEW: ${out.entry.verdict === 'none' ? 'partial' : 'ok'} model=${model} reads=${out.reads} partial=${out.partial} unbundled=${out.omitted} tokens=${tokens}`);
   }
 

@@ -136,6 +136,15 @@ function pathsFromPrompt(prompt, tracked) {
   return out;
 }
 
+/**
+ * The lines a prompt cites for a file: `path:120` or `path:120-180`. -> [[from, to], ...], unchecked.
+ * Used only with buildBundle({ citedLines: true }) (BRO-10433 plan verdicts).
+ */
+function citedRanges(prompt, p) {
+  const re = new RegExp(`(?:^|[\\s\`'"(\\[=])(?:\\./)?${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:(\\d+)(?:-(\\d+))?`, 'g');
+  return [...String(prompt || '').matchAll(re)].map((m) => [Number(m[1]), Number(m[2] || m[1])]);
+}
+
 /** Lines of a file; the newline that ends the last line does not start another one. */
 const splitLines = (text) => { const l = String(text).split('\n'); if (l.length > 1 && l[l.length - 1] === '') l.pop(); return l; };
 
@@ -184,9 +193,11 @@ function readAllowed(root, p, tracked, maxBytes = MAX_FILE_BYTES) {
  * @param {string} [o.base]    a ref: review the change BASE...HEAD plus uncommitted tracked edits
  * @param {string} [o.prompt]  without base, the files the prompt names are bundled (plan-review)
  * @param {number} [o.budgetChars]
+ * @param {boolean} [o.citedLines] prompt mode only: send a big file as windows around the lines the prompt cites, and
+ *                             fail on a cited line that is not in the file. Off, prompt mode ignores line numbers.
  * @returns {{ text, given: string[], partial: string[], omitted: {path, why}[], deleted: string[], callerLines: number } | { error }}
  */
-function buildBundle({ cwd, base, prompt = '', budgetChars = DEFAULT_BUDGET_CHARS }) {
+function buildBundle({ cwd, base, prompt = '', budgetChars = DEFAULT_BUDGET_CHARS, citedLines = false }) {
   const top = git(['rev-parse', '--show-toplevel'], cwd);
   if (!top.ok) return { error: 'not inside a git repository' };
   const root = top.out.trim();
@@ -230,7 +241,7 @@ function buildBundle({ cwd, base, prompt = '', budgetChars = DEFAULT_BUDGET_CHAR
     for (const p of un.out.split('\0').filter(Boolean)) overLimit.push({ path: p, why: 'untracked, never sent (git add it to have it reviewed)' });
   } else {
     const named = pathsFromPrompt(prompt, tracked);
-    files = named.slice(0, MAX_PROMPT_PATHS).map((p) => ({ path: p, weight: 0, ranges: [] }));
+    files = named.slice(0, MAX_PROMPT_PATHS).map((p) => ({ path: p, weight: 0, ranges: citedLines ? citedRanges(prompt, p) : [] }));
     for (const p of named.slice(MAX_PROMPT_PATHS)) overLimit.push({ path: p, why: `past the first ${MAX_PROMPT_PATHS} files the prompt names` });
   }
 
@@ -243,13 +254,16 @@ function buildBundle({ cwd, base, prompt = '', budgetChars = DEFAULT_BUDGET_CHAR
     const r = readAllowed(root, f.path, tracked, f.ranges.length ? WINDOWED_MAX_BYTES : MAX_FILE_BYTES);
     if (typeof r.text !== 'string') { omitted.push({ path: f.path, why: r.why }); continue; }
     const lines = splitLines(r.text);
-    const head = `=== FILE ${f.path} (${lines.length} lines${f.ranges.length ? `; changed lines ${fmtRanges(f.ranges)}` : ''}) ===\n`;
+    const cited = !base && f.ranges.length > 0;
+    const bad = cited && f.ranges.find(([a, b]) => a < 1 || b < a || b > lines.length);
+    if (bad) return { error: `${f.path}:${bad[0]}-${bad[1]} is not in that file (${lines.length} lines)` };
+    const head = `=== FILE ${f.path} (${lines.length} lines${f.ranges.length && !cited ? `; changed lines ${fmtRanges(f.ranges)}` : ''}) ===\n`;
     if (r.text.length <= FULL_FILE_CHARS) {
       const block = head + number(lines, 1, lines.length) + '\n';
       if (block.length <= left) { parts.push(block); given.push(f.path); left -= block.length; continue; }
     }
     if (f.ranges.length) {
-      const block = head.replace(') ===', '; only the changed parts are shown) ===') + windows(r.text, f.ranges) + '\n';
+      const block = head.replace(') ===', cited ? '; only the lines the plan names are shown) ===' : '; only the changed parts are shown) ===') + windows(r.text, f.ranges) + '\n';
       if (block.length <= left) { parts.push(block); partial.push(f.path); left -= block.length; continue; }
     }
     omitted.push({ path: f.path, why: r.text.length > FULL_FILE_CHARS && !f.ranges.length ? 'too big to send whole' : 'did not fit the review budget' });

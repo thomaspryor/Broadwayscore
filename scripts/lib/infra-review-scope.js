@@ -157,7 +157,8 @@ const SHARED_INFRA_RULES = [
     id: 'gates',
     tier: 'critical',
     label: 'review / correctness gate',
-    re: /^scripts\/lib\/(?:review-gate|review-guards|transcript-scan|non-review-gate|ui-paths|content-quality|score-routing|rebuild-helpers)\.(?:js|mjs|cjs)$/,
+    // BRO-10433: the Gemini reviewer files write a verdict that this gate and the land gate accept.
+    re: /^scripts\/(?:lib\/(?:review-gate|reviewer-verdict|review-guards|transcript-scan|non-review-gate|ui-paths|content-quality|score-routing|rebuild-helpers)|gemini\/review(?:-bundle)?)\.(?:js|mjs|cjs)$/,
     why: 'these decide what other gates allow; a defect here silently disables enforcement everywhere downstream',
   },
   {
@@ -862,7 +863,12 @@ function evaluateInfraReviewGate({
     return { action: 'allow', gated: false, tier: null, reason: 'not shared infrastructure', matched: [] };
   }
 
-  const fresh = findFreshPlanVerdict({ verdicts, sessionId, now });
+  // BRO-10433: a pass taken from the reviewer script covers only the files that plan named. Dropped BEFORE the freshest
+  // row is picked, so an older fail still blocks and another reviewer's older pass still allows.
+  const critical = matched.filter((m) => m.tier === 'critical').map((m) => m.path);
+  const usable = verdicts.filter((v) => !(v && v.reviewer === PLAN_VERDICT_REVIEWER && v.result === 'pass'
+    && !critical.every((p) => (v.scope || []).includes(p))));
+  const fresh = findFreshPlanVerdict({ verdicts: usable, sessionId, now });
   if (fresh) {
     return {
       action: 'allow',
@@ -937,6 +943,9 @@ function evaluateInfraReviewGate({
  * recordPlanVerdict stamps on the entry) so the pattern is observable in the
  * daily digest even when it is permitted (BRO-2310, option 2 of that card).
  */
+/** The ledger name of a plan verdict written from the reviewer script (reviewer-verdict.js). Not in planning-tier.js PLAN_REVIEWERS on purpose. */
+const PLAN_VERDICT_REVIEWER = 'reviewer-verdict';
+
 function findFreshPlanVerdict({ verdicts = [], sessionId = null, now = 0 }) {
   let best = null;
   for (const v of verdicts) {
@@ -957,6 +966,7 @@ function findFreshPlanVerdict({ verdicts = [], sessionId = null, now = 0 }) {
 }
 
 module.exports = {
+  PLAN_VERDICT_REVIEWER,
   SHARED_INFRA_RULES,
   EXEMPT_RE,
   KNOWN_GAPS,

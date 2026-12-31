@@ -159,8 +159,16 @@ For each card:
    `node scripts/lib/review-coverage.mjs --record --from-reviewer` (BRO-10270).
    Never type a review pass yourself (`--query=record ... --result=pass`); if
    the record is refused, report blocked.
-   Shared infrastructure (CLAUDE.md rule 18) needs a plan review recorded with
-   `--query=record-plan` first (a plan verdict, not the review pass above).
+   Shared infrastructure (CLAUDE.md rule 18) needs a plan review on record
+   BEFORE the first edit (a plan verdict, not the review pass above). Never type
+   its result either (BRO-10433). Write the plan to a file: what changes and why,
+   each file as a repo path, a big file with the lines (`path:120-180`), and the
+   test that fails without the change. Then
+   `node scripts/gemini/review.js --plan-verdict=<file>`, and record what it said,
+   pass or fail, with
+   `node scripts/lib/review-gate.mjs --query=record-plan --from-reviewer=<file>`.
+   On FIX, settle the findings in the plan and ask again. The pass covers only the
+   files the plan names. If it is refused, report blocked.
    Data changes go through approved-fix plans (`data/pending-fixes/`, see
    .claude/CLOUD.md); cloud `data/*.json` are disposable copies, so an edit
    to them is lost, and never write into the core-data clone (BRO-5217).
