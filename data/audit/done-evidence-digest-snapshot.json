@@ -1,12 +1,7 @@
 {
-  "generatedAt": "2026-12-31T13:28:59.856Z",
-  "bannerText": "210/245 Done(14d) verified on main · 22 FAILED · 0 vacuous · 11 stuck-but-done · 5 mis-armed, needs re-arming (BRO-10064, BRO-9523, BRO-10378, +2 more)",
+  "generatedAt": "2026-12-31T15:48:42.500Z",
+  "bannerText": "231/272 Done(14d) verified on main · 26 FAILED · 0 vacuous · 8 stuck-but-done · 6 mis-armed, needs re-arming (BRO-10064, BRO-9523, BRO-10378, +3 more)",
   "items": [
-    {
-      "title": "FAILED BRO-10133 — BSC Daily: Review gaps (cited reviews not yet collected)",
-      "detail": "[check-alert-condition-absent] FAIL: \"review-gap:opening-window:a-wonderful-life-regional-2026\" still firing — open, last fired 2026-12-29T02:58:05.797Z (58.5h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-10133/bsc-daily-review-gaps-cited-reviews-not-yet-collected"
-    },
     {
       "title": "FAILED BRO-9989 — BSC Daily: Test red",
       "detail": "[check-alert-condition-absent] FAIL: \"land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c\" still firin…",
@@ -16,11 +11,6 @@
       "title": "FAILED BRO-9900 — Root cause: first pass keeps missing openingnight reviews (all markets, 3 shows in 60 days)",
       "detail": "FAIL: last case 12d ago, needs 28 (newest 2026-12-19T03:00:00.000Z)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9900/root-cause-first-pass-keeps-missing-openingnight-reviews-all-markets-3"
-    },
-    {
-      "title": "FAILED BRO-9817 — Missing review from a tracked outlet: cinderella-west-end-2026 — whatsonstage",
-      "detail": "[check-alert-condition-absent] FAIL: \"outlet-ground-truth:cinderella-west-end-2026:https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9817/missing-review-from-a-tracked-outlet-cinderella-west-end-2026"
     },
     {
       "title": "FAILED BRO-9810 — Root cause: first pass keeps missing fringereview reviews (all markets, 3 shows in 60 days)",
@@ -41,7 +31,17 @@
       "title": "FAILED BRO-9216 — Root cause: \"DECISION NEEDED: Expo free plan is struggling, move back to Starter?\" keeps coming back (5 cards in 30 days)",
       "detail": "FAIL: last case 12d ago, needs 21 (newest 2026-12-19T09:25:13.695Z)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9216/root-cause-decision-needed-expo-free-plan-is-struggling-move-back-to"
+    },
+    {
+      "title": "FAILED BRO-9180 — Root cause: \"Live show has ZERO critic reviews on site\" keeps coming back (8 cards in 30 days)",
+      "detail": "FAIL: last case 2d ago, needs 21 (newest 2026-12-29T13:33:13.734Z)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9180/root-cause-live-show-has-zero-critic-reviews-on-site-keeps-coming-back"
+    },
+    {
+      "title": "FAILED BRO-9137 — Root cause: \"Bundle Size Check is red on main\" keeps coming back (3 cards in 30 days)",
+      "detail": "FAIL: last case 12d ago, needs 21 (newest 2026-12-19T14:32:01.035Z)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9137/root-cause-bundle-size-check-is-red-on-main-keeps-coming-back-3-cards"
     }
   ],
-  "moreCount": 25
+  "moreCount": 26
 }
