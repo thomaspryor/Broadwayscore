@@ -35,6 +35,7 @@ import { WIDTHS, AD_NETWORK_URL_RE, launchChromium } from './lib/visual-capture.
 import { devServerReachable } from './lib/dev-server-reachable.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
 import { probeOpenMenus } from './lib/open-menu-probe.mjs';
+import { probeEdgeClips, edgeClipLine } from './lib/edge-clip-probe.mjs';
 import { askOpenAI, askGemini, reviewPictures, reportLines } from './lib/picture-review.mjs';
 import { loadAllImages } from './lib/load-all-images.mjs';
 
@@ -303,6 +304,7 @@ async function captureScreenshots({ url, paths, branch, outDir, elements }) {
   const overflowReport = [];
   const redirectReport = [];
   const menuReport = [];
+  const edgeClipReport = [];
   try {
     for (const path of paths) {
       const pathSlug = slugify(path);
@@ -358,6 +360,15 @@ async function captureScreenshots({ url, paths, branch, outDir, elements }) {
             console.error(`[visual-qa] WARN: overflow probe failed at ${path} @ ${width}: ${err?.message}`);
           }
 
+          // Content cut off by the screen edge (BRO-10287). Fails the run. Off: VISUAL_QA_EDGE_PROBE=0
+          if (process.env.VISUAL_QA_EDGE_PROBE !== '0') {
+            try {
+              edgeClipReport.push(...await probeEdgeClips(page, { path, viewport: width }));
+            } catch (err) {
+              console.error(`[visual-qa] WARN: edge-clip probe failed at ${path} @ ${width}: ${err?.message}`);
+            }
+          }
+
           for (const sel of elements) {
             try {
               const locator = page.locator(sel).first();
@@ -403,7 +414,7 @@ async function captureScreenshots({ url, paths, branch, outDir, elements }) {
   } finally {
     await browser.close();
   }
-  return { screenshots, elementCrops, overflowReport, redirectReport, menuReport };
+  return { screenshots, elementCrops, overflowReport, redirectReport, menuReport, edgeClipReport };
 }
 
 // ── LLM review ──────────────────────────────────────────────────────────────
@@ -662,7 +673,7 @@ Then re-run this command.`);
   // BRO-8156: snapshot the UI files' blobs BEFORE capture; if they change before the verdict is written, the pixels
   // may not match the recorded blobs, so no blob is recorded (commit proof and scope reuse then fail toward asking).
   const preScope = (() => { try { const S = createRequire(import.meta.url)('./lib/visual-scope.js'); const f = S.uiWorkingFiles(process.cwd()); return JSON.stringify({ f, h: S.blobHashes(process.cwd(), f) }); } catch { return null; } })();
-  const { screenshots, elementCrops, overflowReport, redirectReport, menuReport } = await captureScreenshots({
+  const { screenshots, elementCrops, overflowReport, redirectReport, menuReport, edgeClipReport } = await captureScreenshots({
     url: args.url, paths: args.paths, branch, outDir, elements: args.elements,
   });
   const elapsed = Math.round((Date.now() - t0) / 1000);
@@ -684,6 +695,11 @@ Then re-run this command.`);
   if (menuReport.length > 0) {
     console.error('[visual-qa] 🛑 COVERED MENU FINDINGS (a menu opens under something else):');
     for (const m of menuReport.slice(0, 10)) console.error(`  - ${m.viewport}px ${m.path} button "${m.button}" -> ${m.covered}/${m.sampled} points covered by ${m.coveredBy.join(' | ')}`);
+  }
+
+  if (edgeClipReport.length > 0) {
+    console.error('[visual-qa] 🛑 CUT OFF AT THE SCREEN EDGE (the page hides the overflow, so its width looks fine):');
+    for (const f of edgeClipReport.slice(0, 10)) console.error(`  - ${edgeClipLine(f)}`);
   }
 
   // Roles must be computed before LLM review so the prompt branches by role.
@@ -747,6 +763,8 @@ Then re-run this command.`);
     ? false // screenshots are of the wrong page — nothing below can be trusted
     : menuReport.length > 0
       ? false // a menu opens hidden under other content (BRO-9113)
+    : edgeClipReport.length > 0
+      ? false // text, a picture or a button is cut off by the screen edge (BRO-10287)
     : demoFlagFindings.length > 0
       ? false // changed file is invisible in production — never a silent PASS
       : verdicts
@@ -828,6 +846,7 @@ Then re-run this command.`);
     elementCrops,
     refs: args.refs || [],
     overflowReport,
+    edgeClipReport,
     featuresSource,
     demoFlagFindings,
     timestamp: new Date().toISOString(),
@@ -900,6 +919,11 @@ Then re-run this command.`);
     console.log('');
     console.log(`🛑 COVERED MENUS (${menuReport.length}): a menu opens under other content. Mark the open menu element data-popover (globals.css lifts its card):`);
     for (const m of menuReport.slice(0, 10)) console.log(`  - ${m.viewport}px ${m.path} "${m.button}": ${m.covered}/${m.sampled} points covered by ${m.coveredBy.join(' | ')}`);
+  }
+  if (edgeClipReport.length > 0) {
+    console.log('');
+    console.log(`🛑 CUT OFF AT THE SCREEN EDGE (${edgeClipReport.length}): text, a picture or a button runs past the screen. Usually a grid column that needs minmax(0,1fr) or min-w-0:`);
+    for (const f of edgeClipReport.slice(0, 10)) console.log(`  - ${edgeClipLine(f)}`);
   }
   if (redirectReport.length > 0) {
     console.log('');

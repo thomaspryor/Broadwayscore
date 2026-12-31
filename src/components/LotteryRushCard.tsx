@@ -74,8 +74,11 @@ const TONES = {
 
 interface OptionLink { href: string; rel: string; marker?: string; label: string; onClick: () => void }
 
+// Some offers have no fixed price ("50% off"): show none, never "$undefined" (BRO-10287).
+const priceText = (currency: string, price: number | null | undefined) => (price == null ? null : `${currency}${price}`);
+
 function DiscountOption({ tone, icon, title, price, time, location, instructions, link }: {
-  tone: keyof typeof TONES; icon: ReactNode; title: string; price: string;
+  tone: keyof typeof TONES; icon: ReactNode; title: string; price: string | null;
   time?: string | null; location?: string | null; instructions?: string | null; link?: OptionLink | null;
 }) {
   const [open, setOpen] = useState(false);
@@ -103,7 +106,7 @@ function DiscountOption({ tone, icon, title, price, time, location, instructions
           {icon}
           <h3 className={`font-semibold ${t.title} truncate`}>{title}</h3>
         </div>
-        <span className="text-lg font-bold text-white shrink-0">{price}</span>
+        {price && <span className="text-lg font-bold text-white shrink-0">{price}</span>}
       </div>
       {time && (
         <div className="flex items-start gap-2 text-gray-400 text-sm mt-1.5">
@@ -169,31 +172,31 @@ export default function LotteryRushCard({ data, showId, showName, showStatus, sh
 
       <div className="space-y-2.5">
         {data.lottery && (
-          <DiscountOption tone="purple" icon={<DiceIcon />} title="Digital Lottery" price={`${currency}${data.lottery.price}`}
+          <DiscountOption tone="purple" icon={<DiceIcon />} title="Digital Lottery" price={priceText(currency, data.lottery.price)}
             time={data.lottery.time} instructions={data.lottery.instructions}
             link={linkFor(data.lottery.url, data.lottery.platform, 'lottery', data.lottery.platform ? `Enter on ${data.lottery.platform}` : 'Enter lottery')} />
         )}
         {data.specialLottery && (
-          <DiscountOption tone="amber" icon={<DiceIcon />} title={data.specialLottery.name} price={`${currency}${data.specialLottery.price}`}
+          <DiscountOption tone="amber" icon={<DiceIcon />} title={data.specialLottery.name} price={priceText(currency, data.specialLottery.price)}
             instructions={data.specialLottery.instructions}
             link={linkFor(data.specialLottery.url, data.specialLottery.platform, 'lottery', data.specialLottery.platform ? `Enter on ${data.specialLottery.platform}` : 'Enter lottery')} />
         )}
         {data.rush && (
-          <DiscountOption tone="emerald" icon={<TicketIcon />} title={rushHeading(data.rush)} price={`${currency}${data.rush.price}`}
+          <DiscountOption tone="emerald" icon={<TicketIcon />} title={rushHeading(data.rush)} price={priceText(currency, data.rush.price)}
             time={data.rush.time} location={data.rush.location} instructions={data.rush.instructions}
             link={linkFor(data.rush.url, data.rush.platform, 'rush', data.rush.platform ? `Get on ${data.rush.platform}` : 'More info')} />
         )}
         {data.digitalRush && (
-          <DiscountOption tone="blue" icon={<TicketIcon />} title="Digital Rush" price={`${currency}${data.digitalRush.price}`}
+          <DiscountOption tone="blue" icon={<TicketIcon />} title="Digital Rush" price={priceText(currency, data.digitalRush.price)}
             time={data.digitalRush.time} instructions={data.digitalRush.instructions}
             link={linkFor(data.digitalRush.url, data.digitalRush.platform, 'rush', data.digitalRush.platform ? `Get on ${data.digitalRush.platform}` : 'Get rush tickets')} />
         )}
         {data.studentRush && (
-          <DiscountOption tone="pink" icon={<TicketIcon />} title="Student Rush" price={`${currency}${data.studentRush.price}`}
+          <DiscountOption tone="pink" icon={<TicketIcon />} title="Student Rush" price={priceText(currency, data.studentRush.price)}
             time={data.studentRush.time} location={data.studentRush.location} instructions={data.studentRush.instructions} />
         )}
         {data.standingRoom && (
-          <DiscountOption tone="gray" icon={<TicketIcon />} title="Standing Room" price={`${currency}${data.standingRoom.price}`}
+          <DiscountOption tone="gray" icon={<TicketIcon />} title="Standing Room" price={priceText(currency, data.standingRoom.price)}
             time={data.standingRoom.time} instructions={data.standingRoom.instructions} />
         )}
       </div>
