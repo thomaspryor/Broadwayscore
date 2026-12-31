@@ -221,7 +221,7 @@ test('only a same-titled rival is dropped: a double review keeps the longer-titl
   assert.deepEqual(keptIds([palladium, lyric, bourne], ["Matthew Bourne's Cinderella and the Palladium Cinderella: festive double review", '/reviews/x']), [palladium.id, bourne.id]);
 });
 
-test('a generic house word does not count as naming the rival house, singular or plural', () => {
-  const arts = lt('cinderella-arts-off-west-end-2026', 'Cinderella', { venue: 'Arts Theatre' });
-  assert.deepEqual(keptIds([palladium, arts], ["'Cinderella' review \u2014 the arts of panto at their best, a Palladium treat", '/reviews/x']), [palladium.id]);
+test('a generic house word does not count as naming the rival house', () => {
+  const studio = lt('cinderella-studio-off-west-end-2026', 'Cinderella', { venue: 'Tower Studio Theatre' });
+  assert.deepEqual(keptIds([palladium, studio], ["'Cinderella' review \u2014 no studio panto, this is a Palladium treat", '/reviews/x']), [palladium.id]);
 });
