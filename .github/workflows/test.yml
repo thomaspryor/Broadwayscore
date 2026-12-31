@@ -39,6 +39,7 @@ on:
       - 'scripts/compare-listing-runtimes.js' # BRO-10182: tests/unit/listing-runtime.test.mjs covers its rules
       - 'scripts/settle-star-doubts.js' # BRO-10066: tests/unit/star-doubt-settlement.test.mjs covers it
       - 'scripts/settle-unsourced-stars.js' # BRO-10359: tests/unit/unsourced-star.test.mjs covers it
+      - 'scripts/settle-cross-outlet-bylines.js' # BRO-10359: tests/unit/cross-outlet-byline.test.mjs covers it
       - 'scripts/morning-repairs.js' # BRO-10359: tests/unit/morning-repairs.test.mjs covers it
       - 'scripts/settle-synopsis-identity.js' # BRO-10303: scripts/lib/synopsis-identity.test.mjs covers it
       - 'scripts/settle-show-types.js' # BRO-10182: tests/unit/show-type-settlement.test.mjs covers its rules

@@ -458,6 +458,21 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
 
+      # BRO-10359: a review credited to another outlet's critic (the "cross-outlet attribution drift" row) gets the name
+      # its own page prints. Before the backfill below, which looks for the critic of any review left without a name.
+      - name: Settle doubtful critic credits on the page
+        id: settle-cross-outlet
+        # lint-allow-swallow: continue-on-error only so a crash cannot skip the steps after it; 'Fail the run if a classifier crashed' below checks this outcome and turns the run red after the pushes (BRO-6261)
+        env:
+          SCRAPER_USE_SCRAPINGDOG: '1'
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+        shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
+        run: node scripts/settle-cross-outlet-bylines.js --apply --time-budget-min=4 2>&1 | grep -E '^\[|Error' | tee -a /tmp/locked-skip.log
+        continue-on-error: true
+        timeout-minutes: 8
+
       - name: Backfill unknown critics (via scraper infrastructure)
         if: inputs.skip_backfill_critics != 'true'
         env:
@@ -666,6 +681,7 @@ jobs:
             settle-page-ratings=${{ steps.settle-page-ratings.outcome }}
             settle-star-doubts=${{ steps.settle-star-doubts.outcome }}
             settle-unsourced-stars=${{ steps.settle-unsourced-stars.outcome }}
+            settle-cross-outlet=${{ steps.settle-cross-outlet.outcome }}
         run: |
           crashed=""
           for kv in $OUTCOMES; do

@@ -12,7 +12,7 @@ const MIN = 60_000;
 
 /** `rows`: names of the health-check rows this job repairs. */
 const REPAIRS = [
-  { workflow: 'enrich-reviews.yml', inputs: {}, rows: ['Data quality: cv-wrongproduction lifetime sweep', 'Data quality: fulltext-mentions-show lifetime sweep', 'Quality: star-vs-score mismatch'] },
+  { workflow: 'enrich-reviews.yml', inputs: {}, rows: ['Data quality: cv-wrongproduction lifetime sweep', 'Data quality: fulltext-mentions-show lifetime sweep', 'Quality: star-vs-score mismatch', 'Data quality: cross-outlet attribution drift'] },
   { workflow: 'backfill-cast.yml', inputs: { open_only: 'true' }, rows: ['Sync: cast coverage'] },
   { workflow: 'coverage-adversarial-probe.yml', inputs: { reverify: 'true' }, rows: ['Coverage: adversarial probe'] },
 ];

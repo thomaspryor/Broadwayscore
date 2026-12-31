@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * settle-cross-outlet-bylines.js (BRO-10359): reads the page of every review credited to another outlet's critic and
+ * confirms, corrects or removes the name. Rules: scripts/lib/cross-outlet-byline.js. The suspects come from the audit
+ * itself (audit-cross-outlet-attributions.js, its three scans). Also reads, once each, pages of credits that were
+ * accepted without anyone reading the page. Runs in enrich-reviews.yml before the Unknown-critic backfill.
+ *
+ *   node scripts/settle-cross-outlet-bylines.js [--apply] [--recheck=25] [--time-budget-min=N]
+ *
+ * Dry run by default. No model; direct fetches are free, a suspect that cannot be read that way gets one paid try.
+ * Prints file names and critic names only, never review text (public CI logs). Exit 1 when a write was refused.
+ */
+const { hasHelpFlag } = require('./lib/cli-help.js');
+if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
+  console.log(require('fs').readFileSync(__filename, 'utf8').split('*/')[0]);
+  process.exit(0);
+}
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const B = require('./lib/cross-outlet-byline');
+
+const ROOT = path.join(__dirname, '..');
+const REVIEW_DIR = path.join(ROOT, 'data', 'review-texts');
+const TAG = '[cross-outlet-bylines]';
+
+/** Files the audit reports, over its three scans. Throws when a scan cannot run: silence would read as "no suspects". */
+function auditSuspects() {
+  const files = new Set();
+  for (const mode of [[], ['--include-fulltext'], ['--playbill-bleed']]) {
+    const r = spawnSync(process.execPath, [path.join(__dirname, 'audit-cross-outlet-attributions.js'), '--json', ...mode], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 });
+    if (r.status !== 0 && r.status !== 1) throw new Error(`audit ${mode.join(' ')} could not run (exit ${r.status}): ${String(r.stderr).slice(0, 300)}`);
+    const j = JSON.parse(r.stdout);
+    for (const s of j.suspects || []) files.add(s.file);
+    for (const g of j.groups || []) for (const f of g.files) files.add(f.file);
+  }
+  return files;
+}
+
+/**
+ * The person a page names as its author, or null. A page about many shows names whoever compiled it, so it is not read.
+ * Nor is a page that is not this review: the link of Cult of Love's Hollywood Reporter review opened a film still
+ * credited to a photo editor. The page must carry the stored text, or name the show when nothing is stored.
+ */
+async function pageAuthor(d, show, { paid = false, fetchPage = require('./lib/scraper').fetchPage } = {}) {
+  const { isAggregatorPageUrl } = require('./lib/review-slot-guards');
+  if (!d.url || isAggregatorPageUrl(d.url)) return null;
+  let html;
+  try { html = (await fetchPage(d.url, { directOnly: !paid, source: 'settle-cross-outlet-bylines' })).content; } catch { return null; }
+  if (!html) return null;
+  const text = require('./lib/article-extractor').extractArticleTextFromUrl(html, d.url) || '';
+  if (!B.isThisReview(d, text, show && show.title)) return null;
+  const team = [...((show && show.cast) || []), ...((show && show.creativeTeam) || [])].map((p) => p && p.name).filter(Boolean);
+  const read = require('./lib/page-byline-for-show').readPageBylineForShow({ html, text, url: d.url, outletId: d.outletId, excludeNames: team, publishDate: d.publishDate });
+  return read.criticName || require('./lib/page-critic-mismatch').pageAuthors(html)[0] || null;
+}
+
+async function main() {
+  const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
+  const APPLY = process.argv.includes('--apply');
+  const { createRunBudget, parseTimeBudgetMin } = require('./lib/run-budget');
+  const { safeWriteReview, safeRenameReview } = require('./lib/review-write-guard');
+  const { applyPageByline } = require('./lib/review-file-writer');
+  const { hasApprovedCriticName } = require('./lib/cross-outlet-triage');
+  const { isIncludableForRebuild } = require('./lib/review-guards');
+  const budget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
+  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
+  const shows = new Map((Array.isArray(raw) ? raw : raw.shows).map((s) => [s.id, s]));
+  const read = (rel) => JSON.parse(fs.readFileSync(path.join(REVIEW_DIR, rel), 'utf8'));
+
+  const suspects = auditSuspects();
+  const work = [...suspects].map((rel) => ({ rel, suspect: true }));
+  const recheck = Number(arg('recheck') ?? 25);
+  let left = 0;
+  for (const dir of recheck > 0 ? fs.readdirSync(REVIEW_DIR, { withFileTypes: true }) : []) {
+    if (!dir.isDirectory() || !shows.has(dir.name)) continue;
+    for (const name of fs.readdirSync(path.join(REVIEW_DIR, dir.name))) {
+      if (!name.endsWith('.json')) continue;
+      const rel = `${dir.name}/${name}`;
+      const text = fs.readFileSync(path.join(REVIEW_DIR, rel), 'utf8');
+      if (!text.includes('"crossOutletVerified"')) continue;
+      let d;
+      try { d = JSON.parse(text); } catch { continue; }
+      if (!B.verifiedUnread(d) || hasApprovedCriticName(d) || !isIncludableForRebuild(d, shows.get(dir.name), path.join(REVIEW_DIR, rel))) continue;
+      if (left++ < recheck) work.push({ rel, suspect: false });
+    }
+  }
+  console.log(`${TAG} ${suspects.size} suspect(s), ${left} accepted credit(s) whose page was never read; ${APPLY ? 'APPLY' : 'dry run'}`);
+
+  const tally = {};
+  const count = (k) => { tally[k] = (tally[k] || 0) + 1; };
+  let refused = 0;
+  const say = (rel, msg) => console.log(`${TAG} ${rel}: ${msg}`);
+  for (const { rel, suspect } of work) {
+    if (budget.exceeded()) { count('left for the next run'); continue; }
+    const filePath = path.join(REVIEW_DIR, rel);
+    const showId = rel.split('/')[0];
+    const show = shows.get(showId);
+    const d = read(rel);
+    if (suspect && B.tooSoon(d, Date.now())) { count('waiting for another day'); continue; }
+    let name = await pageAuthor(d, show);
+    if (!name && suspect) name = await pageAuthor(d, show, { paid: true });
+    const what = B.decide(d, name, suspect);
+    const write = (rec) => {
+      if (!APPLY) return;
+      const w = safeWriteReview(filePath, rec, { force: true });
+      if (!w || w.wrote === false) { refused++; say(rel, `write refused: ${(w && w.skipped) || 'unknown'}`); }
+    };
+    if (what === 'correct') {
+      const others = fs.readdirSync(path.dirname(filePath)).filter((n) => n.endsWith('.json') && n !== path.basename(filePath)).map((n) => { try { return [n, read(`${showId}/${n}`)]; } catch { return [n, null]; } });
+      const twin = B.copyOf(d, name, others);
+      if (twin) {
+        count('copy of a review already on file');
+        say(rel, `the page names ${name}; ${twin} already holds that review`);
+        write({ ...B.apply(d, 'copy'), duplicateOf: twin, duplicateReason: 'cross-outlet-byline: same article, credited to its real critic there' });
+        continue;
+      }
+      const r = applyPageByline(filePath, B.corrected(d, name), { showId, criticName: name, source: 'settle-cross-outlet', placeholderNamed: true, dryRun: !APPLY });
+      count(r.applied ? 'corrected' : `not corrected (${r.reason})`);
+      say(rel, r.applied ? `${d.criticName} -> ${name}` : `the page names ${name}, not applied: ${r.reason}`);
+      if (!r.applied) write(B.apply(d, 'retry'));
+      continue;
+    }
+    count({ confirm: 'confirmed', retry: 'unread, one more try another day', unname: 'name removed', keep: 'kept' }[what]);
+    if (what === 'unname') {
+      say(rel, `${d.criticName} could not be confirmed on two days, name removed`);
+      if (!APPLY) continue;
+      const r = safeRenameReview(filePath, path.join(path.dirname(filePath), `${path.basename(rel).split('--')[0]}--unknown.json`), { newData: B.unnamed(d) });
+      if (!r || !r.wrote) { refused++; say(rel, `rename refused: ${(r && r.skipped) || 'unknown'}`); }
+      continue;
+    }
+    write(B.apply(d, what));
+  }
+  const line = Object.entries(tally).map(([k, n]) => `${k} ${n}`).join(', ') || 'nothing to read';
+  console.log(`${TAG} ${line}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Doubtful critic credits checked on the page (BRO-10359)\n${line}\n`); } catch { /* cosmetic */ }
+  }
+  if (refused) { console.error(`${TAG} ${refused} write(s) refused`); process.exitCode = 1; }
+}
+
+module.exports = { pageAuthor, auditSuspects };
+
+if (require.main === module) {
+  main().catch((err) => { console.error(`${TAG} ${err.stack || err.message}`); process.exitCode = 1; });
+}
