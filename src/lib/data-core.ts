@@ -1226,6 +1226,12 @@ export function getLondonTheaterBySlug(slug: string, redirects: SlugRedirectMap 
   return findTheaterBySlug(getAllLondonTheaters(), 'westEndTheater', slug, redirects);
 }
 
+/** Is this a London show whose venue has no /west-end/theater page to link to? Asks the page's own lookup (BRO-9498). */
+export function londonVenueHasNoPage(show: Pick<ComputedShow, 'category' | 'venue'>): boolean {
+  if (show.category !== 'west-end' && show.category !== 'off-west-end') return false;
+  return !show.venue || !getLondonTheaterBySlug(slugify(foldVenueName(show.venue)));
+}
+
 /**
  * Get all London theater slugs (for static generation)
  */
