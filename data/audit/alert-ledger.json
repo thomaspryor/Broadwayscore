@@ -22923,7 +22923,7 @@
       "resolvedAt": "2026-10-20T22:22:57.440Z"
     },
     "live-data-test:tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts (tests/unit/review-pullquotes-live-data.test.mjs)",
       "firstSeen": "2026-10-20T21:59:17.665Z",
@@ -22936,7 +22936,9 @@
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 13,
-      "sweptTracker": "BRO-7012"
+      "sweptTracker": "BRO-7012",
+      "resolvedAt": "2026-12-31T19:33:08.546Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-5776-commercial-coverage": {
       "status": "resolved",
@@ -66013,13 +66015,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2026-12-31T00:10:57.495Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T17:23:45.935Z",
+      "lastSeen": "2026-12-31T19:33:08.521Z",
       "lastNotifiedAt": "2026-12-31T00:10:57.495Z",
       "lastSurfacedAt": "2026-12-31T00:10:57.495Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "open",
@@ -66899,13 +66901,13 @@
       "firstSeen": "2026-12-27T22:36:56.609Z",
       "incidentOpenedAt": "2026-12-31T10:25:55.240Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T17:23:45.827Z",
+      "lastSeen": "2026-12-31T19:33:08.492Z",
       "lastNotifiedAt": "2026-12-31T10:25:55.240Z",
       "lastSurfacedAt": "2026-12-31T10:25:55.240Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "cron-health-failed:Scrape New Aggregators": {
       "status": "open",
@@ -68174,7 +68176,7 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: registry has no unreviewed slug-shaped display names after the proposals (scripts/lib/outlet-registry.test.mjs)",
       "firstSeen": "2026-12-29T16:03:36.562Z",
@@ -68186,7 +68188,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-31T19:33:08.572Z",
+      "resolveReason": "live-data test green"
     },
     "land-preexisting:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together #82d5baf0da": {
       "status": "resolved",
@@ -68813,7 +68817,7 @@
       "resolvedAt": "2026-12-31T00:27:34.507Z"
     },
     "live-data-test:scripts/verify-prior-run-former-cast-sweep.test.mjs::excerptMentionsFormerCast flags exactly the known-good set across every priorRuns show": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: excerptMentionsFormerCast flags exactly the known-good set across every priorRuns show (scripts/verify-prior-run-former-cast-sweep.test.mjs)",
       "firstSeen": "2026-12-31T00:10:57.440Z",
@@ -68825,10 +68829,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 8,
+      "resolvedAt": "2026-12-31T19:33:08.594Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/multi-verdict-sections.test.mjs::corpus: no stored star contradicts the row headed with the show's own title": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: corpus: no stored star contradicts the row headed with the show's own title (tests/unit/multi-verdict-sections.test.mjs)",
       "firstSeen": "2026-12-31T00:10:57.470Z",
@@ -68840,7 +68846,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 8,
+      "resolvedAt": "2026-12-31T19:33:08.618Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/job/linear-BRO-10310-myaof5zk": {
       "status": "open",
