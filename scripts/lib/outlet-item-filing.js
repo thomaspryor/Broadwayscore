@@ -165,7 +165,10 @@ async function decideFiling(item, ctx) {
   // BRO-8125: so is a label-less item: a critic's feature or profile names the show in its headline too.
   // BRO-9215: pageConfirmUnlabelled outlets (no review-word feed filter) page-check only an item whose headline and slug
   // carry no review word ("Sherlock's Last Tape"); a "Review of ..." item files as before.
-  const wordless = !!outletCfg.pageConfirmUnlabelled && fromFeed && !REVIEW_WORD_RE.test(`${headline || ''} ${urlSlug || ''}`);
+  // A RegExp there is the outlet's own review wording ("<Show> at <Venue>", BRO-9541), read on the headline only.
+  const ownLabel = outletCfg.pageConfirmUnlabelled instanceof RegExp ? outletCfg.pageConfirmUnlabelled : null;
+  const wordless = !!outletCfg.pageConfirmUnlabelled && fromFeed && !REVIEW_WORD_RE.test(`${headline || ''} ${urlSlug || ''}`)
+    && !(ownLabel && ownLabel.test(headline || ''));
   const confirmAll = outletCfg.pageConfirmAll || viaCensus || !!dateUntrusted || !!unlabeled || wordless || barePage;
   const matchedShows = confirmAll ? [] : feedMatched.filter(show => show.status !== 'closed' && !lateOnly.has(show.id));
 

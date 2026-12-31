@@ -231,6 +231,8 @@ const GUARDIAN_EXTRA_FEEDS = [
 // "... UPDATE - NOW CANCELLED", interviews). A headline carrying "review" is always kept ("Review of The Interview").
 // Exported for the class guard.
 const LBB_NOT_REVIEW_HEADLINE = /^(?=.*\breview)|^(?!.*(?:\b20\d\d:|\bupdate\b|\bcancell?ed\b|\binterview|\bin conversation\b|\bthings to do\b|\bbest\b.*\bshows\b|\bwhat['’]?s on\b))/i;
+// BRO-9541: Musical Theatre Musings headlines that are not a review of a stage production.
+const MTM_NOT_REVIEW_HEADLINE = /^(?!.*(?:\bgift guide\b|\bround[ -]?up\b|\bshows to see\b|\bpro-?shot\b|\bon (?:the big )?screen\b|\bexhibition at\b|\bafternoon tea\b|\bsocial\s+–|\bis watching\b|^could\b))/i;
 
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies
@@ -470,8 +472,14 @@ const OUTLET_STRATEGY_CONFIG = {
   londonlivinglarge:         { strategy: 'rss', url: 'https://www.londonlivinglarge.com/feeds/posts/default?max-results=100',
     titleFilter: /^(?!.*\b(?:Gallery|Tate|Museum|Courtauld|Royal Academy|Somerset House|V&A|Whitechapel|Serpentine|Hayward|Barbican Art)\b)/i },
   // BRO-9541: musicaltheatremusings had no listing strategy (SERP-only); first pass missed Jack and the Beanstalk,
-  // Miss Bennet, Sherlock's Last Tape. Reviews are titled "<Show> at <Venue>" (not title-led), the feed also has gift guides/essays, so filter on ' at ' and treat the rest as reviews.
-  musicaltheatremusings:     { strategy: 'rss', url: 'https://musicaltheatremusings.co.uk/feed/', titleOrUrlFilter: /\sat\s/i, reviewsOnly: true, headlineAliases: [[/\bBennett\b/gi, 'Bennet']] },
+  // Miss Bennet, Sherlock's Last Tape. Reviews are titled "<Show> at <Venue>" with no "review" word. Requiring " at " (the
+  // first version) dropped the other titles ("Sophie's Surprise Christmas Party", "The Comedy About Spies", found 13 and
+  // 122 days later by SERP), so every headline is read except lists, essays, screenings and exhibitions, and one without
+  // " at " or " – " (then the house) is filed only when its article page names the production (amateur stagings: "Be More
+  // Chill By Sedos").
+  // markets: a UK blog; "Aladdin at Floral Pavillion" (a panto) was filed to Broadway's Aladdin.
+  musicaltheatremusings:     { strategy: 'rss', url: 'https://musicaltheatremusings.co.uk/feed/', titleFilter: MTM_NOT_REVIEW_HEADLINE, reviewsOnly: true, pageConfirmUnlabelled: /\s(?:at|–)\s/i,
+    markets: ['west-end', 'off-west-end', 'regional', 'tour'], headlineAliases: [[/\bBennett\b/gi, 'Bennet']] },
   // BRO-9215: London Born & Bred (Wix blog) posts Off-West End reviews days late and SERP never surfaced them
   // (Fly You Fools, Dick Whittington And His Cat, Stick Man all arrived via audit-aggregator-gap).
   // blog-feed.xml lists the latest 20 posts. Many reviews carry no "review" word at all: headline is the bare title
@@ -2142,6 +2150,7 @@ module.exports = {
   rssItemsInWindow, outletCutoff, // BRO-8695
   unlabeledFeedItems, // BRO-8125
   LBB_NOT_REVIEW_HEADLINE, // BRO-9215
+  MTM_NOT_REVIEW_HEADLINE, // BRO-9541
   freePreview, runPaidBudget, fetchViaSerp, fetchArticleHtml, censusPageFetcher,
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS, RESERVED_WP_OUTLETS,

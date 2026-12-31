@@ -41,3 +41,65 @@ test("feed fixture yields the Sherlock's Last Tape review", () => {
     assert.equal(hit.length, 1, sh.id);
   }
 });
+
+// Replay of past cases through the real filing decision, at the first opening-window run after each post, with the show
+// dates as shows.json had them that hour. The three missed shows, then the two a " at "-only filter dropped, then
+// what must never be filed.
+const ow = require('./lib/outlet-opening-window.js');
+const { decideFiling } = require('./lib/outlet-item-filing.js');
+const show = (id, title, venue, category, dates, more = {}) => ({ id, title, venue, category, market: category === 'broadway' ? 'broadway' : 'west-end', status: 'open', openingDate: null, previewsStartDate: null, ...dates, ...more });
+const JACK = show('jack-and-the-beanstalk-off-west-end-2026', 'Jack and The Beanstalk', 'Hackney Empire', 'off-west-end', { previewsStartDate: '2026-11-21', openingDate: '2026-12-03' });
+const BENNET = show('miss-bennet-christmas-at-pemberley-off-west-end-2026', 'Miss Bennet: Christmas at Pemberley', 'Park Theatre', 'off-west-end', { previewsStartDate: '2026-12-02' }, { status: 'previews' });
+const SHERLOCK = show('sherlocks-last-tape-off-west-end-2026', "Sherlock's Last Tape", 'Southwark Playhouse', 'off-west-end', { previewsStartDate: '2026-12-10' });
+const SOPHIE = show('sophies-surprise-christmas-party-off-west-end-2026', "Sophie's Surprise Christmas Party", 'Underbelly Boulevard', 'off-west-end', { previewsStartDate: '2026-11-13', openingDate: '2026-11-18' });
+const SPIES = show('the-comedy-about-spies-west-end-2026', 'The Comedy About Spies', 'Adelphi Theatre', 'west-end', { previewsStartDate: '2026-08-01', openingDate: '2026-08-06' });
+const LARSON = show('the-jonathan-larson-project-off-west-end-2026', 'The Jonathan Larson Project', 'Southwark Playhouse', 'off-west-end', { previewsStartDate: '2026-07-09', openingDate: '2026-07-13' });
+const CHILL = show('be-more-chill-off-west-end-2026', 'Be More Chill', 'The Other Palace', 'off-west-end', { previewsStartDate: '2026-10-10', openingDate: '2026-10-20' });
+const ALADDIN = show('aladdin-2014', 'Aladdin', 'New Amsterdam Theatre', 'broadway', { openingDate: '2014-03-20' });
+const LION = show('the-lion-king-west-end-2021', 'The Lion King', 'Lyceum Theatre', 'west-end', { openingDate: '2021-07-29' });
+
+async function file(s, headline, slug, postedAt, runAt, { win = true, page = null } = {}) {
+  const now = Date.parse(runAt);
+  const xml = `<rss><channel><item><title>${headline}</title><link>https://musicaltheatremusings.co.uk/${slug}/</link><pubDate>${new Date(postedAt).toUTCString()}</pubDate></item></channel></rss>`;
+  const items = poller.applyRssFilters(poller.rssItemsInWindow(xml, cfg, new Date(now - 7 * 864e5), now), cfg);
+  const activeShows = win ? ow.selectWindowShows([s], now) : [s];
+  let pagesRead = 0;
+  const filed = [];
+  for (const item of items) {
+    const r = await decideFiling(item, { outletId: 'musicaltheatremusings', outletCfg: cfg, win, activeShows, feedPool: activeShows, liveShows: [s], allShows: [s], now, log: () => {},
+      confirm: (url, candidates, { lateOnly, ...o }) => { pagesRead++; return poller.confirmOnPage(url, candidates, { fetched: 0, confirmed: 0, unconfirmed: 0, overBudget: 0, failed: 0 }, { ...o, fetcher: async () => page }); } });
+    filed.push(...r.matchedShows.map((m) => m.id));
+  }
+  return { filed, pagesRead };
+}
+
+for (const [s, headline, slug, postedAt, runAt] of [
+  [JACK, 'Jack and The Beanstalk at Hackney Empire', 'jack-and-the-beanstalk-hackney-empire', '2026-12-04T20:56:12Z', '2026-12-05T02:54:26Z'],
+  [BENNET, 'Miss Bennett: Christmas at Pemberley', 'miss-bennett-christmas-at-pemberley', '2026-12-09T13:32:19Z', '2026-12-09T14:44:03Z'],
+  [SHERLOCK, 'Sherlock&#8217;s Last Tape at Southwark Playhouse Borough', 'sherlocks-last-tape', '2026-12-16T12:43:41Z', '2026-12-16T12:54:34Z'],
+  [LARSON, 'The Jonathan Larson Project &#8211; Southwark Playhouse', 'the-jonathan-larson-project', '2026-07-15T15:55:13Z', '2026-07-15T18:00:00Z'],
+]) {
+  test(`first window run after the post files ${s.id} from the headline`, async () => {
+    assert.deepEqual(await file(s, headline, slug, postedAt, runAt), { filed: [s.id], pagesRead: 0 });
+  });
+}
+
+for (const [s, headline, slug, postedAt, runAt] of [
+  [SOPHIE, 'Sophie&#8217;s Surprise Christmas Party', 'sophies-surprise-christmas-party', '2026-11-19T18:01:00Z', '2026-11-19T21:00:00Z'],
+  [SPIES, 'The Comedy About Spies', 'the-comedy-about-spies', '2026-08-09T21:37:00Z', '2026-08-10T00:00:00Z'],
+]) {
+  test(`a bare title is read, and filed when the page names the house: ${s.id}`, async () => {
+    const page = `<html><body><h1>${s.title}</h1><p>${s.title} is on at ${s.venue}.</p></body></html>`;
+    assert.deepEqual(await file(s, headline, slug, postedAt, runAt, { page }), { filed: [s.id], pagesRead: 1 });
+  });
+}
+
+test('an amateur staging of a running title is not filed', async () => {
+  const page = '<html><body><h1>Be More Chill By Sedos</h1><p>Be More Chill at the Bridewell Theatre.</p></body></html>';
+  assert.deepEqual(await file(CHILL, 'Be More Chill By Sedos', 'be-more-chill-sedos', '2026-10-22T12:00:00Z', '2026-10-22T14:00:00Z', { page }), { filed: [], pagesRead: 1 });
+});
+
+test('a UK panto is never filed to Broadway, nor an exhibition to a musical', async () => {
+  assert.deepEqual((await file(ALADDIN, 'Aladdin at Floral Pavillion', 'aladdin-at-floral-pavillion', '2026-12-12T16:17:33Z', '2026-12-14T02:30:00Z', { win: false })).filed, []);
+  assert.deepEqual((await file(LION, 'Disney&#8217;s The Lion King Exhibition at London Zoo', 'the-lion-king-exhibition-at-london-zoo', '2026-06-11T21:54:00Z', '2026-06-12T11:00:00Z', { win: false })).filed, []);
+});
