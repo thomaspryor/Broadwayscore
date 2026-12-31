@@ -692,7 +692,7 @@ function buildIssuePrompt(email, { factsNote = '' } = {}) {
     '',
     `Answer with JSON only: {"issues":[{"issue":"<one plain sentence: what is wrong and how big, naming the shows, jobs or items the report lists (up to 4 names, then \"and N more\")>","quote":"<exact words from the report, max 120 chars>","area":"<one of ${AREAS.join('|')}>"}]}`,
     'A report with nothing wrong gets {"issues":[]}. At most 4 issues, most important first.',
-    tracker ? 'This is a tracker report: list each show or record as its own issue, and add "item" to each issue: the name of that one show or record, copied exactly as the report prints it (the name only, no amounts, dates or description).' : '',
+    tracker ? 'This is a tracker report: list each show or record as its own issue, and add "item" to each issue: the name of that one show or record, copied exactly as the report prints it, including any bracketed version (the name only, no amounts, dates or description). For this report, list up to 12 issues instead of 4.' : '',
   ].filter((x) => x !== '').join('\n');
 }
 
@@ -707,7 +707,8 @@ function parseIssues(text) {
   if (!o || !Array.isArray(o.issues)) return null;
   return o.issues
     .filter((x) => x && typeof x.issue === 'string' && x.issue.trim())
-    .slice(0, 4)
+    // Item issues come only from the tracker prompt, which lists one per record.
+    .slice(0, o.issues.some((x) => x && x.item) ? 12 : 4)
     .map((x) => ({ issue: x.issue.trim().slice(0, 240), quote: String(x.quote || '').slice(0, 160), area: AREAS.includes(x.area) ? x.area : 'other', ...(typeof x.item === 'string' && x.item.trim() ? { item: x.item.trim().slice(0, 120) } : {}) }));
 }
 
@@ -790,30 +791,44 @@ function issueKey(topic) {
 const words = (text) => foldDiacritics(String(text || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const TRACKER_SLUG = 'tracker-';
 
+// Amounts and dates change from one report to the next; they are no part of which record a line is about.
+const FIGURE = /^(\d+(st|nd|rd|th|k|m|b|bn)?|jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)$/;
+const PLACEHOLDER = /<(name|email|phone|redacted)>/i;
+
 /**
  * RULE21 BRO-10169: the topic words are written by a model, so unrelated tracker findings shared one key and
  * the second was never filed. A tracker finding is keyed on what the report itself prints: the item's name,
- * else the quoted line without its figures. Only a hash goes in the key. Same item, any day, same key; the
- * topic is not part of it, so rewording cannot refile. With neither in the report, the topic key. PURE.
+ * else the one report line holding the quote, without its figures (a quote on several different lines
+ * identifies none). Only a hash goes in the key. The topic is not part of it, so rewording cannot refile.
+ * With neither, the topic key. PURE.
  */
 function findingKey({ email, topic, item, quote } = {}) {
   if (!email || generatorFor(email).key !== 'private-tracker') return issueKey(topic);
-  const body = ` ${words(email.body)} `;
-  const printed = (text) => Boolean(text) && body.includes(` ${text} `);
-  const name = words(String(item || '').replace(/\([^)]*\)/g, ' ')).replace(/^the /, '');
-  const line = words(quote);
-  const lineWords = line.replace(/\b\d+\b/g, ' ').replace(/\s+/g, ' ').trim();
-  let subject = '';
-  if (name.length >= 3 && /[a-z]/.test(name) && printed(name)) subject = `item:${name}`;
-  else if (printed(line) && lineWords.split(' ').length >= 3) subject = `line:${lineWords}`;
+  const lines = String(email.body || '').split('\n').map(words).filter(Boolean);
+  const body = ` ${lines.join(' ')} `;
+  const bare = (text) => words(text).replace(/^the /, '');
+  // A privacy placeholder stands for something different on every record.
+  const raw = PLACEHOLDER.test(String(item || '')) ? '' : String(item || '');
+  const name = [bare(raw), bare(raw.replace(/\([^)]*\)/g, ' '))].find((n) => n.length >= 2 && body.includes(` ${n} `));
+  let subject = name ? `item:${name}` : '';
+  const said = PLACEHOLDER.test(String(quote || '')) ? '' : words(quote);
+  if (!subject && said) {
+    const hits = new Set(lines.filter((l) => ` ${l} `.includes(` ${said} `)));
+    const rest = hits.size === 1 ? [...hits][0].split(' ').filter((w) => !FIGURE.test(w)) : [];
+    if (rest.length >= 3) subject = `line:${rest.join(' ')}`;
+  }
   if (!subject) return issueKey(topic);
   return `${ISSUE_PREFIX}${TRACKER_SLUG}${require('node:crypto').createHash('sha256').update(subject, 'utf8').digest('hex').slice(0, 24)}`;
 }
 
-/** A model's "same problem as #n" must not merge two tracker findings keyed on different things. PURE. */
+/** A tracker key made from the report's own words. PURE. */
+function isItemKey(key) {
+  return new RegExp(`^${ISSUE_PREFIX}${TRACKER_SLUG}[0-9a-f]{24}$`).test(String(key || ''));
+}
+
+/** A model's "same problem as #n" must not merge an item-keyed finding into a different key. PURE. */
 function sameFinding(a, b) {
-  const own = `${ISSUE_PREFIX}${TRACKER_SLUG}`;
-  return a === b || !(a.startsWith(own) && b.startsWith(own));
+  return a === b || !(isItemKey(a) || isItemKey(b));
 }
 
 /** Topics of this reviewer's earlier problem cards, so a model can reuse one and the key stays stable. PURE. */
@@ -954,7 +969,7 @@ module.exports = {
   knownTopics,
   htmlToLines,
   ISSUE_PREFIX, AREAS, isReport, buildIssuePrompt, parseIssues, buildVerifyPrompt, parseVerify, mergeVerify,
-  issueKey, findingKey, sameFinding, isIssueCard, filedStatus, issueCardFor, holdsSlot, problemLine, reportNote,
+  issueKey, findingKey, isItemKey, sameFinding, isIssueCard, filedStatus, issueCardFor, holdsSlot, problemLine, reportNote,
   KEY_PREFIX, RULES, RULE_KEYS, EXTRA_GENERATORS,
   OWN_NOTE, cardsForKey, filingDecision,
   generatorFor, isAutomated, visibleText, ownWords, scrubForModels, deterministicChecks,

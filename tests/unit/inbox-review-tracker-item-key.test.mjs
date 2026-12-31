@@ -30,6 +30,32 @@ test('a name or line the report does not print never makes a new key each day', 
   for (const n of [1, 2]) assert.equal(key(report(n), { item: 'Gamma Invented', quote: 'not in the report at all' }), R.issueKey('missing payment'));
 });
 
+test('one sentence shared by several records identifies none of them; the whole line does', () => {
+  const email = day(1, 'MJ: deposit is not confirmed\nSix: deposit is not confirmed');
+  const quote = 'deposit is not confirmed';
+  assert.equal(key(email, { quote }), R.issueKey('missing payment'));
+  assert.notEqual(key(email, { quote: `MJ: ${quote}` }), key(email, { quote: `Six: ${quote}` }));
+  assert.notEqual(key(email, { item: 'MJ', quote }), key(email, { item: 'Six', quote }));
+});
+
+test('dates and amounts in the line do not change the key; a shorter quote does not either', () => {
+  const k = (body, quote) => key(day(1, body), { quote });
+  const first = k('Alpha Song return of $2.5M due Nov 30 is overdue', 'return of $2.5M due Nov 30 is overdue');
+  assert.equal(k('Alpha Song return of $3.1M due Dec 30 is overdue', 'Alpha Song return'), first);
+});
+
+test('bracketed versions the report prints stay separate, and a privacy placeholder is not a name', () => {
+  const email = day(1, 'Alpha (Tour): blank\nAlpha (London): blank\nName: x');
+  assert.notEqual(key(email, { item: 'Alpha (Tour)' }), key(email, { item: 'Alpha (London)' }));
+  assert.equal(key(email, { item: '<name>' }), R.issueKey('missing payment'));
+});
+
+test('a tracker report may list more than four records; other reports may not', () => {
+  const list = (extra) => JSON.stringify({ issues: Array.from({ length: 14 }, (_, i) => ({ issue: `x${i}`, ...extra })) });
+  assert.equal(R.parseIssues(list({ item: 'a' })).length, 12);
+  assert.equal(R.parseIssues(list({})).length, 4);
+});
+
 test('other emails keep the topic key', () => {
   const email = { subject: 'Affiliate Report', body: 'Alpha Song' };
   assert.equal(key(email, { item: 'Alpha Song' }), R.issueKey('missing payment'));
@@ -44,6 +70,7 @@ test('a second item gets its own card, is not merged as a duplicate, and is not 
   assert.equal(R.filingDecision(open, b).file, true);
   assert.equal(R.sameFinding(a, b), false);
   assert.equal(R.sameFinding(a, a), true);
+  assert.equal(R.sameFinding(a, R.issueKey('missing payment')), false);
   assert.deepEqual(R.knownTopics(open), []);
 });
 
@@ -57,4 +84,5 @@ test('the daily reviewer keys findings with findingKey', () => {
   const src = readFileSync(new URL('../../scripts/inbox-review.js', import.meta.url), 'utf8');
   assert.match(src, /R\.findingKey\(\{ email: c\.email/);
   assert.match(src, /R\.sameFinding\(first\.key, key\)/);
+  assert.match(src, /if \(R\.isItemKey\(key\)\) m\.handledBy = null/);
 });

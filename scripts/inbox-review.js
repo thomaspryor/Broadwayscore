@@ -209,6 +209,8 @@ async function findProblems(reports, { facts, panel, work, knownTopics = [] }) {
     if (!m) continue;
     if (m.handledBy && !openIds.has(m.handledBy)) m.handledBy = null; // an id the models made up hides nothing
     const key = R.findingKey({ email: c.email, topic: m.topic, item: c.item, quote: c.quote });
+    // Tracker card titles are all alike ("ref ..."), so a model cannot tell which one covers an item: the key decides.
+    if (R.isItemKey(key)) m.handledBy = null;
     const first = m.duplicateOf ? found[m.duplicateOf - 1] : null;
     if (first && R.sameFinding(first.key, key)) { first.seen += 1; continue; }
     found.push({ ...c, ...m, key, seen: 1 });
