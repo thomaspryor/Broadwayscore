@@ -30,6 +30,7 @@ const { MAC_SPECIFIC_RE } = require('./mac-only-marker.js');
 const { extractPrRef } = require('./linear-pr-evidence.js');
 const { isMergedDeployedChecked } = require('./done-semantics-gate.js');
 const { evidenceForDone } = require('./linear-done-gate.js');
+const { releaseRunId } = require('./release-run-evidence.js');
 const { extractEvidenceRefs } = require('./done-evidence-verify.js');
 const { completionBypassedDoneGate } = require('./linear-dead-completion-source.js');
 
@@ -351,16 +352,15 @@ function buildVerifyComment({ cmd }) {
  * PURE. Did this Done card close with something the Done gate accepts, or by a --force with a written reason?
  * BRO-9087: 24 cards were listed in close-out batches BRO-8501/8975/9084/10407 as having nothing the gate can
  * verify. 15 had PR-EVIDENCE, 5 a forced close with its reason, 1 a release run, 3 were self-tests. This file kept
- * its own list of accepted proof, so each kind it lacked filed another batch. It now asks the gate. The verifiers
- * are answered yes because the real ones ran at the close; only a card with no evidence at all is refused here.
+ * its own list of accepted proof, so each kind it lacked filed another batch. It now asks the gate. The PR and
+ * release verifiers are answered yes because the real ones ran at the close.
  * @param {{title?:string, description?:string, completedAt?:string, comments?:Array<{body:string,createdAt?:string}>}} card
  */
 function closedWithProof(card) {
   if (!card) return false;
   // Oldest first, like the gate: the last PR-EVIDENCE line wins, so a later retraction counts.
-  const comments = sortedComments(card.comments).reverse();
-  if (completionBypassedDoneGate({ completedAt: card.completedAt, comments: { nodes: comments } }, { forcedOnly: true })) return true;
-  const text = (c) => unescapeMd(c && c.body);
+  const comments = sortedComments(card.comments).reverse().map((c) => ({ ...c, body: unescapeMd(c.body) }));
+  const text = (c) => (c ? c.body : '');
   const namesLandedWork = (prRef) => {
     const refs = extractEvidenceRefs(prRef.body);
     return refs.commits.length + refs.prs.length + refs.foreign.length > 0;
@@ -370,18 +370,21 @@ function closedWithProof(card) {
   const isLater = (c) => Date.parse(c.createdAt) > closedMs;
   const later = extractPrRef(comments.filter(isLater).map(text).join('\n'));
   if (later) return isMergedDeployedChecked(later) && namesLandedWork(later);
-  // The gate reads release evidence from the closing comment only: the newest one at the time of the close.
+  if (completionBypassedDoneGate({ completedAt: card.completedAt, comments: { nodes: comments } }, { forcedOnly: true })) return true;
+  // The gate reads release evidence from the closing comment only. Another comment can land between that one and
+  // the state move, so the closing comment is the newest one citing a run, else the newest one before the close.
   const upTo = comments.filter((c) => !isLater(c));
-  const closing = upTo.pop();
+  const closing = upTo.findLast((c) => releaseRunId(c.body)) || upTo[upTo.length - 1];
   const result = evidenceForDone({
     targetStateType: 'completed',
     title: card.title,
     description: unescapeMd(card.description),
-    existingComments: upTo.map(text),
+    existingComments: upTo.filter((c) => c !== closing).map(text),
     commentText: text(closing),
     // 'merged deployed checked' with no commit or PR named is a claim the real verifier refuses.
     verifyEvidence: (prRef) => ({ verified: namesLandedWork(prRef), reason: 'checked at close' }),
-    verifyCmdEvidence: () => ({ allowed: true }),
+    // Cards with a live VERIFY never get here, so a command found now was retracted after the close.
+    verifyCmdEvidence: () => ({ allowed: false }),
     verifyReleaseRun: () => ({ allowed: true, reason: 'checked at close' }),
   });
   return result.allowed === true;

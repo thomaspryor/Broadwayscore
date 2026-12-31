@@ -246,6 +246,14 @@ test('BRO-9087: a PR-EVIDENCE line posted after the close has the last word', ()
   const good = { body: GATE_PROOF['pr-merged-deployed-checked'].body, createdAt: at(-0.01) };
   assert.equal(listed(closedCard('21', 'A fix', '', { comments: [good, { body: 'PR-EVIDENCE: none, reverted', createdAt: at(1) }] })), true);
   assert.equal(listed(closedCard('22', 'A fix', '', { comments: [{ body: 'Done.', createdAt: at(-0.01) }, { ...good, createdAt: at(1) }] })), false);
+  const forced = { body: 'DONE\\-GATE\\-BYPASS: mechanism=force target=Done reason=read-only check', createdAt: at(-0.01) };
+  assert.equal(listed(closedCard('23', 'A fix', '', { comments: [forced] })), false, 'Linear escapes are read through');
+  assert.equal(listed(closedCard('24', 'A fix', '', { comments: [forced, { body: 'PR-EVIDENCE: none, reverted', createdAt: at(1) }] })), true, 'a retraction beats a force');
+  // A check retracted after the close leaves nothing to verify.
+  assert.equal(listed(closedCard('25', 'A fix', '', { comments: [{ body: 'VERIFY: node --test scripts/tests/dead-end-card-handler.test.mjs', createdAt: at(-0.01) }, { body: 'VERIFY: retracted', createdAt: at(1) }] })), true);
+  // Someone else commenting between the closing comment and the state move does not hide the release run.
+  const rel = GATE_PROOF['release-run-evidence'];
+  assert.equal(listed(closedCard('26', rel.title, '', { comments: [{ body: rel.body, createdAt: at(-0.02) }, { body: 'Acknowledged.', createdAt: at(-0.01) }] })), false);
 });
 
 test('planCloseOut: the verify cap applies to the remaining budget', () => {
