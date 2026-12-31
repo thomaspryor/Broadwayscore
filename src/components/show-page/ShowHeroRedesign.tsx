@@ -237,17 +237,20 @@ function Inner({
   const [reviewsLoadedFor, setReviewsLoadedFor] = useState<string | null>(null);
   const rateBtnRef = useRef<HTMLButtonElement>(null);
   const starRowRef = useRef<HTMLDivElement>(null);
+  // The last star pick came from Enter/Space (a click with detail 0), not a pointer.
+  const keyboardPickRef = useRef(false);
   // Return focus to the rate button when the editor closes — the inline
   // (desktop) editor is not a Modal, so nothing else restores focus and it
   // falls to <body>, stranding keyboard/screen-reader users (audit P2).
   // For a first rating the star row stands in for the button, so focus goes to its
-  // first star. On phones the editor is a Modal that already returned focus to the
-  // star that opened it (BRO-7074); leave focus alone when it is somewhere real.
+  // first star, but only after a keyboard pick: focusing it after a tap or click would
+  // paint a stray amber ring. On phones the editor is a Modal that already returned
+  // focus to the star that opened it (BRO-7074), so skip it when focus is somewhere real.
   const refocusRateBtn = () => requestAnimationFrame(() => {
     const btn = rateBtnRef.current;
     if (btn && btn.offsetParent !== null) { btn.focus(); return; }
     const star = starRowRef.current?.querySelector('button');
-    if (star && star.offsetParent !== null && document.activeElement === document.body) star.focus();
+    if (keyboardPickRef.current && star && star.offsetParent !== null && document.activeElement === document.body) star.focus();
   });
 
   // ?rate=1 / ?stars=N / ?edit=1 deep-link helpers (kept compatible with /my-shows entry points).
@@ -849,7 +852,8 @@ function Inner({
           a rated show keeps "Log another viewing" and the rating card. A tap seeds
           the same fresh rating panel as the poster stars (handlePosterStarsPick). */}
       {userFeaturesEnabled && (
-        <TapToRateRow state={starRowState} onPick={handlePosterStarsPick} editorOpen={ratePanelOpen} rowRef={starRowRef} rowProps={preloadHandlers} />
+        <TapToRateRow state={starRowState} onPick={handlePosterStarsPick} editorOpen={ratePanelOpen} rowRef={starRowRef}
+          rowProps={{ ...preloadHandlers, onClickCapture: e => { keyboardPickRef.current = e.detail === 0; } }} />
       )}
       {userFeaturesEnabled && (
         // Phones never get an auto-width column: rows are two equal columns, and "Log another
@@ -982,6 +986,8 @@ function Inner({
           suggestedShowtime={editingReview ? null : planShowtime}
           mode={editingReview || pendingDraft?.reviewId ? 'edit' : hasRating ? 'append' : 'new'}
           stagePhotos={!!user}
+          // The row the keyboard user was on is hidden now, so carry their focus into the editor.
+          focusStarsOnOpen={!editingReview && !hasRating && keyboardPickRef.current}
           onSave={handleSaveReview}
           onSaved={handleRateSaved}
           onCancel={handleCancelRate}
