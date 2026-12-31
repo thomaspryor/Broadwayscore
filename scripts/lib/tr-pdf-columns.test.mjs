@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parsePdfReviews, parseRawPdfReviews, parseDefaultPdfReviews } = require('./tr-pdf-parse');
+const { parsePdfReviews, parseRawPdfReviews, parseDefaultPdfReviews, cutAtProductionHeader } = require('./tr-pdf-parse');
 const { mergeTheatreRecordIntoExisting } = require('./review-text-identity');
 const { isIntentionalClear, safeWriteReview } = require('./review-write-guard');
 const { makeTmpDir } = require('./tmpdir-for-tests');
@@ -142,4 +142,58 @@ test('two columns separated only by page furniture are never repaired by guessin
   const interleaved = own.split('\n').flatMap(line => [line, 'Words from a neighbouring review continue here.']).join('\n');
   const previous = stored({ fullText: interleaved + '\nTheatre Record 01 - 15 July 2016\n' + own });
   assert.equal(merge(previous).fullText, previous.fullText);
+});
+
+// RULE21: a complete foreign header can be an interleaved column, with our
+// review's verdict below it. Parser ownership alone cannot authorize deletion.
+const castBlock = [
+  'RIVERSIDE THEATRE', '14 July - 21 August 2016', 'WINTER GARDEN',
+  'A new play by EXAMPLE AUTHOR', 'Performed by', 'Robin Example Gardener',
+  'Director Alex Example', 'Lighting Sam Example',
+].join('\n');
+const furniture = '\n1294 Amber Harbour\nTheatre Record 04 - 17 November 2016\n';
+for (const [name, beforeHeader, afterHeader] of [
+  ['mid-sentence prose resumes after a cast block', own + '\nThe final scene leaves the company',
+    'on a bare road where they discover a new beginning.\nIt is a welcome homecoming.'],
+  ['lowercase prose resumes after a complete sentence', own,
+    'grounded in the company\u2019s quiet conviction, the final scene earns its warmth.'],
+  ['an unfinished sentence alone holds the cut', own + '\nThe final scene leaves the company', ''],
+  ['a returning title holds even a capitalized continuation', own,
+    'Amber Harbour ends with an unexpectedly moving reunion.'],
+  ['running titles and footers cannot hide an unfinished sentence', own + '\nThe final scene leaves the company' + furniture, ''],
+  ['a quoted lowercase continuation holds the cut', own,
+    '\u201cthis final scene earns its warmth,\u201d the cast seem to say.'],
+]) {
+  test(`accepted text is held when ${name}`, () => {
+    const previous = stored({ fullText: [beforeHeader, castBlock, afterHeader].join('\n') });
+    const cut = cutAtProductionHeader(previous.fullText.split('\n'), title).join('\n').trim();
+    assert.equal(cut, beforeHeader.trim(), 'the parser still returns its original boundary');
+    const out = merge(previous, incoming(cut));
+    for (const field of ['fullText', 'assignedScore', 'llmPullQuote', 'fullTextTrimmed', 'needsRescore']) {
+      assert.deepEqual(out[field], previous[field], `${field} must survive an uncertain cut`);
+    }
+  });
+}
+
+test('a single mention of a short show title after the header holds accepted text', () => {
+  const shortTitle = 'Opal';
+  const previous = stored({ fullText: [own.replaceAll(title, shortTitle), castBlock, 'Opal ends with a moving reunion.'].join('\n') });
+  const cut = cutAtProductionHeader(previous.fullText.split('\n'), shortTitle).join('\n');
+  const out = mergeTheatreRecordIntoExisting(previous, incoming(cut), { showTitle: shortTitle });
+  assert.equal(out.fullText, previous.fullText);
+  assert.equal(out.assignedScore, previous.assignedScore);
+  assert.equal(out.llmPullQuote, previous.llmPullQuote);
+});
+
+test('sentence endings before page furniture still allow cast-only tail cuts', () => {
+  for (const ending of ['.', '!\u201d', '?\u2019)']) {
+    for (const footer of [furniture, '\nAmber Harbour 1294\nTheatreRecord04 - 17 November 2016\n', '\nAMBER HARBOUR\n1294\n']) {
+      const beforeHeader = own.slice(0, -1) + ending + footer;
+      const previous = stored({ fullText: beforeHeader + castBlock });
+      const cut = cutAtProductionHeader(previous.fullText.split('\n'), title).join('\n').trim();
+      const out = merge(previous, incoming(cut));
+      assert.equal(out.fullText, cut);
+      assert.equal(out.assignedScore, null);
+    }
+  }
 });

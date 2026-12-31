@@ -249,7 +249,8 @@ function historicalSections(lines) {
 // BRO-10293: corroborate a fresh extraction before replacing accepted text.
 // A footer or a shorter body alone cannot distinguish mixed columns from a
 // legitimate continuation. Require the parser's exact cut at a full historical
-// venue/run/title block, with the rest of the review unchanged.
+// venue/run/title block, with the rest of the review unchanged. Old layouts can
+// interleave that entire block inside our review, so hold possible continuations.
 function isHistoricalProductionTailCut(storedText, freshText, showTitle) {
   if (!showTitle || !storedText || !freshText) return false;
   const lines = splitPdfLines(storedText);
@@ -257,7 +258,30 @@ function isHistoricalProductionTailCut(storedText, freshText, showTitle) {
   if (kept.length === lines.length) return false;
   if (!historicalSections(lines).some(s => s.hasVenue && s.start === kept.length)) return false;
   const normalize = t => String(t).replace(/\s+/g, ' ').trim();
-  return normalize(kept.join('\n')) === normalize(freshText);
+  if (normalize(kept.join('\n')) !== normalize(freshText)) return false;
+
+  // Ignore only trailing page furniture when checking the sentence boundary.
+  // Keep it in the text itself, so this check never changes the parser's cut.
+  const foldWords = t => foldTitleText(t).replace(/[^a-z0-9]+/g, ' ').trim();
+  const title = foldWords(showTitle);
+  if (!title) return false;
+  const prose = kept.map(l => l.trim());
+  while (prose.length) {
+    const last = prose[prose.length - 1];
+    const runningTitle = last.replace(/^\d+\s+|\s+\d+$/g, '');
+    if (!last || /^\d+$/.test(last) || foldWords(runningTitle) === title
+        || /^(?:\d+\s+)?Theatre\s*Record\s*\d.*\b(?:19|20)\d{2}(?:\s+\d+)?$/i.test(last)) prose.pop();
+    else break;
+  }
+  if (!/[.!?][\u2019\u201d'"\])]*$/.test(prose[prose.length - 1] || '')) return false;
+
+  const removed = lines.slice(kept.length);
+  if (removed.some(l => /^["'\u201c\u2018(\[]*\p{Ll}/u.test(l.trim()))) return false;
+  const tail = removed.join('\n');
+  // The exact phrase also protects short titles that mentionsTitle deliberately
+  // requires multiple times when deciding which production owns a new review.
+  if (mentionsTitle(tail, showTitle) || ` ${foldWords(tail)} `.includes(` ${title} `)) return false;
+  return true;
 }
 
 // `stats` (optional) is filled for the BRO-6097 coverage probe: whether the
