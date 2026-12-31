@@ -1,5 +1,0 @@
-{
-  "floor": 0,
-  "evidenceFile": "data/audit/duplicate-flag-inheritance-baseline.json",
-  "note": "Ratcheted 2 -> 0 on 2026-12-30: the audit now skips a url that is live through another includable file of the show, and a file the models voted a real review. Fresh run on main data: 3 hits before (all false), 0 after, 104,967 files. Do not raise without a fresh measurement."
-}
