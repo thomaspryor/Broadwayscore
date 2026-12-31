@@ -10023,16 +10023,15 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 4 P0 older than 24h, 11 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 4 P0 older than 24h, 20 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-30T23:54:52.515Z",
-      "lastNotifiedAt": "2026-12-30T07:08:21.373Z",
+      "lastSeen": "2026-12-31T03:08:35.542Z",
+      "lastNotifiedAt": "2026-12-31T03:08:35.542Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
-      "notifyCount": 86,
+      "notifyCount": 87,
       "cardId": null,
-      "linearIdentifier": "BRO-5613",
-      "silentRefires": 4
+      "linearIdentifier": "BRO-5613"
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18877,13 +18876,12 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2026-12-28T10:06:36.624Z",
-      "lastSeen": "2026-12-30T16:31:51.964Z",
-      "lastNotifiedAt": "2026-12-30T07:11:59.588Z",
-      "lastSurfacedAt": "2026-12-30T07:11:59.588Z",
-      "notifyCount": 32,
+      "lastSeen": "2026-12-31T03:13:19.781Z",
+      "lastNotifiedAt": "2026-12-31T03:13:19.781Z",
+      "lastSurfacedAt": "2026-12-31T03:13:19.781Z",
+      "notifyCount": 33,
       "cardId": null,
-      "linearIdentifier": "BRO-10125",
-      "silentRefires": 3
+      "linearIdentifier": "BRO-10125"
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40552,13 +40550,13 @@
       "title": "Same-critic outlet pairs: 2 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-30T16:28:09.634Z",
-      "lastSeen": "2026-12-30T23:55:20.500Z",
+      "lastSeen": "2026-12-31T03:08:51.597Z",
       "lastNotifiedAt": "2026-12-30T16:28:09.634Z",
       "lastSurfacedAt": null,
       "notifyCount": 49,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -68008,7 +68006,7 @@
       "resolveReason": "audit-uncollected-live-reviews: no longer a total blackout"
     },
     "land:land/bro-10236-cast": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-10236-cast",
       "firstSeen": "2026-12-29T13:02:43.388Z",
@@ -68018,7 +68016,9 @@
       "lastSurfacedAt": "2026-12-30T02:00:35.905Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T03:10:06.226Z",
+      "resolveReason": "card BRO-10236 is completed; the branch was left behind (BRO-9066)"
     },
     "test-yml:red:E2E Tests:2a2181ba": {
       "status": "resolved",
@@ -68864,7 +68864,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-10365-false-alarms": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-tsx red on land/bro-10365-false-alarms",
       "firstSeen": "2026-12-31T01:06:41.456Z",
@@ -68874,7 +68874,9 @@
       "lastSurfacedAt": "2026-12-31T01:06:41.456Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T03:10:27.038Z",
+      "resolveReason": "superseded: land/bro-10365-false-alarms-2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10151": {
       "status": "open",
