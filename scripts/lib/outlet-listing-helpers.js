@@ -392,9 +392,12 @@ function labelledHeadlineProves(headline, show, ownHouses) {
     return names.length >= 2 && names.every((part) => credits.includes(hyphenSpaced(part)));
   });
 }
+// BRO-8695: a recorded rename is the same house ("“Rent” at the Tom Stoppard Theatre", filed as the Duke of York's).
+function houseFormsWithRenames(show) {
+  return [...new Set([...venueForms(show), ...require('./venue-aliases').unambiguousVenueNames(show.venue, show.market || show.category).map(hyphenSpaced)])];
+}
 function headlineIsTitleAtVenue(headline, show, { loose = false, labelled = false } = {}) {
-  // BRO-8695: a recorded rename is the same house ("“Rent” at the Tom Stoppard Theatre", filed as the Duke of York's).
-  const houses = () => [...new Set([...venueForms(show), ...require('./venue-aliases').unambiguousVenueNames(show.venue, show.market || show.category).map(hyphenSpaced)])];
+  const houses = () => houseFormsWithRenames(show);
   if (labelled) return labelledHeadlineProves(headline, show, houses());
   // BRO-8944: Plays International headlines a review `“Lear” at the Yard Theatre`: the title in quotes, then
   // " at <house>". No dash and no "review" word, so a 4-letter credit-less title (Lear) never matched. The
@@ -484,15 +487,24 @@ function headlineIsMarketReview(headline, show) {
 }
 /**
  * BRO-8618: "Review: <Title> at <House>" or WhatsOnStage's "<Title> at <House> – review": the headline calls itself a review
- * and names this show's whole title. The house is not judged here ("The Vaults" for our "The Vaults Theatre"), so the caller must prove the production on the page.
+ * and names this show's whole title at this show's house. The house may be worded loosely ("The Vaults" for our "The Vaults
+ * Theatre"), so the caller must still prove the production on the page; the page alone is not enough, since a review of
+ * the title elsewhere can name one of our cast ("Cranford at The Lowry").
  */
+function houseNameWords(phrase) {
+  return [...new Set(hyphenSpaced(phrase).split(/\s+/).filter((w) => w.length >= 2 && !HOUSE_FILLER.has(w) && !GENERIC_VENUE_WORDS.has(w) && !PLACE_WORDS.has(w)))].sort().join(' ');
+}
 function headlineIsLabelledReview(headline, show) {
   const text = decodeEntities(String(headline || '')).replace(RATING_GLYPHS_RE, ' ').trim();
   const body = text.replace(REVIEW_LABEL_RE, '').replace(/\s+[-‐‑‒–—]\s+review\s*$/i, '');
   if (!show || body === text) return false;
   const titles = titleForms(show);
+  const houses = headlineHouses(show, houseFormsWithRenames(show));
+  // Every naming word must agree, not just one: "Soho Theatre Walthamstow" is not Soho Theatre.
+  const sameHouse = (rest) => sameHouseExactly(rest, houses)
+    || (houseNameWords(rest) !== '' && houses.some((h) => houseNameWords(h) === houseNameWords(rest)));
   return cutsAfterSeparators(body).some(([lead, rest]) =>
-    titles.includes(hyphenSpaced(lead.replace(/[_/]+/g, ' '))) && !HEADLINE_NEWS_TAIL_RE.test(rest));
+    titles.includes(hyphenSpaced(lead.replace(/[_/]+/g, ' '))) && !HEADLINE_NEWS_TAIL_RE.test(rest) && sameHouse(rest));
 }
 function preferNamedMarket(shows, headline, urlSlug) {
   if (!Array.isArray(shows) || shows.length < 2) return shows;

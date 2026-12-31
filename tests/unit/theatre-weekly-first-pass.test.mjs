@@ -106,6 +106,17 @@ test('the "Review: <Title> at <House>" headline alone never files: page, date an
   }
 });
 
+test('a review of the title at another house is refused even when its page names our cast', async (t) => {
+  const c = { ...CASES[2], show: { ...CASES[2].show, cast: [{ name: 'Tamsin Greig' }] } };
+  const { dir, retry } = slotHeldByNews(t, c);
+  const html = `${page(c, 'The Lowry')}<p>Tamsin Greig led the recent Orange Tree Theatre staging of Cranford.</p>`;
+  const fetchHtml = async () => html;
+  for (const headline of ['Review: Cranford at The Lowry', 'Cranford at The Lowry – review', 'Review: Cranford at Lemon Tree Theatre', 'Review: Cranford at Orange Tree Theatre Bolton']) {
+    assert.deepEqual([(await retry({ headline, fetchHtml })).retried, fs.readdirSync(path.join(dir, c.show.id)).length], [false, 1], headline);
+  }
+  assert.equal((await retry({ headline: 'Review: Cranford at the Orange Tree', fetchHtml })).retried, true);
+});
+
 test('a news page flagged isNonReview gives its slot to the review, under the review critic', (t) => {
   const c = CASES[0];
   const { dir } = slotHeldByNews(t, c);
@@ -127,6 +138,8 @@ test('Theatre Weekly news, photo and interview posts are refused as reviews; its
   const news = [...CASES.map((c) => c.news),
     'https://theatreweekly.com/orange-tree-theatre-reveals-full-cast-for-cranford-starring-tamsin-greig/', // the 2026-11-04 Cranford "miss"
     'https://theatreweekly.com/interview-tom-powell-on-the-silence-and-the-noise-at-park-theatre/',
+    'https://theatreweekly.com/first-look-production-images-released-as-club-nvrlnd-begins-previews/',
+    'https://theatreweekly.com/cranford-extends-run-after-rave-reviews/',
     'https://theatreweekly.com/mother-russia-extends-hampstead-theatre-run-after-selling-out-before-opening/'];
   for (const u of news) {
     assert.equal(submissionNonReviewReason(u), 'outlet-news-not-review', u);
