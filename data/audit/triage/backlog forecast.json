@@ -1,7 +1,7 @@
 {
   "system": "backlog forecast",
   "status": "error",
-  "lastChecked": "2026-12-31T15:33:07.036Z",
+  "lastChecked": "2026-12-31T19:01:47.332Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -14,22 +14,22 @@
     {
       "name": "Backlog forecast: Wayback archive lookups queue",
       "status": "pass",
-      "message": "50 left, finishes within the limit (about 0 days) (nightly row 7h old)"
+      "message": "50 left, finishes within the limit (about 0 days) (nightly row 11h old)"
     },
     {
       "name": "Backlog forecast: missing review texts",
       "status": "error",
-      "message": "FAIL: 3627 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 3175 new ones arrived; 1085 more are parked with nothing to try now; 1232 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 7h old)"
+      "message": "FAIL: 3627 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 3175 new ones arrived; 1085 more are parked with nothing to try now; 1232 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 11h old)"
     },
     {
       "name": "Backlog forecast: paid-fetch queue",
       "status": "pass",
-      "message": "54 left, finishes within the limit (about 2 days) (nightly row 7h old)"
+      "message": "54 left, finishes within the limit (about 2 days) (nightly row 11h old)"
     },
     {
       "name": "Backlog forecast: link-sweep search budget",
       "status": "pass",
-      "message": "finishes within the limit (nightly row 7h old)"
+      "message": "finishes within the limit (nightly row 11h old)"
     }
   ]
 }

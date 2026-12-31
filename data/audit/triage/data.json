@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-31T15:33:07.032Z",
+  "lastChecked": "2026-12-31T19:01:47.329Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -84,7 +84,7 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "pass",
-      "message": "All 226 open Linear card(s) have a runnable acceptance-criteria command"
+      "message": "No open Linear card older than 72h lacks a runnable acceptance-criteria command (1 newer card(s) still in their write-up grace)"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
@@ -93,23 +93,23 @@
     },
     {
       "name": "Data: review coverage holes",
-      "status": "warn",
-      "message": "Unexplained: 0 review(s) with no usable text, 0 rejected although verified as a review, 1 never scored; 12 with a blocked URL (0 published on the site), across 901 current shows. The automatic repair ran this morning and this is still listed."
+      "status": "pass",
+      "message": "No unexplained coverage holes across 901 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "warn",
-      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 68633 checked"
+      "message": "2 published review score(s) contradict the critic's own rating or every model's verdict (28 more already queued for rescore), of 68649 checked"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "5 early publish date(s) awaiting recheck (limit 40); 303 already attempted and not yet confirmed"
+      "message": "0 early publish date(s) awaiting recheck (limit 40); 306 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 11102 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 11136 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",

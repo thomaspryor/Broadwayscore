@@ -1,7 +1,7 @@
 {
   "system": "data quality",
-  "status": "warn",
-  "lastChecked": "2026-12-31T15:33:07.035Z",
+  "status": "pass",
+  "lastChecked": "2026-12-31T19:01:47.332Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Data quality: provider spend ledger",
       "status": "pass",
-      "message": "Newest entry (day=2026-12-30) 15h past its end-of-day"
+      "message": "Newest entry (day=2026-12-30) 19h past its end-of-day"
     },
     {
       "name": "Data quality: cross-outlet attribution drift",
@@ -23,18 +23,18 @@
     },
     {
       "name": "Data quality: fulltext-mentions-show lifetime sweep",
-      "status": "warn",
-      "message": "5 unmatched review(s) with contamination evidence open (5 new since last run; 1068 total across 767 show(s), 0h ago). The automatic repair ran this morning and this is still listed."
+      "status": "pass",
+      "message": "No open violations with contamination evidence (1068 known baseline across 6304 show(s); 6 new hit(s) with no contamination evidence added to the backlog, 0h ago)"
     },
     {
       "name": "Data quality: slug-mismatch lifetime sweep",
       "status": "pass",
-      "message": "No open violations with contamination evidence (267 known baseline across 6304 show(s); 2 new hit(s) with no contamination evidence added to the backlog, 0h ago)"
+      "message": "No open violations with contamination evidence (263 known baseline across 6304 show(s); 1 new hit(s) with no contamination evidence added to the backlog, 0h ago)"
     },
     {
       "name": "Data quality: roundup-url-mismatch lifetime sweep",
-      "status": "warn",
-      "message": "1 NEW roundup attribution mismatch(es) since last run (37 total across 15 show(s), 0h ago)"
+      "status": "pass",
+      "message": "No open violations with an address that does not name this show (35 known baseline across 6304 show(s), 0h ago)"
     },
     {
       "name": "Data quality: revival-unverified lifetime sweep",
