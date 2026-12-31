@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { foldDiacritics } = require('./title-match');
+const { mergeNominees } = require('./award-nomination-count');
 
 const USER_AGENT = 'BroadwayScorecardBot/1.0 (broadway-scorecard project; precursor-awards-scraper)';
 const RATE_LIMIT_MS = 600;
@@ -187,9 +188,14 @@ function mergeYearEntry(stored, scraped) {
   // (Drama League's Best Play page lost 18 winners on a 1975 re-scrape).
   const lostWinner = !!stored.winner && !scraped.winner;
   const lostPerson = !!stored.winnerPersonName && !scraped.winnerPersonName;
-  if (!lostWinner && !lostPerson && (!hasPerson(stored) || hasPerson(scraped))) return scraped;
-  const nominees = [...(stored.nominees || [])];
-  for (const n of scraped.nominees || []) if (!nominees.includes(n)) nominees.push(n);
+  if (!lostWinner && !lostPerson && (!hasPerson(stored) || hasPerson(scraped))) {
+    // Keep repeat counts for titles present in both observations. The new
+    // scrape remains authoritative about which titles were nominated.
+    const retained = (stored.nominees || []).filter(n => (scraped.nominees || []).some(s => s.toLowerCase() === n.toLowerCase()));
+    const nominees = mergeNominees(scraped.nominees, retained);
+    return nominees.length > (scraped.nominees || []).length ? { ...scraped, nominees } : scraped;
+  }
+  const nominees = mergeNominees(stored.nominees, scraped.nominees);
   const merged = { ...stored, nominees };
   if (!lostWinner && !merged.winnerEntries && scraped.winnerEntries) merged.winnerEntries = scraped.winnerEntries;
   return merged;

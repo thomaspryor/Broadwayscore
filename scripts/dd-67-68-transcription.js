@@ -26,6 +26,7 @@
  */
 
 const fs = require('fs');
+const { mergeNominees } = require('./lib/award-nomination-count');
 const path = require('path');
 const { writePrecursorJson, PRECURSORS_DIR } = require('./lib/precursor-wikipedia');
 
@@ -640,19 +641,9 @@ function mergeIntoBaseline(baseline, year, perCategory) {
   for (const [cat, entry] of Object.entries(perCategory)) {
     const list = (out[cat] = out[cat] || []);
     const existing = list.find((e) => e.year === year);
-    // De-dup nominees while preserving order.
-    const dedupedNominees = [];
-    const seen = new Set();
-    for (const n of entry.nominees) {
-      const key = n.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      dedupedNominees.push(n);
-    }
-    const sorted = [...dedupedNominees].sort();
+    const sorted = [...entry.nominees].sort();
     if (existing) {
-      const union = new Set([...(existing.nominees || []), ...sorted]);
-      existing.nominees = [...union].sort();
+      existing.nominees = mergeNominees(existing.nominees, sorted).sort();
       // Hand-typed source overrides on both winner and winners (tied).
       if (entry.winners && entry.winners.length > 0) {
         existing.winners = [...entry.winners];

@@ -142,7 +142,7 @@ function parseCell(td) {
       const show = extractShow(li);
       if (show) {
         if (isWinnerLi(li)) winners.push(show);
-        else nominees.push(show);
+        nominees.push(show);
       }
       // Recurse into nested <ul>: those are the nominees under a winner.
       const nestedUls = Array.from(li.children).filter((c) => c.tagName === 'UL');
@@ -155,15 +155,11 @@ function parseCell(td) {
     }
   }
 
-  // Winners are also implicitly nominees.
-  for (const w of winners) if (!nominees.includes(w)) nominees.push(w);
-
   const uniqWinners = Array.from(new Set(winners));
-  const uniqNominees = Array.from(new Set(nominees));
   return {
     winner: uniqWinners[0] || null,
     winners: uniqWinners.length > 1 ? uniqWinners : undefined,
-    nominees: uniqNominees,
+    nominees,
   };
 }
 

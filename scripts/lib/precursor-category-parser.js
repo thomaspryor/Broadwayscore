@@ -83,6 +83,7 @@ function cellShowTitles(cell, opts = {}) {
     return cleaned;
   };
   for (const i of cell.querySelectorAll('i')) {
+    if (i.parentElement.closest('i')) continue;
     const c = cleanOne((i.textContent || '').trim());
     if (c) titles.push(c);
   }
@@ -129,6 +130,7 @@ function parseYearTable(yearTable, opts, ensureYear) {
   let currentYear = null;
   let rowsLeftForYear = 0;
   let currentWinnerSeen = false;
+  let showSpan = null;
 
   const rows = Array.from(yearTable.querySelectorAll('tr'));
   if (rows.length === 0) return;
@@ -159,6 +161,7 @@ function parseYearTable(yearTable, opts, ensureYear) {
       const rs = parseInt(firstCell.getAttribute('rowspan') || '1', 10);
       rowsLeftForYear = rs > 1 ? rs : 1;
       currentWinnerSeen = false;
+      showSpan = null;
     } else if (rowsLeftForYear > 0 && currentYear) {
       // Continuation row for the rowspan'd year. The year cell is absent
       // from this row's DOM entirely (rowspan), so every cell here is a
@@ -175,6 +178,14 @@ function parseYearTable(yearTable, opts, ensureYear) {
     }
 
     const yearEntry = ensureYear(currentYear);
+    // A shared production cell represents a nomination on EACH actor's row.
+    const spanningShow = nomineeCells.find(c => c.querySelector('i') && Number(c.getAttribute('rowspan')) > 1);
+    if (spanningShow) {
+      showSpan = { cell: spanningShow, left: Number(spanningShow.getAttribute('rowspan')) - 1 };
+    } else if (showSpan && showSpan.left > 0) {
+      if (!nomineeCells.some(c => c.querySelector('i'))) nomineeCells.push(showSpan.cell);
+      showSpan.left--;
+    }
 
     // A winner row that names a person (bold, no italics) then a show: keep the
     // pair, so a tie credits every winner and not just the first (BRO-10106).
@@ -199,10 +210,7 @@ function parseYearTable(yearTable, opts, ensureYear) {
       if (titles.length === 0) continue;
       const cellIsWinner = isWinnerCell(cell, rowBgHighlight);
       for (const t of titles) {
-        const key = t.toLowerCase();
-        if (!yearEntry.nomineeSet.has(key)) {
-          yearEntry.nomineeSet.set(key, t);
-        }
+        (yearEntry.nominees ||= []).push(t);
         if (cellIsWinner && !currentWinnerSeen) {
           // The first bolded title in the year wins (Wikipedia convention).
           yearEntry.winner = t;
@@ -259,7 +267,7 @@ function parseCategoryPage(html, opts = {}) {
 
   const byYear = new Map();
   function ensureYear(y) {
-    if (!byYear.has(y)) byYear.set(y, { year: y, winner: null, nomineeSet: new Map(), pairs: [] });
+    if (!byYear.has(y)) byYear.set(y, { year: y, winner: null, nominees: [], pairs: [] });
     return byYear.get(y);
   }
 
@@ -276,8 +284,7 @@ function parseCategoryPage(html, opts = {}) {
   }
 
   return Array.from(byYear.values())
-    .map(({ year, winner, nomineeSet, pairs }) => {
-      const nominees = Array.from(nomineeSet.values());
+    .map(({ year, winner, nominees, pairs }) => {
       // Ensure winner is in nominees (Wikipedia layouts sometimes list the
       // winner only in the "winner" cell separate from the nominee list).
       if (winner && !nominees.some((n) => n.toLowerCase() === winner.toLowerCase())) {

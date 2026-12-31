@@ -262,16 +262,15 @@ function extractCategoryEntries(html, category, minYear = 1990) {
       entries.push({ year, winner: null, nominees: [], noAward: true });
       continue;
     }
-    // Dedupe
+    // Winner labels are categories; nominee rows retain repeated show titles.
     const uniqWinners = Array.from(new Set(winners));
-    const uniqNominees = Array.from(new Set(nominees));
     if (uniqWinners.length === 1) {
-      entries.push({ year, winner: uniqWinners[0], nominees: uniqNominees });
+      entries.push({ year, winner: uniqWinners[0], nominees });
     } else if (uniqWinners.length > 1) {
-      entries.push({ year, winner: uniqWinners[0], winners: uniqWinners, nominees: uniqNominees });
+      entries.push({ year, winner: uniqWinners[0], winners: uniqWinners, nominees });
     } else {
       // No identified winner but we have nominees — pick the first as winner.
-      entries.push({ year, winner: uniqNominees[0], nominees: uniqNominees });
+      entries.push({ year, winner: nominees[0], nominees });
     }
   }
   return entries;

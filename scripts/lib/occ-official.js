@@ -152,7 +152,7 @@ const lastName = (p) => foldDiacritics(p).toLowerCase().replace(/[^a-z\s]/g, '')
 /** One award in the shape enrich-awards-with-precursors.js reads: shows as nominees, the winner's person alongside. */
 function toOccEntry(year, rows) {
   const won = rows.filter((r) => r.won);
-  const nominees = [...new Set([...won, ...rows].map((r) => r.show))];
+  const nominees = [...won, ...rows.filter((r) => !r.won)].map((r) => r.show);
   if (!won.length) return null;
   return {
     year,

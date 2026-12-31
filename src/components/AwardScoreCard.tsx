@@ -1,6 +1,7 @@
 'use client';
 
 import { tonyTally } from '../../scripts/lib/tony-tally';
+import { awardNominationCount } from '../../scripts/lib/award-nomination-count';
 import { useId, useState } from 'react';
 import Link from 'next/link';
 import { classifyCategory, type ScoreResult } from '@/lib/awards-scoring';
@@ -352,10 +353,9 @@ function OtherAwardsPanel({
     const nominationsCount = typeof rawNoms === 'number' ? rawNoms : null;
     const nominatedFor = node && 'nominatedFor' in node && Array.isArray(node.nominatedFor)
       ? node.nominatedFor : [];
-    // Prefer the larger source of nomination count. DD/OCC publish a `nominations`
-    // total separate from the per-category `nominatedFor` list (which may be
-    // incomplete for older shows). DL/NYDCCC only have `nominatedFor`.
-    const nomsTotal = Math.max(nominationsCount ?? 0, nominatedFor.length) || null;
+    // One per nominee (co-nominees from one show each count): see award-nomination-count.js.
+    // `nominations` and `nominatedFor` can both be incomplete for older shows, so take the largest.
+    const nomsTotal = Math.max(nominationsCount ?? 0, awardNominationCount(node)) || null;
     const noAward = node && 'noAward' in node ? (node as { noAward?: boolean }).noAward === true : false;
     return { cfg, wins, nominatedFor, nomsTotal, noAward };
   })

@@ -52,6 +52,7 @@ const {
 const { dropContradicted } = require('./lib/award-contradictions');
 const { fillTonyGaps, seasonOfDate } = require('./lib/tony-gaps');
 const { cameFromLondon } = require('./lib/olivier-attribution');
+const { nominationCandidates, createNominationCounter } = require('./lib/award-nomination-count');
 
 const PUBLIC_AWARDS = path.join(__dirname, '..', 'data', 'awards.json');
 // Private repo path. Defaults to ~/broadway-scorecard-data/awards.json so the
@@ -498,6 +499,7 @@ function lookupWinnerShowIds(personName, season, awardsShows) {
  *  store person names as `winner`/`winners`. For these, we look up the winner's
  *  showId via Tony nominations and write both `wins` and `winnerNames`. */
 function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
+  const nominationCounter = createNominationCounter();
   // UK ceremonies must not silently fall back to a Broadway transfer in a
   // different season than the one the ceremony recognized. e.g. WOS 2024
   // (season 2023-24) awarded Best New Musical to Operation Mincemeat — the
@@ -706,10 +708,8 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
 
       // A co-winner's show can be missing from the nominee list (Ben Levi Ross,
       // Ragtime, 2026), so walk the winners' shows too.
-      const candidates = explicitWinnerEntries
-        ? [...new Set([...yearEntry.nominees, ...explicitWinnerEntries.map((e) => e.show)])]
-          .filter((n) => !winnerTitles.includes(n) || explicitWinnerEntries.some((e) => e.show === n))
-        : yearEntry.nominees;
+      const candidates = nominationCandidates(yearEntry, explicitWinnerEntries);
+      const matchedNominees = [];
       for (const nomineeName of candidates) {
         let showId = lookup(nomineeName, awardsShows, titleById, {
           ...callOpts,
@@ -730,6 +730,7 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
           continue;
         }
         const sh = awardsShows[showId];
+        matchedNominees.push([showId, nomineeName]);
         const season = (sh.tony && sh.tony.season) || ceremonyYearToTonySeason(callOpts.sourceYear);
         ensurePrecursorField(sh, fieldKey, season);
         if (!sh[fieldKey].nominatedFor.includes(scrapedCategory)) {
@@ -779,6 +780,7 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
         }
         matched++;
       }
+      nominationCounter.add(yearEntry.year, scrapedCategory, matchedNominees);
     }
   }
   // Drop honors that reached a show only through an implausible transfer.
@@ -813,10 +815,12 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
       ensurePrecursorField(sh, fieldKey, from.season);
       sh[fieldKey].nominatedFor = uniqSorted([...sh[fieldKey].nominatedFor, ...from.nominatedFor]);
       sh[fieldKey].wins = uniqSorted([...sh[fieldKey].wins, ...from.wins]);
+      nominationCounter.copy(first, id);
     }
   }
   if (strictSeason) dropEmptied(awardsShows, fieldKey);
   const takenBack = reconcileWinnerNames(awardsShows, fieldKey, winnersByCategory, supported, titleWins).length;
+  nominationCounter.apply(awardsShows, fieldKey);
   return { matched, unmatched, takenBack, otherProduction };
 }
 
