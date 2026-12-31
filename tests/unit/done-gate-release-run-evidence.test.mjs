@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
 const { checkLinearDoneTransition } = require('../../scripts/lib/linear-done-gate.js');
 const { verifyReleaseRun, releaseOnlySha } = require('../../scripts/lib/release-run-evidence.js');
 
