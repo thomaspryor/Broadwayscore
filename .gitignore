@@ -337,6 +337,7 @@ data/site-shell-snapshot.json.*.tmp
 
 # LLM classification checkpoint (ephemeral, crash-recovery only)
 .classify-wp-checkpoint.json
+data/audit/.classify-ws-checkpoint.json
 
 # Copyrighted content / scraped data (removed from public repo Feb 2026)
 data/master-review-list.json

@@ -12,30 +12,14 @@ deliberately local outputs have individual reasons in `EXEMPT` in
 No detector algorithm, writer, workflow, private data or production record was
 changed. Removing these findings does not repair the remaining persistence gaps.
 
-## Retained baseline: 11 script/file pairs
+## The 11 retained pairs (closed by BRO-10310)
 
-Every output below is under `data/audit/`. Workflow names refer to
-`.github/workflows/`. These are deliberately **not** exemptions. Workflow edits
-were forbidden by the unattended-worker instructions for this run. Each row
-needs a workflow staging fix, then `--update-baseline` in that same change.
-
-| Script | Output | Writer evidence | Unstaged workflow and required follow-up |
-| --- | --- | --- | --- |
-| `audit-closing-dates.js` | `closing-date-discrepancies.json` | `fs.writeFileSync(AUDIT_FILE, ...)`, line 625 | `audit-closing-dates.yml`: add the report to the audit commit step. Currently only the scraper-spend ledger is staged. The core-data action does not copy this audit report. |
-| `audit-opening-dates.js` | `opening-date-discrepancies.json` | `fs.writeFileSync(AUDIT_FILE, ...)`, line 255 | `audit-opening-dates.yml`: stage the report in its audit commit step; only the scraper-spend ledger is currently staged. |
-| `audit-outlet-registry.js` | `outlet-registry-gaps.json` | `saveAuditResults`, lines 1020-1029; invoked at line 1102 | `outlet-registry-baseline-maintenance.yml`: the `--json` call at line 68 also writes this report. The later `--update-baseline` returns before the report write, and the commit at line 113 stages only the two baselines. Include the gaps report in change detection and staging. |
-| `audit-we-closing-dates.js` | `we-closing-date-discrepancies.json` | `fs.writeFileSync(AUDIT_FILE, ...)`, line 343 | `audit-we-closing-dates.yml`: stage the report with its public audit outputs. Currently stages the slug map and scraper-spend ledger only. |
-| `enrich-card-acceptance.js` | `card-enrichment-log.jsonl` | `logEnrichmentWrite`, lines 680-713; called on actual enrichment writes at lines 1176 and 1364 | `card-verifiability-audit.yml`: persist the redacted enrichment log as well as the two verifiability reports. Both enrichment invocations can append it; currently neither stages it. |
-| `opening-night-checklist.js` | `score-history.jsonl` | `recordDailySnapshot(targetShows, ...)`, line 516; real append in `lib/score-history-snapshot.js`, line 47 | `opening-night-checklist.yml` and `opening-night-broadcast.yml`: persist the snapshot written by each checklist invocation. History/remediation staging in the checklist workflow does not include score history. |
-| `outlet-listing-poller.js` | `outlet-poller-rejected-urls.json` | Rejected-cache write, line 380 | `outlet-listing-poller.yml`: stage the rejection cache; pushing review texts and the spend ledger does not persist this public checkout file. Losing it also defeats cross-run rejection caching. |
-| `sweep-we-aggregators.js` | `needs-human-review.json` | Review-queue write, line 375 | `sweep-we-aggregators.yml`: persist the manual-review queue. Neither the review-texts push nor the aggregator-archive push includes this audit path. |
-| `sweep-we-aggregators.js` | `url-guess-hits.json` | Cumulative statistics write, line 321 | `sweep-we-aggregators.yml`: persist the accumulated URL-guess counts. Only the spend ledger is currently staged from the public audit directory. |
-| `validate-restaurant-names.js` | `restaurant-validation.json` | Report write, line 149 | `generate-theater-tips.yml`: stage the validation report when present. The optional validation step receives `GOOGLE_PLACES_API_KEY` at lines 102-106, so this is a real write when the secret is configured, not a dead invocation. |
-
-Some commit conditions inspect only the already-staged files. A follow-up must
-include each added output in those conditions too, so a report-only change still
-reaches the commit. Use the existing per-file staging helper where optional
-outputs might be absent; do not force-add intentionally ignored reports.
+All are resolved and the baseline is empty. Reports are committed by their own
+best-effort step, last in the writing workflow. `sweep-we-aggregators.js` no
+longer writes `needs-human-review.json` (it would have replaced the scoring
+audit's queue) and `validate-restaurant-names.js` no longer writes a report.
+Pairs that are not committed (the three classifier summaries, whose reasoning can
+quote a review, among them) are in `EXEMPT` with reasons.
 
 ## Boundaries checked
 
