@@ -22,6 +22,7 @@
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
 const { detectBandFromReviewFile } = require('./star-reliability');
+const { onPrintedScale } = require('./printed-star-scale');
 // The relay check the rebuild uses before trusting aggregatorStars (a WET roundup row from another show, BRO Book of
 // Mormon case). Loaded lazily: rebuild-helpers is large.
 const relayCorroborated = (d) => require('./rebuild-helpers').aggregatorStarsCorroboratedByFullText(d);
@@ -112,7 +113,9 @@ function decide(d, votes) {
   if (!rec) return { result: 'kept', reason: 'no primary rating recorded any more; nothing binds the score' };
   const answered = votes.filter((v) => v.verdict);
   if (answered.length < 2) return { result: 'failed', reason: `${answered.length} model(s) answered` };
-  const bands = answered.map((v) => bandOf(v.verdict.rating));
+  // A bare "**" does not say what it is out of, and the models fill that in (BRO-8350: "2/4" at a five-star outlet).
+  const ratings = answered.map((v) => onPrintedScale(d, v.verdict.rating, v.verdict.quote, { recorded: rec.value }));
+  const bands = ratings.map(bandOf);
   if (bands.every((b) => !b)) return relayVerdict(d, rec) || { result: 'kept', reason: 'the text prints no rating' };
   if (bands.some((b) => !b)) return { result: 'kept', reason: 'models split on whether the text prints one' };
   const same = bands.every((b) => b.floor === bands[0].floor && b.ceiling === bands[0].ceiling);
@@ -122,7 +125,7 @@ function decide(d, votes) {
   if (!quoted) return { result: 'kept', reason: 'no model quoted the text' };
   const band = bands[0];
   if (rec && band.floor === rec.floor && band.ceiling === rec.ceiling) return { result: 'confirmed', band, reason: `the text prints ${band.raw}` };
-  return { result: 'corrected', band, printed: answered[0].verdict.rating, reason: `the text prints ${band.raw}, not ${rec ? rec.raw : 'the recorded rating'}` };
+  return { result: 'corrected', band, printed: ratings[0], reason: `the text prints ${band.raw}, not ${rec ? rec.raw : 'the recorded rating'}` };
 }
 
 /**

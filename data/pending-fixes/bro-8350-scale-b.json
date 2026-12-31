@@ -1,0 +1,181 @@
+{
+  "issueNumber": "bro-8350-scale-b",
+  "planId": "ea13cbe8-6756-4582-8929-8f29830dda61",
+  "status": "pending",
+  "createdAt": "2026-12-31T21:16:34.079Z",
+  "afterPlan": "bro-8350-scale",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8350: 42 Bloomberg ratings from 2010-2012 stored out of five although the paper rated out of four (its key says so); one Theater Life rating put back on the outlet's five-star scale (part 2 of 2)",
+    "steps": [
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (every review of these years that prints the key stops at four); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (every review of these years that prints the key stops at four); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (every review of these years that prints the key stops at four); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (every review of these years that prints the key stops at four); stored out of five",
+      "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five",
+      "BRO-8350: the review prints ** and Theater Life rates out of five; the rating vote had guessed out of four"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "newsies-the-musical-2012/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "3/5 stars",
+        "newValue": "3/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "nice-work-if-you-can-get-it-2012/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "1.5/5 stars",
+        "newValue": "1.5/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "once-2012/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "3/5 stars",
+        "newValue": "3/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (every review of these years that prints the key stops at four); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "priscilla-queen-of-the-desert-2011/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "2.5/5 stars",
+        "newValue": "2.5/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (every review of these years that prints the key stops at four); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "private-lives-2011/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "2/5 stars",
+        "newValue": "2/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rain-2010/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "1/5 stars",
+        "newValue": "1/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "relatively-speaking-2011/bloomberg--philip-boroff.json",
+        "field": "originalScore",
+        "oldValue": "2/5 stars",
+        "newValue": "2/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "seminar-2011/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "3/5 stars",
+        "newValue": "3/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sister-act-2011/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "3/5 stars",
+        "newValue": "3/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "that-championship-season-2011/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "1.5/5 stars",
+        "newValue": "1.5/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (every review of these years that prints the key stops at four); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-house-of-blue-leaves-2011/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "3/5 stars",
+        "newValue": "3/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mountaintop-2011/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "2/5 stars",
+        "newValue": "2/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-people-in-the-picture-2011/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "2/5 stars",
+        "newValue": "2/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-scottsboro-boys-2010/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "4/5 stars",
+        "newValue": "4/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "time-stands-still-2010/bloomberg--john-simon.json",
+        "field": "originalScore",
+        "oldValue": "4/5 stars",
+        "newValue": "4/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "venus-in-fur-2011/bloomberg--jeremy-gerard.json",
+        "field": "originalScore",
+        "oldValue": "4/5 stars",
+        "newValue": "4/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (every review of these years that prints the key stops at four); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "women-on-the-verge-of-a-nervous-breakdown-2010/bloomberg--john-simon.json",
+        "field": "originalScore",
+        "oldValue": "1.5/5 stars",
+        "newValue": "1.5/4 stars",
+        "description": "BRO-8350: Bloomberg rated out of four until 2012 (its key is printed under this review); stored out of five"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "burn-this-2019/theater-life--david-sheward.json",
+        "field": "originalScore",
+        "oldValue": "2/4",
+        "newValue": "2/5 stars",
+        "description": "BRO-8350: the review prints ** and Theater Life rates out of five; the rating vote had guessed out of four"
+      }
+    ]
+  }
+}

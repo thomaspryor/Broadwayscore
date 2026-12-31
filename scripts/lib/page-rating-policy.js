@@ -128,6 +128,9 @@ const WORD_OF = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five' };
  * only when the evidence, or the text right around it, states it or draws the unfilled marks.
  */
 function shownScale(scale, evidence, view, rating = null) {
+  // The outlet's own key under the review ("**** Do Not Miss ... * Poor") says it for every rating on the page (BRO-8350).
+  const key = require('./printed-star-scale').starKeyScale(view);
+  if (key && (typeof rating !== 'number' || rating <= key)) return key;
   // The models may leave the scale out where the marks draw it ("★★★★☆").
   if (!scale) return [5, 4, 10].find((n) => shownScale(n, evidence, view, rating)) || null;
   const at = view.indexOf(evidence);
