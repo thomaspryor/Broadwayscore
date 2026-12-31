@@ -28,7 +28,7 @@ function job(start) {
   const env = { ...process.env, GITHUB_WORKSPACE: ROOT, RUNNER_TEMP: tmp, CORE_DATA_TOKEN: 'x', COMMIT_MSG: 'data', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
   const git = (cwd, ...a) => execFileSync('git', a, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   const sh = (script, cwd) => {
-    const r = spawnSync('bash', ['-e', '-o', 'pipefail', '-c', script.replaceAll('/tmp/', `${tmp}/`).replace(URL_RE, bare)], { cwd, env, encoding: 'utf8' });
+    const r = spawnSync('bash', ['-e', '-o', 'pipefail', '-c', `sleep() { :; }\n${script.replaceAll('/tmp/', `${tmp}/`).replace(URL_RE, bare)}`], { cwd, env, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     return r.stdout + r.stderr;
   };
