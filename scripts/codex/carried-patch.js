@@ -48,4 +48,4 @@ async function main(argv, deps = {}) {
 }
 
 module.exports = { newestCarried, main };
-if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e.message); process.exit(1); });
+if (require.main === module) main(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e) => { console.error(e.message); process.exitCode = 1; });
