@@ -340,6 +340,19 @@ describe('strictFailures (BRO-8881): corpus drift is reported; bursts, dropped o
     assert.deepEqual(strictFailures({ ...healthy, newOutlets: rows(['variety'], 900) }), ['established-outlet-missing']);
   });
 
+  test('many real outlets at once are growth: the 11 of Dec 30 pass, six ids on known or shared sites fail', () => {
+    const { markOwnSites } = require(resolve(ROOT, 'scripts/lib/outlet-registry-baseline.js'));
+    const registry = { outlets: { variety: { domain: 'variety.com' }, latimes: { domain: 'latimes.com', domainAliases: ['lat.example'] } } };
+    const row = (outletId, ...urls) => ({ outletId, count: 1, urls });
+    const real = ['sarasotamagazine.com', 'carolinacurtaincall.com', 'bcmom.ca', 'dallas.culturemap.com', 'theatrecriticism.com', 'bayareaplays.com', 'richmondmagazine.com', 'grmag.com', 'tcjewfolk.com'];
+    const dec30 = markOwnSites([...real.map((h) => row(h, `https://www.${h}/a`, `https://www.${h}/b`)), row('cambridge'), row('theartecat-com')], registry);
+    assert.equal(dec30.filter((m) => m.ownSite).length, 9);
+    assert.deepEqual(strictFailures({ ...healthy, newOutlets: dec30 }), []);
+    const bug = markOwnSites([...['a', 'b', 'c'].map((id) => row(id, `https://variety.com/${id}`)), row('d', 'https://amp.latimes.com/x'), row('e', 'https://one.org/1'), row('f', 'https://one.org/2')], registry);
+    assert.deepEqual(strictFailures({ ...healthy, newOutlets: bug }), ['burst-of-new-outlets']);
+    assert.deepEqual(strictFailures({ ...healthy, newOutlets: rows(['a', 'b', 'c', 'd', 'e', 'f']) }), ['burst-of-new-outlets'], 'no site known: still a burst');
+  });
+
   test('each kind of broken registry data still fails, and an unknown cvStyle count fails closed', () => {
     assert.deepEqual(strictFailures({ ...healthy, badCvStyles: [{}] }), ['invalid-cv-style']);
     assert.deepEqual(strictFailures({ ...healthy, armedCvStyles: 0 }), ['cv-style-disarmed']);

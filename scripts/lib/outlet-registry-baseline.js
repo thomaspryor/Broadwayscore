@@ -44,17 +44,32 @@ function computeNewViolators(missingOutlets, baselineSet) {
 //
 // Two shapes are NOT drift. --strict fails on them and the daily job refuses to absorb
 // them, through this one function, so neither can hide what the other reports:
-//   - a burst: more than 5 at once (1 of 115 daily updates to 2026-12-29), an id bug;
+//   - a burst: more than 5 at once that nothing shows to be real, an id bug. A bug gives a second id to a site the
+//     registry already knows, or several ids to one site; an outlet with a site of its own is a real one and is not
+//     counted. Counting them all went red again on Dec 30, the day after this rule landed: regional shows brought in 11
+//     at once, 9 with their own site, and the daily job refused them too, so the failure would have stayed (BRO-8881);
 //   - an established outlet (10+ reviews; 97% of files are at one): new outlets arrive
 //     with 1-3 reviews, so this one was dropped from the registry or lost an alias.
 const NEW_OUTLET_BURST = 5;
 const ESTABLISHED_OUTLET_REVIEWS = 10;
 
-// newOutlets: { outletId, count } rows not in the baseline and not staged.
+// Marks each missing outlet whose reviews all sit on a site no registered outlet has and no other missing one uses
+// (ownSite). rows: { outletId, urls }. Returns the same rows. A row with no readable link stays unmarked.
+function markOwnSites(rows, registry) {
+  const { extractHost, getOutletDomains, hostMatchesDomain } = require('./outlet-domain-validation');
+  const known = Object.values((registry && registry.outlets) || {}).flatMap(getOutletDomains);
+  const hosts = new Map((rows || []).map((m) => [m, new Set((m.urls || []).map(extractHost).filter(Boolean))]));
+  const users = new Map();
+  for (const set of hosts.values()) for (const h of set) users.set(h, (users.get(h) || 0) + 1);
+  for (const [m, set] of hosts) m.ownSite = set.size > 0 && [...set].every((h) => users.get(h) === 1 && !known.some((d) => hostMatchesDomain(h, d)));
+  return rows;
+}
+
+// newOutlets: { outletId, count, ownSite } rows not in the baseline and not staged.
 function notDriftReasons(newOutlets) {
   const rows = newOutlets || [];
   const reasons = [];
-  if (rows.length > NEW_OUTLET_BURST) reasons.push('burst-of-new-outlets');
+  if (rows.filter((m) => !m.ownSite).length > NEW_OUTLET_BURST) reasons.push('burst-of-new-outlets');
   if (rows.some((m) => m.count >= ESTABLISHED_OUTLET_REVIEWS)) reasons.push('established-outlet-missing');
   return reasons;
 }
@@ -69,4 +84,4 @@ function strictFailures({ badCvStyles = [], armedCvStyles, badRegistryFields = [
   return failures;
 }
 
-module.exports = { baselineKeySet, computeNewViolators, notDriftReasons, strictFailures };
+module.exports = { baselineKeySet, computeNewViolators, markOwnSites, notDriftReasons, strictFailures };

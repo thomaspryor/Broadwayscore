@@ -47,7 +47,7 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { baselineKeySet, computeNewViolators, notDriftReasons, strictFailures } = require('./lib/outlet-registry-baseline');
+const { baselineKeySet, computeNewViolators, markOwnSites, notDriftReasons, strictFailures } = require('./lib/outlet-registry-baseline');
 // BRO-4370 / BRO-4401: ids the rebuild deliberately REFUSED to auto-register
 // (no resolvable domain, critic name, domain collision) are parked in
 // data/audit/outlet-registry-staging.json. They are known gaps awaiting a
@@ -491,7 +491,7 @@ function auditOutletRegistry() {
       }
     }
   }
-  findings.missingFromRegistry = Array.from(missingOutlets.values())
+  findings.missingFromRegistry = markOwnSites(Array.from(missingOutlets.values()), registry)
     .sort((a, b) => b.count - a.count);
 
   // Find unused outlets in registry (in registry but not in reviews)
@@ -683,6 +683,7 @@ function generateJsonOutput(auditResult) {
   const missingOutlets = findings.missingFromRegistry.map(m => ({
     outletId: m.outletId,
     count: m.count,
+    ownSite: m.ownSite, // the daily baseline job judges a burst on it
     shows: m.shows,
     exampleFile: m.exampleFile
   }));
@@ -1223,7 +1224,7 @@ async function main() {
           if (newViolators.length > 0) {
             const notDrift = notDriftReasons(newViolators);
             console.log(notDrift.length > 0
-              ? `\n⚠️  NEW outlet(s) missing from registry (${notDrift.join(', ')}): more than 5 at once is usually an outlet-id bug; one with 10+ reviews was dropped from the registry.`
+              ? `\n⚠️  NEW outlet(s) missing from registry (${notDrift.join(', ')}): more than 5 at once without a site of their own is usually an outlet-id bug; one with 10+ reviews was dropped from the registry.`
               : `\nℹ️  New outlet(s) missing from registry, not in the baseline yet (does not fail; the daily baseline run absorbs these, BRO-8881):`);
             for (const v of newViolators) console.log(`  ${v.outletId} (${v.count} reviews)`);
             console.log(notDrift.length > 0

@@ -103,7 +103,7 @@ jobs:
 
           if [ -f /tmp/skip-baseline-update ]; then
             echo "## Outlet registry baseline maintenance" >> "$GITHUB_STEP_SUMMARY"
-            echo "⚠️ Not organic growth: more than 5 new missing outlets, or an established outlet dropped from the registry. Baseline NOT updated; investigate before running \`--update-baseline\` manually." >> "$GITHUB_STEP_SUMMARY"
+            echo "⚠️ Not organic growth: more than 5 new missing outlets without a site of their own, or an established outlet dropped from the registry. Baseline NOT updated; investigate before running \`--update-baseline\` manually." >> "$GITHUB_STEP_SUMMARY"
             node -e "JSON.parse(require('fs').readFileSync('/tmp/new-outlet-ids.json','utf8')).forEach(id => console.log('- ' + id))" >> "$GITHUB_STEP_SUMMARY"
             echo "Skipping --update-baseline (burst guard tripped)."
             exit 0
