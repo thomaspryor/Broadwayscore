@@ -52,10 +52,12 @@ test('a null or non-object record counts as evidence rather than weakening the s
   assert.strictEqual(isEvidenceOfOpening('nope', never), true);
 });
 
-test('the discount list stays narrow — exactly the two wrong-show rule names', () => {
+test('the discount list stays narrow — the wrong-show rules and the not-a-review rules', () => {
   assert.deepStrictEqual(
     [...NOT_EVIDENCE_OF_OPENING].sort(),
-    ['wrongProduction', 'wrongShow'],
+    // BRO-7277 added the three not-a-review rules: a news item or a listing is no critic's visit, and the status flip
+    // never counts one, so the flag could not clear. Rules about a real review (blocked, truncated, duplicate) stay out.
+    ['cvWrongArticleHighConfidence', 'namedNonReviewUrl', 'nonReview', 'wrongProduction', 'wrongShow'],
     'widening this set silently blinds the audit to shows that really opened'
   );
 });

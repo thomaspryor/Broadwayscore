@@ -12,7 +12,7 @@ const fs = require('fs');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (hasHelpFlag(process.argv.slice(2))) { console.log('Usage:\n  node scripts/audit-early-unmarked-publish-dates.js [--max=40] [--counts=PATH]\n  --max=N      exit 1 when more than N early dates await recheck (default 40)\n  --counts=PATH write a counts-only JSON snapshot for the health digest\n  --help, -h   print this usage and exit'); process.exit(0); }
 const path = require('path');
-const { isDateRecheckCandidate } = require('./lib/publish-date-provenance');
+const { isDateRecheckCandidate, overLimitSince } = require('./lib/publish-date-provenance');
 const { SKIP_DOMAINS } = require('./lib/date-backfill-skip-domains');
 const { listShowDirs } = require('./lib/list-show-dirs');
 
@@ -58,6 +58,9 @@ if (countsArg) {
   try { prev = JSON.parse(fs.readFileSync(countsPath, 'utf8')); } catch { /* first run */ }
   const extra = prev && Number.isFinite(Date.parse(prev.generatedAt)) && isFinite(prev.awaiting)
     ? { previousAwaiting: Number(prev.awaiting), previousGeneratedAt: prev.generatedAt } : {};
-  fs.writeFileSync(countsPath, JSON.stringify({ generatedAt: new Date().toISOString(), awaiting: pending, attempted, max, bySource, ...extra }, null, 2) + '\n');
+  // When the count first went over the limit, kept while it stays over: the audit runs several times a day, the sweep once.
+  const generatedAt = new Date().toISOString();
+  if (pending > max) extra.overSince = overLimitSince(prev, generatedAt);
+  fs.writeFileSync(countsPath, JSON.stringify({ generatedAt, awaiting: pending, attempted, max, bySource, ...extra }, null, 2) + '\n');
 }
 if (pending > max) { console.log(`ADVISORY: ${pending} > ${max}: run backfill-review-dates with recheck_dates=true`); process.exit(1); }

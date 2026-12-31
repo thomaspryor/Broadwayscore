@@ -16,6 +16,9 @@
  * canonical, tested mirror of that logic (CLAUDE.md §15). If you change one,
  * change both — tests/unit/core-data-sync-decision.test.mjs pins the table.
  *
+ * A second push in the same job (BRO-10189) uses the same table with another
+ * baseline: what the first push sent (/tmp/core-data-pushed/$f), when it exists.
+ *
  * Downstream consumer (card #268): the action also writes a
  * /tmp/.core-data-changed-files manifest listing every file that resolved to
  * 'copy-changed' or 'copy-new' here. The post-rebase reconciliation merge for

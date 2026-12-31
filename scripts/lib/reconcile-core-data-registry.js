@@ -38,6 +38,7 @@ const fs = require('fs');
 const path = require('path');
 const { activeEntriesFor } = require('./core-data-merge-registry');
 const { TOMBSTONE_DIR, buildTombstoneRows, writeTombstones } = require('./merge-tombstones');
+const { recoverOurs } = require('./rebased-ours');
 const { dropRetiredShowReviews } = require('./retired-show-reviews');
 
 // BRO-7192: manual review rows of a retired show come back through the merge (it never drops
@@ -59,7 +60,8 @@ function dropRetiredReviews(result) {
 }
 
 function main() {
-  const [snapshotDir, baseDir] = process.argv.slice(2);
+  const [snapshotDir, baseDir, minePath] = process.argv.slice(2);
+  const readJson = (dir, file) => { try { return JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch { return undefined; } };
   if (!snapshotDir) { console.error('reconcile-core-data-registry: missing <remote-snapshot-dir>'); process.exit(0); }
 
   const changedFiles = [];
@@ -71,13 +73,14 @@ function main() {
       const before = fs.readFileSync(localFile, 'utf8');
       const remoteText = fs.readFileSync(remoteFile, 'utf8');
       if (!remoteText.trim()) continue; // empty capture (remote lacked the file, or capture failed) — nothing to reconcile
-      const ours = JSON.parse(before);
+      const rebased = JSON.parse(before);
       const remote = JSON.parse(remoteText);
 
-      let base;
-      if (baseDir && entry.merge.length >= 3) {
-        try { base = JSON.parse(fs.readFileSync(path.join(baseDir, entry.file), 'utf8')); } catch { base = undefined; }
-      }
+      const base = baseDir ? readJson(baseDir, entry.file) : undefined;
+      // BRO-10189: the file on disk already lost our side of every hunk the rebase found in conflict.
+      const ours = minePath
+        ? recoverOurs(entry.file, { base, mine: readJson(minePath, entry.file), remote, rebased })
+        : rebased;
       const result = entry.merge.length >= 3 ? entry.merge(ours, remote, base) : entry.merge(ours, remote);
       if (entry.file === 'reviews.json') dropRetiredReviews(result);
       const after = JSON.stringify(result.merged, null, 2) + (entry.newline === false ? '' : '\n');

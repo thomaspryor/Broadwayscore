@@ -51,6 +51,63 @@ const UNREFERRED_GUESS_MIN = 25;
 // referer, so on any other route an empty referer could be a real batch of dead links (BRO-7229).
 const GUESSED_SLUG_ROUTES = new Set(['/critics/[slug]']);
 
+// BRO-9498: command-line clients (our own page checks, mostly curl and node) follow no link on a page, so a missing address
+// only they asked for, with no referer, is not a dead link. On 2026-12-30 they were 60 of the 130 /show/ hits.
+// The iPhone app also calls itself BroadwayScorecard, followed by CFNetwork: its missing addresses are real, so they count.
+const TOOL_UA_RE = /^(curl|node|undici|node-fetch|axios|wget|python|go-http-client|BroadwayScorecard(?!.*(CFNetwork|Darwin)))\b/i;
+
+function isToolUa(ua) {
+  return TOOL_UA_RE.test(String(ua || '').trim());
+}
+
+const SITE_RE = /^https?:\/\/(?:www\.)?broadwayscorecard\.com(\/[^?#]*)?/i;
+
+/** PURE. The path of one of our own pages from a referer, "/" for the home page, null for anything else. */
+function sitePagePath(ref) {
+  const m = SITE_RE.exec(String(ref || '').trim());
+  return m ? (m[1] || '/').replace(/(.)\/$/, '$1') : null;
+}
+
+/** PURE. Every same-site path a page links to (no query, no trailing slash). */
+function linkedPaths(html) {
+  const out = new Set();
+  for (const m of String(html || '').matchAll(/href=["'](?:https?:\/\/(?:www\.)?broadwayscorecard\.com)?(\/[^"'#?]*)/gi)) out.add(m[1].replace(/&amp;/g, '&').replace(/(.)\/$/, '$1'));
+  return out;
+}
+
+/**
+ * PURE. Does this page show a link to path? Critic and outlet pages send only the first 100 reviews as links and the rest
+ * as page data ("show more"), so a show whose slug is in that data counts too.
+ */
+function pageLinksTo(html, path, links = linkedPaths(html)) {
+  if (links.has(path)) return true;
+  const slug = (/^\/show\/([^/]+)$/.exec(path) || [])[1];
+  return !!slug && (html.includes(`"${slug}"`) || html.includes(`\\"${slug}\\"`));
+}
+
+/**
+ * PURE. 404s whose referer is another page of ours: each may be a dead link that page shows. The caller fetches the
+ * page and keeps the ones whose link is really there (a scanner can send any referer).
+ * -> [{ path, page, hits }], most hits first.
+ */
+function deadLinkCandidates(rows) {
+  const seen = new Set();
+  const byPair = new Map();
+  for (const r of rows || []) {
+    if (!r || Number(r.statusCode) !== 404) continue;
+    const id = r.requestId || `${r.timestamp}|${r.requestPath}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const path = cleanPath(r.requestPath).replace(/(.)\/$/, '$1');
+    const page = sitePagePath(r.requestReferer);
+    if (!path || !page || page === path || isNoise(path) || /\.(xml|txt|md)$/i.test(page)) continue;
+    const key = `${path} ${page}`;
+    const e = byPair.get(key) || { path, page, hits: 0 };
+    e.hits += 1; byPair.set(key, e);
+  }
+  return [...byPair.values()].sort((a, b) => b.hits - a.hits || a.path.localeCompare(b.path));
+}
+
 function isSiteRootReferer(ref) {
   return /^https?:\/\/(www\.)?broadwayscorecard\.com\/?$/i.test(String(ref || '').trim());
 }
@@ -78,6 +135,7 @@ function safe(p) {
 
 // rows: Vercel request-log rows ({requestPath, route, statusCode, requestId}).
 function analyze(rows, opts = {}) {
+  const homeLinks = opts.homeLinks || null; // paths the live home page links to; null = could not read it
   const floodAlert = opts.routeFloodAlert || ROUTE_FLOOD_ALERT;
   const seen = new Set();
   const byRoute = new Map();
@@ -96,7 +154,7 @@ function analyze(rows, opts = {}) {
     if (!path || isNoise(path)) { noise += 1; continue; }
     kept += 1;
     const route = r.route || '(unknown route)';
-    const e = byRoute.get(route) || { route, hits: 0, crawlerHits: 0, otherHits: 0, paths: new Set(), pathHits: new Map(), scanPaths: new Map(), referredPaths: new Set() };
+    const e = byRoute.get(route) || { route, hits: 0, crawlerHits: 0, otherHits: 0, paths: new Set(), pathHits: new Map(), scanPaths: new Map(), asideHits: new Map(), referredPaths: new Set() };
     if (isCrawlerUa(r.clientUserAgent) || String(r.requestReferer || '').trim()) e.referredPaths.add(path); // any hit that a link or a crawler could explain
     e.hits += 1; e.paths.add(path); byRoute.set(route, e);
     e.pathHits.set(path, (e.pathHits.get(path) || 0) + 1);
@@ -106,6 +164,9 @@ function analyze(rows, opts = {}) {
       const set = rootRefHour.get(hk) || new Set(); set.add(path); rootRefHour.set(hk, set);
       (e.scanPaths.get(path) || e.scanPaths.set(path, []).get(path)).push(hk); // one entry per hit
     }
+    // Asked for by a tool, or by a browser claiming to come from a home page that does not link there.
+    const fromHome = isSiteRootReferer(r.requestReferer) && !isCrawlerUa(r.clientUserAgent);
+    if ((isToolUa(r.clientUserAgent) && !String(r.requestReferer || '').trim()) || (fromHome && homeLinks && !homeLinks.has(path.replace(/(.)\/$/, '$1')))) e.asideHits.set(path, (e.asideHits.get(path) || 0) + 1);
     if (isCrawlerUa(r.clientUserAgent)) e.crawlerHits += 1;
     else e.otherHits += 1;
     if (badSlugSegment(path) && isCrawlerUa(r.clientUserAgent)) {
@@ -121,6 +182,7 @@ function analyze(rows, opts = {}) {
       const isBurstHour = (hk) => rootRefHour.get(hk).size >= SCANNER_BURST_MIN && (otherRefHour.has(hk) ? otherRefHour.get(hk).size : 0) <= rootRefHour.get(hk).size * SCANNER_OTHER_MAX;
       // A path is scanner traffic only when EVERY hit on it was a home-page-referer hit in a burst hour.
       const scanner = new Set([...e.scanPaths].filter(([p, hks]) => hks.length === e.pathHits.get(p) && hks.every(isBurstHour)).map(([p]) => p));
+      for (const [p, n] of e.asideHits) if (n === e.pathHits.get(p)) scanner.add(p); // every hit, or it stays counted
       const unreferred = [...e.paths].filter((p) => !scanner.has(p) && !e.referredPaths.has(p));
       const guessed = GUESSED_SLUG_ROUTES.has(e.route) && unreferred.length >= UNREFERRED_GUESS_MIN ? unreferred : [];
       for (const p of guessed) scanner.add(p);
@@ -150,11 +212,16 @@ function renderSummary(result, meta = {}) {
     lines.push('', '**Null-slug requests from crawlers (not a link we emit, not alerted):**');
     for (const n of result.crawlerNullPaths.slice(0, 5)) lines.push(`- \`${n.path}\` (${n.hits} hits, route \`${n.route}\`)`);
   }
+  const dl = result.deadLinks;
+  if (dl) {
+    lines.push('', `**Dead links on our own pages:** ${dl.found.length} (${dl.checked} suspects checked${dl.unread ? `, ${dl.unread} could not be read` : ''})`);
+    for (const d of dl.found.slice(0, 20)) lines.push(`- \`${safe(d.path)}\` linked from \`${safe(d.page)}\``);
+  }
   if (result.routes.length) {
     lines.push('', '| Route | Distinct paths | Hits | Request sources | Examples |', '| --- | ---: | ---: | --- | --- |');
-    for (const r of result.routes.slice(0, 12)) lines.push(`| \`${r.route}\` | ${r.distinct}${r.scannerDistinct ? ` (+${r.scannerDistinct} from a scanner burst, not counted)` : ''} | ${r.hits} | ${r.crawlerHits} crawler, ${r.otherHits} other/unknown | ${r.samples.slice(0, 3).map((s) => `\`${s}\``).join(' ')} |`);
+    for (const r of result.routes.slice(0, 12)) lines.push(`| \`${r.route}\` | ${r.distinct}${r.scannerDistinct ? ` (+${r.scannerDistinct} from a scanner burst or our own checks, not counted)` : ''} | ${r.hits} | ${r.crawlerHits} crawler, ${r.otherHits} other/unknown | ${r.samples.slice(0, 3).map((s) => `\`${s}\``).join(' ')} |`);
   }
   return lines.join('\n') + '\n';
 }
 
-module.exports = { UNREFERRED_GUESS_MIN, analyze, isCrawlerUa, renderSummary, isNoise, badSlugSegment, ROUTE_FLOOD_REPORT, ROUTE_FLOOD_ALERT, SCANNER_BURST_MIN, isSiteRootReferer };
+module.exports = { isToolUa, sitePagePath, linkedPaths, pageLinksTo, deadLinkCandidates, UNREFERRED_GUESS_MIN, analyze, isCrawlerUa, renderSummary, safe, isNoise, badSlugSegment, ROUTE_FLOOD_REPORT, ROUTE_FLOOD_ALERT, SCANNER_BURST_MIN, isSiteRootReferer };

@@ -92,7 +92,9 @@ for (const show of (partitionShowRows(showsData.shows).valid as unknown as Array
   openingDate: string; status: string; type: string;
   category?: string;
   images?: { thumbnail?: string };
+  _devOnly?: boolean;
 }>)) {
+  if (show._devOnly) continue; // no public page, so a critic or outlet page would link to a 404 (BRO-9498)
   showMetaMap.set(show.id, {
     id: show.id,
     title: show.title,
@@ -251,7 +253,8 @@ export function isInheritedReview(review: { inheritedFromShowId?: string | null 
 
 const profileReviewShowIds = new WeakMap<ProfileReview, string>();
 for (const review of reviews) {
-  if (isInheritedReview(review)) continue;
+  // The copy stands in when the earlier run has no public page (its own row is skipped below).
+  if (isInheritedReview(review) && showMetaMap.has(String(review.inheritedFromShowId))) continue;
   const show = showMetaMap.get(review.showId);
   if (!show) continue;
   // Include Broadway, Off-Broadway, West End, and Off-West End reviews on critic/outlet pages.

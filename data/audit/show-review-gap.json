@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-31T04:34:31.040Z",
+  "generatedAt": "2026-12-31T07:17:21.637Z",
   "windowDays": 1095,
-  "targets": 17,
-  "auditedThisRun": 17,
-  "carriedForward": 3569,
+  "targets": 10,
+  "auditedThisRun": 10,
+  "carriedForward": 3576,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 744,
-    "missingCurrentRun": 1967,
+    "missingCurrentRun": 1968,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 901,
     "totalRecoverable": 43,
@@ -11062,11 +11062,11 @@
       "candidatesRejected": {
         "count": 407,
         "byReason": {
+          "non-review-host": 47,
           "not-http-url": 88,
           "production-database-listing": 9,
           "aggregator-section-root": 9,
           "aggregator-internal-nav": 252,
-          "non-review-host": 47,
           "non-stage-review": 2
         }
       },
@@ -11313,7 +11313,7 @@
         "liveCount": 2,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-30T18:08:47.002Z"
+      "computedAt": "2026-12-31T07:17:21.637Z"
     },
     {
       "showId": "a-christmas-carol-regional-2025",
@@ -74430,7 +74430,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-30T18:08:47.002Z"
+      "computedAt": "2026-12-31T07:17:21.637Z"
     },
     {
       "showId": "babe-off-broadway-2024",
@@ -93273,9 +93273,9 @@
         "https://list.co.uk/news/bigfoot-ripped-my-dog-in-half-i-saw-it-theatre-review-conspiracies-and-corruption-48798",
         "https://nabigfootsearch.net/fringe-review-bigfoot-ripped-my-dog-in-half-i-saw-it-new-york-theater/"
       ],
-      "dirFiles": 8,
-      "dirClean": 5,
-      "inReviewsJson": 5,
+      "dirFiles": 9,
+      "dirClean": 6,
+      "inReviewsJson": 6,
       "missing": [
         {
           "url": "https://bigfootforums.com/topic/150043-theater-review-bigfoot-ripped-my-dog-in-half-i-saw-it-newyorktheaterme/",
@@ -93362,7 +93362,12 @@
           ]
         }
       ],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "twi-ny.com",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
@@ -93608,7 +93613,7 @@
         "liveCount": 6,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-30T18:08:47.002Z"
+      "computedAt": "2026-12-31T07:17:21.637Z"
     },
     {
       "showId": "bill-bailey-vaudevillean-off-west-end-2026",
@@ -115662,12 +115667,80 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Charles Dickens’ “A Christmas Carol”\" review commonwealth",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 13,
+        "byReason": {
+          "non-review-host": 10,
+          "roundup-page": 1,
+          "show-hub": 1,
+          "static-asset": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -115682,7 +115755,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-30T09:44:41.174Z"
+      "computedAt": "2026-12-31T07:17:21.637Z"
     },
     {
       "showId": "charles-dickens-a-christmas-carol-tour-2026",
@@ -120666,8 +120739,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -120723,36 +120795,6 @@
       ],
       "ingestResults": [
         {
-          "url": "https://liamrudden.substack.com/review-cinderella-buttons-undone",
-          "host": "liamrudden.substack.com",
-          "outletId": "liamrudden",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://liamrudden.substack.com/p/review-cinderella-buttons-undone",
-          "host": "liamrudden.substack.com",
-          "outletId": "liamrudden",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": true,
-          "reason": "Article extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
-        },
-        {
           "url": "https://www.thisisallthings.com/reviews/cinderella-buttons-undone",
           "host": "thisisallthings.com",
           "outletId": "thisisallthings",
@@ -120781,6 +120823,36 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "cinderella-buttons-undone-off-west-end-2026: https://www.theatremonkey.com/show/cinderella-buttons-undone has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        },
+        {
+          "url": "https://liamrudden.substack.com/review-cinderella-buttons-undone",
+          "host": "liamrudden.substack.com",
+          "outletId": "liamrudden",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+        },
+        {
+          "url": "https://liamrudden.substack.com/p/review-cinderella-buttons-undone",
+          "host": "liamrudden.substack.com",
+          "outletId": "liamrudden",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": true,
+          "reason": "Article extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
         }
       ],
       "ingestSkippedByCap": [],
@@ -121059,7 +121131,7 @@
         "liveCount": 27,
         "candidateCount": 31
       },
-      "computedAt": "2026-12-30T18:08:47.002Z"
+      "computedAt": "2026-12-31T07:17:21.637Z"
     },
     {
       "showId": "cinderella-chichester-festival-regional-2024",
@@ -303191,11 +303263,11 @@
       "candidatesRejected": {
         "count": 110,
         "byReason": {
+          "non-review-host": 20,
           "not-http-url": 6,
           "production-database-listing": 11,
           "aggregator-section-root": 4,
           "aggregator-internal-nav": 67,
-          "non-review-host": 20,
           "non-stage-review": 2
         }
       },
@@ -303289,7 +303361,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -303360,7 +303432,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-30T18:08:47.002Z"
+      "computedAt": "2026-12-31T07:17:21.637Z"
     },
     {
       "showId": "kid-victory-off-broadway-2017",
@@ -317645,7 +317717,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-31T04:34:31.040Z"
+      "computedAt": "2026-12-31T07:17:21.637Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -472355,11 +472427,14 @@
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
         "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
-        "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
-        "https://oazis.app/en/event/sherlock-s-last-tape",
         "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
+        "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/",
+        "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
+        "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis",
+        "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
+        "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
+        "https://oazis.app/en/event/sherlock-s-last-tape",
         "https://thespyinthestalls.com/2026/12/sherlocks-last-tape/",
         "https://northwestend.com/sherlocks-last-tape-southwark-playhouse-borough/",
         "https://loureviews.blog/2026/12/20/play-review-sherlocks-last-tape-at-southwark-playhouse-borough/",
@@ -472381,8 +472456,7 @@
         "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
         "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/",
         "https://www.londontheatrereviews.co.uk/post.cfm?p=30105",
-        "https://musicaltheatremusings.co.uk/sherlocks-last-tape/",
-        "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/"
+        "https://musicaltheatremusings.co.uk/sherlocks-last-tape/"
       ],
       "dirFiles": 37,
       "dirClean": 32,
@@ -472391,10 +472465,6 @@
       "dirOnly": [
         {
           "host": "fringereview.co.uk",
-          "count": 1
-        },
-        {
-          "host": "londongrip.co.uk",
           "count": 1
         },
         {
@@ -472538,13 +472608,79 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Sherlock's Last Tape\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Sherlock's Last Tape\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Sherlock's Last Tape\" review southwark",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 10,
         "byReason": {
-          "write-path-blocked": 2
+          "write-path-blocked": 4,
+          "non-review-host": 3,
+          "census-junk-host": 2,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -472565,16 +472701,34 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
-            "outletId": "londonbornandbred.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-17T12:51:15.400Z"
-          },
-          {
             "url": "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
             "outletId": "harrytheatrelife.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-17T20:23:19.092Z"
+          },
+          {
+            "url": "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
+            "outletId": "londonboxoffice.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T00:29:08.037Z"
+          },
+          {
+            "url": "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/",
+            "outletId": "southlondon.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-26T04:12:07.403Z"
+          },
+          {
+            "url": "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
+            "outletId": "musicaltheatremusings.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-31T05:39:03.275Z"
+          },
+          {
+            "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis",
+            "outletId": "londongrip.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-31T05:39:03.275Z"
           },
           {
             "url": "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
@@ -472583,10 +472737,10 @@
             "firstSeenAt": "2026-12-17T12:51:15.400Z"
           },
           {
-            "url": "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
-            "outletId": "londonboxoffice.co.uk",
+            "url": "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
+            "outletId": "londonbornandbred.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-16T00:29:08.037Z"
+            "firstSeenAt": "2026-12-17T12:51:15.400Z"
           },
           {
             "url": "https://thespyinthestalls.com/2026/12/sherlocks-last-tape/",
@@ -472715,12 +472869,6 @@
             "firstSeenAt": "2026-12-26T04:12:07.403Z"
           },
           {
-            "url": "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/",
-            "outletId": "southlondon.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-26T04:12:07.403Z"
-          },
-          {
             "url": "https://oazis.app/en/event/sherlock-s-last-tape",
             "outletId": "oazis",
             "state": "GAP",
@@ -472736,10 +472884,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 26,
-        "candidateCount": 27
+        "liveCount": 27,
+        "candidateCount": 28
       },
-      "computedAt": "2026-12-30T08:36:21.293Z"
+      "computedAt": "2026-12-31T05:39:03.275Z"
     },
     {
       "showId": "shhhh-off-broadway-2022",
@@ -540182,7 +540330,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-30T18:08:47.002Z"
+      "computedAt": "2026-12-31T07:17:21.637Z"
     },
     {
       "showId": "the-deep-blue-sea-west-end-2025",
@@ -638408,22 +638556,36 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.chicagotribune.com/2026/12/03/court-theatres-tituba-reinterprets-the-crucible/",
-        "https://www.newcitystage.com/2026/12/16/tituba-creates-a-mystical-atmosphere-inside-rockefeller-chapel/",
         "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
+        "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
+        "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html",
+        "https://rollingout.com/2026/12/20/court-theatre-tituba-review/",
+        "https://www.newcitystage.com/2026/12/16/tituba-creates-a-mystical-atmosphere-inside-rockefeller-chapel/",
         "https://aroundthetownchicago.com/theatre-reviews/tituba-reviewed-by-mark-reinecke/",
         "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
-        "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
         "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
         "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
         "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
         "https://chicagoreader.com/performing-arts/theater/theater-review/tituba-court-theatre-rockefeller-chapel/",
-        "https://www.hpherald.com/arts_and_entertainment/tituba-looks-at-salem-witch-trials-from-a-unique-point-of-view/article_b19f6569-e87c-49fe-9390-5fe8bd8f3716.html",
-        "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html"
+        "https://www.hpherald.com/arts_and_entertainment/tituba-looks-at-salem-witch-trials-from-a-unique-point-of-view/article_b19f6569-e87c-49fe-9390-5fe8bd8f3716.html"
       ],
       "dirFiles": 18,
       "dirClean": 12,
       "inReviewsJson": 12,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://rollingout.com/2026/12/20/court-theatre-tituba-review/",
+          "host": "rollingout.com",
+          "knownOutletId": "rollingout",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [
         {
           "host": "chicagotheatrereview.com",
@@ -638527,10 +638689,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 4,
+            "results": 3,
+            "accepted": 2,
             "error": null,
-            "hidden": 6
+            "hidden": 7
           },
           {
             "arm": "naive-p0",
@@ -638538,10 +638700,10 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 5,
             "accepted": 0,
             "error": null,
-            "hidden": 7
+            "hidden": 5
           },
           {
             "arm": "naive-p1",
@@ -638549,10 +638711,10 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 8,
-            "accepted": 0,
+            "results": 3,
+            "accepted": 2,
             "error": null,
-            "hidden": 2
+            "hidden": 7
           },
           {
             "arm": "naive-p2",
@@ -638560,10 +638722,10 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null,
-            "hidden": 5
+            "hidden": 6
           }
         ],
         "queriesOk": 5,
@@ -638572,21 +638734,46 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 10,
+        "count": 11,
         "byReason": {
           "non-review-host": 7,
-          "no-review-evidence": 1,
-          "bare-host": 1,
-          "static-asset": 1
+          "news-roundup-site": 1,
+          "no-review-evidence": 2,
+          "date-archive-page": 1
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://rollingout.com/2026/12/20/court-theatre-tituba-review/",
+          "host": "rollingout.com",
+          "outletId": "rollingout",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "rollingout",
+            "outlet": "rollingout",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://rollingout.com/2026/12/20/court-theatre-tituba-review/"
+          },
           {
             "outletId": "chicagotribune",
             "outlet": "chicagotribune",
@@ -638597,6 +638784,18 @@
         ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
+            "outletId": "chicagoreader.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T07:55:34.655Z"
+          },
+          {
+            "url": "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html",
+            "outletId": "buzznews.net",
+            "state": "live",
+            "firstSeenAt": "2026-12-22T11:10:50.633Z"
+          },
           {
             "url": "https://www.newcitystage.com/2026/12/16/tituba-creates-a-mystical-atmosphere-inside-rockefeller-chapel/",
             "outletId": "newcitystage.com",
@@ -638614,12 +638813,6 @@
             "outletId": "thirdcoastreview.com",
             "state": "live",
             "firstSeenAt": "2026-12-16T20:31:51.862Z"
-          },
-          {
-            "url": "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
-            "outletId": "chicagoreader.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-16T07:55:34.655Z"
           },
           {
             "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
@@ -638652,10 +638845,11 @@
             "firstSeenAt": "2026-12-16T20:31:51.862Z"
           },
           {
-            "url": "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html",
-            "outletId": "buzznews.net",
-            "state": "live",
-            "firstSeenAt": "2026-12-22T11:10:50.633Z"
+            "url": "https://rollingout.com/2026/12/20/court-theatre-tituba-review/",
+            "outletId": "rollingout",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-31T07:17:21.637Z"
           },
           {
             "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
@@ -638674,9 +638868,9 @@
           }
         ],
         "liveCount": 8,
-        "candidateCount": 9
+        "candidateCount": 10
       },
-      "computedAt": "2026-12-30T09:44:41.174Z"
+      "computedAt": "2026-12-31T07:17:21.637Z"
     },
     {
       "showId": "tituba-regional-2026-court-theatre",
@@ -669495,10 +669689,8 @@
       "category": "off-west-end",
       "previewsStartDate": "2026-12-20",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [
-        "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church"
-      ],
-      "dirFiles": 1,
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
@@ -669520,7 +669712,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -669544,100 +669737,17 @@
             "passive": true
           }
         },
-        "allSourcesFailed": false,
-        "currentRunRows": 0,
-        "corroborated": 0,
-        "perSource": {}
+        "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"West End Does: Christmas 2026\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"West End Does: Christmas 2026\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"West End Does: Christmas 2026\" review marylebone",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null,
-            "hidden": 2
-          },
-          {
-            "arm": "naive-p0",
-            "query": "West End Does: Christmas 2026 St Marylebone Church review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "West End Does: Christmas 2026 St Marylebone Church review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p2",
-            "query": "West End Does: Christmas 2026 St Marylebone Church review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null,
-            "hidden": 5
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 14,
-        "byReason": {
-          "non-review-host": 7,
-          "no-review-evidence": 2,
-          "ticketing-listing": 2,
-          "write-path-blocked": 2,
-          "ticket-seller-product-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church",
-          "host": "bestoftheatre.co.uk",
-          "knownOutletId": "bestoftheatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-09-23"
-        }
-      ],
-      "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
       "censusVerdict": {
@@ -669646,17 +669756,11 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church",
-            "host": "bestoftheatre.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-30T09:44:41.174Z"
+      "computedAt": "2026-12-31T07:17:21.637Z"
     },
     {
       "showId": "west-side-story-paper-mill-playhouse-regional-2026",
@@ -685268,22 +685372,21 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-31T04:34:31.039Z",
+    "at": "2026-12-31T07:17:21.637Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "galileo-2026",
-      "jumpers-off-west-end-2026"
+      "tituba-regional-2026",
+      "a-christmas-carol-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "divine-beyond-the-flamingos-off-broadway-2026"
+      "kevin-off-broadway-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "computedAt": "2026-12-30T15:41:59.273Z",
-      "ageHours": 12.7
+      "showId": "tituba-regional-2026",
+      "computedAt": "2026-12-30T09:44:41.174Z",
+      "ageHours": 21.5
     },
     "oldestDueRowAfterRun": null
   }

@@ -6,6 +6,7 @@
  *
  * Reads the write-ups we hold, then searches when they do not settle it (always, for a day already past). A run about to
  * end is read again, whoever dated it, in case it was extended. Nobody is asked; unsettled rows are read again.
+ * First, undated 'announced' rows whose reviews are old are closed (lib/announced-past-run.js, BRO-7277).
  * Daily in audit-we-closing-dates.yml. Kill switch: CLOSING_DATE_SETTLER_DISABLED=true.
  */
 require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
@@ -70,6 +71,7 @@ async function main() {
   const held = require('./lib/opening-date-contradiction');
   const { loadShows, saveShows } = require('./lib/shows-write-guard');
   const { writeClosingDate, extendPinnedClosingDate } = require('./lib/closing-date-guard');
+  const { closeAnnouncedPastRuns } = require('./lib/announced-past-run');
   const { getMarketDate, closeExpiredShows } = require('./lib/auto-close-expired');
   const { isPerennialClosingOverlap } = require('./lib/show-date-integrity');
   const { pageMatchesShowTitle } = require('./lib/show-title-match');
@@ -81,10 +83,29 @@ async function main() {
   if (!fs.existsSync(REVIEW_TEXTS) || fs.readdirSync(REVIEW_TEXTS).length < MIN_HELD_SHOWS) {
     console.log('::warning::review texts are not checked out; closing dates not checked this run'); process.exitCode = 1; return;
   }
-  const data = loadShows();
-  const shows = data.shows || data;
+  let data = loadShows();
   const at = new Date().toISOString();
   const todayFor = (s) => getMarketDate(s.category, new Date(at), s.venue);
+  // BRO-7277: undated 'announced' rows whose reviews show the run came and went get an opening day first, so the vote below can find their end.
+  if (!BACKTEST) {
+    let pastRuns = [];
+    const closePastRuns = (fresh) => {
+      pastRuns = closeAnnouncedPastRuns((fresh.shows || fresh).filter((s) => !only.size || only.has(s.id)), {
+        todayFor, explainExclusion: require('./lib/review-guards').explainExclusion, readFiles: (id) => held.readShowReviewFiles(REVIEW_TEXTS, id),
+      });
+      return pastRuns.length > 0;
+    };
+    // Judged on the rows as they are under the write lock: another job may have dated one since the load.
+    if (!APPLY) closePastRuns(data);
+    else try { saveShows(data, { mutateFresh: closePastRuns }); data = loadShows(); } catch (e) {
+      console.log(`::warning::${pastRuns.length} past run(s) not saved: ${e.message.split('\n')[0]}`);
+      pastRuns = [];
+      process.exitCode = 1;
+    }
+    for (const { show, reviews } of pastRuns) console.log(`  ${show.id}: announced -> closed, ${reviews} review(s), first here ${show.openingDate}`);
+    console.log(`Undated announced rows whose run is over: ${pastRuns.length}`);
+  }
+  const shows = data.shows || data;
   if (only.size && !shows.some((s) => only.has(s.id))) { console.log(`::error::no show matches --show=${[...only].join(',')}`); process.exitCode = 1; return; }
   const reread = (s) => S.needsReread(s, todayFor(s));
   const candidates = shows.filter((s) => (!only.size || only.has(s.id)) && (S.isCandidate(s, todayFor(s)) || reread(s)));

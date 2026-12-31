@@ -444,6 +444,26 @@ function wikiNamesLaunch(prose, d) {
   return launchSentences(prose).some(s => forms.some(f => s.includes(f)));
 }
 
+// "A non-Equity tour kicked off on", "The second national tour launched ... on": a tour the sentence introduces.
+// "The tour" is one already spoken of, so a layoff's end or a closing date never reads as a new launch.
+const NEW_TOUR_LAUNCH = /\b(?:an?|another|second|2nd|third|3rd|new|separate|non-?equity)\s+(?:[\w-]+\s+){0,4}?tour\s+(?:\w+\s+){0,3}?(?:launched|premiered|began|started|kicked off|opened)\b([^.;]*)$/i;
+const NOT_A_LAUNCH = /\b(clos\w*|end(?:ed|s|ing)?|conclud\w*|resum\w*|return\w*|re-?launch\w*|layoff|hiatus|break|season|leg|tickets?|sales?|and|then|until|through)\b/i;
+
+/**
+ * Wikipedia introduces a North American tour and dates its launch to exactly
+ * this day (raw article text in). Stricter than wikiNamesLaunch, which only
+ * confirms a launch already chosen from the schedule: here the sentence is the
+ * whole evidence that two tours are not one (BRO-10359).
+ */
+function wikiDatesNewTour(wikiText, d) {
+  return launchSentences(proseOnly(wikiText)).some(s => wikiForms(d).some((f) => {
+    const at = s.indexOf(f);
+    if (at < 0) return false;
+    const m = s.slice(0, at).match(NEW_TOUR_LAUNCH);
+    return !!m && m[1].length <= 80 && !NOT_A_LAUNCH.test(m[1]) && !/\b(resum|return|layoff|hiatus|season|leg)\w*/i.test(m[0]);
+  }));
+}
+
 /**
  * Wikipedia says the tour ends in the month and year of the last listed stop
  * ("a North American tour began in September 2025 and is scheduled to end in
@@ -653,11 +673,23 @@ function decideTourDates(tour, scheduleHtml, wikiText, now = new Date(), opts = 
   const stated = [...statedClosedRanges(scheduleHtml), ...statedClosedRanges(wikiText)]
     .some(r => r.from === launchYear && r.to === seg.end.getUTCFullYear());
   const ended = seg.end.getTime() + DAY <= now.getTime();
+  // A long break splits one tour into two segments. One Wikipedia sentence that
+  // gives this launch and the page's very last stop as the closing joins them
+  // (Pretty Woman: "kicked off on 2 October 2023 ... closed on 11 May 2025",
+  // with nothing listed from May 2024 to January 2025; BRO-10359). Only the
+  // last block counts: rows after it mean the stated closing is out of date.
+  const last = segments.filter(s => s.rows.length > 1).pop();
+  const closedAfterBreak = wikiLaunch && ended && last && segments.indexOf(last) > idx && last.end.getTime() + DAY <= now.getTime()
+    && launchSentences(proseOnly(wikiText)).some(x => wikiForms(wikiLaunch).some(f => x.includes(f)) && wikiNamesClosing(x, last.end)) ? last : null;
   if (ended && !tour.closingDate) {
     if (wikiNamesClosing(wikiText, seg.end)) write.closingDate = iso(seg.end);
     else if (wikiNamesClosingMonth(wikiText, seg.end)) write.closingDate = iso(seg.end);
     else if (stated) write.closingDate = iso(seg.end);
     else if (separateTourStarted) write.closingDate = iso(seg.end);
+    else if (closedAfterBreak) {
+      write.closingDate = iso(closedAfterBreak.end);
+      notes.push(`Wikipedia closes this tour on ${write.closingDate}, after the break in the listed dates`);
+    }
     else notes.push(`last listed stop ended ${iso(seg.end)} but nothing confirms the tour closed; left open`);
   }
   // Full source sentences for the creation report, with citations removed
@@ -666,13 +698,15 @@ function decideTourDates(tour, scheduleHtml, wikiText, now = new Date(), opts = 
   const opener = launch && seg.rows.find(r => r.start.getTime() === launch.getTime());
   const wikiEvidence = {
     launch: wikiLaunch && opener ? sentences.filter(s => segmentLaunch({ start: opener.start, rows: [opener] }, s)) : [],
-    closing: write.closingDate ? sentences.filter(s => wikiNamesClosing(s, seg.end)
+    closing: write.closingDate ? sentences.filter(s => wikiNamesClosing(s, new Date(`${write.closingDate}T00:00:00Z`))
       || wikiNamesClosingMonth(s, seg.end)
       || statedClosedRanges(s).some(r => r.from === launchYear && r.to === seg.end.getUTCFullYear())) : [],
   };
   // The segment decided on, so a caller can check its engagements against
   // other tours (duplicateScheduleOf).
-  return { write, notes, launchSource, segmentRows: seg.rows, wikiEvidence };
+  const joined = closedAfterBreak && write.closingDate === iso(closedAfterBreak.end)
+    ? segments.slice(idx, segments.indexOf(closedAfterBreak) + 1).flatMap(s => s.rows) : seg.rows;
+  return { write, notes, launchSource, segmentRows: joined, wikiEvidence };
 }
 
 /** Tours To You slug guesses for a title ("MJ" is listed as mj-the-musical). */
@@ -829,7 +863,7 @@ function settleHandDatedNoMatch(tour, decision, scheduleHtml, now = new Date()) 
   return decision;
 }
 
-module.exports = {
+module.exports = { wikiDatesNewTour,
   settleHandDatedNoMatch,
   unparsedForTour,
   pruneOrphanSchedules,

@@ -130,9 +130,53 @@ describe('star-doubt vote', () => {
   });
 });
 
+// BRO-10359: Entertainment Weekly's real A for The Wiz sat on another site's lukewarm review, and the vote would have
+// cleared the A on its next try.
+describe('the stored text belongs to another critic', () => {
+  const body = `By Jonathan Mandell. The Wiz has a lukewarm heart, thin scenery, frantic dancing, uneven jokes and a muddled second half. ${'Dorothy travels quickly through every familiar number without much feeling. '.repeat(20)}`;
+  const ew = (over = {}) => rec({ outletId: 'ew', outlet: 'Entertainment Weekly', criticName: 'Lester Fabian Brathwaite', originalScore: 'A', fullText: body, excerpt: 'The Wiz is all about feeling.', ...over });
+  const mandell = (over = {}) => ({ outletId: 'nyt-theater', criticName: 'Jonathan Mandell', fullText: `${body} More from the site.`, ...over });
+  const settle = (d, siblings, page = { unreachable: true }) => judge(d, 'The Wiz', { ask: async () => doubt(false, false, false), page: async () => page, siblings: () => siblings });
+
+  it('keeps the star and sets the text aside, so the score comes from the star and the quotes', async () => {
+    const d = ew();
+    const { verdict } = await settle(d, [mandell()]);
+    assert.equal(verdict.result, 'unread', 'the page is tried once more');
+    S.applyVerdict(d, verdict);
+    assert.deepEqual([d.originalScore, d.misattributedFullText, d.extractedByline, d.needsRescore], ['A', true, 'Jonathan Mandell', true]);
+    assert.equal(evaluateReview(d), null, 'it leaves the alarm');
+    assert.doesNotMatch(require('../../scripts/lib/text-quality').getBestTextForScoring(d).text || '', /lukewarm heart/);
+  });
+
+  it('the page still decides whether the star is right', async () => {
+    const d = ew();
+    const { verdict } = await settle(d, [mandell()], { rating: 'C' });
+    assert.equal(verdict.result, 'corrected');
+    S.applyVerdict(d, verdict);
+    assert.deepEqual([d.originalScore, d.misattributedFullText], ['C', true]);
+    for (const page of [{ rating: 'A' }, { none: true }, { unclear: true, other: true }]) assert.equal((await settle(ew(), [mandell()], page)).verdict.result, 'kept', JSON.stringify(page));
+  });
+
+  it('needs the same text, the other critic named in it and this one not', () => {
+    const other = 'A joyous night with superb singing, dazzling costumes, terrific orchestra playing and warm audience laughter throughout. '.repeat(15);
+    assert.ok(S.holdsAnotherCriticsText(ew(), [mandell()]));
+    for (const [why, d, sib] of [
+      ['another review', ew(), mandell({ fullText: other })],
+      ['its own critic is named', ew({ fullText: `${body} Lester Fabian Brathwaite` }), mandell()],
+      ['the other critic is not named', ew({ fullText: body.replace('Jonathan Mandell', 'Staff') }), mandell()],
+      ['same critic', ew({ criticName: 'Jon Mandell' }), mandell({ criticName: 'Jon Mandell' })],
+      ['its own review may stand above it', ew({ fullText: `${other} ${body}` }), mandell()],
+      ['same outlet', ew(), mandell({ outletId: 'ew' })],
+      ['no byline', ew({ criticName: 'Unknown' }), mandell()],
+    ]) assert.equal(S.holdsAnotherCriticsText(d, [sib]), null, why);
+  });
+});
+
 describe('star-doubt wiring', () => {
   const root = new URL('../../', import.meta.url);
   const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
+
+  it('the vote is given the show\'s other reviews', () => assert.match(read('scripts/settle-star-doubts.js'), /siblings: \(\) => siblingRecords\(row\.showId, row\.file\)/));
 
   it('a row alerts only after two vote runs have passed it over', () => {
     const now = Date.parse('2026-12-31T12:00:00Z');

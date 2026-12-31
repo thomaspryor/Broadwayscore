@@ -3,6 +3,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 
 import { affiliateLink, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
+import { ticketLinkClass } from '@/lib/ticket-link-class';
 
 declare global {
   interface Window {
@@ -94,28 +95,7 @@ export default function TicketLink({
     }
   };
 
-  // Primary CTA (position 0, affiliate) gets a filled gold button matching the iOS app.
-  // Secondary affiliates get a subtle warm tint. Non-affiliates stay gray.
-  const isPrimaryCta = isAffiliate && linkPosition === 0;
-  const resolvedClassName = isPrimaryCta
-    ? (className ?? '')
-        .replace(/bg-surface-overlay/g, 'bg-accent-gold')
-        .replace(/hover:bg-white\/10/g, 'hover:bg-accent-gold/80')
-        .replace(/border-white\/10/g, 'border-accent-gold')
-        .replace(/text-gray-300/g, 'text-gray-900')
-        .replace(/hover:text-white/g, 'hover:text-gray-900')
-        .replace(/py-1\.5/g, 'py-2.5')
-        .replace(/px-3/g, 'px-5')
-        .replace(/text-xs/g, 'text-sm')
-        + ' font-bold shadow-sm shadow-accent-gold/20'
-    : isAffiliate
-    ? (className ?? '')
-        .replace(/bg-surface-overlay/g, 'bg-accent-gold/10')
-        .replace(/hover:bg-white\/10/g, 'hover:bg-accent-gold/20')
-        .replace(/border-white\/10/g, 'border-accent-gold/20')
-        .replace(/text-gray-300/g, 'text-accent-gold/70')
-        .replace(/hover:text-white/g, 'hover:text-accent-gold')
-    : className ?? '';
+  const resolvedClassName = ticketLinkClass(className, isAffiliate, linkPosition);
 
   if (showStatus === 'closed') return null;
 

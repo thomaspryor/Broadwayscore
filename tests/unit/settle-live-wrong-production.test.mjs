@@ -56,6 +56,35 @@ test('hand verdicts, flags, locks and carve-outs are never re-asked', () => {
   assert.equal(S.whyNotRow(base(), { live: false, promotion: { promote: false, reason: 'cv-advisory' }, now: NOW }), 'not-live');
 });
 
+// BRO-10359: a date waiver kept two rows out of the vote while the daily sweep reported them, so they could never clear.
+test('every reason the rebuild gives for keeping a doubted review is either accepted by the sweep or put to the vote', () => {
+  const { DELIBERATE_DECLINE_REASONS, NOT_HANDLED_REASONS } = require('../../scripts/lib/cv-wrongproduction-promotion.js');
+  for (const reason of NOT_HANDLED_REASONS) {
+    if (reason === 'already-flagged') continue; // hidden: neither a sweep row nor a question
+    assert.ok(S.ADVISORY_REASONS.has(reason), `${reason}: the sweep reports it daily and nothing votes on it`);
+  }
+  for (const reason of S.ADVISORY_REASONS) assert.ok(NOT_HANDLED_REASONS.has(reason) || DELIBERATE_DECLINE_REASONS.has(reason), reason);
+});
+
+test('a date waiver does not vouch for the production: the row is voted on and a unanimous flag takes it off the site', async () => {
+  const d = { ...base(), allowEarlyDate: true, contentVerification: { ...base().contentVerification, confidence: 'high' } };
+  const p = cvWrongProductionPromotion(d, show, { cvLowButStrong: false, laneHolds: false });
+  assert.equal(p.reason, 'allow-early-date');
+  assert.equal(S.whyNotRow(d, { live: true, promotion: p, now: NOW }), null);
+  // A rule that does vouch for the production is named instead, so its row is never put to the vote.
+  const reason = (over, s = show, o = {}) => cvWrongProductionPromotion({ ...d, ...over }, s, { cvLowButStrong: false, laneHolds: false, ...o }).reason;
+  assert.equal(reason({}, show, { laneHolds: true }), 'lane');
+  assert.notEqual(reason({ allowCrossMarket: true }), 'allow-early-date');
+  assert.equal(reason({}, { ...show, priorRuns: [{ openingDate: '2026-12-01', closingDate: '2026-12-10' }] }), 'prior-run');
+  assert.equal(reason({}, { ...show, tourLegs: [{ startDate: '2026-12-01', endDate: '2026-12-10' }] }), 'tour-leg');
+  const r = await S.settleRecord(d, {
+    show, filePath: FP, explain: explainExclusion, voterCount: 3, now: NOW, prompt: () => 'p',
+    castVote: async () => ['claude', 'openai', 'gemini'].map((model) => ({ model, verdict: 'other_production' })),
+  });
+  assert.equal(r.action, 'flag-wrong-production');
+  assert.notEqual(explainExclusion(r.next, show, FP), null);
+});
+
 test('every model says another production: the review is flagged and the REAL rebuild rule excludes it', async () => {
   const d = base();
   const r = await S.settleRecord(d, {
@@ -305,4 +334,35 @@ test('the vote is told a re-run review of an intact transfer belongs here (Oslo 
     assert.ok(note > 0 && note < p.indexOf('Answer with one verdict:'), 'the note comes before the verdict list');
   }
   assert.ok(venue.includes('Greenwich Theatre'), 'the venue note is still there');
+});
+
+// BRO-10375: a review with an early-date waiver was a carve-out to the vote and unhandled to the daily sweep (Titanique
+// nytg, The Lion King tour fanbolt, Dec 31 2026), so nothing ever ruled on it and the digest row returned.
+test('an early-date waiver does not keep a doubted review from the vote, and a vote against it takes it down', async () => {
+  const d = { ...base(), allowEarlyDate: true };
+  d.contentVerification = { ...d.contentVerification, confidence: 'high' }; // so the waiver alone holds it
+  assert.equal(rowCtx(d).promotion.reason, 'allow-early-date');
+  assert.equal(S.whyNotRow(d, rowCtx(d)), null);
+  const r = await S.settleRecord(d, {
+    show, filePath: FP, explain: explainExclusion, voterCount: 3, now: NOW, prompt: () => 'p',
+    castVote: async () => ['claude', 'openai', 'gemini'].map((model) => ({ model, verdict: 'other_production' })),
+  });
+  assert.equal(r.next.wrongProduction, true);
+  assert.notEqual(explainExclusion(r.next, show, FP), null, 'the waiver does not put it back');
+  assert.equal(require('../../scripts/lib/wrong-production-autoclear.js').shouldAutoClearWrongProduction(r.next, { classA: false }), false, 'nor does the rebuild');
+});
+
+test('an early-date waiver never hides a carve-out that explains the review: the vote leaves those alone', () => {
+  const d = { ...base(), allowEarlyDate: true };
+  const reason = (s, opts = {}) => cvWrongProductionPromotion(d, s, { cvLowButStrong: false, laneHolds: false, ...opts }).reason;
+  const day = d.publishDate;
+  const run = [{ openingDate: day, closingDate: day, startDate: day, endDate: day, start: day, end: day, venue: 'x' }];
+  assert.equal(reason(show, { laneHolds: true }), 'lane');
+  assert.equal(reason({ ...show, priorRuns: run }), 'prior-run');
+  assert.equal(S.whyNotRow(d, { ...rowCtx(d), promotion: cvWrongProductionPromotion(d, show, { laneHolds: true }) }) === null, false);
+});
+
+test('every reason the rebuild gives for shipping a doubted review is either handled to the sweep or asked by the vote', () => {
+  const promo = require('../../scripts/lib/cv-wrongproduction-promotion.js');
+  for (const r of promo.NOT_HANDLED_REASONS) if (r !== 'already-flagged') assert.ok(S.ADVISORY_REASONS.has(r), r);
 });

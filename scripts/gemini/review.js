@@ -14,6 +14,9 @@
  *           [--model=M] [--timeout-sec=900] [--budget-chars=N]
  *   --base   review the change from the merge base with <ref> to the working tree (ship-check).
  *            Without it the files the prompt names are attached (plan-review).
+ *         node scripts/gemini/review.js --verdict     (BRO-10270, unattended landing: no stdin, base or
+ *           model from the caller; reviews the committed change and saves SHIP/FIX for that tree, see
+ *           scripts/lib/reviewer-verdict.js; `review-coverage.mjs --record --from-reviewer` reads it)
  * stdout: the review text (only when exit 0)
  * stderr: one status line: `GEMINI-REVIEW: ok|partial|no-reads model=M reads=N partial=N unbundled=N ...`
  *         (reads = files attached, whole or in part), or `MISSING: <why>`, `EMPTY: <why>`, `FAILED: <why>`
@@ -169,10 +172,12 @@ async function main() {
     process.stderr.write(line + '\n');
     process.exit(code);
   };
-  const caller = arg('caller', 'gemini-review');
+  const verdictMode = process.argv.includes('--verdict');
+  const caller = verdictMode ? 'ship-check' : arg('caller', 'gemini-review');
   if (ledger) ledger.setSessionUsageCaller(caller);
-  const model = arg('model', process.env.GEMINI_REVIEW_MODEL || DEFAULT_MODEL);
-  const thinking = process.env.GEMINI_REVIEW_THINKING || DEFAULT_THINKING;
+  // A verdict is the reviewer's own: the caller picks neither the model nor the thinking level.
+  const model = verdictMode ? DEFAULT_MODEL : arg('model', process.env.GEMINI_REVIEW_MODEL || DEFAULT_MODEL);
+  const thinking = verdictMode ? DEFAULT_THINKING : (process.env.GEMINI_REVIEW_THINKING || DEFAULT_THINKING);
   const timeoutSec = Number(arg('timeout-sec', '900'));
   if (!Number.isFinite(timeoutSec) || timeoutSec <= 0) return done(1, `FAILED: --timeout-sec must be a positive number, got '${arg('timeout-sec')}'`);
   const budgetChars = Number(arg('budget-chars', String(DEFAULT_BUDGET_CHARS)));
@@ -183,11 +188,13 @@ async function main() {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return done(3, 'MISSING: GEMINI_API_KEY is not set');
   let prompt = '';
-  try { prompt = fs.readFileSync(0, 'utf8'); } catch { /* empty */ }
-  if (!prompt.trim()) return done(1, 'FAILED: no prompt on stdin');
-
-  const bundle = buildBundle({ cwd: process.cwd(), base: base || undefined, prompt, budgetChars });
-  if (bundle.error) return done(1, `FAILED: could not build the review bundle: ${bundle.error}`);
+  let bundle = null;
+  if (!verdictMode) {
+    try { prompt = fs.readFileSync(0, 'utf8'); } catch { /* empty */ }
+    if (!prompt.trim()) return done(1, 'FAILED: no prompt on stdin');
+    bundle = buildBundle({ cwd: process.cwd(), base: base || undefined, prompt, budgetChars });
+    if (bundle.error) return done(1, `FAILED: could not build the review bundle: ${bundle.error}`);
+  }
 
   // Local and cloud sessions write the session ledger (folded into the tracked one at wrap-up,
   // BRO-8108); in GitHub Actions sessionLedgerPath() is the tracked CI ledger itself.
@@ -196,6 +203,25 @@ async function main() {
   }
   // The meter counts only answered calls; a failed one may still be billed, so log it as unknown size.
   const onFailedCall = () => { try { if (ledger) ledger.logSessionCall({ provider: 'gemini', model, response: {}, caller }); } catch { /* record only */ } };
+
+  if (verdictMode) {
+    const path = require('path');
+    const root = path.resolve(__dirname, '..', '..');
+    let here = '';
+    try { here = require('child_process').execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim(); } catch { /* not a checkout */ }
+    if (!here || fs.realpathSync(here) !== fs.realpathSync(root)) return done(1, `FAILED: --verdict reviews the checkout that holds this script (${root}); run it from there`);
+    const out = await require('../lib/reviewer-verdict').runVerdictReview({
+      root,
+      rules: reviewRulesFor(caller, __dirname).text,
+      buildBundle,
+      ask: (text) => review({ text: redactSecretDiffs(text).text, model, key, deadline: Date.now() + 900 * 1000, thinking, onFailedCall }),
+    });
+    if (out.fail) return done(1, `FAILED: ${out.fail}`);
+    process.stdout.write(out.text + '\n');
+    const tokens = out.usage.prompt + out.usage.output;
+    process.stderr.write(`REVIEWER-VERDICT: ${out.entry.verdict} commit=${out.entry.commit.slice(0, 12)}\n`);
+    return done(0, `GEMINI-REVIEW: ${out.entry.verdict === 'none' ? 'partial' : 'ok'} model=${model} reads=${out.reads} partial=${out.partial} unbundled=${out.omitted} tokens=${tokens}`);
+  }
 
   const red = redactSecretDiffs(prompt);
   const rules = reviewRulesFor(caller);

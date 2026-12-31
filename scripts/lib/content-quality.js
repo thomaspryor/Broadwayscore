@@ -3101,6 +3101,12 @@ function extractByline(text, options = {}) {
     return { found: false, name: null, position: null };
   }
 
+  // Words after a blog's "Post navigation" / "More Stories" heading are other posts and widgets, so a
+  // name there is not this review's author (BRO-10300: Around the Town Chicago stored a sidebar critic).
+  // Second half only: the same words inside an article's opening are prose.
+  const chrome = text.slice(Math.floor(text.length / 2)).search(/\b(?:Post navigation|More Stories)\b/);
+  if (chrome >= 0) text = text.slice(0, Math.floor(text.length / 2) + chrome).trimEnd();
+
   const startChunk = wholeWordHead(text, 500);
   // Same rule at the front of the end window: start it on a word boundary.
   let endChunk = text;

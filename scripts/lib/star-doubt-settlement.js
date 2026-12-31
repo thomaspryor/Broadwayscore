@@ -136,11 +136,37 @@ function pageVerdict(d, votes, page, now = Date.now()) {
   return { result: 'kept', reason: `${no}, but the page cannot be opened and nothing else proves the rating wrong` };
 }
 
+/**
+ * PURE. Is the stored text another critic's review? `siblings` are this show's other records. The file of the critic it
+ * belongs to when that record holds the same text, the text names that critic and never this one; else null.
+ * Then the text says nothing about this star, however far apart they are (BRO-10359: Entertainment Weekly's real A for
+ * The Wiz sat on a page of newyorktheater.me, and the vote below was one try from clearing the A). Both must open with
+ * the same words: a page that only contains the other review further down may hold this critic's own above it.
+ */
+function holdsAnotherCriticsText(d, siblings) {
+  const { sharedWordShare } = require('./page-critic-mismatch');
+  const { sameCritic } = require('./cross-outlet-pair-policy');
+  const text = String(d.fullText || '');
+  const full = (name) => /\S\s+\S/.test(String(name || '').trim());
+  const { foldDiacritics } = require('./url-slug');
+  const names = (name) => foldDiacritics(text).toLowerCase().includes(foldDiacritics(String(name).trim()).toLowerCase());
+  const letters = (t, n) => foldDiacritics(String(t).slice(0, 4000)).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, n);
+  if (text.length < 1000 || !full(d.criticName) || names(d.criticName)) return null;
+  return (siblings || []).find((s) => s && s.outletId !== d.outletId && String(s.fullText || '').length >= 1000 && full(s.criticName)
+    && !sameCritic(s.criticName, d.criticName) && names(s.criticName) && letters(text, 400).includes(letters(s.fullText, 60)) && sharedWordShare(text, s.fullText) >= 0.85) || null;
+}
+
 /** No full text to vote on: the page decides, and without one the critic's own rating beats a score read from a quote. */
 function quoteOnlyVerdict(d, page, now = Date.now()) {
   if (page && page.unreachable && !isLastTry(d, now)) return { result: 'unread', reason: 'only a short quote is stored, and the page could not be opened yet' };
   const v = pageVerdict(d, [{ verdict: { fits: true } }], page, now);
   return v.reason.startsWith('the models split') ? { ...v, reason: 'only a short quote is stored, so the published rating is the better evidence' } : v;
+}
+
+/** The text is set aside (getBestTextForScoring skips it) and the page decides on the star, as when only a quote is stored. */
+function foreignTextVerdict(d, owner, page, now = Date.now()) {
+  const v = quoteOnlyVerdict(d, page, now);
+  return { ...v, textBelongsTo: owner.criticName, reason: `the stored text is ${owner.criticName}'s review for ${owner.outletId}; ${v.reason}` };
 }
 
 /**
@@ -158,9 +184,16 @@ function applyVerdict(d, v, { votes = null, now = Date.now() } = {}) {
     require('./rescore-flagging').queueRescoreForClearedRating(d, why);
     if (d.originalScoreCorrectedFrom == null) d.originalScoreCorrectedFrom = doubted; // what was cleared, whichever field held it
   }
+  if (v.textBelongsTo && d.misattributedFullText !== true) {
+    d.misattributedFullText = true;
+    d.extractedByline = v.textBelongsTo;
+    d.expectedCritic = d.criticName;
+    const { isScoreable } = require('./is-scoreable');
+    if (d.needsRescore !== true && isScoreable(d)) require('./rescore-flagging').markRescoreNeeded(d, `scored from another critic's text (${v.textBelongsTo}; BRO-10359)`);
+  }
   if (!SETTLED.has(v.result) && prev && prev.reason === v.reason && prev.result === v.result) return d;
   d[STAMP] = { result: v.result, reason: v.reason, rating: String(doubtedRating(d)), ...(votes ? { votes } : {}), by: SETTLER, at: new Date(now).toISOString(), boundTo: V.bindingKey(d) };
   return d;
 }
 
-module.exports = { STAMP, SETTLER, doubtedRating, starDoubtSettled, openReason, isLastTry, UNREAD_GAP_MS, ratingsConflict, buildPrompt, parseReply, textVerdict, doubtVerdict, pageVerdict, quoteOnlyVerdict, applyVerdict };
+module.exports = { STAMP, SETTLER, doubtedRating, starDoubtSettled, openReason, isLastTry, UNREAD_GAP_MS, ratingsConflict, buildPrompt, parseReply, textVerdict, doubtVerdict, pageVerdict, quoteOnlyVerdict, holdsAnotherCriticsText, foreignTextVerdict, applyVerdict };

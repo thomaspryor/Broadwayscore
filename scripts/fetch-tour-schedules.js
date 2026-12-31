@@ -130,6 +130,11 @@ function tourStops(tour, html, now = new Date(), opts = {}) {
   let pool = segment.rows;
   const legOver = segment.rows[segment.rows.length - 1].end < now;
   if (!tour.closingDate && legOver) pool = segments.slice(segments.indexOf(segment)).flatMap(s => s.rows);
+  // A closed tour whose closing is a later block's last stop played through the break between them
+  // (Pretty Woman: May 2024 to January 2025, closed May 2025; BRO-10359).
+  const after = segments.slice(segments.indexOf(segment) + 1);
+  const endsIn = tour.closingDate ? after.findIndex(s => s.rows.length > 1 && Math.abs(s.end.getTime() - until) <= 86400000) : -1;
+  if (endsIn >= 0) pool = segment.rows.concat(...after.slice(0, endsIn + 1).map(s => s.rows));
   const inRange = rowsFromLaunch(pool, tour).filter(r => r.start.getTime() <= until);
   // One company can't play two cities at once. Pages that run several
   // companies in one "Past Seasons" table (Hamilton, Lion King, Six) or list

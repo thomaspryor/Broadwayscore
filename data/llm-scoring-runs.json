@@ -4265,5 +4265,171 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-29T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T05:21:34.241Z",
+    "completedAt": "2026-12-31T05:21:57.282Z",
+    "totalReviews": 99,
+    "processed": 5,
+    "skipped": 94,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 24288,
+      "output": 1646,
+      "cacheRead": 15228,
+      "cacheWrite": 3807,
+      "total": 67053
+    },
+    "costUsd": 0.057744250000000004,
+    "runId": "52907112810",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-29T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T05:26:54.816Z",
+    "completedAt": "2026-12-31T05:26:54.850Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "52907112810",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-29T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T06:12:10.564Z",
+    "completedAt": "2026-12-31T06:18:33.749Z",
+    "totalReviews": 131,
+    "processed": 67,
+    "skipped": 50,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 500365,
+      "output": 23825,
+      "cacheRead": 300753,
+      "cacheWrite": 3807,
+      "total": 1235030
+    },
+    "costUsd": 0.90526455,
+    "runId": "52912899261",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "hairspray-tour-2021",
+        "outletId": "pioneer-press",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-29T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T06:23:30.496Z",
+    "completedAt": "2026-12-31T06:23:30.502Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "52912899261",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-29T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T06:44:44.178Z",
+    "completedAt": "2026-12-31T06:46:00.714Z",
+    "totalReviews": 69,
+    "processed": 15,
+    "skipped": 54,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 86129,
+      "output": 5109,
+      "cacheRead": 37620,
+      "cacheWrite": 18812,
+      "total": 219328
+    },
+    "costUsd": 0.2257522,
+    "runId": "52917122584",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-29T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T06:50:58.409Z",
+    "completedAt": "2026-12-31T06:52:25.286Z",
+    "totalReviews": 43,
+    "processed": 43,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 115164,
+      "output": 9677,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 124841
+    },
+    "costUsd": 0.2147638,
+    "runId": "52917122584",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-29T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T06:59:26.008Z",
+    "completedAt": "2026-12-31T07:11:30.338Z",
+    "totalReviews": 2331,
+    "processed": 111,
+    "skipped": 2217,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 672763,
+      "output": 37571,
+      "cacheRead": 391761,
+      "cacheWrite": 41407,
+      "total": 1702741
+    },
+    "costUsd": 1.38664565,
+    "runId": "52917483038",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-29T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-31T07:16:27.535Z",
+    "completedAt": "2026-12-31T07:19:07.406Z",
+    "totalReviews": 71,
+    "processed": 71,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 205374,
+      "output": 16700,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 222074
+    },
+    "costUsd": 0.37768250000000003,
+    "runId": "52917483038",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-29T00:00:00.000Z"
   }
 ]

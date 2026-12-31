@@ -2793,6 +2793,12 @@ function safeWriteReview(filePath, newData, options = {}) {
     }
   }
 
+  // BRO-10359: a bare "★★★" stored as "3/3 stars" is a perfect score nobody gave.
+  const readDisk = () => { try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { return null; } };
+  for (const f of require('./full-run-star').correctFullRuns(newData, { readDisk })) {
+    console.warn(`[review-write-guard] ${path.basename(filePath)}: ${f.field} ${JSON.stringify(f.from)} read as ${f.to} (${newData.outletId} never printed that scale)`);
+  }
+
   // Pattern Card #7: schema validation — originalScore must be a string, not a bare integer.
   // A bare number like 5 is ambiguous (5/100 or 5 stars?). The canonical form is always a
   // string ("5/5", "★★★★★", "5 stars"). Log a warning but don't block the write.

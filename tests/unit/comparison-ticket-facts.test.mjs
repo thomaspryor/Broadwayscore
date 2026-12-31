@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { rushOffer, lotterySentence, comparisonCopy } = require('../../scripts/lib/comparison-ticket-facts');
+const { rushOffer, lotterySentence, comparisonCopy, offerText, closingRowLabel, comparisonListLinks, isGenreTag } = require('../../scripts/lib/comparison-ticket-facts');
 
 const show = (title, symbol, price) => ({ title, symbol, price });
 
@@ -62,4 +62,37 @@ test('each side of the route is paired with its own currency', () => {
     assert.match(page, new RegExp(`formatMoney\\(grosses${side}\\.thisWeek\\.gross, currency${side}\\)`));
     assert.match(page, new RegExp(`formatMoney\\(grosses${side}\\.allTime\\.gross, currency${side}\\)`));
   }
+});
+
+test('an offer without a price never prints a bare currency sign (BRO-10287)', () => {
+  assert.equal(offerText('$', 30, 'Student Rush'), '$30 Student Rush');
+  for (const none of [undefined, null, NaN]) assert.equal(offerText('$', none, 'Student Rush'), 'Student Rush');
+  const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+  assert.doesNotMatch(read('src/app/compare/[shows]/page.tsx'), /\{currency\w*\}\{(rush|sortedLinks)/);
+  assert.doesNotMatch(read('src/components/LotteryRushCard.tsx'), /price=\{`/);
+});
+
+test('a closing date still ahead is not labelled Closed (BRO-10287)', () => {
+  const s = (closingDate) => ({ closingDate, today: '2026-12-30' });
+  assert.equal(closingRowLabel([s('2026-06-21'), s(null)]), 'Closed');
+  assert.equal(closingRowLabel([s('2027-01-03'), s(null)]), 'Closes');
+  assert.equal(closingRowLabel([s('2026-12-30'), s('2027-01-03')]), 'Closes');
+  assert.equal(closingRowLabel([s('2026-06-21'), s('2027-01-03')]), 'Closing');
+});
+
+test('list links follow the pair market and point at real browse pages (BRO-10287)', () => {
+  assert.deepEqual(comparisonListLinks('West End', 'West End').map((l) => l.label), ['West End Shows', 'Best West End Musicals']);
+  assert.equal(comparisonListLinks('Broadway', 'Broadway')[0].label, 'Best Broadway Shows');
+  assert.equal(comparisonListLinks('West End', 'Broadway')[0].label, 'Best Broadway Shows');
+  const config = readFileSync(new URL('../../src/config/browse-pages.ts', import.meta.url), 'utf8');
+  for (const m of ['Broadway', 'West End', 'Off-West End', 'Off-Broadway']) {
+    for (const { href } of comparisonListLinks(m, m)) {
+      if (href.startsWith('/browse/')) assert.ok(config.includes(`slug: '${href.slice(8)}'`), href);
+    }
+  }
+});
+
+test('the Genre row holds genres, not deals, awards or status (BRO-10287)', () => {
+  const tags = ['Musical', 'lottery', 'rush', 'tony-winner', 'accessible', 'iconic', 'upcoming', '2023-2024-season', 'fantasy', 'hip-hop'];
+  assert.deepEqual(tags.filter(isGenreTag), ['fantasy', 'hip-hop']);
 });
