@@ -12,27 +12,53 @@
  * the venue the row is filed at (that is what keeps an earlier or touring production of the same title out).
  * The row becomes 'closed' with the first review's day as an unconfirmed openingDate. settle-missing-closings.js then
  * looks for the real last day, and may reopen the row if the run turns out to be still on (mayReopen).
+ * Replayed on 308 off-Broadway / off-West End shows of 2025-26 at the first day it could act: 305 were over, 3 still on.
+ * To undo: the rows it closed carry statusSource 'announced-past-run'.
  * Runs in settle-missing-closings.js, not update-show-status.js: that workflow has no review-texts checkout.
  */
 const { countsAsRunReview, namesVenue, reviewDay } = require('./opening-date-contradiction');
 const { ANNOUNCED_PROMOTE_MAX_STALE_DAYS } = require('./announced-promotion');
-const { runEnds, PAST_RUN_STATUS_SOURCE } = require('./missing-closing-settler');
+const { PAST_RUN_STATUS_SOURCE } = require('./missing-closing-settler');
 const { FIRST_REVIEW_SOURCE } = require('./uk-regional-opening-date');
 
 const DAY = 864e5;
 // Broadway and West End rows get their dates from IBDB / Theatremonkey, and a wrong guess there reaches email selection.
 const CATEGORIES = new Set(['off-broadway', 'off-west-end']);
 const MAX_REVIEW_SPAN_DAYS = 60; // reviews further apart than this are not one opening
-const FIELDS = ['status', 'statusSource', 'openingDate', 'openingDateSource'];
 const diffDays = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
 const squash = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-/** namesVenue, tried on each name a row's venue field carries ("Frank Shiner Theatre (Sheen Center)", "Pregones/PRTT"), and on short names in full ("AMT Theater"). */
+// "Frank Shiner Theatre (Sheen Center)" and "Pregones/Puerto Rican Traveling Theater" are two names of one house. A part
+// counts only when it is a house's name: not a neighbourhood ("Dumbo") or a company ("Signature Theatre Company").
+const HOUSE = /\b(?:theat(?:re|er)|playhouse|cent(?:re|er)|studios?|hall|stage|cabaret)\b/i;
+const NOT_A_HOUSE = /\bcompany\b|\bmain ?stage\b/i;
+/** Does the text name the row's house? namesVenue on the whole field, then on each house name in it, then a short name in full ("AMT Theater"). */
 function namesAnyVenue(show, text) {
-  const names = String(show.venue || '').split(/[(),/]|\s+at\s+/).map((s) => s.trim()).filter(Boolean);
-  if (names.some((venue) => namesVenue({ ...show, venue }, text))) return true;
-  const full = squash(names[0]);
-  return full.includes(' ') && /\b(?:theatre|theater|playhouse)$/.test(full) && ` ${squash(text)} `.includes(` ${full} `);
+  if (namesVenue(show, text)) return true;
+  const names = String(show.venue || '').split(/[()/]/).map((s) => s.trim()).filter((s) => s.includes(' ') && HOUSE.test(s) && !NOT_A_HOUSE.test(s));
+  return names.some((venue) => namesVenue({ ...show, venue }, text) || ` ${squash(text)} `.includes(` ${squash(venue)} `));
+}
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTH = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
+const DATE_RE = new RegExp(`\\b(?:(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH}|${MONTH}\\s+(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?)(?:,?\\s+(20\\d\\d))?`, 'gi');
+const STILL_ON = /\bopen[- ]ended\b|\bopen run\b|\bindefinite(?:ly)?\b/i;
+/**
+ * Does a write-up hint that the run goes on today? Any date from today on counts, whatever the words around it: "booking
+ * until 30 January" is no closing date (runEnds drops it) and "until 20 December" can be a year away (runEnds reads 200
+ * days), yet neither show may be closed on its age.
+ */
+function mayStillBeOn(text, published, today) {
+  if (STILL_ON.test(text)) return true;
+  for (const m of String(text).matchAll(DATE_RE)) {
+    const month = MONTHS.indexOf((m[2] || m[3]).toLowerCase()) + 1;
+    const md = `${String(month).padStart(2, '0')}-${String(m[1] || m[4]).padStart(2, '0')}`;
+    const year = Number(published.slice(0, 4));
+    const day = m[5] ? `${m[5]}-${md}` : `${year}-${md}` >= published ? `${year}-${md}` : `${year + 1}-${md}`;
+    // Without a printed year, a month just before the review day is the opening or an earlier leg, not next year's.
+    if (day >= today && (m[5] || diffDays(day, published) <= 270)) return true;
+  }
+  return false;
 }
 
 /**
@@ -45,6 +71,7 @@ function decideAnnouncedPastRun(show, files, { today, explainExclusion }) {
   if (!show || show.status !== 'announced' || !CATEGORIES.has(show.category)) return { none: 'not an announced off-Broadway / off-West End row' };
   if (show.previewsStartDate || show.openingDate || show.closingDate) return { none: 'has a date' };
   if ((show.priorRuns || []).length || show.humanCorrectedOpeningDate) return { none: 'prior runs or a human date' };
+  if (show.announcedRunWindow && !(show.announcedRunWindow.end < today)) return { none: 'its announced run is not over' };
   const year = (String(show.id).match(/-(\d{4})$/) || [])[1];
   if (!year) return { none: 'no id year' };
   const reviews = (files || [])
@@ -58,16 +85,18 @@ function decideAnnouncedPastRun(show, files, { today, explainExclusion }) {
   if (reviews.some((r) => r.day.slice(0, 4) !== year)) return { none: 'a review is from another year' };
   if (diffDays(today, last) <= ANNOUNCED_PROMOTE_MAX_STALE_DAYS) return { none: 'reviewed recently (Check 2d handles it)' };
   if (diffDays(last, first) > MAX_REVIEW_SPAN_DAYS) return { none: 'reviews too far apart to be one run' };
-  if (!reviews.some((r) => namesAnyVenue(show, r.text))) return { none: 'no review names the venue' };
-  if (reviews.some((r) => runEnds(r.text, first, r.day).some((e) => e.date >= today))) return { none: 'a review prints a later end' };
-  return { openingDate: first, openingDateSource: FIRST_REVIEW_SOURCE, statusSource: PAST_RUN_STATUS_SOURCE, reviews: reviews.length };
+  // The opening is dated by a review of this house: a joint production's other leg can be reviewed earlier.
+  const here = reviews.find((r) => namesAnyVenue(show, r.text));
+  if (!here) return { none: 'no review names the venue' };
+  if (reviews.some((r) => mayStillBeOn(r.text, r.day, today))) return { none: 'a review says it may still be on' };
+  return { openingDate: here.day, openingDateSource: FIRST_REVIEW_SOURCE, statusSource: PAST_RUN_STATUS_SOURCE, reviews: reviews.length };
 }
 
 /**
  * Close every such row in place.
  * @param {object[]} shows
  * @param {{todayFor: (show: object) => string, readFiles: (id: string) => object[], explainExclusion: Function}} deps
- * @returns {{show: object, before: object, reviews: number}[]} what changed, with the old values to put back
+ * @returns {{show: object, reviews: number}[]}
  */
 function closeAnnouncedPastRuns(shows, { todayFor, readFiles, explainExclusion }) {
   const changed = [];
@@ -75,9 +104,8 @@ function closeAnnouncedPastRuns(shows, { todayFor, readFiles, explainExclusion }
     if (show.status !== 'announced' || !CATEGORIES.has(show.category)) continue;
     const d = decideAnnouncedPastRun(show, readFiles(show.id), { today: todayFor(show), explainExclusion });
     if (d.none) continue;
-    const before = Object.fromEntries(FIELDS.map((k) => [k, show[k]]));
     Object.assign(show, { status: 'closed', statusSource: d.statusSource, openingDate: d.openingDate, openingDateSource: d.openingDateSource });
-    changed.push({ show, before, reviews: d.reviews });
+    changed.push({ show, reviews: d.reviews });
   }
   return changed;
 }

@@ -33,7 +33,6 @@ describe('past cards', () => {
       assert.equal(show.status, 'closed');
       assert.equal(show.openingDate, day);
       assert.equal(show.openingDateSource, 'first-review-date');
-      assert.equal(changed[0].before.status, 'announced');
     });
   }
   it('hands the row on to the closing-date vote, which may reopen it', () => {
@@ -49,7 +48,7 @@ describe('past cards', () => {
   });
   it('runs in the daily job before that job picks its rows', () => {
     const src = fs.readFileSync(new URL('../settle-missing-closings.js', import.meta.url), 'utf8');
-    const call = src.indexOf('closeAnnouncedPastRuns(shows');
+    const call = src.indexOf('mutateFresh: closePastRuns');
     assert.ok(call > 0 && call < src.indexOf('const candidates ='));
   });
 });
@@ -67,7 +66,12 @@ describe('leaves alone', () => {
     assert.match(decide(show, [review('2027-11-01', at)], '2027-11-15').none, /recently/);
   });
   it('a run a review says is still on, and reviews months apart', () => {
-    assert.match(decide(show, [review('2027-02-01', `${at}, until 15 July 2027.`)], '2027-05-01').none, /later end/);
+    // "booking until" is no closing date and a far one is past what runEnds reads: neither row may be closed.
+    for (const words of ['until 15 July 2027', 'booking until 30 July', 'tickets are on sale until July 30', 'until 20 December 2027', 'an open-ended run', 'through July 15']) {
+      assert.match(decide(show, [review('2027-02-01', `${at}, ${words}.`)], '2027-05-01').none, /still be on/, words);
+    }
+    assert.ok(!decide(show, [review('2027-02-01', `${at}, from 28 January until 20 February.`)], '2027-05-01').none, 'dates already past');
+    assert.match(decide({ ...show, announcedRunWindow: { start: '2027-01-01', end: '2027-06-01' } }, [review('2027-02-01', at)], '2027-05-01').none, /not over/);
     assert.match(decide(show, [review('2027-01-10', at), review('2027-05-10', at)], '2027-11-15').none, /too far apart/);
   });
   it('rows with a date, a prior run, another market or another status', () => {
@@ -77,8 +81,13 @@ describe('leaves alone', () => {
     }
     assert.ok(!decide(show, files, '2027-11-15').none, 'control');
   });
-  it('does not take a short common word for the venue', () => {
-    assert.equal(namesAnyVenue({ venue: 'Hope Theatre' }, 'I hope it returns'), false);
+  it('does not take a common word, a neighbourhood or a company for the house', () => {
+    for (const [venue, text] of [['Hope Theatre', 'I hope it returns'], ['Superfine, Dumbo', 'a warehouse in Dumbo'], ['The Playwrights Realm (site-specific, Lower Manhattan)', 'an office in lower Manhattan'],
+      ['Signature Theatre Company/Alice Griffin Jewel Box Theater', 'Signature Theatre Company staged it last year'], ['Playwrights Horizons (Mainstage)', 'on the mainstage of another house']]) assert.equal(namesAnyVenue({ venue }, text), false, venue);
+  });
+  it('dates the opening by the review of this house, not of the other leg (Much Ado, Guildford then Richmond)', () => {
+    const d = decide(row('much-ado-about-nothing-off-west-end-2026', 'Orange Tree Theatre'), [review('2026-07-13', 'in a Guildford park'), review('2026-08-19', 'the Orange Tree Theatre')], '2026-10-17');
+    assert.equal(d.openingDate, '2026-08-19');
   });
 });
 
@@ -89,5 +98,8 @@ describe('what counts as evidence that a show opened', () => {
     }
     for (const rule of [null, 'blockedReviewUrl', 'duplicateOf']) assert.equal(isEvidenceOfOpening({ url: 'x' }, () => rule, {}), true, String(rule));
     assert.equal(isEvidenceOfOpening({ url: 'https://x.example/news', isNonReview: true, fullText: 'A cast interview.' }, explainExclusion, {}), false);
+    // A renamed rule would switch its discount off without a sound.
+    const guards = ['./review-guards.js', './census-rebuild-exclusions.js'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')).join();
+    for (const rule of ['namedNonReviewUrl', 'cvWrongArticleHighConfidence']) assert.ok(guards.includes(`'${rule}'`), rule);
   });
 });

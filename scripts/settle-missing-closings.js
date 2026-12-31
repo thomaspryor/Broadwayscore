@@ -56,8 +56,6 @@ function backtestRows(shows, S, today, n) {
   return known.filter((_, i) => i % step === 0).slice(0, n).map((s) => ({ ...s, closingDate: null, humanCorrectedClosingDate: false, status: 'open', known: s.closingDate }));
 }
 
-const putBack = (show, before) => { for (const k of Object.keys(before)) { if (before[k] === undefined) delete show[k]; else show[k] = before[k]; } };
-
 async function main() {
   if (process.env.CLOSING_DATE_SETTLER_DISABLED === 'true') { console.log('CLOSING_DATE_SETTLER_DISABLED=true: nothing to do'); return; }
   // A mistyped --show would otherwise run, and write, for every show.
@@ -85,26 +83,30 @@ async function main() {
   if (!fs.existsSync(REVIEW_TEXTS) || fs.readdirSync(REVIEW_TEXTS).length < MIN_HELD_SHOWS) {
     console.log('::warning::review texts are not checked out; closing dates not checked this run'); process.exitCode = 1; return;
   }
-  const data = loadShows();
-  const shows = data.shows || data;
+  let data = loadShows();
   const at = new Date().toISOString();
   const todayFor = (s) => getMarketDate(s.category, new Date(at), s.venue);
-  if (only.size && !shows.some((s) => only.has(s.id))) { console.log(`::error::no show matches --show=${[...only].join(',')}`); process.exitCode = 1; return; }
   // BRO-7277: undated 'announced' rows whose reviews show the run came and went get an opening day first, so the vote below can find their end.
   if (!BACKTEST) {
-    const pastRuns = closeAnnouncedPastRuns(shows.filter((s) => !only.size || only.has(s.id)), {
-      todayFor, explainExclusion: require('./lib/review-guards').explainExclusion, readFiles: (id) => held.readShowReviewFiles(REVIEW_TEXTS, id),
-    });
-    for (const { show, reviews } of pastRuns) console.log(`  ${show.id}: announced -> closed, ${reviews} review(s) from ${show.openingDate} on`);
-    console.log(`Undated announced rows whose run is over: ${pastRuns.length}`);
-    if (APPLY && pastRuns.length) {
-      try { saveShows(data); } catch (e) {
-        for (const r of pastRuns) putBack(r.show, r.before);
-        process.exitCode = 1;
-        console.log(`::warning::${pastRuns.length} past run(s) not saved: ${e.message.split('\n')[0]}`);
-      }
+    let pastRuns = [];
+    const closePastRuns = (fresh) => {
+      pastRuns = closeAnnouncedPastRuns((fresh.shows || fresh).filter((s) => !only.size || only.has(s.id)), {
+        todayFor, explainExclusion: require('./lib/review-guards').explainExclusion, readFiles: (id) => held.readShowReviewFiles(REVIEW_TEXTS, id),
+      });
+      return pastRuns.length > 0;
+    };
+    // Judged on the rows as they are under the write lock: another job may have dated one since the load.
+    if (!APPLY) closePastRuns(data);
+    else try { saveShows(data, { mutateFresh: closePastRuns }); data = loadShows(); } catch (e) {
+      console.log(`::warning::${pastRuns.length} past run(s) not saved: ${e.message.split('\n')[0]}`);
+      pastRuns = [];
+      process.exitCode = 1;
     }
+    for (const { show, reviews } of pastRuns) console.log(`  ${show.id}: announced -> closed, ${reviews} review(s), first here ${show.openingDate}`);
+    console.log(`Undated announced rows whose run is over: ${pastRuns.length}`);
   }
+  const shows = data.shows || data;
+  if (only.size && !shows.some((s) => only.has(s.id))) { console.log(`::error::no show matches --show=${[...only].join(',')}`); process.exitCode = 1; return; }
   const reread = (s) => S.needsReread(s, todayFor(s));
   const candidates = shows.filter((s) => (!only.size || only.has(s.id)) && (S.isCandidate(s, todayFor(s)) || reread(s)));
   const due = candidates.filter((s) => only.size || reread(s) || S.isDue(s, todayFor(s)))
@@ -125,6 +127,7 @@ async function main() {
   // The write guard refuses a whole save over one bad row: put this batch's rows back and carry on with the rest.
   let unsaved = [];
   let failedSaves = 0;
+  const putBack = (show, before) => { for (const k of SAVED_FIELDS) { if (before[k] === undefined) delete show[k]; else show[k] = before[k]; } };
   const save = () => {
     if (!APPLY || !unsaved.length) return;
     const rows = unsaved;
