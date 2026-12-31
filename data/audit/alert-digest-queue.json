@@ -167,5 +167,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-31T14:24:01.388Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8945-cititour-bylined",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-8945-cititour-bylined",
+    "description": "land.yml did not land land/bro-8945-cititour-bylined: the scripts-lib-tests gate went red at e645dc925b. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52985277241",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8945-cititour-bylined"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "e645dc925bf9a3cde3b0e18f9f7325063f093e08"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52985277241"
+      }
+    ],
+    "queuedAt": "2026-12-31T15:04:41.291Z"
   }
 ]
