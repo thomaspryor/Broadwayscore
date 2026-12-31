@@ -140,7 +140,10 @@ For each card:
    origin/main. The pick names a `model`: when it is "opus" (urgent cards,
    cards marked Model: Opus, retries after a failed attempt), hand steps 4 and 5
    to a subagent with the Agent tool and model "opus", giving it the card id,
-   the worktree path and these steps, and check its result before step 6. Follow
+   the worktree path and these steps, and check its result before step 6. A
+   subagent has no Agent tool, so it cannot run the required review: tell it to
+   stop after its commit; the main session runs the review (/ship-check with a
+   review-panelist), records it and pushes. Follow
    CLAUDE.md: tsc/lint/tests for what you touched,
    scoring-delta checks if scoring files change, a review-panelist subagent
    review with its findings fixed. Over 30 lines of code: run /ship-check, then
