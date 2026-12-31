@@ -5453,7 +5453,8 @@ function cardVerifiabilityBacklogResults(drainMetric, linearReport, now = Date.n
   if (linearReport && typeof linearReport === 'object') {
     // BRO-8915: a card filed in the last 72h is still being written up; only older refused
     // cards count, so new cards do not keep re-tripping the row (BRO-5457 looped on this).
-    const refusedAll = Array.isArray(linearReport.refused) ? linearReport.refused : [];
+    // BRO-10359: a card in a live session's hands, or parked on a person, is not one a worker would skip (notForWorkers).
+    const refusedAll = (Array.isArray(linearReport.refused) ? linearReport.refused : []).filter((c) => !c.notForWorkers);
     const ageMs = (c) => now - Date.parse(c && c.createdAt);
     const refusedL = refusedAll.filter((c) => !(ageMs(c) >= 0 && ageMs(c) < REFUSED_CARD_GRACE_MS));
     if (refusedL.length === 0 && linearSwept && Array.isArray(linearReport.refused)) {

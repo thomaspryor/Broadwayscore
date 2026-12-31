@@ -80,3 +80,18 @@ test('runLinearAudit: a standing card is in neither the refused list nor the tot
   const report = await runLinearAudit(100, { measureOnly: true, fetchIssues: async () => [issue('BRO-9243'), issue('BRO-1')], listIssueComments: async () => new Map() });
   assert.deepEqual([report.total, report.refusedCount, report.refused.map(c => c.id), report.standing], [1, 1, ['BRO-1'], ['BRO-9243']]);
 });
+
+test('a refused card in a live session, on the Mac or parked on a person is marked, a quiet one is not (BRO-10359)', async () => {
+  const { runLinearAudit } = require('../../scripts/audit-card-verifiability.js');
+  const { cardVerifiabilityBacklogResults } = require('../../scripts/health-check.js');
+  const ago = (d) => new Date(Date.now() - d * 864e5).toISOString();
+  const issue = (identifier, state, days, description = 'prose only') => ({ identifier, title: identifier, url: 'https://x', description, createdAt: ago(20), updatedAt: ago(days), state: { name: state, type: 'started' }, comments: { nodes: [] } });
+  const audit = (issues) => runLinearAudit(100, { measureOnly: true, fetchIssues: async () => issues, listIssueComments: async () => new Map() });
+  const held = [issue('BRO-1', 'In Progress', 1), issue('BRO-2', 'Paused', 1, "PARKED: needs the owner's Google account to create a new app password"), issue('BRO-3', 'Todo', 1, 'MAC-ONLY: reads the Mac mail\n\nprose')];
+  const quiet = issue('BRO-4', 'In Progress', 5);
+  const row = (report) => cardVerifiabilityBacklogResults(null, { ...report, vacuousChecks: [] }).find((r) => r.name === 'Data: undispatchable Linear backlog cards');
+  const report = await audit([...held, quiet]);
+  assert.deepEqual(report.refused.map((c) => !!c.notForWorkers), [true, true, true, false]);
+  assert.match(row(report).message, /^1 of 4 .*BRO-4/);
+  assert.equal(row(await audit(held)).status, 'pass');
+});

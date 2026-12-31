@@ -173,6 +173,7 @@ function buildReport(evaluated, now = new Date()) {
     refused: refused.map(c => ({
       id: c.id, name: redactEmails(c.name || ''), priority: c.priority, url: c.url, reason: c.reason, kind: c.kind || 'unknown',
       ...(c.createdAt ? { createdAt: c.createdAt } : {}),
+      ...(c.notForWorkers ? { notForWorkers: c.notForWorkers } : {}),
     })),
   };
 }
@@ -189,6 +190,18 @@ function writeReport(report, reportPath = REPORT_PATH) {
 function splitStandingCards(issues) {
   const isStanding = (i) => isStandingCard(i);
   return { work: issues.filter(i => !isStanding(i)), standing: issues.filter(isStanding).map(i => i.identifier) };
+}
+
+// BRO-10359: the health row says "workers would skip them", so it may count only cards a worker is meant to take.
+// BRO-10074 was in progress in a live session whose owner had retracted a check on purpose; BRO-10140 waits for a
+// password only the owner can make. No drafted check fits either, so the row could not clear. A started card counts
+// again once it has been quiet for 3 days (and scripts/stuck-cards.js lists it).
+const HELD_BY_SESSION_MS = 3 * 24 * 3600e3;
+function notForWorkers(issue, nowMs = Date.now()) {
+  const pick = require('./lib/cloud-worker-pick.js');
+  if (issue.state && issue.state.name === 'In Progress' && nowMs - Date.parse(issue.updatedAt) < HELD_BY_SESSION_MS) return 'a session is working on it';
+  if (require('./lib/mac-only-marker.js').isMacOnlyCard(issue)) return "needs the owner's Mac";
+  return pick.hasPersonParkHold(issue.description || '') ? 'parked on something only a person can give' : null;
 }
 
 async function fetchLinearOpenIssuesWithDescriptions() {
@@ -323,6 +336,8 @@ async function runLinearAudit(limit, opts = {}) {
   console.error(`[audit-card-verifiability] linear: ${issues.length} open issue(s) fetched, ${standing.length} standing card(s) left out`);
   const readOpts = { ...opts, log: console.error };
   const evaluated = await evaluateLinearIssues(issues.slice(0, limit), readOpts);
+  const byId = new Map(issues.map((i) => [i.identifier, i]));
+  for (const c of evaluated) if (!c.armed) c.notForWorkers = notForWorkers(byId.get(c.id));
   const report = buildReport(evaluated);
   report.standing = standing;
   report.ownerJudgmentLimbo = await auditOwnerJudgmentLimbo(issues.slice(0, limit), { ...readOpts, takenByWorker: require('./lib/cloud-worker-pick.js').takesHandedOffCard });
