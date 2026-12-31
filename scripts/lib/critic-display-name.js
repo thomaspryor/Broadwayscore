@@ -201,6 +201,20 @@ function isSelfBrandedOutlet(id, entry) {
   return isPersonShapedName(normalizeForCompare(entry.displayName));
 }
 
+/**
+ * Which of two same-letters registry spellings is the real name. A hyphen or an apostrophe is never a capture artifact,
+ * its loss is ("Jean Paul", "John OBrien", "John O Brien"), so neither may be dropped and the spelling that has more
+ * apostrophes wins, whatever its word count (BRO-8217). Then more words: a lost space is an artifact
+ * ("MichaelArditti"), an added one is not (BRO-6928).
+ */
+function betterRegistrySpelling(name, prev) {
+  if (!prev) return true;
+  const count = (s, re) => (s.match(re) || []).length;
+  if (count(name, /-/g) < count(prev, /-/g)) return false;
+  const [a, b] = [name, prev].map((s) => count(s, /['\u2018\u2019]/g));
+  return a !== b ? a > b : name.split(/\s+/).length > prev.split(/\s+/).length;
+}
+
 /** critic-registry.json display names (real bylines, longest form seen), keyed by punctuation-insensitive name. Optional file. */
 function criticRegistryNames() {
   if (_criticRegistryNames) return _criticRegistryNames;
@@ -212,16 +226,7 @@ function criticRegistryNames() {
     const clean = stripBylineSuffixes(c.displayName).trim();
     const key = normKey(clean);
     if (!key) continue;
-    // BRO-6928: a lost space is a capture artifact ("MichaelArditti"), an added
-    // one never is, so the spelling with more words wins the shared key. A
-    // hyphen is never an artifact either ("Jean-Paul" beats "Jean Paul").
-    const prev = _criticRegistryNames.get(key);
-    const hyphens = (s) => (s.match(/-/g) || []).length;
-    // Nor is an apostrophe: "John O'Brien" beats "John OBrien" (BRO-8217).
-    const words = (s) => s.split(/\s+/).length;
-    const apostrophes = (s) => (s.match(/['\u2019]/g) || []).length;
-    if (!prev || (words(clean) > words(prev) && hyphens(clean) >= hyphens(prev))
-      || (words(clean) === words(prev) && hyphens(clean) >= hyphens(prev) && apostrophes(clean) > apostrophes(prev))) {
+    if (betterRegistrySpelling(clean, _criticRegistryNames.get(key))) {
       _criticRegistryNames.set(key, clean);
     }
   }
@@ -830,6 +835,7 @@ function _resetCaches() {
 
 module.exports = {
   displayCriticName,
+  betterRegistrySpelling,
   stripOutletFromByline,
   isPlaceholderCritic,
   isPlaceholderByline,

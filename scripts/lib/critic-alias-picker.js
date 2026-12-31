@@ -28,7 +28,7 @@
  *      the caller passes in sorted order)
  */
 
-const { slugify } = require('./review-normalization');
+const { slugify, CRITIC_ALIASES } = require('./review-normalization');
 const { foldDiacritics } = require('./title-match');
 const { isPersonShapedName } = require('./outlet-name-shape');
 
@@ -220,12 +220,21 @@ function findAliasHome(aliases, slug) {
 /**
  * An existing key with the same letters as `slug`. The filename slug drops an apostrophe ("aubry-darminio") and the
  * page slug hyphenates it ("aubry-d-arminio"), so the weekly and the daily writer each made a key for one person and
- * the aliases themselves kept two critic pages alive (BRO-8217).
+ * the aliases themselves kept two critic pages alive (BRO-8217). `builtins` is the runtime table (hand-kept entries
+ * such as "ad-amorosi" plus the auto file): the auto file is merged into it by key, so a second spelling of one of
+ * its keys would be the same duplicate.
  */
-function sameLettersKey(aliases, slug) {
+function sameLettersKey(aliases, slug, builtins = CRITIC_ALIASES) {
   if ((aliases || {})[slug]) return null;
   const letters = slug.replace(/-/g, '');
-  return Object.keys(aliases || {}).find((k) => k.replace(/-/g, '') === letters) || null;
+  const find = (table) => Object.keys(table || {}).find((k) => k.replace(/-/g, '') === letters);
+  const key = find(aliases) || ((builtins || {})[slug] ? slug : find(builtins));
+  return key && key !== slug ? key : null;
+}
+
+/** The key an alias of `canonical` is written under: the ONE rule for recordAlias and for checking that it landed. */
+function aliasTarget(aliases, canonical) {
+  return findAliasHome(aliases, canonical) || sameLettersKey(aliases, canonical) || canonical;
 }
 
 /**
@@ -236,8 +245,7 @@ function sameLettersKey(aliases, slug) {
  * @returns {{ added: boolean, target: string|null, reason?: string }}
  */
 function recordAlias(aliases, canonical, typo, { exact = false } = {}) {
-  const home = findAliasHome(aliases, canonical);
-  const target = home || sameLettersKey(aliases, canonical) || canonical;
+  const target = aliasTarget(aliases, canonical);
   // exact: store the byline as written (normalizeCritic looks up the exact lower-cased byline, so a
   // hyphenated spelling must keep its hyphen); default stores the de-slugged form.
   const typoSpaced = exact ? typo : typo.replace(/-/g, ' ');
@@ -264,5 +272,6 @@ module.exports = {
   pickCanonical,
   findAliasHome,
   sameLettersKey,
+  aliasTarget,
   recordAlias,
 };

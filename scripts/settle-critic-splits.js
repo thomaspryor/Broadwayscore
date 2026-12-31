@@ -112,7 +112,7 @@ async function main() {
   if (APPLY) {
     // A merge whose alias was lost (a push conflict the remote won) is written again, never silently dropped. Runs
     // before the early returns below: on most days nothing is due, and it needs no model keys.
-    for (const p of S.lostMerges(state.merges, readJson(ALIASES, { aliases: {} }).aliases, distinct)) {
+    for (const p of S.lostMerges(state.merges, readJson(ALIASES, { aliases: {} }).aliases, distinct, (slug) => pages.get(slug)?.name)) {
       console.log(writeAlias(p) ? `Re-added lost alias ${p.variant.slug} -> ${p.canonical.slug}` : `::warning::could not re-add lost alias ${p.variant.slug} -> ${p.canonical.slug}`);
     }
   }
@@ -155,7 +155,7 @@ async function main() {
     if (APPLY && d.action === 'merge' && !block) {
       // Ledger first: a timeout kill after this save but before the alias lands is repaired by the next
       // run's lostMerges pass, so an alias never exists without its recorded, undoable merge.
-      state.merges.push({ at, variant: pair.variant.slug, canonical: pair.canonical.slug, spellings: pair.variant.spellings });
+      state.merges.push({ at, variant: pair.variant.slug, canonical: pair.canonical.slug, canonicalName: pair.canonical.name, spellings: pair.variant.spellings });
       saveState();
       if (!writeAlias(pair)) {
         state.merges.pop();

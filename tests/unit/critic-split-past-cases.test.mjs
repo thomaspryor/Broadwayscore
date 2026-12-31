@@ -6,12 +6,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { buildPages, findSplitPairs, recordMergeAliases, triageSplitPairs } = require('../../scripts/audit-critic-splits.js');
 const { recordAlias } = require('../../scripts/lib/critic-alias-picker.js');
-const { displayCriticName } = require('../../scripts/lib/critic-display-name.js');
+const { displayCriticName, betterRegistrySpelling } = require('../../scripts/lib/critic-display-name.js');
 const { CRITIC_ALIASES, normalizeCritic, resetCriticAliasIndex } = require('../../scripts/lib/review-normalization.js');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const { criticProfileKey } = require('../../scripts/lib/url-slug.js');
 
 const rows = (name, count, ...outlets) => Array.from({ length: count }, (_, i) => ({ criticName: name, outlet: outlets[i % outlets.length] }));
@@ -109,4 +113,72 @@ test('after the self-heal both spellings show the apostrophe, on one page, under
 
 test('"West End", the page the Dollar Quartet fragment was matched to, is not a critic', () => {
   assert.equal(displayCriticName('West End', 'West End Wilma'), null);
+});
+
+// ---- review of b65780e6 ----
+const S = require('../../scripts/lib/critic-split-settlement.js');
+const landed = { verdict: 'merge', canonical: { slug: 'mary-o-dell', name: "Mary O'Dell" }, variant: { slug: 'mary-odel', name: 'Mary ODel', spellings: ['Mary ODel'] } };
+
+test('a lost apostrophe merge is written back exactly as it was', () => {
+  const first = {};
+  recordMergeAliases(first, [landed]);
+  assert.deepEqual(Object.keys(first), ['mary-odell']);
+  const row = { variant: 'mary-odel', canonical: 'mary-o-dell', spellings: ['Mary ODel'] };
+  for (const lost of [
+    S.lostMerges([{ ...row, canonicalName: "Mary O'Dell" }], {}),
+    S.lostMerges([row], {}, new Set(), (slug) => ({ 'mary-o-dell': "Mary O'Dell" })[slug]), // a row from before canonicalName
+  ]) {
+    const again = {};
+    recordMergeAliases(again, lost.map((p) => ({ ...p, verdict: 'merge' })));
+    assert.deepEqual(again, first);
+  }
+  const src = fs.readFileSync(new URL('../../scripts/settle-critic-splits.js', import.meta.url), 'utf8');
+  assert.match(src, /canonicalName: pair\.canonical\.name/, 'the ledger must keep the name');
+  assert.match(src, /S\.lostMerges\([^\n]*pages\.get\(slug\)\?\.name/, 'older ledger rows must look the name up');
+});
+
+test('no writer makes a second key for a critic in the built-in alias table', () => {
+  for (const [canonical, typo, key] of [['a-d-amorosi', 'a-d-amorossi', 'ad-amorosi'], ['j-d-knapp', 'j-d-knap', 'jd-knapp']]) {
+    const table = {};
+    recordAlias(table, canonical, typo);
+    assert.deepEqual(Object.keys(table), [key]);
+  }
+  const table = {};
+  recordMergeAliases(table, split(['JD Knapp', 1, 'Variety'], ['J.D. Knapp', 9, 'Variety']));
+  assert.deepEqual(Object.keys(table), ['jd-knapp']);
+});
+
+test('the settler sees an alias that landed under a same-letters key', () => {
+  const table = { 'mary-odell': ['mary odell'] };
+  const pair = { ...landed, canonical: { slug: 'mary-o-dell', name: 'Mary O Dell' } };
+  recordMergeAliases(table, [pair]);
+  assert.ok(table['mary-odell'].includes('mary odel'));
+  assert.equal(S.aliasLanded(table, pair), true);
+  assert.equal(S.aliasLanded({ 'mary-odell': ['mary odell'] }, pair), false);
+});
+
+test('the registry spelling with the apostrophe wins, in either order', () => {
+  for (const other of ['John O Brien', 'John OBrien']) {
+    assert.equal(betterRegistrySpelling("John O'Brien", other), true, other);
+    assert.equal(betterRegistrySpelling(other, "John O'Brien"), false, other);
+  }
+  assert.equal(betterRegistrySpelling('Michael Arditti', 'MichaelArditti'), true);
+  assert.equal(betterRegistrySpelling('Jean Paul Roux', 'Jean-Paul Roux'), false);
+});
+
+test('build-slug-redirects sends a merged critic page to the surviving one, never away from a live page', (t) => {
+  const dir = makeTmpDir(t, 'critic-merge-redirects-');
+  const write = (f, v) => fs.writeFileSync(path.join(dir, f), JSON.stringify(v));
+  write('shows.json', { shows: [{ id: 'a-show-2020', slug: 'a-show-2020', title: 'A Show', category: 'broadway', status: 'closed', openingDate: '2020-01-01' }] });
+  write('auto-critic-aliases.json', { aliases: { 'john-obrien': ['john obrien', "john o'brien"], 'j-r-deeter': ['j r deeter', 'jr deeter'], 'gone-critic': ['gone critic', 'gon critic'] } });
+  const run = (names) => {
+    write('reviews.json', { reviews: names.map((criticName) => ({ criticName, showId: 'a-show-2020' })) });
+    execFileSync('node', ['scripts/build-slug-redirects.js'], { cwd: new URL('../../', import.meta.url), stdio: 'pipe', env: { ...process.env,
+      SLUG_REDIRECTS_SHOWS_PATH: path.join(dir, 'shows.json'), SLUG_REDIRECTS_OUT_DIR: dir, SLUG_REDIRECTS_COMPLEXES_DIR: dir,
+      SLUG_REDIRECTS_CAST_MANIFEST_PATH: path.join(dir, 'none.json'), CRITIC_SLUG_ALIASES_PATH: path.join(dir, 'none.json') } });
+    const map = JSON.parse(fs.readFileSync(path.join(dir, 'slug-redirects-compact.json'), 'utf8'));
+    return Object.fromEntries(Object.entries(map).filter(([k]) => k.startsWith('critic:')));
+  };
+  assert.deepEqual(run(["John O'Brien", 'J. R. Deeter']), { 'critic:john-obrien': 'john-o-brien', 'critic:jr-deeter': 'j-r-deeter' });
+  assert.deepEqual(run(["John O'Brien", 'John OBrien']), {}, 'both pages still live before the rebuild');
 });
