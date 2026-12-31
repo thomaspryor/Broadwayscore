@@ -254,3 +254,44 @@ test('"⭐⭐⭐ 1/2 STARS" is never one star (Always... Patsy Cline)', () => {
   const saved = { outletId: 'letsplaytheatricalreview', showId: 'x-off-west-end-2026', url: 'https://example.com/x', fullText: `⭐⭐⭐ 1/2 STARS ${'A fine evening at the theatre. '.repeat(40)}` };
   assert.equal(findPublishedStarInText(saved, { show: { title: 'X' } })?.originalScore, '3.5/4 stars');
 });
+
+// BRO-10412: the page refuses a direct request, but the text we hold prints the rating.
+const { storedTextView } = require('../../scripts/lib/page-rating-view.js');
+const LIVES = `Culture The Lives of Others **** at The Adelphi Theatre Little London Whispers Nov 06, 2026. It started life as a movie. ${'Now the playwright has adapted it for the stage. '.repeat(6)}`;
+
+test('a stored text that prints a rating gives the models a view; prose without one gives none', () => {
+  assert.match(storedTextView(LIVES).view, /\*\*\*\* \(4 asterisks\)\s+at The Adelphi/);
+  assert.equal(storedTextView(prose), null);
+  assert.equal(storedTextView('**** too short'), null);
+  const long = `${prose}${prose}${prose}${prose}${prose} Rating: 3/5`;
+  assert.match(storedTextView(long).view, /middle of the review[\s\S]*Rating: 3\/5/);
+});
+
+test('a page that turned us away is asked again through its text, once', () => {
+  const d = { url: 'https://a.test/x', textShowsRating: true, pageRatingCheck: { url: 'https://a.test/x', at: new Date().toISOString(), v: 1, result: 'nopage' } };
+  const silent = { read: 9, printed: 0, lastRead: Date.now() };
+  assert.equal(P.wantsRead(d, silent), true);
+  assert.equal(P.wantsRead({ ...d, pageRatingCheck: { ...d.pageRatingCheck, text: true } }, silent), false);
+  assert.equal(P.wantsRead({ ...d, textShowsRating: undefined }, silent), false);
+  assert.equal(P.wantsRead({ url: d.url, textShowsRating: true }, silent), true, 'a rating we already hold beats the sampling');
+  assert.equal(P.textDue({ ...d, pageRatingCheck: { ...d.pageRatingCheck, result: 'none' } }), false, 'a page that was read has answered');
+});
+
+test('the text vote stores what the voters agree on, and remembers a text without a rating', async () => {
+  const { voteOnText } = require('../../scripts/settle-page-ratings.js');
+  const say = (r) => [1, 2].map((n) => ({ model: `m${n}`, ask: async () => JSON.stringify(r) }));
+  const show = { id: 'x-off-west-end-2026', title: 'The Lives of Others' };
+  const d = { outletId: 'littlelondonwhispers', criticName: 'Richard Barber', fullText: LIVES };
+  assert.deepEqual(await voteOnText(d, show, say({ rating: 4, scale: null, evidence: '**** (4 asterisks)' }), null), { result: 'rating', rating: 4, evidence: '**** (4 asterisks)', text: true });
+  assert.deepEqual(await voteOnText(d, show, say({ rating: null, scale: null, evidence: '' }), { result: 'noview' }), { result: 'noview', text: true });
+  assert.deepEqual(await voteOnText({ ...d, fullText: prose }, show, say({ rating: 4 }), null), { result: 'nopage' });
+});
+
+test('five copied star glyphs may be greyed on the page, so they wait until the outlet shows another count (The Upcoming)', () => {
+  assert.equal(P.bareGlyphs('★ ★ ★ ★ ★', null), true);
+  assert.equal(P.bareGlyphs('★★★☆☆', 5), false);
+  assert.equal(P.bareGlyphs('**** (4 asterisks)', null), false);
+  const check = { result: 'rating', rating: 5, iconsOnly: true, text: true };
+  const stat = P.outletStats([{ outletId: 'theupcoming', pageRatingCheck: check }]).theupcoming;
+  assert.deepEqual(P.storable(check, stat, 5), { hold: 'icons-never-vary' });
+});

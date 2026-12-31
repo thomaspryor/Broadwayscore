@@ -41,9 +41,23 @@ function outletStats(files) {
   return stats;
 }
 
+/**
+ * BRO-10412: the page can't be read, and the text we hold shows something like a rating that nobody has asked about yet.
+ * `d.textShowsRating` is set by the corpus reader; `check.text` marks a text that has been read.
+ */
+const PAGE_CLOSED = new Set(['nopage', 'noview']);
+function textDue(d) {
+  const c = d.pageRatingCheck;
+  return d.textShowsRating === true && !!c && c.url === d.url && PAGE_CLOSED.has(c.result) && !c.text;
+}
+
+/** Star glyphs copied as text lose their colour: The Upcoming draws five on every review and greys the unearned ones. */
+const bareGlyphs = (evidence, scale) => !scale && /[★⭐🌟]/u.test(evidence) && !/[☆✩½]|1\/2|\d/.test(evidence);
+
 /** Should this file's page be read now? The caller has already checked it is a live review with no rating. */
 function wantsRead(d, stat, now = Date.now(), version = null) {
   const c = d.pageRatingCheck;
+  if (textDue(d) || (!c && d.textShowsRating === true)) return true; // a rating in the text we hold beats any sampling
   // A changed prompt reads again the pages the old one found nothing on.
   const outdated = !!(version && c && c.v !== version && c.result === 'none');
   if (c && !outdated && c.url === d.url && now - Date.parse(c.at) < (RETRY_DAYS[c.result] || 30) * DAY) return false;
@@ -175,4 +189,4 @@ function storable(check, stat, registryScale) {
   return { value, normalized };
 }
 
-module.exports = { halfStarNames, SOURCE, SAMPLE_PAGES, RESAMPLE_DAYS, RETRY_DAYS, blank, outletStats, wantsRead, sampleFirst, REFUSALS, hostRefuses, waitingReads, shownScale, iconsOnly, outletScale, storable };
+module.exports = { textDue, bareGlyphs, halfStarNames, SOURCE, SAMPLE_PAGES, RESAMPLE_DAYS, RETRY_DAYS, blank, outletStats, wantsRead, sampleFirst, REFUSALS, hostRefuses, waitingReads, shownScale, iconsOnly, outletScale, storable };

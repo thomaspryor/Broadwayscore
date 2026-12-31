@@ -159,4 +159,21 @@ function middleRatings(text) {
   return hits.length ? `${hits.join('\n')}\n[...]\n` : '';
 }
 
-module.exports = { ratingView, countRuns, structuredRatings };
+const TEXT_RATING_RE = /[★⭐🌟]|(?:^|[^*\w])\*(?: ?\*){0,4}(?:\s?(?:½|1\/2))?(?=[\s(),.]|$)|\b\d{1,2}(?:\.\d)?\s?(?:\/|out of)\s?(?:4|5|10|100|four|five|ten)\b|\b(?:our |my )?(?:rating|grade|score)\s?[:=]|\b(?:one|two|three|four|five)(?: and a half)?[ -]stars?\b|\bNN+\b/iu;
+
+/** The two ends of a stored review text, where a rating is printed. */
+const textEnds = (text) => (text.length > HEAD_CHARS + TAIL_CHARS ? `${text.slice(0, HEAD_CHARS)}\n[... middle of the review ...]\n${text.slice(-TAIL_CHARS)}` : text);
+
+/**
+ * BRO-10412: 7,400 review pages turn our direct request away, but the text we already hold often carries the printed
+ * rating ("The Lives of Others **** at The Adelphi Theatre"). Same question, asked of the stored text.
+ * @returns {{view: string}|null} null when the text shows nothing that looks like a rating
+ */
+function storedTextView(text) {
+  const t = String(text || '').replace(/[^\S\n]+/g, ' ').trim();
+  if (t.length < 200) return null;
+  const ends = textEnds(t);
+  return TEXT_RATING_RE.test(ends) ? { view: `PAGE TEXT:\n${countRuns(ends)}` } : null;
+}
+
+module.exports = { storedTextView, ratingView, countRuns, structuredRatings };
