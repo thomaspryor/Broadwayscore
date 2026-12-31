@@ -1,44 +1,21 @@
 {
-  "updatedAt": "2026-12-31T10:58:14.716Z",
-  "processed": 93,
-  "failed": 207,
-  "successRate": "31.0%",
+  "updatedAt": "2026-12-31T13:10:07.305Z",
+  "processed": 172,
+  "failed": 288,
+  "successRate": "37.4%",
   "tierBreakdown": {
-    "playwright": 63,
-    "amp": 3,
-    "browserbase": 1,
+    "playwright": 84,
+    "amp": 8,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 10,
+    "scrapingdog": 11,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 18,
-    "archive": 18
+    "brightdata": 7,
+    "archiveToday": 25,
+    "archive": 70
   },
-  "browserbaseSessions": 9,
+  "browserbaseSessions": 8,
   "recentActivity": [
-    {
-      "t": "2026-12-31T10:16:49.189Z",
-      "event": "bb-session",
-      "session": "7e7e18ca",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2026-12-31T10:17:02.476Z",
-      "event": "bb-session",
-      "session": "02fa2166",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-31T10:17:03.127Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-31T10:17:08.533Z",
-      "event": "bb-session",
-      "session": "a1cf135b",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
     {
       "t": "2026-12-31T10:18:22.729Z",
       "event": "bb-session",
@@ -89,6 +66,69 @@
       "event": "bb-session",
       "session": "8e9aad19",
       "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    },
+    {
+      "t": "2026-12-31T12:41:41.180Z",
+      "event": "bb-session",
+      "session": "36cb145b",
+      "url": "https://www.hollywoodreporter.com/hr/film-reviews/bloody-bloody-andrew-jackson-t"
+    },
+    {
+      "t": "2026-12-31T12:46:22.526Z",
+      "event": "bb-session",
+      "session": "933bf249",
+      "url": "https://variety.com/2024/legit/reviews/left-on-tenth-review-julianna-margulies-p"
+    },
+    {
+      "t": "2026-12-31T12:46:48.655Z",
+      "event": "bb-session",
+      "session": "c1b939ef",
+      "url": "https://www.washingtonpost.com/theater-dance/2024/11/14/left-on-tenth-review-jul"
+    },
+    {
+      "t": "2026-12-31T12:46:48.982Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-12-31T12:50:01.921Z",
+      "event": "bb-session",
+      "session": "8984d44d",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-whos-tommy-broadway-review-"
+    },
+    {
+      "t": "2026-12-31T12:50:09.458Z",
+      "event": "bb-session",
+      "session": "df11659c",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-whos-tommy-broadway-review-"
+    },
+    {
+      "t": "2026-12-31T12:53:28.917Z",
+      "event": "bb-session",
+      "session": "621fbed2",
+      "url": "https://www.nytimes.com/theater/stereophonic-review-david-adjmi-will-butler"
+    },
+    {
+      "t": "2026-12-31T12:53:29.265Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T13:04:48.387Z",
+      "event": "bb-session",
+      "session": "a719b002",
+      "url": "https://www.nytimes.com/2023/08/31/theater/next-to-normal-review-donmar-london.h"
+    },
+    {
+      "t": "2026-12-31T13:04:48.644Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T13:09:54.288Z",
+      "event": "bb-session",
+      "session": "10408c8a",
+      "url": "https://www.jazzwise.com/reviews/brad-mehldau-ride-into-the-sun"
     }
   ]
 }
