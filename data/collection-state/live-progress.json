@@ -1,96 +1,21 @@
 {
-  "updatedAt": "2026-12-31T13:54:31.347Z",
-  "processed": 250,
-  "failed": 317,
-  "successRate": "44.1%",
+  "updatedAt": "2026-12-31T14:36:03.997Z",
+  "processed": 255,
+  "failed": 330,
+  "successRate": "43.6%",
   "tierBreakdown": {
-    "playwright": 122,
-    "amp": 9,
-    "browserbase": 7,
+    "playwright": 125,
+    "amp": 12,
+    "browserbase": 10,
     "directCookies": 3,
-    "scrapingdog": 13,
+    "scrapingdog": 15,
     "scrapingbee": 0,
-    "brightdata": 10,
-    "archiveToday": 28,
+    "brightdata": 11,
+    "archiveToday": 32,
     "archive": 104
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-31T13:09:54.288Z",
-      "event": "bb-session",
-      "session": "10408c8a",
-      "url": "https://www.jazzwise.com/reviews/brad-mehldau-ride-into-the-sun"
-    },
-    {
-      "t": "2026-12-31T13:18:02.206Z",
-      "event": "bb-session",
-      "session": "13d0cc95",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-great-gatsby-07-10-23"
-    },
-    {
-      "t": "2026-12-31T13:18:02.477Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-31T13:20:45.801Z",
-      "event": "bb-session",
-      "session": "5e3e0102",
-      "url": "https://www.indiewire.com/criticism/culture/review-luhrmanns-the-great-gatsby-wo"
-    },
-    {
-      "t": "2026-12-31T13:20:54.991Z",
-      "event": "bb-session",
-      "session": "6d24995e",
-      "url": "https://www.indiewire.com/criticism/culture/review-luhrmanns-the-great-gatsby-wo"
-    },
-    {
-      "t": "2026-12-31T13:23:24.117Z",
-      "event": "bb-session",
-      "session": "b4ced811",
-      "url": "https://www.nytimes.com/2023/06/21/theater/dear-england-review-national-theater."
-    },
-    {
-      "t": "2026-12-31T13:23:24.457Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-31T13:28:12.848Z",
-      "event": "bb-session",
-      "session": "45f078ec",
-      "url": "https://deadline.com/feature/broadway-show-reviews-spring-2024-1235866317/"
-    },
-    {
-      "t": "2026-12-31T13:29:38.665Z",
-      "event": "bb-session",
-      "session": "013883be",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/broadway-grey-house-july-30-clo"
-    },
-    {
-      "t": "2026-12-31T13:30:04.610Z",
-      "event": "bb-session",
-      "session": "3f64abb2",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/grey-house-07-10-23"
-    },
-    {
-      "t": "2026-12-31T13:30:04.826Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-31T13:34:28.851Z",
-      "event": "bb-session",
-      "session": "1a04d3da",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-sign-in-sidney-brusteins-wi"
-    },
-    {
-      "t": "2026-12-31T13:38:45.973Z",
-      "event": "bb-session",
-      "session": "c22be403",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/prima-facie-05-15-23"
-    },
     {
       "t": "2026-12-31T13:38:46.277Z",
       "event": "bb-cookie-inject",
@@ -129,6 +54,81 @@
       "event": "bb-session",
       "session": "f0e074df",
       "url": "https://www.hollywoodreporter.com/lifestyle/arts/bad-cinderella-to-close-on-broa"
+    },
+    {
+      "t": "2026-12-31T14:08:28.085Z",
+      "event": "bb-session",
+      "session": "6800a5a2",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-31T14:10:35.053Z",
+      "event": "bb-session",
+      "session": "07c039e3",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
+    },
+    {
+      "t": "2026-12-31T14:12:32.492Z",
+      "event": "bb-session",
+      "session": "4af7cf04",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-31T14:12:57.572Z",
+      "event": "bb-session",
+      "session": "f8726af8",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-31T14:13:25.311Z",
+      "event": "bb-session",
+      "session": "19b57e7d",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-31T14:13:25.431Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-31T14:13:51.709Z",
+      "event": "bb-session",
+      "session": "90a4bd9b",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-31T14:15:05.987Z",
+      "event": "bb-session",
+      "session": "db847e9c",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-31T14:15:06.096Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-31T14:22:49.894Z",
+      "event": "bb-session",
+      "session": "37bc80fd",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-31T14:23:49.061Z",
+      "event": "bb-session",
+      "session": "9181afd3",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-31T14:25:26.385Z",
+      "event": "bb-session",
+      "session": "e05db3d9",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-31T14:25:26.523Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
