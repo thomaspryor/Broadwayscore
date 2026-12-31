@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-31T06:21:41.162Z",
-  "processed": 35,
-  "failed": 109,
-  "successRate": "24.3%",
+  "updatedAt": "2026-12-31T06:53:43.385Z",
+  "processed": 97,
+  "failed": 207,
+  "successRate": "31.9%",
   "tierBreakdown": {
-    "playwright": 20,
+    "playwright": 62,
     "amp": 1,
-    "browserbase": 1,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 10,
+    "scrapingdog": 14,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 11,
-    "archive": 8
+    "brightdata": 4,
+    "archiveToday": 23,
+    "archive": 19
   },
-  "browserbaseSessions": 8,
+  "browserbaseSessions": 14,
   "recentActivity": [
     {
       "t": "2026-12-31T06:03:24.169Z",
@@ -78,6 +78,57 @@
       "t": "2026-12-31T06:16:14.104Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-31T06:30:04.395Z",
+      "event": "bb-session",
+      "session": "2a7cb9c2",
+      "url": "https://www.uktw.co.uk/archive/London/The-Coronet/Play/De-Profundis/L1410119577/"
+    },
+    {
+      "t": "2026-12-31T06:35:31.896Z",
+      "event": "bb-session",
+      "session": "1e85f5e2",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-31T06:38:18.310Z",
+      "event": "bb-session",
+      "session": "63660f89",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-31T06:38:18.432Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T06:42:00.002Z",
+      "event": "bb-session",
+      "session": "184331a1",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    },
+    {
+      "t": "2026-12-31T06:44:07.967Z",
+      "event": "bb-session",
+      "session": "fd883817",
+      "url": "https://www.nytimes.com/2026/03/30/theater/death-salesman-broadway-lane-metcalf."
+    },
+    {
+      "t": "2026-12-31T06:44:08.097Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T06:48:59.024Z",
+      "event": "bb-session",
+      "session": "91a915cb",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/459357/the-west-end-play"
+    },
+    {
+      "t": "2026-12-31T06:48:59.137Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
     }
   ]
 }
