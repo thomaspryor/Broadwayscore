@@ -186,6 +186,27 @@ function strongOpeningCorrection(show, rows, { acks = [], now } = {}) {
   return { openingDate: pressNight, gapDays: Math.round((Date.parse(openingDate) - Date.parse(pressNight)) / DAY_MS) };
 }
 
+/**
+ * BRO-7895: a stored date that is itself a review's publish date (SEEDED_SOURCES) is only an upper bound, so when this scan
+ * disproves it, the scan's own evidence moves it: no previews date or listing is needed to overrule. Rows must be the
+ * review-text files. reviews.json cannot show the case: rebuild drops regional reviews dated 14+ days before the stored
+ * opening, so a seed further out than that hid the very reviews that prove it late (frozen-marriott-regional-2026,
+ * spend-spend-spend-royal-exchange-regional-2024, little-shop-of-horrors-crucible-regional-2025).
+ * A returning run is left alone: its earlier reviews can form the same cluster.
+ * @returns {null|{openingDate:string, gapDays:number}}
+ */
+function seededOpeningCorrection(show, reviewFiles, { acks = [], now } = {}) {
+  const { SEEDED_SOURCES } = require('./uk-regional-opening-date');
+  if (!show || show.humanCorrectedOpeningDate || !SEEDED_SOURCES.has(show.openingDateSource)) return null;
+  if (Array.isArray(show.priorRuns) ? show.priorRuns.length : show.priorRuns) return null;
+  const finding = findOpeningDateContradiction(show, reviewFiles, { now });
+  if (!finding || isAcked(finding, acks) || isSettledAsRight(show, finding)) return null;
+  const { pressNight, openingDate } = finding;
+  const previews = show.previewsStartDate ? normalizeDate(show.previewsStartDate) : null;
+  if (previews && pressNight < previews) return null; // opening before the first preview fails validate-data
+  return { openingDate: pressNight, gapDays: Math.round((Date.parse(openingDate) - Date.parse(pressNight)) / DAY_MS) };
+}
+
 /** The model check (settle-opening-dates.js) read what the critics wrote and named the stored night, new or unchanged. */
 function isSettledAsRight(show, finding) {
   const c = show && show.openingDateCheck;
@@ -461,6 +482,7 @@ module.exports = {
   PLACEHOLDER_SOURCES,
   SETTLING_DAYS,
   strongOpeningCorrection,
+  seededOpeningCorrection,
   isSettling,
   liveSince,
   reviewDay,

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { applyMoves } = require('./reconcile-uk-regional-opening-dates.js');
@@ -122,4 +124,34 @@ test('the job that publishes a review also moves the date it proves late (BRO-10
   const move = at('run: node scripts/reconcile-uk-regional-opening-dates.js --apply');
   assert.ok(at('id: rebuild\n') < move, 'after reviews.json is written');
   assert.ok(move < at('id: push-core-data'), 'before shows.json is pushed');
+});
+
+// BRO-7895: the real shape of the cases the reviews.json-only reconcile could not see. Rebuild drops a regional review
+// dated 14+ days before the stored opening, so reviews.json held only the late one(s).
+test('BRO-7895: a seed further out than the rebuild window is moved from the review files, not reviews.json', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'bro-7895-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const put = (id, list) => {
+    mkdirSync(join(dir, id));
+    list.forEach(([outletId, publishDate, extra], i) => writeFileSync(join(dir, id, `${outletId}--${i}.json`), JSON.stringify({ outletId, publishDate, url: `https://${outletId}.example/r`, ...extra })));
+  };
+  const spend = { ...row('spend-spend-spend-royal-exchange-regional-2024', 'Spend Spend Spend', '2024-12-22'), venue: 'Royal Exchange Theatre, Manchester', status: 'closed' };
+  const early = [['british-theatre', '2024-11-29'], ['guardian', '2024-11-29'], ['theatreandtonic', '2024-12-02'], ['whatsonstage', '2024-11-29']];
+  const frozen = { ...row('frozen-marriott-regional-2026', 'Frozen', '2026-12-02'), venue: 'Marriott Lincolnshire Theatre, Lincolnshire, IL', openingDateSource: 'bww-first-review', discoverySource: 'bww-local-reviews', localOnly: true };
+  put(spend.id, [...early, ['observer', '2024-12-22']]);
+  put(frozen.id, [['around-the-town-chicago', '2026-11-12'], ['buzznews', '2026-11-12'], ['picksinsix', '2026-11-12'], ['chicagoonstage', '2026-11-18'], ['broadwayworld', '2026-12-02'],
+    // Another production's reviews, held back by the ingest gate: outside the scan's window.
+    ['thestage', '2024-05-07', { wrongProduction: true, wrongProductionReason: 'anticipatory_pre_opening_post' }]]);
+  const variants = { pinned: { humanCorrectedOpeningDate: '2024-12-22' }, returning: { priorRuns: [{ openingDate: '2024-11-20', closingDate: '2024-11-25' }] }, sourced: { openingDateSource: 'playbill' }, fenced: { previewsStartDate: '2024-12-10' } };
+  const others = Object.entries(variants).map(([k, extra]) => { put(`${k}-regional-2024`, [...early, ['observer', '2024-12-22']]); return { ...spend, id: `${k}-regional-2024`, slug: k, title: `Play ${k}`, ...extra }; });
+  const shows = [spend, frozen, ...others];
+  const reviews = [{ showId: spend.id, outletId: 'observer', publishDate: '2024-12-22' }, { showId: frozen.id, outletId: 'broadwayworld', publishDate: '2026-12-02' }, { showId: frozen.id, outletId: 'chicagoonstage', publishDate: '2026-11-18' }];
+  const now = Date.parse('2026-12-31T00:00:00Z');
+  assert.equal(applyMoves(shows.map((s) => ({ ...s })), reviews, { now }).length, 0, 'reviews.json alone cannot show it');
+  assert.equal(applyMoves([{ ...spend }], reviews, { now, reviewTextsDir: dir, acks: [{ id: spend.id, openingDate: '2024-12-22' }] }).length, 0, 'a date a person kept stays');
+  const moved = applyMoves(shows, reviews, { now, reviewTextsDir: dir });
+  assert.deepEqual(moved.map((m) => [m.show.id, m.show.openingDate, m.show.openingDateSource]), [[spend.id, '2024-11-29', 'first-review-date'], [frozen.id, '2026-11-12', 'first-review-date']]);
+  assert.equal(applyMoves(shows, reviews, { now, reviewTextsDir: dir }).length, 0, 'idempotent');
+  // The command the rebuild workflow runs reads the files.
+  assert.match(readFileSync(new URL('./reconcile-uk-regional-opening-dates.js', import.meta.url), 'utf8'), /applyMoves\([^;]*reviewTextsDir: REVIEW_TEXTS \}\)/);
 });
