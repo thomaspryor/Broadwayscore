@@ -1445,11 +1445,14 @@ function houseBesideTitle(text, show, house, nowMs) {
   const [T, H] = [` ${title} `, ` ${house} `];
   const norm = (s) => oneTheatreSpelling(pageHay(s));
   // "Title (the Lyceum Theatre)" reads as "Title at the Lyceum Theatre"; any other bracket stays in the way as one word.
+  // (House forms never start with "the": normalizeTitle drops it.)
   const openHouse = (s) => s.replace(/[([]([^()[\]]*)[)\]]/g, (m, inner) => (norm(inner).replace(/^ (?:at )?(?:the )?/, ' ') === H ? ` at ${inner.replace(/^\s*at\s+/i, '')} ` : ' bracketed '));
   return String(text || '').split(SENTENCE_END_RE).some((raw) => {
     const sentence = openHouse(raw);
     const s = norm(sentence);
-    const [t, h] = [s.indexOf(T), s.indexOf(H)];
+    // The house is looked for outside the title: "The Ghosts of the Kit Kat Club is in Boston" does not name its house.
+    const t = s.indexOf(T);
+    const h = s.replace(T, ` ${'~'.repeat(T.length - 2)} `).indexOf(H);
     if (t === -1 || h === -1 || (h > 0 && !LEADS_HOUSE_RE.test(s.slice(0, h + 1)))) return false;
     const rest = s.replace(T, ' ~ ').replace(H, ' ~ ');
     if (ELSEWHERE_RE.test(rest) || (rest.match(/\b(?:19|20)\d\d\b/g) || []).some((y) => Number(y) < runYear)) return false;

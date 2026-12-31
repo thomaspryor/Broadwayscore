@@ -24,7 +24,7 @@ const CASES = [
   { show: row('fantasma-off-broadway-2026', 'Fantasma', '59E59 Theaters', '2026-11-07', '2026-11-22', people('Zabryna Guevara')),
     headline: 'Review: Chuchitos, Politics, and Family Collide in Fantasma at 59E59 Theaters',
     slug: 'review-chuchitos-politics-and-family-collide-in-fantasma-at-59e59-theaters_1860616', posted: '2026-11-23T16:23:56Z', sweptAt: '2026-11-23T17:14:49Z' },
-  { show: row('imitation-of-life-off-broadway-2026', 'Imitation of Life', 'The Shed', '2026-11-21', '2026-12-09', people('Adrienne Warren')),
+  { show: row('imitation-of-life-off-broadway-2026', 'Imitation of Life', 'The Old Vic', '2026-11-21', '2026-12-09', people('Adrienne Warren')),
     headline: 'Review: Imitation of Life, John Legend and Lynn Nottage&#8217;s Golden Age Throwback',
     slug: 'review-imitation-of-life-john-legend-and-lynn-nottages-golden-age-throwback_1861696', posted: '2026-12-10T15:34:35Z', sweptAt: '2026-12-10T16:28:14Z' },
   // shows.json still carried the announced openingDate when the review went up.
@@ -137,6 +137,12 @@ test('title and house stand in for a credit only when both are the show\'s own',
   // A short form is not the end of a sentence, and a colon inside a title is not a clause.
   const anns = row('hamlet-the-return-off-broadway-2026', 'Hamlet: The Return', "St. Ann's Warehouse", '2026-11-05', '2026-11-12', people('A Performer'));
   assert.equal(helpers.pageConfirmsShow("Hamlet: The Return is now at St. Ann's Warehouse.", anns, { nowMs: Date.parse('2026-11-13'), headline: 'Review: Hamlet: The Return Is Fun' }), true);
+  // The house is read outside the title, and "(The Old Vic)" is the house "The Old Vic".
+  const page = (text, title, venue) => helpers.pageConfirmsShow(text, row('x-off-broadway-2026', title, venue, '2026-11-05', '2026-11-12', people('A Performer')), { nowMs: Date.parse('2026-11-13'), headline: `Review: ${title}` });
+  assert.equal(page('The Ghosts of the Kit Kat Club is playing in Boston.', 'The Ghosts of the Kit Kat Club', 'Kit Kat Club'), false, 'house only inside the title');
+  assert.equal(page('The Ghosts of the Kit Kat Club is playing at the Kit Kat Club.', 'The Ghosts of the Kit Kat Club', 'Kit Kat Club'), true);
+  assert.equal(page('The Long Way Home (The Old Vic) is fun.', 'The Long Way Home', 'The Old Vic'), true);
+  assert.equal(page('The Long Way Home (at The Old Vic) is fun.', 'The Long Way Home', 'The Old Vic'), true);
   // New York reviews of A Christmas Carol name the Old Vic, whose own staging was running in London (14 stored reviews).
   const london = row('a-christmas-carol-west-end-2026', 'A Christmas Carol', 'The Old Vic', '2026-11-14', '2026-11-25', people('Somebody Else'), { category: 'west-end', market: 'west-end' });
   const newYork = row('a-christmas-carol-off-broadway-2026', 'A Christmas Carol', 'PAC NYC', '2026-11-20', '2026-12-01', people('A Performer'));
