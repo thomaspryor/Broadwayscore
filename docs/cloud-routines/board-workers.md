@@ -146,9 +146,10 @@ For each card:
    review with its findings fixed. Over 30 lines of code: run /ship-check, then
    commit, `node scripts/gemini/review.js --verdict` until it says SHIP, and
    `node scripts/lib/review-coverage.mjs --record --from-reviewer` (BRO-10270).
-   Never type a pass yourself (`--result=pass`); if the record is refused,
-   report blocked.
-   Shared infrastructure (CLAUDE.md rule 18) needs `--query=record-plan` first.
+   Never type a review pass yourself (`--query=record ... --result=pass`); if
+   the record is refused, report blocked.
+   Shared infrastructure (CLAUDE.md rule 18) needs a plan review recorded with
+   `--query=record-plan` first (a plan verdict, not the review pass above).
    Data changes go through approved-fix plans (`data/pending-fixes/`, see
    .claude/CLOUD.md); cloud `data/*.json` are disposable copies, so an edit
    to them is lost, and never write into the core-data clone (BRO-5217).

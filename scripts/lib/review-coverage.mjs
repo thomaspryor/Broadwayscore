@@ -632,19 +632,14 @@ async function main(argv) {
     const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
     // BRO-10270: an unattended session may not be its own approver. Checked before the receipt
     // amends HEAD (message only, so the tree the reviewer read is unchanged).
-    if (argv.includes('--from-reviewer')) {
-      const rv = createRequire(import.meta.url)('./reviewer-verdict.js');
-      let cwdRoot = '';
-      try { cwdRoot = String(execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' })).trim(); } catch { /* not a checkout */ }
-      const v = cwdRoot && fs.realpathSync(cwdRoot) === fs.realpathSync(repoRoot)
-        ? rv.checkRecordable(repoRoot)
-        : { ok: false, reason: 'run this from the checkout that holds this script' };
-      if (!v.ok) {
-        process.stderr.write(`review-coverage: NOT recording a pass: ${v.reason}\n`);
-        return 3;
-      }
-      cov.evidence.checks.push('reviewer-verdict ship');
+    let cwdRoot = '';
+    try { cwdRoot = String(execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' })).trim(); } catch { /* not a checkout */ }
+    const gate = createRequire(import.meta.url)('./reviewer-verdict.js').recordGate({ root: repoRoot, cwdRoot, fromReviewer: argv.includes('--from-reviewer'), evidence: cov.evidence });
+    if (!gate.ok) {
+      process.stderr.write(`review-coverage: NOT recording a pass: ${gate.reason}\n`);
+      return 3;
     }
+    cov.evidence = gate.evidence;
     // BRO-7839: stamp the Review-Receipt trailer here, BEFORE the verdict records HEAD (amending after would leave the
     // recorded head off HEAD's ancestry). Before this, `review-receipt.js stamp` was a separate step almost no session
     // ran: 4 of 307 receipt-required landings since 2026-11-12 carried one.

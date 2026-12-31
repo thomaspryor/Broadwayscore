@@ -87,6 +87,31 @@ test('--record --from-reviewer refuses without a verdict; plain coverage checks 
   assert.equal(r.status, 3);
   assert.match(r.stderr, /Missing:/);
   const src = fs.readFileSync(path.join(repoRoot, 'scripts/lib/review-coverage.mjs'), 'utf8');
-  const gate = src.indexOf("argv.includes('--from-reviewer')");
+  const gate = src.indexOf('.recordGate({');
   assert.ok(gate > 0 && gate < src.indexOf('stampReceipt({ cwd: process.cwd()') && gate < src.indexOf('recordVerdict({ repoRoot'), 'verdict check sits before the pass is written');
+});
+
+test('the record gate: a FIX blocks a plain --record too; --from-reviewer needs a SHIP and survives null evidence', async () => {
+  const { root, commit } = scratch();
+  const gate = (fromReviewer, evidence = null) => rv.recordGate({ root, cwdRoot: root, fromReviewer, evidence });
+  assert.equal(gate(false).ok, true);
+  assert.equal(gate(true).ok, false);
+  await run(root, answer('VERDICT: SHIP'));
+  assert.deepEqual(gate(true).evidence.checks, ['reviewer-verdict ship']);
+  assert.deepEqual(gate(true, { checks: ['claude'] }).evidence.checks, ['claude', 'reviewer-verdict ship']);
+  assert.equal(rv.recordGate({ root, cwdRoot: os.tmpdir(), fromReviewer: true }).ok, false);
+  commit('const one = 5;\n');
+  await run(root, answer('VERDICT: FIX'));
+  assert.equal(gate(false).ok, false);
+});
+
+test('a FIX is read under a long trailing list, a heading, or a cut answer, and is shown to the next review', async () => {
+  assert.equal(rv.parseVerdict('## VERDICT: FIX\nNOT CHECKED:\n' + '- x\n'.repeat(12)), 'fix');
+  const { root, commit } = scratch();
+  await run(root, answer('boom at a.js:1\nVERDICT: FIX', { finishReason: 'MAX_TOKENS' }));
+  assert.match(rv.checkRecordable(root).reason, /said FIX/);
+  commit('const one = 2; \n');
+  let sent = '';
+  await run(root, async (t) => { sent = t; return answer('VERDICT: SHIP')(); });
+  assert.match(sent, /EARLIER FINDINGS ===\nboom at a.js:1/);
 });
