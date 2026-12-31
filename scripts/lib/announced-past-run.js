@@ -42,21 +42,24 @@ function namesAnyVenue(show, text) {
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const MONTH = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
 const DATE_RE = new RegExp(`\\b(?:(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH}|${MONTH}\\s+(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?)(?:,?\\s+(20\\d\\d))?`, 'gi');
+const RUNS_TO = /\b(?:until|till|through|thru|to|clos(?:es|ing)(?: on)?|ends(?: on)?)\s+(?:the\s+)?(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s+)?$/i;
 const STILL_ON = /\bopen[- ]ended\b|\bopen run\b|\bindefinite(?:ly)?\b/i;
 /**
  * Does a write-up hint that the run goes on today? Any date from today on counts, whatever the words around it: "booking
  * until 30 January" is no closing date (runEnds drops it) and "until 20 December" can be a year away (runEnds reads 200
  * days), yet neither show may be closed on its age.
  */
-function mayStillBeOn(text, published, today) {
+function mayStillBeOn(raw, published, today) {
+  const text = String(raw || '');
   if (STILL_ON.test(text)) return true;
-  for (const m of String(text).matchAll(DATE_RE)) {
+  for (const m of text.matchAll(DATE_RE)) {
     const month = MONTHS.indexOf((m[2] || m[3]).toLowerCase()) + 1;
     const md = `${String(month).padStart(2, '0')}-${String(m[1] || m[4]).padStart(2, '0')}`;
     const year = Number(published.slice(0, 4));
     const day = m[5] ? `${m[5]}-${md}` : `${year}-${md}` >= published ? `${year}-${md}` : `${year + 1}-${md}`;
-    // Without a printed year, a month just before the review day is the opening or an earlier leg, not next year's.
-    if (day >= today && (m[5] || diffDays(day, published) <= 270)) return true;
+    // Without a printed year, a month just before the review day is the opening or an earlier leg, not next year's,
+    // unless the words before it say the run goes to it.
+    if (day >= today && (m[5] || diffDays(day, published) <= 270 || RUNS_TO.test(text.slice(Math.max(0, m.index - 30), m.index)))) return true;
   }
   return false;
 }

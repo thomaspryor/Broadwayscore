@@ -67,7 +67,7 @@ describe('leaves alone', () => {
   });
   it('a run a review says is still on, and reviews months apart', () => {
     // "booking until" is no closing date and a far one is past what runEnds reads: neither row may be closed.
-    for (const words of ['until 15 July 2027', 'booking until 30 July', 'tickets are on sale until July 30', 'until 20 December 2027', 'an open-ended run', 'through July 15']) {
+    for (const words of ['until 15 July 2027', 'booking until 30 July', 'tickets are on sale until July 30', 'until 20 December 2027', 'booking until 20 December', 'until Sunday, December 19', 'an open-ended run', 'through July 15']) {
       assert.match(decide(show, [review('2027-02-01', `${at}, ${words}.`)], '2027-05-01').none, /still be on/, words);
     }
     assert.ok(!decide(show, [review('2027-02-01', `${at}, from 28 January until 20 February.`)], '2027-05-01').none, 'dates already past');
