@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-30T23:42:49.450Z",
+  "updatedAt": "2026-12-31T02:59:15.325Z",
   "scanned": 6305,
-  "showsWithViolations": 225,
-  "totalViolations": 252,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "showsWithViolations": 226,
+  "totalViolations": 253,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "the-witches-west-end-2023::https://www.thetimes.co.uk/article/a-macbeth-thats-too-nice-69rf9fk6s"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -119,6 +121,7 @@
     "here-we-are-west-end-2025::https://www.dailymail.co.uk/tvshowbiz/article-14694097/PATRICK-MARMION-reviews-National-Theatre-notch-cast-Sondheims-send-flimsy-forgettable.html",
     "the-shitheads-west-end-2026::https://www.allthatdazzles.co.uk/post/review-the-sh-theads-royal-court-jerwood-theatre-upstairs",
     "the-shitheads-west-end-2026::https://www.whatsonstage.com/news/the-shtheads-at-the-royal-court-review_1712175/",
+    "the-witches-west-end-2023::https://www.thetimes.co.uk/article/a-macbeth-thats-too-nice-69rf9fk6s",
     "the-enfield-haunting-west-end-2023::https://newspaper.dailymail.com/edition/showbiz/theatre/338919/catherine-tate-being-scary-not-bovvered",
     "long-days-journey-into-night-west-end-2024::https://www.dailymail.co.uk/tvshowbiz/article-13267321/Successions-Brian-Cox-stars-American-stage-epic-three-half-hours-feel-like-cheerless-misery-ultra-marathon-writes-PATRICK-MARMION.html",
     "player-kings-west-end-2024::https://www.thetimes.co.uk/article/catch-mckellen-before-the-chimes-of-midnight-sv0v3ptfm",
@@ -1659,6 +1662,21 @@
           "criticName": "Sarah Crompton",
           "url": "https://www.whatsonstage.com/news/the-shtheads-at-the-royal-court-review_1712175/",
           "urlSlug": "news the-shtheads-at-the-royal-court-review_1712175",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "the-witches-west-end-2023",
+      "title": "The Witches",
+      "openingDate": "2023-11-21",
+      "message": "Review URL for times-uk/Dominic Maxwell does not mention show slug (checked: the-witches-west-end-2023, the-witches, the-witches-west-end, witches, thewitches): https://www.thetimes.co.uk/article/a-macbeth-thats-too-nice-69rf9fk6s",
+      "violations": [
+        {
+          "outletId": "times-uk",
+          "criticName": "Dominic Maxwell",
+          "url": "https://www.thetimes.co.uk/article/a-macbeth-thats-too-nice-69rf9fk6s",
+          "urlSlug": "article a-macbeth-thats-too-nice-69rf 9fk 6s",
           "namesOtherShow": null
         }
       ]
