@@ -61,3 +61,16 @@ test('BRO-7401: Everything Theatre registry domain is the live host everything-t
   assert.equal(o.domain, 'everything-theatre.co.uk');
   assert.ok((o.domainAliases || []).includes('everythingtheatre.co.uk'), 'old spelling stays an alias for URL resolution');
 });
+
+test('BRO-10427: a feed whose links all moved to an unregistered address is reported', () => {
+  const { movedFeedHost, movedFeeds } = require('../../scripts/lib/outlet-feed-health-lists.js');
+  const onWix = (u) => /theverdictnyc\.wixsite\.com/.test(u);
+  const items = [{ url: 'https://www.theverdictnyc.com/post/review-wanted' }, { url: 'https://www.theverdictnyc.com/post/review-galileo' }];
+  assert.equal(movedFeedHost(items, onWix), 'theverdictnyc.com');
+  assert.equal(movedFeedHost(items, () => true), null);
+  assert.equal(movedFeedHost([...items, { url: 'https://theverdictnyc.wixsite.com/theverdict/post/x' }], onWix), null, 'one good link means the feed still works');
+  assert.equal(movedFeedHost([], onWix), null);
+  assert.deepEqual(movedFeeds({ a: { movedHost: 'new.com' }, b: { movedHost: null }, c: {} }), [{ outletId: 'a', host: 'new.com' }]);
+  const { validateUrlDomain } = require('../../scripts/lib/url-discovery.js');
+  assert.equal(validateUrlDomain('https://www.theverdictnyc.com/post/review-wanted', 'theverdictnyc').valid, true);
+});

@@ -149,7 +149,19 @@ function evaluateCreditedPersonAsCritic(show, criticName) {
   return classifyCriticAgainstSets(buildShowPersonNameSets(show), criticName);
 }
 
+/**
+ * A byline read off a page a person hand-picked as a review. The playwright's
+ * name printed on the page ("Edward Albee") is a misread byline there, so the
+ * review is kept with no critic instead of being refused outright (BRO-10427:
+ * a reader-sent review of Virginia Woolf was dropped this way). Automated
+ * finds keep the writer's refusal: their page may be an essay by the author.
+ */
+function dropCreditedByline(show, name) {
+  return name && evaluateCreditedPersonAsCritic(show, name).kind === 'creative' ? null : name;
+}
+
 module.exports = {
+  dropCreditedByline,
   PLACEHOLDER_NAMES,
   normalizePersonName,
   isSentinelPersonName,

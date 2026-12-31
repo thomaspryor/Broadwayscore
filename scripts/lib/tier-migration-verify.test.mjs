@@ -25,7 +25,8 @@ test('all 40 reviewed BRO-5801 small blog-platform outlets are registered at T4'
   for (const [id, domain] of Object.entries(migrated)) {
     assert.ok(outlets[id], `${id} must remain registered`);
     assert.equal(outlets[id].domain, domain, `${id} domain`);
-    assert.equal(isBlogPlatformDomain(domain), true, `${id} platform`);
+    // A blog that later buys its own address keeps the hosted one as an alias (The Verdict, BRO-10427).
+    assert.equal([domain, ...(outlets[id].domainAliases || [])].some(isBlogPlatformDomain), true, `${id} platform`);
     assert.equal(outlets[id].tier, 4, `${id} registry tier`);
     for (const showCategory of ['broadway', 'off-broadway', 'west-end', 'off-west-end']) {
       assert.equal(getTier(id, { showCategory }), 4, `${id} ${showCategory} tier`);
