@@ -24,7 +24,9 @@ test('numbers come from the tally; links are tagged; unsubscribe token stays int
   const { subject, html, preheader } = buildBestOfListsEmail({ lists, shows, ours: parseOverallTopFive(page) });
   assert.equal(subject, '2 "Best Theater of 2026" lists, added up');
   assert.match(preheader, /^Show 1 came out on top\. 10 of the 11 shows/);
-  assert.match(html, /20 points · #1 on 2 lists/);
+  // Points are the big number, as on the page readers click through to; the list count is the small line.
+  assert.match(html, /On 2 lists · #1 on 2</);
+  assert.match(html, />20<\/div><div[^>]*>points</);
   assert.match(html, /collections\/best-of-2026\?utm_source=newsletter/);
   assert.match(html, /\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/);
   assert.doesNotMatch(html, /undefined|NaN|—/);
