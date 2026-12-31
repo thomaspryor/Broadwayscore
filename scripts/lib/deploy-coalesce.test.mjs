@@ -54,8 +54,9 @@ test('workflow wiring: step runs in deploy job before the build, fail-open, gate
   assert.match(y, /node scripts\/deploy-coalesce-gate\.js/);
   const at = y.indexOf('deploy-coalesce-gate.js');
   assert.ok(at > y.indexOf('      - name: Build\n') && at < y.indexOf('      - name: Deploy to Production\n'), 'must run after Build, before Deploy');
-  assert.match(y.slice(at - 900, at), /continue-on-error: true/);
-  assert.match(y.slice(at - 900, at), /DEPLOY_COALESCE_DISABLED/);
+  const step = y.slice(y.lastIndexOf('      - name: ', at), at);
+  assert.match(step, /continue-on-error: true/);
+  assert.match(step, /DEPLOY_COALESCE_DISABLED/);
 });
 
 // --- BRO-8236 part 2: overtaken routine runs stop before upload ---
@@ -111,8 +112,9 @@ test('BRO-8236 wiring: gate exports urgent + baseline, coalesce step reads them,
   for (const k of ['urgent', 'baseline_url', 'baseline_created_ms']) {
     assert.ok(y.includes(`${k}: \${{ steps.check.outputs.${k} }}`), `should-deploy output ${k}`);
   }
-  assert.match(y, /GATE_URGENT: \$\{\{ needs\.should-deploy\.outputs\.urgent \}\}/);
-  assert.match(y, /GATE_REASON: \$\{\{ needs\.should-deploy\.outputs\.reason \}\}/);
+  for (const [k, o] of [['URGENT', 'urgent'], ['REASON', 'reason'], ['CODE_CHANGED', 'code_changed'], ['BASELINE_URL', 'baseline_url'], ['BASELINE_CREATED_MS', 'baseline_created_ms'], ['REVEAL_BLOB', 'reveal_blob']]) {
+    assert.ok(y.includes(`GATE_${k}: \${{ needs.should-deploy.outputs.${o} || steps.prewarm.outputs.${o} }}`), k);
+  }
   const stop = y.indexOf('      - name: Stop overtaken routine deploy\n');
   assert.ok(stop > y.indexOf('deploy-coalesce-gate.js') && stop < y.indexOf('      - name: Deploy to Production\n'), 'stop step between coalesce and Deploy');
   const body = y.slice(stop, y.indexOf('      - name: Deploy to Production\n'));
@@ -181,7 +183,7 @@ test('BRO-9194: a descendant deploy covers the head, but missing proof fails ope
 
 test('BRO-9194: gate passes its SHA and compares commit ancestry', () => {
   const g = readFileSync(new URL('../deploy-coalesce-gate.js', import.meta.url), 'utf8');
-  assert.match(g, /headSha: process\.env\.GITHUB_SHA/);
+  assert.match(g, /headSha: process\.env\.GATE_HEAD_SHA \|\| process\.env\.GITHUB_SHA/);
   assert.match(g, /compare\/\$\{key\}/);
   assert.match(g, /isAncestor,/);
 });
@@ -197,7 +199,7 @@ test('BRO-9351: routine self keeps older urgent and lane runs; urgent self still
 test('BRO-9351: workflow marks urgent runs in run-name, gate passes selfUrgent, should-deploy collapses stacked dispatches by class', () => {
   const y = readFileSync(new URL('../../.github/workflows/vercel-deploy.yml', import.meta.url), 'utf8');
   assert.match(y, /run-name:.*Deploy to Vercel \(urgent\)/);
-  assert.match(readFileSync(new URL('../deploy-coalesce-gate.js', import.meta.url), 'utf8'), /selfUrgent: process\.env\.GATE_URGENT === 'true'/);
+  assert.match(readFileSync(new URL('../deploy-coalesce-gate.js', import.meta.url), 'utf8'), /selfUrgent, runs/);
   const gate = y.slice(y.indexOf('  should-deploy:'), y.indexOf('  deploy:\n'));
   assert.match(gate, /cancel-in-progress: false/);
   // The collapse group is evaluated as GitHub would: only routine triggers share it, everything else is unique per run.
@@ -223,4 +225,38 @@ test('BRO-9351: workflow marks urgent runs in run-name, gate passes selfUrgent, 
   assert.equal(lists.length, 1, 'run-name carries the urgent list');
   assert.deepEqual(lists[0], URGENT_SOURCES);
   assert.match(y, /workflow_run\.name == 'Rebuild Reviews \(Fast\)' && 'Deploy to Vercel \(urgent\)'/);
+});
+
+// ---- BRO-10386 ----
+const FLOOR = 30 * 60e3;
+const codeRun = (o = {}) => routine({ reason: 'code-changed', codeChanged: 'true', headSha: 'b'.repeat(40), isAncestor: () => false, codeFloorMs: FLOOR, ...o });
+test('BRO-10386: a landing is stopped when another deploy just went up, even one without its commit', () => {
+  const deployments = [dep('other.vercel.app', T0 + 9 * 60e3)];
+  assert.equal(redundantRoutineDeploy(codeRun({ deployments })).stop, true);
+  assert.equal(redundantRoutineDeploy(codeRun({ deployments, codeFloorMs: 0 })).stop, false, 'floor off: SHA proof only');
+  assert.equal(redundantRoutineDeploy(codeRun({ deployments, nowMs: T0 + 50 * 60e3 })).stop, false, 'outside the floor it ships');
+  assert.equal(redundantRoutineDeploy(codeRun({ deployments: [dep('bad.vercel.app', T0 + 9 * 60e3, 'ERROR')] })).stop, false, 'a failed deploy holds nothing');
+  assert.equal(redundantRoutineDeploy(codeRun({ deployments, urgent: 'true' })).stop, false);
+  const up = [{ name: 'deploy', status: 'in_progress', steps: [{ name: 'Deploy to Production', status: 'in_progress' }] }];
+  assert.equal(redundantRoutineDeploy(codeRun({ runs: [run(10, { head_sha: 'a'.repeat(40) })], jobsByRun: { 10: up } })).stop, true);
+});
+test('BRO-10386: a private-data reveal stops only when that very review data is already shipping', () => {
+  const blob = 'c'.repeat(40);
+  const at = T0 + 9 * 60e3;
+  const v = (d) => redundantRoutineDeploy(codeRun({ urgent: 'true', reason: 'core-reveal', codeChanged: '', revealBlob: blob, deployments: [d] })).stop;
+  assert.equal(v({ ...dep('same.vercel.app', at, 'BUILDING'), meta: { reviewsBlobSha: blob } }), true);
+  assert.equal(v({ ...dep('older.vercel.app', at), meta: { reviewsBlobSha: 'd'.repeat(40) } }), false);
+  assert.equal(v(dep('unstamped.vercel.app', at)), false);
+  assert.equal(v({ ...dep('failed.vercel.app', at, 'ERROR'), meta: { reviewsBlobSha: blob } }), false);
+});
+test('BRO-10386: a promoted run cannot cancel /go-live-now, and a pre-warm run cancels nothing', () => {
+  const g = readFileSync(new URL('../deploy-coalesce-gate.js', import.meta.url), 'utf8');
+  assert.match(g, /const selfUrgent = process\.env\.GATE_URGENT === 'true' && !process\.env\.GATE_REVEAL_BLOB;/);
+  assert.match(g, /if \(process\.env\.COALESCE_PREWARM !== '1'\) coalesce = decide\(/);
+  const urgentRun = run(10, { display_title: 'Deploy to Vercel (urgent)' });
+  assert.deepEqual(decide({ selfRunId: 20, selfUrgent: false, runs: [urgentRun], jobsByRun: { 10: jobs('pending') } }).cancel, []);
+  const y = readFileSync(new URL('../../.github/workflows/vercel-deploy.yml', import.meta.url), 'utf8');
+  assert.match(y, /GATE_HEAD_SHA: \$\{\{ steps\.prewarm\.outputs\.head_sha \}\}/);
+  assert.match(y, /COALESCE_PREWARM: \$\{\{ inputs\.wait_for_run && '1' \|\| '' \}\}/);
+  assert.match(y, /grep -E '\^\(reason\|urgent\|code_changed\|baseline_url\|baseline_created_ms\|reveal_blob\)=' "\$GATE_OUT" >> "\$GITHUB_OUTPUT"/);
 });

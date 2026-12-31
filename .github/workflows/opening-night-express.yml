@@ -579,7 +579,7 @@ jobs:
       # this workflow has the same generous-headroom profile #1791's target
       # did.
       - name: Commit and push
-        if: inputs.dry_run != true && (steps.changes.outputs.has_changes == 'true' || steps.after.outputs.count > steps.before.outputs.count)
+        if: inputs.dry_run != true && (steps.changes.outputs.has_changes == 'true' || fromJSON(steps.after.outputs.count || '0') > fromJSON(steps.before.outputs.count || '0'))
         env:
           PUSH_DEADLINE_SEC: '900'
           # BRO-3068: lower push-with-retry.sh's per-attempt network cap from
@@ -642,7 +642,8 @@ jobs:
         # the public-repo git diff (which often sees no changes because reviews flow through
         # push-core-data, not the public repo commit). Validated via E2E test 2026-04-19:
         # full run added 18 reviews but has_changes=false because public repo had no diff.
-        if: inputs.dry_run != true && steps.after.outputs.count > steps.before.outputs.count
+        # fromJSON: step outputs are strings, and '12' > '8' is false (BRO-10386).
+        if: inputs.dry_run != true && fromJSON(steps.after.outputs.count || '0') > fromJSON(steps.before.outputs.count || '0')
         env:
           GH_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
         run: |

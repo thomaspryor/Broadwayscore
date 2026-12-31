@@ -361,7 +361,8 @@ test('BRO-9192: resolveUrgency - code-only reveal inside the floor is routine; d
   const o = { urgent: true, alwaysShip: false, baselineSha: A, headSha: B, codeMinIntervalSec: 1800 };
   const code = { reveal: true, reason: 'code' };
   assert.deepEqual(resolveUrgency({ ...o, reveal: code, baselineAgeSec: 300 }), { urgent: false, why: 'code-floor' });
-  assert.equal(resolveUrgency({ ...o, reveal: code, baselineAgeSec: 1800 }).urgent, true);
+  // BRO-10386: past the floor too, so a later deploy can overtake it; decide() still ships it there.
+  assert.deepEqual(resolveUrgency({ ...o, reveal: code, baselineAgeSec: 1800 }), { urgent: false, why: 'code-only' });
   assert.equal(resolveUrgency({ ...o, reveal: code, baselineAgeSec: null }).urgent, true);
   assert.equal(resolveUrgency({ ...o, reveal: code, baselineAgeSec: 300, codeMinIntervalSec: 0 }).urgent, true);
   for (const reason of ['first-reviews', 'reviews-changed', 'nyt-picks', 'read-error', 'baseline-fetch-error']) {

@@ -221,7 +221,11 @@ function resolveUrgency({ urgent, alwaysShip, baselineSha, headSha, reveal, base
   if (!baselineSha || baselineSha === headSha) return { urgent: true, why: 'no-range' };
   // BRO-9192: a range whose ONLY reveal is code rides the code floor like any routine landing.
   // Unknown age or a disabled floor keeps ship-now.
-  if (reveal && reveal.reveal && reveal.reason === 'code' && codeFloorApplies(baselineAgeSec, codeMinIntervalSec)) return { urgent: false, why: 'code-floor' };
+  // BRO-10386: past the floor it is routine too. decide() still ships it then, but as an urgent run it could never be
+  // stopped when another deploy overtook it, so each burst after the floor published several times.
+  if (reveal && reveal.reveal && reveal.reason === 'code' && codeMinIntervalSec > 0 && typeof baselineAgeSec === 'number' && Number.isFinite(baselineAgeSec)) {
+    return { urgent: false, why: codeFloorApplies(baselineAgeSec, codeMinIntervalSec) ? 'code-floor' : 'code-only' };
+  }
   if (!reveal || reveal.reveal) return { urgent: true, why: `reveal:${reveal ? reveal.reason : 'unknown'}` };
   return { urgent: false, why: `no-reveal:${reveal.reason}` };
 }
@@ -286,7 +290,7 @@ function classifyRange(base, head, { codePaths = [], revealCategories = DEFAULT_
   }
 }
 
-module.exports = { codeFloorApplies, isNonBroadwayShowEntry, NON_BROADWAY_ID_RE, DEFAULT_REVEAL_CATEGORIES, NON_BROADWAY_CATEGORIES, revealCategoriesFromEnv, skipForCategory, reviewProjection, classifyReveal, isShowFile, openingIdsFrom, nytPicksChanged, resolveUrgency, classifyRange, catFileBatch, MAX_SHOW_FILES, MAX_ANY_SHOW_FILES, STATUS_MAX_AGE_SEC, REVEAL_DATA_FILES };
+module.exports = { NYT_PICKS, codeFloorApplies, isNonBroadwayShowEntry, NON_BROADWAY_ID_RE, DEFAULT_REVEAL_CATEGORIES, NON_BROADWAY_CATEGORIES, revealCategoriesFromEnv, skipForCategory, reviewProjection, classifyReveal, isShowFile, openingIdsFrom, nytPicksChanged, resolveUrgency, classifyRange, catFileBatch, MAX_SHOW_FILES, MAX_ANY_SHOW_FILES, STATUS_MAX_AGE_SEC, REVEAL_DATA_FILES };
 
 // CLI: `node scripts/lib/deploy-reveal.js <base> <head>` prints reveal=true|false
 // and reason=..., one per line (GITHUB_OUTPUT-ready). Used by the opening-night

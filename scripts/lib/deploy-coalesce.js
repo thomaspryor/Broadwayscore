@@ -98,11 +98,27 @@ function olderRunUploading({ selfRunId, runs, jobsByRun, matches = () => true })
 }
 
 /**
- * A code-changed run stops only when a qualifying deployment contains its head.
- * Unknown code state, SHA or ancestry fails open. isAncestor must return true only on proof.
+ * A code-changed run stops when a qualifying deployment contains its head, or (BRO-10386) when codeFloorMs is set and
+ * another deployment went up less than that ago: the landing is inside the code floor again, so it waits like any
+ * other landing and the follow-up ships it. Without this, 3 to 6 landings that passed the gate against the same old
+ * baseline each published. codeFloorMs 0 = SHA proof only.
+ * A run whose reveal is private review data (revealBlob) stops only when a deployment stamped with that very
+ * reviews.json is already shipping. Unknown code state, SHA or ancestry fails open. isAncestor must return true only on proof.
  * @returns {{stop: boolean, why: string}}
  */
-function redundantRoutineDeploy({ urgent, reason, codeChanged, selfRunId, runs, jobsByRun, deployments, baselineUrl, baselineCreatedMs, headSha, isAncestor, nowMs = Date.now() }) {
+function redundantRoutineDeploy({ urgent, reason, codeChanged, selfRunId, runs, jobsByRun, deployments, baselineUrl, baselineCreatedMs, headSha, isAncestor, codeFloorMs = 0, revealBlob = '', nowMs = Date.now() }) {
+  const since = Number(baselineCreatedMs);
+  const base = hostOf(baselineUrl);
+  const newerDeployment = (matches) => (Array.isArray(deployments) && base && Number.isFinite(since) && since > 0
+    ? deployments.find((d) => {
+      if (!d || !hostOf(d.url) || hostOf(d.url) === base || !(Number(d.created) > since - CREATED_SLACK_MS)) return false;
+      const state = String(d.state || d.readyState || '');
+      return (state === 'READY' || (IN_FLIGHT_STATES.has(state) && nowMs - Number(d.created) <= IN_FLIGHT_MAX_AGE_MS)) && matches(d);
+    }) : undefined);
+  if (revealBlob) {
+    const same = newerDeployment((d) => !!d.meta && d.meta.reviewsBlobSha === revealBlob);
+    return same ? { stop: true, why: `same-reviews-already-shipping ${same.url}` } : { stop: false, why: 'core-reveal' };
+  }
   if (String(urgent) !== 'false') return { stop: false, why: `urgent=${urgent === undefined || urgent === '' ? 'unknown' : urgent}` };
   const codeRun = String(codeChanged) === 'true';
   if (!ROUTINE_REDUNDANT_REASONS.includes(reason) && !(codeRun && reason === 'code-changed')) return { stop: false, why: `reason=${reason || 'unknown'}` };
@@ -112,18 +128,10 @@ function redundantRoutineDeploy({ urgent, reason, codeChanged, selfRunId, runs, 
     if (headSha.toLowerCase() === sha.toLowerCase()) return true;
     try { return typeof isAncestor === 'function' && isAncestor(headSha, sha) === true; } catch { return false; }
   };
-  const since = Number(baselineCreatedMs);
-  const base = hostOf(baselineUrl);
-  if (Array.isArray(deployments) && base && Number.isFinite(since) && since > 0) {
-    const newer = deployments.find((d) => {
-      if (!d || !hostOf(d.url) || hostOf(d.url) === base || !(Number(d.created) > since - CREATED_SLACK_MS)) return false;
-      const state = String(d.state || d.readyState || '');
-      const active = state === 'READY' || (IN_FLIGHT_STATES.has(state) && nowMs - Number(d.created) <= IN_FLIGHT_MAX_AGE_MS);
-      return active && (!codeRun || containsHead(d.meta && d.meta.githubCommitSha));
-    });
-    if (newer) return { stop: true, why: `newer-deployment ${newer.url} (${newer.state || newer.readyState})` };
-  }
-  const up = selfRunId ? olderRunUploading({ selfRunId, runs, jobsByRun, matches: (r) => !codeRun || (!isPrewarm(r) && containsHead(r.head_sha)) }) : null;
+  const inFloor = (d) => codeFloorMs > 0 && nowMs - Number(d.created) < codeFloorMs;
+  const newer = newerDeployment((d) => !codeRun || inFloor(d) || containsHead(d.meta && d.meta.githubCommitSha));
+  if (newer) return { stop: true, why: `newer-deployment ${newer.url} (${newer.state || newer.readyState})` };
+  const up = selfRunId ? olderRunUploading({ selfRunId, runs, jobsByRun, matches: (r) => !codeRun || codeFloorMs > 0 || (!isPrewarm(r) && containsHead(r.head_sha)) }) : null;
   if (up) return { stop: true, why: `older-run-uploading ${up}` };
   return { stop: false, why: 'not-overtaken' };
 }
