@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { queryInfraEditAllowed, recordPlanVerdict } from '../../scripts/lib/review-gate.mjs';
@@ -75,6 +75,9 @@ test('a critical file named only as context is shown to the reviewer and stays l
   const a = await r.ask(plan, async (x) => { prompt = x; return SHIP(x); });
   assert.deepEqual(a.entry.gated, [GATE]);
   assert.match(prompt, /=== FILE \.claude\/hooks\/some-hook\.sh/);
+  r.put(HOOK, 'exit 1\n');
+  assert.match(r.check(plan).reason, /a file the reviewer read changed/, 'context counts too');
+  r.put(HOOK, 'exit 0\n');
   r.record(plan);
   assert.equal(r.may(HOOK), 'block');
   assert.match((await r.ask(pad(`Change ${GATE}.`))).fail, /needs a line `EDITS:/);
@@ -110,6 +113,22 @@ test('a FIX blocks, is final for that plan, and its findings reach the next plan
   assert.equal(r.may(GATE), 'allow');
 });
 
+test('an older SHIP is dead once a newer plan for the same file got FIX', async (t) => {
+  const r = repo(t);
+  await r.ask(PLAN, SHIP, { now: () => new Date(Date.now() - 60_000) });
+  await r.ask(pad(`EDITS: ${GATE}\nThe real design.`), FIX);
+  assert.match(r.check(PLAN).reason, /since said FIX on a newer plan/);
+});
+
+test('a pass reaches a worktree elsewhere, never the installed copy in the home folder', async (t) => {
+  const r = repo(t);
+  const plan = pad(`EDITS: ${HOOK}\nChange it.`);
+  await r.ask(plan); r.record(plan);
+  assert.equal(r.may(`/tmp/other-worktree/${HOOK}`), 'allow');
+  assert.equal(r.may('/tmp/other-worktree/.claude/hooks/else.sh'), 'block');
+  assert.equal(r.may(join(homedir(), HOOK)), 'block');
+});
+
 test('it cannot overrule another reviewer, not even after a FIX of its own in between', async (t) => {
   const r = repo(t);
   r.typed('second-opinion', 'fail');
@@ -131,9 +150,11 @@ test('a verdict is good for this session, one hour and the files as they were re
   assert.match(r.check(PLAN, { sessionId: '' }).reason, /not set/);
   assert.match(r.check(`${PLAN} And one more thing.`).reason, /no reviewer verdict on this exact plan/);
   r.put(GATE, 'module.exports = 2;\n');
-  assert.match(r.check(PLAN).reason, /changed since the reviewer read it/);
+  assert.match(r.check(PLAN).reason, /a file the reviewer read changed/);
   const during = await r.ask(PLAN, async (x) => { r.put(GATE, 'module.exports = 3;\n'); return SHIP(x); });
   assert.match(during.fail, /changed while the reviewer was reading/);
+  const context = pad(`EDITS: ${GATE}\nIt is called from ${HOOK}.`);
+  assert.match((await r.ask(context, async (x) => { r.put(HOOK, 'exit 9\n'); return SHIP(x); })).fail, /changed while the reviewer was reading/);
 });
 
 test('an edited reviewer cannot judge', async (t) => {
@@ -207,9 +228,12 @@ test('the command takes no typed result, and exits non-zero when it records noth
     const p = run(x);
     assert.equal(p.status, 3); assert.match(p.stdout, /takes the result from the reviewer/);
   }
+  r.put('scripts/lib/infra-review-scope.js', 'const PLAN_VERDICT_REVIEWER = 1;\n');
   const p = run();
   assert.equal(p.status, 3); assert.match(p.stdout, /"recorded":false/);
   assert.equal(existsSync(join(r.root, '.claude/review-verdicts.jsonl')), false);
+  r.put('scripts/lib/infra-review-scope.js', '// an older gate\n');
+  assert.match(run().stdout, /main checkout .* is behind/);
   const bare = spawnSync('node', [join(ROOT, 'scripts/gemini/review.js'), '--plan-verdict'], { encoding: 'utf8', cwd: ROOT });
   assert.equal(bare.status, 1); assert.match(bare.stderr, /usage/);
 });

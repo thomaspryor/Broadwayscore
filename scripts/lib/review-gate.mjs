@@ -685,6 +685,11 @@ function recordPlanFromReviewer({ repoRoot, ledgerRoot, args }) {
   const RV = require('./reviewer-verdict.js');
   const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
   const sessionId = process.env.CLAUDE_CODE_SESSION_ID || null;
+  // The edit gate runs from the main checkout. An older copy there does not know the pass is limited to the plan's files.
+  const canonical = canonicalRoot(repoRoot);
+  let gateCode = '';
+  try { gateCode = readFileSync(join(canonical, 'scripts/lib/infra-review-scope.js'), 'utf8'); } catch { /* no gate there */ }
+  if (gateCode && !gateCode.includes('PLAN_VERDICT_REVIEWER')) return { recorded: false, reason: `the main checkout (${canonical}) is behind and would read this as a pass for every file: bring it up to origin/main first` };
   const v = RV.checkPlanRecordable({ root, planText, sessionId, ledger: readLedger(ledgerRoot || canonicalRoot(repoRoot)) });
   if (!v.ok) return { recorded: false, reason: v.reason };
   return recordPlanVerdict({ repoRoot, ledgerRoot, reviewer: require('./infra-review-scope.js').PLAN_VERDICT_REVIEWER, result: v.result, sessionId, scope: v.scope, note: v.note });

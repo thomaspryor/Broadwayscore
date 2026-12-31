@@ -865,9 +865,11 @@ function evaluateInfraReviewGate({
 
   // BRO-10433: a pass taken from the reviewer script covers only the files that plan named. Dropped BEFORE the freshest
   // row is picked, so an older fail still blocks and another reviewer's older pass still allows.
+  // A worktree outside the main checkout keeps its absolute path here. The installed ~/.claude copies are other files.
+  const home = (p) => p.startsWith(`${require('os').homedir()}/.claude/`);
   const critical = matched.filter((m) => m.tier === 'critical').map((m) => m.path);
   const usable = verdicts.filter((v) => !(v && v.reviewer === PLAN_VERDICT_REVIEWER && v.result === 'pass'
-    && !critical.every((p) => (v.scope || []).includes(p))));
+    && !critical.every((p) => (v.scope || []).some((s) => p === s || (!home(p) && p.startsWith('/') && p.endsWith(`/${s}`))))));
   const fresh = findFreshPlanVerdict({ verdicts: usable, sessionId, now });
   if (fresh) {
     return {

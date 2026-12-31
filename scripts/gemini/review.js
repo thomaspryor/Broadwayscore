@@ -228,8 +228,13 @@ async function main() {
     if (out.fail) return done(1, `FAILED: ${out.fail}`);
     process.stdout.write(out.text + '\n');
     const tokens = out.usage.prompt + out.usage.output;
+    // A FIX goes on record by itself, so an older pass for the same file cannot outlive it unnoticed.
+    if (planMode && out.entry.verdict === 'fix') {
+      const rec = require('child_process').spawnSync(process.execPath, [path.join(root, 'scripts/lib/review-gate.mjs'), '--query=record-plan', `--from-reviewer=${planArg.slice('--plan-verdict='.length)}`], { encoding: 'utf8' });
+      process.stderr.write(rec.status === 0 ? 'Recorded as a failed plan review.\n' : `WARNING: could not record the FIX: ${String(rec.stdout || rec.stderr).trim().slice(0, 300)}\n`);
+    }
     process.stderr.write(planMode
-      ? `REVIEWER-VERDICT: ${out.entry.verdict} plan=${out.entry.planHash.slice(0, 12)} files=${out.entry.gated.join(',')}${out.entry.verdict === 'none' ? '' : `\nNow record it, pass or fail: node scripts/lib/review-gate.mjs --query=record-plan --from-reviewer=${planArg.slice('--plan-verdict='.length)}`}\n`
+      ? `REVIEWER-VERDICT: ${out.entry.verdict} plan=${out.entry.planHash.slice(0, 12)} files=${out.entry.gated.join(',')}${out.entry.verdict !== 'ship' ? '' : `\nNow record it: node scripts/lib/review-gate.mjs --query=record-plan --from-reviewer=${planArg.slice('--plan-verdict='.length)}`}\n`
       : `REVIEWER-VERDICT: ${out.entry.verdict} commit=${out.entry.commit.slice(0, 12)}\n`);
     return done(0, `GEMINI-REVIEW: ${out.entry.verdict === 'none' ? 'partial' : 'ok'} model=${model} reads=${out.reads} partial=${out.partial} unbundled=${out.omitted} tokens=${tokens}`);
   }

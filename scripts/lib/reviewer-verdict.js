@@ -255,10 +255,13 @@ async function runPlanReview({ root, planText, sessionId, rules = '', buildBundl
   const earlier = rows.filter((e) => e.verdict === 'fix' && e.findings && t - Date.parse(e.ts) < PLAN_FINDINGS_MS && (e.gated || []).some((p) => gated.includes(p))).slice(-3).map((e) => e.findings);
   const r = await ask(buildPlanPrompt({ rules, plan, context: bundle.text, gated, fresh: gated.filter((p) => blobs[p] === 'absent'), earlier }));
   if (r.fail) return { fail: r.fail };
-  if (!sameBlobs(blobs, blobsOf(root, gated))) return { fail: 'a file changed while the reviewer was reading it: run it again' };
+  // Every file it was shown counts, context included: a caller that changed meanwhile makes the answer old too.
+  const after = blobsOf(root, [...new Set([...gated, ...seen])]);
+  const moved = gated.some((p) => after[p] !== blobs[p]) || buildBundle({ cwd: root, prompt: plan, citedLines: true }).text !== bundle.text;
+  if (moved) return { fail: 'a file changed while the reviewer was reading it: run it again' };
   const parsed = parseVerdict(r.parsed.text);
   const verdict = r.parsed.finishReason === 'MAX_TOKENS' && parsed !== 'fix' ? 'none' : parsed;
-  const entry = { kind: 'plan', ts: now().toISOString(), verdict, planHash: hash, sessionId, gated, blobs };
+  const entry = { kind: 'plan', ts: now().toISOString(), verdict, planHash: hash, sessionId, gated, blobs: after };
   if (verdict === 'fix') entry.findings = String(r.parsed.text).slice(0, 6000);
   fs.appendFileSync(verdictPath(root), JSON.stringify(entry) + '\n');
   return { entry, text: r.parsed.text, reads: seen.size, partial: bundle.partial.length, omitted: bundle.omitted.length, usage: r.parsed.usage };
@@ -274,9 +277,11 @@ function planRecordable({ rows, ledger, hash, sessionId, blobsNow, nowMs }) {
   const last = mine[mine.length - 1];
   if (!last || last.verdict !== 'ship') return { ok: false, reason: 'no reviewer verdict on this exact plan: run `node scripts/gemini/review.js --plan-verdict=<file>` first' };
   if (last.sessionId !== sessionId) return { ok: false, reason: 'that verdict was given to another session: ask the reviewer again' };
+  const later = planRows(rows).find((e) => e.verdict === 'fix' && e.sessionId === sessionId && Date.parse(e.ts) > Date.parse(last.ts) && (e.gated || []).some((p) => last.gated.includes(p)));
+  if (later) return { ok: false, reason: 'the reviewer has since said FIX on a newer plan for the same file: settle that one and ask again' };
   const age = nowMs - Date.parse(last.ts);
   if (!(age >= 0 && age <= PLAN_SHIP_MS)) return { ok: false, reason: 'that verdict is over an hour old: ask the reviewer again' };
-  if (!sameBlobs(last.blobs, blobsNow(last.gated))) return { ok: false, reason: 'a file the plan names changed since the reviewer read it: ask the reviewer again' };
+  if (!sameBlobs(last.blobs, blobsNow(Object.keys(last.blobs || {})))) return { ok: false, reason: 'a file the reviewer read changed since then: ask the reviewer again' };
   const latest = new Map();
   for (const v of ledger || []) {
     if (!v || v.phase !== 'plan' || v.sessionId !== sessionId || v.reviewer === PLAN_VERDICT_REVIEWER || !Number.isFinite(Date.parse(v.ts))) continue;
