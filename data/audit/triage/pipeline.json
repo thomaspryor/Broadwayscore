@@ -1,7 +1,7 @@
 {
   "system": "pipeline",
   "status": "pass",
-  "lastChecked": "2026-12-31T19:01:47.330Z",
+  "lastChecked": "2026-12-31T22:39:15.046Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -14,17 +14,17 @@
     {
       "name": "Pipeline: update-show-status",
       "status": "pass",
-      "message": "Last success 3h ago"
+      "message": "Last success 1h ago"
     },
     {
       "name": "Pipeline: collect-review-texts",
       "status": "pass",
-      "message": "Last success 2h ago"
+      "message": "Last success 3h ago"
     },
     {
       "name": "Pipeline: weekly-grosses",
       "status": "pass",
-      "message": "Last success 22h ago"
+      "message": "Last success 1d ago"
     },
     {
       "name": "Pipeline: weekly-integrity",
@@ -39,7 +39,7 @@
     {
       "name": "Pipeline: ibdb-near-opening",
       "status": "pass",
-      "message": "Last success 3h ago"
+      "message": "Last success 1h ago"
     }
   ]
 }
