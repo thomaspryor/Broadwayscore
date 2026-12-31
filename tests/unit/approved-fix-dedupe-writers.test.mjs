@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -99,4 +100,23 @@ test('an approval that set a different value, or cleared the field, protects not
   assert.equal(holdsApprovedValue(approve(review('X', { duplicateOf: 't.json' }), 'duplicateOf', 't.json'), 'duplicateOf'), true);
   // legacy stamps (no boundTo, the sea-wall 2026-10-12 shape) still bind
   assert.equal(holdsApprovedValue({ duplicateOf: 't.json', approvedFixes: [{ field: 'duplicateOf', newValue: 't.json' }] }, 'duplicateOf'), true);
+});
+
+// BRO-10242: the lib decision is tested in orphaned-duplicate-pointer-heal.test.mjs; this runs the script the way each
+// rebuild does, because Picnic and Bring It On stayed undone for 11 weeks while no scheduled run asked for the restore.
+test('heal-orphaned-duplicate-pointers --fix puts back an approved pointer once its target is valid again', () => {
+  const { buildHealClearReason } = require('../../scripts/lib/orphaned-duplicate-pointer-heal');
+  const A = 'vulture--jesse-green.json', B = 'vulture--scott-brown.json';
+  const cleared = () => review('Jesse Green', { duplicateOf: null, duplicateClearReason: buildHealClearReason('2026-10-12', B, 'r') });
+  const target = review('Scott Brown');
+  const back = writeShow('target-valid-2013', { [A]: approve(cleared(), 'duplicateOf', B), [B]: target });
+  const unapproved = writeShow('no-approval-2013', { [A]: cleared(), [B]: target });
+  const flagged = writeShow('target-flagged-2013', { [A]: approve(cleared(), 'duplicateOf', B), [B]: { ...target, nonReviewFlag: true } });
+  for (const id of ['target-valid-2013', 'no-approval-2013', 'target-flagged-2013']) {
+    const r = spawnSync(process.execPath, [require.resolve('../../scripts/heal-orphaned-duplicate-pointers'), '--fix', `--show=${id}`], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  }
+  assert.equal(back(A).duplicateOf, B, 'approved pointer restored by the unattended --fix');
+  assert.equal(unapproved(A).duplicateOf, null, 'no approval: left for a person');
+  assert.equal(flagged(A).duplicateOf, null, 'target still flagged: stays cleared');
 });
