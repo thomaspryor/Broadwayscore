@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const require = createRequire(import.meta.url);
@@ -215,9 +215,14 @@ test('a bylined review whose headline names the new show files with no credit on
 
 /** The cache as a run `days` later loads it, through the poller's own save and load. */
 const dayLater = (cache, days) => {
-  const f = join(mkdtempSync(join(tmpdir(), 'cititour-cache-')), 'c.json');
-  poller.saveUnconfirmedCache(cache, f);
-  return poller.loadUnconfirmedCache(f, Date.now() + days * 86400000);
+  const dir = mkdtempSync(join(tmpdir(), 'cititour-cache-'));
+  try {
+    const f = join(dir, 'c.json');
+    poller.saveUnconfirmedCache(cache, f);
+    return poller.loadUnconfirmedCache(f, Date.now() + days * 86400000);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 };
 
 test('Wanted needs its title printed as a title: the ordinary word, or a sentence that opens with it, is not the show', async () => {
