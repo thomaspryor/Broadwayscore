@@ -61,7 +61,7 @@ function loadFailedFetches(dir) {
  * @param {object} [opts.outlets] outlet-registry (id -> entry)
  * @param {number} opts.nowMs
  * @param {Set<string>} [opts.outletFilter]
- * @param {string|null} [opts.showFilter]
+ * @param {string|Set<string>|null} [opts.showFilter]
  * @param {(review:object)=>string} [opts.tierOf] effective tier (default: stored)
  * @param {object|null} [opts.published] published-review-index (BRO-9329); default: data/reviews.json,
  *   null skips the superseded-by-published pass
@@ -75,7 +75,7 @@ function scanCorpus({ dir, shows, outlets = {}, nowMs, outletFilter = null, show
   let filesRead = 0;
   let unreadable = 0;
   for (const showId of listShowDirs(dir, { silent: true, skipHolding: true })) {
-    if (showFilter && showId !== showFilter) continue;
+    if (showFilter && !(showFilter instanceof Set ? showFilter.has(showId) : showId === showFilter)) continue;
     let names;
     try { names = fs.readdirSync(path.join(dir, showId)); } catch { continue; }
     const showRows = [];

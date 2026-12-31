@@ -2,7 +2,8 @@
 /**
  * gap-recovery-opening-window.js (BRO-7389, BRO-8731): subscriber text recovery (every unattended
  * browser-adapter outlet of the show's market: NYT for New York; The Stage, Times, Sunday Times,
- * Telegraph and FT for London) for shows in their opening window, run every 20 min by launchd
+ * Telegraph and FT for London) for shows in their opening window, and for shows with such a review
+ * found in the last few days and still without its text (BRO-8491), run every 20 min by launchd
  * (scripts/launchd/com.broadwayscore.gap-recovery-opening-window.plist).
  * Same driver, kill switch, run lock and ceilings as the nightly; it only
  * narrows to the market's subscriber outlet + shows opened in the last few days. Cheap when there is
@@ -17,7 +18,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { selectOpeningWindowShows, driverArgsFor, windowDriverEnv, inNightlyWindow, runWouldReachNightly } = require('./lib/gap-recovery-opening-window');
+const { selectOpeningWindowShows, selectTickShows, readOpenGaps, driverArgsFor, windowDriverEnv, inNightlyWindow, runWouldReachNightly } = require('./lib/gap-recovery-opening-window');
 
 const ROOT = path.join(__dirname, '..');
 const log = (m) => console.log(`[gap-opening ${new Date().toISOString()}] ${m}`);
@@ -27,9 +28,15 @@ function main() {
   if (inNightlyWindow() && !process.argv.includes('--list')) { log('nightly window (01:20-03:10): skipping so the nightly never finds the lock held'); return 0; }
   const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/shows.json'), 'utf8'));
   const all = Array.isArray(raw) ? raw : raw.shows;
-  const ids = selectOpeningWindowShows(all);
+  const inWindow = selectOpeningWindowShows(all);
+  let gaps = [];
+  // Unreadable review texts must not stop the opening-window shows.
+  try { gaps = readOpenGaps({ dir: process.env.REVIEW_TEXTS_DIR || require('./lib/review-texts-dir').resolveReviewTextsDir(), shows: all }); } catch (e) { log(`recent-gap scan failed, opening-window shows only: ${e.message}`); }
+  const ids = selectTickShows(all, gaps);
   const catOf = new Map(all.filter(Boolean).map((s) => [s.id, s.category]));
-  log(`${ids.length} show(s) in opening window${ids.length ? ': ' + ids.join(', ') : ''}`);
+  log(`${inWindow.length} show(s) in opening window${inWindow.length ? ': ' + inWindow.join(', ') : ''}`);
+  const late = ids.slice(inWindow.length);
+  if (late.length) log(`${late.length} more with a subscriber review found in the last days and no text yet: ${late.join(', ')}`);
   if (process.argv.includes('--list')) return 0;
   let worst = 0;
   for (const id of ids) {

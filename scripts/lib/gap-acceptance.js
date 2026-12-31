@@ -428,11 +428,12 @@ function pageHeadline(html) {
  * Matching uses title-match.normalizeTitle on both sides as a whole-phrase
  * match (no loose substring), and the generic-title gate still applies: a
  * generic or ambiguous one-word title must also find its venue / cast /
- * creative / year in the headline. The wrong-article, byline, date and
+ * creative / year in the headline, or its venue in the body of a review dated
+ * around the opening (BRO-8491). The wrong-article, byline, date and
  * identity checks after this one are unchanged.
  * @returns {{ok:boolean, why?:string}}
  */
-function headlineIdentity({ outletId, headline, show, showTitle }) {
+function headlineIdentity({ outletId, headline, show, showTitle, body = null, publishDate = null }) {
   if (!HEADLINE_IDENTITY_OUTLETS.has(outletId)) return { ok: false };
   if (!headline) return { ok: false, why: 'none on page' };
   const { normalizeTitle } = require('./title-match');
@@ -446,8 +447,9 @@ function headlineIdentity({ outletId, headline, show, showTitle }) {
   if (!named) return { ok: false, why: `"${String(headline).slice(0, 80)}" does not name the show` };
   if (HEADLINE_NEEDS_REVIEW_WORD.has(outletId) && !/\breview\b/i.test(headline)) return { ok: false, why: `"${String(headline).slice(0, 80)}" names the show but is not headed as a review` };
   if (show) {
-    const g = require('./generic-title-matching').checkGenericTitleCandidate({ show, candidate: { title: headline } });
-    if (!g.ok) return { ok: false, why: g.reason };
+    const GT = require('./generic-title-matching');
+    const g = GT.checkGenericTitleCandidate({ show, candidate: { title: headline } });
+    if (!g.ok && !GT.bodyNamesVenueNearOpening({ show, body, publishDate })) return { ok: false, why: g.reason };
   }
   return { ok: true };
 }
@@ -563,7 +565,7 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
   const showTitle = (ctx.show && ctx.show.title) || deriveShowTitle(showId);
   let identityHeadline = null;
   if (!validateShowMentioned(text, showTitle, showId).valid) {
-    const hl = headlineIdentity({ outletId: existing.outletId, headline: candidate.headline, show: ctx.show, showTitle });
+    const hl = headlineIdentity({ outletId: existing.outletId, headline: candidate.headline, show: ctx.show, showTitle, body: text, publishDate: existing.publishDate || candidate.pageDate });
     if (!hl.ok) return refuse('show_not_mentioned', `show not mentioned: "${showTitle}"${hl.why ? ` (headline: ${hl.why})` : ''}`);
     identityHeadline = String(candidate.headline).trim();
   }

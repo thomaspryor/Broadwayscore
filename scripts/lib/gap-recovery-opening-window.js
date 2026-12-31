@@ -88,6 +88,70 @@ function selectOpeningWindowShows(shows, { nowMs = Date.now(), days = WINDOW_DAY
   }).map((s) => s.id);
 }
 
+// BRO-8491: the window above is keyed on openingDate, but a review can turn up after it. Cirque Alice was
+// added to shows.json 5 days after it opened (Times review filed 2026-12-20T21:43Z, window over 12-19);
+// Mother Russia carried its first-preview date as openingDate (2026-12-11, really 12-17), so it was out of
+// the window on its real press night; Cloud 9's and The Jungle Book's second Times reviews came 5 days in.
+// Each waited for the 01:30 nightly. So a show also qualifies when a subscriber outlet's review was FOUND
+// in the last `days` and still has no full text, whatever its openingDate says.
+const GAP_SHOW_DAYS = 60;    // only look inside shows that began previews or opened this recently
+const GAP_PUBLISH_DAYS = 14; // an old review newly found (backfill) is the nightly's job
+
+/** Ids worth reading review files for: a window market, not cancelled, began (previews or opening) in the last GAP_SHOW_DAYS. Pure. */
+function gapCandidateShows(shows, { nowMs = Date.now(), showDays = GAP_SHOW_DAYS } = {}) {
+  return (shows || []).filter((s) => {
+    if (!s || !s.id || !MARKETS.has(s.category) || /^cancel/i.test(String(s.status || ''))) return false;
+    return [s.previewsStartDate, s.openingDate].some((d) => {
+      const t = Date.parse(`${String(d || '').slice(0, 10)}T00:00:00Z`);
+      return Number.isFinite(t) && t <= nowMs + DAY_MS && t >= nowMs - showDays * DAY_MS;
+    });
+  }).map((s) => s.id);
+}
+
+/**
+ * Shows with an open full-text gap on a subscriber review found within `days`. Pure.
+ * @param {Array} shows
+ * @param {Array<{showId:string, outletId:string, firstSeenAt?:string, publishDate?:string}>} gaps open gaps (readOpenGaps)
+ */
+function selectRecentGapShows(shows, gaps, { nowMs = Date.now(), days = WINDOW_DAYS, deps } = {}) {
+  const category = new Map((shows || []).filter((s) => s && s.id).map((s) => [s.id, s.category]));
+  const candidates = new Set(gapCandidateShows(shows, { nowMs }));
+  const out = new Set();
+  for (const g of gaps || []) {
+    if (!g || !candidates.has(g.showId)) continue;
+    if (!subscriberOutletsFor(category.get(g.showId), deps).includes(g.outletId)) continue;
+    const seen = Date.parse(g.firstSeenAt || '');
+    if (!Number.isFinite(seen) || seen < nowMs - days * DAY_MS || seen > nowMs + DAY_MS) continue;
+    const published = Date.parse(g.publishDate || '');
+    if (Number.isFinite(published) && published < nowMs - GAP_PUBLISH_DAYS * DAY_MS) continue;
+    out.add(g.showId);
+  }
+  return [...out];
+}
+
+/** Open text gaps of the candidate shows, by the driver's own definition of open (text-gap-metric). Reads files. */
+function readOpenGaps({ dir, shows, nowMs = Date.now(), registry } = {}) {
+  const fs = require('fs');
+  const path = require('path');
+  const { rows } = require('./text-gap-metric').scanCorpus({
+    dir, shows: new Map((shows || []).filter((s) => s && s.id).map((s) => [s.id, s])), outlets: registry || loadRegistry(),
+    nowMs, showFilter: new Set(gapCandidateShows(shows, { nowMs })),
+  });
+  const out = [];
+  for (const r of rows) {
+    if (!r.open) continue;
+    let f;
+    try { f = JSON.parse(fs.readFileSync(path.join(dir, r.showId, r.file), 'utf8')); } catch { continue; }
+    out.push({ showId: r.showId, outletId: r.outletId, file: r.file, firstSeenAt: f.firstSeenAt || null, publishDate: f.publishDate || null });
+  }
+  return out;
+}
+
+/** Shows one tick recovers: opening-window shows first, then shows with a freshly found gap. Pure. */
+function selectTickShows(shows, gaps, opts = {}) {
+  return [...new Set([...selectOpeningWindowShows(shows, opts), ...selectRecentGapShows(shows, gaps, opts)])];
+}
+
 /** argv for one driver run: this market's subscriber outlets, live, this show. */
 function driverArgsFor(showId, category, deps) {
   const outlets = subscriberOutletsFor(category, deps);
@@ -132,4 +196,4 @@ function windowDriverEnv(env = process.env) {
   };
 }
 
-module.exports = { WINDOW_RUN_CEILING, windowDriverEnv, CATEGORY_MARKET, REGION_MARKET, NIGHTLY_GUARD_MARGIN_MIN, subscriberOutletsFor, outletHomeMarket, loadRegistry, selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, WINDOW_DAYS };
+module.exports = { WINDOW_RUN_CEILING, windowDriverEnv, CATEGORY_MARKET, REGION_MARKET, NIGHTLY_GUARD_MARGIN_MIN, subscriberOutletsFor, outletHomeMarket, loadRegistry, selectOpeningWindowShows, gapCandidateShows, selectRecentGapShows, readOpenGaps, selectTickShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, WINDOW_DAYS };

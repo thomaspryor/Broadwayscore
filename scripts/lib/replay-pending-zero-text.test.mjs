@@ -201,6 +201,16 @@ describe('replay-pending-bylines: re-fetch path rebuilds the record (BRO-2735)',
     assert.equal(fs.existsSync(s.filepath), false, 'stub removed after promotion');
   });
 
+  // BRO-8491: this raw write skipped the create-time stamp, so the opening grade could not tell the pipeline from a person.
+  test('a promoted file says who put it there', async () => {
+    const s = seed(zeroTextStub({ source: 'site-search' }));
+    const r = await run(s, fakes({ fetchImpl: () => ({ content: articleHtml({ author: 'Jane Critic' }), source: 'mock' }) }));
+    assert.equal(r.promoted, 1);
+    const out = JSON.parse(fs.readFileSync(path.join(s.root, SHOW.id, 'guardian--jane-critic.json'), 'utf8'));
+    assert.equal(out.ingestOrigin, 'automated');
+    assert.equal(out.ingestOriginBy, 'source:site-search');
+  });
+
   test('URL + no body + no byline but body recoverable → pending stub rewritten with text, not unrecoverable', async () => {
     const s = seed();
     const f = fakes({ fetchImpl: () => ({ content: articleHtml(), source: 'mock' }) });

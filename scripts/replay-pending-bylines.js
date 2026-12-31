@@ -48,6 +48,7 @@ const { findExistingFileForUrl: findExistingFileForUrlShared, canonicalReviewUrl
 const { isRecentlyLive } = require('./lib/show-liveness');
 const { markEmptyBodyForRetry, recoveryPatch } = require('./lib/empty-body-retry');
 const { emitStage } = require('./lib/stage-latency');
+const { stampIngestOrigin } = require('./lib/review-provenance');
 const {
   isUnrecoverablePendingStub, isZeroTextPendingStub, isInPostOpeningWindow, buildRefetchedPendingRecord,
 } = require('./lib/pending-review-health');
@@ -1177,6 +1178,7 @@ async function processShow(showId, deps = {}) {
         continue;
       }
       if (!fs.existsSync(path.dirname(newPath))) fs.mkdirSync(path.dirname(newPath), { recursive: true });
+      stampIngestOrigin(data);
       fs.writeFileSync(newPath, JSON.stringify(data, null, 2));
       fs.unlinkSync(filepath);
       console.log(`  [${file}] PROMOTED as duplicateOf ${existingSameUrl} → ${newFilename} (byline: ${byline}, same URL already promoted)`);
@@ -1214,6 +1216,7 @@ async function processShow(showId, deps = {}) {
     }
 
     if (!fs.existsSync(path.dirname(newPath))) fs.mkdirSync(path.dirname(newPath), { recursive: true });
+    stampIngestOrigin(data); // BRO-8491: this raw write skips the create-time stamp in review-write-guard
     fs.writeFileSync(newPath, JSON.stringify(data, null, 2));
     fs.unlinkSync(filepath);
     console.log(`  [${file}] PROMOTED → ${newFilename} (byline: ${byline})`);

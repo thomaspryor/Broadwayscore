@@ -199,9 +199,28 @@ function checkGenericTitleCandidate({ show, candidate, df }) {
   };
 }
 
+const BODY_VENUE_DAYS_BEFORE = 7;
+const BODY_VENUE_DAYS_AFTER = 60;
+/**
+ * BRO-8491: The Times prints a generic title only in its headline ("A Christmas Carol review: joyous ...") and the
+ * house in the body ("the Old Vic stalls"), so the headline alone never corroborated. The article's own body naming
+ * THIS production's venue, published around THIS opening, does. Venue only: cast and creative names recur across
+ * productions of the same work. Undated reviews and shows never pass. Pure.
+ */
+function bodyNamesVenueNearOpening({ show, body, publishDate }) {
+  const pub = Date.parse(String(publishDate || '').slice(0, 10));
+  const open = Date.parse(String((show && show.openingDate) || '').slice(0, 10));
+  if (!Number.isFinite(pub) || !Number.isFinite(open)) return false;
+  const days = (pub - open) / 86400000;
+  if (days < -BODY_VENUE_DAYS_BEFORE || days > BODY_VENUE_DAYS_AFTER) return false;
+  const hay = norm(body);
+  return venueTerms(show.venue || show.theater).some((t) => hasPhrase(hay, t));
+}
+
 function _resetCachesForTest(df = null) { _dfCache = df; }
 
 module.exports = {
+  bodyNamesVenueNearOpening,
   COMMON_TOKEN_MIN_TITLES, buildTokenDocFreq, isGenericTitle, findCorroboration,
   checkGenericTitleCandidate, isOneWordTitle, findYearOrVenue, namesTourStop, _resetCachesForTest,
 };

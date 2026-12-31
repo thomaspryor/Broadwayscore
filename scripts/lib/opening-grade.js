@@ -24,7 +24,7 @@ const path = require('path');
  */
 
 const { manualActionsFromCommits, isBotAuthor, fileChangeOf, outletIdFromFile } = require('./press-night-manual-actions');
-const { handSteps, GATING_FIX_FIELDS } = require('./review-provenance');
+const { handSteps, GATING_FIX_FIELDS, originFor } = require('./review-provenance');
 // review-guards pulls scraper/axios/playwright in transitively. The morning digest
 // requires this module for its render helpers only and runs without npm ci
 // (tests/unit/morning-digest-action.test.mjs walks literal require()s), so the
@@ -35,6 +35,14 @@ function isIncludableForRebuild(f, show, filePath) {
   // build-deps: ./review-guards.js
   if (!_includable) _includable = require(INCLUSION_RULE_MODULE).isIncludableForRebuild;
   return _includable(f, show, filePath);
+}
+
+// BRO-8491: a recovered page the scorer then rejected as not a review (Cloud 9: a Charlotte Ritchie interview filed
+// under the Times) is not a review the first pass missed. Same lazy load as above.
+let _rejectedNonReview = null;
+function isRejectedNonReview(f) {
+  if (!_rejectedNonReview) _rejectedNonReview = require(INCLUSION_RULE_MODULE).isRejectedNonReview;
+  return _rejectedNonReview(f);
 }
 
 const HOUR = 3600000;
@@ -354,8 +362,11 @@ function textAlreadyFirstPass(files, show, rtDir, outletId, atMs, commit, { grac
   return mine.every((f) => {
     if (f.duplicateOf || !isLiveFile(f, show, rtDir)) return false;
     const seen = toMs(f.firstSeenAt), fetched = toMs(f.textFetchedAt);
-    if (grace && seen != null && atMs - seen >= 0 && atMs - seen < SWEEP_GRACE_H * HOUR && f.contentTier === 'complete' && f.ingestOrigin === 'automated') return true;
-    return f.ingestOrigin === 'automated' && f.source !== 'ingest-urls' && f.contentTier === 'complete' && fetched != null && fetched < atMs - REDUNDANT_MARGIN_H * HOUR
+    // BRO-8491: files promoted from the pending-byline queue carried no ingestOrigin (667 since 2026-11-15), so The
+    // King's Ransom's Times text, recovered 21 min after it was found, counted as a miss. Unstamped: judge its source.
+    const automated = originFor({ data: f }).origin === 'automated';
+    if (grace && seen != null && atMs - seen >= 0 && atMs - seen < SWEEP_GRACE_H * HOUR && f.contentTier === 'complete' && automated) return true;
+    return automated && f.source !== 'ingest-urls' && f.contentTier === 'complete' && fetched != null && fetched < atMs - REDUNDANT_MARGIN_H * HOUR
       && !/^(gap-recovery|manual|hand)/.test(String(f.fetchMethod || '')) && typeof f.fullText === 'string' && f.fullText.length > 0;
   });
 }
@@ -552,7 +563,10 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
     if (!inWin(at) || at < embargoMs + SWEEP_GRACE_H * HOUR) continue;
     const mine = (c.files || []).filter((f) => f.startsWith(`${show.id}/`));
     for (const o of new Set(mine.map((f) => outletIdFromFile(f, show.id)).filter(Boolean))) {
-      if (exclusivelyExcluded(mine.filter((p) => outletIdFromFile(p, show.id) === o), files)) continue;
+      const touched = mine.filter((p) => outletIdFromFile(p, show.id) === o);
+      if (exclusivelyExcluded(touched, files)) continue;
+      const touchedFiles = touched.map((p) => (files || []).find((f) => f && f._file === p));
+      if (touchedFiles.length && touchedFiles.every((f) => f && (isExcludedFile(f) || isRejectedNonReview(f)))) continue;
       const change = fileChangeOf(c, mine.filter((f) => outletIdFromFile(f, show.id) === o));
       if (change === 'deleted') continue;
       if (change !== 'added' && textAlreadyFirstPass(files, show, rtDir, o, at, c, { grace: true })) continue;

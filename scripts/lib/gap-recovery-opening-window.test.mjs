@@ -173,3 +173,66 @@ test('the opening-window script spawns the driver with windowDriverEnv (BRO-8491
   const src = fs.readFileSync(path.join(ROOT, 'scripts/gap-recovery-opening-window.js'), 'utf8');
   assert.match(src, /env:\s*windowDriverEnv\(/);
 });
+
+// BRO-8491: the window was keyed on openingDate alone. Real past cases, with the openingDate shows.json carried at the
+// time, the hour the Times stub was filed, and the publish date on it. Each waited for the 01:30 nightly.
+const LATE_FOUND = [
+  // added to shows.json five days after it opened
+  { id: 'cirque-alice-west-end-2026', category: 'off-west-end', previewsStartDate: '2026-12-12', openingDate: '2026-12-15', seen: '2026-12-20T21:43:40Z', pub: '2026-12-16' },
+  // openingDate held the first-preview date until after 12-19 (really 2026-12-17)
+  { id: 'mother-russia-off-west-end-2026', category: 'off-west-end', previewsStartDate: '2026-12-11', openingDate: '2026-12-11', seen: '2026-12-18T22:17:40Z', pub: '2026-12-18' },
+  // a second Times review in the Sunday paper
+  { id: 'cloud-9-west-end-2026', category: 'west-end', previewsStartDate: '2026-11-02', openingDate: '2026-11-10', seen: '2026-11-15T00:52:12Z', pub: '2026-11-14' },
+  { id: 'the-jungle-book-west-end-2026', category: 'west-end', previewsStartDate: '2026-11-13', openingDate: '2026-11-30', seen: '2026-12-05T20:49:28Z', pub: '2026-12-05' },
+];
+
+test('BRO-8491: a Times review found after the opening window is recovered on the next ticks, not at 01:30', () => {
+  const { selectTickShows } = require('./gap-recovery-opening-window.js');
+  for (const c of LATE_FOUND) {
+    const nowMs = Date.parse(c.seen) + 2 * 3600000;
+    assert.ok(!selectOpeningWindowShows([c], { nowMs }).includes(c.id), `${c.id}: fixture must be outside the opening window`);
+    const gap = { showId: c.id, outletId: 'times-uk', firstSeenAt: c.seen, publishDate: c.pub };
+    assert.deepEqual(selectTickShows([c], [gap], { nowMs }), [c.id]);
+    assert.deepEqual(selectTickShows([c], [], { nowMs }), [], 'no open gap, no driver run');
+  }
+});
+
+test('BRO-8491: only fresh subscriber gaps of recent home-market shows qualify', () => {
+  const { selectRecentGapShows } = require('./gap-recovery-opening-window.js');
+  const show = { id: 's', category: 'west-end', openingDate: '2026-12-01', status: 'open' };
+  const nowMs = Date.parse('2026-12-20T00:00:00Z');
+  const gap = { showId: 's', outletId: 'times-uk', firstSeenAt: '2026-12-19T00:00:00Z', publishDate: '2026-12-18' };
+  const pick = (g = {}, s = {}) => selectRecentGapShows([{ ...show, ...s }], [{ ...gap, ...g }], { nowMs });
+  assert.deepEqual(pick(), ['s']);
+  assert.deepEqual(pick({ publishDate: null }), ['s']);
+  assert.deepEqual(pick({ firstSeenAt: '2026-12-10T00:00:00Z' }), [], 'found long ago: nightly');
+  assert.deepEqual(pick({ firstSeenAt: null }), []);
+  assert.deepEqual(pick({ publishDate: '2025-12-01' }), [], 'old review newly found: nightly');
+  assert.deepEqual(pick({ outletId: 'guardian' }), [], 'not a subscriber outlet');
+  assert.deepEqual(pick({ outletId: 'nytimes' }), [], 'not a home-market outlet');
+  assert.deepEqual(pick({}, { status: 'cancelled' }), []);
+  assert.deepEqual(pick({}, { category: 'regional' }), []);
+  assert.deepEqual(pick({}, { openingDate: '2026-06-01' }), [], 'long-running show');
+});
+
+test('BRO-8491: readOpenGaps reads real files: a textless Times stub is a gap, a complete review is not, other shows are not read', (t) => {
+  const { readOpenGaps } = require('./gap-recovery-opening-window.js');
+  const { makeTmpDir } = require('./tmpdir-for-tests.js');
+  const dir = makeTmpDir(t, 'bro8491-gaps-');
+  const c = LATE_FOUND[0];
+  const old = { id: 'old-west-end-2025', category: 'west-end', openingDate: '2025-01-01' };
+  const stub = { outletId: 'times-uk', criticName: 'Clive Davis', url: 'https://www.thetimes.com/culture/theatre-dance/article/cirque-alice-review-southbank-fr6j2rz80', publishDate: c.pub, contentTier: 'stub', incompleteReason: 'scraper_garbage', firstSeenAt: c.seen };
+  for (const id of [c.id, old.id]) {
+    fs.mkdirSync(path.join(dir, id));
+    fs.writeFileSync(path.join(dir, id, 'times-uk--clive-davis.json'), JSON.stringify({ showId: id, ...stub }));
+  }
+  fs.writeFileSync(path.join(dir, c.id, 'telegraph--a-critic.json'), JSON.stringify({ showId: c.id, ...stub, outletId: 'telegraph', url: 'https://www.telegraph.co.uk/theatre/x-review/', contentTier: 'complete', incompleteReason: undefined, fullText: 'A fine evening at the theatre. '.repeat(120) }));
+  const gaps = readOpenGaps({ dir, shows: [c, old], nowMs: Date.parse(c.seen) + 3600000 });
+  assert.deepEqual(gaps.map((g) => `${g.showId}/${g.outletId}`), [`${c.id}/times-uk`]);
+  assert.equal(gaps[0].firstSeenAt, c.seen);
+});
+
+test('BRO-8491: the opening-window script selects through selectTickShows', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'scripts/gap-recovery-opening-window.js'), 'utf8');
+  assert.match(src, /const ids = selectTickShows\(all, gaps\)/);
+});

@@ -431,6 +431,30 @@ test('headline identity keeps the generic-title gate: a generic title needs venu
   } finally { gt._resetCachesForTest(null); }
 });
 
+// BRO-8491: A Christmas Carol (Old Vic, opened 2026-11-24). The Times headline is "A Christmas Carol review: ..." with no
+// venue, the body says "the Old Vic stalls" and never prints the title; the subscriber read of 2026-11-25T14:13Z was refused.
+test('BRO-8491: a generic title named in the headline passes when the body names this venue around this opening', () => {
+  const gt = require('./generic-title-matching.js');
+  gt._resetCachesForTest(new Map([['christmas', 20], ['carol', 20]]));
+  try {
+    const show = { id: 'a-christmas-carol-west-end-2026', title: 'A Christmas Carol', venue: 'The Old Vic', openingDate: '2026-11-24', cast: [{ name: 'Jane Smithers' }] };
+    const filler = 'Scrooge thaws by degrees in a warm, bustling staging that earns its bells and its tears. '.repeat(14);
+    const body = `The audience take their places in the Old Vic stalls. ${filler}`;
+    const headline = 'A Christmas Carol review: joyous, perfect for a seasonal family outing';
+    const rec = (extra = {}) => ({ showId: show.id, outletId: 'times-uk', criticName: 'Clive Davis', url: 'https://www.thetimes.com/culture/theatre-dance/article/a-christmas-carol-old-vic-review-wzqrlv7k6', publishDate: '2026-11-25', contentTier: 'stub', ...extra });
+    const c = { showId: show.id, show };
+    const ok = acceptRecoveredText(rec(), { rawText: body, headline }, c);
+    assert.equal(ok.accept, true, ok.reason);
+    assert.equal(ok.identityHeadline, headline);
+    const refused = (r, cand) => assert.equal(acceptRecoveredText(r, cand, c).code, 'show_not_mentioned');
+    refused(rec(), { rawText: filler, headline });                                             // no venue in the body
+    refused(rec(), { rawText: `Jane Smithers is superb. ${filler}`, headline });                // a name alone is not enough
+    refused(rec(), { rawText: body, headline: 'Oliver! review: a treat' });                     // headline names another show
+    refused(rec({ publishDate: '2025-11-26' }), { rawText: body, headline });                   // last year's run, same house
+    refused(rec({ publishDate: null }), { rawText: body, headline });                           // undated
+  } finally { gt._resetCachesForTest(null); }
+});
+
 test('pageHeadline keeps apostrophes inside a double-quoted og:title', () => {
   const { pageHeadline } = require('./gap-acceptance.js');
   assert.equal(pageHeadline('<meta property="og:title" content="Peter Shaffer\'s Equus review">'), "Peter Shaffer's Equus review");

@@ -341,6 +341,19 @@ test('BRO-8490: a text commit on a file first seen minutes earlier, or whose tex
   assert.deepEqual(misses([btg({ firstSeenAt: iso(at + 3600000), textFetchedAt: null })]).map((r) => r.cause), ['text-gap']);
 });
 
+test('BRO-8491: a review promoted without an origin stamp is judged by its source; a rejected non-review is no miss', () => {
+  const at = embargo + 16 * 3600000;
+  const path = `${show.id}/times-uk--clive-davis.json`;
+  const driver = { sha: 'eeee444455', at: iso(at), author: 'Tom Pryor', email: 'owner@example.com', subject: 'feat: gap-recovery driver final - 1 accepted (card Stage 2)', files: [path], added: [] };
+  const misses = (o) => og.firstPassMisses([{ ...og.gradeOpening({ show, files: [...files, { ...good(1), _file: path, outletId: 'times-uk', contentTier: 'complete', ingestOrigin: undefined, ...o }], commits: [driver], gapResult, missingCited: 0, nowMs: closed }), category: show.category }]).filter((r) => r.outletId === 'times-uk').map((r) => r.cause);
+  // The King's Ransom: found 13:05, text landed 13:26
+  assert.deepEqual(misses({ source: 'site-search', firstSeenAt: iso(at - 21 * 60000) }), []);
+  assert.deepEqual(misses({ source: 'site-search', firstSeenAt: iso(at - 9 * 3600000) }), ['text-gap'], 'late text stays a miss');
+  assert.deepEqual(misses({ source: 'submit-review-form', firstSeenAt: iso(at - 21 * 60000) }), ['text-gap'], 'unknown origin proves nothing');
+  // Cloud 9: the recovered page was an interview the scorer rejected
+  assert.deepEqual(misses({ source: 'site-search', firstSeenAt: iso(at - 9 * 3600000), rejectedBy: 'ensemble-scoreability-check', rejectionReason: 'not_a_review', originalScore: null, originalScoreNormalized: null }), []);
+});
+
 test('BRO-8510: a fresh stub the driver refetched, then renamed by the byline backfill, is no first-pass miss', () => {
   const at = embargo + 30 * 3600000;
   const stubPath = `${show.id}/a-youngish-perspective--unknown.json`;
