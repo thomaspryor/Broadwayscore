@@ -1,114 +1,384 @@
 {
-  "generatedAt": "2026-09-15T21:37:06.848Z",
-  "mode": "dry-run",
+  "generatedAt": "2026-12-31T20:51:55.678Z",
+  "mode": "live",
   "summary": {
-    "audited": 13,
+    "audited": 23,
     "extensions": 0,
     "autoFixedTripleSignal": 0,
-    "newClosings": 2,
-    "ambiguous": 1,
-    "matches": 10,
+    "newClosings": 4,
+    "ambiguous": 0,
+    "noCard": 0,
+    "matches": 19,
     "errors": 0,
     "budgetExit": false,
     "deferred": 0
   },
+  "pinned": {
+    "voters": [
+      "claude",
+      "openai",
+      "gemini"
+    ],
+    "checked": 17,
+    "moved": [],
+    "unchanged": [
+      {
+        "id": "schmigadoon-2026",
+        "stored": "2027-06-13",
+        "reason": "no-newer-extension-story",
+        "pages": [
+          "https://broadwaydirect.com/schmigadoon-announces-final-broadway-extension-through-june-2027/",
+          "https://deadline.com/2026/12/schmigadoon-broadway-closing-date-2-1237244140/",
+          "https://www.broadway.com/buzz/208078/tony-winning-musical-schmigadoon-sets-broadway-closing-date/",
+          "https://playbill.com/article/tony-winning-schmigadoon-sets-final-broadway-bow"
+        ]
+      },
+      {
+        "id": "speculations-off-west-end-2026",
+        "stored": "2027-01-17",
+        "reason": "no-newer-extension-story",
+        "pages": []
+      },
+      {
+        "id": "the-kings-ransom-off-west-end-2026",
+        "stored": "2027-02-06",
+        "reason": "no-newer-extension-story",
+        "pages": []
+      },
+      {
+        "id": "the-notebook-off-west-end-2027",
+        "stored": "2027-12-11",
+        "reason": "no-newer-extension-story",
+        "pages": []
+      },
+      {
+        "id": "the-rocky-horror-show-2026",
+        "stored": "2027-05-30",
+        "reason": "no-newer-extension-story",
+        "pages": []
+      },
+      {
+        "id": "the-white-factory-off-west-end-2026",
+        "stored": "2027-05-02",
+        "reason": "no-newer-extension-story",
+        "pages": []
+      },
+      {
+        "id": "titanique-west-end-2024",
+        "stored": "2027-01-03",
+        "reason": "no-newer-extension-story",
+        "pages": [
+          "https://www.westendtheatre.com/281991/news/titanique-extends-west-end-booking-into-2026-at-the-criterion-theatre-new-photos-released/"
+        ]
+      },
+      {
+        "id": "cinderella-west-end-2026",
+        "stored": "2027-01-10",
+        "reason": "no-newer-extension-story",
+        "pages": []
+      },
+      {
+        "id": "come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026",
+        "stored": "2027-03-28",
+        "reason": "no-newer-extension-story",
+        "pages": []
+      },
+      {
+        "id": "dick-whittington-and-his-cat-off-west-end-2026",
+        "stored": "2027-01-03",
+        "reason": "no-newer-extension-story",
+        "pages": []
+      },
+      {
+        "id": "downstate-2026",
+        "stored": "2027-01-10",
+        "reason": "no-newer-extension-story",
+        "pages": [
+          "https://www.theatermania.com/news/downstate-cancels-broadway-extension_1862249/",
+          "https://www.hollywoodreporter.com/downstate-closure-broadway-1236778053",
+          "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802",
+          "https://playbill.com/article/downstate-to-close-early-on-broadway",
+          "https://www.broadway.com/buzz/broadways-downstate-announces-early-closing"
+        ]
+      },
+      {
+        "id": "galileo-2026",
+        "stored": "2027-01-24",
+        "reason": "not-two-publishers-on-one-date",
+        "pages": [
+          "https://playbill.com/article/galileo-delays-broadway-closing-with-2-week-extension-free-educator-tickets",
+          "https://www.theatermania.com/news/galileo-extends-run-two-weeks_1862694/",
+          "https://www.broadwayworld.com/article/GALILEO-Extends-Broadway-Run-Through-Following-Donation-From-Anonymous-Philanthropist-20261221"
+        ]
+      },
+      {
+        "id": "its-a-wonderful-life-off-west-end-2026",
+        "stored": "2027-01-10",
+        "reason": "no-newer-extension-story",
+        "pages": [
+          "https://www.broadwayworld.com/article/Whats-Closing-Soon-on-Broadway-Off-Broadway-January-2027-20261231"
+        ]
+      },
+      {
+        "id": "mother-russia-off-west-end-2026",
+        "stored": "2027-02-06",
+        "reason": "no-newer-extension-story",
+        "pages": [
+          "https://www.broadwayworld.com/los-angeles"
+        ]
+      },
+      {
+        "id": "my-neighbour-totoro-west-end-2025",
+        "stored": "2027-01-03",
+        "reason": "no-newer-extension-story",
+        "pages": []
+      },
+      {
+        "id": "operation-mincemeat-2025",
+        "stored": "2028-01-16",
+        "reason": "no-newer-extension-story",
+        "pages": [
+          "https://www.broadway.com/buzz/207124/operation-mincemeat-extends-broadway-run-through-january-2028/",
+          "https://www.broadwayworld.com/article/OPERATION-MINCEMEAT-Extends-Broadway-Run-Through-January-2028-20261207"
+        ]
+      },
+      {
+        "id": "pride-bridge-theatre-off-west-end-2026",
+        "stored": "2027-05-08",
+        "reason": "no-newer-extension-story",
+        "pages": []
+      }
+    ],
+    "failed": [],
+    "deferred": 0
+  },
+  "firstPreviews": {
+    "checked": 1,
+    "moved": [],
+    "unchanged": [
+      {
+        "id": "mix-and-master-2027",
+        "stored": "2027-01-05",
+        "reason": "no-dated-delay-story"
+      }
+    ],
+    "failed": [],
+    "deferred": 0
+  },
+  "contestedPress": null,
   "extensions": [],
   "autoFixedTripleSignal": [],
   "newClosings": [
     {
-      "id": "two-strangers-bway-2025",
+      "id": "oh-mary-2024",
       "stored": null,
-      "latestScheduled": "2026-11-29",
-      "url": "https://www.broadway.com/shows/two-strangers-carry-a-cake-across-new-york/schedule/",
+      "storedSource": null,
+      "storedAsOf": "2026-10-04",
+      "latestScheduled": "2027-06-10",
+      "url": "https://www.broadway.com/shows/oh-mary/schedule/",
       "action": "NEW_CLOSING_NEEDS_REVIEW"
     },
     {
-      "id": "and-juliet-2022",
+      "id": "the-great-gatsby-2024",
       "stored": null,
-      "latestScheduled": "2027-01-03",
-      "url": "https://www.broadway.com/shows/juliet/schedule/",
+      "storedSource": "open run, no closing announced (BRO-7246 2026-11-09)",
+      "storedAsOf": "2026-11-09",
+      "latestScheduled": "2027-06-05",
+      "url": "https://www.broadway.com/shows/the-great-gatsby/schedule/",
+      "action": "NEW_CLOSING_NEEDS_REVIEW"
+    },
+    {
+      "id": "the-outsiders-2024",
+      "stored": null,
+      "storedSource": "open run, no closing announced (BRO-7246 2026-11-09)",
+      "storedAsOf": "2026-11-09",
+      "latestScheduled": "2027-06-06",
+      "url": "https://www.broadway.com/shows/the-outsiders/schedule/",
+      "action": "NEW_CLOSING_NEEDS_REVIEW"
+    },
+    {
+      "id": "wanted-2022",
+      "stored": null,
+      "storedSource": null,
+      "storedAsOf": null,
+      "latestScheduled": "2027-03-31",
+      "url": "https://www.broadway.com/shows/wanted/schedule/",
       "action": "NEW_CLOSING_NEEDS_REVIEW"
     }
   ],
-  "ambiguous": [
-    {
-      "id": "schmigadoon-2026",
-      "stored": "2027-04-04",
-      "latestScheduled": "2027-02-18",
-      "url": "https://www.broadway.com/shows/schmigadoon/schedule/",
-      "delta": -45,
-      "action": "NEEDS_HUMAN_REVIEW"
-    }
-  ],
+  "ambiguous": [],
+  "noCard": [],
   "matches": [
     {
       "id": "the-rocky-horror-show-2026",
-      "stored": "2027-02-19",
-      "latestScheduled": "2027-02-19",
+      "stored": "2027-05-30",
+      "storedSource": "BroadwayWorld extension announcement 2026-11-02 (BRO-7251)",
+      "storedAsOf": "2026-11-08",
+      "latestScheduled": "2027-05-30",
       "url": "https://www.broadway.com/shows/the-rocky-horror-show/schedule/",
       "delta": 0
     },
     {
-      "id": "titanique-2026",
-      "stored": "2026-09-20",
-      "latestScheduled": "2026-09-20",
-      "url": "https://www.broadway.com/shows/titanique/schedule/",
-      "delta": 0
-    },
-    {
-      "id": "just-in-time-2025",
-      "stored": "2027-02-07",
-      "latestScheduled": "2027-02-07",
-      "url": "https://www.broadway.com/shows/just-in-time/schedule/",
-      "delta": 0
+      "id": "schmigadoon-2026",
+      "stored": "2027-06-13",
+      "storedSource": "TheaterMania 2026-12-08 third extension, final performance June 13, 2027 (theatermania.com/news/schmigadoon-will-end-broadway-run-in-june_1861461/)",
+      "storedAsOf": "2026-12-08",
+      "latestScheduled": "2027-06-06",
+      "url": "https://www.broadway.com/shows/schmigadoon/schedule/",
+      "delta": -7
     },
     {
       "id": "stranger-things-2024",
       "stored": "2027-01-03",
+      "storedSource": "TodayTix (NYC (Broadway/OB))",
+      "storedAsOf": "2026-06-30",
       "latestScheduled": "2027-01-03",
       "url": "https://www.broadway.com/shows/stranger-things-the-first-shadow/schedule/",
       "delta": 0
     },
     {
       "id": "operation-mincemeat-2025",
-      "stored": "2027-02-14",
-      "latestScheduled": "2027-02-14",
+      "stored": "2028-01-16",
+      "storedSource": "DKC/O&M press release 2026-12-07, 13th extension through January 16, 2028 (https://omdkc.com/operation-mincemeat-extends-for-a-thirteeth-time-through-january-16-2028/)",
+      "storedAsOf": "2026-12-07",
+      "latestScheduled": "2027-06-06",
       "url": "https://www.broadway.com/shows/operation-mincemeat/schedule/",
-      "delta": 0
+      "delta": -224,
+      "allowlistedFalsePositive": true
     },
     {
       "id": "buena-vista-social-club-2025",
       "stored": "2027-01-17",
+      "storedSource": "broadway.com schedule (audit 2026-08-13)",
+      "storedAsOf": "2026-08-13",
       "latestScheduled": "2027-01-17",
       "url": "https://www.broadway.com/shows/buena-vista-social-club/schedule/",
       "delta": 0
     },
     {
-      "id": "oh-mary-2024",
-      "stored": "2027-02-19",
-      "latestScheduled": "2027-02-19",
-      "url": "https://www.broadway.com/shows/oh-mary/schedule/",
-      "delta": 0
-    },
-    {
-      "id": "the-great-gatsby-2024",
+      "id": "and-juliet-2022",
       "stored": "2027-01-03",
+      "storedSource": null,
+      "storedAsOf": null,
       "latestScheduled": "2027-01-03",
-      "url": "https://www.broadway.com/shows/the-great-gatsby/schedule/",
+      "url": "https://www.broadway.com/shows/juliet/schedule/",
       "delta": 0
     },
     {
-      "id": "the-outsiders-2024",
-      "stored": "2027-02-19",
-      "latestScheduled": "2027-02-19",
-      "url": "https://www.broadway.com/shows/the-outsiders/schedule/",
+      "id": "galileo-2026",
+      "stored": "2027-01-24",
+      "storedSource": "DKC/O&M press release 2026-12-21, extended two weeks through January 24, 2027 (https://omdkc.com/broadways-galileo-extends-through-january-24-2027-made-possible-by-an-anonymous-philanthropist-from-the-scientific-community/)",
+      "storedAsOf": "2026-12-21",
+      "latestScheduled": "2027-01-24",
+      "url": "https://www.broadway.com/shows/galileo/schedule/",
+      "delta": 0
+    },
+    {
+      "id": "inter-alia-2026",
+      "stored": "2027-02-21",
+      "storedSource": "IBDB enrichment",
+      "storedAsOf": "2026-08-26",
+      "latestScheduled": "2027-02-21",
+      "url": "https://www.broadway.com/shows/inter-alia/schedule/",
       "delta": 0
     },
     {
       "id": "paranormal-activity-2026",
-      "stored": "2027-01-03",
-      "latestScheduled": "2027-01-03",
+      "stored": "2027-02-28",
+      "storedSource": "broadway.com schedule (audit 2026-10-09)",
+      "storedAsOf": "2026-10-09",
+      "latestScheduled": "2027-02-28",
       "url": "https://www.broadway.com/shows/paranormal-activity/schedule/",
+      "delta": 0
+    },
+    {
+      "id": "other-desert-cities-2026",
+      "stored": "2027-01-17",
+      "storedSource": null,
+      "storedAsOf": null,
+      "latestScheduled": "2027-01-17",
+      "url": "https://www.broadway.com/shows/other-desert-cities/schedule/",
+      "delta": 0
+    },
+    {
+      "id": "the-fantasticks-2026",
+      "stored": "2027-02-07",
+      "storedSource": "IBDB enrichment",
+      "storedAsOf": "2026-08-26",
+      "latestScheduled": "2027-02-07",
+      "url": "https://www.broadway.com/shows/the-fantasticks/schedule/",
+      "delta": 0
+    },
+    {
+      "id": "billy-crystal-860-2026",
+      "stored": "2027-02-28",
+      "storedSource": "TodayTix (NYC (Broadway/OB))",
+      "storedAsOf": "2026-12-04",
+      "latestScheduled": "2027-02-28",
+      "url": "https://www.broadway.com/shows/860/schedule/",
+      "delta": 0
+    },
+    {
+      "id": "a-few-good-men-2026",
+      "stored": "2027-01-10",
+      "storedSource": "IBDB enrichment",
+      "storedAsOf": "2026-08-26",
+      "latestScheduled": "2027-01-10",
+      "url": "https://www.broadway.com/shows/a-few-good-men/schedule/",
+      "delta": 0
+    },
+    {
+      "id": "much-ado-about-nothing-2026",
+      "stored": "2027-01-10",
+      "storedSource": "IBDB enrichment",
+      "storedAsOf": "2026-08-26",
+      "latestScheduled": "2027-01-10",
+      "url": "https://www.broadway.com/shows/much-ado-about-nothing/schedule/",
+      "delta": 0
+    },
+    {
+      "id": "here-there-are-blueberries-2026",
+      "stored": "2027-01-10",
+      "storedSource": null,
+      "storedAsOf": null,
+      "latestScheduled": "2027-01-10",
+      "url": "https://www.broadway.com/shows/here-there-are-blueberries/schedule/",
+      "delta": 0
+    },
+    {
+      "id": "downstate-2026",
+      "stored": "2027-01-10",
+      "storedSource": "Playbill (Dec 16, 2026): Downstate to Close Early on Broadway",
+      "storedAsOf": "2026-12-16",
+      "latestScheduled": "2027-01-10",
+      "url": "https://www.broadway.com/shows/downstate/schedule/",
+      "delta": 0
+    },
+    {
+      "id": "now-you-see-me-live-2026",
+      "stored": "2027-01-03",
+      "storedSource": null,
+      "storedAsOf": null,
+      "latestScheduled": "2027-01-03",
+      "url": "https://www.broadway.com/shows/now-you-see-me-live/schedule/",
+      "delta": 0
+    },
+    {
+      "id": "blue-man-group-a-new-holiday-surprise-2026",
+      "stored": "2027-01-03",
+      "storedSource": null,
+      "storedAsOf": null,
+      "latestScheduled": "2027-01-03",
+      "url": "https://www.broadway.com/shows/blue-man-group-a-new-holiday-surprise/schedule/",
+      "delta": 0
+    },
+    {
+      "id": "its-a-wonderful-life-a-live-radio-play-2026",
+      "stored": "2027-01-03",
+      "storedSource": null,
+      "storedAsOf": null,
+      "latestScheduled": "2027-01-03",
+      "url": "https://www.broadway.com/shows/its-a-wonderful-life/schedule/",
       "delta": 0
     }
   ],
