@@ -1,19 +1,11 @@
 {
-  "generatedAt": "2026-12-30T23:47:51.363Z",
+  "generatedAt": "2026-12-31T03:02:51.869Z",
   "workflowHalf": {
     "ok": true,
     "reason": null,
     "scannedWorkflows": 234,
-    "scannedScripts": 928,
-    "findings": [
-      {
-        "workflow": "data-health-check.yml",
-        "script": "scripts/recurrence-detector.js",
-        "signals": [
-          "TASKS_DIR"
-        ]
-      }
-    ]
+    "scannedScripts": 933,
+    "findings": []
   },
   "launchdHalf": {
     "ok": false,
@@ -23,6 +15,6 @@
     "unresolvedTargets": [],
     "findings": []
   },
-  "totalFindings": 1,
-  "bannerText": "notion-schedule-coupling: 1 live schedule(s) still reference the frozen Notion mirror — see data/audit/notion-schedule-coupling.json (GitHub workflow schedules only; launchd agents NOT scanned on this host — run it on the Mac)"
+  "totalFindings": 0,
+  "bannerText": "notion-schedule-coupling: 0 live schedules found reading the frozen Notion mirror (GitHub workflow schedules only; launchd agents NOT scanned on this host — run it on the Mac)"
 }

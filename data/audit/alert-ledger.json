@@ -282,13 +282,13 @@
       "firstSeen": "2026-07-27T08:00:24.727Z",
       "incidentOpenedAt": "2026-12-27T08:54:41.724Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T23:52:10.303Z",
+      "lastSeen": "2026-12-31T03:06:16.065Z",
       "lastNotifiedAt": "2026-12-27T08:54:41.724Z",
       "lastSurfacedAt": "2026-12-27T08:54:41.724Z",
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-10066",
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "health-check:Credits: ScrapingBee": {
       "status": "resolved",
@@ -17249,12 +17249,13 @@
       "firstSeen": "2026-10-13T09:28:34.818Z",
       "incidentOpenedAt": "2026-12-30T23:52:12.752Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T23:52:12.752Z",
+      "lastSeen": "2026-12-31T03:06:16.215Z",
       "lastNotifiedAt": "2026-12-30T23:52:12.752Z",
       "lastSurfacedAt": "2026-12-30T23:52:12.752Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "health-check:Commercial model drift": {
       "status": "resolved",
@@ -65248,7 +65249,7 @@
       "resolveReason": "condition cleared"
     },
     "land:land/bro-9844-baseline-drift": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: e2e-local red on land/bro-9844-baseline-drift",
       "firstSeen": "2026-12-24T02:12:40.159Z",
@@ -65258,7 +65259,9 @@
       "lastSurfacedAt": "2026-12-24T02:12:40.159Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T03:06:16.237Z",
+      "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-empty-cast:the-nutcracker-and-the-mouse-king-off-west-end-2026": {
       "status": "open",

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-30T23:52:12.777Z",
-  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 180)",
-  "bannerText": "2 errors, 14 warnings",
-  "consecutiveErrorDays": 180,
+  "generatedAt": "2026-12-31T03:06:16.235Z",
+  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 181)",
+  "bannerText": "2 errors, 8 warnings",
+  "consecutiveErrorDays": 181,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3788 left, no net progress in the last day, over the 14-day limit (1170 recovered in 7 days; 1066 more are parked with nothing to try now) (nightly row 16h old)",
+      "message": "FAIL: 3788 left, no net progress in the last day, over the 14-day limit (1170 recovered in 7 days, 3214 new ones arrived; 1066 more are parked with nothing to try now) (nightly row 19h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
     },
     {
@@ -17,47 +17,47 @@
   ],
   "warns": [
     {
-      "name": "Data: UK regional opening dates",
-      "message": "1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. aladdin-stephen-joseph-regional-2024).",
-      "firstSeen": "2026-12-26T08:46:14.327Z"
-    },
-    {
       "name": "Quality: star-vs-score mismatch",
-      "message": "4 NEW review(s) whose explicit rating contradicts the score (worst: macbeth-ethel-barrymore-2013 Time Out New York 1/5→20 vs LLM 34, gap 42); 2 star-won-hiding",
+      "message": "4 review(s) whose star contradicts their text are still open after the automatic vote: the-heiress-2012 Time Out NY (5/5, gap 70): 2 of 3 model(s) answered. The automatic repair ran this morning and this is still listed.",
       "firstSeen": "2026-12-21T08:57:25.599Z"
-    },
-    {
-      "name": "Coverage: adversarial probe",
-      "message": "The naive search found 1 review URL(s) this pipeline hasn't discovered yet and auto-ingest did not settle: a-room-with-a-view-regional-2026",
-      "firstSeen": "2026-12-29T09:49:50.326Z"
     },
     {
       "name": "Data: closed national tour lists new dates",
       "message": "charlie-and-the-chocolate-factory-tour-2018 (closed 2019-10-13, listed again from 2020-01-01: Tours To You lists no tour history); hadestown-tour-2021 (closed 2024-05-26, listed again from 2024-10-03: Tours To You lists no tour history). Left closed: the page doesn't say whether it is the same tour.",
       "firstSeen": "2026-12-30T23:52:10.178Z"
-    },
-    {
-      "name": "Quality: outlet feed staleness",
-      "message": "Of 114 feed(s), outlet still publishing but feed 1 failing: washington-square-news (All scraping methods failed)",
-      "firstSeen": "2026-12-30T23:52:10.178Z"
-    },
-    {
-      "name": "Data: undispatchable Linear backlog cards",
-      "message": "1 of 290 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-10074 Keep decisions in this chat when the web reviewer suggests two unnamed changes or a board handoff",
-      "firstSeen": "1970-01-01T00:00:00.000Z"
-    },
-    {
-      "name": "Data: review coverage holes",
-      "message": "Unexplained: 1 review(s) with no usable text, 0 rejected although verified as a review, 4 never scored; 12 with a blocked URL (0 published on the site), across 905 current shows",
-      "firstSeen": "1970-01-01T00:00:00.000Z"
-    },
-    {
-      "name": "Infra: notion-schedule-coupling audit",
-      "message": "1 live schedule(s) still reference the frozen Notion mirror (0h ago)",
-      "firstSeen": "2026-12-30T07:01:43.928Z"
     }
   ],
   "cleared": {
+    "Data: UK regional opening dates": {
+      "at": "2026-12-31T03:06:15.994Z",
+      "firstSeen": "2026-12-26T08:46:14.327Z",
+      "status": "warn"
+    },
+    "Coverage: adversarial probe": {
+      "at": "2026-12-31T03:06:15.994Z",
+      "firstSeen": "2026-12-29T09:49:50.326Z",
+      "status": "warn"
+    },
+    "Quality: outlet feed staleness": {
+      "at": "2026-12-31T03:06:15.994Z",
+      "firstSeen": "2026-12-30T23:52:10.178Z",
+      "status": "warn"
+    },
+    "Data: undispatchable Linear backlog cards": {
+      "at": "2026-12-31T03:06:15.994Z",
+      "firstSeen": "1970-01-01T00:00:00.000Z",
+      "status": "warn"
+    },
+    "Data: review coverage holes": {
+      "at": "2026-12-31T03:06:15.994Z",
+      "firstSeen": "1970-01-01T00:00:00.000Z",
+      "status": "warn"
+    },
+    "Infra: notion-schedule-coupling audit": {
+      "at": "2026-12-31T03:06:15.994Z",
+      "firstSeen": "2026-12-30T07:01:43.928Z",
+      "status": "warn"
+    },
     "Sync: cast coverage": {
       "at": "2026-12-30T23:52:10.178Z",
       "firstSeen": "2026-12-30T16:25:15.332Z",
@@ -247,16 +247,22 @@
       ],
       "returnedAt": "2026-12-22T09:05:54.649Z",
       "absentSince": "2026-12-23T08:53:43.426Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Push-retry deadman": {
       "name": "Push-retry deadman",
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-30T23:52:10.178Z"
+          "2026-12-31T03:06:15.994Z"
         ]
-      ]
+      ],
+      "days": {
+        "2026-12-31": "listed"
+      }
     },
     "Workflow repeat-failure: Test Suite": {
       "name": "Workflow repeat-failure: Test Suite",
@@ -271,7 +277,10 @@
         ]
       ],
       "returnedAt": "2026-11-02T12:54:30.750Z",
-      "absentSince": "2026-11-03T09:35:39.349Z"
+      "absentSince": "2026-11-03T09:35:39.349Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: T1/T2 silent review gaps": {
       "name": "Data: T1/T2 silent review gaps",
@@ -298,7 +307,10 @@
         ]
       ],
       "returnedAt": "2026-11-18T10:19:20.703Z",
-      "absentSince": "2026-11-20T10:11:05.573Z"
+      "absentSince": "2026-11-20T10:11:05.573Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Sync: cast coverage": {
       "name": "Sync: cast coverage",
@@ -326,7 +338,10 @@
       ],
       "returnedAt": "2026-12-30T16:25:15.332Z",
       "reports": true,
-      "absentSince": "2026-12-30T23:52:10.178Z"
+      "absentSince": "2026-12-30T23:52:10.178Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Sync: baseline drift": {
       "name": "Sync: baseline drift",
@@ -362,7 +377,10 @@
       ],
       "returnedAt": "2026-12-28T10:00:03.946Z",
       "reports": true,
-      "absentSince": "2026-12-30T07:01:43.928Z"
+      "absentSince": "2026-12-30T07:01:43.928Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: corpus drift": {
       "name": "Quality: corpus drift",
@@ -373,7 +391,10 @@
         ]
       ],
       "absentSince": "2026-10-24T07:20:32.685Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: outlet domain moves": {
       "name": "Quality: outlet domain moves",
@@ -405,7 +426,10 @@
       ],
       "returnedAt": "2026-11-28T10:33:04.329Z",
       "absentSince": "2026-11-29T10:26:32.247Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data quality: cross-outlet attribution drift": {
       "name": "Data quality: cross-outlet attribution drift",
@@ -441,7 +465,10 @@
       ],
       "returnedAt": "2026-12-30T07:01:43.928Z",
       "reports": true,
-      "absentSince": "2026-12-30T09:27:23.079Z"
+      "absentSince": "2026-12-30T09:27:23.079Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data quality: fulltext-mentions-show lifetime sweep": {
       "name": "Data quality: fulltext-mentions-show lifetime sweep",
@@ -465,7 +492,10 @@
       ],
       "returnedAt": "2026-12-30T16:25:15.332Z",
       "reports": true,
-      "absentSince": "2026-12-30T23:52:10.178Z"
+      "absentSince": "2026-12-30T23:52:10.178Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data quality: missed opening-night broadcasts": {
       "name": "Data quality: missed opening-night broadcasts",
@@ -489,7 +519,10 @@
       ],
       "returnedAt": "2026-12-03T00:40:23.608Z",
       "absentSince": "2026-12-05T12:04:16.771Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Coverage: adversarial probe": {
       "name": "Coverage: adversarial probe",
@@ -516,7 +549,11 @@
         ]
       ],
       "returnedAt": "2026-12-29T09:49:50.326Z",
-      "reports": true
+      "reports": true,
+      "absentSince": "2026-12-31T03:06:15.994Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: OB shows no closing signal can detect": {
       "name": "Data: OB shows no closing signal can detect",
@@ -527,7 +564,10 @@
         ]
       ],
       "absentSince": "2026-10-24T07:20:32.685Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: standingCoverage drift": {
       "name": "Quality: standingCoverage drift",
@@ -551,7 +591,10 @@
       ],
       "returnedAt": "2026-11-27T11:09:12.720Z",
       "absentSince": "2026-12-05T12:04:16.771Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: outlet-heartbeat red flags": {
       "name": "Quality: outlet-heartbeat red flags",
@@ -579,7 +622,10 @@
       ],
       "returnedAt": "2026-12-11T04:38:09.321Z",
       "absentSince": "2026-12-17T08:30:33.653Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Commercial model drift": {
       "name": "Commercial model drift",
@@ -599,7 +645,10 @@
       ],
       "returnedAt": "2026-11-15T09:26:52.623Z",
       "absentSince": "2026-11-18T10:19:20.703Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "SEO: health": {
       "name": "SEO: health",
@@ -619,7 +668,10 @@
       ],
       "returnedAt": "2026-11-30T11:38:20.836Z",
       "absentSince": "2026-12-07T11:37:05.360Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Main: green rate": {
       "name": "Main: green rate",
@@ -635,7 +687,10 @@
       ],
       "returnedAt": "2026-12-22T09:05:54.649Z",
       "reports": true,
-      "absentSince": "2026-12-28T10:00:03.946Z"
+      "absentSince": "2026-12-28T10:00:03.946Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Autofix: persistent visitor rows with no open card": {
       "name": "Autofix: persistent visitor rows with no open card",
@@ -671,7 +726,10 @@
       ],
       "returnedAt": "2026-12-08T06:47:05.660Z",
       "absentSince": "2026-12-11T04:38:09.321Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data freshness: shows missing poster/synopsis/tickets": {
       "name": "Data freshness: shows missing poster/synopsis/tickets",
@@ -682,7 +740,10 @@
         ]
       ],
       "reports": true,
-      "absentSince": "2026-12-30T23:52:10.178Z"
+      "absentSince": "2026-12-30T23:52:10.178Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Feedback: needs-manual-review backlog": {
       "name": "Feedback: needs-manual-review backlog",
@@ -702,7 +763,10 @@
       ],
       "returnedAt": "2026-12-27T08:54:41.612Z",
       "reports": true,
-      "absentSince": "2026-12-28T10:00:03.946Z"
+      "absentSince": "2026-12-28T10:00:03.946Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: armed-but-vacuous backlog cards": {
       "name": "Data: armed-but-vacuous backlog cards",
@@ -718,7 +782,10 @@
       ],
       "returnedAt": "2026-11-22T10:01:06.900Z",
       "absentSince": "2026-12-03T00:40:23.608Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: undispatchable Linear backlog cards": {
       "name": "Data: undispatchable Linear backlog cards",
@@ -727,7 +794,12 @@
           "2026-10-21T07:40:13.196Z",
           "2026-12-30T23:52:10.178Z"
         ]
-      ]
+      ],
+      "reports": true,
+      "absentSince": "2026-12-31T03:06:15.994Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: review coverage holes": {
       "name": "Data: review coverage holes",
@@ -736,7 +808,12 @@
           "2026-10-21T07:40:13.196Z",
           "2026-12-30T23:52:10.178Z"
         ]
-      ]
+      ],
+      "reports": true,
+      "absentSince": "2026-12-31T03:06:15.994Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: published scores outside the critic's rating": {
       "name": "Data: published scores outside the critic's rating",
@@ -764,7 +841,10 @@
       ],
       "returnedAt": "2026-12-30T07:01:43.928Z",
       "reports": true,
-      "absentSince": "2026-12-30T10:26:39.902Z"
+      "absentSince": "2026-12-30T10:26:39.902Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: reviewed shows missing from shows.json": {
       "name": "Data: reviewed shows missing from shows.json",
@@ -800,7 +880,10 @@
       ],
       "returnedAt": "2026-12-24T00:21:15.668Z",
       "reports": true,
-      "absentSince": "2026-12-24T04:43:18.874Z"
+      "absentSince": "2026-12-24T04:43:18.874Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: BWW roundup discovery misses near opening": {
       "name": "Data: BWW roundup discovery misses near opening",
@@ -823,7 +906,10 @@
         ]
       ],
       "returnedAt": "2026-11-18T10:19:20.703Z",
-      "absentSince": "2026-11-19T10:32:20.134Z"
+      "absentSince": "2026-11-19T10:32:20.134Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: star-vs-score mismatch": {
       "name": "Quality: star-vs-score mismatch",
@@ -854,11 +940,14 @@
         ],
         [
           "2026-12-27T08:54:41.612Z",
-          "2026-12-30T23:52:10.178Z"
+          "2026-12-31T03:06:15.994Z"
         ]
       ],
       "returnedAt": "2026-12-30T07:01:43.928Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "listed"
+      }
     },
     "Data quality: cv-wrongproduction lifetime sweep": {
       "name": "Data quality: cv-wrongproduction lifetime sweep",
@@ -898,7 +987,10 @@
       ],
       "returnedAt": "2026-12-26T08:46:14.327Z",
       "reports": true,
-      "absentSince": "2026-12-30T09:27:23.079Z"
+      "absentSince": "2026-12-30T09:27:23.079Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data quality: revival-unverified lifetime sweep": {
       "name": "Data quality: revival-unverified lifetime sweep",
@@ -938,7 +1030,10 @@
       ],
       "returnedAt": "2026-12-22T09:05:54.649Z",
       "absentSince": "2026-12-23T08:53:43.426Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data quality: stale announced shows": {
       "name": "Data quality: stale announced shows",
@@ -966,7 +1061,10 @@
       ],
       "returnedAt": "2026-11-22T10:01:06.900Z",
       "absentSince": "2026-11-24T12:34:17.132Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Codex runner: landing cards": {
       "name": "Codex runner: landing cards",
@@ -998,7 +1096,10 @@
       ],
       "returnedAt": "2026-12-26T08:46:14.327Z",
       "reports": true,
-      "absentSince": "2026-12-27T08:54:41.612Z"
+      "absentSince": "2026-12-27T08:54:41.612Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Stuck pipeline items": {
       "name": "Stuck pipeline items",
@@ -1026,7 +1127,10 @@
       ],
       "returnedAt": "2026-12-22T09:05:54.649Z",
       "absentSince": "2026-12-23T08:53:43.426Z",
-      "silent": true
+      "silent": true,
+      "days": {
+        "2026-12-31": "unmeasured"
+      }
     },
     "Data: uncollected live review strands": {
       "name": "Data: uncollected live review strands",
@@ -1050,7 +1154,10 @@
       ],
       "returnedAt": "2026-12-30T07:01:43.928Z",
       "reports": true,
-      "absentSince": "2026-12-30T10:26:39.902Z"
+      "absentSince": "2026-12-30T10:26:39.902Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Update Reddit Sentiment": {
       "name": "Workflow repeat-failure: Update Reddit Sentiment",
@@ -1060,7 +1167,10 @@
           "2026-10-22T07:37:13.356Z"
         ]
       ],
-      "absentSince": "2026-10-23T07:33:24.720Z"
+      "absentSince": "2026-10-23T07:33:24.720Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Revenue: affiliate health": {
       "name": "Revenue: affiliate health",
@@ -1084,7 +1194,10 @@
       ],
       "returnedAt": "2026-12-26T08:46:14.327Z",
       "reports": true,
-      "absentSince": "2026-12-28T10:00:03.946Z"
+      "absentSince": "2026-12-28T10:00:03.946Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Land retry on cancel": {
       "name": "Workflow repeat-failure: Land retry on cancel",
@@ -1094,7 +1207,10 @@
           "2026-10-23T07:33:24.720Z"
         ]
       ],
-      "absentSince": "2026-10-24T07:20:32.685Z"
+      "absentSince": "2026-10-24T07:20:32.685Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Autofix: jobs actually succeeding": {
       "name": "Autofix: jobs actually succeeding",
@@ -1104,7 +1220,10 @@
           "2026-10-28T08:30:36.553Z"
         ]
       ],
-      "absentSince": "2026-10-29T09:02:08.536Z"
+      "absentSince": "2026-10-29T09:02:08.536Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Check Corpus Drift": {
       "name": "Workflow repeat-failure: Check Corpus Drift",
@@ -1115,7 +1234,10 @@
         ]
       ],
       "returnedAt": "2026-10-27T07:52:51.127Z",
-      "absentSince": "2026-10-28T08:30:36.553Z"
+      "absentSince": "2026-10-28T08:30:36.553Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: outlet stub rate": {
       "name": "Quality: outlet stub rate",
@@ -1131,7 +1253,10 @@
       ],
       "returnedAt": "2026-12-17T08:30:33.653Z",
       "absentSince": "2026-12-18T08:19:01.746Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data quality: slug-mismatch lifetime sweep": {
       "name": "Data quality: slug-mismatch lifetime sweep",
@@ -1147,7 +1272,10 @@
       ],
       "returnedAt": "2026-11-19T10:32:20.134Z",
       "absentSince": "2026-11-23T10:55:36.286Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Cron failed: Test Suite": {
       "name": "Cron failed: Test Suite",
@@ -1162,7 +1290,10 @@
         ]
       ],
       "returnedAt": "2026-12-22T09:05:54.649Z",
-      "absentSince": "2026-12-23T08:53:43.426Z"
+      "absentSince": "2026-12-23T08:53:43.426Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Cron failed: Update Lottery/Rush": {
       "name": "Cron failed: Update Lottery/Rush",
@@ -1177,7 +1308,10 @@
         ]
       ],
       "returnedAt": "2026-11-01T09:17:32.738Z",
-      "absentSince": "2026-11-02T12:54:30.750Z"
+      "absentSince": "2026-11-02T12:54:30.750Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: early publish dates awaiting page-date recheck": {
       "name": "Data: early publish dates awaiting page-date recheck",
@@ -1197,7 +1331,10 @@
       ],
       "returnedAt": "2026-12-07T11:37:05.360Z",
       "absentSince": "2026-12-08T06:47:05.660Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Commercial model: stored vs fresh run": {
       "name": "Commercial model: stored vs fresh run",
@@ -1233,7 +1370,10 @@
       ],
       "returnedAt": "2026-12-03T00:40:23.608Z",
       "absentSince": "2026-12-04T04:10:20.638Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Deploy to Vercel": {
       "name": "Workflow repeat-failure: Deploy to Vercel",
@@ -1248,7 +1388,10 @@
         ]
       ],
       "returnedAt": "2026-11-23T10:55:36.286Z",
-      "absentSince": "2026-11-24T12:34:17.132Z"
+      "absentSince": "2026-11-24T12:34:17.132Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test UGC Features": {
       "name": "Workflow repeat-failure: Test UGC Features",
@@ -1258,7 +1401,10 @@
           "2026-10-26T07:50:44.868Z"
         ]
       ],
-      "absentSince": "2026-10-27T07:52:51.127Z"
+      "absentSince": "2026-10-27T07:52:51.127Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Deploy Demo Site": {
       "name": "Workflow repeat-failure: Deploy Demo Site",
@@ -1268,7 +1414,10 @@
           "2026-10-26T07:50:44.868Z"
         ]
       ],
-      "absentSince": "2026-10-27T07:52:51.127Z"
+      "absentSince": "2026-10-27T07:52:51.127Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: WE Historical TR OCR Probe": {
       "name": "Workflow repeat-failure: WE Historical TR OCR Probe",
@@ -1278,7 +1427,10 @@
           "2026-10-26T07:50:44.868Z"
         ]
       ],
-      "absentSince": "2026-10-27T07:52:51.127Z"
+      "absentSince": "2026-10-27T07:52:51.127Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: coverageExpectation drift": {
       "name": "Quality: coverageExpectation drift",
@@ -1302,7 +1454,10 @@
       ],
       "returnedAt": "2026-12-17T08:30:33.653Z",
       "absentSince": "2026-12-19T08:00:15.516Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Dispatch: owner-judgment cards without owner notification": {
       "name": "Dispatch: owner-judgment cards without owner notification",
@@ -1338,7 +1493,10 @@
       ],
       "returnedAt": "2026-12-27T08:54:41.612Z",
       "reports": true,
-      "absentSince": "2026-12-30T16:25:15.332Z"
+      "absentSince": "2026-12-30T16:25:15.332Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: opening date vs review dates": {
       "name": "Quality: opening date vs review dates",
@@ -1366,7 +1524,10 @@
       ],
       "returnedAt": "2026-12-26T08:46:14.327Z",
       "reports": true,
-      "absentSince": "2026-12-28T10:00:03.946Z"
+      "absentSince": "2026-12-28T10:00:03.946Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: duplicate-flag leaks (a wrong twin dropping a good review)": {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -1386,7 +1547,10 @@
       ],
       "returnedAt": "2026-12-29T09:49:50.326Z",
       "reports": true,
-      "absentSince": "2026-12-30T23:52:10.178Z"
+      "absentSince": "2026-12-30T23:52:10.178Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Check Performance Budget": {
       "name": "Workflow repeat-failure: Check Performance Budget",
@@ -1396,7 +1560,10 @@
           "2026-10-28T08:30:36.553Z"
         ]
       ],
-      "absentSince": "2026-10-29T09:02:08.536Z"
+      "absentSince": "2026-10-29T09:02:08.536Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test Suite / Unit Tests / Run scripts/lib tests (visual-qa transcript-scan etc.)": {
       "name": "Workflow repeat-failure: Test Suite / Unit Tests / Run scripts/lib tests (visual-qa transcript-scan etc.)",
@@ -1406,7 +1573,10 @@
           "2026-10-30T08:41:13.657Z"
         ]
       ],
-      "absentSince": "2026-10-31T08:29:22.474Z"
+      "absentSince": "2026-10-31T08:29:22.474Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test Suite / Data Validation / Run autoclear-vs-ensemble corpus test (needs review-texts)": {
       "name": "Workflow repeat-failure: Test Suite / Data Validation / Run autoclear-vs-ensemble corpus test (needs review-texts)",
@@ -1416,7 +1586,10 @@
           "2026-10-30T08:41:13.657Z"
         ]
       ],
-      "absentSince": "2026-10-31T08:29:22.474Z"
+      "absentSince": "2026-10-31T08:29:22.474Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test Suite / Data Validation / Audit review contamination": {
       "name": "Workflow repeat-failure: Test Suite / Data Validation / Audit review contamination",
@@ -1431,7 +1604,10 @@
         ]
       ],
       "returnedAt": "2026-11-02T12:54:30.750Z",
-      "absentSince": "2026-11-03T09:35:39.349Z"
+      "absentSince": "2026-11-03T09:35:39.349Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test Suite / E2E Tests / Run unit tests": {
       "name": "Workflow repeat-failure: Test Suite / E2E Tests / Run unit tests",
@@ -1441,7 +1617,10 @@
           "2026-10-30T08:41:13.657Z"
         ]
       ],
-      "absentSince": "2026-10-31T08:29:22.474Z"
+      "absentSince": "2026-10-31T08:29:22.474Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test Suite / Test Summary / Check results": {
       "name": "Workflow repeat-failure: Test Suite / Test Summary / Check results",
@@ -1476,7 +1655,10 @@
         ]
       ],
       "returnedAt": "2026-12-28T10:00:03.946Z",
-      "absentSince": "2026-12-29T09:49:50.326Z"
+      "absentSince": "2026-12-29T09:49:50.326Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Check Performance Budget / Bundle Size Check / Build and check bundle sizes": {
       "name": "Workflow repeat-failure: Check Performance Budget / Bundle Size Check / Build and check bundle sizes",
@@ -1495,7 +1677,10 @@
         ]
       ],
       "returnedAt": "2026-11-14T09:07:42.071Z",
-      "absentSince": "2026-11-15T09:26:52.623Z"
+      "absentSince": "2026-11-15T09:26:52.623Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test Suite / Unit Tests / Run unit tests (no-data-dependency)": {
       "name": "Workflow repeat-failure: Test Suite / Unit Tests / Run unit tests (no-data-dependency)",
@@ -1505,7 +1690,10 @@
           "2026-10-30T08:41:13.657Z"
         ]
       ],
-      "absentSince": "2026-10-31T08:29:22.474Z"
+      "absentSince": "2026-10-31T08:29:22.474Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: outlet invalid-content rate": {
       "name": "Quality: outlet invalid-content rate",
@@ -1516,7 +1704,10 @@
         ]
       ],
       "absentSince": "2026-11-04T09:18:33.330Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Alert Router: dispatch deadman": {
       "name": "Alert Router: dispatch deadman",
@@ -1536,7 +1727,10 @@
       ],
       "returnedAt": "2026-11-11T09:30:15.330Z",
       "absentSince": "2026-11-14T09:07:42.071Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Memory: cloud notes not reaching the Mac": {
       "name": "Memory: cloud notes not reaching the Mac",
@@ -1547,7 +1741,10 @@
         ]
       ],
       "absentSince": "2026-11-09T09:53:17.023Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: UK regional opening dates": {
       "name": "Data: UK regional opening dates",
@@ -1582,7 +1779,11 @@
         ]
       ],
       "returnedAt": "2026-12-30T23:52:10.178Z",
-      "reports": true
+      "reports": true,
+      "absentSince": "2026-12-31T03:06:15.994Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: outlet feed staleness": {
       "name": "Quality: outlet feed staleness",
@@ -1597,7 +1798,11 @@
         ]
       ],
       "reports": true,
-      "returnedAt": "2026-12-30T23:52:10.178Z"
+      "returnedAt": "2026-12-30T23:52:10.178Z",
+      "absentSince": "2026-12-31T03:06:15.994Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Cron failed: Reverse Discovery": {
       "name": "Cron failed: Reverse Discovery",
@@ -1616,7 +1821,10 @@
         ]
       ],
       "returnedAt": "2026-11-27T11:09:12.720Z",
-      "absentSince": "2026-11-28T10:33:04.329Z"
+      "absentSince": "2026-11-28T10:33:04.329Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Secret Scan (gitleaks) / scan / Scan working tree (code paths)": {
       "name": "Workflow repeat-failure: Secret Scan (gitleaks) / scan / Scan working tree (code paths)",
@@ -1627,7 +1835,10 @@
         ]
       ],
       "returnedAt": "2026-11-07T08:51:31.062Z",
-      "absentSince": "2026-11-08T09:07:18.221Z"
+      "absentSince": "2026-11-08T09:07:18.221Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Secret Scan (gitleaks) / scan / Checkout for notify action": {
       "name": "Workflow repeat-failure: Secret Scan (gitleaks) / scan / Checkout for notify action",
@@ -1638,7 +1849,10 @@
         ]
       ],
       "returnedAt": "2026-11-07T08:51:31.062Z",
-      "absentSince": "2026-11-08T09:07:18.221Z"
+      "absentSince": "2026-11-08T09:07:18.221Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test Suite / E2E Tests / Run E2E tests": {
       "name": "Workflow repeat-failure: Test Suite / E2E Tests / Run E2E tests",
@@ -1657,7 +1871,10 @@
         ]
       ],
       "returnedAt": "2026-12-08T06:47:05.660Z",
-      "absentSince": "2026-12-11T04:38:09.321Z"
+      "absentSince": "2026-12-11T04:38:09.321Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Check Corpus Drift / Run corpus-statistics audits (non-blocking) / Live-data assertions (moved": {
       "name": "Workflow repeat-failure: Check Corpus Drift / Run corpus-statistics audits (non-blocking) / Live-data assertions (moved from test.yml unit batch)",
@@ -1668,7 +1885,10 @@
         ]
       ],
       "returnedAt": "2026-11-04T09:18:33.330Z",
-      "absentSince": "2026-11-05T09:31:11.083Z"
+      "absentSince": "2026-11-05T09:31:11.083Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Secret Scan (gitleaks)": {
       "name": "Workflow repeat-failure: Secret Scan (gitleaks)",
@@ -1683,7 +1903,10 @@
         ]
       ],
       "returnedAt": "2026-11-06T09:26:27.436Z",
-      "absentSince": "2026-11-07T08:51:31.062Z"
+      "absentSince": "2026-11-07T08:51:31.062Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Coverage: SERP census recall": {
       "name": "Coverage: SERP census recall",
@@ -1707,7 +1930,10 @@
       ],
       "returnedAt": "2026-12-20T08:10:27.289Z",
       "absentSince": "2026-12-22T09:05:54.649Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Rename Show IDs / rename / Validate data before the rename": {
       "name": "Workflow repeat-failure: Rename Show IDs / rename / Validate data before the rename",
@@ -1717,7 +1943,10 @@
           "2026-11-04T09:18:33.330Z"
         ]
       ],
-      "absentSince": "2026-11-05T09:31:11.083Z"
+      "absentSince": "2026-11-05T09:31:11.083Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: Show Score gap": {
       "name": "Quality: Show Score gap",
@@ -1745,7 +1974,10 @@
       ],
       "returnedAt": "2026-12-22T09:05:54.649Z",
       "absentSince": "2026-12-23T08:53:43.426Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Opening Night Orchestrator (broadway) / orchestrate / Checkout core data": {
       "name": "Workflow repeat-failure: Opening Night Orchestrator (broadway) / orchestrate / Checkout core data",
@@ -1755,7 +1987,10 @@
           "2026-11-06T09:26:27.436Z"
         ]
       ],
-      "absentSince": "2026-11-07T08:51:31.062Z"
+      "absentSince": "2026-11-07T08:51:31.062Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Opening Night Orchestrator (broadway)": {
       "name": "Workflow repeat-failure: Opening Night Orchestrator (broadway)",
@@ -1765,7 +2000,10 @@
           "2026-11-06T09:26:27.436Z"
         ]
       ],
-      "absentSince": "2026-11-07T08:51:31.062Z"
+      "absentSince": "2026-11-07T08:51:31.062Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test Suite / Data Validation / Validate market expansion": {
       "name": "Workflow repeat-failure: Test Suite / Data Validation / Validate market expansion",
@@ -1775,7 +2013,10 @@
           "2026-11-07T08:51:31.062Z"
         ]
       ],
-      "absentSince": "2026-11-08T09:07:18.221Z"
+      "absentSince": "2026-11-08T09:07:18.221Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test Suite / Data Validation / Audit outlet-registry gaps": {
       "name": "Workflow repeat-failure: Test Suite / Data Validation / Audit outlet-registry gaps",
@@ -1785,7 +2026,10 @@
           "2026-11-07T08:51:31.062Z"
         ]
       ],
-      "absentSince": "2026-11-08T09:07:18.221Z"
+      "absentSince": "2026-11-08T09:07:18.221Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Check Corpus Drift / Run corpus-statistics audits (non-blocking) / Fail on NEW live-data failur": {
       "name": "Workflow repeat-failure: Check Corpus Drift / Run corpus-statistics audits (non-blocking) / Fail on NEW live-data failures (BRO-6983)",
@@ -1800,7 +2044,10 @@
         ]
       ],
       "returnedAt": "2026-12-23T08:53:43.426Z",
-      "absentSince": "2026-12-24T00:21:15.668Z"
+      "absentSince": "2026-12-24T00:21:15.668Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Main: job time headroom": {
       "name": "Main: job time headroom",
@@ -1811,7 +2058,10 @@
         ]
       ],
       "absentSince": "2026-11-09T09:53:17.023Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: expected critics missing": {
       "name": "Quality: expected critics missing",
@@ -1843,7 +2093,10 @@
       ],
       "returnedAt": "2026-12-21T08:57:31.451Z",
       "absentSince": "2026-12-22T09:05:54.649Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Commercial: rows held for a person": {
       "name": "Commercial: rows held for a person",
@@ -1867,7 +2120,10 @@
       ],
       "returnedAt": "2026-12-07T11:37:05.360Z",
       "absentSince": "2026-12-08T06:47:05.660Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: approved-fix drift": {
       "name": "Data: approved-fix drift",
@@ -1895,7 +2151,10 @@
       ],
       "returnedAt": "2026-12-27T08:54:41.612Z",
       "reports": true,
-      "absentSince": "2026-12-30T07:01:43.928Z"
+      "absentSince": "2026-12-30T07:01:43.928Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test UGC Features / UGC Functional & Visual Tests / Run UGC tests": {
       "name": "Workflow repeat-failure: Test UGC Features / UGC Functional & Visual Tests / Run UGC tests",
@@ -1910,7 +2169,10 @@
         ]
       ],
       "returnedAt": "2026-11-14T09:07:42.071Z",
-      "absentSince": "2026-11-15T09:26:52.623Z"
+      "absentSince": "2026-11-15T09:26:52.623Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Commercial: season share cards": {
       "name": "Commercial: season share cards",
@@ -1930,7 +2192,10 @@
       ],
       "returnedAt": "2026-12-30T16:25:15.332Z",
       "reports": true,
-      "absentSince": "2026-12-30T23:52:10.178Z"
+      "absentSince": "2026-12-30T23:52:10.178Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Cron failed: Update Show Status": {
       "name": "Cron failed: Update Show Status",
@@ -1940,7 +2205,10 @@
           "2026-11-10T09:52:21.580Z"
         ]
       ],
-      "absentSince": "2026-11-11T09:30:15.330Z"
+      "absentSince": "2026-11-11T09:30:15.330Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: merge main / Checks / Fast-fail — cheap invariant and targeted tests first (BRO-7150)": {
       "name": "Workflow repeat-failure: merge main / Checks / Fast-fail — cheap invariant and targeted tests first (BRO-7150)",
@@ -1950,7 +2218,10 @@
           "2026-11-11T09:30:15.330Z"
         ]
       ],
-      "absentSince": "2026-11-12T09:58:21.757Z"
+      "absentSince": "2026-11-12T09:58:21.757Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: merge main / Checks / Gate verdict": {
       "name": "Workflow repeat-failure: merge main / Checks / Gate verdict",
@@ -1960,7 +2231,10 @@
           "2026-11-11T09:30:15.330Z"
         ]
       ],
-      "absentSince": "2026-11-12T09:58:21.757Z"
+      "absentSince": "2026-11-12T09:58:21.757Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow coverage: invalid files": {
       "name": "Workflow coverage: invalid files",
@@ -1976,7 +2250,10 @@
       ],
       "reports": true,
       "returnedAt": "2026-12-30T07:01:43.928Z",
-      "absentSince": "2026-12-30T16:25:15.332Z"
+      "absentSince": "2026-12-30T16:25:15.332Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Fetch Guardian Reviews via API / fetch-guardian / Fetch Guardian reviews": {
       "name": "Workflow repeat-failure: Fetch Guardian Reviews via API / fetch-guardian / Fetch Guardian reviews",
@@ -1986,7 +2263,10 @@
           "2026-11-13T09:36:21.906Z"
         ]
       ],
-      "absentSince": "2026-11-14T09:07:42.071Z"
+      "absentSince": "2026-11-14T09:07:42.071Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: live show with zero critic reviews on site": {
       "name": "Data: live show with zero critic reviews on site",
@@ -2006,7 +2286,10 @@
       ],
       "returnedAt": "2026-12-20T08:10:27.289Z",
       "absentSince": "2026-12-22T09:05:54.649Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Audit Aggregator Review Gap / audit / Run gap audit": {
       "name": "Workflow repeat-failure: Audit Aggregator Review Gap / audit / Run gap audit",
@@ -2016,7 +2299,10 @@
           "2026-11-13T09:36:21.906Z"
         ]
       ],
-      "absentSince": "2026-11-14T09:07:42.071Z"
+      "absentSince": "2026-11-14T09:07:42.071Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Scoring: batch state": {
       "name": "Scoring: batch state",
@@ -2027,7 +2313,10 @@
         ]
       ],
       "absentSince": "2026-11-15T09:26:52.623Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Autofix: digest rows listed #+ days with no card": {
       "name": "Autofix: digest rows listed 4+ days with no card",
@@ -2051,7 +2340,10 @@
       ],
       "returnedAt": "2026-12-08T06:47:05.660Z",
       "absentSince": "2026-12-17T08:30:33.653Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: DMARC deliverability": {
       "name": "Quality: DMARC deliverability",
@@ -2067,7 +2359,10 @@
       ],
       "returnedAt": "2026-12-11T04:38:09.321Z",
       "absentSince": "2026-12-17T08:30:33.653Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: execute-approved-fix bro-7660 [apply] / execute / Update GitHub issue": {
       "name": "Workflow repeat-failure: execute-approved-fix bro-7660 [apply] / execute / Update GitHub issue",
@@ -2077,7 +2372,10 @@
           "2026-11-18T10:19:20.703Z"
         ]
       ],
-      "absentSince": "2026-11-19T10:32:20.134Z"
+      "absentSince": "2026-11-19T10:32:20.134Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Press night: openings not watched": {
       "name": "Press night: openings not watched",
@@ -2088,7 +2386,10 @@
         ]
       ],
       "absentSince": "2026-11-24T12:34:17.132Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Press night: score gate undecided": {
       "name": "Press night: score gate undecided",
@@ -2098,7 +2399,10 @@
           "2026-11-23T10:55:36.286Z"
         ]
       ],
-      "absentSince": "2026-11-24T12:34:17.132Z"
+      "absentSince": "2026-11-24T12:34:17.132Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Credits: ScrapingBee": {
       "name": "Credits: ScrapingBee",
@@ -2109,7 +2413,10 @@
         ]
       ],
       "absentSince": "2026-11-24T12:34:17.132Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Deploy to Vercel / deploy / Deploy to Production": {
       "name": "Workflow repeat-failure: Deploy to Vercel / deploy / Deploy to Production",
@@ -2119,7 +2426,10 @@
           "2026-11-23T10:55:36.286Z"
         ]
       ],
-      "absentSince": "2026-11-24T12:34:17.132Z"
+      "absentSince": "2026-11-24T12:34:17.132Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: tour automation stopped reporting": {
       "name": "Data: tour automation stopped reporting",
@@ -2135,7 +2445,10 @@
       ],
       "returnedAt": "2026-12-11T04:38:09.321Z",
       "absentSince": "2026-12-17T08:30:33.653Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Cron: failing every scheduled run": {
       "name": "Cron: failing every scheduled run",
@@ -2151,7 +2464,10 @@
       ],
       "returnedAt": "2026-12-17T08:30:33.653Z",
       "reports": true,
-      "absentSince": "2026-12-29T09:49:50.326Z"
+      "absentSince": "2026-12-29T09:49:50.326Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test Suite / Unit Test Shard (#) / Run scripts/lib tests shard": {
       "name": "Workflow repeat-failure: Test Suite / Unit Test Shard (2) / Run scripts/lib tests shard",
@@ -2166,7 +2482,10 @@
         ]
       ],
       "returnedAt": "2026-12-22T09:05:54.649Z",
-      "absentSince": "2026-12-23T08:53:43.426Z"
+      "absentSince": "2026-12-23T08:53:43.426Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: national tours added automatically": {
       "name": "Data: national tours added automatically",
@@ -2182,7 +2501,10 @@
       ],
       "reports": true,
       "returnedAt": "2026-12-25T09:08:51.374Z",
-      "absentSince": "2026-12-26T08:46:14.327Z"
+      "absentSince": "2026-12-26T08:46:14.327Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow coverage: never-run": {
       "name": "Workflow coverage: never-run",
@@ -2198,7 +2520,10 @@
       ],
       "returnedAt": "2026-12-11T04:38:09.321Z",
       "absentSince": "2026-12-17T08:30:33.653Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Credits: ScrapingDog": {
       "name": "Credits: ScrapingDog",
@@ -2209,7 +2534,10 @@
         ]
       ],
       "absentSince": "2026-12-06T10:28:05.821Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test Suite / Data Validation / Run data validation": {
       "name": "Workflow repeat-failure: Test Suite / Data Validation / Run data validation",
@@ -2224,7 +2552,10 @@
         ]
       ],
       "returnedAt": "2026-12-22T09:05:54.649Z",
-      "absentSince": "2026-12-23T08:53:43.426Z"
+      "absentSince": "2026-12-23T08:53:43.426Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Progress watch: needsRescore queue (unblocked) stalled": {
       "name": "Progress watch: needsRescore queue (unblocked) stalled",
@@ -2239,7 +2570,10 @@
         ]
       ],
       "returnedAt": "2026-12-19T08:00:15.516Z",
-      "absentSince": "2026-12-20T08:10:27.289Z"
+      "absentSince": "2026-12-20T08:10:27.289Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Backlog forecast: Wayback archive lookups queue": {
       "name": "Backlog forecast: Wayback archive lookups queue",
@@ -2250,16 +2584,22 @@
         ]
       ],
       "absentSince": "2026-12-18T08:19:01.746Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Backlog forecast: missing review texts": {
       "name": "Backlog forecast: missing review texts",
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2026-12-30T23:52:10.178Z"
+          "2026-12-31T03:06:15.994Z"
         ]
-      ]
+      ],
+      "days": {
+        "2026-12-31": "listed"
+      }
     },
     "Quality: Show Score unmapped": {
       "name": "Quality: Show Score unmapped",
@@ -2275,7 +2615,10 @@
       ],
       "reports": true,
       "returnedAt": "2026-12-27T08:54:41.612Z",
-      "absentSince": "2026-12-28T10:00:03.946Z"
+      "absentSince": "2026-12-28T10:00:03.946Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: Tours To You pages not checked": {
       "name": "Data: Tours To You pages not checked",
@@ -2286,7 +2629,10 @@
         ]
       ],
       "absentSince": "2026-12-17T08:30:33.653Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed": {
       "name": "Workflow repeat-failure: Rebuild Reviews Data / Rebuild reviews.json / Auto-trigger consensus update if needed",
@@ -2297,7 +2643,10 @@
         ]
       ],
       "returnedAt": "2026-12-18T08:19:01.746Z",
-      "absentSince": "2026-12-19T08:00:15.516Z"
+      "absentSince": "2026-12-19T08:00:15.516Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: BWW reverse-discovery audit stale": {
       "name": "Data: BWW reverse-discovery audit stale",
@@ -2307,7 +2656,10 @@
           "2026-12-17T08:30:33.653Z"
         ]
       ],
-      "absentSince": "2026-12-18T08:19:01.746Z"
+      "absentSince": "2026-12-18T08:19:01.746Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Production page parity": {
       "name": "Production page parity",
@@ -2318,7 +2670,10 @@
         ]
       ],
       "absentSince": "2026-12-18T08:19:01.746Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Publish Show Refresh / publish / Publish": {
       "name": "Workflow repeat-failure: Publish Show Refresh / publish / Publish",
@@ -2328,7 +2683,10 @@
           "2026-12-18T08:19:01.746Z"
         ]
       ],
-      "absentSince": "2026-12-19T08:00:15.516Z"
+      "absentSince": "2026-12-19T08:00:15.516Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Freshness: audit/alert-sender-inventory.json": {
       "name": "Freshness: audit/alert-sender-inventory.json",
@@ -2339,7 +2697,10 @@
         ]
       ],
       "absentSince": "2026-12-19T08:00:15.516Z",
-      "reports": true
+      "reports": true,
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Freshness: audit/same-title-confusion.json": {
       "name": "Freshness: audit/same-title-confusion.json",
@@ -2350,7 +2711,10 @@
         ]
       ],
       "reports": true,
-      "absentSince": "2026-12-24T08:07:36.918Z"
+      "absentSince": "2026-12-24T08:07:36.918Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Freshness: audit/slug-misroute-audit.json": {
       "name": "Freshness: audit/slug-misroute-audit.json",
@@ -2361,18 +2725,24 @@
         ]
       ],
       "reports": true,
-      "absentSince": "2026-12-24T08:07:36.918Z"
+      "absentSince": "2026-12-24T08:07:36.918Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Cron: exempt-cron liveness": {
       "name": "Cron: exempt-cron liveness",
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2026-12-30T23:52:10.178Z"
+          "2026-12-31T03:06:15.994Z"
         ]
       ],
       "reports": true,
-      "returnedAt": "2026-12-30T16:25:15.332Z"
+      "returnedAt": "2026-12-30T16:25:15.332Z",
+      "days": {
+        "2026-12-31": "listed"
+      }
     },
     "Commercial model: Boring Waltz fit": {
       "name": "Commercial model: Boring Waltz fit",
@@ -2383,7 +2753,10 @@
         ]
       ],
       "reports": true,
-      "absentSince": "2026-12-29T09:49:50.326Z"
+      "absentSince": "2026-12-29T09:49:50.326Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data quality: roundup-url-mismatch lifetime sweep": {
       "name": "Data quality: roundup-url-mismatch lifetime sweep",
@@ -2394,7 +2767,10 @@
         ]
       ],
       "reports": true,
-      "absentSince": "2026-12-29T09:49:50.326Z"
+      "absentSince": "2026-12-29T09:49:50.326Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Test Suite / Unit Test Shard (#) / Run unit tests (node batch shard)": {
       "name": "Workflow repeat-failure: Test Suite / Unit Test Shard (4) / Run unit tests (node batch shard)",
@@ -2404,7 +2780,10 @@
           "2026-12-28T10:00:03.946Z"
         ]
       ],
-      "absentSince": "2026-12-29T09:49:50.326Z"
+      "absentSince": "2026-12-29T09:49:50.326Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: extractor vs hand-corrected ratings": {
       "name": "Quality: extractor vs hand-corrected ratings",
@@ -2415,7 +2794,10 @@
         ]
       ],
       "reports": true,
-      "absentSince": "2026-12-30T07:01:43.928Z"
+      "absentSince": "2026-12-30T07:01:43.928Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Backlog forecast: closing unfindable reviews": {
       "name": "Backlog forecast: closing unfindable reviews",
@@ -2426,7 +2808,10 @@
         ]
       ],
       "reports": true,
-      "absentSince": "2026-12-30T09:27:23.079Z"
+      "absentSince": "2026-12-30T09:27:23.079Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: tour review sweep held": {
       "name": "Data: tour review sweep held",
@@ -2437,7 +2822,10 @@
         ]
       ],
       "reports": true,
-      "absentSince": "2026-12-30T09:27:23.079Z"
+      "absentSince": "2026-12-30T09:27:23.079Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Infra: notion-schedule-coupling audit": {
       "name": "Infra: notion-schedule-coupling audit",
@@ -2446,7 +2834,12 @@
           "2026-12-30T07:01:43.928Z",
           "2026-12-30T23:52:10.178Z"
         ]
-      ]
+      ],
+      "reports": true,
+      "absentSince": "2026-12-31T03:06:15.994Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Quality: closing dates being read": {
       "name": "Quality: closing dates being read",
@@ -2457,7 +2850,10 @@
         ]
       ],
       "reports": true,
-      "absentSince": "2026-12-30T23:52:10.178Z"
+      "absentSince": "2026-12-30T23:52:10.178Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Workflow repeat-failure: Cron re-dispatch / sweep / Sweep": {
       "name": "Workflow repeat-failure: Cron re-dispatch / sweep / Sweep",
@@ -2467,39 +2863,30 @@
           "2026-12-30T16:25:15.332Z"
         ]
       ],
-      "absentSince": "2026-12-30T23:52:10.178Z"
+      "absentSince": "2026-12-30T23:52:10.178Z",
+      "days": {
+        "2026-12-31": "gone"
+      }
     },
     "Data: closed national tour lists new dates": {
       "name": "Data: closed national tour lists new dates",
       "ep": [
         [
           "2026-12-30T23:52:10.178Z",
-          "2026-12-30T23:52:10.178Z"
+          "2026-12-31T03:06:15.994Z"
         ]
-      ]
+      ],
+      "days": {
+        "2026-12-31": "listed"
+      }
     }
   },
   "queued": [
     {
-      "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece",
-      "title": "Live-data test failing: plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece (tests/unit/revival-promo-older-broadway.test.mjs)",
-      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece\" in tests/unit/revival-promo-older-broadway.test.mjs is red against the live corpus.\n\nreview missing or rename ambiguous: macbeth-2008/hollywood-reporter--david-rooney.json",
+      "conditionKey": "land:land/bro-10335-lou-tours",
+      "title": "Landing blocked: unit-tests-node red on land/bro-10335-lou-tours",
+      "description": "land.yml did not land land/bro-10335-lou-tours: the unit-tests-node gate went red at 4f141c61d7. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52753631622",
       "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": "tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece",
-      "queuedAt": "2026-12-30T15:07:00.528Z"
-    },
-    {
-      "conditionKey": "land-preexisting:tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves throug#2bdb210a08",
-      "title": "Test red on main: the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries) [testCo (name-slug-redirects.test.ts)",
-      "description": "tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries) [testCodeFailure] fails on origin/main itself (unit-tests-tsx), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10335-lou-reviews. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52768021495",
-      "severity": "warning",
       "url": null,
       "decision": false,
       "info": false,
@@ -2508,83 +2895,29 @@
       "tracked": null,
       "fields": [
         {
-          "name": "gate",
-          "value": "unit-tests-tsx"
+          "name": "branch",
+          "value": "land/bro-10335-lou-tours"
         },
         {
-          "name": "test",
-          "value": "tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries) [testCodeFailure]"
+          "name": "gate",
+          "value": "unit-tests-node"
+        },
+        {
+          "name": "tip",
+          "value": "4f141c61d7168c9ee0dc8590a7767c46d5115997"
         },
         {
           "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52768021495"
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52753631622"
         }
       ],
-      "testId": "tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves through the default parameter (if it carries name entries)",
-      "queuedAt": "2026-12-30T14:54:23.266Z"
-    },
-    {
-      "conditionKey": "land-preexisting:tests/unit/name-slug-redirects.test.ts::lookups fall back through the map (real data through the real build script)",
-      "title": "Test red on main: lookups fall back through the map (real data through the real build script) (name-slug-redirects.test.ts)",
-      "description": "tests/unit/name-slug-redirects.test.ts::lookups fall back through the map (real data through the real build script) fails on origin/main itself (unit-tests-tsx), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10335-lou-reviews. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52768021495",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "gate",
-          "value": "unit-tests-tsx"
-        },
-        {
-          "name": "test",
-          "value": "tests/unit/name-slug-redirects.test.ts::lookups fall back through the map (real data through the real build script)"
-        },
-        {
-          "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52768021495"
-        }
-      ],
-      "testId": "tests/unit/name-slug-redirects.test.ts::lookups fall back through the map (real data through the real build script)",
-      "queuedAt": "2026-12-30T14:54:23.310Z"
-    },
-    {
-      "conditionKey": "job-memory-cap:linear:BRO-10343",
-      "title": "Killed runaway worker linear:BRO-10343 (memory cap)",
-      "description": "Watchdog killed the headless worker for linear:BRO-10343: memory-cap 8GB (tree memory 12.5GB over 2 consecutive passes; 53 procs, most: node generate.mjs x10 4.9GB, node x21 3.5GB, node rebuild-all-reviews.js x4 2.1GB). It is recorded as a failed job; re-dispatch once the cause is understood.",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
       "testId": null,
-      "queuedAt": "2026-12-30T14:32:08.558Z"
+      "queuedAt": "2026-12-30T12:58:22.945Z"
     },
     {
-      "conditionKey": "corpus-drift:critic-outlets",
-      "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff) (still open — BRO-4515)",
-      "description": "Still firing after 94 notifications since it was filed. Tracked at BRO-4515.\n\ncheck-corpus-drift.js audit \"critic-outlets\" (node scripts/audit-critic-outlets.js --strict) has been drifting. Latest output:\n\n  Angela Allyn at third-coast-review (1% share) for the-notebooks-of-leonardo-da-vinci-regional-2022\n  Teresa Guerreiro at culture-whisper (8% share) for starlight-express-off-west-end-2024\n  Margret Echeverria at nytg (4% share) for amy-and-the-orphans-off-broadway-2018\n  Paul T. Davies at fringereview (2% share) for kanpur-1857-off-west-end-2026\n  Abbie Grundy at theupcoming (7% share) for malindadzimu-off-west-end-2021\n  Lucinda Everett at guardian (10% share) for a-mirrored-monet-off-west-end-2026\n  Lucinda Everett at guardian (10% share) for stage-kiss-off-west-end-2026\n  Lucinda Everett at guardian (10% share) for the-haunting-of-hill-house-uk-tour-regional-2026\n  Allison Considine at off-off-online (2% share) for the-smuggler-off-broadway-2023\n  John Cutler at bestoftheatre (2% share) for an-oak-tree-off-west-end-2026\n  Kobi Kassal at theatre-talk-boston (3% share) for moby-dick-regional-2019\n  Kenji Fujishima at frombroadway (1% share) for aftermath-art-new-york-off-broadway-2026\n  George Grella at financialtimes (7% share) for aida-off-broadway-2024\n  Mark at rhombus-rota (3% share) for death-note-the-musical-off-west-end-2026\n  Emma John at observer (6% share) for south-downs-the-browning-version-west-end-2012\n  Emma John at observer (6% share) for the-weir-west-end-2014\n  Drew Sitton at sd-news (9% share) for regency-girls-regional-2025\n  Robert Beale at artsdesk (9% share) for angels-bone-west-end-2026\n  Julie Carpenter at sunday-express (3% share) for the-book-of-mormon-west-end-2024\n  JN Benjamin at financialtimes (5% share) for the-grapes-of-wrath-west-end-2024\n  Tom Birchenough at i-paper (5% share) for faith-hope-and-charity-west-end-2019\n  Terry Eastham at london-theatre (4% share) for pretty-woman-the-musical-west-end-2020\n  Terry Eastham at london-theatre (4% share) for straight-white-men-off-west-end-2021\n  Francisco Salazar at newsbreak (6% share) for tosca-off-broadway-2026\n  Michael Higgs at musical-theatre-review (7% share) for the-choir-of-man-marble-arch-off-west-end-2026\n  Wilborn Hampton at nytimes (9% share) for frozen-2004\n  Logan Culwell-Block at broadwaynews (8% share) for bug-2026\n  Tim Leininger at onstage-blog (6% share) for king-kong-2018\n  Judd Hollander at stage-buzz (3% share) for the-government-inspector-off-broadway-2017\n  Stephen Best at times-square-chronicles (9% share) for the-prom-tour-2021\n  Jake Wiafe at bestoftheatre (9% share) for the-hungry-ghost-off-west-end-2026\n  Peter Filichia at theatermania (4% share) for wicked-2003\n  Sarah at theatreandtonic (9% share) for robin-hood-and-the-merry-mandem-off-west-end-2026\n  Seth Wilson at talkinbroadway (8% share) for things-with-friends-regional-2025\n  Brian Scott at theater-life (9% share) for snow-in-midsummer-off-broadway-2022\n  Tom Ambrose at london-theatre-reviews (8% share) for the-mad-ones-off-west-end-2025\n  Amelia Braddick at indiependent (5% share) for romeo-and-juliet-west-end-2024\n\nInvestigate the attribution, or if this is deliberate progress, refresh the baseline:\n  node scripts/audit-critic-outlets.js --update-baseline",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-4515",
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2026-12-30T16:32:54.963Z"
-    },
-    {
-      "conditionKey": "health-check:Sync: cast coverage",
-      "title": "BSC Daily: Sync: cast coverage",
-      "description": "2 empty cast: MJ The Musical, Billy Crystal 860\n\nBroadway: node scripts/backfill-cast.js. Others: check the cast on the official page, then write data/cast/<id>.json (source manual-verified)",
+      "conditionKey": "health-check:Quality: outlet feed staleness",
+      "title": "BSC Daily: Quality: outlet feed staleness",
+      "description": "Of 114 feed(s), outlet still publishing but feed 1 failing: washington-square-news (All scraping methods failed)\n\nProbe a replacement feed with `node scripts/probe-outlet-feeds.js --outlets <id>` and update OUTLET_STRATEGY_CONFIG in scripts/outlet-listing-poller.js.",
       "severity": "warning",
       "url": null,
       "decision": false,
@@ -2595,16 +2928,36 @@
       "fields": [
         {
           "name": "Check",
-          "value": "Sync: cast coverage"
+          "value": "Quality: outlet feed staleness"
         }
       ],
       "testId": null,
-      "queuedAt": "2026-12-30T16:25:15.451Z"
+      "queuedAt": "2026-12-30T23:52:10.480Z"
     },
     {
-      "conditionKey": "health-check:Quality: closing dates being read",
-      "title": "BSC Daily: Quality: closing dates being read",
-      "description": "1 show(s) without a closing date have not been read on schedule: dick-whittington-and-his-cat-off-west-end-2026\n\nCheck the \"Settle missing closing dates\" step in audit-we-closing-dates.yml",
+      "conditionKey": "health-check:Data: UK regional opening dates",
+      "title": "BSC Daily: Data: UK regional opening dates — still happening after 3 days",
+      "description": "Filed BRO-10365: this has been happening for 3+ days without clearing.\n\n1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. aladdin-stephen-joseph-regional-2024).\n\nnode scripts/reconcile-uk-regional-opening-dates.js --plan=bro-N writes the data-edit plan (BRO-6725).",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": "BRO-10365",
+      "fields": [
+        {
+          "name": "Check",
+          "value": "Data: UK regional opening dates"
+        }
+      ],
+      "testId": null,
+      "queuedAt": "2026-12-30T23:52:12.683Z"
+    },
+    {
+      "conditionKey": "health-check:Data: closed national tour lists new dates",
+      "title": "BSC Daily: Data: closed national tour lists new dates",
+      "description": "charlie-and-the-chocolate-factory-tour-2018 (closed 2019-10-13, listed again from 2020-01-01: Tours To You lists no tour history); hadestown-tour-2021 (closed 2024-05-26, listed again from 2024-10-03: Tours To You lists no tour history). Left closed: the page doesn't say whether it is the same tour.\n\nIf it is the same tour, clear its closingDate; if a new one, it is created once the Tours To You history names it.",
       "severity": "warning",
       "url": null,
       "decision": false,
@@ -2615,56 +2968,16 @@
       "fields": [
         {
           "name": "Check",
-          "value": "Quality: closing dates being read"
+          "value": "Data: closed national tour lists new dates"
         }
       ],
       "testId": null,
-      "queuedAt": "2026-12-30T16:25:15.484Z"
+      "queuedAt": "2026-12-30T23:52:12.752Z"
     },
     {
-      "conditionKey": "health-check:Commercial: season share cards",
-      "title": "BSC Daily: Commercial: season share cards",
-      "description": "Missing custom share cards for 1/28 commercial seasons: season-2027-2028.png\n\nRun node scripts/generate-biz-og-images.js (requires Chromium) and commit the missing season PNGs.",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Commercial: season share cards"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2026-12-30T16:25:15.677Z"
-    },
-    {
-      "conditionKey": "health-check:Data quality: fulltext-mentions-show lifetime sweep",
-      "title": "BSC Daily: Data quality: fulltext-mentions-show lifetime sweep — already tracked at BRO-10241",
-      "description": "This condition already has an open tracker (BRO-10241); not filing a duplicate. It will go quiet in the digest from here.\n\n1 unmatched review(s) with contamination evidence open (1 new since last run; 1079 total across 776 show(s), 0h ago)\n\nnode scripts/audit-fulltext-mentions-show-lifetime.js --json --no-snapshot to triage; the open ones are the keys of actionableOpen in the snapshot (flag wrongShow or fix the attribution; each stays open up to 96h or until it leaves the sweep)",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-10241",
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Data quality: fulltext-mentions-show lifetime sweep"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2026-12-30T16:25:16.496Z"
-    },
-    {
-      "conditionKey": "watchdog-park:linear:BRO-10343",
-      "title": "Watchdog parked #linear:BRO-10343 — redispatch never produced a launch",
-      "description": "Watchdog: card \"Check Corpus Drift has failed every run since 2026-12-30 03:47 UTC\" was claimed for redispatch at 2026-12-30T16:43:46.713Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-10343), then re-arm with node scripts/linear-next.js --id BRO-10343 --force once fixed.",
+      "conditionKey": "live-data-test:scripts/verify-prior-run-former-cast-sweep.test.mjs::excerptMentionsFormerCast flags exactly the known-good set across every priorRuns show",
+      "title": "Live-data test failing: excerptMentionsFormerCast flags exactly the known-good set across every priorRuns show (scripts/verify-prior-run-former-cast-sweep.test.mjs)",
+      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"excerptMentionsFormerCast flags exactly the known-good set across every priorRuns show\" in scripts/verify-prior-run-former-cast-sweep.test.mjs is red against the live corpus.\n\nchristmas-carol-goes-wrong-west-end-2026::timeout-london--anya-ryan.json was expected to be flagged as a former-cast mention but wasn't — a guard change regressed the original BRO-1397 fix.",
       "severity": "error",
       "url": null,
       "decision": false,
@@ -2673,13 +2986,13 @@
       "model": null,
       "tracked": null,
       "fields": [],
-      "testId": null,
-      "queuedAt": "2026-12-30T16:59:40.379Z"
+      "testId": "scripts/verify-prior-run-former-cast-sweep.test.mjs::excerptMentionsFormerCast flags exactly the known-good set across every priorRuns show",
+      "queuedAt": "2026-12-31T00:10:57.441Z"
     },
     {
-      "conditionKey": "corpus-drift:missing-earlier-runs",
-      "title": "Corpus drift: held reviews of an earlier or London run that has no page (any year, no baseline)",
-      "description": "check-corpus-drift.js audit \"missing-earlier-runs\" (node scripts/cluster-orphan-productions.js --earlier-runs --gate) has been drifting. Latest output:\n\nFAIL: 8 earlier run(s) with 4+ held reviews, no page and no verdict:\n  tempest|broadway|2015-06 reviews=9 outlets=9 \"The Tempest\" 2015-06-15..2015-07-08 on the-tempest-1995,the-tempest-off-broadway-2023\n  assassins|broadway|2017-07 reviews=5 outlets=4 \"Assassins\" 2017-07-13..2017-07-18 on assassins-off-broadway-2021,assassins-regional-2019\n  chorusline|broadway|2018-11 reviews=4 outlets=4 \"A Chorus Line\" 2018-11-15..2018-11-16 on a-chorus-line-1975,a-chorus-line-2006,a-chorus-line-regional-2021\n  midsummernightsdream|west-end|2016-02 reviews=4 outlets=4 \"A Midsummer Night's Dream\" 2016-02-26..2016-06-08 on a-midsummer-nights-dream-off-west-end-2019,a-midsummer-nights-dream-off-broadway-2015,a-midsummer-nights-dream-globe-off-west-end-2026,a-midsummer-nights-dream-jentes-regional-2026\n  beautyandthebeast|broadway|2018-05 reviews=4 outlets=4 \"Beauty and the Beast\" 2018-05-31..2018-07-24 on beauty-and-the-beast-off-broadway-2014,beauty-and-the-beast-1994\n  evita|broadway|2019-07 reviews=4 outlets=4 \"Evita\" 2019-07-31..2019-11-18 on evita-1979,evita-2012,evita-regional-2023\n  fairview|broadway|2019-06 reviews=4 outlets=4 \"Fairview\" 2019-06-15..2019-06-25 on fairview-off-broadway-2018\n  prom|broadway|2020-12 reviews=4 outlets=4 \"The Prom\" 2020-12-01..2020-12-15 on the-prom-2018,the-prom-tour-2021\nFix: add the run (add-show action) and move its reviews (scripts/rehome-listed-reviews.js), or record why not in data/audit/earlier-run-verdicts.json.",
+      "conditionKey": "live-data-test:tests/unit/multi-verdict-sections.test.mjs::corpus: no stored star contradicts the row headed with the show's own title",
+      "title": "Live-data test failing: corpus: no stored star contradicts the row headed with the show's own title (tests/unit/multi-verdict-sections.test.mjs)",
+      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"corpus: no stored star contradicts the row headed with the show's own title\" in tests/unit/multi-verdict-sections.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'the-curious-case-of-benjamin-button-off-west-end-2023/sunday-times--quentin-letts.json 2/5 stars -> 4/5 stars',\n+   'the-ocean-at-the-end-of-the-lane-west-end-2019/times-uk--quentin-letts.json null -> 4/5 stars'\n+ ]\n- []\n",
       "severity": "error",
       "url": null,
       "decision": false,
@@ -2688,12 +3001,27 @@
       "model": null,
       "tracked": null,
       "fields": [],
-      "testId": null,
-      "queuedAt": "2026-12-30T20:59:54.415Z"
+      "testId": "tests/unit/multi-verdict-sections.test.mjs::corpus: no stored star contradicts the row headed with the show's own title",
+      "queuedAt": "2026-12-31T00:10:57.470Z"
+    },
+    {
+      "conditionKey": "live-data-test:tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs::no shipped pull quote starts inside a quotation (live data)",
+      "title": "Live-data test failing: no shipped pull quote starts inside a quotation (live data) (tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs)",
+      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no shipped pull quote starts inside a quotation (live data)\" in tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs is red against the live corpus.\n\npull quotes that start inside a quotation: and-juliet-tour-2024/chicagotribune\n+ actual - expected\n\n+ [\n+   'and-juliet-tour-2024/chicagotribune'\n+ ]\n- []\n",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": "tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs::no shipped pull quote starts inside a quotation (live data)",
+      "queuedAt": "2026-12-31T00:10:57.496Z"
     },
     {
       "conditionKey": "corpus-drift:monitor-only",
-      "title": "Data-quality monitors drifting from baseline: 25 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +19 more). Checked 2026-12-30.",
+      "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +20 more). Checked 2026-12-31.",
       "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
       "severity": "info",
       "url": null,
@@ -2704,98 +3032,10 @@
       "tracked": null,
       "fields": [],
       "testId": null,
-      "queuedAt": "2026-12-30T20:59:54.869Z"
-    },
-    {
-      "conditionKey": "test-yml:data-validation-red:run-bro-1397-prior-run-former-cast-sweep-needs-review-texts",
-      "title": "Data audit failing: Run BRO-1397 prior-run former-cast sweep (needs review-texts)",
-      "description": "The \"Run BRO-1397 prior-run former-cast sweep (needs review-texts)\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
-      "severity": "warning",
-      "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52843496176",
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "Job",
-          "value": "Data Validation"
-        },
-        {
-          "name": "Step",
-          "value": "Run BRO-1397 prior-run former-cast sweep (needs review-texts)"
-        },
-        {
-          "name": "Run",
-          "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52843496176)"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2026-12-30T21:37:24.438Z"
-    },
-    {
-      "conditionKey": "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap",
-      "title": "Live-data test failing: every national tour has a runtime, or is a documented gap (tests/unit/tour-runtime-coverage.test.mjs)",
-      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"every national tour has a runtime, or is a documented gap\" in tests/unit/tour-runtime-coverage.test.mjs is red against the live corpus.\n\ntours with no runtime (the daily Fetch Tour Schedules run fills these from the tour's Tours To You page; list a tour in KNOWN_NO_RUNTIME only when its source publishes none): south-pacific-tour-2022\n+ actual - expected\n\n+ [\n+   'south-pacific-tour-2022'\n+ ]\n- []\n",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": "tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap",
-      "queuedAt": "2026-12-30T21:28:16.107Z"
-    },
-    {
-      "conditionKey": "watchdog-park:linear:BRO-10266",
-      "title": "Watchdog parked #linear:BRO-10266 — redispatch never produced a launch",
-      "description": "Watchdog: card \"Mac Studio is low on disk after the hourly cleanup\" was claimed for redispatch at 2026-12-30T21:54:25.716Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-10266), then re-arm with node scripts/linear-next.js --id BRO-10266 --force once fixed.",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2026-12-30T22:11:24.902Z"
-    },
-    {
-      "conditionKey": "watchdog-park:linear:BRO-10270",
-      "title": "Watchdog parked #linear:BRO-10270 — redispatch never produced a launch",
-      "description": "Watchdog: card \"Unattended board workers cannot land when auto mode refuses the review-pass record\" was claimed for redispatch at 2026-12-30T21:56:18.221Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-10270), then re-arm with node scripts/linear-next.js --id BRO-10270 --force once fixed.",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2026-12-30T22:13:12.206Z"
-    },
-    {
-      "conditionKey": "ugc:signup-source-drop:menu",
-      "title": "Sign-ups from \"Menu\" fell by more than half — still happening after 7 days",
-      "description": "Filed BRO-10364: this has been happening for 7+ days without clearing.\n\n2 people finished signing up from \"Menu\" in the last 7 days, against an average of 5.8 a week over the 4 weeks before. Check what changed there recently (a moved or removed sign-in prompt, a new condition before it shows).",
-      "severity": "error",
-      "url": "https://broadwayscorecard.com/admin/accounts",
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-10364",
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2026-12-30T23:43:09.725Z"
+      "queuedAt": "2026-12-31T01:39:25.836Z"
     }
   ],
   "autoFixedCount": 0,
-  "passedCount": 148,
+  "passedCount": 154,
   "totalCount": 169
 }
