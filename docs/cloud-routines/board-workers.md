@@ -140,11 +140,7 @@ For each card:
    origin/main. The pick names a `model`: when it is "opus" (urgent cards,
    cards marked Model: Opus, retries after a failed attempt), hand steps 4 and 5
    to a subagent with the Agent tool and model "opus", giving it the card id,
-   the worktree path and these steps, and check its result before step 6.
-   The subagent has no Agent tool, so it cannot run the Claude review a pass needs:
-   tell it to stop after its commit, tests and `gemini/review.js --verdict` and
-   hand back; you then run /ship-check (with its review-panelist), record the pass
-   and push. It never lands with NO-SHIP-CHECK. A
+   the worktree path and these steps, and check its result before step 6. A
    subagent has no Agent tool, so it cannot run the required review: tell it to
    stop after its commit; the main session runs the review (/ship-check with a
    review-panelist), records it and pushes. Follow
