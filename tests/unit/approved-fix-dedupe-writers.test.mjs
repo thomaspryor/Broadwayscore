@@ -13,6 +13,9 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
+// The spawned heal script reads shows.json: give it an empty fixture, not live data (BRO-8107).
+process.on('exit', require('../../scripts/lib/shows-json-fixture').useShowsFixture([]));
+process.env.SHOWS_JSON = process.env.SHOWS_JSON_PATH; // fix-circular-duplicate-pairs reads this name
 const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-7174-'));
 process.env.REVIEW_TEXTS_DIR = ROOT; // read at fix-circular-duplicate-pairs load
 process.on('exit', () => fs.rmSync(ROOT, { recursive: true, force: true }));
