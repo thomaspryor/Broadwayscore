@@ -196,6 +196,37 @@
     "queuedAt": "2026-12-31T15:57:51.425Z"
   },
   {
+    "conditionKey": "land:land/bro-10310-audit-reports",
+    "title": "Landing blocked: merged-tree-tests red on land/bro-10310-audit-reports",
+    "description": "land.yml did not land land/bro-10310-audit-reports: the merged-tree-tests gate went red at e831cdc149. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10310-audit-reports @ e831cdc149 (origin/land/bro-10310-audit-reports) → origin/main @ e590b5df26 [land] train: + land/bro-10359-each-problem-its-own-date @ efaa47d99b (3 commit(s)) [land] attempt 1/3: rebased onto e590b5df26, 49 file(s) changed (train: land/bro-10310-audit-reports + land/bro-10359-each-problem-its-own-date) — running checks [land] train: ONE merged-tree re-check f Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52997313165",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10310-audit-reports"
+      },
+      {
+        "name": "gate",
+        "value": "merged-tree-tests"
+      },
+      {
+        "name": "tip",
+        "value": "e831cdc149100cef93d54712869a90e9fe0fdab8"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52997313165"
+      }
+    ],
+    "queuedAt": "2026-12-31T18:09:25.110Z"
+  },
+  {
     "conditionKey": "corpus-drift:monitor-only",
     "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2026-12-31.",
     "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
