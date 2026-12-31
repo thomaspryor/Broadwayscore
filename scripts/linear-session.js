@@ -60,6 +60,7 @@ function landedFilesIfFix(issue) {
   return rootCauseClose.landedFilesForCard(issue.identifier);
 }
 const { makeVerifyEvidence } = require('./lib/done-evidence-verify');
+const { verifyReleaseRun } = require('./lib/release-run-evidence');
 const { makeVerifyCmdEvidence } = require('./lib/linear-cmd-execution');
 const { appendBypassRow, bypassCommentLine } = require('./lib/linear-gate-bypass-ledger');
 const { sortedCommentBodies } = require('./lib/linear-dispatch.js');
@@ -568,6 +569,7 @@ async function cmdReport(args, deps = {}) {
           existingComments,
           verifyEvidence,
           verifyCmdEvidence,
+          verifyReleaseRun: deps.verifyReleaseRun || verifyReleaseRun,
           identifier: issue.identifier, // BRO-7103 recurrence close warning (advisory)
           // BRO-7103 item 8: root-cause check for fix cards (advisory, then blocking)
           title: issue.title || '',
