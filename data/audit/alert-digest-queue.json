@@ -323,6 +323,65 @@
     "queuedAt": "2026-12-31T11:44:19.939Z"
   },
   {
+    "conditionKey": "land:land/bro-10400-tour-receipt",
+    "title": "Landing blocked: colocated-tests red on land/bro-10400-tour-receipt",
+    "description": "land.yml did not land land/bro-10400-tour-receipt: the colocated-tests gate went red at 7d3b2bf0cb. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10400-tour-receipt @ 7d3b2bf0cb (origin/land/bro-10400-tour-receipt) → origin/main @ 99301a3beb [land] train: + land/gramophone-recording-reviews @ 13095c4344 (1 commit(s)) [land] train: + land/bro-10289-guard @ 53f60618be (1 commit(s)) [land] attempt 1/3: rebased onto 19c903db48, 12 file(s) changed (train: land/bro-10400-tour-receipt + land/gramophone-recording-reviews, land/bro-1 Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52956783291",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10400-tour-receipt"
+      },
+      {
+        "name": "gate",
+        "value": "colocated-tests"
+      },
+      {
+        "name": "tip",
+        "value": "7d3b2bf0cb8485d2e3f852c1f1ca60a4a3fa4a4e"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52956783291"
+      }
+    ],
+    "queuedAt": "2026-12-31T12:56:49.572Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any #9e3cd315ee",
+    "title": "Test red on main: chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own [testCodeFailure] (fetch-same-article-redirect.test.mjs)",
+    "description": "tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10400-tour-receipt. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52956783291",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52956783291"
+      }
+    ],
+    "queuedAt": "2026-12-31T12:56:49.803Z"
+  },
+  {
     "conditionKey": "corpus-drift:self-contradictory-clears",
     "title": "Corpus drift: a review asserting an exclusion flag AND its own retraction breadcrumb at once (baseline-diff)",
     "description": "check-corpus-drift.js audit \"self-contradictory-clears\" (node scripts/audit-self-contradictory-clears.js --gate --baseline) has been drifting. Latest output:\n\nSelf-contradictory clear sweep: 105311 review file(s) scanned, 31 contradiction(s).\n    31 | wrongShow + contentVerificationPromoted (#1022)\n         a-streetcar-named-desire-off-broadway-2016/theater-life--david-sheward.json\n         american-utopia-2019/the-globe-and-mail--barry-hertz.json\n         anansi-the-spider-off-west-end-2026/london-box-office--shehrazade-zafar-arif.json\n         angry-alan-off-broadway-2025/one-minute-critic--bobby-mcguire.json\n         art-west-end-2016/artshub--gina-fairley.json\n         … and 26 more\n\nBaseline 11 (±15) — now 31 (+20).\n\nFAIL: 31 self-contradictory clear(s) is 20 over the committed baseline of 11 (tolerance ±15).\nThis is a REGRESSION: something started writing an exclusion flag alongside its own\nclear breadcrumb. Find the writer — do NOT re-record the baseline to make this pass,\nand do NOT bulk-run --fix (it excludes scored reviews; see the comment in this file).",
