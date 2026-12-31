@@ -13,7 +13,7 @@
     },
     "budget": 100,
     "teamSize": 8,
-    "generatedAt": "2026-12-30T23:05:09.117Z",
+    "generatedAt": "2026-12-31T22:58:31.502Z",
     "pricing": {
       "source": "frozen",
       "frozenAt": "2026-10-28T22:18:45.961Z",
@@ -121,7 +121,7 @@
       "openingDate": "2026-12-01",
       "closingDate": "2027-02-21",
       "isRevival": false,
-      "criticScore": 74.89,
+      "criticScore": 74.88,
       "audienceGrade": "A+",
       "audienceGradeSince": "2026-11-15",
       "slug": "inter-alia",
@@ -440,7 +440,7 @@
       "audienceGrade": null,
       "audienceGradeSince": null,
       "slug": "warriors",
-      "image": "/images/shows/warriors-2026/thumbnail.jpg"
+      "image": "/images/shows/warriors-2026/thumbnail.webp"
     },
     "here-there-are-blueberries-2026": {
       "price": 11,
@@ -625,7 +625,7 @@
       "openingDate": "2026-12-09",
       "closingDate": "2027-01-03",
       "isRevival": false,
-      "criticScore": 59.47,
+      "criticScore": 59.52,
       "audienceGrade": "B",
       "audienceGradeSince": "2026-11-29",
       "slug": "imitation-of-life-off-broadway",
@@ -688,7 +688,7 @@
       "openingDate": "2026-12-14",
       "closingDate": "2027-01-10",
       "isRevival": false,
-      "criticScore": 61.85,
+      "criticScore": 61.54,
       "audienceGrade": "B",
       "audienceGradeSince": "2026-11-29",
       "slug": "wild-rose-off-broadway",
@@ -873,7 +873,7 @@
       "title": "A Kidman Carol",
       "type": "play",
       "category": "off-broadway",
-      "status": "open",
+      "status": "closed",
       "openingDate": "2026-11-30",
       "closingDate": "2026-12-30",
       "isRevival": false,
@@ -1932,6 +1932,48 @@
       "audienceGradeSince": null,
       "slug": "birthright",
       "image": "/images/shows/birthright-2027/thumbnail.webp"
+    },
+    "the-odd-couple-2026": {
+      "price": 14,
+      "eligible": {
+        "criticScore": true,
+        "audienceGrade": true,
+        "boxOffice": true,
+        "tonys": true
+      },
+      "title": "The Odd Couple",
+      "type": "play",
+      "category": "broadway",
+      "status": "upcoming",
+      "openingDate": "2027-03-23",
+      "closingDate": null,
+      "isRevival": true,
+      "criticScore": null,
+      "audienceGrade": null,
+      "audienceGradeSince": null,
+      "slug": "the-odd-couple",
+      "image": "/images/shows/the-odd-couple-2026/thumbnail.webp"
+    },
+    "travesty-off-broadway-2027": {
+      "price": 5,
+      "eligible": {
+        "criticScore": true,
+        "audienceGrade": true,
+        "boxOffice": false,
+        "tonys": false
+      },
+      "title": "Travesty",
+      "type": "play",
+      "category": "off-broadway",
+      "status": "upcoming",
+      "openingDate": "2027-02-28",
+      "closingDate": "2027-03-21",
+      "isRevival": false,
+      "criticScore": null,
+      "audienceGrade": null,
+      "audienceGradeSince": null,
+      "slug": "travesty-off-broadway",
+      "image": "/images/shows/travesty-off-broadway-2027/thumbnail.webp"
     }
   },
   "scoring": {
