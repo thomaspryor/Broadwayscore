@@ -64,6 +64,11 @@ function bylinedReviewCandidates({ headline }, outletCfg, shows, { now, isFiled 
   return near.map((show) => ({ show, needsPageDate: true }));
 }
 
+/** A headline (or slug) as it is matched: the outlet's headlineAliases rewrites applied in order. Never what is stored. */
+function applyHeadlineAliases(text, outletCfg) {
+  return ((outletCfg && outletCfg.headlineAliases) || []).reduce((x, [re, to]) => x.replace(re, to), String(text || ''));
+}
+
 /** Is the page's review signed? Time Out's unreviewed show pages have the Review block with no author. */
 function htmlHasBylinedReview(html) {
   return !!jsonLdReviewAuthor(html);
@@ -101,7 +106,7 @@ async function decideFiling(item, ctx) {
   // BRO-8640: an item naming one production's house belongs to that production only.
   // The shows it drops stay out of the page-confirm and venue-headline paths below too.
   // BRO-9541: an outlet's recurring misspelling of a title ("Miss Bennett") is rewritten for matching only (headlineAliases).
-  const aliasFix = (t) => (outletCfg.headlineAliases || []).reduce((x, [re, to]) => x.replace(re, to), String(t || ''));
+  const aliasFix = (t) => applyHeadlineAliases(t, outletCfg);
   const titleMatched = preferNamedMarket(findMatchingShows(aliasFix(headline), aliasFix(urlSlug), showPool, description, { publishDate }), aliasFix(headline), aliasFix(urlSlug));
   // BRO-9179: an outlet whose slugs end in the house (slugNamesVenue) names the production in the slug alone.
   const slugOtherHouse = (show) => {
@@ -263,4 +268,4 @@ function pageBudgetFor({ viaCensus, lateOnly }, { main, late, census }) {
   return viaCensus ? census : lateOnly ? late : main;
 }
 
-module.exports = { decideFiling, pageBudgetFor, htmlHasBylinedReview };
+module.exports = { applyHeadlineAliases, decideFiling, pageBudgetFor, htmlHasBylinedReview };

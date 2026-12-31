@@ -37,7 +37,7 @@ test("feed fixture yields the Sherlock's Last Tape review", () => {
     { id: 'jack-and-the-beanstalk-off-west-end-2026', title: 'Jack and The Beanstalk' },
   ];
   for (const sh of shows) {
-    const hit = items.filter((i) => poller.applyRssFilters([i], cfg).length && require('./lib/outlet-listing-helpers').findMatchingShows(...[i.headline, new URL(i.url).pathname].map((t) => cfg.headlineAliases.reduce((x, [re, to]) => x.replace(re, to), t)), [sh], '').length);
+    const hit = items.filter((i) => poller.applyRssFilters([i], cfg).length && require('./lib/outlet-listing-helpers').findMatchingShows(...[i.headline, new URL(i.url).pathname].map((t) => require('./lib/outlet-item-filing.js').applyHeadlineAliases(t, cfg)), [sh], '').length);
     assert.equal(hit.length, 1, sh.id);
   }
 });

@@ -15,6 +15,8 @@ const require = createRequire(import.meta.url);
 const row = (id, title, venue, previewsStartDate, openingDate, closingDate, category = 'off-west-end') =>
   ({ id, title, venue, status: 'open', previewsStartDate, openingDate, closingDate, category, market: category === 'regional' ? 'regional' : 'west-end', cast: [], creativeTeam: [] });
 const JANE_EYRE = row('jane-eyre-off-west-end-2026', 'Jane Eyre', 'Southwark Playhouse Elephant', '2026-09-08', '2026-09-14', '2026-10-24');
+// Running at the Elephant while Relative Motion ("The Southwark Playhouse, The Little") was reviewed.
+const ELEPHANT_RIVAL = row('elephant-rival-off-west-end-2026', 'Some Rival', 'Southwark Playhouse Elephant', '2026-11-02', '2026-11-06', '2026-12-05');
 const MIDDLEMARCH = row('middlemarch-rsc-regional-2026', 'Middlemarch', 'Swan Theatre, Stratford-upon-Avon', null, '2026-10-29', '2027-01-16', 'regional');
 const MIDDLEMARCH_ITEM = {
   slug: 'middlemarch-george-elliot-adapted-nina-raine-rsc-rstruns-part-i-2hrs-33-mins-part-ii-2hrs-35-mins-plus-a-20-min-interval-until-saturday-16th-jan-2027-review-by-roderick-dungate',
@@ -25,7 +27,7 @@ const CASES = [
   { show: row('the-moth-off-west-end-2026', 'The Moth', 'Finborough Theatre', '2026-10-27', '2026-10-29', '2026-11-21'), fromFeed: 'the-mothby-paul-herzberg',
     body: 'The Moth by Paul Herzberg The Finborough Theatre, 118 Finborough Road', posted: '2026-10-30T13:33:00Z' },
   { show: row('dogstar-off-west-end-2026', 'Dogstar', 'Hampstead Theatre', '2026-10-30', '2026-11-09', '2026-12-05'), fromFeed: '/dogstar-by-daisy-hall', posted: '2026-11-09T13:16:00Z' },
-  { show: row('relative-motion-off-west-end-2026', 'Relative Motion', 'Southwark Playhouse', '2026-11-11', '2026-11-17', '2026-12-05'), fromFeed: '/relative-motion-by-stephanie-greenwood', posted: '2026-11-17T13:44:00Z' },
+  { show: row('relative-motion-off-west-end-2026', 'Relative Motion', 'Southwark Playhouse', '2026-11-11', '2026-11-17', '2026-12-05'), rivals: [ELEPHANT_RIVAL], fromFeed: '/relative-motion-by-stephanie-greenwood', posted: '2026-11-17T13:44:00Z' },
   { show: MIDDLEMARCH, ...MIDDLEMARCH_ITEM },
   // The row as it stood when the review went up, before the venue was corrected.
   { show: { ...MIDDLEMARCH, venue: 'Royal Shakespeare Theatre, Stratford-upon-Avon' }, ...MIDDLEMARCH_ITEM },
@@ -48,7 +50,7 @@ process.on('exit', require('./lib/shows-json-fixture.js').useShowsFixture([...CA
 const poller = require('./outlet-listing-poller.js');
 const ow = require('./lib/outlet-opening-window.js');
 const { parseRssFeed, pageNamesTitle } = require('./lib/outlet-listing-helpers');
-const { decideFiling } = require('./lib/outlet-item-filing.js');
+const { decideFiling, applyHeadlineAliases } = require('./lib/outlet-item-filing.js');
 
 const cfg = poller.OUTLET_STRATEGY_CONFIG.reviewsgate;
 const feed = poller.applyRssFilters(parseRssFeed(fs.readFileSync(new URL('./fixtures/reviewsgate-feed.xml', import.meta.url), 'utf8'), new Date('2026-01-01')), cfg || {});
@@ -125,7 +127,7 @@ test('a comma-separated house counts only when what follows is its stage, its st
 });
 
 test('un-gluing keeps the whole headline, so a title that ends in "by" still matches', () => {
-  const fix = (h) => cfg.headlineAliases.reduce((x, [re, to]) => x.replace(re, to), h);
+  const fix = (h) => applyHeadlineAliases(h, cfg);
   assert.equal(fix('The Mothby Paul HerzbergThe Finborough Theatre'), 'The Moth | The Mothby Paul HerzbergThe Finborough Theatre');
   for (const title of ['MJ', 'Assassins (Revisited)', 'Mr. and Mrs.', '“Moth”', '‘Moth’', 'Oh! What a Day!', '1984']) {
     assert.equal(fix(`${title}by Paul Herzberg, Park Theatre`), `${title} | ${title}by Paul Herzberg, Park Theatre`);
