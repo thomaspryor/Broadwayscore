@@ -1407,6 +1407,7 @@ function commonTitlePrinted(text, show) {
  * filled in. Then the show's own house can stand in for a credit (the house rules in pageConfirmsShow still apply), but
  * only when the headline names the show, the page prints its whole title (three words or more) and no other running show
  * carries that title: New York reviews of A Christmas Carol name the Old Vic, whose own staging was running in London.
+ * A house named only as where the show used to play, or a page about a tour, proves nothing (housePlaysNow).
  */
 function fullTitleReview(show, hay, headline, otherShows) {
   const forms = titleForms(show);
@@ -1415,13 +1416,20 @@ function fullTitleReview(show, hay, headline, otherShows) {
   const head = pageHay(decodeEntities(String(headline)));
   return forms.some((f) => formInHay(f, head));
 }
+const TOURING_RE = / (?:on tour|touring|(?:national|north american|us|uk) tour) /;
+const PAST_HOUSE_RE = / (?:previously|formerly|originally|earlier|last|premiered|transferred|transfers|transfer|following|after|since|closed|closing|from)(?: \S+){0,6}$/;
+/** Some mention of the house is not led by a "used to play there" word in the seven words before it. */
+function housePlaysNow(hay, house) {
+  return !TOURING_RE.test(hay) && hay.split(` ${house} `).slice(0, -1).some((before) => !PAST_HOUSE_RE.test(before));
+}
 
 const JOINED_HOUSE_MIN = 8; // shorter joins read as ordinary words
 function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], headline = '' } = {}) {
   const hay = openedHay(text);
   if (!titleForms(show).some((f) => formInHay(f, hay))) return false;
   const credits = creditNames(show, nowMs);
-  if (credits.length) {
+  const houseAsCredit = credits.length > 0;
+  if (houseAsCredit) {
     if (credits.some((n) => hay.includes(` ${n} `) || hay.includes(` ${n}s `))) return true;
     if (!fullTitleReview(show, hay, headline, otherShows)) return false;
   }
@@ -1473,7 +1481,8 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
     // BRO-9900: publishers also join a house's words ("AsylumNYC" for our "Asylum NYC"), and a show with no credits
     // on file has only its venue to confirm it. oneTheatreSpelling cannot reach inside a joined word, so try both.
     .some((f) => {
-      if (venueHay.includes(` ${f} `)) return true;
+      if (venueHay.includes(` ${f} `)) return !houseAsCredit || housePlaysNow(venueHay, f);
+      if (houseAsCredit) return false;
       const joined = f.replace(/ /g, '');
       return joined.length >= JOINED_HOUSE_MIN && [joined, joined.replace('theatre', 'theater')].some((j) => venueHay.includes(` ${j} `));
     });

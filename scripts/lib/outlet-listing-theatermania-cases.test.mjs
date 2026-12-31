@@ -78,6 +78,9 @@ test('title and house stand in for a credit only when both are the show\'s own',
   const bmg = find('blue-man');
   assert.deepEqual(await filedTo(bmg, { page: 'Blue Man Group “A New Holiday Surprise” is on tour at the Fox Theatre, Atlanta.' }), [], 'another house');
   assert.deepEqual(await filedTo(bmg, { page: 'Blue Man Group is at the Lunt-Fontanne Theatre.' }), [], 'main title alone');
+  const past = 'Blue Man Group “A New Holiday Surprise” is at the Fox Theatre in Atlanta. The production previously played the Lunt-Fontanne Theatre on Broadway.';
+  assert.deepEqual(await filedTo(bmg, { page: past }), [], 'our house only as a past home');
+  assert.deepEqual(await filedTo(bmg, { page: `${bmg.page} It goes on tour next.` }), [], 'a page about a tour');
   // New York reviews of A Christmas Carol name the Old Vic, whose own staging was running in London (14 stored reviews).
   const london = row('a-christmas-carol-west-end-2026', 'A Christmas Carol', 'The Old Vic', '2026-11-14', '2026-11-25', people('Somebody Else'), { category: 'west-end', market: 'west-end' });
   const newYork = row('a-christmas-carol-off-broadway-2026', 'A Christmas Carol', 'PAC NYC', '2026-11-20', '2026-12-01', people('A Performer'));
