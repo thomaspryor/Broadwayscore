@@ -649,14 +649,13 @@ function parseEnrichResponse(text) {
 const ENRICHMENT_LOG_PATH = path.join(REPO, 'data', 'audit', 'card-enrichment-log.jsonl');
 // logPath is injectable so tests exercise the real write path without polluting
 // the repo's audit log with fixture card IDs. CLI usage omits it and gets the real path.
-const isPublicEnrichmentLog = (p) => path.resolve(p) === ENRICHMENT_LOG_PATH;
 function logEnrichmentWrite(card, action, newNotes, logPath = ENRICHMENT_LOG_PATH, extra = {}) {
   try {
     fs.mkdirSync(path.dirname(logPath), { recursive: true });
     // BRO-10310: this log is committed to the public repo, so the real path gets
     // no card text at all (no title, body or draft), only ids and the
     // fingerprint card-rearm compares. Linear keeps description history.
-    const compact = extra.compact ?? isPublicEnrichmentLog(logPath);
+    const compact = path.resolve(logPath) === ENRICHMENT_LOG_PATH;
     const entry = compact ? {
       ts: new Date().toISOString(), id: card.id, identifier: card.identifier || null, action,
       acceptanceSha: acceptanceShaOf(newNotes),
@@ -1899,7 +1898,7 @@ module.exports = {
   isDataOutcomeCard, guardPressNightHistoryCheck,
   enrichOneCard, buildEnrichPrompt, buildEnrichRetryPrompt, repairDraftedCommand, truncateDetail,
   parseEnrichResponse, mergeTags, spliceNotes, allFailed,
-  logEnrichmentWrite, isPublicEnrichmentLog, ENRICHMENT_LOG_PATH, MODEL, DEFAULT_LIMIT, USAGE,
+  logEnrichmentWrite, ENRICHMENT_LOG_PATH, MODEL, DEFAULT_LIMIT, USAGE,
   selectProvider, callLLM, callAnthropic, callOpenRouter, callGemini,
   isArmedIncludingComments, parseArgs,
   OPENROUTER_MODEL, GEMINI_MODEL,

@@ -15,7 +15,7 @@ changed. Removing these findings does not repair the remaining persistence gaps.
 ## The 11 retained pairs (closed by BRO-10310)
 
 All are resolved and the baseline is empty. Reports are committed by their own
-best-effort step, last in the writing workflow. `sweep-we-aggregators.js` no
+best-effort step, last in the writing workflow (the poller cache rides the pollers' ledger commit). `sweep-we-aggregators.js` no
 longer writes `needs-human-review.json` (it would have replaced the scoring
 audit's queue) and `validate-restaurant-names.js` no longer writes a report.
 Pairs that are not committed (the three classifier summaries, whose reasoning can
