@@ -41,6 +41,8 @@ function otherRunHoldingUrl({ showDir, url, normalizeUrl }) {
     for (const filename of files) {
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(root, runId, filename), 'utf8')); } catch { continue; }
+      // A copy that run has rejected is no claim on the address.
+      if (d.wrongProduction || d.wrongShow) continue;
       const held = [d.url, d.playbillVerdictUrl, d._urlChangedClear && d._urlChangedClear.from];
       if (held.some((u) => u && normalizeUrl(u) === want)) return { runId, filename };
     }

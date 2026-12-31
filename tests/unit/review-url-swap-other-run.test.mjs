@@ -42,6 +42,14 @@ test('an address no other run holds, or held by a different show, still replaces
   assert.equal(merge(root, OLD, OTHER).url, OTHER);
 });
 
+test("a copy the other run rejected does not hold the address", (t) => {
+  for (const flag of ['wrongProduction', 'wrongShow']) {
+    const root = runDirs(t);
+    put(root, 'sock-puppet-2015', { url: OTHER, [flag]: true });
+    assert.equal(merge(root, OLD, OTHER).url, OTHER, flag);
+  }
+});
+
 test('a stored address not dated to this opening is not protected', (t) => {
   const root = runDirs(t);
   put(root, 'sock-puppet-2015', { url: OTHER });
