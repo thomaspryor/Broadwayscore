@@ -198,5 +198,33 @@
       }
     ],
     "queuedAt": "2026-12-31T15:04:41.291Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the#c3471b02c4",
+    "title": "Test red on main: registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] (outlet-registry.test.mjs)",
+    "description": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8774-quiet-waits. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52982839368",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52982839368"
+      }
+    ],
+    "queuedAt": "2026-12-31T15:10:28.954Z"
   }
 ]

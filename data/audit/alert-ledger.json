@@ -66865,13 +66865,13 @@
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
       "firstSeen": "2026-12-27T22:05:26.986Z",
       "incidentOpenedAt": "2026-12-31T08:19:52.750Z",
-      "lastSeen": "2026-12-31T14:55:59.115Z",
+      "lastSeen": "2026-12-31T15:10:28.921Z",
       "lastNotifiedAt": "2026-12-31T08:19:52.750Z",
       "lastSurfacedAt": "2026-12-31T08:19:52.750Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 23
+      "silentRefires": 24
     },
     "land:land/bro-9780-adults-variant": {
       "status": "resolved",
@@ -68201,20 +68201,17 @@
       "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land-preexisting:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the#c3471b02c4": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Test red on main: registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] (outlet-registry.test.mjs)",
       "firstSeen": "2026-12-29T15:51:16.305Z",
-      "incidentOpenedAt": "2026-12-31T08:03:50.188Z",
-      "lastSeen": "2026-12-31T12:56:49.899Z",
-      "lastNotifiedAt": "2026-12-31T08:03:50.188Z",
-      "lastSurfacedAt": "2026-12-31T08:03:50.188Z",
-      "notifyCount": 2,
+      "incidentOpenedAt": "2026-12-31T15:10:28.953Z",
+      "lastSeen": "2026-12-31T15:10:28.953Z",
+      "lastNotifiedAt": "2026-12-31T15:10:28.953Z",
+      "lastSurfacedAt": "2026-12-31T15:10:28.953Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 14,
-      "resolvedAt": "2026-12-31T13:23:04.704Z",
-      "resolveReason": "test file passes on main (BRO-9069)"
+      "linearIdentifier": null
     },
     "feedback-outcomes:2026-12-29T17:02:55.474728+00:00": {
       "status": "open",
