@@ -100,11 +100,13 @@ function isDue(entry, now = Date.now()) {
 
 /**
  * Merges whose alias is missing from the table (a push conflict the remote won): returns the merges to write again.
- * Needs no models, so the daily run does it before anything else.
+ * Needs no models, so the daily run does it before anything else. The canonical's real name goes back in too: the
+ * writer keys and spells an apostrophe name ("Mary O'Dell") by it (BRO-8217). Ledger rows from before canonicalName
+ * was kept take it from nameOf(slug), the page still being split.
  */
-function lostMerges(merges, aliases, distinct = new Set()) {
+function lostMerges(merges, aliases, distinct = new Set(), nameOf = () => undefined) {
   // A pair since listed as distinct (how a merge is undone) is never re-added.
-  return (merges || []).map((m) => ({ key: [m.canonical, m.variant].sort().join('|'), canonical: { slug: m.canonical }, variant: { slug: m.variant, name: String(m.variant).replace(/-/g, ' '), spellings: m.spellings } }))
+  return (merges || []).map((m) => ({ key: [m.canonical, m.variant].sort().join('|'), canonical: { slug: m.canonical, name: m.canonicalName || nameOf(m.canonical) }, variant: { slug: m.variant, name: String(m.variant).replace(/-/g, ' '), spellings: m.spellings } }))
     .filter((p) => !distinct.has(p.key) && !aliasLanded(aliases, p));
 }
 
@@ -143,14 +145,16 @@ function addDistinctPairs(text, keys, { note, noteKey }) {
 }
 
 /**
- * Does the alias table already send this pair's variant (its spaced slug) to the canonical, or to the key the
- * canonical is itself an alias of (recordAlias writes there)?
+ * Does the alias table already send this pair's variant (its spaced slug) to the key recordAlias writes for the
+ * canonical (its own, the one it is an alias of, or one with the same letters)? Under any key but its own, the
+ * canonical must be listed too, or its page stays apart.
  */
 function aliasLanded(aliases, pair) {
-  const { findAliasHome } = require('./critic-alias-picker');
-  const target = findAliasHome(aliases, pair.canonical.slug) || pair.canonical.slug;
-  const forms = (aliases && aliases[target]) || [];
-  return forms.map((f) => String(f).toLowerCase()).includes(pair.variant.slug.replace(/-/g, ' '));
+  const { aliasTarget } = require('./critic-alias-picker');
+  const target = aliasTarget(aliases, pair.canonical.slug);
+  const forms = ((aliases && aliases[target]) || []).map((f) => String(f).toLowerCase());
+  const has = (slug) => forms.includes(slug.replace(/-/g, ' ')) || forms.includes(slug);
+  return has(pair.variant.slug) && (target === pair.canonical.slug || has(pair.canonical.slug));
 }
 
 module.exports = { aliasLanded, lostMerges, mergeBlock, buildPrompt, parseReply, decide, isDue, nextState, addDistinctPairs, MAX_ATTEMPTS, RETRY_DAYS, WAIT_RETRY_DAYS };

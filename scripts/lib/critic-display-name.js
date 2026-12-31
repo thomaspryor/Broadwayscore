@@ -86,7 +86,7 @@ const { isJunkCriticName, nameFromJunkCriticName } = require('./byline-recovery'
 // neighbours of each. Lowercase; normalized through normalizeForCompare below
 // so punctuation/diacritics ("Condé Nast", "ri-admin") never matter.
 const EXTRA_PLACEHOLDERS = [
-  'archive', 'archives', 'uncredited', 'conde nast', 'written by', 'reviewed by',
+  'west end', 'archive', 'archives', 'uncredited', 'conde nast', 'written by', 'reviewed by',
   'review by', 'posted by', 'words by', 'text by', 'story by', 'article by',
   'staff', 'staff critic', 'staff critics', 'staff reviewer', 'staff reviewers',
   'guest critic', 'guest reviewer', 'guest writer', 'reviewer', 'reviewers',
@@ -201,6 +201,20 @@ function isSelfBrandedOutlet(id, entry) {
   return isPersonShapedName(normalizeForCompare(entry.displayName));
 }
 
+/**
+ * Which of two same-letters registry spellings is the real name. A hyphen or an apostrophe is never a capture artifact,
+ * its loss is ("Jean Paul", "John OBrien", "John O Brien"), so neither may be dropped and the spelling that has more
+ * apostrophes wins, whatever its word count (BRO-8217). Then more words: a lost space is an artifact
+ * ("MichaelArditti"), an added one is not (BRO-6928).
+ */
+function betterRegistrySpelling(name, prev) {
+  if (!prev) return true;
+  const count = (s, re) => (s.match(re) || []).length;
+  if (count(name, /-/g) < count(prev, /-/g)) return false;
+  const [a, b] = [name, prev].map((s) => count(s, /['\u2018\u2019]/g));
+  return a !== b ? a > b : name.split(/\s+/).length > prev.split(/\s+/).length;
+}
+
 /** critic-registry.json display names (real bylines, longest form seen), keyed by punctuation-insensitive name. Optional file. */
 function criticRegistryNames() {
   if (_criticRegistryNames) return _criticRegistryNames;
@@ -212,12 +226,7 @@ function criticRegistryNames() {
     const clean = stripBylineSuffixes(c.displayName).trim();
     const key = normKey(clean);
     if (!key) continue;
-    // BRO-6928: a lost space is a capture artifact ("MichaelArditti"), an added
-    // one never is, so the spelling with more words wins the shared key. A
-    // hyphen is never an artifact either ("Jean-Paul" beats "Jean Paul").
-    const prev = _criticRegistryNames.get(key);
-    const hyphens = (s) => (s.match(/-/g) || []).length;
-    if (!prev || (clean.split(/\s+/).length > prev.split(/\s+/).length && hyphens(clean) >= hyphens(prev))) {
+    if (betterRegistrySpelling(clean, _criticRegistryNames.get(key))) {
       _criticRegistryNames.set(key, clean);
     }
   }
@@ -465,10 +474,13 @@ function displayFormForCanonical(slug, registryEntry) {
   const dc = registryEntry && typeof registryEntry.defaultCritic === 'string' ? registryEntry.defaultCritic.trim() : '';
   if (dc && slugify(dc) === slug) return dc;
   const aliases = CRITIC_ALIASES[slug] || [];
-  const spelled = aliases.find((a) => slugify(a) === slug) || slug.replace(/-/g, ' ');
+  const spellings = aliases.filter((a) => slugify(a) === slug);
+  // An apostrophe is lost at capture, never added: "john o'brien" beats "john obrien" (BRO-8217).
+  const spelled = spellings.find((a) => a.includes("'")) || spellings[0] || slug.replace(/-/g, ' ');
   const fromRegistry = namesLookup(normKey(spelled));
-  if (fromRegistry) return fromRegistry;
-  return titleCaseName(spelled);
+  const fallback = titleCaseName(spelled);
+  // A registry that only holds "John O Brien" must not undo the alias table's "john o'brien" (BRO-8217).
+  return fromRegistry && !betterRegistrySpelling(fallback, fromRegistry) ? fromRegistry : fallback;
 }
 
 function preclean(raw) {
@@ -824,6 +836,7 @@ function _resetCaches() {
 
 module.exports = {
   displayCriticName,
+  betterRegistrySpelling,
   stripOutletFromByline,
   isPlaceholderCritic,
   isPlaceholderByline,

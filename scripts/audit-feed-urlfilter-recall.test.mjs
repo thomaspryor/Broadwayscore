@@ -88,3 +88,9 @@ test('timeout-london is audited: the 2026-12-09 config is flagged on the forms i
   assert.deepEqual(unauditedOutlets(bare, reviews), ['timeout-london']);
   assert.deepEqual(unauditedOutlets({ 'timeout-london': live }, reviews), []);
 });
+
+test('BRO-8348: the backup search keeps only Standard review addresses', () => {
+  assert.equal(poller.serpHitAllowed('standard', 'https://www.standard.co.uk/showbiz/dawn-french-jennifer-saunders-cinderella-london-palladium-reviews-b1310442.html'), false);
+  assert.equal(poller.serpHitAllowed('standard', 'https://www.standard.co.uk/culture/theatre/cinderella-london-palladium-review-b1310000.html'), true);
+  assert.equal(poller.serpHitAllowed('thestage', 'https://www.thestage.co.uk/reviews/x'), true);
+});

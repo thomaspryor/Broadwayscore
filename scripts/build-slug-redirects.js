@@ -155,8 +155,11 @@ for (const show of shows) {
 const reviewRows = fs.existsSync(reviewsPath) ? JSON.parse(fs.readFileSync(reviewsPath, 'utf8')).reviews : null;
 const outletsPath = path.join(path.dirname(showsPath), 'outlet-registry.json');
 const outlets = fs.existsSync(outletsPath) ? JSON.parse(fs.readFileSync(outletsPath, 'utf8')) : {};
+// Pages retired by a byline merge redirect to the merged page (BRO-8217).
+const mergesPath = path.join(path.dirname(showsPath), 'auto-critic-aliases.json');
+const aliasTable = fs.existsSync(mergesPath) ? JSON.parse(fs.readFileSync(mergesPath, 'utf8')).aliases : {};
 const { aliases: criticRedirects, dropped } = buildLiveCriticAliases({
-  aliases: loadCriticSlugAliases(), reviews: reviewRows, shows, outlets,
+  aliases: loadCriticSlugAliases(), reviews: reviewRows, shows, outlets, aliasTable,
 });
 for (const d of dropped) {
   console.warn(`critic-slug alias skipped: "${d.slug}": ${d.reason}`);

@@ -177,6 +177,9 @@ test('the cleaned data/auto-critic-aliases.json has no conflicts, no typo canoni
   for (const key of Object.keys(file.aliases)) {
     assert.ok(!outletSlugs.has(key), `${key} is an outlet name`);
   }
+  // BRO-8217: two keys with the same letters ("aubry-darminio", "aubry-d-arminio") are one critic on two pages.
+  const letters = Object.keys(CRITIC_ALIASES).map((k) => k.replace(/-/g, ''));
+  assert.deepEqual(letters.filter((l, i) => letters.indexOf(l) !== i), []);
   // And the merged runtime table (built-ins + auto file) is conflict-free too.
   assert.equal(buildAliasIndex(CRITIC_ALIASES).conflicts.size, 0);
 });

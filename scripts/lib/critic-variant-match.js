@@ -121,11 +121,13 @@ function sameNickname(x, y) {
  *   'typo'      one name is the other with a typo (1 edit, transposition = 1)
  *   'nickname'  same last name, first names are short/long forms of each other
  *   'extra'     one name is the other with extra leading or trailing words
+ *   'spacing'   same letters, different apostrophe or word breaks (John O'Brien / John OBrien,
+ *               J. R. Deeter / JR Deeter): the page slug hyphenates both, so each spelling gets a page (BRO-8217)
  */
 function nameRelation(tokA, tokB) {
   if (tokA.length === 0 || tokB.length === 0) return null;
   const a = tokA.join(' '), b = tokB.join(' ');
-  if (a === b) return null;
+  if (tokA.join('') === tokB.join('')) return a.length >= 6 ? 'spacing' : null;
 
   // Extra words: "erickson elisabeth vincentelli" contains "elisabeth vincentelli".
   const shorter = tokA.length <= tokB.length ? tokA : tokB;
@@ -158,6 +160,14 @@ function nameRelation(tokA, tokB) {
   return null;
 }
 
+const hasApostrophe = (name) => /\p{L}['\u2018\u2019]\p{L}/u.test(String(name));
+
+function spacingCanonical(a, b, tokA, tokB) {
+  if (hasApostrophe(a.name) !== hasApostrophe(b.name)) return hasApostrophe(a.name) ? 'a' : 'b';
+  if (a.count !== b.count) return a.count > b.count ? 'a' : 'b';
+  return tokA.length >= tokB.length ? 'a' : 'b';
+}
+
 /**
  * @param {{name:string, count:number, outlets:Iterable<string>}} a
  * @param {{name:string, count:number, outlets:Iterable<string>}} b
@@ -178,7 +188,9 @@ function classifyVariantPair(a, b, opts = {}) {
   const shared = [...outletsA].filter(o => outletsB.has(o));
   const big = a.count >= b.count ? a : b, small = big === a ? b : a;
   const straggler = small.count <= 3 && small.count * 10 <= big.count;
-  const canonical = big === a ? 'a' : 'b';
+  // A lost apostrophe is a capture artifact, so the spelling that has one is the real name; then the
+  // bigger page; then, on a tie, the spelling with more word breaks.
+  const canonical = relation === 'spacing' ? spacingCanonical(a, b, tokA, tokB) : (big === a ? 'a' : 'b');
 
   // A joint byline ("A and B", "A with B") belongs to two critics, so no alias can
   // route it to one page. A human (or the byline splitter) resolves those.
@@ -200,4 +212,4 @@ function classifyVariantPair(a, b, opts = {}) {
   return { verdict: 'review', relation, reason: `${relation}, no shared outlet and both pages sizeable`, canonical };
 }
 
-module.exports = { classifyVariantPair, nameRelation, damerau, foldTokens, sameNickname, NICKNAME_GROUPS };
+module.exports = { hasApostrophe, classifyVariantPair, nameRelation, damerau, foldTokens, sameNickname, NICKNAME_GROUPS };

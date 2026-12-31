@@ -35,12 +35,37 @@ function deriveCriticOutletAliases(observedSlugs, liveSlugs, registry) {
   return aliases;
 }
 
-function buildLiveCriticAliases({ aliases, reviews, shows, outlets }) {
+/**
+ * BRO-8217: a byline merge (data/auto-critic-aliases.json, written by the daily self-heal and the model vote) retires
+ * the variant's page, and nothing recorded a redirect, so its URL went to a 404. Every spelling of one alias entry is
+ * one critic: when exactly one of them is a live page, the others 301 to it. While a merge waits for the next rebuild
+ * both pages are live and nothing is emitted.
+ */
+function deriveMergedCriticAliases(aliasTable, liveSlugs) {
+  const out = {};
+  const clash = new Set();
+  if (!liveSlugs) return out;
+  for (const [key, forms] of Object.entries(aliasTable || {})) {
+    if (!Array.isArray(forms)) continue;
+    const slugs = [...new Set([key, ...forms.map((f) => slugify(f))])].filter(Boolean);
+    const live = slugs.filter((s) => liveSlugs.has(s));
+    if (live.length !== 1) continue;
+    for (const s of slugs) {
+      if (s === live[0]) continue;
+      if (out[s] && out[s] !== live[0]) clash.add(s); // claimed by two critics: never guess
+      out[s] = live[0];
+    }
+  }
+  for (const s of clash) delete out[s];
+  return out;
+}
+
+function buildLiveCriticAliases({ aliases, reviews, shows, outlets, aliasTable }) {
   const live = reviews ? criticSlugsFromReviews(reviews, shows) : null;
   const derived = deriveCriticOutletAliases(retiredSlugs, live, outlets);
   // Explicit curated aliases retain precedence. Flatten after merging so
   // curated chains through a retired outlet twin still resolve in one hop.
-  const flat = flattenCriticSlugAliases({ ...derived, ...aliases });
+  const flat = flattenCriticSlugAliases({ ...deriveMergedCriticAliases(aliasTable, live), ...derived, ...aliases });
   const filtered = dropAliasesWithoutLiveCanonical(
     flat.aliases, live, reviews ? criticSlugsFromReviews(reviews) : undefined,
   );
@@ -53,4 +78,4 @@ function findMissingCriticOutletAliases(observedSlugs, liveSlugs, outlets, alias
     .map(([slug, canonical]) => ({ slug, canonical }));
 }
 
-module.exports = { buildLiveCriticAliases, deriveCriticOutletAliases, findMissingCriticOutletAliases, retiredSlugs };
+module.exports = { buildLiveCriticAliases, deriveMergedCriticAliases, deriveCriticOutletAliases, findMissingCriticOutletAliases, retiredSlugs };
