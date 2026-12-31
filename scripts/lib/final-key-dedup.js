@@ -84,10 +84,11 @@ function ownsUrlRank(r) {
 function sameUrlRank(r) {
   return [
     humanRank(r),
-    // metroweekly.com is Metro Weekly's review, not New York Stage Review's (aladdin-tour-2017).
-    ownsUrlRank(r),
     TIER_RANK[r.contentTier] != null ? TIER_RANK[r.contentTier] : -1,
     hasNamedCritic(r) ? 1 : 0,
+    // Tie-break only: metroweekly.com is Metro Weekly's review, not New York Stage Review's (aladdin-tour-2017). A
+    // sister paper shares a domain (The Observer on theguardian.com), so this never beats a fuller or bylined row.
+    ownsUrlRank(r),
   ];
 }
 function rankGreater(a, b) {
@@ -109,8 +110,8 @@ function rankGreater(a, b) {
  *
  * This collapses every non-baselined same-URL group to one row, using the
  * gate's own key and baseline, so the rebuild can never emit what the gate
- * rejects (path-case-only differences excepted, see exactUrlSig). Keep order: manual/human row, then the outlet that owns
- * the URL's domain, then richer contentTier, then a named critic, then the first in input order.
+ * rejects (path-case-only differences excepted, see exactUrlSig). Keep order: manual/human row, then richer
+ * contentTier, then a named critic, then the outlet that owns the URL's domain, then the first in input order.
  *
  * Mutates nothing: returns { reviews, dropped: [{ dropped, kept, key }] }.
  */

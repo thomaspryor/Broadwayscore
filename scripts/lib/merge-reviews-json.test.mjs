@@ -956,6 +956,14 @@ test('mergeReviewsJson: a pair the validator tolerates survives the final same-U
   assert.equal(mergeReviewsJson({ reviews: [a] }, { reviews: [b] }).merged.reviews.length, 1);
 });
 
+test('mergeReviewsJson: a collapsed pair in a very large file does not overflow the stack', () => {
+  const many = Array.from({ length: 250_000 }, (_, i) => ({ showId: `s-${i}`, outlet: 'A', outletId: 'a', criticName: 'C', url: `https://a.example/${i}` }));
+  const c = RACED_PAIRS[0];
+  const row = (outletId) => review({ showId: c.showId, url: c.url, criticName: c.critic, outletId, outlet: outletId });
+  const { merged } = mergeReviewsJson({ reviews: [...many, row(c.ours)] }, { reviews: [row(c.remote)] });
+  assert.equal(merged.reviews.length, many.length + 1);
+});
+
 test('mergeReviewsJson: the registry still sees a three-argument merge, so the base is passed', () => {
   assert.equal(mergeReviewsJson.length, 3);
 });

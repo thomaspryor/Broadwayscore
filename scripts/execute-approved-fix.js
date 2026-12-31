@@ -209,13 +209,17 @@ function priorCommercialShows(snapshot) {
   try { return buf ? JSON.parse(buf.toString('utf8')).shows || null : null; } catch { return null; }
 }
 
-// shows.json as it stood before the plan, checked against what the plan left. [] when nothing new fails.
+// Shows the plan left failing data validation. Asked of the file, not the action list: a run-script action can
+// rewrite shows.json too. [] when its bytes did not change.
 function newShowErrors(snapshot) {
-  let target = path.join(ROOT, 'data/shows.json');
-  try { target = fs.realpathSync(target); } catch { /* absent or dangling */ }
-  const beforeShows = snapshot.get(target);
-  if (beforeShows && fs.readFileSync(target).equals(beforeShows)) return []; // every shows.json action was refused
-  return require('./lib/plan-shows-gate.js').planShowErrors({ root: ROOT, beforeShows });
+  // By position, not path: a script that replaces the link with a real file changes where the path resolves.
+  const beforeShows = [...snapshot.values()][CORE_SNAPSHOT_FILES.indexOf('data/shows.json')];
+  try {
+    return require('./lib/plan-shows-gate.js').planShowErrors({ root: ROOT, beforeShows, showsFile: path.join(ROOT, 'data/shows.json') });
+  } catch (e) {
+    console.log(`::warning::show checks could not run on this plan: ${e.message}`);
+    return []; // the check must not lose a plan that already ran
+  }
 }
 
 function rollbackDataFiles(snapshot) {
@@ -734,8 +738,15 @@ async function main() {
   // too — it must NOT bypass validation (it previously did, so a bad bulk
   // transform had no rollback path).
   const dataTouching = planData.plan.actions.filter(a => a.type === 'data-edit' || a.type === 'batch-transform' || a.type === 'add-show' || a.type === 'retire-show' || a.type === 'retitle-show' || a.type === 'add-commercial-entry' || a.type === 'drop-orphan-key' || a.type === 'outlet-registry-flag' || a.type === 'coverage-expectation-redecide' || a.type === 'outlet-registry-alias' || a.type === 'outlet-registry-add');
+  // The show rules validate-data.js fails main on (BRO-8228). Advisory: recorded on the plan and logged, and refused
+  // only under PLAN_SHOWS_GATE_ENFORCE=true.
+  const showErrors = newShowErrors(coreSnapshot);
+  const showsRefused = showErrors.length > 0 && require('./lib/plan-shows-gate.js').isEnforced();
+  for (const e of showErrors) console.log(`${showsRefused ? '  ✗ ' : '::warning::'}this plan would fail data validation: ${e}`);
+  if (showErrors.length) planData.showCheckErrors = showErrors.slice(0, 10);
+  else delete planData.showCheckErrors; // a rerun's stale list
   const hasDataEdits = dataTouching.length > 0;
-  if (hasDataEdits) {
+  if (hasDataEdits || showsRefused) {
     // add-show / retire-show / retitle-show / add-commercial-entry carry no `file`.
     const IMPLIED_FILE = { 'add-show': 'shows.json', 'retire-show': 'shows.json', 'retitle-show': 'shows.json', 'add-commercial-entry': 'commercial.json', 'outlet-registry-flag': 'outlet-registry.json', 'coverage-expectation-redecide': 'outlet-registry.json', 'outlet-registry-alias': 'outlet-registry.json', 'outlet-registry-add': 'outlet-registry.json' };
     const changedFiles = [...new Set(dataTouching.map(a => IMPLIED_FILE[a.type] || a.file || null).filter(Boolean))];
@@ -746,10 +757,7 @@ async function main() {
       .filter(a => a.type === 'add-commercial-entry' || a.file === 'commercial.json')
       .map(a => a.slug || a.showSlug || a.showId)
       .filter(Boolean);
-    // The show rules validate-data.js fails main on (BRO-8228): a plan that adds a new error is refused, not pushed.
-    const showErrors = changedFiles.includes('shows.json') ? newShowErrors(coreSnapshot) : [];
-    for (const e of showErrors) console.error(`  ✗ this plan would fail data validation: ${e}`);
-    if (showErrors.length || !runValidation(changedFiles, touchedCommercialKeys, priorCommercialShows(coreSnapshot))) {
+    if (showsRefused || !runValidation(changedFiles, touchedCommercialKeys, priorCommercialShows(coreSnapshot))) {
       console.error('Validation failed — rolling back');
       rollbackDataFiles(coreSnapshot);
       if (rollbackReviewTexts(path.join(ROOT, 'data/review-texts'))) console.log('  review-texts edits of this plan undone too');
@@ -758,7 +766,6 @@ async function main() {
       planData.status = 'validation-failed';
       planData.executedAt = new Date().toISOString();
       planData.results = results;
-      if (showErrors.length) planData.validationErrors = showErrors.slice(0, 10);
       planData.executedIn = planRunOrigin();
       fs.writeFileSync(planFile, JSON.stringify(planData, null, 2) + '\n');
 

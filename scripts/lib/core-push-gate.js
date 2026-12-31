@@ -98,4 +98,4 @@ function decideCorePush({ baseline, postOutput, postExitCode, changedShowIds, ot
   return newErrors.length ? refuse : { action: 'push', reason, preExisting: postErrors };
 }
 
-module.exports = { addedErrors, FINISHED_RE, decideCorePush, changedRowKeys, OWNABLE_FILES };
+module.exports = { FINISHED_RE, decideCorePush, changedRowKeys, OWNABLE_FILES };

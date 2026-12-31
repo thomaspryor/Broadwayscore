@@ -144,13 +144,27 @@ test('BRO-8228 review: the rebuild requires the baseline file to exist before de
   assert.match(src, /if \(d\.dropped\.manualEntry === true\) heldManualEntries\.push\(d\.dropped\)/);
 });
 
-test('BRO-8228: between two outlets, the one that owns the URL keeps the review', () => {
+test('BRO-8228: between two equal rows, the outlet that owns the URL keeps the review', () => {
   const base = { showId: 'aladdin-tour-2017', criticName: 'André Hereford', contentTier: 'complete', url: 'https://www.metroweekly.com/2019/07/dc-theater-review-disneys-aladdin-at-the-kennedy-center/' };
   const borrowed = { ...base, outletId: 'nysr' };
-  const owner = { ...base, outletId: 'metro-weekly', contentTier: 'excerpt' };
+  const owner = { ...base, outletId: 'metro-weekly' };
   for (const rows of [[borrowed, owner], [owner, borrowed]]) {
     assert.deepEqual(dedupeBySameUrl(rows).reviews.map((r) => r.outletId), ['metro-weekly']);
   }
   // A person's row still wins over the registry.
   assert.equal(dedupeBySameUrl([owner, { ...borrowed, manualEntry: true }]).reviews[0].outletId, 'nysr');
+});
+
+test('BRO-8228: owning the URL never beats a fuller or a bylined row (The Observer on theguardian.com)', () => {
+  const url = 'https://www.theguardian.com/stage/2019/oct/06/some-play-review';
+  const observer = { showId: 'x-2019', outletId: 'observer', criticName: 'Susannah Clapp', contentTier: 'complete', url };
+  for (const stub of [
+    { ...observer, outletId: 'guardian', criticName: 'Unknown', contentTier: 'stub' },
+    { ...observer, outletId: 'guardian', criticName: 'Unknown' },
+    { ...observer, outletId: 'guardian', contentTier: 'excerpt' },
+  ]) {
+    for (const rows of [[observer, stub], [stub, observer]]) {
+      assert.deepEqual(dedupeBySameUrl(rows).reviews, [observer]);
+    }
+  }
 });

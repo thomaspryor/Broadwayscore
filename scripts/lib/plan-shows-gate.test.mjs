@@ -7,56 +7,83 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { decidePlanShows, planShowErrors, runShowChecks } = require('./plan-shows-gate.js');
+const { decidePlanShows, planShowErrors, runShowChecks, isEnforced } = require('./plan-shows-gate.js');
 const ROOT = path.join(import.meta.dirname, '..', '..');
 
 const failed = (...errors) => ({ exitCode: 1, output: [...errors.map((e) => `❌ ERROR: ${e}`), `❌ FAILED: ${errors.length} error(s) found`].join('\n') });
 const clean = { exitCode: 0, output: '' };
 const crashed = { exitCode: 1, output: 'TypeError: x is not a function' };
-const OLD = 'Show "Old" (old-2020) missing required field: venue';
-const CLONED = 'Show "The Choir of Man" (the-choir-of-man-off-west-end-2026) has openingDate identical to same-title sibling (the-choir-of-man-uk-tour-regional-2026)';
+const row = (id, over) => ({ id, slug: id, title: id, ...over });
+const decide = (before, after, beforeRows, afterRows) => decidePlanShows({ before, after, beforeRows, afterRows });
+const CLONED = 'Show "The Choir of Man" (choir-owe-2026) has openingDate identical to same-title sibling (choir-tour-2026)';
 
-test('only errors the plan added count', () => {
-  assert.deepEqual(decidePlanShows({ before: clean, after: failed(CLONED) }), [CLONED]);
-  assert.deepEqual(decidePlanShows({ before: failed(OLD), after: failed(OLD, CLONED) }), [CLONED]);
-  assert.deepEqual(decidePlanShows({ before: failed(OLD), after: failed(OLD) }), [], 'someone else\'s error does not block the plan');
-  assert.deepEqual(decidePlanShows({ before: failed(OLD), after: clean }), []);
+test('a show the plan broke is reported; one it did not touch, or that was failing already, is not', () => {
+  const old = row('choir-owe-2026', { openingDate: '2026-01-02' }); const tour = row('choir-tour-2026');
+  const set = { ...old, openingDate: '2026-01-01' };
+  assert.deepEqual(decide(clean, failed(CLONED), [old, tour], [set, tour]), [CLONED]);
+  assert.deepEqual(decide(clean, failed(CLONED), [tour], [set, tour]), [CLONED], 'an added row');
+  assert.deepEqual(decide(failed(CLONED), failed(CLONED), [old, tour], [set, tour]), []);
+  // The two runs can disagree about a row the plan never touched.
+  assert.deepEqual(decide(clean, failed(CLONED), [old, tour, row('z-1')], [old, tour, row('z-1', { type: 'play' })]), []);
 });
 
-test('a missing image counts only when the plan set that pointer', () => {
-  // The origin/main lookup worked before the plan and failed after it, so an untouched pointer looks new.
-  const gone = (id, value) => `Show "${id}" images.poster: local image file does not exist (${JSON.stringify(value)})`;
-  const untouched = gone('warriors-2026', '/images/shows/warriors-2026/poster.jpg');
-  const set = gone('nutcracker-2026', '/images/shows/nutcracker-2026/new.jpg');
-  const beforeRows = [
-    { id: 'warriors-2026', images: { poster: '/images/shows/warriors-2026/poster.jpg' } },
-    { id: 'nutcracker-2026', images: { poster: '/images/shows/nutcracker-2026/old.jpg' } },
-  ];
-  assert.deepEqual(decidePlanShows({ before: clean, after: failed(untouched, set), beforeRows }), [set]);
-  assert.equal(decidePlanShows({ before: clean, after: failed(gone('added-2026', '/images/x.jpg')), beforeRows }).length, 1, 'a row the plan added');
-  const run = (root, file) => (file ? clean : failed(untouched));
-  assert.deepEqual(planShowErrors({ root: '/r', beforeShows: Buffer.from(JSON.stringify({ shows: beforeRows })), run, env: {} }), []);
+test('repairing one item of a list error is not a new error; adding one is', () => {
+  const dup = (id, slug) => row(id, { slug });
+  const before = [dup('a-1', 'a'), dup('a-2', 'a'), dup('b-1', 'b'), dup('b-2', 'b'), dup('c-1', 'c')];
+  const fixedA = before.map((r) => (r.id === 'a-2' ? dup('a-2', 'a-two') : r));
+  assert.deepEqual(decide(failed('Duplicate slugs: a, b'), failed('Duplicate slugs: b'), before, fixedA), []);
+  const addedC = [...fixedA, dup('c-2', 'c')];
+  assert.deepEqual(decide(failed('Duplicate slugs: a, b'), failed('Duplicate slugs: b, c'), before, addedC), ['Duplicate slugs: c']);
+  const ids = [row('a-1'), row('a-1', { title: 'x' }), row('b-1'), row('b-1', { title: 'x' })];
+  assert.deepEqual(decide(failed('Duplicate show IDs: a-1, b-1'), failed('Duplicate show IDs: b-1'), ids, ids.slice(1)), []);
 });
 
-test('a crash after the plan refuses it; a validator that was already broken does not', () => {
-  assert.equal(decidePlanShows({ before: clean, after: crashed }).length, 1);
-  assert.deepEqual(decidePlanShows({ before: crashed, after: failed(CLONED) }), []);
-  assert.deepEqual(decidePlanShows({ before: crashed, after: crashed }), []);
+test('an old error whose wording the plan changed is not a new error', () => {
+  const missing = (t) => `Show "${t}" missing required field: venue`;
+  const old = row('old-2020', { title: 'Old' });
+  assert.deepEqual(decide(failed(missing('Old')), failed(missing('New Name')), [old], [{ ...old, title: 'New Name' }]), []);
+  assert.deepEqual(decide(failed(missing('Old')), failed(missing('Old')), [old], [row('old-2021', { title: 'Old' })]), [], 'the same row under a new id');
+  const venue = row('good-2020', { title: 'Good', venue: 'The Tank' });
+  assert.deepEqual(decide(clean, failed(missing('Good')), [venue], [{ ...venue, venue: null }]), [missing('Good')]);
+  const shared = (n, ids) => `Shared ibdbUrl https://x/1 across ${n} shows: ${ids} — each IBDB production maps to one show`;
+  const three = ['a-1', 'a-2', 'a-3'].map((id) => row(id, { ibdbUrl: 'https://x/1' }));
+  assert.deepEqual(decide(failed(shared(3, 'a-1, a-2, a-3')), failed(shared(2, 'a-1, a-2')), three, [three[0], { ...three[1], type: 'play' }, row('a-3')]), []);
 });
 
-test('the old rows are checked only when the new ones fail, from a copy that is cleaned up', () => {
-  const calls = [];
-  const runner = (after) => (root, file) => {
-    calls.push(file && fs.readFileSync(file, 'utf8'));
-    return file ? clean : after;
-  };
-  assert.deepEqual(planShowErrors({ root: '/r', beforeShows: Buffer.from('OLD'), run: runner(clean), env: {} }), []);
-  assert.deepEqual(calls, [null]);
-  assert.deepEqual(planShowErrors({ root: '/r', beforeShows: Buffer.from('OLD'), run: runner(failed(CLONED)), env: {} }), [CLONED]);
-  assert.deepEqual(calls, [null, null, 'OLD']);
-  const never = () => assert.fail('must not run');
-  assert.deepEqual(planShowErrors({ root: '/r', beforeShows: null, run: never, env: {} }), []);
-  assert.deepEqual(planShowErrors({ root: '/r', beforeShows: Buffer.from('x'), run: never, env: { PLAN_SHOWS_GATE_DISABLED: 'true' } }), []);
+test('a missing image file is never the plan\'s: that check depends on a live lookup', () => {
+  const gone = 'Show "a-1" images.poster: local image file does not exist ("/images/shows/a-1/poster.jpg")';
+  assert.deepEqual(decide(clean, failed(gone), [row('a-1')], [row('a-1', { type: 'play' })]), []);
+});
+
+test('a crash after the plan is reported; a killed run or a validator already broken is not', () => {
+  const [b, a] = [[row('a-1')], [row('a-1', { type: 'play' })]];
+  assert.equal(decide(clean, crashed, b, a).length, 1);
+  assert.deepEqual(decide(clean, { exitCode: -1, output: '' }, b, a), []);
+  assert.deepEqual(decide(crashed, crashed, b, a), []);
+});
+
+test('the file decides whether to check: any changed bytes, one run when it passes, old rows from a removed copy', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-shows-test-'));
+  try {
+    const showsFile = path.join(dir, 'shows.json');
+    const json = (...shows) => JSON.stringify({ shows });
+    const beforeShows = Buffer.from(json(row('choir-tour-2026')));
+    const never = () => assert.fail('must not run');
+    fs.writeFileSync(showsFile, beforeShows);
+    assert.deepEqual(planShowErrors({ root: '/r', beforeShows, showsFile, run: never, env: {} }), []);
+    fs.writeFileSync(showsFile, json(row('choir-tour-2026'), row('choir-owe-2026')));
+    const calls = [];
+    const runner = (after) => (root, file) => { calls.push(file); return file ? clean : after; };
+    assert.deepEqual(planShowErrors({ root: '/r', beforeShows, showsFile, run: runner(clean), env: {} }), []);
+    assert.deepEqual(calls, [null]);
+    assert.deepEqual(planShowErrors({ root: '/r', beforeShows, showsFile, run: runner(failed(CLONED)), env: {} }), [CLONED]);
+    assert.equal(calls.length, 3);
+    assert.equal(fs.existsSync(calls[2]), false);
+    assert.deepEqual(planShowErrors({ root: '/r', beforeShows: null, showsFile, run: never, env: {} }), []);
+    assert.deepEqual(planShowErrors({ root: '/r', beforeShows, showsFile, run: never, env: { PLAN_SHOWS_GATE_DISABLED: 'true' } }), []);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('the real validator names each past incident on the rows a plan leaves', () => {
@@ -86,10 +113,13 @@ test('the real validator names each past incident on the rows a plan leaves', ()
   }
 });
 
-test('the plan runner asks the gate before it keeps a shows.json change', () => {
+test('the plan runner checks every plan, run-script included, and refuses only when enforced', () => {
+  assert.equal(isEnforced({}), false);
+  assert.equal(isEnforced({ PLAN_SHOWS_GATE_ENFORCE: 'true' }), true);
   const src = fs.readFileSync(path.join(ROOT, 'scripts', 'execute-approved-fix.js'), 'utf8');
-  const call = src.indexOf('newShowErrors(coreSnapshot)');
-  assert.ok(call > 0);
-  const after = src.slice(call);
-  assert.match(after, /if \(showErrors\.length \|\| !runValidation\([^]*?rollbackDataFiles\(coreSnapshot\)/);
+  const call = src.indexOf('const showErrors = newShowErrors(coreSnapshot);');
+  const branch = src.indexOf('if (hasDataEdits || showsRefused) {');
+  assert.ok(call > 0 && branch > call, 'asked before, not inside, the data-action branch');
+  assert.match(src.slice(call, branch), /const showsRefused = showErrors\.length > 0 && .*isEnforced\(\)/);
+  assert.match(src.slice(branch), /if \(showsRefused \|\| !runValidation\([^]*?rollbackDataFiles\(coreSnapshot\)/);
 });

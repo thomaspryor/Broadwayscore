@@ -335,7 +335,7 @@ function mergeReviewsJson(ours, remote, base, { sameUrlBaseline = readSameUrlBas
 
   const oursSnapshotNewer = snapshotIsNewer(ours, remote);
   const consumedRemote = new Set();
-  const mergedReviews = [];
+  let mergedReviews = [];
   let conflicts = 0;
   let conflictsResolvedToRemote = 0;
   let conflictsRemoteUnchanged = 0;
@@ -635,7 +635,7 @@ function mergeReviewsJson(ours, remote, base, { sameUrlBaseline = readSameUrlBas
       if (d.manualEntry === true) heldPlan.keepAsHeld(d); // the only copy of a hand row
       sameUrlPairsCollapsedKeys.push({ showId: d.showId, outlet: d.outlet, criticName: d.criticName || null, url: d.url, keptOutlet: kept.outlet, keptCritic: kept.criticName || null });
     }
-    if (dropped.length) mergedReviews.splice(0, mergedReviews.length, ...unique);
+    mergedReviews = unique; // never spread 70,000+ rows into a call: that overflows the stack
   }
 
   const merged = { ...ours, reviews: mergedReviews };
