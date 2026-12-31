@@ -408,6 +408,37 @@
     "queuedAt": "2026-12-31T08:03:50.188Z"
   },
   {
+    "conditionKey": "land:land/bro-10229-uk-on-us",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10229-uk-on-us",
+    "description": "land.yml did not land land/bro-10229-uk-on-us: the unit-tests-node gate went red at e9684235ec. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52929436831",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10229-uk-on-us"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "e9684235eca9599efa971f95d168671142e9be17"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52929436831"
+      }
+    ],
+    "queuedAt": "2026-12-31T08:20:55.940Z"
+  },
+  {
     "conditionKey": "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c",
     "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
     "description": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/fantasy-note-sender. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52925769302",
