@@ -264,10 +264,10 @@ function sweepFindNotAMiss(addedPaths, files, atMs, show, rtDir, outletId) {
     const seen = f ? toMs(f.firstSeenAt) : null;
     if (seen == null || !f.url) return null;
     // The poller's copy is usually marked a duplicate of the sweep's; any other flag (wrong production ...) disqualifies it.
-    if (mine.some((o) => o !== f && o.source === 'outlet-listing-poller' && toMs(o.firstSeenAt) != null && toMs(o.firstSeenAt) < seen
+    if (mine.some((o) => o !== f && (o.source === 'outlet-listing-poller' || o.ingestOriginBy === 'source:outlet-listing-poller') && toMs(o.firstSeenAt) != null && toMs(o.firstSeenAt) < seen
       && o.url && sameArticleUrl(o.url, f.url) && isLiveFile({ ...o, duplicateOf: null, duplicateReason: null }, show, rtDir))) return 'first-pass-had-it';
     const day = /^\d{4}-\d{2}-\d{2}/.test(String(f.publishDate || '')) ? Date.parse(`${String(f.publishDate).slice(0, 10)}T00:00:00Z`) : NaN;
-    if ((f.urlCorrectedFrom || f.urlUpdatedFrom) && day > atMs && seen > atMs && seen - day < 24 * HOUR) return 'not-published-yet';
+    if ((f.urlCorrectedFrom || f.urlUpdatedFrom) && day > atMs && seen > atMs && seen >= day && seen - day < 24 * HOUR) return 'not-published-yet';
     return null;
   });
   return reasons.every(Boolean) ? reasons[0] : null;

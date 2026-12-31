@@ -221,7 +221,7 @@ const GUARDIAN_STAGE_URL_FILTER = /theguardian\.com\/stage\//;
 // GUARDIAN_REVIEWS_FEED (lane-sources.js) is the primary: every stage review the Guardian prints is in it.
 const GUARDIAN_EXTRA_FEEDS = [
   // noPaid: best-effort extra reads must never spend the paid-fetch chain (Guardian RSS answers plain fetches).
-  { url: 'https://www.theguardian.com/stage/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true },
+  { url: 'https://www.theguardian.com/stage/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true, rescuesPrimary: true },
   { url: 'https://www.theguardian.com/stage/theatre/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true },
   { url: 'https://www.theguardian.com/stage/musicals/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true },
   { url: 'https://www.theguardian.com/stage/off-broadway/rss', urlFilter: GUARDIAN_STAGE_URL_FILTER, noPaid: true },
@@ -232,7 +232,7 @@ const GUARDIAN_EXTRA_FEEDS = [
 // Exported for the class guard.
 const LBB_NOT_REVIEW_HEADLINE = /^(?=.*\breview)|^(?!.*(?:\b20\d\d:|\bupdate\b|\bcancell?ed\b|\binterview|\bin conversation\b|\bthings to do\b|\bbest\b.*\bshows\b|\bwhat['’]?s on\b))/i;
 // BRO-9541: Musical Theatre Musings headlines that are not a review of a stage production.
-const MTM_NOT_REVIEW_HEADLINE = /^(?!.*(?:\bgift guide\b|\bround[ -]?up\b|\bshows to see\b|\bpro-?shot\b|\bon (?:the big )?screen\b|\bexhibition at\b|\bafternoon tea\b|\bsocial\s+–|\bis watching\b|^could\b))/i;
+const MTM_NOT_REVIEW_HEADLINE = /^(?!.*(?:\bgift guide\b|\bround[ -]?up\b|\bshows to see\b|\bpro-?shot\b|\bon (?:the big )?screen\b|\bexhibition at\b|\bafternoon tea\b|\bsocial\s+–|\bis watching\b|^could\b|\binterview|\bin conversation\b|\bcast (?:announced|announcement|recording)\b|\bannounc(?:es|ed|ement)\b))/i;
 
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies
@@ -475,11 +475,11 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-9541: musicaltheatremusings had no listing strategy (SERP-only); first pass missed Jack and the Beanstalk,
   // Miss Bennet, Sherlock's Last Tape. Reviews are titled "<Show> at <Venue>" with no "review" word. Requiring " at " (the
   // first version) dropped the other titles ("Sophie's Surprise Christmas Party", "The Comedy About Spies", found 13 and
-  // 122 days later by SERP), so every headline is read except lists, essays, screenings and exhibitions, and one without
-  // " at " or " – " (then the house) is filed only when its article page names the production (amateur stagings: "Be More
-  // Chill By Sedos").
+  // 122 days later by SERP), so every headline is read except lists, essays, screenings, exhibitions, interviews and
+  // announcements, and every item is filed only when its article page names the production (amateur stagings: "Be More
+  // Chill By Sedos"). No " at "/" – " shortcut: titles carry those words too ("Miss Bennet: Christmas at Pemberley").
   // markets: a UK blog; "Aladdin at Floral Pavillion" (a panto) was filed to Broadway's Aladdin.
-  musicaltheatremusings:     { strategy: 'rss', url: 'https://musicaltheatremusings.co.uk/feed/', titleFilter: MTM_NOT_REVIEW_HEADLINE, reviewsOnly: true, pageConfirmUnlabelled: /\s(?:at|–)\s/i,
+  musicaltheatremusings:     { strategy: 'rss', url: 'https://musicaltheatremusings.co.uk/feed/', titleFilter: MTM_NOT_REVIEW_HEADLINE, reviewsOnly: true, pageConfirmUnlabelled: true,
     markets: ['west-end', 'off-west-end', 'regional', 'tour'], headlineAliases: [[/\bBennett\b/gi, 'Bennet']] },
   // BRO-9215: London Born & Bred (Wix blog) posts Off-West End reviews days late and SERP never surfaced them
   // (Fly You Fools, Dick Whittington And His Cat, Stick Man all arrived via audit-aggregator-gap).
@@ -1213,7 +1213,8 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
       if (health) extraMatching.push(...applyRssFilters(parseRssFeed(exml, new Date(0)), cfg));
       healthXml += '\n' + exml;
       // A deep page never rescues a dead primary: the newest posts live only on the primary (BRO-8828).
-      if (!noPaid) extraOk = true;
+      // BRO-9419: rescuesPrimary marks a full second front (not a deep page) that keeps its items when the primary dies.
+      if (!noPaid || entry.rescuesPrimary) extraOk = true;
     } catch (err) {
       console.warn(`  ⚠ extra feed ${extra} failed: ${err.message}`);
       // One healthy feed must not hide another's outage: the failed feed is named in the health record.
