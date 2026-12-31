@@ -1,11 +1,12 @@
 {
-  "updatedAt": "2026-12-31T02:59:10.890Z",
+  "updatedAt": "2026-12-31T04:22:02.972Z",
   "scanned": 6305,
-  "showsWithViolations": 770,
-  "totalViolations": 1072,
-  "newSinceLastRun": 1,
+  "showsWithViolations": 769,
+  "totalViolations": 1071,
+  "newSinceLastRun": 2,
   "newViolationKeys": [
-    "the-human-body-off-west-end-2024::whatsonstage--sarah-crompton.json"
+    "the-cripple-of-inishmaan-2014::guardian--jesse-green.json",
+    "sing-street-off-broadway-2019::newyorker--conde-nast.json"
   ],
   "actionableViolations": 1,
   "newActionableSinceLastRun": 0,
@@ -84,6 +85,7 @@
     "a-delicate-balance-2014::ew--marc-snetiker.json",
     "disgraced-2014::ew--thom-geier.json",
     "love-letters-2014::ew--thom-geier.json",
+    "the-cripple-of-inishmaan-2014::guardian--jesse-green.json",
     "of-mice-and-men-2014::northjerseycom--robert-feldberg.json",
     "the-realistic-joneses-2014::ap--mark-kennedy.json",
     "a-raisin-in-the-sun-2014::ap--mark-kennedy.json",
@@ -718,6 +720,7 @@
     "the-art-of-bowing-regional-2023::chicago-reader--dmitry-samarov.json",
     "jump-regional-2024::chicago-theatre-review--colin-douglas.json",
     "bottle-fly-regional-2024::chicago-theatre-review--colin-douglas.json",
+    "sing-street-off-broadway-2019::newyorker--conde-nast.json",
     "1984-royal-bath-regional-2024::guardian--arifa-akbar.json",
     "lines-crucible-regional-2024::thestage--john-murphy.json",
     "sweat-royal-exchange-regional-2024::thestage--holly-williams.json",
@@ -1020,7 +1023,6 @@
     "the-human-comedy-off-west-end-2010::guardian--michael-billington.json",
     "the-school-for-scandal-off-west-end-2011::times-uk--dominic-maxwell.json",
     "south-pacific-off-west-end-2011::independent--paul-taylor.json",
-    "the-color-purple-off-west-end-2013::timeout-london--daisy-bowie-sell.json",
     "hysteria-off-west-end-2013::thestage--ben-dowell.json",
     "american-psycho-off-west-end-2013::guardian--michael-billington.json",
     "city-of-angels-off-west-end-2014::thestage--jane-coyle.json",
@@ -1073,7 +1075,6 @@
     "the-humans-off-broadway-2015::newyorker--unknown.json",
     "a-streetcar-named-desire-off-broadway-2016::guardian--alexis-soloski.json",
     "indecent-off-broadway-2016::act-three-the-reviews--doug-marino.json",
-    "a-raisin-in-the-sun-off-broadway-2022::nysr--elysa-gardner.json",
     "twelfth-night-off-broadway-2025::nyt-theater--jonathan-mandell.json",
     "whos-afraid-of-virginia-woolf-regional-2022::daily-bruin--krish-aditya.json",
     "the-devil-wears-prada-regional-2022::nytimes--alexis-soloski.json",
@@ -1086,8 +1087,7 @@
     "jagged-little-pill-regional-2018::boston-herald--jed-gottlieb.json",
     "jersey-boys-uk-tour-regional-2026::thereviewshub--nick-wayne.json",
     "pride-and-prejudice-sort-of-uk-tour-regional-2026::fairypoweredproductions--fairypoweredproductions.json",
-    "the-sound-of-music-curve-leicester-regional-2025::thestage--holly-omahony.json",
-    "aladdin-tour-2022::palm-beach-daily-news--daily-news.json"
+    "the-sound-of-music-curve-leicester-regional-2025::thestage--holly-omahony.json"
   ],
   "hits": [
     {
@@ -2622,6 +2622,30 @@
           "outletId": "ew",
           "criticName": "Thom Geier",
           "haystackLength": 500,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "the-cripple-of-inishmaan-2014",
+      "title": "The Cripple of Inishmaan",
+      "openingDate": "2014-04-20",
+      "message": "guardian/Unknown (guardian--jesse-green.json) SHIPPED but fullText never mentions 'The Cripple of Inishmaan' (303 chars): https://www.theguardian.com/stage/2014/apr/21/daniel-radcliffe-broadway-the-cripple-of-inishmaan-reviews",
+      "violations": [
+        {
+          "filename": "guardian--jesse-green.json",
+          "url": "https://www.theguardian.com/stage/2014/apr/21/daniel-radcliffe-broadway-the-cripple-of-inishmaan-reviews",
+          "outletId": "guardian",
+          "criticName": "Unknown",
+          "haystackLength": 303,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "excerpt",
@@ -16291,6 +16315,30 @@
       ]
     },
     {
+      "showId": "sing-street-off-broadway-2019",
+      "title": "Sing Street",
+      "openingDate": "2019-12-16",
+      "message": "newyorker/Condé Nast (newyorker--conde-nast.json) SHIPPED but fullText never mentions 'Sing Street' (980 chars): https://www.newyorker.com/goings-on-about-town/theatre/sing-street-01-06-20",
+      "violations": [
+        {
+          "filename": "newyorker--conde-nast.json",
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/sing-street-01-06-20",
+          "outletId": "newyorker",
+          "criticName": "Condé Nast",
+          "haystackLength": 980,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "1984-royal-bath-regional-2024",
       "title": "1984",
       "openingDate": "2024-09-25",
@@ -22931,30 +22979,6 @@
       ]
     },
     {
-      "showId": "the-color-purple-off-west-end-2013",
-      "title": "The Color Purple",
-      "openingDate": "2013-07-15",
-      "message": "timeout-london/Daisy Bowie-Sell (timeout-london--daisy-bowie-sell.json) SHIPPED but fullText never mentions 'The Color Purple' (4438 chars): http://www.timeout.com/london/theatre/the-color-purple",
-      "violations": [
-        {
-          "filename": "timeout-london--daisy-bowie-sell.json",
-          "url": "http://www.timeout.com/london/theatre/the-color-purple",
-          "outletId": "timeout-london",
-          "criticName": "Daisy Bowie-Sell",
-          "haystackLength": 4438,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "hysteria-off-west-end-2013",
       "title": "Hysteria",
       "openingDate": "2013-09-12",
@@ -24059,30 +24083,6 @@
       ]
     },
     {
-      "showId": "a-raisin-in-the-sun-off-broadway-2022",
-      "title": "A Raisin in the Sun",
-      "openingDate": "2022-10-25",
-      "message": "nysr/Elysa Gardner (nysr--elysa-gardner.json) SHIPPED but fullText never mentions 'A Raisin in the Sun' (303 chars): https://nystagereview.com/2022/10/25/a-raisin-in-the-sun-a-classic-overbaked-but-with-radiant-performances/",
-      "violations": [
-        {
-          "filename": "nysr--elysa-gardner.json",
-          "url": "https://nystagereview.com/2022/10/25/a-raisin-in-the-sun-a-classic-overbaked-but-with-radiant-performances/",
-          "outletId": "nysr",
-          "criticName": "Elysa Gardner",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "twelfth-night-off-broadway-2025",
       "title": "Twelfth Night",
       "openingDate": "2025-08-21",
@@ -24377,36 +24377,12 @@
           }
         }
       ]
-    },
-    {
-      "showId": "aladdin-tour-2022",
-      "title": "Aladdin",
-      "openingDate": "2022-10-11",
-      "message": "palm-beach-daily-news/Daily News (palm-beach-daily-news--daily-news.json) SHIPPED but fullText never mentions 'Aladdin' (405 chars): https://www.palmbeachdailynews.com/story/entertainment/2022/12/15/review-aladdin-is-a-whole-new-world-worth-visiting/69731432007/",
-      "violations": [
-        {
-          "filename": "palm-beach-daily-news--daily-news.json",
-          "url": "https://www.palmbeachdailynews.com/story/entertainment/2022/12/15/review-aladdin-is-a-whole-new-world-worth-visiting/69731432007/",
-          "outletId": "palm-beach-daily-news",
-          "criticName": "Daily News",
-          "haystackLength": 405,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
     }
   ],
   "triage": {
-    "total": 1072,
+    "total": 1071,
     "counts": {
-      "excerpt": 158,
+      "excerpt": 157,
       "unresolved": 867,
       "wrong-production": 1,
       "truncated": 46
@@ -26231,8 +26207,9 @@
       },
       {
         "outletId": "guardian",
-        "total": 199,
+        "total": 200,
         "counts": {
+          "excerpt": 1,
           "unresolved": 199
         },
         "requiresArticleReview": true,
@@ -27522,6 +27499,15 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-cripple-of-inishmaan-2014/guardian--jesse-green.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {
@@ -28886,9 +28872,9 @@
       },
       {
         "outletId": "newyorker",
-        "total": 5,
+        "total": 6,
         "counts": {
-          "unresolved": 3,
+          "unresolved": 4,
           "excerpt": 2
         },
         "requiresArticleReview": true,
@@ -28913,6 +28899,15 @@
           },
           {
             "file": "miss-saigon-2017/newyorker--unknown.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "sing-street-off-broadway-2019/newyorker--conde-nast.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -29292,10 +29287,9 @@
       },
       {
         "outletId": "nysr",
-        "total": 5,
+        "total": 4,
         "counts": {
-          "unresolved": 4,
-          "excerpt": 1
+          "unresolved": 4
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -29306,15 +29300,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "a-raisin-in-the-sun-off-broadway-2022/nysr--elysa-gardner.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {
@@ -29678,25 +29663,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        ]
-      },
-      {
-        "outletId": "palm-beach-daily-news",
-        "total": 1,
-        "counts": {
-          "excerpt": 1
-        },
-        "requiresArticleReview": true,
-        "candidates": [
-          {
-            "file": "aladdin-tour-2022/palm-beach-daily-news--daily-news.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         ]
@@ -33678,9 +33644,9 @@
       },
       {
         "outletId": "timeout-london",
-        "total": 7,
+        "total": 6,
         "counts": {
-          "unresolved": 7
+          "unresolved": 6
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -33722,15 +33688,6 @@
           },
           {
             "file": "retrograde-west-end-2025/timeout-london--time-out.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "the-color-purple-off-west-end-2013/timeout-london--daisy-bowie-sell.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"

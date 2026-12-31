@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-31T02:59:15.325Z",
+  "updatedAt": "2026-12-31T04:22:11.158Z",
   "scanned": 6305,
-  "showsWithViolations": 226,
-  "totalViolations": 253,
+  "showsWithViolations": 227,
+  "totalViolations": 254,
   "newSinceLastRun": 1,
   "newViolationKeys": [
-    "the-witches-west-end-2023::https://www.thetimes.co.uk/article/a-macbeth-thats-too-nice-69rf9fk6s"
+    "slave-play-2021::https://www.curtainup.com/slaveplaybway19.html"
   ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
@@ -20,6 +20,7 @@
   "violationKeys": [
     "sunset-boulevard-2024::https://www.interestedbystander.com/2024/11/theater-reviews-capsule-reviews-of-drag.html",
     "mj-2022::https://apnews.com/article/entertainment-music-reviews-arts-and-entertainment-michael-jackson-46719c4c14753f3f01008318fe3c1057",
+    "slave-play-2021::https://www.curtainup.com/slaveplaybway19.html",
     "west-side-story-2020::https://theaternewsonline.com/NYTheaterReviews/NOTTHETIMENOTTHEPLACE.cfm",
     "sea-wall-a-life-2019::https://www.curtainup.com/seawallbway.html",
     "king-lear-2019::https://theaternewsonline.com/NYTheaterReviews/SHAMEOFTHRONES.cfm",
@@ -299,6 +300,21 @@
           "criticName": "Mark Kennedy",
           "url": "https://apnews.com/article/entertainment-music-reviews-arts-and-entertainment-michael-jackson-46719c4c14753f3f01008318fe3c1057",
           "urlSlug": "article entertainment-music-reviews-arts-and-entertainment-michael-jackson-46719c 4c 14753f 3f 01008318fe 3c 1057",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "slave-play-2021",
+      "title": "Slave Play",
+      "openingDate": "2021-12-02",
+      "message": "Review URL for curtainup/Simon Saltzman does not mention show slug (checked: slave-play-2021, slave-play, slave, slaveplay): https://www.curtainup.com/slaveplaybway19.html",
+      "violations": [
+        {
+          "outletId": "curtainup",
+          "criticName": "Simon Saltzman",
+          "url": "https://www.curtainup.com/slaveplaybway19.html",
+          "urlSlug": "slaveplaybway 19",
           "namesOtherShow": null
         }
       ]
