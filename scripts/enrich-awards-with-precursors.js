@@ -47,7 +47,7 @@ const { validateAwardsObject, validatePrecursorSource } = require('./lib/awards-
 const { canonicalizeAllShows, findSynonymDuplicates, canonicalizeAwardCategory, AWARD_RULES_VERSION } = require('./lib/award-category-canonical');
 const { classifyCategory, KNOWN_UNSCORED_CATEGORIES } = require('./lib/classify-category');
 const {
-  winnerIsAlwaysShow, wentToNamesake, londonCandidates, isNewWorkCategory, isPlausibleTransfer, honorsTheScript, isNewYorkCeremony, NOT_THE_NAMESAKE, pairedShowIndex, marketFits, reconcileWinnerNames,
+  winnerIsAlwaysShow, wentToNamesake, londonCandidates, isNewWorkCategory, isPlausibleTransfer, honorsTheScript, isNewYorkCeremony, NOT_THE_NAMESAKE, pairedShowIndex, marketFits, reconcileWinnerNames, hasNamesakeInSeason,
 } = require('./lib/precursor-attribution');
 const { dropContradicted } = require('./lib/award-contradictions');
 const { fillTonyGaps, seasonOfDate } = require('./lib/tony-gaps');
@@ -820,7 +820,7 @@ function applyDDOCCDL(source, fieldKey, awardsShows, titleById, opts) {
   }
   if (strictSeason) dropEmptied(awardsShows, fieldKey);
   const takenBack = reconcileWinnerNames(awardsShows, fieldKey, winnersByCategory, supported, titleWins).length;
-  nominationCounter.apply(awardsShows, fieldKey);
+  nominationCounter.apply(awardsShows, fieldKey, (id) => hasNamesakeInSeason(id, fieldKey));
   return { matched, unmatched, takenBack, otherProduction };
 }
 

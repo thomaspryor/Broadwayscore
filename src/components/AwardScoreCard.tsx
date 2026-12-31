@@ -349,13 +349,11 @@ function OtherAwardsPanel({
   const rows = OTHER_CEREMONY_CONFIGS.map(cfg => {
     const node = nodeFor(awards, cfg.key);
     const wins = node?.wins ?? [];
-    const rawNoms = node && 'nominations' in node ? node.nominations : undefined;
-    const nominationsCount = typeof rawNoms === 'number' ? rawNoms : null;
     const nominatedFor = node && 'nominatedFor' in node && Array.isArray(node.nominatedFor)
       ? node.nominatedFor : [];
     // One per nominee (co-nominees from one show each count): see award-nomination-count.js.
-    // `nominations` and `nominatedFor` can both be incomplete for older shows, so take the largest.
-    const nomsTotal = Math.max(nominationsCount ?? 0, awardNominationCount(node)) || null;
+    // It takes the largest of the stored counts, since each can be incomplete for older shows.
+    const nomsTotal = awardNominationCount(node) || null;
     const noAward = node && 'noAward' in node ? (node as { noAward?: boolean }).noAward === true : false;
     return { cfg, wins, nominatedFor, nomsTotal, noAward };
   })
