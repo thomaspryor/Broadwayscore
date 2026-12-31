@@ -58,6 +58,7 @@ function job(start) {
       sh(SNAPSHOT, ws);
     },
     write: (rows) => fs.writeFileSync(path.join(ws, 'data/reviews.json'), text(doc(rows))),
+    editFile: (f, d) => fs.writeFileSync(path.join(ws, 'data', f), text(d(JSON.parse(fs.readFileSync(path.join(ws, 'data', f), 'utf8'))))),
     edit: (d) => fs.writeFileSync(path.join(ws, 'data/reviews.json'), text(doc(d(JSON.parse(fs.readFileSync(path.join(ws, 'data/reviews.json'), 'utf8')).reviews)))),
     push: () => PUSH.slice(1).map((s, i) => sh(s, i === 0 ? ws : path.join(tmp, 'core-data-checkout'))).join('\n'),
     file: (f) => JSON.parse(git(dir, '--git-dir', bare, 'show', `main:${f}`)),
@@ -116,6 +117,32 @@ test('two saves in one job, the file edited again and no second race: the other 
     j.edit((rows) => rows.concat(row('two', 'p')));
     j.push();
     assert.deepEqual(j.live(), ['a/x=95', 'one/p=70', 'other/p=70', 'two/p=70', 'z/x=70']);
+  } finally { j.end(); }
+});
+
+test('a file first edited after a merged save keeps what the other writer put in it', () => {
+  const j = job(doc([A, Z]));
+  try {
+    j.checkout();
+    j.write([A, row('one', 'p'), Z]);
+    j.other((rows) => doc(rows), { 'shows.json': { shows: [...j.file('shows.json').shows, { id: 'theirs-new' }] } });
+    j.push();
+    j.editFile('shows.json', (d) => ({ shows: [...d.shows, { id: 'ours-new' }] }));
+    j.push();
+    assert.deepEqual(j.file('shows.json').shows.map((s) => s.id).filter((id) => id.endsWith('-new')), ['theirs-new', 'ours-new']);
+  } finally { j.end(); }
+});
+
+test('a file the job edited but did not send is not overwritten by the refresh', () => {
+  const j = job(doc([A, Z]));
+  try {
+    j.other((rows) => doc(rows), { 'commercial-pending-review.json': { v: 1 } });
+    j.checkout();
+    j.write([A, row('one', 'p'), Z]);
+    j.editFile('commercial-pending-review.json', () => ({ v: 2 }));
+    j.other((rows) => doc(rows), { 'commercial-pending-review.json': { v: 3 } });
+    j.push();
+    j.editFile('commercial-pending-review.json', (d) => { assert.equal(d.v, 2); return d; });
   } finally { j.end(); }
 });
 

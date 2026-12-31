@@ -257,6 +257,19 @@ runs:
         . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh"
         NET_SEC="${PUSH_CORE_DATA_NET_TIMEOUT_SEC:-60}"
         CORE_DATA_DIR="$(cat /tmp/.core-data-dir)"
+        # BRO-10189: the merged version of every file becomes this job's own copy
+        # too, so a later step or a second call never writes back one from before
+        # the merge. A file the job edited but did not send stays as it is. With
+        # a directory argument, also record it there as what is live.
+        take_merged_copies() {
+          for f in *.json; do
+            if [ ! -f "$f" ] || [ ! -f "$CORE_DATA_DIR/$f" ]; then continue; fi
+            if grep -qxF "$f" /tmp/.core-data-changed-files || cmp -s "$CORE_DATA_DIR/$f" "/tmp/core-data-base/$f"; then
+              if ! cmp -s "$f" "$CORE_DATA_DIR/$f"; then cp -f "$f" "$CORE_DATA_DIR/$f"; fi
+              if [ -n "${1:-}" ]; then mkdir -p "$1"; cp -f "$f" "$1/$f"; fi
+            fi
+          done
+        }
 
         UPSTREAM_TIP=""
         for i in 1 2 3 4 5; do
@@ -266,15 +279,7 @@ runs:
           if [ "$PUSH_RC" -eq 0 ]; then
             cat "$PUSH_STDERR_FILE" >&2
             echo "Core data pushed successfully (attempt $i)"
-            mkdir -p /tmp/core-data-pushed
-            # What is live now becomes this job's own copy too, so a later step or
-            # a second call never writes back a version from before the merge.
-            while IFS= read -r f; do
-              if [ -n "$f" ] && [ -f "$f" ]; then
-                cp -f "$f" /tmp/core-data-pushed/
-                cp -f "$f" "$CORE_DATA_DIR/$f"
-              fi
-            done < /tmp/.core-data-changed-files
+            take_merged_copies /tmp/core-data-pushed
             rm -f "$PUSH_STDERR_FILE"
             exit 0
           fi
@@ -327,6 +332,7 @@ runs:
               # (no attempts left) and only worsens the shared-PAT burst for
               # every other workflow sharing REVIEW_TEXTS_TOKEN's quota.
               echo "::error::Core data push still rate-limited after $i attempts — giving up without the fetch/rebase/reconcile dance"
+              take_merged_copies
               exit 1
               ;;
           esac
@@ -902,6 +908,8 @@ runs:
         done
 
         echo "WARNING: Failed to push core data after 5 attempts"
+        # The merge stays in the checkout as an unpushed commit; a second call must build on it.
+        take_merged_copies
 
         # Durable failure telemetry (task: push-core-data retry exhaustion, 2026-08-25,
         # /second-opinion'd — separate card from the parked "main-branch push contention:
