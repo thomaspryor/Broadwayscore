@@ -1,134 +1,98 @@
 {
-  "updatedAt": "2026-12-31T16:13:13.831Z",
-  "processed": 327,
-  "failed": 343,
-  "successRate": "48.8%",
+  "updatedAt": "2026-12-31T16:32:42.481Z",
+  "processed": 69,
+  "failed": 61,
+  "successRate": "53.1%",
   "tierBreakdown": {
-    "playwright": 171,
-    "amp": 13,
-    "browserbase": 10,
-    "directCookies": 3,
-    "scrapingdog": 16,
+    "playwright": 35,
+    "amp": 0,
+    "browserbase": 6,
+    "directCookies": 1,
+    "scrapingdog": 8,
     "scrapingbee": 0,
-    "brightdata": 15,
-    "archiveToday": 40,
-    "archive": 125
+    "brightdata": 5,
+    "archiveToday": 9,
+    "archive": 18
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 8,
   "recentActivity": [
     {
-      "t": "2026-12-31T13:38:46.277Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-31T13:38:55.683Z",
+      "t": "2026-12-31T16:00:04.813Z",
       "event": "bb-session",
-      "session": "d0d5615c",
-      "url": "https://www.wsj.com/articles/prima-facie-review-jodie-comers-barrister-on-broadw"
+      "session": "5ca03053",
+      "url": "https://www.nytimes.com/2020/01/17/arts/dance/porgy-and-bess-camille-a-brown.htm"
     },
     {
-      "t": "2026-12-31T13:38:55.914Z",
+      "t": "2026-12-31T16:00:05.571Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T16:13:02.897Z",
+      "event": "bb-session",
+      "session": "aa4a1f0c",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-31T16:13:03.550Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T16:16:40.836Z",
+      "event": "bb-session",
+      "session": "c92daced",
+      "url": "https://www.nytimes.com/theater/stereophonic-review-david-adjmi-will-butler"
+    },
+    {
+      "t": "2026-12-31T16:16:41.546Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T16:19:17.943Z",
+      "event": "bb-session",
+      "session": "533f62aa",
+      "url": "https://deadline.com/2022/06/sesame-street-musical-off-broadway-1235039764/"
+    },
+    {
+      "t": "2026-12-31T16:20:09.495Z",
+      "event": "bb-session",
+      "session": "95e81d68",
+      "url": "https://www.wsj.com/articles/as-you-like-it-review-shakespeare-in-the-park-shain"
+    },
+    {
+      "t": "2026-12-31T16:20:10.138Z",
       "event": "bb-cookie-inject",
       "domain": "wsj.com"
     },
     {
-      "t": "2026-12-31T13:49:00.378Z",
+      "t": "2026-12-31T16:22:38.188Z",
       "event": "bb-session",
-      "session": "2a13de99",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/shucked-broadway-review-1235367"
+      "session": "548e2cad",
+      "url": "https://www.theaterscene.net/musicals/offbway/as-you-like-it-public-works/victor"
     },
     {
-      "t": "2026-12-31T13:50:07.257Z",
+      "t": "2026-12-31T16:28:29.232Z",
       "event": "bb-session",
-      "session": "743e9319",
-      "url": "https://www.nytimes.com/2023/04/04/theater/berlusconi-a-new-musical-review.html"
+      "session": "0cfec588",
+      "url": "https://www.wsj.com/articles/assassins-stephen-sondheim-john-weidman-charles-gui"
     },
     {
-      "t": "2026-12-31T13:50:07.504Z",
+      "t": "2026-12-31T16:28:29.896Z",
       "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "domain": "wsj.com"
     },
     {
-      "t": "2026-12-31T13:53:11.083Z",
+      "t": "2026-12-31T16:31:07.164Z",
       "event": "bb-session",
-      "session": "f0e074df",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/bad-cinderella-to-close-on-broa"
+      "session": "91577cfc",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-underlying-chris-12-0"
     },
     {
-      "t": "2026-12-31T14:08:28.085Z",
-      "event": "bb-session",
-      "session": "6800a5a2",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
-    },
-    {
-      "t": "2026-12-31T14:10:35.053Z",
-      "event": "bb-session",
-      "session": "07c039e3",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
-    },
-    {
-      "t": "2026-12-31T14:12:32.492Z",
-      "event": "bb-session",
-      "session": "4af7cf04",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2026-12-31T14:12:57.572Z",
-      "event": "bb-session",
-      "session": "f8726af8",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
-    {
-      "t": "2026-12-31T14:13:25.311Z",
-      "event": "bb-session",
-      "session": "19b57e7d",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-31T14:13:25.431Z",
+      "t": "2026-12-31T16:31:07.842Z",
       "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-31T14:13:51.709Z",
-      "event": "bb-session",
-      "session": "90a4bd9b",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
-    },
-    {
-      "t": "2026-12-31T14:15:05.987Z",
-      "event": "bb-session",
-      "session": "db847e9c",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2026-12-31T14:15:06.096Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2026-12-31T14:22:49.894Z",
-      "event": "bb-session",
-      "session": "37bc80fd",
-      "url": "http://www.publictheater.org/"
-    },
-    {
-      "t": "2026-12-31T14:23:49.061Z",
-      "event": "bb-session",
-      "session": "9181afd3",
-      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
-    },
-    {
-      "t": "2026-12-31T14:25:26.385Z",
-      "event": "bb-session",
-      "session": "e05db3d9",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2026-12-31T14:25:26.523Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "domain": "newyorker.com"
     }
   ]
 }
