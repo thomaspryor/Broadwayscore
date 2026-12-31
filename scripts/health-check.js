@@ -5376,7 +5376,7 @@ function starBandDriftResults(report, now = Date.now()) {
   const fresh = Number.isFinite(at) && now - at <= STAR_BAND_DRIFT_STALE_MS;
   // BRO-5164: same-name pass row from a fresh clean report only.
   if (n === 0 && fresh && isCountValue(report.publishedOutOfBand)) {
-    out.push({ name: 'Data: published scores outside the critic\'s rating', status: 'pass', message: `No published review score contradicts the critic's rating (${report.publishedJoined != null ? report.publishedJoined : '?'} checked)` });
+    out.push({ name: 'Data: published scores outside the critic\'s rating', status: 'pass', message: `No published review score contradicts the critic's rating (${report.publishedJoined != null ? report.publishedJoined : '?'} checked${Number(report.awaitingRebuild) > 0 ? `; ${report.awaitingRebuild} newer rating(s) waiting for the next rebuild` : ''})` });
   }
   if (!fresh) {
     out.push({

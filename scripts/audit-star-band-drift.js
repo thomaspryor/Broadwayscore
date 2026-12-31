@@ -16,6 +16,8 @@
  *                 high-reliability rating (or every model's unanimous bucket), whatever produced it: adjudication,
  *                 human override, relayed rating. Joined to the review-text file by showId + normalised URL, in ALL
  *                 markets. This is the check the llmScore-only inventory above could not make.
+ *   publishedAwaitingRebuild (BRO-8245) with --counts only: the same finding, but no rebuild has scanned the files
+ *                 since it was first seen, so the published score is older than the rating. Not failed, not alerted.
  *
  * Usage: node scripts/audit-star-band-drift.js [--tol=2] [--json=PATH] [--counts=PATH] [--strict]
  *   --strict   exit 1 when any publishedOutOfBand row exists (CI/health use once the backlog is triaged)
@@ -45,8 +47,10 @@ const showById = new Map(showsArr.filter(s => s && s.id).map(s => [s.id, s]));
 
 // Published scores: reviews.json is the source of truth for what the site shows.
 const published = new Map();
+let scannedAt = null; // when the rebuild that wrote reviews.json read the review files
 try {
   const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'reviews.json'), 'utf8'));
+  scannedAt = (doc._meta && doc._meta.reviewTextsScannedAt) || null;
   for (const r of doc.reviews || []) {
     // A row carried over from an earlier run is that run's file; this folder's own copy of the page is hidden, so its
     // stars say nothing about the published score (BRO-10065: My Son's a Queer 2026 shows the 2022 file's 4/5).
@@ -66,7 +70,7 @@ for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json')
   siblingsByKey.get(k).push({ criticName: d.criticName, duplicateOf: d.duplicateOf, originalRating: d.originalRating, originalScore: d.originalScore, starRating: d.starRating, originalScoreSource: d.originalScoreSource, originalScoreCleared: d.originalScoreCleared });
 }
 
-const out = { scanned: 0, alreadyQueued: 0, unanchored: [], outOfBand: [], publishedJoined: 0, publishedOutOfBand: [], publishedQueued: [] };
+const out = { scanned: 0, alreadyQueued: 0, unanchored: [], outOfBand: [], publishedJoined: 0, publishedOutOfBand: [], publishedAwaitingRebuild: [], publishedQueued: [] };
 for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json'))) {
   const showId = path.basename(path.dirname(f));
   const show = showById.get(showId);
@@ -100,17 +104,28 @@ for (const f of glob.sync(path.join(ROOT, 'data', 'review-texts', '*', '*.json')
     if (v && (s < v.floor - TOL || s > v.ceiling + TOL)) out.outOfBand.push(`${rel} score=${s} star=${v.starsRaw} band=${v.floor}-${v.ceiling}`);
   }
 }
+// The last run's counts file (committed by the workflow) remembers when each row was first seen, so a row counts only
+// once a rebuild has had it (BRO-8245, star-band-drift-alert.js splitByRebuild). Without --counts every row is reported.
+const { splitByRebuild, rowKey } = require('./lib/star-band-drift-alert');
+let previous = null;
+let seen = {};
+if (countsArg) {
+  try { previous = JSON.parse(fs.readFileSync(countsArg.split('=')[1], 'utf8')); } catch { /* no history yet */ }
+  const split = splitByRebuild(out.publishedOutOfBand, { scannedAt, previous });
+  out.publishedOutOfBand = split.confirmed;
+  out.publishedAwaitingRebuild = split.awaiting;
+  seen = split.seen;
+}
 const bySource = {};
 for (const r of out.publishedOutOfBand) bySource[r.source] = (bySource[r.source] || 0) + 1;
 console.log(`scanned=${out.scanned} alreadyQueued=${out.alreadyQueued} unanchored=${out.unanchored.length} outOfBand=${out.outOfBand.length}`);
-console.log(`published: joined=${out.publishedJoined} outOfBand=${out.publishedOutOfBand.length} queuedForRescore=${out.publishedQueued.length} bySource=${JSON.stringify(bySource)}`);
-// The last run's counts file (committed daily) is the alert's memory of what it saw (BRO-8973).
-let previousRowKeys = null;
+console.log(`published: joined=${out.publishedJoined} outOfBand=${out.publishedOutOfBand.length} queuedForRescore=${out.publishedQueued.length} bySource=${JSON.stringify(bySource)}${countsArg ? ` awaitingRebuild=${out.publishedAwaitingRebuild.length}` : ''}`);
 if (countsArg) {
-  try { previousRowKeys = JSON.parse(fs.readFileSync(countsArg.split('=')[1], 'utf8')).rowKeys || null; } catch { /* no history yet */ }
   const kinds = {};
   for (const r of out.publishedOutOfBand) kinds[r.kind] = (kinds[r.kind] || 0) + 1;
-  fs.writeFileSync(countsArg.split('=')[1], JSON.stringify({ generatedAt: new Date().toISOString(), publishedJoined: out.publishedJoined, publishedOutOfBand: out.publishedOutOfBand.length, queuedForRescore: out.publishedQueued.length, bySource, kinds, rowKeys: out.publishedJoined ? out.publishedOutOfBand.map(require('./lib/star-band-drift-alert').rowKey) : (previousRowKeys || []) }, null, 2) + '\n');
+  // Nothing joined = nothing checked: keep the last run's memory instead of forgetting every open row.
+  const memory = out.publishedJoined ? { rowKeys: out.publishedOutOfBand.map(rowKey), seen } : { rowKeys: (previous && previous.rowKeys) || [], seen: (previous && previous.seen) || {} };
+  fs.writeFileSync(countsArg.split('=')[1], JSON.stringify({ generatedAt: new Date().toISOString(), publishedJoined: out.publishedJoined, publishedOutOfBand: out.publishedOutOfBand.length, awaitingRebuild: out.publishedAwaitingRebuild.length, queuedForRescore: out.publishedQueued.length, bySource, kinds, ...memory }, null, 2) + '\n');
 }
 if (jsonArg) fs.writeFileSync(jsonArg.split('=')[1], JSON.stringify(out, null, 2));
 const strictFail = process.argv.includes('--strict') && (out.publishedOutOfBand.length || out.publishedJoined === 0);
@@ -120,7 +135,7 @@ const strictFail = process.argv.includes('--strict') && (out.publishedOutOfBand.
   if (process.argv.includes('--alert')) {
     const { decideStarBandAlerts } = require('./lib/star-band-drift-alert');
     const { routeAuditDecisions } = require('./lib/audit-alert');
-    await routeAuditDecisions(decideStarBandAlerts(out, { previousRowKeys }), 'audit-star-band-drift');
+    await routeAuditDecisions(decideStarBandAlerts(out), 'audit-star-band-drift');
   }
   process.exitCode = strictFail ? 1 : 0;
 })().catch((err) => {

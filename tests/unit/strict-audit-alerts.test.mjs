@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 
 const { buildAuditAlert, routeAuditDecisions, clampCardValue } = require('../../scripts/lib/audit-alert.js');
-const { decideStarBandAlerts, rowKey, NO_JOIN_KEY, OUT_OF_BAND_KEY } = require('../../scripts/lib/star-band-drift-alert.js');
+const { decideStarBandAlerts, splitByRebuild, rowKey, NO_JOIN_KEY, OUT_OF_BAND_KEY } = require('../../scripts/lib/star-band-drift-alert.js');
 const { decideSyndicatedPairAlert, PAIR_ALERT_KEY } = require('../../scripts/audit-syndicated-critic-pairs.js');
 const { decideDefaultCriticAlert, DIVERSITY_ALERT_KEY } = require('../../scripts/lib/default-critic-diversity.js');
 const { findStrictAdvisoryWithoutAlert } = require('../../scripts/lib/audit-workflow-hygiene-rules.js');
@@ -290,12 +290,61 @@ test('BRO-7182 workflows run each audit with --alert and stage the router state 
   }
 });
 
-test('BRO-8973: a finding files a card only once two runs in a row see it', () => {
-  const row = { file: 'show/outlet--critic.json', score: 40, source: 'llm', kind: 'star-band', detail: 'star 4/5 band 71-90' };
-  const out = { publishedJoined: 100, publishedOutOfBand: [row] };
-  // first sighting: no card filed and the open one is not resolved
-  assert.deepEqual(decideStarBandAlerts(out, { previousRowKeys: [] }).map((d) => d.conditionKey), [NO_JOIN_KEY]);
-  const second = decideStarBandAlerts(out, { previousRowKeys: [rowKey(row)] });
-  assert.equal(second[1].alert.conditionKey, OUT_OF_BAND_KEY);
-  assert.equal(second[1].action, 'route');
+// BRO-8245 (supersedes BRO-8973's "two runs in a row"): the review file is read now, the published score is from the last rebuild.
+const drift = { file: 'show/outlet--critic.json', score: 40, source: 'llm', kind: 'star-band', detail: 'star 4/5 band 71-90' };
+const at = (iso) => Date.parse(iso);
+
+test('BRO-8245: a rating newer than the last rebuild is awaiting, and neither files nor resolves', () => {
+  const s = splitByRebuild([drift], { scannedAt: '2026-12-31T18:40:00Z', previous: { generatedAt: '2026-12-31T15:26:00Z', seen: {} }, now: at('2026-12-31T18:54:00Z') });
+  assert.deepEqual([s.confirmed.length, s.awaiting.length], [0, 1]);
+  assert.deepEqual(decideStarBandAlerts({ publishedJoined: 100, publishedOutOfBand: s.confirmed, publishedAwaitingRebuild: s.awaiting }).map((d) => d.conditionKey), [NO_JOIN_KEY]);
+});
+
+test('BRO-8245: seen by two runs with no rebuild between is still awaiting; once a rebuild has had the file it files', () => {
+  const first = splitByRebuild([drift], { scannedAt: '2026-12-31T08:50:00Z', previous: { seen: {} }, now: at('2026-12-31T09:00:00Z') });
+  const run = (scannedAt, now, row = drift) => splitByRebuild([row], { scannedAt, previous: { seen: first.seen }, now: at(now) });
+  assert.equal(run('2026-12-31T08:50:00Z', '2026-12-31T10:00:00Z').awaiting.length, 1, 'no rebuild since');
+  assert.equal(run('2026-12-31T09:10:00Z', '2026-12-31T10:00:00Z').awaiting.length, 1, 'that rebuild may have checked the files out before the change');
+  const real = run('2026-12-31T09:45:00Z', '2026-12-31T10:00:00Z');
+  assert.equal(real.confirmed.length, 1);
+  assert.equal(decideStarBandAlerts({ publishedJoined: 100, publishedOutOfBand: real.confirmed })[1].alert.conditionKey, OUT_OF_BAND_KEY);
+  assert.equal(run('2026-12-31T09:45:00Z', '2026-12-31T10:00:00Z', { ...drift, detail: 'star 5/5 band 91-100' }).awaiting.length, 1, 'a changed rating has its own clock');
+  assert.equal(run('2026-12-31T08:50:00Z', '2027-01-01T09:30:00Z').confirmed.length, 1, 'a stalled rebuild does not hide it');
+});
+
+test('BRO-8245: anything unknown is reported: no history, no scan stamp; an old-format history dates its rows', () => {
+  const now = at('2026-12-31T10:00:00Z');
+  const scannedAt = '2026-12-31T09:45:00Z';
+  assert.equal(splitByRebuild([drift], { scannedAt, previous: null, now }).confirmed.length, 1);
+  assert.equal(splitByRebuild([drift], { scannedAt: null, previous: { seen: {} }, now }).confirmed.length, 1);
+  assert.equal(splitByRebuild([drift], { scannedAt, previous: { generatedAt: '2026-12-31T07:00:00Z', rowKeys: [rowKey(drift)] }, now }).confirmed.length, 1);
+  assert.equal(splitByRebuild([drift], { scannedAt, previous: { generatedAt: '2026-12-31T07:00:00Z', rowKeys: [] }, now }).awaiting.length, 1);
+});
+
+// The audit's real runs of 2026-12-30/31 (data/audit/star-band-drift.json history). `scan`: the newest rebuild pushed to
+// broadway-scorecard-data before that run (its push time, so the latest the scan can have been).
+test('BRO-8245: replay of the runs that raised this alarm: only the real one files', () => {
+  const row = (file, detail) => ({ file, score: 1, source: 'x', kind: 'star-band', detail });
+  const paranormal = row('paranormal-activity-chicago-regional-2025/chicago-sun-times--steven-oxman.json', 'star 4/4 stars band 91-100');
+  const saigon = row('miss-saigon-tour-2018/chicago-sun-times--catey-sullivan.json', 'all models Positive (70-82); published bucket Rave');
+  const weir = row('the-weir-west-end-2014/observer--emma-john.json', 'star 4/5 stars band 71-90');
+  const gatsby = row('the-great-gatsby-west-end-2025/theupcoming--antonia-georgiou.json', 'star 5/5 stars band 91-100');
+  const lesMis = row('les-miserables-tour-2022/arts-knoxville--alan-sherrod.json', 'star 5/5 stars band 91-100');
+  const runs = [
+    ['2026-12-30T06:57:14Z', '2026-12-30T06:45:29Z', [paranormal]],
+    ['2026-12-30T09:23:01Z', '2026-12-30T09:20:28Z', [paranormal]],
+    ['2026-12-30T10:20:45Z', '2026-12-30T10:13:37Z', []],
+    ['2026-12-31T04:24:36Z', '2026-12-31T04:02:56Z', [saigon]],
+    ['2026-12-31T09:33:53Z', '2026-12-31T09:33:17Z', []],
+    ['2026-12-31T15:26:08Z', '2026-12-31T15:13:27Z', [weir]],
+    ['2026-12-31T18:54:43Z', '2026-12-31T18:49:49Z', [gatsby, lesMis]],
+  ];
+  let previous = { generatedAt: '2026-12-29T09:44:18Z', seen: {} };
+  const filed = [];
+  for (const [now, scannedAt, rows] of runs) {
+    const s = splitByRebuild(rows, { scannedAt, previous, now: at(now) });
+    filed.push(...s.confirmed.map((r) => `${now} ${r.file.split('/')[0]}`));
+    previous = { generatedAt: now, seen: s.seen };
+  }
+  assert.deepEqual(filed, ['2026-12-30T09:23:01Z paranormal-activity-chicago-regional-2025']);
 });

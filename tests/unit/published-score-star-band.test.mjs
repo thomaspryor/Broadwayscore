@@ -171,6 +171,19 @@ test('audit-star-band-drift reports published out-of-band scores joined from rev
     assert.equal(rows[0].kind, 'star-band');
     assert.equal(rows[0].score, 91);
     assert.equal(run(['--strict']).code, 1);
+    // BRO-8245: with a history file the row counts only once a rebuild has scanned the files after it was first seen.
+    const counts = path.join(root, 'counts.json');
+    const publish = (minutes) => fs.writeFileSync(path.join(root, 'data', 'reviews.json'), JSON.stringify({ _meta: { reviewTextsScannedAt: new Date(Date.now() + minutes * 60000).toISOString() }, reviews: [{ showId: 'show-a', url, assignedScore: 91, scoreSource: 'adjudicated' }] }));
+    fs.writeFileSync(counts, JSON.stringify({ generatedAt: new Date().toISOString(), rowKeys: [] }));
+    publish(-10);
+    const waiting = run(['--strict', `--counts=${counts}`]);
+    assert.equal(waiting.code, 0, waiting.out);
+    assert.match(waiting.out, /outOfBand=0 .*awaitingRebuild=1/);
+    assert.equal(JSON.parse(fs.readFileSync(counts, 'utf8')).awaitingRebuild, 1);
+    publish(45);
+    const stillWrong = run(['--strict', `--counts=${counts}`]);
+    assert.equal(stillWrong.code, 1, 'the rebuild had the rating and still published 91');
+    assert.equal(JSON.parse(fs.readFileSync(counts, 'utf8')).publishedOutOfBand, 1);
     fs.writeFileSync(path.join(root, 'data', 'reviews.json'), JSON.stringify({ reviews: [] }));
     assert.equal(run(['--strict']).code, 1, '--strict fails when nothing could be joined (a missing reviews.json must not read as clean)');
     fs.writeFileSync(path.join(root, 'data', 'reviews.json'), JSON.stringify({ reviews: [{ showId: 'show-a', url, assignedScore: 45, scoreSource: 'llm-v6' }] }));
