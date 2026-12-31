@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7756-2",
   "planId": "977d32fe-64cd-41cd-b9a3-0760c6a68e6d",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T13:02:36.084Z",
   "submitter": {
     "name": null,
@@ -68,5 +68,42 @@
         "description": "bill-bailey-vaudevillean-off-west-end-2026/whatsonstage--keiran-potter.json: wrongProduction"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T13:20:51.632Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bill-bailey-vaudevillean-off-west-end-2026/guardian--brian-logan.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bill-bailey-vaudevillean-off-west-end-2026/guardian--brian-logan.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.theguardian.com/stage/2026/nov/25/bill-bailey-vaudevillean-review"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bill-bailey-vaudevillean-off-west-end-2026/the-recs--james-mcluckie.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bill-bailey-vaudevillean-off-west-end-2026/the-recs--james-mcluckie.json wrongProduction: true -> false",
+      "reviewUrl": "https://therecs.co.uk/bill-bailey-vaudevillean-edinburgh-playhouse-touring/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bill-bailey-vaudevillean-off-west-end-2026/whatsonstage--keiran-potter.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bill-bailey-vaudevillean-off-west-end-2026/whatsonstage--keiran-potter.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.whatsonstage.com/news/bill-bailey-vaudevillean-review-a-jack-of-all-trades-and-a-master-of-fun_1736401/"
+    }
+  ],
+  "executedIn": "ci"
 }
