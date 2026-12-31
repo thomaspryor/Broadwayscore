@@ -263,5 +263,36 @@
     "testId": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
     "fields": [],
     "queuedAt": "2026-12-31T10:25:55.241Z"
+  },
+  {
+    "conditionKey": "land:land/stalled-tickets-dec31c-v2",
+    "title": "Landing blocked: rebase red on land/stalled-tickets-dec31c-v2",
+    "description": "land.yml did not land land/stalled-tickets-dec31c-v2: the rebase gate went red at 80afbc7b9f. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/stalled-tickets-dec31c-v2 @ 80afbc7b9f (origin/land/stalled-tickets-dec31c-v2) → origin/main @ 24d897a322 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 24d897a322: Rebasing (1/8) Rebasing (2/8) Rebasing (3/8) Rebasing (4/8) Rebasing (5/8) error: could not apply 9875bd35071... BRO-7576 BRO-10125: the scoring spend alarm no longer counts first scores of new reviews  Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52946070587",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/stalled-tickets-dec31c-v2"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "80afbc7b9ff86ebf38f004455faf321ddd5e4bd1"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52946070587"
+      }
+    ],
+    "queuedAt": "2026-12-31T10:47:06.324Z"
   }
 ]
