@@ -124,7 +124,8 @@ test('with a missing week the rows are only a floor: raised, not marked as a his
   const g = { 'long-run': { allTime: { gross: 10_000_000, performances: 900, attendance: 1_000_000 } } };
   fillClearedFromHistory(g, [s], history, [], { now: NOW });
   assert.equal(g['long-run'].allTime.gross, 47_000_000);
-  assert.equal(g['long-run'].allTime.performances, 900, 'a larger stored count is kept');
+  assert.equal(g['long-run'].allTime.performances, 376, 'counts come from the same weekly rows as gross');
+  assert.equal(g['long-run'].allTime.attendance, 376_000);
   assert.equal(g['long-run'].allTimeSource, undefined);
   assert.equal(g['long-run'].allTimeFloor, true);
 });
@@ -137,4 +138,3 @@ test('a stored total at or above the weekly rows is left alone (a total over sev
   assert.equal(g['revival-2022'].allTime.gross, 20_000_000);
   assert.deepEqual(allTimeBelowOwnRows(g, [s], history, { now: NOW }), []);
 });
-
