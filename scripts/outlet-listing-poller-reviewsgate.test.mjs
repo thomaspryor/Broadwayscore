@@ -132,6 +132,10 @@ test('un-gluing keeps the whole headline, so a title that ends in "by" still mat
   for (const title of ['MJ', 'Assassins (Revisited)', 'Mr. and Mrs.', '“Moth”', '‘Moth’', 'Oh! What a Day!', '1984']) {
     assert.equal(fix(`${title}by Paul Herzberg, Park Theatre`), `${title} | ${title}by Paul Herzberg, Park Theatre`);
   }
+  // An apostrophe, "Mc" or initials inside the title is not where the lines were joined.
+  for (const title of ['A Moon for O’Neill', 'McQueen', 'A.J.']) {
+    assert.equal(fix(`${title}by Paul Herzberg, Park Theatre`), `${title} | ${title}by Paul Herzberg, Park Theatre`);
+  }
   assert.ok(fix('Whitby Rose by A Writer, Park Theatre').endsWith('Whitby Rose by A Writer, Park Theatre'));
   assert.equal(fix('Dogstar by Daisy Hall, Hampstead Theatre Downstairs'), 'Dogstar by Daisy Hall, Hampstead Theatre Downstairs');
 });
