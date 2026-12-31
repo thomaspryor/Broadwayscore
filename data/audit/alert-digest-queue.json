@@ -155,6 +155,37 @@
     "queuedAt": "2026-12-31T10:01:26.438Z"
   },
   {
+    "conditionKey": "land:land/fewer-publishes",
+    "title": "Landing blocked: merged-tree-tests red on land/fewer-publishes",
+    "description": "land.yml did not land land/fewer-publishes: the merged-tree-tests gate went red at 2c6e70a62f. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/fewer-publishes @ 2c6e70a62f (origin/land/fewer-publishes) → origin/main @ a6d741edd0 [land] attempt 1/3: rebased onto a6d741edd0, 19 file(s) changed — running checks [land] verified-base: main moved 8a9041914c → a6d741edd0 across 184 file(s), substantive — re-checking on the merged tree (+3 test file(s) changed on main since the verified base); full re-check: branch and main both chan Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52942795050",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/fewer-publishes"
+      },
+      {
+        "name": "gate",
+        "value": "merged-tree-tests"
+      },
+      {
+        "name": "tip",
+        "value": "2c6e70a62f658ea47c8b7395ad15a6484450d719"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52942795050"
+      }
+    ],
+    "queuedAt": "2026-12-31T10:36:34.793Z"
+  },
+  {
     "conditionKey": "health-check:Data: national tours added automatically",
     "title": "BSC Daily: Data: national tours added automatically — still happening after 3 days",
     "description": "Filed BRO-10400: this has been happening for 3+ days without clearing.\n\nAdded pretty-woman-the-musical-tour-2023 from BroadwayWorld tour roundups or Tours To You schedules (dates from Tours To You + Wikipedia).\n\nNothing to do unless one is wrong; see data/audit/tour-autocreate.json.",
