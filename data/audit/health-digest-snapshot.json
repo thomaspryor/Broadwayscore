@@ -1,26 +1,16 @@
 {
-  "generatedAt": "2026-12-31T15:33:11.827Z",
-  "subject": "BSC Daily: 1 internal issue, no visitor-facing errors (day 186)",
-  "bannerText": "1 error, 12 warnings",
-  "consecutiveErrorDays": 186,
+  "generatedAt": "2026-12-31T19:01:49.693Z",
+  "subject": "BSC Daily: 1 internal issue, no visitor-facing errors (day 187)",
+  "bannerText": "1 error, 10 warnings",
+  "consecutiveErrorDays": 187,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3627 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 3175 new ones arrived; 1085 more are parked with nothing to try now; 1232 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 7h old)",
+      "message": "FAIL: 3627 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 3175 new ones arrived; 1085 more are parked with nothing to try now; 1232 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 11h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
     }
   ],
   "warns": [
-    {
-      "name": "Data quality: fulltext-mentions-show lifetime sweep",
-      "message": "5 unmatched review(s) with contamination evidence open (5 new since last run; 1068 total across 767 show(s), 0h ago). The automatic repair ran this morning and this is still listed.",
-      "firstSeen": "2026-12-27T08:54:41.612Z"
-    },
-    {
-      "name": "Data quality: roundup-url-mismatch lifetime sweep",
-      "message": "1 NEW roundup attribution mismatch(es) since last run (37 total across 15 show(s), 0h ago)",
-      "firstSeen": "2026-12-28T10:00:03.946Z"
-    },
     {
       "name": "Data freshness: shows missing poster/synopsis/tickets",
       "message": "1 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines.",
@@ -29,25 +19,40 @@
     {
       "name": "Feedback: needs-manual-review backlog",
       "message": "1 open user-feedback issue(s) awaiting manual review (oldest 0d). Newest: #1271 [Review Submission] Little London Whispers review of The Lives of Othe",
-      "firstSeen": "2026-12-27T08:54:41.612Z"
-    },
-    {
-      "name": "Dispatch: owner-judgment cards without owner notification",
-      "message": "1 Todo/Backlog card(s) need human-territory triage or a person's judgment with no check command and no owner-notification route. First: BRO-10281",
-      "firstSeen": "2026-12-15T19:54:06.261Z"
-    },
-    {
-      "name": "Data: review coverage holes",
-      "message": "Unexplained: 0 review(s) with no usable text, 0 rejected although verified as a review, 1 never scored; 12 with a blocked URL (0 published on the site), across 901 current shows. The automatic repair ran this morning and this is still listed.",
-      "firstSeen": "1970-01-01T00:00:00.000Z"
+      "firstSeen": "2026-12-31T14:40:15.000Z"
     },
     {
       "name": "Data: published scores outside the critic's rating",
-      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 68633 checked",
+      "message": "2 published review score(s) contradict the critic's own rating or every model's verdict (28 more already queued for rescore), of 68649 checked",
       "firstSeen": "2026-12-27T08:54:41.612Z"
+    },
+    {
+      "name": "Autofix: digest rows listed 4+ days with no card",
+      "message": "1 digest row(s) listed 4+ days with no card: Data: published scores outside the critic's rating (4d)",
+      "firstSeen": "2026-12-31T19:01:47.323Z"
     }
   ],
   "cleared": {
+    "Data quality: fulltext-mentions-show lifetime sweep": {
+      "at": "2026-12-31T19:01:47.323Z",
+      "firstSeen": "2026-12-27T08:54:41.612Z",
+      "status": "warn"
+    },
+    "Data quality: roundup-url-mismatch lifetime sweep": {
+      "at": "2026-12-31T19:01:47.323Z",
+      "firstSeen": "2026-12-28T10:00:03.946Z",
+      "status": "warn"
+    },
+    "Dispatch: owner-judgment cards without owner notification": {
+      "at": "2026-12-31T19:01:47.323Z",
+      "firstSeen": "2026-12-15T19:54:06.261Z",
+      "status": "warn"
+    },
+    "Data: review coverage holes": {
+      "at": "2026-12-31T19:01:47.323Z",
+      "firstSeen": "1970-01-01T00:00:00.000Z",
+      "status": "warn"
+    },
     "Data quality: cv-wrongproduction lifetime sweep": {
       "at": "2026-12-31T15:33:07.026Z",
       "firstSeen": "1970-01-01T00:00:00.000Z",
@@ -495,8 +500,9 @@
       "returnedAt": "2026-12-31T15:33:07.026Z",
       "reports": true,
       "days": {
-        "2026-12-31": "listed"
-      }
+        "2026-12-31": "gone"
+      },
+      "absentSince": "2026-12-31T19:01:47.323Z"
     },
     "Data quality: missed opening-night broadcasts": {
       "name": "Data quality: missed opening-night broadcasts",
@@ -741,7 +747,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-31T15:33:07.026Z"
+          "2026-12-31T19:01:47.323Z"
         ]
       ],
       "reports": true,
@@ -767,7 +773,7 @@
         ],
         [
           "2026-12-31T15:33:07.026Z",
-          "2026-12-31T15:33:07.026Z"
+          "2026-12-31T19:01:47.323Z"
         ]
       ],
       "returnedAt": "2026-12-31T15:33:07.026Z",
@@ -819,9 +825,10 @@
       ],
       "reports": true,
       "days": {
-        "2026-12-31": "listed"
+        "2026-12-31": "gone"
       },
-      "returnedAt": "2026-12-31T15:33:07.026Z"
+      "returnedAt": "2026-12-31T15:33:07.026Z",
+      "absentSince": "2026-12-31T19:01:47.323Z"
     },
     "Data: published scores outside the critic's rating": {
       "name": "Data: published scores outside the critic's rating",
@@ -844,7 +851,7 @@
         ],
         [
           "2026-12-27T08:54:41.612Z",
-          "2026-12-31T15:33:07.026Z"
+          "2026-12-31T19:01:47.323Z"
         ]
       ],
       "returnedAt": "2026-12-31T15:33:07.026Z",
@@ -1502,8 +1509,9 @@
       "returnedAt": "2026-12-31T15:33:07.026Z",
       "reports": true,
       "days": {
-        "2026-12-31": "listed"
-      }
+        "2026-12-31": "gone"
+      },
+      "absentSince": "2026-12-31T19:01:47.323Z"
     },
     "Quality: opening date vs review dates": {
       "name": "Quality: opening date vs review dates",
@@ -2343,13 +2351,16 @@
         [
           "2026-12-08T06:47:05.660Z",
           "2026-12-11T04:38:09.321Z"
+        ],
+        [
+          "2026-12-31T19:01:47.323Z",
+          "2026-12-31T19:01:47.323Z"
         ]
       ],
-      "returnedAt": "2026-12-08T06:47:05.660Z",
-      "absentSince": "2026-12-17T08:30:33.653Z",
+      "returnedAt": "2026-12-31T19:01:47.323Z",
       "reports": true,
       "days": {
-        "2026-12-31": "gone"
+        "2026-12-31": "listed"
       }
     },
     "Quality: DMARC deliverability": {
@@ -2605,7 +2616,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2026-12-31T15:33:07.026Z"
+          "2026-12-31T19:01:47.323Z"
         ]
       ],
       "days": {
@@ -2784,9 +2795,10 @@
       ],
       "reports": true,
       "days": {
-        "2026-12-31": "listed"
+        "2026-12-31": "gone"
       },
-      "returnedAt": "2026-12-31T15:33:07.026Z"
+      "returnedAt": "2026-12-31T15:33:07.026Z",
+      "absentSince": "2026-12-31T19:01:47.323Z"
     },
     "Workflow repeat-failure: Test Suite / Unit Test Shard (#) / Run unit tests (node batch shard)": {
       "name": "Workflow repeat-failure: Test Suite / Unit Test Shard (4) / Run unit tests (node batch shard)",
@@ -2911,9 +2923,96 @@
       },
       "reports": true,
       "absentSince": "2026-12-31T13:18:38.586Z"
+    },
+    "Cron: Rebuild Reviews": {
+      "name": "Cron: Rebuild Reviews",
+      "ep": [
+        [
+          "2026-12-31T19:01:47.323Z",
+          "2026-12-31T19:01:47.323Z"
+        ]
+      ],
+      "days": {
+        "2026-12-31": "listed"
+      }
     }
   },
   "queued": [
+    {
+      "conditionKey": "health-check:Data quality: roundup-url-mismatch lifetime sweep",
+      "title": "BSC Daily: Data quality: roundup-url-mismatch lifetime sweep — still happening after 3 days",
+      "description": "Filed BRO-10411: this has been happening for 3+ days without clearing.\n\n1 NEW roundup attribution mismatch(es) since last run (37 total across 15 show(s), 0h ago)\n\nnode scripts/audit-roundup-url-mismatch-lifetime.js --json to triage; check newViolationKeys in the snapshot for which ones are new",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": "BRO-10411",
+      "fields": [
+        {
+          "name": "Check",
+          "value": "Data quality: roundup-url-mismatch lifetime sweep"
+        }
+      ],
+      "testId": null,
+      "queuedAt": "2026-12-31T15:33:09.613Z"
+    },
+    {
+      "conditionKey": "live-data-test:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
+      "title": "Live-data test failing: registry has no unreviewed slug-shaped display names after the proposals (scripts/lib/outlet-registry.test.mjs)",
+      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"registry has no unreviewed slug-shaped display names after the proposals\" in scripts/lib/outlet-registry.test.mjs is red against the live corpus.\n\nreview these outlets (rename from the homepage or stamp displayNameReviewed): cooglife\n+ actual - expected\n\n+ [\n+   'cooglife'\n+ ]\n- []\n",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
+      "queuedAt": "2026-12-31T15:50:55.114Z"
+    },
+    {
+      "conditionKey": "health-check:Feedback: needs-manual-review backlog",
+      "title": "BSC Daily: Feedback: needs-manual-review backlog — still happening after 3 days",
+      "description": "Filed BRO-10412: this has been happening for 3+ days without clearing.\n\n1 open user-feedback issue(s) awaiting manual review (oldest 0d). Newest: #1271 [Review Submission] Little London Whispers review of The Lives of Othe\n\ngh issue list --label needs-manual-review — these have NO other notification channel (repo is unwatched by design).",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": "BRO-10412",
+      "fields": [
+        {
+          "name": "Check",
+          "value": "Feedback: needs-manual-review backlog"
+        }
+      ],
+      "testId": null,
+      "queuedAt": "2026-12-31T15:33:11.671Z"
+    },
+    {
+      "conditionKey": "feedback-requests-live:missing-show:little shop of horrors:2026-12-31T11:40:53.535091+00:00",
+      "title": "1 user request(s) now live on the site",
+      "description": "\"Little Shop of Horrors\" is now on the site — live with 1 review(s) in regional: Jack Zink, Variety · 2003-05-21 · score 80.\n  See it: https://broadwayscorecard.com/show/little-shop-of-horrors-regional-2003\n  Jack Zink, Variety · 2003-05-21 · score 80 — https://variety.com/2003/legit/reviews/little-shop-of-horrors-7-1200541515/\n  Handled by the missing-show route — future identical requests dispatch themselves.\n  Asked 0.2 day(s) ago — https://github.com/thomaspryor/Broadwayscore/issues/1270",
+      "severity": "info",
+      "url": "https://broadwayscorecard.com/show/little-shop-of-horrors-regional-2003",
+      "decision": false,
+      "info": true,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "Now live",
+          "value": "1"
+        }
+      ],
+      "testId": null,
+      "queuedAt": "2026-12-31T15:57:51.425Z"
+    },
     {
       "conditionKey": "corpus-drift:monitor-only",
       "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2026-12-31.",
@@ -2927,38 +3026,25 @@
       "tracked": null,
       "fields": [],
       "testId": null,
-      "queuedAt": "2026-12-31T14:24:01.388Z"
+      "queuedAt": "2026-12-31T16:53:41.947Z"
     },
     {
-      "conditionKey": "land-preexisting:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the#c3471b02c4",
-      "title": "Test red on main: registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] (outlet-registry.test.mjs)",
-      "description": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8830-moved-review-url. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52982544805",
-      "severity": "warning",
+      "conditionKey": "live-data-test:tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts",
+      "title": "Live-data test failing: no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts (tests/unit/review-pullquotes-live-data.test.mjs)",
+      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts\" in tests/unit/review-pullquotes-live-data.test.mjs is red against the live corpus.\n\n1 review(s) have a usable excerpt in review-texts but no pullQuote in reviews.json — run scripts/backfill-missing-pullquotes.js\n+ actual - expected\n\n+ [\n+   {\n+     criticName: 'Sara Holdren',\n+     outletId: 'vulture',\n+     showId: 'im-almost-there-off-broadway-2026'\n+   }\n+ ]\n- []\n",
+      "severity": "error",
       "url": null,
       "decision": false,
       "info": false,
       "decisionPrompt": null,
       "model": null,
       "tracked": null,
-      "fields": [
-        {
-          "name": "gate",
-          "value": "scripts-lib-tests"
-        },
-        {
-          "name": "test",
-          "value": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure]"
-        },
-        {
-          "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52982544805"
-        }
-      ],
-      "testId": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
-      "queuedAt": "2026-12-31T15:13:38.690Z"
+      "fields": [],
+      "testId": "tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts",
+      "queuedAt": "2026-12-31T17:23:45.898Z"
     }
   ],
-  "autoFixedCount": 0,
-  "passedCount": 151,
+  "autoFixedCount": 1,
+  "passedCount": 153,
   "totalCount": 169
 }
