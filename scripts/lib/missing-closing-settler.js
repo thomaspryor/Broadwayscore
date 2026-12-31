@@ -44,6 +44,9 @@ const NOT_THE_RUN = /\b(?:(?:in|play(?:s|ing)?|takes? (?:on|over)) the (?:title 
 // Words that say the run stops there, for a day already past in New York and London, where a first booking period is often extended.
 const FINAL_WORDS = /\b(?:clos(?:es|ed|ing)|close (?:on|after|its)|(?<!open[- ])end(?:s|ed)?|final (?:performance|show|week)|last (?:performance|show|chance)|limited (?:run|season|engagement)|strictly limited|must end)\b/i;
 
+// Set by announced-past-run.js on an undated 'announced' row closed because its reviews are old. Nobody said it closed, so a stated end may reopen it.
+const PAST_RUN_STATUS_SOURCE = 'announced-past-run';
+
 const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
 const diffDays = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
 const squash = (s) => String(s || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
@@ -74,7 +77,7 @@ function needsReread(show, today) {
 }
 
 /** A regional row closed by its age alone, or one our own date closed, may be reopened by a stated end. Any other "closed" was said by someone. */
-const mayReopen = (show) => (show.closingDate ? settledHere(show) : show.category === 'regional'
+const mayReopen = (show) => (show.closingDate ? settledHere(show) : show.statusSource === PAST_RUN_STATUS_SOURCE || show.category === 'regional'
   && (show.closingDateSource === 'estimated' || /-review(?:-age)?$/.test(String(show.statusSource || ''))));
 
 /** A longer run in New York or London: its first booking period is often extended. A row that has an end is only ever moved later. */
@@ -268,4 +271,4 @@ function decide(show, votes, sources, { today, searched = false, reviewDays = []
   return { end, source };
 }
 
-module.exports = { CATEGORIES, MAX_RUN_DAYS, SOURCE_PREFIX, isCandidate, needsReread, isDue, overdue, runEnds, buildSources, buildPrompt, parseReply, decide };
+module.exports = { CATEGORIES, MAX_RUN_DAYS, SOURCE_PREFIX, PAST_RUN_STATUS_SOURCE, isCandidate, needsReread, isDue, overdue, runEnds, buildSources, buildPrompt, parseReply, decide };

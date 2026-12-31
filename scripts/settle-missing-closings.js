@@ -6,6 +6,7 @@
  *
  * Reads the write-ups we hold, then searches when they do not settle it (always, for a day already past). A run about to
  * end is read again, whoever dated it, in case it was extended. Nobody is asked; unsettled rows are read again.
+ * First, undated 'announced' rows whose reviews are old are closed (lib/announced-past-run.js, BRO-7277).
  * Daily in audit-we-closing-dates.yml. Kill switch: CLOSING_DATE_SETTLER_DISABLED=true.
  */
 require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
@@ -55,6 +56,8 @@ function backtestRows(shows, S, today, n) {
   return known.filter((_, i) => i % step === 0).slice(0, n).map((s) => ({ ...s, closingDate: null, humanCorrectedClosingDate: false, status: 'open', known: s.closingDate }));
 }
 
+const putBack = (show, before) => { for (const k of Object.keys(before)) { if (before[k] === undefined) delete show[k]; else show[k] = before[k]; } };
+
 async function main() {
   if (process.env.CLOSING_DATE_SETTLER_DISABLED === 'true') { console.log('CLOSING_DATE_SETTLER_DISABLED=true: nothing to do'); return; }
   // A mistyped --show would otherwise run, and write, for every show.
@@ -70,6 +73,7 @@ async function main() {
   const held = require('./lib/opening-date-contradiction');
   const { loadShows, saveShows } = require('./lib/shows-write-guard');
   const { writeClosingDate, extendPinnedClosingDate } = require('./lib/closing-date-guard');
+  const { closeAnnouncedPastRuns } = require('./lib/announced-past-run');
   const { getMarketDate, closeExpiredShows } = require('./lib/auto-close-expired');
   const { isPerennialClosingOverlap } = require('./lib/show-date-integrity');
   const { pageMatchesShowTitle } = require('./lib/show-title-match');
@@ -86,6 +90,21 @@ async function main() {
   const at = new Date().toISOString();
   const todayFor = (s) => getMarketDate(s.category, new Date(at), s.venue);
   if (only.size && !shows.some((s) => only.has(s.id))) { console.log(`::error::no show matches --show=${[...only].join(',')}`); process.exitCode = 1; return; }
+  // BRO-7277: undated 'announced' rows whose reviews show the run came and went get an opening day first, so the vote below can find their end.
+  if (!BACKTEST) {
+    const pastRuns = closeAnnouncedPastRuns(shows.filter((s) => !only.size || only.has(s.id)), {
+      todayFor, explainExclusion: require('./lib/review-guards').explainExclusion, readFiles: (id) => held.readShowReviewFiles(REVIEW_TEXTS, id),
+    });
+    for (const { show, reviews } of pastRuns) console.log(`  ${show.id}: announced -> closed, ${reviews} review(s) from ${show.openingDate} on`);
+    console.log(`Undated announced rows whose run is over: ${pastRuns.length}`);
+    if (APPLY && pastRuns.length) {
+      try { saveShows(data); } catch (e) {
+        for (const r of pastRuns) putBack(r.show, r.before);
+        process.exitCode = 1;
+        console.log(`::warning::${pastRuns.length} past run(s) not saved: ${e.message.split('\n')[0]}`);
+      }
+    }
+  }
   const reread = (s) => S.needsReread(s, todayFor(s));
   const candidates = shows.filter((s) => (!only.size || only.has(s.id)) && (S.isCandidate(s, todayFor(s)) || reread(s)));
   const due = candidates.filter((s) => only.size || reread(s) || S.isDue(s, todayFor(s)))
@@ -106,7 +125,6 @@ async function main() {
   // The write guard refuses a whole save over one bad row: put this batch's rows back and carry on with the rest.
   let unsaved = [];
   let failedSaves = 0;
-  const putBack = (show, before) => { for (const k of SAVED_FIELDS) { if (before[k] === undefined) delete show[k]; else show[k] = before[k]; } };
   const save = () => {
     if (!APPLY || !unsaved.length) return;
     const rows = unsaved;
