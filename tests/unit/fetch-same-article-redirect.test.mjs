@@ -150,6 +150,7 @@ test('detects identical bodies under distinct articles of one outlet across show
   ];
   assert.deepEqual(findCrossShowDuplicateBodies(rows), [['a/a.json', 'b/b.json', 'd/d.json']]);
   assert.deepEqual(findCrossShowDuplicateBodies([rows[0], rows[3]]), []);
+  assert.deepEqual(findCrossShowDuplicateBodies([rows[0], { ...rows[3], url: 'http://www.example.com/a/?utm_source=x' }]), []);
   // ?p=N is the article id, so two of them are two articles.
   const posts = [1, 2].map((n) => ({ ...rows[0], file: `s${n}/a.json`, url: `https://example.com/post.cfm?p=${n}` }));
   assert.equal(findCrossShowDuplicateBodies(posts).length, 1);
