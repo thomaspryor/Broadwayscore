@@ -129,3 +129,16 @@ test('every DRIVER_FILES script loads only node built-ins or other DRIVER_FILES'
     }
   }
 });
+
+// BRO-7576: two lands were refused on 2026-12-31 because the spend job rewrote the row beside the corrected one.
+test('the daily spend ledger merges by day: the job rewriting one day does not clash with a fix to the day before', () => {
+  const attrs = fs.readFileSync(path.join(ROOT, '.gitattributes'), 'utf8');
+  const m = attrs.match(/^data\/audit\/provider-spend-daily\.jsonl merge=keyed-jsonl keyed-jsonl=(\S+)$/m);
+  assert.ok(m, 'provider-spend-daily.jsonl must use the row-by-row merge');
+  const rows = (...r) => r.map((x) => JSON.stringify(x)).join('\n') + '\n';
+  const base = rows({ day: '2026-12-29', cost: 18 }, { day: '2026-12-30', cost: 12, at: 'a' });
+  const job = rows({ day: '2026-12-29', cost: 18 }, { day: '2026-12-30', cost: 12, at: 'b' });
+  const fix = rows({ day: '2026-12-29', cost: 18, first: 15 }, { day: '2026-12-30', cost: 12, at: 'a' });
+  assert.equal(mergeKeyed(base, job, fix, m[1].split(',')),
+    rows({ day: '2026-12-29', cost: 18, first: 15 }, { day: '2026-12-30', cost: 12, at: 'b' }));
+});

@@ -131,7 +131,8 @@ const EXEMPT_LEDGERS = [
       'append. A union merge could leave two rows for the same day (an old, ' +
       'superseded one plus the new one) with no dedupe rule of its own to ' +
       'resolve them, unlike owner-email-log.jsonl above which has a dedicated ' +
-      'post-merge reconcile function for exactly that case.',
+      'post-merge reconcile function for exactly that case. ' +
+      '2026-12-31 (BRO-7576): it is merge=keyed-jsonl (row by row, by day) instead; keep it exempt from merge=union.',
   },
   {
     file: 'data/audit/scraper-spend-daily-agg.jsonl',

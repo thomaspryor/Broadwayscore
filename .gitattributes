@@ -463,6 +463,9 @@ scripts/health-check.js merge-coverage=exempt
 # `keyed-jsonl` attribute's fields. Registered for land.yml by scripts/lib/land-merge-drivers.js (-c per rebase)
 # and for a local clone by setup-local-data.sh. 36 of 143 conflicted land refusals in 30 days were this one file.
 data/audit/claude-session-cost.jsonl merge=keyed-jsonl keyed-jsonl=date,session
+# BRO-7576: check-provider-spend.js replaces one day's row up to 8 times a day; a branch that corrects another
+# day was refused twice on 2026-12-31 because the two rows sit next to each other.
+data/audit/provider-spend-daily.jsonl merge=keyed-jsonl keyed-jsonl=day
 
 # merge-keyed=entries (BRO-6687): a CUSTOM attribute read only by
 # scripts/lib/merge-keep-run.sh, the merge=ours driver push-with-retry.sh uses.
