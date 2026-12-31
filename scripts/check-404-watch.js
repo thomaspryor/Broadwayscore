@@ -22,14 +22,14 @@
 // hygiene-help-flag-ok: network calls live in fetchPage(), reached only from main() after its hasHelpFlag check
 
 const fs = require('fs');
-const { analyze, renderSummary, ROUTE_FLOOD_ALERT } = require('./lib/four-oh-four-watch');
+const { analyze, renderSummary, linkedPaths, pageLinksTo, deadLinkCandidates, safe, ROUTE_FLOOD_ALERT } = require('./lib/four-oh-four-watch');
 const { exitFlushed } = require('./lib/exit-flushed');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const PROJECT_ID = 'prj_wmBnDUrCQCwabIAYPbnMiIP3wg15'; // Broadway Scorecard (see vercel-deploy.yml)
 const DEFAULT_TEAM = 'team_zvgatcxkXdPbfhtHQMOnjpXo';
 const MAX_PAGES = 120;
-const ALERT_KEYS = Object.freeze({ nullSlug: '404-watch:null-slug', flood: '404-watch:route-flood' });
+const ALERT_KEYS = Object.freeze({ nullSlug: '404-watch:null-slug', flood: '404-watch:route-flood', deadLink: '404-watch:dead-link' });
 
 function parseArgs(argv) {
   const out = { hours: 24, dry: false, routeAlerts: false, json: null, floodAlert: ROUTE_FLOOD_ALERT };
@@ -86,9 +86,60 @@ async function fetchAll({ token, team = DEFAULT_TEAM, hours = 24, now = Date.now
   return { rows, truncated: true, pages: maxPages };
 }
 
+const SITE = 'https://broadwayscorecard.com';
+const MAX_DEAD_LINK_CHECKS = 80;
+
+async function readPage(path, fetchImpl) {
+  try {
+    const res = await fetchImpl(`${SITE}${path}`, { headers: { 'user-agent': 'BroadwayScorecard/1.0 404-watch' }, signal: AbortSignal.timeout(15000) });
+    return { status: res.status, html: await res.text() };
+  } catch { return { status: 0, html: '' }; }
+}
+
+/**
+ * Keeps the suspects that are dead links right now: our page still shows the link and the address still 404s.
+ * The cap is on pages read, not on suspects: a scanner sends hundreds of made-up addresses with one page as referer, and
+ * reading that page once rules them all out. unread counts suspects that could not be judged, so the caller never clears
+ * an alert on a partial check.
+ */
+async function confirmDeadLinks(candidates, { fetchImpl = fetch, max = MAX_DEAD_LINK_CHECKS } = {}) {
+  const found = []; let unread = 0;
+  const byPage = new Map();
+  for (const c of candidates) (byPage.get(c.page) || byPage.set(c.page, []).get(c.page)).push(c);
+  const each = async (items, fn) => { const q = [...items]; await Promise.all(Array.from({ length: 8 }, async () => { while (q.length) await fn(q.shift()); })); };
+  const pages = [...byPage];
+  for (const [, cs] of pages.slice(max)) unread += cs.length;
+  const shown = [];
+  await each(pages.slice(0, max), async ([page, cs]) => {
+    const { status, html } = await readPage(page, fetchImpl);
+    if (status === 404) return; // the page itself is gone, and its links with it
+    if (status !== 200) { unread += cs.length; return; }
+    const links = linkedPaths(html);
+    shown.push(...cs.filter((c) => pageLinksTo(html, c.path, links)));
+  });
+  const byPath = new Map();
+  for (const c of shown) (byPath.get(c.path) || byPath.set(c.path, []).get(c.path)).push(c);
+  const paths = [...byPath];
+  for (const [, cs] of paths.slice(max)) unread += cs.length;
+  await each(paths.slice(0, max), async ([path, cs]) => {
+    const { status } = await readPage(path, fetchImpl);
+    if (status === 404) found.push(...cs);
+    else if (!status || status >= 500 || status === 429) unread += cs.length;
+  });
+  found.sort((a, b) => a.path.localeCompare(b.path) || a.page.localeCompare(b.page));
+  return { found, checked: candidates.length, unread };
+}
+
+/** PURE. Today's suspects plus the links the open alert already named: nobody clicking one for a day does not fix it. */
+function withKnownDeadLinks(candidates, condition) {
+  const known = condition && condition.status === 'open' && Array.isArray(condition.deadLinks) ? condition.deadLinks : [];
+  const have = new Set(candidates.map((c) => `${c.path} ${c.page}`));
+  return [...known.filter((k) => k && k.path && k.page && !have.has(`${k.path} ${k.page}`)).map((k) => ({ path: k.path, page: k.page, hits: 0 })), ...candidates];
+}
+
 async function routeAlerts(result, meta, runUrl) {
   const canResolve = !meta.truncated; // a partial read can miss a live problem, so it never clears one
-  const { routeAlert, resolveCondition } = require('./lib/owner-alert-router');
+  const { routeAlert, resolveCondition, patchCondition } = require('./lib/owner-alert-router');
   const url = runUrl || 'https://broadwayscorecard.com/';
   const nullAlert = result.alerts.find((a) => a.kind === 'null-slug');
   if (nullAlert) {
@@ -102,6 +153,18 @@ async function routeAlerts(result, meta, runUrl) {
     });
     console.log(`digest: ${ALERT_KEYS.nullSlug}`);
   } else if (canResolve && resolveCondition(ALERT_KEYS.nullSlug, { reason: '404 watch saw no null-slug paths' })) console.log(`resolved ${ALERT_KEYS.nullSlug}`);
+  const dead = result.deadLinks;
+  if (dead && dead.found.length) {
+    await routeAlert({
+      conditionKey: ALERT_KEYS.deadLink,
+      title: 'Links on our own pages lead to missing pages',
+      description: dead.found.slice(0, 15).map((d) => `${safe(d.page)} links to ${safe(d.path)}, which does not exist`).join('\n'),
+      hint: 'Each was checked live: the page shows the link and the address answers 404. Fix the code that builds the link so it only links to pages that exist.',
+      severity: 'warning', disposition: 'digest', url, cooldownHours: 20,
+    });
+    patchCondition(ALERT_KEYS.deadLink, { deadLinks: dead.found.slice(0, 50).map(({ path, page }) => ({ path, page })) });
+    console.log(`digest: ${ALERT_KEYS.deadLink}`);
+  } else if (dead && canResolve && !dead.unread && resolveCondition(ALERT_KEYS.deadLink, { reason: '404 watch confirmed no dead link on our own pages' })) console.log(`resolved ${ALERT_KEYS.deadLink}`);
   const floods = result.alerts.filter((a) => a.kind === 'route-flood');
   if (floods.length) {
     await routeAlert({
@@ -113,6 +176,11 @@ async function routeAlerts(result, meta, runUrl) {
     });
     console.log(`digest: ${ALERT_KEYS.flood}`);
   } else if (canResolve && resolveCondition(ALERT_KEYS.flood, { reason: '404 watch saw no route floods' })) console.log(`resolved ${ALERT_KEYS.flood}`);
+}
+
+/** The dead-link alert as last saved, or null. An unreadable ledger only means no link is carried over. */
+function openDeadLinkCondition() {
+  try { return require('./lib/owner-alert-router').loadLedger().conditions[ALERT_KEYS.deadLink] || null; } catch { return null; }
 }
 
 async function main(argv = process.argv.slice(2), env = process.env) {
@@ -130,7 +198,10 @@ async function main(argv = process.argv.slice(2), env = process.env) {
     console.error(`404-watch: could not read the request logs: ${e.message}`);
     return 3;
   }
-  const result = analyze(fetched.rows, { routeFloodAlert: args.floodAlert });
+  const home = await readPage('/', fetch);
+  const homeLinks = home.status === 200 ? linkedPaths(home.html) : null;
+  const result = analyze(fetched.rows, { routeFloodAlert: args.floodAlert, homeLinks: homeLinks && homeLinks.size ? homeLinks : null });
+  result.deadLinks = await confirmDeadLinks(withKnownDeadLinks(deadLinkCandidates(fetched.rows), openDeadLinkCondition()));
   const meta = { windowLabel: `last ${args.hours}h`, truncated: fetched.truncated, pages: fetched.pages };
   const md = renderSummary(result, meta);
   console.log(md);
@@ -146,4 +217,4 @@ async function main(argv = process.argv.slice(2), env = process.env) {
 
 if (require.main === module) main().then((c) => exitFlushed(c), (e) => { console.error(`404-watch crashed: ${e && e.stack || e}`); exitFlushed(3); });
 
-module.exports = { fetchAll, parseArgs, ALERT_KEYS };
+module.exports = { confirmDeadLinks, withKnownDeadLinks, fetchAll, parseArgs, ALERT_KEYS };
