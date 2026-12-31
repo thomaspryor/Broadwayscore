@@ -1,38 +1,43 @@
 {
-  "generatedAt": "2026-12-31T10:22:29.383Z",
-  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 184)",
-  "bannerText": "2 errors, 9 warnings",
-  "consecutiveErrorDays": 184,
+  "generatedAt": "2026-12-31T13:18:39.100Z",
+  "subject": "BSC Daily: 1 internal issue, no visitor-facing errors (day 185)",
+  "bannerText": "1 error, 6 warnings",
+  "consecutiveErrorDays": 185,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3625 left, no net progress in the last day, over the 14-day limit (1298 recovered in 7 days, 3162 new ones arrived; 1085 more are parked with nothing to try now; 1195 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 2h old)",
+      "message": "FAIL: 3627 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 3175 new ones arrived; 1085 more are parked with nothing to try now; 1232 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 5h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
-    },
-    {
-      "name": "Backlog forecast: paid-fetch queue",
-      "message": "FAIL: 54 left, about 54 days at the current pace, over the 14-day limit (nightly row 2h old)",
-      "firstSeen": "2026-12-31T09:39:31.216Z"
     }
   ],
   "warns": [
     {
       "name": "Data quality: cv-wrongproduction lifetime sweep",
-      "message": "2 NEW unhandled CV.wrongProduction review(s) since last run (2 total across 2 show(s), 0h ago). The automatic repair ran this morning and this is still listed.",
-      "firstSeen": "1970-01-01T00:00:00.000Z"
-    },
-    {
-      "name": "Data: national tours added automatically",
-      "message": "Added pretty-woman-the-musical-tour-2023 from BroadwayWorld tour roundups or Tours To You schedules (dates from Tours To You + Wikipedia).",
-      "firstSeen": "2026-12-25T09:08:51.374Z"
-    },
-    {
-      "name": "Data: review coverage holes",
-      "message": "Unexplained: 0 review(s) with no usable text, 0 rejected although verified as a review, 7 never scored; 12 with a blocked URL (0 published on the site), across 901 current shows",
+      "message": "1 NEW unhandled CV.wrongProduction review(s) since last run (1 total across 1 show(s), 0h ago). The automatic repair ran this morning and this is still listed.",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     }
   ],
   "cleared": {
+    "Backlog forecast: paid-fetch queue": {
+      "at": "2026-12-31T13:18:38.586Z",
+      "firstSeen": "2026-12-31T09:39:31.216Z",
+      "status": "error"
+    },
+    "Data: national tours added automatically": {
+      "at": "2026-12-31T13:18:38.586Z",
+      "firstSeen": "2026-12-25T09:08:51.374Z",
+      "status": "warn"
+    },
+    "Cron: exempt-cron liveness": {
+      "at": "2026-12-31T13:18:38.586Z",
+      "firstSeen": "1970-01-01T00:00:00.000Z",
+      "status": "warn"
+    },
+    "Data: review coverage holes": {
+      "at": "2026-12-31T13:18:38.586Z",
+      "firstSeen": "1970-01-01T00:00:00.000Z",
+      "status": "warn"
+    },
     "Quality: star-vs-score mismatch": {
       "at": "2026-12-31T09:39:31.216Z",
       "firstSeen": "2026-12-21T08:57:25.599Z",
@@ -812,9 +817,10 @@
       ],
       "reports": true,
       "days": {
-        "2026-12-31": "listed"
+        "2026-12-31": "gone"
       },
-      "returnedAt": "2026-12-31T09:39:31.216Z"
+      "returnedAt": "2026-12-31T09:39:31.216Z",
+      "absentSince": "2026-12-31T13:18:38.586Z"
     },
     "Data: published scores outside the critic's rating": {
       "name": "Data: published scores outside the critic's rating",
@@ -984,7 +990,7 @@
         ],
         [
           "2026-12-26T08:46:14.327Z",
-          "2026-12-31T10:22:26.536Z"
+          "2026-12-31T13:18:38.586Z"
         ]
       ],
       "returnedAt": "2026-12-31T10:22:26.536Z",
@@ -2507,8 +2513,9 @@
       "reports": true,
       "returnedAt": "2026-12-31T10:22:26.536Z",
       "days": {
-        "2026-12-31": "listed"
-      }
+        "2026-12-31": "gone"
+      },
+      "absentSince": "2026-12-31T13:18:38.586Z"
     },
     "Workflow coverage: never-run": {
       "name": "Workflow coverage: never-run",
@@ -2598,7 +2605,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2026-12-31T10:22:26.536Z"
+          "2026-12-31T13:18:38.586Z"
         ]
       ],
       "days": {
@@ -2745,8 +2752,9 @@
       "reports": true,
       "returnedAt": "2026-12-30T16:25:15.332Z",
       "days": {
-        "2026-12-31": "listed"
-      }
+        "2026-12-31": "gone"
+      },
+      "absentSince": "2026-12-31T13:18:38.586Z"
     },
     "Commercial model: Boring Waltz fit": {
       "name": "Commercial model: Boring Waltz fit",
@@ -2895,61 +2903,18 @@
         ]
       ],
       "days": {
-        "2026-12-31": "listed"
-      }
+        "2026-12-31": "gone"
+      },
+      "reports": true,
+      "absentSince": "2026-12-31T13:18:38.586Z"
     }
   },
   "queued": [
     {
-      "conditionKey": "corpus-drift:outlet-identity-hygiene",
-      "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets (still open — BRO-5823)",
-      "description": "Still firing after 69 notifications since it was filed. Tracked at BRO-5823.\n\ncheck-corpus-drift.js audit \"outlet-identity-hygiene\" (node scripts/audit-outlet-identity-hygiene.js --strict) has been drifting. Latest output:\n\nlive reviews scanned: 70859\nlive reviews on look-alike/blocked host: 0\nregistry aliases naming a look-alike host: 0\nlive reviews with unregistered outlet: 3 outlet(s)\n  (+25 staged by the rebuild within the grace window, not failed: miamiartzine, phillymag, writingbookishnotes, foodwinesunshine, ottawacitizen, blacktexasmag, punctualsally, vancityvince, culturemap, edmontonscene, ocmusicnews, theatrecriticism, villanovan, richmondmagazine, mooneyontheatre, rahsville, thefulcrum, peterviney, theartecat-com, focuslgbt, cincinnati, lansingstatejournal, metawitches, whatdidshesay, thegatewayonline)\ncorpus files scanned: 105590; provisional outlets without a decision: 4\n  city-journal (1) e.g. hamilton-off-broadway-2015/city-journal--upton-sahm.json\n  cambridge (1) e.g. matilda-the-musical-west-end-2021/cambridge--matilda-the-musical.json\n  on-the-aisle (1) e.g. mrs-doubtfire-tour-2025/on-the-aisle--tom-alvarez.json\n  usmfreepress (1) e.g. mystic-pizza-tour-2026/usmfreepress--jared-lennon.json\nPROBLEMS: 7",
+      "conditionKey": "land:land/bro-10337-lists-data",
+      "title": "Landing blocked: unit-tests-node red on land/bro-10337-lists-data",
+      "description": "land.yml did not land land/bro-10337-lists-data: the unit-tests-node gate went red at a107f8881f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52860005387",
       "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-5823",
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2026-12-31T06:59:37.535Z"
-    },
-    {
-      "conditionKey": "corpus-drift:award-category-coverage",
-      "title": "Corpus drift: award category we do not collect or score, or an award article that could not be read",
-      "description": "check-corpus-drift.js audit \"award-category-coverage\" (node scripts/audit-award-category-coverage.js) has been drifting. Latest output:\n\nDrama Desk: 49 categories listed\nDrama League: 2 categories listed\nOlivier: 43 categories listed\nTony: 35 categories listed\n86 source pages looked up\n1 award category problem(s):\n  awards.json was not made by the current rules: run update-precursor-awards.yml",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2026-12-31T06:59:37.728Z"
-    },
-    {
-      "conditionKey": "live-data-test:scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under",
-      "title": "Live-data test failing: no new registry defaultCritic that the outlet has never published under (scripts/lib/default-critic-home.live.test.mjs)",
-      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no new registry defaultCritic that the outlet has never published under\" in scripts/lib/default-critic-home.live.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'edge-media-network|Kilian Melloy (publishes at wbur:1)'\n+ ]\n- []\n",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": "scripts/lib/default-critic-home.live.test.mjs::no new registry defaultCritic that the outlet has never published under",
-      "queuedAt": "2026-12-31T07:27:58.424Z"
-    },
-    {
-      "conditionKey": "land-preexisting:scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together #82d5baf0da",
-      "title": "Test red on main: the whole registry has no unreviewed run-together display names [testCodeFailure] (outlet-registry-field-shape.test.mjs)",
-      "description": "scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-7504-myb7k6ff. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52923292724",
-      "severity": "warning",
       "url": null,
       "decision": false,
       "info": false,
@@ -2958,26 +2923,30 @@
       "tracked": null,
       "fields": [
         {
-          "name": "gate",
-          "value": "scripts-lib-tests"
+          "name": "branch",
+          "value": "land/bro-10337-lists-data"
         },
         {
-          "name": "test",
-          "value": "scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names [testCodeFailure]"
+          "name": "gate",
+          "value": "unit-tests-node"
+        },
+        {
+          "name": "tip",
+          "value": "a107f8881f654eb6b8b445ded477b42c18a0f65f"
         },
         {
           "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52923292724"
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52860005387"
         }
       ],
-      "testId": "scripts/lib/outlet-registry-field-shape.test.mjs::the whole registry has no unreviewed run-together display names",
-      "queuedAt": "2026-12-31T08:03:50.162Z"
+      "testId": null,
+      "queuedAt": "2026-12-30T23:21:17.520Z"
     },
     {
-      "conditionKey": "land-preexisting:scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the#c3471b02c4",
-      "title": "Test red on main: registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] (outlet-registry.test.mjs)",
-      "description": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-7504-myb7k6ff. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52923292724",
-      "severity": "warning",
+      "conditionKey": "land:land/job/linear-BRO-10310-myaof5zk",
+      "title": "Landing blocked: merged-tree-tests red on land/job/linear-BRO-10310-myaof5zk",
+      "description": "land.yml did not land land/job/linear-BRO-10310-myaof5zk: the merged-tree-tests gate went red at 59e00277c6. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/job/linear-BRO-10310-myaof5zk @ 59e00277c6 (origin/land/job/linear-BRO-10310-myaof5zk) → origin/main @ 9c70c1c075 [land] attempt 1/3: rebased onto 9c70c1c075, 21 file(s) changed — running checks [land] verified-base: main moved 118da396bc → 9c70c1c075 across 194 file(s), substantive — re-checking on the merged tree (+14 test file(s) changed on main since the verified base); full re-che Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52859479978",
+      "severity": "error",
       "url": null,
       "decision": false,
       "info": false,
@@ -2986,25 +2955,107 @@
       "tracked": null,
       "fields": [
         {
-          "name": "gate",
-          "value": "scripts-lib-tests"
+          "name": "branch",
+          "value": "land/job/linear-BRO-10310-myaof5zk"
         },
         {
-          "name": "test",
-          "value": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals [testCodeFailure]"
+          "name": "gate",
+          "value": "merged-tree-tests"
+        },
+        {
+          "name": "tip",
+          "value": "59e00277c604231f9feac85b837ad5ba147af1b4"
         },
         {
           "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52923292724"
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52859479978"
         }
       ],
-      "testId": "scripts/lib/outlet-registry.test.mjs::registry has no unreviewed slug-shaped display names after the proposals",
-      "queuedAt": "2026-12-31T08:03:50.188Z"
+      "testId": null,
+      "queuedAt": "2026-12-30T23:55:53.375Z"
     },
     {
-      "conditionKey": "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c",
-      "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
-      "description": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10383-unscored-mark. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52926160623",
+      "conditionKey": "health-check:Data: national tours added automatically",
+      "title": "BSC Daily: Data: national tours added automatically — still happening after 3 days",
+      "description": "Filed BRO-10400: this has been happening for 3+ days without clearing.\n\nAdded pretty-woman-the-musical-tour-2023 from BroadwayWorld tour roundups or Tours To You schedules (dates from Tours To You + Wikipedia).\n\nNothing to do unless one is wrong; see data/audit/tour-autocreate.json.",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": "BRO-10400",
+      "fields": [
+        {
+          "name": "Check",
+          "value": "Data: national tours added automatically"
+        }
+      ],
+      "testId": null,
+      "queuedAt": "2026-12-31T10:22:29.355Z"
+    },
+    {
+      "conditionKey": "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical",
+      "title": "Live-data test failing: every BWW hub in the review corpus has a HUB_REGIONS row or is topical (scripts/lib/bww-hub-city-corpus.test.mjs)",
+      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"every BWW hub in the review corpus has a HUB_REGIONS row or is topical\" in scripts/lib/bww-hub-city-corpus.test.mjs is red against the live corpus.\n\nBWW hubs with no region row (add to HUB_REGIONS or TOPICAL_HUBS): detroit\n+ actual - expected\n\n+ [\n+   'detroit'\n+ ]\n- []\n",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": "scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical",
+      "queuedAt": "2026-12-31T10:25:55.056Z"
+    },
+    {
+      "conditionKey": "live-data-test:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
+      "title": "Live-data test failing: urlNamesOtherNyHouse never fires on a live review of its own show (tests/unit/census-other-ny-house-live-reviews.test.mjs)",
+      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"urlNamesOtherNyHouse never fires on a live review of its own show\" in tests/unit/census-other-ny-house-live-reviews.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'the-government-inspector-off-broadway-2017 https://caroleditosti.com/2017/07/25/the-government-inspector-starring-michael-urie-at-new-world-stages/'\n+ ]\n- []\n",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
+      "queuedAt": "2026-12-31T10:25:55.241Z"
+    },
+    {
+      "conditionKey": "feedback-outcomes:2026-12-31T11:40:53.535091+00:00",
+      "title": "Feedback: 1 being worked on",
+      "description": "1 message from users came in. 1 being worked on.\n\nLittle Shop of Horrors (Regional) — Adding to the site: Little Shop of Horrors. You will get another email when it is live on the site.\n  They wrote: \"Please add this show.\r\nTitle: Little Shop of Horrors\r\nWhere it plays: Regional\r\nTheater and city: Actors' Playhouse at the Miracle Theatre, Florida\r\nDates: Previews began May 7 2003, opening night May 16 2003, closing night June 15 2003\r\nLink: https://playbill.com/article/little-shops-pre-bway-run-plays-fl-may-7-june-15-2003-com-107965\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1270",
+      "severity": "info",
+      "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52958125848",
+      "decision": false,
+      "info": true,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "Submissions",
+          "value": "1"
+        },
+        {
+          "name": "Need you",
+          "value": "0"
+        },
+        {
+          "name": "Pipeline status",
+          "value": "success"
+        }
+      ],
+      "testId": null,
+      "queuedAt": "2026-12-31T11:44:19.939Z"
+    },
+    {
+      "conditionKey": "land-preexisting:tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any #9e3cd315ee",
+      "title": "Test red on main: chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own [testCodeFailure] (fetch-same-article-redirect.test.mjs)",
+      "description": "tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10400-tour-receipt. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52956783291",
       "severity": "warning",
       "url": null,
       "decision": false,
@@ -3019,15 +3070,30 @@
         },
         {
           "name": "test",
-          "value": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]"
+          "value": "tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own [testCodeFailure]"
         },
         {
           "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52926160623"
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52956783291"
         }
       ],
-      "testId": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
-      "queuedAt": "2026-12-31T08:25:46.730Z"
+      "testId": "tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own",
+      "queuedAt": "2026-12-31T12:56:49.803Z"
+    },
+    {
+      "conditionKey": "corpus-drift:self-contradictory-clears",
+      "title": "Corpus drift: a review asserting an exclusion flag AND its own retraction breadcrumb at once (baseline-diff)",
+      "description": "check-corpus-drift.js audit \"self-contradictory-clears\" (node scripts/audit-self-contradictory-clears.js --gate --baseline) has been drifting. Latest output:\n\nSelf-contradictory clear sweep: 105311 review file(s) scanned, 31 contradiction(s).\n    31 | wrongShow + contentVerificationPromoted (#1022)\n         a-streetcar-named-desire-off-broadway-2016/theater-life--david-sheward.json\n         american-utopia-2019/the-globe-and-mail--barry-hertz.json\n         anansi-the-spider-off-west-end-2026/london-box-office--shehrazade-zafar-arif.json\n         angry-alan-off-broadway-2025/one-minute-critic--bobby-mcguire.json\n         art-west-end-2016/artshub--gina-fairley.json\n         … and 26 more\n\nBaseline 11 (±15) — now 31 (+20).\n\nFAIL: 31 self-contradictory clear(s) is 20 over the committed baseline of 11 (tolerance ±15).\nThis is a REGRESSION: something started writing an exclusion flag alongside its own\nclear breadcrumb. Find the writer — do NOT re-record the baseline to make this pass,\nand do NOT bulk-run --fix (it excludes scored reviews; see the comment in this file).",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": null,
+      "queuedAt": "2026-12-31T12:16:32.335Z"
     },
     {
       "conditionKey": "corpus-drift:monitor-only",
@@ -3042,25 +3108,40 @@
       "tracked": null,
       "fields": [],
       "testId": null,
-      "queuedAt": "2026-12-31T09:57:41.773Z"
+      "queuedAt": "2026-12-31T12:16:32.631Z"
     },
     {
-      "conditionKey": "time-to-publish-sla:unmeasurable",
-      "title": "Time-to-publish SLA cannot be measured — only 0 review(s) in scope (need 5) (still open — BRO-7661)",
-      "description": "Still firing after 21 notifications since it was filed. Tracked at BRO-7661.\n\nScope: 50 opening window(s): galileo-2026 (2026-12-06), inter-alia-2026 (2026-12-01), its-a-wonderful-life-a-live-radio-play-2026 (2026-11-23), much-ado-about-nothing-2026 (2026-11-19), the-fantasticks-2026 (2026-11-16), downstate-2026 (2026-11-15), here-there-are-blueberries-2026 (2026-11-09), wanted-2022 (2026-11-08), a-few-good-men-2026 (2026-10-29), the-imaginary-invalid-2026 (2026-10-22), billy-crystal-860-2026 (2026-10-21), other-desert-cities-2026 (2026-10-18), the-unexpected-3rd-2026 (2026-10-16), school-girls-or-the-african-mean-girls-play-2026 (2026-09-28), paranormal-activity-2026 (2026-08-25), celebrity-autobiography-2026 (2026-05-18), the-lost-boys-2026 (2026-04-26), joe-turners-come-and-gone-2026 (2026-04-25), the-rocky-horror-show-2026 (2026-04-23), beaches-2026 (2026-04-22), the-balusters-2026 (2026-04-21), schmigadoon-2026 (2026-04-20), fallen-angels-2026 (2026-04-19), proof-2026 (2026-04-16), the-fear-of-13-2026 (2026-04-15), titanique-2026 (2026-04-12), death-of-a-salesman-2026 (2026-04-09), cats-the-jellicle-ball-2026 (2026-04-07), becky-shaw-2026 (2026-04-06), dog-day-afternoon-2026 (2026-03-30), giant-2026 (2026-03-23), every-brilliant-thing-2026 (2026-03-12), bug-2026 (2026-01-08), all-out-2025 (2025-12-12), marjorie-prime-2025 (2025-12-08), two-strangers-bway-2025 (2025-11-20), chess-2025 (2025-11-16), oedipus-2025 (2025-11-13), queen-versailles-2025 (2025-11-09), little-bear-ridge-road-2025 (2025-10-30), liberation-2025 (2025-10-28), ragtime-2025 (2025-10-16), beetlejuice-2025 (2025-10-08), punch-2025 (2025-09-29), waiting-for-godot-2025 (2025-09-28), art-2025 (2025-09-16), mamma-mia-2025 (2025-08-14), call-me-izzy-2025 (2025-06-12), real-women-have-curves-2025 (2025-04-27), dead-outlaw-2025 (2025-04-27)\n0 review(s) still in flight.\nStage log currently starts at 2026-12-06T23:53:45.619Z.\nThis is NOT a pass — the SLA had too little to judge.",
-      "severity": "warning",
+      "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+      "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs) — escalated after 30 notifications",
+      "description": "Filed BRO-10405 for owner triage after 30 repeats with no tracker.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed cross-outlet suspects remain (first 5): [\n{\n\"file\": \"the-lion-king-1997/jasonraize--frank-scheck.json\",\n\"criticName\": \"Frank Scheck\",\n\"defaultCriticOf\": [\n\"scheckontheater\",\n\"reuters\"\n],\n\"source\": \"show-score\",\n\"url\": \"http://www.jasonraize.net/pr_tlk_spt112197.html\"\n}\n]\n\n1 !== 0\n",
+      "severity": "error",
       "url": null,
       "decision": false,
       "info": false,
       "decisionPrompt": null,
       "model": null,
-      "tracked": "BRO-7661",
+      "tracked": "BRO-10405",
       "fields": [],
       "testId": null,
-      "queuedAt": "2026-12-31T09:57:50.716Z"
+      "queuedAt": "2026-12-31T12:46:31.509Z"
+    },
+    {
+      "conditionKey": "live-data-test:tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own",
+      "title": "Live-data test failing: chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own (tests/unit/fetch-same-article-redirect.test.mjs)",
+      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own\" in tests/unit/fetch-same-article-redirect.test.mjs is red against the live corpus.\n\nCannot read properties of null (reading 'url')",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": "tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own",
+      "queuedAt": "2026-12-31T12:46:31.667Z"
     }
   ],
   "autoFixedCount": 0,
-  "passedCount": 153,
+  "passedCount": 157,
   "totalCount": 169
 }

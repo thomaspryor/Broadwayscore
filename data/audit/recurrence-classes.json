@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T10:16:28.159Z",
+  "generatedAt": "2026-12-31T13:11:51.688Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -1117,26 +1117,26 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 533,
-      "root-cause": 157,
+      "total": 543,
+      "root-cause": 167,
       "system": 274,
       "instance": 102,
-      "share": 80.9
+      "share": 81.2
     },
     "lastWeek": {
-      "total": 299,
-      "root-cause": 71,
-      "system": 139,
-      "instance": 89,
-      "share": 70.2
+      "total": 305,
+      "root-cause": 74,
+      "system": 143,
+      "instance": 88,
+      "share": 71.1
     }
   },
-  "recurringCount": 65,
-  "withRootCause": 65,
+  "recurringCount": 66,
+  "withRootCause": 66,
   "preventions": {
-    "claimed": 34,
+    "claimed": 35,
     "failed": 23,
-    "unclaimed": 35
+    "unclaimed": 34
   },
   "classes": [
     {
@@ -1539,7 +1539,7 @@
       "firstSeen": "2026-11-10T22:00:00.000Z",
       "lastSeen": "2026-12-17T22:00:00.000Z",
       "rootCause": "BRO-8491",
-      "rootCauseState": "backlog",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-29T14:56:17.923Z",
       "rootCauseStartedAt": null,
@@ -1765,10 +1765,10 @@
       "firstSeen": "2026-11-03T03:00:00.000Z",
       "lastSeen": "2026-12-14T03:00:00.000Z",
       "rootCause": "BRO-8945",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "started",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-07T22:11:20.412Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2026-12-31T13:02:32.317Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "cititour (all markets)",
@@ -2107,7 +2107,7 @@
       "firstSeen": "2026-12-02T21:00:00.000Z",
       "lastSeen": "2026-12-17T22:00:00.000Z",
       "rootCause": "BRO-8491",
-      "rootCauseState": "backlog",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-29T14:56:17.923Z",
       "rootCauseStartedAt": null,
@@ -3207,7 +3207,7 @@
       "firstSeen": "2026-10-29T22:00:00.000Z",
       "lastSeen": "2026-12-03T22:00:00.000Z",
       "rootCause": "BRO-7821",
-      "rootCauseState": "backlog",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-19T10:21:35.313Z",
       "rootCauseStartedAt": null,
@@ -3431,10 +3431,10 @@
       "firstSeen": "2026-11-28T21:00:00.000Z",
       "lastSeen": "2026-12-16T21:00:00.000Z",
       "rootCause": "BRO-9215",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "started",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-11T18:08:51.606Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2026-12-31T13:03:31.844Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "londonbornandbred (Off-West End)",
@@ -3543,7 +3543,7 @@
       "firstSeen": "2026-10-29T21:00:00.000Z",
       "lastSeen": "2026-11-10T22:00:00.000Z",
       "rootCause": "BRO-9079",
-      "rootCauseState": "backlog",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-09T14:14:22.721Z",
       "rootCauseStartedAt": null,
@@ -3587,7 +3587,7 @@
       "firstSeen": "2026-10-29T22:00:00.000Z",
       "lastSeen": "2026-12-08T22:00:00.000Z",
       "rootCause": "BRO-7470",
-      "rootCauseState": "backlog",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-14T09:04:14.228Z",
       "rootCauseStartedAt": null,
@@ -3863,7 +3863,7 @@
       "firstSeen": "2026-11-18T03:00:00.000Z",
       "lastSeen": "2026-12-08T03:00:00.000Z",
       "rootCause": "BRO-9246",
-      "rootCauseState": "backlog",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-12T16:55:13.907Z",
       "rootCauseStartedAt": null,
@@ -3915,7 +3915,7 @@
       "firstSeen": "2026-11-23T21:00:00.000Z",
       "lastSeen": "2026-12-09T21:00:00.000Z",
       "rootCause": "BRO-9179",
-      "rootCauseState": "backlog",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-11T04:33:35.975Z",
       "rootCauseStartedAt": null,
@@ -4165,7 +4165,7 @@
       "firstSeen": "2026-12-03T04:40:05.969Z",
       "lastSeen": "2026-12-19T06:22:08.643Z",
       "rootCause": "BRO-9604",
-      "rootCauseState": "backlog",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-19T07:54:41.777Z",
       "rootCauseStartedAt": null,
@@ -4192,7 +4192,7 @@
       "firstSeen": "2026-12-03T16:13:41.751Z",
       "lastSeen": "2026-12-18T19:10:32.199Z",
       "rootCause": "BRO-7275",
-      "rootCauseState": "backlog",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-10T09:47:35.816Z",
       "rootCauseStartedAt": null,
@@ -4242,6 +4242,36 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "unreviewed cross outlet attribution suspects remain",
+      "slug": "unreviewed-cross-outlet-attribution-suspects-remain",
+      "inWindow": 3,
+      "total": 3,
+      "reasons": [
+        "3 cards in 30 days"
+      ],
+      "firstSeen": "2026-12-01T22:59:05.077Z",
+      "lastSeen": "2026-12-31T12:46:31.312Z",
+      "rootCause": "BRO-8883",
+      "rootCauseState": "completed",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-07T11:32:43.603Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {
+        "scripts/audit-cross-outlet-attributions.test.mjs": 3
+      },
+      "example": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
+      "instances": [
+        "BRO-8639",
+        "BRO-8891",
+        "BRO-10405"
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": [
+        "BRO-10405"
+      ]
+    },
+    {
       "key": "ios app watch possible crash",
       "slug": "ios-app-watch-possible-crash",
       "inWindow": 3,
@@ -4252,10 +4282,10 @@
       "firstSeen": "2026-12-24T09:59:25.034Z",
       "lastSeen": "2026-12-30T05:39:16.281Z",
       "rootCause": "BRO-10316",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-30T06:56:52.389Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2026-12-31T10:56:42.534Z",
       "extraRootCauses": [],
       "subtypes": {
         "2026-12-30 05:39 utc": 1,
@@ -4322,7 +4352,7 @@
       "firstSeen": "2026-12-11T04:55:32.650Z",
       "lastSeen": "2026-12-29T13:04:13.496Z",
       "rootCause": "BRO-10315",
-      "rootCauseState": "started",
+      "rootCauseState": "completed",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-30T06:56:51.901Z",
       "rootCauseStartedAt": "2026-12-31T08:36:40.245Z",
@@ -4435,7 +4465,7 @@
       "rootCauseState": "started",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-10T16:51:58.505Z",
-      "rootCauseStartedAt": "2026-12-30T19:30:28.745Z",
+      "rootCauseStartedAt": "2026-12-30T19:30:28.758Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "Landed changes without run proof",
@@ -4462,11 +4492,11 @@
       "key": "star score mismatch",
       "slug": "star-score-mismatch",
       "inWindow": 3,
-      "total": 5,
+      "total": 4,
       "reasons": [
         "3 cards in 30 days"
       ],
-      "firstSeen": "2026-11-24T12:34:09.941Z",
+      "firstSeen": "2026-11-25T13:00:17.215Z",
       "lastSeen": "2026-12-27T08:54:43.877Z",
       "rootCause": "BRO-8350",
       "rootCauseState": "backlog",
@@ -4477,7 +4507,6 @@
       "subtypes": {},
       "example": "BSC Daily: Quality: star-vs-score mismatch",
       "instances": [
-        "BRO-8246",
         "BRO-8320",
         "BRO-9128",
         "BRO-9708",
@@ -4681,7 +4710,7 @@
     },
     {
       "key": "touch data audit canary marker",
-      "inWindow": 29,
+      "inWindow": 28,
       "reason": "canary: filed on purpose to prove the alert chain works"
     },
     {
@@ -4701,7 +4730,7 @@
     },
     {
       "key": "opening night audit",
-      "inWindow": 19,
+      "inWindow": 18,
       "reason": "scheduled per-night opening-night audit/watch log card"
     },
     {
@@ -4874,6 +4903,18 @@
       "rootCause": "BRO-7354",
       "classKey": "revival unverified lifetime sweep"
     },
+    "BRO-8639": {
+      "rootCause": "BRO-8883",
+      "classKey": "unreviewed cross outlet attribution suspects remain"
+    },
+    "BRO-8891": {
+      "rootCause": "BRO-8883",
+      "classKey": "unreviewed cross outlet attribution suspects remain"
+    },
+    "BRO-10405": {
+      "rootCause": "BRO-8883",
+      "classKey": "unreviewed cross outlet attribution suspects remain"
+    },
     "BRO-9867": {
       "rootCause": "BRO-10316",
       "classKey": "ios app watch possible crash"
@@ -4957,10 +4998,6 @@
     "BRO-10075": {
       "rootCause": "BRO-9138",
       "classKey": "landed changes without run proof"
-    },
-    "BRO-8246": {
-      "rootCause": "BRO-8350",
-      "classKey": "star score mismatch"
     },
     "BRO-8320": {
       "rootCause": "BRO-8350",
@@ -5056,6 +5093,13 @@
     }
   },
   "lastSeenByKey": {
+    "triage review files share one text across different": "2026-12-31T13:03:58.621Z",
+    "unreviewed cross outlet attribution suspects remain": "2026-12-31T12:46:31.312Z",
+    "landing refused when merged tree check runs out": "2026-12-31T12:26:34.172Z",
+    "add response error listeners files": "2026-12-31T12:06:12.061Z",
+    "health row probe test times out cloud worker": "2026-12-31T11:39:00.224Z",
+    "show pages display pull quotes about different": "2026-12-31T11:31:21.333Z",
+    "national tours added automatically": "2026-12-31T10:22:28.750Z",
     "small wording faults seen opera comparison pages": "2026-12-31T10:14:54.903Z",
     "diary entries tours older shows lose their name": "2026-12-31T09:41:21.968Z",
     "land local check fallback misses tests yml then": "2026-12-31T09:33:16.756Z",
@@ -6279,7 +6323,6 @@
     "unverified revival": "2026-12-07T12:34:24.010Z",
     "pre opening publishdate": "2026-12-07T12:34:15.223Z",
     "toplevel regression red": "2026-12-07T12:34:09.799Z",
-    "unreviewed cross outlet attribution suspects remain": "2026-12-07T12:33:59.511Z",
     "remaining bare worktree failures after bro": "2026-12-07T12:05:05.759Z",
     "approved exclusion verdict silently undone": "2026-12-07T11:41:37.841Z",
     "rows held person": "2026-12-07T11:37:04.623Z",
@@ -6860,16 +6903,17 @@
   },
   "fixOutcomes": {
     "method": 2,
-    "judged": 84,
-    "held": 50,
+    "judged": 83,
+    "held": 49,
     "cameBack": 34,
     "cameBackEarly": 20,
     "untested": 0,
-    "tooEarly": 95,
-    "superseded": 34,
+    "tooEarly": 99,
+    "superseded": 35,
     "noFix": 0,
     "cameBackIds": [
       "BRO-8990",
+      "BRO-8883",
       "BRO-8882",
       "BRO-8830",
       "BRO-8829",
@@ -6891,7 +6935,6 @@
       "BRO-7574",
       "BRO-7504",
       "BRO-7401",
-      "BRO-7391",
       "BRO-7356",
       "BRO-7355",
       "BRO-7354",
@@ -6901,7 +6944,7 @@
       "BRO-7117",
       "BRO-7116"
     ],
-    "at": "2026-12-31T10:16:28.159Z"
+    "at": "2026-12-31T13:11:51.688Z"
   },
   "fixOutcomesHistory": [
     {
@@ -6914,8 +6957,8 @@
     {
       "method": 2,
       "week": "2026-12-28",
-      "judged": 84,
-      "held": 50,
+      "judged": 83,
+      "held": 49,
       "cameBack": 34
     }
   ]
