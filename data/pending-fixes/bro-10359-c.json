@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10359-c",
   "planId": "86e05076-e591-4ba4-ba77-729e8cfc23af",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T04:10:41.626Z",
   "submitter": {
     "name": null,
@@ -50,5 +50,29 @@
         "description": "war-horse-2011/timeout--david-cote.json: originalScore"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T05:02:02.238Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "man-and-boy-2011/timeout--david-cote.json originalScore: \"1/5\" -> null (retracted needsRescore, originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, rescoreFlaggedAt, rescoreReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-road-to-mecca-2012/timeout--adam-feldman.json originalScore: \"1/5\" -> null (retracted needsRescore, originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, rescoreFlaggedAt, rescoreReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "venus-in-fur-2011/timeout--david-cote.json originalScore: \"1/5\" -> null (retracted needsRescore, originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, rescoreFlaggedAt, rescoreReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "war-horse-2011/timeout--david-cote.json originalScore: \"1/5\" -> null (retracted needsRescore, originalScoreCleared, originalScoreClearedReason, originalScoreCorrectedFrom, originalScoreNormalized, rescoreFlaggedAt, rescoreReason)"
+    }
+  ],
+  "executedIn": "ci"
 }
