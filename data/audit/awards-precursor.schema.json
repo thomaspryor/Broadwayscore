@@ -30,6 +30,11 @@
       "minimum": 0,
       "description": "DEPRECATED (Sprint 1 2026-05-16). Use nominatedFor.length instead. Kept for back-compat on legacy entries."
     },
+    "nominationCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "One per nominee, including co-nominees from one show. Display only; scoring uses category-level fields."
+    },
     "note": {
       "type": "string",
       "description": "Optional human note (e.g. OB→Broadway transfer context)"

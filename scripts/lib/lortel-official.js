@@ -13,6 +13,7 @@
 
 const { normalizeTitle } = require('./title-match');
 const { pairedShowIndex } = require('./precursor-attribution');
+const { mergeNominees } = require('./award-nomination-count');
 
 const GOLD = /#f8dc71/i;
 /** Before 2014 plays and musicals shared one award, stored under the "in a Play" name. */
@@ -95,7 +96,7 @@ function parseWinnersPage(html) {
 /** The shape enrich-awards-with-precursors.js reads. */
 function toYearEntry(year, rows) {
   const winners = rows.filter((r) => r.won);
-  const shows = [...new Set([...winners, ...rows].map((r) => r.show))];
+  const shows = [...winners, ...rows.filter((r) => !r.won)].map((r) => r.show);
   if (winners.length === 0 || shows.length === 0) return null;
   if (!winners[0].person) {
     return { year, winner: winners[0].show, ...(winners.length > 1 ? { winners: winners.map((w) => w.show) } : {}), nominees: shows };
@@ -111,6 +112,9 @@ function toYearEntry(year, rows) {
 }
 
 const lastName = (p) => normalizeTitle(p).split(' ').pop();
+const samePerson = (a, b) => normalizeTitle(a) === normalizeTitle(b)
+  || (lastName(a) === lastName(b) && normalizeTitle(a)[0] === normalizeTitle(b)[0] && (normalizeTitle(a).split(' ')[0].length === 1
+    || normalizeTitle(b).split(' ')[0].length === 1));
 const sameShow = (a, b) => {
   const [x, y] = [normalizeTitle(a), normalizeTitle(b)];
   return x === y || x.startsWith(`${y} `) || y.startsWith(`${x} `);
@@ -145,9 +149,11 @@ function resolveYear({ year, category, rows = [], listed = [], stored }) {
     ? [...listed.map((l) => {
       const same = rows.filter((r) => sameShow(r.show, l.show));
       // Two people from one show can be nominated: keep the listed winner's name.
-      const row = l.person ? same.find((r) => r.person && lastName(r.person) === lastName(l.person)) : same[0];
+      const row = l.person ? same.find((r) => r.person && samePerson(r.person, l.person)) : same[0];
       return { ...l, ...(row && row.person ? { person: row.person } : {}), won: true };
-    }), ...rows.filter((r) => !covers(listedShows, [r.show])).map((r) => ({ ...r, won: false }))]
+    }), ...rows.filter((r) => !listed.some((l) => sameShow(r.show, l.show)
+      && (!l.person || (r.person && samePerson(r.person, l.person)))))
+      .map((r) => ({ ...r, won: false }))]
     : rows;
   const entry = toYearEntry(year, official);
   if (!entry || (!isShowCategory && official.some((r) => r.won && !r.person))) return null;
@@ -156,7 +162,13 @@ function resolveYear({ year, category, rows = [], listed = [], stored }) {
   const winningShows = official.filter((r) => r.won).map((r) => r.show);
   // Same winner: keep our nominees. The site's lists are not better: its 2018
   // Choreographer nominees include two plays without dance.
-  if (sameShows(mine, winningShows)) return null;
+  if (sameShows(mine, winningShows)) {
+    // Preserve the curated set of titles, but restore separate nominees for
+    // those titles. A matching winner must not freeze an old deduplicated list.
+    const nominees = mergeNominees(stored.nominees, entry.nominees.filter(n =>
+      stored.nominees.some(s => normalizeTitle(s) === normalizeTitle(n))));
+    return nominees.length > stored.nominees.length ? { ...stored, nominees } : null;
+  }
   return agree || covers(winningShows, mine) ? entry : null;
 }
 

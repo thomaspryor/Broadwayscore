@@ -274,17 +274,21 @@ export interface TonyAwards {
 }
 
 export interface DramaDeskAwards {
+  /** One per nominee; category-level fields remain the Award Score inputs. */
+  nominationCount?: number;
   season: string;
   wins: string[];
   /** Tony-cat-matching nominations, populated by enrich-awards-with-precursors.js.
    *  Used by the Tony Predictions Awards Score formula.
-   *  NOT a count of total DD nominations — for that use `nominations`. */
+   *  For display totals use `nominationCount`, which includes co-nominees. */
   nominatedFor?: string[];
-  /** Total nominations across all DD categories (count, from canonical scrape). */
+  /** Legacy category count; display `nominationCount` when available. */
   nominations: string[] | number;
 }
 
 export interface OuterCriticsCircleAwards {
+  /** One per nominee; category-level fields remain the Award Score inputs. */
+  nominationCount?: number;
   season: string;
   wins: string[];
   /** See note on DramaDeskAwards.nominatedFor. */
@@ -293,6 +297,8 @@ export interface OuterCriticsCircleAwards {
 }
 
 export interface DramaLeagueAwards {
+  /** One per nominee; category-level fields remain the Award Score inputs. */
+  nominationCount?: number;
   season: string;
   wins: string[];
   /** See note on DramaDeskAwards.nominatedFor. */
@@ -353,6 +359,8 @@ export interface ObieAwards {
 
 /** Critics' Circle Theatre Award (UK/West End, 1990–present). */
 export interface CriticsCircleAwards {
+  /** One per nominee; category-level fields remain the Award Score inputs. */
+  nominationCount?: number;
   season?: string;
   wins: string[];
   nominatedFor?: string[];
@@ -361,6 +369,8 @@ export interface CriticsCircleAwards {
 
 /** Lucille Lortel Award (Off-Broadway Theater Award, 1986–present). */
 export interface LortelAwards {
+  /** One per nominee; category-level fields remain the Award Score inputs. */
+  nominationCount?: number;
   season?: string;
   wins: string[];
   nominatedFor?: string[];
@@ -373,6 +383,8 @@ export interface LortelAwards {
  *  Performance, Best Unique Theatrical Experience, Best Family Show.
  *  Source: Playbill annual round-up articles; see scripts/scrape-off-broadway-alliance.js. */
 export interface OffBroadwayAllianceAwards {
+  /** One per nominee; category-level fields remain the Award Score inputs. */
+  nominationCount?: number;
   season?: string;
   wins: string[];
   nominatedFor?: string[];
@@ -384,6 +396,8 @@ export interface OffBroadwayAllianceAwards {
  *  exist for Best Play, Best Actor, Best Actress (no Best Musical page).
  *  Ceremonies identified by ordinal ("Nth"); see scripts/lib/evening-standard-parser.js. */
 export interface EveningStandardAwards {
+  /** One per nominee; category-level fields remain the Award Score inputs. */
+  nominationCount?: number;
   season?: string;
   wins: string[];
   nominatedFor?: string[];
@@ -394,6 +408,8 @@ export interface EveningStandardAwards {
  *  WE/OWE award. Per-year Wikipedia pages (one wikitable per ceremony) with
  *  paired-column category layout; see scripts/lib/whatsonstage-parser.js. */
 export interface WhatsOnStageAwards {
+  /** One per nominee; category-level fields remain the Award Score inputs. */
+  nominationCount?: number;
   season?: string;
   wins: string[];
   nominatedFor?: string[];
