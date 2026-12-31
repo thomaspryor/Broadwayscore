@@ -136,7 +136,7 @@ function evaluateAnnouncedShow(show, opts) {
 // (opening-signal.js isCleanDiscoveredReview), so a show whose only file was a news item or a listing stayed flagged with
 // nothing on the schedule able to clear it (the BRO-9384 card; 5 more 2026 shows held only such files).
 const NOT_EVIDENCE_OF_OPENING = new Set(['wrongShow', 'wrongProduction',
-  'nonReview', 'namedNonReviewUrl', 'cvWrongArticleHighConfidence', 'isRoundupArticle', 'roundupPageAsReview', 'blockedReviewUrl', 'previewPlaceholder', 'sidecar-not-review']);
+  'nonReview', 'namedNonReviewUrl', 'cvWrongArticleHighConfidence']);
 const NOT_EVIDENCE_REJECTIONS = new Set(['not_a_review', 'wrong_show', 'wrong_production']);
 
 /**
