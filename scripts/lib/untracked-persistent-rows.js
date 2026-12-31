@@ -40,7 +40,7 @@ function issueTracksRow(issue, { name, conditionKey, linearIdentifier }) {
  * @param {{conditions?: object}} ledger alert-ledger.json content
  * @param {Array<{identifier:string,title:string,description?:string}>} openIssues
  * @param {number} nowMs
- * @returns {Array<{name:string, conditionKey:string, openHours:number, staleIdentifier:string|null}>}
+ * @returns {Array<{name:string, conditionKey:string, openHours:number, staleIdentifier:string|null, lastSeenMs:number}>}
  */
 function findUntrackedPersistentRows(ledger, openIssues, nowMs, { currentResults = null } = {}) {
   const out = [];
@@ -60,7 +60,7 @@ function findUntrackedPersistentRows(ledger, openIssues, nowMs, { currentResults
     if (startNowHealthRowReason({ name }) !== null) continue;
     const linearIdentifier = cond.linearIdentifier || null;
     if ((openIssues || []).some((i) => issueTracksRow(i, { name, conditionKey, linearIdentifier }))) continue;
-    out.push({ name, conditionKey, openHours: Math.round(openHours), staleIdentifier: linearIdentifier });
+    out.push({ name, conditionKey, openHours: Math.round(openHours), staleIdentifier: linearIdentifier, lastSeenMs });
   }
   return out.sort((a, b) => b.openHours - a.openHours);
 }
@@ -83,8 +83,9 @@ async function untrackedPersistentRowsResult({ ledger, listOpenIssues, getIssue,
   const rows = [];
   for (const r of findUntrackedPersistentRows(ledger, openIssues, nowMs, { currentResults })) {
     if (r.staleIdentifier && getIssue && !(await trackerIsClosed(r.staleIdentifier, getIssue))) continue;
-    // BRO-9322: closed < 7 days ago = the router's refile wait, not an untracked row.
-    if (r.staleIdentifier && getIssue && (await trackerInRefileBackoff(r.staleIdentifier, getIssue, nowMs))) continue;
+    // BRO-9322: the router's 7-day refile wait, or the run that ends it (this row is
+    // computed before the router files), is not an untracked row.
+    if (r.staleIdentifier && getIssue && (await trackerInRefileBackoff(r.staleIdentifier, getIssue, nowMs, r.lastSeenMs))) continue;
     rows.push(r);
   }
   if (rows.length === 0) {

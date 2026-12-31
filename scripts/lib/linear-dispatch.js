@@ -84,6 +84,7 @@ function buildIssueQuery() {
       startedAt
       updatedAt
       completedAt
+      canceledAt
       state { id name type }
       project { name }
       labels(first: 20) { nodes { id name } }

@@ -110,7 +110,28 @@ test('BRO-9322 class guard: a row whose tracker closed inside the 7-day refile w
   const done = (hAgo) => ({ state: { type: 'completed' }, completedAt: ago(hAgo) });
   assert.equal((await run(done(24))).status, 'pass');
   assert.equal((await run(done(167))).status, 'pass');
-  assert.equal((await run(done(169))).status, 'warn'); // router overdue: real gap
+  assert.equal((await run(done(172))).status, 'warn'); // router ran 3h ago with the refile due and did not file: real gap
   assert.equal((await run({ state: { type: 'canceled' }, completedAt: ago(24) })).status, 'warn');
   assert.equal((await run({ state: { type: 'completed' } })).status, 'warn');
+});
+
+test('BRO-9322 class guard: the run that ends the refile wait is not reported (replay 2026-12-31, BRO-9511 -> BRO-10375)', async () => {
+  const name = 'Data quality: cv-wrongproduction lifetime sweep';
+  const run = (lastSeen, tracker) => untrackedPersistentRowsResult({
+    ledger: { conditions: { [`health-check:${name}`]: { status: 'open', incidentOpenedAt: '2026-12-17T08:30:33.433Z', lastSeen, linearIdentifier: 'BRO-9511' } } },
+    listOpenIssues: async () => [], getIssue: async () => tracker, nowMs: Date.parse('2026-12-31T04:31:12.222Z'),
+  });
+  const completed = { state: { type: 'completed' }, completedAt: '2026-12-23T12:40:08.552Z' }; // due 2026-12-30T12:40Z
+  assert.equal((await run('2026-12-30T09:53:00.000Z', completed)).status, 'pass'); // router has not run since it came due
+  assert.equal((await run('2026-12-30T16:50:00.000Z', completed)).status, 'warn'); // it ran after that and filed nothing
+  // A duplicate with no original is due at once: same rule from its close time.
+  const orphan = { state: { type: 'duplicate' }, canceledAt: '2026-12-30T12:00:00.000Z' };
+  assert.equal((await run('2026-12-30T09:53:00.000Z', orphan)).status, 'pass');
+  assert.equal((await run('2026-12-30T16:50:00.000Z', orphan)).status, 'warn');
+});
+
+test('BRO-9322: the tracker query asks Linear for the close times the refile rule reads', () => {
+  const q = require('./linear-dispatch.js').buildIssueQuery();
+  assert.match(q, /\bcompletedAt\b/);
+  assert.match(q, /\bcanceledAt\b/);
 });

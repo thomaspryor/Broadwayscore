@@ -1057,7 +1057,7 @@ async function resolveTracker(identifier, getIssueFn) {
       if ((issue.state && issue.state.type) !== 'duplicate') return { issue };
       const rel = ((issue.relations && issue.relations.nodes) || [])
         .find((r) => r && r.type === 'duplicate' && r.relatedIssue && r.relatedIssue.identifier && r.relatedIssue.identifier !== id);
-      if (!rel) return { gone: true };
+      if (!rel) return { gone: true, closedAt: issue.canceledAt || null };
       id = rel.relatedIssue.identifier;
     }
     return { unknown: true };
@@ -1095,17 +1095,23 @@ async function trackerRefileDue(identifier, getIssueFn, nowMs = Date.now()) {
 }
 
 /**
- * BRO-9322: a COMPLETED tracker closed less than REFILE_AFTER_CLOSE_HOURS ago is
- * inside the router's deliberate refile wait. The router WILL file the next
- * card, so the row is not "untracked"; reporting it made digest-autofix file
- * a meta card ("persistent visitor rows with no open card") each time.
+ * BRO-9322: is a row with this closed tracker simply waiting for the router?
+ * True until the router has routed the row once with its refile due. Reporting
+ * it before that made digest-autofix file a meta card ("persistent visitor rows
+ * with no open card") each time. The refile comes due REFILE_AFTER_CLOSE_HOURS
+ * after a COMPLETED close, or at once for a duplicate with no original.
+ *
+ * `routerLastRanMs` is the row's ledger lastSeen. It matters because the health
+ * check builds its rows BEFORE it routes them: on 2026-12-31 the row was
+ * reported at 04:31:12 (tracker closed 184h) and refiled at 04:31:15.
  */
-async function trackerInRefileBackoff(identifier, getIssueFn, nowMs = Date.now()) {
+async function trackerInRefileBackoff(identifier, getIssueFn, nowMs = Date.now(), routerLastRanMs = nowMs) {
   const t = await resolveTracker(identifier, getIssueFn);
-  if (t.unknown || t.gone) return false;
-  if ((t.issue.state && t.issue.state.type) !== 'completed') return false;
-  const closedMs = Date.parse(t.issue.completedAt || '');
-  return Number.isFinite(closedMs) && closedMs <= nowMs && (nowMs - closedMs) / 3600000 < REFILE_AFTER_CLOSE_HOURS;
+  if (t.unknown) return false;
+  if (!t.gone && (t.issue.state && t.issue.state.type) !== 'completed') return false;
+  const closedMs = Date.parse((t.gone ? t.closedAt : t.issue.completedAt) || '');
+  const dueMs = closedMs + (t.gone ? 0 : REFILE_AFTER_CLOSE_HOURS * 3600000);
+  return Number.isFinite(closedMs) && closedMs <= nowMs && Math.min(nowMs, routerLastRanMs) < dueMs;
 }
 
 async function routeAlert(opts) {
