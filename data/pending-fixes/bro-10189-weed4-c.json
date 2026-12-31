@@ -1,0 +1,91 @@
+{
+  "issueNumber": "bro-10189-weed4-c",
+  "planId": "0d3dc309-59b5-490f-81b4-eddde7ec1748",
+  "status": "pending",
+  "createdAt": "2026-12-31T08:14:48.500Z",
+  "afterPlan": "bro-10189-weed4-b",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 28 wrong finds on older US tour pages (interviews, film reviews, other productions) (part 3 of 3)",
+    "steps": [
+      "fiddler-on-the-roof-tour-2018/broadstreetreview--unknown.json: wrongProduction",
+      "fiddler-on-the-roof-tour-2018/broadstreetreview--unknown.json: wrongProductionReason",
+      "fiddler-on-the-roof-tour-2018/latimes--barbara-isenberg.json: wrongProduction",
+      "fiddler-on-the-roof-tour-2018/latimes--barbara-isenberg.json: wrongProductionReason",
+      "charlie-and-the-chocolate-factory-tour-2020/kristidrillien--kristi.json: wrongProduction",
+      "charlie-and-the-chocolate-factory-tour-2020/kristidrillien--kristi.json: wrongProductionReason",
+      "charlie-and-the-chocolate-factory-tour-2020/themommyavenger--unknown.json: wrongProduction",
+      "charlie-and-the-chocolate-factory-tour-2020/themommyavenger--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "fiddler-on-the-roof-tour-2018/broadstreetreview--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "fiddler-on-the-roof-tour-2018/broadstreetreview--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiddler-on-the-roof-tour-2018/broadstreetreview--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "fiddler-on-the-roof-tour-2018/broadstreetreview--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiddler-on-the-roof-tour-2018/latimes--barbara-isenberg.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "fiddler-on-the-roof-tour-2018/latimes--barbara-isenberg.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiddler-on-the-roof-tour-2018/latimes--barbara-isenberg.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "fiddler-on-the-roof-tour-2018/latimes--barbara-isenberg.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2020/kristidrillien--kristi.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "charlie-and-the-chocolate-factory-tour-2020/kristidrillien--kristi.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2020/kristidrillien--kristi.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "charlie-and-the-chocolate-factory-tour-2020/kristidrillien--kristi.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2020/themommyavenger--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "charlie-and-the-chocolate-factory-tour-2020/themommyavenger--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2020/themommyavenger--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "charlie-and-the-chocolate-factory-tour-2020/themommyavenger--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}

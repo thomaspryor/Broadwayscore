@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10189-weed4",
+  "planId": "46e45006-988f-461f-aee9-91fec3ca50df",
+  "status": "pending",
+  "createdAt": "2026-12-31T08:14:48.500Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 28 wrong finds on older US tour pages (interviews, film reviews, other productions) (part 1 of 3)",
+    "steps": [
+      "mean-girls-tour-2023/broadwayworld--jake-bridges.json: wrongProduction",
+      "mean-girls-tour-2023/broadwayworld--jake-bridges.json: wrongProductionReason",
+      "mean-girls-tour-2023/cbsnews--dillon-thomas.json: wrongProduction",
+      "mean-girls-tour-2023/cbsnews--dillon-thomas.json: wrongProductionReason",
+      "mean-girls-tour-2023/broadwayworld--peter-nason.json: wrongProduction",
+      "mean-girls-tour-2023/broadwayworld--peter-nason.json: wrongProductionReason",
+      "mean-girls-tour-2023/dallasvoice--rich-lopez.json: wrongProduction",
+      "mean-girls-tour-2023/dallasvoice--rich-lopez.json: wrongProductionReason",
+      "mean-girls-tour-2023/midnightreviews--matthew-d-smith.json: wrongProduction",
+      "mean-girls-tour-2023/midnightreviews--matthew-d-smith.json: wrongProductionReason",
+      "mean-girls-tour-2023/stevepulaski--steve-p.json: wrongProduction",
+      "mean-girls-tour-2023/stevepulaski--steve-p.json: wrongProductionReason",
+      "mean-girls-tour-2023/the-news-herald--john-benson.json: wrongProduction",
+      "mean-girls-tour-2023/the-news-herald--john-benson.json: wrongProductionReason",
+      "mean-girls-tour-2023/the-spokesman-review--ed-condran.json: wrongProduction",
+      "mean-girls-tour-2023/the-spokesman-review--ed-condran.json: wrongProductionReason",
+      "mean-girls-tour-2023/theconcordian--lauren-melton.json: wrongProduction",
+      "mean-girls-tour-2023/theconcordian--lauren-melton.json: wrongProductionReason",
+      "mean-girls-tour-2023/thescriptbyline--dl-holmes.json: wrongProduction",
+      "mean-girls-tour-2023/thescriptbyline--dl-holmes.json: wrongProductionReason",
+      "mean-girls-tour-2023/whysoblu--adam-toroni-byrne.json: wrongProduction",
+      "mean-girls-tour-2023/whysoblu--adam-toroni-byrne.json: wrongProductionReason",
+      "mean-girls-tour-2023/virginian-pilot--unknown.json: wrongProduction",
+      "mean-girls-tour-2023/virginian-pilot--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/broadwayworld--jake-bridges.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/broadwayworld--jake-bridges.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/broadwayworld--jake-bridges.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "mean-girls-tour-2023/broadwayworld--jake-bridges.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/cbsnews--dillon-thomas.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/cbsnews--dillon-thomas.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/cbsnews--dillon-thomas.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2023/cbsnews--dillon-thomas.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/broadwayworld--peter-nason.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/broadwayworld--peter-nason.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/broadwayworld--peter-nason.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "mean-girls-tour-2023/broadwayworld--peter-nason.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/dallasvoice--rich-lopez.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/dallasvoice--rich-lopez.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/dallasvoice--rich-lopez.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2023/dallasvoice--rich-lopez.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/midnightreviews--matthew-d-smith.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/midnightreviews--matthew-d-smith.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/midnightreviews--matthew-d-smith.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2023/midnightreviews--matthew-d-smith.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/stevepulaski--steve-p.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/stevepulaski--steve-p.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/stevepulaski--steve-p.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/stevepulaski--steve-p.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/the-news-herald--john-benson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/the-news-herald--john-benson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/the-news-herald--john-benson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2023/the-news-herald--john-benson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/the-spokesman-review--ed-condran.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/the-spokesman-review--ed-condran.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/the-spokesman-review--ed-condran.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2023/the-spokesman-review--ed-condran.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/theconcordian--lauren-melton.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/theconcordian--lauren-melton.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/theconcordian--lauren-melton.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/theconcordian--lauren-melton.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/thescriptbyline--dl-holmes.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/thescriptbyline--dl-holmes.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/thescriptbyline--dl-holmes.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mean-girls-tour-2023/thescriptbyline--dl-holmes.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/whysoblu--adam-toroni-byrne.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/whysoblu--adam-toroni-byrne.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/whysoblu--adam-toroni-byrne.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2023/whysoblu--adam-toroni-byrne.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/virginian-pilot--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/virginian-pilot--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/virginian-pilot--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2023/virginian-pilot--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}

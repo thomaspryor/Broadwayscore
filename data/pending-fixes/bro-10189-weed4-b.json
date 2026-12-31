@@ -1,0 +1,235 @@
+{
+  "issueNumber": "bro-10189-weed4-b",
+  "planId": "9d57896e-03c6-46d8-80d7-73410714a04d",
+  "status": "pending",
+  "createdAt": "2026-12-31T08:14:48.500Z",
+  "afterPlan": "bro-10189-weed4",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 28 wrong finds on older US tour pages (interviews, film reviews, other productions) (part 2 of 3)",
+    "steps": [
+      "mean-girls-tour-2023/yahoo--carly-levy.json: wrongProduction",
+      "mean-girls-tour-2023/yahoo--carly-levy.json: wrongProductionReason",
+      "come-from-away-tour-2023/12thnight--liz-nicholls.json: wrongProduction",
+      "come-from-away-tour-2023/12thnight--liz-nicholls.json: wrongProductionReason",
+      "come-from-away-tour-2023/the-oakland-press--gary-graff.json: wrongProduction",
+      "come-from-away-tour-2023/the-oakland-press--gary-graff.json: wrongProductionReason",
+      "rent-tour-2016/cbc--unknown.json: wrongProduction",
+      "rent-tour-2016/cbc--unknown.json: wrongProductionReason",
+      "rent-tour-2016/rent--ellen-sirull.json: wrongProduction",
+      "rent-tour-2016/rent--ellen-sirull.json: wrongProductionReason",
+      "rent-tour-2016/the-blade--jeff-schmucker.json: wrongProduction",
+      "rent-tour-2016/the-blade--jeff-schmucker.json: wrongProductionReason",
+      "cats-tour-2019/columbus-dispatch--michael-grossberg.json: wrongProduction",
+      "cats-tour-2019/columbus-dispatch--michael-grossberg.json: wrongProductionReason",
+      "cats-tour-2019/chicago-sun-times--miriam-di-nunzio.json: wrongProduction",
+      "cats-tour-2019/chicago-sun-times--miriam-di-nunzio.json: wrongProductionReason",
+      "cats-tour-2019/fwtx--samantha-calimbahin.json: wrongProduction",
+      "cats-tour-2019/fwtx--samantha-calimbahin.json: wrongProductionReason",
+      "cats-tour-2019/hourdetroit--jordan-jewell.json: wrongProduction",
+      "cats-tour-2019/hourdetroit--jordan-jewell.json: wrongProductionReason",
+      "cats-tour-2019/pittsburgh-post-gazette--sharon-eberson.json: wrongProduction",
+      "cats-tour-2019/pittsburgh-post-gazette--sharon-eberson.json: wrongProductionReason",
+      "cats-tour-2019/metrmag--kevin-t-baldwin.json: wrongProduction",
+      "cats-tour-2019/metrmag--kevin-t-baldwin.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/yahoo--carly-levy.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-tour-2023/yahoo--carly-levy.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-tour-2023/yahoo--carly-levy.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mean-girls-tour-2023/yahoo--carly-levy.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2023/12thnight--liz-nicholls.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2023/12thnight--liz-nicholls.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2023/12thnight--liz-nicholls.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2023/12thnight--liz-nicholls.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2023/the-oakland-press--gary-graff.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "come-from-away-tour-2023/the-oakland-press--gary-graff.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "come-from-away-tour-2023/the-oakland-press--gary-graff.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "come-from-away-tour-2023/the-oakland-press--gary-graff.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/cbc--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "rent-tour-2016/cbc--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/cbc--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "rent-tour-2016/cbc--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/rent--ellen-sirull.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "rent-tour-2016/rent--ellen-sirull.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/rent--ellen-sirull.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "rent-tour-2016/rent--ellen-sirull.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/the-blade--jeff-schmucker.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "rent-tour-2016/the-blade--jeff-schmucker.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "rent-tour-2016/the-blade--jeff-schmucker.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "rent-tour-2016/the-blade--jeff-schmucker.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/columbus-dispatch--michael-grossberg.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/columbus-dispatch--michael-grossberg.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/columbus-dispatch--michael-grossberg.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "cats-tour-2019/columbus-dispatch--michael-grossberg.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/chicago-sun-times--miriam-di-nunzio.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/chicago-sun-times--miriam-di-nunzio.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/chicago-sun-times--miriam-di-nunzio.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "cats-tour-2019/chicago-sun-times--miriam-di-nunzio.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/fwtx--samantha-calimbahin.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/fwtx--samantha-calimbahin.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/fwtx--samantha-calimbahin.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "cats-tour-2019/fwtx--samantha-calimbahin.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/hourdetroit--jordan-jewell.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/hourdetroit--jordan-jewell.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/hourdetroit--jordan-jewell.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "cats-tour-2019/hourdetroit--jordan-jewell.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/pittsburgh-post-gazette--sharon-eberson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/pittsburgh-post-gazette--sharon-eberson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/pittsburgh-post-gazette--sharon-eberson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "cats-tour-2019/pittsburgh-post-gazette--sharon-eberson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/metrmag--kevin-t-baldwin.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-tour-2019/metrmag--kevin-t-baldwin.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-tour-2019/metrmag--kevin-t-baldwin.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "cats-tour-2019/metrmag--kevin-t-baldwin.json: wrongProductionReason"
+      }
+    ]
+  }
+}
