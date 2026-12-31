@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-30T23:47:53.295Z",
+  "generatedAt": "2026-12-31T00:05:29.360Z",
   "windowDays": 1095,
-  "targets": 13,
-  "auditedThisRun": 13,
-  "carriedForward": 3573,
+  "targets": 1,
+  "auditedThisRun": 1,
+  "carriedForward": 3585,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -125781,12 +125781,11 @@
         "https://www.londonlivinglarge.com/2026/11/cloud-9-national-theatre-nov-2-2026-jan.html",
         "https://test.theatre-news.com/review/UK/6719/Theatre/Cloud-9-National-Theatre",
         "https://www.beyondthejoke.co.uk/content/theatre-review-cloud-9",
-        "https://www.beyondthejoke.co.uk/content/18097/theatre-review-cloud-9",
-        "https://www.ft.com/content/ef9eec04-6960-4997-a0ca-f974b7eddc9e"
+        "https://www.beyondthejoke.co.uk/content/18097/theatre-review-cloud-9"
       ],
-      "dirFiles": 54,
-      "dirClean": 42,
-      "inReviewsJson": 43,
+      "dirFiles": 55,
+      "dirClean": 43,
+      "inReviewsJson": 44,
       "missing": [
         {
           "url": "https://www.beyondthejoke.co.uk/content/theatre-review-cloud-9",
@@ -125831,6 +125830,10 @@
           "count": 1
         },
         {
+          "host": "ft.com",
+          "count": 1
+        },
+        {
           "host": "islingtontribune.co.uk",
           "count": 1
         },
@@ -125852,6 +125855,10 @@
         },
         {
           "host": "observer.co.uk",
+          "count": 1
+        },
+        {
+          "host": "onceaweektheatre.com",
           "count": 1
         },
         {
@@ -125927,67 +125934,7 @@
         }
       ],
       "citedNoUrl": [],
-      "weReference": {
-        "rowCount": 25,
-        "sources": {
-          "westendtheatre": {
-            "found": true,
-            "rows": 5,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "theatre-reviews": {
-            "found": true,
-            "rows": 10,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "lbo-roundup": {
-            "found": true,
-            "rows": 1,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "bestoftheatre": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "thestage-archive": {
-            "found": true,
-            "rows": 9,
-            "emptyParse": false,
-            "error": null,
-            "passive": true
-          }
-        },
-        "allSourcesFailed": false,
-        "currentRunRows": 25,
-        "corroborated": 12,
-        "perSource": {
-          "westendtheatre": {
-            "cited": 5,
-            "corroborated": 5
-          },
-          "theatre-reviews": {
-            "cited": 10,
-            "corroborated": 10
-          },
-          "thestage-archive": {
-            "cited": 9,
-            "corroborated": 9
-          },
-          "lbo-roundup": {
-            "cited": 1,
-            "corroborated": 1
-          }
-        }
-      },
+      "weReference": null,
       "serpCensus": {
         "ran": false,
         "reason": "out-of-window"
@@ -125995,11 +125942,11 @@
       "candidatesRejected": {
         "count": 296,
         "byReason": {
+          "not-http-url": 50,
+          "aggregator-internal-nav": 215,
           "non-review-host": 25,
-          "aggregator-internal-nav": 214,
-          "roundup-page": 2,
-          "not-http-url": 51,
-          "aggregator-section-root": 4
+          "aggregator-section-root": 4,
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [
@@ -126031,6 +125978,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -126214,12 +126162,6 @@
             "firstSeenAt": "2026-11-25T06:42:33.148Z"
           },
           {
-            "url": "https://www.ft.com/content/ef9eec04-6960-4997-a0ca-f974b7eddc9e",
-            "outletId": "ft.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-16T16:01:28.510Z"
-          },
-          {
             "url": "https://www.beyondthejoke.co.uk/content/theatre-review-cloud-9",
             "outletId": "beyondthejoke.co.uk",
             "state": "GAP",
@@ -126242,10 +126184,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 23,
-        "candidateCount": 24
+        "liveCount": 22,
+        "candidateCount": 23
       },
-      "computedAt": "2026-12-23T23:47:38.742Z"
+      "computedAt": "2026-12-31T00:05:29.360Z"
     },
     {
       "showId": "cloud-nine-off-broadway-2015",
@@ -685169,21 +685111,16 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-30T23:47:53.295Z",
+    "at": "2026-12-31T00:05:29.360Z",
     "reserveEvery": 4,
-    "reservedAttempted": [
-      "a-wonderful-life-regional-2026",
-      "wicked-2003"
-    ],
+    "reservedAttempted": [],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "the-lion-king-1997"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-lion-king-1997",
-      "computedAt": "2026-12-22T10:00:12.677Z",
-      "ageHours": 205.7
+      "showId": "cloud-9-west-end-2026",
+      "computedAt": "2026-12-23T23:47:38.742Z",
+      "ageHours": 168.3
     },
     "oldestDueRowAfterRun": null
   }
