@@ -260,8 +260,6 @@ function settledReason(data, show, filePath, opts) {
  */
 function nextSettler(data, show, filePath, now = Date.now()) {
   if (!show) return null;
-  const S = require('../live-wrong-production-settlement');
-  if (S.failureCount(data) >= S.MAX_FAILURES) return null;
   try {
     if (explainExclusion(data, show, filePath) == null) return queuedSettler(data, show, now);
     if (!data.duplicateOf || data.wrongProduction === true || data.isNonReview === true) return 'awaiting-rebuild';
@@ -349,7 +347,9 @@ function queuedSettler(data, show, now) {
     effective = S.rebuildEffectivePromotion(data, cvWrongProductionPromotion(data, show, { cvLowButStrong, laneHolds }), cvLowButStrong);
   } catch { return null; }
   if (effective && effective.promote === true) return 'awaiting-rebuild';
-  if (!S.rowInScope(show, data, { now })) return null;
+  // A vote that keeps failing is not a settler, even in the hours its daily retry is due: the row would leave the list
+  // and come back as new every day.
+  if (S.failureCount(data) >= S.MAX_FAILURES || !S.rowInScope(show, data, { now })) return null;
   // live: true: the sweep only reaches here for a row that shipped in reviews.json.
   if (S.whyNotRow(data, { live: true, promotion: effective, laneHolds, now }) !== null) return null;
   return 'awaiting-live-vote';

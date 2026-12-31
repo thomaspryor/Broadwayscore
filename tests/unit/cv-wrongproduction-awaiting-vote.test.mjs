@@ -264,6 +264,8 @@ test('BRO-7894: a row no step will settle alarms at once', () => {
   assert.equal(sweep(failing, {}).alarm, true, 'the vote keeps failing');
   failing[S.STAMP].at = new Date(NOW - 22 * H).toISOString();
   assert.equal(sweep(failing, {}).alarm, true, 'also while its daily retry is due');
+  const fresh = rec({ [S.STAMP]: failing[S.STAMP] });
+  assert.equal(sweep(fresh, {}).alarm, true, 'and while its verdict is fresh');
 });
 
 test('BRO-7894: a confident verdict on a replaced text goes to the vote; the rebuild skips it (Sherlock Holmes, Nov 5)', () => {
