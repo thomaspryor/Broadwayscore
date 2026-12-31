@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10370-c",
+  "planId": "47bdfa02-5c28-432d-8ef4-ce549c1ddfdc",
+  "status": "pending",
+  "createdAt": "2026-12-31T19:27:52.650Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 27 interviews, previews and film pieces filed as reviews of older US tours (part 1 of 3)",
+    "steps": [
+      "miss-saigon-tour-2018/nbcnews--charles-lam.json: wrongProduction",
+      "miss-saigon-tour-2018/nbcnews--charles-lam.json: wrongProductionReason",
+      "jesus-christ-superstar-tour-2019/providence-journal--susan-mcdonald.json: wrongProduction",
+      "jesus-christ-superstar-tour-2019/providence-journal--susan-mcdonald.json: wrongProductionReason",
+      "jesus-christ-superstar-tour-2019/the-news-herald--john-benson.json: wrongProduction",
+      "jesus-christ-superstar-tour-2019/the-news-herald--john-benson.json: wrongProductionReason",
+      "jesus-christ-superstar-tour-2019/toronto-star--joshua-chong.json: wrongProduction",
+      "jesus-christ-superstar-tour-2019/toronto-star--joshua-chong.json: wrongProductionReason",
+      "jesus-christ-superstar-tour-2019/westword--toni-tresca.json: wrongProduction",
+      "jesus-christ-superstar-tour-2019/westword--toni-tresca.json: wrongProductionReason",
+      "jesus-christ-superstar-tour-2019/willamette-week--andi-prewitt.json: wrongProduction",
+      "jesus-christ-superstar-tour-2019/willamette-week--andi-prewitt.json: wrongProductionReason",
+      "fiddler-on-the-roof-tour-2018/columbus-dispatch--michael-grossberg.json: wrongProduction",
+      "fiddler-on-the-roof-tour-2018/columbus-dispatch--michael-grossberg.json: wrongProductionReason",
+      "pretty-woman-the-musical-tour-2021/chicago-sun-times--mary-houlihan.json: wrongProduction",
+      "pretty-woman-the-musical-tour-2021/chicago-sun-times--mary-houlihan.json: wrongProductionReason",
+      "pretty-woman-the-musical-tour-2021/columbus-dispatch--michael-grossberg.json: wrongProduction",
+      "pretty-woman-the-musical-tour-2021/columbus-dispatch--michael-grossberg.json: wrongProductionReason",
+      "pretty-woman-the-musical-tour-2021/irish-times--zoe-williams.json: wrongProduction",
+      "pretty-woman-the-musical-tour-2021/irish-times--zoe-williams.json: wrongProductionReason",
+      "charlie-and-the-chocolate-factory-tour-2018/phindie--debra-danese.json: wrongProduction",
+      "charlie-and-the-chocolate-factory-tour-2018/phindie--debra-danese.json: wrongProductionReason",
+      "hairspray-tour-2021/hartford-courant--christopher-arnott.json: wrongProduction",
+      "hairspray-tour-2021/hartford-courant--christopher-arnott.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "miss-saigon-tour-2018/nbcnews--charles-lam.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "miss-saigon-tour-2018/nbcnews--charles-lam.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "miss-saigon-tour-2018/nbcnews--charles-lam.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "miss-saigon-tour-2018/nbcnews--charles-lam.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/providence-journal--susan-mcdonald.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jesus-christ-superstar-tour-2019/providence-journal--susan-mcdonald.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/providence-journal--susan-mcdonald.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "jesus-christ-superstar-tour-2019/providence-journal--susan-mcdonald.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/the-news-herald--john-benson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jesus-christ-superstar-tour-2019/the-news-herald--john-benson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/the-news-herald--john-benson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "jesus-christ-superstar-tour-2019/the-news-herald--john-benson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/toronto-star--joshua-chong.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jesus-christ-superstar-tour-2019/toronto-star--joshua-chong.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/toronto-star--joshua-chong.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "jesus-christ-superstar-tour-2019/toronto-star--joshua-chong.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/westword--toni-tresca.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jesus-christ-superstar-tour-2019/westword--toni-tresca.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/westword--toni-tresca.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "jesus-christ-superstar-tour-2019/westword--toni-tresca.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/willamette-week--andi-prewitt.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jesus-christ-superstar-tour-2019/willamette-week--andi-prewitt.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/willamette-week--andi-prewitt.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "jesus-christ-superstar-tour-2019/willamette-week--andi-prewitt.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiddler-on-the-roof-tour-2018/columbus-dispatch--michael-grossberg.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "fiddler-on-the-roof-tour-2018/columbus-dispatch--michael-grossberg.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fiddler-on-the-roof-tour-2018/columbus-dispatch--michael-grossberg.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "fiddler-on-the-roof-tour-2018/columbus-dispatch--michael-grossberg.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-tour-2021/chicago-sun-times--mary-houlihan.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "pretty-woman-the-musical-tour-2021/chicago-sun-times--mary-houlihan.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-tour-2021/chicago-sun-times--mary-houlihan.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "pretty-woman-the-musical-tour-2021/chicago-sun-times--mary-houlihan.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-tour-2021/columbus-dispatch--michael-grossberg.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "pretty-woman-the-musical-tour-2021/columbus-dispatch--michael-grossberg.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-tour-2021/columbus-dispatch--michael-grossberg.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "pretty-woman-the-musical-tour-2021/columbus-dispatch--michael-grossberg.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-tour-2021/irish-times--zoe-williams.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "pretty-woman-the-musical-tour-2021/irish-times--zoe-williams.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pretty-woman-the-musical-tour-2021/irish-times--zoe-williams.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "pretty-woman-the-musical-tour-2021/irish-times--zoe-williams.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/phindie--debra-danese.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "charlie-and-the-chocolate-factory-tour-2018/phindie--debra-danese.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-tour-2018/phindie--debra-danese.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "charlie-and-the-chocolate-factory-tour-2018/phindie--debra-danese.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hairspray-tour-2021/hartford-courant--christopher-arnott.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hairspray-tour-2021/hartford-courant--christopher-arnott.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hairspray-tour-2021/hartford-courant--christopher-arnott.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hairspray-tour-2021/hartford-courant--christopher-arnott.json: wrongProductionReason"
+      }
+    ]
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "issueNumber": "bro-10370-c-b",
+  "planId": "888476a5-fe36-481d-a492-012ba2531051",
+  "status": "pending",
+  "createdAt": "2026-12-31T19:27:52.650Z",
+  "afterPlan": "bro-10370-c",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 27 interviews, previews and film pieces filed as reviews of older US tours (part 2 of 3)",
+    "steps": [
+      "my-fair-lady-tour-2019/cincinnatifamilymagazine--amanda-miller.json: wrongProduction",
+      "my-fair-lady-tour-2019/cincinnatifamilymagazine--amanda-miller.json: wrongProductionReason",
+      "my-fair-lady-tour-2019/hartford-courant--christopher-arnott.json: wrongProduction",
+      "my-fair-lady-tour-2019/hartford-courant--christopher-arnott.json: wrongProductionReason",
+      "my-fair-lady-tour-2019/houstonia--holly-beretto.json: wrongProduction",
+      "my-fair-lady-tour-2019/houstonia--holly-beretto.json: wrongProductionReason",
+      "my-fair-lady-tour-2019/showsiveseen--unknown.json: wrongProduction",
+      "my-fair-lady-tour-2019/showsiveseen--unknown.json: wrongProductionReason",
+      "my-fair-lady-tour-2019/vogue--lilah-ramzi.json: wrongProduction",
+      "my-fair-lady-tour-2019/vogue--lilah-ramzi.json: wrongProductionReason",
+      "my-fair-lady-tour-2019/wgntv--dean-richards.json: wrongProduction",
+      "my-fair-lady-tour-2019/wgntv--dean-richards.json: wrongProductionReason",
+      "aladdin-tour-2017/bluesrockreview--bob-gersztyn.json: wrongProduction",
+      "aladdin-tour-2017/bluesrockreview--bob-gersztyn.json: wrongProductionReason",
+      "aladdin-tour-2017/screen-rant--rose-graceling-moore.json: wrongProduction",
+      "aladdin-tour-2017/screen-rant--rose-graceling-moore.json: wrongProductionReason",
+      "aladdin-tour-2017/theatermania--unknown.json: wrongProduction",
+      "aladdin-tour-2017/theatermania--unknown.json: wrongProductionReason",
+      "aladdin-tour-2022/collider--william-fischer.json: wrongProduction",
+      "aladdin-tour-2022/collider--william-fischer.json: wrongProductionReason",
+      "aladdin-tour-2022/fayetteville-flyer--by-dustin-bartholomew.json: wrongProduction",
+      "aladdin-tour-2022/fayetteville-flyer--by-dustin-bartholomew.json: wrongProductionReason",
+      "aladdin-tour-2022/metro-weekly--doug-rule.json: wrongProduction",
+      "aladdin-tour-2022/metro-weekly--doug-rule.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/cincinnatifamilymagazine--amanda-miller.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "my-fair-lady-tour-2019/cincinnatifamilymagazine--amanda-miller.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/cincinnatifamilymagazine--amanda-miller.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "my-fair-lady-tour-2019/cincinnatifamilymagazine--amanda-miller.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/hartford-courant--christopher-arnott.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "my-fair-lady-tour-2019/hartford-courant--christopher-arnott.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/hartford-courant--christopher-arnott.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "my-fair-lady-tour-2019/hartford-courant--christopher-arnott.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/houstonia--holly-beretto.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "my-fair-lady-tour-2019/houstonia--holly-beretto.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/houstonia--holly-beretto.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "my-fair-lady-tour-2019/houstonia--holly-beretto.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/showsiveseen--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "my-fair-lady-tour-2019/showsiveseen--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/showsiveseen--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "my-fair-lady-tour-2019/showsiveseen--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/vogue--lilah-ramzi.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "my-fair-lady-tour-2019/vogue--lilah-ramzi.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/vogue--lilah-ramzi.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "my-fair-lady-tour-2019/vogue--lilah-ramzi.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/wgntv--dean-richards.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "my-fair-lady-tour-2019/wgntv--dean-richards.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/wgntv--dean-richards.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "my-fair-lady-tour-2019/wgntv--dean-richards.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/bluesrockreview--bob-gersztyn.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "aladdin-tour-2017/bluesrockreview--bob-gersztyn.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/bluesrockreview--bob-gersztyn.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "aladdin-tour-2017/bluesrockreview--bob-gersztyn.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/screen-rant--rose-graceling-moore.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "aladdin-tour-2017/screen-rant--rose-graceling-moore.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/screen-rant--rose-graceling-moore.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "aladdin-tour-2017/screen-rant--rose-graceling-moore.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/theatermania--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "aladdin-tour-2017/theatermania--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2017/theatermania--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "aladdin-tour-2017/theatermania--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2022/collider--william-fischer.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "aladdin-tour-2022/collider--william-fischer.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2022/collider--william-fischer.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "aladdin-tour-2022/collider--william-fischer.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2022/fayetteville-flyer--by-dustin-bartholomew.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "aladdin-tour-2022/fayetteville-flyer--by-dustin-bartholomew.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2022/fayetteville-flyer--by-dustin-bartholomew.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "aladdin-tour-2022/fayetteville-flyer--by-dustin-bartholomew.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2022/metro-weekly--doug-rule.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "aladdin-tour-2022/metro-weekly--doug-rule.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2022/metro-weekly--doug-rule.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "aladdin-tour-2022/metro-weekly--doug-rule.json: wrongProductionReason"
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "issueNumber": "bro-10370-c-c",
+  "planId": "a0268700-29f5-4b95-b5c7-2664c2e464e1",
+  "status": "pending",
+  "createdAt": "2026-12-31T19:27:52.650Z",
+  "afterPlan": "bro-10370-c-b",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 27 interviews, previews and film pieces filed as reviews of older US tours (part 3 of 3)",
+    "steps": [
+      "aladdin-tour-2022/post-crescent--kelli-arseneau.json: wrongProduction",
+      "aladdin-tour-2022/post-crescent--kelli-arseneau.json: wrongProductionReason",
+      "school-of-rock-the-musical-tour-2017/post-crescent--shane-nyman.json: wrongProduction",
+      "school-of-rock-the-musical-tour-2017/post-crescent--shane-nyman.json: wrongProductionReason",
+      "the-play-that-goes-wrong-tour-2018/gephardt-daily--nancy-van-valkenburg.json: wrongProduction",
+      "the-play-that-goes-wrong-tour-2018/gephardt-daily--nancy-van-valkenburg.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2022/post-crescent--kelli-arseneau.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "aladdin-tour-2022/post-crescent--kelli-arseneau.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "aladdin-tour-2022/post-crescent--kelli-arseneau.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "aladdin-tour-2022/post-crescent--kelli-arseneau.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "school-of-rock-the-musical-tour-2017/post-crescent--shane-nyman.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "school-of-rock-the-musical-tour-2017/post-crescent--shane-nyman.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "school-of-rock-the-musical-tour-2017/post-crescent--shane-nyman.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "school-of-rock-the-musical-tour-2017/post-crescent--shane-nyman.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-play-that-goes-wrong-tour-2018/gephardt-daily--nancy-van-valkenburg.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-play-that-goes-wrong-tour-2018/gephardt-daily--nancy-van-valkenburg.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-play-that-goes-wrong-tour-2018/gephardt-daily--nancy-van-valkenburg.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "the-play-that-goes-wrong-tour-2018/gephardt-daily--nancy-van-valkenburg.json: wrongProductionReason"
+      }
+    ]
+  }
+}
