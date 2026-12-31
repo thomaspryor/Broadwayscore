@@ -4,6 +4,7 @@ import { openLotteryPrice } from '@/lib/rush-sellers';
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { getShowBySlug, getTheaterBySlug, slugify } from '@/lib/data-core';
+import { getCreativeLink } from '@/lib/data-creative';
 import { formatShowDate, getMarketDate } from '@/lib/date-utils';
 import { formatOpeningNight } from '@/lib/show-date-line';
 import { getLotteryRush } from '@/lib/data-lottery';
@@ -284,10 +285,13 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
   }
 
   // Creative team link
-  function CreativeLink({ member, roleSlug }: { member: { name: string; role: string } | undefined; roleSlug: string }) {
+  // Only Broadway credits have a /creative page; anyone else stays plain text, not a 404 link (BRO-9498).
+  function CreativeLink({ member }: { member: { name: string; role: string } | undefined }) {
     if (!member) return <span className="text-fg-muted">–</span>;
+    const href = getCreativeLink(member.name, member.role);
+    if (!href) return <span className="text-gray-300">{member.name}</span>;
     return (
-      <Link href={`/${roleSlug}/${slugify(member.name)}`} className="text-gray-300 hover:text-brand transition-colors border-b border-dashed border-white/20 hover:border-brand">
+      <Link href={href} className="text-gray-300 hover:text-brand transition-colors border-b border-dashed border-white/20 hover:border-brand">
         {member.name}
       </Link>
     );
@@ -577,22 +581,22 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
               {(bookA || bookB) && (
                 <Row
                   label={bookA?.role === 'Playwright' || bookB?.role === 'Playwright' ? 'Playwright' : 'Book'}
-                  valueA={<CreativeLink member={bookA} roleSlug="creative" />}
-                  valueB={<CreativeLink member={bookB} roleSlug="creative" />}
+                  valueA={<CreativeLink member={bookA} />}
+                  valueB={<CreativeLink member={bookB} />}
                 />
               )}
               {(showA.type === 'musical' || showB.type === 'musical') && (musicA || musicB) && (
                 <Row
                   label="Music"
-                  valueA={<CreativeLink member={musicA} roleSlug="creative" />}
-                  valueB={<CreativeLink member={musicB} roleSlug="creative" />}
+                  valueA={<CreativeLink member={musicA} />}
+                  valueB={<CreativeLink member={musicB} />}
                 />
               )}
               {(directorA || directorB) && (
                 <Row
                   label="Director"
-                  valueA={<CreativeLink member={directorA} roleSlug="creative" />}
-                  valueB={<CreativeLink member={directorB} roleSlug="creative" />}
+                  valueA={<CreativeLink member={directorA} />}
+                  valueB={<CreativeLink member={directorB} />}
                 />
               )}
             </>

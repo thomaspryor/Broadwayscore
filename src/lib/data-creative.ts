@@ -172,6 +172,7 @@ function buildAllProfiles() {
 
 let unifiedProfiles: UnifiedCreativeProfile[] = [];
 const unifiedSlugMap = new Map<string, UnifiedCreativeProfile>();
+let creativeSlugSet: Set<string> | null = null;
 let creativeLinkSlugs: Map<string, string> | null = null;
 let catalog: ReturnType<typeof getAllShows> | undefined;
 let built = false;
@@ -184,6 +185,7 @@ function checkCatalog() {
   catalog = current;
   built = false;
   creativeLinkSlugs = null;
+  creativeSlugSet = null;
   unifiedProfiles = [];
   unifiedSlugMap.clear();
   categoryProfiles.clear();
@@ -365,8 +367,13 @@ export function getCreativeSlugs(category: CreativeCategory): string[] {
  * Returns the unified /creative/ page URL, or null if no creative page exists.
  */
 export function getCreativeLink(name: string, _role: string): string | null {
-  const slug = creativeSlugsByName().get(name);
-  return slug ? `/creative/${slug}` : null;
+  // A name spelled a little differently from the page's own ("Robert O’Hara", "P.G. Wodehouse") still finds it by address.
+  const byName = creativeSlugsByName();
+  const exact = byName.get(name);
+  if (exact) return `/creative/${exact}`;
+  creativeSlugSet ??= new Set(byName.values());
+  const slug = slugify(name);
+  return creativeSlugSet.has(slug) ? `/creative/${slug}` : null;
 }
 
 // ============================================

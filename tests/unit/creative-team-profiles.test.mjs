@@ -1,5 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import Module, { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -65,7 +66,8 @@ test('replacing a catalog invalidates links, collisions and both sets of profile
   assert.equal(creative.getCreativeProfiles('director').length, 2);
   catalog = [show('José Writer')];
   assert.equal(creative.getUnifiedSlugForName('José Writer'), 'jose-writer');
-  assert.equal(creative.getCreativeLink('Jose Writer', 'Director'), null);
+  assert.equal(creative.getCreativeLink('Jose Writer', 'Director'), '/creative/jose-writer', 'another spelling of the same address still links (BRO-10379)');
+  assert.equal(creative.getCreativeLink('Nobody Here', 'Director'), null, 'no page, no link');
   assert.equal(creative.getUnifiedCreativeProfile('jose-writer-2', {}), undefined);
   assert.equal(creative.getUnifiedCreativeProfile('jose-writer')?.name, 'José Writer');
   assert.equal(creative.getCreativeProfiles('director').length, 1);
@@ -109,4 +111,13 @@ test('real profile builder merges team credits in both indexes and links directl
     assert.ok(!creative.getUnifiedCreativeSlugs().includes(old));
   }
   assert.equal(shows[0].creativeTeam[0].name, 'José Writer and Jane Smith', 'source data stays intact');
+});
+
+// BRO-10379: comparison pages linked creators with no page, and London shows linked a venue with no page.
+test('comparison and show pages ask the page lookups before linking a creator or a London venue', () => {
+  const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+  const compare = src('src/app/compare/[shows]/page.tsx');
+  assert.match(compare, /getCreativeLink\(member\.name, member\.role\)/);
+  assert.doesNotMatch(compare, /\/creative\/|\$\{roleSlug\}/);
+  assert.match(src('src/app/show/[slug]/page.tsx'), /londonVenueHidden = londonVenueHasNoPage\(show\)/);
 });
