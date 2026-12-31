@@ -10027,13 +10027,13 @@
       "title": "Overdue P0/P1 queue: 4 P0 older than 24h, 20 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-31T09:41:53.207Z",
+      "lastSeen": "2026-12-31T10:24:21.473Z",
       "lastNotifiedAt": "2026-12-31T03:08:35.542Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 87,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18884,13 +18884,13 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2026-12-28T10:06:36.624Z",
-      "lastSeen": "2026-12-31T09:45:04.627Z",
+      "lastSeen": "2026-12-31T10:26:54.213Z",
       "lastNotifiedAt": "2026-12-31T03:13:19.781Z",
       "lastSurfacedAt": "2026-12-31T03:13:19.781Z",
       "notifyCount": 33,
       "cardId": null,
       "linearIdentifier": "BRO-10125",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40557,13 +40557,13 @@
       "title": "Same-critic outlet pairs: 2 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-30T16:28:09.634Z",
-      "lastSeen": "2026-12-31T09:42:14.700Z",
+      "lastSeen": "2026-12-31T10:24:38.288Z",
       "lastNotifiedAt": "2026-12-30T16:28:09.634Z",
       "lastSurfacedAt": null,
       "notifyCount": 49,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "default-critic-diversity:unflagged": {
       "status": "open",
@@ -40571,12 +40571,13 @@
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
       "incidentOpenedAt": "2026-12-31T09:43:06.669Z",
-      "lastSeen": "2026-12-31T09:43:06.669Z",
+      "lastSeen": "2026-12-31T10:25:15.747Z",
       "lastNotifiedAt": "2026-12-31T09:43:06.669Z",
       "lastSurfacedAt": null,
       "notifyCount": 29,
       "cardId": null,
-      "linearIdentifier": "BRO-10320"
+      "linearIdentifier": "BRO-10320",
+      "silentRefires": 1
     },
     "approved-fix-drift:unexplained": {
       "status": "resolved",
@@ -68846,7 +68847,7 @@
       "resolvedAt": "2026-12-31T00:59:37.681Z"
     },
     "land:land/codex-bro-10258": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: colocated-tests red on land/codex-bro-10258",
       "firstSeen": "2026-12-31T01:08:59.961Z",
@@ -68856,7 +68857,9 @@
       "lastSurfacedAt": "2026-12-31T01:08:59.961Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T10:25:44.196Z",
+      "resolveReason": "superseded: land/codex-bro-10258-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10365-false-alarms": {
       "status": "resolved",
