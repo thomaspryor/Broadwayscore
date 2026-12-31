@@ -12,7 +12,9 @@
  *
  * BRO-2610: --kind=bot-stub flags scores whose input carried the NYT bot-wall
  * stub instead (isBotStubContaminatedScore), with rescoreReason='bot-stub-text'.
- * Usage: node scripts/flag-false-truncation.js [--apply] [--kind=footer|bot-stub]
+ * BRO-10419: --kind=cut-verdict flags scores whose input lost the review's closing
+ * paragraphs (isCutVerdictScore), with rescoreReason='closing-verdict-cut'.
+ * Usage: node scripts/flag-false-truncation.js [--apply] [--kind=footer|bot-stub|cut-verdict]
  *          [--within-days=N] [--sample=N] [--limit=N] [--show=ID] [--json=PATH]
  *   --within-days  only shows opened within N days (30 / 90 / 365 waves)
  *   --sample       deterministic spread of N files (the section-13 A/B sample)
@@ -21,7 +23,7 @@ require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const glob = require('glob');
-const { isFalseTruncationScore, isBotStubContaminatedScore, BOT_STUB_RESCORE_REASON } = require('./lib/rescore-flagging');
+const { isFalseTruncationScore, isBotStubContaminatedScore, BOT_STUB_RESCORE_REASON, isCutVerdictScore, CUT_VERDICT_RESCORE_REASON } = require('./lib/rescore-flagging');
 const { safeWriteReview } = require('./lib/review-write-guard');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -30,7 +32,7 @@ const { markRescoreNeeded } = require('./lib/rescore-flagging');
 const USAGE = `flag-false-truncation.js — flag scored reviews that a page footer made the scorer call truncated.
 
 Usage:
-  node scripts/flag-false-truncation.js [--apply] [--kind=footer|bot-stub] [--within-days=N] [--sample=N] [--limit=N] [--show=ID] [--json=PATH]
+  node scripts/flag-false-truncation.js [--apply] [--kind=footer|bot-stub|cut-verdict] [--within-days=N] [--sample=N] [--limit=N] [--show=ID] [--json=PATH]
   node scripts/flag-false-truncation.js --help, -h    print this usage and exit
 `;
 
@@ -49,6 +51,7 @@ const ROOT = path.join(__dirname, '..');
 const KINDS = {
   footer: { predicate: isFalseTruncationScore, reason: 'false-truncation-warning', label: 'false-truncation' },
   'bot-stub': { predicate: isBotStubContaminatedScore, reason: BOT_STUB_RESCORE_REASON, label: 'bot-stub-contaminated' },
+  'cut-verdict': { predicate: isCutVerdictScore, reason: CUT_VERDICT_RESCORE_REASON, label: 'cut-verdict' },
 };
 const KIND = KINDS[arg('kind') || 'footer'];
 if (!KIND) { console.error(`--kind must be one of ${Object.keys(KINDS).join(', ')}`); process.exit(2); }

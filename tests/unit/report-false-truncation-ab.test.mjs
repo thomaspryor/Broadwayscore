@@ -60,3 +60,10 @@ test('files still flagged or not re-scored are pending, and nothing rescored mea
   assert.equal(r.pending, 1);
   assert.equal(r.pass, false);
 });
+
+test('files that were never marked truncated are judged on drift only (BRO-10419)', () => {
+  const before = ['a', 'b', 'c', 'd'].map(f => summarize(f, mk(70, 'Positive', 'low', 'complete')));
+  const cur = new Map(before.map(b => [b.file, mk(71, 'Positive', 'low', 'complete', { scoredAt: 't1' })]));
+  assert.equal(compare(before, cur).pass, false);
+  assert.equal(compare(before, cur, { requireTextFix: false }).pass, true);
+});

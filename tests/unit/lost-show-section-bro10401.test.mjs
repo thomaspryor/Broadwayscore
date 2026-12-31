@@ -11,7 +11,7 @@ const { getBestTextForScoring, cleanText, restoreLostShowSection } = require('..
 const LEAD = 'The headline production is a triumph, played with rare control by a company at the top of its form. '.repeat(14).trim();
 const NOTICE = 'Across town, Sample Lantern is a rougher evening, a schoolroom comedy whose jokes arrive late and whose second act wanders. '
   + 'The young cast works hard and earns some goodwill, but the script keeps returning to the same lesson. '.repeat(4).trim();
-const COLUMN = `${LEAD}\n\nRelated: Ten shows to see this autumn\n\n${NOTICE}`;
+const COLUMN = `${LEAD}\n\nRecommended for you: Tickets from £20 at the box office.\n\n${NOTICE}`;
 
 test('the fixture reproduces the loss: the clean-up alone drops the notice', () => {
   assert.ok(!cleanText(COLUMN).includes('Sample Lantern'));

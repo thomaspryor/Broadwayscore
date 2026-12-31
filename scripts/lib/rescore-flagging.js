@@ -30,7 +30,7 @@
  */
 
 const { isScoreable } = require('./is-scoreable');
-const { assessFullText, getBestTextForScoring } = require('./text-quality');
+const { assessFullText, getBestTextForScoring, cleanText } = require('./text-quality');
 
 /**
  * BRO-7345: the scorer's text selector (text-quality.js getBestTextForScoring)
@@ -66,7 +66,9 @@ const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
 // fullText under it (old vs new selector compared over all 976 excerpt-scored complete files).
 // BRO-10401: the picked text gains the show's own section when the trailing-junk cut removed it (45 live files);
 // repinned without a CHANGED_AT bump: those files already read as fullText, so no excerpt-scored file flips.
-const TEXT_SELECTOR_SOURCE_SHA256 = '8a82ed5765a1a9c8d95b0b11596e8228acf2933b7283830239ee5e42bc52e153';
+// BRO-10419: the picked text keeps closing prose the old cut dropped and loses comment forms; repinned without a CHANGED_AT bump, because the
+// files it affects were scored from full text already and are re-queued by isCutVerdictScore below.
+const TEXT_SELECTOR_SOURCE_SHA256 = 'd47826c74405d22e3487b5b921338331913ce52b76277ff30f70e819883967ad';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks
@@ -170,6 +172,35 @@ function isBotStubContaminatedScore(data, show, filePath) {
     : (looseWindow && LOOSE_BOT_STUB_PATTERN.test(data.fullText));
   if (!contaminated) return false;
   return isScoreable(data, show, filePath);
+}
+
+/**
+ * BRO-10419: scores whose input lost its closing paragraphs. Until CUT_VERDICT_FIX_AT the trailing-junk
+ * cut in text-quality.js took ordinary sentences ("The second act is different: Everyone ...", "highly
+ * recommended to ...") for page furniture and dropped the rest of the review. True when the old cut
+ * removed at least CUT_VERDICT_MIN_CHARS that the scorer now reads. The date only has to be at or after
+ * the landing: later re-scores a file once, earlier would miss one. Never picked twice (rescoreReason
+ * survives markRescoreComplete).
+ */
+const CUT_VERDICT_FIX_AT = '2027-01-04T00:00:00Z';
+const CUT_VERDICT_RESCORE_REASON = 'closing-verdict-cut';
+const CUT_VERDICT_MIN_CHARS = 150;
+
+function isCutVerdictScore(data, show, filePath) {
+  if (!data || typeof data !== 'object') return false;
+  if (typeof data.assignedScore !== 'number' || !data.fullText) return false;
+  const meta = data.llmMetadata || {};
+  if (meta.textSource && meta.textSource.type !== 'fullText') return false; // older scores carry no source
+  const scoredMs = Date.parse(meta.scoredAt || '');
+  if (!Number.isFinite(scoredMs) || scoredMs >= Date.parse(CUT_VERDICT_FIX_AT)) return false;
+  if (data.rescoreReason === CUT_VERDICT_RESCORE_REASON) return false;
+  if (data.needsRescore === true) return false;
+  if (data.humanReviewScore != null) return false;
+  if (data._locked === true) return false;
+  if (data.scoreSource && !isLlmScoreSource(data.scoreSource)) return false;
+  if (getBestTextForScoring(data).type !== 'fullText') return false;
+  const lost = cleanText(data.fullText).length - cleanText(data.fullText, { legacyCuts: true }).length;
+  return lost >= CUT_VERDICT_MIN_CHARS && isScoreable(data, show, filePath);
 }
 
 /**
@@ -359,4 +390,4 @@ function queueRescoreForCvPartialWindow(data, show, filePath) {
   return true;
 }
 
-module.exports = { TEXT_SELECTOR_CHANGED_AT, TEXT_SELECTOR_SOURCE_SHA256, isExcerptScoreFromOldSelector, classifyExcerptScoredFullText, CV_PARTIAL_WINDOW_RESCORE_REASON, queueRescoreForCvPartialWindow, isFalseTruncationScore, isBotStubContaminatedScore, BOT_STUB_FIX_AT, BOT_STUB_TIGHTENED_AT, BOT_STUB_RESCORE_REASON, isStaleScoreInput, isTruncatedScoreNowComplete, markRescoreNeeded, needsRescoreForCvPartialWindow, queueRescoreForLateRating, queueRescoreForClearedRating, isLlmScoreSource };
+module.exports = { TEXT_SELECTOR_CHANGED_AT, TEXT_SELECTOR_SOURCE_SHA256, isExcerptScoreFromOldSelector, classifyExcerptScoredFullText, CV_PARTIAL_WINDOW_RESCORE_REASON, queueRescoreForCvPartialWindow, isFalseTruncationScore, isBotStubContaminatedScore, isCutVerdictScore, CUT_VERDICT_FIX_AT, CUT_VERDICT_RESCORE_REASON, BOT_STUB_FIX_AT, BOT_STUB_TIGHTENED_AT, BOT_STUB_RESCORE_REASON, isStaleScoreInput, isTruncatedScoreNowComplete, markRescoreNeeded, needsRescoreForCvPartialWindow, queueRescoreForLateRating, queueRescoreForClearedRating, isLlmScoreSource };

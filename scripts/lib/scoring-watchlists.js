@@ -155,6 +155,8 @@ const LLM_INPUT_FILES = [
   'scripts/lib/prior-runs-note.js',
   // BRO-6000: prompt note for multi-show split sections, assembled by input-builder.ts.
   'scripts/lib/split-excerpt-note.js',
+  // BRO-10419: decides whether text-quality.js may cut the end of a review as page furniture.
+  'scripts/lib/prose-tail.js',
   // text-quality.js requires EXCERPT_FIELDS from here: it decides which
   // excerpt fields getBestTextForScoring() falls back to.
   'scripts/lib/excerpt-fields.js',

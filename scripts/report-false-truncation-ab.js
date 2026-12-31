@@ -19,13 +19,17 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const USAGE = `report-false-truncation-ab.js — before/after A/B for the BRO-4804 false-truncation rescore.
 
 Usage:
-  node scripts/report-false-truncation-ab.js --snapshot=PATH
+  node scripts/report-false-truncation-ab.js --snapshot=PATH [--reason=PREFIX]
   node scripts/report-false-truncation-ab.js --before=PATH [--json=PATH]
+
+  --reason  the rescoreReason to snapshot (default false-truncation-warning). Any other reason
+            is judged on drift only, because its files were not marked truncated. A compare
+            reads the reason from the snapshot itself.
   node scripts/report-false-truncation-ab.js --help, -h    print this usage and exit
 `;
 
 const BUCKETS = ['Rave', 'Positive', 'Mixed', 'Negative', 'Pan'];
-const REASON = 'false-truncation-warning';
+const DEFAULT_REASON = 'false-truncation-warning';
 const SHIFT_LIMIT = 5;
 const DRIFT_LIMIT = 5;
 
@@ -114,6 +118,7 @@ function main() {
   const snap = arg('snapshot');
   const beforePath = arg('before');
   const jsonOut = arg('json');
+  const REASON = arg('reason') || DEFAULT_REASON;
   if (!snap && !beforePath) { console.error(USAGE); process.exit(1); }
   const all = readAll(ROOT);
 
@@ -130,7 +135,9 @@ function main() {
   }
 
   const before = JSON.parse(fs.readFileSync(beforePath, 'utf8'));
-  const r = compare(before, all);
+  // From the snapshot, not from an argument: a forgotten flag would fail every run of another kind.
+  const requireTextFix = before.every(b => String(b.rescoreReason || '').startsWith(DEFAULT_REASON));
+  const r = compare(before, all, { requireTextFix });
   const f1 = (x) => (x == null ? 'n/a' : x.toFixed(1));
   console.log(`A/B: ${r.rescored} of ${r.total} rescored (${r.pending} pending, ${r.missing} missing)`);
   console.log(`Mean drift ${r.meanSigned >= 0 ? '+' : ''}${f1(r.meanSigned)} pts (mean absolute ${f1(r.meanAbs)}), limit ${DRIFT_LIMIT}`);
@@ -147,7 +154,7 @@ function main() {
   }
   console.log(`Bucket changed on ${r.changedBucket}; moves of 10+ pts: ${r.bigMoves.length}`);
   console.log(`Mean confidence ${f1(r.confBefore)} -> ${f1(r.confAfter)}; text status truncated ${r.truncatedBefore} -> ${r.truncatedAfter}`);
-  if (r.rescored > 0 && !r.fixTookEffect) console.log('FIX DID NOT TAKE EFFECT: text status is still truncated on most rescored files (is contentTier reaching the scorer?)');
+  if (requireTextFix && r.rescored > 0 && !r.fixTookEffect) console.log('FIX DID NOT TAKE EFFECT: text status is still truncated on most rescored files (is contentTier reaching the scorer?)');
   console.log(r.rescored === 0 ? 'VERDICT: NOT MEASURED (nothing rescored yet)' : r.pass ? 'VERDICT: PASS' : 'VERDICT: FAIL (stop, do not run the bulk wave)');
   if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ ...r, pendingRows: undefined }, null, 1));
   process.exit(r.rescored === 0 ? 1 : r.pass ? 0 : 3);

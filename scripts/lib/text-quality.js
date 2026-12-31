@@ -8,6 +8,7 @@
 // Excerpt field names — imported from excerpt-fields.js (single source of truth).
 // The objects add display names for use in getBestTextForScoring().
 const { EXCERPT_FIELDS: _EXCERPT_FIELD_NAMES } = require('./excerpt-fields');
+const { startsWithProse } = require('./prose-tail');
 const { isLegacyWebSearchOnly } = require('./legacy-web-search');
 const { stripKnownTrailers, trailerFixesEnabled } = require('./trailer-signatures');
 // Bot-wall stub patterns (NYT anti-bot JS-loader + verify-access interstitial) —
@@ -225,11 +226,26 @@ function checkCorruption(text) {
 }
 
 /**
+ * @returns {number} index of the first match at or after `from` where page furniture starts, or -1
+ */
+function firstFurnitureCut(text, pattern, from) {
+  const re = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`);
+  re.lastIndex = from;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (!startsWithProse(text.slice(m.index), text.slice(0, m.index))) return m.index;
+    if (re.lastIndex <= m.index) re.lastIndex = m.index + 1;
+  }
+  return -1;
+}
+
+/**
  * Remove trailing website junk from text for assessment
  * @param {string} text
+ * @param {{legacyCuts?: boolean}} [opts] legacyCuts:true reproduces the cut made before BRO-10419, so
+ *   rescore-flagging.js can tell which stored scores never saw the end of the review
  * @returns {string}
  */
-function stripTrailingJunk(text) {
+function stripTrailingJunk(text, { legacyCuts = false } = {}) {
   if (!text) return text;
   // Page furniture (share bars, related-story runs, comment/ticket widgets,
   // newsletter/paywall/donation lines, repeated paragraphs) comes from the ONE
@@ -254,7 +270,8 @@ function stripTrailingJunk(text) {
     /\n\s*Most Popular Posts/i,
     /\n\s*New York Theater Archives/i,
     // nytg ticket/FAQ pages (no newlines in scraped ticket pages)
-    /Frequently asked questions/i,
+    // The next word opens the first question; "Frequently Asked Questions About Time Travel" is a show (BRO-10419).
+    legacyCuts ? /Frequently asked questions/i : /Frequently asked questions:?\s+(?:What|Where|When|Who|Why|How|Is|Are|Do|Does|Can)\b/i,
     /Get directions\s*(?:\||View map)/i,
     // Generic WordPress sidebar widgets
     /\n\s*CategoriesCategories\n/i,
@@ -333,7 +350,10 @@ function stripTrailingJunk(text) {
     // Minimum-remaining guard: don't strip if too little text would remain.
     if (match.index < minRemaining) continue;
 
-    cleaned = cleaned.slice(0, match.index);
+    // BRO-10419: these markers are also ordinary words ("The second act is different: Everyone ...", "highly recommended to").
+    // Cut at the first one that is not followed by more of the review.
+    const cut = legacyCuts ? match.index : firstFurnitureCut(cleaned, pattern, match.index);
+    if (cut >= 0) cleaned = cleaned.slice(0, cut);
   }
 
   // Pass 3 (BRO-7272): share-widget and gift-article furniture. It also sits at the TOP of a page, so the back-half
@@ -349,6 +369,15 @@ function stripTrailingJunk(text) {
     /\s+(?:Share this:\s*)?(?:Click to [a-z ]{3,30}\s*)?(?:Print|Email|Facebook|X|Twitter|LinkedIn|Reddit|Tumblr|Pinterest|WhatsApp|Telegram|Pocket|Share)\s*\(Opens in new window\)/,
     // NYT gift-article ribbon.
     /\s*\+?(?:Give this|Share full) article\+?/,
+    // Comment form and blog footer (BRO-10419). An earlier marker used to take these with it; now that a marker inside
+    // the review no longer cuts, they need their own.
+    ...(legacyCuts ? [] : [
+      /\s+(?:Leave a (?:Reply|Comment)|LEAVE A (?:REPLY|COMMENT)|Cancel reply|Post navigation|Post Navigation|Your email address will not be published|Save my name, email)\b/,
+      /\s+(?:Related|Recent|Latest|Popular) (?:Posts|Articles|Stories)\b/,
+      /\s+(?:Filed [Uu]nder|FILED UNDER)\b:?/,
+      /\s+(?:(?:Copyright )?©|Copyright ©?) ?\d{4}\b/,
+      /\s+(?:Previous (?:Post|Article)|Powered by WordPress)\b/,
+    ]),
   ];
   for (const pattern of footerFurniture) {
     const match = cleaned.match(pattern);
@@ -678,9 +707,10 @@ function getBestTextForScoring(review) {
 /**
  * Clean corrupted text by removing common artifacts
  * @param {string} text
+ * @param {{legacyCuts?: boolean}} [opts] see stripTrailingJunk
  * @returns {string}
  */
-function cleanText(text) {
+function cleanText(text, opts) {
   if (!text) return text;
 
   // Decode HTML entities first (&#8217; → ', &#8220; → ", etc.)
@@ -713,9 +743,15 @@ function cleanText(text) {
   // === INLINE JUNK ===
 
   // Remove photo captions (various formats)
-  cleaned = cleaned.replace(/\([^)]*(?:Photo|Credit|Getty|AP Photo|Reuters)[^)]*\)/gi, '');
+  // BRO-10419: only a parenthesis that IS a credit. Any "(... credit ...)" aside used to go, and an unclosed one took up to 4,000 characters.
+  if (opts && opts.legacyCuts) cleaned = cleaned.replace(/\([^)]*(?:Photo|Credit|Getty|AP Photo|Reuters)[^)]*\)/gi, '');
+  else cleaned = cleaned.replace(/\((?:[^()]{0,320}\b)?(?:Photos?|Photograph(?:y|s)?|Credits?|Image|Getty|AP Photo|Reuters)(?:\s+(?:credits?|by|courtesy)\b|\s*:|\s*\/|\s*\))(?:[^()]|\([^()]{0,80}\)){0,360}\)?/gi, (m) => (m.endsWith(')') ? '' : m))
+    // The credit named last or without "by": "(Jane Doe photo)", "(Photo of the cast by Jane Doe)", "(Courtesy of the theater)".
+    .replace(/\((?:(?:\p{Lu}[\p{L}.'’-]*[ /]){1,6}[Pp]hotos?(?:graphy)?(?:, \d{4})?|Photos? of [^()]{0,200}\bby [^()]{0,80}|Courtesy of [^()]{0,100})\)/gu, '');
   cleaned = cleaned.replace(/Photo\s*:\s*[A-Z][^.\n]{0,50}\s*/gi, ''); // "Photo: Name"
-  cleaned = cleaned.replace(/Credit\s*\.{3}[^.]+\./gi, '');
+  // The credit line only: running on to the next full stop also took the sentence after it (BRO-10419).
+  if (opts && opts.legacyCuts) cleaned = cleaned.replace(/Credit\s*\.{3}[^.]+\./gi, '');
+  else cleaned = cleaned.replace(/Credit\s*\.{3}\s*(?:[^.\n]{0,80}?(?:The New York Times|Associated Press|Getty Images)|[^.\n]{0,80}(?=\n))?/gi, '');
   cleaned = cleaned.replace(/\(Getty Images\)/gi, '');
 
   // Remove "Listen X min Share Comment" patterns
@@ -731,7 +767,7 @@ function cleanText(text) {
   // === TRAILING JUNK ===
 
   // Use stripTrailingJunk for thorough trailing cleanup
-  cleaned = stripTrailingJunk(cleaned);
+  cleaned = stripTrailingJunk(cleaned, opts);
 
   // Normalize whitespace
   cleaned = cleaned.replace(/\s+/g, ' ').trim();
