@@ -41,5 +41,6 @@ test('every run stops itself at least 10 minutes before the job limit', () => {
     const min = Number(argsFor(c)[0].replace('--time-budget-min=', ''));
     assert.ok(min > 0 && min <= job['timeout-minutes'] - 10, `budget ${min}`);
   }
+  assert.match(read('scripts/generate-related-shows.js'), /budget = createRunBudget\(parseTimeBudgetMin\(args\)\)/);
   assert.match(read('scripts/generate-related-shows.js'), /if \(budget\.exceeded\(\)\)[\s\S]{0,250}break;/);
 });

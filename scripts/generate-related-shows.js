@@ -550,7 +550,7 @@ async function main() {
 
   for (let bi = 0; bi < batches.length; bi++) {
     if (budget.exceeded()) {
-      console.log(`\nTime budget (${budget.minutes} min) reached: ${showsToProcess.length - processed} shows left for the next run`);
+      console.log(`\nTime budget (${budget.minutes} min) reached: ${showsToProcess.length - processed} shows left${force ? '; run again with force to continue' : ' for the next run'}`);
       break;
     }
     const batch = batches[bi];
