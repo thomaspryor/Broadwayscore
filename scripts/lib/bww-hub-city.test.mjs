@@ -38,6 +38,18 @@ test('BRO-10343: the Norfolk hub covers Virginia and the Perth hub is Australia'
   assert.equal(at('perth', 'perth-au'), 'match');
   assert.equal(at('perth', 'dundee-uk'), 'mismatch');
 });
+test('BRO-10359: every US state has a hub row, a new hub covers its neighbours, and none replaces a hand-made row', () => {
+  const rows = Object.values(h.HUB_REGIONS);
+  for (const st of h.US_STATES) assert.ok(rows.some((r) => r.includes(st)), `${st} is in no hub`);
+  assert.deepEqual(h.HUB_REGIONS.boston, ['MA', 'NH', 'RI', 'CT', 'ME', 'VT']);
+  for (const hub of Object.keys(h.OTHER_HUBS)) assert.deepEqual(h.HUB_REGIONS[hub], h.OTHER_HUBS[hub], hub);
+  const at = (hub, city) => h.hubCityMatchesShow(`https://www.broadwayworld.com/${hub}/article/x-20261201`, { market: 'regional', city }).verdict;
+  assert.equal(at('vermont', 'burlington-vt'), 'match');
+  assert.equal(at('vermont', 'hanover-nh'), 'match');
+  assert.equal(at('detroit', 'san-diego-ca'), 'mismatch');
+  assert.equal(at('india', 'indianapolis-in'), 'mismatch');
+});
+
 test('UK and venue-text fallbacks', () => {
   assert.equal(h.showRegionCode({ city: 'glasgow-uk' }), 'GB');
   assert.equal(h.showRegionCode({ venue: 'Gem Theatre, Garden Grove, CA' }), 'CA');

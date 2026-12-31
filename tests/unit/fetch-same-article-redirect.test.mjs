@@ -74,7 +74,10 @@ test('ingest: a blocklisted or merged-away link does not return under its new ad
 });
 
 test('chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own', (t) => {
-  const choose = (outletId, requestedUrl, finalUrl) => chooseIngestUrl({ requestedUrl, finalUrl, showId: SHOW, outletId, reviewTextsDir: os.tmpdir() }).url;
+  // Its own empty folder: os.tmpdir() itself holds other programs' JSON, and one that read `null` turned this red (BRO-10359).
+  const reviewTextsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'choose-ingest-'));
+  t.after(() => fs.rmSync(reviewTextsDir, { recursive: true, force: true }));
+  const choose = (outletId, requestedUrl, finalUrl) => chooseIngestUrl({ requestedUrl, finalUrl, showId: SHOW, outletId, reviewTextsDir }).url;
   const bare = 'https://www.broadwayworld.com/article/Review-X-20261201';
   const dallas = 'https://www.broadwayworld.com/dallas/article/Review-X-20261201';
   assert.equal(choose('broadwayworld', dallas, bare), dallas);

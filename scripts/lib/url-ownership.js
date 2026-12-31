@@ -170,7 +170,7 @@ function buildUrlOwnershipIndex(reviewTextsDir, { force = false } = {}) {
       try {
         data = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
       } catch { continue; }
-      if (!_isOwnableUrl(data.url)) continue;
+      if (!data || !_isOwnableUrl(data.url)) continue; // a file holding only `null` owns nothing
       const key = _normalizeUrl(data.url);
       if (!key) continue;
       const entry = { showId, file: f, blocking: _isBlockingOwnerCopy(data, showId, path.join(dir, f)), splitGroup: multiShowSplitGroup(data, showId), splitShows: _splitShows(data) };

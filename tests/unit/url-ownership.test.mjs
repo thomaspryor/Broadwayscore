@@ -45,6 +45,12 @@ function writeOwnerFile(showId, file, data) {
   fs.writeFileSync(path.join(dir, file), JSON.stringify(data, null, 2));
 }
 
+test('BRO-10359: a file holding only `null` owns nothing and does not stop the index', () => {
+  writeOwnerFile(SIBLING_SHOW, 'broken.json', null);
+  writeOwnerFile(OWNER_SHOW, 'guardian--david-jays.json', { url: SOHO_URL });
+  assert.equal([...buildUrlOwnershipIndex(tmpDir, { force: true }).values()].flat().length, 1);
+});
+
 describe('shouldBlockCrossShowCreate (pure)', () => {
   test('blocks when any owner copy is live', () => {
     const v = shouldBlockCrossShowCreate([

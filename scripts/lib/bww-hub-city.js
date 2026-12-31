@@ -23,6 +23,32 @@ const US_STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY
 const CA_PROVINCES = new Set('AB BC MB NB NL NS ON PE QC SK'.split(' '));
 const SLUG_COUNTRY = { uk: 'GB', au: 'AU', nsw: 'AU', vic: 'AU', qld: 'AU' };
 
+// BRO-10359: the table below grew one missing hub at a time (5 fixes, each after a red corpus test). These hubs had not been
+// seen yet, so each covers its state AND every bordering one: nothing nearby is ever called another city's production.
+const BORDERS = Object.freeze({
+  AL: 'FL GA MS TN', AK: 'BC', AZ: 'CA CO NM NV UT', AR: 'LA MO MS OK TN TX', CA: 'AZ NV OR', CO: 'AZ KS NE NM OK UT WY',
+  CT: 'MA NY RI', DE: 'MD NJ PA', FL: 'AL GA', GA: 'AL FL NC SC TN', ID: 'MT NV OR UT WA WY BC', IL: 'IA IN KY MO WI MI', IN: 'IL KY MI OH',
+  IA: 'IL MN MO NE SD WI', KS: 'CO MO NE OK', KY: 'IL IN MO OH TN VA WV', LA: 'AR MS TX', ME: 'NH NB QC', MD: 'DC DE PA VA WV',
+  MA: 'CT NH NY RI VT', MI: 'IN OH WI IL ON', MN: 'IA ND SD WI', MS: 'AL AR LA TN', MO: 'AR IA IL KS KY NE OK TN', MT: 'ID ND SD WY',
+  NE: 'CO IA KS MO SD WY', NV: 'AZ CA ID OR UT', NH: 'MA ME VT', NJ: 'DE NY PA', NM: 'AZ CO OK TX UT', NY: 'CT MA NJ PA VT ON',
+  NC: 'GA SC TN VA', ND: 'MN MT SD MB', OH: 'IN KY MI PA WV', OK: 'AR CO KS MO NM TX', OR: 'CA ID NV WA', PA: 'DE MD NJ NY OH WV',
+  SC: 'GA NC', SD: 'IA MN MT ND NE WY', TN: 'AL AR GA KY MO MS NC VA', TX: 'AR LA NM OK', UT: 'AZ CO ID NM NV WY', VT: 'MA NH NY QC',
+  VA: 'DC KY MD NC TN WV', WA: 'ID OR BC', WV: 'KY MD OH PA VA', WI: 'IA IL MI MN', WY: 'CO ID MT NE SD UT',
+});
+const STATE_HUBS = 'AL alabama huntsville mobile|AK alaska anchorage|AZ arizona tucson|AR arkansas|CA california costa-mesa santa-barbara san-jose fresno|CO colorado|'
+  + 'FL florida miami miami-metro fort-lauderdale west-palm-beach tallahassee|GA georgia savannah|ID idaho boise|IL illinois|IN indiana fort-wayne south-bend|IA iowa|KS kansas|'
+  + 'KY kentucky lexington|LA louisiana|MD maryland|MA massachusetts|MI detroit grand-rapids|MN minnesota|MS mississippi|MO missouri|MT montana|NE nebraska|NV nevada las-vegas reno|'
+  + 'NM new-mexico santa-fe|NY new-york rockland westchester albany rochester|NC north-carolina|ND north-dakota|OH ohio dayton toledo|OR oregon|PA pennsylvania|SC charleston|'
+  + 'SD south-dakota|TN tennessee knoxville|TX texas|UT utah|VT vermont|VA virginia richmond|WA washington spokane|WV west-virginia|WI wisconsin|WY wyoming casper';
+// Countries: alpha-3 wherever alpha-2 is also a US state or Canadian province. No regional show of ours is staged there.
+const ABROAD = 'QC montreal|MB winnipeg|NS halifax|SK regina saskatoon|GB uk-westend wales|AU brisbane adelaide canberra australia-brisbane australia-perth australia-adelaide|'
+  + 'ARG argentina|BRA brazil|CHL chile|CHN china|CZE czech-republic|DNK denmark|FIN finland|FRA france|GRC greece|HKG hong-kong|HUN hungary|IND india|IDN indonesia|ISR israel|'
+  + 'ITA italy|MYS malaysia|MEX mexico|NLD netherlands|NOR norway|POL poland|PRT portugal|ROU romania|RUS russia|KOR south-korea|ESP spain|CHE switzerland|TWN taiwan|THA thailand|TUR turkey';
+const OTHER_HUBS = Object.fromEntries([...STATE_HUBS.split('|'), ...ABROAD.split('|')].flatMap((row) => {
+  const [code, ...hubs] = row.split(' ');
+  return hubs.map((hub) => [hub, [code, ...(BORDERS[code] ? BORDERS[code].split(' ') : [])]]);
+}));
+
 /**
  * BWW hub segment -> the regions (US state, Canadian province, GB, AU) its coverage legitimately spans.
  * Border metros list their neighbours. Hubs missing from this table (and the topical hubs below) give no verdict.
@@ -60,6 +86,8 @@ const HUB_REGIONS = Object.freeze({
   'ft-myers-naples': ['FL'], singapore: ['SG'], sweden: ['SE'],
   // BRO-10343: Hamilton at the Altria (Richmond, VA) and My Fair Lady at the Regal (Perth, Western Australia).
   norfolk: ['VA', 'NC'], perth: ['AU'],
+  // BRO-10359: every other place a BWW hub can name, so a new one has its verdict on arrival (see OTHER_HUBS).
+  ...OTHER_HUBS,
 });
 // Topical hubs (a genre or a borough, not a place): never a city verdict.
 const TOPICAL_HUBS = new Set(['off-broadway', 'off-off-broadway', 'cabaret', 'bwwtv', 'bwwdance', 'bwwopera']);
@@ -184,7 +212,7 @@ function auditHubMismatches(rows, shows, guarded = (r) => !!(r.excluded || r.wro
   return out;
 }
 
-module.exports = { WRONG_CITY_HUB_REASON, HUB_REGIONS, CCTLD_REGIONS, TOPICAL_HUBS, bwwHubCity, urlCountryTld, showRegionCode, showRegionCodes, hubCityMatchesShow, shouldFlagWrongCityHub, shouldReleaseWrongCityHub, auditHubMismatches };
+module.exports = { WRONG_CITY_HUB_REASON, HUB_REGIONS, OTHER_HUBS, US_STATES, CCTLD_REGIONS, TOPICAL_HUBS, bwwHubCity, urlCountryTld, showRegionCode, showRegionCodes, hubCityMatchesShow, shouldFlagWrongCityHub, shouldReleaseWrongCityHub, auditHubMismatches };
 
 if (require.main === module) {
   const path = require('path');
