@@ -138,6 +138,7 @@ function whyNotRow(d, { live, promotion, venueMismatch = false, articleDoubt = f
   if (d.wrongProduction === true || d.wrongShow === true) return 'already-flagged';
   if (!live) return 'not-live';
   if (d._locked === true) return 'locked';
+  if (articleDoubt && d.nonReviewManualClear === true) return 'hand-cleared'; // a person already said it is a review
   if (handSettledProduction(d)) return d.wrongProductionManualClear === true || d.wrongProductionOverride === true ? 'hand-cleared' : 'hand-reviewed';
   if (venueRow) {
     // cvWrongProductionPromotion answers before its lane check when the cv verdict is not wrong-production, so the
@@ -220,6 +221,8 @@ function contentCheckDoubts(d) {
  * lede, a 200-word capsule), not about the article, and it must not take the review down. 19 of the 77 reviews this
  * rule hid Dec 27-29 2026 were real ones like that (BRO-9988). Another show's review is "other_production", so this
  * never shields one. The same holds when the content check doubted the production too: that check read the same bad copy.
+ * A rating the page itself prints says so too (BRO-10410): a paywalled post shows only a plot teaser, and its "****"
+ * headline was recorded minutes before all three models called the teaser "not a review" and took it down.
  */
 function presentsAsReview(d) {
   const head = String(d.fullText || '').slice(0, 300);
@@ -228,7 +231,16 @@ function presentsAsReview(d) {
   const cv = d.contentVerification || {};
   // The content check's "review" counts only when it did not also doubt the production: a print cutting of another play
   // is a review too, and does not belong here.
-  return link || /\([^()]{0,40}\breview\)/i.test(head) || (cv.articleType === 'review' && cv.wrongProduction !== true);
+  return link || /\([^()]{0,40}\breview\)/i.test(head) || (cv.articleType === 'review' && cv.wrongProduction !== true)
+    || (hasPrintedRating(d) && cv.wrongProduction !== true);
+}
+
+/** Is a critic's rating read off the outlet's own page on file? Loose text patterns ("1/5" in a page
+ * count) do not count, nor does json-ld: a ticket shop's page carries its customers' 4.5/5 there. */
+function hasPrintedRating(d) {
+  return !!d.originalScore && d.originalScoreCleared !== true && d.originalScoreSource !== 'json-ld'
+    && require('./score-extractors').OUTLET_VERIFIED_SOURCES.has(d.originalScoreSource)
+    && !require('./star-reliability').LOW_RELIABILITY_EXTRACTION.has(d.originalScoreSource);
 }
 
 const recheck = (now, days) => new Date(now + days * 864e5).toISOString();

@@ -366,3 +366,20 @@ test('every reason the rebuild gives for shipping a doubted review is either han
   const promo = require('../../scripts/lib/cv-wrongproduction-promotion.js');
   for (const r of promo.NOT_HANDLED_REASONS) if (r !== 'already-flagged') assert.ok(S.ADVISORY_REASONS.has(r), r);
 });
+
+// BRO-10410: The Lives of Others (Little London Whispers). The stored text is a paywalled plot teaser, the headline prints
+// "****", and three models called the teaser "not a review", which took a reader-submitted review down.
+test('a rating the page prints shields a paywalled teaser from a "not a review" vote', () => {
+  const d = { ...base(), url: 'https://littlelondonwhispers.substack.com/p/the-lives-of-others', outletId: 'littlelondonwhispers', fullText: 'It started life as a movie. To read the full review, subscribe.',
+    contentVerification: { isValid: false, wrongArticle: true, wrongProduction: false, articleType: 'preview', confidence: 'low' } };
+  const act = (extra) => S.planRow({ ...d, ...extra }, { tally: unanimous('not_review'), articleDoubt: true, doubted: false, now: NOW }).action;
+  assert.equal(act({}), 'flag-not-a-review', 'no rating: the vote stands');
+  for (const src of ['page-rating-vote', 'headline-asterisk-stars']) assert.notEqual(act({ originalScore: '4/5 stars', originalScoreSource: src }), 'flag-not-a-review', src);
+  for (const src of ['json-ld', 'text-pattern', 'numeric-stars']) assert.equal(act({ originalScore: '4/5 stars', originalScoreSource: src }), 'flag-not-a-review', src);
+  assert.equal(act({ originalScore: '4/5 stars', originalScoreSource: 'page-rating-vote', originalScoreCleared: true }), 'flag-not-a-review');
+});
+
+test('a review a person confirmed is never asked again whether it is one', () => {
+  const d = { ...base(), contentVerification: { isValid: false, wrongArticle: true, wrongProduction: false }, nonReviewManualClear: true };
+  assert.equal(S.whyNotRow(d, { live: true, promotion: null, articleDoubt: true, now: NOW }), 'hand-cleared');
+});
