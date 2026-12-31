@@ -16,7 +16,7 @@ const review = (over = {}) => ({ showId: 'lobby-hero-2018', outletId: 'nytg', cr
 const show = { id: 'lobby-hero-2018', title: 'Lobby Hero', cast: [{ name: 'Michael Cera' }] };
 const page = (author, text = body, title = 'Lobby Hero') => `<html><head><title>${title}</title><script type="application/ld+json">{"@type":"NewsArticle","author":{"@type":"Person","name":"${author}"}}</script></head><body><article><h1>${title}</h1><p>${text}</p></article></body></html>`;
 const fetching = (html) => async () => ({ content: html });
-const NOW = '2026-12-31T03:00:00Z';
+const NOW = new Date().toISOString(); // the real clock: isUnverifiable lapses after 30 days, so a fixed date would fail in a month
 
 const names = (only, ...more) => ({ names: [only, ...more].filter(Boolean), only });
 const none = () => null;
@@ -109,4 +109,30 @@ test('it runs before the Unknown-critic backfill, and the morning repairs name i
   const at = yml.indexOf('node scripts/settle-cross-outlet-bylines.js --apply');
   assert.ok(at > 0 && at < yml.indexOf('node scripts/backfill-unknown-critics.js'));
   assert.ok(REPAIRS.find((r) => r.workflow === 'enrich-reviews.yml').rows.includes('Data quality: cross-outlet attribution drift'));
+});
+
+// BRO-7391: the reviews behind the row in November and December 2026 (BRO-6860, 6976, 7038, 10147), each settled by
+// hand at the time. On 2026-12-31 the same reader named the right critic on three pages and could not read the others.
+const PAST = [
+  ['theatrely', 'Christian Lewis', true], ['dctheatrescene', 'Richard Seff', true], ['newsday', 'Joe Dziemianowicz', true],
+  ['theatermania', 'Iris Fanger'], ['cervelli-on-stage', 'Joseph Cervelli'], ['curtainup', 'Elizabeth Ahlfors'], ['howlround', 'Jonathan Mandell'],
+  ['dailybeast', 'Janice Kaplan'], ['washpost', 'Mark Kennedy'], ['nytg', 'Diandra Rivera'],
+];
+test('BRO-7391: every past case leaves the list by itself, at the latest on the second night', () => {
+  const nights = [new Date(Date.parse(NOW) - 86_400_000).toISOString(), NOW];
+  for (const [outletId, criticName, readable] of PAST) {
+    const page = readable ? names(criticName) : null;
+    let d = review({ outletId, criticName });
+    assert.equal(isTriagedOut(d, none), false, `${outletId} starts on the list`);
+    let reads = 0;
+    for (const at of nights) {
+      if (isTriagedOut(d, none)) break;
+      assert.equal(B.tooSoon(d, Date.parse(at)), false);
+      d = B.apply(d, B.decide(d, page, true), at);
+      reads++;
+    }
+    assert.equal(isTriagedOut(d, none), true, `${outletId}--${criticName} is still listed`);
+    assert.equal(reads, readable ? 1 : 2);
+    assert.equal(d.criticName, criticName, 'the credit is never lost on the way');
+  }
 });
