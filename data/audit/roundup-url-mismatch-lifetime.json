@@ -1,11 +1,18 @@
 {
-  "updatedAt": "2026-12-31T15:23:30.456Z",
+  "updatedAt": "2026-12-31T18:52:12.676Z",
   "scanned": 6304,
-  "showsWithViolations": 15,
-  "totalViolations": 37,
-  "newSinceLastRun": 1,
-  "newViolationKeys": [
-    "grace-2012::metro-us--michelle-murphy.json"
+  "showsWithViolations": 14,
+  "totalViolations": 35,
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
+  "actionableViolations": 2,
+  "newActionableSinceLastRun": 0,
+  "newActionableKeys": [],
+  "openActionableCount": 0,
+  "actionableOpen": {},
+  "actionableKeys": [
+    "cat-on-a-hot-tin-roof-2008::nytimes--ben-brantley.json",
+    "chicago-1996::nytimes--ben-brantley.json"
   ],
   "violationKeys": [
     "joe-turners-come-and-gone-2026::nysr--frank-scheck.json",
@@ -35,8 +42,6 @@
     "cat-on-a-hot-tin-roof-2008::village-voice--michael-musto.json",
     "chicago-1996::newsday--linda-winer.json",
     "chicago-1996::nytimes--ben-brantley.json",
-    "an-ark-off-broadway-2026::ap--mark-kennedy.json",
-    "an-ark-off-broadway-2026::newsday--linda-winer.json",
     "what-happened-was-off-broadway-2026::nysr--frank-scheck.json",
     "42-balloons-regional-2025::chicagotribune--chris-jones.json",
     "the-47th-west-end-2022::guardian--arifa-akbar.json",
@@ -57,7 +62,8 @@
           "filename": "nysr--frank-scheck.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-OUTSIDERS-Opens-On-Broadway-20240411",
           "url": "https://nystagereview.com/2026/04/25/joe-turners-come-and-gone-revival-of-wilsons-drama-about-finding-your-song-mostly-sings/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         }
       ]
     },
@@ -71,61 +77,71 @@
           "filename": "amny--matt-windman.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
           "url": "https://www.amny.com/entertainment/review-schmigadoon-broadway-joke-wears-thin/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "culturesauce--thom-geier.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
           "url": "https://culturesauce.com/2026/04/20/schmigadoon-broadway-review/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "exeunt-magazine--lane-williamson.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
           "url": "https://exeuntnyc.com/reviews/review-every-brilliant-thing-at-the-hudson-theatre/",
-          "shipped": false
+          "shipped": false,
+          "ownUrlNamesShow": false
         },
         {
           "filename": "latimes--unknown.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
           "url": "https://www.latimes.com/entertainment-arts/story/2026-03-12/every-brilliant-thing-review-daniel-radcliffe-broadway-theater",
-          "shipped": false
+          "shipped": false,
+          "ownUrlNamesShow": false
         },
         {
           "filename": "nyt-theater--jonathan-mandell.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
           "url": "https://newyorktheater.me/2026/04/20/schmigadoon-broadway-review/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "nytg--christian-lewis.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
           "url": "https://newyorktheatreguide.com/reviews/schmigadoon-broadway-review",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "theatrely--juan-a-ramirez.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
           "url": "https://www.theatrely.com/post/schmigadoon-original-broadway-cast-recording-set-to-release-this-summer",
-          "shipped": false
+          "shipped": false,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "thewrap--robert-hofler.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
           "url": "https://www.thewrap.com/creative-content/reviews/schmigadoon-broadway-review-lorne-michaels-apple-tv-revival/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "vulture--sara-holdren.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
           "url": "https://www.vulture.com/article/theater-review-schmigadoon-broadway-chase-brightman.html",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "wsj--charles-isherwood.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
           "url": "https://www.wsj.com/articles/schmigadoon-review-a-loving-lampoon-of-broadway-musicals-de236228",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         }
       ]
     },
@@ -139,43 +155,50 @@
           "filename": "680newscom--gloria-martin.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-PRISCILLA-in-Toronto-20101027",
           "url": "http://www.680news.com/entertainment/entertainment-news/article/120406--priscilla-queen-of-the-desert-opens-with-a-bang",
-          "shipped": false
+          "shipped": false,
+          "ownUrlNamesShow": false
         },
         {
           "filename": "cititour--brian-scott-lipton.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-BECKY-SHAW-Opens-on-Broadway-Starring-Madeline-Brewer-Lauren-Patten-and-More-20260406",
           "url": "https://cititour.com/NYC_Broadway/Proof/1371",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "culturesauce--thom-geier.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-ADDING-MACHINE-Opens-At-The-New-Group-20260414",
           "url": "https://culturesauce.com/2026/04/16/proof-ayo-edibiri-don-cheadle-broadway-review/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "ew--shania-russell.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-BECKY-SHAW-Opens-on-Broadway-Starring-Madeline-Brewer-Lauren-Patten-and-More-20260406",
           "url": "https://ew.com/proof-review-ayo-edebiri-don-cheadle-broadway-11949024?srsltid=AfmBOopgD37bnnPPl2zwiFLTO4Le1htYpYhcWCwJFiMxtLierIwfXYg6",
-          "shipped": false
+          "shipped": false,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "nysr--michael-sommers.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-ADDING-MACHINE-Opens-At-The-New-Group-20260414",
           "url": "https://nystagereview.com/2026/04/16/proof-calculated-brilliance/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "the-globe-and-mail--kelly-nestruck.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-PRISCILLA-in-Toronto-20101027",
           "url": "http://www.theglobeandmail.com/news/arts/theatre/first-impression-review-priscilla-queen-of-the-desert-the-musical/article1774128/",
-          "shipped": false
+          "shipped": false,
+          "ownUrlNamesShow": false
         },
         {
           "filename": "wsj--charles-isherwood.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-BECKY-SHAW-Opens-on-Broadway-Starring-Madeline-Brewer-Lauren-Patten-and-More-20260406",
           "url": "https://www.wsj.com/articles/proof-review-ayo-edebiri-and-don-cheadles-actorly-equation-eef3dd87",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         }
       ]
     },
@@ -189,7 +212,8 @@
           "filename": "nysr--david-finkle.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-MONTE-CRISTO-Opens-at-York-Theatre-20260320",
           "url": "https://nystagereview.com/2026/04/06/becky-shaw-a-brilliant-dissection-of-love-and-family-dysfunction/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         }
       ]
     },
@@ -203,7 +227,8 @@
           "filename": "northjerseycom--robert-feldberg.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-FREE-MAN-OF-COLOR-20101118",
           "url": "https://www.northjersey.com/story/entertainment/theater/2024/06/13/broadway-home-revival-written-by-samm-art-williams-died-before-first-preview/74047850007/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         }
       ]
     },
@@ -217,13 +242,15 @@
           "filename": "hollywood-reporter--david-rooney.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-FREE-MAN-OF-COLOR-20101118",
           "url": "http://www.hollywoodreporter.com/review/wit-theater-review-285075",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "nytimes--ben-brantley.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-FREE-MAN-OF-COLOR-20101118",
           "url": "http://theater.nytimes.com/2012/01/27/theater/reviews/cynthia-nixon-in-wit-at-manhattan-theater-club.html",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         }
       ]
     },
@@ -237,7 +264,8 @@
           "filename": "hollywood-reporter--frank-scheck.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-LOMBARDI-20101021",
           "url": "https://www.hollywoodreporter.com/movies/movie-reviews/looped-theater-review-29397/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         }
       ]
     },
@@ -251,13 +279,15 @@
           "filename": "nytimes--ben-brantley.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422",
           "url": "https://www.nytimes.com/2008/03/07/theater/reviews/07roof.html",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": false
         },
         {
           "filename": "village-voice--michael-musto.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422",
           "url": "http://blogs.villagevoice.com/dailymusto/2013/01/scarlett_johans.php",
-          "shipped": false
+          "shipped": false,
+          "ownUrlNamesShow": false
         }
       ]
     },
@@ -271,33 +301,15 @@
           "filename": "newsday--linda-winer.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-CHINGLISH-Updating-Live-20111027",
           "url": "http://www.newsday.com/entertainment/theater/ch-inglish-gets-lost-in-translation-1.3275363",
-          "shipped": false
+          "shipped": false,
+          "ownUrlNamesShow": false
         },
         {
           "filename": "nytimes--ben-brantley.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-CHINGLISH-Updating-Live-20111027",
           "url": "http://www.nytimes.com/1996/11/15/theater/a-lively-legacy-a-come-hither-air.html",
-          "shipped": true
-        }
-      ]
-    },
-    {
-      "showId": "an-ark-off-broadway-2026",
-      "title": "An Ark",
-      "openingDate": "2026-01-21",
-      "message": "[SHIPPED] ap--mark-kennedy.json: bwwRoundupUrl points to different show — https://www.broadwayworld.com/article/Review-Roundup-ANGELS-IN-AMERICA-20101028\n[excluded] newsday--linda-winer.json: bwwRoundupUrl points to different show — https://www.broadwayworld.com/article/Review-Roundup-ANGELS-IN-AMERICA-20101028",
-      "violations": [
-        {
-          "filename": "ap--mark-kennedy.json",
-          "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-ANGELS-IN-AMERICA-20101028",
-          "url": "https://abcnews.go.com/Entertainment/wirestory?id=11999698&page=1%20%20",
-          "shipped": true
-        },
-        {
-          "filename": "newsday--linda-winer.json",
-          "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-ANGELS-IN-AMERICA-20101028",
-          "url": "http://www.newsday.com/entertainment/theater/kushner-s-glorious-angels-fly-high-in-7-hour-show-1.2406898",
-          "shipped": false
+          "shipped": true,
+          "ownUrlNamesShow": false
         }
       ]
     },
@@ -311,7 +323,8 @@
           "filename": "nysr--frank-scheck.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-NEW-BORN-Starring-Hugh-Jackman-Sepideh-Moafi-Marianna-Gailus-20260515",
           "url": "https://nystagereview.com/2026/05/14/what-happened-was-and-new-born-a-showcase-for-fine-actors-at-the-minetta-lane/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         }
       ]
     },
@@ -325,7 +338,8 @@
           "filename": "chicagotribune--chris-jones.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-42-BALOONS-at-Chicago-Shakespeare-Theater-20250611",
           "url": "https://www.chicagotribune.com/2025/06/11/review-42-balloons-chicago-shakes/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         }
       ]
     },
@@ -339,25 +353,29 @@
           "filename": "guardian--arifa-akbar.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Mike-Bartletts-THE-47TH-at-the-Old-Vic-20220411",
           "url": "https://www.theguardian.com/stage/2022/apr/10/the-47th-review-old-vic-theatre-mike-bartlett-trumpian-satire",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "hollywood-reporter--demetrios-matheou.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Mike-Bartletts-THE-47TH-at-the-Old-Vic-20220411",
           "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-47th-theater-review-donald-trump-election-play-1235127763/",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "open-letters-review--christopher-day.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Mike-Bartletts-THE-47TH-at-the-Old-Vic-20220411",
           "url": "https://openlettersreview.com/posts/theater-review-the-47th",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         },
         {
           "filename": "standard--nick-curtis.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-Mike-Bartletts-THE-47TH-at-the-Old-Vic-20220411",
           "url": "https://www.standard.co.uk/culture/theatre/the-47th-theatre-review-old-vic-bertie-carvel-trump-b993628.html",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         }
       ]
     },
@@ -371,7 +389,8 @@
           "filename": "metro-us--michelle-murphy.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/article/Review-Roundup-GREASE-2007",
           "url": "https://www.metro.us/newyork/comment/article/1153493--theater-review-saving-grace",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         }
       ]
     },
@@ -385,7 +404,8 @@
           "filename": "daily-mail--georgina-brown.json",
           "bwwRoundupUrl": "https://www.broadwayworld.com/westend/article/Review-Roundup-Old-Vics-HEDDA-GABLER-20120913",
           "url": "https://www.dailymail.co.uk/tvshowbiz/article-13674445/Oliver-review-Dickens-writes-GEORGINA-BROWN.html",
-          "shipped": true
+          "shipped": true,
+          "ownUrlNamesShow": true
         }
       ]
     }
