@@ -1419,28 +1419,28 @@ function fullTitleReview(show, hay, headline, otherShows) {
   return forms.some((f) => formInHay(f, head));
 }
 const HOUSE_GAP_WORDS = 6;
-const ELSEWHERE_RE = / (?:theatre|after|since|previously|formerly|originally|earlier|played|ran|seen|premiered|debuted|closed|left|ended|transferred|following|before|unlike|tour|touring) /;
+// Anywhere in the sentence (its title and house removed): the show was, or will be, somewhere else.
+const ELSEWHERE_RE = / (?:no longer|move[sd]?|moving|heads|heading|previously|formerly|originally|earlier|played|ran|seen|premiered|debuted|closed|left|ended|transfer(?:s|red|ring)?|until|unlike|tour|touring|ago|(?:last|next) (?:year|season|spring|summer|fall|autumn|winter)) /;
+const GAP_BREAK_RE = / (?:theatre|after|since|following|before) /;
 // The word before the house: "the Bristol Old Vic" is not the Old Vic.
-const LEADS_HOUSE_RE = /(?:^| )(?:at|the|in|to|on|broadway|broadways) $/;
-const PAST_TAIL_RE = /^(?:last (?:year|season|spring|summer|fall|autumn|winter)|where it (?:played|ran|premiered|opened|debuted)|\S+ (?:years|months) ago) /;
-const YEAR_TAIL_RE = /^(?:in|from) (?:\S+ )?((?:19|20)\d\d) /;
-/** The house within a few words of the show's whole title, on either side, with nothing around it that points to another place or time. */
-function houseBesideTitle(hay, title, house, nowMs) {
-  const year = new Date(nowMs).getUTCFullYear();
-  const pastTail = (tail) => PAST_TAIL_RE.test(tail) || (YEAR_TAIL_RE.test(tail) && Number(tail.match(YEAR_TAIL_RE)[1]) < year);
-  const [T, H] = [` ${title} `, ` ${house} `];
-  for (let h = hay.indexOf(H); h !== -1; h = hay.indexOf(H, h + 1)) {
-    const lead = hay.slice(0, h + 1).split('|').pop();
-    const tail = hay.slice(h + H.length).split('|')[0];
-    if (!LEADS_HOUSE_RE.test(lead) || pastTail(tail)) continue;
-    const words = (s) => s.trim().split(/\s+/).filter(Boolean);
-    const clear = (gap) => words(gap).length <= HOUSE_GAP_WORDS && !ELSEWHERE_RE.test(` ${gap} `);
-    const before = lead.lastIndexOf(T);
-    if (before !== -1 && clear(lead.slice(before + T.length))) return true;
-    const after = ` ${tail}`.indexOf(T);
-    if (after !== -1 && clear(tail.slice(0, after)) && clear(words(lead).slice(-HOUSE_GAP_WORDS).join(' '))) return true;
-  }
-  return false;
+const LEADS_HOUSE_RE = / (?:at|the|in|to|on|broadway|broadways) $/;
+/** One sentence prints the show's whole title and, within a few words of it, its house, and nothing in it points to another place or time. */
+function houseBesideTitle(text, show, house) {
+  const title = oneTheatreSpelling(titleForms(show)[0]);
+  const runYear = Number(String(show.previewsStartDate || show.openingDate || '').slice(0, 4)) || 0;
+  const words = (s) => s.trim().split(/\s+/).filter(Boolean);
+  // "St. Ann's" and initials do not end a sentence: the word before the stop has three letters or more.
+  return String(text || '').split(/(?<=\p{L}{3}["'’”)]?[.!?]\s*["'’”)]?)\s+(?=\p{Lu}|["'‘“])/u).some((sentence) => {
+    const s = oneTheatreSpelling(pageHay(sentence));
+    const [T, H] = [` ${title} `, ` ${house} `];
+    const [t, h] = [s.indexOf(T), s.indexOf(H)];
+    if (t === -1 || h === -1 || !LEADS_HOUSE_RE.test(h < t || h > t + T.length ? s.slice(0, h + 1).replace(T, ' ~ ') : '')) return false;
+    const rest = s.replace(T, ' ~ ').replace(H, ' ~ ');
+    if (ELSEWHERE_RE.test(rest) || (rest.match(/\b(?:19|20)\d\d\b/g) || []).some((y) => Number(y) < runYear)) return false;
+    const gap = h > t ? s.slice(t + T.length - 1, h + 1) : s.slice(h + H.length - 1, t + 1);
+    const lead = h > t ? '' : s.slice(0, h);
+    return words(gap).length <= HOUSE_GAP_WORDS && !GAP_BREAK_RE.test(gap) && !GAP_BREAK_RE.test(` ${words(lead).slice(-HOUSE_GAP_WORDS).join(' ')} `);
+  });
 }
 
 const JOINED_HOUSE_MIN = 8; // shorter joins read as ordinary words
@@ -1501,7 +1501,7 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
     // BRO-9900: publishers also join a house's words ("AsylumNYC" for our "Asylum NYC"), and a show with no credits
     // on file has only its venue to confirm it. oneTheatreSpelling cannot reach inside a joined word, so try both.
     .some((f) => {
-      if (venueHay.includes(` ${f} `)) return !houseAsCredit || houseBesideTitle(venueHay, oneTheatreSpelling(titleForms(show)[0]), f, nowMs);
+      if (venueHay.includes(` ${f} `)) return !houseAsCredit || houseBesideTitle(text, show, f);
       if (houseAsCredit) return false;
       const joined = f.replace(/ /g, '');
       return joined.length >= JOINED_HOUSE_MIN && [joined, joined.replace('theatre', 'theater')].some((j) => venueHay.includes(` ${j} `));
