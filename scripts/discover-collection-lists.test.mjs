@@ -171,6 +171,13 @@ test('every page the finder reads follows a move, not only roundups', () => {
   const main = src.slice(src.indexOf('async function main('));
   assert.ok(main.includes('readFollowingMove('));
   assert.doesNotMatch(main, /pages\.push\([^\n]*await readPage\(/);
+  // The old address is remembered with the new one, so it is not paid for again every day.
+  assert.match(main, /checked\[asked\.askedUrl\] = h/);
+});
+
+test('a section page is not read in place of an article under it', () => {
+  const A = 'https://site.test/theater/best-of-2026';
+  assert.equal(movedTo(A, [{ requestedUrl: A, actualUrl: 'https://site.test/theater' }]), null);
 });
 
 test('a later page of a forum thread that redirects to the thread is followed', () => {

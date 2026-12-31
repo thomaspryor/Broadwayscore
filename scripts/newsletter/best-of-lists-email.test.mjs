@@ -28,6 +28,9 @@ test('numbers come from the tally; links are tagged; unsubscribe token stays int
   assert.match(html, /collections\/best-of-2026\?utm_source=newsletter/);
   assert.match(html, /\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/);
   assert.doesNotMatch(html, /undefined|NaN|—/);
+  // Shows 2 and 11 tie on 9 points and share place 2, as on the page; nobody is third.
+  const places = [...html.slice(0, html.indexOf('our own Top 5')).matchAll(/>(\d+)<\/td>/g)].map((m) => Number(m[1]));
+  assert.deepEqual(places.slice(0, 4), [1, 2, 2, 4]);
   // Show 1 wins and has the most #1s, so there is no "but it's only on" line about it.
   assert.doesNotMatch(html, /got the most #1s/);
 });
