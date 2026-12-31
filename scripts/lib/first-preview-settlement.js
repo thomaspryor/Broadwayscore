@@ -16,6 +16,7 @@
  */
 
 const { isDelayStory } = require('./opening-date-triage');
+const { takeDaily } = require('./run-rotation');
 
 const DAY = 86400000;
 const AFTER_DAYS = 7;       // stored first preview at most this long ago
@@ -27,10 +28,18 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'june?', 'july?', 'aug', 'sep
 
 const days = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
 
-/** Does the sentence itself name this day ("October 22", "Oct. 22")? */
-function quoteNamesDate(quote, iso) {
+/**
+ * Does the sentence give this day as the NEW date? "Now the first preview will begin
+ * October 22" does; "Previews were originally scheduled for October 20" does not.
+ */
+function quoteGivesNewDate(quote, iso) {
   const [, m, d] = iso.split('-').map(Number);
-  return new RegExp(`\\b${MONTHS[m - 1]}[a-z]*\\.? ${d}(?!\\d)`, 'i').test(String(quote || ''));
+  const text = String(quote || '');
+  return [...text.matchAll(new RegExp(`\\b${MONTHS[m - 1]}[a-z]*\\.? ${d}(?!\\d)`, 'gi'))].some((hit) => {
+    const clause = text.slice(0, hit.index).split(/[,;]|\. /).pop();
+    return /\b(?:now|will|new|until|instead|later|push\w*|mov\w*|postpon\w*|delay\w*|reschedul\w*)\b/i.test(clause)
+      && !/\b(?:originally|previously|initially|supposed|had been)\b/i.test(clause);
+  });
 }
 
 function needsFirstPreviewCheck(show, todayStr) {
@@ -42,15 +51,18 @@ function needsFirstPreviewCheck(show, todayStr) {
 
 /**
  * @param {object} show
- * @param {{sources: {url, title, quote, date, publishedAt, quoteVerified}[]}|null} discovery - discoverAnnouncedDate(title, 'previews-start')
+ * @param {{extractions: {sourceUrl, sourceTitle, quote, date, confidence, publishedAt, quoteVerified}[]}|null} discovery - discoverAnnouncedDate(title, 'previews-start')
  * @returns {{apply: boolean, reason: string, date?: string, sources?: string[]}}
  */
 function decideFirstPreviewMove(show, discovery, { todayStr }) {
   const no = reason => ({ apply: false, reason });
   if (!needsFirstPreviewCheck(show, todayStr)) return no('not-around-its-first-preview');
   const stored = show.previewsStartDate;
-  const stories = ((discovery && discovery.sources) || []).filter(s => s && s.date && s.publishedAt
-    && s.quoteVerified === true && isDelayStory(s) && quoteNamesDate(s.quote, s.date)
+  // Every reading, not discovery.sources: that is only the largest group of dates, and a
+  // second postponement starts as the odd one out.
+  const dated = ((discovery && discovery.extractions) || []).filter(s => s && s.date && s.confidence === 'high' && s.publishedAt)
+    .map(s => ({ ...s, url: s.sourceUrl, title: s.sourceTitle }));
+  const stories = dated.filter(s => s.quoteVerified === true && isDelayStory(s) && quoteGivesNewDate(s.quote, s.date)
     && /preview|performance/i.test(s.quote)
     && s.publishedAt <= todayStr && days(todayStr, s.publishedAt) <= STORY_MAX_AGE_DAYS);
   if (stories.length === 0) return no('no-dated-delay-story');
@@ -59,6 +71,7 @@ function decideFirstPreviewMove(show, discovery, { todayStr }) {
   const dates = [...new Set(stories.filter(s => s.publishedAt === newest).map(s => s.date))];
   if (dates.length > 1) return no('newest-stories-disagree');
   const [date] = dates;
+  if (dated.some(s => s.publishedAt > newest && s.date !== date)) return no('newer-story-gives-another-date');
   if (date === stored) return no('stored-date-is-current');
   if (date < stored) return no('earlier-than-stored');
   if (days(date, stored) > MAX_SHIFT_DAYS) return no('over-30-days');
@@ -73,7 +86,9 @@ function decideFirstPreviewMove(show, discovery, { todayStr }) {
  */
 async function settleFirstPreviews(shows, { todayStr, dryRun = false, discover, canStart = () => true }) {
   const report = { checked: 0, moved: [], unchanged: [], failed: [], deferred: 0 };
-  for (const show of shows.filter(s => needsFirstPreviewCheck(s, todayStr))) {
+  // A different show first each day, so a slow day does not always leave out the same ones.
+  const due = shows.filter(s => needsFirstPreviewCheck(s, todayStr));
+  for (const show of takeDaily(due, todayStr, due.length)) {
     if (!canStart()) { report.deferred++; continue; }
     report.checked++;
     try {
@@ -88,4 +103,4 @@ async function settleFirstPreviews(shows, { todayStr, dryRun = false, discover, 
   return report;
 }
 
-module.exports = { decideFirstPreviewMove, settleFirstPreviews, needsFirstPreviewCheck, quoteNamesDate };
+module.exports = { decideFirstPreviewMove, settleFirstPreviews, needsFirstPreviewCheck, quoteGivesNewDate };

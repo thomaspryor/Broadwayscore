@@ -504,9 +504,10 @@ test('daily IBDB pass, whole script: plans the postponed first preview and nothi
 });
 
 // What Playbill and broadway.com really printed about Downstate (BRO-5556) and Inter Alia.
-const delay = (host, slug, date, publishedAt, quote) => ({ url: `https://${host}/${slug}`, title: null, date, publishedAt, quote, quoteVerified: true });
+const delay = (host, slug, date, publishedAt, quote) => ({ sourceUrl: `https://${host}/${slug}`, sourceTitle: null, date, confidence: 'high', publishedAt, quote, quoteVerified: true });
 const DOWNSTATE = { id: 'downstate-2026', slug: 'downstate', title: 'Downstate', name: 'Downstate', status: 'previews', category: 'broadway', previewsStartDate: '2026-10-17', openingDate: '2026-11-15' };
-const downstateStory = (date, publishedAt) => ({ date, sources: [delay('playbill.com', 'article/downstate-delays-first-broadway-preview', date, publishedAt, `Now the first preview will begin October ${Number(date.slice(8))} at the Booth Theatre.`)] });
+const found = (...extractions) => ({ date: extractions[0].date, extractions, sources: extractions.map(e => ({ ...e, url: e.sourceUrl })) });
+const downstateStory = (date, publishedAt) => found(delay('playbill.com', 'article/downstate-delays-first-broadway-preview', date, publishedAt, `Now the first preview will begin October ${Number(date.slice(8))} at the Booth Theatre.`));
 
 test('BRO-5556 Downstate, both whole scripts: each postponement is written the day it is announced, and never carded', (t) => {
   let show = DOWNSTATE;
@@ -534,16 +535,22 @@ test('opening audit, whole script: coverage published after the first preview is
 test('first preview: only a dated delay story moves it, only later, only around the day', () => {
   const ask = (story, over = {}, todayStr = '2026-10-19') => decideFirstPreviewMove({ ...DOWNSTATE, ...over }, story, { todayStr });
   const good = downstateStory('2026-10-22', '2026-10-19');
-  const change = patch => ({ ...good, sources: good.sources.map(s => ({ ...s, ...patch })) });
-  assert.deepEqual(ask(good), { apply: true, reason: 'press-announced-delay', date: '2026-10-22', sources: [good.sources[0].url] });
+  const change = patch => found(...good.extractions.map(s => ({ ...s, ...patch })));
+  assert.deepEqual(ask(good), { apply: true, reason: 'press-announced-delay', date: '2026-10-22', sources: [good.extractions[0].sourceUrl] });
   // Inter Alia, on the day; the sentence names both days.
-  assert.equal(decideFirstPreviewMove({ ...DOWNSTATE, previewsStartDate: '2026-11-10', openingDate: '2026-12-01' }, { sources: [delay('playbill.com', 'article/inter-alia-delays-broadway-start', '2026-11-11', '2026-11-10',
-    'The play, which was scheduled to begin previews tonight, November 10, is now scheduled to begin performances November 11 at the Music Box Theatre')] }, { todayStr: '2026-11-10' }).date, '2026-11-11');
+  assert.equal(decideFirstPreviewMove({ ...DOWNSTATE, previewsStartDate: '2026-11-10', openingDate: '2026-12-01' }, found(delay('playbill.com', 'article/inter-alia-delays-broadway-start', '2026-11-11', '2026-11-10',
+    'The play, which was scheduled to begin previews tonight, November 10, is now scheduled to begin performances November 11 at the Music Box Theatre')), { todayStr: '2026-11-10' }).date, '2026-11-11');
   // The newer story replaces the older one.
-  assert.equal(ask({ sources: [...downstateStory('2026-10-20', '2026-10-17').sources, ...good.sources] }).date, '2026-10-22');
-  assert.equal(ask({ sources: [...downstateStory('2026-10-20', '2026-10-19').sources, ...good.sources] }).reason, 'newest-stories-disagree');
+  assert.equal(ask(found(...downstateStory('2026-10-20', '2026-10-17').extractions, ...good.extractions)).date, '2026-10-22');
+  // The new date is the odd one out, over three days off, so discovery's own cluster is still the old one.
+  const older = downstateStory('2026-10-20', '2026-10-17').extractions[0];
+  const later = downstateStory('2026-10-26', '2026-10-19').extractions[0];
+  assert.equal(ask({ ...found(older, older), extractions: [older, older, later] }).date, '2026-10-26');
+  assert.equal(ask({ ...found(older, older), extractions: [older, older, { ...later, quoteVerified: false }] }).reason, 'newer-story-gives-another-date');
+  assert.equal(ask(found(...downstateStory('2026-10-20', '2026-10-19').extractions, ...good.extractions)).reason, 'newest-stories-disagree');
   for (const [label, patch] of [['sentence not in the article', { quoteVerified: false }], ['no publication date', { publishedAt: null }], ['old story', { publishedAt: '2026-10-08' }],
-    ['not about a delay', { url: 'https://playbill.com/article/meet-the-cast' }], ['sentence names another day', { quote: 'Now the first preview will begin October 2 at the Booth Theatre.' }],
+    ['only a guess', { confidence: 'medium' }], ['the old date', { quote: 'Previews were originally scheduled for October 22; the opening remains November 15.' }], ['a date with nothing new about it', { quote: 'The first preview was scheduled for October 22.' }],
+    ['not about a delay', { sourceUrl: 'https://playbill.com/article/meet-the-cast' }], ['sentence names another day', { quote: 'Now the first preview will begin October 2 at the Booth Theatre.' }],
     ['sentence is not about previews', { quote: 'The box office reopens October 22.' }]]) assert.equal(ask(change(patch)).reason, 'no-dated-delay-story', label);
   assert.equal(ask(good, { previewsStartDate: '2026-10-22' }).reason, 'stored-date-is-current');
   assert.equal(ask(good, { previewsStartDate: '2026-10-25' }).reason, 'earlier-than-stored');

@@ -37,7 +37,7 @@ test('a date that is only the publication day of coverage is not flagged; a dela
   assert.equal(t({ ...base, fieldType: 'opening' }).flag, false, 'opened Saturday, photos Monday');
   assert.equal(t({ ...base, fieldType: 'opening', status: 'previews' }).flag, true, 'not open yet: likeliest a real delay');
   for (const sources of [undefined, [], [{ ...video, publishedAt: null }], [{ ...video, publishedAt: '2026-10-30' }], [video, { ...video, publishedAt: '2026-11-01' }],
-    [{ ...video, url: 'https://playbill.com/article/much-ado-delays-first-preview' }], [{ ...video, quote: 'The first preview was postponed.' }]]) assert.equal(t({ ...base, sources }).flag, true, JSON.stringify(sources));
+    [{ ...video, url: 'https://playbill.com/article/much-ado-delays-first-preview' }], [{ ...video, quote: 'The first preview was postponed.' }], [{ ...video, quote: 'First previews begin tonight, November 2.' }]]) assert.equal(t({ ...base, sources }).flag, true, JSON.stringify(sources));
   assert.equal(t({ ...base, today: '2026-10-31' }).flag, true, 'has not happened yet');
   assert.equal(t({ ...base, stored: '2026-10-28' }).flag, true, 'five days is no weekend');
   assert.equal(t({ ...base, stored: '2026-11-03' }).flag, true, 'earlier than stored');

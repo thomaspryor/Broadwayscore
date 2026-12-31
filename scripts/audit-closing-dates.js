@@ -111,6 +111,8 @@ const POSSIBLY_CLOSED_MIN_DAYS = 5;
 const MAX_TRIPLE_SIGNAL_ATTEMPTS = 10;
 // One search plus one fetchPage() chain at its slowest (as FETCH_WORST_CASE_MS in audit-opening-dates.js).
 const PREVIEW_FETCH_WORST_CASE_MS = 2.5 * 60_000;
+// The whole first-preview pass, so slow searches cannot eat the closing audit's time.
+const PREVIEW_PASS_MIN = 6;
 // Flood guard: shows genuinely disappear from broadway.com one at a time.
 // If MANY title-mismatch possibly-closed flags appear in a single run, the
 // far more likely cause is pageMatchesShow() breaking against a broadway.com
@@ -394,9 +396,10 @@ async function main() {
   // BRO-7275: a first preview the press says was postponed. Here, not in audit-opening-dates.js,
   // because this job pushes core data, and it runs before that audit would card the same finding.
   if (process.env.ANTHROPIC_API_KEY) {
+    const passBudget = createRunBudget(PREVIEW_PASS_MIN);
     const previews = await settleFirstPreviews(data.shows.filter(s => !SHOWS_FILTER.length || SHOWS_FILTER.includes(s.id)), {
-      todayStr: TODAY, dryRun: DRY_RUN, canStart: () => timeBudget.canStartItem(PREVIEW_FETCH_WORST_CASE_MS),
-      discover: show => discoverAnnouncedDate(show.name || show.title, 'previews-start', { log: msg => console.log(msg) }, timeBudget, PREVIEW_FETCH_WORST_CASE_MS),
+      todayStr: TODAY, dryRun: DRY_RUN, canStart: () => timeBudget.canStartItem(PREVIEW_FETCH_WORST_CASE_MS) && passBudget.canStartItem(PREVIEW_FETCH_WORST_CASE_MS),
+      discover: show => discoverAnnouncedDate(show.name || show.title, 'previews-start', { log: msg => console.log(msg) }, passBudget, PREVIEW_FETCH_WORST_CASE_MS),
     });
     console.log(`First previews: ${previews.checked} checked, ${previews.moved.length} moved, ${previews.failed.length} failed, ${previews.deferred} deferred`);
     for (const m of previews.moved) console.log(`  PREVIEW-MOVE ${m.id}: ${m.from} → ${m.to} (${m.sources.join(', ')})`);

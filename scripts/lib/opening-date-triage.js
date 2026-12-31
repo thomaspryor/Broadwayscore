@@ -16,7 +16,7 @@
  * The same mistake reaches first previews and later days ("Video: Inside the First
  * Preview of Much Ado", published Monday 11-02, stored Saturday 10-31): a date that is
  * only the articles' own publication day, just after the stored one, is an artifact too,
- * unless a story talks of a delay.
+ * unless a story talks of a delay or announces the day ("previews begin tonight").
  * Everything else (previews-start shifts, not-yet-opened shows, press date EARLIER
  * than stored) still flags.
  */
@@ -38,7 +38,8 @@ function isDelayStory({ title, url, quote } = {}) {
 function isPublicationDay({ stored, discoveredDate, sources }) {
   const lag = dayDiff(discoveredDate, stored);
   return lag >= 1 && lag <= COVERAGE_LAG_MAX_DAYS && Array.isArray(sources) && sources.length > 0
-    && sources.every(s => s.publishedAt && s.publishedAt === s.date && !isDelayStory(s));
+    && sources.every(s => s.publishedAt && s.publishedAt === s.date && !isDelayStory(s)
+      && !/\b(?:tonight|today|begins?|starts?|opens|will|now)\b/i.test(s.quote || ''));
 }
 
 /** @returns {{flag: boolean, reason: string}} */

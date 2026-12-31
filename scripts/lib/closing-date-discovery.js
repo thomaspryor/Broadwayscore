@@ -80,7 +80,8 @@ function callClaudeSonnet(prompt) {
         }
       });
     });
-    req.setTimeout(300000, () => req.destroy(new Error('request timed out after 300s idle')));
+    // 400 tokens of output: a longer wait is a stall, and callers budget ~2.5 min per article.
+    req.setTimeout(60000, () => req.destroy(new Error('request timed out after 60s idle')));
     req.on('error', reject);
     req.write(body);
     req.end();
