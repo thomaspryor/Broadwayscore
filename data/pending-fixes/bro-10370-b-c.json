@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-b-c",
   "planId": "5662bb88-41fd-4595-be14-89fcf3947c08",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-31T14:37:21.064Z",
   "afterPlan": "bro-10370-b-b",
   "submitter": {
@@ -231,5 +231,135 @@
         "description": "cats-tour-2019/boston-globe--chris-wallenberg.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-31T15:14:05.039Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-tour-2021/indianapolisrecorder--chloe-mcgowan.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-tour-2021/indianapolisrecorder--chloe-mcgowan.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-tour-2021/san-jose-mercury-news--anne-gelhaus.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-tour-2021/san-jose-mercury-news--anne-gelhaus.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-tour-2021/theatermania--david-gordon.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-tour-2021/theatermania--david-gordon.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-tour-2021/theatermania--hayley-levitt.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-tour-2021/theatermania--hayley-levitt.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-tour-2021/theatermania--zachary-stewart.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-tour-2021/theatermania--zachary-stewart.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-tour-2021/toronto-star--joshua-chong-staff-reporter.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hadestown-tour-2021/toronto-star--joshua-chong-staff-reporter.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-tour-2019/cleveland-plain-dealer--joey-morona.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.cleveland.com/entertainment/2022/08/disneys-frozen-finally-arrives-at-playhouse-square-and-its-not-just-for-kids-elsa-actress-says.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-tour-2019/cleveland-plain-dealer--joey-morona.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-tour-2019/deadline--bruce-haring.json wrongProduction: null -> true",
+      "reviewUrl": "https://deadline.com/2019/11/frozen-national-tour-kick-off-pantages-theatre-1202796688/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-tour-2019/deadline--bruce-haring.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-tour-2019/hollywood-reporter--trilby-beresford.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.hollywoodreporter.com/news/general-news/walt-disney-company-bringing-frozen-2-disney-three-months-early-1284637/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-tour-2019/hollywood-reporter--trilby-beresford.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-tour-2019/indianapolisrecorder--chloe-mcgowan.json wrongProduction: null -> true",
+      "reviewUrl": "https://indianapolisrecorder.com/fishers-native-to-take-the-stage-in-disneys-frozen"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-tour-2019/indianapolisrecorder--chloe-mcgowan.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-bands-visit-tour-2019/freep--julie-hinds.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.freep.com/story/entertainment/arts/2022/04/22/bands-visit-actor-detroit-joe-joseph/7382077001/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-bands-visit-tour-2019/freep--julie-hinds.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/boston-globe--chris-wallenberg.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.bostonglobe.com/2020/01/02/arts/choreographer-imagined-cats-then-he-reimagined-it/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-tour-2019/boston-globe--chris-wallenberg.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    }
+  ],
+  "executedIn": "ci"
 }
