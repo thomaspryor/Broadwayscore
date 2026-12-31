@@ -48,12 +48,23 @@ jobs:
 
     steps:
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
           # BRO-2388 (task #466 class): depth 1000 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 360-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 1000
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 1000
 
 
@@ -180,10 +191,20 @@ jobs:
     needs: [scrape]
     if: always() && needs.scrape.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # 15->30 (BRO-9539): rebuild step grew 7->12 min, job was cancelled at 15
+    timeout-minutes: 45 # 15->30 (BRO-9539): rebuild step grew 7->12 min, job was cancelled at 15
 
     steps:
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main

@@ -54,7 +54,7 @@ jobs:
     # only ~5 min under the old 80-min cap. Mirrors the identical fix
     # applied the same day to update-show-status.yml (Notion
     # 3c1637c5-416f-8190) for the same reason.
-    timeout-minutes: 95
+    timeout-minutes: 110
 
     steps:
       # BRO-4231: this job checks out a blobless partial clone (filter: blob:none
@@ -73,6 +73,9 @@ jobs:
           git config --global http.lowSpeedTime 45
 
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
@@ -99,6 +102,15 @@ jobs:
           # root) but stops downloading every historical blob of this repo's data/*.json
           # rewrites: ~24 min -> ~30 s per checkout (llm-ensemble-score runs 36523767401
           # -> 36672742657). Full rationale: opening-night-poller.yml's Checkout step.
+          filter: blob:none
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
           filter: blob:none
 
       - name: Checkout core data

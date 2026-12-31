@@ -27,7 +27,7 @@ permissions:
 jobs:
   backup:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     # Repo is at the 100-secret cap; R2 + GPG secrets live in the 'backup' environment
     # (same as r2-cold-backup.yml). Supabase secrets are repo-level and still visible here.
     environment: backup
@@ -43,7 +43,27 @@ jobs:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          sparse-checkout: |
+            scripts/supabase-backup.js
+            scripts/supabase-backup-verify.js
+            scripts/lib/supabase-backup-core.js
+            scripts/lib/supabase-schema-snapshot.js
+            scripts/lib/supabase-backup-files.js
+            scripts/lib/backup-drill.js
+            scripts/lib/supabase-restore-plan.js
+            scripts/lib/cli-help.js
+            .github/actions/notify-failure
+            scripts/lib/discord-notify.js
+      # hygiene-sparse-file-ok: retry of a hung checkout; if the first attempt had already filled the tree the retry fails loudly (BRO-10272)
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           sparse-checkout: |
             scripts/supabase-backup.js
