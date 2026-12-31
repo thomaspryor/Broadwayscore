@@ -105,7 +105,7 @@ async function readPageOnce(file, show, voters, starScale) {
   // The page already turned us away, or its site is refusing us now: go straight to the text we hold.
   const prev = d.pageRatingCheck && d.pageRatingCheck.url === d.url ? d.pageRatingCheck : null;
   const fromText = (closed) => voteOnText(d, show, voters, { closed, prev });
-  if (file.textOnly || P.textDue(file.d)) return { ...base, ...await fromText(prev && prev.result === 'noview' ? 'noview' : 'nopage') };
+  if (file.textOnly) return { ...base, ...await fromText(prev && prev.result === 'noview' ? 'noview' : 'nopage') };
   let html;
   try { html = (await fetchPage(d.url, { directOnly: true, source: 'settle-page-ratings' })).content; } catch { return { ...base, refused: true, ...await fromText('nopage') }; }
   // Another critic's review stands at this address, so the text stored from it is no better a witness: marked as asked.
@@ -131,7 +131,7 @@ async function voteOnText(d, show, voters, { closed = 'nopage', prev = null } = 
     return { ...reading, result: 'rating' };
   }
   // No page vouches for this text, so it has to name the show itself: a few files hold another show's review.
-  if (!require('./lib/submission-show-match').pageMentionsShowTitle(d.fullText, show.title)) return { result: closed, text };
+  if (!P.textNamesShow(d.fullText, show.title)) return { result: closed, text };
   const got = await voteOnView(v.view, d, show, voters);
   if (got.result === 'failed') return { result: 'failed' }; // the models did not answer: tried again the next day
   if (got.result !== 'rating') return { result: closed, text };
@@ -220,7 +220,7 @@ async function main() {
       fresh.pageRatingCheck = remember;
       if (store) {
         setExtractedScore(fresh, { value: store.value, normalizedValue: store.normalized, source: store.source });
-        fresh.scoreExtractedFrom = remember.text ? 'stored-text' : 'scraped-html';
+        fresh.scoreExtractedFrom = remember.text || remember.fromText ? 'stored-text' : 'scraped-html';
         fresh.scoreRecoveredAt = remember.at;
       }
       const w = safeWriteReview(f.filePath, fresh, { force: true });
@@ -237,10 +237,9 @@ async function main() {
     if (started >= LIMIT || totalUsd() >= MAX_USD || budget.exceeded()) return null;
     for (let i = 0; i < queue.length; i++) {
       const f = queue[i];
-      if (P.hostRefuses(refusals[host(f)] || 0)) {
-        if (!f.d.textMark || (f.d.pageRatingCheck && f.d.pageRatingCheck.text === f.d.textMark)) { queue.splice(i, 1); i--; continue; } // not marked as read: due again next run
-        f.textOnly = true;
-      }
+      const closed = P.hostRefuses(refusals[host(f)] || 0);
+      const askedText = !f.d.textMark || (f.d.pageRatingCheck && f.d.pageRatingCheck.text === f.d.textMark);
+      if (closed && askedText) { queue.splice(i, 1); i--; continue; } // not marked as read: due again next run
       if ((busy[host(f)] || 0) >= PER_HOST) continue;
       const st = stats[f.d.outletId];
       const pending = planned[f.d.outletId] || 0;
@@ -249,7 +248,7 @@ async function main() {
         if (!pending) { queue.splice(i, 1); i--; }
         continue;
       }
-      f.hostRefuses = P.hostRefuses(refusals[host(f)] || 0);
+      f.textOnly = closed || P.askTextOnly(f.d); // no page is requested, so this says nothing about the site
       queue.splice(i, 1);
       started++;
       return f;
@@ -269,10 +268,9 @@ async function main() {
       const h = host(f);
       busy[h] = (busy[h] || 0) + 1;
       planned[o] = (planned[o] || 0) + 1;
-      const textOnly = f.textOnly || P.textDue(f.d); // no page was requested, so this says nothing about the site
       const { refused: turnedAway, ...check } = detach(await readPage(f, shows.get(f.showId), voters, scaleOf(f.d.outletId)));
       busy[h]--;
-      if (!textOnly) refusals[h] = turnedAway ? (refusals[h] || 0) + 1 : 0;
+      if (!f.textOnly) refusals[h] = turnedAway ? (refusals[h] || 0) + 1 : 0;
       if (turnedAway && refusals[h] === P.REFUSALS) console.log(`[page-ratings] ${h} is refusing us; its other pages wait for another run`);
       planned[o]--;
       const s = P.outletStats([{ outletId: o, pageRatingCheck: check }])[o];

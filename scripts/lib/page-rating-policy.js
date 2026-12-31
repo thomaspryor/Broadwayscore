@@ -50,12 +50,31 @@ function outletStats(files) {
 const PAGE_CLOSED = new Set(['nopage', 'noview']);
 function textDue(d) {
   const c = d.pageRatingCheck;
-  return !!d.textMark && !!c && c.url === d.url && PAGE_CLOSED.has(c.result) && c.text !== d.textMark;
+  if (!d.textMark || !c || c.url !== d.url || c.text === d.textMark) return false;
+  // A held reading came from a text too when it carries a mark (or `fromText`, the first version's note): the text changed since.
+  return PAGE_CLOSED.has(c.result) || (c.result === 'unproven' && !!(c.text || c.fromText));
+}
+
+/**
+ * Of those, the ones to answer without opening the page. A "noview" with no text mark may have been another critic's
+ * review standing at the address, and the old record does not say, so that page is opened once more first.
+ */
+const askTextOnly = (d) => textDue(d) && !(d.pageRatingCheck.result === 'noview' && !d.pageRatingCheck.text);
+
+/** Does a text no page vouches for name this show? A one-word title counts only in its own case ("Six", not "after six years"). */
+function textNamesShow(text, title) {
+  const t = String(title || '').trim();
+  if (!require('./submission-show-match').pageMentionsShowTitle(text, t)) return false;
+  if (/\s/.test(t)) return true;
+  const words = new Set(String(text).split(/[^\p{L}\p{N}]+/u));
+  const bare = t.replace(/[^\p{L}\p{N}]+/gu, '');
+  return words.has(bare) || words.has(bare.toUpperCase()) || bare !== t;
 }
 
 /** Star glyphs copied as text lose their colour: The Upcoming draws five on every review and greys the unearned ones. */
-const bareGlyphs = (evidence, scale) => !scale && /[★⭐🌟]/u.test(evidence)
-  && !/[☆✩½]|1\/2|\d/.test(evidence.replace(/\(\d+ filled\)/g, '')); // our own count of the run is not a printed number
+const bareGlyphs = (evidence, scale) => !scale && /[★⭐🌟]|\(\d+ filled\)/u.test(evidence)
+  // Our own count of the run is not a printed number, and neither is one in the show's title ("the Great Comet of 1812").
+  && !/[☆✩½]|1\/2|\d\s*(?:\/|out of|of|-?\s*stars?\b)/i.test(evidence.replace(/\(\d+ filled\)/g, ''));
 
 /** Should this file's page be read now? The caller has already checked it is a live review with no rating. */
 function wantsRead(d, stat, now = Date.now(), version = null) {
@@ -98,7 +117,7 @@ const hostRefuses = (streak) => streak >= REFUSALS;
  * @param {{d:object}[]} files  live reviews that still have no rating
  */
 function waitingReads(files) {
-  return files.filter((f) => f.d.pageRatingCheck && f.d.pageRatingCheck.result === 'unproven' && f.d.pageRatingCheck.url === f.d.url)
+  return files.filter((f) => f.d.pageRatingCheck && f.d.pageRatingCheck.result === 'unproven' && f.d.pageRatingCheck.url === f.d.url && !textDue(f.d))
     .map((f) => ({ f, check: { ...f.d.pageRatingCheck, result: 'rating' } }));
 }
 
@@ -193,4 +212,4 @@ function storable(check, stat, registryScale) {
   return { value, normalized };
 }
 
-module.exports = { textDue, bareGlyphs, halfStarNames, SOURCE, SAMPLE_PAGES, RESAMPLE_DAYS, RETRY_DAYS, blank, outletStats, wantsRead, sampleFirst, REFUSALS, hostRefuses, waitingReads, shownScale, iconsOnly, outletScale, storable };
+module.exports = { textDue, askTextOnly, textNamesShow, bareGlyphs, halfStarNames, SOURCE, SAMPLE_PAGES, RESAMPLE_DAYS, RETRY_DAYS, blank, outletStats, wantsRead, sampleFirst, REFUSALS, hostRefuses, waitingReads, shownScale, iconsOnly, outletScale, storable };

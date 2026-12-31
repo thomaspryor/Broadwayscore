@@ -159,7 +159,7 @@ function middleRatings(text) {
   return hits.length ? `${hits.join('\n')}\n[...]\n` : '';
 }
 
-const TEXT_RATING_RE = /[★⭐🌟]|(?:^|[^*\w])\*(?: ?\*){0,4}(?:\s?(?:½|1\/2))?(?=[\s(),.]|$)|\b\d{1,2}(?:\.\d)?\s?(?:\/|out of)\s?(?:4|5|10|100|four|five|ten)\b|\b(?:our |my )?(?:rating|grade|score)\s?[:=]|\b(?:one|two|three|four|five)(?: and a half)?[ -]stars?\b|\bNN+\b/iu;
+const TEXT_RATING_RE = /[★⭐🌟]|(?:^|[^*\w])\*(?: ?\*){0,4}(?:\s?(?:½|1\/2))?(?=[\s(),.]|$)|(?<![\d/.])\d{1,2}(?:\.\d)?\s?(?:\/|out of)\s?(?:4|5|10|100|four|five|ten)\b(?![/.]\d)|\b(?:our |my )?(?:rating|grade|score)\s?[:=]|\b(?:one|two|three|four|five)(?: and a half)?[ -]stars?\b|\bNN+\b/iu;
 
 /** The two ends of a stored review text, where a rating is printed. */
 const textEnds = (text) => (text.length > HEAD_CHARS + TAIL_CHARS ? `${text.slice(0, HEAD_CHARS)}\n[... middle of the review ...]\n${text.slice(-TAIL_CHARS)}` : text);

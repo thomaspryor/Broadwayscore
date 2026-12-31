@@ -53,6 +53,9 @@ test('the text vote stores what the voters agree on, and remembers a text withou
 test('five copied star glyphs may be greyed on the page, so they wait until the outlet shows another count (The Upcoming)', () => {
   assert.equal(P.bareGlyphs('★ ★ ★ ★ ★', null), true);
   assert.equal(P.bareGlyphs('★★★★★ (5 filled)', null), true, 'our own count is not a printed number');
+  assert.equal(P.bareGlyphs('(5 filled)', null), true, 'nor when the models quote only that count');
+  assert.equal(P.bareGlyphs('Great Comet of 1812 ★ ★ ★ ★', null), true, 'a year in the title is no rating');
+  assert.equal(P.bareGlyphs('★★★ 3 stars', null), false);
   assert.equal(P.bareGlyphs('★★★☆☆', 5), false);
   assert.equal(P.bareGlyphs('**** (4 asterisks)', null), false);
   const check = { result: 'rating', rating: 5, iconsOnly: true, text: 'aa' };
@@ -60,4 +63,29 @@ test('five copied star glyphs may be greyed on the page, so they wait until the 
   assert.deepEqual(P.storable(check, stat, 5), { hold: 'icons-never-vary' });
   const pages = [3, 5].map((rating) => ({ outletId: 'theupcoming', pageRatingCheck: { result: 'rating', rating, iconsOnly: true } }));
   assert.deepEqual(P.storable(check, P.outletStats(pages).theupcoming, 5), { hold: 'icons-never-vary' }, 'icons that vary on pages do not vouch for copied text');
+});
+
+test('the page is opened again before the text answers for a "noview" that does not say why; a changed text is asked again', () => {
+  const at = new Date().toISOString();
+  const rec = (c, textMark = 'aa') => ({ url: 'u', textMark, pageRatingCheck: { url: 'u', at, v: 1, ...c } });
+  assert.equal(P.askTextOnly(rec({ result: 'nopage' })), true);
+  assert.equal(P.askTextOnly(rec({ result: 'noview' })), false, 'another critic may stand at the address');
+  assert.equal(P.textDue(rec({ result: 'noview' })), true);
+  assert.equal(P.askTextOnly(rec({ result: 'noview', text: 'bb' })), true);
+  assert.equal(P.textDue(rec({ result: 'unproven', rating: 5, text: 'bb' })), true, 'held, and its text has changed since');
+  assert.equal(P.textDue(rec({ result: 'unproven', rating: 5, fromText: 'nopage' })), true, 'read by the first version, which did not hold bare stars');
+  assert.equal(P.textDue(rec({ result: 'unproven', rating: 5, text: 'aa' })), false);
+  assert.equal(P.textDue(rec({ result: 'unproven', rating: 5 })), false, 'a reading of the page itself');
+  assert.equal(P.waitingReads([{ d: rec({ result: 'unproven', rating: 5, text: 'bb' }) }]).length, 0, 'the stale reading is not judged');
+  assert.equal(P.waitingReads([{ d: rec({ result: 'unproven', rating: 5, text: 'aa' }) }]).length, 1);
+});
+
+test('a one-word title has to stand in its own case, and a date is no rating', () => {
+  assert.equal(P.textNamesShow('She came back after six years **** to the stage', 'Six'), false);
+  assert.equal(P.textNamesShow('SIX **** at the Vaudeville', 'Six'), true);
+  assert.equal(P.textNamesShow('In Six the queens sing', 'Six'), true);
+  assert.equal(P.textNamesShow('A play called the lives of others ****', 'The Lives of Others'), true);
+  assert.equal(P.textNamesShow('Oh yes, Hamilton! ****', 'Hamilton!'), true);
+  assert.equal(storedTextView(`Opened 12/5/2026 and seen on 3/4/26. ${prose}`), null);
+  assert.ok(storedTextView(`${prose} 4/5`));
 });
