@@ -10026,12 +10026,13 @@
       "title": "Overdue P0/P1 queue: 4 P0 older than 24h, 20 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-31T03:08:35.542Z",
+      "lastSeen": "2026-12-31T04:34:10.771Z",
       "lastNotifiedAt": "2026-12-31T03:08:35.542Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 87,
       "cardId": null,
-      "linearIdentifier": "BRO-5613"
+      "linearIdentifier": "BRO-5613",
+      "silentRefires": 1
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18875,12 +18876,13 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2026-12-28T10:06:36.624Z",
-      "lastSeen": "2026-12-31T03:13:19.781Z",
+      "lastSeen": "2026-12-31T04:37:23.642Z",
       "lastNotifiedAt": "2026-12-31T03:13:19.781Z",
       "lastSurfacedAt": "2026-12-31T03:13:19.781Z",
       "notifyCount": 33,
       "cardId": null,
-      "linearIdentifier": "BRO-10125"
+      "linearIdentifier": "BRO-10125",
+      "silentRefires": 1
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40549,13 +40551,13 @@
       "title": "Same-critic outlet pairs: 2 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-30T16:28:09.634Z",
-      "lastSeen": "2026-12-31T03:08:51.597Z",
+      "lastSeen": "2026-12-31T04:34:37.715Z",
       "lastNotifiedAt": "2026-12-30T16:28:09.634Z",
       "lastSurfacedAt": null,
       "notifyCount": 49,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -68376,7 +68378,7 @@
       "resolveReason": "superseded: land/bro-10279-visual-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10189-deh": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: node-shard red on land/bro-10189-deh",
       "firstSeen": "2026-12-30T00:25:48.854Z",
@@ -68386,7 +68388,9 @@
       "lastSurfacedAt": "2026-12-30T00:25:48.854Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T04:36:03.406Z",
+      "resolveReason": "work already on main: ref is 0 commits ahead of origin/main (BRO-9066)"
     },
     "land:land/bro-8881-registry-gaps": {
       "status": "resolved",
@@ -68880,7 +68884,7 @@
       "resolveReason": "superseded: land/bro-10365-false-alarms-2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10151": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-10151",
       "firstSeen": "2026-12-31T01:51:34.193Z",
@@ -68890,7 +68894,9 @@
       "lastSurfacedAt": "2026-12-31T01:51:34.193Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-31T04:36:04.229Z",
+      "resolveReason": "superseded: land/bro-10151-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10151-v2": {
       "status": "resolved",
