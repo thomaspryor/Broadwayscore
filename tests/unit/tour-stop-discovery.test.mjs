@@ -167,6 +167,12 @@ test('a one-word title is confirmed by the stop it was searched for', () => {
   assert.equal(ok(detroit, 'Anastasia delights at the Fisher'), true);
   assert.equal(ok(detroit, 'Anastasia review', 'The tour plays Detroit this week'), true);
   assert.equal(ok(undefined, 'Anastasia delights at the Fisher'), false);
+  // Local headlines that name no place: a quoted title, or a stage word beside it.
+  assert.equal(ok(detroit, "'Anastasia' is musically and technically inviting but underlying story"), true);
+  assert.equal(ok(detroit, 'Musical Review: \u201cAnastasia\u201d - The UCSD Guardian'), true);
+  assert.equal(ok(detroit, "Anastasia Hayes - Women's Basketball - Middle Tennessee State"), false);
+  assert.equal(ok(detroit, "'Judd' Review: Plainspoken Poetry", 'Anastasia'), false);
+  assert.equal(ok(undefined, "'Anastasia' is a national tour musical"), false);
   // Another show whose text mentions the name; the year or city in the URL only; a city that is a common word.
   assert.equal(ok(detroit, 'On Your Feet! at the Fisher', 'Anastasia follows in June'), false);
   assert.equal(ok(detroit, 'Anastasia Steele returns', '', 'https://x.com/detroit-20190612'), false);

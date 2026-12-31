@@ -136,17 +136,25 @@ function findYearOrVenue(show, text) {
 
 // City names that are everyday words in a review.
 const WORD_CITIES = new Set(['reading', 'mobile', 'orange', 'independence', 'normal', 'enterprise']);
+const STAGE_WORD = /\b(?:musicals?|broadway|theat(?:er|re)|stage|national tour|touring)\b/i;
+function quotesTitle(headline, titleWords) {
+  return [...String(headline).matchAll(/['"\u2018\u201c]([^'"\u2018\u2019\u201c\u201d]+)['"\u2019\u201d]/g)]
+    .some(m => titleTokens(m[1].replace(/,$/, '')).join(' ') === titleWords.join(' '));
+}
 /**
  * BRO-10189: a tour's own venue is "North American Tour" and its opening year is its first city's, so a local
  * review never names either. The stop being searched ({ city, venue }) is what it names. The headline must
  * carry the show's title too, or an "On Your Feet!" review that mentions Gloria would pass on the city alone.
+ * Many local headlines name no place ("'Anastasia' is musically inviting"), so a quoted title or a stage word
+ * beside it also counts: the search and the ingest both hold the page to the stop's dates.
  */
 function namesTourStop(show, candidate) {
   const stop = show.tourStop;
-  if (!stop) return null;
+  if (!stop || !candidate.title) return null;
   const headline = norm(candidate.title);
   const own = titleTokens(show.title);
   if (!own.filter(t => !STRUCTURAL.has(t)).every(t => hasPhrase(headline, t))) return null;
+  if (STAGE_WORD.test(candidate.title) || quotesTitle(candidate.title, own)) return 'stage headline';
   const hay = norm(`${candidate.title || ''} ${candidate.snippet || ''}`); // never the URL (CLAUDE.md rule 3)
   const city = norm(String(stop.city || '').split(',')[0]);
   const terms = venueTerms(stop.venue).concat(WORD_CITIES.has(city) ? [] : [city]);
