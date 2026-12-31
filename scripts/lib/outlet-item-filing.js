@@ -129,8 +129,10 @@ async function decideFiling(item, ctx) {
   let slugNominee = null;
   // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
   // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).
-  if (feedMatched.length === 0 && !viaCensus && venueDropped.size === 0) {
-    feedMatched = venueHeadlineMatches(headline, [...showPool, ...ow.poolForMarkets(announcedShows, outletCfg.markets)], publishDate, { allShows, nowMs: now }).filter(censusOk)
+  if (feedMatched.length === 0 && !viaCensus) {
+    // BRO-9179: a title match dropped for its house stops the loose headline rule, not the slug one: that needs this show's own house.
+    // "cinderella-sadlers-wells-review" title-matched two other Cinderellas, both dropped, and Matthew Bourne's was never tried.
+    if (venueDropped.size === 0) feedMatched = venueHeadlineMatches(headline, [...showPool, ...ow.poolForMarkets(announcedShows, outletCfg.markets)], publishDate, { allShows, nowMs: now }).filter(censusOk)
       .filter((s) => !barePage || nearOpening(s, now));
     if (feedMatched.length) log(`  Venue-headline match (BRO-8743): "${(headline || '').slice(0, 80)}" → ${feedMatched[0].id}`);
     // BRO-8952: a sitemap item has no headline. Its slug may only nominate a show; the page must confirm it, with its own date.
@@ -195,14 +197,15 @@ async function decideFiling(item, ctx) {
     ...feedMatchCandidates(feedMatched, { confirmAll, publishDate, needsPage: (show) => lateOnly.has(show.id) }), // undated → page date must be in the run (BRO-7470)
     ...(unlabeled || (starCheck.length && !starsOnly) ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: [...feedMatched, ...starCheck], reviewOnlyFeed, titleLedReviews: titleLed || titleLedExtra })),
   ];
-  if (slugNominee && named.length === 0) named.push(slugNominee);
-  else slugNominee = null;
   // BRO-8945: titleMatched, not feedMatched: a headline that names a show the rules above refused stays refused.
   const bylined = fromFeed && !viaCensus && isBylinedReview(item, outletCfg);
-  const byline = bylined && named.length === 0 && titleMatched.length === 0 && !isHeld()
+  const byline = bylined && named.length === 0 && !slugNominee && titleMatched.length === 0 && !isHeld()
     ? bylinedReviewCandidates(item, outletCfg, [...showPool, ...liveShows, ...allShows], { now, isFiled }) : [];
   const fileable = (c) => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show);
-  const candidates = byline.length ? byline : named.filter(fileable)
+  const fits = byline.length ? [] : named.filter(fileable);
+  if (slugNominee && fits.length === 0 && fileable(slugNominee)) fits.push(slugNominee);
+  else slugNominee = null;
+  const candidates = byline.length ? byline : fits
     .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
     // BRO-9215: this outlet's headline rule also decides the shows only the page check would add.
     .filter(c => !(titleLed && outletCfg.titleAtHouseReviews) || itemReadsAsReview({ url, headline, description }, c.show, { titleAtHouse: true }))
@@ -246,7 +249,8 @@ async function decideFiling(item, ctx) {
         : titleOnlyHookFor(outletCfg, rivalPool), // BRO-8189: metered pages (null unless the outlet opts in)
       readsAsReview: byStars ? pageIsStarRated : unlabeled ? unlabeledPageReadsAsReview : null,
       // The headline names the show already; its page may never print the title as one phrase.
-      titleKnown: byStars,
+      // headingProof (BRO-9179): the page's heading may leave the creator off the title we store.
+      titleKnown: byStars || (!viaCensus && !!outletCfg.headingProof),
       htmlReadsAsReview: barePage ? htmlHasBylinedReview : null,
       byline: byline.length ? outletCfg.bylinedReviews : null,
       lateOnly: candidates.every(c => lateOnly.has(c.show.id)),

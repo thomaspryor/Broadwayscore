@@ -57,7 +57,9 @@ test('the poller applies it to feed matches', () => {
   assert.match(src, /preferNamedVenue\(titleMatched, headline, urlSlug, \{ allShows, publishDate, outletId \}\)/);
   // a dropped show must not come back through page-confirm or the venue-headline fallback
   assert.match(src, /censusOk\(c\.show\) && lateOk\(c\.show\) && !venueDropped\.has\(c\.show\.id\)/);
-  assert.match(src, /feedMatched\.length === 0 && !viaCensus && venueDropped\.size === 0/);
+  assert.match(src, /if \(venueDropped\.size === 0\) feedMatched = venueHeadlineMatches\(/);
+  // BRO-9179: the slug nominee may still be tried then, and passes the same venueDropped check.
+  assert.match(src, /slugNominee && fits\.length === 0 && fileable\(slugNominee\)/);
 });
 
 test('a roundup of unrelated titles keeps the title whose house is not named', () => {

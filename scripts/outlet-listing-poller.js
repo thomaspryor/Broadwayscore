@@ -340,7 +340,8 @@ const OUTLET_STRATEGY_CONFIG = {
   // No pageConfirmAll: LBO's lastmod is its publish time (every one of the 45 review items since 2026-09-01 is the
   // current production, 2026-12-11), a bulk re-touch is already caught by bulkTouchedLastmod, and the page check
   // does not confirm LBO's Royal Court pages (dry run: Monument and The Afronauts both dropped).
-  'london-box-office': { strategy: 'sitemap', urlTemplate: () => 'https://www.londonboxoffice.co.uk/news-sitemap.xml', urlFilter: LBO_INDIVIDUAL_REVIEW_URL_FILTER, slugNamesVenue: true },
+  'london-box-office': { strategy: 'sitemap', urlTemplate: () => 'https://www.londonboxoffice.co.uk/news-sitemap.xml', urlFilter: LBO_INDIVIDUAL_REVIEW_URL_FILTER, slugNamesVenue: true,
+    headingProof: /^\s*(Review: .{3,200}?) - West End Theatre News/ },
   // BRO-9246: Squarespace site with no feed (probe-outlet-feeds tried 21 URLs). Its sitemap lists every post with a
   // lastmod, and a review slug is "<show>-at-<venue>" (or "...-presented-by-<company>"). The index, commentary and
   // essay posts do not match. The First pass missed The Good Thief, Fantasma and The Conversation (all found later

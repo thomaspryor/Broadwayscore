@@ -289,8 +289,24 @@ function titleOnlyAtOpening(show, pageDate, rivals = [], pageText = null) {
     && !(Number.isFinite(Date.parse(o.closingDate || '')) && Date.parse(o.closingDate) < pub));
 }
 
-/** The confirmOnPage titleOnly hook for an outlet config marked titleOnlyAtOpening, else null (BRO-8189). */
+/**
+ * BRO-9179: does the article's OWN heading prove the show? London Box Office heads every review "Review: FLORENCE at Park Theatre",
+ * but a sitemap item carries no headline and the page often names no credit on file (Florence, Tango After Dark). Same strict rule
+ * as a labelled feed headline: the whole title, then exactly this show's house. A creator-possessive title ("Matthew Bourne's
+ * Cinderella") may be headed without the creator, if the article's opening names them. `headingRe` captures the heading in group 1.
+ */
+const HEADING_CREATOR_CHARS = 1500;
+function pageHeadingProvesShow(text, show, headingRe) {
+  const m = String(text || '').match(headingRe);
+  if (!m) return false;
+  if (headlineIsTitleAtVenue(m[1], show, { labelled: true })) return true;
+  const creator = creatorPossessiveForm(show);
+  return !!creator && ` ${hyphenSpaced(String(text).slice(0, HEADING_CREATOR_CHARS))} `.includes(` ${creator.owner} `)
+    && headlineIsTitleAtVenue(m[1], { ...show, title: creator.rest }, { labelled: true });
+}
+/** The confirmOnPage titleOnly hook for an outlet config marked headingProof, houseInArticle or titleOnlyAtOpening, else null (BRO-8189). */
 function titleOnlyHookFor(outletCfg, rivals = []) {
+  if (outletCfg && outletCfg.headingProof) return (show, { pageText } = {}) => pageHeadingProvesShow(pageText, show, outletCfg.headingProof);
   if (outletCfg && outletCfg.houseInArticle) return (show, { pageDate, pageText } = {}) => articleNamesOwnHouse(show, pageDate, pageText, outletCfg.houseInArticle);
   if (!outletCfg || !outletCfg.titleOnlyAtOpening) return null;
   return (show, { pageDate, pageText } = {}) => titleOnlyAtOpening(show, pageDate, rivals, pageText);
@@ -468,6 +484,9 @@ function slugIsTitleAtVenueReview(url, show) {
   if (/^[a-z]?\d{4,}$/.test(id) && !/^(?:19|20)\d{2}$/.test(id)) words.pop(); // article id (b1303733, 1858817), never a year
   const title = hyphenSpaced(show && show.title);
   if (!title) return false;
+  // BRO-9179: outlets leave the creator off a possessive title ("cinderella-sadlers-wells-review" is Matthew Bourne's Cinderella).
+  // The house must still be this show's own, so another house's plain Cinderella never fits.
+  const creator = creatorPossessiveForm(show);
   // Slugs join or split at an apostrophe ("the-king-s-ransom", "the-kings-ransom"): compare whole words run together.
   const after = (from, phrase) => {
     const want = phrase.replace(/\s+/g, '');
@@ -476,6 +495,7 @@ function slugIsTitleAtVenueReview(url, show) {
     return -1;
   };
   let i = after(0, title);
+  if (i < 0 && creator) i = after(0, creator.rest);
   if (i < 0) return false;
   const reviewFirst = words[i] === 'review';
   if (reviewFirst) i++;
@@ -486,6 +506,8 @@ function slugIsTitleAtVenueReview(url, show) {
     let end = after(i, f);
     if (end < 0 && words[i] === 'the') end = after(i + 1, f);
     if (end < 0) return false;
+    // "Sadler's Wells Theatre" is our "Sadler's Wells" (BRO-9179: The Upcoming's Cinderella); same allowance as sameHouseExactly.
+    if (/^theat(?:re|er)$/.test(words[end] || '') && f.split(/\s+/).length >= 2 && !/ theat(?:re|er)$/.test(f)) end++;
     return words.slice(end).join(' ') === (reviewFirst ? '' : 'review');
   });
 }
@@ -2441,7 +2463,7 @@ module.exports = {
   looksLikeBookReview,
   headlineReadsAsFeature, playTagTitles, outletCritics, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow, // BRO-8125
   findMatchingShows,
-  pastLookbackDateOk, venueHeadlineMatches, slugIsTitleAtVenueReview, slugReviewNominee,
+  pastLookbackDateOk, venueHeadlineMatches, slugIsTitleAtVenueReview, slugReviewNominee, pageHeadingProvesShow,
   headlineIsTitleAtVenue,
   preferNamedMarket,
   preferOutletHomeMarket, outletHomeMarketCounts, // BRO-8742
