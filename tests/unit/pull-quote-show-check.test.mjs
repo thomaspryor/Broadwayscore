@@ -8,7 +8,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([])); // never the live data/shows.json
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([])); // never the live show list
 const C = require('../../scripts/lib/pull-quote-show-check.js');
 const { settleRows, judgeItems, findRecord, scoredOnRefusedQuote } = require('../../scripts/settle-pull-quote-shows.js');
 const { buildUserPrompt } = require('../../scripts/extract-pull-quotes.js');
