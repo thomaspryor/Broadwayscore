@@ -1703,6 +1703,21 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
   return out;
 }
 
+// BRO-9420: pages read per run to tell same-titled shows apart. Over the cap (or unreadable) the title match stands, as before.
+const SAME_TITLE_MAX_FETCHES = 20;
+function sameTitlePageReader(stats, { fetcher = (u) => fetchSimple(u, 20000), max = SAME_TITLE_MAX_FETCHES } = {}) {
+  return async (url) => {
+    if (stats.fetched >= max) { stats.overBudget++; return null; }
+    stats.fetched++;
+    try {
+      const html = await fetcher(url);
+      if (html && html.length >= 2000) return pageText(html);
+    } catch { /* counted below */ }
+    stats.failed++;
+    return null;
+  };
+}
+
 // ---------------------------------------------------------------------------
 // NYT Critics Pick detection
 // ---------------------------------------------------------------------------
@@ -1851,6 +1866,7 @@ async function main() {
   const feedHealth = {};
   const pageConfirmStats = { fetched: 0, confirmed: 0, unconfirmed: 0, overBudget: 0, failed: 0 };
   const latePageStats = { fetched: 0, confirmed: 0, unconfirmed: 0, overBudget: 0, failed: 0 }; // BRO-8125: shows past the normal window
+  const sameTitleStats = { fetched: 0, overBudget: 0, failed: 0 }; // BRO-9420
   const unconfirmedCache = loadUnconfirmedCache();
   const feedHealthFor = (outletId, sc) => (feedHealth[outletId] = { strategy: sc.strategy, url: null, newestAny: null, oldestAny: null, newestFiltered: null, directBlocked: false });
 
@@ -2026,6 +2042,9 @@ async function main() {
         outletId, outletCfg, win, activeShows, lateShows, feedPool: outletPool, censusShows, liveShows, announcedShows, allShows, outletMarkets, outletHomeMarkets, critics, viaSerp,
         isFiled: (showId) => alreadyFiled(showId, outletId, url),
         ...bylinedHold(unconfirmedCache, url, { write: !censusDry }),
+        // BRO-9420: same-titled shows are told apart by the page's house. Plain fetch only, so it never spends paid fetches.
+        readPage: sameTitlePageReader(sameTitleStats),
+        holdShow: (showId) => { unconfirmedCache[unconfirmedKey(url, showId)] = new Date().toISOString(); },
         skipCandidate: (showId) => skipFilingCandidate({ showId, outletId, url, unconfirmedCache: censusDry ? null : unconfirmedCache }),
         confirm: (u, candidates, { lateOnly, ...o }) => {
           const { stats, maxFetches } = pageBudgetFor({ viaCensus, lateOnly }, {
@@ -2116,6 +2135,7 @@ async function main() {
   console.log(`Census listing (BRO-7076): ${censusStats.outlets} outlet(s) read, ${censusStats.items} extra item(s), ${censusStats.wouldAdd} would-add, ${censusStats.added} added; page-confirm ${censusPageStats.fetched} fetched/${censusPageStats.confirmed} confirmed/${censusPageStats.overBudget} over cap; paid ${censusFetch.stats.paid}/${censusFetch.stats.paidRefused} refused; add cap ${CENSUS_MAX_ADDS}; mode=${censusDisabled ? 'disabled' : censusWrite ? 'write' : 'report-only'}; reasons=${JSON.stringify(censusStats.reasons)}; incomplete=${censusStats.incomplete.length}${censusStats.incomplete.length ? ' [' + censusStats.incomplete.join(',') + ']' : ''}`);
   if (win) console.log(`Page-confirm, shows past the normal window (BRO-8125): ${latePageStats.fetched}/${ow.LATE_PAGE_CHECKS_PER_RUN} pages, ${latePageStats.confirmed} confirmed, ${latePageStats.unconfirmed} not confirmed, ${latePageStats.overBudget} left for the next run, ${latePageStats.failed} unreadable`);
   console.log(`Page-confirm (BRO-6921): ${pageConfirmStats.fetched} pages fetched, ${pageConfirmStats.confirmed} confirmed, ${pageConfirmStats.unconfirmed} not confirmed, ${pageConfirmStats.overBudget} over budget, ${pageConfirmStats.failed} fetch failures`);
+  console.log(`Same-title page reads (BRO-9420): ${sameTitleStats.fetched}/${SAME_TITLE_MAX_FETCHES}, ${sameTitleStats.failed} unreadable, ${sameTitleStats.overBudget} over the cap`);
   if (outletsFailed > 0) console.warn(`Outlets with errors: ${outletsFailed}`);
   if (serpOnlyEmpty.length > 0) {
     console.warn(`SERP-only outlets with 0 results (unverified, not proof of no reviews): ${serpOnlyEmpty.length} — ${serpOnlyEmpty.join(', ')}`);
@@ -2229,7 +2249,7 @@ module.exports = {
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
-  confirmOnPage, skipFilingCandidate, loadUnconfirmedCache, saveUnconfirmedCache, isUnconfirmedCached, bylinedHold,
+  confirmOnPage, sameTitlePageReader, skipFilingCandidate, loadUnconfirmedCache, saveUnconfirmedCache, isUnconfirmedCached, bylinedHold,
   alreadyFiled, stubCriticName,
   shouldCacheSkipReason, unexpiredRejections, // BRO-10310
   buildFeedHealthReport, fetchViaSerpPerShow, fetchViaListingConfigWithSerp,

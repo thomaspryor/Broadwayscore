@@ -7,6 +7,7 @@ const ow = require('./outlet-opening-window');
 const censusListing = require('./outlet-listing-census');
 const { jsonLdReviewAuthor } = require('./outlet-census');
 const { laneFeedAccepts } = require('./daily-lane-feeds');
+const { settleContestedTitles } = require('./contested-title'); // BRO-9420
 const {
   findMatchingShows, venueHeadlineMatches, slugReviewNominee, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
   findPageConfirmCandidates, feedMatchCandidates, dropShowsOutrankedByConfirmed, itemReadsAsReview, headlineLooksLikeNews,
@@ -81,6 +82,7 @@ function htmlHasBylinedReview(html) {
  *   isFiled(showId) (this url is filed there), isHeld() / holdItem() (this item's page was read for its byline and is not to be read again for a week), skipCandidate(showId) (already filed / rejected / recently unconfirmed), and
  *   confirm(url, candidates, opts) -> the shows the article page confirms (confirmOnPage); opts.lateOnly says every
  *   candidate is past the outlet's normal window, so the caller can hold those checks to their own small budget.
+ *   readPage(url) / holdShow(showId): free page read and refusal memory for same-titled shows (contested-title.js); optional.
  * @returns {Promise<{matchedShows: Array, stubDate: string|null}>}
  */
 async function decideFiling(item, ctx) {
@@ -184,6 +186,19 @@ async function decideFiling(item, ctx) {
     && !(ownLabel && ownLabel.test(headline || ''));
   const confirmAll = outletCfg.pageConfirmAll || viaCensus || !!dateUntrusted || !!unlabeled || wordless || barePage;
   const matchedShows = confirmAll ? [] : feedMatched.filter(show => show.status !== 'closed' && !lateOnly.has(show.id));
+  // BRO-9420: a title match says nothing about which of several same-titled running shows it is; the page's house does.
+  const settled = new Set();
+  if (fromFeed && !viaCensus && matchedShows.length) {
+    const { drop, add } = await settleContestedTitles({ url, headline, urlSlug, publishDate }, matchedShows, {
+      allShows, rivalPool, readPage: ctx.readPage, holdShow: ctx.holdShow, isFiled, skipCandidate, nowMs: Date.parse(publishDate) || now, log,
+      mayAdd: (s) => closedOk(s) && !venueDropped.has(s.id) && !skipCandidate(s.id) && ow.poolForMarkets([s], outletCfg.markets).length > 0,
+    });
+    if (drop.length) {
+      for (const s of [...drop, ...add]) settled.add(s.id); // decided here: the page check below leaves them alone
+      feedMatched = feedMatched.filter((s) => !drop.includes(s));
+      matchedShows.splice(0, matchedShows.length, ...matchedShows.filter((s) => !drop.includes(s)), ...add);
+    }
+  }
 
   // BRO-6921: subtitled or short titles the headline alone cannot prove.
   // notReviewsOnly: the item came from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435).
@@ -201,7 +216,7 @@ async function decideFiling(item, ctx) {
   const bylined = fromFeed && !viaCensus && isBylinedReview(item, outletCfg);
   const byline = bylined && named.length === 0 && !slugNominee && titleMatched.length === 0 && !isHeld()
     ? bylinedReviewCandidates(item, outletCfg, [...showPool, ...liveShows, ...allShows], { now, isFiled }) : [];
-  const fileable = (c) => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show);
+  const fileable = (c) => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !settled.has(c.show.id) && !slugOtherHouse(c.show);
   const fits = byline.length ? [] : named.filter(fileable);
   if (slugNominee && fits.length === 0 && fileable(slugNominee)) fits.push(slugNominee);
   else slugNominee = null;
