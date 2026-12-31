@@ -81,6 +81,13 @@ function createDefaultResult(score: number, confidence: 'high' | 'medium' | 'low
 // RESPONSE PARSING
 // ========================================
 
+const { NO_JUDGMENT_OF_SHOW } = require('../lib/no-opinion-of-show.js') as { NO_JUDGMENT_OF_SHOW: string };
+
+/** The model said the text never judges the show it was asked about. */
+export function saysShowNotJudged(responseText: string): boolean {
+  return /"judgesShow"\s*:\s*false\b/.test(responseText);
+}
+
 /**
  * Parse the LLM response into a structured result
  * Handles partial responses and malformed JSON gracefully
@@ -181,8 +188,8 @@ export class ReviewScorer {
   /**
    * Score a single review text
    */
-  async scoreReview(reviewText: string): Promise<ScoringOutcome> {
-    const prompt = buildPrompt(reviewText);
+  async scoreReview(reviewText: string, showTitle?: string | null): Promise<ScoringOutcome> {
+    const prompt = buildPrompt(reviewText, showTitle);
 
     let lastError: string = '';
     let inputTokens = 0;
@@ -218,6 +225,11 @@ export class ReviewScorer {
         if (!textContent || textContent.type !== 'text') {
           lastError = 'No text content in response';
           continue;
+        }
+
+        // Another show's verdict must not become this show's score. Not a retry: the text is the problem.
+        if (showTitle && saysShowNotJudged(textContent.text)) {
+          return { success: false, error: NO_JUDGMENT_OF_SHOW, inputTokens, outputTokens };
         }
 
         const result = parseResponse(textContent.text);
@@ -305,7 +317,15 @@ export class ReviewScorer {
       console.log(`  ::warning::Input validator warnings: ${inputValidation.warnings.join(', ')}`);
     }
 
-    const outcome = await this.scoreReview(textSelection.text);
+    let outcome = await this.scoreReview(textSelection.text, reviewFile.showTitle);
+
+    // The cleaned (or section-trimmed) text may have lost this show's notice while its name survived in a caption
+    // or the lead (Born Yesterday, Fish in the Dark): read the whole stored body before believing it.
+    const storedBody: string = (reviewFile as any).__preTrimFullText || reviewFile.fullText || '';
+    if (outcome.error === NO_JUDGMENT_OF_SHOW && textSelection.type === 'fullText'
+        && storedBody.length > textSelection.text.length + 200) {
+      outcome = await this.scoreReview(storedBody, reviewFile.showTitle);
+    }
 
     if (!outcome.success || !outcome.result) {
       return {

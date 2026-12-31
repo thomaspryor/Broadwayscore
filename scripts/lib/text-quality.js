@@ -483,6 +483,43 @@ function scoreSource(source) {
 // Marks excerpts appended to a short fullText (review-guards.js checks for it).
 const EXCERPT_APPENDIX_MARKER = '--- Additional context from this review ---';
 
+// Apostrophes become spaces on both sides, so ‘Title’ and Title’s match the bare title.
+const foldTitle = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const LOST_SECTION_MIN_CHARS = 400;
+
+/**
+ * A long column ends with short notices of other shows, and the trailing-junk cut
+ * can take the notice of the show being scored with it. The scorer then reads only
+ * the other shows and scores one of them (BRO-10401: Charm carried Mary Jane's 92).
+ * When the cut text never names the show and the removed end does, give that end back.
+ * @param {string} raw stored text
+ * @param {string} cleaned cleanText(raw)
+ * @param {string|null|undefined} showTitle
+ * @returns {string} cleaned, with the show's own section appended when it was lost
+ */
+function restoreLostShowSection(raw, cleaned, showTitle) {
+  const title = foldTitle(String(showTitle || '').split(/[:(]/)[0].replace(/^(?:the|an?)\s+/i, ''));
+  if (!title) return cleaned;
+  const names = (s) => ` ${foldTitle(s)} `.includes(` ${title} `);
+  if (names(cleaned)) return cleaned;
+  const { decodeHtmlEntities } = require('./text-cleaning');
+  const text = decodeHtmlEntities(String(raw));
+  // Start at the paragraph that first names the show; a scrape without blank lines falls back to lines, then sentences.
+  let section = null;
+  for (const gap of [/\n\s*\n/, /\n/, /(?<=[.!?…]["”’']?)\s+/]) {
+    const parts = text.split(gap);
+    const first = parts.findIndex(names);
+    if (first < 0) return cleaned;
+    if (first > 0) { section = parts.slice(first).join('\n'); break; }
+  }
+  if (!section) return cleaned;
+  const tidy = cleanText(section);
+  section = names(tidy) && tidy.length >= LOST_SECTION_MIN_CHARS ? tidy : section.replace(/\s+/g, ' ').trim();
+  // Page data (JSON) after the article is not a section of it (Woman in Mind, Evening Standard).
+  if (section.length < LOST_SECTION_MIN_CHARS || /"\s*:\s*[{["\d]/.test(section)) return cleaned;
+  return `${cleaned}\n\n${section}`;
+}
+
 function getBestTextForScoring(review) {
   // 2B: Skip scoring of flagged text — treat fullText as null so excerpt fallback is used
   const hasDataQualityFlag = review.misattributedFullText || review.wrongShow ||
@@ -506,7 +543,7 @@ function getBestTextForScoring(review) {
   // appended to them merely because the browser message ends in a sentence.
   if (review.fullText && review.fullText.length >= 50
       && !BROWSER_ERROR_PAGE_PATTERN.test(review.fullText)) {
-    const cleaned = cleanText(review.fullText);
+    const cleaned = restoreLostShowSection(review.fullText, cleanText(review.fullText), review.showTitle);
     const status = assessFullText(review.fullText, true, { trustedComplete: review.contentTier === 'complete' }); // assess with cleaning
     sources.push({
       text: cleaned,  // Return cleaned text, not raw
@@ -711,6 +748,7 @@ module.exports = {
   assessFullText,
   getBestTextForScoring,
   cleanText,
+  restoreLostShowSection,
   stripTrailingJunk,
   endsProperlyWithPunctuation,
   scoreSource

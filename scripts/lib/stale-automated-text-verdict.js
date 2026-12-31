@@ -210,7 +210,7 @@ function isStaleAutomatedTextVerdict(d) {
 // is an outlet's own rating and stays.
 function isTextDerivedScoreSource(scoreSource) {
   if (scoreSource == null) return true;
-  return /^(llm|ensemble|anchored-v6|sentiment)/.test(String(scoreSource));
+  return /^(llm|ensemble|anchored-v6|sentiment|manual-cleared-haiku-fallback)/.test(String(scoreSource));
 }
 
 /**

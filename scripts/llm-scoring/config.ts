@@ -836,7 +836,7 @@ export const SCORING_PROMPT_TEMPLATE = `Analyze this Broadway review and provide
 
 ${UNTRUSTED_REVIEW_INSTRUCTIONS}
 
-## Review Text
+{context}## Review Text
 {reviewText}
 
 ## Your Task
@@ -872,10 +872,22 @@ Respond ONLY with the JSON object, no other text.`;
 // ========================================
 
 /**
- * Build the full prompt for a review
+ * Build the full prompt for a review.
+ *
+ * Pass the show's title whenever it is known: a column often reviews several
+ * shows, and without the title the model scores the column as a whole or the
+ * show it dwells on longest, and that score lands on this show's page (BRO-10401).
  */
-export function buildPrompt(reviewText: string): string {
-  return buildReviewPrompt(SCORING_PROMPT_TEMPLATE, reviewText);
+export function buildPrompt(reviewText: string, showTitle?: string | null): string {
+  const title = (showTitle || '').replace(/\s+/g, ' ').trim();
+  const context = title ? `## Show Being Scored
+"${title}"
+
+The text may review more than one show. Score ONLY what the critic says about "${title}": ignore verdicts on any other show, and take keyPhrases only from the passages about "${title}". A passage can be about it without repeating the title.
+Add one more field to the JSON, **judgesShow** (boolean): false only when the text gives no opinion at all of "${title}" (it reviews other shows, or only mentions this one in passing).
+
+` : '';
+  return buildReviewPrompt(SCORING_PROMPT_TEMPLATE, reviewText, context);
 }
 
 /**

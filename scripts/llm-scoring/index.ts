@@ -112,6 +112,7 @@ const { clearFailureFlags } = require('../lib/clear-failure-flags');
 const { writeFileIfChanged } = require('../lib/write-if-changed');
 const { isInFallbackCooldown } = require('../lib/manual-clear-fallback-cooldown');
 const { markRescoreComplete, stampTerminalScoringFailure, isBlockedFromRescore, isDeterministicTextGateFailure, stampRejectedTextFingerprint, isBlockedByStickyRejection, isHallucinationRefusal, applyScoringFailureMemory } = require('../lib/rescore-lifecycle');
+const { NO_JUDGMENT_OF_SHOW, settleNoOpinionOfShow } = require('../lib/no-opinion-of-show');
 const { pushWithRetry } = require('../lib/push-with-retry.js');
 // venue-classification import removed — market context now passed via input-builder
 
@@ -1738,6 +1739,7 @@ async function main(): Promise<void> {
               return true;
             }
             console.log(`  ⚠ Haiku fallback did not produce a score: ${fbResult.error || 'unknown'}`);
+            if (fbResult.error === NO_JUDGMENT_OF_SHOW) settleNoOpinionOfShow(fileData);
             recordManualClearFallbackFailure(filePath, fileData, fbResult.error || 'no_score_produced');
           } catch (e: any) {
             console.log(`  ⚠ Haiku fallback exception: ${e.message}`);
