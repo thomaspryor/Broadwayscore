@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { splitHealthByAudience, isReceiptRow, classifyHealthCheck } = require('./digest-audience.js');
+const { splitHealthByAudience, isReceiptRow, classifyHealthCheck, RECEIPT_CHECK_NAMES } = require('./digest-audience.js');
 const { startNowHealthRowReason, selectUnroutedVisitorRows } = require('./start-now-filing.js');
 const { planAutofix } = require('./digest-autofix.js');
 const { quietRuleApplies } = require('./health-row-history.js');
@@ -12,7 +12,7 @@ const { buildOwnerView, infoLines, renderHealthDigestBlock } = require('./autono
 const { assertDigestInvariants } = require('./digest-content-invariants.js');
 
 // BRO-10400: an announcement of an automatic change filed a work card.
-const RECEIPTS = ['Data: national tours added automatically', 'Data: closed national tours reopened automatically'];
+const RECEIPTS = [...RECEIPT_CHECK_NAMES];
 const row = (name) => ({ name, status: 'warn', message: 'Added x-tour-2023.' });
 
 test('a receipt row is never filed as work, by either filer', () => {
@@ -43,6 +43,7 @@ test('tour rows that need a person are still problems', () => {
 
 test('every listed receipt is a real health-check row name', () => {
   const src = fs.readFileSync(new URL('../health-check.js', import.meta.url), 'utf8');
+  assert.equal(RECEIPTS.length, 2);
   for (const name of RECEIPTS) assert.ok(src.includes(`name: '${name}'`), name);
 });
 

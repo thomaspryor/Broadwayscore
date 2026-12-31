@@ -146,6 +146,7 @@ module.exports = {
   classifyHealthCheck,
   splitHealthByAudience,
   isReceiptRow,
+  RECEIPT_CHECK_NAMES,
   categoryOf,
   INTERNAL_CATEGORIES,
   INTERNAL_CHECK_NAMES,

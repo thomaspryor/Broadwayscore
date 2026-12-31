@@ -266,7 +266,6 @@ const PLAIN_HEALTH = [
   [/^Data: tour review sweep held/, () => 'Tour reviews stuck on a Broadway page'],
   [/^Data: tour dates need a look/, () => 'A national tour could not be dated automatically'],
   [/^Data: national tours added automatically/, () => 'New national tours were added'],
-  [/^Data: closed national tours reopened automatically/, () => 'Closed national tours were reopened'],
   [/^Data: tour automation stopped reporting/, () => 'A national-tour job has stopped running'],
   [/^Data: running-tour discovery failed/, () => 'Finding running national tours stopped working'],
   [/^Deploy: production freshness/, () => 'Site updates not reaching the live site'],
