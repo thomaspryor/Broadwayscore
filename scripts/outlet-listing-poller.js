@@ -371,7 +371,11 @@ const OUTLET_STRATEGY_CONFIG = {
   // matched nothing there. Reviews (headlines carry no "review" word: "Donna Vivino Kills It in Kilgallen") are mixed
   // with restaurant news, so every title match is page-confirmed (pageConfirmAll: the page must carry the show's
   // cast/director). altHeadline: read the story-title or image alt, never a "Details"/"HOT TICKET" label.
-  cititour:            { strategy: 'listing-html', url: 'https://cititour.com/NYC_News/', urlFilter: CITITOUR_URL_FILTER, pageConfirmAll: true, altHeadline: true },
+  // bylinedReviews: only its reviews open with this byline (7 of 7 on 2026-12-31, none of the ~60 news posts), so a
+  // bylined post whose headline matched no show ("It's the Right Time for Waiting for Lefty", "... Want to See Wanted",
+  // "Kowalksi Brings Drama") is read and matched to the show that just opened (bylinedReviewCandidates).
+  // markets: it reviews New York only; every row it ever had on a tour, regional or London show was another production.
+  cititour:            { strategy: 'listing-html', url: 'https://cititour.com/NYC_News/', urlFilter: CITITOUR_URL_FILTER, pageConfirmAll: true, altHeadline: true, bylinedReviews: /\bBy\s+Brian\s+Scott\s+Lipton/i, markets: ['broadway', 'off-broadway'] },
   // Evening Standard UK theatre reviews topic page — SSR, reviews-only (avoids news/features on /culture/theatre)
   // BRO-8952: the topic page is curated (Speculations b1303733 never appeared on it) and the monthly
   // sitemap lags (the December one was empty on 12-07), so the 24h sitemap-recent is read as well.
@@ -1510,6 +1514,9 @@ const unconfirmedKey = (url, showId) => `${normalizeUrl(url)}|${showId}`;
 // An unreadable page (fetch failed, or no candidate title in its text) is marked
 // for one day, so a dead or walled URL does not spend paid fetches every run.
 const FAILED_SHOW_ID = '*unreadable*';
+// BRO-8945: a bylined review read against every new show. Kept UNCONFIRMED_TTL_MS (7 days), so a post that stays listed for
+// ~3 weeks is fetched 3 times at most; an unreadable page keeps the 1-day retry above.
+const BYLINED_READ_ID = '*bylined*';
 const FAILED_TTL_MS = 24 * 60 * 60 * 1000;
 function loadUnconfirmedCache(file = UNCONFIRMED_CACHE, nowMs = Date.now(), logic = confirmLogicFingerprint()) {
   let raw = {};
@@ -1528,6 +1535,13 @@ function loadUnconfirmedCache(file = UNCONFIRMED_CACHE, nowMs = Date.now(), logi
 // another show, or a labeled copy of the article matched to one.
 const heldKey = (url, showId) => `${unconfirmedKey(url, showId)}|${FAILED_SHOW_ID}`;
 function isUnconfirmedCached(cache, url, showId) { return [unconfirmedKey(url, showId), heldKey(url, showId), unconfirmedKey(url, FAILED_SHOW_ID)].some((k) => !!cache[k]); }
+/** The hold decideFiling keeps on a bylined item it has read (BRO-8945): one entry per article, whatever shows were tried. */
+function bylinedHold(cache, url, { write = true } = {}) {
+  return {
+    isHeld: () => isUnconfirmedCached(cache, url, BYLINED_READ_ID),
+    holdItem: () => { if (write) cache[unconfirmedKey(url, BYLINED_READ_ID)] = new Date().toISOString(); },
+  };
+}
 /** Is this show not to be tried for this item: already filed, rejected by the writer, or recently not confirmed? */
 function skipFilingCandidate({ showId, outletId, url, unconfirmedCache = null, reviewTextsDir = REVIEW_TEXTS_DIR, isRejected = isRejectedCached }) {
   return alreadyFiled(showId, outletId, url, reviewTextsDir) || isRejected(url, showId) || (!!unconfirmedCache && isUnconfirmedCached(unconfirmedCache, url, showId));
@@ -1547,7 +1561,7 @@ function saveUnconfirmedCache(cache, file = UNCONFIRMED_CACHE, logic = confirmLo
  * @param {{fetcher?: (url: string) => Promise<string>, activeShows?: Array,
  *   publishDate?: string|null, unconfirmedCache?: object}} [opts]
  */
-async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = fetchArticleHtml, activeShows = [], rivalShows = activeShows, publishDate = null, unconfirmedCache = null, maxFetches = PAGE_CONFIRM_MAX_FETCHES, titleOnly = null, readsAsReview = null, htmlReadsAsReview = null, titleKnown = false } = {}) {
+async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = fetchArticleHtml, activeShows = [], rivalShows = activeShows, publishDate = null, unconfirmedCache = null, maxFetches = PAGE_CONFIRM_MAX_FETCHES, titleOnly = null, readsAsReview = null, htmlReadsAsReview = null, titleKnown = false, byline = null } = {}) {
   if (stats.fetched >= maxFetches) { stats.overBudget += candidates.length; return []; }
   stats.fetched++;
   const markUnreadable = () => {
@@ -1558,7 +1572,7 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
   };
   // titleKnown (BRO-8034): the item's headline matched the show, and titleOnly proves the page is its review.
   const names = (t, show) => pageNamesTitle(t, show) || (titleKnown && !!titleOnly && titleOnly(show, { pageDate: publishDate, pageText: t }));
-  const namesACandidate = (h) => { const t = pageText(h); return candidates.some(({ show }) => names(t, show)); };
+  const namesACandidate = (h) => { const t = pageText(h); return byline ? byline.test(t) : candidates.some(({ show }) => names(t, show)); };
   let html;
   try { html = await fetcher(url, namesACandidate); } catch (err) {
     // Out of paid budget is not a verdict on the page: leave it unmarked so the next run retries.
@@ -1569,7 +1583,9 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
   const text = pageText(html);
   // No candidate's title anywhere on the page: not a verdict on the show, an
   // unreadable page. Never record it as "does not confirm" for a week.
-  if (!candidates.some(({ show }) => names(text, show))) return markUnreadable();
+  // BRO-8945: for a bylined review the byline is that proof instead. A review of something else (a cabaret, an untracked
+  // show) names no candidate and was still read; a wall ("the page you wanted ...") can name one and was not.
+  if (byline ? !byline.test(text) : !candidates.some(({ show }) => names(text, show))) return markUnreadable();
   // BRO-8125: a label-less item must also read as a review. A cut-off page looks the same as a feature, so it is held a day, not a week.
   if (readsAsReview && !readsAsReview(text)) {
     console.log(`  [page-confirm] held, page does not read as a review: ${url}`);
@@ -1587,6 +1603,7 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
   const nowMs = toDateMs(publishDate || pageDate) || Date.now();
   const out = [];
   out.pageDate = pageDate;
+  out.text = text;
   for (const { show, needsPageDate } of candidates) {
     const dated = !needsPageDate || (pageDate && publishedInRunWindow(show, pageDate));
     // titleOnly gets the item's date (feed date, else the page's own) for titleOnlyAtOpening (BRO-8189).
@@ -1595,7 +1612,8 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
       stats.unconfirmed++;
       console.log(`  [page-confirm] not confirmed: "${(headline || url).slice(0, 80)}" → ${show.id}`); // BRO-7401: a refusal is cached a week, so say which
       // BRO-9748: a bare show page keeps its url when a new review replaces the old one: hold it a day, not a week.
-      if (unconfirmedCache) unconfirmedCache[(htmlReadsAsReview ? heldKey : unconfirmedKey)(url, show.id)] = new Date().toISOString();
+      // BRO-8945: a byline item is held as a whole (holdItem), so its ~100 per-show refusals would never be read back.
+      if (unconfirmedCache && !byline) unconfirmedCache[(htmlReadsAsReview ? heldKey : unconfirmedKey)(url, show.id)] = new Date().toISOString();
     }
   }
   return out;
@@ -1922,6 +1940,8 @@ async function main() {
       // The filing decision is scripts/lib/outlet-item-filing.js; this loop owns the budgets, caches and writes.
       const { matchedShows, stubDate } = await decideFiling(article, {
         outletId, outletCfg, win, activeShows, lateShows, feedPool: outletPool, censusShows, liveShows, announcedShows, allShows, outletMarkets, outletHomeMarkets, critics, viaSerp,
+        isFiled: (showId) => alreadyFiled(showId, outletId, url),
+        ...bylinedHold(unconfirmedCache, url, { write: !censusDry }),
         skipCandidate: (showId) => skipFilingCandidate({ showId, outletId, url, unconfirmedCache: censusDry ? null : unconfirmedCache }),
         confirm: (u, candidates, { lateOnly, ...o }) => {
           const { stats, maxFetches } = pageBudgetFor({ viaCensus, lateOnly }, {
@@ -2122,7 +2142,7 @@ module.exports = {
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
-  confirmOnPage, skipFilingCandidate, loadUnconfirmedCache, isUnconfirmedCached,
+  confirmOnPage, skipFilingCandidate, loadUnconfirmedCache, saveUnconfirmedCache, isUnconfirmedCached, bylinedHold,
   alreadyFiled, stubCriticName,
   buildFeedHealthReport, fetchViaSerpPerShow, fetchViaListingConfigWithSerp,
 };

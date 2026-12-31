@@ -10,7 +10,7 @@ const { laneFeedAccepts } = require('./daily-lane-feeds');
 const {
   findMatchingShows, venueHeadlineMatches, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
   findPageConfirmCandidates, feedMatchCandidates, dropShowsOutrankedByConfirmed, itemReadsAsReview, headlineLooksLikeNews,
-  titleOnlyHookFor, pastLookbackDateOk, headlineReadsAsFeature, playTagTitles, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow,
+  titleOnlyHookFor, titleOnlyAtOpening, titleMentions, commonTitlePrinted, creditNames, pastLookbackDateOk, headlineReadsAsFeature, playTagTitles, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow,
   REVIEW_WORD_RE, headlineIsTitleAtVenue, publishedInRun, pageIsStarRated, starLineNamesRun,
 } = require('./outlet-listing-helpers');
 
@@ -29,6 +29,41 @@ function nearOpening(show, now) {
   return days <= BARE_PAGE_DAYS_PAST && days >= -BARE_PAGE_DAYS_AHEAD;
 }
 
+// BRO-8945: days around opening in which a bylined review with no show in its headline can be that show's: the
+// run window's tail (RUN_TAIL_DAYS) plus the ~3 weeks an item stays on the list, with room to spare.
+const BYLINED_DAYS_PAST = 60;
+const BYLINED_DAYS_AHEAD = 4;
+const DAY = 86400000;
+const isBylinedReview = ({ preview }, cfg) => !!cfg.bylinedReviews && String(preview || '').trimStart().search(cfg.bylinedReviews) === 0;
+// A review names its own show in its opening lines or again and again; one it only mentions in passing, once, further down.
+const BYLINED_LEAD_CHARS = 700; // 95% of its 467 stored reviews name the show within 526
+function isReviewsSubject(text, show, byline) {
+  const body = String(text || '').slice(Math.max(0, String(text || '').search(byline)));
+  // A common-word title counts only where it is printed as a title, never as the ordinary word.
+  const count = (t) => commonTitlePrinted(t, show) ?? titleMentions(t, show);
+  return count(body) >= 2 || count(body.slice(0, BYLINED_LEAD_CHARS)) >= 1;
+}
+/**
+ * Shows a bylined review may be about when its headline matched none (the critic's own nickname, typo or common word
+ * for the title): every show that opened around now, closed since or not. The article page then has to confirm exactly
+ * one of them, so none may be left out beforehand (a page naming two would come down to one). An item whose headline
+ * names a show that ran lately, or that is already filed to any show, is that show's and is never tried against another.
+ */
+function bylinedReviewCandidates({ headline }, outletCfg, shows, { now, isFiled }) {
+  const byId = new Map();
+  for (const s of shows) if (!byId.has(s.id)) byId.set(s.id, s);
+  const pool = ow.poolForMarkets([...byId.values()], outletCfg.markets);
+  const near = pool.filter((s) => {
+    const days = (now - Date.parse(s.openingDate || s.previewsStartDate || '')) / DAY;
+    return days <= BYLINED_DAYS_PAST && days >= -BYLINED_DAYS_AHEAD;
+  });
+  if (!near.length) return [];
+  const ranLately = pool.filter((s) => Date.parse(s.previewsStartDate || s.openingDate || '') <= now + BYLINED_DAYS_AHEAD * DAY
+    && (s.closingDate ? Date.parse(s.closingDate) >= now - BYLINED_DAYS_PAST * DAY : s.status !== 'closed'));
+  if (findMatchingShows(headline, '', ranLately, '').length || pool.some((s) => isFiled(s.id))) return [];
+  return near.map((show) => ({ show, needsPageDate: true }));
+}
+
 /** Is the page's review signed? Time Out's unreviewed show pages have the Review block with no author. */
 function htmlHasBylinedReview(html) {
   return !!jsonLdReviewAuthor(html);
@@ -38,7 +73,7 @@ function htmlHasBylinedReview(html) {
  * @param {object} item  one feed/listing/census item
  * @param {object} ctx   outletId, outletCfg, the show pools (activeShows, lateShows, feedPool, censusShows, liveShows,
  *   announcedShows, allShows), win (opening-window mode), viaSerp, critics, outletMarkets, now, log,
- *   skipCandidate(showId) (already filed / rejected / recently unconfirmed), and
+ *   isFiled(showId) (this url is filed there), isHeld() / holdItem() (this item's page was read for its byline and is not to be read again for a week), skipCandidate(showId) (already filed / rejected / recently unconfirmed), and
  *   confirm(url, candidates, opts) -> the shows the article page confirms (confirmOnPage); opts.lateOnly says every
  *   candidate is past the outlet's normal window, so the caller can hold those checks to their own small budget.
  * @returns {Promise<{matchedShows: Array, stubDate: string|null}>}
@@ -46,7 +81,7 @@ function htmlHasBylinedReview(html) {
 async function decideFiling(item, ctx) {
   const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted, pastLookback, starsOnly } = item;
   const { outletId, outletCfg = {}, win = false, activeShows = [], lateShows = [], feedPool = [], censusShows = [], liveShows = [], announcedShows = [], allShows = [],
-    outletMarkets = null, outletHomeMarkets, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, confirm } = ctx;
+    outletMarkets = null, outletHomeMarkets, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, isFiled = () => false, isHeld = () => false, holdItem = () => {}, confirm } = ctx;
   if (unlabeled && !unlabeledItemMayBeReview({ headline, author, categories }, critics)) return { matchedShows: [], stubDate: publishDate };
   // BRO-8126: a config's `markets` says which shows its items can be about (BroadwayWorld's London feed is never a Broadway review).
   const basePool = ow.poolForMarkets(viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows, now) : feedPool), viaCensus ? null : outletCfg.markets);
@@ -141,11 +176,17 @@ async function decideFiling(item, ctx) {
   // title match away.
   // An interview names the director too, so the page check would pass it: those headlines are refused here.
   const titleLedExtra = fromFeed && !viaCensus && !!outletCfg.titleLedCandidates && !headlineReadsAsFeature(headline) && !INTERVIEW_WORD_RE.test(headline || '');
-  const candidates = [
+  const named = [
     ...feedMatchCandidates(starCheck, { confirmAll: true, publishDate }),
     ...feedMatchCandidates(feedMatched, { confirmAll, publishDate, needsPage: (show) => lateOnly.has(show.id) }), // undated → page date must be in the run (BRO-7470)
     ...(unlabeled || (starCheck.length && !starsOnly) ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: [...feedMatched, ...starCheck], reviewOnlyFeed, titleLedReviews: titleLed || titleLedExtra })),
-  ].filter(c => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show))
+  ];
+  // BRO-8945: titleMatched, not feedMatched: a headline that names a show the rules above refused stays refused.
+  const bylined = fromFeed && !viaCensus && isBylinedReview(item, outletCfg);
+  const byline = bylined && named.length === 0 && titleMatched.length === 0 && !isHeld()
+    ? bylinedReviewCandidates(item, outletCfg, [...showPool, ...liveShows, ...allShows], { now, isFiled }) : [];
+  const fileable = (c) => censusOk(c.show) && lateOk(c.show) && !venueDropped.has(c.show.id) && !slugOtherHouse(c.show);
+  const candidates = byline.length ? byline : named.filter(fileable)
     .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
     // BRO-9215: this outlet's headline rule also decides the shows only the page check would add.
     .filter(c => !(titleLed && outletCfg.titleAtHouseReviews) || itemReadsAsReview({ url, headline, description }, c.show, { titleAtHouse: true }))
@@ -172,7 +213,7 @@ async function decideFiling(item, ctx) {
     return { matchedShows, stubDate };
   }
   if (candidates.length > 0) {
-    const confirmed = await confirm(url, candidates, {
+    let confirmed = await confirm(url, candidates, {
       activeShows: showPool, rivalShows: rivalPool, publishDate,
       // BRO-8820: the publisher's headline can name the house (pageConfirmsShow). Census headlines can be built from
       // the URL slug, which is not house evidence.
@@ -181,13 +222,28 @@ async function decideFiling(item, ctx) {
         : byStars ? (show, { pageText }) => starLineNamesRun(pageText, show)
         : unlabeled ? (show, { pageText }) => infoBoxNamesShow(pageText, show)
         : provenShow ? (show) => show.id === provenShow.id
+        // BRO-8945: a bylined review whose headline names a show with no credits on file (Tartuffe) has no credit to find
+        // on the page. Never for a byline candidate: there the credit is the only proof.
+        : byline.length ? null
+        : bylined ? (show, { pageDate }) => creditNames(show, now).length === 0 && titleOnlyAtOpening(show, pageDate, rivalPool, headline)
         : titleOnlyHookFor(outletCfg, rivalPool), // BRO-8189: metered pages (null unless the outlet opts in)
       readsAsReview: byStars ? pageIsStarRated : unlabeled ? unlabeledPageReadsAsReview : null,
       // The headline names the show already; its page may never print the title as one phrase.
       titleKnown: byStars,
       htmlReadsAsReview: barePage ? htmlHasBylinedReview : null,
+      byline: byline.length ? outletCfg.bylinedReviews : null,
       lateOnly: candidates.every(c => lateOnly.has(c.show.id)),
     });
+    if (byline.length) {
+      // pageDate is set only when the page was really read (not when the fetch budget had run out).
+      if ('pageDate' in confirmed) holdItem();
+      const { pageDate, text } = confirmed;
+      confirmed = Object.assign(confirmed.filter((s) => isReviewsSubject(text, s, outletCfg.bylinedReviews)), { pageDate });
+      if (confirmed.length > 1) log(`  Bylined review names ${confirmed.length} new shows, not filed: "${(headline || url).slice(0, 80)}" (${confirmed.map((s) => s.id).join(', ')})`);
+      // A listing item has no date of its own; the page's settles whether a show closed since was still running.
+      const dated = (show) => ow.closedShowMatchOk(show, { liveShows, publishDate: publishDate || confirmed.pageDate });
+      if (confirmed.length !== 1 || !dated(confirmed[0]) || !lateOk(confirmed[0])) return { matchedShows, stubDate };
+    }
     if (!publishDate && confirmed.pageDate) stubDate = confirmed.pageDate;
     for (const show of confirmed) {
       log(`  Page-confirmed: "${(headline || url).slice(0, 80)}" → ${show.id}`);
