@@ -29,3 +29,22 @@ test('createOrMergeReviewFile refuses a mirror reprint and writes nothing', (t) 
   assert.equal(r.durable, true);
   assert.deepEqual(fs.readdirSync(dir), []);
 });
+
+// BRO-10405: the real Show Score rows name the paper (or nobody), not the mirror. The writer's URL
+// refinement turned each into the mirror's outlet AFTER the guard had already passed it.
+for (const [outlet, criticName, url] of [
+  ['NJ.com', 'Michael Sommers', 'http://www.jasonraize.net/pr_tlk_njsl111497.html'],
+  ['The Associated Press', 'Michael Kuchwara', 'http://www.jasonraize.net/pr_tlk_ftu112397.html'],
+  ['New York Stage Review', 'Frank Scheck', URL_],
+  ['Reuters', 'Frank Scheck', URL_],
+]) {
+  test(`a mirror reprint labelled "${outlet}" is refused after the URL refinement too`, (t) => {
+    const { createOrMergeReviewFile } = require('./review-file-writer.js');
+    const dir = makeTmpDir(t, 'mirror-guard-');
+    const r = createOrMergeReviewFile('the-lion-king-1997', {
+      outlet, criticName, url, source: 'show-score', fields: { showScoreExcerpt: 'A stunning stage event.' },
+    }, { reviewTextsDir: dir, dryRun: false });
+    assert.equal(r.reason, 'archive-mirror-reprint');
+    assert.deepEqual(fs.readdirSync(dir), []);
+  });
+}
