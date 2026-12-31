@@ -64,7 +64,8 @@ jobs:
     #   always() steps after the push (core-data push, deploy trigger,
     #   failure notify, summary)          ~300s
     #   parked-submission card sweep (BRO-7606, step timeout) 300s
-    #   total ~2330s = ~39 min, leaving ~6 min under 45 min.
+    #   new pull quote check (BRO-10401, step timeout) 300s
+    #   total ~2630s = ~44 min, leaving ~11 min under 55 min.
     # tests/unit/rebuild-fast-push-retry.test.mjs re-checks this arithmetic.
     # 45->55 (BRO-10190): the checkout pair caps at 5+10 min; the push-budget audit needs 48.
     timeout-minutes: 55
@@ -451,6 +452,18 @@ jobs:
             exit 0
           fi
           node scripts/generate-critic-consensus.js --prune-only
+        continue-on-error: true
+
+      # BRO-10401: 430 live pull quotes were about another show. Two models read each quote no run has asked about
+      # yet (a handful), a third confirms; a refused quote is recorded on the review and replaced here, before the public
+      # files are written. Fail-open: models down or out of time leaves the quote up and asks again next run.
+      - name: Check new pull quotes are about their show
+        if: always() && steps.rebuild.outcome == 'success' && steps.staleness.outputs.safe_to_publish == 'true'
+        timeout-minutes: 5
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node scripts/settle-pull-quote-shows.js --apply
         continue-on-error: true
 
       # Regenerate BOTH mobile artifacts in lockstep via the shared wrapper. The

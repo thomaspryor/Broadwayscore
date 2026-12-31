@@ -771,6 +771,7 @@ function llmQuoteHardRejectReason(quote, fullText) {
 // also come back context-dependent (llmPullQuoteContextCheckedAt), it is kept.
 function hasUsableLlmQuote(data) {
   return !!(data && data.llmPullQuote && !llmQuoteHardRejectReason(data.llmPullQuote, data.fullText)
+    && !require('./pull-quote-show-check').isRefusedQuote(data.llmPullQuote, data) // BRO-10401
     && !quoteOutsideTargetSection(data.llmPullQuote, data)
     && !quoteFromOtherShowPassage(data.llmPullQuote, data)
     && (data.llmPullQuoteContextCheckedAt || (!isContextDependentQuote(data.llmPullQuote, { showTitle: data.showTitle })

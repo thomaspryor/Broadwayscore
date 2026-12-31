@@ -83,6 +83,7 @@ const {
   extendThroughPayoff, isSetupSentence, stopsMidSentence, MAX_QUOTE_LENGTH,
   REVIEW_SENTENCE_SPLIT_RE, repairAbbreviationCut,
 } = require('./lib/pull-quote-guards');
+const { isRefusedQuote } = require('./lib/pull-quote-show-check'); // BRO-10401
 const { isTrailerOnlyTruncation, isKnownTrailerComplete, trailerSafeBody, PAYWALL_PROMPT_TAIL_RE } = require('./lib/trailer-signatures');
 const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, createHeldStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpening } = require('./lib/stage-latency');
 const emitExcludedStage = createExcludedStageEmitter();
@@ -878,7 +879,7 @@ function selectBestExcerpt(data, showTitle) {
    * soft-rejected curated quote beats a raw-fullText slice.
    */
   function finish(accepted) {
-    const picked = pickExcerptCandidate({ accepted, deferred });
+    const picked = pickExcerptCandidate({ accepted, deferred: deferred.filter((d) => !isRefusedQuote(d.excerpt, data)) });
     if (picked && (!accepted || picked !== accepted.excerpt)) {
       stats.deferredExcerptsUsed = (stats.deferredExcerptsUsed || 0) + 1;
     }
@@ -894,6 +895,13 @@ function selectBestExcerpt(data, showTitle) {
    * rank in `deferred`; hard rejects drop the candidate entirely.
    */
   function validateExcerpt(excerpt, source, rank, abbreviationChecked = false) {
+    const passed = screenExcerpt(excerpt, source, rank, abbreviationChecked);
+    // BRO-10401: the models already read this very quote and it is about another show; the next source wins.
+    if (!passed || !isRefusedQuote(passed, data)) return passed;
+    stats.refusedOtherShowQuotes = (stats.refusedOtherShowQuotes || 0) + 1;
+    return null;
+  }
+  function screenExcerpt(excerpt, source, rank, abbreviationChecked) {
     if (!excerpt) return null;
     if (rank == null) rank = EXCERPT_SOURCE_RANK[source];
     if (rank == null) rank = EXCERPT_SOURCE_RANK.fullText;

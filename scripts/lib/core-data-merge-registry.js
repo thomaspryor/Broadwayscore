@@ -369,6 +369,8 @@ const CORE_DATA_MERGE_REGISTRY = [
     // Not under audit/, so the fallback would overlay it whole; people edit it too.
     ['tour-page-classes.json', mergeTourPageClasses],
     ['audit/landings.jsonl', mergeAppendOnlyLog, { format: 'text' }],
+    // BRO-10401: committed with each fast rebuild; unregistered, it would cost every data commit the fallback.
+    ['audit/pull-quote-show-checked.txt', mergeAppendOnlyLog, { format: 'text' }],
     ['audit/stage-latency.jsonl', mergeRotatingLog, { format: 'text' }],
     ['audit/pipeline-health/*.last-success', mergeStampText, { format: 'text' }],
   ].map(([file, merge, extra]) => ({

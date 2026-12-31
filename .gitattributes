@@ -596,3 +596,7 @@ data/audit/landed-change-proof.jsonl merge=union
 # 2026-12-29 (BRO-10204). Each row stands alone, so keep both sides' rows. A row edited on
 # both sides would come out twice: tests/unit/owner-decisions-doc.test.mjs catches that.
 docs/owner-design-decisions.md merge=union
+
+# BRO-10401: hashes of pull quotes already asked about (scripts/settle-pull-quote-shows.js). Append-only, one key per
+# line; parseLedger reads a key refused by either side as refused, so keeping both sides' lines is safe.
+data/audit/pull-quote-show-checked.txt merge=union

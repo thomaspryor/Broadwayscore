@@ -48,13 +48,15 @@ async function askGemini(prompt, opts = {}) {
   throw new Error('gemini: retries exhausted');
 }
 
-/** opts: { search: true, image: {mime, b64} } */
+/** opts: { search: true, image: {mime, b64}, model } */
 async function askOpenAI(prompt, opts = {}) {
   guard();
   prompt = String(prompt).toWellFormed(); // a sliced emoji (lone surrogate) makes the API reject the body (BRO-8018)
   const content = [{ type: 'input_text', text: prompt }];
   if (opts.image) content.push({ type: 'input_image', image_url: `data:${opts.image.mime};base64,${opts.image.b64}` });
-  const body = { model: OPENAI_MODEL, input: [{ role: 'user', content }], reasoning: { effort: 'low' } };
+  const model = opts.model || OPENAI_MODEL;
+  const price = opts.model ? perTokenUsd(opts.model) : PRICE.openai;
+  const body = { model, input: [{ role: 'user', content }], reasoning: { effort: 'low' } };
   if (opts.search) body.tools = [{ type: 'web_search' }];
   for (let a = 0; a < 4; a++) {
     const res = await fetchT('https://api.openai.com/v1/responses', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.OPENAI_API_KEY}` }, body: JSON.stringify(body) });
@@ -63,7 +65,7 @@ async function askOpenAI(prompt, opts = {}) {
     if (j.error) throw new Error(`openai: ${j.error.message}`);
     const u = j.usage || {};
     const searches = (j.output || []).filter((o) => o.type === 'web_search_call').length;
-    const cost = (u.input_tokens || 0) * PRICE.openai.in + (u.output_tokens || 0) * PRICE.openai.out + searches * PRICE.openai.search;
+    const cost = (u.input_tokens || 0) * price.in + (u.output_tokens || 0) * price.out + searches * price.search;
     spend.usd += cost; spend.openai += cost; spend.calls++;
     return (j.output || []).filter((o) => o.type === 'message').flatMap((o) => o.content || []).map((c) => c.text || '').join('');
   }

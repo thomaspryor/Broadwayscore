@@ -30,6 +30,8 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { shouldRejectAsReservation, isContextDependentQuote, isPromoTeaser, isInServiceSection, isBadCandidateLength, llmQuoteHardRejectReason, startsMidClause, expandToSentenceStart, setupSentenceReason, extendThroughPayoff, shortenToEvaluativeSentence, fittingSourceSentences, hasUsableLlmQuote, quoteFromOtherShowPassage, pullQuoteSourceText, snapToSourceSpan, MIN_QUOTE_LENGTH, MAX_QUOTE_LENGTH } = require('./lib/pull-quote-guards');
+const { isRefusedQuote } = require('./lib/pull-quote-show-check'); // BRO-10401
+const { showTitleForId } = require('./lib/known-show-titles');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { GEMINI_FLASH, GPT4O_MINI } = require('./lib/models');
@@ -148,16 +150,26 @@ function describeVerdict(score) {
   return `NEGATIVE (score ${score}/100) — the critic does not recommend it`;
 }
 
-function buildUserPrompt(text, score, hint) {
-  // Truncate very long reviews — the verdict is almost always in the first
-  // or last third, not deep in a plot synopsis in the middle
+const MAX_PROMPT_CHARS = 24000;
+
+/**
+ * BRO-10401: the model is told WHICH show, and reads the whole article. It used to get only the first and last 2,000
+ * characters of a longer one and no show name, so in a column reviewing several shows it quoted whichever came first or
+ * last: 376 of the 433 wrong-show quotes live on Dec 31 2026, 67 of them picked from text that never named the show.
+ */
+function buildUserPrompt(text, score, hint, showTitle) {
   let excerpt = text;
-  if (text.length > 4000) {
-    excerpt = text.substring(0, 2000) + '\n\n[...middle truncated...]\n\n' + text.substring(text.length - 2000);
+  if (text.length > MAX_PROMPT_CHARS) {
+    const at = showTitle ? text.toLowerCase().indexOf(String(showTitle).toLowerCase().replace(/^(?:the|an?) /, '')) : -1;
+    const from = Math.min(Math.max(0, at - 2000), text.length - MAX_PROMPT_CHARS);
+    excerpt = text.slice(from, from + MAX_PROMPT_CHARS);
   }
   const verdictLine = `Overall verdict direction: ${describeVerdict(score)}`;
+  const showLine = showTitle
+    ? `The show: "${showTitle}". The article may also review other shows, films or events. The sentence must be about "${showTitle}", so first find the part of the article that covers it, and return NONE if there is none.\n`
+    : '';
   const hintLine = hint ? `\nNOTE: ${hint}\n` : '';
-  return `${verdictLine}\n${hintLine}\nReview text:\n${excerpt}`;
+  return `${showLine}${verdictLine}\n${hintLine}\nReview text:\n${excerpt}`;
 }
 
 // ============================================================
@@ -478,6 +490,8 @@ async function processReview(entry) {
   // paragraph reservations were getting picked for positive reviews.
   const score = entry.score !== undefined ? entry.score : (typeof data.assignedScore === 'number' ? data.assignedScore : null);
   const hadPrevious = !!data.llmPullQuote;
+  // One review file in five has no showTitle (BRO-10401), and both model questions below depend on it.
+  const showTitle = data.showTitle || showTitleForId(path.basename(path.dirname(filePath))) || showTitleForId(data.showId);
   // Final rejections are stamped so the next run skips this text (BRO-7535).
   // Transient failures (API error, rate limit) are not stamped.
   const reject = (reason) => stampRejection(filePath, storedText, score, reason);
@@ -495,7 +509,7 @@ async function processReview(entry) {
 
   while (attempt < 2) {
     attempt++;
-    const userPrompt = buildUserPrompt(sourceText, score, hint);
+    const userPrompt = buildUserPrompt(sourceText, score, hint, showTitle);
 
     try {
       responseText = await callLLMWithRetry(SYSTEM_PROMPT, userPrompt);
@@ -552,7 +566,7 @@ async function processReview(entry) {
 
     // Other-show check (BRO-8326): the quote sits in another show's part of the
     // column, or in a news column's lede ahead of this show's blurb.
-    const otherShowPassage = quoteFromOtherShowPassage(quote, data);
+    const otherShowPassage = quoteFromOtherShowPassage(quote, data) || (isRefusedQuote(quote, data) ? 'refused by the publish-time check' : null);
     if (otherShowPassage) {
       if (attempt === 1) {
         stats.otherShowRetried = (stats.otherShowRetried || 0) + 1;
@@ -700,7 +714,7 @@ async function processReview(entry) {
             let pick = null;
             let reply = null;
             try {
-              reply = await callLLMWithRetry(pickList.PICK_SYSTEM_PROMPT, pickList.buildPickUserPrompt(data.showTitle || data.showId, fits));
+              reply = await callLLMWithRetry(pickList.PICK_SYSTEM_PROMPT, pickList.buildPickUserPrompt(showTitle || data.showId, fits));
             } catch (e) {
               if (VERBOSE) console.log(`  PICK-LIST error: ${e.message}`);
             }
@@ -764,7 +778,7 @@ async function processReview(entry) {
       let verdict = 'unclear';
       let gateReply = null;
       try {
-        gateReply = await callLLMWithRetry(llmGate.GATE_SYSTEM_PROMPT, llmGate.buildGateUserPrompt(data.showTitle || data.showId, quote, sourceText));
+        gateReply = await callLLMWithRetry(llmGate.GATE_SYSTEM_PROMPT, llmGate.buildGateUserPrompt(showTitle || data.showId, quote, sourceText));
         verdict = llmGate.parseGateVerdict(gateReply);
       } catch (e) {
         if (VERBOSE) console.log(`  LLM-GATE error (keeping quote): ${e.message}`);
@@ -775,7 +789,7 @@ async function processReview(entry) {
         if (attempt === 1) {
           stats.llmGateRetried = (stats.llmGateRetried || 0) + 1;
           if (VERBOSE) console.log(`  LLM-GATE no: "${quote.slice(0, 80)}..." — retrying`);
-          hint = llmGate.gateHint(quote, data.showTitle || data.showId);
+          hint = llmGate.gateHint(quote, showTitle || data.showId);
           continue;
         }
         stats.llmGateRejected = (stats.llmGateRejected || 0) + 1;
@@ -972,6 +986,7 @@ async function main() {
 }
 
 module.exports = {
+  buildUserPrompt,
   scanReviewFiles,
   processReview,
   stats,
