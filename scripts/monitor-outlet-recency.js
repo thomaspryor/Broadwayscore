@@ -19,7 +19,7 @@
  *   node scripts/monitor-outlet-recency.js --dry-run      # print only, always exit 0
  *   node scripts/monitor-outlet-recency.js --json         # machine-readable output
  *   node scripts/monitor-outlet-recency.js --write-baseline  # ack current backlog (card #643)
- *   node scripts/monitor-outlet-recency.js --renew-baseline[=<outlet>::<market>,...]  # same, re-acking the named pairs (bare: all) from today (BRO-3364: acks expire after 90d)
+ *   node scripts/monitor-outlet-recency.js --renew-baseline[=<outlet>::<market>,...]  # same, re-acking the named pairs (bare: all) from today (BRO-3364: an ack holds for one silence, max 1 year)
  *
  * --write-baseline snapshots the currently-flagged outlet×market pairs into
  * data/audit/outlet-heartbeat-baseline.json. The "Quality: outlet-heartbeat
@@ -32,7 +32,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildCadenceReport } = require('./lib/outlet-cadence');
-const { baselineKeysToWrite, isQuietRow } = require('./lib/outlet-heartbeat-state');
+const { baselineKeysToWrite, isQuietRow, ackDocForRows, stampAckSilence } = require('./lib/outlet-heartbeat-state');
 const { buildBaseline, parseRenewArg, unknownRenewKeys } = require('./lib/baseline-ttl');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 
@@ -103,6 +103,9 @@ function main() {
     const p = baselinePath();
     let prev = null;
     try { prev = JSON.parse(fs.readFileSync(p, 'utf8')); } catch { /* first write */ }
+    // An ack whose outlet has published since is about an old silence: a write re-acks it as new.
+    const live = ackDocForRows(prev, flagged);
+    if (prev) prev = { ...prev, entries: Object.fromEntries(Object.entries(prev.entries || {}).filter(([k]) => live.keys.includes(k))) };
     // BRO-7758: quiet (dormant/selective) pairs keep an ack they already hold.
     const keys = baselineKeysToWrite(flagged, state, new Set((prev && prev.keys) || []));
     const unknown = unknownRenewKeys(renewBaseline, keys);
@@ -110,9 +113,10 @@ function main() {
     const { doc: payload, stats } = buildBaseline(keys, prev, {
       renew: renewBaseline || false,
       meta: {
-        description: 'Known/acknowledged outlet×market pairs already silent beyond cadence (card #643). The "Quality: outlet-heartbeat red flags" digest check (scripts/health-check.js) alerts only on pairs NOT listed here once they cross the redStreak>=2 threshold. Only rows that have actually crossed that threshold get baselined here (see BRO-2521) — a merely-red-this-week row is left off so it can still alert once triaged. Each ack expires after ttlDays (BRO-3364) and the pair re-enters the normal 2-week streak. Regenerate after triaging with: node scripts/monitor-outlet-recency.js --write-baseline (keeps existing acks\' dates); --renew-baseline=<outlet>::<market> re-acks one pair from today, bare --renew-baseline every listed pair.',
+        description: 'Known/acknowledged outlet×market pairs already silent beyond cadence (card #643). The "Quality: outlet-heartbeat red flags" digest check (scripts/health-check.js) alerts only on pairs NOT listed here once they cross the redStreak>=2 threshold. Only rows that have actually crossed that threshold get baselined here (see BRO-2521) — a merely-red-this-week row is left off so it can still alert once triaged. Each ack records the lastReviewDate of the silence it is about (BRO-7758): it holds while that silence lasts (max 365 days) and lapses once the outlet publishes again; an entry without lastReviewDate expires after ttlDays (BRO-3364). Regenerate after triaging with: node scripts/monitor-outlet-recency.js --write-baseline (keeps existing acks\' dates); --renew-baseline=<outlet>::<market> re-acks one pair from today, bare --renew-baseline every listed pair.',
       },
     });
+    stampAckSilence(payload, prev, flagged);
     fs.mkdirSync(path.dirname(p), { recursive: true });
     fs.writeFileSync(p, JSON.stringify(payload, null, 2) + '\n');
     console.error(`Wrote baseline: ${keys.length} known silent outlet×market pair(s) (redStreak>=2) → ${p} (${stats.added} new, ${stats.kept} kept their ack date, ${stats.renewed} renewed, ${stats.dropped} dropped)`);

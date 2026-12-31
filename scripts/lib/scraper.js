@@ -481,6 +481,7 @@ async function checkScrapingBeeCredits() {
       (res) => {
         let body = '';
         res.on('data', chunk => body += chunk);
+        res.on('error', () => resolve(true)); // BRO-7758: dropped mid-body, 'end' never comes
         res.on('end', () => {
           try {
             const sbFields = sbUsageFields(JSON.parse(body));
@@ -534,6 +535,7 @@ function _checkScrapingdogQuotaOnce() {
           (res) => {
             let data = '';
             res.on('data', chunk => data += chunk);
+            res.on('error', reject); // BRO-7758: dropped mid-body, 'end' never comes
             res.on('end', () => resolve(data));
           }
         );
@@ -704,6 +706,7 @@ async function fetchWithBrightData(url, opts = {}) {
       const req = https.request(apiUrl, options, (res) => {
         let data = '';
         res.on('data', chunk => data += chunk);
+        res.on('error', reject); // BRO-7758: dropped mid-body, 'end' never comes
         res.on('end', () => {
           if (res.statusCode === 200) {
             // BRO-4665: BD answered youtube.com with 200 + an empty body; keep
@@ -865,6 +868,7 @@ async function fetchWithScrapingdog(url, options = {}) {
         const req = https.get(apiUrl, { timeout: 45000 }, (res) => {
           let data = '';
           res.on('data', chunk => data += chunk);
+          res.on('error', reject); // BRO-7758: dropped mid-body, 'end' never comes
           res.on('end', () => {
             if (res.statusCode === 200) resolve(data);
             else reject(new Error(`Scrapingdog HTTP ${res.statusCode}: ${data.slice(0, 200)}`));
@@ -1004,6 +1008,7 @@ async function fetchScrapingdogYouTube(kind, videoId, options = {}) {
         const req = https.get(apiUrl, { timeout: 45000 }, (res) => {
           let data = '';
           res.on('data', chunk => data += chunk);
+          res.on('error', reject); // BRO-7758: dropped mid-body, 'end' never comes
           res.on('end', () => {
             if (res.statusCode === 200) resolve(data);
             else reject(new Error(`Scrapingdog HTTP ${res.statusCode}: ${data.slice(0, 200)}`));
@@ -1147,6 +1152,7 @@ async function fetchWithScrapingBee(url, options = {}) {
       const req = https.get(apiUrl, { timeout: 45000 }, (res) => {
         let data = '';
         res.on('data', chunk => data += chunk);
+        res.on('error', reject); // BRO-7758: dropped mid-body, 'end' never comes
         res.on('end', () => {
           if (res.statusCode === 200) {
             resolve(data);
@@ -2225,7 +2231,7 @@ async function fetchJSON(url, options = {}) {
           const redirectUrl = redirectUrlObj.toString();
           const redirectProto = redirectUrlObj.protocol === 'https:' ? https : require('http');
           const req2 = redirectProto.get(redirectUrl, { headers: { 'User-Agent': DIRECT_USER_AGENT, ...headers }, timeout: DIRECT_TIMEOUT_MS }, (res2) => {
-            let d = ''; res2.on('data', c => d += c); res2.on('end', () => {
+            let d = ''; res2.on('data', c => d += c); res2.on('error', reject); res2.on('end', () => {
               if (res2.statusCode === 200) resolve(d); else reject(new Error(`HTTP ${res2.statusCode}`));
             });
           });
@@ -2234,7 +2240,7 @@ async function fetchJSON(url, options = {}) {
           return;
         }
         if (res.statusCode !== 200) { reject(new Error(`HTTP ${res.statusCode}`)); return; }
-        let d = ''; res.on('data', c => d += c); res.on('end', () => resolve(d));
+        let d = ''; res.on('data', c => d += c); res.on('error', reject); res.on('end', () => resolve(d));
       });
       req.on('error', reject);
       req.on('timeout', () => { req.destroy(); reject(new Error('direct fetch timeout')); });
@@ -2292,6 +2298,7 @@ async function fetchJSON(url, options = {}) {
         const req = https.get(apiUrl, { timeout: 45000 }, (res) => {
           let data = '';
           res.on('data', chunk => data += chunk);
+          res.on('error', reject); // BRO-7758: dropped mid-body, 'end' never comes
           res.on('end', () => {
             if (res.statusCode === 200) resolve(data);
             else {

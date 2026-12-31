@@ -10,7 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { getActionableOutletRows } = require('./outlet-heartbeat-state');
+const { getActionableOutletRows, ackDocForRows } = require('./outlet-heartbeat-state');
 const { activeBaselineKeys, describeExpiry } = require('./baseline-ttl');
 
 function hoursAgo(dateStr, nowMs) {
@@ -57,7 +57,8 @@ function evaluateOutletHeartbeat(opts = {}) {
   let baselineKeys = new Set();
   let baselineDoc = null;
   try {
-    baselineDoc = readJSON(path.join(auditDir, 'outlet-heartbeat-baseline.json'));
+    // BRO-7758: an ack holds for the silence it was given for, and lapses once the outlet publishes again.
+    baselineDoc = ackDocForRows(readJSON(path.join(auditDir, 'outlet-heartbeat-baseline.json')), rows);
     if (baselineDoc && Array.isArray(baselineDoc.keys)) baselineKeys = activeBaselineKeys(baselineDoc, nowMs);
   } catch { /* no baseline yet — everything is "new" */ }
   const expiryNote = baselineDoc ? describeExpiry(baselineDoc, nowMs, { renewCommand: '`node scripts/monitor-outlet-recency.js --renew-baseline`' }) : '';
@@ -70,7 +71,7 @@ function evaluateOutletHeartbeat(opts = {}) {
     name,
     status: 'warn',
     message: `${actionable.length} NEW T1/T2 outlet×market row(s) silent 2+ consecutive weekly checks (worst: ${worst.outletId}/${worst.market}, ${worst.silentDays}d silent vs ${worst.thresholdDays}d threshold; ${baselinedCount} known/baselined, ${dormantCount} dormant 1y+, ${selectiveCount} selective-coverage)${expiryNote}`,
-    hint: 'Run `node scripts/monitor-outlet-recency.js` — check whether the outlet stopped reviewing or an extractor broke (card #582 class). `--write-baseline` acks the ENTIRE current red backlog at once (not just the worst offender) — only run it once every currently-red outlet has been triaged. Acks expire after 90 days; --write-baseline keeps existing acks\' dates, `--renew-baseline=<outlet>::<market>` re-acks one pair, bare `--renew-baseline` everything listed (BRO-3364).',
+    hint: 'Run `node scripts/monitor-outlet-recency.js` — check whether the outlet stopped reviewing or an extractor broke (card #582 class). `--write-baseline` acks the ENTIRE current red backlog at once (not just the worst offender) — only run it once every currently-red outlet has been triaged. An ack holds while that same silence lasts (max 1 year) and lapses when the outlet publishes again; --write-baseline keeps existing acks\' dates, `--renew-baseline=<outlet>::<market>` re-acks one pair, bare `--renew-baseline` everything listed (BRO-3364).',
     actionable,
   };
 }

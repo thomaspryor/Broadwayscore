@@ -40,8 +40,8 @@ const redState = (rows) => Object.fromEntries(rows.filter((r) => r.status === 'r
 
 describe('selective-coverage gate (BRO-7758)', () => {
   test('missesNeededForCoverage: high coverage alerts fast, low coverage needs many misses', () => {
-    assert.equal(missesNeededForCoverage(0.9), 2);
-    assert.equal(missesNeededForCoverage(0.1), 44);
+    assert.equal(missesNeededForCoverage(0.9), 3);
+    assert.equal(missesNeededForCoverage(0.1), 66);
     assert.equal(missesNeededForCoverage(0), null);
   });
 

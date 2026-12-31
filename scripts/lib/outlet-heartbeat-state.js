@@ -2,8 +2,7 @@
 
 /**
  * S4-T2 — outlet heartbeat alert-state: digest-first, ACTION only after 2
- * consecutive red weeks (this audit runs weekly, so "2 consecutive runs" ==
- * "2 consecutive weeks"). A single red run is noise — false alarms in
+ * consecutive red weeks (counted in weeks, not runs: see countsAsNewWeek). A single red run is noise — false alarms in
  * seasonal lulls are exactly what outlet-cadence.js's market-pulse anchoring
  * already guards against, but this adds a second layer: even a genuine miss
  * gets one silent week before it becomes an email, so a same-week self-heal
@@ -41,9 +40,102 @@ function isCoverageExplained(row) {
   return Number(row.missedOpenings) < row.missesNeeded;
 }
 
-/** Red but not worth an alert: dormant 1y+, or explained by selective coverage. */
+/**
+ * BRO-7758 (third pass): a pair that reviewed almost nothing even while active
+ * never covered that market, so its silence says nothing about an extractor:
+ * 2 or fewer reviews in its last active year (nysr, 2 of 168 West End
+ * openings), or under 5% of openings (nypost, 3 West End reviews a year). An
+ * alert there could only come after 90+ misses, most of a year late, and a
+ * broken extractor shows first in the market the outlet does cover (nypost on
+ * Broadway: 3 misses). Needs a real sample (20+ openings), so a small window
+ * still leans toward alerting.
+ */
+const INCIDENTAL_MIN_OPENINGS = 20;
+const INCIDENTAL_MAX_COVERED = 2;
+const INCIDENTAL_MAX_RATE = 0.05;
+
+function isIncidentalRow(row) {
+  if (!row || typeof row.coverageRate !== 'number') return false;
+  if (!(Number(row.windowOpenings) >= INCIDENTAL_MIN_OPENINGS)) return false;
+  if (row.coverageRate < INCIDENTAL_MAX_RATE) return true;
+  // Undo coverageStats' Laplace smoothing: rate = (covered + 1) / (window + 2).
+  const covered = Math.round(row.coverageRate * (Number(row.windowOpenings) + 2)) - 1;
+  return covered <= INCIDENTAL_MAX_COVERED;
+}
+
+/** Red but not worth an alert: dormant 1y+, selective coverage, or never really covered the market. */
 function isQuietRow(row) {
-  return isDormantRow(row) || isCoverageExplained(row);
+  return isDormantRow(row) || isCoverageExplained(row) || isIncidentalRow(row);
+}
+
+/**
+ * BRO-7758 (third pass): "2 consecutive weeks" was counted in RUNS. On
+ * 2026-12-07/09/10/11 the weekly audit ran four times in five days (manual
+ * dispatches), so four Broadway outlets went from first red to streak 4 (LA
+ * Times: green to 2 overnight) and filed BRO-9235. A rerun inside the same
+ * week now keeps the streak where it is. 6 days, not 7: the Monday cron starts
+ * up to ~14h late, so two real weekly runs can sit under 7 days apart.
+ */
+const STREAK_MIN_GAP_DAYS = 6;
+
+function countsAsNewWeek(prevEntry, nowIso) {
+  const last = Date.parse(prevEntry.countedAt || prevEntry.lastCheckedAt);
+  const now = Date.parse(nowIso);
+  if (!Number.isFinite(last) || !Number.isFinite(now)) return true;
+  return now - last >= STREAK_MIN_GAP_DAYS * 86400000;
+}
+
+/**
+ * BRO-7758 (third pass): an ack is a verdict on ONE silence ("this outlet
+ * stopped"), so it follows that silence, not the calendar. Given the baseline
+ * document and this run's rows, return the document the alert logic should use:
+ *   - outlet published since the ack (row.lastReviewDate is newer than the
+ *     entry's): the verdict is about an old silence, drop the ack, so a new
+ *     break alerts (the flat 90d ack hid it);
+ *   - same silence: the verdict still stands, hold it for ACK_SAME_SILENCE_DAYS
+ *     instead of re-asking every 90 days with nothing new to look at. Bounded
+ *     (never forever, BRO-3364); the pair is dormant by then anyway;
+ *   - no lastReviewDate on the entry, or no row: plain TTL as before.
+ */
+const ACK_SAME_SILENCE_DAYS = 365;
+
+function ackDocForRows(doc, rows) {
+  if (!doc || !Array.isArray(doc.keys)) return doc;
+  const lastByKey = new Map((rows || []).map((r) => [`${r.outletId}::${r.market}`, r.lastReviewDate]));
+  const keys = [];
+  const entries = {};
+  for (const key of doc.keys) {
+    const entry = doc.entries && doc.entries[key];
+    const acked = Date.parse(entry && entry.lastReviewDate);
+    const current = Date.parse(lastByKey.get(key));
+    if (Number.isFinite(acked) && Number.isFinite(current)) {
+      if (current > acked) continue;
+      keys.push(key);
+      entries[key] = { ...entry, ttlDays: Math.max(Number(entry.ttlDays) || 0, ACK_SAME_SILENCE_DAYS) };
+    } else {
+      keys.push(key);
+      if (entry) entries[key] = entry;
+    }
+  }
+  return { ...doc, keys, entries };
+}
+
+/**
+ * Stamp each ack with the silence it is about. A key acked or renewed by this
+ * write takes the row's current last review date; a kept ack keeps its own.
+ * @param {object} doc baseline document from buildBaseline()
+ * @param {object|null} prevDoc the document it replaces
+ * @param {Array} rows live rows
+ */
+function stampAckSilence(doc, prevDoc, rows) {
+  const lastByKey = new Map((rows || []).map((r) => [`${r.outletId}::${r.market}`, r.lastReviewDate]));
+  for (const [key, entry] of Object.entries(doc.entries || {})) {
+    const prev = prevDoc && prevDoc.entries && prevDoc.entries[key];
+    const kept = prev && prev.timestamp === entry.timestamp;
+    const last = kept ? prev.lastReviewDate : lastByKey.get(key);
+    if (last) entry.lastReviewDate = last;
+  }
+  return doc;
 }
 
 /**
@@ -63,9 +155,11 @@ function updateHeartbeatState(prevState, cadenceRows, nowIso) {
     const key = `${row.outletId}::${row.market}`;
     seen.add(key);
     const prevEntry = prev[key] || { redStreak: 0 };
-    const redStreak = row.status === 'red' ? (prevEntry.redStreak || 0) + 1 : 0;
+    const prevStreak = prevEntry.redStreak || 0;
+    const counted = row.status === 'red' && (prevStreak === 0 || countsAsNewWeek(prevEntry, nowIso));
+    const redStreak = row.status !== 'red' ? 0 : counted ? prevStreak + 1 : prevStreak;
     const dormant = row.status === 'red' && isQuietRow(row);
-    next[key] = { redStreak, lastStatus: row.status, lastCheckedAt: nowIso, ...(dormant ? { dormant: true } : {}) };
+    next[key] = { redStreak, lastStatus: row.status, lastCheckedAt: nowIso, ...(redStreak ? { countedAt: counted ? nowIso : prevEntry.countedAt || prevEntry.lastCheckedAt } : {}), ...(dormant ? { dormant: true } : {}) };
     // A suppressed-dormant pair that wakes up (silence drops under the dormant
     // line while still red) must still fire its one ACTION.
     if (redStreak >= 2 && !dormant && ((prevEntry.redStreak || 0) < 2 || prevEntry.dormant)) {
@@ -103,7 +197,7 @@ function getActionableOutletRows(rows, state, baselineKeys) {
     .filter((r) => !baseline.has(`${r.outletId}::${r.market}`))
     .sort((a, b) => b.silentDays - a.silentDays);
   const dormantCount = crossedThreshold.filter(isDormantRow).length;
-  const selectiveCount = crossedThreshold.filter((r) => !isDormantRow(r) && isCoverageExplained(r)).length;
+  const selectiveCount = crossedThreshold.filter((r) => !isDormantRow(r) && (isCoverageExplained(r) || isIncidentalRow(r))).length;
   const baselinedCount = crossedThreshold.filter((r) => !isQuietRow(r) && baseline.has(`${r.outletId}::${r.market}`)).length;
   return {
     actionable,
@@ -133,4 +227,4 @@ function baselineKeysToWrite(rows, state, prevAckKeys) {
   return [...keys];
 }
 
-module.exports = { baselineKeysToWrite, updateHeartbeatState, getActionableOutletRows, isDormantRow, isCoverageExplained, isQuietRow, DORMANT_SILENT_DAYS };
+module.exports = { ackDocForRows, stampAckSilence, isIncidentalRow, STREAK_MIN_GAP_DAYS, ACK_SAME_SILENCE_DAYS, baselineKeysToWrite, updateHeartbeatState, getActionableOutletRows, isDormantRow, isCoverageExplained, isQuietRow, DORMANT_SILENT_DAYS };

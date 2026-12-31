@@ -33,11 +33,15 @@ const RED_MULTIPLIER = 2;
  * what share did this outlet review (p)? Since its last review, how many openings has it
  * missed? Missing k in a row has chance (1-p)^k; below MISS_PROBABILITY the
  * silence is surprising. A high-coverage outlet (NY Post, p~0.9) is surprising
- * after 2 misses, so a real extractor break still alerts; THR (p~0.1) needs
- * ~28. The calendar rule still has to fire too, so this only removes alerts.
+ * after 3 misses, so a real extractor break still alerts; THR (p~0.1) needs
+ * ~66. The calendar rule still has to fire too, so this only removes alerts.
  */
 const COVERAGE_WINDOW_DAYS = 365;
-const MISS_PROBABILITY = 0.01;
+// 0.1%, not 1% (third pass, replayed on real reviews 2026-07-27..12-28): ~60
+// pairs are judged every week, so 1% kept flagging outlets that then resumed by
+// themselves (timeout, thewrap, sunday-times). At 0.1% those three go quiet and
+// every real stop (dailybeast, observer, broadwaynews) still alerts the same week.
+const MISS_PROBABILITY = 0.001;
 const MIN_WINDOW_OPENINGS = 5;
 
 /**
