@@ -1,0 +1,571 @@
+name: Newsletter Draft Refresh (Sunday)
+
+# The weekly Resend broadcast drafts generate Saturday ~11:00/11:30 UTC
+# (newsletter-draft.yml / we-newsletter-draft.yml) but the owner usually sends
+# Sunday. Reviews landing in the gap drift the scores baked into the draft —
+# 2026-07-26 incident: 7 of ~26 shows in the drafts had moved between the
+# Saturday commit and Sunday send (Sukkot 83->82 flipped the subject line from
+# "rave" to "strong"; Hamilton 92->91; Titanique 75->76; EBT 80->79). The
+# drafts sat stale until a manual refresh-drafts.sh run. Card #481.
+#
+# This refreshes both weekly drafts in place, Sunday late morning, keyed off
+# a read-only --status check (GET /broadcasts, via the sanctioned wrapper —
+# no raw curl): "draft" -> regenerate + PATCH in place (drift refresh, the
+# original card #481 purpose below). "sent" -> no-op (owner already sent).
+# "none" -> Saturday's newsletter-draft.yml never got as far as creating a
+# draft at all (task #recovery-2026-08-23: both editions died at the
+# "Verify data freshness" hard gate on 2026-08-22 because rebuild-reviews.yml
+# lost a push race under contention for 24+h — nobody was notified because
+# notify-failure severity here is 'warning', digest-only). For "none" this
+# workflow now DISPATCHES newsletter-draft.yml itself (same pattern
+# we-newsletter-draft.yml already uses to fan out the WE edition) rather than
+# silently doing nothing — that reuses the full, tested creation pipeline
+# (including the regression-test step this refresh workflow doesn't have)
+# instead of duplicating it here, and still sends the owner's [DRAFT] preview
+# so a fully-missed week doesn't go unnoticed a second day running.
+#
+# Never sends. The "draft" path is the same generate -> pre-send -> overflow
+# -> PATCH chain refresh-drafts.sh uses locally (card #478), just running
+# against fresh CI data instead of a developer's local checkout.
+#
+# Known limitation (shared with refresh-drafts.sh, not new here): the "draft"
+# regenerate path does NOT thread through any workflow_dispatch editorial
+# overrides (subjectOverride, ledeOverride, obLead, dropSections) the owner
+# may have hand-applied via a manual newsletter-draft.yml run after Saturday
+# — a Sunday refresh would silently regenerate over those. The "none"
+# recovery dispatch below has the same limitation for the same reason.
+#
+# Owner wording (BRO-9699): the fast, persisted way to change an unsent
+# draft's subject, preview line or opening paragraph. Dispatch with
+# edition=broadway|west-end plus any of subject / preheader / lede (about 5
+# minutes, no land):
+#   gh api -X POST repos/thomaspryor/Broadwayscore/actions/workflows/newsletter-draft-refresh.yml/dispatches \
+#     -f ref=main -f 'inputs[edition]=broadway' -f 'inputs[subject]=New subject'
+# set-owner-wording.mjs stores the words on the issue in
+# data/newsletter-state.json; generate.mjs uses them on this run and every
+# later run for the issue (this refresh, recovery, refresh-drafts.sh), so a
+# refresh never brings the old wording back. "(clear)" removes one. Never sends.
+
+# BRO-6775: owner wants fresh [DRAFT] preview emails Sunday 9am ET. GitHub
+# runs the cron below 3 to 5h late and cron is UTC only (9am ET moves between
+# 13:00 and 14:00 UTC with DST), so the 9am email is NOT driven by the cron.
+# An external Claude scheduled task ("Sunday 9am ET newsletter preview",
+# CRON_TZ=America/New_York 50 8 * * 0) dispatches this workflow with
+# sendPreview=1 (workflow_dispatch is punctual). The run-name below tags those
+# runs "(preview)" so the cron run can tell a preview already went out: the
+# late cron sends the preview itself ONLY when no successful "(preview)" run
+# happened in the last 12h (fallback if the scheduled task ever stops firing).
+# Previews are transactional sends to the owner (send-test.mjs), never a
+# broadcast, never /send.
+# " (wording)" sits before " (preview)": the preview fallback below matches on
+# a title that ENDS with "(preview)".
+run-name: Newsletter Draft Refresh (Sunday)${{ (github.event.inputs.subject || github.event.inputs.preheader || github.event.inputs.lede) && ' (wording)' || '' }}${{ github.event.inputs.sendPreview == '1' && ' (preview)' || '' }}
+
+on:
+  schedule:
+    # Sunday ~12:00 UTC — ahead of the owner's usual Sunday send, well after
+    # the Saturday draft-creation crons (11:00 / 11:30 UTC) have landed.
+    # Silent refresh (PATCHes the draft). Emails a preview only as the
+    # fallback described above.
+    - cron: '4 12 * * 0'
+  workflow_dispatch:
+    inputs:
+      weekStart:
+        description: 'Week start (Monday, YYYY-MM-DD). Empty = last Monday in America/New_York.'
+        required: false
+        default: ''
+      # String, NOT type:boolean. pre-send-check.mjs gates on
+      # NEWSLETTER_ALLOW_GAPS === '1' (strict), and GitHub renders a boolean
+      # input as "true"/"false" — which is not '1', so a boolean here would
+      # render a toggle that silently does nothing and the coverage swap would
+      # still strip every featured opening. Same '1'-or-empty convention as
+      # newsletter-draft.yml's allowGaps input. Do not "modernize" to boolean.
+      allowGaps:
+        description: "Set to 1 to keep featured openings whose reviews are uncollected (skips the coverage-gap swap). Empty = swap as usual."
+        required: false
+        default: ''
+      # String, NOT type:boolean, same '1'-or-empty convention as allowGaps
+      # above (and for the same reason: a boolean renders "true"/"false", never
+      # '1'). Do not "modernize" to boolean.
+      sendPreview:
+        description: "Set to 1 to email the owner a [DRAFT] preview of the refreshed draft (transactional, one email per edition). Empty = silent refresh."
+        required: false
+        default: ''
+      # BRO-9699 owner wording. A choice, never free text: it becomes
+      # matrix.edition, which is inlined into run: scripts below.
+      edition:
+        description: 'Which draft to refresh. Must be one edition when changing wording.'
+        type: choice
+        options: [both, broadway, west-end]
+        default: both
+      subject:
+        description: 'New subject for the unsent draft (kept on later refreshes). "(clear)" = back to the generated one. Needs a single edition.'
+        required: false
+        default: ''
+      preheader:
+        description: 'New inbox preview line (kept on later refreshes). "(clear)" = back to the generated one. Needs a single edition.'
+        required: false
+        default: ''
+      lede:
+        description: 'New opening paragraph, used exactly as written (kept on later refreshes). "(clear)" = back to the generated one. Needs a single edition.'
+        required: false
+        default: ''
+      # BRO-9686: set only by this workflow's image-retry job. Empty = a normal
+      # run. Digits only (the planner refuses anything else). String, never boolean.
+      retryAttempt:
+        description: 'Internal: retry number after a missing-poster hard fail. Leave empty.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # BRO-5509: job level, one group per edition, shared with
+    # newsletter-draft.yml's per-edition workflow group so a recovery dispatch
+    # for this edition queues behind this job instead of racing it, while the
+    # other edition's run no longer evicts it. Both matrix jobs push
+    # data/newsletter-state.json; push-with-retry.sh merges them per issue.
+    concurrency:
+      group: newsletter-draft-${{ matrix.edition }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        # Schedule runs have no inputs (null), so they fall through to both.
+        edition: ${{ fromJSON((github.event.inputs.edition == 'broadway' && '["broadway"]') || (github.event.inputs.edition == 'west-end' && '["west-end"]') || '["broadway","west-end"]') }}
+
+    # Job-level so EVERY step that touches the draft sees the same generator
+    # environment — including pre-send-check.mjs, which re-invokes generate.mjs
+    # when it applies a coverage swap. When its step env omitted
+    # NEWSLETTER_EDITION, that regen silently rewrote a west-end draft as the
+    # Broadway edition (see newsletter-draft.yml for the 2026-08-08 incident).
+    # The scripts now pin the edition themselves, so this is defense in depth —
+    # and it's what gets GA creds to the regen so it keeps the Trending section.
+    # Step-level env still wins where a step needs something different.
+    env:
+      NEWSLETTER_OUT_DIR: ${{ github.workspace }}/data/newsletter-drafts
+      NEWSLETTER_EDITION: ${{ matrix.edition }}
+      # Job-level so the pre-send-check regen inherits it too — a step-level
+      # value would be lost in exactly the way NEWSLETTER_EDITION was.
+      # Consumed as a strict === '1' test; see the allowGaps input comment.
+      #
+      # Deliberately reads ONLY the dispatch input — NOT vars.NEWSLETTER_ALLOW_GAPS,
+      # which newsletter-draft.yml uses as a persistent, manually-toggled escape
+      # hatch. This workflow's Sunday cron is UNATTENDED: honouring that repo
+      # variable would mean an owner who set it for a one-off manual send, and
+      # forgot to unset it, silently ships a featured opening with an incomplete
+      # review set with nobody in the loop. On a cron run this expression yields
+      # '' (missing inputs resolve to null, not an error), so the swap applies
+      # exactly as it did before this input existed. Waiving gaps here must
+      # always be a deliberate, per-run human act.
+      NEWSLETTER_ALLOW_GAPS: ${{ github.event.inputs.allowGaps || '' }}
+      GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+      GA_SERVICE_ACCOUNT_KEY: ${{ secrets.GA_SERVICE_ACCOUNT_KEY }}
+      # Subject writer (scripts/newsletter/subject-writer.mjs, BRO-7168): Claude
+      # writes subject/preview/opening candidates, GPT-5.5 fact-checks them.
+      # Job-level so pre-send-check's regen writes the same way. Missing key or
+      # any API failure keeps the template subject; never blocks the draft.
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+          # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
+          # of main for this 25-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 300
+
+      - name: Checkout core data
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - uses: ./.github/actions/setup-node
+
+      - name: Setup Playwright
+        uses: ./.github/actions/setup-playwright
+
+      # Same pipeline-health gate as newsletter-draft.yml: don't regenerate
+      # against stale data (that would erase the very score updates this
+      # workflow exists to pick up).
+      - name: Verify data freshness
+        run: |
+          marker=data/audit/pipeline-health/rebuild-reviews.last-success
+          if [ ! -f "$marker" ]; then
+            echo "::error::No rebuild-reviews health marker — data freshness unknown"
+            exit 1
+          fi
+          marker_epoch=$(date -d "$(cat $marker)" +%s 2>/dev/null || date -j -f "%a %b %e %H:%M:%S %Z %Y" "$(cat $marker)" +%s 2>/dev/null || echo 0)
+          now=$(date -u +%s)
+          age_hours=$(( (now - marker_epoch) / 3600 ))
+          echo "rebuild-reviews last success: $age_hours hours ago"
+          if [ "$age_hours" -gt 24 ]; then
+            echo "::error::Data is $age_hours hours stale (limit: 24h). Refresh would use outdated reviews."
+            exit 1
+          fi
+
+      - name: Compute week-start (Monday in America/New_York)
+        id: week
+        env:
+          INPUT_WEEKSTART: ${{ github.event.inputs.weekStart }}
+        run: |
+          if [ -n "${INPUT_WEEKSTART}" ]; then
+            ws="${INPUT_WEEKSTART}"
+          else
+            ws=$(TZ=America/New_York date -d 'last monday' +%Y-%m-%d 2>/dev/null \
+              || TZ=America/New_York date -v-mon +%Y-%m-%d)
+          fi
+          echo "weekStart=$ws" >> "$GITHUB_OUTPUT"
+          echo "Checking ${{ matrix.edition }} draft for week starting $ws"
+
+      # Read-only: GET /broadcasts via the sanctioned wrapper (never a raw
+      # curl to the Resend API — CLAUDE.md rule 16/17). Prints one word:
+      # "draft" (unsent, safe to refresh), "sent" (already went out, leave
+      # alone), or "none" (nothing drafted yet — nothing to refresh).
+      - name: Check draft status (read-only)
+        id: status
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          status=$(node scripts/newsletter/create-broadcast-draft.mjs "${{ steps.week.outputs.weekStart }}" --status)
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "Draft status for ${{ matrix.edition }} ${{ steps.week.outputs.weekStart }}: $status"
+
+      # Self-heal the ledger against what was ACTUALLY sent before
+      # regenerating — see the "Commit newsletter de-dup state" step below for
+      # why this workflow in particular needs it (it's the last write to the
+      # live draft each week).
+      - name: Verify de-dup state against actually-sent broadcasts
+        if: steps.status.outputs.status == 'draft'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          node scripts/newsletter/verify-sent-vs-state.mjs --fix --edition="${{ matrix.edition }}"
+
+      # BRO-9699: store the owner's new wording on the issue before generating.
+      # Only this runner's copy of the ledger changes here; the commit step
+      # below persists it, and only after the draft PATCH succeeded.
+      - name: Store owner wording
+        id: wording
+        if: github.event.inputs.subject != '' || github.event.inputs.preheader != '' || github.event.inputs.lede != ''
+        env:
+          INPUT_EDITION: ${{ github.event.inputs.edition }}
+          DRAFT_STATUS: ${{ steps.status.outputs.status }}
+          WEEK_START: ${{ steps.week.outputs.weekStart }}
+          OWNER_WORDING_SUBJECT: ${{ github.event.inputs.subject }}
+          OWNER_WORDING_PREHEADER: ${{ github.event.inputs.preheader }}
+          OWNER_WORDING_LEDE: ${{ github.event.inputs.lede }}
+        run: |
+          if [ "${INPUT_EDITION}" != "broadway" ] && [ "${INPUT_EDITION}" != "west-end" ]; then
+            echo "::error::Wording changes need edition=broadway or edition=west-end (got '${INPUT_EDITION}')."
+            exit 1
+          fi
+          if [ "${DRAFT_STATUS}" != "draft" ]; then
+            echo "::error::No unsent ${INPUT_EDITION} draft for ${WEEK_START} (status=${DRAFT_STATUS}). Wording not changed."
+            exit 1
+          fi
+          node scripts/newsletter/set-owner-wording.mjs "${WEEK_START}" --edition="${INPUT_EDITION}"
+          echo "used=1" >> "$GITHUB_OUTPUT"
+
+      - name: Generate newsletter HTML + meta.json
+        if: steps.status.outputs.status == 'draft'
+        env:
+          # Read-only: the subject writer reads recent subjects and spots a
+          # subject the owner typed into the Resend draft (BRO-7168). Never sends.
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          node scripts/newsletter/generate.mjs "${{ steps.week.outputs.weekStart }}"
+
+      - name: Pre-send check (HTML invariants, UTMs, subject, lede)
+        id: presend
+        if: steps.status.outputs.status == 'draft'
+        run: |
+          node scripts/newsletter/pre-send-check.mjs "${{ steps.week.outputs.weekStart }}"
+
+      # BRO-9686: pre-send writes A-<weekStart>.pre-send.json; on a featured
+      # missing poster it carries an imageRetry request. Hand it to the
+      # image-retry job below (Dec 20: Cirque Alice had no poster yet and the
+      # draft sat stale because nothing retried).
+      - name: Upload pre-send report for the image retry
+        if: failure() && steps.presend.outcome == 'failure'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: pre-send-${{ matrix.edition }}
+          path: data/newsletter-drafts/A-${{ steps.week.outputs.weekStart }}.pre-send.json
+          if-no-files-found: ignore
+          retention-days: 1
+
+      - name: Mobile overflow gate
+        if: steps.status.outputs.status == 'draft'
+        run: |
+          node scripts/newsletter/overflow-check.mjs "${{ steps.week.outputs.weekStart }}"
+
+      # PATCH only — the draft already exists (status == 'draft'), so this
+      # always hits the PATCH branch in create-broadcast-draft.mjs, never POST.
+      - name: PATCH Resend draft (never sends)
+        if: steps.status.outputs.status == 'draft'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          node scripts/newsletter/create-broadcast-draft.mjs "${{ steps.week.outputs.weekStart }}" \
+            --create --audience="${{ matrix.edition == 'west-end' && 'west-end' || 'general' }}"
+
+      # BRO-9699: the draft now carries the wording, so it is no longer newer
+      # than a subject the owner types into Resend later (that one wins next).
+      - name: Mark owner wording applied
+        if: success() && steps.wording.outputs.used == '1'
+        env:
+          WEEK_START: ${{ steps.week.outputs.weekStart }}
+          INPUT_EDITION: ${{ github.event.inputs.edition }}
+        run: |
+          node scripts/newsletter/set-owner-wording.mjs "${WEEK_START}" --edition="${INPUT_EDITION}" --applied
+          {
+            echo "### Owner wording applied (${INPUT_EDITION} ${WEEK_START})"
+            node -e 'const s=require("./data/newsletter-state.json");const i=s.issues.find(x=>x.weekStart===process.argv[1]&&(x.edition||"broadway")===process.argv[2]);const w=(i&&i.ownerWording)||{};for(const k of ["subject","preheader","lede"])if(w[k])console.log("- "+k+": "+w[k]);' "${WEEK_START}" "${INPUT_EDITION}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Recovery path: Saturday's newsletter-draft.yml never reached "Create
+      # Resend broadcast draft" (e.g. the data-freshness gate blocked it, or
+      # any other early failure) — no draft exists for this week at all. Fire
+      # the exact same dispatch we-newsletter-draft.yml uses for the WE
+      # edition, so this week gets the FULL creation pipeline (generate,
+      # pre-send-check, mobile overflow gate, regression-test, owner preview
+      # send, Resend draft creation) instead of a second, drifted copy of it
+      # living in this file. Runs async — this job doesn't wait for it, and
+      # doesn't need to: the dispatched run shares this job's per-edition
+      # `newsletter-draft-<edition>` concurrency group, so it simply queues
+      # behind this job rather than racing it. The subjectPrefix flags it as a recovered
+      # send so the owner can tell it didn't arrive on the normal Saturday
+      # schedule.
+      # Never on an image retry: a draft gone by then was deleted on purpose.
+      - name: Dispatch full creation pipeline (recovery — no draft exists yet)
+        if: steps.status.outputs.status == 'none' && github.event.inputs.retryAttempt == ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run newsletter-draft.yml \
+            --ref main \
+            -f edition="${{ matrix.edition }}" \
+            -f weekStart="${{ steps.week.outputs.weekStart }}" \
+            -f audience="${{ matrix.edition == 'west-end' && 'west-end' || 'general' }}" \
+            -f subjectPrefix="[DRAFT] (Sunday recovery)"
+          echo "Dispatched newsletter-draft.yml for ${{ matrix.edition }} — Saturday never created a draft for ${{ steps.week.outputs.weekStart }}."
+
+      - name: No-op (already sent)
+        if: steps.status.outputs.status == 'sent'
+        run: |
+          echo "No refresh needed for ${{ matrix.edition }} (status=${{ steps.status.outputs.status }})."
+
+      # Persist the cross-issue de-dup state (data/newsletter-state.json).
+      # MISSING until 2026-08-16 (#the-pass duplicate): this workflow is the
+      # LAST thing to PATCH the live Resend draft every Sunday (it runs after
+      # the Saturday creation workflow and any manual reruns), but without
+      # this step its generate.mjs run's featuredShowIds update only ever
+      # existed on the ephemeral runner — discarded at job end. So the ledger
+      # the NEXT week's anti-repeat guard reads never matched what the CURRENT
+      # week's draft (and therefore what got sent) actually contained. Mirrors
+      # newsletter-draft.yml's commit step exactly; success()-gated so a
+      # failed gate above doesn't advance the ledger for a draft that was
+      # never actually refreshed.
+      - name: Commit newsletter de-dup state
+        if: success() && steps.status.outputs.status == 'draft'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/newsletter-state.json
+          if git diff --cached --quiet; then
+            echo "::notice::newsletter-state.json unchanged — nothing to commit"
+            exit 0
+          fi
+          git commit -m "chore(newsletter): update de-dup state for ${{ steps.week.outputs.weekStart }} (Sunday refresh)"
+          # BRO-5509: the other matrix job pushes this file in parallel.
+          # BRO-9699: on a wording run the draft already has the new words; if this push fails, main does not, and the next refresh would undo them.
+          if [ "${{ steps.wording.outputs.used }}" = "1" ]; then FAIL_MSG="::error::Draft has the new wording but it was not saved to main; re-dispatch the same wording or the next refresh reverts it."; else FAIL_MSG="::warning::newsletter-state push failed"; fi
+          PUSH_RECONCILE_MERGED_JSON=1 bash scripts/lib/push-with-retry.sh 5 main || { echo "$FAIL_MSG"; exit 1; }
+
+      # BRO-6775: decide whether this run emails the owner a preview. Yes when
+      # dispatched with sendPreview=1 (the Sunday 9am ET scheduled task). On the
+      # cron, yes only if no successful "(preview)" run happened in the last 12h
+      # (fallback), and also yes if that lookup fails (a duplicate email is
+      # harmless, a missing one is not).
+      - name: Decide whether to send owner preview
+        id: preview
+        if: steps.status.outputs.status == 'draft'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SENDPREVIEW: ${{ github.event.inputs.sendPreview }}
+        run: |
+          send=0
+          if [ "${INPUT_SENDPREVIEW}" = "1" ]; then
+            send=1
+            echo "Preview requested via sendPreview=1."
+          elif [ "${EVENT_NAME}" = "schedule" ]; then
+            cutoff=$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            if recent=$(gh run list --workflow=newsletter-draft-refresh.yml --status=success --limit 30 \
+                --json displayTitle,createdAt \
+                --jq "[.[] | select(.displayTitle | endswith(\"(preview)\")) | select(.createdAt > \"${cutoff}\")] | length"); then
+              if [ "${recent}" = "0" ]; then
+                send=1
+                echo "Cron fallback: no successful preview run since ${cutoff}, sending preview."
+              else
+                echo "Cron: a preview already went out since ${cutoff} (${recent} run), staying silent."
+              fi
+            else
+              send=1
+              echo "::warning::Could not list recent preview runs, sending preview anyway."
+            fi
+          fi
+          echo "send=$send" >> "$GITHUB_OUTPUT"
+
+      # Runs AFTER the de-dup commit on purpose: a preview failure must never
+      # skip the ledger commit above. Same transactional single-recipient send
+      # as newsletter-draft.yml's "Send [DRAFT] preview to owner" step. Never a
+      # broadcast, never /send.
+      - name: Send [DRAFT] preview to owner
+        if: success() && steps.status.outputs.status == 'draft' && steps.preview.outputs.send == '1'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          NEWSLETTER_SLUG: A-${{ steps.week.outputs.weekStart }}
+          NEWSLETTER_TEST_RECIPIENT: ${{ secrets.OWNER_EMAIL }}
+          NEWSLETTER_SUBJECT_PREFIX: '[DRAFT] (Sunday refresh)'
+        run: |
+          node scripts/newsletter/send-test.mjs
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Newsletter Draft Refresh Failed'
+          severity: 'warning'
+
+      # BRO-7521: persist this job's LLM usage rows (data/audit/gemini-usage-ledger.jsonl)
+      - name: Commit LLM usage ledger
+        if: always()
+        continue-on-error: true
+        uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: newsletter-draft-refresh
+
+  # BRO-9686: after a pre-send hard fail on a featured opening with no poster,
+  # fetch the missing posters and refresh again, instead of leaving the draft
+  # stale for the rest of Sunday. Plan: scripts/lib/newsletter-image-retry-plan.js
+  # (at most 4 retries, never past 23:00 New York time Sunday). The refresh it
+  # dispatches re-checks the live Resend status first, so a draft sent in the
+  # meantime is left alone. Never sends anything to readers.
+  image-retry:
+    needs: refresh
+    if: always() && needs.refresh.result == 'failure'
+    runs-on: ubuntu-latest
+    # Two editions are handled one after the other, up to an hour each.
+    timeout-minutes: 130
+    concurrency:
+      group: newsletter-image-retry
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Download pre-send reports
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        continue-on-error: true
+        with:
+          pattern: pre-send-*
+          path: ${{ runner.temp }}/pre-send
+
+      - name: Plan the retry
+        id: plan
+        env:
+          ATTEMPT: ${{ github.event.inputs.retryAttempt }}
+          REPORT_DIR: ${{ runner.temp }}/pre-send
+        run: |
+          shopt -s nullglob globstar
+          files=("$REPORT_DIR"/**/*.pre-send.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No missing-poster report: the failure was something else, nothing to retry."
+            exit 0
+          fi
+          node scripts/lib/newsletter-image-retry-plan.js "$ATTEMPT" "${files[@]}" > "$RUNNER_TEMP/plans.jsonl"
+          cat "$RUNNER_TEMP/plans.jsonl"
+          [ -s "$RUNNER_TEMP/plans.jsonl" ] && echo "has_plan=1" >> "$GITHUB_OUTPUT" || echo "Nothing to retry (attempt cap, Sunday deadline, or no poster gap)."
+
+      - name: Fetch missing posters, then refresh the draft again
+        if: steps.plan.outputs.has_plan == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SENDPREVIEW: ${{ github.event.inputs.sendPreview }}
+          ALLOW_GAPS: ${{ github.event.inputs.allowGaps }}
+          # A wording run's words live only on its failed runner; carry them.
+          OWNER_WORDING_SUBJECT: ${{ github.event.inputs.subject }}
+          OWNER_WORDING_PREHEADER: ${{ github.event.inputs.preheader }}
+          OWNER_WORDING_LEDE: ${{ github.event.inputs.lede }}
+        run: |
+          # Preview: a preview run's retry keeps sendPreview=1. A cron run's
+          # retry sends one only when no "(preview)" run of any status started
+          # in the last 12h (the cron fallback only fires on schedule, and the
+          # 9am run's own retry chain already carries the preview).
+          SEND_PREVIEW=""
+          if [ "${INPUT_SENDPREVIEW}" = "1" ]; then
+            SEND_PREVIEW=1
+          elif [ "${EVENT_NAME}" = "schedule" ]; then
+            cutoff=$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            recent=$(gh run list --workflow=newsletter-draft-refresh.yml --limit 30 --json displayTitle,createdAt \
+              --jq "[.[] | select(.displayTitle | endswith(\"(preview)\")) | select(.createdAt > \"${cutoff}\")] | length" || echo 0)
+            [ "${recent}" = "0" ] && SEND_PREVIEW=1
+          fi
+          while IFS= read -r plan; do
+            edition=$(jq -r .edition <<<"$plan")
+            week=$(jq -r .weekStart <<<"$plan")
+            ids=$(jq -r .showIds <<<"$plan")
+            next=$(jq -r .nextAttempt <<<"$plan")
+            stop_epoch=$(date -u -d "$(jq -r .stopBefore <<<"$plan")" +%s)
+            # The first edition's wait can use up the Sunday window.
+            if [ "$(date -u +%s)" -ge "$stop_epoch" ]; then echo "Past the Sunday deadline: no retry for ${edition}."; continue; fi
+            # 30s early so runner/API clock skew cannot hide the new run.
+            since=$(date -u -d '30 seconds ago' +%Y-%m-%dT%H:%M:%SZ)
+            # Up to an hour from THIS dispatch, never past the Sunday deadline.
+            wait_epoch=$(( $(date -u +%s) + 3600 ))
+            [ "$wait_epoch" -lt "$stop_epoch" ] || wait_epoch=$stop_epoch
+            echo "Fetching posters for ${ids} (${edition} ${week}, retry ${next})"
+            gh workflow run fetch-all-image-formats.yml --ref main -f show_id="$ids" -f only_missing=true
+            # Wait for that image run (earliest dispatch on main since now) to
+            # finish, at most until wait_epoch. A timeout still refreshes: the
+            # refresh is cheap and the attempt cap stops a loop.
+            run_id=""
+            while [ "$(date -u +%s)" -lt "$wait_epoch" ]; do
+              sleep 60
+              if [ -z "$run_id" ]; then
+                run_id=$(gh run list --workflow=fetch-all-image-formats.yml --event workflow_dispatch --branch main \
+                  --created ">=${since}" --limit 20 --json databaseId,createdAt \
+                  --jq 'sort_by(.createdAt) | .[0].databaseId // empty' || true)
+                continue
+              fi
+              status=$(gh run view "$run_id" --json status --jq .status || echo unknown)
+              if [ "$status" = "completed" ]; then echo "Image run ${run_id} finished."; break; fi
+            done
+            [ -n "$run_id" ] || echo "::warning::Could not find the image run; refreshing anyway."
+            gh workflow run newsletter-draft-refresh.yml --ref main \
+              -f weekStart="$week" -f edition="$edition" -f retryAttempt="$next" \
+              -f sendPreview="$SEND_PREVIEW" -f allowGaps="$ALLOW_GAPS" \
+              -f subject="$OWNER_WORDING_SUBJECT" -f preheader="$OWNER_WORDING_PREHEADER" -f lede="$OWNER_WORDING_LEDE"
+            echo "### Missing poster retry ${next}: ${edition} ${week} (${ids})" >> "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/plans.jsonl"
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Newsletter Draft Refresh image retry failed'
+          severity: 'warning'

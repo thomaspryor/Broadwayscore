@@ -1,0 +1,121 @@
+name: Inbox Review
+# runs-budget: 15/day (four morning crons + cron-redispatch every ~2.5h; all but one exit early via --skip-if-ran-today, + rare manual)
+# ledger-exempt: contents: read token cannot push the ledger; the review panel is capped at $3 a run (BRO-9308)
+
+# BRO-9308: read every automated email the owner got in the last day, and every reply
+# draft waiting for him, against his written email rules (docs/owner-email-guidelines.md),
+# check stated facts against live data, and file one fix card per root cause for the script
+# that wrote it. Then save one short daily note (what was caught, what got fixed, theater mail
+# still waiting on his reply) to a private Linear document; the morning digest shows it as its
+# "Inbox check" section (BRO-9530; a separate email only if that save fails).
+# Owner (Dec 14 2026): he should stop being the one who finds these problems.
+#
+# PUBLIC repo, public logs: the script prints counts only. A dry run seals its report
+# (email text) to the dispatcher's one-time key between run-script.yml's markers; read it
+# back from the job log with scripts/cloud-run-script.js's extractOutput + sealed-output open.
+# Live mode files cards and saves the note for the digest (fallback: one transactional email, never a broadcast, rule 17).
+#
+# Kill switch: on by default (owner approved, Dec 14). Set the repo variable
+# INBOX_REVIEW_ENABLED to exactly `false` to stop scheduled and live runs; dry runs ignore it.
+# Rollback of filed cards: every card this files has the description line
+# "inbox-review-key: <key>" and source inbox-review; find them with linear-client's
+# listIssuesByProvenance({ descriptionMarkers: ['inbox-review-key:'] }) and cancel.
+
+on:
+  schedule:
+    # BRO-9530: the findings now show inside the morning digest (07:45 ET at the earliest), so the
+    # run must land before it but read as much of the night's mail as it can. GitHub delays and
+    # drops this repo's crons, so four tries fire (09:45 to 12:00 UTC: 4:45 to 7:00 AM EST, an hour
+    # later in summer); --skip-if-ran-today makes every run after the first a one-read no-op, so the
+    # model panel still runs once a day. A run that lands after the digest is carried into the
+    # next one (carryUnshown in scripts/lib/inbox-check-handoff.js).
+    - cron: '45 9 * * *'
+    - cron: '30 10 * * *'
+    - cron: '15 11 * * *'
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run (sealed report, files nothing, sends nothing) or live'
+        required: false
+        type: choice
+        options: [dry-run, live]
+        default: dry-run
+      pubkey_b64:
+        description: 'Dry run: base64 PEM public key to seal the report to'
+        required: false
+        type: string
+        default: ''
+      hours:
+        description: 'How many hours of mail to read'
+        required: false
+        type: string
+        default: '26'
+      redispatched:
+        # redispatch-after-hours: 2.5
+        # BRO-9530 (Dec 18): none of the four morning crons fired, so the digest had no findings.
+        # cron-redispatch now wakes this every ~2.5h; a wake before 2 AM ET or after today's check exits early.
+        # This repo's schedules are mostly dropped (the 13:10 cron never fired on Dec 15), so
+        # cron-redispatch.yml starts this when no run is on record for 2.5h. A redispatch is a live run.
+        description: 'Set by cron-redispatch.yml when the schedule was dropped (runs live)'
+        required: false
+        type: string
+        default: ''
+
+concurrency:
+  group: inbox-review
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' && inputs.redispatched != 'true') || vars.INBOX_REVIEW_ENABLED != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: ./.github/actions/setup-node
+
+      - name: Review the inbox
+        env:
+          MODE: ${{ (inputs.redispatched == 'true' || github.event_name != 'workflow_dispatch') && 'live' || inputs.mode }}
+          PUBKEY_B64: ${{ inputs.pubkey_b64 }}
+          HOURS: ${{ inputs.hours || '26' }}
+          EVENT: ${{ github.event_name }}
+          REDISPATCHED: ${{ inputs.redispatched }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          OWNER_EXTRA_EMAILS: ${{ vars.OWNER_EXTRA_EMAILS }}
+        run: |
+          if [ "$MODE" = "dry-run" ]; then
+            if [ -z "$PUBKEY_B64" ]; then echo "::error::dry-run needs pubkey_b64"; exit 1; fi
+            ARGS=(--dry-run "--pubkey-b64=$PUBKEY_B64" "--hours=$HOURS")
+          else
+            ARGS=("--hours=$HOURS")
+            # Scheduled and redispatched runs skip when today's check already ran (BRO-9530).
+            if [ "$EVENT" != "workflow_dispatch" ] || [ "$REDISPATCHED" = "true" ]; then ARGS+=("--skip-if-ran-today"); fi
+          fi
+          status=0
+          timeout 2400 node scripts/inbox-review.js "${ARGS[@]}" || status=$?
+          if [ "$status" -ne 0 ]; then echo "::error::inbox review failed (exit $status)"; exit 1; fi
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Inbox Review Failed'
+          severity: 'warning'
