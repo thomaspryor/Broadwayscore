@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T09:48:29.249Z",
+  "generatedAt": "2026-12-31T11:38:56.765Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -21,12 +21,12 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "theupcoming",
-      "error": "HTTP 403 for https://www.theupcoming.co.uk/category/theatre/feed/"
+      "outletId": "la-voce-di-new-york",
+      "error": "Timeout fetching https://lavocedinewyork.com/feed/"
     },
     {
-      "outletId": "bachtrack",
-      "error": "HTTP 403 for https://bachtrack.com/rss.xml"
+      "outletId": "theupcoming",
+      "error": "HTTP 403 for https://www.theupcoming.co.uk/category/theatre/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -45,7 +45,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1034,
+  "itemsScanned": 1037,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []
