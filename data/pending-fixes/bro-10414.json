@@ -1,0 +1,144 @@
+{
+  "issueNumber": "bro-10414",
+  "planId": "552302cb-66a3-4560-9767-31b3e25968ba",
+  "status": "pending",
+  "createdAt": "2026-12-31T19:35:38.439Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10414: take back 14 five-star ratings read from The Upcoming's bare star row, which draws all five stars on every review and greys the unearned ones",
+    "steps": [
+      "abigails-party-west-end-2026/theupcoming--madison-sotos.json: originalScore",
+      "beetlejuice-west-end-2026/theupcoming--natallia-pearmain.json: originalScore",
+      "cyrano-de-bergerac-west-end-2026/theupcoming--james-humphrey.json: originalScore",
+      "death-of-a-salesman-west-end-2019/theupcoming--cristiana-ferrauti.json: originalScore",
+      "electra-persona-west-end-2026/theupcoming--james-humphrey.json: originalScore",
+      "equus-west-end-2019/theupcoming--jonathan-marshall.json: originalScore",
+      "high-society-off-west-end-2026/theupcoming--sophia-moss.json: originalScore",
+      "john-proctor-is-the-villain-west-end-2026/theupcoming--gala-woolley.json: originalScore",
+      "les-liaisons-dangereuses-west-end-2026/theupcoming--antonia-georgiou.json: originalScore",
+      "tender-off-west-end-2026/theupcoming--natallia-pearmain.json: originalScore",
+      "the-great-gatsby-west-end-2025/theupcoming--antonia-georgiou.json: originalScore",
+      "the-truth-a-comedy-by-florian-zeller-west-end-2026/theupcoming--thomas-messner.json: originalScore",
+      "uncle-vanya-west-end-2020/theupcoming--connor-campbell.json: originalScore",
+      "war-horse-west-end-2026/theupcoming--sophie-humphrey.json: originalScore"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "abigails-party-west-end-2026/theupcoming--madison-sotos.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "abigails-party-west-end-2026/theupcoming--madison-sotos.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-west-end-2026/theupcoming--natallia-pearmain.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "beetlejuice-west-end-2026/theupcoming--natallia-pearmain.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cyrano-de-bergerac-west-end-2026/theupcoming--james-humphrey.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "cyrano-de-bergerac-west-end-2026/theupcoming--james-humphrey.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-of-a-salesman-west-end-2019/theupcoming--cristiana-ferrauti.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "death-of-a-salesman-west-end-2019/theupcoming--cristiana-ferrauti.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "electra-persona-west-end-2026/theupcoming--james-humphrey.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "electra-persona-west-end-2026/theupcoming--james-humphrey.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "equus-west-end-2019/theupcoming--jonathan-marshall.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "equus-west-end-2019/theupcoming--jonathan-marshall.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "high-society-off-west-end-2026/theupcoming--sophia-moss.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "high-society-off-west-end-2026/theupcoming--sophia-moss.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "john-proctor-is-the-villain-west-end-2026/theupcoming--gala-woolley.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "john-proctor-is-the-villain-west-end-2026/theupcoming--gala-woolley.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-liaisons-dangereuses-west-end-2026/theupcoming--antonia-georgiou.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "les-liaisons-dangereuses-west-end-2026/theupcoming--antonia-georgiou.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tender-off-west-end-2026/theupcoming--natallia-pearmain.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "tender-off-west-end-2026/theupcoming--natallia-pearmain.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-great-gatsby-west-end-2025/theupcoming--antonia-georgiou.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "the-great-gatsby-west-end-2025/theupcoming--antonia-georgiou.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-truth-a-comedy-by-florian-zeller-west-end-2026/theupcoming--thomas-messner.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "the-truth-a-comedy-by-florian-zeller-west-end-2026/theupcoming--thomas-messner.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "uncle-vanya-west-end-2020/theupcoming--connor-campbell.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "uncle-vanya-west-end-2020/theupcoming--connor-campbell.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "war-horse-west-end-2026/theupcoming--sophie-humphrey.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": null,
+        "description": "war-horse-west-end-2026/theupcoming--sophie-humphrey.json: originalScore"
+      }
+    ]
+  }
+}
