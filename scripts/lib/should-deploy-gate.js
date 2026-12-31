@@ -98,7 +98,8 @@ const fs = require('fs');
 const path = require('path');
 const { DATA_TRACKED_FILES, blobShaMetaKey } = require('./core-data-blob-meta.js');
 const { runGitOrThrow } = require('./git-proc-guard.js'); // BRO-7458
-const { classifyRange, resolveUrgency, revealCategoriesFromEnv, codeFloorApplies } = require('./deploy-reveal.js'); // BRO-8236
+const { classifyRange, resolveUrgency, revealCategoriesFromEnv, codeFloorApplies, openingIdsFrom, NYT_PICKS } = require('./deploy-reveal.js'); // BRO-8236
+const { coreReviewReveal } = require('./core-data-reveal.js'); // BRO-10386
 
 // Tracked data/*.json the site imports from src/ (BRO-4614). Exact paths, not a
 // data/ prefix: data/audit/ churns constantly and never changes the site.
@@ -211,7 +212,9 @@ const DEFAULT_MIN_INTERVAL_MIN = 45;
 // and a code-only 'reveal' did the same for opening-night / rebuild-fast dispatches. A code landing now waits
 // until the live deploy is at least this old (30 min => <= ~48 code builds/day, the BRO-8028 target); the next
 // trigger past it ships everything held, and the 5-min cron is that trigger. Only a POSITIVELY dirty code diff
-// is held (unknown still fails open). GATE_CODE_MIN_INTERVAL_MIN overrides (0 disables); /go-live-now and the
+// is held (unknown still fails open). BRO-10386: that trigger was measured, not assumed (the cron really fires about
+// four times a day): over 18 days in Dec 2026, Christmas included, the longest gap between two triggers of any kind
+// was 25 min. GATE_CODE_MIN_INTERVAL_MIN overrides (0 disables); /go-live-now and the
 // press-night lane are ALWAYS_SHIP and never held. Needs the min interval on (it lives inside that branch) and
 // is capped to it.
 const DEFAULT_CODE_MIN_INTERVAL_MIN = 30;
@@ -252,6 +255,18 @@ function isUrgent({ eventName, source, triggerWorkflow }) {
   if (eventName === 'workflow_dispatch') return URGENT_SOURCES.includes(String(source || ''));
   if (eventName === 'workflow_run') return triggerWorkflow === URGENT_WORKFLOW_RUN;
   return false;
+}
+
+// BRO-10386: proceed reason when the pending private review data holds a new review (core-data-reveal.js).
+const CORE_REVEAL = 'core-reveal';
+
+/**
+ * Pure (BRO-10386): should main() read the pending reviews (two 62 MB downloads, ~5 s)? Only when the answer can
+ * change something: an urgent source judged routine, or a routine run about to build. A data-only hold from a
+ * routine trigger (~300 a day) is the same decision either way.
+ */
+function wantsReviewCheck({ gateDisabled, eventName, baselineSha, urgentTrigger, decision }) {
+  return !gateDisabled && eventName === 'schedule' && !!baselineSha && !!decision && (decision.proceed === true || urgentTrigger === true);
 }
 
 // BRO-8397: skip reason when the show-refresh store already serves the change.
@@ -300,6 +315,8 @@ function classifyDiffExit(code) {
  *   only the schedule branch has a staleness backstop to fall back on.
  * @param {number} [i.minIntervalSec] BRO-8028 routine throttle (0 = off)
  * @param {number} [i.backstopSec] staleness backstop (BRO-8198, default 3h)
+ * @param {true|false|null} [i.reviewReveal] BRO-10386: do the pending private reviews hold a new
+ *   review reveal? null = not read or unknown, which never holds anything.
  * @param {boolean} [i.showRefreshCovered] BRO-8397: true only when the per-show
  *   store already serves this data-only change (show-refresh/coverage.js
  *   evaluateCoverage; never true while the reader is off in production). It can
@@ -307,7 +324,7 @@ function classifyDiffExit(code) {
  *   nothing else: urgent triggers, code/site diffs and the backstop still build.
  * @returns {{proceed: boolean, reason: string}}
  */
-function decide({ eventName, gateDisabled, baselineSha, deployAgeSec, headSha, diffResult, dataDiffResult, codeDiffResult = null, minIntervalSec = 0, codeMinIntervalSec = 0, backstopSec = DEFAULT_STALENESS_BACKSTOP_SEC, showRefreshCovered = false }) {
+function decide({ eventName, gateDisabled, baselineSha, deployAgeSec, headSha, diffResult, dataDiffResult, codeDiffResult = null, minIntervalSec = 0, codeMinIntervalSec = 0, backstopSec = DEFAULT_STALENESS_BACKSTOP_SEC, showRefreshCovered = false, reviewReveal = null }) {
   if (gateDisabled) return { proceed: true, reason: 'kill-switch' };
 
   if (eventName !== 'schedule') {
@@ -331,13 +348,17 @@ function decide({ eventName, gateDisabled, baselineSha, deployAgeSec, headSha, d
   }
 
   if (!baselineSha) return { proceed: true, reason: 'no-baseline-fail-open' };
+  // BRO-10386: a new review waiting in the private data ships now, whatever the trigger or the live deploy's age.
+  if (reviewReveal === true) return { proceed: true, reason: CORE_REVEAL };
   // BRO-8028 min-interval throttle (routine triggers only; see header). Unknown
   // age fails open below; a code-path diff that is dirty OR unknown ships.
   if (minIntervalSec > 0 && deployAgeSec != null && deployAgeSec < minIntervalSec) {
     if (baselineSha !== headSha && codeDiffResult !== 'clean') {
       // BRO-9192: hold a positively-dirty code landing inside the code floor (unknown diff still ships).
-      // Pending core-data (dirty/unknown) is never held behind code: only a positively clean data diff may wait.
-      if (codeDiffResult === 'dirty' && dataDiffResult === 'clean' && codeFloorApplies(deployAgeSec, codeMinIntervalSec)) return { proceed: false, reason: 'code-min-interval' };
+      // BRO-10386: pending core data no longer switches the floor off by itself (it is pending nearly all day, so the
+      // floor never applied). A landing waits when the data is clean OR the pending reviews were read and hold no
+      // reveal; unknown reviews (null) still ship. Data alone already waits longer than this (min-interval, 45 min).
+      if (codeDiffResult === 'dirty' && (dataDiffResult === 'clean' || reviewReveal === false) && codeFloorApplies(deployAgeSec, codeMinIntervalSec)) return { proceed: false, reason: 'code-min-interval' };
       return { proceed: true, reason: 'code-changed' };
     }
     return { proceed: false, reason: 'min-interval' };
@@ -683,11 +704,11 @@ function runDiff(baselineSha, headSha, paths = SITE_PATHS) {
  * Pure: the GITHUB_OUTPUT lines. BRO-8236: urgent + the live baseline (url, created ms)
  * feed the deploy job's pre-upload redundancy check (scripts/deploy-coalesce-gate.js).
  */
-function gateOutputLines({ proceed, reason, retryAfterSec = 0, urgent = null, codeChanged = null, baselineUrl = null, baselineAgeSec = null, nowMs = Date.now() }) {
+function gateOutputLines({ proceed, reason, retryAfterSec = 0, urgent = null, codeChanged = null, baselineUrl = null, baselineAgeSec = null, revealBlob = null, nowMs = Date.now() }) {
   const createdMs = baselineAgeSec != null && Number.isFinite(Number(baselineAgeSec)) ? nowMs - Number(baselineAgeSec) * 1000 : '';
   return `proceed=${proceed}\nreason=${reason}\nretry_after_sec=${retryAfterSec}\n` +
     `urgent=${urgent == null ? '' : urgent}\ncode_changed=${codeChanged == null ? '' : codeChanged}\n` +
-    `baseline_url=${baselineUrl || ''}\nbaseline_created_ms=${createdMs}\n`;
+    `baseline_url=${baselineUrl || ''}\nbaseline_created_ms=${createdMs}\nreveal_blob=${revealBlob || ''}\n`;
 }
 
 /**
@@ -738,7 +759,7 @@ async function main() {
     }
   }
   const urgency = resolveUrgency({ urgent: urgentTrigger, alwaysShip, baselineSha: baseline.sha, headSha, reveal, baselineAgeSec: baseline.ageSec, codeMinIntervalSec });
-  const urgent = urgency.urgent;
+  let urgent = urgency.urgent;
   const eventName = urgent ? rawEvent : 'schedule';
 
   // Only run the (fetch + diff) when the decision can actually depend on it.
@@ -786,6 +807,20 @@ async function main() {
     backstopSec,
   };
   let decision = decide(decideInput);
+  let core = null;
+  if (wantsReviewCheck({ gateDisabled, eventName, baselineSha: baseline.sha, urgentTrigger, decision })) {
+    const key = 'reviews.json';
+    core = await coreReviewReveal({
+      baseSha: (baseline.blobShas || {})[blobShaMetaKey(key)] || null, nowSha: (nowShas || {})[key] || null, headSha,
+      token: process.env.REVIEW_TEXTS_TOKEN, revealCategories: revealCategoriesFromEnv(), openingIdsFrom,
+    });
+    // NYT picks are public data and a routine trigger never classifies the range, so they must not start waiting.
+    if (core.reveal === false && decision.reason === 'code-changed' && runDiff(baseline.sha, headSha, [NYT_PICKS]).result !== 'clean') core = { reveal: null, reason: 'nyt-picks-pending', showId: null };
+    decideInput.reviewReveal = core.reveal;
+    decision = decide(decideInput);
+    // A reveal is urgent for the pre-upload stop. Its blob lets that stop recognise "this same data is already shipping".
+    if (core.reveal === true) urgent = true;
+  }
   // BRO-8397: a routine data-only change the show-refresh store already serves
   // skips the build. Looked up only when the decision is 'data-changed', and a
   // strict no-op unless the reader is on for the live production deployment.
@@ -811,6 +846,7 @@ async function main() {
   console.log(
     `::notice::[content-gate] ${verb} — reason=${reason} baseline=${short(baseline.sha)} head=${short(headSha)} deployAge=${baseline.ageSec != null ? Math.round(baseline.ageSec / 60) + 'm' : 'unknown'} event=${rawEvent} source=${process.env.GATE_SOURCE || '-'} urgent=${urgent} urgency=${urgency.why} codeChanged=${codeChanged == null ? '-' : codeChanged} dataDiff=${dataDiffResult || 'unknown'} minInterval=${Math.round(minIntervalSec / 60)}m codeFloor=${Math.round(codeMinIntervalSec / 60)}m backstop=${Math.round(backstopSec / 60)}m`
   );
+  if (core) console.log(`::notice::[content-gate] pending reviews reveal=${core.reveal == null ? 'unknown' : core.reveal} (${core.reason}${core.showId ? ' ' + core.showId : ''})`);
   if (refresh) console.log(`::notice::[content-gate] show-refresh covered=${refresh.covered} (${refresh.why})`);
   if (reveal) console.log(`::notice::[content-gate] reveal=${reveal.reveal} (${reveal.reason}${reveal.file ? ' ' + reveal.file : ''})`);
   if (diff.files.length) console.log(`::notice::[content-gate] changed site files (first ${diff.files.length}): ${diff.files.join(', ')}`);
@@ -820,12 +856,12 @@ async function main() {
   // for an unreliable cron (+30s margin).
   const retryAfterSec = !proceed && reason === 'min-interval' && baseline.ageSec != null
     ? Math.max(60, Math.ceil(minIntervalSec - baseline.ageSec) + 30) : 0;
-  writeOutput(proceed, reason, retryAfterSec, { urgent: gateDisabled ? null : urgent, codeChanged, baselineUrl: baseline.url, baselineAgeSec: baseline.ageSec, nowMs: baselineFetchedAtMs });
+  writeOutput(proceed, reason, retryAfterSec, { urgent: gateDisabled ? null : urgent, codeChanged, baselineUrl: baseline.url, baselineAgeSec: baseline.ageSec, revealBlob: core && core.reveal === true ? nowShas['reviews.json'] : null, nowMs: baselineFetchedAtMs });
 }
 
 module.exports = {
   // Back-compat alias (pre-BRO-8198 name); the live value comes from resolveGateTiming().
-  STALENESS_BACKSTOP_SEC: DEFAULT_STALENESS_BACKSTOP_SEC, decide, isUrgent, isAlwaysShip, CODE_PATHS, URGENT_SOURCES, ALWAYS_SHIP_SOURCES, DEFAULT_MIN_INTERVAL_MIN, DEFAULT_CODE_MIN_INTERVAL_MIN, classifyDiffExit, compareDataShas, SITE_PATHS, SITE_DATA_FILES, DEFAULT_STALENESS_BACKSTOP_SEC, DATA_TRACKED_FILES, resolveEnvNumber, resolveGateTiming, diffWindowOpen, freshnessAlertHours, gateOutputLines, codeChangedFlag, SHOW_REFRESH_COVERED, wantsShowRefreshCheck, showRefreshCoverage, fetchReaderOn, runDiff };
+  STALENESS_BACKSTOP_SEC: DEFAULT_STALENESS_BACKSTOP_SEC, decide, isUrgent, isAlwaysShip, CODE_PATHS, URGENT_SOURCES, ALWAYS_SHIP_SOURCES, DEFAULT_MIN_INTERVAL_MIN, DEFAULT_CODE_MIN_INTERVAL_MIN, classifyDiffExit, compareDataShas, SITE_PATHS, SITE_DATA_FILES, DEFAULT_STALENESS_BACKSTOP_SEC, DATA_TRACKED_FILES, resolveEnvNumber, resolveGateTiming, diffWindowOpen, freshnessAlertHours, gateOutputLines, codeChangedFlag, SHOW_REFRESH_COVERED, CORE_REVEAL, wantsReviewCheck, wantsShowRefreshCheck, showRefreshCoverage, fetchReaderOn, runDiff };
 
 // `--meta-args`: print `<name>BlobSha=<git blob sha>` for each tracked file
 // present in data/, one per line, for vercel-deploy.yml to stamp onto the

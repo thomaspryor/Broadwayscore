@@ -588,7 +588,7 @@ test('BRO-8236 wiring: code_changed flows from the gate to the coalesce step', a
   const fs = await import('node:fs');
   const y = fs.readFileSync(new URL('../../.github/workflows/vercel-deploy.yml', import.meta.url), 'utf8');
   assert.ok(y.includes('code_changed: ${{ steps.check.outputs.code_changed }}'));
-  assert.ok(y.includes('GATE_CODE_CHANGED: ${{ needs.should-deploy.outputs.code_changed }}'));
+  assert.ok(y.includes('GATE_CODE_CHANGED: ${{ needs.should-deploy.outputs.code_changed || steps.prewarm.outputs.code_changed }}'));
 });
 
 // --- BRO-8397: skip a data-only build the show-refresh store already serves ---
@@ -761,7 +761,7 @@ test('BRO-8397: the gate pins the same Vercel project id as sync-vercel-env.js',
 });
 
 // ---- BRO-9192: code floor (112 READY prod deploys in 24h vs limit 60) ----
-const { DEFAULT_CODE_MIN_INTERVAL_MIN } = require('./should-deploy-gate.js');
+const { DEFAULT_CODE_MIN_INTERVAL_MIN, CORE_REVEAL, wantsReviewCheck } = require('./should-deploy-gate.js');
 const codeBase = { ...base, minIntervalSec: 45 * 60, codeMinIntervalSec: 30 * 60, codeDiffResult: 'dirty', diffResult: 'dirty', dataDiffResult: 'clean' };
 
 test('BRO-9192: a positively-dirty code landing inside the code floor is held, not built', () => {
@@ -796,8 +796,25 @@ test('BRO-9192 replay: the observed code-changed burst (live age 2-17m) builds n
   assert.equal(before.length, observedAges.length, 'without the floor all of them build (the regression this guards)');
 });
 
-test('BRO-9192: pending core data (dirty/unknown) is never held behind a code floor', () => {
+test('BRO-10386: pending core data holds a landing only once its reviews were read and hold no reveal', () => {
   for (const dataDiffResult of ['dirty', 'error', null]) {
-    assert.deepEqual(decide({ ...codeBase, deployAgeSec: 5 * 60, dataDiffResult }), { proceed: true, reason: 'code-changed' }, String(dataDiffResult));
+    const at5 = { ...codeBase, deployAgeSec: 5 * 60, dataDiffResult };
+    assert.deepEqual(decide({ ...at5, reviewReveal: false }), { proceed: false, reason: 'code-min-interval' }, String(dataDiffResult));
+    assert.deepEqual(decide({ ...at5, reviewReveal: null }), { proceed: true, reason: 'code-changed' }, `${dataDiffResult}, reviews unknown`);
+    assert.deepEqual(decide(at5), { proceed: true, reason: 'code-changed' }, `${dataDiffResult}, reviews not read`);
   }
+});
+test('BRO-10386: a review reveal in the private data ships at once, code or no code, on any trigger', () => {
+  for (const codeDiffResult of ['dirty', 'clean', 'error', null]) {
+    for (const age of [1, 10, 44, 100]) assert.deepEqual(decide({ ...codeBase, dataDiffResult: 'dirty', codeDiffResult, deployAgeSec: age * 60, reviewReveal: true }), { proceed: true, reason: CORE_REVEAL });
+  }
+  // same commit live, new private data only (Opening Night Express)
+  assert.equal(decide({ ...codeBase, headSha: codeBase.baselineSha, dataDiffResult: 'dirty', codeDiffResult: null, deployAgeSec: 60, reviewReveal: true }).reason, CORE_REVEAL);
+});
+test('BRO-10386: the reviews are read only when the answer can change something', () => {
+  const o = { gateDisabled: false, eventName: 'schedule', baselineSha: 'a'.repeat(40), urgentTrigger: false, decision: { proceed: true, reason: 'code-changed' } };
+  assert.equal(wantsReviewCheck(o), true);
+  assert.equal(wantsReviewCheck({ ...o, decision: { proceed: false, reason: 'min-interval' } }), false, 'routine data-only hold');
+  assert.equal(wantsReviewCheck({ ...o, urgentTrigger: true, decision: { proceed: false, reason: 'min-interval' } }), true, 'an opening-night source is always checked');
+  for (const x of [{ gateDisabled: true }, { eventName: 'workflow_dispatch' }, { baselineSha: null }]) assert.equal(wantsReviewCheck({ ...o, ...x }), false);
 });

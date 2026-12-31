@@ -99,6 +99,8 @@ jobs:
       baseline_url: ${{ steps.check.outputs.baseline_url }}
       baseline_created_ms: ${{ steps.check.outputs.baseline_created_ms }}
       code_changed: ${{ steps.check.outputs.code_changed }}
+      # BRO-10386: set only when the pending private reviews hold a reveal.
+      reveal_blob: ${{ steps.check.outputs.reveal_blob }}
     steps:
       # BRO-7766: a pre-warm run must start its setup now, while the rebuild runs.
       # The gate is judged later, inside the deploy job's "Wait for rebuild" step,
@@ -484,6 +486,10 @@ jobs:
           # BRO-8236: the gate can also hold a no-reveal rebuild (min-interval); the
           # hand-off run's gate job holds it too, and it ships on the next trigger (BRO-8908: no deferred-retry job).
           if grep -q '^proceed=false' "$GATE_OUT"; then handoff "deploy gate held it ($(sed -n 's/^reason=//p' "$GATE_OUT" | head -1))"; fi
+          # BRO-10386: the pre-upload stop below reads this run's own verdict (17 of 82 deploys on 2026-12-30 were pre-warm).
+          # lint-allow-swallow: a crashed gate wrote nothing; the stop step then sees no verdict and never stops this run
+          grep -E '^(reason|urgent|code_changed|baseline_url|baseline_created_ms|reveal_blob)=' "$GATE_OUT" >> "$GITHUB_OUTPUT" || true
+          echo "head_sha=$NEW" >> "$GITHUB_OUTPUT"
           echo "go=true" >> "$GITHUB_OUTPUT"
       - name: Checkout core data
         uses: ./.github/actions/checkout-core-data
@@ -687,16 +693,22 @@ jobs:
       # stop. Own kill switch: repo var DEPLOY_REDUNDANT_STOP_DISABLED=true.
       - name: Supersede older pending deploys
         id: coalesce
-        if: inputs.wait_for_run == '' && vars.DEPLOY_COALESCE_DISABLED != 'true'
+        if: vars.DEPLOY_COALESCE_DISABLED != 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          GATE_URGENT: ${{ needs.should-deploy.outputs.urgent }}
-          GATE_REASON: ${{ needs.should-deploy.outputs.reason }}
-          GATE_CODE_CHANGED: ${{ needs.should-deploy.outputs.code_changed }}
-          GATE_BASELINE_URL: ${{ needs.should-deploy.outputs.baseline_url }}
-          GATE_BASELINE_CREATED_MS: ${{ needs.should-deploy.outputs.baseline_created_ms }}
+          GATE_URGENT: ${{ needs.should-deploy.outputs.urgent || steps.prewarm.outputs.urgent }}
+          GATE_REASON: ${{ needs.should-deploy.outputs.reason || steps.prewarm.outputs.reason }}
+          GATE_CODE_CHANGED: ${{ needs.should-deploy.outputs.code_changed || steps.prewarm.outputs.code_changed }}
+          GATE_BASELINE_URL: ${{ needs.should-deploy.outputs.baseline_url || steps.prewarm.outputs.baseline_url }}
+          GATE_BASELINE_CREATED_MS: ${{ needs.should-deploy.outputs.baseline_created_ms || steps.prewarm.outputs.baseline_created_ms }}
+          GATE_REVEAL_BLOB: ${{ needs.should-deploy.outputs.reveal_blob || steps.prewarm.outputs.reveal_blob }}
+          # BRO-10386: a pre-warm run builds the main it reset to, not the SHA it was dispatched on, and only ever stops itself.
+          GATE_HEAD_SHA: ${{ steps.prewarm.outputs.head_sha }}
+          COALESCE_PREWARM: ${{ inputs.wait_for_run && '1' || '' }}
+          GATE_MIN_INTERVAL_MIN: ${{ vars.DEPLOY_MIN_INTERVAL_MIN }}
+          GATE_CODE_MIN_INTERVAL_MIN: ${{ vars.DEPLOY_CODE_MIN_INTERVAL_MIN }}
           REDUNDANT_STOP_DISABLED: ${{ vars.DEPLOY_REDUNDANT_STOP_DISABLED }}
         run: node scripts/deploy-coalesce-gate.js
 
