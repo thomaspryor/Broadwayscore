@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "pass",
-  "lastChecked": "2026-12-31T13:18:38.591Z",
+  "lastChecked": "2026-12-31T15:33:07.034Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -29,7 +29,7 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.6% scored (71165/72170)"
+      "message": "98.7% scored (71371/72283)"
     },
     {
       "name": "Quality: corpus drift",
@@ -69,12 +69,12 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2086 outlet(s), 105304 review(s)"
+      "message": "No broken-extractor signature in 2095 outlet(s), 105452 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2086 outlet(s), 105304 review(s)"
+      "message": "No broken-extractor signature in 2095 outlet(s), 105452 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -84,7 +84,7 @@
     {
       "name": "Quality: expected critics missing",
       "status": "pass",
-      "message": "Every usual critic has reviewed (or is acked) for openings 4-42 days old (8 more still being searched for automatically)"
+      "message": "Every usual critic has reviewed (or is acked) for openings 4-42 days old (12 more still being searched for automatically)"
     },
     {
       "name": "Quality: coverageExpectation drift",
@@ -94,7 +94,7 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "162 outlet×market rows checked, none NEW silent 2+ consecutive weeks (4 known/baselined, 34 dormant 1y+, 11 selective-coverage, 3d ago)"
+      "message": "171 outlet×market rows checked, none NEW silent 2+ consecutive weeks (3 known/baselined, 31 dormant 1y+, 13 selective-coverage, 2h ago)"
     },
     {
       "name": "Quality: outlet feed staleness",
