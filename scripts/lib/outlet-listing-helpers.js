@@ -227,6 +227,20 @@ function publishedInRun(show, publishDate) {
 }
 
 /**
+ * BRO-7574: the date rule for a match the article page still has to prove (title plus the show's own credit or house).
+ * 1 Minute Critic reviewed Traitorz (opened 2026-11-13, running to 2027-01-31) on 2026-12-16, day 33: past the 21-day
+ * tail, so its page, which names the cast member on file, was never read. A dated item is in time until the last
+ * performance. No opening or closing date on file: the usual window, since such a run would never end.
+ */
+function publishedWhileRunning(show, publishDate) {
+  if (publishedInRunWindow(show, publishDate)) return true;
+  const pub = toDateMs(publishDate);
+  const opened = Date.parse((show && show.openingDate) || '');
+  const end = Date.parse((show && show.closingDate) || '');
+  return show.status !== 'closed' && pub >= opened && pub <= end + DAY_MS - 1;
+}
+
+/**
  * BRO-8695: an item older than the run's lookback (kept only for an outlet with `lookbackDays`) may be an earlier
  * production's review, so it is filed only to a show whose run had started when it is dated: no lead days before a known
  * first preview (a return engagement can start days after the last one closed). Undated either side: no.
@@ -1315,8 +1329,10 @@ function findPageConfirmCandidates(item, activeShows, { alreadyMatched = [], rev
     // BRO-9420: only a sibling in the SAME market is ambiguous. A West End "It's a Wonderful Life" is not a rival
     // of Broadway's "It's A Wonderful Life: A Live Radio Play": the feed match put NYSR's review on the London
     // show, the cross-market guard refused it, and the Broadway show (dropped here as ambiguous) never got it.
+    // BRO-7574: past the show's own press weeks, any sibling still running then is a rival, not only a newly opened one.
+    const rivalRuns = item.publishDate && publishedInRunWindow(show, item.publishDate) ? publishedInRunWindow : publishedWhileRunning;
     if (activeShows.some((o) => o.id !== show.id && !differentMarkets(o, show) && titleForms(o).includes(form)
-      && (!item.publishDate || publishedInRunWindow(o, item.publishDate)))) continue;
+      && (!item.publishDate || rivalRuns(o, item.publishDate)))) continue;
     // A review: the review-only feed, the word "review", or a headline that is the bare title.
     const bare = forms.some((f) => hyphenSpaced(headline.replace(/[_/]+/g, ' ')) === f);
     if (!reviewOnlyFeed && !bare && !(titleLedReviews && titleLedHeadline(headline, forms))
@@ -1326,7 +1342,7 @@ function findPageConfirmCandidates(item, activeShows, { alreadyMatched = [], rev
     // candidate only while the show runs now, and confirmOnPage then requires the
     // page's own publish date to fall in the run window (needsPageDate).
     if (item.publishDate) {
-      if (!publishedInRunWindow(show, item.publishDate)) continue;
+      if (!publishedWhileRunning(show, item.publishDate)) continue;
       out.push({ show, form });
     } else {
       if (!publishedInRunWindow(show, new Date(nowMs).toISOString().slice(0, 10))) continue;
@@ -2311,6 +2327,7 @@ module.exports = {
   pageIsStarRated, starLineNamesRun, // BRO-8034
   headlineOnlyInCompound,
   publishedInRunWindow,
+  publishedWhileRunning,
   publishedInRun,
   titleOnlyAtOpening, titleOnlyHookFor, // BRO-8189
   OUTLET_FEED_HEALTH_REL,
