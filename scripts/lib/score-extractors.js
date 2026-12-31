@@ -1637,6 +1637,9 @@ function extractUSATodayScore(html, text) {
  * A second separate run in the lead (a quoted rating of another show) is ambiguous: null.
  * @returns {{originalScore: string, normalizedScore: number, source: string} | null}
  */
+/** A printed half star right after a run of whole ones: "½" or "1/2", not "1/2 price" or a date. */
+const HALF_AFTER = /^\s*(?:½|1\/2(?!\s*[\d/]|\s*(?:hours?|price)\b))/i;
+
 /** The star-emoji verdict at the head of a review, on the outlet's own scale when `outletId` is given. */
 function extractLeadEmojiStars(text, outletId = null) {
   return onOutletScale(leadEmojiStars(text), outletId);
@@ -1674,7 +1677,7 @@ function leadEmojiStars(text) {
     const num = /^\s*([1-5])(?:\.0)?\s*(?:\/\s*5\s*)?stars?\b/i.exec(lead.slice(run.index + run[0].length));
     if (!num) return null;
     count = Number(num[1]);
-  } else if (count < 5 && /^\s*(?:½|1\/2(?!\s*[\d/]|\s*(?:hours?|price)\b))/i.test(String(text).slice(run.index + run[0].length))) count += 0.5;
+  } else if (count < 5 && HALF_AFTER.test(String(text).slice(run.index + run[0].length))) count += 0.5;
   if (count < 1 || count > 5) return null;
   const result = {
     originalScore: `${count}/5 stars`,
@@ -1755,7 +1758,7 @@ function extractGenericStarRating(html, text) {
     const match = isStarRun ? firstFilledStarRun(pattern) : (text.match(pattern) || html.match(pattern));
     if (match) {
       if (match[1].includes('★') || match[1].includes('☆')) {
-        const filled = (match[1].match(/★/g) || []).length;
+        let filled = (match[1].match(/★/g) || []).length;
         // BRO-7080: a run of only empty stars ("☆☆☆☆") is page decoration or a
         // site that draws its filled star as ☆ (theatre-south-east, Camden New
         // Journal), never a 0-star verdict. It pinned three published reviews
@@ -1763,6 +1766,8 @@ function extractGenericStarRating(html, text) {
         // findStarGroups already refuses full === 0.
         if (filled === 0) continue;
         const hasEmpty = match[1].includes('☆');
+        // London Pub Theatres prints "★★★ ½"; the half was dropped and 13 reviews stood half a star low (BRO-10412).
+        if (!hasEmpty && filled < 5 && HALF_AFTER.test(match.input.slice(match.index + match[0].length))) filled += 0.5;
         // If both filled and empty stars shown, total = filled + empty
         // If only filled stars (no ☆), assume /5 scale (standard for theatre reviews)
         const total = hasEmpty ? match[1].length : (scaleAfter(match) === 4 && filled <= 4 ? 4 : 5);
