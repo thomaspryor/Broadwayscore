@@ -1,64 +1,20 @@
 {
-  "updatedAt": "2026-12-31T04:21:44.414Z",
-  "scanned": 6305,
-  "showsWithViolations": 2,
-  "totalViolations": 2,
-  "newSinceLastRun": 2,
+  "updatedAt": "2026-12-31T09:30:58.225Z",
+  "scanned": 6306,
+  "showsWithViolations": 0,
+  "totalViolations": 0,
+  "newSinceLastRun": 0,
   "handled": {
-    "not-shipped": 90,
-    "live-vote-kept": 2489,
-    "duplicate-not-shipped": 88,
+    "not-shipped": 89,
+    "live-vote-kept": 2669,
+    "duplicate-not-shipped": 91,
     "rebuild-skip-audit": 32,
     "manual-clear-reason": 11,
-    "prior-run-or-tour-leg": 84,
-    "awaiting-rebuild": 2,
+    "prior-run-or-tour-leg": 89,
     "self-healed": 75,
-    "temporal-override-low-confidence": 18
+    "temporal-override-low-confidence": 8
   },
-  "newViolationKeys": [
-    "titanique-off-broadway-2022::nytg--gillian-russo.json",
-    "the-lion-king-tour-2021::fanbolt--emma-loggins.json"
-  ],
-  "violationKeys": [
-    "titanique-off-broadway-2022::nytg--gillian-russo.json",
-    "the-lion-king-tour-2021::fanbolt--emma-loggins.json"
-  ],
-  "hits": [
-    {
-      "showId": "titanique-off-broadway-2022",
-      "title": "Titanique",
-      "openingDate": "2022-06-23",
-      "message": "nytg/Gillian Russo (nytg--gillian-russo.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: (none) — https://www.newyorktheatreguide.com/reviews/titanique-off-broadway-review",
-      "violations": [
-        {
-          "filename": "nytg--gillian-russo.json",
-          "url": "https://www.newyorktheatreguide.com/reviews/titanique-off-broadway-review",
-          "outletId": "nytg",
-          "criticName": "Gillian Russo",
-          "matchedBy": "url",
-          "cvConfidence": "low",
-          "cvReasoning": null,
-          "cvIssues": []
-        }
-      ]
-    },
-    {
-      "showId": "the-lion-king-tour-2021",
-      "title": "The Lion King",
-      "openingDate": "2021-10-01",
-      "message": "fanbolt/Emma Loggins (fanbolt--emma-loggins.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: (none) — https://www.fanbolt.com/156389/the-lion-king-review-the-circle-of-life-continues-captivating-a-new-generation/",
-      "violations": [
-        {
-          "filename": "fanbolt--emma-loggins.json",
-          "url": "https://www.fanbolt.com/156389/the-lion-king-review-the-circle-of-life-continues-captivating-a-new-generation/",
-          "outletId": "fanbolt",
-          "criticName": "Emma Loggins",
-          "matchedBy": "url",
-          "cvConfidence": "low",
-          "cvReasoning": null,
-          "cvIssues": []
-        }
-      ]
-    }
-  ]
+  "newViolationKeys": [],
+  "violationKeys": [],
+  "hits": []
 }
