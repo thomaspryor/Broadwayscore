@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-7756-3",
+  "planId": "2d5517f1-f2dd-4ce0-ab19-86b1a141a45a",
+  "status": "pending",
+  "createdAt": "2026-12-31T13:40:01.977Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Two reviews counted twice: Camden New Journal and Islington Tribune are sister papers that printed the same article (Anna X, End of the Pier). Keep the copy with the critic's name, mark the unnamed copy as a duplicate",
+    "steps": [
+      "anna-x-west-end-2021/camdennewjournal--unknown.json: duplicateOf",
+      "end-of-the-pier-off-west-end-2018/islingtontribune--unknown.json: duplicateOf"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "anna-x-west-end-2021/camdennewjournal--unknown.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "islingtontribune--lucy-popescu.json",
+        "description": "anna-x-west-end-2021/camdennewjournal--unknown.json: duplicateOf"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "end-of-the-pier-off-west-end-2018/islingtontribune--unknown.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "camdennewjournal--billie-manning.json",
+        "description": "end-of-the-pier-off-west-end-2018/islingtontribune--unknown.json: duplicateOf"
+      }
+    ]
+  }
+}
