@@ -1,6 +1,7 @@
 // LIVE-DATA-LANE: checks every real list entry in data/collections.json matches a show in data/shows.json (BRO-9163).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { matchShowId, mergeExtracted, invalidReason, shortOutlet, isActive, parseLlmJson } = require('./discover-collection-lists.js');
@@ -157,6 +158,19 @@ test('a move to another site, the homepage, or the same page is not followed', (
   assert.equal(movedTo(OLD, []), null);
   // A provider that answers with some other article on the same site is not a move.
   assert.equal(movedTo(OLD, [{ requestedUrl: OLD, actualUrl: 'https://www.broadwayworld.com/article/Some-Other-Story-20261212' }]), null);
+});
+
+test('a Substack post listed without its /p/ is followed (BRO-10337: Don Shewey\'s list was found and lost)', () => {
+  const at = (p) => `https://donshewey.substack.com${p}`;
+  assert.equal(movedTo(at('/2026-in-review'), [{ requestedUrl: at('/2026-in-review'), actualUrl: at('/p/2026-in-review') }]), at('/p/2026-in-review'));
+  assert.equal(movedTo(at('/2026-in-review'), [{ requestedUrl: at('/2026-in-review'), actualUrl: at('/p/another-post') }]), null);
+});
+
+test('every page the finder reads follows a move, not only roundups', () => {
+  const src = fs.readFileSync(new URL('./discover-collection-lists.js', import.meta.url), 'utf8');
+  const main = src.slice(src.indexOf('async function main('));
+  assert.ok(main.includes('readFollowingMove('));
+  assert.doesNotMatch(main, /pages\.push\([^\n]*await readPage\(/);
 });
 
 test('a later page of a forum thread that redirects to the thread is followed', () => {

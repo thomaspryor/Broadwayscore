@@ -533,16 +533,17 @@ function movedTo(url, mismatchEntries) {
     const stem = p => p.replace(/\/$/, '').replace(/-?\d{6,8}$/, '');
     const a = want.pathname.replace(/\/$/, '');
     const b = got.pathname.replace(/\/$/, '');
-    if (stem(a) !== stem(b) && !a.startsWith(`${b}/`) && !b.startsWith(`${a}/`)) continue;
+    // or a Substack post search engines list without its /p/ (x.substack.com/slug -> /p/slug, BRO-10337).
+    if (stem(a) !== stem(b) && b !== `/p${a}` && !a.startsWith(`${b}/`) && !b.startsWith(`${a}/`)) continue;
     return cleanUrl(got.toString());
   }
   return null;
 }
 
-/** Read a roundup page, following it once if it moved. Returns { url, text }. */
-async function readRoundup(url) {
+/** Read a page, following it once if it moved. Returns { url, text }. */
+async function readFollowingMove(url, read = readPage) {
   try {
-    return { url, text: await readPage(url) };
+    return { url, text: await read(url) };
   } catch (e) {
     const scraper = require('./lib/scraper');
     if (!scraper.wasUrlMismatch(url)) throw e;
@@ -552,8 +553,8 @@ async function readRoundup(url) {
     try { entries = JSON.parse(fs.readFileSync(auditPath, 'utf8')); } catch { /* no audit, cannot follow */ }
     const next = movedTo(url, entries);
     if (!next) throw e;
-    console.warn(`[roundup] ${url} moved to ${next}; reading that (update autoDiscover.roundupUrls)`);
-    return { url: next, text: await readPage(next) };
+    console.warn(`[moved] ${url} is now ${next}; reading that (a roundup: update autoDiscover.roundupUrls)`);
+    return { url: next, text: await read(next) };
   }
 }
 
@@ -696,7 +697,7 @@ async function main() {
         }
         attempted++;
         try {
-          pages.push(roundupSet.has(url) ? { ...(await readRoundup(url)), roundup: true } : { url, text: await readPage(url) });
+          pages.push({ ...(await readFollowingMove(url)), ...(roundupSet.has(url) ? { roundup: true } : {}) });
         } catch (e) {
           failures.push(`fetch ${url}: ${e.message}`);
           if (roundupSet.has(url)) roundupFailures.push(`${url}: ${e.message}`);
@@ -745,7 +746,7 @@ async function main() {
             followState[u] = { tries: ((followState[u] || {}).tries || 0) + 1, last: today };
             changed = true;
             try {
-              pages.push({ url: u, text: await readPage(u), followedFrom: p.url });
+              pages.push({ ...(await readFollowingMove(u)), followedFrom: p.url });
               console.log(`[${slug}] following linked article ${u} (from ${p.url})`);
             } catch (e) {
               pending = true; // read the parent again next run so this link is retried
@@ -846,4 +847,4 @@ if (require.main === module) {
   main().then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });
 }
 
-module.exports = { ranksOtherThanShows, isCopyOf, nearlySame, articleLinksToFollow, ambiguousTitle, artDue, isForumUrl, sameListByByline, bylineNames, movedTo, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
+module.exports = { ranksOtherThanShows, isCopyOf, nearlySame, articleLinksToFollow, ambiguousTitle, artDue, isForumUrl, sameListByByline, bylineNames, movedTo, readFollowingMove, runFailure, pagesToRemember, cleanUrl, isListCandidate, matchShowId, titleVariants, mergeExtracted, invalidReason, shortOutlet, isActive, htmlToText, parseLlmJson, buildPrompt, listIdentity };
