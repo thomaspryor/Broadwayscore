@@ -150,5 +150,5 @@ jobs:
             echo "No report changes to commit"
           else
             git commit -m "audit: outlet-registry gaps report [skip ci]"
-            bash scripts/lib/push-with-retry.sh 5 main
+            timeout -k 10 90 bash scripts/lib/push-with-retry.sh 5 main || echo "::warning::outlet-registry gaps report push did not finish; the next run retries"
           fi
