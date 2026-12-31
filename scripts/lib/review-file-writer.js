@@ -2545,6 +2545,10 @@ function _mergeIntoExisting(filepath, existing, ctx) {
           existing.criticName = incoming;
           delete existing.criticEnrichedFrom;
         }
+      } else if (staleSlotMove && criticName && criticName.toLowerCase() !== 'unknown'
+          && /^(?:unknown|staff writer)?$/i.test(String(existing.criticName || '').trim())) {
+        // BRO-8618: the replaced news page had no critic, so the moved review keeps the one this write names.
+        existing.criticName = criticName;
       }
     }
   }
