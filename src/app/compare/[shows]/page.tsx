@@ -142,8 +142,8 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
   if (!showA || !showB) notFound();
 
   // Data fetching
-  const lotteryRushA = getLotteryRush(showA.id);
-  const lotteryRushB = getLotteryRush(showB.id);
+  const lotteryRushA = showA.status === 'closed' ? undefined : getLotteryRush(showA.id);
+  const lotteryRushB = showB.status === 'closed' ? undefined : getLotteryRush(showB.id);
   const consensusA = getCriticConsensus(showA.id);
   const consensusB = getCriticConsensus(showB.id);
   // BRO-927: same synopsis-mislabeled-as-verdict bug as the show page —
