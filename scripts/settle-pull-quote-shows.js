@@ -82,6 +82,22 @@ async function judgeItems(items, models) {
   return out;
 }
 
+/** Reviews showing no quote: drop refusals that came along when the review was moved here; the next rebuild offers the quote and it is asked about. */
+function dropMovedRefusals({ rows, ledger, readShow, reread, write }) {
+  let dropped = 0;
+  for (const showId of new Set(rows.filter((r) => !r.pullQuote).map((r) => r.showId))) {
+    for (const f of readShow(showId)) {
+      if (!Array.isArray(f.data.pullQuoteOtherShow)) continue;
+      const d = reread(f);
+      const keep = C.currentRefusals(d.pullQuoteOtherShow || [], showId, ledger);
+      if (keep.length === (d.pullQuoteOtherShow || []).length) continue;
+      d.pullQuoteOtherShow = keep;
+      if (write(f.path, d)) dropped++;
+    }
+  }
+  return dropped;
+}
+
 /**
  * Settle every row not in the ledger. Mutates rows' pullQuote and the ledger map; review files through `write`.
  * @param {object} o rows, showsById, ledger, readShow(showId) -> [{name, path, data}], pick(data, show) -> quote|null,
@@ -133,7 +149,7 @@ async function settleRows(o) {
       if (!it.file) { stat.noFile++; return; }
       const d = o.reread(it.file);
       if (!C.isRefusedQuote(bad, d)) {
-        d.pullQuoteOtherShow = [...(Array.isArray(d.pullQuoteOtherShow) ? d.pullQuoteOtherShow : []), C.quoteHash(bad)];
+        d.pullQuoteOtherShow = [...(Array.isArray(d.pullQuoteOtherShow) ? d.pullQuoteOtherShow : []), C.refusalKey(bad, d.showId || it.row.showId)];
         if (d.needsRescore !== true && scoredOnRefusedQuote(bad, d, it.show, it.file.path)) { stat.rescore++; markRescoreNeeded(d, 'score evidence quotes another show (BRO-10401)'); }
         if (!o.write(it.file.path, d)) return; // the ledger still blanks it on every run
       }
@@ -180,7 +196,7 @@ async function main() {
   // The step has a hard limit of its own, and being killed there loses the corrected reviews.json: no call may outlast this.
   const inTime = (p) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error('time up')), Math.max(1000, started + maxMs + 60000 - Date.now())); })]).finally(() => clearTimeout(t)); };
   const dry = new Map(); // a dry run keeps its writes here
-  const stat = await quiet(() => settleRows({
+  const work = {
     rows: out.reviews.filter((r) => !only || r.showId === only),
     showsById,
     ledger,
@@ -204,10 +220,13 @@ async function main() {
     },
     save: (lines) => { if (APPLY) fs.appendFileSync(LEDGER, `${lines.join('\n')}\n`); },
     models: { screens: [(p) => inTime(D.askGemini(p)), (p) => inTime(D.askOpenAI(p, { model: GPT4O_MINI }))], judge: (p) => inTime(D.askOpenAI(p)) },
-  }));
+  };
+  const stat = await quiet(() => settleRows(work));
+  const dropped = await quiet(() => dropMovedRefusals(work));
 
   const at = `${((Date.now() - started) / 1000).toFixed(0)}s, $${D.spend.usd.toFixed(3)}`;
   console.log(`[pull-quote-show] ${stat.asked} new quote(s) asked, ${stat.refused} about another show (${stat.replaced} replaced, ${stat.blank} left without a quote; ${stat.rescore} queued for a new score), ${stat.unanswered} unanswered, ${stat.left} left for the next run (${at})${APPLY ? '' : ' DRY RUN'}`);
+  if (dropped) console.log(`[pull-quote-show] ${dropped} moved review(s) freed of a refusal made for another show`);
   for (const r of stat.changed) console.log(`[pull-quote-show] ${r.showId} / ${r.outletId}: ${r.pullQuote ? 'replaced' : 'no quote'}`);
   if (!APPLY) return;
   if (stat.changed.length) {
@@ -216,7 +235,7 @@ async function main() {
   }
 }
 
-module.exports = { findRecord, scoredOnRefusedQuote, judgeItems, settleRows };
+module.exports = { dropMovedRefusals, findRecord, scoredOnRefusedQuote, judgeItems, settleRows };
 
 if (require.main === module) {
   main().then(() => process.exit(0)).catch((e) => { console.error(`[pull-quote-show] ${e.stack || e.message}`); process.exit(1); });
