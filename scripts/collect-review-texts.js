@@ -697,7 +697,7 @@ function logMentionWaiver(sanity, result) {
 }
 
 // Domain alias matching — imported from shared lib (scraper.js)
-const { domainMatchesExpected, checkScrapingBeeCredits, getScraperStats, fetchWithScrapingdog, isTollbitGate, isChallengeOrGarbage } = require('./lib/scraper');
+const { domainMatchesExpected, isHomePageLanding, checkScrapingBeeCredits, getScraperStats, fetchWithScrapingdog, isTollbitGate, isChallengeOrGarbage } = require('./lib/scraper');
 const { isSoft404Body } = require('./lib/soft-404-body');
 const { shouldCountFailure, isPermanentlyFailed, shouldReopenStaleContentMismatch, classifyFetchFailure, routeCapFromBrowserbaseError, applyRouteCapDeferralLimit, isRouteCapCooldownActive, effectiveFailureReason, isOwnCodeException } = require('./lib/failed-fetch-policy');
 const { consultBrightData } = require('./lib/brightdata-caps');
@@ -1071,6 +1071,10 @@ async function fetchWithPlaywright(url, review) {
         const actualDomain = new URL(actualUrl).hostname.replace(/^www\./, '');
         if (!domainMatchesExpected(expectedDomain, actualDomain)) {
           throw new Error(`Domain mismatch: expected ${expectedDomain} but landed on ${actualDomain} (${actualUrl})`);
+        }
+        // An alias domain's home page passes the check above but is not the article (BRO-10289).
+        if (actualDomain !== expectedDomain && isHomePageLanding(url, actualUrl)) {
+          throw new Error(`Domain mismatch: ${url} landed on the home page ${actualUrl}`);
         }
       } catch (e) {
         if (e.message.startsWith('Domain mismatch') || e.message.startsWith('Page failed')) throw e;

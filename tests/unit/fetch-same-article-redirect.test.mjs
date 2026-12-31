@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { verifyFetchedUrl } = require('../../scripts/lib/scraper.js');
+const { verifyFetchedUrl, isHomePageLanding } = require('../../scripts/lib/scraper.js');
 const page = url => `<title>Article</title><link rel="canonical" href="${url}">`;
 
 test('verified article moves preserve identity and reject other pages', () => {
@@ -49,6 +49,11 @@ test('?p=N: live page shapes seen 2026-12-31', () => {
   // offoffonline.com answers a dead ?p=N with its home page, at 200.
   assert.equal(v('https://www.offoffonline.com', 'http://offoffonline.com/?p=19209', 'https://www.offoffonline.com/?p=19209').verified, false);
   assert.equal(v('/', 'https://starwatchbyline.com/?p=15756').verified, false);
+  // Escaped ampersand in a custom post type's canonical; a registered alias domain; an article slug that is only paginated.
+  assert.equal(v('https://nystagereview.com/?post_type=review&#038;p=5', 'https://nystagereview.com/?post_type=review&p=5').verified, true);
+  assert.equal(v('https://hollywoodtimes.net/a-number-review/', 'https://thehollywoodtimes.today/?p=5').resolvedUrl, 'https://hollywoodtimes.net/a-number-review/');
+  assert.equal(v('https://hollywoodtimes.net/', 'https://thehollywoodtimes.today/?p=5').verified, false);
+  assert.equal(v('https://example.com/reviews/bat-boy', 'https://example.com/reviews/bat-boy?p=1').verified, true);
   assert.equal(v('https://elsewhere.com/review/', 'https://nystagereview.com/?p=1').verified, false);
 });
 
@@ -71,6 +76,11 @@ test('an alias domain does not make its home page the article', () => {
   const old = 'https://thehollywoodtimes.today/a-number-confronts-identity/';
   assert.equal(verifyFetchedUrl(page('https://hollywoodtimes.net/'), old).verified, false);
   assert.equal(verifyFetchedUrl(page('https://hollywoodtimes.net/a-number-confronts-identity/'), old).verified, true);
+  // The collector's browser landing check uses the same rule.
+  assert.equal(isHomePageLanding(old, 'https://hollywoodtimes.net/'), true);
+  assert.equal(isHomePageLanding(old, 'https://hollywoodtimes.net/a-number-confronts-identity/'), false);
+  assert.equal(isHomePageLanding('https://hollywoodtimes.net/', 'https://hollywoodtimes.net/'), false);
+  assert.equal(isHomePageLanding('https://example.com/?p=5', 'https://example.com/?p=5'), false);
 });
 
 // The wiring in ingest-urls.js: chooseIngestUrl picks the URL, then the real writer and the real stale check run on it.
@@ -92,14 +102,14 @@ function ingest(t, { existing = {}, outletId = 'stage-and-cinema', requestedUrl 
     fs.writeFileSync(path.join(reviewTextsDir, file), JSON.stringify(data));
   }
   const showDir = path.join(reviewTextsDir, SHOW);
-  const url = chooseIngestUrl({ requestedUrl, finalUrl, showId: SHOW, outletId, reviewTextsDir });
+  const { url, movedFrom } = chooseIngestUrl({ requestedUrl, finalUrl, showId: SHOW, outletId, reviewTextsDir });
   const preExisting = findExistingReviewFile(showDir, outletId, criticName, url);
   const result = createOrMergeReviewFile(SHOW, {
-    outletId, outlet: outletId, criticName, url, source: 'ingest-urls', fields: { fullText: BODY },
+    outletId, outlet: outletId, criticName, url, source: 'ingest-urls', fields: { fullText: BODY, ...(movedFrom && !preExisting ? { mergedDuplicateUrls: [movedFrom] } : {}) },
   }, { reviewTextsDir, knownShowIds: [SHOW] });
   const files = fs.readdirSync(showDir).filter((f) => f.endsWith('.json'));
   const landed = result.filepath ? JSON.parse(fs.readFileSync(result.filepath, 'utf8')) : null;
-  return { url, result, files, landed, stale: findStaleFieldsAfterUpdate({ preExisting, url, fullText: BODY, landed }) };
+  return { url, result, files, landed, reviewTextsDir, stale: findStaleFieldsAfterUpdate({ preExisting, url, fullText: BODY, landed }) };
 }
 const held = (extra) => ({ [`${SHOW}/stage-and-cinema--jane-critic.json`]: {
   showId: SHOW, outletId: 'stage-and-cinema', outlet: 'Stage and Cinema', criticName: 'Jane Critic', url: REQUESTED, ...extra } });
@@ -120,10 +130,31 @@ test('ingest: a textless ?p=N stub with a star score keeps the score and gains t
 });
 
 test('ingest: with no file for the requested URL, the new address is stored', (t) => {
-  const r = ingest(t);
+  const r = ingest(t, { criticName: 'Jane Critic' });
   assert.equal(r.result.action, 'new');
   assert.equal(r.landed.url, PERMALINK);
   assert.equal(r.landed.fullText, BODY);
+  // The old link arriving again: unresolved it makes no second file, resolved it is the same review.
+  const again = createOrMergeReviewFile(SHOW, { outletId: 'stage-and-cinema', outlet: 'Stage and Cinema', criticName: 'Unknown', url: REQUESTED, source: 'ingest-urls', fields: { fullText: BODY } }, { reviewTextsDir: r.reviewTextsDir, knownShowIds: [SHOW] });
+  assert.match(again.reason || '', /merged-duplicate-url/, JSON.stringify(again));
+  assert.equal(chooseIngestUrl({ requestedUrl: REQUESTED, finalUrl: PERMALINK, showId: SHOW, outletId: 'stage-and-cinema', reviewTextsDir: r.reviewTextsDir }).url, PERMALINK);
+});
+
+test('ingest: a blocklisted or merged-away link does not return under its new address', (t) => {
+  const blocked = ingest(t, { existing: { [`${SHOW}/_blocklist.json`]: { urls: [{ url: REQUESTED, reason: 'deleted' }] } } });
+  assert.equal(blocked.result.reason, 'blocklisted-url');
+  const merged = ingest(t, { existing: held({ url: 'https://stageandcinema.com/2026/05/09/survivor/', fullText: BODY, mergedDuplicateUrls: [REQUESTED] }) });
+  assert.equal(merged.url, REQUESTED);
+  assert.deepEqual(merged.files, ['stage-and-cinema--jane-critic.json']);
+});
+
+test('chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own', (t) => {
+  const choose = (outletId, requestedUrl, finalUrl) => chooseIngestUrl({ requestedUrl, finalUrl, showId: SHOW, outletId, reviewTextsDir: os.tmpdir() }).url;
+  const bare = 'https://www.broadwayworld.com/article/Review-X-20261201';
+  const dallas = 'https://www.broadwayworld.com/dallas/article/Review-X-20261201';
+  assert.equal(choose('broadwayworld', dallas, bare), dallas);
+  assert.equal(choose('broadwayworld', bare, dallas), dallas);
+  assert.equal(choose('stage-and-cinema', REQUESTED, 'https://elsewhere.com/a-review/'), REQUESTED);
 });
 
 test('ingest: a sister-paper address is stored under the outlet that was asked for', (t) => {

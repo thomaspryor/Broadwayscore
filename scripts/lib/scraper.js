@@ -2444,14 +2444,29 @@ const LEGACY_ID_REDIRECTS = {
   },
 };
 
-/** Numeric WordPress-style ?p=N of a URL, or null. */
+/**
+ * WordPress-style ?p=N of a URL, or null. Not when the path is an article slug itself (/reviews/bat-boy?p=1): there the
+ * path identifies the page and p is a page number.
+ */
 function _postShortlinkId(u) {
-  try { const p = new URL(u).searchParams.get('p') || ''; return /^\d+$/.test(p) ? p : null; } catch { return null; }
+  try {
+    const { pathname, searchParams } = new URL(u);
+    const p = searchParams.get('p') || '';
+    return /^\d+$/.test(p) && !/-[^/]*\/?$/.test(pathname) ? p : null;
+  } catch { return null; }
+}
+
+/** An article URL that ended on a site's home page (an old domain redirecting everything, or a removed page). */
+function isHomePageLanding(expectedUrl, landedUrl) {
+  try {
+    const isHome = (u) => { const p = new URL(u); return p.pathname.replace(/\/+$/, '') === '' && !_postShortlinkId(u); };
+    return isHome(landedUrl) && !isHome(expectedUrl);
+  } catch { return false; }
 }
 
 /**
  * BRO-10289: decide a ?p=N request. Host and path alone cannot (every post on the site shares them), so the page must
- * name either the same ?p=N or a same-host permalink. `finalUrl` is optional (the paid providers do not report it); one
+ * name either the same ?p=N or a permalink on the same site. `finalUrl` is optional (the paid providers do not report it); one
  * that is still the requested ?p=N says nothing about a redirect (metroweekly.com serves the post without redirecting).
  * Live shapes checked 2026-12-31: nystagereview.com redirects but keeps ?p=N as canonical; offoffonline.com and
  * careypurcell.com answer dead ?p=N links with their home page, which must stay refused.
@@ -2461,8 +2476,9 @@ function _verifyPostShortlink(expectedUrl, actualUrl, finalUrl) {
   const parse = (u) => { try { return u ? new URL(u, expectedUrl) : null; } catch { return null; } };
   const host = (u) => u.hostname.toLowerCase().replace(/^www\./, '');
   const pathOf = (u) => { const p = u.pathname.replace(/\/$/, ''); try { return decodeURIComponent(p); } catch { return p; } };
-  const samePost = (u) => host(u) === host(requested) && pathOf(u) === pathOf(requested) && u.searchParams.get('p') === requested.searchParams.get('p');
-  const permalink = (u) => host(u) === host(requested) && pathOf(u) !== '' && pathOf(u) !== pathOf(requested) && !u.searchParams.has('p');
+  const sameSite = (u, v) => domainMatchesExpected(host(u), host(v)); // subdomains and registered aliases of the outlet
+  const samePost = (u) => sameSite(requested, u) && pathOf(u) === pathOf(requested) && u.searchParams.get('p') === requested.searchParams.get('p');
+  const permalink = (u) => sameSite(requested, u) && pathOf(u) !== '' && pathOf(u) !== pathOf(requested) && !u.searchParams.has('p');
 
   const actual = parse(actualUrl);
   const landed = parse(finalUrl);
@@ -2477,7 +2493,7 @@ function _verifyPostShortlink(expectedUrl, actualUrl, finalUrl) {
   if (!actual) return refused;
   if (samePost(actual)) return moved && permalink(moved) ? redirectTo(moved) : { verified: true };
   if (!permalink(actual)) return refused;
-  if (moved && (host(moved) !== host(actual) || pathOf(moved) !== pathOf(actual))) return refused;
+  if (moved && (!sameSite(moved, actual) || pathOf(moved) !== pathOf(actual))) return refused;
   return redirectTo(actual);
 }
 
@@ -2522,7 +2538,11 @@ function verifyFetchedUrl(html, expectedUrl, finalUrl) {
   // BRO-7504: ibdb.com prints its canonical with no scheme ("www.ibdb.com/broadway-production/..."). new URL() throws on
   // that, so none of the same-host rules below ever ran for it.
   if (actualUrl && /^www\.[a-z0-9.-]+\.[a-z]{2,}\//i.test(actualUrl)) actualUrl = `https://${actualUrl}`;
-  if (_postShortlinkId(expectedUrl)) return _verifyPostShortlink(expectedUrl, actualUrl && stripInvisibleUnicode(actualUrl), finalUrl);
+  if (_postShortlinkId(expectedUrl)) {
+    // WordPress escapes the & of ?post_type=x&#038;p=N in its canonical.
+    const named = actualUrl && require('./review-url-entity-decode').decodeUrlEntities(stripInvisibleUnicode(actualUrl));
+    return _verifyPostShortlink(expectedUrl, named, finalUrl);
+  }
 
   // No canonical/og:url — can't verify, but can't disprove either. Pass through.
   // Only homepage-title detection (above) and explicit URL mismatch (below) should block.
@@ -2637,8 +2657,7 @@ function verifyFetchedUrl(html, expectedUrl, finalUrl) {
     if (expHost !== actHost) {
       // BRO-10289: an old domain that redirects every article to the new domain's home page (thehollywoodtimes.today ->
       // hollywoodtimes.net/) is an alias, but the home page is not the article: four reviews were stored with its text.
-      const isHome = (u) => new URL(stripInvisibleUnicode(u)).pathname.replace(/\/+$/, '') === '';
-      if (isHome(actualUrl) && !isHome(expectedUrl)) return { verified: false, reason: 'url_mismatch', actual: actualUrl };
+      if (isHomePageLanding(expectedUrl, stripInvisibleUnicode(actualUrl))) return { verified: false, reason: 'url_mismatch', actual: actualUrl };
       // Different domains: allow subdomain relationships and known alias groups
       if (actHost.endsWith('.' + expHost) || expHost.endsWith('.' + actHost)) {
         return { verified: true };
@@ -2805,6 +2824,7 @@ function recordUrlMismatch(requestedUrl, actualUrl, source, hostname) {
 
 module.exports = {
   URL_MISMATCH_AUDIT_PATH,
+  isHomePageLanding,
   effectiveDomainSkips,
   isTransparentTargetStatus,
   fetchPage,

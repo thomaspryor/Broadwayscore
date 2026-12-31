@@ -222,6 +222,7 @@ async function main() {
 
     // Fetch text if requested
     let originalUrl = null; // set when a TB OB index url is swapped for its dated page (BRO-4437)
+    let movedFrom = null; // the requested address, when the site moved the article and the new one is stored (BRO-10289)
     let fullText = null;
     let fetchMethod = null;
     let archiveSnapshot = null;
@@ -245,9 +246,9 @@ async function main() {
         if (!result) throw new Error(got.error || 'no usable HTML');
         if (got.via === 'archive') archiveSnapshot = got.snapshot || null;
         if (got.via === 'live') { // the site moved the article: store its new address, unless a file already holds this one (BRO-10289)
-          const storedUrl = chooseIngestUrl({ requestedUrl: url, finalUrl: liveFinalUrl, showId, outletId, reviewTextsDir });
-          if (storedUrl !== url && verbose) console.log(`    → Storing under ${storedUrl}`);
-          url = storedUrl;
+          const chosen = chooseIngestUrl({ requestedUrl: url, finalUrl: liveFinalUrl, showId, outletId, reviewTextsDir });
+          if (chosen.movedFrom && verbose) console.log(`    → Moved to ${chosen.url}`);
+          ({ url, movedFrom } = chosen);
         }
         if (got.via === 'archive' && verbose) console.log(`    → Live fetch failed; read the archive.org copy from ${got.snapshot}`);
         if (result && result.content) {
@@ -428,6 +429,8 @@ async function main() {
         if (require('./lib/free-first-fetch').clearStageWestSidebarText(preExisting)) console.log('    ↻ Cleared Stage West sidebar text; re-fetching the review body');
       } catch { /* leave the file as is */ }
     }
+    // New files only: a file matched by critic may hold a different article.
+    if (movedFrom && !preExisting) input.fields.mergedDuplicateUrls = [movedFrom];
     const writeResult = createOrMergeReviewFile(showId, input, {
       dryRun, reviewTextsDir, knownShowIds: showsData.shows.map((s) => s.id),
     });
