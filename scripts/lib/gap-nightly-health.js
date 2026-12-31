@@ -49,6 +49,7 @@ function inScheduleWindow(ms, { schedule = SCHEDULE_DEFAULT, tz, windowMin = SCH
  * calendar window. A kickstart is launchd too, so the time decides it.
  */
 function decideTrigger({ env = {}, startMs, schedule = SCHEDULE_DEFAULT, tz } = {}) {
+  if (env.GAP_NIGHTLY_TRIGGER === 'catchup') return 'manual'; // BRO-10359: inherits launchd's env, credited to the night it follows
   const viaLaunchd = env.GAP_NIGHTLY_TRIGGER === 'scheduled' || env.XPC_SERVICE_NAME === LAUNCHD_LABEL;
   return viaLaunchd && inScheduleWindow(startMs, { schedule, tz }) ? 'scheduled' : 'manual';
 }

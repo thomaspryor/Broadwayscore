@@ -32,6 +32,7 @@
  *   node scripts/gap-recovery-nightly.js --dry-run  # reconcile + plan only, writes and publishes nothing
  * Env (all optional; defaults are the conservative first-week values):
  *   GAP_RECOVERY_NIGHTLY_CEILING (60 accepted reviews; the plist sets 200)  BD_REQ_BUDGET (25; the floor: the paid queue raises it up to GAP_PAID_BUDGET_MAX 300, BRO-8949; GAP_PAID_ADAPTIVE=0 off)  SERP_QUERY_BUDGET (60; the plist sets 500)
+ *   GAP_NIGHTLY_CATCHUP (0 = no extra rounds the same night, BRO-10359)
  *   GAP_RECOVERY_NIGHTLY_CEILING_MAX (1000; auto-raise hard max, BRO-8735)
  *   TIME_BUDGET_MIN (90)  GAP_RECOVERY_STATE_DIR (~/.broadwayscore-state/gap-recovery)
  *   GAP_RECOVERY_NIGHTLY_DRY_RUN=1 (same as --dry-run), or touch <state dir>/dry-run-once for one kickstarted dry run
@@ -60,6 +61,10 @@ const DRY = process.argv.includes('--dry-run') || process.env.GAP_RECOVERY_NIGHT
 const LEDGER_REL = path.join('data', 'audit', 'gap-recovery-attempts.jsonl');
 const RUN_START_MS = Date.now();
 const RUN_ID = `nightly-${new Date().toISOString().replace(/[:.]/g, '').slice(0, 15)}-${process.pid}`;
+
+// BRO-10359: 0 for the scheduled (or a manual) run, 1.. for a same-night catch-up round.
+const ROUND = process.env.GAP_NIGHTLY_TRIGGER === 'catchup' ? Math.max(1, parseInt(process.env.GAP_NIGHTLY_ROUND || '1', 10) || 1) : 0;
+let finishedRow = null; // the row this run recorded, read by catchUp()
 
 const log = (m) => console.log(`[gap-nightly ${new Date().toISOString()}] ${m}`);
 
@@ -129,7 +134,8 @@ function runContext() {
   let text = '';
   try { text = fs.readFileSync(path.join(ROOT, PLIST_REL), 'utf8'); } catch { /* none */ }
   const trigger = H.decideTrigger({ env: process.env, startMs: RUN_START_MS, schedule: H.plistSchedule(text) });
-  const plistDrift = text ? H.plistDrift(text, process.env) : [];
+  // A catch-up round changes its own budgets on purpose, so its env is not evidence of an old plist.
+  const plistDrift = text && !ROUND ? H.plistDrift(text, process.env) : [];
   log(`trigger ${trigger}${plistDrift.length ? `; PLIST DRIFT ${plistDrift.map((d) => `${d.key}=${d.got} (repo ${d.want})`).join(', ')}` : ''}`);
   // BRO-9283: the cookie keeper's view of each login, so a broken recovery probe is not reported as a lost login.
   let renewState = null;
@@ -148,6 +154,12 @@ function addForecast(row) {
 
 function finishRow(row, nightlyPath, ledgerPath) {
   addForecast(row);
+  if (ROUND) {
+    row.catchup = ROUND;
+    // The lock is held by the opening-window job or a manual recovery: this round is dropped, the night itself was fine.
+    if (row.status === 'busy') { log('catch-up round dropped: another recovery run holds the lock'); return 0; }
+  }
+  finishedRow = row;
   log(`summary row: ${JSON.stringify(row)}`);
   if (DRY) { log('dry run: row not recorded, nothing published'); return 0; }
   N.appendNightlyRow(row, nightlyPath);
@@ -352,8 +364,21 @@ function main() {
   return status === 'failed' ? 1 : code;
 }
 
+/** BRO-10359: another round tonight when the time budget, not the plan, ended this one (N.catchUpDecision). */
+function catchUp() {
+  if (DRY || !finishedRow) return;
+  const now = new Date();
+  const d = N.catchUpDecision({ row: finishedRow, round: ROUND, localMinute: now.getHours() * 60 + now.getMinutes(), env: process.env });
+  log(`catch-up: ${d.run ? `round ${ROUND + 1} in ${d.gapMin} min` : 'none'} (${d.why})`);
+  if (!d.run) return;
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, d.gapMin * 60000); // the run lock is free here
+  const r = spawnSync(process.execPath, [__filename], { cwd: ROOT, env: N.catchUpEnv(process.env, ROUND + 1), stdio: 'inherit' });
+  log(`catch-up round ${ROUND + 1}: exit ${r.status === null ? 'killed' : r.status}${r.error ? ` (${r.error.message})` : ''}`);
+}
+
 try {
   process.exitCode = main();
+  catchUp(); // after main(): lock released, row published; a round's own failure is on its own row
 } catch (e) {
   console.error('FATAL:', e.stack || e.message);
   process.exitCode = 1;

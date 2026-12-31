@@ -129,6 +129,54 @@ function paidFetchBudget({ queue, env = process.env } = {}) {
   return { budget, floor, max, queue: q, why: budget === max && want > max ? `capped at GAP_PAID_BUDGET_MAX ${max}` : `${q} queued x${PAID_FETCH_K} tries over ${PAID_TARGET_NIGHTS} nights + floor ${floor}` };
 }
 
+/**
+ * BRO-10359: a night that spends its whole time budget with untried reviews left runs again the same night. From
+ * 2026-12-25 an import of older shows added 3,214 reviews in a week while the one 90-minute run recovered 1,170 and
+ * stopped on its time budget every night: the list could only grow, whatever the recovery rate. Up to CATCHUP_ROUNDS_MAX
+ * further rounds (also after a night the recovered-review ceiling stopped), free routes only (no search, no paid fetch: those budgets are per night), each started before
+ * CATCHUP_START_LATEST local so the Mac is free again by the morning. The gap before each round leaves the run lock open
+ * for two ticks of the 20-min opening-window job. GAP_NIGHTLY_CATCHUP=0 switches it off. Pure.
+ */
+const CATCHUP_ROUNDS_MAX = 3;
+const CATCHUP_MIN_UNTRIED = 200; // below this the next night clears it anyway
+const CATCHUP_GAP_MIN = 25;
+const CATCHUP_BUDGET_MIN = 45; // short, so a subscriber review of a show that just opened never waits long for the lock
+const CATCHUP_START_EARLIEST = 90; // 01:30 local: a daytime manual run never starts one
+const CATCHUP_START_LATEST = 6 * 60 + 10;
+function catchUpDecision({ row, round = 0, localMinute, env = {} }) {
+  const no = (why) => ({ run: false, why });
+  if (String(env.GAP_NIGHTLY_CATCHUP || '').trim() === '0') return no('GAP_NIGHTLY_CATCHUP=0');
+  const r = row || {};
+  if (r.status !== 'ran') return no(`the run ended ${r.status || 'without a row'}`);
+  if (r.killSwitchStop || r.pushFailed) return no(r.pushFailed ? 'its push failed' : 'the kill switch stopped it');
+  if (round >= CATCHUP_ROUNDS_MAX) return no(`${CATCHUP_ROUNDS_MAX} extra rounds already ran`);
+  if (!r.timeBudgetHit && !r.ceilingHit) return no('it finished its plan');
+  if (!Number.isFinite(r.openLive) || !Number.isFinite(r.openWaiting)) return no('no count of what is left');
+  const untried = r.openLive - r.openWaiting;
+  if (untried < CATCHUP_MIN_UNTRIED) return no(`${untried} left to try, under ${CATCHUP_MIN_UNTRIED}`);
+  const start = localMinute + CATCHUP_GAP_MIN;
+  if (!(localMinute >= CATCHUP_START_EARLIEST && start <= CATCHUP_START_LATEST)) return no('outside the night hours');
+  return { run: true, why: `${untried} still to try`, gapMin: CATCHUP_GAP_MIN };
+}
+/**
+ * Env of a catch-up round, marked so the round knows its number and never reads as the scheduled run. Free routes only:
+ * no paid fetch, no link search. The two request budgets are 1, not 0: both read 0 as "no cap" (brightdata-caps, serp-query-cap).
+ */
+function catchUpEnv(env, round) {
+  return {
+    ...env, GAP_NIGHTLY_TRIGGER: 'catchup', GAP_NIGHTLY_ROUND: String(round), TIME_BUDGET_MIN: String(CATCHUP_BUDGET_MIN), WAYBACK_LANE_MIN: '5',
+    GAP_RECOVERY_DISABLE_PAID: '1', GAP_PAID_ADAPTIVE: '0', BD_REQ_BUDGET: '1', SERP_QUERY_BUDGET: '1',
+    GAP_URL_FIND_ADAPTIVE: '0', GAP_URL_FIND_SERP_MAX: '0', GAP_URL_FIND_MAX_PER_RUN: '0', GAP_URL_FIND_FREE_MAX_PER_RUN: '0',
+  };
+}
+/** Reviews recovered since (and including) the newest scheduled run: a night is that run plus its catch-up rounds. Pure. */
+function recoveredLastNight(rows) {
+  const runs = [...new Map((rows || []).filter((r) => r && r.status !== 'dry_run').map((r) => [r.runId || r.ts, r])).values()];
+  let from = runs.length - 1;
+  while (from > 0 && runs[from].catchup) from--;
+  return runs.slice(Math.max(0, from)).reduce((n, r) => n + (Number(r.recovered) || 0), 0);
+}
+
 /** Run start from a runId like "nightly-2026-12-03T0630-92923" (UTC), else NaN. */
 function runStartMs(runId) {
   const m = /^nightly-(\d{4}-\d{2}-\d{2})T(\d{2})(\d{2})-/.exec(String(runId || ''));
@@ -595,7 +643,7 @@ function renderDigestLine(rows, nowMs = Date.now()) {
     }
     bits.push(`${fmt(last.openRecent)} reviews of recent shows still lack their full text${change}`);
   }
-  bits.push(`${fmt(last.recovered || 0)} recovered last night`);
+  bits.push(`${fmt(recoveredLastNight(real))} recovered last night`);
   const ob = last.ownerBatchPending;
   if (ob && ob.count > 0) {
     bits.push(`${fmt(ob.count)} older ones are waiting for your yes or no${ob.file ? ` (${ob.file} in your claude-outputs folder)` : ''}`);
@@ -726,6 +774,7 @@ module.exports = {
   nightlyCeiling,
   nightlyCeilingMax,
   ceilingTimeCap,
+  catchUpDecision, catchUpEnv, recoveredLastNight, CATCHUP_ROUNDS_MAX,
   decideCeilingAuto,
   CEILING_AUTO_FACTOR,
   DEFAULT_CEILING_MAX,

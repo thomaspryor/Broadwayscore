@@ -385,3 +385,40 @@ test('BRO-9663: alert texts never embed an email address (public-repo PII lint)'
   assert.ok(alerts.some((a) => a.key === 'archive_blocked'));
   for (const a of alerts) assert.doesNotMatch(a.text, /[\w.+-]+@[\w-]+\.[\w.]+/, a.key);
 });
+
+// BRO-10359: 3,214 reviews arrived in a week while the one 90-minute run recovered 1,170 and hit its time budget nightly.
+const night = (o = {}) => ({ status: 'ran', openLive: 3788, openWaiting: 585, timeBudgetHit: true, ceilingHit: false, ...o });
+const decide = (row, o = {}) => N.catchUpDecision({ row, round: 0, localMinute: 185, env: {}, ...o });
+
+test('a night that ran out of time with untried reviews left runs again, a finished one does not', () => {
+  assert.equal(decide(night()).run, true, '2026-12-30');
+  assert.equal(decide(night({ timeBudgetHit: false, ceilingHit: true })).run, true, '2026-12-27: stopped by the ceiling');
+  assert.equal(decide(night({ timeBudgetHit: false })).run, false, 'the whole plan was tried');
+  assert.equal(decide(night({ openLive: 700 })).run, false, 'only 115 left to try');
+  assert.equal(decide(night({ openWaiting: null })).run, false, 'nothing measured');
+  for (const bad of [{ status: 'failed' }, { status: 'busy' }, { killSwitchStop: true }, { pushFailed: true }]) assert.equal(decide(night(bad)).run, false, JSON.stringify(bad));
+  assert.equal(N.catchUpDecision({ row: null, localMinute: 185 }).run, false);
+});
+
+test('catch-up rounds are bounded: three a night, night hours only, and switchable off', () => {
+  assert.equal(decide(night(), { round: 1 }).run, true);
+  assert.equal(decide(night(), { round: N.CATCHUP_ROUNDS_MAX }).run, false);
+  assert.equal(decide(night(), { localMinute: 14 * 60 }).run, false, 'a manual run in the afternoon');
+  assert.equal(decide(night(), { localMinute: 6 * 60 }).run, false, 'would run into the morning');
+  assert.equal(decide(night(), { env: { GAP_NIGHTLY_CATCHUP: '0' } }).run, false);
+});
+
+test('a catch-up round spends no search or paid fetch: a budget of 0 would mean no cap at all', () => {
+  const env = N.catchUpEnv({ BD_REQ_BUDGET: '25', SERP_QUERY_BUDGET: '500', GAP_URL_FIND_MAX_PER_RUN: '300', KEEP: 'x' }, 1);
+  assert.equal(require('./brightdata-caps.js').resolvePerRunBudget(env), 1);
+  assert.deepEqual(require('./serp-query-cap.js').serpQueryBudgetAllows(1, env.SERP_QUERY_BUDGET), { allowed: false, budget: 1 });
+  assert.deepEqual([env.GAP_RECOVERY_DISABLE_PAID, env.GAP_URL_FIND_MAX_PER_RUN, env.GAP_URL_FIND_FREE_MAX_PER_RUN, env.GAP_URL_FIND_SERP_MAX, env.KEEP], ['1', '0', '0', '0', 'x']);
+  assert.equal(require('./gap-nightly-health.js').decideTrigger({ env: { ...env, XPC_SERVICE_NAME: 'com.broadwayscore.gap-recovery-nightly' }, startMs: Date.parse('2026-12-31T08:30:00Z'), tz: 'America/New_York' }), 'manual', 'never read as the scheduled run');
+});
+
+test('the digest counts the whole night: the scheduled run plus its catch-up rounds', () => {
+  const rows = [{ runId: 'a', recovered: 90 }, { runId: 'b', recovered: 165 }, { runId: 'c', recovered: 140, catchup: 1 }, { runId: 'c', recovered: 140, catchup: 1 }, { runId: 'd', recovered: 60, catchup: 2 }].map((r) => ({ status: 'ran', ...r }));
+  assert.equal(N.recoveredLastNight(rows), 365);
+  assert.equal(N.recoveredLastNight(rows.slice(0, 2)), 165);
+  assert.equal(N.recoveredLastNight([]), 0);
+});

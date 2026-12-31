@@ -267,6 +267,9 @@ test('BRO-9198: a write-off step failing night after night is an error row, one 
   assert.equal(row([night('28', 1), night('28', 1)]).status, 'pass');
   const open = H.backlogForecastResults([night('27', 0), night('28', 0)], now).find((r) => /missing review texts/.test(r.name));
   assert.match(open.message, /^FAIL: 3484 left, no net progress in the last day, over the 14-day limit \(400 recovered in 7 days; 1377 more are parked with nothing to try now\)/);
+  // BRO-10359: a growing list says what arrived (real nights 2026-12-23 and 12-30).
+  const real = [{ ...night('21', 0), openTotal: 3169, terminal: 819, recovered: 1 }, { ...night('28', 0), openTotal: 4854, terminal: 1178, recovered: 1169 }];
+  assert.match(H.backlogForecastResults(real, now).find((r) => /missing review texts/.test(r.name)).message, /recovered in 7 days, 3213 new ones arrived; /);
   const twice = H.backlogForecastResults([{ ...night('27', 0), runId: 'a' }, { ...night('27', 0), runId: 'a' }, { ...night('28', 0), runId: 'b' }], now).find((r) => /missing review texts/.test(r.name));
   assert.match(twice.message, /\(400 recovered in 7 days/, 'a night recorded twice counts once');
 });
