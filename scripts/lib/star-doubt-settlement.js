@@ -148,8 +148,9 @@ function holdsAnotherCriticsText(d, siblings) {
   const { sameCritic } = require('./cross-outlet-pair-policy');
   const text = String(d.fullText || '');
   const full = (name) => /\S\s+\S/.test(String(name || '').trim());
-  const names = (name) => text.toLowerCase().includes(String(name).trim().toLowerCase());
-  const letters = (t, n) => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, n);
+  const { foldDiacritics } = require('./url-slug');
+  const names = (name) => foldDiacritics(text).toLowerCase().includes(foldDiacritics(String(name).trim()).toLowerCase());
+  const letters = (t, n) => foldDiacritics(String(t).slice(0, 4000)).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, n);
   if (text.length < 1000 || !full(d.criticName) || names(d.criticName)) return null;
   return (siblings || []).find((s) => s && s.outletId !== d.outletId && String(s.fullText || '').length >= 1000 && full(s.criticName)
     && !sameCritic(s.criticName, d.criticName) && names(s.criticName) && letters(text, 400).includes(letters(s.fullText, 60)) && sharedWordShare(text, s.fullText) >= 0.85) || null;

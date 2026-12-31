@@ -13,7 +13,7 @@ const SCALE_READ_SOURCES = new Set(['page-rating-vote', 'manual-verified', 'json
 function printsScale(d, n) {
   if (!Number.isInteger(n)) return false; // nobody rates out of 2.5
   const num = `(?:${n}|${{ 1: 'one', 2: 'two', 3: 'three', 4: 'four' }[n]})`;
-  const text = ['fullText', 'excerpt', 'bwwExcerpt', 'dtliExcerpt', 'showScoreExcerpt', 'playbillVerdictExcerpt'].map((k) => (d && d[k]) || '').join('\n');
+  const text = ['fullText', 'excerpt', ...require('./excerpt-fields').EXCERPT_FIELDS].map((k) => (d && d[k]) || '').join('\n');
   // The stars must stand beside the scale: "three out of four sisters", "a 3/4 thrust stage" and "4/4 time" are prose.
   return new RegExp(`(?:\\b${num}[\\s-]+stars?|(?<![*★⭐])[*★⭐]{${n}})[\\s(]*(?:out\\s+of|/)\\s*${num}\\b(?!/)|${num}\\s+out\\s+of\\s+${num}\\s+stars?\\b`, 'i').test(text);
 }
