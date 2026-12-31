@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-31T01:10:35.906Z",
-  "processed": 124,
-  "failed": 197,
-  "successRate": "38.6%",
+  "updatedAt": "2026-12-31T01:37:45.626Z",
+  "processed": 156,
+  "failed": 237,
+  "successRate": "39.7%",
   "tierBreakdown": {
-    "playwright": 82,
-    "amp": 0,
-    "browserbase": 3,
+    "playwright": 93,
+    "amp": 2,
+    "browserbase": 4,
     "directCookies": 0,
     "scrapingdog": 11,
     "scrapingbee": 0,
-    "brightdata": 7,
-    "archiveToday": 26,
-    "archive": 22
+    "brightdata": 13,
+    "archiveToday": 29,
+    "archive": 35
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
       "t": "2026-12-30T23:01:44.723Z",
@@ -43,6 +43,91 @@
       "t": "2026-12-31T00:45:13.291Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T01:12:21.168Z",
+      "event": "bb-session",
+      "session": "2e796317",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-31T01:12:38.489Z",
+      "event": "bb-session",
+      "session": "2fae37e1",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-31T01:12:44.421Z",
+      "event": "bb-session",
+      "session": "22143e49",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-31T01:12:44.639Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-31T01:13:34.805Z",
+      "event": "bb-session",
+      "session": "1e7feb16",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-31T01:14:34.760Z",
+      "event": "bb-session",
+      "session": "821785f8",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-31T01:14:34.970Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-31T01:14:51.122Z",
+      "event": "bb-session",
+      "session": "c887b4f4",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-31T01:14:51.347Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-31T01:19:35.945Z",
+      "event": "bb-session",
+      "session": "27eb2245",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-31T01:21:49.681Z",
+      "event": "bb-session",
+      "session": "023f262e",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-31T01:21:49.986Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-31T01:36:23.816Z",
+      "event": "bb-session",
+      "session": "292546fb",
+      "url": "https://variety.com/2024/legit/reviews/left-on-tenth-review-julianna-margulies-p"
+    },
+    {
+      "t": "2026-12-31T01:36:40.562Z",
+      "event": "bb-session",
+      "session": "6cc8f31c",
+      "url": "https://www.washingtonpost.com/theater-dance/2024/11/14/left-on-tenth-review-jul"
+    },
+    {
+      "t": "2026-12-31T01:36:40.784Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
     }
   ]
 }
