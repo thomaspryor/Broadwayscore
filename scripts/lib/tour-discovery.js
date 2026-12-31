@@ -18,7 +18,7 @@
  */
 
 const { foldDiacritics } = require('./title-match');
-const { parseTourSchedule, segmentTourRows, currentSegment, pickSegment, tooFewStops } = require('./tour-schedule');
+const { parseTourSchedule, segmentTourRows, currentSegment, pickSegment, tooFewStops, wikiDatesNewTour } = require('./tour-schedule');
 const { isSeparateTour, splitSegmentsAt } = require('./tour-history');
 const { toursOfTitle, normTitle, TOUR_PARENT_CATEGORIES, AUTO_TOUR_PARENT_CATEGORIES, tourParentCategory } = require('./tour-family');
 const { classifyTourPage, SKIPPED_CLASSES, pageTitleFromHtml, decodeTitle } = require('./tour-page-class');
@@ -183,7 +183,7 @@ const isoDay = d => d.toISOString().slice(0, 10);
  *    later tour can be created before it launches instead of only after the
  *    first is marked closed.
  * Pure.
- * @param {{segments: object[], html: string, tours: object[]}} args tours of ONE title
+ * @param {{segments: object[], html: string, tours: object[], launchWikiText?: string}} args tours of ONE title; the show's Wikipedia article, read only for launch dates
  * @returns {{cuts: string[], reopen: object[], undecided: object[], knownEnds: Object<string,string>}}
  */
 /**
@@ -209,7 +209,7 @@ function laterTourCovering(tour, tours, resumes, { openedBy = null } = {}) {
     && (!o.closingDate || String(o.closingDate).slice(0, 10) >= resumes)) || null;
 }
 
-function lifecyclePlan({ segments, html, tours }) {
+function lifecyclePlan({ segments, html, tours, launchWikiText = '' }) {
   const plan = { cuts: [], reopen: [], undecided: [], knownEnds: {} };
   for (const t of tours || []) {
     if (!t.openingDate) continue;
@@ -219,7 +219,12 @@ function lifecyclePlan({ segments, html, tours }) {
       const close = String(t.closingDate).slice(0, 10);
       const after = seg.rows.filter(r => isoDay(r.start) > close);
       if (!after.length) continue;
-      const d = isSeparateTour({ html, earlierLaunch: t.openingDate, laterStart: after[0].start });
+      let d = isSeparateTour({ html, earlierLaunch: t.openingDate, laterStart: after[0].start });
+      // The page doesn't say; Wikipedia introducing a tour that launched the very
+      // day the rows resume does (Pretty Woman's non-Equity tour, 2 October 2023; BRO-10359).
+      if (d.separate === null && launchWikiText && wikiDatesNewTour(launchWikiText, after[0].start)) {
+        d = { separate: true, reason: `Wikipedia dates a tour launch to ${isoDay(after[0].start)}` };
+      }
       const facts = { id: t.id, closingDate: close, resumes: isoDay(after[0].start), reason: d.reason };
       // The new dates already belong to a later tour we track, opened by then:
       // nothing is undecided, whatever the page's History tab says. Asking
@@ -228,7 +233,7 @@ function lifecyclePlan({ segments, html, tours }) {
       const blocked = d.separate === false ? reopenBlocker(t, tours, facts.resumes) : null;
       if (d.separate === true) plan.cuts.push(close);
       else if (d.separate === false && !blocked) plan.reopen.push(facts);
-      else plan.undecided.push(blocked ? { ...facts, reason: blocked } : facts);
+      else plan.undecided.push(blocked ? { ...facts, reason: blocked, blocked: true } : facts);
       continue;
     }
     const next = segments.slice(segments.indexOf(seg) + 1).find(s => s.rows.length > 1);
@@ -266,7 +271,7 @@ function parentForClass(cls, { slug, title, shows, segStart }) {
  * @param {{slug: string, scheduleUrl: string, html: string, shows: object[], now?: Date, pageTitle?: string, overrides?: object, wikiText?: string}} args
  * @returns {{candidates: object[], lifecycle?: object} | {skip: string, kind: string, pageClass?: object, lifecycle?: object}}
  */
-function runningTourCandidates({ slug, scheduleUrl, html, shows, now = new Date(), pageTitle = null, overrides = {}, wikiText = '', includeEnded = true }) {
+function runningTourCandidates({ slug, scheduleUrl, html, shows, now = new Date(), pageTitle = null, overrides = {}, wikiText = '', launchWikiText = '', includeEnded = true }) {
   const rows = parseTourSchedule(html);
   const title = pageTitle || pageTitleFromHtml(html);
   const cls = classifyTourPage({ slug, pageTitle: title, rows, shows, overrides, wikiText });
@@ -277,9 +282,9 @@ function runningTourCandidates({ slug, scheduleUrl, html, shows, now = new Date(
   const titleParent = cls.parentId ? parentForClass(cls, { slug, title, shows, segStart: null }) : null;
   const tourTitle = titleParent ? titleParent.title : (cls.title || title);
   const tracked = tourTitle ? toursOfTitle(tourTitle, shows) : [];
-  const plan = lifecyclePlan({ segments: segmentTourRows(rows), html, tours: tracked });
+  const plan = lifecyclePlan({ segments: segmentTourRows(rows), html, tours: tracked, launchWikiText });
   const segments = splitSegmentsAt(segmentTourRows(rows), plan.cuts);
-  const lifecycle = { reopen: plan.reopen, undecided: plan.undecided };
+  const lifecycle = { reopen: plan.reopen, undecided: plan.undecided.map(u => ({ ...u, title: tourTitle })) };
   const running = currentSegment(segments, now);
   // The cutoff is the ending, not the launch: Mean Girls started in 2019
   // but its recently ended tour belongs in the backfill too (BRO-4331).

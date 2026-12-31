@@ -11,10 +11,13 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { tourHistoryLabels, isSeparateTour, splitSegmentsAt, distinctWorksOfTitle } = require('../../scripts/lib/tour-history.js');
-const { lifecyclePlan, reopenBlocker, runningTourCandidate } = require('../../scripts/lib/tour-discovery.js');
+const { lifecyclePlan, reopenBlocker, runningTourCandidate, runningTourCandidates } = require('../../scripts/lib/tour-discovery.js');
 const { parseTourSchedule, segmentTourRows, decideTourDates, duplicateScheduleOf } = require('../../scripts/lib/tour-schedule.js');
 const { openTourCandidates, recordTourCandidates, tourCandidateFor } = require('../../scripts/lib/tour-roundup-candidate.js');
 const { buildTourEntry } = require('../../scripts/lib/tour-entry.js');
+const { settleWithWikipedia } = require('../../scripts/discover-running-tours.js');
+const { tourStops } = require('../../scripts/fetch-tour-schedules.js');
+const { decideTourCreation } = require('../../scripts/lib/tour-create-decision.js');
 const { reopenTour } = require('../../scripts/create-tour-entries.js');
 const { earlierClosings } = require('../../scripts/enrich-tour-dates.js');
 const { splitOpenedShows } = require('../../scripts/update-show-status.js');
@@ -277,4 +280,69 @@ test('task 3: a tour opening skips the opening-night pipeline', () => {
   assert.equal(isOpeningNightTarget({ category: 'tour', openingDate: '2026-10-06' }, now), false);
   assert.equal(isOpeningNightTarget({ category: 'broadway', openingDate: '2026-10-06' }, now), true);
   assert.equal(isOpeningNightTarget({ openingDate: '2026-10-20' }, now), false);
+});
+
+// BRO-10359: the 2021 tour closed 2023-05-07; a separate non-Equity tour opened 2023-10-02, went dark for the
+// second half of 2024 and closed 2025-05-11. The page has no History tab, so the digest asked a person.
+const PW_WIKI = 'A North American tour launched on 9 October 2021 in Providence.<ref>{{cite web|access-date=1 March 2022}}</ref> A non-Equity tour kicked off on 2 October 2023 at the [[Stanley Theatre]] in [[Utica, New York]], starring Ellie Baker, and closed on 11 May 2025 at the [[Chrysler Hall]] in [[Norfolk, Virginia]].';
+const PW_ROWS = [
+  row('Providence, RI', 'PPAC', 'October 9-16, 2021'), row('Boston, MA', 'Opera House', 'February 1-13, 2022'), row('Denver, CO', 'Buell', 'July 5-17, 2022'),
+  row('Dallas, TX', 'Winspear', 'December 6-18, 2022'), row('Tampa, FL', 'Straz', 'May 2-7, 2023'),
+  row('Utica, NY', 'Stanley', 'October 2-3, 2023'), row('Troy, NY', 'Proctors', 'January 9-14, 2024'), row('Mobile, AL', 'Saenger', 'May 14-19, 2024'),
+  row('Wichita, KS', 'Century II', 'January 3-5, 2025'), row('Akron, OH', 'EJ Thomas', 'March 4-9, 2025'), row('Norfolk, VA', 'Chrysler Hall', 'May 9-11, 2025'),
+];
+const PW_PARENT = { id: 'pretty-woman-the-musical-2018', title: 'Pretty Woman: The Musical', category: 'broadway', type: 'musical', openingDate: '2018-08-16', closingDate: '2019-08-18', images: {} };
+const PW_TOUR = { id: 'pretty-woman-the-musical-tour-2021', title: PW_PARENT.title, category: 'tour', tourOf: PW_PARENT.id, openingDate: '2021-10-09', closingDate: '2023-05-07', status: 'closed', closingDateSource: 'hand-verified', tourScheduleSlug: 'pretty-woman' };
+const PW_PAGE = { slug: 'pretty-woman', scheduleUrl: 'https://tourstoyou.org/shows/pretty-woman/', html: table(PW_ROWS), shows: [PW_PARENT, PW_TOUR], now: new Date('2026-12-31T00:00:00Z'), pageTitle: 'Pretty Woman' };
+
+test('a page silent about new dates is settled by Wikipedia, and the second tour is created whole (BRO-10359)', async () => {
+  const silent = runningTourCandidates(PW_PAGE);
+  assert.equal(silent.lifecycle.undecided.length, 1, 'the page alone cannot say');
+  let asked = null;
+  const settled = await settleWithWikipedia(silent, PW_PAGE, { fetchWikiText: async t => { asked = t; return PW_WIKI; } });
+  assert.equal(asked, PW_PARENT.title);
+  assert.deepEqual(settled.lifecycle, { reopen: [], undecided: [] });
+  const c = settled.candidates.find(x => x.segmentStart === '2023-10-02');
+  assert.ok(c && c.ended);
+  const d = decideTourCreation({ candidate: c, parent: PW_PARENT, shows: PW_PAGE.shows, scheduleUrl: PW_PAGE.scheduleUrl, html: PW_PAGE.html, wikiText: PW_WIKI, now: PW_PAGE.now });
+  assert.deepEqual(d.decision.write, { openingDate: '2023-10-02', closingDate: '2025-05-11' }, 'one tour across the 2024 break');
+  assert.equal(d.outcome, 'create', d.reason);
+  assert.equal(d.built.entry.id, 'pretty-woman-the-musical-tour-2023');
+  assert.equal(d.built.entry.status, 'closed');
+  assert.equal(d.decision.segmentRows.length, 6, 'both halves count as its stops');
+  // The saved stops cover both halves, and the next run has nothing left to ask or create.
+  assert.deepEqual(tourStops(d.built.entry, PW_PAGE.html, PW_PAGE.now).map(x => x.start), ['2023-10-02', '2024-01-09', '2024-05-14', '2025-01-03', '2025-03-04', '2025-05-09']);
+  assert.equal(tourStops(PW_TOUR, PW_PAGE.html, PW_PAGE.now).at(-1).start, '2023-05-02');
+  const next = runningTourCandidates({ ...PW_PAGE, shows: [...PW_PAGE.shows, d.built.entry] });
+  assert.equal(next.candidates, undefined);
+  assert.deepEqual(next.lifecycle, { reopen: [], undecided: [] });
+});
+
+test('Wikipedia settles nothing when it names another day, fails, or the page already answered', async () => {
+  const silent = runningTourCandidates(PW_PAGE);
+  for (const text of ['A non-Equity tour kicked off on 14 November 2023 in Utica.', 'The UK tour opened on 2 October 2023 in Birmingham, England.', 'A review of the tour appeared on 2 October 2023.',
+    'After a layoff, the tour began its second season on 2 October 2023 in Utica.', 'The tour, which opened in 2021, started its non-summer leg on 2 October 2023.',
+    'Ticket sales for the tour began on 2 October 2023.', 'A national tour resumed after a layoff on 2 October 2023.', 'A North American tour began on 9 October 2021 and closed on 2 October 2023.',
+    'The North American tour began on 2 October 2023 after a break.']) {
+    const r = await settleWithWikipedia(silent, PW_PAGE, { fetchWikiText: async () => text });
+    assert.equal(r.lifecycle.undecided.length, 1, text);
+  }
+  const failed = await settleWithWikipedia(silent, PW_PAGE, { fetchWikiText: async () => { throw new Error('HTTP 429'); } });
+  assert.equal(failed, silent);
+  const blocked = { lifecycle: { reopen: [], undecided: [{ id: 'x', title: 'X', blocked: true }] } };
+  assert.equal(await settleWithWikipedia(blocked, PW_PAGE, { fetchWikiText: async () => assert.fail('already answered by the page') }), blocked);
+  const clear = { lifecycle: { reopen: [], undecided: [] } };
+  assert.equal(await settleWithWikipedia(clear, PW_PAGE, { fetchWikiText: async () => assert.fail('no question, no fetch') }), clear);
+});
+
+test('two closings in different sentences do not join two tours into one', () => {
+  const wiki = 'A non-Equity tour kicked off on 2 October 2023 in Utica. Another tour closed on 11 May 2025 in Norfolk.';
+  const d = decideTourDates({ id: null, title: PW_PARENT.title, openingDate: null, closingDate: null }, PW_PAGE.html, wiki, PW_PAGE.now, { segmentStart: '2023-10-02', cuts: ['2023-05-07'] });
+  assert.equal(d.write.closingDate, undefined);
+});
+
+test('a stated closing is out of date once the page lists stops after it', () => {
+  const html = table([...PW_ROWS, row('Reno, NV', 'Pioneer', 'March 3-8, 2026'), row('Boise, ID', 'Morrison', 'April 7-12, 2026')]);
+  const d = decideTourDates({ id: null, title: PW_PARENT.title, openingDate: null, closingDate: null }, html, PW_WIKI, PW_PAGE.now, { segmentStart: '2023-10-02', cuts: ['2023-05-07'] });
+  assert.equal(d.write.closingDate, undefined);
 });

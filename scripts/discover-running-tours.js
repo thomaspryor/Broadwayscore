@@ -69,7 +69,22 @@ function announcedTour({ slug, scheduleUrl, html, result, now = new Date() }) {
     ...(tourYear ? { tourYear } : {}), ...(said ? { announcedOn: said[1] } : {}) };
 }
 
+/**
+ * A closed tour whose page lists new dates without saying whose they are: read
+ * the show's Wikipedia article before asking anyone (BRO-10359). The article
+ * only dates launches here; it never changes what the page is classed as.
+ */
+async function settleWithWikipedia(result, page, { fetchWikiText, log = () => {} }) {
+  // A blocked one is already answered by the page; an article changes nothing there.
+  const open = ((result.lifecycle && result.lifecycle.undecided) || []).filter(u => !u.blocked);
+  if (!open.length || !open[0].title) return result;
+  let launchWikiText = '';
+  try { launchWikiText = await fetchWikiText(open[0].title); } catch (e) { log(`  ${page.slug}: wikipedia failed: ${e.message}`); }
+  return launchWikiText ? runningTourCandidates({ ...page, launchWikiText }) : result;
+}
+
 async function discoverRunningTours({ shows, budget = null, coverage = {}, fallback = null, log = console.log, overrides = loadTourPageClasses() }) {
+  const { fetchWikiText } = require('./enrich-tour-dates');
   const { politeFetchText, stats, looksLikeShowPage } = require('./lib/tours-to-you');
   const fetchText = url => politeFetchText(url, { budget, log });
   const slugs = await listShowPages(fetchText);
@@ -104,7 +119,8 @@ async function discoverRunningTours({ shows, budget = null, coverage = {}, fallb
     // A challenge or error body must not stamp the page as read.
     if (!looksLikeShowPage(html)) { failed++; log(`  ${slug}: answer is not a Tours To You page`); continue; }
     read.push(slug);
-    const r = runningTourCandidates({ slug, scheduleUrl, html, shows, overrides, pageTitle: titles[slug] || null });
+    const page = { slug, scheduleUrl, html, shows, overrides, pageTitle: titles[slug] || null };
+    const r = await settleWithWikipedia(runningTourCandidates(page), page, { fetchWikiText, log });
     // Owner (Dec 15): a tour announced for a tracked production but not yet running or booked within
     // UPCOMING_DAYS (Two Strangers: announced May 2026 for fall 2027) is still news. Recorded by parent,
     // never turned into a tour entry here.
@@ -152,4 +168,4 @@ if (require.main === module) {
   main().catch((e) => { console.error(e); process.exitCode = 1; });
 }
 
-module.exports = { discoverRunningTours, listShowPages, announcedTour };
+module.exports = { discoverRunningTours, settleWithWikipedia, listShowPages, announcedTour };
