@@ -49,16 +49,27 @@ jobs:
   audit:
     name: Audit review quality
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
           # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 30-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 300
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 300
 
       - name: Checkout core data
@@ -223,16 +234,27 @@ jobs:
     name: City hub dual-model audit
     if: github.event_name == 'schedule' || inputs.audit == 'all' || inputs.audit == 'city-hubs'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 105
     continue-on-error: true
     steps:
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
           # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 90-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 300
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 300
 
       - name: Checkout core data

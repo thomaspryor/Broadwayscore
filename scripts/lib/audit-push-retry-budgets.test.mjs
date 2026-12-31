@@ -112,7 +112,10 @@ test('BRO-2714: real jobs include the same Checkout and script estimates as the 
   const script = sweep.steps.find(s => s.runText.includes('scripts/validate-show-venue.js'));
   assert.equal(script.timeBudgetMinutes, 25);
   const persist = auditWorkflowText(sweepText, 'audit-provisional-venues.yml').find(r => r.step.startsWith('Persist venue/date'));
-  assert.equal(persist.otherStepsBudgetSec, CHECKOUT_ESTIMATE_SEC + script.timeoutMinutes * 60);
+  // BRO-10272: the checkout pair now carries explicit limits, which replace the estimate.
+  const checkoutMinutes = sweep.steps.slice(0, 2).reduce((sum, s) => sum + s.timeoutMinutes, 0);
+  assert.equal(checkoutMinutes, 15);
+  assert.equal(persist.otherStepsBudgetSec, (checkoutMinutes + script.timeoutMinutes) * 60);
 });
 
 // ── computeBackoffSum: N^2+4N, push-with-retry.sh's WAIT=3+i*2+jitter summed ──

@@ -77,7 +77,7 @@ jobs:
     # --time-budget-min=25 and a typical uncontended push put a normal run
     # around 30 min. Modeled and ratcheted by
     # tests/unit/data-validation-job-budget.test.mjs.
-    timeout-minutes: 95
+    timeout-minutes: 110
     # Kill switch: `gh variable set PROVISIONAL_VENUE_AUDIT_DISABLED --body true`.
     # Same pattern as AGGREGATOR_GAP_AUDIT_DISABLED / BROWSERBASE_KILL_SWITCH —
     # lets the owner stop the spend without a code change if Playbill starts
@@ -89,6 +89,15 @@ jobs:
         # (task #466): the commit steps below run 25+ minutes after this checkout,
         # and push-with-retry.sh needs real history to rebase onto rather than a
         # depth-1 stub against a main branch that moved many commits in the interim.
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 300
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 300

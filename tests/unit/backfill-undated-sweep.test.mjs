@@ -62,7 +62,7 @@ test('the sweep step is bounded so both sweeps fit the job timeout and a failed 
   const m = wf.match(/- name: Date undated reviews on recent shows \(schedule\)[\s\S]*?(?=\n      - name:|\n      # )/);
   assert.match(m[0], /--limit=15 /);
   assert.doesNotMatch(m[0], /continue-on-error/);
-  assert.match(wf, /timeout-minutes: 90/);
+  assert.match(wf, /timeout-minutes: 105/);
 });
 
 test('an attempt made before the readers learned a new page shape is tried again', () => {

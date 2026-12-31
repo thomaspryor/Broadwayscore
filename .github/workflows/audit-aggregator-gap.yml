@@ -100,13 +100,22 @@ jobs:
     # 70 (was 60), BRO-6751: the audit budget rose 18 -> 24 min for throughput
     # (OVERDUE held at 3.5-8% of last-year shows at ~22 shows/run). Observed max
     # job 57 min at 18, so ~63 at 24 plus the same 7-min cushion.
-    timeout-minutes: 70
+    timeout-minutes: 85
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: vars.AGGREGATOR_GAP_AUDIT_DISABLED != 'true'
         with:
           # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 70-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 300
+      - name: Checkout (retry)
+        if: (vars.AGGREGATOR_GAP_AUDIT_DISABLED != 'true') && steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
           fetch-depth: 300
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4

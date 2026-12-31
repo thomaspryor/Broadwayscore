@@ -80,10 +80,19 @@ jobs:
     # push-with-retry's deadline is 4 min, and a Linear 429 retry loop has no
     # wall-clock cap — 10 could kill the persist push mid-rebase. 20, like
     # audit-time-bomb-tests.yml (ship-check).
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Checkout
         if: vars.DEPENDENCY_AUDIT_DISABLED != 'true'
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+      - name: Checkout (retry)
+        if: (vars.DEPENDENCY_AUDIT_DISABLED != 'true') && steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main

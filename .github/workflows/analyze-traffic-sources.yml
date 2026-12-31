@@ -100,13 +100,22 @@ jobs:
     needs: gate
     if: needs.gate.outputs.skip != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     continue-on-error: true
     permissions:
       contents: write # the LLM + scraper spend ledger commit
       actions: read
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 300 # push-with-retry.sh needs a shallow boundary that stays an ancestor of main (BRO-2388)
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 300 # push-with-retry.sh needs a shallow boundary that stays an ancestor of main (BRO-2388)
       - uses: ./.github/actions/setup-node
@@ -183,11 +192,20 @@ jobs:
     # 504 takes ~5 min to come back (35021340158) and the script retries once.
     # The history refresh (BRO-4136) adds ~4 queries a week (~11 on the first
     # backfill) under its own 12-minute budget, hence 30.
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           # The ledger push below needs a shallow boundary that stays an ancestor of main (BRO-2388).
+          fetch-depth: 300
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
           fetch-depth: 300
       - uses: ./.github/actions/setup-node
       # shows.json gives the summary real show titles and open/closed status
@@ -385,9 +403,18 @@ jobs:
     runs-on: ubuntu-latest
     # Normal delivery still uses the saved figures. Allow time for one
     # read-only rebuild if the private handoff was unavailable.
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 1
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 1
       - uses: ./.github/actions/setup-node

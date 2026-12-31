@@ -58,9 +58,16 @@ jobs:
     # Each of the 3 manifests runs TWICE here (baseline + shifted clock), unsharded.
     # The unit manifest alone took 17 min per pass on 2026-12-21 (3,326 files), so
     # the old 30-minute limit cut off every run for a month (BRO-9840).
-    timeout-minutes: 90
+    timeout-minutes: 105
     steps:
       - name: Checkout
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Checkout (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Setup Node.js

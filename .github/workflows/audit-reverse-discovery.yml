@@ -55,15 +55,26 @@ jobs:
     # push-with-retry call site that must fit too). 20 (was 15, BRO-5261): the backfill step's 11-min cap + the 4-min audit
     # push deadline + checkout/audit must fit with margin
     # (audit-push-retry-budgets --fail-on-job-timeout).
-    timeout-minutes: 35
+    timeout-minutes: 50
 
     steps:
       - name: Checkout repository
+        id: root_checkout
+        timeout-minutes: 5
+        continue-on-error: true
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           # BRO-9340: >20 min job that pushes ledger commits needs depth 300
           # (push-race-risk.test.mjs / ledger-checkout-depth.js).
+          fetch-depth: 300
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Checkout repository (retry)
+        if: steps.root_checkout.outcome != 'success'
+        timeout-minutes: 10
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
           fetch-depth: 300
           token: ${{ secrets.GITHUB_TOKEN }}
 
