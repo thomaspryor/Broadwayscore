@@ -35,7 +35,7 @@ const isLongWait = (untilMs, nowMs = Date.now()) => untilMs - Date.parse(`${new 
 
 /** What our own checks print when nothing is wrong and only the calendar keeps them from passing. */
 const ONLY_CLOCK_RES = [
-  /TOO EARLY: "/, // check-health-row-absent.js
+  /TOO EARLY: ".*" is gone/, // check-health-row-absent.js; "not listed, but ... did not confirm" is no proof and stays a failure
   /FAIL: last case \d+d ago, needs \d+\b(?!\s*\(its alert)/, // recurrence-detector.js --check-class --quiet
   /had a new case \d+ day\(s\) ago \([\d-]+\); needs \d+ quiet days/, // the same, without --quiet
   /NO-OPPORTUNITY: /,

@@ -435,3 +435,24 @@ test('a round while a show has just opened is short, so its subscriber reviews d
   assert.equal(N.catchUpEnv({}, 1, { night: 'n', justOpened: true }).TIME_BUDGET_MIN, '15');
   assert.equal(N.catchUpEnv({}, 1, { night: 'n' }).GAP_NIGHTLY_NIGHT, 'n');
 });
+
+test('a round keeps the alerts of its night, re-judges "not shrinking" on the new count, and counts as one night for a login', () => {
+  const day = (d, o = {}) => ({ ts: `2026-12-${d}T08:00:00Z`, runId: `n${d}`, status: 'ran', trigger: 'scheduled', recovered: 50, attempted: 60, accepted: 50, openTotal: 5000, openLive: 4000, openRecent: 700, byStrategy: {}, alerts: [], ...o });
+  const stuck = { key: 'backlog_not_shrinking', text: 'old count' };
+  const nights = ['24', '25', '26', '27', '28', '29'].map((d) => day(d));
+  const tonight = day('30', { alerts: [stuck, { key: 'plist_drift', text: 'p' }] });
+  const round = (left) => day('30', { ts: '2026-12-30T09:30:00Z', runId: 'r1', trigger: 'manual', catchup: 1, catchupOf: 'n30', openLive: left });
+  assert.deepEqual(N.foldCatchUps([...nights, tonight, round(3000)]).at(-1).alerts.map((a) => a.key), ['plist_drift']);
+  const still = N.foldCatchUps([...nights, tonight, round(3990)]).at(-1).alerts;
+  assert.deepEqual(still.map((a) => a.key), ['plist_drift', 'backlog_not_shrinking']);
+  assert.match(still[1].text, /3,990/);
+  assert.equal(N.foldCatchUps([...nights, tonight, round(3990)]).length, 7);
+});
+
+test('the plan a round leaves behind has the paid route open again', () => {
+  const env = N.catchUpEnv({}, 1);
+  assert.equal(env.GAP_RECOVERY_DISABLE_PAID, '1');
+  assert.notEqual(N.planEnv(env).GAP_RECOVERY_DISABLE_PAID, '1');
+  const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'gap-recovery-nightly.js'), 'utf8');
+  assert.match(src, /'--dry-run', `--json=\$\{planPath\}`\], N\.planEnv\(env\)/);
+});

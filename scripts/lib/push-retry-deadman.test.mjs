@@ -120,3 +120,10 @@ test('BRO-10359: failures that stopped are not reported again, one new failure b
   // A lone stale-ref abort that stopped is quiet too; a fresh one is still an error.
   assert.equal(assessPushRetryDeadman([rec(31, 'noop-rebase-abort')], { now: NOW }).status, 'pass');
 });
+
+test('failures that stopped still say how many committed files their runs threw away (BRO-10359)', () => {
+  const at = (h, o) => ({ ts: new Date(NOW - h * 3600e3).toISOString(), reason: 'retries-exhausted', ...o });
+  const r = assessPushRetryDeadman([at(40, { unpushedCount: 3 }), at(50)], { now: NOW });
+  assert.equal(r.status, 'pass');
+  assert.match(r.message, /those runs discarded 3 committed file\(s\)/);
+});

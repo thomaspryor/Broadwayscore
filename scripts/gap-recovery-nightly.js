@@ -332,7 +332,8 @@ function main() {
     log(`standing write-offs (gap-terminal --apply-standing): exit ${gt.status === null ? 'killed' : gt.status}; ${tail.slice(0, 500)}${gt.status !== 0 ? ` ${String(gt.stderr || '').slice(-300)}` : ''}`);
     standing = { exit: gt.status === null ? 'killed' : gt.status, written: Number((/written (\d+)/.exec(String(gt.stdout || '')) || [])[1] || 0), refused: require('./lib/gap-terminal').parseStandingRefusals(gt.stderr) };
   }
-  const planExit = driver(['--dry-run', `--json=${planPath}`], env, 20);
+  // A round's "no paid fetch" is for its own fetching: this plan counts what is left and sizes the next night's paid budget.
+  const planExit = driver(['--dry-run', `--json=${planPath}`], N.planEnv(env), 20);
   const plan = readJsonSafe(planPath);
   const counts = plan ? N.planCounts(plan.candidates, { terminal: plan.terminal }) : null;
   if (!plan) log(`plan unavailable (driver exit ${planExit}); counts left empty`);

@@ -46,6 +46,7 @@ test('the daily sweep hands a card parked on quiet days to a worker without aski
 test('the nightly recheck does not reopen a card because its quiet period is still running, and does when a case came', () => {
   const row = (detail, completedAt = ago(5)) => ({ completedAt, cardId: 'BRO-1', status: 'fail', verifyCmd: 'node scripts/recurrence-detector.js --check-class x --quiet', detail, sha: 'abc123def4567' });
   assert.equal(R.decideReopen({ row: row('[check-health-row-absent] TOO EARLY: "x" is gone') }).action, 'none');
+  assert.equal(R.decideReopen({ row: row('[check-health-row-absent] TOO EARLY: "x" is not listed, but the newest check did not confirm it is gone, and was') }).action, 'reopen', 'not confirmed gone is not a clock');
   assert.equal(R.decideReopen({ row: row('FAIL: last case 0d ago, needs 21 (its alert fired today)') }).action, 'reopen');
   assert.equal(R.decideReopen({ row: row('FAIL: "x" is listed again') }).action, 'reopen');
   const newest = (n) => `FAIL: last case ${Math.floor(n)}d ago, needs 21 (newest ${ago(n)})`;

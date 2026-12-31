@@ -117,6 +117,26 @@ function threeWayKeys(target, theirs, base, nested = []) {
 }
 
 /**
+ * A person corrected a field (humanCorrectedOpeningDate and friends) while this run was moving the same field: their
+ * value wins, with its source. Otherwise ours would overwrite it and their pin would then keep the wrong value (BRO-10359).
+ */
+function takeHumanCorrections(target, theirs, base) {
+  let taken = 0;
+  for (const pin of Object.keys(theirs)) {
+    const m = /^humanCorrected([A-Z]\w*)$/.exec(pin);
+    if (!m || !theirs[pin]) continue;
+    const field = m[1][0].toLowerCase() + m[1].slice(1);
+    if (deepEqual(theirs[pin], base[pin]) && deepEqual(theirs[field], base[field])) continue; // not corrected during this run
+    for (const k of [field, `${field}Source`]) {
+      if (theirs[k] === undefined || deepEqual(target[k], theirs[k])) continue;
+      target[k] = theirs[k];
+      taken++;
+    }
+  }
+  return taken;
+}
+
+/**
  * Reconcile one show in place on `localShow`:
  *  1. 3-way pass (BRO-5011), only when the baseline row exists: every
  *     top-level field this run left at its baseline value takes remote's
@@ -128,7 +148,7 @@ function threeWayKeys(target, theirs, base, nested = []) {
 function reconcileShowFields(localShow, remoteShow, baseShow, fields = RECONCILABLE_FIELDS) {
   let recovered = 0;
   if (isPlainObject(baseShow)) {
-    recovered += threeWayKeys(localShow, remoteShow, baseShow, NESTED_3WAY_FIELDS);
+    recovered += threeWayKeys(localShow, remoteShow, baseShow, NESTED_3WAY_FIELDS) + takeHumanCorrections(localShow, remoteShow, baseShow);
   }
   for (const key of fields) {
     const remoteVal = remoteShow[key];

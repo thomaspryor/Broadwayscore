@@ -90,8 +90,14 @@ function foldCatchUps(rows) {
     }
     // The first run's "ran out of time" is answered by the rounds: only the last one can still say it.
     const later = r.alerts || [];
-    night.alerts = [...(night.alerts || []).filter((a) => !['time_budget_hit', 'backlog_not_shrinking', 'ceiling_hit'].includes(a.key) && !later.some((b) => b.key === a.key)), ...later];
+    night.alerts = [...(night.alerts || []).filter((a) => !['time_budget_hit', 'ceiling_hit'].includes(a.key) && !later.some((b) => b.key === a.key)), ...later];
     out[at] = night;
+  }
+  // The first run judged "not shrinking" on its own count: judge the last night again on the count its rounds left.
+  const last = out[out.length - 1];
+  if (last && last.catchupRounds) {
+    const again = require('./gap-nightly-health').progressAlert(out, Date.parse(last.ts));
+    last.alerts = [...last.alerts.filter((a) => a.key !== 'backlog_not_shrinking'), ...(again ? [again] : [])];
   }
   return out;
 }
@@ -207,6 +213,8 @@ function catchUpEnv(env, round, { night = '', justOpened = false } = {}) {
     GAP_URL_FIND_ADAPTIVE: '0', GAP_URL_FIND_SERP_MAX: '0', GAP_URL_FIND_MAX_PER_RUN: '0', GAP_URL_FIND_FREE_MAX_PER_RUN: '0',
   };
 }
+/** Env of the plan that ends a run: every route a normal night has. A catch-up round's paid-off switch would plan the paid queue as empty and count its reviews as waiting. */
+const planEnv = (env) => ({ ...env, GAP_RECOVERY_DISABLE_PAID: '' });
 /** Run start from a runId like "nightly-2026-12-03T0630-92923" (UTC), else NaN. */
 function runStartMs(runId) {
   const m = /^nightly-(\d{4}-\d{2}-\d{2})T(\d{2})(\d{2})-/.exec(String(runId || ''));
@@ -804,7 +812,7 @@ module.exports = {
   nightlyCeiling,
   nightlyCeilingMax,
   ceilingTimeCap,
-  catchUpDecision, catchUpEnv, foldCatchUps, CATCHUP_ROUNDS_MAX,
+  catchUpDecision, catchUpEnv, planEnv, foldCatchUps, CATCHUP_ROUNDS_MAX,
   decideCeilingAuto,
   CEILING_AUTO_FACTOR,
   DEFAULT_CEILING_MAX,

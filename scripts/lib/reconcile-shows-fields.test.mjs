@@ -239,3 +239,16 @@ test('reconcile: refilling an emptied synopsis from remote brings its stamp', ()
   assert.equal(local.synopsis, 'C');
   assert.equal(local.synopsisSource, 'todaytix');
 });
+
+test('a person\'s correction made during the run beats the run\'s own move of the same date (BRO-10359)', () => {
+  const base = { id: 'x', openingDate: '2026-07-06', openingDateSource: 'review-seeded' };
+  const local = { ...base, openingDate: '2026-06-25', openingDateSource: 'first-review' };
+  const remote = { ...base, openingDate: '2026-06-20', openingDateSource: 'playbill', humanCorrectedOpeningDate: true };
+  reconcileShowFields(local, remote, base);
+  assert.deepStrictEqual(local, remote);
+  // A pin that was there before the run, on a date nobody touched since, does not undo this run's work.
+  const pinned = { ...base, humanCorrectedOpeningDate: true };
+  const moved = { ...pinned, openingDate: '2026-06-25' };
+  reconcileShowFields(moved, { ...pinned }, pinned);
+  assert.strictEqual(moved.openingDate, '2026-06-25');
+});

@@ -75,7 +75,8 @@ function assessPushRetryDeadman(entries, opts = {}) {
   });
   const lastMs = Math.max(...inWindow.map((r) => Date.parse(r.ts)));
   if (inWindow.length > 0 && lastMs < now - STILL_HAPPENING_MS) {
-    return { name: NAME, status: 'pass', message: `No push-retry failures since ${new Date(lastMs).toISOString()} (${inWindow.length} earlier in the trailing 7d)` };
+    const lost = inWindow.reduce((n, r) => n + (Number(r.unpushedCount) || 0), 0);
+    return { name: NAME, status: 'pass', message: `No push-retry failures since ${new Date(lastMs).toISOString()} (${inWindow.length} earlier in the trailing 7d${lost ? `; those runs discarded ${lost} committed file(s)` : ''})` };
   }
 
   // autostash-conflict rows (BRO-3668) record a caller's uncommitted edit that

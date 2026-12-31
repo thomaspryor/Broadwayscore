@@ -25,7 +25,6 @@ const ledgerPath = arg('ledger') || path.join(STATE, 'attempts.jsonl');
 const nightlyPath = arg('nightly') || path.join(__dirname, '..', 'data', 'audit', 'gap-recovery-nightly.jsonl');
 const outDir = arg('out-dir') || path.join(os.homedir(), 'Documents', 'claude-outputs', 'text-backlog');
 
-const readJsonl = (p) => { try { return fs.readFileSync(p, 'utf8').split('\n').filter((l) => l.trim().startsWith('{')).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); } catch { return []; } };
 const writeAtomic = (p, text) => { const tmp = `${p}.tmp-${process.pid}`; fs.writeFileSync(tmp, text); fs.renameSync(tmp, p); };
 
 function main() {
