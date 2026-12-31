@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-31T04:54:06.037Z",
-  "totalScanned": 105438,
-  "totalExcluded": 33445,
+  "generatedAt": "2026-12-31T05:14:30.326Z",
+  "totalScanned": 105460,
+  "totalExcluded": 33446,
   "ruleCounts": {
     "wrongProduction": 21140,
     "duplicateOf": 2942,
@@ -39,15 +39,18 @@
     "prematureForUnopenedShow": 2,
     "personalRepost": 1,
     "previewFirstLookPiece": 1,
+    "suspectedMisattribution": 1,
     "urlYearReroute": 1,
     "wrongContentNoUsableSignal": 1
   },
-  "ruleDeltas": {},
-  "previousGeneratedAt": "2026-12-31T04:23:09.163Z",
+  "ruleDeltas": {
+    "suspectedMisattribution": 1
+  },
+  "previousGeneratedAt": "2026-12-31T04:54:06.037Z",
   "mirror": {
     "comparedShows": 6261,
-    "comparedFiles": 104762,
-    "agreeExcluded": 33916,
+    "comparedFiles": 104784,
+    "agreeExcluded": 33938,
     "agreeIncluded": 70535,
     "mirrorOnly": 104,
     "rebuildOnly": 207,
