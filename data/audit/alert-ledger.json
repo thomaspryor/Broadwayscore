@@ -66863,13 +66863,13 @@
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
       "firstSeen": "2026-12-27T22:05:26.986Z",
       "incidentOpenedAt": "2026-12-31T08:19:52.750Z",
-      "lastSeen": "2026-12-31T14:06:04.522Z",
+      "lastSeen": "2026-12-31T14:14:20.236Z",
       "lastNotifiedAt": "2026-12-31T08:19:52.750Z",
       "lastSurfacedAt": "2026-12-31T08:19:52.750Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 20
+      "silentRefires": 21
     },
     "land:land/bro-9780-adults-variant": {
       "status": "resolved",
@@ -69078,7 +69078,7 @@
       "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-10401-wrong-show-quotes": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10401-wrong-show-quotes",
       "firstSeen": "2026-12-31T12:48:00.684Z",
@@ -69089,7 +69089,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-31T14:14:20.123Z"
     },
     "live-data-test:tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any address the outlet does not own": {
       "status": "open",
