@@ -1,0 +1,191 @@
+{
+  "issueNumber": "bro-10401",
+  "planId": "41438363-3e86-4eb8-9968-821f6db370a5",
+  "status": "pending",
+  "createdAt": "2026-12-31T12:16:09.189Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Reviews of other shows filed on the wrong page: hide 15, move 3 to their own show, re-collect 2",
+    "steps": [
+      "stories-west-end-2018/metro-uk--claire-allfree.json: wrongShow",
+      "the-prisoner-west-end-2018/guardian--kate-wyver.json: wrongShow",
+      "the-tell-tale-heart-west-end-2018/standard--henry-hitchings.json: wrongShow",
+      "the-greatest-play-in-the-history-of-the-world-west-end-2019/express-uk--stefan-kyriazis.json: wrongShow",
+      "the-other-place-off-west-end-2018/times-uk--dominic-maxwell.json: wrongShow",
+      "romeo-and-juliet-west-end-2024/londonpubtheatres--anna-clart.json: wrongShow",
+      "hamlet-west-end-2010/artshub--duncan-robertson.json: wrongShow",
+      "reasons-to-be-pretty-2009/northjerseycom--robert-feldberg.json: wrongShow",
+      "equus-2008/ew--thom-geier.json: wrongShow",
+      "an-ark-off-broadway-2026/ap--mark-kennedy.json: wrongShow",
+      "annie-2012/ap--jennifer-farrar.json: wrongShow",
+      "grease-2007/newsday--linda-winer.json: wrongShow",
+      "the-book-of-mormon-west-end-2024/financialtimes--sarah-hemming.json: wrongShow",
+      "looped-2010/wsj--terry-teachout.json: wrongShow",
+      "a-christmas-carol-2022/vulture--sara-holdren.json: wrongShow",
+      "The stored text reviews The Hothouse, not Passion Play",
+      "The stored text reviews Cost of Living",
+      "The link and excerpt review Grace, not Grease",
+      "Right link, stored text is another show's; re-collected from the link next",
+      "Right link, stored text is another show's; re-collected from the link next"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "stories-west-end-2018/metro-uk--claire-allfree.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "stories-west-end-2018/metro-uk--claire-allfree.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-prisoner-west-end-2018/guardian--kate-wyver.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-prisoner-west-end-2018/guardian--kate-wyver.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-tell-tale-heart-west-end-2018/standard--henry-hitchings.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-tell-tale-heart-west-end-2018/standard--henry-hitchings.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-greatest-play-in-the-history-of-the-world-west-end-2019/express-uk--stefan-kyriazis.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-greatest-play-in-the-history-of-the-world-west-end-2019/express-uk--stefan-kyriazis.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-other-place-off-west-end-2018/times-uk--dominic-maxwell.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-other-place-off-west-end-2018/times-uk--dominic-maxwell.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "romeo-and-juliet-west-end-2024/londonpubtheatres--anna-clart.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "romeo-and-juliet-west-end-2024/londonpubtheatres--anna-clart.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamlet-west-end-2010/artshub--duncan-robertson.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamlet-west-end-2010/artshub--duncan-robertson.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "reasons-to-be-pretty-2009/northjerseycom--robert-feldberg.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "reasons-to-be-pretty-2009/northjerseycom--robert-feldberg.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "equus-2008/ew--thom-geier.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "equus-2008/ew--thom-geier.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-ark-off-broadway-2026/ap--mark-kennedy.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "an-ark-off-broadway-2026/ap--mark-kennedy.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-2012/ap--jennifer-farrar.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "annie-2012/ap--jennifer-farrar.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "grease-2007/newsday--linda-winer.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "grease-2007/newsday--linda-winer.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-book-of-mormon-west-end-2024/financialtimes--sarah-hemming.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-book-of-mormon-west-end-2024/financialtimes--sarah-hemming.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "looped-2010/wsj--terry-teachout.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "looped-2010/wsj--terry-teachout.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-2022/vulture--sara-holdren.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "a-christmas-carol-2022/vulture--sara-holdren.json: wrongShow"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "passion-play-west-end-2013/times-uk--dominic-maxwell.json",
+        "destPath": "the-hothouse-west-end-2013/times-uk--dominic-maxwell.json",
+        "description": "The stored text reviews The Hothouse, not Passion Play"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "when-we-have-sufficiently-tortured-each-other-west-end-2019/times-uk--ann-treneman.json",
+        "destPath": "cost-of-living-off-west-end-2019/times-uk--ann-treneman.json",
+        "description": "The stored text reviews Cost of Living"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "grease-2007/metro-us--michelle-murphy.json",
+        "destPath": "grace-2012/metro-us--michelle-murphy.json",
+        "description": "The link and excerpt review Grace, not Grease"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-weir-west-end-2014/observer--emma-john.json",
+        "description": "Right link, stored text is another show's; re-collected from the link next"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "quiz-west-end-2018/britishtheatrecom--paul-t-davies.json",
+        "description": "Right link, stored text is another show's; re-collected from the link next"
+      }
+    ]
+  }
+}

@@ -45,8 +45,9 @@ function findRecord(row, files, pick) {
 /** Did a model score this review citing the refused quote as its evidence? Then it read the other show. Only a score the scorer may redo counts. */
 function scoredOnRefusedQuote(quote, d, show, filePath) {
   if (!d || d.originalScore != null || d.humanReviewScore != null || d._locked) return false;
-  if (!isLlmScoreSource(d.scoreSource) && d.scoreSource !== 'manual-cleared-haiku-fallback') return false;
   const s = d.llmScore || {};
+  // Old records carry the model's score with no source, or one guessed from its tone; a printed rating always has a source of its own.
+  if (!isLlmScoreSource(d.scoreSource) && d.scoreSource != null && !/^(manual-cleared-haiku-fallback$|sentiment-)/.test(d.scoreSource)) return false;
   const flat = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const q = flat(quote);
   const phrases = [...(Array.isArray(s.keyPhrases) ? s.keyPhrases.map((p) => p && p.quote) : []), s.keyQuote].map(flat).filter((t) => t.length > 20);
@@ -55,7 +56,10 @@ function scoredOnRefusedQuote(quote, d, show, filePath) {
 
 /** Ask one model about a batch; every slot null when it does not answer. */
 async function askBatch(ask, items) {
-  try { return C.parseReply(await ask(C.buildPrompt(items)), items.length) || items.map(() => null); } catch { return items.map(() => null); }
+  try { return C.parseReply(await ask(C.buildPrompt(items)), items.length) || items.map(() => null); } catch (e) {
+    console.error(`[pull-quote-show] a model did not answer: ${String((e && e.message) || e).slice(0, 120)}`);
+    return items.map(() => null);
+  }
 }
 
 /**
@@ -82,7 +86,8 @@ async function judgeItems(items, models) {
  * Settle every row not in the ledger. Mutates rows' pullQuote and the ledger map; review files through `write`.
  * @param {object} o rows, showsById, ledger, readShow(showId) -> [{name, path, data}], pick(data, show) -> quote|null,
  *   repick(file, row) -> Promise (asks the extractor to store a new quote on the file), reread(file) -> data,
- *   write(path, data) -> boolean, models, limit, stop() -> boolean, save(lines) (ledger lines, after every round)
+ *   write(path, data) -> boolean, models, limit, stop(share = 1) -> has that share of the time passed (re-picks
+ *   stop at 0.6, so there is time left to check what replaces a refused quote), save(lines) (ledger lines, after every round)
  */
 async function settleRows(o) {
   const stat = { asked: 0, ok: 0, refused: 0, unanswered: 0, replaced: 0, blank: 0, noFile: 0, rescore: 0, left: 0, changed: [], ledger: [] };
@@ -116,7 +121,8 @@ async function settleRows(o) {
     stat.asked += ask.length;
     const refused = queue.filter((it) => known(it.row) === 'refused');
     ask.forEach((it, i) => {
-      if (answers[i] === 'unanswered') stat.unanswered++;
+      // A replacement nobody could check is not published; the next rebuild offers it again and asks then.
+      if (answers[i] === 'unanswered') { stat.unanswered++; if (it.refused) it.row.pullQuote = null; }
       else if (answers[i] === 'ok') { stat.ok++; note(it.row, it.row.pullQuote, 'ok'); } else { note(it.row, it.row.pullQuote, 'refused'); refused.push(it); }
     });
     const next = [];
@@ -131,7 +137,7 @@ async function settleRows(o) {
         if (d.needsRescore !== true && scoredOnRefusedQuote(bad, d, it.show, it.file.path)) { stat.rescore++; markRescoreNeeded(d, 'score evidence quotes another show (BRO-10401)'); }
         if (!o.write(it.file.path, d)) return; // the ledger still blanks it on every run
       }
-      if (!it.repicked && !o.stop()) { it.repicked = true; try { await o.repick({ ...it.file, data: d }, it.row); } catch { /* slow or down: the next source is used */ } }
+      if (!it.repicked && !o.stop(0.6)) { it.repicked = true; try { await o.repick({ ...it.file, data: d }, it.row); } catch { /* slow or down: the next source is used */ } }
       it.file.data = o.reread(it.file);
       const q = o.pick(it.file.data, it.show);
       if (!q || C.isRefusedQuote(q, it.file.data)) return;
@@ -141,7 +147,7 @@ async function settleRows(o) {
     queue = next;
     save();
   }
-  // A replacement that ran out of rounds or time unchecked is not published; the next run picks and checks it.
+  // Same for one that ran out of rounds or time.
   for (const it of queue) if (it.refused && !known(it.row)) it.row.pullQuote = null;
   stat.replaced = stat.changed.filter((r) => r.pullQuote).length;
   stat.blank = stat.changed.length - stat.replaced;
@@ -179,7 +185,7 @@ async function main() {
     showsById,
     ledger,
     limit: Number(arg('limit', 600)),
-    stop: () => Date.now() - started > maxMs,
+    stop: (share = 1) => Date.now() - started > maxMs * share,
     each: (items, fn) => D.pool(items, 12, fn),
     readShow: (id) => {
       const dir = path.join(reviewDir, id);

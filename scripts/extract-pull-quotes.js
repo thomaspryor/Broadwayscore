@@ -571,7 +571,7 @@ async function processReview(entry) {
       if (attempt === 1) {
         stats.otherShowRetried = (stats.otherShowRetried || 0) + 1;
         if (VERBOSE) console.log(`  OTHER-SHOW: "${quote.slice(0, 80)}..." (${otherShowPassage}) — retrying`);
-        hint = `Your previous attempt ("${quote}") is about a different show or topic in the same article, not ${data.showTitle || 'this show'}. Pick a sentence from the part of the article that reviews ${data.showTitle || 'this show'}.`;
+        hint = `Your previous attempt ("${quote}") is about a different show or topic in the same article, not ${showTitle || 'this show'}. Pick a sentence from the part of the article that reviews ${showTitle || 'this show'}.`;
         continue;
       }
       stats.otherShowRejected = (stats.otherShowRejected || 0) + 1;

@@ -102,11 +102,29 @@ test('a replacement nobody had time to check is not published', async () => {
   assert.equal(row.pullQuote, null);
 });
 
+test('late in the run the extractor is skipped, and the next source is still checked and shown', async () => {
+  const { o, row } = world();
+  o.stop = (share = 1) => share < 1;
+  o.repick = async () => assert.fail('no time to re-pick');
+  await settleRows(o);
+  assert.equal(row.pullQuote, GOOD);
+});
+
+test('a replacement the models never answered for is not published', async () => {
+  let calls = 0;
+  const once = async (p) => { if (++calls > 1) throw new Error('503'); return model([OTHER])(p); };
+  const { o, row } = world({ models: { screens: [once], judge: model([OTHER]) } });
+  const stat = await settleRows(o);
+  assert.equal(row.pullQuote, null);
+  assert.equal(stat.unanswered, 1);
+});
+
 test('the score is queued again only when a model scored it on the refused line and may score it again', async () => {
   const d = { showId: SHOW.id, outletId: 'paper', fullText: `First Play is here. ${OTHER} `.repeat(30), contentTier: 'complete', assignedScore: 30, scoreSource: 'llm-v6', llmScore: { keyPhrases: [{ quote: OTHER }] } };
   const asks = (over, q = OTHER) => scoredOnRefusedQuote(q, { ...d, ...over }, SHOW, '/x/paper--critic.json');
   assert.equal(asks({}), true);
   assert.equal(asks({}, GOOD), false);
+  for (const scoreSource of [undefined, null, 'sentiment-strong-positive', 'manual-cleared-haiku-fallback']) assert.equal(asks({ scoreSource }), true, `${scoreSource}`);
   for (const over of [{ originalScore: '4/5 stars' }, { humanReviewScore: 70 }, { _locked: true }, { scoreSource: 'letter-grade' }, { wrongShow: true }]) assert.equal(asks(over), false, JSON.stringify(over));
   const { o, saved } = world({ data: d });
   assert.equal((await settleRows(o)).rescore, 1);
@@ -182,8 +200,8 @@ test('the ledger does not cost a data commit its push fallback, and is saved aft
   assert.deepEqual(rounds, [[`${C.ledgerKey(SHOW.id, OTHER)} x`], [C.ledgerKey(SHOW.id, GOOD)]]);
 });
 
-test('the check runs on every fast rebuild, after the staleness guard and before the public files are written', () => {
-  const yml = fs.readFileSync(new URL('../../.github/workflows/rebuild-fast.yml', import.meta.url), 'utf8');
+for (const job of ['rebuild-fast', 'rebuild-reviews']) test(`the check runs in ${job}, after the staleness guard and before the public files are written`, () => {
+  const yml = fs.readFileSync(new URL(`../../.github/workflows/${job}.yml`, import.meta.url), 'utf8');
   const at = (s) => { const i = yml.indexOf(s); assert.ok(i > 0, `missing: ${s}`); return i; };
   const step = at('node scripts/settle-pull-quote-shows.js --apply');
   assert.ok(at('id: staleness') < step && step < at('bash scripts/generate-mobile-artifacts.sh') && step < at('name: Push review-texts to private repo'));

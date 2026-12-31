@@ -67,7 +67,7 @@ jobs:
     # step adds its own 5-minute budget.
     # 45->52 (BRO-7841): the "Recheck recent review urls" step adds its own 6-minute budget.
     # 52->69 (BRO-10190): the checkout pair caps at 5+10 min; the push-budget audit needs 68.
-    timeout-minutes: 71 # +2: the opening-date step (BRO-10359)
+    timeout-minutes: 76 # +2: the opening-date step (BRO-10359); +5: the new pull quote check (BRO-10401)
 
     steps:
       - name: Checkout repository
@@ -650,6 +650,16 @@ jobs:
         continue-on-error: true
         timeout-minutes: 2
 
+      # BRO-10401: same step as rebuild-fast.yml; this job picks new pull quotes itself, so it checks them too.
+      - name: Check new pull quotes are about their show
+        if: always() && steps.rebuild.outcome == 'success' && steps.staleness.outputs.safe_to_publish == 'true'
+        timeout-minutes: 5
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node scripts/settle-pull-quote-shows.js --apply
+        continue-on-error: true
+
       # Regenerate BOTH mobile artifacts in lockstep via the shared wrapper. The
       # committed mobile INDEX (public/data/mobile-shows.json) is git-tracked and
       # served to the iOS app on SKIP_HEAVY_PREBUILD deploys; it was previously
@@ -838,6 +848,10 @@ jobs:
           if [ -n "$(git status --porcelain data/audit/tour-sweep.json 2>/dev/null)" ] && node scripts/lib/audit-heartbeat-due.js data/audit/tour-sweep.json; then
             EXCLUSION_STATE_CHANGED=true
             echo "Changes detected in tour-sweep report"
+          fi
+          # BRO-10401: answers already paid for persist even when every quote was fine.
+          if [ -n "$(git status --porcelain data/audit/pull-quote-show-checked.txt 2>/dev/null)" ]; then
+            EXCLUSION_STATE_CHANGED=true
           fi
           # BRO-7182: audit-applied-fix-plans.js --alert writes owner-alert-router state. A card dispatch
           # appends to alert-router-attempts.jsonl and must persist even on a no-diff rebuild (else the next

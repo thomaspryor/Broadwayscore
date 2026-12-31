@@ -618,6 +618,10 @@ jobs:
             EXCLUSION_TOTALS_CHANGED=true
             echo "Changes detected in data/audit/exclusion-daily-totals.json"
           fi
+          # BRO-10401: answers already paid for persist even when every quote was fine.
+          if [ -n "$(git status --porcelain data/audit/pull-quote-show-checked.txt 2>/dev/null)" ]; then
+            EXCLUSION_TOTALS_CHANGED=true
+          fi
           echo "exclusion_state_changed=$EXCLUSION_TOTALS_CHANGED" >> $GITHUB_OUTPUT
           if [ "$PUBLIC_CHANGED" = "true" ]; then
             echo "has_changes=true" >> $GITHUB_OUTPUT
