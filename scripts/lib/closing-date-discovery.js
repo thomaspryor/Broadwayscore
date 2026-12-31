@@ -218,6 +218,7 @@ function parseExtraction(raw, opts = {}) {
 
 // Title guard (substring-safe, generic-word-aware): scripts/lib/show-title-match.js (BRO-4753).
 const { pageMatchesShowTitle } = require('./show-title-match');
+const { foldDiacritics } = require('./title-match');
 
 function stripHtml(html) {
   return html
@@ -247,7 +248,7 @@ function publishedDateOf(html) {
  * so markup, entities and curly quotes do not matter.
  */
 function quoteInText(quote, text) {
-  const bare = t => String(t || '').toLowerCase().replace(/&#?\w+;/g, '').replace(/[^a-z0-9]/g, '');
+  const bare = t => foldDiacritics(String(t || '').replace(/&#?\w+;/g, '')).toLowerCase().replace(/[^a-z0-9]/g, '');
   const q = bare(quote);
   return q.length >= 12 && bare(text).includes(q);
 }

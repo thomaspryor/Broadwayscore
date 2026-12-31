@@ -2,7 +2,6 @@
   "_comment": "Audited 2026-10-22 (BRO-5338): exceeded()-only scripts whose worst item fits the workflow slack. Only scripts NOT listed are flagged by scripts/audit-run-budget-slack.js.",
   "files": [
     "scripts/apply-commercial-pending.js",
-    "scripts/audit-closing-dates.js",
     "scripts/audit-deployed-coverage.js",
     "scripts/backfill-html-only-ratings.js",
     "scripts/backfill-live-roundup-census.js",

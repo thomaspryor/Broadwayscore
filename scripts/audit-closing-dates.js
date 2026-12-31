@@ -109,8 +109,8 @@ const POSSIBLY_CLOSED_MIN_DAYS = 5;
 // caps a runaway audit (e.g., 50 ambiguous after a broadway.com layout
 // change) at ~$1. Excess flows through to the Notion card path normally.
 const MAX_TRIPLE_SIGNAL_ATTEMPTS = 10;
-// One search plus one fetchPage() chain at its slowest (as FETCH_WORST_CASE_MS in audit-opening-dates.js).
-const PREVIEW_FETCH_WORST_CASE_MS = 2.5 * 60_000;
+// One search plus one fetchPage() chain at its slowest (as in audit-opening-dates.js).
+const FETCH_WORST_CASE_MS = 2.5 * 60_000;
 // The whole first-preview pass, so slow searches cannot eat the closing audit's time.
 const PREVIEW_PASS_MIN = 6;
 // Flood guard: shows genuinely disappear from broadway.com one at a time.
@@ -398,8 +398,8 @@ async function main() {
   if (process.env.ANTHROPIC_API_KEY) {
     const passBudget = createRunBudget(PREVIEW_PASS_MIN);
     const previews = await settleFirstPreviews(data.shows.filter(s => !SHOWS_FILTER.length || SHOWS_FILTER.includes(s.id)), {
-      todayStr: TODAY, dryRun: DRY_RUN, canStart: () => timeBudget.canStartItem(PREVIEW_FETCH_WORST_CASE_MS) && passBudget.canStartItem(PREVIEW_FETCH_WORST_CASE_MS),
-      discover: show => discoverAnnouncedDate(show.name || show.title, 'previews-start', { log: msg => console.log(msg) }, passBudget, PREVIEW_FETCH_WORST_CASE_MS),
+      todayStr: TODAY, dryRun: DRY_RUN, canStart: () => timeBudget.canStartItem(FETCH_WORST_CASE_MS) && passBudget.canStartItem(FETCH_WORST_CASE_MS),
+      discover: show => discoverAnnouncedDate(show.name || show.title, 'previews-start', { log: msg => console.log(msg) }, passBudget, FETCH_WORST_CASE_MS),
     });
     console.log(`First previews: ${previews.checked} checked, ${previews.moved.length} moved, ${previews.failed.length} failed, ${previews.deferred} deferred`);
     for (const m of previews.moved) console.log(`  PREVIEW-MOVE ${m.id}: ${m.from} → ${m.to} (${m.sources.join(', ')})`);
@@ -425,7 +425,7 @@ async function main() {
     // timeouts) — with 30 open Broadway shows and growing, this can run
     // past the job's timeout-minutes with nothing committed (same class
     // as #369/#415).
-    if (timeBudget.exceeded()) {
+    if (!timeBudget.canStartItem(FETCH_WORST_CASE_MS)) {
       budgetExit = true;
       budgetExitIndex = ci;
       console.log(`\n⏱ Time budget (${timeBudget.minutes} min) reached — ${candidates.length - ci} shows deferred to next run.`);
