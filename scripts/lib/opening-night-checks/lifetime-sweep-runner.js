@@ -90,9 +90,10 @@ function runLifetimeSweep(config) {
     summarizeHits = () => ({}),
     isActionable = null,
     nowMs = Date.now(),
+    auditDir = AUDIT_DIR, // a test writes its snapshots elsewhere
   } = config;
 
-  const SNAPSHOT_PATH = path.join(AUDIT_DIR, snapshotBasename);
+  const SNAPSHOT_PATH = path.join(auditDir, snapshotBasename);
 
   const USAGE = `${scriptName} — lifetime corpus sweep for the ${checkModule.name} bypass class (task ${taskRef})
 

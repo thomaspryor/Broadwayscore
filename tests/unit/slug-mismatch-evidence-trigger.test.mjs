@@ -20,7 +20,6 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
@@ -28,8 +27,6 @@ const check = require('../../scripts/lib/opening-night-checks/slug-mismatch.chec
 const { runLifetimeSweep } = require('../../scripts/lib/opening-night-checks/lifetime-sweep-runner.js');
 const { lifetimeSweepRowResult } = require('../../scripts/lib/lifetime-sweep-row.js');
 
-// The runner always writes under <repo>/data/audit; resolve it from this file, not cwd.
-const AUDIT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'audit');
 
 const NINE = { id: '9-to-5-west-end-2019', title: '9 to 5 the Musical', slug: '9-to-5-the-musical' };
 const APRIL = { id: 'your-lie-in-april-west-end-2024', title: 'Your Lie in April', slug: 'your-lie-in-april' };
@@ -73,11 +70,10 @@ describe('lifetime sweep digest row: open evidence only (BRO-7204)', () => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'slug-evidence-'));
     fs.mkdirSync(path.join(tmp, 'rt', NINE.id), { recursive: true });
     snapName = `test-bro7204-${process.pid}-${Date.now()}.json`;
-    snapPath = path.join(AUDIT_DIR, snapName);
+    snapPath = path.join(tmp, snapName);
   });
   after(() => {
     fs.rmSync(tmp, { recursive: true, force: true });
-    fs.rmSync(snapPath, { force: true });
   });
 
   function sweep(urls, nowMs, shows = SHOWS) {
@@ -93,6 +89,7 @@ describe('lifetime sweep digest row: open evidence only (BRO-7204)', () => {
         scriptName: 'audit-slug-mismatch-lifetime.js',
         taskRef: 'test',
         snapshotBasename: snapName,
+        auditDir: tmp,
         extractViolations: (r) => (r.details && r.details.mismatches) || [],
         violationKey: (showId, v) => (v.url ? `${showId}::${v.url}` : showId),
         needsShows: true,
@@ -106,7 +103,6 @@ describe('lifetime sweep digest row: open evidence only (BRO-7204)', () => {
   }
 
   it('a pre-tracking snapshot: its evidence keys are baseline, not news', () => {
-    fs.mkdirSync(AUDIT_DIR, { recursive: true });
     fs.writeFileSync(snapPath, JSON.stringify({ violationKeys: [`${NINE.id}::${NAMES_APRIL}`] }));
     const { snap, row } = sweep([HEADLINE, NAMES_APRIL], T0);
     assert.strictEqual(snap.newActionableSinceLastRun, 0);
