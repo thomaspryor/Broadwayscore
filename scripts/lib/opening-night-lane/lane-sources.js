@@ -69,9 +69,9 @@ const LANE_FEEDS = [
   { url: 'https://culturesauce.net/feed', outletId: 'culturesauce', name: 'Culture Sauce' },
   { url: 'https://www.thewrap.com/creative-content/theater/feed/', outletId: 'thewrap', name: 'TheWrap Theater' },
   { url: 'https://pagesonstages.com/feed', outletId: 'pages-on-stages', name: 'Pages on Stages' },
-  { url: 'https://theaterlife.com/feed', outletId: 'theater-life', name: 'Theater Life' },
+  { url: 'https://theaterlife.com/feed', outletId: 'theater-life', name: 'Theater Life', retryBlocked: true },
   { url: 'https://www.amny.com/entertainment/theater/feed/', outletId: 'amny', name: 'amNY Theater' },
-  { url: 'https://theaterpizzazz.com/feed/', outletId: 'theater-pizzazz', name: 'Theater Pizzazz' },
+  { url: 'https://theaterpizzazz.com/feed/', outletId: 'theater-pizzazz', name: 'Theater Pizzazz', retryBlocked: true },
   { url: 'https://frontmezzjunkies.com/feed/', outletId: 'frontmezzjunkies', name: 'Front Mezz Junkies' },
   { url: 'https://www.theatrereviews.com/feed/', outletId: 'theatre-reviews-limited', name: 'Theatre Reviews Limited' },
   // BRO-7415: answers 406 to a bare curl, 200 through fetchPage directOnly (the lane's fetch); carries the A Few Good Men review (2026-11-12).
@@ -88,12 +88,15 @@ const LANE_FEEDS = [
   // On time for It's a Wonderful Life (2026-11-23) with no lane source; both headline a review with the show title.
   { url: 'https://totaltheater1.wordpress.com/feed/', outletId: 'totaltheater1', name: 'TotalTheater', titledReviews: true },
   { url: 'https://tvandcity.com/feed/', outletId: 'tv-and-city', name: 'TV and City', titledReviews: true },
-  // Retry a direct 403 through the proxy; the listing poller also retries blocked feed reads.
+  // retryBlocked: a direct 403, or a 200 page that is not a feed, is retried through the proxy, as the listing poller does.
+  // Flagged from the fetch recordings of 9 real nights, 2026-12-07 to 12-19 (BRO-8749): Front Row Center refused on 5 (two
+  // of them with a 171-byte 200 page), New York Notebook 7, Times Square Chronicles 2, Theater Pizzazz 2, Washington Square
+  // News 1. Theater Life times out there (already retried) and is flagged because the listing poller finds it blocked.
   { url: 'https://thefrontrowcenter.com/feed', outletId: 'front-row-center', name: 'Front Row Center', retryBlocked: true },
   { url: 'https://thecontending.com/feed/', outletId: 'the-contending', name: 'The Contending' },
-  { url: 'https://t2conline.com/feed/', outletId: 'times-square-chronicles', name: 'Times Square Chronicles' },
+  { url: 'https://t2conline.com/feed/', outletId: 'times-square-chronicles', name: 'Times Square Chronicles', retryBlocked: true },
   { url: 'https://joshatthemovies.com/feed/', outletId: 'josh-at-the-movies', name: 'Josh at the Movies' },
-  { url: 'https://newyorknotebook.substack.com/feed', outletId: 'new-york-notebook', name: 'New York Notebook' },
+  { url: 'https://newyorknotebook.substack.com/feed', outletId: 'new-york-notebook', name: 'New York Notebook', retryBlocked: true },
   { url: 'https://www.thedailybeast.com/arc/outboundfeeds/rss/articles/', outletId: 'dailybeast', name: 'The Daily Beast' },
   { url: 'https://mashable.com/feeds/rss/entertainment', outletId: 'mashable', name: 'Mashable Entertainment' },
   { url: 'https://www.interestedbystander.com/feeds/posts/default', outletId: 'the-interested-bystander', name: 'The Interested Bystander' },
@@ -104,7 +107,7 @@ const LANE_FEEDS = [
   { url: 'https://gotham-playgoer.blogspot.com/feeds/posts/default?alt=rss', outletId: 'bobs-theater-blog', name: "Bob's Theater Blog", titledReviews: true },
   // On time with no lane source in the 10-opening coverage check (scripts/lane-on-time-outlets.js --per-show=10, BRO-7199),
   // probed 2026-11-09 with a plain fetch: 200 with 10-12 items each. Whole-site feeds; the lane keeps only show-named items.
-  { url: 'https://nyunews.com/feed/', outletId: 'washington-square-news', name: 'Washington Square News' },
+  { url: 'https://nyunews.com/feed/', outletId: 'washington-square-news', name: 'Washington Square News', retryBlocked: true },
   { url: 'https://thequeerreview.com/feed/', outletId: 'the-queer-review', name: 'The Queer Review' },
   { url: 'https://w42st.com/feed', outletId: 'w42st', name: 'W42ST' },
   // Same check over 30 openings (older nights), probed 2026-11-09 through fetchPage directOnly: 200 with 20 items.

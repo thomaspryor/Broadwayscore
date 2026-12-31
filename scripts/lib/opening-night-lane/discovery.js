@@ -86,7 +86,7 @@ const MAX_DIRECT_FEEDS_PER_PASS = 19;
 // least this many passes (10 minutes or more: with more direct feeds than one pass's window each is in every other pass's window). A feed
 // Bright Data also fails PAID_FEED_MAX_FAILS times in a row stops paying, and one run pays for at most PAID_FEED_RUN_MAX
 // such reads, so a degraded runner network cannot run the night's Bright Data reserve down. HTTP refusals and challenge
-// pages stay free except for feeds explicitly opted in for a 403 retry. Certificate errors also read as "fetch failed".
+// pages stay free except for feeds opted in with retryBlocked. Certificate errors also read as "fetch failed".
 const PAID_FEED_REST_PASSES = 5;
 const PAID_FEED_MAX_FAILS = 3;
 const PAID_FEED_RUN_MAX = 90;
@@ -846,6 +846,13 @@ function rotatingWindow(max) {
   };
 }
 
+/** Why a fetched body is not a readable feed (feedBodyProblem), or null. */
+function notAFeed(body) {
+  let items = [];
+  try { items = parseFeedEntries(body); } catch { /* unparseable: judged on the body alone */ }
+  return feedBodyProblem(body, items);
+}
+
 /** Shared by driver and shadow: only still-missing outlets can spend a SERP query. */
 function laneMissingOutlets({ show, seen, adaptersConfig = {} }) {
   const have = new Set([...seen].map(u => (resolveOutletFromUrl(u) || {}).outletId).filter(Boolean));
@@ -871,7 +878,10 @@ function rssAdapter({ feeds, matchOpts } = {}) {
       const readDirectFeed = async (feed) => {
         const { url } = feed;
         try {
-          return await fetchText(url, { directOnly: true });
+          const body = await fetchText(url, { directOnly: true });
+          // BRO-8749: a captcha page can answer 200 (Front Row Center, all night on 2026-12-16 and 12-19), so it never threw.
+          if (feed.retryBlocked && notAFeed(body)) throw new Error(`Direct fetch returned empty or blocked content (${notAFeed(body)})`);
+          return body;
         } catch (e) {
           const p = paid.get(url) || { at: -Infinity, fails: 0 };
           const retryable = unreachableFromRunner(e) || (feed.retryBlocked && /^Direct fetch (?:failed: 403\b|returned empty or blocked content)/.test(String(e.message || '')));
@@ -885,6 +895,7 @@ function rssAdapter({ feeds, matchOpts } = {}) {
           // Bright Data can take longer than the cheap 15 s cap, and a read cut off there is billed all the same.
           try {
             const body = await (slowFetchText || fetchText)(url, { tiers: PAID_FEED_TIERS });
+            if (notAFeed(body)) throw new Error(`paid read returned no feed (${notAFeed(body)})`);
             p.fails = 0;
             return body;
           } catch (paidErr) {

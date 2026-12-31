@@ -17,22 +17,43 @@ const feeds = [{ url: FEED, outletId: 'jks-theatre-scene', name: "JK's Theatre S
 
 const networkError = () => Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNRESET' } });
 
-test('Front Row Center 403 gets a rested paid feed read and finds Inter Alia', async () => {
+// BRO-8749: the feeds the lane recordings and the class guard found refused, each in the shapes they were refused with: a
+// thrown 403, a thrown challenge page, and a small 200 page that is not a feed (never threw, so it was never retried).
+const REFUSALS = {
+  403: () => { throw new Error('Direct fetch failed: 403'); },
+  'challenge page': () => { throw new Error('Direct fetch returned empty or blocked content'); },
+  '200 captcha page': () => '<html><head><meta http-equiv="refresh" content="0;/.well-known/sgcaptcha/?r=%2Ffeed"></head></html>',
+};
+for (const [outletId, item] of [
+  ['front-row-center', 'https://thefrontrowcenter.com/2026/12/inter-alia/'],
+  ['times-square-chronicles', 'https://t2conline.com/inter-alia-rosamund-pike-review/'],
+  ['theater-pizzazz', 'https://theaterpizzazz.com/inter-alia-a-high-speed-legal-thriller/'],
+  ['theater-life', 'https://theaterlife.com/inter-alia/'],
+  ['new-york-notebook', 'https://newyorknotebook.substack.com/p/inter-alia'],
+  ['washington-square-news', 'https://nyunews.com/arts/2026/12/02/review-inter-alia/'],
+]) for (const [shape, refuse] of Object.entries(REFUSALS)) test(`${outletId}: a ${shape} gets a rested paid feed read and finds Inter Alia`, async () => {
   const show = { id: 'inter-alia-2026', title: 'Inter Alia', category: 'broadway' };
-  const feed = ls.laneFeeds(show).find(f => f.outletId === 'front-row-center');
-  const item = 'https://thefrontrowcenter.com/2026/12/inter-alia/';
+  const feed = ls.laneFeeds(show).find(f => f.outletId === outletId);
   const xml = `<rss><channel><item><title>Inter Alia</title><link>${item}</link><pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate></item></channel></rss>`;
   const calls = [];
   const fetchText = async (url, opts) => {
     calls.push(opts.directOnly ? 'direct' : 'paid');
-    if (opts.directOnly) throw new Error('Direct fetch failed: 403');
-    return xml;
+    return opts.directOnly ? refuse() : xml;
   };
   const adapter = d.rssAdapter({ feeds: [feed] });
   const out = await adapter.discover({ show, fetchText });
   assert.ok(out.some(r => r.url === item));
   await adapter.discover({ show, fetchText });
   assert.deepEqual(calls, ['direct', 'paid', 'direct']);
+});
+
+test('BRO-8749: a paid read that is not a feed either counts as a failed one and stops paying', async () => {
+  const feed = ls.laneFeeds(SHOW).find(f => f.outletId === 'front-row-center');
+  let paidCalls = 0;
+  const fetchText = async (url, opts) => { if (!opts.directOnly) paidCalls += 1; return REFUSALS['200 captcha page'](); };
+  const adapter = d.rssAdapter({ feeds: [feed] });
+  for (let i = 0; i < d.PAID_FEED_REST_PASSES * (d.PAID_FEED_MAX_FAILS + 3); i++) await adapter.discover({ show: SHOW, fetchText });
+  assert.equal(paidCalls, d.PAID_FEED_MAX_FAILS);
 });
 
 function fetcher(direct) {
