@@ -3,6 +3,7 @@
 // helper in scripts/lib/outlet-auto-register.js (CLAUDE.md rule 15).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
@@ -227,4 +228,17 @@ test('resolveMastheadName retries the www. host when the bare domain fails (BRO-
   const s = await resolveMastheadName({ outletId: 'sdstageandscreen', domain: 'sdstageandscreen.blogspot.com', fetchPage: async (url) => { sub.push(url); throw new Error('down'); } });
   assert.deepEqual(sub, ['https://sdstageandscreen.blogspot.com/']);
   assert.match(s.error, /fetch failed: down/);
+});
+
+test('a one-word name the homepage itself gave is confirmed, a guessed one is not (BRO-10418)', () => {
+  const { isMastheadConfirmedOneWordName } = require('../../scripts/lib/outlet-auto-register.js');
+  const confirmed = (outletId, facts) => isMastheadConfirmedOneWordName(outletId, deriveOutletDisplayName({ outletId, ...facts }));
+  assert.equal(confirmed('cooglife', { domain: 'cooglife.com', siteNames: ['Cooglife'] }), true);
+  // The label our own collector writes for an unknown site is the same guess, so it confirms nothing.
+  assert.equal(confirmed('cooglife', { reviewOutletNames: ['Cooglife'] }), false);
+  assert.equal(confirmed('cooglife', {}), false);
+  assert.equal(confirmed('hackneycitizen', { siteNames: ['Hackney Citizen'] }), false, 'a spaced name needs no stamp');
+  for (const f of ['rebuild-all-reviews.js', 'audit-outlet-registry.js']) {
+    assert.match(readFileSync(new URL(`../../scripts/${f}`, import.meta.url), 'utf8'), /if \(isMastheadConfirmedOneWordName\(/, `${f} registers outlets, so it must stamp a confirmed name`);
+  }
 });

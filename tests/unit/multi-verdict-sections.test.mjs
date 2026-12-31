@@ -20,7 +20,7 @@ const PLANS = path.join(DATA, 'pending-fixes');
 const fullCorpus = fs.existsSync(CORPUS) && fs.readdirSync(CORPUS).length > 1000;
 const { splitVerdictSections, pickShowVerdict, multiVerdictStarStatus, headingRowStars } = require('../../scripts/lib/multi-verdict-sections.js');
 const { extractScore } = require('../../scripts/lib/score-extractors.js');
-const { buildPlan, scan } = require('../../scripts/audit-multi-verdict-stars.js');
+const { buildPlan, isHiddenRow, scan } = require('../../scripts/audit-multi-verdict-stars.js');
 
 // Invented prose in the FT column shape (no real review text).
 const pad = 'The staging is careful and the cast commit to every scene. '.repeat(6);
@@ -206,6 +206,11 @@ describe('heading rows: each review headed "Title Venue ★★★"', () => {
     const r = multiVerdictStarStatus(d, 'Paper Moons');
     assert.equal(r.kind, 'mismatch');
     assert.equal(r.want, '5/5 stars');
+  });
+  test('a review hidden as another run or another show is not judged for its star (BRO-10418)', () => {
+    assert.equal(isHiddenRow({ wrongProduction: true }), true);
+    assert.equal(isHiddenRow({ wrongShow: true }), true);
+    assert.equal(isHiddenRow({ wrongProduction: false, originalScore: '3/5 stars' }), false);
   });
   test('corpus: no stored star contradicts the row headed with the show\'s own title', { skip: !fullCorpus && 'no full review-texts checkout' }, () => {
     const all = scan();
