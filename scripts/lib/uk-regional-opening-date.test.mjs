@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { reconcileOpeningDate, earliestReviewDate } = require('./uk-regional-opening-date.js');
+const { reconcileOpeningDate, earliestReviewDate, lateSeededDate } = require('./uk-regional-opening-date.js');
 const { isUnconfirmedDateSource } = require('./date-source-confidence.js');
 
 const show = (over) => ({ openingDate: '2024-04-28', openingDateSource: 'guardian-review', category: 'regional', ...over });
@@ -83,4 +83,19 @@ test('BRO-7895: a returning run (priorRuns) keeps the 14-day cap', () => {
   const seed = show({ openingDate: '2026-12-02', openingDateSource: 'bww-first-review', discoverySource: 'bww-local-reviews', localOnly: true, priorRuns: [{ openingDate: '2026-11-01' }] });
   const dates = ['2026-11-12', '2026-11-12', '2026-11-13'];
   assert.equal(reconcileOpeningDate(seed, dates, { ...regionalReconcileOptions(seed, false, true), outletDates: dates }).action, 'manual');
+});
+
+test('BRO-10365: a review released today waits for the daily move; one live for days makes the date late', () => {
+  const { liveSince } = require('./opening-date-contradiction.js');
+  const now = Date.parse('2026-12-30T23:52:00Z');
+  const aladdin = show({ openingDate: '2024-12-07', openingDateSource: 'first-review-date' });
+  // Collected in October, hidden, released on Dec 30, hours before the check ran.
+  const released = { publishDate: '2024-12-04', firstSeenAt: '2026-10-29T19:22:10Z', approvedFixes: [{ field: 'wrongProduction', at: '2026-12-30T12:16:17Z' }] };
+  const old = { publishDate: '2024-12-07', firstSeenAt: '2026-10-29T19:22:10Z' };
+  assert.equal(lateSeededDate(aladdin, [old, released], liveSince, now), 'waiting');
+  assert.equal(lateSeededDate(aladdin, [old, released], liveSince, now + 3 * 864e5), 'late');
+  assert.equal(lateSeededDate(aladdin, [old, { publishDate: '2024-12-04' }], liveSince, now), 'late', 'no timestamp counts as old');
+  assert.equal(lateSeededDate(aladdin, [old, { ...released, publishDate: '2024-11-01' }], liveSince, now), 'late', 'over 14 days early: the job never moves it');
+  assert.equal(lateSeededDate(aladdin, [old], liveSince, now), 'none');
+  assert.equal(lateSeededDate({ ...aladdin, openingDateSource: 'manual' }, [released], liveSince, now), 'none');
 });

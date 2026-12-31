@@ -159,6 +159,11 @@ const THRESHOLDS = {
   sourceDropMinWeekly: 4,   // baseline sign-ups/week a source needs before it can alert
   sourceDropRatio: 0.5,     // fire when the last 7 days fall below half the baseline
   sourceDropClearRatio: 0.75, // clear only once back above three quarters (no flapping)
+  // BRO-10364: 2 sign-ups against 5.8 a week is what chance does one week in ten, and over Christmas every source fell
+  // together (4 of these alarms open at once). Expect less when the other sources fell too, then ask if chance explains it.
+  sourceDropMaxChance: 0.05,
+  sourceDropSiteFloor: 0.7, // a shared outage makes every source fall too: never excuse more than a slow week (Christmas 2026 was 0.8 to 0.9)
+  sourceDropClearChance: 0.10, // or once an ordinary quiet week explains what is left
   unfinishedEmailCodesClear: 10, // resolve only well below the trigger, so 3-hourly runs do not flap
   // Google One Tap (BRO-7936): the site sees about a dozen desktop One Tap
   // attempts a day. The first floor (20 devices) never fired during the real
@@ -648,29 +653,45 @@ function evaluateAlerts(health) {
   ];
 }
 
+/** Chance of `count` or fewer events when `expected` is normal (Poisson). */
+function chanceOfAtMost(count, expected) {
+  let term = Math.exp(-expected), sum = term;
+  for (let k = 1; k <= count; k++) { term *= expected / k; sum += term; }
+  return Math.min(1, sum);
+}
+
 /**
  * One alert per sign-up source whose last 7 days fell below half its own weekly
  * average over the 28 days before (BRO-9174). rows = sourceTrend query rows; null
  * (query failed) = no alerts either way. A source that disappears entirely (prompt
  * removed) shows up as last7 = 0 and fires; it clears only when sign-ups come back.
+ * The average is scaled down when every OTHER source fell too (a holiday, the week after a spike), never
+ * up and never below sourceDropSiteFloor, so an outage that hits all of them still fires. A gap
+ * that chance alone explains does not fire (BRO-10364).
  */
 function evaluateSourceDropAlerts(rows) {
   if (!rows) return [];
   const T = THRESHOLDS;
   const out = [];
+  const all7 = rows.reduce((n, r) => n + num(r.last7), 0);
+  const allWeekly = rows.reduce((n, r) => n + num(r.prior28) / 4, 0);
   for (const r of rows) {
     const src = r.src == null || r.src === '' ? null : String(r.src);
     if (!src) continue;
     const last7 = num(r.last7);
     const weekly = num(r.prior28) / 4;
+    // With hardly any other sign-ups to compare with, trust the source's own average.
+    const others = allWeekly - weekly;
+    const siteWide = others >= T.sourceDropMinWeekly ? Math.max(T.sourceDropSiteFloor, Math.min(1, (all7 - last7) / others)) : 1;
+    const expected = weekly * siteWide;
     const label = SOURCE_LABELS[src] || src;
     const big = weekly >= T.sourceDropMinWeekly;
     out.push({
       key: ALERT_KEYS.signupSourceDrop + src,
-      firing: big && last7 < weekly * T.sourceDropRatio,
+      firing: big && last7 < expected * T.sourceDropRatio && chanceOfAtMost(last7, expected) < T.sourceDropMaxChance,
       // Clear only on evidence of recovery: a baseline that ages out under the
       // floor while the source stays at 0 is not a fix.
-      resolvable: last7 > 0 && last7 >= weekly * T.sourceDropClearRatio,
+      resolvable: last7 > 0 && (last7 >= expected * T.sourceDropClearRatio || chanceOfAtMost(last7, expected) >= T.sourceDropClearChance),
       cooldownHours: 168, // a lasting drop reminds weekly, not in every daily digest
       title: `Sign-ups from "${label}" fell by more than half`,
       description: `${last7 === 1 ? "1 person" : `${last7} people`} finished signing up from "${label}" in the last 7 days, against an average of ${weekly.toFixed(1)} a week over the 4 weeks before. ` +

@@ -303,6 +303,8 @@ test('BRO-7895: settling covers new reviews, a new show and a date just come due
   assert.ok(!isSettling(old, daVinciReviews(), { now }), 'missing firstSeenAt counts as old');
   assert.ok(!isSettling({ ...old, discoveredAt: undefined }, daVinciReviews({ firstSeenAt: 'bad' }), { now }));
   assert.ok(isSettling(old, daVinciReviews({ firstSeenAt: '2026-12-25T00:00:00Z' }), { now }));
+  assert.ok(isSettling(old, daVinciReviews({ firstSeenAt: '2026-01-01T00:00:00Z', approvedFixes: [{ field: 'wrongProduction', at: '2026-12-25T00:00:00Z' }] }), { now }), 'released yesterday (BRO-10365)');
+  assert.ok(!isSettling(old, daVinciReviews({ firstSeenAt: '2026-01-01T00:00:00Z', llmMetadata: { scoredAt: '2026-12-25T00:00:00Z' }, approvedFixes: [{ field: 'criticName', at: '2026-12-25T00:00:00Z' }] }), { now }), 'a rescore or a name fix restarts nothing');
   assert.ok(isSettling(DA_VINCI, daVinciReviews(), { now }), 'the show itself is 2 days old');
   assert.ok(isSettling(old, daVinciReviews(), { now: at('2025-10-23') }), 'judged for the first time yesterday');
   assert.ok(!isSettling(old, daVinciReviews(), { now: at('2025-10-23') + SETTLING_DAYS * 864e5 }));
