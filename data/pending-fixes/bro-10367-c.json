@@ -1,0 +1,90 @@
+{
+  "issueNumber": "bro-10367-c",
+  "planId": "598e5425-3255-46a7-802b-e10d13b516d8",
+  "status": "pending",
+  "createdAt": "2027-01-01T09:52:20.813Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Four reviews shown twice at one paper, one critic's teaser and one round-up (BRO-10367)",
+    "steps": [
+      "the-king-and-i-west-end-2018/the-jewish-chronicle--john-nathan.json: wrongAttribution",
+      "barking-in-essex-west-end-2013/standard--the-standard.json: criticName",
+      "barking-in-essex-west-end-2013/standard--henry-hitchings.json: duplicateOf",
+      "the-mystery-of-edwin-drood-2012/nytimes--maya-phillips.json: wrongAttribution",
+      "jesus-christ-superstar-west-end-2026/observer--kate-kellaway.json: criticName",
+      "matthew-bournes-cinderella-off-west-end-2026/cherylmarkosky--unknown.json: duplicateOf",
+      "the-cripple-of-inishmaan-2014/guardian--jesse-green.json: isNonReviewReason",
+      "the-cripple-of-inishmaan-2014/guardian--jesse-green.json: isNonReview"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-king-and-i-west-end-2018/the-jewish-chronicle--john-nathan.json",
+        "field": "wrongAttribution",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-king-and-i-west-end-2018/the-jewish-chronicle--john-nathan.json: wrongAttribution"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "barking-in-essex-west-end-2013/standard--the-standard.json",
+        "field": "criticName",
+        "oldValue": "The Standard",
+        "newValue": "Henry Hitchings",
+        "description": "barking-in-essex-west-end-2013/standard--the-standard.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "barking-in-essex-west-end-2013/standard--henry-hitchings.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "standard--the-standard.json",
+        "description": "barking-in-essex-west-end-2013/standard--henry-hitchings.json: duplicateOf"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mystery-of-edwin-drood-2012/nytimes--maya-phillips.json",
+        "field": "wrongAttribution",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-mystery-of-edwin-drood-2012/nytimes--maya-phillips.json: wrongAttribution"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-west-end-2026/observer--kate-kellaway.json",
+        "field": "criticName",
+        "oldValue": "Kate Kellaway",
+        "newValue": "Katherine Cowles",
+        "description": "jesus-christ-superstar-west-end-2026/observer--kate-kellaway.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "matthew-bournes-cinderella-off-west-end-2026/cherylmarkosky--unknown.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "broadwayworld--cheryl-markosky.json",
+        "description": "matthew-bournes-cinderella-off-west-end-2026/cherylmarkosky--unknown.json: duplicateOf"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cripple-of-inishmaan-2014/guardian--jesse-green.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): round-up of other papers' reviews",
+        "description": "the-cripple-of-inishmaan-2014/guardian--jesse-green.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cripple-of-inishmaan-2014/guardian--jesse-green.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-cripple-of-inishmaan-2014/guardian--jesse-green.json: isNonReview"
+      }
+    ]
+  }
+}
