@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10277",
   "planId": "87c77606-06b2-4f11-ac69-8f41cb6a0014",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T09:17:36.944Z",
   "submitter": {
     "name": null,
@@ -139,5 +139,77 @@
         "description": "Declare the 59E59 run that moved to WP Theater"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T10:31:05.725Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cadel-lungs-on-legs-off-west-end-2026/the-list--unknown.json wrongProduction: null -> true",
+      "reviewUrl": "https://list.co.uk/adelaide-festivals/news/cadel-lungs-on-legs-theatre-review-racing-to-glory-48060"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cadel-lungs-on-legs-off-west-end-2026/the-list--unknown.json wrongProductionReason: null -> \"Reviews the 2026 Adelaide Fringe run (another country); not the Riverside Studios production\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "roleplay-off-west-end-2026/the-list--unknown.json publishDate: null -> \"2026-08-26\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "roleplay-off-west-end-2026/the-list--unknown.json wrongProduction: null -> true",
+      "reviewUrl": "https://list.co.uk/news/roleplay-theatre-review-asking-big-questions-48997"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "roleplay-off-west-end-2026/the-list--unknown.json wrongProductionReason: null -> \"Reviews the Summerhall (Edinburgh Fringe, August 2026) run, held out like the other Fringe reviews on this entry\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cat-cohen-broad-strokes-off-broadway-2026/broadway-baby--unknown.json publishDate: null -> \"2025-08-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cat-cohen-broad-strokes-off-broadway-2026/broadway-baby--unknown.json wrongProductionReason: null -> \"Reviews the 2025 Edinburgh Fringe run; a New York score uses New York reviews only (BRO-8714)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ebony-scrooge-off-west-end-2026/theatrereviews-design--unknown.json publishDate: null -> \"2025-12-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ebony-scrooge-off-west-end-2026/theatrereviews-design--unknown.json wrongProductionReason: null -> \"Reviews the 2025-26 season at Sadler's Wells East, an earlier engagement; the 2026-27 return has its own critics\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024/lighting-and-sound-america--david-barbour.json publishDate: null -> \"2024-11-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hand-to-god-off-broadway-2014/timeout--adam-feldman.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hand-to-god-off-broadway-2014/timeout--adam-feldman.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "http://www.timeout.com/newyork/theater/hand-to-god"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for mrs-stern-wanders-the-prussian-state-library-off-broadway-2024"
+    }
+  ],
+  "executedIn": "ci"
 }
