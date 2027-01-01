@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10369",
   "planId": "0b15166f-5e37-49d7-b437-699cd90e63d0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T15:08:19.238Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,19 @@
         "description": "my-fair-lady-2018/nytimes--jesse-green.json: url"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T18:36:54.797Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "on-the-town-2014/washpost--peter-marks.json url: \"https://www.washingtonpost.com/entertainment/theater_dance/misty-copeland-brings-star-power-to-on-the-town/2015/08/26/706a5914-4bad-11e5-bfb9-9736d04fc8e4_story.html?wprss=rss_theater_dance\" -> \"https://www.washingtonpost.com/entertainment/theater_dance/on-the-town-on-broadway-young-sailors-take-manhattan/2014/10/17/8c8f4e5e-5649-11e4-809b-8cc0a295c773_story.html\" (retracted llmPullQuote, archivePath, archiveOrgUrl, archiveOrgTimestamp, fetchMethod, wordCount)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-fair-lady-2018/nytimes--jesse-green.json url: \"https://www.nytimes.com/2019/01/27/theater/my-fair-lady-review.html\" -> \"https://www.nytimes.com/2018/04/19/theater/my-fair-lady-review-lincoln-center-lauren-ambrose.html\" (retracted llmPullQuote, archivePath, archiveOrgUrl, archiveOrgTimestamp, fetchMethod, wordCount)"
+    }
+  ],
+  "executedIn": "ci"
 }
