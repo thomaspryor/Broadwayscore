@@ -35,7 +35,12 @@ test('recovered text does not bring the row back until it is rescored on that te
 test('a legacy url row counts only with a verified or full page, not a 300-char shell', () => {
   const scored = { ...ROW, llmMetadata: { textSource: { type: 'fullText' } } };
   const shell = 'x'.repeat(365);
-  assert.equal(isUnverifiableWebSearchRow({ ...scored, fullText: shell, contentTier: 'truncated' }), true, '365-char TheaterMania shell, never verified');
+  assert.equal(isUnverifiableWebSearchRow({ ...scored, fullText: shell, contentTier: 'invalid' }), true, '365-char TheaterMania shell, never verified (all stored shells are tiered invalid)');
+  // A cut-off opening of the real article is the page (BRO-10439), but only a score read from it counts.
+  const opening = 'The revival opens on a bare stage, and the director trusts the play enough to leave it that way. The cast finds the anger under the jokes, and the second act lands harder than it has any right to. Only the lighting overreaches, flooding quiet scenes with colour they do not need. It is still the most confident staging of this play in years, and the lead gives a performance that will be talked about for';
+  const cutOff = { ...ROW, fullText: opening, contentTier: 'truncated' };
+  assert.equal(isUnverifiableWebSearchRow({ ...cutOff, llmMetadata: { textSource: { type: 'fullText' } } }), false, 'scored from the page');
+  assert.equal(isUnverifiableWebSearchRow({ ...cutOff, llmMetadata: undefined }), true, 'no record the score was read from the page');
   assert.equal(isUnverifiableWebSearchRow({ ...scored, fullText: 'y'.repeat(1200), contentTier: 'invalid' }), true, 'classifier tiers it invalid');
   assert.equal(isUnverifiableWebSearchRow({ ...scored, fullText: 'y'.repeat(1200), contentTier: 'complete' }), false, 'full page, never verified');
   assert.equal(isUnverifiableWebSearchRow({ ...scored, fullText: shell, contentVerification: { isValid: true, verifiedBy: 'llm:claude-haiku' } }), false, 'short but verified');

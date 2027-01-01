@@ -153,7 +153,12 @@ describe('a legacy search row whose page text is a whole short review', () => {
   const search = (over = {}) => row({ source: 'web-search', url: 'https://www.newyorker.com/goings-on-about-town/theatre/x', ...over });
   test('counts as checkable; a page shell or a one-line summary does not', () => {
     assert.equal(isUnverifiableWebSearchRow(search(), { forScoring: true }), false);
-    assert.equal(isUnverifiableWebSearchRow(search({ contentTier: 'truncated' }), { forScoring: true }), true);
+    assert.equal(isUnverifiableWebSearchRow(search({ contentTier: 'invalid' }), { forScoring: true }), true);
+    assert.equal(isUnverifiableWebSearchRow(search({ contentTier: 'truncated', isNonReview: true }), { forScoring: true }), true);
+    // The opening of the article, cut off mid-sentence (Time Out on The Minutes).
+    const lede = search({ contentTier: 'truncated', fullText: REVIEW.slice(0, 560) });
+    assert.equal(isUnverifiableWebSearchRow(lede, { forScoring: true }), false);
+    assert.equal(isUnverifiableWebSearchRow({ ...lede, assignedScore: 63 }), true, 'its old score was the excerpt\'s');
     assert.equal(isUnverifiableWebSearchRow(search({ fullText: BLURB }), { forScoring: true }), true, 'stale complete tier');
     assert.equal(isUnverifiableWebSearchRow(search({ fullText: REVIEW.slice(0, 200) }), { forScoring: true }), true);
   });

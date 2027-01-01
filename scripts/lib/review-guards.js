@@ -5540,12 +5540,14 @@ function isUnverifiableWebSearchRow(data, opts) {
     const verified = !!cv && cv.isValid === true && String(cv.verifiedBy || '').startsWith('llm')
       && !cv.wrongProduction && !cv.wrongArticle;
     const fullPage = textLength >= 1000 && !['invalid', 'stub'].includes(data.contentTier);
-    // BRO-10439: a short page the tier classifier calls structurally complete is the page too (The New Yorker's
-    // 942-char Act One notice). The shells above are tiered 'truncated' or 'invalid', never 'complete'.
-    // Asked again now, because a stored tier can be stale.
+    // BRO-10439: a short page the tier classifier calls whole, or a cut-off copy of the article, is the page too (The
+    // New Yorker's 942-char Act One notice, Time Out's opening of The Minutes). The shells above are tiered 'invalid'.
+    // The tier is asked again now, because a stored one can be stale.
     onlyShortPage = !verified && !fullPage;
-    if (onlyShortPage && (data.contentTier !== 'complete'
-      || require('./content-quality').classifyContentTier(data).contentTier !== 'complete')) return true;
+    if (onlyShortPage) {
+      const tierNow = require('./content-quality').classifyContentTier(data).contentTier;
+      if (!['complete', 'truncated'].includes(tierNow) || !require('./scorable-text').isExemptFromBodyLengthGate(data)) return true;
+    }
   }
   // BRO-5183: real text arriving does not make the score real. Until the row
   // is rescored on that text its score is still the one read from the
