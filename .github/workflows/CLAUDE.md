@@ -725,10 +725,10 @@ gh workflow run "Rebuild Reviews Data" -f reason="Post bulk import sync"
   - Bright Data: `$BRIGHTDATA_ZONE` (default `web_unlocker2`) zone status — verifies `disable` field absent (catches trial limit + soft-delete before opening night)
   - Private Repo PAT (`REVIEW_TEXTS_TOKEN`): repo access
   - Vercel: token validity via `GET /v2/user`
-  - Sentry: token validity via project API
+  - Sentry: project read plus org sessions read (the app watcher's crash counts, BRO-10311)
   - Resend: token validity via `GET /domains`
 - **All checks run in parallel** via `Promise.all()` for speed
-- **On failure:** Sends Discord alert + email to owner (`email: true`)
+- **On failure:** run goes red; each failing key goes through `routeAlert()` (a non-page-worthy key reaches the digest, not an immediate email). Later Formspree/model/API-contract steps still run
 - **Script:** `scripts/check-secrets-health.js`
 - **Requires:** ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY, SCRAPINGBEE_API_KEY, SCRAPINGDOG_API_KEY, BRIGHTDATA_TOKEN, REVIEW_TEXTS_TOKEN, VERCEL_TOKEN, SENTRY_AUTH_TOKEN, RESEND_API_KEY, DISCORD_WEBHOOK_ALERTS, OWNER_EMAIL
 - **Manual trigger:** `gh workflow run "Check Secrets Health"`
