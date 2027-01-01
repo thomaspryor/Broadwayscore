@@ -20,9 +20,12 @@ run-name: Backup Restore Drill${{ inputs.hosted_target && ' (partial drill)' || 
 
 # For the full snapshot mode use the verified daily run's encrypted digest and prefix
 # in hosted_target: snapshot:daily/YYYY-MM-DD/run-ID-ATTEMPT:sha256
-# Create ONE blank, unseeded restore-drill-snapshot-ID-ATTEMPT preview first.
+# Create ONE blank, separate project named restore-drill-snapshot-ID-ATTEMPT first, in the
+# live project's organization and region, under 6 hours before the run. A preview branch
+# inherits the live functions and migrations, so the isolation check refuses it (BRO-10234).
 # Do not create the schema, turn on providers or reuse the ordinary branch option.
-# Remain present and delete the branch after any outcome, including cancellation.
+# A project never expires: settle who deletes it before the run, and delete it after any
+# outcome, including cancellation.
 # Confirm deletion independently. Never point this job at an existing project.
 on:
   schedule:
@@ -30,7 +33,7 @@ on:
   workflow_dispatch:
     inputs:
       hosted_target:
-        description: 'Temporary branch ref for rows, or snapshot:daily/YYYY-MM-DD/run-ID-ATTEMPT:sha256 for a new blank preview. Use offline: instead of snapshot: for a networkless compatibility check. Blank runs the normal drill.'
+        description: 'Temporary branch ref for rows, or snapshot:daily/YYYY-MM-DD/run-ID-ATTEMPT:sha256 for a new blank separate project. Use offline: instead of snapshot: for a networkless compatibility check. Blank runs the normal drill.'
         required: false
         default: ''
 
