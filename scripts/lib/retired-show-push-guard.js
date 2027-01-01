@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const LIST_URL = 'https://api.github.com/repos/thomaspryor/broadway-scorecard-data/contents/data/retired-show-ids.json';
+const LIST_URL = 'https://api.github.com/repos/thomaspryor/broadway-scorecard-data/contents/retired-show-ids.json';
 
 /** Pure: <id>/<f> -> _retired/<id>/<f>; _pending/<id>/<f> -> _retired/<id>/pending--<f>; else null. */
 function retiredCopyPath(rel) {

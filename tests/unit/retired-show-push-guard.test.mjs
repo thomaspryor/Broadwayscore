@@ -102,4 +102,8 @@ test('the list is read at push time, and falls back with a warning', () => {
   assert.deepEqual([...fresh], [RETIRED]);
   retiredIdsAtPushTime({ env: {}, warn: (m) => warnings.push(m) });
   assert.match(warnings.join(' '), /local retired list/);
+  assert.doesNotMatch(warnings.join(' '), /unreadable/);
+  // The registry sits at the ROOT of the core-data repo (CI copies it into data/).
+  const src = fs.readFileSync('scripts/lib/retired-show-push-guard.js', 'utf8');
+  assert.match(src, /broadway-scorecard-data\/contents\/retired-show-ids\.json'/);
 });
