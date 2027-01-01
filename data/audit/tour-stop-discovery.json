@@ -7309,10 +7309,11 @@
       "ingested": 0
     },
     "mamma-mia-tour-2026|2026-10-20|Hartford": {
-      "at": "2026-11-13",
-      "done": true,
-      "attempts": 5,
-      "candidates": 9,
+      "at": "2027-01-01",
+      "v": 3,
+      "done": false,
+      "attempts": 1,
+      "candidates": 7,
       "ingested": 1
     },
     "the-whos-tommy-tour-2026|2026-10-20|Tucson": {
@@ -10033,11 +10034,12 @@
       "ingested": 0
     },
     "mamma-mia-tour-2026|2026-10-27|Washington": {
-      "at": "2026-11-26",
-      "done": false,
-      "attempts": 6,
+      "at": "2027-01-01",
+      "v": 3,
+      "done": true,
+      "attempts": 1,
       "candidates": 5,
-      "ingested": 4
+      "ingested": 0
     },
     "the-whos-tommy-tour-2026|2026-10-27|Los Angeles": {
       "at": "2027-01-01",
@@ -19169,10 +19171,11 @@
       "ingested": 0
     },
     "mamma-mia-tour-2026|2026-11-17|Birmingham": {
-      "at": "2026-12-11",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 3,
+      "attempts": 1,
+      "candidates": 4,
       "ingested": 0
     },
     "a-beautiful-noise-the-neil-diamond-musical-tour-2026|2026-11-17|Auburn": {
@@ -46535,28 +46538,28 @@
     "the-phantom-of-the-opera-tour-2025|2026-11-18|Tulsa|https://www.tulsapeople.com/about-town/phantom-of-the-opera-returns-to-the-tulsa-pac-a-q-a-with-jordan-lee/article_23c82326-f74d-4ab0-ada0-7d241bba1f36.html": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T15:33:29.714Z",
+    "at": "2027-01-01T15:45:27.318Z",
     "searched": 3,
     "ingested": 1,
     "outOfWindow": 0,
     "stops": [
       {
-        "key": "the-notebook-tour-2025|2026-10-27|East Lansing",
+        "key": "mamma-mia-tour-2026|2026-10-20|Hartford",
         "why": "backfill",
         "searched": true,
-        "query": "\"The Notebook\" review East Lansing",
-        "candidates": 4,
+        "query": "\"Mamma Mia!\" review Hartford",
+        "candidates": 7,
         "ingested": [
           {
-            "url": "https://statenews.com/article/2026/10/the-notebook-comes-to-life-at-wharton",
-            "outletId": "the-state-news",
+            "url": "https://oazis.app/en/event/mamma-mia-hartford-2026-10-22",
+            "outletId": "oazis",
             "action": "new"
           }
         ],
         "outOfWindow": 0,
-        "errors": 0,
+        "errors": 2,
         "serpFailed": false,
-        "complete": true
+        "complete": false
       }
     ]
   },
@@ -50703,7 +50706,9 @@
     "tulsapeople.com|phantom of the opera returns to the tuls": "2027-01-01",
     "yahoo.com|okc grad thrills in the starring role on": "2027-01-01",
     "foodfamilytravel.com|review the phantom of the opera brings b": "2027-01-01",
-    "lansingcitypulse.com|the notebook tugs at the heartstrings la": "2027-01-01"
+    "lansingcitypulse.com|the notebook tugs at the heartstrings la": "2027-01-01",
+    "dctheaterarts.org|mamma mia on tour at the national is pur": "2027-01-01",
+    "oazis.app|mamma mia in hartford oct 22 2026 7 30 p": "2027-01-01"
   },
   "refusedV": 3
 }
