@@ -32,15 +32,15 @@ test('our lists come critics, audiences, overall; both buttons are centered; no 
   const { html } = buildBestOfListsEmail({ lists, shows, ours: parseOurTopFives(page) });
   const at = ["Critics' Top 5", "Audiences' Top 5", 'Overall Top 5'].map((h) => html.indexOf(h));
   assert.ok(at[0] > 0 && at[1] > at[0] && at[2] > at[1], String(at));
-  const buttons = [...html.matchAll(/text-align:center;">(?=<a [^>]*>See the full list<)/g)];
+  const buttons = [...html.matchAll(/text-align:center;">(?=<a [^>]*>See all \d+ shows<)/g)];
   assert.equal(buttons.length, 2);
   assert.ok(buttons[1].index > at[2]);
-  assert.doesNotMatch(html, /Hit reply|Happy New Year/);
+  assert.doesNotMatch(html, /Hit reply/);
 });
 
 test('numbers come from the tally; links are tagged; unsubscribe token stays intact', () => {
   const { subject, html, preheader } = buildBestOfListsEmail({ lists, shows, ours: parseOurTopFives(page) });
-  assert.equal(subject, '2 "Best Theater of 2026" lists, added up');
+  assert.equal(subject, '2 "Best of 2026" lists, one clear winner');
   assert.match(preheader, /^Show 1 came out on top\. 10 of the 11 shows/);
   // Points and the list count both sit on the right, as on the page readers click through to.
   assert.match(html, />#1 on 2 lists</);
@@ -65,9 +65,9 @@ test('the list fades out after ten and ends on one button to the full list', () 
   assert.equal(at(14), -1);
   // Full-strength white stops at #10, and the faded rows open the list, not a show page.
   assert.match(list.slice(at(10) - 200, at(10)), /color:#ffffff/);
-  const faded = list.slice(list.lastIndexOf('<table', at(11)), list.indexOf('See the full list'));
+  const faded = list.slice(list.lastIndexOf('<table', at(11)), list.indexOf('See all 16 shows'));
   assert.doesNotMatch(faded, /color:#ffffff|href="[^"]*\/show\//);
-  assert.equal(list.split('See the full list').length, 2);
+  assert.equal(list.split('See all 16 shows').length, 2);
 });
 
 test('a pick without a show page is named in the error', () => {

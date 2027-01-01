@@ -163,7 +163,7 @@ export function buildBestOfListsEmail({ lists, shows, ours }) {
     );
   }).join('\n');
 
-  const subject = `${t.listCount} "Best Theater of ${YEAR}" lists, added up`;
+  const subject = `${t.listCount} "Best of ${YEAR}" lists, one clear winner`;
   const preheader = `${winner} came out on top. ${single} of the ${t.showCount} shows named are on just one list.`;
   const onesLine = mostOnes
     ? ` ${esc(showOf(mostOnes).title)} got the most #1s, with ${['zero', 'one', 'two', 'three', 'four', 'five'][ones(mostOnes)] || ones(mostOnes)}, but it's only on ${mostOnes.count} lists.`
@@ -176,10 +176,10 @@ export function buildBestOfListsEmail({ lists, shows, ours }) {
 <tr><td style="padding:0 4px 20px;">${wordmark({ href: SITE })}</td></tr>
 <tr><td style="padding:0 4px;">
 <h1 style="margin:0 0 12px;font-family:${FONT};font-size:26px;line-height:1.2;font-weight:700;color:#ffffff;">${t.listCount} "Best Theater of ${YEAR}" lists</h1>
-${P(`I was curious which shows critics actually agreed were standouts this year. So I took every list I could find, ${t.listCount} of them from ${t.outletCount} publications, and added them all up. See if you missed any gems!`)}
+${P(`I was curious which shows critics actually agreed were standouts this year. So I took every list I could find, ${t.listCount} of them from ${t.outletCount} publications, and added them all up. See if you missed any gems! And happy new year!`)}
 ${P('Higher spots on a ranked list earn more points, and staff lists count half.', `margin-bottom:0;font-size:14px;color:${TOKENS.textMuted};`)}
 </td></tr>
-${sectionWrap(sectionHeading(`The critics' top 10 of ${YEAR}`, { href: LIST_URL }), sectionCard(`${table(listRows)}${teaser}<div style="padding:10px 0 16px;text-align:center;">${button('See the full list', LIST_URL)}</div>`))}
+${sectionWrap(sectionHeading(`The critics' top 10 of ${YEAR}`, { href: LIST_URL }), sectionCard(`${table(listRows)}${teaser}<div style="padding:10px 0 16px;text-align:center;">${button(`See all ${t.showCount} shows`, LIST_URL)}</div>`))}
 <tr><td style="padding:20px 4px 0;">
 ${P(`${t.showCount} different shows got named, and ${single} of them are on just one list.${onesLine}`)}
 </td></tr>
@@ -188,7 +188,7 @@ ${P(`${t.showCount} different shows got named, and ${single} of them are on just
 ${P(`Broadway shows that opened in ${YEAR}.`, `margin-bottom:0;font-size:14px;color:${TOKENS.textMuted};`)}
 </td></tr>
 ${ourSections}
-<tr><td align="center" style="padding:24px 4px 28px;text-align:center;">${button('See the full list', LIST_URL)}</td></tr>
+<tr><td align="center" style="padding:24px 4px 28px;text-align:center;">${button(`See all ${t.showCount} shows`, LIST_URL)}</td></tr>
 ${buildAppStoreFooterRowHtml('best_of_lists', { font: FONT })}
 <tr><td style="padding:20px 4px 0;border-top:1px solid ${TOKENS.borderSubtle};"><p style="margin:0;font-family:${FONT};font-size:13px;line-height:1.6;color:rgba(255,255,255,0.6);">You're receiving this because you joined the email list at <a href="${SITE}" style="color:${TOKENS.brand};">Broadway Scorecard</a>.<br>${buildPreferenceLinksHtml('color:rgba(255,255,255,0.75);')}</p></td></tr>
 </table></td></tr></table></body></html>`;
