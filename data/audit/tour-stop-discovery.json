@@ -9943,11 +9943,12 @@
       "ingested": 0
     },
     "hells-kitchen-tour-2025|2026-10-27|Buffalo": {
-      "at": "2026-11-20",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 5,
-      "ingested": 2
+      "attempts": 1,
+      "candidates": 4,
+      "ingested": 0
     },
     "jersey-boys-tour-2026|2026-10-27|Sioux Falls": {
       "at": "2027-01-01",
@@ -12738,10 +12739,11 @@
       "ingested": 1
     },
     "hells-kitchen-tour-2025|2026-11-03|Rochester": {
-      "at": "2026-11-27",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 1,
+      "attempts": 1,
+      "candidates": 2,
       "ingested": 0
     },
     "jersey-boys-tour-2026|2026-11-03|Fort Worth": {
@@ -15762,11 +15764,12 @@
       "ingested": 0
     },
     "hells-kitchen-tour-2025|2026-11-10|Syracuse": {
-      "at": "2026-12-04",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 0,
-      "ingested": 2
+      "attempts": 1,
+      "candidates": 5,
+      "ingested": 0
     },
     "jersey-boys-tour-2026|2026-11-10|Chicago": {
       "at": "2027-01-01",
@@ -19057,11 +19060,12 @@
       "ingested": 0
     },
     "hells-kitchen-tour-2025|2026-11-17|Baltimore": {
-      "at": "2026-12-11",
-      "done": true,
-      "attempts": 5,
-      "candidates": 0,
-      "ingested": 2
+      "at": "2027-01-01",
+      "v": 3,
+      "done": false,
+      "attempts": 1,
+      "candidates": 5,
+      "ingested": 1
     },
     "maybe-happy-ending-tour-2026|2026-11-17|Minneapolis": {
       "at": "2027-01-01",
@@ -21705,8 +21709,8 @@
       "at": "2027-01-01",
       "v": 3,
       "done": false,
-      "attempts": 1,
-      "candidates": 5,
+      "attempts": 2,
+      "candidates": 4,
       "ingested": 0
     },
     "jersey-boys-tour-2026|2026-11-24|Evans": {
@@ -46508,31 +46512,32 @@
     "beauty-and-the-beast-tour-2025|2026-10-20|Denver|https://ingoodtastedenver.com/beauty-and-the-beast": "2027-01-01",
     "the-great-gatsby-tour-2026|2026-11-10|Buffalo|https://www.buffalo-theatre.com/shows/sheas-performing-arts-center/the-great-gatsby": "2027-01-01",
     "https://itsnotaboutme.tv/news/theatre-the-outsiders": "2027-01-01",
-    "death-becomes-her-tour-2026|2026-11-10|Durham|https://www.dpacnc.com/events/detail/death-becomes-her-2026": "2027-01-01"
+    "death-becomes-her-tour-2026|2026-11-10|Durham|https://www.dpacnc.com/events/detail/death-becomes-her-2026": "2027-01-01",
+    "hells-kitchen-tour-2025|2026-10-27|Buffalo|https://www.buffalo-theatre.com/shows/sheas-performing-arts-center/hells-kitchen": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T14:33:07.645Z",
-    "searched": 4,
+    "at": "2027-01-01T14:45:52.329Z",
+    "searched": 5,
     "ingested": 1,
     "outOfWindow": 1,
     "stops": [
       {
-        "key": "death-becomes-her-tour-2026|2026-11-03|Nashville",
+        "key": "hells-kitchen-tour-2025|2026-11-17|Baltimore",
         "why": "backfill",
         "searched": true,
-        "query": "\"Death Becomes Her\" review Nashville",
-        "candidates": 6,
+        "query": "\"Hell's Kitchen\" review Baltimore",
+        "candidates": 5,
         "ingested": [
           {
-            "url": "https://www.musiccityreview.com/2026/11/07/death-becomes-her-new-favorite-comedy/",
-            "outletId": "music-city-review",
+            "url": "https://www.broadwayworld.com/baltimore/article/Review-HELLS-KITCHEN-at-France-Merrick-Performing-Arts-Center-Hippodrome-Theatre-20261118",
+            "outletId": "broadwayworld",
             "action": "new"
           }
         ],
         "outOfWindow": 0,
-        "errors": 0,
+        "errors": 1,
         "serpFailed": false,
-        "complete": true
+        "complete": false
       }
     ]
   },
@@ -50662,7 +50667,11 @@
     "latimes.com|the outsiders springs from the page to t": "2027-01-01",
     "broadwayworld.com|review death becomes her at dpac broadwa": "2027-01-01",
     "broadwayworld.com|review death becomes her at tpac s jacks": "2027-01-01",
-    "musiccityreview.com|death becomes her new favorite comedy th": "2027-01-01"
+    "musiccityreview.com|death becomes her new favorite comedy th": "2027-01-01",
+    "broadwayworld.com|review hell s kitchen at france merrick ": "2027-01-01",
+    "roccitymag.com|review hell s kitchen at rbtl": "2027-01-01",
+    "broadwayworld.com|hell s kitchen at shea s buffalo theatre": "2027-01-01",
+    "buffalo-theatre.com|hells kitchen shea s buffalo theatre": "2027-01-01"
   },
   "refusedV": 3
 }
