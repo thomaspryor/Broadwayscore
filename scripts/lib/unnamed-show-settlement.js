@@ -29,6 +29,7 @@
  * collectRows) skips any row where laneBypasses(d, 'wrongProduction', show) holds, before a vote is cast.
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
+const { voteMayFlag } = require('./approved-fix-writer-guards');
 const { tallyVotes, parseVerdict, buildDisputePrompt, MAX_TEXT_CHARS } = require('./coverage-hole-settlement');
 
 const STAMP = 'showMentionSettlement';
@@ -108,7 +109,8 @@ function planRow(d, { tally = null, now = Date.now(), unscored = false } = {}) {
     }
     return { action: 'confirmed-this-show', stamp: stampOf(d, { verdict: 'review', votes }, now) };
   }
-  if (unanimous && tally.verdict === 'other_production') {
+  // BRO-10503: unless a fix made by hand for this text says it belongs here.
+  if (unanimous && tally.verdict === 'other_production' && voteMayFlag(d, 'wrongProduction')) {
     return {
       action: 'flag-wrong-production',
       // lane-guarded: collectRows (settle-unnamed-show-reviews.js) skips any row where laneBypasses holds; a lane row never reaches here

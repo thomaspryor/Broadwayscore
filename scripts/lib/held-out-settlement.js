@@ -31,6 +31,7 @@
  * Pure (CLAUDE.md §15): the CLI (scripts/settle-held-out-reviews.js) reads files and casts votes.
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
+const { voteMayEdit } = require('./approved-fix-writer-guards');
 const { tallyVotes, parseVerdict, buildDisputePrompt, VERDICTS } = require('./coverage-hole-settlement');
 const { pingbackDump } = require('./pingback-dump');
 
@@ -154,6 +155,10 @@ function planRow(row, d, { tally = null, round = 1, now = Date.now() } = {}) {
   if (!edits) {
     return { action: 'kept-other-rule', stamp: stampOf(d, row.cls, { verdict: 'blocked-by-other-rule', reason: `held by ${row.rule || 'no rule'}, which a review verdict does not lift`, recheckAfter: recheck(now) }, now) };
   }
+  // BRO-10503: a fix made by hand hid this very text. No vote is paid for; a new body re-opens both.
+  if (!voteMayEdit(d, edits)) {
+    return { action: 'kept-approved', stamp: stampOf(d, row.cls, { verdict: 'approved-hold', rule: row.rule, reason: 'hidden by an approved fix made for this text; a vote does not overturn it' }, now) };
+  }
   // A pingback list is not the article: there is nothing for a model to judge, so no vote is paid for. Held until a
   // fetch stores a new body (the stamp is bound to this one).
   const pb = pingbackDump(d && d.fullText);
@@ -261,6 +266,7 @@ async function settleRecord(row, d, { show, filePath, explain, castVote, prompt,
   }
   const released = [rule];
   for (let i = 1; still && still !== 'fabricatedEntry' && i < MAX_RELEASE_STEPS && releaseEdits(still, next); i++) {
+    if (!voteMayEdit(next, releaseEdits(still, next))) break; // an approved fix holds this one
     const before = JSON.parse(JSON.stringify(next));
     next = applyPlan(next, { edits: releaseEdits(still, next), approvedFix: { rule: still }, votes: plan.votes, judgedShowId: show && show.id }, now);
     const after = explain(next, show, filePath);

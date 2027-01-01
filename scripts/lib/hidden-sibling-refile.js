@@ -20,6 +20,7 @@
  * Pure (CLAUDE.md §15): the CLI reads files, casts votes and moves.
  */
 const { binding, releaseEdits, applyPlan } = require('./held-out-settlement');
+const { voteMayEdit } = require('./approved-fix-writer-guards');
 const { reviewDateMs, parseDate, urlKey, DAY } = require('./orphan-production-clusters');
 const { BEFORE_DAYS, AFTER_DAYS } = require('./listed-rehome');
 const { buildVenueContext, getVenueAliases } = require('./venue-aliases');
@@ -380,6 +381,8 @@ function clearForTarget(moved, explain, votes, now = Date.now(), judgedShowId = 
     const edits = released.includes(rule) || NOT_OURS.has(rule) || released.length >= MAX_RELEASES
       ? null : releaseEdits(rule, next);
     if (!edits || !Object.keys(edits).length) return { next, held: rule, released };
+    // BRO-10503: a hand-made fix about this text stands. "Other run" is what the move itself acts on.
+    if (rule !== 'wrongProduction' && !voteMayEdit(next, edits)) return { next, held: rule, released };
     next = applyPlan(next, { edits, approvedFix: { rule }, votes, judgedShowId }, now);
     released.push(rule);
   }
