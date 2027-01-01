@@ -1005,20 +1005,6 @@
     "queuedAt": "2027-01-01T22:24:51.824Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T22:23:32.627Z"
-  },
-  {
     "conditionKey": "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history: no outlet the registry calls defunct published a review in the last 120 days",
     "title": "Live-data test failing: live history: no outlet the registry calls defunct published a review in the last 120 days (tests/unit/opening-night-lane-sources.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"live history: no outlet the registry calls defunct published a review in the last 120 days\" in tests/unit/opening-night-lane-sources.test.mjs is red against the live corpus.\n\nstill publishing: set accessModel to free/metered/paywalled in data/outlet-registry.json\n+ actual - expected\n\n+ [\n+   'daily-cal'\n+ ]\n- []\n",
@@ -1032,6 +1018,20 @@
     "testId": "tests/unit/opening-night-lane-sources.test.mjs::live history: no outlet the registry calls defunct published a review in the last 120 days",
     "fields": [],
     "queuedAt": "2027-01-01T22:43:46.342Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T23:04:26.655Z"
   },
   {
     "conditionKey": "land:land/bro-10487-openai-models",
