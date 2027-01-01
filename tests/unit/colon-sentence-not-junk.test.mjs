@@ -153,6 +153,8 @@ test('saving still cuts the same words when they are page furniture', () => {
     '\nRead more: Culture Theatre Facebook Twitter email Print Support Example News. '.padEnd(600, 'Keep journalism free. '),
     ' Example is now playing at the Sample Theatre until 27 July. Performance times vary.',
     '\nBecome a Member Members get free entry and the first chance to book.',
+    '\nALREADY A MEMBER? LOG IN HERE',
+    '\nFOLLOW JANE DOE ON TWITTER: @janedoe',
     '\nFollow Jane Doe on Twitter: @janedoe Ticket offers this week.',
     '\nCopyright 2014 Example Media Company, LLC. All rights reserved.',
     '\nRelated Articles\nAnother Show review\nA Third Show extends',

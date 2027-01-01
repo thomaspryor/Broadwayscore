@@ -176,7 +176,7 @@ const TRAILING_JUNK_PATTERNS = [
   // Trailing junk: signup form remnants that appear at end of scraped text
   /\s*(?:By entering your email address you agree to our|Thanks for subscribing).*$/is,
   // Trailing junk: social media follow links and event details
-  /\s*(?:Follow|FOLLOW)\s+\w[\w\s]+on\s+Twitter:.*$/s, // capital only: "strangers follow Anna on Twitter: ..." is prose (BRO-10419)
+  /\s*(?:Follow|FOLLOW)\s+\w[\w\s]+[Oo][Nn]\s+(?:Twitter|TWITTER|twitter):.*$/s, // capital only: "strangers follow Anna on Twitter: ..." is prose (BRO-10419)
   /\s*TwitterPinterestEmail.*$/is,
   /\s*DetailsEvent website:.*$/is,
   // Trailing junk: footer navigation
@@ -254,7 +254,8 @@ const TRAILING_JUNK_PATTERNS = [
   // === Generic: trailing paywall/subscription junk ===
   /\s*(?:Subscribe|Sign up)\s+(?:now|today)\s+(?:to|for)\s+(?:continue|read|access|unlock).*$/is,
   // Capital B only: "... wants to become a member of the KGB" is the plot (BRO-10419).
-  /\s*(?:[Aa]lready a (?:[Mm]ember|[Ss]ubscriber)\?|(?:Become a|BECOME A) (?:[Mm]ember|[Ss]ubscriber|MEMBER|SUBSCRIBER)).*$/s,
+  /\s*(?:Become [Aa]|BECOME A) (?:[Mm]ember|[Ss]ubscriber|MEMBER|SUBSCRIBER).*$/s,
+  /\s*Already a (?:member|subscriber)\?.*$/is,
 
   // === nyt-theater WordPress sidebar ===
   /\s*Most Popular Posts[\s\S]*$/is,
