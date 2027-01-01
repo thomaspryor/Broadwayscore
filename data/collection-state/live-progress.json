@@ -1,46 +1,68 @@
 {
-  "updatedAt": "2027-01-01T17:49:00.484Z",
-  "processed": 60,
-  "failed": 82,
-  "successRate": "42.3%",
+  "updatedAt": "2027-01-01T17:49:45.153Z",
+  "processed": 64,
+  "failed": 86,
+  "successRate": "42.7%",
   "tierBreakdown": {
-    "playwright": 34,
+    "playwright": 37,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
     "scrapingdog": 12,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 25,
-    "archive": 17
+    "brightdata": 5,
+    "archiveToday": 27,
+    "archive": 19
   },
   "browserbaseSessions": 0,
   "recentActivity": [
     {
-      "t": "2027-01-01T17:22:40.362Z",
+      "t": "2027-01-01T16:46:37.055Z",
       "event": "bb-session",
-      "session": "9ce23764",
-      "url": "https://www.theaterscene.net/plays/offbway-plays/the-bad-daters/tony-marinelli/"
+      "session": "9f073cd4",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
     },
     {
-      "t": "2027-01-01T17:34:31.884Z",
-      "event": "bb-session",
-      "session": "2633e291",
-      "url": "https://www.nytimes.com/theater/slavas-snowshow-review-broadway"
-    },
-    {
-      "t": "2027-01-01T17:34:32.558Z",
+      "t": "2027-01-01T16:46:37.550Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2027-01-01T17:39:56.666Z",
+      "t": "2027-01-01T16:54:31.103Z",
       "event": "bb-session",
-      "session": "60291b61",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/othello-7"
+      "session": "207a47de",
+      "url": "https://www.nytimes.com/theater/stereophonic-review-david-adjmi-will-butler"
     },
     {
-      "t": "2027-01-01T17:39:57.326Z",
+      "t": "2027-01-01T16:54:31.565Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-01T16:57:15.037Z",
+      "event": "bb-session",
+      "session": "1a67f21c",
+      "url": "https://www.nytimes.com/2020/01/17/arts/dance/porgy-and-bess-camille-a-brown.htm"
+    },
+    {
+      "t": "2027-01-01T16:57:15.488Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-01T17:03:18.621Z",
+      "event": "bb-session",
+      "session": "e775a63e",
+      "url": "http://www.theaterscene.net/plays/offbway-plays/mlimas-tale/joel-benjamin/"
+    },
+    {
+      "t": "2027-01-01T17:05:53.569Z",
+      "event": "bb-session",
+      "session": "e269b0b2",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/miles-for-mary-3"
+    },
+    {
+      "t": "2027-01-01T17:05:53.958Z",
       "event": "bb-cookie-inject",
       "domain": "newyorker.com"
     },
