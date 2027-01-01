@@ -1,7 +1,7 @@
 {
   "system": "improvement",
   "status": "pass",
-  "lastChecked": "2027-01-01T06:53:04.862Z",
+  "lastChecked": "2027-01-01T10:27:22.895Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Improvement: root-cause share",
       "status": "pass",
-      "message": "Fixes that held: 52 of 86 fixes old enough to judge (at least 3 to 4 weeks since they landed). 34 came back. 18 newer fixes have already come back too. Last week: 37 of 63. 106 more are quiet so far but too new to judge. Old problems still showing up: 23 in the week of 2026-12-21 (the 4 weeks before: 24, 18, 16, 14). It should fall. Fixing causes: 83% of the 638 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 72%). An independent check of 5 fixes from this week, reading only the code, found 5 of 5 fixed the cause."
+      "message": "Fixes that held: 52 of 87 fixes old enough to judge (at least 3 to 4 weeks since they landed). 35 came back. 18 newer fixes have already come back too. Last week: 37 of 63. 105 more are quiet so far but too new to judge. Old problems still showing up: 23 in the week of 2026-12-21 (the 4 weeks before: 24, 18, 16, 14). It should fall. Fixing causes: 83% of the 631 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 73%). An independent check of 5 fixes from this week, reading only the code, found 5 of 5 fixed the cause."
     },
     {
       "name": "Improvement: done claims that held",
       "status": "pass",
-      "message": "Done cards whose own test still passes: 93% (1054 of 1129) over 30 days, 94% (316 of 335) over 7 days; 26 more could not be checked on the recheck machine. On the first independent check: 89% (1015 of 1141)."
+      "message": "Done cards whose own test still passes: 93% (1059 of 1134) over 30 days, 95% (307 of 324) over 7 days; 26 more could not be checked on the recheck machine. On the first independent check: 89% (1020 of 1146)."
     }
   ]
 }

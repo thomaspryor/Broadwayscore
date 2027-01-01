@@ -1,7 +1,7 @@
 {
   "system": "autofix",
-  "status": "pass",
-  "lastChecked": "2027-01-01T06:53:04.883Z",
+  "status": "warn",
+  "lastChecked": "2027-01-01T10:27:22.911Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -13,8 +13,8 @@
     },
     {
       "name": "Autofix: digest rows listed 4+ days with no card",
-      "status": "pass",
-      "message": "Every digest row listed 4+ days has a card"
+      "status": "warn",
+      "message": "1 digest row(s) listed 4+ days with no card: Feedback: needs-manual-review backlog (82d)"
     }
   ]
 }
