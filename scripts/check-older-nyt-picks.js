@@ -17,6 +17,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { hasHelpFlag } = require('./lib/cli-help');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { readShowReviews } = require('./lib/nyt-pick-refresh-needed');
 const { listShowDirs } = require('./lib/list-show-dirs');
@@ -140,6 +141,7 @@ function listNyt(dir = path.join(ROOT, 'data', 'review-texts')) {
 }
 
 async function main(argv = process.argv.slice(2)) {
+  if (hasHelpFlag(argv)) { console.log('Usage: check-older-nyt-picks.js [--limit=20] [--time-budget-min=N] [--dry-run] | --url=<nyt link>... --dry-run [--explain]'); return; }
   const arg = (n) => (argv.find(a => a.startsWith(`--${n}=`)) || '').slice(n.length + 3);
   const dryRun = argv.includes('--dry-run');
   const limit = Number(arg('limit')) || 20;
