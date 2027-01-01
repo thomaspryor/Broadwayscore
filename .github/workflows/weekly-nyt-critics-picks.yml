@@ -16,6 +16,16 @@ on:
         required: false
         type: boolean
         default: false
+      older_limit:
+        description: 'Only read this many older NYT reviews for the label (skips the spotlight refresh)'
+        required: false
+        type: string
+        default: ''
+      older_urls:
+        description: 'Only look at these NYT review links, space separated, and print what the page shows (writes nothing)'
+        required: false
+        type: string
+        default: ''
 
 concurrency:
   group: weekly-nyt-critics-picks
@@ -42,14 +52,14 @@ env:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 30  # checkout (<=8) + spotlight (10 budget) + review pages (10 budget) + push
+    timeout-minutes: 120  # scheduled runs take ~15: checkout (<=8) + spotlight (10) + review pages (10) + older reviews (10). A manual older_limit run has a 90 min budget.
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
-          # of main for this 30-min job's final ledger commit; depth-1 aborted when churn outran it.
-          fetch-depth: 300
+          # of main for this job's (up to 120 min, so 1000) final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 1000
 
       - name: Setup Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -78,6 +88,7 @@ jobs:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
 
       - name: Refresh NYT Critics Picks
+        if: inputs.older_limit == '' && inputs.older_urls == ''
         env:
           # NYT review pages are read through Browserbase first (BRO-9035).
           BROWSERBASE_API_KEY: ${{ secrets.BROWSERBASE_API_KEY }}
@@ -99,14 +110,39 @@ jobs:
           fi
           node scripts/refresh-nyt-critics-picks.js --time-budget-min=10 $ARGS
 
+      # BRO-10461: reviews older than the 3-day pass above are read once each, so an
+      # older review we add later still gets its label. Runs after a refused spotlight too.
+      - name: Check older NYT reviews for the label
+        if: ${{ !cancelled() }}
+        env:
+          BROWSERBASE_API_KEY: ${{ secrets.BROWSERBASE_API_KEY }}
+          BROWSERBASE_PROJECT_ID: ${{ secrets.BROWSERBASE_PROJECT_ID }}
+          BROWSERBASE_KILL_SWITCH: ${{ vars.BROWSERBASE_KILL_SWITCH }}
+          OLDER_LIMIT: ${{ inputs.older_limit }}
+          OLDER_URLS: ${{ inputs.older_urls }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=()
+          if [ "$DRY_RUN" = "true" ]; then ARGS+=(--dry-run); fi
+          if [ -n "$OLDER_URLS" ]; then
+            read -ra LINKS <<< "$OLDER_URLS"
+            for u in "${LINKS[@]}"; do ARGS+=("--url=$u"); done
+            node scripts/check-older-nyt-picks.js --explain --dry-run --time-budget-min=20 "${ARGS[@]}"
+          elif [ -n "$OLDER_LIMIT" ]; then
+            node scripts/check-older-nyt-picks.js --limit="$OLDER_LIMIT" --time-budget-min=90 "${ARGS[@]}"
+          else
+            node scripts/check-older-nyt-picks.js --limit=20 --time-budget-min=10 "${ARGS[@]}"
+          fi
+
       - name: Commit and push changes
-        if: always() && inputs.dry_run != true
+        if: always() && inputs.dry_run != true && inputs.older_urls == ''
         env:
           PUSH_RECONCILE_MERGED_JSON: '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/nyt-critics-picks.json
+          git add data/audit/nyt-pick-page-checks.json 2>/dev/null || true
           git add data/audit/scraper-spend-ledger.jsonl 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "No changes"
