@@ -22,7 +22,7 @@ const path = require('path');
 // picks. content-quality.js (TRUNCATION_SIGNALS) and text-cleaning.js also feed it but
 // are left out on purpose: they are edited mostly for unrelated reasons (bylines,
 // entity decoding), and pinning them would force a bump on nearly every edit.
-const TEXT_SELECTOR_SOURCES = ['text-quality.js', 'trailer-signatures.js', 'page-furniture.js', 'excerpt-fields.js', 'prose-tail.js'];
+const TEXT_SELECTOR_SOURCES = ['text-quality.js', 'trailer-signatures.js', 'page-furniture.js', 'excerpt-fields.js', 'prose-tail.js', 'other-critics-block.js'];
 
 function computeTextSelectorSourceHash(dir = __dirname, files = TEXT_SELECTOR_SOURCES) {
   const h = crypto.createHash('sha256');

@@ -809,7 +809,8 @@ function quoteFromOtherShowPassage(quote, data, show) {
  * Before this, 6 live reviews showed a quote about another show in the column.
  */
 function pullQuoteSourceText(data, showTitle) {
-  const text = data && typeof data.fullText === 'string' ? data.fullText : '';
+  // BRO-10449: New York Theatre Guide and London Theatre print other critics' lines under their own review.
+  const text = data && typeof data.fullText === 'string' ? require('./other-critics-block').stripOtherCriticsBlock(data.fullText, data.outletId) : '';
   const title = showTitle || (data && data.showTitle);
   if (!text || !title) return text;
   const item = require('./times-round-up').timesRoundUpItem(data.url, text, title);

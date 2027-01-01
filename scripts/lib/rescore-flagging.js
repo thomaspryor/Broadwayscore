@@ -31,6 +31,7 @@
 
 const { isScoreable } = require('./is-scoreable');
 const { assessFullText, getBestTextForScoring, cleanText } = require('./text-quality');
+const { otherCriticsBlockStart } = require('./other-critics-block');
 
 /**
  * BRO-7345: the scorer's text selector (text-quality.js getBestTextForScoring)
@@ -68,7 +69,8 @@ const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
 // repinned without a CHANGED_AT bump: those files already read as fullText, so no excerpt-scored file flips.
 // BRO-10419: the picked text keeps closing prose the old cut dropped and loses comment forms; repinned without a CHANGED_AT bump, because the
 // files it affects were scored from full text already and are re-queued by isCutVerdictScore below.
-const TEXT_SELECTOR_SOURCE_SHA256 = 'd47826c74405d22e3487b5b921338331913ce52b76277ff30f70e819883967ad';
+// BRO-10449: the picked text loses the strip of other critics' lines; repinned without a CHANGED_AT bump: re-queued by isOtherCriticsScore below.
+const TEXT_SELECTOR_SOURCE_SHA256 = '3c913d2dd4cf8cc4c36f47c8417f7d4a6392a5a7759284a3b279793b22721b5d';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks
@@ -174,6 +176,34 @@ function isBotStubContaminatedScore(data, show, filePath) {
   return isScoreable(data, show, filePath);
 }
 
+/** A model's own score, made from the full text before `fixAt`, that may be redone once for `reason`. */
+function isModelScoreFromTextBefore(data, fixAt, reason) {
+  if (!data || typeof data !== 'object') return false;
+  if (typeof data.assignedScore !== 'number' || !data.fullText) return false;
+  const meta = data.llmMetadata || {};
+  if (meta.textSource && meta.textSource.type !== 'fullText') return false; // older scores carry no source
+  const scoredMs = Date.parse(meta.scoredAt || '');
+  if (!Number.isFinite(scoredMs) || scoredMs >= Date.parse(fixAt)) return false;
+  if (data.rescoreReason === reason) return false;
+  if (data.needsRescore === true) return false;
+  if (data.humanReviewScore != null) return false;
+  if (data._locked === true) return false;
+  if (data.scoreSource && !isLlmScoreSource(data.scoreSource)) return false;
+  return getBestTextForScoring(data).type === 'fullText';
+}
+
+/**
+ * BRO-10449: scores whose input held other critics' verdicts: the lines New York Theatre Guide and London Theatre print
+ * under their own review went to the scorer as part of it until OTHER_CRITICS_FIX_AT (set after the landing, as above).
+ */
+const OTHER_CRITICS_FIX_AT = '2027-01-04T00:00:00Z';
+const OTHER_CRITICS_RESCORE_REASON = 'other-critics-text';
+
+function isOtherCriticsScore(data, show, filePath) {
+  return isModelScoreFromTextBefore(data, OTHER_CRITICS_FIX_AT, OTHER_CRITICS_RESCORE_REASON)
+    && otherCriticsBlockStart(data.fullText, data.outletId) >= 0 && isScoreable(data, show, filePath);
+}
+
 /**
  * BRO-10419: scores whose input lost its closing paragraphs. Until CUT_VERDICT_FIX_AT the trailing-junk
  * cut in text-quality.js took ordinary sentences ("The second act is different: Everyone ...", "highly
@@ -187,18 +217,7 @@ const CUT_VERDICT_RESCORE_REASON = 'closing-verdict-cut';
 const CUT_VERDICT_MIN_CHARS = 150;
 
 function isCutVerdictScore(data, show, filePath) {
-  if (!data || typeof data !== 'object') return false;
-  if (typeof data.assignedScore !== 'number' || !data.fullText) return false;
-  const meta = data.llmMetadata || {};
-  if (meta.textSource && meta.textSource.type !== 'fullText') return false; // older scores carry no source
-  const scoredMs = Date.parse(meta.scoredAt || '');
-  if (!Number.isFinite(scoredMs) || scoredMs >= Date.parse(CUT_VERDICT_FIX_AT)) return false;
-  if (data.rescoreReason === CUT_VERDICT_RESCORE_REASON) return false;
-  if (data.needsRescore === true) return false;
-  if (data.humanReviewScore != null) return false;
-  if (data._locked === true) return false;
-  if (data.scoreSource && !isLlmScoreSource(data.scoreSource)) return false;
-  if (getBestTextForScoring(data).type !== 'fullText') return false;
+  if (!isModelScoreFromTextBefore(data, CUT_VERDICT_FIX_AT, CUT_VERDICT_RESCORE_REASON)) return false;
   const lost = cleanText(data.fullText).length - cleanText(data.fullText, { legacyCuts: true }).length;
   return lost >= CUT_VERDICT_MIN_CHARS && isScoreable(data, show, filePath);
 }
@@ -390,4 +409,4 @@ function queueRescoreForCvPartialWindow(data, show, filePath) {
   return true;
 }
 
-module.exports = { TEXT_SELECTOR_CHANGED_AT, TEXT_SELECTOR_SOURCE_SHA256, isExcerptScoreFromOldSelector, classifyExcerptScoredFullText, CV_PARTIAL_WINDOW_RESCORE_REASON, queueRescoreForCvPartialWindow, isFalseTruncationScore, isBotStubContaminatedScore, isCutVerdictScore, CUT_VERDICT_FIX_AT, CUT_VERDICT_RESCORE_REASON, BOT_STUB_FIX_AT, BOT_STUB_TIGHTENED_AT, BOT_STUB_RESCORE_REASON, isStaleScoreInput, isTruncatedScoreNowComplete, markRescoreNeeded, needsRescoreForCvPartialWindow, queueRescoreForLateRating, queueRescoreForClearedRating, isLlmScoreSource };
+module.exports = { TEXT_SELECTOR_CHANGED_AT, TEXT_SELECTOR_SOURCE_SHA256, isExcerptScoreFromOldSelector, classifyExcerptScoredFullText, CV_PARTIAL_WINDOW_RESCORE_REASON, queueRescoreForCvPartialWindow, isFalseTruncationScore, isBotStubContaminatedScore, isCutVerdictScore, CUT_VERDICT_FIX_AT, CUT_VERDICT_RESCORE_REASON, isOtherCriticsScore, OTHER_CRITICS_FIX_AT, OTHER_CRITICS_RESCORE_REASON, BOT_STUB_FIX_AT, BOT_STUB_TIGHTENED_AT, BOT_STUB_RESCORE_REASON, isStaleScoreInput, isTruncatedScoreNowComplete, markRescoreNeeded, needsRescoreForCvPartialWindow, queueRescoreForLateRating, queueRescoreForClearedRating, isLlmScoreSource };

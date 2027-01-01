@@ -24,6 +24,7 @@
 const crypto = require('crypto');
 const { foldDiacritics } = require('./title-match');
 const { decodeHtmlEntities } = require('./text-cleaning');
+const { quoteIsFromOtherCritics } = require('./other-critics-block');
 
 const VERDICTS = Object.freeze(['this', 'other', 'furniture', 'unsure']);
 const CONTEXT_BEFORE = 700;
@@ -161,10 +162,19 @@ function currentRefusals(list, showId, ledger) {
   return list.filter((h) => ledger.get(String(h).slice(0, 10)) === 'refused' || ledger.get(showHash(showId, h, 10)) === 'refused');
 }
 
-/** Has this quote been refused for this record? Read by selectBestExcerpt for every candidate. Entries of Dec 31 2026 are a bare quoteHash. */
+/**
+ * Has this quote been refused for this record? Read by selectBestExcerpt for every candidate. pullQuoteOtherShow: it is
+ * about another show (entries of Dec 31 2026 are a bare quoteHash). pullQuoteOtherCritic: another critic of the same show
+ * wrote it (borrowed-quotes.js, BRO-10449). A line from the strip of other reviews a page prints under its own needs no entry.
+ */
 function isRefusedQuote(quote, data) {
-  const list = data && data.pullQuoteOtherShow;
-  return Array.isArray(list) && list.length > 0 && !!quote && (list.includes(refusalKey(quote, data.showId)) || list.includes(quoteHash(quote)));
+  if (!quote || !data) return false;
+  const lists = [data.pullQuoteOtherShow, data.pullQuoteOtherCritic].filter((l) => Array.isArray(l) && l.length);
+  if (lists.length) {
+    const keys = [refusalKey(quote, data.showId), quoteHash(quote)];
+    if (lists.some((l) => keys.some((k) => l.includes(k)))) return true;
+  }
+  return quoteIsFromOtherCritics(quote, data.fullText, data.outletId);
 }
 
 module.exports = { quoteHash, quoteContext, showFacts, buildPrompt, parseReply, namesSameShow, isBad, settle, ledgerKey, parseLedger, refusalKey, currentRefusals, isRefusedQuote, VERDICTS };
