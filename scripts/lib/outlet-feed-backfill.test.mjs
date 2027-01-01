@@ -34,3 +34,7 @@ test('a sitemap feed (urlTemplate) needs a ledger row too (BRO-10435)', () => {
   const added = { ...configs, fresh: { strategy: 'sitemap', urlTemplate: (y) => `https://sitemap.example.com/${y}.xml` } };
   assert.deepEqual(L.ledgerProblems(added, L.loadLedger()).missing, ['fresh|sitemap.example.com']);
 });
+
+test('a feed address that cannot be built fails loudly, never drops out of the ledger check', () => {
+  assert.throws(() => L.feedKeys({ broken: { strategy: 'sitemap', urlTemplate: () => { throw new Error('boom'); } } }), /boom/);
+});

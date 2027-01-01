@@ -27,7 +27,7 @@ function hostOf(u) {
 /** A sitemap config's address is built per run; its host is what the ledger records. */
 function templateUrl(c) {
   if (typeof c.urlTemplate !== 'function') return c.urlTemplate;
-  try { return c.urlTemplate(new Date().getUTCFullYear(), 1); } catch { return null; }
+  return c.urlTemplate(new Date().getUTCFullYear()); // same call as the poller; a throw must surface, not hide the feed
 }
 
 /** Every "<outletId>|<host>" key the poller reads: each strategy config's url, urlTemplate and extraUrls. */
