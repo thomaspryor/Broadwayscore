@@ -1396,7 +1396,8 @@ async function workCard(pick, stats, inFlight) {
       onMain = `\`${cmd}\` on fresh main: ${v.allowed ? 'PASSES already (the card may be fixed; confirm before changing code)' : `does not pass (${v.verdict}): ${String(v.reason).slice(0, 600)}`}`;
     }
     const tpl = fs.readFileSync(path.join(ROOT, 'scripts/codex/runner-prompt.md'), 'utf8').replace('{{DATA_FIX_RULE}}', DF.dataFixesEnabled() && DF.canDispatchWorkflows() ? DATA_FIX_RULE : '').replace('{{AUTOMATION_HOLD_RULE}}', AUTOMATION_HOLD_RULE);
-    const prompt = (extra) => R.fillPrompt(tpl, { id, title: card.title, body, extra, data: data.lines.join('\n') });
+    const recentCommitNote = require('../lib/worker-pick-landed-commit.js').recentCommitPrompt(pick.recentCommit);
+    const prompt = (extra) => R.fillPrompt(tpl, { id, title: card.title, body, extra: [recentCommitNote, extra].filter(Boolean).join('\n\n'), data: data.lines.join('\n') });
     // A fix-round exec starts only while 15 min of exec plus the review after it still fit the
     // card budget. The land checks and review after the last exec still run, so
     // a card can overrun the budget by those (bounded by their own timeouts).

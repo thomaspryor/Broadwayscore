@@ -116,6 +116,7 @@ For each card:
 
 1. `node scripts/cloud-worker-pick.js` (background it if slow). Non-zero exit or
    a null `pick`: stop this lane. A `pick.resume`: follow its instructions. A `pick.appRepo` (an iPhone-app card, owner decision BRO-8796): follow `pick.appRepo.instructions` for steps 3 to 5 (the app repo is attached to this routine's sessions with push access: run the card's checks there, follow its CLAUDE.md, push its main, close with the app commit's PR-EVIDENCE). A `pick.uiHold` (BRO-7639): Codex's UI change is on that ref; follow `pick.uiHold.instructions` (fetch the ref, /visual-qa, `visual-approval.js request`) instead of redoing it. A `pick.automationHold` (BRO-9942): Codex drafted the card's whole change, an automation file included, and nothing from it has landed; follow `pick.automationHold.instructions` (read the draft with `scripts/codex/held-automation-patch.js <card> --show`, treat it as an unreviewed first draft, write the change yourself with it as a reference under step 4's plan-verdict rule, the card's checks, /ship-check, land).
+   A `pick.recentCommit`: read the commit and the card's latest "what is left" note, run VERIFY on fresh origin/main before building, close if all work is done, otherwise do only what remains.
    While a Codex runner is live the pick leaves to it the cards one Codex
    run will finish (about 4, listed in `leftToCodex`; owner 2026-10-15, BRO-5384: Codex carries the
    load, this lane is the fallback for what Codex cannot do, Urgent and

@@ -196,7 +196,9 @@ async function main() {
   // P2 goes after P0/P1 and P3 after P2: a fallback card (resume or new) is
   // reached only when every entry ahead of it was skipped for its history (or,
   // for Codex, bounced).
-  const queue = buildPickQueue(findResume(issues, nowMs), tiers);
+  const { filterLandedCards, readRecentMainCards } = require('./lib/worker-pick-landed-commit.js');
+  const { queue } = filterLandedCards(
+    buildPickQueue(findResume(issues, nowMs), tiers), readRecentMainCards({ nowMs }));
   const counts = { eligible, eligibleP2, eligibleP3, open: issues.length, skipped, skippedP2, skippedP3, startNowSkipped };
   const modelOf = modelPicker({ opusBudget: await require('./lib/opus-budget.js').loadOpusBudget() });
   const historySkipped = {};
@@ -433,6 +435,7 @@ function pickJson(chosen, nowMs, verifyCommand, isStartNow, modelOf) {
     ...(!verifyCommand(pick) && { noVerify: 'This card has no runnable check. First write a real "VERIFY: <command>" line that fails until the work holds (or close it with evidence, or add a DECISION NEEDED question). Do not leave "VERIFY: owner-judgment" alone.' }),
     // START-NOW is not applied to the P2/P3 tiers (the lib's skipReason), so never report it there.
     startNow: tier === require('./lib/cloud-worker-pick.js').TIER_P0P1 && isStartNow(pick, nowMs),
+    ...(chosen.recentCommit && { recentCommit: chosen.recentCommit }),
     ...(uiHold && { uiHold }),
     ...(automationHold && { automationHold }),
     // BRO-8796: an iPhone-app card is fixed in the app repo, not a Broadwayscore worktree.
@@ -457,4 +460,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { firstUnpaused };
+module.exports = { firstUnpaused, pickJson };
