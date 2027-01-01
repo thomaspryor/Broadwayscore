@@ -89,11 +89,35 @@ test('BRO-9198: a pool of probes leads the run, and gives up its turn once the b
   // Replay: the first two probes never reach a snapshot, the third meets the block.
   const b = B.createArchiveRunBreaker(); const ran = [];
   const answers = [{ ok: false, reason: 'archive_empty' }, { ok: false, reason: 'archive_unavailable: CDX HTTP 500' }, { ok: false, reason: 'archive_unavailable: archive_blocked: x' }];
-  for (const w of work) { const c = B.probeAfterBreaker(w, b.isOpen()); ran.push(c.strategy); if (c.strategy === 'ARCHIVE') b.record(answers.shift()); }
+  for (const w of work) { const c = B.probeAfterBreaker(w, { breakerOpen: b.isOpen(), findSlots: 2 }); ran.push(c.strategy); if (c.strategy === 'ARCHIVE') b.record(answers.shift()); }
   assert.deepEqual(ran, ['ARCHIVE', 'ARCHIVE', 'ARCHIVE', 'URL_FIND', 'URL_FIND', 'REFETCH_FREE', 'URL_FIND', 'URL_FIND', 'URL_FIND']);
-  assert.equal(B.probeAfterBreaker(work[3], true).urlFindFreeOnly, true, 'never an unplanned paid search');
+  assert.equal(B.probeAfterBreaker(work[3], { breakerOpen: true, findSlots: 1 }).urlFindFreeOnly, true, 'never an unplanned paid search');
   const other = { strategy: 'ARCHIVE' };
-  assert.equal(B.probeAfterBreaker(other, true), other);
+  assert.equal(B.probeAfterBreaker(other, { breakerOpen: true, findSlots: 1 }), other);
+});
+
+test('BRO-9198: probe fallbacks stay inside the link-search caps; a catch-up round searches nothing', () => {
+  const T = require('./gap-strategy-table.js');
+  const UF = require('./gap-url-find.js');
+  const env = require('./gap-recovery-nightly.js').catchUpEnv({}, 1);
+  const paidMax = Number(env.GAP_URL_FIND_MAX_PER_RUN); const freeMax = Number(env.GAP_URL_FIND_FREE_MAX_PER_RUN);
+  // The driver's own sequence: reserve, plan the rest, then each probe's turn after the breaker opened.
+  const searches = (paid, free, n = 20) => {
+    const rows = Array.from({ length: n }, (_, i) => { const reselect = (runGates = {}) => T.selectStrategy({ gapClass: 'URL_DEAD', hasUrl: true, hasAdapter: false, runGates }); return { reviewKey: `s/r${i}`, outletId: 'x', ...reselect(), reselect }; });
+    B.replanBlockedArchive(rows, { notedAt: 1 });
+    let slots = B.probeFindSlots(rows, free);
+    const work = UF.planUrlFindWork(rows, { paidSlots: paid, freeSlots: free - slots, freeInPlace: true, tierOf: () => null });
+    return B.archiveProbesFirst(work).map((w) => { const c = B.probeAfterBreaker(w, { breakerOpen: true, findSlots: slots }); if (c.archiveProbe && c.strategy === 'URL_FIND') slots--; return c; }).filter((c) => c.strategy === 'URL_FIND').length;
+  };
+  assert.equal(searches(paidMax, freeMax), 0);
+  assert.equal(searches(0, 3), 3);
+  assert.equal(searches(2, 8), 10);
+  // A probe whose next route is not a link search needs no slot.
+  const free = { archiveProbe: true, strategy: 'ARCHIVE', reselect: () => ({ strategy: 'REFETCH_FREE', skipped: [] }) };
+  assert.equal(B.probeAfterBreaker(free, { breakerOpen: true, findSlots: 0 }).strategy, 'REFETCH_FREE');
+  // A lost login now falls past ARCHIVE too: it must not reach a switched-off link search either.
+  assert.equal(UF.fallbackUrlFindSlot({ plannedStrategy: 'BROWSER_SESSION', paidUsed: 0, paidMax, freeMax }), null);
+  assert.deepEqual(UF.fallbackUrlFindSlot({ plannedStrategy: 'BROWSER_SESSION', paidUsed: 0, paidMax: 0, freeMax: 5 }), { freeOnly: true, paidUsed: 0 });
 });
 
 test('BRO-9198: the real driver plan moves reviews only while a block is noted, and never on a --strategy=ARCHIVE run', () => {

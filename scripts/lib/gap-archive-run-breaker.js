@@ -77,14 +77,21 @@ function archiveProbesFirst(work) {
   return [...work.filter((c) => c.archiveProbe), ...work.filter((c) => !c.archiveProbe)];
 }
 
-/**
- * A probe whose turn comes after the breaker opened has nothing left to find out: it takes its next route tonight, like
- * the rest (free search only: it never took a paid slot). Any other row is returned as it is. Pure.
- */
-function probeAfterBreaker(c, breakerOpen) {
-  if (!breakerOpen || !c.archiveProbe || c.strategy !== 'ARCHIVE') return c;
-  const sel = c.reselect();
-  return sel.strategy ? { ...c, strategy: sel.strategy, skipped: sel.skipped, loginUrlFirst: false, urlFindFreeOnly: true } : c;
+/** Free link-search slots set aside for probes, taken out of the run's own free cap (a cap of 0 leaves none). Pure. */
+function probeFindSlots(cands, freeMax) {
+  return Math.min(Math.max(0, freeMax), (cands || []).filter((c) => c.archiveProbe).length);
 }
 
-module.exports = { ARCHIVE_PROBES, replanBlockedArchive, archiveProbesFirst, probeAfterBreaker, ARCHIVE_BREAKER_LIMIT, isArchiveBusyResult, isArchiveBlockedResult, createArchiveRunBreaker };
+/**
+ * A probe whose turn comes after the breaker opened has nothing left to find out: it takes its next route tonight, like the
+ * rest. A link search needs one of the probeFindSlots still left (`findSlots`): with none (a catch-up round switches link
+ * search off) the probe waits for another night, as the planner does with a row it has no slot for. Pure.
+ */
+function probeAfterBreaker(c, { breakerOpen, findSlots }) {
+  if (!breakerOpen || !c.archiveProbe || c.strategy !== 'ARCHIVE') return c;
+  const sel = c.reselect();
+  if (!sel.strategy || (sel.strategy === 'URL_FIND' && !(findSlots > 0))) return c;
+  return { ...c, strategy: sel.strategy, skipped: sel.skipped, loginUrlFirst: false, urlFindFreeOnly: true };
+}
+
+module.exports = { ARCHIVE_PROBES, replanBlockedArchive, archiveProbesFirst, probeFindSlots, probeAfterBreaker, ARCHIVE_BREAKER_LIMIT, isArchiveBusyResult, isArchiveBlockedResult, createArchiveRunBreaker };

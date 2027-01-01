@@ -1415,9 +1415,11 @@ function planUrlFindWork(work, { paidSlots, freeSlots = 0, tierOf, freeInPlace =
  * A URL_FIND the driver reaches by falling back from another strategy (a
  * failed BROWSER_SESSION's reselect) was never planned, so it never took a
  * paid slot. It takes one while any are left, else it runs free-only. Pure.
- * @returns {{freeOnly:boolean, paidUsed:number}}
+ * BRO-9198: null when the run has no URL_FIND at all (both caps 0, a catch-up round): do not search.
+ * @returns {{freeOnly:boolean, paidUsed:number}|null}
  */
-function fallbackUrlFindSlot({ plannedStrategy, freeOnly, paidUsed, paidMax }) {
+function fallbackUrlFindSlot({ plannedStrategy, freeOnly, paidUsed, paidMax, freeMax = Infinity }) {
+  if (paidMax <= 0 && freeMax <= 0) return null;
   if (freeOnly === true) return { freeOnly: true, paidUsed };
   if (plannedStrategy === 'URL_FIND') return { freeOnly: false, paidUsed }; // counted when planned
   if (paidUsed >= paidMax) return { freeOnly: true, paidUsed };

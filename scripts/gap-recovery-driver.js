@@ -672,7 +672,8 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   // GAP_URL_FIND_FREE_MAX_PER_RUN run the free methods only, after the rest.
   const URL_FIND_MAX_PER_RUN = envInt('GAP_URL_FIND_MAX_PER_RUN', 12);
   const URL_FIND_FREE_MAX_PER_RUN = envInt('GAP_URL_FIND_FREE_MAX_PER_RUN', URL_FIND_FREE_DEFAULT);
-  const planned = planUrlFind(cands, URL_FIND_MAX_PER_RUN, URL_FIND_FREE_MAX_PER_RUN);
+  let probeSlots = require('./lib/gap-archive-run-breaker').probeFindSlots(cands, URL_FIND_FREE_MAX_PER_RUN); // BRO-9198
+  const planned = planUrlFind(cands, URL_FIND_MAX_PER_RUN, URL_FIND_FREE_MAX_PER_RUN - probeSlots);
   const todo = Object.assign(require('./lib/gap-archive-run-breaker').archiveProbesFirst(planned), { skippedUrlFind: planned.skippedUrlFind }); // BRO-9198
   if (todo.skippedUrlFind) console.log(`  URL_FIND: ${URL_FIND_MAX_PER_RUN} full + ${URL_FIND_FREE_MAX_PER_RUN} free-only slots tonight; ${todo.skippedUrlFind} wait for a later night`);
   // Browser items grouped by adapter: one Chrome launch + auth probe per outlet, not per switch (BRO-7943).
@@ -845,7 +846,8 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
         const f = require('./lib/gap-login-url-first').noSlotFallback(c);
         if (f) { console.log(`  ${c.reviewKey}: no URL_FIND slot left, ${f.strategy} instead`); c = f; }
       }
-      c = require('./lib/gap-archive-run-breaker').probeAfterBreaker(c, archiveBreaker.isOpen()); // BRO-9198
+      c = require('./lib/gap-archive-run-breaker').probeAfterBreaker(c, { breakerOpen: archiveBreaker.isOpen(), findSlots: probeSlots }); // BRO-9198
+      if (c.archiveProbe && c.strategy === 'URL_FIND') probeSlots--;
       let strategy = c.strategy;
       try {
       if (Date.now() - start > OPTS.timeBudgetMs) { console.log('\nTime budget reached.'); SUMMARY.timeBudgetHit = true; break; }
@@ -909,8 +911,9 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
         if (!ufReady && PO.urlFindSliceExhausted(urlFindSpentMs, process.env, sliceOpts)) { urlFindSliceSkipped++; stats.attempted--; continue; } // fallback-reached URL_FIND obeys the slice too
         // A fallback-reached URL_FIND takes a paid slot only while one is left.
         const slot = require('./lib/gap-url-find').fallbackUrlFindSlot({
-          plannedStrategy: c.strategy, freeOnly: c.urlFindFreeOnly, paidUsed: urlFindRuns, paidMax: URL_FIND_MAX_PER_RUN,
+          plannedStrategy: c.strategy, freeOnly: c.urlFindFreeOnly, paidUsed: urlFindRuns, paidMax: URL_FIND_MAX_PER_RUN, freeMax: URL_FIND_FREE_MAX_PER_RUN,
         });
+        if (!slot) { console.log('  link search is switched off for this run; left for another night'); stats.attempted--; continue; } // BRO-9198
         urlFindRuns = slot.paidUsed;
         const ufStart = Date.now();
         // Waiting on a pooled search after the rest of the pass (only deferred URL_FIND left) holds up no other work: not charged to the slice.
