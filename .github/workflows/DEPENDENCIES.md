@@ -366,17 +366,17 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `BRIGHTDATA_ZONE` | 77 cross-repo writers (of 105 workflows using it) |
 | `BROWSERBASE_API_KEY` | 18 cross-repo writers (of 23 workflows using it) |
 | `BROWSERBASE_PROJECT_ID` | 18 cross-repo writers (of 23 workflows using it) |
-| `COOKIES_BUNDLE_1` | 30 cross-repo writers (of 34 workflows using it) |
-| `COOKIES_BUNDLE_10` | 30 cross-repo writers (of 34 workflows using it) |
-| `COOKIES_BUNDLE_11` | 30 cross-repo writers (of 34 workflows using it) |
-| `COOKIES_BUNDLE_2` | 30 cross-repo writers (of 34 workflows using it) |
-| `COOKIES_BUNDLE_3` | 30 cross-repo writers (of 34 workflows using it) |
-| `COOKIES_BUNDLE_4` | 30 cross-repo writers (of 34 workflows using it) |
-| `COOKIES_BUNDLE_5` | 30 cross-repo writers (of 34 workflows using it) |
-| `COOKIES_BUNDLE_6` | 30 cross-repo writers (of 34 workflows using it) |
-| `COOKIES_BUNDLE_7` | 30 cross-repo writers (of 34 workflows using it) |
-| `COOKIES_BUNDLE_8` | 30 cross-repo writers (of 34 workflows using it) |
-| `COOKIES_BUNDLE_9` | 30 cross-repo writers (of 34 workflows using it) |
+| `COOKIES_BUNDLE_1` | 30 cross-repo writers (of 35 workflows using it) |
+| `COOKIES_BUNDLE_10` | 30 cross-repo writers (of 35 workflows using it) |
+| `COOKIES_BUNDLE_11` | 30 cross-repo writers (of 35 workflows using it) |
+| `COOKIES_BUNDLE_2` | 30 cross-repo writers (of 35 workflows using it) |
+| `COOKIES_BUNDLE_3` | 30 cross-repo writers (of 35 workflows using it) |
+| `COOKIES_BUNDLE_4` | 30 cross-repo writers (of 35 workflows using it) |
+| `COOKIES_BUNDLE_5` | 30 cross-repo writers (of 35 workflows using it) |
+| `COOKIES_BUNDLE_6` | 30 cross-repo writers (of 35 workflows using it) |
+| `COOKIES_BUNDLE_7` | 30 cross-repo writers (of 35 workflows using it) |
+| `COOKIES_BUNDLE_8` | 30 cross-repo writers (of 35 workflows using it) |
+| `COOKIES_BUNDLE_9` | 30 cross-repo writers (of 35 workflows using it) |
 | `DISCORD_WEBHOOK_ALERTS` | 111 cross-repo writers (of 197 workflows using it) |
 | `FORMSPREE_FOLLOW_API_KEY` | 3 cross-repo writers (of 4 workflows using it): `opening-night-broadcast.yml`, `send-follow-notifications.yml`, `sync-followers.yml` |
 | `FORMSPREE_FOLLOW_FORM_ID` | 3 cross-repo writers (of 4 workflows using it): `opening-night-broadcast.yml`, `send-follow-notifications.yml`, `sync-followers.yml` |
@@ -395,7 +395,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `GMAIL_CLIENT_SECRET` | 2 cross-repo writers (of 6 workflows using it): `process-feedback.yml`, `reddit-engagement-digest.yml` |
 | `GMAIL_REFRESH_TOKEN` | 2 cross-repo writers (of 5 workflows using it): `process-feedback.yml`, `reddit-engagement-digest.yml` |
 | `GOOGLE_INDEXING_KEY` | 2 cross-repo writers (of 9 workflows using it): `opening-night-broadcast.yml`, `update-show-status.yml` |
-| `GUARDIAN_API_KEY` | 12 cross-repo writers (of 14 workflows using it) |
+| `GUARDIAN_API_KEY` | 12 cross-repo writers (of 15 workflows using it) |
 | `HTML_HANDOFF_PRIVATE_KEY` | 1 cross-repo writers (of 2 workflows using it): `execute-approved-fix.yml` |
 | `IMPACT_ACCOUNT_SID` | 1 cross-repo writers (of 7 workflows using it): `data-health-check.yml` |
 | `IMPACT_AUTH_TOKEN` | 1 cross-repo writers (of 7 workflows using it): `data-health-check.yml` |
