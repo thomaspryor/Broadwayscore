@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { checkRoundupRunWindow, reviewLinksForShow, classifyLinks, urlDate } = require('./roundup-link-coverage');
+const { checkRoundupRunWindow, houseCities, reviewLinksForShow, classifyLinks, urlDate } = require('./roundup-link-coverage');
 const { checkArchiveCategory, checkArchivePageIdentity, readCachedArchiveIfValid } = require('./archive-cache-guard');
 
 const show = { title: 'POTUS', category: 'off-broadway', openingDate: '2026-11-13' };
@@ -112,18 +112,31 @@ test('The Pass: nearby NYC and London openings still require the headline venue 
 });
 
 test('BRO-10445: a headline that puts the show in another city is not this run, whatever its date', () => {
-  const html = page([], 'bww-roundups', 'Critics Sound Off On SLAVE PLAY At Mark Taper Forum');
+  const houses = houseCities([
+    { category: 'regional', venue: 'Mark Taper Forum, Los Angeles, CA' }, { category: 'regional', venue: 'Huntington Theatre, Boston, MA' },
+    { category: 'off-broadway', venue: 'Second Stage Theater' }, { category: 'off-west-end', venue: 'Lyric Hammersmith' },
+  ]);
+  const verdict = (headline, show) => checkRoundupRunWindow(`<title>${headline} | BroadwayWorld</title>`, show, 'bww-roundups', houses);
   const broadway = { title: 'Slave Play', category: 'broadway', openingDate: '2021-12-02', venue: 'August Wilson Theatre' };
-  assert.equal(checkArchiveCategory(html, broadway).reason, 'roundup-venue-other-city');
-  const la = { ...broadway, category: 'regional', openingDate: '2022-02-16', venue: 'Mark Taper Forum, Los Angeles, CA' };
-  assert.equal(checkArchiveCategory(html, la).ok, true);
-  // The page counts the Los Angeles run as its own.
-  assert.equal(checkArchiveCategory(html, { ...broadway, priorRuns: [{ venue: 'Mark Taper Forum' }] }).ok, true);
-  // Another house in the same city is a company's name, and BWW's own ", UK / West End" tag is often wrong.
-  const toros = { title: 'Toros', category: 'off-broadway', openingDate: '2023-07-20', venue: 'McGinn/Cazale Theatre' };
-  assert.equal(checkArchiveCategory(page([], 'bww-roundups', "Danny Tejera's TOROS at Second Stage Theater"), toros).ok, true);
-  const richard = { title: 'Richard II', category: 'broadway', openingDate: '2025-02-19', venue: 'Hudson Theatre' };
-  assert.equal(checkArchiveCategory(page([], 'bww-roundups', 'RICHARD II - What did the Critics Think? at Lyric Hammersmith, UK / West End'), richard).ok, true);
+  for (const headline of ['Review Roundup: Critics Sound Off On SLAVE PLAY At Mark Taper Forum',
+    "Critics Praise SLAVE PLAY at Center Theatre Group's Mark Taper Forum", 'SLAVE PLAY At Mark Taper Forum - All the Reviews!']) {
+    assert.equal(verdict(headline, broadway).reason, 'roundup-venue-other-city', headline);
+  }
+  const fine = [
+    ['SLAVE PLAY At Mark Taper Forum', { ...broadway, category: 'regional', venue: 'Mark Taper Forum, Los Angeles, CA' }],
+    ['SLAVE PLAY At Mark Taper Forum', { ...broadway, priorRuns: [{ venue: 'Mark Taper Forum' }] }], // counted as its own run
+    ["TOROS at Second Stage Theater", { category: 'off-broadway', venue: 'McGinn/Cazale Theatre' }], // a company, same city
+    ['RICHARD II - What did the Critics Think? at Lyric Hammersmith, UK / West End', broadway], // BWW's own tag, often wrong
+    ['DELIRIUM at Huntington Theatre', { category: 'regional', venue: 'Calderwood Pavilion, Boston Center for the Arts, Boston, MA' }],
+    ['DELIRIUM at Huntington Theatre', { category: 'regional', venue: 'The Lowry, Salford (UK Tour)' }],
+    ['DELIRIUM at Huntington Theatre', { venue: 'Some House' }], // no market on file
+  ];
+  for (const [headline, show] of fine) assert.equal(verdict(headline, show).ok, true, `${headline} / ${show.venue}`);
+});
+
+test('BRO-10445: a roundup headline without the words "Review Roundup" still gets the run check', () => {
+  const html = page([old, 'https://variety.com/2022/legit/reviews/potus/'], 'bww-roundups').replace('Review Roundup: POTUS', 'Critics Praise POTUS');
+  assert.equal(checkArchiveCategory(html, show, []).reason, 'roundup-review-dates-outside-run');
 });
 
 test('tour roundups can accumulate reviews beyond the initial opening window', () => {

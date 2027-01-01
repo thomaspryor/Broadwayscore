@@ -101,23 +101,32 @@ function urlDate(url) {
 /** New York, London, or the town a regional venue names ("Mark Taper Forum, Los Angeles, CA"). '' when unknown. */
 function cityOf(show) {
   const { isLondonMarket } = require('./venue-classification');
-  if (/^(broadway|off-broadway)$/.test(show.category || 'broadway')) return 'new york';
-  return isLondonMarket(show.category) ? 'london' : String(show.venue).split(',').slice(1).join(',').trim().toLowerCase();
+  if (/^(broadway|off-broadway)$/.test(show.category)) return 'new york';
+  return isLondonMarket(show.category) ? 'london' : String(show.venue).replace(/\(.*?\)/g, '').split(',').slice(1).slice(-2).map((p) => p.trim().toLowerCase())
+    .filter((p, i, all) => all.length < 2 || i || /^[a-z]{2}$/.test(all[1])).join(', ');
 }
 
-let _houseCities = null;
-/** Every house we list, by name, with the cities it is listed in. */
-function houseCities() {
-  if (_houseCities) return _houseCities;
+/** Every house the shows name, with the cities it is listed in. */
+function houseCities(shows) {
   const { normalizeVenueName } = require('./venue-classification');
-  const raw = require('../../data/shows.json');
-  _houseCities = new Map();
-  for (const s of raw.shows || raw) {
-    if (!s.venue || s.category === 'tour') continue;
+  const houses = new Map();
+  for (const s of shows) {
+    if (!s.venue || s.category === 'tour' || /\btour\b/i.test(s.venue)) continue;
     const name = normalizeVenueName(s.venue.split(',')[0]);
-    if (name.length >= 5) _houseCities.set(name, (_houseCities.get(name) || new Set()).add(cityOf(s)));
+    if (name.length >= 5) houses.set(name, (houses.get(name) || new Set()).add(cityOf(s)));
   }
-  return _houseCities;
+  return houses;
+}
+
+let _listed = null;
+/** The houses in shows.json, read once. That file is private data, absent in some test runs: no list, no refusal. */
+function listedHouses() {
+  if (!_listed) {
+    let raw = [];
+    try { raw = require('../../data/shows.json'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
+    _listed = houseCities(raw.shows || raw);
+  }
+  return _listed;
 }
 
 /**
@@ -125,15 +134,15 @@ function houseCities() {
  * the 2021 Broadway run's window, so two of its reviews were filed there. Returns the house a headline puts the show in
  * when we list that house only in another city. ", UK / West End" after a house is BWW's own tag and often wrong.
  */
-function headlineHouseInAnotherCity(html, show, houses = houseCities()) {
-  if (!show || !show.venue || !cityOf(show)) return null;
+function headlineHouseInAnotherCity(html, show, houses = listedHouses()) {
+  if (!show || !show.venue || /\btour\b/i.test(show.venue) || !cityOf(show)) return null;
   const { normalizeVenueName } = require('./venue-classification');
   const { venueTokens } = require('./aggregator-page-production');
   const title = decode((String(html || '').match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]).replace(/\s*\|[\s\S]*$/, '');
   const own = [show, ...(show.priorRuns || [])].flatMap((r) => venueTokens(r.venue || ''));
-  for (const m of title.matchAll(/\bat (?:the )?([^,?!:;]+?)(?=$|[,?!:;]| (?:at|starring|with|in|on|and) )/gi)) {
+  for (const m of title.matchAll(/\bat (?:the )?([^,?!:;]+?)(?=$|[,?!:;]| - | (?:at|starring|with|in|on|and) )/gi)) {
     if (/^, *(UK|Off-Broadway|Broadway|West End)/i.test(title.slice(m.index + m[0].length))) continue;
-    const cities = houses.get(normalizeVenueName(m[1]));
+    const cities = houses.get(normalizeVenueName(m[1].replace(/^.*?s?['\u2019]s? /, ''))) || houses.get(normalizeVenueName(m[1]));
     if (cities && !cities.has('') && !cities.has(cityOf(show)) && !venueTokens(m[1]).some((t) => own.includes(t))) return m[1];
   }
   return null;
@@ -146,7 +155,7 @@ function headlineHouseInAnotherCity(html, show, houses = houseCities()) {
  * URL dates are contradiction evidence only, never stored review metadata.
  * Year/month-only paths represent intervals, not invented publication days.
  */
-function checkRoundupRunWindow(html, show, kind) {
+function checkRoundupRunWindow(html, show, kind, houses) {
   // Touring roundups accumulate reviews from successive stops, rather than
   // covering one opening. Their later dates do not identify a different run.
   if (show && show.category === 'tour') return { ok: true };
@@ -169,7 +178,7 @@ function checkRoundupRunWindow(html, show, kind) {
       }
     }
   }
-  const elsewhere = kind === 'bww-roundups' ? headlineHouseInAnotherCity(html, show) : null;
+  const elsewhere = kind === 'bww-roundups' ? headlineHouseInAnotherCity(html, show, houses) : null;
   if (elsewhere) return { ok: false, reason: 'roundup-venue-other-city', pageVenue: elsewhere };
   const opening = Date.parse(show && (show.openingDate || show.previewsStartDate));
   if (!Number.isFinite(opening)) return { ok: true };
@@ -262,4 +271,4 @@ function classifyLinks(links, reviewRows, textFiles) {
   });
 }
 
-module.exports = { extractReviewLinks, classifyLinks, isPlausibleForShow, checkRoundupRunWindow, headlineHouseInAnotherCity, reviewLinksForShow, urlDate, normUrl, siteOf };
+module.exports = { extractReviewLinks, classifyLinks, isPlausibleForShow, checkRoundupRunWindow, houseCities, reviewLinksForShow, urlDate, normUrl, siteOf };

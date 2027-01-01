@@ -142,7 +142,7 @@ function checkArchiveCategory(html, show, siblingCategories) {
     }
     // Scope run-window checks to roundup/Verdict pages, not evergreen show
     // listings (BWW /reviews/, Show Score, etc.) that share this guard.
-    const kind = /Review Roundup/i.test(check.pageTitle) ? 'bww-roundups'
+    const kind = /Review Roundup|^Critics\b/i.test(check.pageTitle) ? 'bww-roundups'
       : /\bPlaybill\b/i.test(check.pageTitle) ? 'playbill-verdict' : null;
     if (kind) return { ...check, ...checkRoundupRunWindow(html, show, kind) };
   }
