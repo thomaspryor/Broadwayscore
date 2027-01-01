@@ -15,8 +15,8 @@ test('the query groups by visit, not by UTC day', () => {
   assert.match(q, /GROUP BY did,visit/);
   assert.doesNotMatch(q, /GROUP BY did,dt|toDate\(timestamp/);
   assert.match(q, /properties\.\$session_id/);
-  // The click beacon has no session id: it joins the last pageview's within 30 minutes.
-  assert.match(q, /ev='ticket_click' AND priorSid!=''.*<=1800, priorSid/);
+  // The click beacon has no session id: it joins the last pageview's session.
+  assert.match(q, /ev='ticket_click' AND priorSid!=''.*<=86400, priorSid/);
   assert.match(q, /PARTITION BY did,visit/);
 });
 

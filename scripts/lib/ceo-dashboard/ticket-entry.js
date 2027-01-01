@@ -16,7 +16,8 @@ const seller = v => clean(v).toLowerCase();
 // entry path. A visit is the PostHog session, so one that crosses 00:00 UTC is
 // one entry (BRO-10286); its day is the day it began. The click beacon sends no
 // session id, so a click joins the session of that browser's last pageview in
-// the previous 30 minutes. Events with no session fall back to the UTC day.
+// the previous 24 hours (PostHog's longest session); the 30-minute
+// eligibility rule below still decides credit. Events with no session fall back to the UTC day.
 // Partner clicks include non-Impact sellers while orders are Impact only, so
 // read that before comparing pages.
 // Retain competing clicks even in visits without a qualifying entry. Never
@@ -46,7 +47,7 @@ FROM (
   FROM (
    SELECT did,ts,ev,uid,source,route,seller,partner,isSite,eligibleDevice,
     multiIf(ev='$pageview' AND sid!='', sid,
-      ev='ticket_click' AND priorSid!='' AND toUnixTimestamp(ts)-toUnixTimestamp(priorTs)<=1800, priorSid,
+      ev='ticket_click' AND priorSid!='' AND toUnixTimestamp(ts)-toUnixTimestamp(priorTs)<=86400, priorSid,
       concat('day:',toString(toDate(ts,'UTC')))) AS visit
    FROM (
     SELECT did,ts,ev,uid,source,route,seller,partner,isSite,eligibleDevice,sid,
