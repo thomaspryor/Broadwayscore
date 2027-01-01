@@ -50,7 +50,7 @@ test('a site that does not name one new outlet stays for a person, in the plan a
     'https://www.hackneygazette.co.uk/news/26839775.a-review/', // sister newspaper copy
     'https://online.wsj.com/article/AP0123456789abcdef0123456789abcdef.html', // AP wire copy
     'https://www.zzqstagepost.com/article/AP0123456789abcdef0123456789abcdef.html',
-    'https://www.timeout.com/chicago/theater/a-review', // edition with no outlet
+    'https://www.timeout.com/boston/theater/a-review', // edition with no outlet
     'https://vulturehound.co.uk/2020/a-review', // would normalize to vulture (T1)
     'https://open.substack.com/pub/zzqstagepost/p/a-review', // shared link host
     'https://substack.com/p/a-review',
