@@ -146,3 +146,13 @@ test('census article URLs count as reviews; other pages and unproven sources do 
   assert.ok(!isCensusReviewUrl('timeout', 'https://www.timeout.com/newyork/theater/hamilton'), 'needs the page author');
   assert.ok(!isCensusReviewUrl('nobody', OFFOFF.link));
 });
+
+// Google lists no page for some Front Row Center reviews; its own collector must read them.
+// Live 2027-01-01: The Door Slams review carries only category 2 (Featured), not 1 (Reviews).
+test('the Front Row Center collector asks for Featured reviews too, never the news blog', () => {
+  const { SITES, postsUrl } = require('../../scripts/scrape-wp-theater-blogs');
+  const asked = id => new URL(postsUrl(SITES.find(s => s.id === id), 3)).searchParams;
+  assert.deepEqual(asked('front-row-center').get('categories').split(','), ['1', '2']);
+  assert.equal(asked('front-row-center').get('page'), '3');
+  assert.equal(asked('theater-life').get('categories'), '2');
+});

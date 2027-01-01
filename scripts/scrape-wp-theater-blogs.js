@@ -52,7 +52,9 @@ const SITES = [
     name: 'The Front Row Center',
     domain: 'thefrontrowcenter.com',
     apiBase: 'https://thefrontrowcenter.com/wp-json/wp/v2',
-    categoryId: 1,          // "Reviews" category
+    // "Reviews" and "Featured": some reviews carry only Featured (BRO-10112, The Door Slams).
+    // "Blog" (3) is news and stays out.
+    categoryIds: [1, 2],
     minContentLength: 500,
     extractStarRating: false,
     usersEndpointPublic: false, // Returns 401 — use hardcoded author map
@@ -80,7 +82,7 @@ const SITES = [
     name: 'Theater Life',
     domain: 'theaterlife.com',
     apiBase: 'https://theaterlife.com/wp-json/wp/v2',
-    categoryId: 2,          // "Reviews" category
+    categoryIds: [2],       // "Reviews" category
     minContentLength: 500,
     extractStarRating: true,  // "Show Name *** 1/2" in titles
     usersEndpointPublic: true,
@@ -342,6 +344,12 @@ async function healthCheck(site) {
 // Main scraping logic (per site)
 // ---------------------------------------------------------------------------
 
+/** One page of a site's review posts; WordPress returns posts in ANY of the listed categories. */
+function postsUrl(site, page) {
+  const categories = (site.categoryIds || []).length ? `&categories=${site.categoryIds.join(',')}` : '';
+  return `${site.apiBase}/posts?per_page=50&page=${page}${categories}`;
+}
+
 async function scrapeSite(site, shows) {
   console.log(`\n${'='.repeat(60)}`);
   console.log(`Scraping: ${site.name} (${site.domain})`);
@@ -380,8 +388,7 @@ async function scrapeSite(site, shows) {
   let allPosts = [];
 
   while (true) {
-    const categoryParam = site.categoryId ? `&categories=${site.categoryId}` : '';
-    const url = `${site.apiBase}/posts?per_page=50&page=${page}${categoryParam}`;
+    const url = postsUrl(site, page);
 
     console.log(`  Fetching page ${page}...`);
     try {
@@ -613,4 +620,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { SITES, resolveAuthorName, extractAuthorFromContent, htmlToPlainText };
+module.exports = { SITES, postsUrl, resolveAuthorName, extractAuthorFromContent, htmlToPlainText };

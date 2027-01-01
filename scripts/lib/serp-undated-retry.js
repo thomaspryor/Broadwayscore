@@ -6,8 +6,8 @@
 // site: and answers off-domain. Measured 2027-01-01 on the eight census URLs in
 // data/pending-fixes/bro-10020*.json: the dated search found one (Dikanka), the
 // undated one four more (Exeunt 1, Stage and Cinema 1, Off-Off-Online 2).
-// Google does not list Front Row Center's page either way; its reviews come from
-// scrape-wp-theater-blogs.js. The retry keeps the site:, title and year terms.
+// Google does not list Front Row Center's page either way; scrape-wp-theater-blogs.js
+// reads that site directly. The retry keeps the site:, title and year terms.
 // Spend: one extra query per listed outlet per off-Broadway show each time the
 // search misses the cache (empties are cached 24h; press-night empties 45 min
 // to 2.5h; an off-domain answer is re-asked once).
