@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-10381",
+  "planId": "a5d33948-71b1-478f-ad71-ec8518d08102",
+  "status": "pending",
+  "createdAt": "2027-01-01T03:04:38.905Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Mark two Los Angeles (Ahmanson) reviews filed under the West End Christmas Carol Goes Wrong as wrong production",
+    "steps": [
+      "christmas-carol-goes-wrong-west-end-2026/theatermania--jonas-schwartz.json: wrongProduction",
+      "christmas-carol-goes-wrong-west-end-2026/thehollywoodtimes--john-lavitt.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "christmas-carol-goes-wrong-west-end-2026/theatermania--jonas-schwartz.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "christmas-carol-goes-wrong-west-end-2026/theatermania--jonas-schwartz.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "christmas-carol-goes-wrong-west-end-2026/thehollywoodtimes--john-lavitt.json",
+        "field": "wrongProduction",
+        "oldValue": false,
+        "newValue": true,
+        "description": "christmas-carol-goes-wrong-west-end-2026/thehollywoodtimes--john-lavitt.json: wrongProduction"
+      }
+    ]
+  }
+}
