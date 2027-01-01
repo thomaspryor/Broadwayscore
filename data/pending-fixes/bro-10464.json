@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-10464",
+  "planId": "47a8edb1-cd66-478f-b18e-45c58c964446",
+  "status": "pending",
+  "createdAt": "2027-01-01T08:37:48.913Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Put back Curtain Call's Kennedy Center review of the Hamilton tour, which an automatic tour check hid after it was approved",
+    "steps": [
+      "hamilton-tour-2017/curtaincallbway--unknown.json: wrongProduction",
+      "hamilton-tour-2017/curtaincallbway--unknown.json: wrongProductionManualClear"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/curtaincallbway--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "hamilton-tour-2017/curtaincallbway--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/curtaincallbway--unknown.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamilton-tour-2017/curtaincallbway--unknown.json: wrongProductionManualClear"
+      }
+    ]
+  }
+}
