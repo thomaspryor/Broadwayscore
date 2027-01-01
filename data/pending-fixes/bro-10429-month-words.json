@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10429-month-words",
   "planId": "709b0134-cbae-421a-8f31-ffff19c386cf",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T18:16:25.615Z",
   "submitter": {
     "name": null,
@@ -176,5 +176,106 @@
         "description": "aint-too-proud-regional-2018/broadwayworld--don-grigware.json: wrongProductionManualClear"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T19:33:08.803Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "amelie-west-end-2021/guardian--unknown.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.theguardian.com/stage/2021/jun/02/amelie-the-musical-review-criterion-london"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "amelie-west-end-2021/guardian--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "amelie-west-end-2021/guardian--unknown.json publishDate: \"April 19th, 2019\" -> \"2021-06-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-west-end-2022/guardian--arifa-akbar.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.theguardian.com/stage/2022/dec/01/othello-review-clint-dyer-national-theatre"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-west-end-2022/guardian--arifa-akbar.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-west-end-2022/guardian--arifa-akbar.json publishDate: \"November 5th, 2025\" -> \"2022-12-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jesus-christ-superstar-regional-2011/san-diego-reader--jeff-smith.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.sandiegoreader.com/news/2011/dec/07/theater-review-rock-cynics/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jesus-christ-superstar-regional-2011/san-diego-reader--jeff-smith.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jesus-christ-superstar-regional-2011/san-diego-reader--jeff-smith.json publishDate: \"2025-02-12\" -> \"2011-12-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-diary-of-anne-frank-regional-1997/thecrimson--erwin-r-rosinberg.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.thecrimson.com/article/1997/11/7/solid-production-puts-story-first-in/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-diary-of-anne-frank-regional-1997/thecrimson--erwin-r-rosinberg.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-diary-of-anne-frank-regional-1997/thecrimson--erwin-r-rosinberg.json publishDate: \"2009-09-27\" -> \"1997-11-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-regional-2017/thestage--mark-shenton.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.thestage.co.uk/reviews/disneys-frozen-review-at-denver-center-for-the-performing-arts--truly-magical"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-regional-2017/thestage--mark-shenton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jagged-little-pill-regional-2018/the-sun--dan-wootton.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.thesun.co.uk/tvandshowbiz/6371427/alanis-morissette-musical-jagged-little-pill-first-review-dan-wootton/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jagged-little-pill-regional-2018/the-sun--dan-wootton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aint-too-proud-regional-2018/broadwayworld--don-grigware.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://www.broadwayworld.com/los-angeles/article/BWW-Review-AINT-TOO-PROUD-Audience-Grabber-at-Ahmanson-20180827"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "aint-too-proud-regional-2018/broadwayworld--don-grigware.json wrongProductionManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
