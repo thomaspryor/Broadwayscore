@@ -1,50 +1,30 @@
 {
-  "generatedAt": "2027-01-01T01:45:17.980Z",
+  "generatedAt": "2027-01-01T04:01:51.674Z",
   "workflow": "test.yml",
   "branch": "main",
-  "latestRunHeadSha": "9038e1e537c8757b62575bba7a2eca13ac680a73",
-  "state": "RED",
-  "consecutiveFailures": 3,
-  "consecutiveSuccesses": 0,
-  "greenSince": null,
-  "greenForHours": null,
+  "latestRunHeadSha": "9e115b3226c9573a544fbb82bccd2fe72a5289cd",
+  "state": "GREEN",
+  "consecutiveFailures": 0,
+  "consecutiveSuccesses": 1,
+  "greenSince": "2027-01-01T01:52:09Z",
+  "greenForHours": 2.161853888888889,
   "greenDurationIsFloor": false,
-  "redSince": "2026-12-31T23:55:15Z",
-  "redForHours": 1.8341611111111111,
+  "redSince": null,
+  "redForHours": null,
   "redDurationIsFloor": false,
-  "lastSuccessAt": "2026-12-31T23:37:37Z",
-  "latestFailedRunId": "53062892597",
-  "latestFailedRunUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53062892597",
+  "lastSuccessAt": "2027-01-01T01:52:09Z",
+  "latestFailedRunId": null,
+  "latestFailedRunUrl": null,
   "decidedRuns": 94,
   "verdictLag": {
-    "verdictSha": "9038e1e537c8757b62575bba7a2eca13ac680a73",
-    "verdictAt": "2027-01-01T00:33:32Z",
-    "verdictAgeHours": 1.1961055555555555,
+    "verdictSha": "9e115b3226c9573a544fbb82bccd2fe72a5289cd",
+    "verdictAt": "2027-01-01T01:52:09Z",
+    "verdictAgeHours": 2.161853888888889,
     "newerHeads": 6,
     "runsInFlight": 6,
     "lagging": true
   },
-  "failingJobs": [
-    {
-      "name": "Unit Test Shard (4)",
-      "steps": [
-        "Run scripts/lib tests shard"
-      ]
-    },
-    {
-      "name": "Test Summary",
-      "steps": [
-        "Check results"
-      ]
-    }
-  ],
-  "failingPaths": [
-    {
-      "path": "scripts/lib/outlet-fulltext.test.mjs",
-      "job": "Unit Test Shard (4)",
-      "step": "UNKNOWN STEP",
-      "evidence": "not ok 3354 - nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins)"
-    }
-  ],
-  "topFailingJob": "Unit Test Shard (4)"
+  "failingJobs": [],
+  "failingPaths": [],
+  "topFailingJob": null
 }
