@@ -228,11 +228,11 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
   stampLowImpact(out, { shows, outlets });
   const runOrder = PO.intakeFirst(OPTS.freshFirst ? PO.freshFirst(compareCandidates) : compareCandidates);
   out.sort(runOrder);
-  // BRO-9198: the archive refused our snapshot reads within the last night or so: plan those reviews' next route instead.
-  const AB = require('./lib/gap-archive-run-breaker');
-  if (OPTS.only !== 'ARCHIVE' && require('./lib/archive-rate-limiter').snapshotBlockNotedAt({ withinMs: AB.ARCHIVE_BLOCK_PLAN_WINDOW_MS }) !== null) {
-    SUMMARY.archiveReplan = AB.replanBlockedArchive(out);
-    console.log(`  the Internet Archive blocks our snapshot reads: ${SUMMARY.archiveReplan.moved} review(s) moved to their next route, ${SUMMARY.archiveReplan.held} have none now, ${SUMMARY.archiveReplan.probes} kept as the probe`);
+  // BRO-9198: the archive's block on our snapshot reads still stands: plan those reviews' next route instead.
+  const replan = require('./lib/gap-archive-run-breaker').replanBlockedArchive(out, { notedAt: require('./lib/archive-rate-limiter').snapshotBlockNotedAt(), only: OPTS.only });
+  if (replan) {
+    SUMMARY.archiveReplan = replan;
+    console.log(`  the Internet Archive blocks our snapshot reads: ${replan.moved} review(s) moved to their next route, ${replan.held} have none now, ${replan.probes} kept as probes`);
     out.sort(runOrder);
   }
   return out;
@@ -672,7 +672,8 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   // GAP_URL_FIND_FREE_MAX_PER_RUN run the free methods only, after the rest.
   const URL_FIND_MAX_PER_RUN = envInt('GAP_URL_FIND_MAX_PER_RUN', 12);
   const URL_FIND_FREE_MAX_PER_RUN = envInt('GAP_URL_FIND_FREE_MAX_PER_RUN', URL_FIND_FREE_DEFAULT);
-  const todo = planUrlFind(cands, URL_FIND_MAX_PER_RUN, URL_FIND_FREE_MAX_PER_RUN);
+  const planned = planUrlFind(cands, URL_FIND_MAX_PER_RUN, URL_FIND_FREE_MAX_PER_RUN);
+  const todo = Object.assign(require('./lib/gap-archive-run-breaker').archiveProbesFirst(planned), { skippedUrlFind: planned.skippedUrlFind }); // BRO-9198
   if (todo.skippedUrlFind) console.log(`  URL_FIND: ${URL_FIND_MAX_PER_RUN} full + ${URL_FIND_FREE_MAX_PER_RUN} free-only slots tonight; ${todo.skippedUrlFind} wait for a later night`);
   // Browser items grouped by adapter: one Chrome launch + auth probe per outlet, not per switch (BRO-7943).
   const work = PO.groupBrowserSessions(OPTS.limit ? todo.slice(0, OPTS.limit) : todo, (c) => { const a = adapterFor(c.outletId); return a && a.name; });
@@ -844,6 +845,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
         const f = require('./lib/gap-login-url-first').noSlotFallback(c);
         if (f) { console.log(`  ${c.reviewKey}: no URL_FIND slot left, ${f.strategy} instead`); c = f; }
       }
+      c = require('./lib/gap-archive-run-breaker').probeAfterBreaker(c, archiveBreaker.isOpen()); // BRO-9198
       let strategy = c.strategy;
       try {
       if (Date.now() - start > OPTS.timeBudgetMs) { console.log('\nTime budget reached.'); SUMMARY.timeBudgetHit = true; break; }
@@ -1080,7 +1082,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   }
 
   recordSpend();
-  Object.assign(SUMMARY, { mode: 'live', attempted: stats.attempted, accepted: stats.accepted, landed: landedKeys.size, landedImproved: improvedKeys.size, urlFindSpentMin: Math.round(urlFindSpentMs / 6000) / 10, urlFindSliceSkipped, archiveBreaker: archiveBreaker.stats(), urlFindPlanned: ufPool.eligibleCount, urlFindSliceMin: Math.round(PO.urlFindSliceMs(process.env, sliceOpts) / 6000) / 10, urlFindPool: { ...ufPool.stats, concurrency: UFP.urlFindConcurrency(), lookahead: ufLookahead }, urlFindPaidUsed: S.urlFindPaidUsed(), byStrategy: stats.byStrategy, runId: RUN_ID });
+  Object.assign(SUMMARY, { mode: 'live', attempted: stats.attempted, accepted: stats.accepted, landed: landedKeys.size, landedImproved: improvedKeys.size, urlFindSpentMin: Math.round(urlFindSpentMs / 6000) / 10, urlFindSliceSkipped, archiveBreaker: archiveBreaker.stats(), archiveBlockStands: require('./lib/archive-rate-limiter').snapshotBlockNotedAt() !== null, urlFindPlanned: ufPool.eligibleCount, urlFindSliceMin: Math.round(PO.urlFindSliceMs(process.env, sliceOpts) / 6000) / 10, urlFindPool: { ...ufPool.stats, concurrency: UFP.urlFindConcurrency(), lookahead: ufLookahead }, urlFindPaidUsed: S.urlFindPaidUsed(), byStrategy: stats.byStrategy, runId: RUN_ID });
   if (runError) {
     SUMMARY.error = String(runError.message).slice(0, 300); SUMMARY.pushFailed = runError instanceof ReviewTextsPushError;
     // BRO-7702: the git/push-with-retry output was captured and dropped, so a failed night said only "exit 1".

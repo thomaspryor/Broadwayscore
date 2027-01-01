@@ -47,23 +47,32 @@ test('after a block, snapshot reads make no request; index lookups still do; the
   assert.equal((await RL.rateLimitedFetch(SNAP, {}, opts(dir, reply(200, 'x'), { now }))).status, 200);
 });
 
-test('BRO-9198: the block is still known after its TTL, until a good read or the window ends', async () => {
-  const dir = tmp(); let t = 1_000_000; const now = () => t; const H36 = B.ARCHIVE_BLOCK_PLAN_WINDOW_MS;
-  assert.equal(RL.snapshotBlockNotedAt({ dir, now, withinMs: H36 }), null);
+test('BRO-9198: the block stays noted for days, until a snapshot read succeeds', async () => {
+  const dir = tmp(); let t = 1_000_000; const now = () => t;
+  assert.equal(RL.snapshotBlockNotedAt({ dir }), null);
   await assert.rejects(RL.rateLimitedFetch(SNAP, {}, opts(dir, reply(429, PAGE), { now })), (e) => e.archiveBlocked);
   const at = t;
-  t += 24 * 3600e3;
-  assert.equal(RL.snapshotBlockError({ dir, now }), null);
-  assert.equal(RL.snapshotBlockNotedAt({ dir, now, withinMs: H36 }), at);
-  t = at - 1; assert.equal(RL.snapshotBlockNotedAt({ dir, now, withinMs: H36 }), null, 'a note from the future is ignored');
-  t = at + H36 + 1; assert.equal(RL.snapshotBlockNotedAt({ dir, now, withinMs: H36 }), null);
-  t = at + 24 * 3600e3;
+  t += 5 * 24 * 3600e3;
+  assert.equal(RL.snapshotBlockError({ dir, now }), null, 'reads are tried again after the TTL');
   await RL.rateLimitedFetch(INDEX, {}, opts(dir, reply(200, '[]'), { now }));
-  assert.equal(RL.snapshotBlockNotedAt({ dir, now }), at, 'an index answer says nothing about snapshots');
   await RL.rateLimitedFetch(SNAP, {}, opts(dir, reply(404, 'x'), { now }));
-  assert.equal(RL.snapshotBlockNotedAt({ dir, now }), at);
+  assert.equal(RL.snapshotBlockNotedAt({ dir }), at, 'an index answer or a 404 says nothing about the block');
   await RL.rateLimitedFetch(SNAP, {}, opts(dir, reply(200, 'x'), { now }));
-  assert.equal(RL.snapshotBlockNotedAt({ dir, now }), null);
+  assert.equal(RL.snapshotBlockNotedAt({ dir }), null);
+});
+
+test('BRO-9198: a snapshot read admitted before the block cannot cancel it when it succeeds later', async () => {
+  const dir = tmp(); let t = 1_000_000; const now = () => t; let calls = 0;
+  const slow = async () => {
+    calls++; t += 5000; // while this read is in flight another one is blocked
+    await assert.rejects(RL.rateLimitedFetch(SNAP, {}, opts(dir, reply(429, PAGE), { now })), (e) => e.archiveBlocked);
+    t += 5000;
+    return new Response('x');
+  };
+  assert.equal((await RL.rateLimitedFetch(SNAP, {}, opts(dir, slow, { now }))).status, 200);
+  assert.ok(RL.snapshotBlockNotedAt({ dir }) !== null);
+  await assert.rejects(RL.rateLimitedFetch(SNAP, {}, opts(dir, slow, { now })), (e) => e.archiveBlocked);
+  assert.equal(calls, 1, 'other reads still make no request');
 });
 
 test('reads already queued when the block is learned send nothing', async () => {

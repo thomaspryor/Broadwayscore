@@ -39,27 +39,31 @@ function createArchiveRunBreaker({ limit = ARCHIVE_BREAKER_LIMIT } = {}) {
   };
 }
 
-// A night apart plus slack: last night's block still counts when tonight's plan is made.
-const ARCHIVE_BLOCK_PLAN_WINDOW_MS = 36 * 3600e3;
+// Most capture lookups end before a snapshot is read (no capture, index error), so one probe could say nothing all night.
+const ARCHIVE_PROBES = 5;
 const ARCHIVE_BLOCKED_GATE = Object.freeze({ ARCHIVE: Object.freeze({ ok: false, reason: 'archive_blocked' }) });
 
 /**
  * BRO-9198: while the archive blocks us, a review planned to ARCHIVE was only skipped by the breaker, night after night:
  * 1,200 of 3,914 open reviews on 2027-01-01, 1,095 of them never searched for by any other route. Give each its next
- * usable route instead (its own reselect, so every gate and cap holds). The first `probes` rows keep ARCHIVE, which is how
- * a lifted block is noticed. A row with nothing else keeps ARCHIVE:archive_blocked in `skipped`: not a permanent skip, so
- * it stays open as waiting and is never written off. Mutates the rows; `cands` must be in run order.
- * @returns {{probes:number, moved:number, held:number}}
+ * usable route instead (its own reselect, so every gate and cap holds). The first ARCHIVE_PROBES rows keep ARCHIVE and run
+ * first (archiveProbesFirst): that is how a lifted block is noticed. A row with nothing else keeps ARCHIVE:archive_blocked
+ * in `skipped`: not a permanent skip, so it stays open as waiting and is never written off. Mutates the rows; `cands`
+ * must be in run order. An operator's --strategy=ARCHIVE run, or no noted block, changes nothing (null).
+ * @param {{notedAt:number|null, only?:string|null, probes?:number}} o notedAt: archive-rate-limiter snapshotBlockNotedAt()
+ * @returns {{probes:number, moved:number, held:number}|null}
  */
-function replanBlockedArchive(cands, { probes = 1 } = {}) {
+function replanBlockedArchive(cands, { notedAt, only = null, probes = ARCHIVE_PROBES } = {}) {
+  if (!Number.isFinite(notedAt) || only === 'ARCHIVE') return null;
   const out = { probes: 0, moved: 0, held: 0 };
   for (const c of cands || []) {
     if (!c || !c.reselect) continue;
-    if (c.strategy === 'ARCHIVE' && out.probes < probes) { out.probes++; continue; }
     const own = c.reselect;
-    c.reselect = (gates = {}) => own({ ...ARCHIVE_BLOCKED_GATE, ...gates }); // a lost browser session must not fall back to ARCHIVE either
+    const past = (gates = {}) => own({ ...ARCHIVE_BLOCKED_GATE, ...gates });
+    if (c.strategy === 'ARCHIVE' && out.probes < probes) { out.probes++; c.archiveProbe = true; c.reselect = past; continue; }
+    c.reselect = past; // a lost browser session must not fall back to ARCHIVE either
     if (c.strategy !== 'ARCHIVE') continue;
-    const sel = c.reselect();
+    const sel = past();
     c.strategy = sel.strategy;
     c.skipped = sel.skipped;
     c.loginUrlFirst = !!sel.loginUrlFirst;
@@ -68,4 +72,19 @@ function replanBlockedArchive(cands, { probes = 1 } = {}) {
   return out;
 }
 
-module.exports = { ARCHIVE_BLOCK_PLAN_WINDOW_MS, replanBlockedArchive, ARCHIVE_BREAKER_LIMIT, isArchiveBusyResult, isArchiveBlockedResult, createArchiveRunBreaker };
+/** The probes lead the run, so the time budget cannot end before one is tried. Pure. */
+function archiveProbesFirst(work) {
+  return [...work.filter((c) => c.archiveProbe), ...work.filter((c) => !c.archiveProbe)];
+}
+
+/**
+ * A probe whose turn comes after the breaker opened has nothing left to find out: it takes its next route tonight, like
+ * the rest (free search only: it never took a paid slot). Any other row is returned as it is. Pure.
+ */
+function probeAfterBreaker(c, breakerOpen) {
+  if (!breakerOpen || !c.archiveProbe || c.strategy !== 'ARCHIVE') return c;
+  const sel = c.reselect();
+  return sel.strategy ? { ...c, strategy: sel.strategy, skipped: sel.skipped, loginUrlFirst: false, urlFindFreeOnly: true } : c;
+}
+
+module.exports = { ARCHIVE_PROBES, replanBlockedArchive, archiveProbesFirst, probeAfterBreaker, ARCHIVE_BREAKER_LIMIT, isArchiveBusyResult, isArchiveBlockedResult, createArchiveRunBreaker };

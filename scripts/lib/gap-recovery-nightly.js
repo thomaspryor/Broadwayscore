@@ -548,6 +548,7 @@ function buildNightlyRow({ renewState = null, runId, status, summary, counts, re
     parked: counts && counts.parked ? counts.parked : null,
     openWaiting: counts && Number.isFinite(counts.openWaiting) ? counts.openWaiting : null,
     openArchive: counts && Number.isFinite(counts.openArchive) ? counts.openArchive : null, // next try is a saved copy (BRO-10359)
+    archiveBlockMoved: archiveBlockMoved(s), // BRO-9198
     slots: s.slots || null,
     urlFindSpentMin: Number.isFinite(s.urlFindSpentMin) ? s.urlFindSpentMin : null,
     // BRO-8690: URL_FIND items the run planned, and how many waited because the slice ran out.
@@ -743,8 +744,18 @@ const MAX_UNAVAILABLE_KEYS = 20;
 const ARCHIVE_BUSY_HTTP_RE = /^(cdx_)?http_(429|503)$/;
 const isArchiveBusyKey = (k) => k === 'rate_limited' || k === 'archive_blocked' || ARCHIVE_BUSY_HTTP_RE.test(k);
 
-/** BRO-9244: true when the archive answered tonight's ARCHIVE strategy with its bot block. Pure. */
+/** Reviews sent to another route tonight because of a block that still stood when the run ended (a run cut short: assumed), else 0. Pure. */
+function archiveBlockMoved(s) {
+  const p = s && s.archiveReplan;
+  return p && s.archiveBlockStands !== false ? (p.moved || 0) + (p.held || 0) : 0;
+}
+
+/**
+ * BRO-9244: true when the archive answered tonight's ARCHIVE strategy with its bot block, or (BRO-9198) reviews were moved
+ * off it for a block that still stands, whatever tonight's few probes ran into. Pure.
+ */
 function archiveWasBlocked(row) {
+  if (row && row.archiveBlockMoved > 0) return true;
   const a = ((row && row.byStrategy) || {}).ARCHIVE;
   return !!(a && a.unavailableReasons && a.unavailableReasons.archive_blocked > 0);
 }
@@ -801,7 +812,7 @@ function archiveBusyShare(row) {
 }
 
 module.exports = {
-  archiveWasBlocked, archiveUnavailableSubtype, bumpStrategyOutcome, archiveBusyShare,
+  archiveWasBlocked, archiveBlockMoved, archiveUnavailableSubtype, bumpStrategyOutcome, archiveBusyShare,
   paidFetchQueue, paidFetchBudget, PAID_FETCH_K, PAID_TARGET_NIGHTS, DEFAULT_PAID_BUDGET_MAX,
   urlFindStarvedAlert, URL_FIND_STARVED_MIN_PLANNED,
   zeroYieldStrategies,

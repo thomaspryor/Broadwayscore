@@ -281,15 +281,19 @@ function snapshotBlockError({ now = Date.now, dir = stateDir() } = {}) {
   return left > 0 && left <= SNAPSHOT_BLOCK_TTL_MS ? require('./archive-cdx').archiveBlockedError() : null;
 }
 /**
- * BRO-9198: when the block was last seen (ms), or null when not within `withinMs`. The note stays on disk past its TTL, so a
- * nightly plan can tell "blocked last night too" apart from "never blocked"; a good snapshot read deletes it. Read only.
+ * BRO-9198: when the block was last seen (ms), or null when no block is noted. The note outlives its TTL on purpose: it
+ * stands until a snapshot read admitted after it succeeds, so a night whose probes never reached a snapshot still knows.
  */
-function snapshotBlockNotedAt({ now = Date.now, dir = stateDir(), withinMs = Infinity } = {}) {
+function snapshotBlockNotedAt({ dir = stateDir() } = {}) {
   let until = 0;
   try { until = Number(JSON.parse(fs.readFileSync(path.join(dir, SNAPSHOT_BLOCK_FILE), 'utf8')).untilMs) || 0; } catch { return null; }
-  const at = until - SNAPSHOT_BLOCK_TTL_MS;
-  const age = now() - at;
-  return until > 0 && age >= 0 && age <= withinMs ? at : null;
+  return until > 0 ? until - SNAPSHOT_BLOCK_TTL_MS : null;
+}
+/** A snapshot read admitted at `admittedMs` succeeded: drop a note older than it. A block noted since then stands. */
+function clearSnapshotBlock(admittedMs, { dir = stateDir() } = {}) {
+  const at = snapshotBlockNotedAt({ dir });
+  if (at === null || at >= admittedMs) return;
+  try { fs.rmSync(path.join(dir, SNAPSHOT_BLOCK_FILE), { force: true }); } catch { /* best effort */ }
 }
 /** Note the block for every process and log one event. Best effort: a disk fault never changes the error thrown. */
 function noteSnapshotBlock(status, { now = Date.now, dir = stateDir() } = {}) {
@@ -326,6 +330,7 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
   }
   if (got.waitedMs > 0 && onWait) onWait(got.waitedMs);
   if (snapshot) { const blocked = snapshotBlockError(lim); if (blocked) throw blocked; } // a block learned while this read was queued
+  const admittedMs = (lim.now || Date.now)();
   init = withSignal(); // the request timeout starts at admission, never while queued
   // index.commoncrawl.org keeps only the pacing: its refusals/503s are the BRO-8808/8822 file-route fallback, not a shared pause.
   const pausable = host !== CC_INDEX;
@@ -350,7 +355,7 @@ async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, 
     throw rateLimitedError(host, `HTTP ${r.status} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { upstreamStatus: r.status });
   }
   if (r.status < 400) {
-    if (snapshot) try { fs.rmSync(path.join(lim.dir || stateDir(), SNAPSHOT_BLOCK_FILE), { force: true }); } catch { /* best effort */ } // the block is over
+    if (snapshot) clearSnapshotBlock(admittedMs, lim);
     await reportSuccess(host, lim).catch(() => {});
   }
   return r;
