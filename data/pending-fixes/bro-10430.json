@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10430",
   "planId": "e3286f4a-fb1c-4e20-afa8-db2b2122775b",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T00:25:12.146Z",
   "submitter": {
     "name": null,
@@ -640,5 +640,109 @@
         "description": "Same total: the added events were already counted"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T02:03:31.622Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for clifford-odets-waiting-for-lefty-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for schmigadoon-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for the-verge-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for well-see-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for the-rocky-horror-show-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for pre-existing-condition-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for billy-crystal-860-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for seven-guitars-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for private-jones-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for penelope-an-epic-new-musical-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for downstate-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for the-heart-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for rope-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for hospital-hour-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for operation-mincemeat-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for hole-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensionCount updated for schmigadoon-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensionCount updated for the-rocky-horror-show-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensionCount updated for operation-mincemeat-2025"
+    }
+  ],
+  "executedIn": "ci"
 }
