@@ -1,6 +1,6 @@
 name: Outlet Listing Poller
 # Keep tests out of the live queue and out of the successful-run history used by cron health.
-run-name: "Outlet Listing Poller${{ github.event.inputs.dry_run == 'true' && ' (partial drill)' || '' }}${{ github.event.schedule == '30 15 * * 6' && ' (weekly 45 days)' || '' }}"
+run-name: "Outlet Listing Poller${{ github.event.inputs.dry_run == 'true' && ' (partial drill)' || '' }}"
 
 on:
   schedule:
