@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-31T22:31:51.313Z",
+  "updatedAt": "2027-01-01T01:14:31.876Z",
   "scanned": 6304,
-  "showsWithViolations": 764,
-  "totalViolations": 1068,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "showsWithViolations": 765,
+  "totalViolations": 1069,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "the-unfriend-west-end-2023::british-theatre--howard-loxton.json"
+  ],
   "actionableViolations": 1,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -476,6 +478,7 @@
     "best-of-enemies-west-end-2022::guardian--arifa-akbar.json",
     "baghdaddy-west-end-2022::whatsonstage--gareth-carr.json",
     "as-you-like-it-west-end-2022::broadwayworld--cindy-marcolina.json",
+    "the-unfriend-west-end-2023::british-theatre--howard-loxton.json",
     "lemons-lemons-lemons-lemons-lemons-west-end-2023::daily-mail--patrick-marmion.json",
     "lemons-lemons-lemons-lemons-lemons-west-end-2023::guardian--arifa-akbar.json",
     "lemons-lemons-lemons-lemons-lemons-west-end-2023::telegraph--dominic-cavendish.json",
@@ -10997,6 +11000,30 @@
       ]
     },
     {
+      "showId": "the-unfriend-west-end-2023",
+      "title": "The Unfriend",
+      "openingDate": "2023-01-19",
+      "message": "british-theatre/Howard Loxton (british-theatre--howard-loxton.json) SHIPPED but fullText never mentions 'The Unfriend' (2876 chars, textIssues flag set): https://www.britishtheatreguide.info/reviews/the-unfriend-criterion-theat-21654\n⚠️  standard/Nick Curtis (standard--nick-curtis.json) also too short to assess (0 chars): https://www.standard.co.uk/culture/theatre/the-unfriend-criterion-theatre-review-steven-moffat-mark-gatiss-amanda-abbington-b1054409.html",
+      "violations": [
+        {
+          "filename": "british-theatre--howard-loxton.json",
+          "url": "https://www.britishtheatreguide.info/reviews/the-unfriend-criterion-theat-21654",
+          "outletId": "british-theatre",
+          "criticName": "Howard Loxton",
+          "haystackLength": 2876,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "lemons-lemons-lemons-lemons-lemons-west-end-2023",
       "title": "Lemons Lemons Lemons Lemons Lemons",
       "openingDate": "2023-01-31",
@@ -19712,7 +19739,7 @@
       "showId": "blackout-songs-off-west-end-2022",
       "title": "Blackout Songs",
       "openingDate": "2022-11-10",
-      "message": "sunday-times/Clive Davis (sunday-times--clive-davis.json) SHIPPED but fullText never mentions 'Blackout Songs' (2735 chars, textIssues flag set): https://www.thetimes.com/culture/theatre-dance/article/blackout-songs-review-hypnotic-performances-lift-a-tale-of-alcoholic-destruction-gl2cj77r8\ntelegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Blackout Songs' (3029 chars, textIssues flag set): https://www.telegraph.co.uk/theatre/what-to-see/blackout-songs-hampstead-theatre-downstairs-review-joe-whites/",
+      "message": "sunday-times/Clive Davis (sunday-times--clive-davis.json) SHIPPED but fullText never mentions 'Blackout Songs' (2735 chars, textIssues flag set): https://www.thetimes.com/culture/theatre-dance/article/blackout-songs-review-hypnotic-performances-lift-a-tale-of-alcoholic-destruction-gl2cj77r8\ntelegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Blackout Songs' (2813 chars, textIssues flag set): https://www.telegraph.co.uk/theatre/what-to-see/blackout-songs-hampstead-theatre-downstairs-review-joe-whites/",
       "violations": [
         {
           "filename": "sunday-times--clive-davis.json",
@@ -19735,14 +19762,14 @@
           "url": "https://www.telegraph.co.uk/theatre/what-to-see/blackout-songs-hampstead-theatre-downstairs-review-joe-whites/",
           "outletId": "telegraph",
           "criticName": "Dominic Cavendish",
-          "haystackLength": 3029,
+          "haystackLength": 2813,
           "textIssuesFlag": true,
           "triage": {
-            "bucket": "truncated",
+            "bucket": "unresolved",
             "evidence": [
-              "contentTier=truncated"
+              "no-conclusive-triage-metadata"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         }
@@ -20240,7 +20267,7 @@
       "showId": "the-art-of-illusion-off-west-end-2022",
       "title": "The Art of Illusion",
       "openingDate": "2023-01-03",
-      "message": "thestage/Sam Marlowe (thestage--sam-marlowe.json) SHIPPED but fullText never mentions 'The Art of Illusion' (3290 chars): https://www.thestage.co.uk/reviews/the-art-of-illusion-at-hampstead-theatre-london-from-alexis-michalik\ntimes-uk/Dominic Maxwell (times-uk--dominic-maxwell.json) SHIPPED but fullText never mentions 'The Art of Illusion' (2655 chars): https://www.thetimes.co.uk/article/the-art-of-illusion-review-a-gallic-conjuring-tale-that-doesnt-cast-a-spell-hnwzsgxj9",
+      "message": "thestage/Sam Marlowe (thestage--sam-marlowe.json) SHIPPED but fullText never mentions 'The Art of Illusion' (3290 chars): https://www.thestage.co.uk/reviews/the-art-of-illusion-at-hampstead-theatre-london-from-alexis-michalik\ntimes-uk/Dominic Maxwell (times-uk--dominic-maxwell.json) SHIPPED but fullText never mentions 'The Art of Illusion' (2755 chars): https://www.thetimes.co.uk/article/the-art-of-illusion-review-a-gallic-conjuring-tale-that-doesnt-cast-a-spell-hnwzsgxj9",
       "violations": [
         {
           "filename": "thestage--sam-marlowe.json",
@@ -20263,14 +20290,14 @@
           "url": "https://www.thetimes.co.uk/article/the-art-of-illusion-review-a-gallic-conjuring-tale-that-doesnt-cast-a-spell-hnwzsgxj9",
           "outletId": "times-uk",
           "criticName": "Dominic Maxwell",
-          "haystackLength": 2655,
+          "haystackLength": 2755,
           "textIssuesFlag": false,
           "triage": {
-            "bucket": "unresolved",
+            "bucket": "truncated",
             "evidence": [
-              "no-conclusive-triage-metadata"
+              "contentTier=truncated"
             ],
-            "nextStep": "read-article-and-verify-title-and-production",
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -24286,10 +24313,10 @@
     }
   ],
   "triage": {
-    "total": 1068,
+    "total": 1069,
     "counts": {
       "excerpt": 147,
-      "unresolved": 874,
+      "unresolved": 875,
       "wrong-production": 1,
       "truncated": 46
     },
@@ -25130,9 +25157,9 @@
       },
       {
         "outletId": "british-theatre",
-        "total": 12,
+        "total": 13,
         "counts": {
-          "unresolved": 12
+          "unresolved": 13
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -25228,6 +25255,15 @@
           },
           {
             "file": "the-tempest-globe-off-west-end-2026/british-theatre--howard-loxton.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-unfriend-west-end-2023/british-theatre--howard-loxton.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -30588,9 +30624,9 @@
         "outletId": "telegraph",
         "total": 27,
         "counts": {
-          "unresolved": 22,
+          "unresolved": 23,
           "excerpt": 3,
-          "truncated": 2
+          "truncated": 1
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -30641,11 +30677,11 @@
           },
           {
             "file": "blackout-songs-off-west-end-2022/telegraph--dominic-cavendish.json",
-            "bucket": "truncated",
+            "bucket": "unresolved",
             "evidence": [
-              "contentTier=truncated"
+              "no-conclusive-triage-metadata"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           },
           {
@@ -33548,9 +33584,9 @@
         "outletId": "times-uk",
         "total": 81,
         "counts": {
-          "unresolved": 75,
+          "unresolved": 74,
           "excerpt": 3,
-          "truncated": 3
+          "truncated": 4
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -33979,11 +34015,11 @@
           },
           {
             "file": "the-art-of-illusion-off-west-end-2022/times-uk--dominic-maxwell.json",
-            "bucket": "unresolved",
+            "bucket": "truncated",
             "evidence": [
-              "no-conclusive-triage-metadata"
+              "contentTier=truncated"
             ],
-            "nextStep": "read-article-and-verify-title-and-production",
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {
