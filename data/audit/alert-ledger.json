@@ -66871,13 +66871,13 @@
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
       "firstSeen": "2026-12-27T22:05:26.986Z",
       "incidentOpenedAt": "2026-12-31T08:19:52.750Z",
-      "lastSeen": "2027-01-01T01:14:13.697Z",
+      "lastSeen": "2027-01-01T01:22:18.941Z",
       "lastNotifiedAt": "2026-12-31T08:19:52.750Z",
       "lastSurfacedAt": "2026-12-31T08:19:52.750Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 52
+      "silentRefires": 51
     },
     "land:land/bro-9780-adults-variant": {
       "status": "resolved",
@@ -69286,16 +69286,16 @@
       "title": "Test red on main: nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins) [testCodeFailure] (outlet-fulltext.test.mjs)",
       "firstSeen": "2027-01-01T00:33:50.922Z",
       "incidentOpenedAt": "2027-01-01T00:33:50.922Z",
-      "lastSeen": "2027-01-01T01:14:13.726Z",
+      "lastSeen": "2027-01-01T01:22:18.990Z",
       "lastNotifiedAt": "2027-01-01T00:33:50.922Z",
       "lastSurfacedAt": "2027-01-01T00:33:50.922Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 2
     },
     "land:land/bro-10432-desktop-stars": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-tsx red on land/bro-10432-desktop-stars",
       "firstSeen": "2027-01-01T00:46:35.198Z",
@@ -69305,7 +69305,8 @@
       "lastSurfacedAt": "2027-01-01T00:46:35.198Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T01:22:18.785Z"
     },
     "land:land/bro-10430-pulitzer-credits": {
       "status": "open",
