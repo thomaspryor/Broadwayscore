@@ -6,6 +6,7 @@ import { getLotteryRush } from '@/lib/data-lottery';
 import { generateBreadcrumbSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { ScoreBadge } from '@/components/show-cards';
+import { scoreDisplayArg } from '@/config/scoring';
 import ShowImage from '@/components/ShowImage';
 import { featureFlags } from '@/config/feature-flags';
 import Breadcrumb from '@/components/Breadcrumb';
@@ -659,6 +660,7 @@ export default function CheapBroadwayTicketsGuide() {
                       showCrown
                       reviewCount={show.criticScore?.reviewCount}
                       status={show.status}
+                      isCuratedHistorical={scoreDisplayArg(show)}
                     />
                   </div>
 

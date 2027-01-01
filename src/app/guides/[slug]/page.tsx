@@ -30,6 +30,7 @@ import { getOptimizedImageUrl } from '@/lib/images';
 import { getMarketLabel, isLondonMarket } from '@/lib/venue-classification';
 import { getBrowsePageConfig } from '@/config/browse-pages';
 import { getLotteryRush } from '@/lib/data-lottery';
+import { scoreDisplayArg } from '@/config/scoring';
 import { ScoreBadge, StatusBadge, FormatPill, AudienceChip } from '@/components/show-cards';
 import { getAudienceBuzz, getAudienceGrade, hasEnoughAudienceReviews } from '@/lib/data-audience';
 import ShowImage from '@/components/ShowImage';
@@ -398,6 +399,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
                         showCrown
                         category={getTierMarket(show)}
                         tier1And2Count={(show.criticScore?.tier1Count ?? 0) + (show.criticScore?.tier2Count ?? 0)}
+                        isCuratedHistorical={scoreDisplayArg(show)}
                         labelTbd
                       />
                       {audienceGrade && audienceGrade.grade !== '–' && (

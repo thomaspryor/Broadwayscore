@@ -12,7 +12,7 @@ import { getServerImageSrcSet } from '@/lib/show-image-srcset.server';
 import { getMarketLabel } from '@/lib/venue-classification';
 import { MustSeeCrown, getScoreColorClass } from '@/components/show-cards/ScoreBadge';
 import { isCriticalGold, hasEnoughReviews } from '@/config/score-buckets';
-import { scoreGateArg } from '@/config/scoring';
+import { scoreDisplayArg } from '@/config/scoring';
 import ShowPageBookmark from '@/components/user/ShowPageBookmark';
 import HoverRateStars from '@/components/user/HoverRateStars';
 import ScrollRow from '@/components/ScrollRow';
@@ -35,13 +35,14 @@ export interface ServerShelfShow {
   closingDate?: string | null; // score-gate standing rule (BRO-8163)
   images?: { thumbnail?: string; poster?: string; hero?: string };
   criticScore?: { score?: number; reviewCount?: number; tier1Count?: number; tier2Count?: number };
+  scorePublic?: boolean;
 }
 
 function ServerMiniShowCard({ show, priority, eager, caption }: { show: ServerShelfShow; priority: boolean; eager: boolean; caption?: string }) {
   const reviewCount = show.criticScore?.reviewCount ?? 0;
   const t1t2 = (show.criticScore?.tier1Count ?? 0) + (show.criticScore?.tier2Count ?? 0);
   const rawScore = show.criticScore?.score;
-  const score = rawScore != null && hasEnoughReviews(reviewCount, show.category, t1t2, scoreGateArg(show)) ? rawScore : null;
+  const score = rawScore != null && hasEnoughReviews(reviewCount, show.category, t1t2, scoreDisplayArg(show)) ? rawScore : null;
   const category = show.category ?? 'broadway';
   const tierMarket = getTierMarket(show) ?? 'broadway';
   const imgSrc = show.images?.poster

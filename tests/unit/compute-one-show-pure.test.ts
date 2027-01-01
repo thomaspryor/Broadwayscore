@@ -13,6 +13,7 @@ import fs from 'fs';
 import { computeOneShow, type ComputeOneShowDeps } from '../../src/lib/compute-one-show';
 import { buildCoverageFloorInputs } from '../../scripts/lib/coverage-floor-inputs';
 import { getMarketDate } from '../../src/lib/date-utils';
+import { scoreDisplayArg, scoreGateArg } from '../../src/config/scoring';
 import type { RawShow, RawReview } from '../../src/lib/engine';
 
 const mkShow = (category: string, o: Record<string, unknown> = {}) => ({
@@ -88,4 +89,18 @@ test('getMarketDate splits New York and London from one instant', () => {
   assert.equal(getMarketDate('broadway', at), '2026-11-21');
   assert.equal(getMarketDate('west-end', at), '2026-11-22');
   assert.equal(getMarketDate('off-west-end', new Date(at)), '2026-11-22');
+});
+
+// BRO-10437: Slave Play 2021 showed 83 on its page and "TBD" on every card, because a card only knows the review count.
+test('a score the page keeps public on few reviews is marked for the cards, and only then', () => {
+  const show = mkShow('broadway', { status: 'closed', openingDate: '2025-01-10', closingDate: '2025-09-10' });
+  const two = [review(show, 1, 90, 'fixture-outlet-a'), review(show, 2, 80, 'fixture-outlet-b')];
+  const pub = buildCoverageFloorInputs({ gapAudit: { results: [] }, stamps: { [show.id]: '2025-02-01T00:00:00Z' }, acks: [] }, {} as NodeJS.ProcessEnv);
+  const shown = computeOneShow(show, two, deps({ coverageFloorInputs: pub }));
+  assert.equal(shown.scorePublic, true);
+  assert.equal(scoreDisplayArg(shown), 1);
+  assert.equal(computeOneShow(show, two, deps()).scorePublic, undefined, 'never public: the page says TBD, so do cards');
+  const many = Array.from({ length: 9 }, (_, i) => review(show, i, 80, 'fixture-outlet-a'));
+  assert.equal(computeOneShow(show, many, deps({ coverageFloorInputs: pub })).scorePublic, undefined, 'enough reviews need no mark');
+  assert.equal(scoreDisplayArg({ id: 'x' }), scoreGateArg({ id: 'x' }));
 });
