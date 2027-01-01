@@ -194,9 +194,10 @@ function crashVerdict(crash, sessions, nowMs) {
 function sessionWindow(crash, nowMs) {
   const at = Date.parse(crash.prevTs);
   const end = Math.min(nowMs, Date.parse(crash.ts) + 3600e3);
-  // Sentry carries a session on through a background shorter than 30s.
-  const resumed = crash.prev2Event === 'Application Backgrounded' && at - Date.parse(crash.prev2Ts) < 30e3;
-  if (crash.lastRunCrashed === false && crash.prevEvent === 'Application Became Active' && !resumed) {
+  // Narrow only on proof of a NEW session: Backgrounded 30s or more before this.
+  // Control Center or Face ID also send Became Active, and keep the old session.
+  const fresh = crash.prev2Event === 'Application Backgrounded' && at - Date.parse(crash.prev2Ts) >= 30e3;
+  if (crash.lastRunCrashed === false && crash.prevEvent === 'Application Became Active' && fresh) {
     return { startMs: at - 60e3, endMs: Math.min(end, at + 60e3) };
   }
   return { startMs: at - 3 * 3600e3, endMs: end };
