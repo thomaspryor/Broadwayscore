@@ -2337,8 +2337,9 @@ function _mergeIntoExisting(filepath, existing, ctx) {
     existing.fullText = fields.fullText;
     // BRO-10322: a garbage_text verdict judged the old body, and so did any score beside it. Without this,
     // clearFailureFlags below lifts the reason and the old score publishes against text nobody scored.
+    // BRO-10453: same for not_a_review on a page shell; the scorer judges the new body afresh.
     const verdicts = require('./stale-automated-text-verdict');
-    if (existing.rejectionReason === 'garbage_text' && verdicts.isAutomatedRejecter(existing.rejectedBy)) {
+    if (['garbage_text', 'not_a_review'].includes(existing.rejectionReason) && verdicts.isAutomatedRejecter(existing.rejectedBy)) {
       if (fields.textFetchedAt) existing.textFetchedAt = fields.textFetchedAt;
       verdicts.voidRejectionOnBodyReplacement(existing, undefined, 'longer-body-replacement');
     }

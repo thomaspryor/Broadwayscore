@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { isSameArticleBodyUpgrade, TEASER_MAX_WORDS } = require('./stale-merge-check.js');
+const { isSameArticleBodyUpgrade, TEASER_MAX_WORDS, REJECTED_SHELL_MAX_WORDS } = require('./stale-merge-check.js');
 
 // Synthetic text only: no review copy in public files.
 const teaser = 'Four years after the first staging of this rarely performed opera the production returns with a new soprano in the notoriously difficult title role.';
@@ -38,4 +38,24 @@ test('locked or split-parent bodies are untouched', () => {
 test('an incoming body under four times the teaser\'s length does not count', () => {
   const small = Array.from({ length: 50 }, (_, i) => `unrelatedword${i}`).join(' ');
   assert.equal(isSameArticleBodyUpgrade(existing, small, { sameUrl: true }), false);
+});
+
+// BRO-10453 (reader submission #1023): captions plus a copyright footer, rejected by the scorer.
+const words = (n, tag) => Array.from({ length: n }, (_, i) => `${tag}${i}`).join(' ');
+const shell = { ...existing, fullText: words(121, 'footer'), rejectionReason: 'not_a_review', rejectedBy: 'ensemble-scoreability-check' };
+
+test('a page shell the scorer rejected as not_a_review gives way to a same-url full article', () => {
+  assert.equal(isSameArticleBodyUpgrade(shell, body, { sameUrl: true }), true);
+  assert.equal(isSameArticleBodyUpgrade(shell, body), false, 'same url is still required');
+});
+
+test('a rejected shell stays when the verdict is not the scorer\'s, or the body is long enough to be an article', () => {
+  for (const [why, stored] of [
+    ['no rejection', { ...shell, rejectionReason: null, rejectedBy: null }],
+    ['about which show it covers', { ...shell, rejectionReason: 'wrong_show' }],
+    ['a person ruled', { ...shell, rejectedBy: 'manual-triage' }],
+    ['a person marked it', { ...shell, isNotReview: true }],
+    ['locked', { ...shell, _locked: true }],
+    ['long body', { ...shell, fullText: words(REJECTED_SHELL_MAX_WORDS + 1, 'footer') }],
+  ]) assert.equal(isSameArticleBodyUpgrade(stored, `${body} ${body}`, { sameUrl: true }), false, why);
 });
