@@ -118,7 +118,7 @@ function classifyRecord(file, record, { siblings } = {}) {
     let explained = null;
     const ack = ACKNOWLEDGED[`${file}|${stamp.fixId}`];
     if (ack) explained = `acknowledged: ${ack}`;
-    else if (want === true && !approvedFixStillBound(stamp, record)) {
+    else if ((want === true || (want === null && have === true)) && !approvedFixStillBound(stamp, record)) {
       explained = 'unbound: the url or body changed since the approval, so it no longer applies';
     } else if (want !== true && have === true && MANUAL_CLEAR_FIELD[field] && record[MANUAL_CLEAR_FIELD[field]] === true) {
       explained = `manual-clear: ${MANUAL_CLEAR_FIELD[field]} keeps the flag cleared for readers`;

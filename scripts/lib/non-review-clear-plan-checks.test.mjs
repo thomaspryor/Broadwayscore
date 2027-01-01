@@ -96,3 +96,16 @@ test('a clear that will hold, and a plan that marks a non-review, are left alone
   const mark = run({ isNonReview: false, rejectionReason: 'not_a_review' }, [['isNonReviewReason', null, 'manual (not a review): fixture listing'], ['isNonReview', false, true]]);
   assert.equal(mark.failed, 0, mark.logs);
 });
+
+test('clearing wrongProduction or wrongShow without its manual-clear marker warns (BRO-10464)', () => {
+  for (const [flag, marker] of [['wrongProduction', 'wrongProductionManualClear'], ['wrongShow', 'wrongShowManualClear']]) {
+    const rec = { isNonReview: false, [flag]: true };
+    const half = run(rec, [[flag, true, false]]);
+    assert.equal(half.failed, 0, half.logs);
+    assert.match(half.logs, new RegExp(`WARN .*${flag} is cleared without ${marker}=true`));
+    for (const edits of [[[flag, true, false], [marker, null, true]], [[marker, null, true], [flag, true, false]]]) {
+      assert.doesNotMatch(run(rec, edits).logs, /is cleared without/);
+    }
+    assert.doesNotMatch(run({ isNonReview: false }, [[flag, null, true]]).logs, /is cleared without/, 'a plan that sets the flag is not a clear');
+  }
+});

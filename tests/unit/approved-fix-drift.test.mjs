@@ -253,3 +253,11 @@ test('BRO-8888: Marie and Rosetta acknowledgements hold under both folder names'
     }
   }
 });
+
+test('a re-set flag on text the approved clear never judged is explained; on the same text it alarms (BRO-10464)', () => {
+  const { approvedFixBinding } = require('../../scripts/lib/approved-fix-flag.js');
+  const judged = { url: 'https://x.test/a', fullText: 'the review that was read' };
+  const rec = { ...judged, wrongProduction: true, approvedFixes: [{ fixId: 'f', field: 'wrongProduction', at: '2027-01-01T00:00:00.000Z', newValue: false, boundTo: approvedFixBinding(judged) }] };
+  assert.equal(classifyRecord('s/a.json', rec, {})[0].explained, null);
+  assert.match(classifyRecord('s/a.json', { ...rec, fullText: 'another article' }, {})[0].explained, /^unbound/);
+});

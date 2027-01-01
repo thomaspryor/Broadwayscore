@@ -760,7 +760,9 @@ function applyReviewFieldEdit(record, action, stamp, ctx = {}) {
   // BRO-7391: a criticName re-credit is also a verdict on this article's byline, and
   // the cross-outlet audit treats it as verified triage (hasApprovedCriticName), so it
   // must stop counting once the url or body changes.
-  if (newValue === true || field === 'criticName') stampEntry.boundTo = require('./approved-fix-flag').approvedFixBinding(next);
+  // BRO-10464: so is "this IS the right production / show", now that automatic flaggers respect it.
+  const clearsWrongRun = (field === 'wrongProduction' || field === 'wrongShow') && newValue === false;
+  if (newValue === true || field === 'criticName' || clearsWrongRun) stampEntry.boundTo = require('./approved-fix-flag').approvedFixBinding(next);
   next.approvedFixes = [...prior, stampEntry];
   if ((field === 'wrongShow' || field === 'wrongProduction') && newValue === false) {
     const retiered = retierAfterFlagClear(next);

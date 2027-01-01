@@ -410,6 +410,33 @@ test('tour integrity leaves human-ruled and locked files alone; US Manchester is
   assert.deepEqual(decideTourIntegrity(plan, id => files[id] || []), []);
 });
 
+test('tour integrity never re-hides a review an approved plan cleared; a newer approved flag or new text lifts that (BRO-10464)', () => {
+  const stops = [{ city: 'Austin, TX', venue: 'Bass Concert Hall', start: '2025-10-21', end: '2025-10-26' }];
+  const clear = { fixId: 'f1', field: 'wrongProduction', at: '2027-01-01T03:06:26.733Z', newValue: false };
+  const onTour = { outletId: 'the-stage', url: 'https://thestage.com/x', fullText: 'Gatsby' };
+  const onBway = { publishDate: '2025-10-23', fullText: 'Gatsby glitters at Bass Concert Hall this week.' };
+  const plan = { tourId: 'gatsby-tour-2026', fromIds: ['gatsby-2024'], ctx: { stops, ukOutlets: new Set(['the-stage']) } };
+  const kinds = (extra) => decideTourIntegrity(plan, id => [{ file: 'a.json', data: { ...(id === 'gatsby-2024' ? onBway : onTour), ...extra } }]).map(r => r.kind);
+  assert.deepEqual(kinds({}), ['tour-on-broadway', 'uk-on-tour']);
+  assert.deepEqual(kinds({ approvedFixes: [clear] }), []);
+  // An approval about another field says nothing about the production.
+  assert.deepEqual(kinds({ approvedFixes: [{ ...clear, field: 'criticName', newValue: 'A' }] }), ['tour-on-broadway', 'uk-on-tour']);
+  // A newer approved flag outranks the clear.
+  assert.deepEqual(kinds({ approvedFixes: [clear, { ...clear, at: '2027-01-02T00:00:00.000Z', newValue: true }] }), ['tour-on-broadway', 'uk-on-tour']);
+  // A ruling made before the file moved here was about the other page.
+  assert.deepEqual(kinds({ approvedFixes: [clear], routedAt: '2027-01-01T04:00:00.000Z' }), ['tour-on-broadway', 'uk-on-tour']);
+  assert.deepEqual(kinds({ approvedFixes: [clear], routedAt: '2027-01-01T02:00:00.000Z' }), []);
+  // The stamp a real plan writes binds to the text it judged: it holds on that text and lifts on another.
+  const { applyReviewFieldEdit } = require('../../scripts/lib/review-field-edit.js');
+  const edited = applyReviewFieldEdit({ ...onTour, wrongProduction: true }, { field: 'wrongProduction', oldValue: true, newValue: false }, { fixId: 'f2', at: '2027-01-03T00:00:00.000Z' });
+  assert.equal(edited.ok, true, edited.reason);
+  const tourRow = (data) => decideTourIntegrity({ ...plan, fromIds: [] }, () => [{ file: 'a.json', data }]).map(r => r.kind);
+  assert.deepEqual(tourRow(edited.record), []);
+  assert.deepEqual(tourRow({ ...edited.record, fullText: 'Another article about Gatsby' }), ['uk-on-tour']);
+  // A clear bound to other content never judged this text.
+  assert.deepEqual(kinds({ approvedFixes: [{ ...clear, boundTo: { url: 'thestage.com/x', contentHash: 'other' } }] }), ['tour-on-broadway', 'uk-on-tour']);
+});
+
 test('a venue is matched without its leading "The" and in any case (BRO-4656 QA)', () => {
   // Trinity Tripod: "the Bushnell", no city named; schedule says "The Bushnell".
   const tripod = { wrongProduction: true, wrongProductionReason: 'audit-2026-06-21-prior-production-contamination', publishDate: '2025-12-12',

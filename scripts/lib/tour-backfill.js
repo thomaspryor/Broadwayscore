@@ -20,6 +20,7 @@ const { isLikelyTourReview } = require('./review-guards');
 const { WRONG_PRODUCTION_PROVENANCE_FIELDS } = require('./wrongproduction-provenance');
 const { isOverseasHost } = require('./domain-filters');
 const { CLASS_A_FLAG_REASON } = require('./cross-market-contamination');
+const { latestBoundApproval } = require('./approved-fix-writer-guards');
 
 const TOUR_REASON_RE = /\btour(?:ing)?\b|national-tour|BWW regional\/tour/i;
 // Pre-Broadway tryouts are their own production (regional), not the post-Broadway tour.
@@ -504,9 +505,15 @@ const counts = (d) => d && d.wrongProduction !== true && d.wrongShow !== true &&
   && d.isRoundupArticle !== true && !d.duplicateOf && !d.duplicateTextOf && d.contentTier !== 'invalid';
 // A person already ruled on where this file belongs, or locked it: the
 // integrity pass never overrides that (the write guard would refuse a locked
-// file anyway, every run).
+// file anyway, every run). An approved plan that only set wrongProduction=false
+// is a ruling too: this pass undid one 37 minutes later (Hamilton tour, BRO-10464).
+// It counts for the text it judged, on the page it was made on (not before a move here).
+const approvedForThisPage = (d) => {
+  const a = latestBoundApproval(d, 'wrongProduction');
+  return Boolean(a && !a.newValue && !(d.routedAt && String(d.routedAt) > String(a.at || '')));
+};
 const humanDecided = (d) => Boolean(d._locked || d.wrongProductionManualClear || d.wrongProductionOverride
-  || d.humanReviewedWrongProduction);
+  || d.humanReviewedWrongProduction || approvedForThisPage(d));
 const INTEGRITY_TAG = 'tour integrity (BRO-4656)';
 
 /**

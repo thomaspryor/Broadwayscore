@@ -24,6 +24,10 @@ const REMEDY = {
 const CLEARS = { isNonReview: false, nonReviewFlag: false, nonReviewManualClear: true, wrongArticleManualClear: true, rejectionReason: null, rejectedAt: null };
 const isReviewClear = (a) => a && a.type === 'review-field-edit' && a.file && Object.hasOwn(CLEARS, a.field) && a.newValue === CLEARS[a.field];
 
+/** A clear of these flags holds against every flagger only with its manual-clear marker beside it (BRO-10464). */
+const CLEAR_MARKERS = { wrongProduction: 'wrongProductionManualClear', wrongShow: 'wrongShowManualClear' };
+const isFlagClear = (a) => a && a.type === 'review-field-edit' && a.file && Object.hasOwn(CLEAR_MARKERS, a.field) && a.newValue === false;
+
 const hasRating = (d) => [d.originalScore, d.aggregatorStars, d.assignedScore, d.llmScore].some((v) => v != null);
 
 /** The rebuild's CV pre-pass (rebuild-all-reviews.js "Promote contentVerification") would set isNonReview=true again. */
@@ -50,6 +54,11 @@ function nonReviewClearPlanChecks(actions, { readAfter, showFor = () => null }) 
     if (REMEDY[why]) problems.push(`${file}: called a review, but "${why}" still hides it (${REMEDY[why]})`);
     else if (rebuildWillReHide(d)) problems.push(`${file}: called a review, but the next rebuild turns its stored "not a review" check back into isNonReview=true (set nonReviewManualClear=true)`);
     else if (why) warnings.push(`${file}: called a review, but "${why}" still hides it`);
+  }
+  for (const a of (actions || []).filter(isFlagClear)) {
+    const d = readAfter(String(a.file));
+    const marker = CLEAR_MARKERS[a.field];
+    if (d && !d[a.field] && d[marker] !== true) warnings.push(`${a.file}: ${a.field} is cleared without ${marker}=true, so a later automatic check can set it again`);
   }
   return { problems, warnings };
 }
