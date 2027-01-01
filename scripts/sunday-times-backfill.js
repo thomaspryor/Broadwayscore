@@ -130,7 +130,7 @@ function main() {
       Object.assign(entry, { url: hit.url, date: hit.date, critic, match: hit.how, write: res.action, ...(res.reason ? { reason: res.reason } : {}), ...(res.heldOutRule ? { heldOutRule: res.heldOutRule } : {}) });
       // Nothing was filed in its place: the stub goes back.
       if (res.action === 'skipped') { if (write) for (const s of stubs) fs.writeFileSync(s.file, s.body); }
-      else for (const s of stubs) touched.deleted.push(s.file);
+      else if (write) for (const s of stubs) if (s.file !== res.filepath) touched.deleted.push(s.file);
       if (write && res.filepath && res.action !== 'skipped') touched.written.push(res.filepath);
       // A refused or suppressed write is not a held review: leave it to be looked at again.
       if (res.action === 'skipped') entry.outcome = 'refused';
