@@ -1,16 +1,18 @@
 {
-  "generatedAt": "2027-01-01T06:47:47.595Z",
-  "awaiting": 8,
+  "generatedAt": "2027-01-01T10:22:14.128Z",
+  "awaiting": 12,
   "attempted": 304,
   "max": 40,
   "bySource": {
+    "serp-discovery-per-critic": 1,
+    "outlet-listing-poller": 1,
+    "sunday-times-backfill": 1,
     "ingest-urls": 1,
     "web-search": 3,
-    "outlet-serp-discovery": 1,
-    "submit-review-form": 1,
+    "submit-review-form": 3,
     "show-score": 1,
     "serp-discovery": 1
   },
   "previousAwaiting": 8,
-  "previousGeneratedAt": "2027-01-01T03:39:21.461Z"
+  "previousGeneratedAt": "2027-01-01T06:47:47.595Z"
 }

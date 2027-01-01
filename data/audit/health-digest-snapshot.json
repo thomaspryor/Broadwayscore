@@ -1,19 +1,14 @@
 {
-  "generatedAt": "2027-01-01T06:53:06.914Z",
-  "showDataAt": "2027-01-01T06:29:09.188Z",
-  "subject": "BSC Daily: 3 known issues (unchanged, day 191)",
-  "bannerText": "3 errors, 7 warnings",
-  "consecutiveErrorDays": 191,
+  "generatedAt": "2027-01-01T10:27:23.379Z",
+  "showDataAt": "2027-01-01T09:49:43.627Z",
+  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 192)",
+  "bannerText": "2 errors, 8 warnings",
+  "consecutiveErrorDays": 192,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3618 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 2954 new ones arrived; 1078 more are parked with nothing to try now; 1181 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 0h old)",
+      "message": "FAIL: 3618 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 2954 new ones arrived; 1078 more are parked with nothing to try now; 1181 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 4h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
-    },
-    {
-      "name": "Secrets: health",
-      "message": "Last check FAILED (1h ago): Sentry",
-      "firstSeen": "2027-01-01T03:43:55.209Z"
     },
     {
       "name": "Push-retry deadman",
@@ -23,17 +18,32 @@
   ],
   "warns": [
     {
-      "name": "Feedback: needs-manual-review backlog",
-      "message": "2 open user-feedback issue(s) awaiting manual review (oldest 82d). Newest: #1272 Bug Diagnosis: The NYT Critics Pick label is not displaying correctly ",
-      "firstSeen": "2026-10-10T15:28:39.000Z"
+      "name": "Data quality: cross-outlet attribution drift",
+      "message": "Unreviewed cross-outlet attribution suspect(s) found (0h ago). The automatic repair ran this morning and this is still listed.",
+      "firstSeen": "2026-12-18T08:18:53.089Z"
     },
     {
-      "name": "Data: approved-fix drift",
-      "message": "1 unexplained approved-fix drift(s) across 11343 files with approvals",
-      "firstSeen": "2026-12-27T08:54:41.612Z"
+      "name": "Feedback: needs-manual-review backlog",
+      "message": "1 open user-feedback issue(s) awaiting manual review (oldest 0d). Newest: #1272 Bug Diagnosis: The NYT Critics Pick label is not displaying correctly ",
+      "firstSeen": "2027-01-01T06:07:24.000Z"
+    },
+    {
+      "name": "Autofix: digest rows listed 4+ days with no card",
+      "message": "1 digest row(s) listed 4+ days with no card: Feedback: needs-manual-review backlog (82d)",
+      "firstSeen": "2026-12-31T19:01:47.323Z"
     }
   ],
   "cleared": {
+    "Secrets: health": {
+      "at": "2027-01-01T10:27:22.804Z",
+      "firstSeen": "2027-01-01T03:43:55.209Z",
+      "status": "error"
+    },
+    "Data: approved-fix drift": {
+      "at": "2027-01-01T10:27:22.804Z",
+      "firstSeen": "2026-12-27T08:54:41.612Z",
+      "status": "warn"
+    },
     "Cron: Rebuild Reviews": {
       "at": "2027-01-01T06:53:04.839Z",
       "firstSeen": "2026-12-31T19:01:47.323Z",
@@ -42,11 +52,6 @@
     "Cron: Test Suite": {
       "at": "2027-01-01T06:53:04.839Z",
       "firstSeen": "2027-01-01T01:22:06.310Z",
-      "status": "warn"
-    },
-    "Autofix: digest rows listed 4+ days with no card": {
-      "at": "2027-01-01T06:53:04.839Z",
-      "firstSeen": "2026-12-31T19:01:47.323Z",
       "status": "warn"
     },
     "Quality: coverageExpectation drift": {
@@ -189,11 +194,6 @@
       "firstSeen": "2026-12-27T08:54:41.612Z",
       "status": "warn"
     },
-    "Data quality: cross-outlet attribution drift": {
-      "at": "2026-12-30T09:27:23.079Z",
-      "firstSeen": "2026-12-18T08:18:53.089Z",
-      "status": "warn"
-    },
     "Backlog forecast: closing unfindable reviews": {
       "at": "2026-12-30T09:27:23.079Z",
       "firstSeen": "2026-12-29T09:49:50.326Z",
@@ -289,7 +289,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-01T06:53:04.839Z"
+          "2027-01-01T10:27:22.804Z"
         ]
       ],
       "days": {
@@ -502,14 +502,17 @@
         [
           "2026-12-30T07:01:43.928Z",
           "2026-12-30T07:01:43.928Z"
+        ],
+        [
+          "2027-01-01T10:27:22.804Z",
+          "2027-01-01T10:27:22.804Z"
         ]
       ],
-      "returnedAt": "2026-12-30T07:01:43.928Z",
+      "returnedAt": "2027-01-01T10:27:22.804Z",
       "reports": true,
-      "absentSince": "2026-12-30T09:27:23.079Z",
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "gone"
+        "2027-01-01": "listed"
       }
     },
     "Data quality: fulltext-mentions-show lifetime sweep": {
@@ -820,7 +823,7 @@
         ],
         [
           "2026-12-31T15:33:07.026Z",
-          "2027-01-01T06:53:04.839Z"
+          "2027-01-01T10:27:22.804Z"
         ]
       ],
       "returnedAt": "2027-01-01T06:53:04.839Z",
@@ -2291,8 +2294,9 @@
       "reports": true,
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "listed"
-      }
+        "2027-01-01": "gone"
+      },
+      "absentSince": "2027-01-01T10:27:22.804Z"
     },
     "Workflow repeat-failure: Test UGC Features / UGC Functional & Visual Tests / Run UGC tests": {
       "name": "Workflow repeat-failure: Test UGC Features / UGC Functional & Visual Tests / Run UGC tests",
@@ -2487,16 +2491,15 @@
         ],
         [
           "2026-12-31T19:01:47.323Z",
-          "2027-01-01T03:43:55.209Z"
+          "2027-01-01T10:27:22.804Z"
         ]
       ],
-      "returnedAt": "2027-01-01T03:43:55.209Z",
+      "returnedAt": "2027-01-01T10:27:22.804Z",
       "reports": true,
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "gone"
-      },
-      "absentSince": "2027-01-01T06:53:04.839Z"
+        "2027-01-01": "listed"
+      }
     },
     "Quality: DMARC deliverability": {
       "name": "Quality: DMARC deliverability",
@@ -2770,7 +2773,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2027-01-01T06:53:04.839Z"
+          "2027-01-01T10:27:22.804Z"
         ]
       ],
       "days": {
@@ -3139,147 +3142,17 @@
         ]
       ],
       "days": {
-        "2027-01-01": "listed"
-      }
+        "2027-01-01": "gone"
+      },
+      "reports": true,
+      "absentSince": "2027-01-01T10:27:22.804Z"
     }
   },
   "queued": [
     {
-      "conditionKey": "land:land/bro-10412-stalled-fixes",
-      "title": "Landing blocked: rebase red on land/bro-10412-stalled-fixes",
-      "description": "land.yml did not land land/bro-10412-stalled-fixes: the rebase gate went red at be9a81c8d3. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10412-stalled-fixes @ be9a81c8d3 (origin/land/bro-10412-stalled-fixes) → origin/main @ a7090c5221 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ a7090c5221: Rebasing (1/13) Rebasing (2/13) Rebasing (3/13) error: could not apply 593906ee557... fix(BRO-10412): read a printed rating from the text we already hold when the page refuses us hint: Resolve all conflicts Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53011086172",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "branch",
-          "value": "land/bro-10412-stalled-fixes"
-        },
-        {
-          "name": "gate",
-          "value": "rebase"
-        },
-        {
-          "name": "tip",
-          "value": "be9a81c8d36fb36395ed857f0ff35c238bd50b0e"
-        },
-        {
-          "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53011086172"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2026-12-31T18:21:29.252Z"
-    },
-    {
-      "conditionKey": "health-check:Secrets: health",
-      "title": "BSC Daily: Secrets: health",
-      "description": "Last check FAILED (1h ago)\n\nCheck check-secrets-health workflow logs",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Secrets: health"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2027-01-01T03:43:56.788Z"
-    },
-    {
-      "conditionKey": "red-first-skip:BRO-10438",
-      "title": "Red-first dispatch skipped BRO-10438 — no job spawned (recent-attempt:follow-up)",
-      "description": "The BRO-4054 red-first pass skipped \"main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins)\"\" (BRO-10438) this tick with reason \"recent-attempt:follow-up\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "Card",
-          "value": "BRO-10438"
-        },
-        {
-          "name": "Skip reason",
-          "value": "recent-attempt:follow-up"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2027-01-01T03:38:04.657Z"
-    },
-    {
-      "conditionKey": "llm-scoring:cost-breach",
-      "title": "LLM scoring spend over budget — already tracked at BRO-10451",
-      "description": "This condition already has an open tracker (BRO-10451); not filing a duplicate. It will go quiet in the digest from here.\n\nGitHub run 53077105047: cumulative LLM scoring cost $7.98 exceeds the $6.00 alarm line (scripts/config/provider-spend-thresholds.json's llmScoringRunUsd). Cost basis: cost.ts's costBreakdown() applied to Claude/OpenAI/Gemini token usage across this run's index.ts AND comparative-rescore.ts invocations (BRO-3392). By invocation: index $7.98. This is an alarm, not an enforcement cap — see BRO-3381 for why a --max-cost default was rejected.",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-10451",
-      "fields": [
-        {
-          "name": "GitHub run",
-          "value": "53077105047"
-        },
-        {
-          "name": "Cost",
-          "value": "$7.98"
-        },
-        {
-          "name": "Threshold",
-          "value": "$6.00"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2027-01-01T04:10:29.052Z"
-    },
-    {
-      "conditionKey": "feedback-outcomes:2027-01-01T05:56:49.245977+00:00",
-      "title": "Feedback: 1 being worked on",
-      "description": "1 message from users came in. 1 being worked on.\n\nA message with no show named — The NYT Critics Pick label is not displaying correctly for some shows, including Jagged Little Pill and Next to Normal, and possibly others. The user asks whether this label should be automatically parsed from the review article.. No fix is live yet. Nothing is confirmed fixed until the issue closes. If the automatic fix does not land, a worker takes over. You get one email with the outcome when it closes.\n  They wrote: \"The NYT Critics Pick label is not showing up for some shows, like Jagged Little Pill and Next To Normal, probably others as well. Should this label be automatically picked up from the review article?\"",
-      "severity": "info",
-      "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53097407597",
-      "decision": false,
-      "info": true,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "Submissions",
-          "value": "1"
-        },
-        {
-          "name": "Need you",
-          "value": "0"
-        },
-        {
-          "name": "Pipeline status",
-          "value": "success"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2027-01-01T06:35:42.539Z"
-    },
-    {
-      "conditionKey": "opening-night-lane-summary:la-fanciulla-del-west-off-broadway-2026:2026-12-31",
-      "title": "Opening-night lane for la-fanciulla-del-west-off-broadway-2026: 0 unpublished, 0 failed, 3 errors",
-      "description": "passes 118, admitted 0\nerror: serp: date check https://theguardian.com/film/movie/140050/metropolitan-opera-live/review: All scraping methods failed\nerror: serp: date check https://theguardian.com/film/movie/140050/metropolitan-opera-live/review: All scraping methods failed\nerror: serp: date check https://theguardian.com/film/movie/140050/metropolitan-opera-live/review: All scraping methods failed",
+      "conditionKey": "express-retry-still-thin:la-fanciulla-del-west-off-broadway-2026",
+      "title": "Opening Night Express retry still found thin review coverage for la-fanciulla-del-west-off-broadway-2026",
+      "description": "The early auto-fire found next to nothing, and the same-night retry (still thin after retry — zero scoreable review records found) still hasn't closed the gap. Full-text upgrade will otherwise wait on the weekly recollect-for-scores.yml cron.",
       "severity": "warn",
       "url": null,
       "decision": false,
@@ -3289,7 +3162,70 @@
       "tracked": null,
       "fields": [],
       "testId": null,
-      "queuedAt": "2027-01-01T05:59:58.616Z"
+      "queuedAt": "2027-01-01T06:54:52.434Z"
+    },
+    {
+      "conditionKey": "health-check:Data: approved-fix drift",
+      "title": "BSC Daily: Data: approved-fix drift — still happening after 3 days",
+      "description": "Filed BRO-10464: this has been happening for 3+ days without clearing.\n\n1 unexplained approved-fix drift(s) across 11343 files with approvals\n\nnode scripts/audit-approved-fix-drift.js --strict lists the erased approvals; restore them with a pending-fix plan and fix the writer.",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": "BRO-10464",
+      "fields": [
+        {
+          "name": "Check",
+          "value": "Data: approved-fix drift"
+        }
+      ],
+      "testId": null,
+      "queuedAt": "2027-01-01T06:53:06.880Z"
+    },
+    {
+      "conditionKey": "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c",
+      "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
+      "description": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10458-test-clock. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53099994110",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "gate",
+          "value": "unit-tests-node"
+        },
+        {
+          "name": "test",
+          "value": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53099994110"
+        }
+      ],
+      "testId": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
+      "queuedAt": "2027-01-01T08:34:46.287Z"
+    },
+    {
+      "conditionKey": "corpus-drift:monitor-only",
+      "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +20 more). Checked 2027-01-01.",
+      "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+      "severity": "info",
+      "url": null,
+      "decision": false,
+      "info": true,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": null,
+      "queuedAt": "2027-01-01T10:13:44.378Z"
     }
   ],
   "autoFixedCount": 0,

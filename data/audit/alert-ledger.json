@@ -17309,13 +17309,13 @@
       "firstSeen": "2026-10-13T09:28:34.851Z",
       "incidentOpenedAt": "2026-12-31T15:33:09.792Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T06:53:05.037Z",
+      "lastSeen": "2027-01-01T10:27:23.295Z",
       "lastNotifiedAt": "2026-12-31T15:33:09.792Z",
       "lastSurfacedAt": "2026-12-31T15:33:09.792Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-10412",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "health-check:Data: T1/T2 silent review gaps": {
       "status": "resolved",
@@ -17869,14 +17869,15 @@
       "firstSeen": "2026-10-14T02:45:34.242Z",
       "incidentOpenedAt": "2026-12-30T07:01:44.282Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-30T07:01:44.282Z",
+      "lastSeen": "2027-01-01T10:27:23.045Z",
       "lastNotifiedAt": "2026-12-30T07:01:44.282Z",
       "lastSurfacedAt": "2026-12-30T07:01:44.282Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": "BRO-9811",
       "notifyCountAtRelease": 8,
-      "sweptTracker": "BRO-8038"
+      "sweptTracker": "BRO-8038",
+      "silentRefires": 1
     },
     "guard-audit:bd-serp_api1": {
       "status": "resolved",
@@ -52062,7 +52063,7 @@
       "resolveReason": "absent"
     },
     "health-check:Cron: failing every scheduled run": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BSC Daily: Cron: failing every scheduled run",
       "firstSeen": "2026-11-26T11:05:47.950Z",
@@ -52073,7 +52074,9 @@
       "lastSurfacedAt": "2026-12-28T10:00:04.241Z",
       "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": "BRO-8432"
+      "linearIdentifier": "BRO-8432",
+      "resolvedAt": "2027-01-01T10:27:22.986Z",
+      "resolveReason": "health-check row passing"
     },
     "express-retry-still-thin:hole-off-broadway-2026": {
       "status": "resolved",
@@ -66007,7 +66010,7 @@
       "resolveReason": "live-data test green"
     },
     "health-check:Commercial model: Boring Waltz fit": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "BSC Daily: Commercial model: Boring Waltz fit",
       "firstSeen": "2026-12-26T08:46:14.687Z",
@@ -66019,7 +66022,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2027-01-01T10:27:22.986Z",
+      "resolveReason": "health-check row passing"
     },
     "aggregator-health:thestage-roundups:workflow-stale:scrape-thestage-roundups.yml": {
       "status": "resolved",
