@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T15:14:27.638Z",
+  "generatedAt": "2027-01-01T16:12:41.390Z",
   "scope": "50 opening window(s): galileo-2026 (2026-12-06), inter-alia-2026 (2026-12-01), its-a-wonderful-life-a-live-radio-play-2026 (2026-11-23), much-ado-about-nothing-2026 (2026-11-19), the-fantasticks-2026 (2026-11-16), downstate-2026 (2026-11-15), here-there-are-blueberries-2026 (2026-11-09), wanted-2022 (2026-11-08), a-few-good-men-2026 (2026-10-29), the-imaginary-invalid-2026 (2026-10-22), billy-crystal-860-2026 (2026-10-21), other-desert-cities-2026 (2026-10-18), the-unexpected-3rd-2026 (2026-10-16), school-girls-or-the-african-mean-girls-play-2026 (2026-09-28), paranormal-activity-2026 (2026-08-25), celebrity-autobiography-2026 (2026-05-18), the-lost-boys-2026 (2026-04-26), joe-turners-come-and-gone-2026 (2026-04-25), the-rocky-horror-show-2026 (2026-04-23), beaches-2026 (2026-04-22), the-balusters-2026 (2026-04-21), schmigadoon-2026 (2026-04-20), fallen-angels-2026 (2026-04-19), proof-2026 (2026-04-16), the-fear-of-13-2026 (2026-04-15), titanique-2026 (2026-04-12), death-of-a-salesman-2026 (2026-04-09), cats-the-jellicle-ball-2026 (2026-04-07), becky-shaw-2026 (2026-04-06), dog-day-afternoon-2026 (2026-03-30), giant-2026 (2026-03-23), every-brilliant-thing-2026 (2026-03-12), bug-2026 (2026-01-08), all-out-2025 (2025-12-12), marjorie-prime-2025 (2025-12-08), two-strangers-bway-2025 (2025-11-20), chess-2025 (2025-11-16), oedipus-2025 (2025-11-13), queen-versailles-2025 (2025-11-09), little-bear-ridge-road-2025 (2025-10-30), liberation-2025 (2025-10-28), ragtime-2025 (2025-10-16), beetlejuice-2025 (2025-10-08), punch-2025 (2025-09-29), waiting-for-godot-2025 (2025-09-28), art-2025 (2025-09-16), mamma-mia-2025 (2025-08-14), call-me-izzy-2025 (2025-06-12), real-women-have-curves-2025 (2025-04-27), dead-outlaw-2025 (2025-04-27)",
   "degraded": null,
   "windows": [
@@ -305,23 +305,57 @@
     }
   ],
   "logFile": "/home/runner/work/Broadwayscore/Broadwayscore/data/audit/stage-latency.jsonl",
-  "logEntryCount": 126164,
+  "logEntryCount": 127132,
   "logOldestEntryAt": "2026-12-06T23:53:45.619Z",
-  "publishTimesLoaded": 6226,
+  "publishTimesLoaded": 6230,
   "verdict": {
     "verdict": "insufficient-data",
     "pass": false,
-    "evaluated": 0,
+    "evaluated": 1,
     "inFlight": 0,
     "compliant": 0,
-    "compliancePct": null,
-    "p50Ms": null,
-    "p90Ms": null,
+    "compliancePct": 0,
+    "p50Ms": 4039429,
+    "p90Ms": 4039429,
     "targetMinutes": 15,
     "targetPct": 90,
     "minSample": 5,
-    "breaches": [],
-    "byBasis": {}
+    "breaches": [
+      {
+        "showId": "galileo-2026",
+        "reviewKey": "onstage-blog:chris-peterson:https://www.onstageblog.com/broadway/2026/12/8/would-you-buy-a-ticket-to-galileo-if-ral-esparza-werent-in-it",
+        "outletId": "onstage-blog",
+        "publishedAt": null,
+        "publishedAtAssumedZone": false,
+        "firstSeenAt": "2026-12-08T20:32:21.571Z",
+        "collectedAt": null,
+        "scoredAt": null,
+        "rebuiltAt": "2026-12-08T20:56:51.472Z",
+        "liveAt": "2026-12-08T21:24:41.000Z",
+        "pipelineMs": 3139429,
+        "publishedToLiveMs": 4039429,
+        "basis": "poller-bounded",
+        "stuckAtStage": null
+      }
+    ],
+    "byBasis": {
+      "poller-bounded": {
+        "evaluated": 1,
+        "compliant": 0
+      }
+    }
   },
-  "records": []
+  "records": [
+    {
+      "showId": "galileo-2026",
+      "outletId": "onstage-blog",
+      "reviewKey": "onstage-blog:chris-peterson:https://www.onstageblog.com/broadway/2026/12/8/would-you-buy-a-ticket-to-galileo-if-ral-esparza-werent-in-it",
+      "basis": "poller-bounded",
+      "firstSeenAt": "2026-12-08T20:32:21.571Z",
+      "liveAt": "2026-12-08T21:24:41.000Z",
+      "pipelineMinutes": 52.3,
+      "publishedToLiveMinutes": 67.3,
+      "stuckAtStage": null
+    }
+  ]
 }
