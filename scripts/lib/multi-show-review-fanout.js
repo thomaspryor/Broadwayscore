@@ -1655,10 +1655,13 @@ function fileJointCopies(filePath, data, { shows, reviewTextsDir, ownShowId, dry
   const { safeWriteReview } = require('./review-write-guard');
   const fileName = path.basename(filePath);
   const filed = [];
+  const copiesOfThis = [];
+  const writes = [];
   for (const show of others) {
     const dir = path.join(reviewTextsDir, show.id);
     let action = 'create';
     let stub = null;
+    let counted = false; // this show already shows the article
     let target = path.join(dir, fileName);
     let files = [];
     try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_')); } catch { /* no folder yet */ }
@@ -1669,8 +1672,11 @@ function fileJointCopies(filePath, data, { shows, reviewTextsDir, ownShowId, dry
       // Any file for this article there is that show's own record, whatever was decided about it; only a textless one is filled.
       if (d.url && urlKey(d.url) === urlKey(data.url)) {
         const decision = childWriteDecision(d, data);
-        action = decision === 'fill' && !(d.wrongShow || d.wrongProduction || d.isNonReview || d.duplicateOf || d._locked) ? 'fill' : 'held';
+        const ruledOut = !!(d.wrongShow || d.wrongProduction || d.isNonReview || d.duplicateOf);
+        action = ruledOut || d._locked || decision !== 'fill' ? 'held' : 'fill';
         if (action === 'fill') { stub = d; target = path.join(dir, f); }
+        if (action === 'held' && !ruledOut) counted = true;
+        if (!ruledOut && d.jointCopyOfShowId === ownShowId) copiesOfThis.push(show.id);
         break;
       }
       if (f === fileName) {
@@ -1681,23 +1687,31 @@ function fileJointCopies(filePath, data, { shows, reviewTextsDir, ownShowId, dry
     if (data.url && findBlockedEntry(loadBlocklist(dir), data.url)) action = 'blocked';
     const row = { showId: show.id, action, chars: data.fullText.length };
     result.children.push(row);
-    if (action === 'held') filed.push(show.id);
+    if (counted && action === 'held') filed.push(show.id);
     if (action !== 'create' && action !== 'fill') continue;
     filed.push(show.id);
-    if (dryRun) continue;
-    const copy = buildJointCopy(data, show.id, [ownShowId, ...others.map((o) => o.id)], ownShowId);
-    fs.mkdirSync(dir, { recursive: true });
-    const w = safeWriteReview(target, stub ? { ...stub, ...copy, source: stub.source || copy.source } : copy);
-    if (w && w.wrote === false) { row.action = `refused:${w.skipped || 'write-guard'}`; filed.pop(); }
+    writes.push({ row, show, dir, stub, target });
   }
+  if (!dryRun) {
+    const ids = [ownShowId, ...filed]; // only shows that really carry the article
+    for (const { row, show, dir, stub, target } of writes) {
+      const copy = buildJointCopy(data, show.id, ids, ownShowId);
+      fs.mkdirSync(dir, { recursive: true });
+      const w = safeWriteReview(target, stub ? { ...stub, ...copy, source: stub.source || copy.source } : copy);
+      if (w && w.wrote === false) { row.action = `refused:${w.skipped || 'write-guard'}`; filed.splice(filed.indexOf(show.id), 1); }
+    }
+  }
+  // A run that stopped between the copies and this record left the copies pointing at a record that does not know them.
+  const unlinked = copiesOfThis.some((id) => !(data.combinedWith || []).includes(id));
   const wrote = result.children.some((c) => c.action === 'create' || c.action === 'fill');
-  if (!wrote) return;
+  if (!wrote && !unlinked) return;
   result.applied = true;
   result.strategy = 'joint-copy';
   if (dryRun) return;
   // The filed show's own record carries the same link, or the rebuild counts the copies as one review.
   const combinedWith = [...new Set([...(data.combinedWith || []), ...filed])].filter((id) => id !== ownShowId).sort();
-  safeWriteReview(filePath, { ...data, isCombinedReview: true, combinedWith });
+  const own = safeWriteReview(filePath, { ...data, isCombinedReview: true, combinedWith });
+  if (own && own.wrote === false) console.warn(`  ⚠ joint article: ${ownShowId}/${fileName} was not linked to its copies (${own.skipped || 'write-guard'}); the next sweep tries again`);
 }
 
 /**

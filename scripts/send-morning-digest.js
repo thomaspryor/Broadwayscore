@@ -537,7 +537,7 @@ function buildSubject({ health = null, autofixRows = null, awaitingOwner = null,
   const n = view.waitingTotal;
   const what = view.otherWaiting.count ? `${n} thing${n === 1 ? '' : 's'} waiting on you` : `${n} decision${n === 1 ? '' : 's'} for you`;
   const ask = n ? `${what}${decisionsUnknown ? ' (list may be incomplete)' : ''}`
-    : decisionsUnknown ? "couldn't check decisions" : view.otherWaiting.chatUnchecked ? 'project chat not checked' : 'nothing needs you';
+    : decisionsUnknown ? "couldn't check decisions" : view.otherWaiting.unchecked ? `${view.otherWaiting.unchecked} not checked` : 'nothing needs you';
   // BRO-2425 (BRO-420 follow-up): a 48h+ stale awaiting-owner item is
   // PREPENDED, not appended — mobile/notification previews truncate long
   // subjects, and this is the owner-actionable part that must not be cut off.
@@ -769,7 +769,7 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
       const idle = boardStartedIdle(boardReport);
       if (idle !== null) { m.stuckCards = idle; m.stuckCardsFloor = false; }
       m.waitingOther = view.otherWaiting.count;
-      m.chatUnchecked = view.otherWaiting.chatUnchecked;
+      m.waitingUnchecked = view.otherWaiting.unchecked;
       // BRO-6081: the owner reads a verdict, a 7-day chart and four tiles; the
       // full numbers table moves under Technical details.
       boardNumbersTableHtml = bn.renderBoardNumbersHtml(m, esc);

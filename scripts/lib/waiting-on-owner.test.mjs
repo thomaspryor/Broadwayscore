@@ -36,14 +36,25 @@ test('the same ask listed as a card counts once, beside the decisions', () => {
 test('without a list from today the email never says nothing is waiting', () => {
   const yesterday = { ...asks, at: '2026-12-31T12:20:00Z', asks: [] };
   for (const projectAsks of [null, yesterday]) {
-    const body = render({ projectAsks });
+    const body = render({ projectAsks, inboxCheck: inbox({ drafts: [] }) });
     assert.doesNotMatch(body, /Nothing needs your attention/);
     assert.match(body, /project chat weren't checked/);
-    assert.match(buildSubject({ projectAsks, now: NOW }), /project chat not checked/);
+    assert.match(buildSubject({ projectAsks, inboxCheck: inbox({ drafts: [] }), now: NOW }), /· project chat not checked/);
   }
   const none = { ...asks, asks: [] };
   assert.match(render({ projectAsks: none, inboxCheck: inbox({ drafts: [] }) }), /Nothing needs your attention/);
-  assert.match(buildSubject({ projectAsks: none, now: NOW }), /nothing needs you/);
+  assert.match(buildSubject({ projectAsks: none, inboxCheck: inbox({ drafts: [] }), now: NOW }), /nothing needs you/);
+});
+
+test('mail nobody checked is said, not counted as none', () => {
+  const none = { ...asks, asks: [] };
+  for (const inboxCheck of [null, inbox({ at: '2026-12-29T08:00:00Z', drafts: [] }), inbox({ drafts: [], inboxChecked: false })]) {
+    const body = render({ projectAsks: none, inboxCheck });
+    assert.doesNotMatch(body, /Nothing needs your attention|no mail waiting/);
+    assert.match(body, /Your mail wasn't checked this morning/);
+    assert.match(buildSubject({ projectAsks: none, inboxCheck, now: NOW }), /mail not checked/);
+  }
+  assert.match(render({ projectAsks: null, inboxCheck: null }), /Your mail and questions asked in the project chat weren't checked/);
 });
 
 test('an inbox check too old to be shown is not counted', () => {
@@ -54,7 +65,7 @@ test('the tile agrees with the headline', () => {
   const tile = (m) => tilesFor({ lanes: {}, cost: {}, stuckCards: 0, ...m }).find((t) => t[0] === 'Waiting on you');
   assert.equal(tile({ waiting: 3, waitingOther: 3 })[1], '3 things');
   assert.equal(tile({ waiting: 2, waitingOther: 0 })[1], '2 decisions');
-  assert.match(tile({ waiting: 0, chatUnchecked: true })[2], /project chat not checked/);
+  assert.match(tile({ waiting: 0, waitingUnchecked: 'project chat' })[2], /project chat not checked/);
 });
 
 test('the list survives the trip through the document, and a row he could not act on is refused', () => {

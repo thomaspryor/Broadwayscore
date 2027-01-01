@@ -1303,6 +1303,7 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
     health.movedHost = config.googleNews ? null : movedFeedHost(all, (u) => require('./lib/url-discovery').validateUrlDomain(u, outletId).valid);
     health.newestFiltered = newestItemDate(matching);
     health.filteredCount = matching.length;
+    health.anyCount = all.length;
   }
   console.log(`  [rss] ${items.length} items in window`);
   return items;
@@ -1360,7 +1361,7 @@ async function fetchViaWpApi(outletId, config, cutoff) {
 }
 
 async function fetchViaSitemap(outletId, config, cutoff, { proxyRetry = true, health } = {}) {
-  const thisYear = new Date().getFullYear();
+  const thisYear = new Date().getUTCFullYear();
   // Try current year first; if no matching entries, check prior year (reviews near year boundary).
   // BRO-10468: when the window itself reaches into last year, read both. On Jan 1 Vulture's new file already held two
   // matching articles, so the run stopped there and December's last reviews were never read.
@@ -1404,6 +1405,7 @@ function recordSitemapHealth(health, xml, urlFilter) {
   health.oldestAny = minDate(health.oldestAny || null, oldestItemDate(all));
   health.newestFiltered = maxDate(health.newestFiltered || null, newestItemDate(matching));
   health.filteredCount = (health.filteredCount || 0) + matching.length;
+  health.anyCount = (health.anyCount || 0) + all.length;
 }
 
 async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetch, { plainFetch = fetchFreshPlain, paidFetch = paidFetchPage, paidFallback = false, altHeadline = false, keepHost = false } = {}) {
@@ -1962,7 +1964,7 @@ async function main() {
           for (const a of await fetchViaSerp(outletId, domain, cutoff, opts)) {
             // SERP found it too: file it on the SERP rules, as before keepSerp.
             const dup = articles.find(x => key(x.url) === key(a.url));
-            if (dup) dup.viaSerp = true;
+            if (dup) { if (!dup.viaSerp) dup.inFeed = true; dup.viaSerp = true; } // inFeed: the outlet's own feed listed it too
             else { seen.add(key(a.url)); articles.push({ ...a, viaSerp: true }); }
           }
         } catch (err) {
@@ -2147,7 +2149,7 @@ async function main() {
             fetchHtml: (u) => fetchSimple(u, 20000),
             slotCritic: (name) => stubCriticName(show.id, outletId, name, url),
             rivalShows: liveShows,
-            write: (critic, pageDate) => createStub(show.id, outletId, displayName, url, headline, stubDate || pageDate, isMultiShow, nytCriticsPick, showMode.itemDry, critic),
+            write: (critic, pageDate) => createStub(show.id, outletId, displayName, url, headline, stubDate || pageDate, isMultiShow, nytCriticsPick, showMode.itemDry, critic, { allowCrossShowUrl: !!roundup }),
           });
           console.log(`  Collision retry (BRO-7821) ${show.id}/${outletId}: ${retry.retried ? `page byline "${retry.criticName}" → ${retry.result && retry.result.action}` : `not retried (${retry.reason})`}`);
           if (retry.retried && retry.result) result = retry.result;
@@ -2237,7 +2239,7 @@ function buildFeedHealthReport(feedHealth, allReviews, { now = Date.now(), previ
   const outlets = partial && previous && previous.outlets ? { ...previous.outlets } : {};
   for (const [outletId, h] of Object.entries(feedHealth)) {
     const latestReviewDate = latestByOutlet[outletId] || null;
-    const stale = !h.error && isFeedStale({ newestFiltered: h.newestFiltered, filteredCount: h.filteredCount, newestAny: h.newestAny, oldestAny: h.oldestAny, latestReviewDate, now });
+    const stale = !h.error && isFeedStale({ newestFiltered: h.newestFiltered, filteredCount: h.filteredCount, anyCount: h.anyCount, newestAny: h.newestAny, oldestAny: h.oldestAny, latestReviewDate, now });
     const prev = previous && previous.outlets && previous.outlets[outletId];
     // holdStreak (3-hourly window runs): FEED_FAIL_STREAK counts daily runs, so a window run must not bump it.
     const prevStreak = (prev && prev.failStreak) || 0;

@@ -100,6 +100,7 @@ test('a grade needs a performance: previews keep it, a show nobody has seen neve
   assert.equal(previewState(inPreviews, today), 'previews');
   assert.equal(previewState(unseen, today), 'not-yet');
   assert.equal(previewState({ openingDate: '2027-01-20' }, today), 'not-yet', 'no first performance on file');
+  assert.equal(previewState({ status: 'previews', openingDate: '2027-01-20' }, today), null, 'playing already, start date not on file');
   assert.equal(previewState({ previewsStartDate: '2026-12-15', openingDate: '2026-12-30' }, today), null);
   const buzz = { shows: { x: { designation: 'B-', combinedScore: 78, sources: { showScore: { score: 78, reviewCount: MIN + 50 } } } } };
   assert.equal(getAudience(buzz, 'x', inPreviews, today).score, 78);

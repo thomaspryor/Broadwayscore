@@ -2506,7 +2506,7 @@ function latestReviewDateByOutlet(reviews) {
 
 /** BRO-10468: is the newest yearly sitemap enough? Not while the window reaches back into the year before it. */
 function sitemapYearsDone(found, cutoff, thisYear) {
-  return found.length > 0 && new Date(cutoff).getFullYear() >= thisYear;
+  return found.length > 0 && new Date(cutoff).getUTCFullYear() >= thisYear;
 }
 
 /**
@@ -2522,11 +2522,11 @@ function sitemapYearsDone(found, cutoff, thisYear) {
  * newest article ever shows in it, so a review is gone by the next read.
  * A dead outlet (no recent review) is never flagged: a silent feed is expected.
  */
-function isFeedStale({ newestFiltered, filteredCount, newestAny = null, oldestAny = null, latestReviewDate, now = Date.now(), staleDays = FEED_STALE_DAYS, aliveDays = OUTLET_ALIVE_DAYS }) {
+function isFeedStale({ newestFiltered, filteredCount, anyCount = null, newestAny = null, oldestAny = null, latestReviewDate, now = Date.now(), staleDays = FEED_STALE_DAYS, aliveDays = OUTLET_ALIVE_DAYS }) {
   if (!latestReviewDate) return false;
   const reviewMs = Date.parse(latestReviewDate);
   if (isNaN(reviewMs) || now - reviewMs > aliveDays * DAY_MS) return false;
-  if (filteredCount === 1 && newestAny && newestAny === oldestAny && newestFiltered === newestAny) return true;
+  if (anyCount === 1 && filteredCount === 1) return true;
   if (!newestFiltered) {
     if (filteredCount > 0) return false;
     if (!newestAny) return true;

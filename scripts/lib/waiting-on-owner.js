@@ -8,7 +8,7 @@
  *
  * GitHub cannot read the project chat, so a scheduled task that can (7:19 AM ET) lists the open questions and saves them with
  * scripts/write-project-asks.js to one private Linear document; the digest reads it. Without a list from today the digest says the
- * chat was not checked, and never "nothing needs you".
+ * chat was not checked, and never "nothing needs you". The same goes for mail when the night's inbox check is missing or old.
  *
  * Node built-ins only (the morning digest workflow skips npm ci).
  */
@@ -75,12 +75,13 @@ async function readProjectAsks({ graphql }) {
  * What waits on Tom outside the Linear decision lists. PURE.
  * inboxCheck: readHandoff()'s result; projectAsks: readProjectAsks()'s (undefined = not fetched, as in tests: nothing is said);
  * shownItems: the decision rows already in the email, so an ask that is also a listed card counts once.
- * @returns {{count:number, lines:{text:string, url?:string}[], chatUnchecked:boolean}}
+ * @returns {{count:number, lines:{text:string, url?:string}[], chatUnchecked:boolean, mailUnchecked:boolean, unchecked:string}} unchecked: what nobody looked at, for short lines
  */
 function otherWaiting({ inboxCheck = null, projectAsks, shownItems = [], now = new Date() } = {}) {
   const lines = [];
   let count = 0;
-  if (inboxCheck && now.getTime() - Date.parse(inboxCheck.at) <= INBOX_FRESH_MS) {
+  const mailFresh = !!inboxCheck && now.getTime() - Date.parse(inboxCheck.at) <= INBOX_FRESH_MS;
+  if (mailFresh) {
     const mail = (inboxCheck.waiting || []).length;
     const drafts = (inboxCheck.drafts || []).length;
     if (mail) lines.push({ text: `${plural(mail, 'email')} waiting for your reply (under Inbox check below)` });
@@ -97,7 +98,16 @@ function otherWaiting({ inboxCheck = null, projectAsks, shownItems = [], now = n
       count++;
     }
   }
-  return { count, lines, chatUnchecked: projectAsks !== undefined && !fresh };
+  const live = projectAsks !== undefined;
+  const chatUnchecked = live && !fresh;
+  const mailUnchecked = live && (!mailFresh || inboxCheck.inboxChecked === false);
+  return { count, lines, chatUnchecked, mailUnchecked, unchecked: [mailUnchecked && 'mail', chatUnchecked && 'project chat'].filter(Boolean).join(' and ') };
+}
+
+/** "Your mail wasn't checked this morning." '' when everything was. PURE. */
+function uncheckedLine(other) {
+  const what = [other && other.mailUnchecked && 'your mail', other && other.chatUnchecked && 'questions asked in the project chat'].filter(Boolean).join(' and ');
+  return what ? `${what[0].toUpperCase()}${what.slice(1)} ${what === 'your mail' ? "wasn't" : "weren't"} checked this morning.` : '';
 }
 
 /** The list under the headline. '' when nothing is waiting. PURE. */
@@ -107,6 +117,4 @@ function renderOtherWaiting(other, esc) {
     .map((l) => `<li style="margin:0 0 5px;">${l.url ? `<a href="${esc(l.url)}" style="color:#1d4ed8;">${esc(l.text)}</a>` : esc(l.text)}</li>`).join('')}</ul>`;
 }
 
-const CHAT_UNCHECKED = "Questions asked in the project chat weren't checked this morning.";
-
-module.exports = { DOC_TITLE, buildProjectAsks, toDocContent, fromDocContent, writeProjectAsks, readProjectAsks, otherWaiting, renderOtherWaiting, CHAT_UNCHECKED };
+module.exports = { DOC_TITLE, buildProjectAsks, toDocContent, fromDocContent, writeProjectAsks, readProjectAsks, otherWaiting, renderOtherWaiting, uncheckedLine };

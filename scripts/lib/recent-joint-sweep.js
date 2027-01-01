@@ -43,10 +43,11 @@ function sweepRecentJointArticles({ reviewTextsDir, shows, nowMs = Date.now(), d
       if (!(ms >= since) || seen.has(urlKey(d.url))) continue;
       // An address can name no show at all ("three-off-broadway-plays-to-consider"): billing lines inside say as much.
       if (!showsNamedByAddress(d, inWindow, show.id, ms).named.length && findRunLineHeadings(d.fullText).length < 2) continue;
-      seen.add(urlKey(d.url));
       checked++;
       try {
         const fan = applyMultiShowFanoutToFile(path.join(dir, f), { shows, reviewTextsDir, dryRun });
+        // Only an answer ends the article's turn: a hidden or partial copy under one show must not hide the clean one under another.
+        if ((fan.children || []).length) seen.add(urlKey(d.url));
         for (const c of fan.children || []) {
           if (c.action !== 'create' && c.action !== 'fill') continue;
           filed.push({ from: show.id, to: c.showId, file: f, action: c.action, strategy: fan.strategy });

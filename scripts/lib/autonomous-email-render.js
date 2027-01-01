@@ -851,7 +851,8 @@ function buildOwnerView({
     + countSectionItems(reviewQueue);
   // BRO-10468: mail, drafts and project-chat questions wait on the owner as much as a Linear decision does.
   const otherWaiting = require('./waiting-on-owner.js').otherWaiting({ inboxCheck, projectAsks, now: new Date(nowMs),
-    shownItems: [needsYou, awaitingOwner, reviewQueue].flatMap((x) => (x && Array.isArray(x.items) ? x.items : [])) });
+    shownItems: [...[needsYou, awaitingOwner, reviewQueue].flatMap((x) => (x && Array.isArray(x.items) ? x.items : [])),
+      ...(Array.isArray(needsYou?.cardUrls) ? needsYou.cardUrls : []).map((url) => ({ url })), ...decisionQueued.map((q) => ({ title: `${q.title || ''} ${q.description || ''}` }))] });
   const staleApprovals = Array.isArray(awaitingOwner?.items) ? awaitingOwner.items.filter((i) => i && i.stale).length : 0;
   const rows = Array.isArray(autofixRows) ? autofixRows.filter((r) => r && r.state !== 'decision' && r.state !== 'info') : null;
   const internalCount = split.internal.errors.length + split.internal.warns.length;
@@ -1102,9 +1103,10 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
 
   if (lastNightHtml) parts.push(lastNightHtml);
 
-  const { renderOtherWaiting, CHAT_UNCHECKED } = require('./waiting-on-owner.js');
+  const { renderOtherWaiting, uncheckedLine } = require('./waiting-on-owner.js');
   const other = view.otherWaiting || null;
   const otherHtml = renderOtherWaiting(other, esc);
+  const unchecked = uncheckedLine(other);
   if (view.decisions > 0) {
     parts.push(`<p style="font-size:16px;font-weight:700;color:#1d4ed8;margin:4px 0 2px;">${view.decisions} decision${view.decisions === 1 ? '' : 's'} for you</p>`);
     // BRO-7040: the how-to-answer paragraph only on Mondays (a weekly nudge),
@@ -1115,13 +1117,13 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
     if (decisionsUnknown) parts.push(`<p style="font-size:12px;font-weight:700;color:#b45309;margin:0 0 8px;">Couldn't check every source this morning, so this list may be incomplete.</p>`);
     if (decisionBlocksHtml) parts.push(decisionBlocksHtml);
     if (otherHtml) parts.push(`<p style="font-size:14px;font-weight:700;color:#1d4ed8;margin:8px 0 4px;">Also waiting on you</p>${otherHtml}`);
-    if (other && other.chatUnchecked) parts.push(`<p style="font-size:12px;color:#b45309;margin:0 0 8px;">${esc(CHAT_UNCHECKED)}</p>`);
+    if (unchecked) parts.push(`<p style="font-size:12px;color:#b45309;margin:0 0 8px;">${esc(unchecked)}</p>`);
   } else if (otherHtml) {
     parts.push(`<p style="font-size:16px;font-weight:700;color:#1d4ed8;margin:4px 0 6px;">${other.count} thing${other.count === 1 ? '' : 's'} waiting on you</p>${otherHtml}`);
     if (decisionsUnknown) parts.push(`<p style="font-size:12px;font-weight:700;color:#b45309;margin:0 0 8px;">Couldn't check every source this morning, so this list may be incomplete.</p>`);
-    else if (other.chatUnchecked) parts.push(`<p style="font-size:12px;color:#b45309;margin:0 0 8px;">${esc(CHAT_UNCHECKED)}</p>`);
-  } else if (!decisionsUnknown && other && other.chatUnchecked) {
-    parts.push(`<p style="font-size:13px;color:#b45309;margin:0 0 12px;"><b>No decisions on the board and no mail waiting.</b> ${esc(CHAT_UNCHECKED)}</p>`);
+    else if (unchecked) parts.push(`<p style="font-size:12px;color:#b45309;margin:0 0 8px;">${esc(unchecked)}</p>`);
+  } else if (!decisionsUnknown && unchecked) {
+    parts.push(`<p style="font-size:13px;color:#b45309;margin:0 0 12px;"><b>No decisions on the board${other.mailUnchecked ? '' : ' and no mail waiting'}.</b> ${esc(unchecked)}</p>`);
   } else if (decisionsUnknown) {
     // BRO-8859: a failed read (Linear 429) is not "none".
     parts.push(`<p style="font-size:13px;font-weight:700;color:#b45309;margin:0 0 12px;">Couldn't check for decisions this morning, so none are shown here. Ask in the project chat what is waiting on you.</p>`);

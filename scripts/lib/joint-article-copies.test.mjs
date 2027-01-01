@@ -101,6 +101,31 @@ test('the sweep finds a recent article filed under one show only, and finds noth
   assert.equal(sweepRecentJointArticles(opts).filed.length, 0);
 });
 
+test('a run that stopped half-way is finished by the next sweep', () => {
+  const dir = corpus([jointRecord()]);
+  const opts = { reviewTextsDir: dir, shows: SHOWS, nowMs: Date.parse('2026-12-28'), log: () => {} };
+  sweepRecentJointArticles(opts);
+  const { isCombinedReview, combinedWith, ...unlinked } = read(dir, CAKE.id);
+  fs.writeFileSync(path.join(dir, CAKE.id, 'mag--ann-critic.json'), JSON.stringify(unlinked));
+  sweepRecentJointArticles(opts);
+  assert.deepEqual(read(dir, CAKE.id).combinedWith, [MOLE.id]);
+});
+
+test('a copy ruled out for a show is neither named as joint nor refiled', () => {
+  const dir = corpus([jointRecord(), { ...jointRecord(), showId: MOLE.id, wrongShow: true }]);
+  applyMultiShowFanoutToFile(path.join(dir, CAKE.id, 'mag--ann-critic.json'), { shows: SHOWS, reviewTextsDir: dir });
+  assert.equal(read(dir, CAKE.id).combinedWith, undefined);
+  assert.equal(read(dir, MOLE.id).wrongShow, true);
+});
+
+test('a hidden copy under one show does not stop the clean copy under another being shared', () => {
+  const three = `https://mag.test/2026/12/cake-heist-the-polite-mole-lamplighters-wake-reviews`;
+  const text = `${JOINT}\n\nLamplighter's Wake has Oona Rusk, Sid Farrow and Nell Abbott. Lamplighter's Wake ends the week.`;
+  const dir = corpus([jointRecord({ url: three, fullText: text, wrongShow: true }), { ...jointRecord({ url: three, fullText: text }), showId: MOLE.id }]);
+  const r = sweepRecentJointArticles({ reviewTextsDir: dir, shows: SHOWS, nowMs: Date.parse('2026-12-28'), log: () => {} });
+  assert.ok(r.filed.some((f) => f.from === MOLE.id && f.to === LAMP.id), JSON.stringify(r.filed));
+});
+
 const ROUNDUP = 'Three Shows at the Dockside Playhouse Bring Chaos to the Pier';
 const PAGE = `${ROUNDUP}\n Cake Heist! ${fill('Pat Duarte', 3)} Cake Heist! ends well. The Polite Mole ${fill('Theo Brandt', 3)} The Polite Mole lingers. Lamplighter's Wake ${fill('Sid Farrow', 3)} See Lamplighter's Wake. Related: The Glass Orchard`;
 
@@ -112,12 +137,15 @@ test('a headline that only counts its shows is filed to each show the page revie
   assert.deepEqual(ids({ ...item, publishDate: '2027-09-20' }), [], 'long closed');
   assert.deepEqual(ids(item, `Cake Heist! ${fill('Pat Duarte', 2)} Cake Heist!`), [], 'one show is not a round-up');
 
-  const run = (outletCfg, headline = ROUNDUP) => decideFiling({ ...item, headline }, {
-    outletId: 'paper', outletCfg, feedPool: SHOWS, liveShows: SHOWS, allShows: SHOWS, now: Date.parse('2026-12-21'), log: () => {}, readPage: async () => PAGE, confirm: async () => Object.assign([], {}),
+  const run = (outletCfg, headline = ROUNDUP, over = {}, ctx = {}) => decideFiling({ ...item, headline, ...over }, {
+    outletId: 'paper', outletCfg, feedPool: SHOWS, liveShows: SHOWS, allShows: SHOWS, now: Date.parse('2026-12-21'), log: () => {}, readPage: async () => PAGE, confirm: async () => Object.assign([], {}), ...ctx,
   });
   const filed = await run({ countRoundups: true });
   assert.equal(filed.roundup, true);
   assert.equal(filed.matchedShows.length, 3);
+  assert.equal((await run({ countRoundups: true }, ROUNDUP, { viaSerp: true, inFeed: true })).matchedShows.length, 3, 'search found it too');
+  assert.equal((await run({ countRoundups: true }, ROUNDUP, { viaSerp: true })).matchedShows.length, 0, 'search alone proves nothing');
+  assert.equal((await run({ countRoundups: true }, ROUNDUP, {}, { skipCandidate: (id) => id === LAMP.id })).matchedShows.length, 2, 'a show refused before stays refused');
   assert.equal((await run({})).matchedShows.length, 0, 'only on feeds of reviews');
   assert.equal((await run({ countRoundups: true }, 'Three Shows Announce Casting for Dockside Season')).matchedShows.length, 0, 'news');
 });
@@ -133,9 +161,9 @@ test('the La Voce and OperaWire feeds read their review posts, not the paper\'s 
 test('a feed holding a single post is stale however fresh the post is', () => {
   const now = Date.parse('2027-01-01');
   const one = { newestAny: '2027-01-01', oldestAny: '2027-01-01', newestFiltered: '2027-01-01', latestReviewDate: '2026-12-19', now };
-  assert.equal(isFeedStale({ ...one, filteredCount: 1 }), true);
-  assert.equal(isFeedStale({ ...one, filteredCount: 10 }), false);
-  assert.equal(isFeedStale({ ...one, filteredCount: 1, oldestAny: '2026-12-23' }), false, 'one match among a week of posts');
+  assert.equal(isFeedStale({ ...one, filteredCount: 1, anyCount: 1 }), true);
+  assert.equal(isFeedStale({ ...one, filteredCount: 10, anyCount: 10 }), false);
+  assert.equal(isFeedStale({ ...one, filteredCount: 1, anyCount: 30 }), false, 'one match among thirty posts of the same day');
 });
 
 test('at New Year a yearly sitemap is read for both years', () => {

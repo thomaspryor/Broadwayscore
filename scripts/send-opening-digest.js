@@ -332,6 +332,7 @@ function previewState(show, today = todayUTC()) {
   const opening = day(show && show.openingDate);
   if (opening === null || opening <= 0) return null;
   const first = day(show.previewsStartDate);
+  if (first === null && show.status === 'previews') return null; // playing, start date not on file: nothing to say, nothing to hide
   return first !== null && first <= 0 ? 'previews' : 'not-yet';
 }
 
@@ -365,7 +366,7 @@ function buildRows(shows, reviewMap, audienceBuzz, sentData, importantSet, exclu
       // Same gate as the site badge (deduped scored count, +2 when no T1/T2), BRO-4312.
       const score = displayedCriticScore(reviews, market, s.type, s);
       const q = scoreQualifies(reviews, market);
-      const audience = getAudience(audienceBuzz, s.id, s);
+      const audience = getAudience(audienceBuzz, s.id, s, today);
       const excluded = excludedMap.has(s.id);
       const important = !excluded && isImportant(s, importantSet);
       const prediction = digestPrediction(important, excluded,

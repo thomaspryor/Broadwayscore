@@ -256,10 +256,11 @@ async function decideFiling(item, ctx) {
   // BRO-8945: titleMatched, not feedMatched: a headline that names a show the rules above refused stays refused.
   const bylined = fromFeed && !viaCensus && isBylinedReview(item, outletCfg);
   // BRO-10468: nothing matched and the headline only counts the shows ("Three Shows at ..."): the page says which.
-  if (fromFeed && !viaCensus && (outletCfg.reviewsOnly || outletCfg.countRoundups) && titleMatched.length === 0 && ctx.readPage && COUNT_ROUNDUP_RE.test(headline || '')
+  if ((fromFeed || item.inFeed) && !viaCensus && (outletCfg.reviewsOnly || outletCfg.countRoundups) && titleMatched.length === 0 && ctx.readPage && COUNT_ROUNDUP_RE.test(headline || '')
     && !headlineLooksLikeNews(headline) && !headlineReadsAsFeature(headline)) {
     const byId = new Map([...showPool, ...ow.poolForMarkets(announcedShows, outletCfg.markets)].map((s) => [s.id, s]));
-    const shows = countRoundupShows({ headline, publishDate }, await ctx.readPage(url), [...byId.values()], { now, rivalShows: rivalPool });
+    const shows = countRoundupShows({ headline, publishDate }, await ctx.readPage(url), [...byId.values()], { now, rivalShows: rivalPool })
+      .filter((s) => !settled.has(s.id) && !skipCandidate(s.id));
     if (shows.length) {
       log(`  Counted round-up: "${headline.slice(0, 80)}" → ${shows.map((s) => s.id).join(', ')}`);
       return { matchedShows: shows, stubDate: publishDate, roundup: true };
