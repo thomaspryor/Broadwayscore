@@ -140,3 +140,13 @@ test('a blackout of UK reviews still pages, even when the URL-path flag is on th
   const cleared = NEWS.slice(0, 2).map((u) => ({ ...flagged(u), wrongProduction: false, allowCrossMarket: true, incompleteReason: 'paywall' }));
   assert.equal(assessShow(ukTour, files(...cleared), { nowMs, siteCount: 0 }).totalBlackout, true);
 });
+
+test('BRO-10446: BroadwayWorld city editions outside the UK never review a UK tour', () => {
+  const bww = (p) => `https://www.broadwayworld.com/${p}/article/Review-DIRTY-DANCING-20260912`;
+  for (const p of ['chicago', 'sydney', 'washington-dc']) {
+    assert.equal(isUsProductionUrlForUkShow(ukTour, bww(p)), true, p);
+    assert.equal(validateSerpCandidate({ show: ukTour, candidate: candidate(bww(p)) }).ok, false, p);
+  }
+  for (const p of ['westend', 'uk-regional', 'scotland', 'ireland']) assert.equal(isUsProductionUrlForUkShow(ukTour, bww(p)), false, p);
+  assert.equal(isUsProductionUrlForUkShow(ukTour, 'https://www.broadwayworld.com/article/Review-DIRTY-DANCING-20260912'), false);
+});

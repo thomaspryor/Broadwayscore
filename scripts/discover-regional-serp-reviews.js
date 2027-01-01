@@ -48,6 +48,7 @@ process.env.INGEST_CALLER = process.env.INGEST_CALLER || 'discover-regional-serp
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { ingestFailureReason } = require('./lib/ingest-failure-reason');
 const { serpQuery } = require('./lib/url-discovery');
 const { selectDiscoveryShows, buildDiscoveryQuery, buildDiscoveryDateRange, tourCandidateIsTour, normalizeUrl, looksLikeAggregationOrReaction, resolveRegisteredOutlet } = require('./lib/regional-serp-discovery');
 const { urlLooksLikeReview } = require('./lib/review-guards');
@@ -134,7 +135,7 @@ function ingestUrl(showId, url, outletId) {
     return { action: 'skipped', log: out };
   } catch (e) {
     const output = (e.stdout || '') + (e.stderr || '');
-    const reason = e.signal === 'SIGTERM' ? `timed out after ${INGEST_TIMEOUT_MS / 1000}s` : (e.stderr || e.message).split('\n')[0];
+    const reason = e.signal === 'SIGTERM' ? `timed out after ${INGEST_TIMEOUT_MS / 1000}s` : ((e.stderr || '').split('\n').find((l) => l.includes('❌')) || ingestFailureReason(e)).trim(); // the child marks its refusal; registry warnings come first
     console.log(`  ✗ ingest failed for ${url}: ${reason}`);
     return { action: 'error', log: output };
   }

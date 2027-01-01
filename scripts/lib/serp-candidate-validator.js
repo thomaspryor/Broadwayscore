@@ -328,7 +328,7 @@ function validateSerpCandidate({ show, candidate }) {
   // rebuild-all-reviews.js flags these wrongProduction after the fact; until it does, the
   // stub counts as a discovered review of the show.
   if (isUsProductionUrlForUkShow(show, url)) {
-    const result = { ok: false, reason: 'cross-market-url', detail: 'URL names a Broadway/US production; target show plays in the UK', confidence: 'high' };
+    const result = { ok: false, reason: 'cross-market-url', detail: 'URL names a production outside the UK; target show plays in the UK', confidence: 'high' };
     _recordResult(false, result.reason);
     return result;
   }

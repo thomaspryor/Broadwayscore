@@ -23,6 +23,14 @@ function regionMap() {
   return _regionMap;
 }
 
+// BroadwayWorld files a city's reviews under /<edition>/article/. A UK staging is never reviewed by its Chicago or
+// Sydney edition; the UK tours of Heathers and Dirty Dancing were handed both (BRO-10446). The plain /article/ path is no evidence.
+const BWW_UK_EDITIONS = new Set(['westend', 'uk', 'uk-regional', 'scotland', 'ireland', 'wales', 'bwwopera', 'bwwclassical', 'bwwdance', 'streaming', 'off-west-end']);
+function isOverseasBwwEdition(pathname) {
+  const m = pathname.toLowerCase().match(/^\/([a-z-]+)\/article\//);
+  return !!m && !BWW_UK_EDITIONS.has(m[1]);
+}
+
 /**
  * BRO-9180: is this URL about a US production although the show plays in the UK?
  * True only when all three hold: the show is a UK production, the host is not a UK
@@ -30,8 +38,8 @@ function regionMap() {
  * path carries a Broadway/tour indicator once the show's own title is masked.
  * Dirty Dancing's UK tour was handed three New York news items about the 2027 Broadway
  * run, and the zero-reviews alarm counted them as its press slate.
- * Never true when a declared US prior run's reviews are inherited. BroadwayWorld is
- * skipped (outlet name, not a production), as in rebuild's URL-path guard.
+ * Never true when a declared US prior run's reviews are inherited. BroadwayWorld's name is
+ * no evidence, as in rebuild's URL-path guard; only its city edition is read.
  *
  * @param {{category?: string, venue?: string, title?: string, priorRuns?: Array}} show
  * @param {string} url
@@ -42,9 +50,9 @@ function isUsProductionUrlForUkShow(show, url) {
   let parsed;
   try { parsed = new URL(url); } catch { return false; }
   const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
-  if (host === 'broadwayworld.com' || host.endsWith('.broadwayworld.com')) return false;
   if (isUkOutletPage(url, host, parsed.pathname)) return false;
   if ((inheritingPriorRuns(show.priorRuns) || []).some((r) => r && r.venue && (isUsVenueString(r.venue) || isOfficialBroadwayTheater(r.venue)))) return false;
+  if (host === 'broadwayworld.com' || host.endsWith('.broadwayworld.com')) return !(inheritingPriorRuns(show.priorRuns) || []).length && isOverseasBwwEdition(parsed.pathname);
   // "/dirty-dancing-broadway.html" ends the slug at the extension, not at a delimiter.
   const urlPath = `${parsed.pathname.toLowerCase().replace(/\.(?:html?|php|aspx?)$/, '').replace(/\/+$/, '')}/`;
   // "...-london-broadway" names both cities, so it can be the London run's own review.
