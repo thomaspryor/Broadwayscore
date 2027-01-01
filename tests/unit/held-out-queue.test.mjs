@@ -37,6 +37,26 @@ test('queue: a person already ruled on it, so it is skipped', () => {
   }
 });
 
+// BRO-10427: the classifier files every flagged review as 'invalid', so the flag itself kept it out of the vote.
+test('queue: a wrong-production flag does not cost a full review its place in the vote', () => {
+  const sentence = 'Ann Lee and Bob Ray and Cy Doe give the evening its heart, and the staging keeps the story clear from the first scene to the last. ';
+  const flaggedReview = (over = {}) => ({
+    contentTier: 'invalid', contentTierReason: 'Wrong production', wrongProduction: true, assignedScore: 66,
+    publishDate: '2026-11-04', fullText: sentence.repeat(30), ...over,
+  });
+  const q = (d, s = show) => queueCandidate(d, s, 'f.json', opts('wrongProduction'));
+  assert.equal(q(flaggedReview())?.signalCount, 3);
+  assert.equal(q(flaggedReview({ wrongProduction: false, wrongShow: true }))?.signalCount, 3);
+  assert.equal(q(flaggedReview({ publishDate: '2025-06-01' })), null, 'the same cast in an earlier run stays held');
+  assert.equal(q(flaggedReview({ publishDate: '2027-03-01' }), { ...show, closingDate: '2026-12-01' }), null, 'so does a later one');
+  const late = { ...show, previewsStartDate: '2026-11-06', openingDate: '2026-11-10' };
+  assert.equal(q(flaggedReview(), late), null, 'two days before the first performance it is another stop');
+  assert.equal(q(flaggedReview({ publishDate: '2026-11-07' }), late)?.signalCount, 3);
+  assert.equal(q(flaggedReview({ publishDate: null })), null, 'no date, no proof of the run');
+  assert.equal(q(flaggedReview({ fullText: 'Ann Lee, Bob Ray and Cy Doe star.' })), null, 'a scrap is still not a review');
+  assert.equal(q(flaggedReview({ wrongProduction: false })), null, 'invalid for another reason stays invalid');
+});
+
 test('queue: needs min signals (default 3) and a recent show', () => {
   assert.equal(queueCandidate({ ...base(), contentTier: 'stub' }, show, 'f.json', opts('wrongShow')), null);
   assert.ok(queueCandidate({ ...base(), contentTier: 'stub' }, show, 'f.json', { ...opts('wrongShow'), minSignals: 2 }));

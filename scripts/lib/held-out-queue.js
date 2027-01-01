@@ -43,6 +43,33 @@ function hasScore(data) {
   return typeof llm === 'number' && Number.isFinite(llm);
 }
 
+const DAY_MS = 86400000;
+/**
+ * The review's date falls inside the run, up to two weeks after the last performance. Nobody reviews a run before its
+ * first performance (an earlier date is a tour stop or a reprint), so two weeks of lead apply only when just the opening
+ * is known and previews went unrecorded.
+ */
+function datedInRun(data, show) {
+  const { toDateMs } = require('./date-utils');
+  const day = toDateMs(data.publishDate);
+  const preview = toDateMs(show.previewsStartDate);
+  const from = preview || toDateMs(show.openingDate) - 14 * DAY_MS;
+  const to = toDateMs(show.closingDate);
+  return !!day && Number.isFinite(from) && day >= from && (!to || day <= to + 14 * DAY_MS);
+}
+
+/**
+ * The tier the text would have without its wrong-production / wrong-show flag. The classifier files every flagged review
+ * as 'invalid', so a flag used to remove the very signal that would have sent it to the vote (BRO-10427). A flagged
+ * review dated outside this run keeps its tier: the same cast in a tryout, a return or a film is rightly held.
+ */
+function tierBeforeFlag(data, show) {
+  if (data.contentTier !== 'invalid' || (data.wrongProduction !== true && data.wrongShow !== true)) return data.contentTier;
+  if (!datedInRun(data, show)) return data.contentTier;
+  const { classifyContentTier } = require('./content-quality');
+  return classifyContentTier({ ...data, wrongProduction: false, wrongShow: false }).contentTier;
+}
+
 /** True when the show opened within `recentDays` before `today` (or opens later). */
 function isRecentShow(show, today, recentDays) {
   const t = Date.parse(show && show.openingDate);
@@ -79,7 +106,7 @@ function queueCandidate(data, show, filePath, opts = {}) {
   const rule = explain(data, show, filePath);
   if (!rule || !QUEUE_RULES.includes(rule)) return null;
   const signals = [];
-  if (data.contentTier === 'complete') signals.push('contentTierComplete');
+  if (tierBeforeFlag(data, show) === 'complete') signals.push('contentTierComplete');
   if (evidence(data.fullText, show).strong) signals.push('ownShowTextEvidence');
   if (hasScore(data)) signals.push('scorePresent');
   if (signals.length < minSignals) return null;
