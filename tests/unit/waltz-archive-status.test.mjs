@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { realNowMs } from '../helpers/clock-shift.mjs';
 
 const scripts = fileURLToPath(new URL('../../scripts/', import.meta.url));
 
@@ -183,7 +184,8 @@ function runLive({ read, stored = [], asOf = '2026-01-01', costHistory = [], fit
     fit: fs.existsSync(fitPath) ? JSON.parse(fs.readFileSync(fitPath, 'utf8')) : null,
   };
 }
-const daysAgo = n => Math.floor(Date.now() / 1000) - n * 86400;
+// runLive's child gets a bare env, so it always runs on the real clock: stamp what it reads from that clock too.
+const daysAgo = n => Math.floor(realNowMs() / 1000) - n * 86400;
 const iso = s => new Date(s * 1000).toISOString().slice(0, 10);
 const weekly = (id, age, cost) => ({ id, author: 'Boring_Waltz_9545', subreddit: 'Broadway', title: 'GROSSES ANALYSIS- Week Ending X',
   created_utc: daysAgo(age), permalink: `/r/Broadway/comments/${id}/`,
