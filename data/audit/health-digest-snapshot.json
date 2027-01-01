@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2027-01-01T14:43:47.566Z",
-  "showDataAt": "2027-01-01T14:08:31.741Z",
-  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 195)",
-  "bannerText": "2 errors, 7 warnings",
-  "consecutiveErrorDays": 195,
+  "generatedAt": "2027-01-01T15:37:30.098Z",
+  "showDataAt": "2027-01-01T15:04:41.723Z",
+  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 196)",
+  "bannerText": "2 errors, 8 warnings",
+  "consecutiveErrorDays": 196,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3618 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 2954 new ones arrived; 1078 more are parked with nothing to try now; 1181 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 8h old)",
+      "message": "FAIL: 3618 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 2954 new ones arrived; 1078 more are parked with nothing to try now; 1181 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 9h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
     },
     {
@@ -18,8 +18,13 @@
   ],
   "warns": [
     {
+      "name": "Data quality: roundup-url-mismatch lifetime sweep",
+      "message": "1 roundup attribution mismatch(es) with an address that does not name this show open (1 new since last run; 35 total across 14 show(s), 0h ago)",
+      "firstSeen": "2027-01-01T15:28:09.683Z"
+    },
+    {
       "name": "Data: review coverage holes",
-      "message": "Unexplained: 4 review(s) with no usable text, 1 rejected although verified as a review, 0 never scored; 16 with a blocked URL (0 published on the site), across 896 current shows",
+      "message": "Unexplained: 4 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 16 with a blocked URL (0 published on the site), across 896 current shows",
       "firstSeen": "2027-01-01T13:47:50.506Z"
     }
   ],
@@ -87,11 +92,6 @@
     "Data quality: fulltext-mentions-show lifetime sweep": {
       "at": "2026-12-31T19:01:47.323Z",
       "firstSeen": "2026-12-27T08:54:41.612Z",
-      "status": "warn"
-    },
-    "Data quality: roundup-url-mismatch lifetime sweep": {
-      "at": "2026-12-31T19:01:47.323Z",
-      "firstSeen": "2026-12-28T10:00:03.946Z",
       "status": "warn"
     },
     "Dispatch: owner-judgment cards without owner notification": {
@@ -284,7 +284,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-01T14:43:47.482Z"
+          "2027-01-01T15:37:29.813Z"
         ]
       ],
       "days": {
@@ -870,13 +870,13 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-01T14:43:47.482Z"
+          "2027-01-01T15:37:29.813Z"
         ]
       ],
       "reports": true,
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "listed"
+        "2027-01-01": "held"
       },
       "returnedAt": "2027-01-01T13:47:50.506Z"
     },
@@ -2770,7 +2770,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2027-01-01T14:43:47.482Z"
+          "2027-01-01T15:37:29.813Z"
         ]
       ],
       "days": {
@@ -2922,14 +2922,14 @@
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2027-01-01T14:43:47.482Z"
+          "2027-01-01T15:37:29.813Z"
         ]
       ],
       "reports": true,
       "returnedAt": "2027-01-01T11:10:53.812Z",
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "listed"
+        "2027-01-01": "minor"
       }
     },
     "Commercial model: Boring Waltz fit": {
@@ -2956,16 +2956,15 @@
         ],
         [
           "2026-12-31T15:33:07.026Z",
-          "2026-12-31T15:33:07.026Z"
+          "2027-01-01T15:37:29.813Z"
         ]
       ],
       "reports": true,
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "gone"
+        "2027-01-01": "held"
       },
-      "returnedAt": "2026-12-31T15:33:07.026Z",
-      "absentSince": "2026-12-31T19:01:47.323Z"
+      "returnedAt": "2027-01-01T15:37:29.813Z"
     },
     "Workflow repeat-failure: Test Suite / Unit Test Shard (#) / Run unit tests (node batch shard)": {
       "name": "Workflow repeat-failure: Test Suite / Unit Test Shard (4) / Run unit tests (node batch shard)",
@@ -3145,8 +3144,67 @@
       "absentSince": "2027-01-01T10:27:22.804Z"
     }
   },
-  "queued": [],
+  "queued": [
+    {
+      "conditionKey": "corpus-drift:monitor-only",
+      "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2027-01-01.",
+      "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+      "severity": "info",
+      "url": null,
+      "decision": false,
+      "info": true,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": null,
+      "queuedAt": "2027-01-01T14:56:43.439Z"
+    },
+    {
+      "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece",
+      "title": "Live-data test failing: plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece (tests/unit/revival-promo-older-broadway.test.mjs)",
+      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece\" in tests/unit/revival-promo-older-broadway.test.mjs is red against the live corpus.\n\naugust-osage-county-2007/nytimes--charles-isherwood.json wrongProduction: wrongProduction: current value doesn't match expected (data changed since plan was created)",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [],
+      "testId": "tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece",
+      "queuedAt": "2027-01-01T15:18:19.463Z"
+    },
+    {
+      "conditionKey": "land-preexisting:tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not c#d21722f3d7",
+      "title": "Test red on main: reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure] (revival-promo-older-broadway.test.mjs)",
+      "description": "tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10439-short-web-search-rows. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53153290506",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "gate",
+          "value": "unit-tests-node"
+        },
+        {
+          "name": "test",
+          "value": "tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure]"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53153290506"
+        }
+      ],
+      "testId": "tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages",
+      "queuedAt": "2027-01-01T15:13:15.598Z"
+    }
+  ],
   "autoFixedCount": 0,
-  "passedCount": 154,
+  "passedCount": 153,
   "totalCount": 168
 }

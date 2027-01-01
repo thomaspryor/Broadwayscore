@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T14:37:04.746Z",
+  "generatedAt": "2027-01-01T15:29:46.791Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -1144,18 +1144,18 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 628,
-      "root-cause": 230,
-      "system": 296,
+      "total": 632,
+      "root-cause": 232,
+      "system": 298,
       "instance": 102,
-      "share": 83.8
+      "share": 83.9
     },
     "lastWeek": {
-      "total": 320,
+      "total": 316,
       "root-cause": 92,
-      "system": 135,
-      "instance": 93,
-      "share": 70.9
+      "system": 134,
+      "instance": 90,
+      "share": 71.5
     }
   },
   "recurringCount": 65,
@@ -1629,11 +1629,11 @@
       "outletId": "theatermania",
       "windowDays": 60,
       "inWindow": 5,
-      "total": 7,
+      "total": 6,
       "reasons": [
         "5 shows in 60 days"
       ],
-      "firstSeen": "2026-10-31T02:00:00.000Z",
+      "firstSeen": "2026-11-02T03:00:00.000Z",
       "lastSeen": "2026-12-14T03:00:00.000Z",
       "rootCause": "BRO-8190",
       "rootCauseState": "completed",
@@ -1644,7 +1644,6 @@
       "subtypes": {},
       "example": "theatermania (all markets)",
       "instances": [
-        "specimen-off-broadway-2026",
         "the-blue-violinist-over-west-end-avenue-off-broadway-2026",
         "blue-man-group-a-new-holiday-surprise-2026",
         "fantasma-off-broadway-2026",
@@ -1653,13 +1652,6 @@
         "spring-awakening-off-broadway-2026"
       ],
       "shows": [
-        {
-          "showId": "specimen-off-broadway-2026",
-          "title": "Specimen",
-          "openedAt": "2026-10-31T02:00:00.000Z",
-          "fixedAt": "2026-10-31T10:22:02.000Z",
-          "via": "bcf3ac3c ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
         {
           "showId": "the-blue-violinist-over-west-end-avenue-off-broadway-2026",
           "title": "The Blue Violinist Over West End Avenue",
@@ -2429,11 +2421,11 @@
       "outletId": "theatermania",
       "windowDays": 30,
       "inWindow": 3,
-      "total": 6,
+      "total": 5,
       "reasons": [
         "3 shows in 30 days"
       ],
-      "firstSeen": "2026-10-31T02:00:00.000Z",
+      "firstSeen": "2026-11-02T03:00:00.000Z",
       "lastSeen": "2026-12-14T03:00:00.000Z",
       "rootCause": "BRO-8190",
       "rootCauseState": "completed",
@@ -2444,7 +2436,6 @@
       "subtypes": {},
       "example": "theatermania (Off-Broadway)",
       "instances": [
-        "specimen-off-broadway-2026",
         "the-blue-violinist-over-west-end-avenue-off-broadway-2026",
         "fantasma-off-broadway-2026",
         "hole-off-broadway-2026",
@@ -2452,13 +2443,6 @@
         "spring-awakening-off-broadway-2026"
       ],
       "shows": [
-        {
-          "showId": "specimen-off-broadway-2026",
-          "title": "Specimen",
-          "openedAt": "2026-10-31T02:00:00.000Z",
-          "fixedAt": "2026-10-31T10:22:02.000Z",
-          "via": "bcf3ac3c ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
         {
           "showId": "the-blue-violinist-over-west-end-avenue-off-broadway-2026",
           "title": "The Blue Violinist Over West End Avenue",
@@ -3077,6 +3061,66 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "missed-at-first-pass:*:londontheatre1",
+      "slug": "missed-at-first-pass-londontheatre1",
+      "kind": "first-pass-miss",
+      "cause": "discovery-gap",
+      "category": "*",
+      "outletId": "londontheatre1",
+      "windowDays": 60,
+      "inWindow": 2,
+      "total": 4,
+      "reasons": [],
+      "firstSeen": "2026-10-29T21:00:00.000Z",
+      "lastSeen": "2026-12-18T22:00:00.000Z",
+      "rootCause": "BRO-8035",
+      "rootCauseState": "completed",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-22T09:47:23.936Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "londontheatre1 (all markets)",
+      "instances": [
+        "the-lives-of-others-west-end-2026",
+        "the-moth-off-west-end-2026",
+        "the-bridge-off-west-end-2026",
+        "dickens-christmas-off-west-end-2026"
+      ],
+      "shows": [
+        {
+          "showId": "the-lives-of-others-west-end-2026",
+          "title": "The Lives of Others",
+          "openedAt": "2026-10-29T21:00:00.000Z",
+          "fixedAt": "2026-11-02T20:39:54.000Z",
+          "via": "8b7383d5 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "the-moth-off-west-end-2026",
+          "title": "The Moth",
+          "openedAt": "2026-10-30T21:00:00.000Z",
+          "fixedAt": "2026-11-02T03:05:21.000Z",
+          "via": "4803b588 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "the-bridge-off-west-end-2026",
+          "title": "The Bridge",
+          "openedAt": "2026-11-03T21:00:00.000Z",
+          "fixedAt": "2026-11-04T17:07:27.000Z",
+          "via": "eb15d06f ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "dickens-christmas-off-west-end-2026",
+          "title": "A Dickens of a Christmas",
+          "openedAt": "2026-12-18T22:00:00.000Z",
+          "fixedAt": "2026-12-19T15:28:55.000Z",
+          "via": "da835254 ingest: audit-aggregator-gap auto-ingested review-texts"
+        }
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "missed-at-first-pass:*:plays-international",
       "slug": "missed-at-first-pass-plays-international",
       "kind": "first-pass-miss",
@@ -3401,9 +3445,9 @@
       "outletId": "theatrely",
       "windowDays": 60,
       "inWindow": 2,
-      "total": 3,
+      "total": 2,
       "reasons": [],
-      "firstSeen": "2026-10-31T02:00:00.000Z",
+      "firstSeen": "2026-11-09T03:00:00.000Z",
       "lastSeen": "2026-12-14T03:00:00.000Z",
       "rootCause": "BRO-9466",
       "rootCauseState": "completed",
@@ -3414,18 +3458,10 @@
       "subtypes": {},
       "example": "theatrely (all markets)",
       "instances": [
-        "specimen-off-broadway-2026",
         "wanted-2022",
         "spring-awakening-off-broadway-2026"
       ],
       "shows": [
-        {
-          "showId": "specimen-off-broadway-2026",
-          "title": "Specimen",
-          "openedAt": "2026-10-31T02:00:00.000Z",
-          "fixedAt": "2026-10-31T10:22:02.000Z",
-          "via": "bcf3ac3c ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
         {
           "showId": "wanted-2022",
           "title": "Wanted",
@@ -3499,58 +3535,6 @@
           "openedAt": "2026-12-16T21:00:00.000Z",
           "fixedAt": "2026-12-17T12:51:29.000Z",
           "via": "4de0ed14 ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
-      "key": "missed-at-first-pass:*:londontheatre1",
-      "slug": "missed-at-first-pass-londontheatre1",
-      "kind": "first-pass-miss",
-      "cause": "discovery-gap",
-      "category": "*",
-      "outletId": "londontheatre1",
-      "windowDays": 60,
-      "inWindow": 1,
-      "total": 3,
-      "reasons": [],
-      "firstSeen": "2026-10-29T21:00:00.000Z",
-      "lastSeen": "2026-11-03T21:00:00.000Z",
-      "rootCause": "BRO-8035",
-      "rootCauseState": "completed",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-22T09:47:23.936Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "londontheatre1 (all markets)",
-      "instances": [
-        "the-lives-of-others-west-end-2026",
-        "the-moth-off-west-end-2026",
-        "the-bridge-off-west-end-2026"
-      ],
-      "shows": [
-        {
-          "showId": "the-lives-of-others-west-end-2026",
-          "title": "The Lives of Others",
-          "openedAt": "2026-10-29T21:00:00.000Z",
-          "fixedAt": "2026-11-02T20:39:54.000Z",
-          "via": "8b7383d5 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "the-moth-off-west-end-2026",
-          "title": "The Moth",
-          "openedAt": "2026-10-30T21:00:00.000Z",
-          "fixedAt": "2026-11-02T03:05:21.000Z",
-          "via": "4803b588 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "the-bridge-off-west-end-2026",
-          "title": "The Bridge",
-          "openedAt": "2026-11-03T21:00:00.000Z",
-          "fixedAt": "2026-11-04T17:07:27.000Z",
-          "via": "eb15d06f ingest: audit-aggregator-gap auto-ingested review-texts"
         }
       ],
       "failedPreventions": [],
@@ -4719,6 +4703,11 @@
   ],
   "expected": [
     {
+      "key": "touch data audit canary marker",
+      "inWindow": 29,
+      "reason": "canary: filed on purpose to prove the alert chain works"
+    },
+    {
       "key": "opening night audit",
       "inWindow": 18,
       "reason": "scheduled per-night opening-night audit/watch log card"
@@ -4727,11 +4716,6 @@
       "key": "needs manual check",
       "inWindow": 6,
       "reason": "one card per parked reader submission (file-review-submission-card.js, BRO-7606): count is queue size, not a recurring defect (BRO-8036)"
-    },
-    {
-      "key": "touch data audit canary marker",
-      "inWindow": 28,
-      "reason": "canary: filed on purpose to prove the alert chain works"
     },
     {
       "key": "done claims longer hold main",
@@ -5104,6 +5088,11 @@
     }
   },
   "lastSeenByKey": {
+    "count full simulator run plus passing failed tests": "2027-01-01T15:19:32.448Z",
+    "jan wsj mail sign job failures mac": "2027-01-01T15:10:18.455Z",
+    "bookmark outline hard see bright posters middlemarch poster": "2027-01-01T14:54:52.085Z",
+    "ios nightly e2e failing": "2027-01-01T14:44:04.296Z",
+    "production show pages disagree deployed critic data": "2027-01-01T14:43:18.512Z",
     "landings refused deadline after long checks while main": "2027-01-01T14:24:58.633Z",
     "retired shows held review files under pending move": "2027-01-01T14:20:13.184Z",
     "real reviews hidden review when only teaser share": "2027-01-01T14:07:34.630Z",
@@ -5315,7 +5304,6 @@
     "mac studio low disk after hourly cleanup": "2026-12-29T16:44:24.053Z",
     "confirm queued productions added daily theatreinla pickup": "2026-12-29T16:31:08.851Z",
     "regression guard current mobile shows json reviews stay": "2026-12-29T15:20:11.470Z",
-    "ios nightly e2e failing": "2026-12-29T15:05:38.565Z",
     "maybeupgradeurl swapped review url prior production same revived": "2026-12-29T15:01:58.386Z",
     "two local scripts probe commits way can download": "2026-12-29T14:53:40.339Z",
     "check drafter accepts type proof which passes before": "2026-12-29T14:45:24.138Z",
@@ -6015,7 +6003,6 @@
     "regional discovery stamps current season closing date older": "2026-12-15T20:36:25.651Z",
     "critic registry displayname gets trailing middot breaking cherry": "2026-12-15T20:08:33.156Z",
     "gemini shutdown check could read deprecations page": "2026-12-15T19:57:51.099Z",
-    "production show pages disagree deployed critic data": "2026-12-15T19:53:35.854Z",
     "strip leaked image markup from stored review bodies": "2026-12-15T19:30:19.933Z",
     "unit tests run scraper cookie wiring": "2026-12-15T19:06:57.633Z",
     "health check every claude scheduled just board workers": "2026-12-15T18:50:02.201Z",
@@ -6550,7 +6537,6 @@
     "productions split across two ids": "2026-12-02T16:32:10.591Z",
     "todaytix job skips listings forgot tag": "2026-12-02T16:09:47.797Z",
     "daily refresh session links owner decisions": "2026-12-02T15:57:05.497Z",
-    "replay inter alia night through current lane make": "2026-12-02T15:27:03.167Z",
     "missed-at-first-pass:*:all-that-dazzles-uk": "2026-12-06T22:00:00.000Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-12-16T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-12-16T21:00:00.000Z",
@@ -6558,6 +6544,7 @@
     "missed-at-first-pass:*:broadwayworld": "2026-12-11T22:00:00.000Z",
     "missed-at-first-pass:*:financialtimes": "2026-12-08T22:00:00.000Z",
     "missed-at-first-pass:*:guardian": "2026-12-14T03:00:00.000Z",
+    "missed-at-first-pass:*:londontheatre1": "2026-12-18T22:00:00.000Z",
     "missed-at-first-pass:*:nytimes": "2026-12-14T03:00:00.000Z",
     "missed-at-first-pass:west-end:theatreandtonic": "2026-12-09T21:00:00.000Z",
     "missed-at-first-pass:*:theatreandtonic": "2026-12-09T21:00:00.000Z",
@@ -6575,10 +6562,9 @@
     "missed-at-first-pass:*:theupcoming": "2026-12-08T22:00:00.000Z",
     "missed-at-first-pass:off-west-end:whatsonstage": "2026-12-03T22:00:00.000Z",
     "missed-at-first-pass:off-broadway:one-minute-critic": "2026-12-09T03:00:00.000Z",
+    "missed-at-first-pass:off-west-end:londontheatre1": "2026-12-18T22:00:00.000Z",
     "missed-at-first-pass:off-broadway:theatermania": "2026-12-14T03:00:00.000Z",
     "missed-at-first-pass:*:theatermania": "2026-12-14T03:00:00.000Z",
-    "missed-at-first-pass:off-broadway:theatrely": "2026-12-14T03:00:00.000Z",
-    "missed-at-first-pass:*:theatrely": "2026-12-14T03:00:00.000Z",
     "missed-at-first-pass:off-broadway:cititour": "2026-12-14T03:00:00.000Z",
     "missed-at-first-pass:*:cititour": "2026-12-14T03:00:00.000Z",
     "missed-at-first-pass:off-broadway:nytimes": "2026-12-14T03:00:00.000Z",
@@ -6604,6 +6590,7 @@
     "missed-at-first-pass:*:the-spy-in-the-stalls": "2026-12-10T21:00:00.000Z",
     "missed-at-first-pass:off-west-end:gramilano": "2026-12-08T22:00:00.000Z",
     "missed-at-first-pass:*:gramilano": "2026-12-08T22:00:00.000Z",
+    "missed-at-first-pass:*:theatrely": "2026-12-14T03:00:00.000Z",
     "missed-at-first-pass:off-broadway:openingnight": "2026-12-19T03:00:00.000Z",
     "missed-at-first-pass:*:openingnight": "2026-12-19T03:00:00.000Z",
     "text-missed-at-first-pass:*:times-uk": "2026-12-17T22:00:00.000Z",
@@ -6619,8 +6606,6 @@
     "missed-at-first-pass:*:loureviews": "2026-12-08T22:00:00.000Z",
     "text-missed-at-first-pass:off-west-end:revstanstheatreblog": "2026-12-16T21:00:00.000Z",
     "text-missed-at-first-pass:*:revstanstheatreblog": "2026-12-16T21:00:00.000Z",
-    "missed-at-first-pass:off-west-end:londontheatredirect": "2026-12-03T21:00:00.000Z",
-    "missed-at-first-pass:*:londontheatredirect": "2026-12-03T21:00:00.000Z",
     "missed-at-first-pass:off-west-end:british-theatre": "2026-12-08T22:00:00.000Z",
     "missed-at-first-pass:*:british-theatre": "2026-12-08T22:00:00.000Z",
     "missed-at-first-pass:west-end:london-box-office": "2026-12-09T21:00:00.000Z",
@@ -6682,6 +6667,7 @@
     "missed-at-first-pass:*:amny": "2026-12-14T03:00:00.000Z",
     "text-missed-at-first-pass:off-broadway:culturesauce": "2026-12-14T03:00:00.000Z",
     "missed-at-first-pass:off-broadway:guardian": "2026-12-14T03:00:00.000Z",
+    "missed-at-first-pass:off-broadway:theatrely": "2026-12-14T03:00:00.000Z",
     "missed-at-first-pass:west-end:chortle": "2026-12-16T21:00:00.000Z",
     "missed-at-first-pass:off-west-end:londongrip": "2026-12-16T21:00:00.000Z",
     "missed-at-first-pass:*:londongrip": "2026-12-16T21:00:00.000Z",
@@ -6930,9 +6916,9 @@
     "judged": 87,
     "held": 52,
     "cameBack": 35,
-    "cameBackEarly": 18,
+    "cameBackEarly": 19,
     "untested": 0,
-    "tooEarly": 106,
+    "tooEarly": 105,
     "superseded": 77,
     "noFix": 0,
     "cameBackIds": [
@@ -6968,7 +6954,7 @@
       "BRO-7117",
       "BRO-7116"
     ],
-    "at": "2027-01-01T14:37:04.746Z"
+    "at": "2027-01-01T15:29:46.791Z"
   },
   "fixOutcomesHistory": [
     {

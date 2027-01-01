@@ -93,37 +93,6 @@
     "queuedAt": "2027-01-01T10:12:46.566Z"
   },
   {
-    "conditionKey": "land:land/bro-10359-ticketed-not-waiting",
-    "title": "Landing blocked: colocated-tests red on land/bro-10359-ticketed-not-waiting",
-    "description": "land.yml did not land land/bro-10359-ticketed-not-waiting: the colocated-tests gate went red at d61b870343. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10359-ticketed-not-waiting @ d61b870343 (origin/land/bro-10359-ticketed-not-waiting) → origin/main @ eb6a83bb31 [land] attempt 1/3: rebased onto eb6a83bb31, 7 file(s) changed — running checks [land] verified-base: main moved 576de21e52 → eb6a83bb31 across 397 file(s), substantive — re-checking on the merged tree (+9 test file(s) changed on main since the verified base); small re-ch Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53124520766",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10359-ticketed-not-waiting"
-      },
-      {
-        "name": "gate",
-        "value": "colocated-tests"
-      },
-      {
-        "name": "tip",
-        "value": "d61b870343d6b0b2191dad9efbf0e18629bfd2c0"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53124520766"
-      }
-    ],
-    "queuedAt": "2027-01-01T12:10:45.192Z"
-  },
-  {
     "conditionKey": "land:land/regional-hidden-results",
     "title": "Landing blocked: rebase red on land/regional-hidden-results",
     "description": "land.yml did not land land/regional-hidden-results: the rebase gate went red at a0e144e8de. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53084153167",
@@ -186,51 +155,6 @@
     "queuedAt": "2027-01-01T12:45:14.634Z"
   },
   {
-    "conditionKey": "land:land/bro-10461-older-nyt-reviews",
-    "title": "Landing blocked: unit-tests-node red on land/bro-10461-older-nyt-reviews",
-    "description": "land.yml did not land land/bro-10461-older-nyt-reviews: the unit-tests-node gate went red at 93827f268e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53147305401",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10461-older-nyt-reviews"
-      },
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "tip",
-        "value": "93827f268e3b3e8043b4d2ad7342c59b3829750f"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53147305401"
-      }
-    ],
-    "queuedAt": "2027-01-01T14:03:43.193Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +21 more). Checked 2027-01-01.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T14:56:43.439Z"
-  },
-  {
     "conditionKey": "land:land/bro-10449-round-up-pages",
     "title": "Landing blocked: unit-tests-node red on land/bro-10449-round-up-pages",
     "description": "land.yml did not land land/bro-10449-round-up-pages: the unit-tests-node gate went red at 2e31a7bfc0. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53153267684",
@@ -260,48 +184,5 @@
       }
     ],
     "queuedAt": "2027-01-01T14:51:47.661Z"
-  },
-  {
-    "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece",
-    "title": "Live-data test failing: plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece (tests/unit/revival-promo-older-broadway.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece\" in tests/unit/revival-promo-older-broadway.test.mjs is red against the live corpus.\n\naugust-osage-county-2007/nytimes--charles-isherwood.json wrongProduction: wrongProduction: current value doesn't match expected (data changed since plan was created)",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece",
-    "fields": [],
-    "queuedAt": "2027-01-01T15:18:19.463Z"
-  },
-  {
-    "conditionKey": "land-preexisting:tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not c#d21722f3d7",
-    "title": "Test red on main: reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure] (revival-promo-older-broadway.test.mjs)",
-    "description": "tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10439-short-web-search-rows. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53153290506",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages",
-    "fields": [
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "test",
-        "value": "tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure]"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53153290506"
-      }
-    ],
-    "queuedAt": "2027-01-01T15:13:15.598Z"
   }
 ]
