@@ -7293,11 +7293,12 @@
       "ingested": 0
     },
     "spamalot-tour-2025|2026-10-20|Des Moines": {
-      "at": "2026-11-13",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 9,
-      "ingested": 2
+      "attempts": 1,
+      "candidates": 3,
+      "ingested": 0
     },
     "the-music-man-tour-2026|2026-10-20|Athens": {
       "at": "2027-01-01",
@@ -10014,10 +10015,11 @@
       "ingested": 0
     },
     "spamalot-tour-2025|2026-10-27|Memphis": {
-      "at": "2026-11-20",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 4,
+      "attempts": 1,
+      "candidates": 6,
       "ingested": 0
     },
     "the-music-man-tour-2026|2026-10-27|Los Angeles": {
@@ -12833,11 +12835,12 @@
       "ingested": 0
     },
     "spamalot-tour-2025|2026-11-03|Orlando": {
-      "at": "2026-11-27",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 1,
-      "ingested": 0
+      "attempts": 1,
+      "candidates": 4,
+      "ingested": 1
     },
     "a-beautiful-noise-the-neil-diamond-musical-tour-2026|2026-11-03|Austin": {
       "at": "2027-01-01",
@@ -14447,10 +14450,11 @@
       "ingested": 0
     },
     "spamalot-tour-2025|2026-11-07|Wilmington": {
-      "at": "2026-12-01",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 2,
+      "attempts": 1,
+      "candidates": 4,
       "ingested": 0
     },
     "beetlejuice-tour-2022|2024-05-14|Louisville": {
@@ -15891,11 +15895,12 @@
       "ingested": 0
     },
     "spamalot-tour-2025|2026-11-10|West Palm Beach": {
-      "at": "2026-12-04",
-      "done": true,
-      "attempts": 5,
-      "candidates": 2,
-      "ingested": 0
+      "at": "2027-01-01",
+      "v": 3,
+      "done": false,
+      "attempts": 1,
+      "candidates": 4,
+      "ingested": 1
     },
     "a-beautiful-noise-the-neil-diamond-musical-tour-2026|2026-11-10|College Station": {
       "at": "2027-01-01",
@@ -46523,57 +46528,39 @@
     "dirty-dancing-tour-2026|2026-11-03|Charlotte|https://charlotte.kidsoutandabout.com/content/review-stage-production-dirty-dancing": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T14:53:47.696Z",
+    "at": "2027-01-01T15:00:33.608Z",
     "searched": 5,
-    "ingested": 3,
-    "outOfWindow": 2,
+    "ingested": 2,
+    "outOfWindow": 0,
     "stops": [
       {
-        "key": "dirty-dancing-tour-2026|2026-11-18|Boston",
+        "key": "spamalot-tour-2025|2026-11-10|West Palm Beach",
         "why": "backfill",
         "searched": true,
-        "query": "\"Dirty Dancing\" review Boston",
-        "candidates": 8,
-        "ingested": [
-          {
-            "url": "https://www.thecrimson.com/article/2026/12/1/dirty-dancing-the-musical-review-boston-broadway-theater/",
-            "outletId": "thecrimson",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 1,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      },
-      {
-        "key": "dirty-dancing-tour-2026|2026-11-10|Greenville",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Dirty Dancing\" review Greenville",
+        "query": "\"Spamalot\" review West Palm Beach",
         "candidates": 4,
         "ingested": [
           {
-            "url": "https://ashevillestages.com/theater/dirty-dancing-at-the-peace-center",
-            "outletId": "asheville-stages",
+            "url": "https://sflinsider.com/2026/11/11/spamalot/",
+            "outletId": "sflinsider",
             "action": "new"
           }
         ],
         "outOfWindow": 0,
-        "errors": 0,
+        "errors": 1,
         "serpFailed": false,
-        "complete": true
+        "complete": false
       },
       {
-        "key": "dirty-dancing-tour-2026|2026-10-21|Fayetteville",
+        "key": "spamalot-tour-2025|2026-11-03|Orlando",
         "why": "backfill",
         "searched": true,
-        "query": "\"Dirty Dancing\" review Fayetteville",
-        "candidates": 6,
+        "query": "\"Spamalot\" review Orlando",
+        "candidates": 4,
         "ingested": [
           {
-            "url": "https://www.arkansasonline.com/news/2026/oct/17/entertainment-dirty-dancing-comes-to-fayetteville-en-route-to-broadway/",
-            "outletId": "arkansas-democrat-gazette",
+            "url": "https://www.broadwayworld.com/memphis/article/Review-MONTY-PYTHONS-SPAMALOT-at-Orpheum-Theatre-Memphis-20261029",
+            "outletId": "broadwayworld",
             "action": "new"
           }
         ],
@@ -50720,7 +50707,10 @@
     "hieshowcase.com|review you will have time of your life a": "2027-01-01",
     "charlotte.kidsoutandabout.com|review of the stage production of dirty ": "2027-01-01",
     "fayettevilleflyer.com|broadway bound but not before fayettevil": "2027-01-01",
-    "arkansasonline.com|entertainment dirty dancing comes to fay": "2027-01-01"
+    "arkansasonline.com|entertainment dirty dancing comes to fay": "2027-01-01",
+    "sflinsider.com|spamalot is not dead yet in west palm be": "2027-01-01",
+    "orlandoweekly.com|talking period parodies with travis eato": "2027-01-01",
+    "broadwayworld.com|review monty python s spamalot at orpheu": "2027-01-01"
   },
   "refusedV": 3
 }
