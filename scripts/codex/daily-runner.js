@@ -2352,6 +2352,8 @@ async function runPr(n) {
     log(`PR #${n} ${String(sha).slice(0, 7)}: ${outcome}`);
     const mail = R.prLanderEmail({ outcome, title: pr.title, minutes: (Date.now() - Date.parse(pr.created_at)) / 60000, site: extra.site, why: extra.why, prUrl: pr.html_url });
     if (OPTS.dryRun) { log(body); if (mail) log(`email: ${mail.subject}\n${mail.lines.join('\n')}`); return; }
+    // No verdict reached: a red run, so the sweep tries this head once more (BRO-10450).
+    if (outcome === 'error') process.exitCode = 1;
     // One per head commit and outcome: a re-run's repeat is a no-op at Resend for 24h, while a
     // different answer (e.g. a timed-out landing that a retry finds on main) still goes out.
     if (mail) {
@@ -2377,9 +2379,12 @@ async function runPr(n) {
   if (typeof want === 'string' && want && want !== sha) { log(`PR #${n}: head moved to ${sha.slice(0, 7)} since ${want.slice(0, 7)}; the newer push's run handles it`); return; }
   const short = sha.slice(0, 7);
   if (!process.argv.includes('--retry')) {
-    const seen = gh(['api', '--paginate', `repos/${repo}/issues/${n}/comments`, '--jq', '.[].body']);
-    // One verdict per head commit; a run that errored out did not judge it, so a reopen retries.
-    if (seen.code === 0 && R.prLanderJudged(seen.stdout, short)) { log(`PR #${n}: ${short} already judged`); return; }
+    // One verdict per head commit; an errored run did not judge it, and a reopen asks again (BRO-10450).
+    const list = (what) => {
+      const r = gh(['api', '--paginate', `repos/${repo}/issues/${n}/${what}?per_page=100`, '--jq', '.[] | @json']);
+      return r.code === 0 ? r.stdout.split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+    };
+    if (require(path.join(ROOT, 'scripts/lib/codex-pr-sweep.js')).headJudged({ comments: list('comments'), events: list('events'), sha })) { log(`PR #${n}: ${short} already judged`); return; }
   }
   // Tell the PR straight away (the Codex app links here) how long a result usually takes.
   const runs = gh(['api', `repos/${repo}/actions/workflows/codex-pr-lander.yml/runs?event=workflow_dispatch&status=success&per_page=40`, '--jq', '.workflow_runs']);

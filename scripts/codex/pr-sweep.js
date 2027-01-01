@@ -17,7 +17,12 @@ const list = (path) => gh(['api', '--paginate', path, '--jq', '.[] | @json']).sp
 
 const prs = list(`repos/${repo}/pulls?state=open&base=main&per_page=100`).filter((p) => /^codex\//i.test(p.head.ref));
 let runs = [];
-if (prs.length) runs = JSON.parse(gh(['api', `repos/${repo}/actions/workflows/codex-pr-lander.yml/runs?event=workflow_dispatch&per_page=100`])).workflow_runs;
+if (prs.length) {
+  // Every dispatch since the oldest open PR, all pages: one page would let old attempts age out of the retry cap.
+  const since = prs.map((p) => p.created_at).sort()[0].slice(0, 10);
+  runs = gh(['api', '--paginate', `repos/${repo}/actions/workflows/codex-pr-lander.yml/runs?event=workflow_dispatch&created=%3E%3D${since}&per_page=100`, '--jq', '.workflow_runs[] | @json'])
+    .split('\n').filter(Boolean).map((l) => JSON.parse(l));
+}
 let failed = 0;
 for (const pr of prs) {
   try {

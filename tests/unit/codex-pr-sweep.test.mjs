@@ -5,7 +5,7 @@ import { createRequire } from 'module';
 import fs from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const { prSweepDue, parseRunTitle } = require('../../scripts/lib/codex-pr-sweep.js');
+const { prSweepDue, headJudged, parseRunTitle } = require('../../scripts/lib/codex-pr-sweep.js');
 const R = require('../../scripts/lib/codex-runner.js');
 
 const repo = 'thomaspryor/Broadwayscore';
@@ -43,6 +43,9 @@ test('only the lander\'s own comments count', () => {
 test('closing and reopening asks again', () => {
   const events = [{ event: 'reopened', created_at: '2027-01-01T11:00:00Z' }];
   assert.equal(due({ runs: [run({ conclusion: 'success' })], comments: [comment('rejected')], events }), true);
+  // The runner asks the same question, so the dispatched run does not skip the head.
+  assert.equal(headJudged({ comments: [comment('rejected')], events, sha }), false);
+  assert.equal(headJudged({ comments: [comment('rejected')], sha }), true);
 });
 
 test('the workflow run-name is what the sweep parses, and the sweep passes head_sha', () => {
@@ -50,4 +53,11 @@ test('the workflow run-name is what the sweep parses, and the sweep passes head_
   const fmt = /run-name: .*format\('([^']+)', inputs\.pr, inputs\.head_sha\)/.exec(yml)[1];
   assert.deepEqual(parseRunTitle(fmt.replace('{0}', '7').replace('{1}', sha)), { pr: 7, sha });
   assert.match(yml, /HEAD_SHA: \$\{\{ inputs\.head_sha \}\}/);
+});
+
+test('the runner uses the shared judged test and fails a run that reached no verdict', () => {
+  const src = fs.readFileSync(new URL('../../scripts/codex/daily-runner.js', import.meta.url), 'utf8');
+  const fn = src.slice(src.indexOf('async function runPr('), src.indexOf('module.exports = { newLandFailures'));
+  assert.match(fn, /\.headJudged\(\{ comments: list\('comments'\), events: list\('events'\), sha \}\)/);
+  assert.match(fn, /if \(outcome === 'error'\) process\.exitCode = 1;/);
 });
