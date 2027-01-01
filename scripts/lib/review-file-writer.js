@@ -2079,6 +2079,8 @@ function pageBylineRefusal(filepath, existing, ctx) {
     if (!bodies.some(t => t.includes(name))) return 'rotating-byline-unconfirmed';
   }
   const show = _getShowById(showId);
+  const titleShow = require('./review-write-guard')._getShowById(showId);
+  if (titleShow && require('./critic-name-title').isTitleByline(criticName, titleShow.title)) return 'show-title';
   if (show && evaluateCreditedPersonAsCritic(show, criticName).match) return 'credited-creative';
   const namedPath = path.join(showDir, generateReviewFilename(outletId, criticName));
   if (fs.existsSync(namedPath)) return 'named-file-exists';

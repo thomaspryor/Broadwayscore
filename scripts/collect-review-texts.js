@@ -239,10 +239,17 @@ const { markRescoreNeeded } = require('./lib/rescore-flagging');
  * @param {string} extractedAuthor - The new canonical critic name
  * @returns {{ action: 'noop'|'renamed'|'conflict'|'skipped-locked', newFile?: string }}
  */
+function isShowTitleByline(review, name) {
+  const showId = review.filePath ? path.basename(path.dirname(review.filePath)) : review.showId;
+  const show = require('./lib/review-write-guard')._getShowById(showId);
+  return !!show && require('./lib/critic-name-title').isTitleByline(name, show.title);
+}
+
 function renameReviewFileForCriticOverride(review, data, extractedAuthor) {
   if (!review.filePath || !extractedAuthor) {
     return { action: 'noop' };
   }
+  if (isShowTitleByline(review, extractedAuthor)) return { action: 'noop' };
   const currentFile = path.basename(review.filePath);
   const showDir = path.dirname(review.filePath);
   const outletId = normalizeOutlet(data.outletId || data.outlet);
@@ -4760,7 +4767,10 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     if (iso.action === 'isolated') {
       console.log(`    [MULTI-SHOW] kept this show's section (${iso.text.length} of ${preCleanedText.length} chars)`);
       preCleanedText = iso.text;
-      const sc = applySectionCritic(data, data.url || review.url, iso);
+      const preview = applySectionCritic({ ...data }, data.url || review.url, iso);
+      const sc = isShowTitleByline(review, preview.criticName)
+        ? { creditsSection: preview.creditsSection, changed: false }
+        : applySectionCritic(data, data.url || review.url, iso);
       sectionCredited = sc.creditsSection;
       if (sc.changed) {
         console.log(`    → Section byline: "${data._priorCriticName || 'Unknown'}" → "${sc.criticName}"`);
@@ -5510,6 +5520,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       if (hcPrintedConflict) console.log(`    → HC author override skipped: JSON-LD "${hcAuthor.name}" but the page prints "${hcPrintedConflict.visible}"`);
     }
     if (hcAuthor &&
+        !isShowTitleByline(review, hcAuthor.name) &&
         !hcPrintedConflict &&
         storedCritic &&
         storedCritic !== 'Unknown' &&
@@ -5560,7 +5571,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       // byline, (b) HC author matches byline, (c) manual flag not set.
       const hcAuthor = html ? extractHighConfidenceAuthor(html) : null;
       const hcConfirmsByline = hcAuthor && matchesCritic(hcAuthor.name, bylineResult.name);
-      if (bylineResult.position === 'start' && hcConfirmsByline && !data.criticNameManual && !sectionCredited) {
+      if (bylineResult.position === 'start' && hcConfirmsByline && !data.criticNameManual && !sectionCredited && !isShowTitleByline(review, hcAuthor.name)) {
         console.log(`    → Author override: "${expectedCritic}" → "${hcAuthor.name}" (byline=start + ${hcAuthor.source})`);
         data.criticName = hcAuthor.name;
         data.criticEnrichedFrom = `html-override:${hcAuthor.source}`;
@@ -5620,7 +5631,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
         excludeNames: bylineExcludeNames, publishDate: data.publishDate,
       }).criticName;
     } catch { extractedAuthor = null; }
-    if (extractedAuthor) {
+    if (extractedAuthor && !isShowTitleByline(review, extractedAuthor)) {
       console.log(`    → Author enriched: "Unknown" → "${extractedAuthor}"`);
       data.criticName = extractedAuthor;
       data.criticEnrichedFrom = apiByline ? 'guardian-api' : 'html-extraction';
@@ -5671,7 +5682,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       locked: !!(data.criticNameManual || data._locked),
       excluded: !!(data.isRoundupArticle || data.wrongShow || data.wrongProduction || data.duplicateOf),
     });
-    if (printedHit) {
+    if (printedHit && !isShowTitleByline(review, printedHit.printedName)) {
       console.log(`    → Printed byline override: "${creditedNow || 'Unknown'}" → "${printedHit.printedName}"`);
       data.criticName = printedHit.printedName;
       data.criticEnrichedFrom = 'printed-byline';
@@ -8019,7 +8030,7 @@ async function processReviewInner(review) {
       // roundup misattribution (BRO-7041: the-unbelievers, row Adam Feldman, page Billy McEntee). The
       // sanity check above already proved the page is this show, so re-credit the row to the page byline
       // and keep the text instead of failing the fetch.
-      if (timeoutPage.verdict === 'wrong_critic' && timeoutPage.pageCritic && review._showMentionProven && !review._urlDiscovered && review.filePath && !review._timeoutRecredited) {
+      if (timeoutPage.verdict === 'wrong_critic' && timeoutPage.pageCritic && !isShowTitleByline(review, timeoutPage.pageCritic) && review._showMentionProven && !review._urlDiscovered && review.filePath && !review._timeoutRecredited) {
         const data = readReviewForUpdate(review.filePath);
         const credited = data.criticName;
         data.criticName = timeoutPage.pageCritic;

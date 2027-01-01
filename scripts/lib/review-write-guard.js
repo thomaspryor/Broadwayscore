@@ -4126,6 +4126,7 @@ function safeRenameReview(srcPath, dstPath, options = {}) {
   if (path.resolve(path.dirname(srcPath)) === path.resolve(path.dirname(dstPath))) {
     pinnedApprovedExclusions = require('./approved-fix-writer-guards').keepApprovedExclusions(contentToWrite, srcData, { name: dstBasename });
   }
+  require('./critic-name-title').guardTitleByline(dstPath, contentToWrite, _getShowById);
   writeReviewFileAtomic(dstPath, JSON.stringify(contentToWrite, null, 2) + '\n');
   fs.unlinkSync(srcPath);
 
