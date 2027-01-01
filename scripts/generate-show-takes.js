@@ -6,7 +6,7 @@
  *
  * Owner scope (2026-12-13): open shows only, to see if readers use them.
  * A list is regenerated only when its input moved (critic: 3+ reviews added or
- * removed, or any change after 14 days; audience: written reviews grew 15%+, or 28+ days old with
+ * removed, any change after 14 days, or a credited review was hidden; audience: written reviews grew 15%+, or 28+ days old with
  * new ones), so a weekly run costs little after the first pass.
  *
  * Named batches normally force an update. Only the automatic poller can keep
@@ -433,7 +433,7 @@ async function main() {
       const meanScore = consensus[show.id] && consensus[show.id].meanScore;
       const good = (meanScore != null ? meanScore : 0) >= 70;
       const input = listInput(show, good, crit, critic?.valid ? opts.policy : null);
-      if (needed(opts, 'critic', entry.critic, input, { count: crit.length, key: critKey }, now)) {
+      if (needed(opts, 'critic', entry.critic, input, { count: crit.length, key: critKey, outlets: crit.map(i => i.outlet) }, now)) {
         if (opts.dryRun) console.log(`critic   ${show.id}: ${crit.length} reviews`);
         if (!opts.dryRun) {
           try {
@@ -460,6 +460,11 @@ async function main() {
           }
         }
       }
+    } else if (crit.length && entry.critic && T.creditsGone(entry.critic, crit.map(i => i.outlet))) {
+      // Too few reviews left to redo the list, and it credits one that was hidden.
+      console.log(`critic   ${show.id}: list dropped, ${crit.length} reviews left`);
+      delete entry.critic;
+      invalidated = true;
     }
 
     const audience = opts.policy && { valid: Number.isFinite(buzz[show.id]?.combinedScore) };
@@ -495,6 +500,7 @@ async function main() {
     }
 
     if (entry.critic || entry.audience) out.shows[show.id] = entry;
+    else delete out.shows[show.id];
     if (!opts.dryRun && made >= lastSave + 10) {
       saveLists();
       checkpoint(opts, made, failed, 'running');

@@ -61,6 +61,16 @@ test('critic lists redo after 3+ review changes, or any change after 14 days', (
   assert.equal(T.isDue('critic', undefined, { count: 9, key: 'x' }, now), true);
 });
 
+test('a critic list that credits a hidden review is redone at once (BRO-10370)', () => {
+  const now = new Date('2026-12-13T00:00:00Z');
+  const prev = { generatedAt: '2026-12-12T00:00:00Z', reviewCount: 30, inputKey: 'a', rulesVersion: T.RULES_VERSION,
+    loved: [{ phrase: 'Songs', outlets: ['Variety', 'The Scots Reviewer'] }], gripes: [], split: [{ topic: 'Book', praised: ['Variety'], panned: ['Time Out'] }] };
+  const due = outlets => T.isDue('critic', prev, { count: 29, key: 'b', outlets }, now);
+  assert.equal(due(['Variety', 'Time Out', 'The Scots Reviewer', 'Newsday']), false);
+  assert.equal(due(['Variety', 'Time Out']), true);
+  assert.equal(due(['Variety', 'The Scots Reviewer']), true, 'a split side counts too');
+});
+
 test('audience input mixes sources and skips one-liners', () => {
   const by = { 'show-score': [{ text: 'too short', date: '2026-12-01' }, { text: 'x'.repeat(40), date: '2026-12-02' }], mezzanine: [{ text: 'y'.repeat(40), date: '2026-12-03' }] };
   const out = T.pickAudienceReviews(by);

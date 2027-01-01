@@ -287,6 +287,13 @@ const wellFormed = s => String(s).toWellFormed();
 /** Bump when the prompt or applyRules changes, so stored lists are redone. 2: sentence case, a split beats a same-topic line. 3: stricter phrase rules plus a clarity cleanup pass. 4: vague gripes and bare words dropped. 5: name accents restored from shows.json. */
 const RULES_VERSION = 5;
 
+/** A stored critic list names an outlet that no longer has a counted review (it was hidden as a wrong find, say). */
+function creditsGone(prev, outlets) {
+  const named = [...(prev.loved || []), ...(prev.gripes || [])].flatMap(x => x.outlets || [])
+    .concat((prev.split || []).flatMap(t => [...(t.praised || []), ...(t.panned || [])]));
+  return named.some(o => !outlets.includes(o));
+}
+
 /** Whether a stored list is due for a redo. prev: the stored list (or undefined). */
 function isDue(kind, prev, cur, now = new Date()) {
   if (!prev) return true;
@@ -294,6 +301,8 @@ function isDue(kind, prev, cur, now = new Date()) {
   if ((prev.rulesVersion || 1) !== RULES_VERSION) return true;
   const ageDays = (now - new Date(prev.generatedAt)) / 864e5;
   if (kind === 'critic') {
+    // BRO-10370: never keep crediting a review the page has dropped.
+    if (cur.outlets && creditsGone(prev, cur.outlets)) return true;
     // Same cadence as the Critics' Take: 3+ reviews added or removed, or any change once 14+ days old.
     return Math.abs(cur.count - prev.reviewCount) >= 3 || (cur.key !== prev.inputKey && ageDays >= 14);
   }
@@ -399,4 +408,4 @@ function reusable(kind, input, model, row, now = new Date()) {
     && row.reuseDigest === reuseDigest(kind, input, model, row);
 }
 
-module.exports = { validCatalog, validLists, completeDraft, completeCleanup, reuseDigest, reusable, BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem, restoreNameAccents, audienceEligible, AUDIENCE_MIN_REVIEWS, sameNamedPoint, wellFormed };
+module.exports = { validCatalog, validLists, completeDraft, completeCleanup, reuseDigest, reusable, BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem, restoreNameAccents, audienceEligible, AUDIENCE_MIN_REVIEWS, sameNamedPoint, wellFormed, creditsGone };
