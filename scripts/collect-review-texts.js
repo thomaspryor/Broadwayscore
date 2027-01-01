@@ -63,6 +63,7 @@ const fs = require('fs');
 const { readReviewForUpdate, persistReviewSnapshot, renameReviewSnapshot } = require('./lib/persist-review-snapshot');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');
+const { gotoWithCertFallback, isSignedIn } = require('./lib/cert-fallback');
 const { matchesReviewFilter, isForcedRefetch, shouldRescoreForcedReplacement, shouldRescoreCompletedTruncated, forcedRefetchTrim, applyCrossOutletSkip, setDuplicateTextOf, staleCrossOutletFlagAfterRefetch, staleScoreOverridesAfterRefetch } = require('./lib/review-filter');
 const { hostMatchesOutletDomain } = require('./lib/outlet-domain-validation');
 const { loadCookiesForDomain, hasCookiesForUrl, buildCookieHeaderForUrl, COOKIE_DOMAIN_MAP } = require('./lib/cookie-loader');
@@ -1025,10 +1026,10 @@ async function fetchWithPlaywright(url, review) {
       // Set Google referrer to bypass metered paywalls (many soft paywalls allow search traffic)
       await page.setExtraHTTPHeaders({ 'Referer': 'https://www.google.com/' });
 
-      await page.goto(url, {
+      await gotoWithCertFallback(page, url, {
         waitUntil: 'domcontentloaded',
         timeout: CONFIG.pageTimeout,
-      });
+      }, { signedIn: isSignedIn(paywallCreds, hasCookiesForUrl(url)) });
 
       // Check for outlet-specific wait configuration
       const urlDomain = new URL(url).hostname.replace(/^www\./, '');

@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-10429-cut-links",
+  "planId": "37170542-b330-48ba-8316-5764b33c391b",
+  "status": "pending",
+  "createdAt": "2027-01-01T18:24:46.318Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Take a review of Disney's Frozen (2018) off the page of the 2004 play Frozen",
+    "steps": [
+      "frozen-2004/curtainup--charles-wright.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "frozen-2004/curtainup--charles-wright.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "frozen-2004/curtainup--charles-wright.json: wrongProduction"
+      }
+    ]
+  }
+}
