@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2027-01-01T06:19:53.531Z",
+  "generatedAt": "2027-01-01T07:23:58.937Z",
   "windowDays": 1095,
-  "targets": 24,
-  "auditedThisRun": 24,
-  "carriedForward": 3567,
+  "targets": 4,
+  "auditedThisRun": 4,
+  "carriedForward": 3587,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 742,
-    "missingCurrentRun": 1969,
+    "missingCurrentRun": 1968,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 896,
+    "totalFlaggedMisses": 899,
     "totalRecoverable": 44,
     "totalRecovered": 287,
-    "humanExcluded": 70,
-    "automatedExcluded": 925,
-    "automatedExcludedListed": 726,
-    "priorProductionCitations": 10870
+    "humanExcluded": 72,
+    "automatedExcluded": 926,
+    "automatedExcludedListed": 727,
+    "priorProductionCitations": 10871
   },
   "results": [
     {
@@ -39582,7 +39582,6 @@
         "https://www.londontheatre.co.uk/reviews/adriana-mater-review-london-coliseum",
         "https://www.theguardian.com/music/2026/nov/29/adriana-mater-opera-kaija-saariaho-coliseum-london",
         "https://theatreweekly.com/review-adriana-mater-at-london-coliseum",
-        "https://uk.news.yahoo.com/rape-revenge-war-adriana-mater-104500203",
         "https://www.jackstage.co.uk/post/eno-s-adriana-mater-review-london-coliseum",
         "https://bachtrack.com/review-saariaho-adriana-mater-miskimmon-ridder-stanek-english-national-opera-london-november-2026",
         "https://www.telegraph.co.uk/what-to-see/adriana-mater-english-national-review",
@@ -39602,18 +39601,6 @@
       "dirClean": 18,
       "inReviewsJson": 18,
       "missing": [
-        {
-          "url": "https://uk.news.yahoo.com/rape-revenge-war-adriana-mater-104500203",
-          "host": "yahoo.com",
-          "knownOutletId": "yahoo",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://luxeonlesslondon.com/adriana-mater-at-eno",
           "host": "luxeonlesslondon.com",
@@ -39718,8 +39705,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -39754,81 +39740,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Adriana Mater - English National Opera\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Adriana Mater - English National Opera\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Adriana Mater - English National Opera\" review london",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Adriana Mater - English National Opera\" Saariaho review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Adriana Mater - English National Opera London Coliseum review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Adriana Mater - English National Opera London Coliseum review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Adriana Mater - English National Opera London Coliseum review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 4,
-        "byReason": {
-          "non-review-host": 4
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -39857,21 +39774,6 @@
         }
       ],
       "ingestResults": [
-        {
-          "url": "https://uk.news.yahoo.com/rape-revenge-war-adriana-mater-104500203",
-          "host": "yahoo.com",
-          "outletId": "yahoo",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": true,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=uk.news.yahoo.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
-        },
         {
           "url": "https://www.theatre-news.com/news/UK/129851/English-National-Opera-staging-powerful-new-production-of-Kaija-Saariaho-s-Adriana-Mater",
           "host": "theatre-news.com",
@@ -39904,6 +39806,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -40066,17 +39969,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://uk.news.yahoo.com/rape-revenge-war-adriana-mater-104500203",
-            "host": "yahoo.com",
-            "reason": "syndication-portal"
-          }
-        ],
+        "excluded": [],
         "liveCount": 11,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-18T07:36:49.106Z"
+      "computedAt": "2027-01-01T07:23:58.937Z"
     },
     {
       "showId": "adrift-a-medieval-wayward-folly-regional-2026",
@@ -252932,8 +252829,8 @@
         "https://www.thewrap.com/hedda-review-tessa-thompson-nia-dacosta/"
       ],
       "dirFiles": 16,
-      "dirClean": 9,
-      "inReviewsJson": 9,
+      "dirClean": 7,
+      "inReviewsJson": 7,
       "missing": [],
       "dirOnly": [
         {
@@ -252993,6 +252890,38 @@
             }
           ],
           "reverify": true
+        },
+        {
+          "url": "https://www.theguardian.com/film/2025/oct/22/hedda-review-ibsen-meets-downton-abbey-in-nia-dacostas-exotic-rendering-of-classic-play",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "guardian--peter-bradshaw.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.theguardian.com/film/2025/oct/22/hedda-review-ibsen-meets-downton-abbey-in-nia-dacostas-exotic-rendering-of-classic-play"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nia-DaCostas-HEDDA-Now-Playing-in-Select-Theaters-20251024"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "reverify": false
         },
         {
           "url": "https://www.hollywoodreporter.com/movies/movie-reviews/hedda-review-tessa-thompson-nia-dacosta-1236368229/",
@@ -253185,6 +253114,38 @@
             }
           ],
           "reverify": false
+        },
+        {
+          "url": "https://www.thewrap.com/hedda-review-tessa-thompson-nia-dacosta/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "thewrap--william-bibbiani.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.thewrap.com/hedda-review-tessa-thompson-nia-dacosta/"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Nia-DaCostas-HEDDA-Now-Playing-in-Select-Theaters-20251024"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "reverify": false
         }
       ],
       "citedNoUrl": [],
@@ -253196,15 +253157,23 @@
       "candidatesRejected": {
         "count": 290,
         "byReason": {
-          "non-review-host": 25,
           "not-http-url": 55,
           "aggregator-section-root": 4,
-          "aggregator-internal-nav": 206
+          "aggregator-internal-nav": 206,
+          "non-review-host": 25
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 6,
       "unextractable": [],
+      "listedGapSince": {
+        "https://deadline.com/2025/09/hedda-review-tessa-thompson-nina-hoss-nia-dacosta-ibsen-1236513322/": "2026-12-18T07:36:49.106Z",
+        "https://www.hollywoodreporter.com/movies/movie-reviews/hedda-review-tessa-thompson-nia-dacosta-1236368229/": "2026-12-18T07:36:49.106Z",
+        "https://www.indiewire.com/criticism/movies/hedda-review-1235149867/": "2026-12-18T07:36:49.106Z",
+        "https://www.latimes.com/entertainment-arts/movies/story/2025-10-22/hedda-review-tessa-thompson-nina-hoss-imogen-poots-nia-dacosta": "2026-12-18T07:36:49.106Z",
+        "https://apnews.com/article/movie-review-hedda-39f35c5ee94f4393d6fbac12e95a2dcc": "2026-12-18T07:36:49.106Z",
+        "https://time.com/7327567/hedda-review/": "2026-12-18T07:36:49.106Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -253254,18 +253223,6 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.theguardian.com/film/2025/oct/22/hedda-review-ibsen-meets-downton-abbey-in-nia-dacostas-exotic-rendering-of-classic-play",
-            "outletId": "theguardian.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-04T08:21:50.736Z"
-          },
-          {
-            "url": "https://www.thewrap.com/hedda-review-tessa-thompson-nia-dacosta/",
-            "outletId": "thewrap.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-04T08:21:50.736Z"
-          },
-          {
             "url": "https://deadline.com/2025/09/hedda-review-tessa-thompson-nina-hoss-nia-dacosta-ibsen-1236513322/",
             "outletId": "deadline",
             "state": "GAP",
@@ -253311,15 +253268,25 @@
         "censusSchema": 4,
         "excluded": [
           {
+            "url": "https://www.theguardian.com/film/2025/oct/22/hedda-review-ibsen-meets-downton-abbey-in-nia-dacostas-exotic-rendering-of-classic-play",
+            "host": "theguardian.com",
+            "reason": "collected-and-excluded"
+          },
+          {
             "url": "https://mashable.com/article/hedda-review",
             "host": "mashable.com",
             "reason": "confirmed-non-review"
+          },
+          {
+            "url": "https://www.thewrap.com/hedda-review-tessa-thompson-nia-dacosta/",
+            "host": "thewrap.com",
+            "reason": "collected-and-excluded"
           }
         ],
-        "liveCount": 2,
-        "candidateCount": 8
+        "liveCount": 0,
+        "candidateCount": 6
       },
-      "computedAt": "2026-12-18T07:36:49.106Z"
+      "computedAt": "2027-01-01T07:23:58.937Z"
     },
     {
       "showId": "hedwig-and-the-angry-inch-new-regional-2026",
@@ -319652,7 +319619,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2027-01-01T06:19:53.531Z"
+      "computedAt": "2027-01-01T07:23:58.937Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -328750,7 +328717,7 @@
       "market": "tour",
       "aggregatorArticles": [
         "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway",
-        "https://www.broadwayworld.com/article/Review-Roundup-LIFE-OF-PI-Launches-National-Tour-20241218"
+        "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
       ],
       "aggregatorListedUrls": [
         "https://www.amny.com/entertainment/theater/animal-puppetry-steps-up-in-life-of-pi/",
@@ -328775,6 +328742,7 @@
         "https://www.wsj.com/articles/life-of-pi-review-bringing-the-sea-to-broadway-2f848dbe",
         "https://www.washingtonpost.com/theater-dance/2023/03/30/life-of-pie-broadway/",
         "https://www.thewrap.com/life-of-pi-broadway-review/",
+        "https://chelseacommunitynews.com/2023/03/30/michael-musto-reviews-life-of-pi-sweeney-todd-make-the-familiar-fresh/",
         "https://mdtheatreguide.com/2024/12/theatre-review-life-of-pi-at-the-hippodrome/",
         "https://mdtheatreguide.com/2024/12/theatre-review-life-of-pi-at-the-kennedy-center/",
         "https://www.cleveland.com/entertainment/2025/01/life-of-pi-is-a-visually-stunning-and-thought-provoking-night-of-theater-at-playhouse-square.html",
@@ -328785,18 +328753,17 @@
         "https://theberkshireedge.com/theater-review-life-of-pi-plays-at-proctors-theatre-through-feb-23/",
         "https://www.twincities.com/2025/03/05/theater-review-life-of-pi-is-captivating-theatrical-magic/",
         "https://www.lansingcitypulse.com/stories/looking-for-the-meaning-of-life-try-pi,128705",
-        "https://statenews.com/article/2025/03/life-of-pi-transforms-the-wharton-center-stage",
         "https://www.denverpost.com/2025/03/20/life-of-pi-broadway-play-denver-review/",
-        "https://www.seattletimes.com/entertainment/theater/life-of-pi-review-from-bestselling-novel-to-magical-stage-production/",
         "https://www.latimes.com/entertainment-arts/story/2025-05-09/life-of-pi-play-review-ahmanson-segerstrom-national-tour",
         "https://wehotimes.com/life-of-pi-roars-to-life-with-puppetry-magic-at-the-ahmanson/",
         "https://www.latimes.com/socal/daily-pilot/entertainment/story/2025-06-05/life-of-pi-springs-to-life-at-segerstrom",
         "https://www.ocregister.com/2025/06/05/review-life-of-pi-at-segerstrom-center-is-magically-absorbing/",
         "https://charlotteledger.substack.com/p/life-of-pi-blends-visual-magic-and",
         "https://dallasvoice.com/life-of-pi-is-unlike-anything-ive-ever-seen-on-stage/",
-        "https://www.houstonchronicle.com/entertainment/theater/article/life-of-pit-review-hobby-center-20826545.php"
+        "https://www.houstonchronicle.com/entertainment/theater/article/life-of-pit-review-hobby-center-20826545.php",
+        "https://statenews.com/article/2025/03/life-of-pi-transforms-the-wharton-center-stage"
       ],
-      "dirFiles": 59,
+      "dirFiles": 60,
       "dirClean": 49,
       "inReviewsJson": 49,
       "missing": [
@@ -328810,6 +328777,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -328849,6 +328820,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -328862,6 +328837,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -328875,6 +328854,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -328888,6 +328871,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -328901,6 +328888,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -328914,6 +328905,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -328940,6 +328935,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -328953,6 +328952,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -328966,6 +328969,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -329005,6 +329012,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -329018,6 +329029,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -329057,6 +329072,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
             }
           ]
         },
@@ -329085,12 +329104,25 @@
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway"
             }
           ]
+        },
+        {
+          "url": "https://chelseacommunitynews.com/2023/03/30/michael-musto-reviews-life-of-pi-sweeney-todd-make-the-familiar-fresh/",
+          "host": "chelseacommunitynews.com",
+          "knownOutletId": "chelsea-community-news",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330"
+            }
+          ]
         }
       ],
       "dirOnly": [
         {
           "host": "broadwayworld.com",
-          "count": 12
+          "count": 13
         },
         {
           "host": "cleverock.com",
@@ -329098,6 +329130,10 @@
         },
         {
           "host": "dctheaterarts.org",
+          "count": 1
+        },
+        {
+          "host": "star-telegram.com",
           "count": 1
         },
         {
@@ -329149,8 +329185,12 @@
           "count": 1
         },
         {
+          "host": "seattletimes.com",
+          "count": 1
+        },
+        {
           "host": "sun-sentinel.com",
-          "count": 2
+          "count": 1
         },
         {
           "host": "theshowreport.org",
@@ -329158,6 +329198,35 @@
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://www.latimes.com/socal/daily-pilot/entertainment/story/2025-06-05/life-of-pi-springs-to-life-at-segerstrom",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "daily-pilot--sarah-mosqueda.json",
+              "flag": "nonReview",
+              "urlInDir": "https://www.latimes.com/socal/daily-pilot/entertainment/story/2025-06-05/life-of-pi-springs-to-life-at-segerstrom"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "nonReview"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
         {
           "url": "https://statenews.com/article/2025/03/life-of-pi-transforms-the-wharton-center-stage",
           "host": "statenews.com",
@@ -329180,14 +329249,11 @@
           ],
           "sources": [
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-LIFE-OF-PI-Launches-National-Tour-20241218"
-            },
-            {
               "source": "serp-census",
               "sourceUrl": null
             }
           ],
+          "serpCensus": true,
           "reverify": true
         }
       ],
@@ -329198,14 +329264,14 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 489,
+        "count": 1136,
         "byReason": {
-          "non-review-host": 47,
-          "not-http-url": 86,
+          "not-http-url": 740,
           "production-database-listing": 64,
           "aggregator-section-root": 8,
-          "aggregator-internal-nav": 279,
-          "non-stage-review": 4,
+          "aggregator-internal-nav": 275,
+          "non-review-host": 46,
+          "non-stage-review": 2,
           "bare-host": 1
         }
       },
@@ -329214,9 +329280,13 @@
         {
           "url": "https://playbill.com/article/reviews-what-do-critics-think-of-life-of-pi-on-broadway",
           "publishDate": "2023-03-30"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Olivier-Award-Winning-LIFE-OF-PI-Opens-On-Broadway-20230330",
+          "publishDate": "2023-03-30"
         }
       ],
-      "automatedExcludedListed": 1,
+      "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -329372,13 +329442,28 @@
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
+        },
+        {
+          "url": "https://chelseacommunitynews.com/2023/03/30/michael-musto-reviews-life-of-pi-sweeney-todd-make-the-familiar-fresh/",
+          "host": "chelseacommunitynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
         }
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "latimes",
+            "outlet": "latimes",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.latimes.com/socal/daily-pilot/entertainment/story/2025-06-05/life-of-pi-springs-to-life-at-segerstrom"
+          },
           {
             "outletId": "the-state-news",
             "outlet": "the-state-news",
@@ -329456,12 +329541,6 @@
             "firstSeenAt": "2026-10-03T23:39:15.002Z"
           },
           {
-            "url": "https://www.seattletimes.com/entertainment/theater/life-of-pi-review-from-bestselling-novel-to-magical-stage-production/",
-            "outletId": "seattletimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-18T07:36:49.106Z"
-          },
-          {
             "url": "https://www.latimes.com/entertainment-arts/story/2025-05-09/life-of-pi-play-review-ahmanson-segerstrom-national-tour",
             "outletId": "latimes.com",
             "state": "live",
@@ -329470,12 +329549,6 @@
           {
             "url": "https://wehotimes.com/life-of-pi-roars-to-life-with-puppetry-magic-at-the-ahmanson/",
             "outletId": "wehotimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-10-03T23:39:15.002Z"
-          },
-          {
-            "url": "https://www.latimes.com/socal/daily-pilot/entertainment/story/2025-06-05/life-of-pi-springs-to-life-at-segerstrom",
-            "outletId": "latimes.com",
             "state": "live",
             "firstSeenAt": "2026-10-03T23:39:15.002Z"
           },
@@ -329504,6 +329577,13 @@
             "firstSeenAt": "2026-10-03T23:39:15.002Z"
           },
           {
+            "url": "https://www.latimes.com/socal/daily-pilot/entertainment/story/2025-06-05/life-of-pi-springs-to-life-at-segerstrom",
+            "outletId": "latimes",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-10-03T23:39:15.002Z"
+          },
+          {
             "url": "https://statenews.com/article/2025/03/life-of-pi-transforms-the-wharton-center-stage",
             "outletId": "the-state-news",
             "state": "GAP",
@@ -329513,10 +329593,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 17,
+        "liveCount": 16,
         "candidateCount": 18
       },
-      "computedAt": "2026-12-18T07:36:49.106Z"
+      "computedAt": "2027-01-01T07:23:58.937Z"
     },
     {
       "showId": "life-out-there-lowry-regional-2026",
@@ -686788,24 +686868,18 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-01T06:19:53.531Z",
+    "at": "2027-01-01T07:23:58.937Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "operation-mincemeat-west-end-2024",
-      "souvenir-regional-2026",
-      "the-conversation-off-broadway-2026"
+      "adriana-mater-english-national-opera-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "the-last-five-years-2025",
-      "tilt-an-80s-circus-thrill-ride-off-broadway-2026"
-    ],
-    "neverAuditedDueAtStart": 1,
+    "catalogueAttempted": [],
+    "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "stephen-sondheims-old-friends-2025",
-      "computedAt": "2026-12-18T05:19:01.585Z",
-      "ageHours": 336.8
+      "showId": "adriana-mater-english-national-opera-west-end-2026",
+      "computedAt": "2026-12-18T07:36:49.106Z",
+      "ageHours": 335.8
     },
     "oldestDueRowAfterRun": null
   }

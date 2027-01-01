@@ -1,32 +1,145 @@
 {
-  "generatedAt": "2027-01-01T06:21:35.017Z",
+  "generatedAt": "2027-01-01T07:25:16.634Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 326,
-  "clean": 325,
-  "defective": 1,
+  "clean": 319,
+  "defective": 7,
   "byType": {
-    "missing-from-prod": 1
+    "missing-from-prod": 7
   },
   "shows": [
     {
-      "showId": "christmas-carol-goes-wrong-west-end-2026",
-      "title": "Christmas Carol Goes Wrong",
-      "openingDate": null,
+      "showId": "anything-goes-regional-2026",
+      "title": "Anything Goes",
+      "openingDate": "2026-11-19",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: jackstage"
+          "detail": "1 scored outlet(s) absent from the deployed payload: reviewsgate"
         }
       ],
       "missingFromProd": [
-        "jackstage"
+        "reviewsgate"
       ],
-      "localCount": 18,
-      "deployedCount": 17,
-      "firstDefectAt": "2027-01-01T06:21:30.100Z"
+      "localCount": 9,
+      "deployedCount": 8,
+      "firstDefectAt": "2027-01-01T07:25:08.416Z"
+    },
+    {
+      "showId": "middlemarch-rsc-regional-2026",
+      "title": "Middlemarch",
+      "openingDate": "2026-10-29",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: theatreandtonic"
+        }
+      ],
+      "missingFromProd": [
+        "theatreandtonic"
+      ],
+      "localCount": 19,
+      "deployedCount": 18,
+      "firstDefectAt": "2027-01-01T07:25:08.416Z"
+    },
+    {
+      "showId": "back-to-the-future-uk-tour-regional-2026",
+      "title": "Back to the Future: The Musical",
+      "openingDate": "2026-10-08",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: corrblimey, theqr"
+        }
+      ],
+      "missingFromProd": [
+        "corrblimey",
+        "theqr"
+      ],
+      "localCount": 9,
+      "deployedCount": 7,
+      "firstDefectAt": "2027-01-01T07:25:08.416Z"
+    },
+    {
+      "showId": "cats-uk-tour-regional-2026",
+      "title": "Cats",
+      "openingDate": "2026-10-06",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "4 scored outlet(s) absent from the deployed payload: a-youngish-perspective, corrblimey, pinkprincetheatre, theqr"
+        }
+      ],
+      "missingFromProd": [
+        "a-youngish-perspective",
+        "corrblimey",
+        "pinkprincetheatre",
+        "theqr"
+      ],
+      "localCount": 10,
+      "deployedCount": 6,
+      "firstDefectAt": "2027-01-01T07:25:08.416Z"
+    },
+    {
+      "showId": "the-other-side-of-murder-uk-tour-regional-2026",
+      "title": "The Other Side of Murder",
+      "openingDate": "2026-09-04",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: everything-theatre"
+        }
+      ],
+      "missingFromProd": [
+        "everything-theatre"
+      ],
+      "localCount": 8,
+      "deployedCount": 7,
+      "firstDefectAt": "2027-01-01T07:25:08.416Z"
+    },
+    {
+      "showId": "heathers-uk-tour-regional-2026",
+      "title": "Heathers",
+      "openingDate": "2026-08-26",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: broadwayworld"
+        }
+      ],
+      "missingFromProd": [
+        "broadwayworld"
+      ],
+      "localCount": 12,
+      "deployedCount": 11,
+      "firstDefectAt": "2027-01-01T07:25:08.416Z"
+    },
+    {
+      "showId": "dirty-dancing-uk-tour-regional-2026",
+      "title": "Dirty Dancing",
+      "openingDate": "2026-08-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: manchester-evening-news, theqr"
+        }
+      ],
+      "missingFromProd": [
+        "manchester-evening-news",
+        "theqr"
+      ],
+      "localCount": 8,
+      "deployedCount": 6,
+      "firstDefectAt": "2027-01-01T07:25:08.416Z"
     }
   ],
   "persistentDefective": 0,
