@@ -61,7 +61,7 @@ function dropStubs(dir, write) {
     const d = JSON.parse(fs.readFileSync(p, 'utf8'));
     return !d.fullText && !d.originalScore && !d.wrongShow && !d.wrongProduction && !d.duplicateOf && !d.humanReviewScore;
   });
-  return write ? stubs.filter((p) => safeUnlinkReview(p).wrote) : stubs;
+  return stubs.map((file) => ({ file, body: fs.readFileSync(file) })).filter((s) => !write || safeUnlinkReview(s.file).wrote);
 }
 
 function main() {
@@ -117,13 +117,16 @@ function main() {
       const byline = /,| and |times/i.test(hit.byline || '') ? '' : hit.byline;
       const critic = (signed && (signed.name || criticForInitials(signed.initials, byline))) || byline || 'Unknown';
       // A textless stub would absorb the merge and keep its own url and byline: replace it.
-      for (const f of dropStubs(path.join(textsDir, show.id), write)) touched.deleted.push(f);
+      const stubs = dropStubs(path.join(textsDir, show.id), write);
       const res = createOrMergeReviewFile(show.id, {
         outlet: 'The Sunday Times', outletId: 'sunday-times', criticName: critic, url: hit.url, source: 'sunday-times-backfill',
         // One column URL is shared by the shows it reviews, each filing only its own part.
         fields: { fullText: text, publishDate: hit.date, ...(stars ? { originalScore: stars } : {}), ...(cut ? { allowCrossShowUrl: true } : {}) },
       }, { dryRun: !write, reviewTextsDir: textsDir });
       Object.assign(entry, { url: hit.url, date: hit.date, critic, match: hit.how, write: res.action, ...(res.reason ? { reason: res.reason } : {}), ...(res.heldOutRule ? { heldOutRule: res.heldOutRule } : {}) });
+      // Nothing was filed in its place: the stub goes back.
+      if (res.action === 'skipped') { if (write) for (const s of stubs) fs.writeFileSync(s.file, s.body); }
+      else for (const s of stubs) touched.deleted.push(s.file);
       if (write && res.filepath && res.action !== 'skipped') touched.written.push(res.filepath);
       // A refused or suppressed write is not a held review: leave it to be looked at again.
       if (res.action === 'skipped') entry.outcome = 'refused';

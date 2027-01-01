@@ -74,7 +74,7 @@ function isCandidateLink({ headline, url }, titles) {
   if (!/\/article\//.test(url || '')) return false;
   const h = String(headline || '');
   if (/\binterview\b/i.test(h)) return false;
-  const named = titles.some((t) => norm(h).includes(norm(t)));
+  const named = titles.some((t) => namesTitle(h, t));
   const theatre = /\btheatre\b/i.test(h) || /\/theatre-dance\//.test(url);
   const review = /\breviews?\b/i.test(h) || /^theatre\s*:/i.test(h);
   if (named && (review || theatre)) return true;
@@ -187,7 +187,7 @@ function sectionFor(show, article, how) {
     if (own.length === 1 && !(rows.length === 1 && own[0].i > 0 && how === 'body')) {
       const r = own[0];
       // One printed rating does not make the page one review: a later show's row can close a column.
-      if (rows.length === 1 && (how === 'headline' || r.i === 0)) return { ...whole, text: upToSignOff(paras), stars: five(r) };
+      if (rows.length === 1 && (r.i === 0 || (how === 'headline' && headlineItems(article.headline).length < 2))) return { ...whole, text: upToSignOff(paras), stars: five(r) };
       // Rows that sit together are headings printed ahead of their reviews.
       const at = new Set(rows.map((x) => x.i));
       let first = r.i;
@@ -201,6 +201,8 @@ function sectionFor(show, article, how) {
       const k = block.indexOf(r);
       // Some pages print the heading block after the reviews instead.
       const trailing = end <= last + 1;
+      // A lone row after the reviews: nothing says which of them it rates.
+      if (trailing && block.length === 1) return null;
       const from = trailing ? 0 : last + 1;
       const body = paras.slice(0, trailing ? first : end);
       const starts = sectionStarts(body, block.map((x) => (x === r ? show.title : rowLead(x.head))), from);

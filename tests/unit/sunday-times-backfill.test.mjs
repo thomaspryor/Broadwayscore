@@ -15,6 +15,22 @@ test('a show holding the daily review is still missing the Sunday one', () => {
   assert.equal(lib.missingShows([show()], [...reviews, { showId: 'x-2018', outletId: 'sunday-times' }]).length, 0);
 });
 
+test('one rating on a page of two shows is never given to the wrong one', () => {
+  const headline = 'Theatre reviews: Uncle Vanya; The Wild Duck';
+  const vanya = 'Uncle Vanya at the Hampstead is a fine, sad evening out. DM';
+  const duck = show({ title: 'The Wild Duck', venue: 'Almeida Theatre' });
+  const text = (lines) => ({ headline, text: lines.join('\n') });
+  const after = lib.sectionFor(duck, text([vanya, 'The Wild Duck Almeida Theatre, London ★★☆☆☆', `The Wild Duck ${body('limps along')}. DM`]), 'headline');
+  assert.match(after.text, /limps along/);
+  assert.doesNotMatch(after.text, /fine, sad/);
+  assert.equal(lib.sectionFor(duck, text([vanya, `The Wild Duck ${body('limps along')}. DM`, 'The Wild Duck Almeida Theatre, London ★★☆☆☆']), 'headline'), null);
+});
+
+test('a headline without "The Musical" still names the show', () => {
+  const url = 'https://www.thetimes.com/culture/theatre-dance/article/six-abc';
+  assert.equal(lib.isCandidateLink({ url, headline: 'Six at the Arts: divorced, beheaded, sold out' }, ['Six The Musical']), true);
+});
+
 test('the author is read from page data of every shape, and a broken block is skipped', () => {
   const author = { '@type': 'Person', name: 'Christopher Hart' };
   for (const data of [{ author }, [{ author: [author] }], { '@graph': [{ '@type': 'WebPage' }, { author }] }]) {
