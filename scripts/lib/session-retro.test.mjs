@@ -210,6 +210,31 @@ test('each Bash hook is named from its message, not the [command hook N] index (
   assert.ok(R.signals(r).includes('hook:pre:Bash:visual-gate'));
 });
 
+test('land refusals are also split by cause, without renaming the signal (BRO-10044)', async () => {
+  const { HEAD_MOVED_BLOCK_MESSAGE, skipCiMessage, blockMessage } = await import('./land-preflight.mjs');
+  const { landGateDecision } = await import('./review-coverage.mjs');
+  const H = 'PreToolUse:Bash hook error: [command hook 5]: ';
+  const noReview = landGateDecision({ command: 'git push', events: [{ kind: 'user_text', text: 'x' }], gatedLines: 99, env: { CLAUDE_CODE_REMOTE: 'true' } }).message;
+  const conflict = blockMessage({ target: 'land/x', base: 'origin/main', rebase: { status: 'conflict', commit: 'c', files: ['f'] } });
+  const cases = [
+    [HEAD_MOVED_BLOCK_MESSAGE, 'commit-and-push'],
+    [noReview, 'no-review'],
+    ['LAND BLOCKED (BRO-5359): this push lands 41 lines\nMissing:\n  - the build (`npm run build`)\n  - external adversarial review (x)', 'review-incomplete:external+build'],
+    ['LAND BLOCKED (BRO-7872): the skeptic reviewer listed 2 gap(s)', 'skeptic-gaps'],
+    [conflict, 'rebase-conflict'],
+    ...(skipCiMessage ? [[skipCiMessage({ target: 'land/x' }), 'skip-ci']] : []),
+    ['land.yml would refuse this push at lint-workflows::live-data-lane (BRO-8107):', 'land-yml-check'],
+    ['something else', null],
+  ];
+  for (const [m, want] of cases) assert.equal(R.landBlockKind(H + m), want, m.slice(0, 80));
+  const push = ev({ type: 'assistant', timestamp: '2026-01-01T00:04:00Z', message: { content: [{ type: 'tool_use', id: 'p1', name: 'Bash', input: { command: 'git commit -m x && git push origin HEAD:refs/heads/land/x | tail' } }] } });
+  const pushed = (id) => ev({ type: 'user', timestamp: '2026-01-01T00:05:00Z', message: { content: [{ type: 'tool_result', tool_use_id: id, content: `\n=== PRE-PUSH BLOCKED: land preflight ===\n${conflict}` }] } });
+  const r = R.analyze([err(H + noReview, '2026-01-01T00:01:00Z'), err(H + HEAD_MOVED_BLOCK_MESSAGE, '2026-01-01T00:02:00Z'), push, pushed('p1'), pushed('other-tool')]);
+  assert.deepEqual(r.landBlocks, { 'no-review': 1, 'commit-and-push': 1, 'at-push:rebase-conflict': 1 });
+  assert.deepEqual(r.hookBlocks, { 'pre:land-preflight': 1, 'pre:Bash:msg-land-preflight-refused': 1, 'push:land-preflight': 1 }, 'signal names unchanged; push-time refusals still counted');
+  assert.deepEqual(R.landBlockRollup([r, r, {}]), { measured: 2, kinds: { 'no-review': 2, 'commit-and-push': 2, 'at-push:rebase-conflict': 2 } });
+});
+
 test('preBashLabelCoverage counts unnamed and slug-only Bash blocks once per session (BRO-8704)', () => {
   const rows = [
     { sessionId: 'a', endAt: '2026-12-01T00:00:00Z', signals: ['hook:pre:Bash'] },

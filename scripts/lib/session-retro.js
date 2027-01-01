@@ -173,6 +173,35 @@ function preBlockLabel(text, tool, script) {
 }
 
 /**
+ * BRO-10044: which land refusal was it? The signals above fold several gates into one name, so a recurring one could not
+ * be traced to a cause. Recorded NEXT TO the signals (row field `landBlocks`), never instead of them: renaming a signal
+ * would close its friction card without fixing anything. null: not a land refusal.
+ */
+function landBlockKind(text) {
+  const t = String(text);
+  if (/land preflight refused this push before it ran/.test(t)) return 'commit-and-push';
+  if (/LAND BLOCKED \(BRO-7872\)/.test(t)) return 'skeptic-gaps';
+  if (/LAND BLOCKED/.test(t)) {
+    if (/no \/ship-check or \/code-review run/.test(t)) return 'no-review';
+    const miss = [[/Claude codebase review/, 'claude'], [/external adversarial review/, 'external'], [/skeptic "is this/, 'skeptic'], [/the build \(/, 'build']].filter(([re]) => re.test(t)).map(([, n]) => n);
+    return `review-incomplete${miss.length ? `:${miss.join('+')}` : ''}`;
+  }
+  if (/LAND PREFLIGHT/.test(t)) {
+    if (/CI-skip marker/.test(t)) return 'skip-ci';
+    if (/land rebase onto \S+ conflicts/.test(t)) return 'rebase-conflict';
+    return /Test registration/.test(t) ? 'test-registration' : 'preflight-other';
+  }
+  return /land\.yml would refuse this push/.test(t) ? 'land-yml-check' : null;
+}
+/** PURE. Sessions per land refusal kind, over rows that carry `landBlocks`. */
+function landBlockRollup(rows) {
+  const measured = rows.filter((r) => r.landBlocks && typeof r.landBlocks === 'object');
+  const kinds = {};
+  for (const r of measured) for (const k of Object.keys(r.landBlocks)) kinds[k] = (kinds[k] || 0) + 1;
+  return { measured: measured.length, kinds };
+}
+
+/**
  * BRO-8704: of the ledger rows ended on/after `since` that carry any PreToolUse Bash signal, the share whose Bash block is the
  * unnamed bucket (`hook:pre:Bash` with no hook name). The label fix makes this small; a rise means a new hook wording the
  * classifier does not know.
@@ -214,7 +243,7 @@ function analyze(lines) {
   const ev = [];
   for (const l of lines) { try { const o = JSON.parse(l); if (o && typeof o === 'object') ev.push(o); } catch { /* skip */ } }
   const humanGaps = [];
-  const out = { sessionId: null, firstEditAt: null, endAt: null, hours: 0, landRefusals: [], hookBlocks: {}, bypasses: {}, restarts: 0, compactions: 0, idleMinutes: 0, landPushes: 0, repeats: [], longWaits: [], ownerCorrections: { count: 0, themes: {} } };
+  const out = { sessionId: null, firstEditAt: null, endAt: null, hours: 0, landRefusals: [], hookBlocks: {}, landBlocks: {}, bypasses: {}, restarts: 0, compactions: 0, idleMinutes: 0, landPushes: 0, repeats: [], longWaits: [], ownerCorrections: { count: 0, themes: {} } };
   // BRO-9823: a background wait's output arrives as an edited_text_file attachment, or is opened with Read; both number
   // each line ("3<tab>01:27:55Z REFUSED: ..."). The same stamped line seen twice is one refusal.
   const noteRefusal = (text, at) => {
@@ -223,6 +252,7 @@ function analyze(lines) {
     if (why && !(/^\d\d:/.test(why) && out.landRefusals.some((x) => x.why === why))) out.landRefusals.push({ at: at || null, why });
   };
   const cmdCount = new Map();
+  const landPushIds = new Set();
   const corrections = [];
   let prev = null;
   for (const e of ev) {
@@ -254,7 +284,7 @@ function analyze(lines) {
           const head = cmd.split(/<<-?\s*['"]?\w+/)[0]; // a heredoc body is data, not a push
           cmdCount.set(k, (cmdCount.get(k) || 0) + 1);
           // A real bypass rides a git push or gh command ("# NO-VERIFY: reason"); mentions inside grep/cat/echo are not bypasses.
-          if (/\bgit push\b[^\n]*refs\/heads\/land\//.test(head)) out.landPushes++;
+          if (/\bgit push\b[^\n]*refs\/heads\/land\//.test(head)) { out.landPushes++; landPushIds.add(b.id); }
           if (/\bgit push\b|\bgh (pr|api)\b/.test(head)) for (const m of head.matchAll(/\b(NO-VERIFY|NO-SHIP-CHECK|NO-EXECUTE|NO-EFFECT-CHECK|NO-ROOT-CAUSE):\s*\S/g)) out.bypasses[m[1]] = (out.bypasses[m[1]] || 0) + 1;
         }
       }
@@ -282,6 +312,13 @@ function analyze(lines) {
           const tool = pre[1].split('__').pop();
           const k = code ? code[0] : preBlockLabel(t, tool, script && script[1]);
           out.hookBlocks[k] = (out.hookBlocks[k] || 0) + 1;
+          const kind = landBlockKind(t);
+          if (kind) out.landBlocks[kind] = (out.landBlocks[kind] || 0) + 1;
+        } else if (landPushIds.has(b.tool_use_id) && /^=== PRE-PUSH BLOCKED: land preflight ===$/m.test(t)) {
+          // BRO-10044: the same refusal, given by git's pre-push hook. Counted, so moving the check hides nothing.
+          out.hookBlocks['push:land-preflight'] = (out.hookBlocks['push:land-preflight'] || 0) + 1;
+          const kind = `at-push:${landBlockKind(t) || 'other'}`;
+          out.landBlocks[kind] = (out.landBlocks[kind] || 0) + 1;
         }
       }
       if (/worker process was restarted/.test(txt)) out.restarts++;
@@ -396,6 +433,9 @@ function rollup(days, fileCard, { ledger = LEDGER, ifDue = false, log = console.
     log(`  ${code}: active in ${p.sessions} of ${gr.measured} sessions; nudged in ${p.blocked}, would block at record in ${p.wouldBlock}; ${p.overBudget} over-budget hit(s)`);
     for (const why of p.reasons) log(`    e.g. ${why}`);
   }
+  const lb = landBlockRollup(rows);
+  log(`Land refusals by cause (BRO-10044): ${lb.measured} session(s) measured${lb.measured ? '' : ' (older rows carry no split)'}`);
+  for (const [k, n] of Object.entries(lb.kinds).sort((a, b) => b[1] - a[1])) log(`  ${k}: ${n} session(s)`);
   const oc = OC.correctionRollup(rows);
   log(`ownerCorrections (BRO-9006): ${oc.total} correction turn(s) in ${oc.sessions} of ${oc.measured} measured session(s)${oc.measured ? '' : ' (rows recorded before BRO-9006 carry no owner-correction data)'}`);
   for (const [th, p] of Object.entries(oc.themes).sort((a, b) => b[1].sessions - a[1].sessions)) log(`  ${th}: ${p.turns} turn(s) across ${p.sessions} session(s)${p.sessions >= 2 ? ' (recurring)' : ''}`);
@@ -444,7 +484,7 @@ async function main(argv) {
     const skeptic = await skepticOutcome(file);
     const gatesErrors = [...(cacheDir ? [] : ['cache: could not resolve the hook checkout (git rev-parse failed)']), ...dry.errors];
     fs.mkdirSync(path.dirname(LEDGER), { recursive: true });
-    fs.appendFileSync(LEDGER, JSON.stringify({ v: 2, sessionId: r.sessionId, webSessionId: webSessionId(), gates: r.gates, ...(skeptic ? { skeptic } : {}), ...(gatesErrors.length ? { gatesErrors } : {}), endAt: r.endAt, recordedAt: new Date().toISOString(), hours: r.hours, activeHours: r.activeHours, hookBlockCount: r.hookBlockCount, restarts: r.restarts, bypassCount: r.bypassCount, landRefusalCount: r.landRefusals.length, landPushes: r.landPushes, ownerCorrections: r.ownerCorrections, signals: signals(r), triggers: r.triggers, links: pl.links, noAction: pl.noAction }) + '\n');
+    fs.appendFileSync(LEDGER, JSON.stringify({ v: 2, sessionId: r.sessionId, webSessionId: webSessionId(), gates: r.gates, ...(skeptic ? { skeptic } : {}), ...(gatesErrors.length ? { gatesErrors } : {}), endAt: r.endAt, recordedAt: new Date().toISOString(), hours: r.hours, activeHours: r.activeHours, hookBlockCount: r.hookBlockCount, landBlocks: r.landBlocks, restarts: r.restarts, bypassCount: r.bypassCount, landRefusalCount: r.landRefusals.length, landPushes: r.landPushes, ownerCorrections: r.ownerCorrections, signals: signals(r), triggers: r.triggers, links: pl.links, noAction: pl.noAction }) + '\n');
     r.links = pl.links; r.noAction = pl.noAction;
   }
   // Closure is decided BEFORE printing (BRO-8548): the report's RETRO REQUIRED line used to print from the triggers alone,
@@ -466,4 +506,4 @@ async function main(argv) {
 if (require.main === module) {
   main(process.argv.slice(2)).then((c) => require('./exit-flushed').exitFlushed(c), (e) => { console.error(`session-retro: ${e && e.stack}`); require('./exit-flushed').exitFlushed(1); });
 }
-module.exports = { main, webSessionId, STOP_GATES, logHits, dryRunGates, skepticOutcome, mergeGateActivity, gateRollup, hookCacheDir, signalRollup, rollup, analyze, report, signals, T, hookLabel, preBlockLabel, preBashLabelCoverage, triggersFor, parseLinks, retroStatus, readLedger, LEDGER };
+module.exports = { main, webSessionId, STOP_GATES, logHits, dryRunGates, skepticOutcome, mergeGateActivity, gateRollup, hookCacheDir, signalRollup, rollup, analyze, report, signals, T, hookLabel, preBlockLabel, landBlockKind, landBlockRollup, preBashLabelCoverage, triggersFor, parseLinks, retroStatus, readLedger, LEDGER };

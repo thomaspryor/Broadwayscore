@@ -684,7 +684,7 @@ CRITICAL SESSION RULES (full text: CLAUDE.md, .claude/CLOUD.md):
 3. ASYNC = WAIT: started is not done. Verify it succeeded; fix it if it failed.
 4. FIX, DON'T REPORT: an owner-reported problem is fixed in this session; a board card is not a fix (BRO-8914). No lists for later, no handoffs.
 5. Be brief. Lead with result and step. State work left and owner action. Say if either is none. Save long output, show head/tail. Use repo-sweeper for logs and sweeps.
-6. LAND IT YOURSELF: commit alone, then `git push origin HEAD:refs/heads/land/<name>` (never `git commit … && git push`, BRO-9625), then the Land run. No PRs.
+6. LAND IT YOURSELF: commit alone, then `git push origin HEAD:refs/heads/land/<name>` (after /ship-check and its `--record`, else refused), then the Land run. No PRs.
 7. NO OFFERS: act and report. DECISION NEEDED for owner calls (money, irreversible, real-person email, taste). Each visual choice needs an inline screenshot and direct page link.
 Flow: implement → /did-it-work → /ship-check → /what-else → /wrap-up, each as a real skill call. Don't stop between skills unless the owner said stop or you hit a real blocker. For long sessions closing SAFE TO ARCHIVE, recap per /wrap-up.
 EOF

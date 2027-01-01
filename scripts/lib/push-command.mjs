@@ -333,7 +333,8 @@ export function parseRefspec(spec) {
  * Every `git push` in the command, in order:
  *   { gitC: [dirs from -C], cdDir: last `cd X` before it (or null), remote,
  *     refspecs: [{src,dst,force,isDelete}], deleteFlag, headMovedBefore,
- *     dirUnknown }
+ *     headMoves, dirUnknown }
+ * headMoves: those earlier HEAD-moving commands in order, [{ sub, args }] (BRO-10044).
  * dirUnknown: the repo the push runs in cannot be worked out (pushd, a bare or
  * `~`/`-`/`$VAR` cd, --git-dir/--work-tree, GIT_DIR=), so callers must not
  * judge it against the session's own cwd.
@@ -349,6 +350,7 @@ export function parsePushCommand(cmd) {
   let dirUnknown = false;
   let headMoved = false;
   let tipMoved = false;
+  const headMoves = [];
   run(cmd, 0);
   return pushes;
 
@@ -443,7 +445,7 @@ export function parsePushCommand(cmd) {
     }
     const sub = words[i];
     if (sub !== 'push') {
-      if (HEAD_MOVING.has(sub)) headMoved = true;
+      if (HEAD_MOVING.has(sub)) { headMoved = true; headMoves.push({ sub, args: words.slice(i + 1) }); }
       // `git merge --abort`, `git rebase --abort|--quit` create nothing.
       if (TIP_CREATING.has(sub) && !words.slice(i + 1).some((w) => w === '--abort' || w === '--quit')) tipMoved = true;
       return;
@@ -466,7 +468,7 @@ export function parsePushCommand(cmd) {
     }
     const [remote = null, ...specs] = positional;
     const refspecs = specs.map(parseRefspec).map((r) => (deleteFlag ? { ...r, isDelete: true } : r));
-    pushes.push({ gitC, cdDir, remote, refspecs, deleteFlag, headMovedBefore: headMoved, tipMovedBefore: tipMoved, dirUnknown: dirUnknown || envRepo || repoOpt });
+    pushes.push({ gitC, cdDir, remote, refspecs, deleteFlag, headMovedBefore: headMoved, tipMovedBefore: tipMoved, headMoves: [...headMoves], dirUnknown: dirUnknown || envRepo || repoOpt });
   }
 }
 

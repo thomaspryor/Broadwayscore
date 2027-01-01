@@ -42,9 +42,9 @@ Only `.claude/commands/` in this repo (`ls .claude/commands/`). The planning sui
 
 ## Landing (the owner never merges)
 
-A finished change is yours to land, same session, no asking:
+A finished change is yours to land, same session, unasked:
 
-1. Run the CLAUDE.md §12 checks in your worktree, then `git push origin HEAD:refs/heads/land/bro-N-<slug>`. The card in the name lets the hourly stranded pass re-run evicted refs and route refusals to it. If git push is refused: `mcp__github__create_branch` with `land/<name>`, or dispatch `land.yml` with `branch=land/<name>` (the full `land/…` name). A commit message with `[skip ci]` gets no push-triggered run: dispatch `land.yml` by hand.
+1. Run CLAUDE.md §12 checks + `/ship-check` in your worktree, then `git push origin HEAD:refs/heads/land/bro-N-<slug>`. The card in the name lets the hourly stranded pass re-run evicted refs and route refusals to it. If git push is refused: `mcp__github__create_branch` with `land/<name>`, or dispatch `land.yml` with `branch=land/<name>` (the full `land/…` name). A commit message with `[skip ci]` gets no push-triggered run: dispatch `land.yml` by hand.
    - `pre-push-land-preflight.sh` (BRO-4593) previews the land rebase and test registration on every `git push … land/*` and blocks with the fix. Fix the branch, never route around it. New tests need no manifest edit; `scripts/verify-*` probes need `OPT_IN` in `scripts/lib/unit-test-collection.js`. Land rebases and drops merge commits, so squash: `git fetch origin main`, merge `origin/main`, `git reset --soft origin/main`, commit once.
    - **Parked:** `wait-for-land.js` saying "parked in the landing line" means the queue is full; the sweep resumes oldest first. Re-run the waiter; never re-push under a new `land/` name, hand-retry, or cancel a mutex-waiting run: all lose their place.
    - Queue-skip lanes: `land/{opening-night-fix,plan-only,pending-fix}-*`.

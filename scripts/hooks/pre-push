@@ -202,6 +202,32 @@ for spec in ${PUSH_SPECS[@]+"${PUSH_SPECS[@]}"}; do
       exit 1
     fi
     ;;
+  refs/heads/land/*)
+    # BRO-10044: a session's `git commit … && git push … land/x` cannot be judged before it runs (the commit does
+    # not exist yet), so the PreToolUse hook leaves a ticket and the full land preflight runs here, on the real
+    # commit. No ticket (a separate push, already judged; bots; CI) is a no-op. Only exit 2 refuses; any other
+    # failure fails open like the PreToolUse hook (and says so), and land.yml still judges the push. The cap is above
+    # the PreToolUse hook's 260s, which Claude Code's 280s hook limit forces: a real run here took 266s.
+    if [ -f "$REPO_ROOT/scripts/lib/land-preflight.mjs" ] && command -v node >/dev/null 2>&1; then
+      if command -v timeout >/dev/null 2>&1; then _lp_to=(timeout 480)
+      elif command -v gtimeout >/dev/null 2>&1; then _lp_to=(gtimeout 480)
+      else _lp_to=()
+      fi
+      # git sets GIT_DIR and friends for hooks; the preflight's own git calls run in other trees.
+      _lp_rc=0
+      _lp_out=$(env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_PREFIX -u GIT_COMMON_DIR \
+        ${_lp_to[@]+"${_lp_to[@]}"} node scripts/lib/land-preflight.mjs --at-push --ref="$remote_ref" --oid="$local_oid" 2>&1 </dev/null) || _lp_rc=$?
+      if [ "$_lp_rc" -eq 2 ]; then
+        echo ""
+        echo "=== PRE-PUSH BLOCKED: land preflight ==="
+        printf '%s\n' "$_lp_out"
+        echo "(The commit is kept; nothing was pushed. Fix it, then push again.)"
+        exit 1
+      fi
+      [ -n "$_lp_out" ] && printf '%s\n' "$_lp_out"
+      [ "$_lp_rc" -eq 0 ] || echo "land preflight warning: no verdict at push time (exit $_lp_rc), so this push was NOT checked; land.yml will judge it."
+    fi
+    ;;
   esac
 
   if [ "$remote_oid" = "0000000000000000000000000000000000000000" ]; then
