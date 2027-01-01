@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "pass",
-  "lastChecked": "2027-01-01T11:10:53.818Z",
+  "lastChecked": "2027-01-01T13:47:50.513Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Quality: opening date vs review dates",
       "status": "pass",
-      "message": "No opening date contradicts its reviews (1 acked); advisory, 3 show(s) reviewed 3+ days before the stored opening: total-immediate-collective-imminent-terrestrial-salvation-west-end-2019 (stored 2019-09-05, first review 2019-08-08); carmen-regional-2026 (stored 2026-10-28, first review 2026-10-19); the-rocky-horror-show-west-end-2015 (stored 2015-09-11, first review 2015-08-26); advisory, 37 stored date(s) look too early: calf-scramble-off-broadway-2026 (stored 2026-03-10, first review 2026-03-15); kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); the-car-man-off-west-end-2026 (stored 2026-07-28, first review 2026-08-07)"
+      "message": "No opening date contradicts its reviews (1 acked); advisory, 4 show(s) reviewed 3+ days before the stored opening: total-immediate-collective-imminent-terrestrial-salvation-west-end-2019 (stored 2019-09-05, first review 2019-08-08); carmen-regional-2026 (stored 2026-10-28, first review 2026-10-19); dalloway-first-love-regional-2026 (stored 2026-08-22, first review 2026-08-17); advisory, 37 stored date(s) look too early: calf-scramble-off-broadway-2026 (stored 2026-03-10, first review 2026-03-15); kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); the-car-man-off-west-end-2026 (stored 2026-07-28, first review 2026-08-07)"
     },
     {
       "name": "Quality: closing dates being read",
@@ -29,7 +29,7 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.5% scored (72191/73325)"
+      "message": "98.1% scored (72238/73659)"
     },
     {
       "name": "Quality: corpus drift",
@@ -39,7 +39,7 @@
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "36115 messages, 11 auth failures (p=reject)"
+      "message": "36126 messages, 11 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -69,12 +69,12 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2143 outlet(s), 106875 review(s)"
+      "message": "No broken-extractor signature in 2155 outlet(s), 107223 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2143 outlet(s), 106875 review(s)"
+      "message": "No broken-extractor signature in 2155 outlet(s), 107223 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -94,12 +94,12 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "171 outlet×market rows checked, none NEW silent 2+ consecutive weeks (3 known/baselined, 31 dormant 1y+, 13 selective-coverage, 22h ago)"
+      "message": "171 outlet×market rows checked, none NEW silent 2+ consecutive weeks (3 known/baselined, 31 dormant 1y+, 13 selective-coverage, 1d ago)"
     },
     {
       "name": "Quality: outlet feed staleness",
       "status": "pass",
-      "message": "114 feed(s) checked, none stale or failing"
+      "message": "113 feed(s) checked, none stale or failing"
     }
   ]
 }

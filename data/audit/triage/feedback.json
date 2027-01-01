@@ -1,15 +1,15 @@
 {
   "system": "feedback",
-  "status": "warn",
-  "lastChecked": "2027-01-01T11:10:53.821Z",
+  "status": "pass",
+  "lastChecked": "2027-01-01T13:47:50.522Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Feedback: needs-manual-review backlog",
-      "status": "warn",
-      "message": "1 open user-feedback issue(s) awaiting manual review (oldest 0d). Newest: #1272 Bug Diagnosis: The NYT Critics Pick label is not displaying correctly "
+      "status": "pass",
+      "message": "No user-feedback issue without a ticket (1 open, each ticketed and touched in the last day)"
     },
     {
       "name": "Feedback: reader reports still open",
