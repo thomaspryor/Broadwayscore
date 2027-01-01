@@ -52,7 +52,7 @@ test('experiment scripts are wired to the guard (class guard: reverting the wiri
 test('cost.ts prices: haiku 4.5 and gpt-5.6-sol match vendor list', () => {
   const src = fs.readFileSync(new URL('../llm-scoring/cost.ts', import.meta.url), 'utf8');
   assert.match(src, /'claude-haiku':\s*\{ input: 1\.00, output: 5\.00 \}/);
-  assert.match(src, /'openai-gpt56-sol':\s*\{ input: 4\.00, output: 20\.00 \}/);
+  assert.match(src, /'openai-gpt56-sol':\s*\{ input: 5\.00, output: 30\.00 \}/);
 });
 
 test('retired Reddit hourly cron is gone', () => {

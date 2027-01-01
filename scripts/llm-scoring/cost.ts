@@ -56,9 +56,9 @@ export const COST_PER_MILLION_TOKENS = {
   // OpenAI — gpt-5.6-luna (BRO-7341 candidate). $0.20 in / $1.20 out after the
   // 2026-07-30 price cut (secondary sources; confirm on developers.openai.com).
   'openai-gpt56-luna': { input: 0.20, output: 1.20 },
-  // gpt-5.6-sol: $4 in / $20 out, same row as scripts/lib/research-cost.js (checked
-  // 2026-11-11 against developers.openai.com/api/docs/pricing, BRO-7339/7524).
-  'openai-gpt56-sol': { input: 4.00, output: 20.00 },
+  // gpt-5.6-sol: $5 in / $30 out, same row as scripts/lib/research-cost.js (checked
+  // 2027-01-01 against developers.openai.com/api/docs/pricing, BRO-7339/7524).
+  'openai-gpt56-sol': { input: 5.00, output: 30.00 },
   // Gemini — 2.5-flash: $0.30 in / $2.50 out (verified against Google's
   // published pricing 2026-07-26; the previous 1.25/5.00 were 2.5-PRO
   // prices and overstated the gemini leg ~4x in estimates).

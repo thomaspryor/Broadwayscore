@@ -29,8 +29,8 @@ describe('money research', () => {
     assert.ok(mr.isApiTrigger('news-hit'));
     assert.ok(mr.isApiTrigger('quarterly'));
     assert.ok(!mr.isApiTrigger('closing'));
-    assert.equal(rc.apiRunsAllowed(0), 62);
-    assert.equal(rc.apiRunsAllowed(74), 0);
-    assert.equal(rc.apiRunsAllowed(73.7), 1);
+    assert.equal(rc.apiRunsAllowed(0), Math.floor(75 / rc.API_RUN_ESTIMATE_USD));
+    assert.equal(rc.apiRunsAllowed(74.5), 0);
+    assert.equal(rc.apiRunsAllowed(74.3), 1);
   });
 });

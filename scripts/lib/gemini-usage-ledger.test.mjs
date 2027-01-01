@@ -93,7 +93,7 @@ test('OpenAI chat and Responses usage price from the shared rate table, cached i
   const resp = L.extractOpenAIUsage({ usage: { input_tokens: 10, output_tokens: 5, input_tokens_details: { cached_tokens: 0 } } });
   assert.deepEqual(resp, { inputTokens: 10, outputTokens: 5 });
   assert.equal(L.openaiSearchCalls({ output: [{ type: 'web_search_call' }, { type: 'message' }, { type: 'web_search_call' }] }), 2);
-  assert.equal(L.estimateCostUsd('gpt-6-astra', 10, 10, { provider: 'openai' }), null, 'unknown model stays unknown');
+  assert.equal(L.estimateCostUsd('gpt-99-astra', 10, 10, { provider: 'openai' }), null, 'unknown model stays unknown');
   assert.equal(L.extractOpenAIUsage({}), null);
 });
 
@@ -308,4 +308,75 @@ test('foldSessionRows folds legacy reviewer api rows as session rows, once; summ
     const usd = merged.reduce((s, r) => s + r.costUsd, 0);
     assert.equal(Math.round(usd * 100) / 100, 9.21, 'the folded copy and its home original count once');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ---- BRO-10487: December's OpenAI bill was $884, this ledger said $228 ----
+test('BRO-10487: every OpenAI model the code pins has a price, and storing a prompt is billed', () => {
+  const models = require('./models.js');
+  const { RATES, oneShotCacheOptions, researchCallCost } = require('./research-cost.js');
+  const unpriced = Object.values(models).filter((m) => typeof m === 'string' && /^(gpt-\d|o\d)/.test(m))
+    .filter((m) => L.estimateCostUsd(m, 1e6, 0, { provider: 'openai' }) === null);
+  assert.deepEqual(unpriced, [], 'an unpriced model meters as $0');
+  for (const [m, r] of Object.entries(RATES)) {
+    const [, major, minor = '0'] = m.match(/^gpt-(\d+)(?:\.(\d+))?/) || [];
+    if (Number(major) > 5 || (major === '5' && Number(minor) >= 6)) assert.equal(r.write, r.input * 1.25, m);
+    else assert.equal(r.write, undefined, m);
+  }
+  const u = { input_tokens: 1e6, output_tokens: 0, input_tokens_details: { cached_tokens: 200000, cache_write_tokens: 400000 } };
+  // 400k plain at 5 + 400k stored at 6.25 + 200k reused at 0.5
+  assert.equal(L.estimateCostUsd('gpt-5.6-sol', 1e6, 0, { provider: 'openai', ...L.extractOpenAIUsage({ usage: u }) }), 4.6);
+  assert.equal(+researchCallCost(u, 'gpt-5.6-sol').total.toFixed(6), 4.6, 'both price paths agree');
+  assert.deepEqual(L.extractOpenAIUsage({ usage: { prompt_tokens: 9, completion_tokens: 1, prompt_tokens_details: { cache_write_tokens: 4 } } }), { inputTokens: 9, outputTokens: 1, cacheWriteTokens: 4 });
+  assert.deepEqual(oneShotCacheOptions('gpt-5.6-sol-2026-08-01'), { prompt_cache_options: { mode: 'explicit' } });
+  assert.deepEqual(oneShotCacheOptions('gpt-5.4-mini'), {}, 'older models have no storage fee');
+});
+
+test('BRO-10487: a script run inside a Claude session lands in the session ledger and the shared copy, not the tracked file', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'bro10487-'));
+  const shared = path.join(home, 'shared');
+  const mod = require.resolve('./gemini-usage-ledger.js');
+  const code = "const L=require(process.argv[1]);L.recordUsage({provider:'openai',model:'gpt-6-luna',usage:{inputTokens:10,outputTokens:1}});L.flush()";
+  const before = fs.readFileSync(L.LEDGER_PATH, 'utf8').length; // live-data-ok: only proves the real ledger was not touched
+  const env = { PATH: process.env.PATH, HOME: home, CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'abc/../x', LLM_SESSION_SHARED_DIR: shared };
+  for (let i = 0; i < 2; i++) assert.equal(spawnSync(process.execPath, ['-e', code, mod], { env, encoding: 'utf8' }).status, 0);
+  assert.equal(fs.readFileSync(L.LEDGER_PATH, 'utf8').length, before);
+  const own = fs.readFileSync(path.join(home, '.claude', 'state', 'llm-session-usage.jsonl'), 'utf8');
+  const rows = own.trim().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(rows.map((r) => [r.workflow, r.kind]), [['session', 'api'], ['session', 'api']]);
+  const copies = fs.readdirSync(shared);
+  assert.equal(copies.length, 1);
+  assert.match(copies[0], /^abcx-[0-9a-f]{8}\.jsonl$/);
+  assert.equal(fs.readFileSync(path.join(shared, copies[0]), 'utf8'), own);
+
+  // A later session folds the copy of a container that is gone, once.
+  const to = path.join(home, 'tracked.jsonl');
+  const files = [path.join(home, 'gone.jsonl'), path.join(shared, copies[0])];
+  assert.equal(L.foldSessionRows({ from: files, to }), 2);
+  assert.equal(L.foldSessionRows({ from: files, to }), 0);
+  const { mergeLedgerRows } = require('./llm-usage-summary.js');
+  assert.equal(mergeLedgerRows({ base: [], tracked: rows, home: rows }).length, 2, 'the folded row and its original count once');
+  const local = { kind: 'api', workflow: 'local', ts: 'x' };
+  assert.equal(mergeLedgerRows({ home: [local, { ...local }] }).length, 1, 'a home row and its shared copy count once');
+});
+
+test('BRO-10487: only a Claude session run is rerouted; CI, tests and an explicit path keep their ledger', () => {
+  const s = { CLAUDECODE: '1' };
+  assert.equal(L.isSessionRun(s), false, 'this is a test process');
+  assert.equal(L.sharedSessionDir({ CLAUDE_CODE_ENTRYPOINT: 'cli' }), null);
+  assert.equal(L.sharedSessionDir({ LLM_SESSION_SHARED_DIR: '/x' }), '/x');
+  assert.equal(L.isSessionRow({ kind: 'api', workflow: 'Show Takes' }), false);
+  assert.equal(L.isSessionRow({ kind: 'api', workflow: 'session' }), true);
+});
+
+test('BRO-10487: one-shot calls skip the storage fee; a web-search call, which re-reads its context, does not', async () => {
+  const realFetch = globalThis.fetch;
+  const bodies = [];
+  globalThis.fetch = async (_u, init) => { bodies.push(JSON.parse(init.body)); return new Response(JSON.stringify({ output: [], usage: {} }), { headers: { 'content-type': 'application/json' } }); };
+  try {
+    const { askOpenAI } = require('./dual-model-client.js');
+    await askOpenAI('x', { model: 'gpt-5.6-terra' });
+    await askOpenAI('x', { model: 'gpt-5.6-terra', search: true });
+  } finally { globalThis.fetch = realFetch; }
+  assert.deepEqual(bodies.map((b) => b.prompt_cache_options), [{ mode: 'explicit' }, undefined]);
 });

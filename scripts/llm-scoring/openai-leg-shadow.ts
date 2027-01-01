@@ -158,7 +158,7 @@ function armOf(e: any) {
 // Sonnet 5.5 $2/$10, Sonnet 4.6 $3/$15, gpt-4o $2.50/$10, gpt-5.6-luna $0.20/$1.20,
 // Gemini 2.5-flash $0.30/$2.50 (scripts/llm-scoring/cost.ts, scripts/lib/research-cost.js).
 const CLAUDE_RATES: Record<string, number[]> = { 'claude-sonnet-4-6': [3, 15, 0.3, 3.75], 'claude-sonnet-5-5': [2, 10, 0.2, 2.5] /* Anthropic list price (checked 2026-11-21): $2/$10, cache read 0.1x, write 1.25x */ };
-const OPENAI_RATES_PM: Record<string, number[]> = { 'gpt-4o': [2.5, 10], 'gpt-5.6-luna': [0.2, 1.2], 'gpt-6-luna': [0.2, 1.2], 'gpt-5.4-mini': [0.75, 4.5], 'gpt-5.6-sol': [5, 30] };
+const OPENAI_RATES_PM: Record<string, number[]> = { 'gpt-4o': [2.5, 10], 'gpt-5.6-luna': [0.2, 1.2], 'gpt-6-luna': [0.1, 0.5], 'gpt-5.4-mini': [0.75, 4.5], 'gpt-5.6-sol': [5, 30] };
 // gemini-3.5-flash-lite lists at the same $0.30/$2.50 (Google pricing page, checked 2026-11-21).
 const GEMINI_RATES = [0.3, 2.5];
 function legCost(u: any, sh: any, shadowOpenai: string, shadowClaude: string | undefined, controlOpenai: string, controlClaude: string) {
