@@ -350,5 +350,36 @@
       }
     ],
     "queuedAt": "2027-01-01T00:46:28.760Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9420-9179-9322-first-pass",
+    "title": "Landing blocked: toplevel-regression red on land/bro-9420-9179-9322-first-pass",
+    "description": "land.yml did not land land/bro-9420-9179-9322-first-pass: the toplevel-regression gate went red at 434185a76a. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53061522633",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9420-9179-9322-first-pass"
+      },
+      {
+        "name": "gate",
+        "value": "toplevel-regression"
+      },
+      {
+        "name": "tip",
+        "value": "434185a76a2587c75fcacb685306036fb11d01f8"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53061522633"
+      }
+    ],
+    "queuedAt": "2027-01-01T00:50:19.248Z"
   }
 ]
