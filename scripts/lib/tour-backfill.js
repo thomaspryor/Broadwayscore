@@ -33,6 +33,10 @@ const UK_TEXT_RE = /\b(?:West End|London|Southwark|Edinburgh Fringe|UK (?:and|&)
 // Only names no North American tour plays: Manchester, Birmingham, Dublin and
 // the like are US tour stops too (BRO-4656 review).
 const UK_TOUR_TEXT_RE = /\b(?:UK (?:and|&) Ireland|(?:UK|British) tour|Milton Keynes|Hull New Theatre|Bristol Hippodrome|Wolverhampton|Llandudno|Blackpool|Woking|Dartford|Cardiff|Edinburgh|Wimbledon)\b/;
+// Touring houses whose name alone says the UK, in the text or the page address
+// ("edinburgh-playhouse"). Out: bare names shared with the US (Palace Theatre, Playhouse),
+// and Manchester's houses, where & Juliet and Back to the Future tried out. Read near the top only: later is history.
+const UK_HOUSE_RE = /\b(?:(?:Edinburgh|Liverpool|Nottingham|Leeds|Norwich|Salford)[ -]Playhouse|(?:Birmingham|Bristol)[ -]Hippodrome|(?:Liverpool|Sunderland)[ -]Empire|Wales[ -]Millennium[ -]Centre|Hull[ -]New[ -]Theatre|New[ -]Wimbledon[ -]Theatre|Mayflower[ -]Theatre|Theatre[ -]Royal|His[ -]Majesty's[ -]Theatre[, -]+Aberdeen|Norwich[ -]Theatre|Marlowe[ -]Theatre|Milton[ -]Keynes[ -]Theatre)\b/i;
 const NA_TOUR_TEXT_RE = /\b(?:North American|US|U\.S\.|national) (?:touring|tour)\b/i;
 // Stop cities that are also UK cities ("London, ON" on three tours): naming
 // one says nothing about which country the critic was in, so these match a
@@ -542,6 +546,7 @@ function decideTourIntegrity(plan, listFiles) {
     // "West End"/"London" alone is where a US tour came from (Operation
     // Mincemeat, Life of Pi); a UK town or a UK tour is where it is playing.
     const ukText = UK_TOUR_TEXT_RE.test(text);
+    const namesVenue = stops.some(st => namedByVenue(text, st, plan.ctx.genericVenues));
     const namesStop = names.some(n => text.includes(n));
     // A London-listed outlet can send a critic to the US tour (Curtain Call at
     // the Kennedy Center, BRO-10370): a review of a stop, at that date, that names
@@ -549,7 +554,7 @@ function decideTourIntegrity(plan, listFiles) {
     // cities here: Hamilton's story names Washington, and so does this review.
     const st = ukOutlet && !ukText ? matchStop(data, stops, null, plan.ctx.genericVenues) : null;
     const atStop = st && (namedByVenue(text, st, plan.ctx.genericVenues) || NA_TOUR_TEXT_RE.test(text));
-    if ((ukOutlet && !atStop) || isOverseasHost(data.url) || (ukText && !namesStop)) {
+    if ((ukOutlet && !atStop) || isOverseasHost(data.url) || (ukText && !namesStop) || (UK_HOUSE_RE.test(`${text.slice(0, 1000)}\n${data.url || ''}`) && !namesVenue)) {
       out.push({ showId: plan.tourId, file, kind: 'uk-on-tour',
         reason: `UK or overseas production reviewed, not the North American tour; ${INTEGRITY_TAG}` });
     }

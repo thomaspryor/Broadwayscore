@@ -380,6 +380,17 @@ test('tour integrity keeps a London-listed outlet reviewing a US stop on the tou
   assert.deepEqual(decideTourIntegrity(plan, id => files[id] || []).filter(r => r.kind === 'uk-on-tour').map(r => r.file),
     ['london.json', 'other-year.json', 'uk-tour.json']);
 });
+test('tour integrity flags a UK house named at the top or in the address, even when a US stop city comes up (BRO-10370)', () => {
+  const stops = [{ city: 'Denver, CO', venue: 'Buell Theatre', start: '2022-10-01', end: '2022-10-09' }];
+  const tour = [
+    { file: 'scots.json', data: { outletId: 'a', url: 'https://a.com/x', fullText: 'Back at the Edinburgh Playhouse on its second UK Tour. Two missionaries leave Denver behind.' } },
+    { file: 'address.json', data: { outletId: 'b', url: 'https://b.com/waitress-at-birmingham-hippodrome', fullText: 'Pure delight.' } },
+    { file: 'history.json', data: { outletId: 'c', url: 'https://c.com/x', fullText: 'It began at the Manchester Opera House. Denver is next.' } },
+    { file: 'us.json', data: { outletId: 'd', url: 'https://d.com/x', fullText: 'After the Bristol Hippodrome it is at the Buell Theatre.' } },
+  ];
+  const plan = { tourId: 't', fromIds: [], ctx: { stops, ukOutlets: new Set() } };
+  assert.deepEqual(decideTourIntegrity(plan, () => tour).map(r => r.file), ['scots.json', 'address.json']);
+});
 test('tour integrity leaves human-ruled and locked files alone; US Manchester is not UK', () => {
   const stops = [{ city: 'Austin, TX', venue: 'Bass Concert Hall', start: '2025-10-21', end: '2025-10-26' }];
   const text = { publishDate: '2025-10-23', fullText: 'Gatsby glitters at Bass Concert Hall this week.' };
