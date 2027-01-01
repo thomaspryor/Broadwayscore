@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2027-01-01T10:39:03.435Z",
+  "generatedAt": "2027-01-01T11:18:55.085Z",
   "shadow": true,
-  "checkoutSha": "788a0740313c271aed1e305931d05a94d922b056",
-  "totalCandidates": 172,
-  "eligibleCandidates": 101,
+  "checkoutSha": "7b464e2fab998e9a4e6db20a778694d918c000c8",
+  "totalCandidates": 173,
+  "eligibleCandidates": 103,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
@@ -17,16 +17,21 @@
   "genericVerify": [],
   "prepassed": [
     {
+      "id": "BRO-10474"
+    },
+    {
       "id": "BRO-10441"
     },
     {
       "id": "BRO-10422"
-    },
-    {
-      "id": "BRO-10402"
     }
   ],
   "alreadyDone": [
+    {
+      "id": "BRO-10474",
+      "verifyCmd": "node --test tests/unit/link-only-url-edit.test.mjs",
+      "detail": null
+    },
     {
       "id": "BRO-10441",
       "verifyCmd": "node --test tests/unit/late-star-anchor.test.mjs",
@@ -35,11 +40,6 @@
     {
       "id": "BRO-10422",
       "verifyCmd": "node --test tests/unit/orphaned-audit-writes-empty.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-10402",
-      "verifyCmd": "node --test scripts/lib/health-row-probe.test.mjs",
       "detail": null
     }
   ],
@@ -52,6 +52,12 @@
     }
   ],
   "unverifiable": [
+    {
+      "id": "BRO-10477"
+    },
+    {
+      "id": "BRO-10476"
+    },
     {
       "id": "BRO-10473"
     },
@@ -120,12 +126,6 @@
     },
     {
       "id": "BRO-10404"
-    },
-    {
-      "id": "BRO-10399"
-    },
-    {
-      "id": "BRO-10395"
     }
   ],
   "landedButOpen": []
