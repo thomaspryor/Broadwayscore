@@ -224,7 +224,7 @@ export default function ShowPageBelowFold({
           placeholder for open shows with no cast data (mostly OB/WE, which
           IBDB doesn't index) so the absence is explicit rather than silent.
           castFile is null when the manifest has no entries for the show. */}
-      <div id="cast" className="scroll-mt-20" />
+      <div id="cast" className="scroll-mt-36" />
       {featureFlags.castPages && (() => {
         const isOpen = show.status === 'open' || show.status === 'previews' || show.status === 'upcoming';
         const hasAnyCast = !!castFile && (
@@ -249,7 +249,7 @@ export default function ShowPageBelowFold({
       })()}
 
       {/* Creative Team — principal roles only */}
-      <div id="creative-team" className="scroll-mt-20" />
+      <div id="creative-team" className="scroll-mt-36" />
       {featureFlags.creativePages && creativePrincipals.length > 0 && (
         <div className="mb-8">
           <div className="card p-5 sm:p-6">
@@ -276,7 +276,7 @@ export default function ShowPageBelowFold({
     <>
       {/* Other Productions of the same show */}
       {otherProductions.length > 0 && (
-        <section className={`scroll-mt-20 ${preOpening ? 'card p-5 sm:p-6 mb-8' : 'mt-8 pt-6 border-t border-white/5'}`} id="other-productions" data-testid="other-productions">
+        <section className={`scroll-mt-36 ${preOpening ? 'card p-5 sm:p-6 mb-8' : 'mt-8 pt-6 border-t border-white/5'}`} id="other-productions" data-testid="other-productions">
           <h2 className={preOpening ? 'text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0 mb-4' : 'text-base font-bold text-white mb-3'}>Other Productions of {show.title}</h2>
           <ScrollRow>
             {otherProductions.map(prod => {
@@ -308,13 +308,13 @@ export default function ShowPageBelowFold({
       {preOpening && castAndCreative}
       {preOpening && otherProductionsEl}
       {/* Video Reviews */}
-      <div id="video-reviews" className="scroll-mt-20" />
+      <div id="video-reviews" className="scroll-mt-36" />
       {featureFlags.videoReviews && videoReviews.length > 0 && (
         <VideoReviewsShelf reviews={videoReviews} />
       )}
 
       {/* Audience Scorecard */}
-      <div id="audience" className="scroll-mt-20" />
+      <div id="audience" className="scroll-mt-36" />
       {/* Match the main show page's audience gate exactly (same helper) — a card
           built on too few reviews (e.g. "100/Loving" from a single review) is
           misleading, so hide it rather than display a low-confidence grade. */}
@@ -352,7 +352,7 @@ export default function ShowPageBelowFold({
 
       {/* Showtimes — directly below the Audience Grade card (owner, 2026-12-09).
           All markets (Broadway via bwayrush, WE/OB via TodayTix). */}
-      <div id="showtimes" className="scroll-mt-20" />
+      <div id="showtimes" className="scroll-mt-36" />
       {showSchedule &&
         (show.status === 'open' || show.status === 'previews' || show.status === 'upcoming') && (
         <ShowtimesCard
@@ -370,11 +370,11 @@ export default function ShowPageBelowFold({
       )}
 
       {/* Awards Scorecard */}
-      <div id="awards" className="scroll-mt-20" />
+      <div id="awards" className="scroll-mt-36" />
       {awards && awardsSummary && <AwardsCard showId={show.id} awards={awards} summary={awardsSummary} openingDate={show.openingDate} category={show.category} tonyNamesByCategory={tonyNamesByCategory ?? undefined} />}
 
       {/* Profitability Scorecard — Broadway only. Above Box Office (owner, 2026-12-09). */}
-      <div id="commercial" className="scroll-mt-20" />
+      <div id="commercial" className="scroll-mt-36" />
       {featureFlags.commercial && !isWestEnd && !isOffBroadway && (
         commercial ? (
           <BizBuzzCard
@@ -403,7 +403,7 @@ export default function ShowPageBelowFold({
           desktop; tried and reverted — the show page's max-w-3xl (768px)
           column crushes both cards' stat tiles at 3/5 + 2/5 widths. Cards
           stay stacked. Since 2026-12-09 Profitability sits above Box Office (owner). */}
-      <div id="box-office" className="scroll-mt-20" />
+      <div id="box-office" className="scroll-mt-36" />
       {featureFlags.boxOffice && !isWestEnd && !isOffBroadway && (
         featureFlags.commercial && featureFlags.boxOfficeV2 && boxOfficeFacts ? (
           <LazyChunkBoundary><BoxOfficeScorecard card={boxOfficeFacts} grosses={grosses} history={boxOfficeHistory} /></LazyChunkBoundary>
@@ -418,13 +418,13 @@ export default function ShowPageBelowFold({
       )}
 
       {/* Where it ranks */}
-      <div id="where-it-ranks" className="scroll-mt-20" />
+      <div id="where-it-ranks" className="scroll-mt-36" />
       {featureFlags.showRanks && (ranks || ranksByFormat) && (
         <WhereItRanks ranks={ranks} ranksByFormat={ranksByFormat} show={show} />
       )}
 
       {/* Theater Scorecard */}
-      <div id="theater-scorecard" className="scroll-mt-20" />
+      <div id="theater-scorecard" className="scroll-mt-36" />
       {theater?.venueScores && (
         <TheaterScorecardCard
           venueScores={theater.venueScores}
@@ -436,7 +436,7 @@ export default function ShowPageBelowFold({
       )}
 
       {/* Seating Scorecard — directly under Theater Scorecard */}
-      <div id="seating-scorecard" className="scroll-mt-20" />
+      <div id="seating-scorecard" className="scroll-mt-36" />
       {theater && (
         <SeatingGuidanceCard
           sections={theater.structuredTips?.seating?.sections}
@@ -454,13 +454,13 @@ export default function ShowPageBelowFold({
       <ShowFAQSection faqs={faqs} />
 
       {/* Discount Tickets (Lottery / Rush / Standing Room) */}
-      <div id="discount-tickets" className="scroll-mt-20" />
+      <div id="discount-tickets" className="scroll-mt-36" />
       {featureFlags.discountTickets && lotteryRush && previewsStarted && (
         <LotteryRushCard data={lotteryRush} showId={show.id} showName={show.title} showStatus={show.status} showCategory={show.category} showVenue={show.venue} />
       )}
 
       {/* Cast Updates */}
-      <div id="cast-updates" className="scroll-mt-20" />
+      <div id="cast-updates" className="scroll-mt-36" />
       {featureFlags.castChanges && castChangesData && (
         <CastUpdatesCard castChanges={castChangesData} showStatus={show.status} />
       )}

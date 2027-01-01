@@ -12,7 +12,7 @@ import path from 'node:path';
 const root = new URL('../../', import.meta.url).pathname;
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const below = read('src/components/show-page/ShowPageBelowFold.tsx');
-const anchors = [...below.matchAll(/<div id="([\w-]+)" className="scroll-mt-20" \/>/g)].map((m) => m[1]);
+const anchors = [...below.matchAll(/<div id="([\w-]+)" className="scroll-mt-36" \/>/g)].map((m) => m[1]);
 
 // Each section: its anchor and the component(s) that render it.
 const SECTIONS = [
@@ -41,7 +41,7 @@ test('sections render in the owner-chosen order (anchors and components)', () =>
   for (const [anchor, comp] of SECTIONS) {
     const name = anchor || comp;
     const points = [];
-    if (anchor) points.push(pos(`<div id="${anchor}" className="scroll-mt-20" />`));
+    if (anchor) points.push(pos(`<div id="${anchor}" className="scroll-mt-36" />`));
     if (comp) points.push(pos(comp));
     const start = Math.min(...points);
     assert.ok(start > last, `${name} should come after ${lastName}`);

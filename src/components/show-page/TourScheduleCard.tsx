@@ -78,7 +78,7 @@ export default function TourScheduleCard({ stops, today, reviewCounts, source, t
   );
 
   return (
-    <section id="tour-schedule" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-20" aria-labelledby="tour-schedule-heading">
+    <section id="tour-schedule" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-36" aria-labelledby="tour-schedule-heading">
       <header className="flex items-center justify-between gap-3 mb-2">
         <h2 id="tour-schedule-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0">Tour Schedule</h2>
         <span className="text-[11px] font-medium tracking-[0.06em] text-fg-muted lowercase shrink-0">{stops.length} stops</span>

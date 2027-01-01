@@ -105,7 +105,6 @@ import type { ShowRanks } from '@/lib/data-show-ranks';
 import LimitedRunBadge from '@/components/show-page/LimitedRunBadge';
 import DotSeparatedLine from '@/components/show-page/DotSeparatedLine';
 import { ShowPageAddToListButton } from '@/components/user/ShowPageUserButtons';
-import { scoreGateArg } from '@/config/scoring';
 import { shouldShowReviewsSyncing } from '../../../scripts/lib/show-page-provisional-state';
 import { isRated, NOT_RATED_LABEL } from '@/lib/unrated';
 import { useLiveHeroProps, LiveHideWhenOverlay } from '@/components/show-page/LiveScoreOverlay';
@@ -315,7 +314,6 @@ function Inner({
   const arrivalActive = useArrivalActive(reviewArrival);
   const arrivalLine = reviewArrival && arrivalActive ? <ReviewArrivalLine arrival={reviewArrival} /> : null;
   const arrivalLineCentered = reviewArrival && arrivalActive ? <ReviewArrivalLine arrival={reviewArrival} className="items-center" /> : null;
-  const tier1And2Count = (show.criticScore?.tier1Count ?? 0) + (show.criticScore?.tier2Count ?? 0);
   const criticReviewsForBar = show.criticScore?.reviews ?? [];
   const tier = score !== null ? getScoreTier(score, getTierMarket(show)) : null;
   const isClosed = show.status === 'closed';
@@ -783,7 +781,9 @@ function Inner({
             {tier && <p className="text-2xl font-extrabold leading-tight mt-1" style={{ color: tier.color }} data-testid="hero-critic-verdict">{tier.label}</p>}
             <p className="text-[13px] mt-1 leading-snug text-fg-muted">{arrivalLine ?? <>Based on <span className={COUNT_UNDERLINE}>{reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</span></>}</p>
           </div>
-          <ScoreBadge score={score} reviewCount={reviewCount} category={getTierMarket(show)} tier1And2Count={tier1And2Count} isCuratedHistorical={scoreGateArg(show)} size="lg" showCrown />
+          {/* No reviewCount: the page already decided there is a score (hasEnoughCriticReviews). Passing it made the badge
+              re-check the raw count and print TBD beside a verdict on 46 shows whose public score is kept (BRO-10431). */}
+          <ScoreBadge score={score} category={getTierMarket(show)} size="lg" showCrown />
         </a>
 
         {/* Review-age caveat for long-running shows, under the critic row. */}
