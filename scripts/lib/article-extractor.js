@@ -1014,6 +1014,7 @@ function extractToledoBladeBody(html) {
  * the "MORE NEWS" link on 2022 pages without that label), so read it with its comments opened. The caption spans and the
  * section labels are not prose.
  */
+const CALAMEO_PAGE_EMBED_RE = /calameo\.com\/\?bkcode=/i;
 function extractTheAmericanBody(html) {
   const m = /<!--\s*BODY TEXT\b([\s\S]*?)(?:<!--\s*End Image\b|<p\b[^>]*>\s*<a\b[^>]*news-index)/i.exec(String(html || ''));
   if (!m) return null;
@@ -1578,7 +1579,7 @@ function extractArticleTextUnchecked(html, hostname, criticHint, { outletOnly = 
   if (/(?:^|\.)theamerican\.co\.uk$/.test(host)) {
     const taText = extractTheAmericanBody(html);
     if (taText) return taText;
-    if (/calameo\.com\/\?bkcode=/i.test(html)) return null;
+    if (CALAMEO_PAGE_EMBED_RE.test(html)) return null;
   }
 
   // stagebuddy.com — review body lives in <div class="articleblock">, not any
@@ -2038,9 +2039,10 @@ function isExclusiveExtractorHost(urlOrHost) {
 }
 
 // Hosts where a body the outlet extractor FOUND always beats the collector's generic pass, whose extra text is captions and
-// the copyright footer (BRO-10453). Unlike an exclusive host, a miss still leaves the generic text.
-function outletBodyAlwaysWins(urlOrHost) {
-  return /(?:^|\.)theamerican\.co\.uk$/.test(effectiveHost(urlOrHost));
+// the copyright footer (BRO-10453). An embed page with no body found is a failed fetch there too, never those captions.
+// Unlike an exclusive host, a miss on any other page still leaves the generic text.
+function outletResultIsFinal(urlOrHost, html, outletBody) {
+  return /(?:^|\.)theamerican\.co\.uk$/.test(effectiveHost(urlOrHost)) && (!!outletBody || CALAMEO_PAGE_EMBED_RE.test(html || ''));
 }
 
-module.exports = { outletBodyAlwaysWins, extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, extractPublishedAt, stripHtml, stripHtmlKeepParagraphs, stripTags, stripImgTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody, extractTheAmericanBody };
+module.exports = { outletResultIsFinal, extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, extractPublishedAt, stripHtml, stripHtmlKeepParagraphs, stripTags, stripImgTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody, extractTheAmericanBody };
