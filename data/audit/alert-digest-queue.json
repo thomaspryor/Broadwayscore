@@ -1032,5 +1032,36 @@
     "testId": "tests/unit/opening-night-lane-sources.test.mjs::live history: no outlet the registry calls defunct published a review in the last 120 days",
     "fields": [],
     "queuedAt": "2027-01-01T22:43:46.342Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10487-openai-models",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-10487-openai-models",
+    "description": "land.yml did not land land/bro-10487-openai-models: the scripts-lib-tests gate went red at dd7a9c0b1f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53209019646",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10487-openai-models"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "dd7a9c0b1f64eac91dd38ad7f4d701d92f925cb5"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53209019646"
+      }
+    ],
+    "queuedAt": "2027-01-01T22:47:15.533Z"
   }
 ]
