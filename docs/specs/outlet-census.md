@@ -438,3 +438,5 @@ Shows the census adds through an `add-show` plan are now gathered when the plan 
 (BRO-6629): `execute-approved-fix.yml` dispatches `gather-reviews.yml` through
 `capped-workflow-dispatch.js` for added rows that have opened. Before this, the 25 shows in
 `bro-6481-3` kept only their census reviews. Collection, scoring and the rebuild ride the usual crons.
+
+**Sunday Times gap closed by BRO-10447 (2027-01-01).** The census skipped it (robots.txt), and site search reads a show with the daily Times review as covered. The Times lists every article of a date at `/html-sitemap/YYYY-MM-DD`; `scripts/sunday-times-backfill-fetch.js` then `scripts/sunday-times-backfill.js` read the Sundays. Per-show outcomes (including "has none") are in `data/audit/sunday-times-backfill.json`; settled shows are not searched again.

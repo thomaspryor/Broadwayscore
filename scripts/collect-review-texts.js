@@ -4732,7 +4732,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
   // Clean text (decode entities, strip control chars, collapse whitespace, strip junk) before classification
   // Remove the banner lines isGarbageContent() exempts as trailing/leading junk (BRO-2860)
   // Shared with verifyFetchedContent so the verifier judges the stored body (BRO-5243).
-  let preCleanedText = preCleanForStorage(text);
+  let preCleanedText = preCleanForStorage(text, data.outletId || review.outletId);
   // True when an isolated multi-show item was credited to its own section byline (Nine wrap):
   // the page-author overrides below must not re-credit it to the page's (first item's) critic.
   let sectionCredited = false;

@@ -1,7 +1,9 @@
 {
   "issueNumber": 1275,
   "planId": "68014318-0d93-4968-aeb5-928027449378",
-  "status": "pending",
+  "status": "superseded",
+  "supersededAt": "2027-01-01",
+  "supersededReason": "BRO-10505: replaced by data/pending-fixes/bro-10505.json. These three rows still hold 'Les Miserables' on 2027-01-01, but a data-edit on title is refused (identity field) and covered only three rows. bro-10505 carries the same retitles as retitle-show actions, and the grouping fault itself is fixed in scripts/lib/production-title-key.js.",
   "createdAt": "2027-01-01T17:44:54.243Z",
   "diagnosis": {
     "fixType": "data",

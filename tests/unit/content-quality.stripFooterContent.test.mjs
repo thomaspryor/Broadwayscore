@@ -67,9 +67,9 @@ test('collect-review-texts.js wires stripExemptedChrome after cleanText', () => 
   // BRO-5243: the wiring lives in lib/stored-text-form.js, shared by the save
   // path and the content verifier.
   const lib = fs.readFileSync(new URL('../../scripts/lib/stored-text-form.js', import.meta.url), 'utf8');
-  assert.match(lib, /stripExemptedChrome\(cleanText\(raw\)/);
+  assert.match(lib, /stripExemptedChrome\(cleanText\(raw[,)]/);
   const src = fs.readFileSync(new URL('../../scripts/collect-review-texts.js', import.meta.url), 'utf8');
-  assert.match(src, /preCleanedText = preCleanForStorage\(text\)/);
+  assert.match(src, /preCleanedText = preCleanForStorage\(text, data\.outletId \|\| review\.outletId\)/);
   assert.match(src, /storedTextForm\(result\.text, \{ url: discoveredUrl \|\| reviewData\.url \|\| review\.url, showTitle:/);
   assert.match(src, /scrapedText: stored\.text \|\| result\.text/);
 });

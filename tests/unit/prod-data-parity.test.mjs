@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 const require = createRequire(import.meta.url);
-const { selectSample, readPage, comparePage, probe, runProbe, validateSnapshot } = require('../../scripts/lib/prod-data-parity');
+const { selectSample, pageExpectation, readPage, comparePage, probe, runProbe, validateSnapshot } = require('../../scripts/lib/prod-data-parity');
 
 const page = (score, count = 12) => `<main><div><h1>A show</h1><div class="score-badge">${score}</div><p>Based on <!-- -->${count}<!-- --> Critic Reviews</p></div><aside><div class="score-badge">99</div>Based on 999 Critic Reviews</aside></main>`;
 const sample = [{ id: 'a', slug: 'a', score: 82, reviewCount: 12 }, { id: 'b', slug: 'b', score: null, reviewCount: 0 }];
@@ -205,4 +205,21 @@ test('BRO-8227: opening-night arrival line, singular count, and prose elsewhere 
   assert.deepEqual(readPage(hero('<p>Based on <span>1 review</span></p>')), { score: 70, reviewCount: 1 });
   assert.deepEqual(readPage(hero('<p>Based on <span>31 reviews</span></p>', '<div data-testid="hero-critics-take">Based on 12 reviews, critics are split.</div>')), { score: 70, reviewCount: 31 });
   assert.throws(() => readPage(hero('<p>Based on <span>40 ratings</span></p>')), /Missing critic review count/);
+});
+
+test('BRO-10497: the reference is the score the page prints, also when it was public before the minimum rose', () => {
+  const show = { id: 'an-american-in-paris-tour-2022', category: 'tour', type: 'musical', status: 'closed', openingDate: '2022-01-28', closingDate: '2022-05-21' };
+  const reviews = [['sarasota-magazine', 'Kay Kipling', 74], ['the-au-review', 'Stephen Parthimos', 86]].map(([outletId, criticName, assignedScore]) => (
+    { showId: show.id, outletId, outlet: outletId, criticName, assignedScore, publishDate: '2022-02-03' }));
+  const now = Date.parse('2027-01-01T12:00:00Z');
+  const inputs = (since) => ({ covByShowId: new Map(), scorePublicSinceByShowId: new Map(since ? [[show.id, since]] : []), coverageAckedShowIds: new Set() });
+  const kept = pageExpectation(show, reviews, {}, inputs('2026-10-20T00:00:00Z'), now);
+  assert.deepEqual(kept, { score: 80, reviewCount: 2 });
+  assert.deepEqual(comparePage(kept, readPage(page(80, 2))), []);
+  assert.deepEqual(pageExpectation(show, reviews, {}, inputs(null), now), { score: null, reviewCount: 2 }, 'never public: two reviews stay under the minimum');
+  assert.deepEqual(pageExpectation({ ...show, status: 'previews', openingDate: '2027-03-01', closingDate: null }, reviews, {}, inputs(null), now), { score: null, reviewCount: 2 });
+  assert.deepEqual(pageExpectation({ ...show, status: 'announced' }, reviews, {}, inputs(null), now), { score: null, reviewCount: 0 });
+  assert.deepEqual(pageExpectation(show, undefined, {}, inputs(null), now), { score: null, reviewCount: 0 });
+  // a page that hides a kept score is a fault the check must still see
+  assert.equal(comparePage(kept, { score: null, reviewCount: 2 }).length, 1);
 });

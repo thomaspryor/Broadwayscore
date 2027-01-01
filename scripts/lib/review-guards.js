@@ -9,6 +9,7 @@
  */
 
 const crypto = require('crypto');
+const { productionTitleKey } = require('./production-title-key');
 const { WRONG_CITY_HUB_REASON } = require('./bww-hub-city'); // BRO-8473
 const { isLegacyWebSearchOnly } = require('./legacy-web-search');
 const { isNonEvidenceFailure, isStrictFailureReason, effectiveFailureReason, SOFT_404_REASON } = require('./failed-fetch-policy');
@@ -5323,7 +5324,8 @@ function pickRerouteTarget(currentShowYear, siblings, detectedYear, currentShowR
 function buildMultiProdYearGuard(shows) {
   const titleGroups = {};
   for (const s of shows) {
-    const normTitle = s.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+    // Accent-folding key (BRO-10505): "Les Miserables" 1987 and "Les Misérables" 2014 are siblings.
+    const normTitle = productionTitleKey(s.title);
     if (!titleGroups[normTitle]) titleGroups[normTitle] = [];
     titleGroups[normTitle].push(s);
   }

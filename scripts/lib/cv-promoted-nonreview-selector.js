@@ -66,11 +66,24 @@ function isUnexplainedNonReview(d) {
   return !require('./guardian-publication').isPublisherTaggedNonReview(d);
 }
 
+/**
+ * An automatic settler's "not a review" vote that was cast on a text the record no longer holds (BRO-10370). The settlers
+ * look only at files that are not hidden yet, and a written reason kept the row out of this sweep, so nothing looked again:
+ * two Omaha reviews were voted down on a newspaper's login box and stayed hidden after the full review was collected.
+ * A person's verdict, and a vote that still fits the text, stay out.
+ */
+function isOutdatedSettlerNonReview(d) {
+  if (!d || d.isNonReview !== true) return false;
+  const last = [].concat(d.approvedFixes || []).filter((f) => f && f.field === 'isNonReview').pop();
+  if (!last || last.newValue !== true || !last.boundTo || !/-settler$/.test(String(last.by || ''))) return false;
+  return !require('./approved-fix-flag').approvedFixStillBound(last, d);
+}
+
 function isCvPromotedNonReviewCandidate(d) {
   if (!d || d.isNonReview !== true) return false;
   const reason = d.isNonReviewReason;
   const cvPromoted = typeof reason === 'string' && reason.startsWith(CV_PROMOTED_NON_REVIEW_PREFIX);
-  if (!cvPromoted && !isUnexplainedNonReview(d)) return false;
+  if (!cvPromoted && !isUnexplainedNonReview(d) && !isOutdatedSettlerNonReview(d)) return false;
   if (typeof d.fullText !== 'string' || d.fullText.length < MIN_TEXT_LENGTH) return false;
   return !isHumanProtected(d);
 }
@@ -87,6 +100,7 @@ function isCvPromotedNonReviewCandidate(d) {
  */
 function selectCvPromotedNonReview(reviewTextsDir, shows, { openedSince, includeOlderPure = false } = {}) {
   const out = [];
+  const outdated = []; // a handful, and their shows can be years old: taken first, or a capped run never reaches them
   // Newest first, so a capped weekly run reaches new labels before an old backlog.
   const ordered = [...shows].sort((a, b) => String(b.openingDate || '').localeCompare(String(a.openingDate || '')));
   for (const show of ordered) {
@@ -102,7 +116,7 @@ function selectCvPromotedNonReview(reviewTextsDir, shows, { openedSince, include
       if (!isCvPromotedNonReviewCandidate(d)) continue;
       if (older && hasOtherExclusion(d)) continue;
       if (alreadyReverified(d)) continue;
-      out.push({
+      (isOutdatedSettlerNonReview(d) ? outdated : out).push({
         showId: show.id,
         file,
         outletId: d.outletId || null,
@@ -115,7 +129,7 @@ function selectCvPromotedNonReview(reviewTextsDir, shows, { openedSince, include
       });
     }
   }
-  return out;
+  return [...outdated, ...out];
 }
 
 /**
@@ -226,6 +240,7 @@ module.exports = {
   splitNulledFindings,
   isHumanProtected,
   isUnexplainedNonReview,
+  isOutdatedSettlerNonReview,
   isUnansweredVerdict,
   reverifyExitCode,
   isAutomatedNonReviewOverride,

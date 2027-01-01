@@ -23,6 +23,7 @@ require('./lib/llm-usage-install'); // LLM spend meter: before any client is bui
 const https = require('https');
 const http = require('http');
 const fs = require('fs');
+const { productionTitleKey } = require('./lib/production-title-key');
 const path = require('path');
 const { buildVenueContext } = require('./lib/venue-aliases');
 const { GEMINI_FLASH, GPT4O } = require('./lib/models');
@@ -346,7 +347,7 @@ async function main() {
     // Find shows with isRevival or multiple productions of the same title
     const titleGroups = {};
     targetShows.forEach(s => {
-      const normTitle = s.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const normTitle = productionTitleKey(s.title);
       if (!titleGroups[normTitle]) titleGroups[normTitle] = [];
       titleGroups[normTitle].push(s.id);
     });

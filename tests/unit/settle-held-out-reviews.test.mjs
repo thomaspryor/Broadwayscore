@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -536,4 +537,31 @@ test('BRO-9295: a vote that brings a London paper back to a Broadway page also s
     castVote: async () => ['a', 'b'].map((model) => ({ model, verdict: 'review' })) });
   assert.ok(passes(settled.next), settled.action);
   assert.equal(clearForTarget(d, (x) => explainWithMarketGate(x, broadway, file), {}).next.allowCrossMarket, undefined, 'the old question never asked for it');
+});
+
+test('a held file whose link the site already shows is not released beside it (Vulture, Home 2024)', () => {
+  const { shownTwin } = require('../../scripts/settle-held-out-reviews.js');
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'twin-')), 'home-2024');
+  fs.mkdirSync(dir);
+  const put = (file, rec) => fs.writeFileSync(path.join(dir, file), JSON.stringify(rec));
+  const url = 'https://www.vulture.com/article/home-review-2024.html';
+  const right = { ...base(), outletId: 'vulture', criticName: 'Jackson McHenry', url };
+  const wrong = { ...held('wrongShow'), outletId: 'vulture', criticName: 'Amelia Merrill', url: url.replace('https://www.', 'http://') };
+  put('vulture--jackson-mchenry.json', right);
+  put('vulture--amelia-merrill.json', wrong);
+  put('nytg--amelia-merrill.json', { ...right, outletId: 'nytg', criticName: 'Amelia Merrill' });
+  try {
+    const all = () => true;
+    assert.equal(shownTwin(wrong, 'vulture--amelia-merrill.json', dir, all), 'vulture--jackson-mchenry.json');
+    assert.equal(shownTwin(wrong, 'vulture--amelia-merrill.json', dir, () => false), null, 'a twin the site does not show is no reason to hold this one');
+    assert.equal(shownTwin({ ...wrong, url: 'https://www.vulture.com/article/other-2024.html' }, 'vulture--amelia-merrill.json', dir, all), null);
+    assert.equal(shownTwin({ ...wrong, url: null }, 'vulture--amelia-merrill.json', dir, all), null);
+    const next = S.copyOfShown(wrong, 'wrongShow', 'vulture--jackson-mchenry.json', NOW);
+    assert.equal(next[S.STAMP].wrongShow.verdict, 'copy-of-shown');
+    assert.ok(Date.parse(next[S.STAMP].wrongShow.recheckAfter) > NOW);
+    assert.equal(next.wrongShow, true, 'it stays held');
+    assert.equal(wrong[S.STAMP], undefined, 'the record passed in is untouched');
+    assert.ok(S.liveSettlement(next, 'wrongShow', NOW + 86400000), 'the next run does not ask again');
+    assert.equal(S.liveSettlement(next, 'wrongShow', NOW + 3 * 86400000), null, 'the shown file may be hidden since: looked at again within days');
+  } finally { fs.rmSync(path.dirname(dir), { recursive: true, force: true, maxRetries: 5 }); }
 });

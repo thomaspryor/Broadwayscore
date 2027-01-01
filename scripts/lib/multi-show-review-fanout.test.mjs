@@ -822,10 +822,10 @@ test('a good stored half of a two-show article takes the whole article on ingest
   const child = JSON.parse(fs.readFileSync(path.join(dir, BF, 'vulture--jackson-mchenry.json'), 'utf8'));
   assert.match(child.fullText, /^Whereas patience is in abundance/);
   assert.doesNotMatch(JSON.parse(fs.readFileSync(file, 'utf8')).fullText, /short supply at Bigfoot/);
-  // Control: a longer single-show copy (nothing to fan out) never replaces a good body.
+  // Control: a slightly longer copy (nothing to fan out) never replaces a good body. A plainly fuller one does: BRO-10439.
   fs.writeFileSync(file, JSON.stringify(seed, null, 2));
   _resetUrlOwnershipIndex();
-  createOrMergeReviewFile(NSS, { ...input, fields: { fullText: `${nss} ${filler('epilogue', 12)}` } }, { reviewTextsDir: dir });
+  createOrMergeReviewFile(NSS, { ...input, fields: { fullText: `${nss} ${filler('epilogue', 1)}` } }, { reviewTextsDir: dir });
   assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).fullText, nss);
   // Control: a page that quotes only the stored lede (a later roundup) never replaces it.
   const quoted = `${nss.split('. ')[0]}. ${filler('roundup', 10)} Whereas patience is in abundance at Night Side Songs, it is in short supply at Bigfoot! ${filler('trapeze', 7)} On TV, Bigfoot! would fit right in. Night Side Songs is at Lincoln Center Theater through March 29. Bigfoot! is at New York City Center through April 26.`;

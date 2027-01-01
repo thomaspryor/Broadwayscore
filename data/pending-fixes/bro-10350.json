@@ -1,0 +1,166 @@
+{
+  "issueNumber": "bro-10350",
+  "planId": "4bdd829a-e968-4642-96fa-2081b8390ddb",
+  "status": "applied",
+  "createdAt": "2027-01-01T19:07:15.967Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Restore four reviews that URL repair pointed at another run of the same title, and remove a fifth wrong-run copy whose review is already on the right run (BRO-10350)",
+    "steps": [
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "review-file-op",
+      "ingest-html-handoff",
+      "ingest-html-handoff",
+      "ingest-html-handoff",
+      "ingest-html-handoff"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "dear-evan-hansen-off-broadway-2016/variety--marilyn-stasio.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "noises-off-west-end-2019/standard--nick-curtis.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "ghosts-west-end-2013/standard--nick-curtis.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "2-22-a-ghost-story-west-end-2021/standard--nick-curtis.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "eclipsed-2016/amny--matt-windman.json"
+      },
+      {
+        "type": "ingest-html-handoff",
+        "showId": "dear-evan-hansen-off-broadway-2016",
+        "url": "https://variety.com/2016/legit/reviews/dear-evan-hansen-review-off-broadway-1201764280/",
+        "outlet": "variety",
+        "critic": "Marilyn Stasio",
+        "publishDate": "2016-05-01",
+        "description": "BRO-5886 html handoff: ingest https://variety.com/2016/legit/reviews/dear-evan-hansen-review-off-broadway-1201764280/ from HTML fetched outside CI",
+        "htmlBytes": 914491,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "cc006114fa816c18cd3aac2e2dca073581022d9aa4357cf4fc07a569de31f772",
+          "scrubbed": true
+        }
+      },
+      {
+        "type": "ingest-html-handoff",
+        "showId": "noises-off-west-end-2019",
+        "url": "https://www.standard.co.uk/culture/theatre/noises-off-review-gags-and-twists-in-this-send-up-of-theatre-world-will-never-get-old-a4254096.html",
+        "outlet": "standard",
+        "critic": "Nick Curtis",
+        "publishDate": "2019-10-04",
+        "description": "BRO-5886 html handoff: ingest https://www.standard.co.uk/culture/theatre/noises-off-review-gags-and-twists-in-this-send-up-of-theatre-world-will-never-get-old-a4254096.html from HTML fetched outside CI",
+        "htmlBytes": 362446,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "ee4f8e2d3754bbc0b8b4578b49de125ab70b7bcb9dd6e71002479ae0072463a3",
+          "scrubbed": true
+        }
+      },
+      {
+        "type": "ingest-html-handoff",
+        "showId": "ghosts-west-end-2013",
+        "url": "https://www.standard.co.uk/culture/theatre/ghosts-trafalgar-studios-theatre-review-9060588.html",
+        "outlet": "standard",
+        "critic": "Nick Curtis",
+        "publishDate": "2014-01-14",
+        "description": "BRO-5886 html handoff: ingest https://www.standard.co.uk/culture/theatre/ghosts-trafalgar-studios-theatre-review-9060588.html from HTML fetched outside CI",
+        "htmlBytes": 517378,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "e469a8e654b2f1e80b47773d2c6234cd5384601c0d417b94f076e243ac36ca39",
+          "scrubbed": true
+        }
+      },
+      {
+        "type": "ingest-html-handoff",
+        "showId": "eclipsed-2016",
+        "url": "https://www.amny.com/entertainment/eclipsed-review-lupita-nyong-o-stuns-in-broadway-transfer-1-11544846",
+        "outlet": "amny",
+        "critic": "Matt Windman",
+        "publishDate": "2016-03-06",
+        "description": "BRO-5886 html handoff: ingest https://www.amny.com/entertainment/eclipsed-review-lupita-nyong-o-stuns-in-broadway-transfer-1-11544846 from HTML fetched outside CI",
+        "htmlBytes": 284439,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "79f99dd6b8e22f661d11cb408b90c807d03607b3f78276777907b4a4a7b56933",
+          "scrubbed": true
+        }
+      }
+    ]
+  },
+  "executedAt": "2027-01-01T20:00:41.764Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted dear-evan-hansen-off-broadway-2016/variety--marilyn-stasio.json",
+      "removed": "dear-evan-hansen-off-broadway-2016/variety--marilyn-stasio.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted noises-off-west-end-2019/standard--nick-curtis.json",
+      "removed": "noises-off-west-end-2019/standard--nick-curtis.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted ghosts-west-end-2013/standard--nick-curtis.json",
+      "removed": "ghosts-west-end-2013/standard--nick-curtis.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted 2-22-a-ghost-story-west-end-2021/standard--nick-curtis.json",
+      "removed": "2-22-a-ghost-story-west-end-2021/standard--nick-curtis.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted eclipsed-2016/amny--matt-windman.json",
+      "removed": "eclipsed-2016/amny--matt-windman.json"
+    },
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://variety.com/2016/legit/reviews/dear-evan-hansen-review-off-broadway-1201764280/ for dear-evan-hansen-off-broadway-2016 from handed-off HTML (914152 chars)"
+    },
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://www.standard.co.uk/culture/theatre/noises-off-review-gags-and-twists-in-this-send-up-of-theatre-world-will-never-get-old-a4254096.html for noises-off-west-end-2019 from handed-off HTML (362400 chars)"
+    },
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://www.standard.co.uk/culture/theatre/ghosts-trafalgar-studios-theatre-review-9060588.html for ghosts-west-end-2013 from handed-off HTML (517329 chars)"
+    },
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://www.amny.com/entertainment/eclipsed-review-lupita-nyong-o-stuns-in-broadway-transfer-1-11544846 for eclipsed-2016 from handed-off HTML (283152 chars)"
+    }
+  ],
+  "executedIn": "ci"
+}

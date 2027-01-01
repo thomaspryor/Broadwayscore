@@ -92,6 +92,7 @@ const INVARIANT_TESTS = [
   'tests/unit/sanitize-venue-guard.test.mjs',
   'tests/unit/sibling-matchers-diacritics.test.mjs',
   'tests/unit/spawn-stdin-file.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
+  'tests/unit/text-fetched-at-stamp-audit.test.mjs', // 4s; scans scripts/ through its audit lib; refused BRO-10447's land after a CLEAN local check (run 53177466113)
   'tests/unit/timeout-audit.test.mjs',
   'tests/unit/tmp-git-repo-teardown-retries.test.mjs',
   'tests/unit/workflow-rebuild-all-reviews-staleness-guard.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
@@ -166,7 +167,8 @@ function treeScanRoots(text) {
     || /['"`]ls-files\b/.test(text) || /git ls-files/.test(text)
     || (/isDirectory\(\)/.test(text) && /\breaddir(?:Sync)?\(/.test(text))
     // A flat listing of a tree, held in a constant named for it (readdirSync(SCRIPTS)).
-    || /\breaddir(?:Sync)?\(\s*(?:SCRIPTS|SRC)\w*\b/.test(text);
+    // Any case: readdirSync(scriptsDir) too. Missing it let BRO-10447's land be refused 46 min in after a CLEAN local check.
+    || /\breaddir(?:Sync)?\(\s*(?:scripts|src)(?:_?(?:dir|root|path))?\b/i.test(text);
   if (!walks) return [];
   return ['scripts', 'src'].filter((d) => {
     // A join/resolve that goes on past the tree ('scripts', 'lib', ...) names one place inside it.

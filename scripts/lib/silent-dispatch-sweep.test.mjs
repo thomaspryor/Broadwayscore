@@ -57,6 +57,40 @@ test('failed Land run is flagged unless the card names its run id', () => {
   assert.deepEqual(S.unseenFailedLandRuns({ runs, comments: [{ body: 'run 43730964480 failed' }] }), []);
   assert.match(S.buildLandFailedComment([{ ref: 'r', runId: '1', url: null }]), /^LAND-FAILED-UNSEEN:/);
 });
+test('a run the card named while it was still queued is not seen; one named after it failed is (BRO-10403, BRO-10447)', () => {
+  const runs = [{ ref: 'refs/heads/land/bro10447-sunday-times', runId: 53116852857, conclusion: 'failure', url: 'u', at: '2027-01-01T09:29:25Z' }];
+  const said = (createdAt) => [{ createdAt, body: 'Land run 53116852857 still QUEUED at the session\'s time limit' }];
+  assert.equal(S.unseenFailedLandRuns({ runs, comments: said('2027-01-01T09:14:00Z') }).length, 1);
+  assert.equal(S.unseenFailedLandRuns({ runs, comments: [...said('2027-01-01T09:14:00Z'), { body: S.buildLandFailedComment(S.unseenFailedLandRuns({ runs, comments: [] })), createdAt: '2027-01-01T10:05:00Z' }] }).length, 0, 'the note itself ends it');
+  const late = (body) => S.unseenFailedLandRuns({ runs, comments: [{ body, createdAt: '2027-01-01T09:31:00Z' }] }).length;
+  assert.equal(late('Status\nrun 53116852857 is still queued'), 1, 'posted after the run ended, and still not the result');
+  assert.equal(late('The Mac job is still running.\nrun 53116852857 was refused by the scan'), 0);
+  assert.equal(S.unseenFailedLandRuns({ runs: [{ ...runs[0], at: null }], comments: said('2027-01-01T09:14:00Z') }).length, 0, 'no time: any mention counts');
+  const shape = require('fs').readFileSync(new URL('../linear-reclaim-abandoned.js', import.meta.url), 'utf8');
+  assert.match(shape, /function latestLandRun[\s\S]{0,400}?at: run\.updated_at/, 'the sweep passes the run time');
+});
+test('landedInSearch: only a commit naming this card since the dispatch counts; an answer that proves nothing is null (BRO-9666)', () => {
+  const since = Date.parse('2027-01-01T05:38:44Z');
+  const c = (message, date = '2027-01-01T09:00:00Z') => ({ commit: { message, committer: { date } } });
+  const res = (...items) => ({ total_count: items.length, incomplete_results: false, items });
+  const L = (r) => S.landedInSearch(r, 'BRO-1040', since);
+  assert.equal(L(res(c('fix(bro-1040): x'))), true);
+  assert.equal(L(res(c('fix(BRO-10403): another card'))), false);
+  assert.equal(L(res(c('fix(BRO-1040): before the dispatch', '2027-01-01T05:00:00Z'))), false);
+  assert.equal(L(res()), false);
+  assert.equal(L({ ...res(c('x')), total_count: 300 }), null);
+  assert.equal(L({ ...res(c('fix(BRO-1040)')), total_count: 300 }), true);
+  assert.equal(L({ ...res(), incomplete_results: true }), null);
+  assert.equal(L(null), null);
+});
+test('the reclaim CLI reads undashed land refs everywhere and no longer lists main (past 1000 commits that read nothing)', () => {
+  const src = require('fs').readFileSync(new URL('../linear-reclaim-abandoned.js', import.meta.url), 'utf8');
+  const calls = src.match(/landRefCardNumber\([^)]*\)/g);
+  assert.ok(calls.length >= 4);
+  for (const call of calls) assert.match(call, /undashed: true/);
+  assert.match(src, /landedInSearch\(gh\(/);
+  assert.doesNotMatch(src, /commits\?since=/);
+});
 test('comments carry the markers the reclaim count and dedupe read', () => {
   const d = { action: 'requeue', dispatchAt: 'x', silentHours: 5, priorState: 'In Review', reclaims: 0 };
   assert.ok(S.buildSilentDispatchComment(d, now).startsWith(S.SILENT_DISPATCH_MARKER));

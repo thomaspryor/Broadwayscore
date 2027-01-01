@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2027-01-01T18:56:58.875Z",
+  "generatedAt": "2027-01-01T19:49:27.698Z",
   "windowDays": 1095,
-  "targets": 19,
-  "auditedThisRun": 19,
-  "carriedForward": 3572,
+  "targets": 3,
+  "auditedThisRun": 3,
+  "carriedForward": 3588,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 741,
+    "withGap": 740,
     "missingCurrentRun": 1962,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 895,
+    "totalFlaggedMisses": 894,
     "totalRecoverable": 44,
     "totalRecovered": 285,
     "humanExcluded": 72,
-    "automatedExcluded": 917,
-    "automatedExcludedListed": 722,
-    "priorProductionCitations": 10800
+    "automatedExcluded": 916,
+    "automatedExcludedListed": 721,
+    "priorProductionCitations": 10859
   },
   "results": [
     {
@@ -318003,7 +318003,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2027-01-01T18:56:58.875Z"
+      "computedAt": "2027-01-01T19:49:27.698Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -542988,8 +542988,7 @@
       "aggregatorListedUrls": [
         "https://stageraw.com/stage-raw-review-the-farce-awakens-feydeau-x2",
         "https://splashmags.com/2026/11/the-farce-awakens-feydeau-x-2",
-        "https://splashmags.com/2026/11/the-farce-awakens-feydeau-x-2/",
-        "https://www.theatreinla.com/the-farce-awakens-feydeau-x-2"
+        "https://splashmags.com/2026/11/the-farce-awakens-feydeau-x-2/"
       ],
       "dirFiles": 6,
       "dirClean": 4,
@@ -543005,37 +543004,7 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://www.theatreinla.com/the-farce-awakens-feydeau-x-2",
-          "host": "theatreinla.com",
-          "knownOutletId": "theatreinla",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theatreinla--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://www.theatreinla.com/the-farce-awakens-feydeau-x-2"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -543043,24 +543012,18 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 1,
+        "byReason": {
+          "census-junk-host": 1
+        }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 1,
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "theatreinla",
-            "outlet": "theatreinla",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theatreinla.com/the-farce-awakens-feydeau-x-2"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -543080,21 +543043,14 @@
             "outletId": "splashmags.com",
             "state": "live",
             "firstSeenAt": "2026-11-23T23:35:03.822Z"
-          },
-          {
-            "url": "https://www.theatreinla.com/the-farce-awakens-feydeau-x-2",
-            "outletId": "theatreinla",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-21T21:34:55.343Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 2,
-        "candidateCount": 3
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-25T19:11:38.904Z"
+      "computedAt": "2027-01-01T19:49:27.698Z"
     },
     {
       "showId": "the-fear-of-13-2026",
@@ -571545,10 +571501,29 @@
       "category": "regional",
       "previewsStartDate": "2026-11-15",
       "aggregatorArticles": [
-        "https://playbill.com/article/what-keeps-the-lion-king-going-22-years-and-counting",
-        "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
+        "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake",
+        "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217",
+        "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
       ],
       "aggregatorListedUrls": [
+        "https://www.chicagotribune.com/entertainment/movies/michael-phillips/sc-mov-lion-king-rev-phillips-0711-20190711-5hkoqt3gs5btbayyfwat6bfmu4-story.html",
+        "https://www.cinemablend.com/news/2476328/the-lion-king-reviews-are-in-heres-what-the-critics-think",
+        "http://collider.com/the-lion-king-review/",
+        "https://ew.com/movie-reviews/2019/07/11/lion-king-movie-review/",
+        "https://www.forbes.com/sites/scottmendelson/2019/07/11/the-lion-king-review-be-prepared-for-a-crushing-disappointment/",
+        "https://www.theguardian.com/film/2019/jul/11/the-lion-king-review-anthro-leonine-clones-original",
+        "https://www.hollywoodreporter.com/review/lion-king-review-1223757",
+        "https://www.ign.com/articles/2019/07/11/the-lion-king-2019-review",
+        "https://www.indiewire.com/2019/07/the-lion-king-review-2019-1202157153/",
+        "https://mashable.com/article/lion-king-review/",
+        "https://www.nytimes.com/2019/07/11/movies/the-lion-king-review.html",
+        "https://www.polygon.com/2019/7/11/20690363/the-lion-king-2019-review",
+        "https://screenrant.com/lion-king-2019-movie-reviews/",
+        "https://time.com/5624607/the-lion-king-live-action-review/",
+        "https://www.usmagazine.com/entertainment/news/the-lion-king-review-remake-doesnt-roar/",
+        "https://variety.com/2019/film/reviews/the-lion-king-review-1203264678/",
+        "https://www.vox.com/culture/2019/7/11/20689387/lion-king-review-new-remake-live-action",
+        "https://www.thewrap.com/the-lion-king-film-review-2019-jon-favreau/",
         "https://www.hollywoodreporter.com/movies/movie-reviews/mufasa-the-lion-king-review-barry-jenkins-1236087876/",
         "https://deadline.com/2024/12/mufasa-the-lion-king-review-barry-jenkins-turns-origin-story-into-rousing-action-adventure-buddy-movie-1236205310/",
         "https://variety.com/2024/film/reviews/mufasa-the-lion-king-review-1236250945/",
@@ -571559,6 +571534,47 @@
         "https://www.theguardian.com/film/2024/dec/17/mufasa-the-lion-king-review-storytelling-takes-pride-of-place-in-punchy-origin-tale",
         "https://www.bbc.com/culture/article/20241217-mufasa-the-lion-king-review",
         "https://www.rogerebert.com/reviews/mufasa-the-lion-king-review",
+        "https://www.news-herald.com/2021/10/06/not-the-finest-lion-king-to-visit-cleveland-but-playhouse-square-run-feels-special-for-obvious-reasons-theater-review/",
+        "https://chroniclet.com/news/277497/theater-review-lion-king-returns-renewed-at-reopened-playhouse-square/",
+        "https://www.beaconjournal.com/story/entertainment/arts/2021/10/07/joy-of-lion-king-brings-just-the-needed-jolt-to-theatergoers-at-playhouse-square/6020993001/",
+        "https://930amtheanswer.com/content/entertainment-reviews/the-lion-king-review",
+        "https://www.onstagecolorado.com/lion-king-returns-to-denver/",
+        "https://www.theoaklandpress.com/2022/01/29/the-lion-king-offers-timeless-escape-at-detroit-opera-house/",
+        "https://www.austinchronicle.com/daily/arts/2022-04-12/review-the-lion-king-roars-strong/",
+        "https://www.oklahoman.com/story/entertainment/2022/05/16/review-disneys-the-lion-king-returns-okc-third-reign/9714756002/",
+        "https://www.sandiegouniontribune.com/entertainment/theater/story/2022-08-26/disneys-eye-popping-lion-king-tour-offers-both-spectacle-and-intimacy",
+        "https://www.wildcat.arizona.edu/article/2022/09/a-lion-king-review",
+        "https://gephardtdaily.com/local/review-the-lion-king-tour-brings-amazing-visuals-vitality-to-eccles-stage/",
+        "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-king-at-broadway-at-the-eccles",
+        "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-lion-king-chicago-review-20221121-rhztwmjoznczzkppxx74w257ya-story.html",
+        "https://chicago.suntimes.com/2022/11/20/23469505/lion-king-review-chicago-cadillac-palace-disney-musical-gugwana-dlamini-peter-hargrave",
+        "https://www.dailyherald.com/entlife/20221121/the-pride-of-broadway-returns-with-purrfect-the-lion-king",
+        "https://captimes.com/entertainment/theater/disneys-the-lion-king-still-rules-at-madisons-overture-hall/article_17750c4d-eb75-55cc-a1f1-737068cd0880.html",
+        "https://mdtheatreguide.com/2023/06/theatre-review-disney-presents-the-lion-king-at-kennedy-center/",
+        "https://nippertown.com/2023/08/05/hakuna-matata-means-no-worries-at-proctors-stunning-disneys-the-lion-king/",
+        "https://www.abqjournal.com/lifestyle/with-a-giant-roar-after-26-years-lion-king-continues-to-create-magic-on-the/article_3f2b85d8-6f0a-11ee-a9ab-a37fc86a3e48.html",
+        "https://socalthrills.com/lion-king-returns/",
+        "https://www.thetexastasty.com/around-town/review-the-lion-king-roars-to-life-in-houston/",
+        "https://qcitymetro.com/2024/08/12/lion-king-charlotte-blumenthal-2024/",
+        "https://www.indexjournal.com/news/a-review-the-lion-king-a-roaring-good-show-you-should-not-miss/article_f0709810-7201-11ef-8cf4-b3b410b66e17.html",
+        "https://www.fanbolt.com/156389/the-lion-king-review-the-circle-of-life-continues-captivating-a-new-generation/",
+        "https://apt613.ca/review-the-lion-king-at-the-nac-until-november-10/",
+        "https://patch.com/connecticut/hartford/theater-review-disneys-lion-king-tour-bushnell",
+        "https://berkshireonstage.blog/2024/11/16/review-the-lion-king-at-the-bushnell/",
+        "https://www.courant.com/2024/11/19/theater-review-the-lion-king-as-bright-and-bold-as-ever-at-the-bushnell/",
+        "https://www.buffalorising.com/2024/12/lion-king-roars-to-life-at-sheas-with-fresh-energy-and-african-authenticity/",
+        "https://www.postcrescent.com/story/entertainment/theater/2025/01/13/review-lion-king-transports-audience-into-animal-kingdom-in-appleton-fox-cities-pac/77488832007/",
+        "https://www.sun-sentinel.com/2025/03/08/review-the-lion-king-still-deserves-its-roars/",
+        "https://calgaryherald.com/entertainment/theatre/review-the-lion-king-a-majestic-show-for-the-child-in-all-of-us",
+        "https://www.seattleschild.com/the-lion-king-seattle-paramount-review/",
+        "https://www.theoaklandpress.com/2026/03/14/latest-visit-of-the-lion-king-remains-mighty-at-the-detroit-opera-house/",
+        "https://revuewm.com/arts/review-nearly-30-years-later-the-lion-king-is-tried-and-true",
+        "https://www.pilotonline.com/2026/05/05/review-the-lion-king-chrysler/",
+        "https://www.pilotonline.com/2026/04/30/the-lion-king-opens-in-norfolk-with-cast-members-juggling-tour-parenthood/",
+        "https://www.providenceonline.com/stories/theater-review-disneys-the-lion-king-is-a-roaring-success-playing-through-sunday-june-7,109029",
+        "https://www.clevescene.com/arts/the-lion-king-now-at-playhouse-square-is-record-breaking-for-a-reason/",
+        "https://triblive.com/aande/theater-arts/review-disneys-the-lion-king-is-a-majestic-start-to-the-pnc-broadway-in-pittsburgh-series-season-at-the-benedum/",
+        "https://www.nuvo.net/arts/review-broadway-in-indianapolis-presents-disneys-the-lion-king/article_d076b956-01c2-4b11-b53a-bb7295bf098c.html",
         "https://www.theaureview.com/arts/theatre-review-the-lion-king-brisbane",
         "https://thescoop.au/review-the-lion-king-roars-into-brisbane-is-still-king-of-the-pride-lands/",
         "https://www.theaureview.com/arts/theatre-review-the-lion-king-brisbane/",
@@ -571575,6 +571591,240 @@
       "dirClean": 4,
       "inReviewsJson": 4,
       "missing": [
+        {
+          "url": "https://www.chicagotribune.com/entertainment/movies/michael-phillips/sc-mov-lion-king-rev-phillips-0711-20190711-5hkoqt3gs5btbayyfwat6bfmu4-story.html",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.cinemablend.com/news/2476328/the-lion-king-reviews-are-in-heres-what-the-critics-think",
+          "host": "cinemablend.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://collider.com/the-lion-king-review/",
+          "host": "collider.com",
+          "knownOutletId": "collider",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://ew.com/movie-reviews/2019/07/11/lion-king-movie-review/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.forbes.com/sites/scottmendelson/2019/07/11/the-lion-king-review-be-prepared-for-a-crushing-disappointment/",
+          "host": "forbes.com",
+          "knownOutletId": "forbes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/film/2019/jul/11/the-lion-king-review-anthro-leonine-clones-original",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/lion-king-review-1223757",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.ign.com/articles/2019/07/11/the-lion-king-2019-review",
+          "host": "ign.com",
+          "knownOutletId": "ign",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.indiewire.com/2019/07/the-lion-king-review-2019-1202157153/",
+          "host": "indiewire.com",
+          "knownOutletId": "indiewire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://mashable.com/article/lion-king-review/",
+          "host": "mashable.com",
+          "knownOutletId": "mashable",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2019/07/11/movies/the-lion-king-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.polygon.com/2019/7/11/20690363/the-lion-king-2019-review",
+          "host": "polygon.com",
+          "knownOutletId": "polygon",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://screenrant.com/lion-king-2019-movie-reviews/",
+          "host": "screenrant.com",
+          "knownOutletId": "screen-rant",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://time.com/5624607/the-lion-king-live-action-review/",
+          "host": "time.com",
+          "knownOutletId": "time",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.usmagazine.com/entertainment/news/the-lion-king-review-remake-doesnt-roar/",
+          "host": "usmagazine.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://variety.com/2019/film/reviews/the-lion-king-review-1203264678/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vox.com/culture/2019/7/11/20689387/lion-king-review-new-remake-live-action",
+          "host": "vox.com",
+          "knownOutletId": "vox",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/the-lion-king-film-review-2019-jon-favreau/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.hollywoodreporter.com/movies/movie-reviews/mufasa-the-lion-king-review-barry-jenkins-1236087876/",
           "host": "hollywoodreporter.com",
@@ -571706,6 +571956,539 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
+          "url": "https://www.news-herald.com/2021/10/06/not-the-finest-lion-king-to-visit-cleveland-but-playhouse-square-run-feels-special-for-obvious-reasons-theater-review/",
+          "host": "news-herald.com",
+          "knownOutletId": "the-news-herald",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://chroniclet.com/news/277497/theater-review-lion-king-returns-renewed-at-reopened-playhouse-square/",
+          "host": "chroniclet.com",
+          "knownOutletId": "chronicle-telegram",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.beaconjournal.com/story/entertainment/arts/2021/10/07/joy-of-lion-king-brings-just-the-needed-jolt-to-theatergoers-at-playhouse-square/6020993001/",
+          "host": "beaconjournal.com",
+          "knownOutletId": "akron-beacon-journal",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://930amtheanswer.com/content/entertainment-reviews/the-lion-king-review",
+          "host": "930amtheanswer.com",
+          "knownOutletId": "930-the-answer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.onstagecolorado.com/lion-king-returns-to-denver/",
+          "host": "onstagecolorado.com",
+          "knownOutletId": "onstage-colorado",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theoaklandpress.com/2022/01/29/the-lion-king-offers-timeless-escape-at-detroit-opera-house/",
+          "host": "theoaklandpress.com",
+          "knownOutletId": "the-oakland-press",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.austinchronicle.com/daily/arts/2022-04-12/review-the-lion-king-roars-strong/",
+          "host": "austinchronicle.com",
+          "knownOutletId": "the-austin-chronicle",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.oklahoman.com/story/entertainment/2022/05/16/review-disneys-the-lion-king-returns-okc-third-reign/9714756002/",
+          "host": "oklahoman.com",
+          "knownOutletId": "oklahoman",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.sandiegouniontribune.com/entertainment/theater/story/2022-08-26/disneys-eye-popping-lion-king-tour-offers-both-spectacle-and-intimacy",
+          "host": "sandiegouniontribune.com",
+          "knownOutletId": "san-diego-union-tribune",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.wildcat.arizona.edu/article/2022/09/a-lion-king-review",
+          "host": "arizona.edu",
+          "knownOutletId": "the-daily-wildcat",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://gephardtdaily.com/local/review-the-lion-king-tour-brings-amazing-visuals-vitality-to-eccles-stage/",
+          "host": "gephardtdaily.com",
+          "knownOutletId": "gephardt-daily",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-king-at-broadway-at-the-eccles",
+          "host": "cityweekly.net",
+          "knownOutletId": "salt-lake-city-weekly",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-lion-king-chicago-review-20221121-rhztwmjoznczzkppxx74w257ya-story.html",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://chicago.suntimes.com/2022/11/20/23469505/lion-king-review-chicago-cadillac-palace-disney-musical-gugwana-dlamini-peter-hargrave",
+          "host": "suntimes.com",
+          "knownOutletId": "chicago-sun-times",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.dailyherald.com/entlife/20221121/the-pride-of-broadway-returns-with-purrfect-the-lion-king",
+          "host": "dailyherald.com",
+          "knownOutletId": "daily-herald",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://captimes.com/entertainment/theater/disneys-the-lion-king-still-rules-at-madisons-overture-hall/article_17750c4d-eb75-55cc-a1f1-737068cd0880.html",
+          "host": "captimes.com",
+          "knownOutletId": "the-cap-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://mdtheatreguide.com/2023/06/theatre-review-disney-presents-the-lion-king-at-kennedy-center/",
+          "host": "mdtheatreguide.com",
+          "knownOutletId": "maryland-theatre-guide",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://nippertown.com/2023/08/05/hakuna-matata-means-no-worries-at-proctors-stunning-disneys-the-lion-king/",
+          "host": "nippertown.com",
+          "knownOutletId": "nippertown",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.abqjournal.com/lifestyle/with-a-giant-roar-after-26-years-lion-king-continues-to-create-magic-on-the/article_3f2b85d8-6f0a-11ee-a9ab-a37fc86a3e48.html",
+          "host": "abqjournal.com",
+          "knownOutletId": "albuquerque-journal",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://socalthrills.com/lion-king-returns/",
+          "host": "socalthrills.com",
+          "knownOutletId": "socal-thrills",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thetexastasty.com/around-town/review-the-lion-king-roars-to-life-in-houston/",
+          "host": "thetexastasty.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://qcitymetro.com/2024/08/12/lion-king-charlotte-blumenthal-2024/",
+          "host": "qcitymetro.com",
+          "knownOutletId": "qcitymetro",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.indexjournal.com/news/a-review-the-lion-king-a-roaring-good-show-you-should-not-miss/article_f0709810-7201-11ef-8cf4-b3b410b66e17.html",
+          "host": "indexjournal.com",
+          "knownOutletId": "index-journal",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.fanbolt.com/156389/the-lion-king-review-the-circle-of-life-continues-captivating-a-new-generation/",
+          "host": "fanbolt.com",
+          "knownOutletId": "fanbolt",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://apt613.ca/review-the-lion-king-at-the-nac-until-november-10/",
+          "host": "apt613.ca",
+          "knownOutletId": "apt-613",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://patch.com/connecticut/hartford/theater-review-disneys-lion-king-tour-bushnell",
+          "host": "patch.com",
+          "knownOutletId": "patch",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://berkshireonstage.blog/2024/11/16/review-the-lion-king-at-the-bushnell/",
+          "host": "berkshireonstage.blog",
+          "knownOutletId": "berkshire-on-stage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.courant.com/2024/11/19/theater-review-the-lion-king-as-bright-and-bold-as-ever-at-the-bushnell/",
+          "host": "courant.com",
+          "knownOutletId": "hartford-courant",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.buffalorising.com/2024/12/lion-king-roars-to-life-at-sheas-with-fresh-energy-and-african-authenticity/",
+          "host": "buffalorising.com",
+          "knownOutletId": "buffalorising",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.postcrescent.com/story/entertainment/theater/2025/01/13/review-lion-king-transports-audience-into-animal-kingdom-in-appleton-fox-cities-pac/77488832007/",
+          "host": "postcrescent.com",
+          "knownOutletId": "post-crescent",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.sun-sentinel.com/2025/03/08/review-the-lion-king-still-deserves-its-roars/",
+          "host": "sun-sentinel.com",
+          "knownOutletId": "south-florida-sun-sentinel",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://calgaryherald.com/entertainment/theatre/review-the-lion-king-a-majestic-show-for-the-child-in-all-of-us",
+          "host": "calgaryherald.com",
+          "knownOutletId": "calgary-herald",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.seattleschild.com/the-lion-king-seattle-paramount-review/",
+          "host": "seattleschild.com",
+          "knownOutletId": "seattles-child",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theoaklandpress.com/2026/03/14/latest-visit-of-the-lion-king-remains-mighty-at-the-detroit-opera-house/",
+          "host": "theoaklandpress.com",
+          "knownOutletId": "the-oakland-press",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://revuewm.com/arts/review-nearly-30-years-later-the-lion-king-is-tried-and-true",
+          "host": "revuewm.com",
+          "knownOutletId": "revue",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.pilotonline.com/2026/05/05/review-the-lion-king-chrysler/",
+          "host": "pilotonline.com",
+          "knownOutletId": "virginian-pilot",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.pilotonline.com/2026/04/30/the-lion-king-opens-in-norfolk-with-cast-members-juggling-tour-parenthood/",
+          "host": "pilotonline.com",
+          "knownOutletId": "virginian-pilot",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.providenceonline.com/stories/theater-review-disneys-the-lion-king-is-a-roaring-success-playing-through-sunday-june-7,109029",
+          "host": "providenceonline.com",
+          "knownOutletId": "providence-online",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.clevescene.com/arts/the-lion-king-now-at-playhouse-square-is-record-breaking-for-a-reason/",
+          "host": "clevescene.com",
+          "knownOutletId": "clevescene",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://triblive.com/aande/theater-arts/review-disneys-the-lion-king-is-a-majestic-start-to-the-pnc-broadway-in-pittsburgh-series-season-at-the-benedum/",
+          "host": "triblive.com",
+          "knownOutletId": "trib-live",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nuvo.net/arts/review-broadway-in-indianapolis-presents-disneys-the-lion-king/article_d076b956-01c2-4b11-b53a-bb7295bf098c.html",
+          "host": "nuvo.net",
+          "knownOutletId": "nuvo",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026"
+            }
+          ]
+        },
+        {
           "url": "https://bacchusatthetheatre.com/2026/10/22/the-lion-king-disney-review/",
           "host": "bacchusatthetheatre.com",
           "knownOutletId": null,
@@ -571804,30 +572587,160 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 371,
+        "count": 750,
         "byReason": {
-          "not-http-url": 45,
-          "aggregator-internal-nav": 255,
-          "aggregator-section-root": 8,
-          "non-review-host": 47,
-          "production-database-listing": 14,
+          "not-http-url": 177,
+          "production-database-listing": 11,
+          "aggregator-section-root": 12,
+          "aggregator-internal-nav": 475,
+          "non-review-host": 73,
           "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
         {
-          "url": "https://playbill.com/article/what-keeps-the-lion-king-going-22-years-and-counting",
-          "publishDate": "2017-11-01"
+          "url": "https://playbill.com/article/read-reviews-for-disneys-the-lion-king-live-action-remake",
+          "publishDate": "2019-07-11"
         },
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217",
           "publishDate": "2024-12-17"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-LION-KING-Tour-Roars-Back-to-the-Stage-What-Are-The-Critics-Saying-20211026",
+          "publishDate": "2021-10-26"
         }
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.chicagotribune.com/entertainment/movies/michael-phillips/sc-mov-lion-king-rev-phillips-0711-20190711-5hkoqt3gs5btbayyfwat6bfmu4-story.html",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cinemablend.com/news/2476328/the-lion-king-reviews-are-in-heres-what-the-critics-think",
+          "host": "cinemablend.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://collider.com/the-lion-king-review/",
+          "host": "collider.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ew.com/movie-reviews/2019/07/11/lion-king-movie-review/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.forbes.com/sites/scottmendelson/2019/07/11/the-lion-king-review-be-prepared-for-a-crushing-disappointment/",
+          "host": "forbes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/film/2019/jul/11/the-lion-king-review-anthro-leonine-clones-original",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/lion-king-review-1223757",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.ign.com/articles/2019/07/11/the-lion-king-2019-review",
+          "host": "ign.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.indiewire.com/2019/07/the-lion-king-review-2019-1202157153/",
+          "host": "indiewire.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://mashable.com/article/lion-king-review/",
+          "host": "mashable.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2019/07/11/movies/the-lion-king-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.polygon.com/2019/7/11/20690363/the-lion-king-2019-review",
+          "host": "polygon.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://screenrant.com/lion-king-2019-movie-reviews/",
+          "host": "screenrant.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://time.com/5624607/the-lion-king-live-action-review/",
+          "host": "time.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.usmagazine.com/entertainment/news/the-lion-king-review-remake-doesnt-roar/",
+          "host": "usmagazine.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2019/film/reviews/the-lion-king-review-1203264678/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vox.com/culture/2019/7/11/20689387/lion-king-review-new-remake-live-action",
+          "host": "vox.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/the-lion-king-film-review-2019-jon-favreau/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.hollywoodreporter.com/movies/movie-reviews/mufasa-the-lion-king-review-barry-jenkins-1236087876/",
           "host": "hollywoodreporter.com",
@@ -571894,6 +572807,293 @@
         {
           "url": "https://www.rogerebert.com/reviews/mufasa-the-lion-king-review",
           "host": "rogerebert.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.news-herald.com/2021/10/06/not-the-finest-lion-king-to-visit-cleveland-but-playhouse-square-run-feels-special-for-obvious-reasons-theater-review/",
+          "host": "news-herald.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://chroniclet.com/news/277497/theater-review-lion-king-returns-renewed-at-reopened-playhouse-square/",
+          "host": "chroniclet.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.beaconjournal.com/story/entertainment/arts/2021/10/07/joy-of-lion-king-brings-just-the-needed-jolt-to-theatergoers-at-playhouse-square/6020993001/",
+          "host": "beaconjournal.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://930amtheanswer.com/content/entertainment-reviews/the-lion-king-review",
+          "host": "930amtheanswer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.onstagecolorado.com/lion-king-returns-to-denver/",
+          "host": "onstagecolorado.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theoaklandpress.com/2022/01/29/the-lion-king-offers-timeless-escape-at-detroit-opera-house/",
+          "host": "theoaklandpress.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.austinchronicle.com/daily/arts/2022-04-12/review-the-lion-king-roars-strong/",
+          "host": "austinchronicle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.oklahoman.com/story/entertainment/2022/05/16/review-disneys-the-lion-king-returns-okc-third-reign/9714756002/",
+          "host": "oklahoman.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.sandiegouniontribune.com/entertainment/theater/story/2022-08-26/disneys-eye-popping-lion-king-tour-offers-both-spectacle-and-intimacy",
+          "host": "sandiegouniontribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.wildcat.arizona.edu/article/2022/09/a-lion-king-review",
+          "host": "arizona.edu",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://gephardtdaily.com/local/review-the-lion-king-tour-brings-amazing-visuals-vitality-to-eccles-stage/",
+          "host": "gephardtdaily.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-king-at-broadway-at-the-eccles",
+          "host": "cityweekly.net",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-lion-king-chicago-review-20221121-rhztwmjoznczzkppxx74w257ya-story.html",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://chicago.suntimes.com/2022/11/20/23469505/lion-king-review-chicago-cadillac-palace-disney-musical-gugwana-dlamini-peter-hargrave",
+          "host": "suntimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.dailyherald.com/entlife/20221121/the-pride-of-broadway-returns-with-purrfect-the-lion-king",
+          "host": "dailyherald.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://captimes.com/entertainment/theater/disneys-the-lion-king-still-rules-at-madisons-overture-hall/article_17750c4d-eb75-55cc-a1f1-737068cd0880.html",
+          "host": "captimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://mdtheatreguide.com/2023/06/theatre-review-disney-presents-the-lion-king-at-kennedy-center/",
+          "host": "mdtheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nippertown.com/2023/08/05/hakuna-matata-means-no-worries-at-proctors-stunning-disneys-the-lion-king/",
+          "host": "nippertown.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.abqjournal.com/lifestyle/with-a-giant-roar-after-26-years-lion-king-continues-to-create-magic-on-the/article_3f2b85d8-6f0a-11ee-a9ab-a37fc86a3e48.html",
+          "host": "abqjournal.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://socalthrills.com/lion-king-returns/",
+          "host": "socalthrills.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetexastasty.com/around-town/review-the-lion-king-roars-to-life-in-houston/",
+          "host": "thetexastasty.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://qcitymetro.com/2024/08/12/lion-king-charlotte-blumenthal-2024/",
+          "host": "qcitymetro.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.indexjournal.com/news/a-review-the-lion-king-a-roaring-good-show-you-should-not-miss/article_f0709810-7201-11ef-8cf4-b3b410b66e17.html",
+          "host": "indexjournal.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.fanbolt.com/156389/the-lion-king-review-the-circle-of-life-continues-captivating-a-new-generation/",
+          "host": "fanbolt.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://apt613.ca/review-the-lion-king-at-the-nac-until-november-10/",
+          "host": "apt613.ca",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://patch.com/connecticut/hartford/theater-review-disneys-lion-king-tour-bushnell",
+          "host": "patch.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://berkshireonstage.blog/2024/11/16/review-the-lion-king-at-the-bushnell/",
+          "host": "berkshireonstage.blog",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.courant.com/2024/11/19/theater-review-the-lion-king-as-bright-and-bold-as-ever-at-the-bushnell/",
+          "host": "courant.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.buffalorising.com/2024/12/lion-king-roars-to-life-at-sheas-with-fresh-energy-and-african-authenticity/",
+          "host": "buffalorising.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.postcrescent.com/story/entertainment/theater/2025/01/13/review-lion-king-transports-audience-into-animal-kingdom-in-appleton-fox-cities-pac/77488832007/",
+          "host": "postcrescent.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.sun-sentinel.com/2025/03/08/review-the-lion-king-still-deserves-its-roars/",
+          "host": "sun-sentinel.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://calgaryherald.com/entertainment/theatre/review-the-lion-king-a-majestic-show-for-the-child-in-all-of-us",
+          "host": "calgaryherald.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.seattleschild.com/the-lion-king-seattle-paramount-review/",
+          "host": "seattleschild.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theoaklandpress.com/2026/03/14/latest-visit-of-the-lion-king-remains-mighty-at-the-detroit-opera-house/",
+          "host": "theoaklandpress.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://revuewm.com/arts/review-nearly-30-years-later-the-lion-king-is-tried-and-true",
+          "host": "revuewm.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.pilotonline.com/2026/05/05/review-the-lion-king-chrysler/",
+          "host": "pilotonline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.pilotonline.com/2026/04/30/the-lion-king-opens-in-norfolk-with-cast-members-juggling-tour-parenthood/",
+          "host": "pilotonline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.providenceonline.com/stories/theater-review-disneys-the-lion-king-is-a-roaring-success-playing-through-sunday-june-7,109029",
+          "host": "providenceonline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.clevescene.com/arts/the-lion-king-now-at-playhouse-square-is-record-breaking-for-a-reason/",
+          "host": "clevescene.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://triblive.com/aande/theater-arts/review-disneys-the-lion-king-is-a-majestic-start-to-the-pnc-broadway-in-pittsburgh-series-season-at-the-benedum/",
+          "host": "triblive.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nuvo.net/arts/review-broadway-in-indianapolis-presents-disneys-the-lion-king/article_d076b956-01c2-4b11-b53a-bb7295bf098c.html",
+          "host": "nuvo.net",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -572110,7 +573310,7 @@
         "liveCount": 3,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-25T19:11:38.904Z"
+      "computedAt": "2027-01-01T19:49:27.698Z"
     },
     {
       "showId": "the-lion-king-tour-2021",
@@ -684246,23 +685446,18 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-01T18:56:58.874Z",
+    "at": "2027-01-01T19:49:27.698Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "creation-story-off-broadway-2026",
-      "the-wind-in-the-willows-off-west-end-2026"
+      "the-farce-awakens-feydeau-x-2-regional-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "hole-off-broadway-2026",
-      "jack-and-the-beanstalk-off-west-end-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "patriots-2024",
-      "computedAt": "2026-12-18T17:30:27.129Z",
-      "ageHours": 337.3
+      "showId": "the-farce-awakens-feydeau-x-2-regional-2026",
+      "computedAt": "2026-12-25T19:11:38.904Z",
+      "ageHours": 168.6
     },
     "oldestDueRowAfterRun": null
   }

@@ -61,7 +61,6 @@ const COMMON_WORD_SHOW_TITLES = new Set([
 
 let cachedShows = null;
 let cachedShowsTimestamp = 0;
-const SHOWS_PATH = path.join(__dirname, '..', '..', 'data', 'shows.json');
 
 /**
  * Load shows.json (cached for 60s).
@@ -71,7 +70,7 @@ function loadShows() {
   const now = Date.now();
   if (cachedShows && (now - cachedShowsTimestamp) < 60_000) return cachedShows;
   try {
-    const raw = JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf8'));
+    const raw = JSON.parse(fs.readFileSync(require('./shows-json-path').showsJsonPath(), 'utf8'));
     cachedShows = raw.shows || raw;
     cachedShowsTimestamp = now;
     return cachedShows;
