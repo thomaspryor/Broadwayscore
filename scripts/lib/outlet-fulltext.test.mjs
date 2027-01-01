@@ -77,7 +77,8 @@ test('evaluateFloors: attempted gaps cannot waive strict floors; stale unattempt
   assert.equal(v.staleUnattempted[0].ageDays, 47);
 });
 
-test('nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins)', () => {
+test('nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins)', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 1) }); // "recent" means this year and last
   const c = [
     { reviewKey: 'minor-new', showId: 'a-2026', outletId: 'some-blog', recency: 'recent', showDate: '2026-11-01', strategy: 'REFETCH_FREE' },
     { reviewKey: 'major-old', showId: 'b-2025', outletId: 'times-uk', recency: 'recent', showDate: '2025-03-01', strategy: 'REFETCH_FREE' },

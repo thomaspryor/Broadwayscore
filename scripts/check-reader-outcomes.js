@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 /**
  * The last word on every reader message: does the live site now give them what they asked for? (BRO-10427)
  *
