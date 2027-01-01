@@ -192,16 +192,19 @@ function opensAtAnotherHouse(prose, show, shows) {
 const PARODY = /\bgoes wrong\b/i; // "Christmas Carol Goes Wrong" is its own show
 const BOOK = /\b(?:novel|book|audiobook) review\b/i; // "'Body Language' novel review"
 /**
- * Whether a page the paid search found reviews a different staging, by its headline, and for a title other houses stage
+ * Whether a page the paid search found is news, a screen version, a book or a different staging by its headline, and for a title other houses stage
  * too (sharesTitle) by its opening.
  * First real catch-up run, 2027-01-01: of 3 pages filed on South Coast Repertory's "A Christmas Carol", one reviewed
  * the Rubicon's and one "Christmas Carol Goes Wrong". A page that names no house at all is kept: about 1 real review
  * in 10 never does. `readPage(url)` gives the page's HTML, read only when the headline and snippet name no place.
  */
-async function reviewsAnotherStaging(show, { url, title, snippet }, { shows = [], readPage, isLocal = () => false }) {
-  if (isUkTourVenue(show.venue)) return false; // every stop is another house
+async function isNotThisStagingsReview(show, { url, title, snippet }, { shows = [], readPage, isLocal = () => false }) {
   const headline = String(title || '').replace(/\s+[-|\u2013\u2014]\s+[^-|\u2013\u2014]*$/, ''); // the site's name, which can read as a theater
   if ((PARODY.test(headline) && !PARODY.test(show.title)) || BOOK.test(headline)) return true;
+  if (looksLikeScreenVersion({ url, title, snippet }) || /\b(?:4k|blu-?ray|dvd|film critics)\b/i.test(headline)) return true;
+  // "Video: Watch Highlights From ...": the news search refuses these too. BroadwayWorld puts "Review" in every review's address.
+  if (!/\breview/i.test(headline) && (NEWS_HEADLINE.test(headline) || /broadwayworld\.com\/(?:[\w-]+\/)?article\/(?![^?]*\breview)/i.test(url || ''))) return true;
+  if (isUkTourVenue(show.venue)) return false; // every stop is another house
   const opts = { houseOnly: hasCityTwin(show, shows) };
   if (namesPlace(title, show, opts) || namesPlace(snippet, show, opts) || isLocal(url)) return false;
   if (headlineNamesElsewhere(headline, show, shows)) return true;
@@ -245,4 +248,4 @@ async function discoverRegionalNews(show, { shows = [], now = new Date(), skipUr
   return { ok: true, items, unproven, stopped };
 }
 
-module.exports = { headlineNamesElsewhere, newsFeedUrl, stripSource, housePhrases, namesPlace, articleProse, proseNamesProduction, reviewItems, hasCityTwin, sharesTitle, opensAtAnotherHouse, reviewsAnotherStaging, discoverRegionalNews };
+module.exports = { headlineNamesElsewhere, newsFeedUrl, stripSource, housePhrases, namesPlace, articleProse, proseNamesProduction, reviewItems, hasCityTwin, sharesTitle, opensAtAnotherHouse, isNotThisStagingsReview, discoverRegionalNews };

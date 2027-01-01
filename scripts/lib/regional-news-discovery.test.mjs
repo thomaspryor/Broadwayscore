@@ -116,7 +116,7 @@ test('a title other houses stage too: a page that opens at another house is refu
   const shows = [CAROL, { id: 'carol-goodman', title: 'A Christmas Carol', market: 'regional', venue: 'Goodman Theatre, Chicago, IL', openingDate: '2026-11-22', closingDate: '2026-12-31' }, LIB];
   assert.equal(N.sharesTitle(CAROL, shows), true);
   assert.equal(N.sharesTitle(LIB, shows), false);
-  const other = (title, body, opts = {}) => N.reviewsAnotherStaging(CAROL, { url: 'https://x.test/r', title, snippet: opts.snippet || '' },
+  const other = (title, body, opts = {}) => N.isNotThisStagingsReview(CAROL, { url: 'https://x.test/r', title, snippet: opts.snippet || '' },
     { shows, readPage: async () => body && `<article><p>${body}</p></article>`, ...opts });
   assert.equal(await other('Theater Review | A Christmas Carol', 'Jefferson Mays transports Rubicon Theatre audiences into Victorian London.'), true);
   assert.equal(await other('Review: Hilarious yet warm ‘Christmas Carol Goes Wrong’ at the Ahmanson', 'Mischief is back.'), true);
@@ -133,10 +133,18 @@ test('a title other houses stage too: a page that opens at another house is refu
   assert.equal(await other('A Christmas Carol review', null), false);
   assert.equal(await other('A Christmas Carol review', 'At the Goodman Theatre.', { snippet: 'Playing in Costa Mesa through December 27' }), false);
   // a title we list once: the headline still decides, without opening the page
-  const once = (title) => N.reviewsAnotherStaging(LIB, { url: 'https://x.test/r', title, snippet: '' }, { shows, readPage: async () => assert.fail('page read') });
+  const once = (title) => N.isNotThisStagingsReview(LIB, { url: 'https://x.test/r', title, snippet: '' }, { shows, readPage: async () => assert.fail('page read') });
   assert.equal(await once('Liberation (Leeds Playhouse) - ★★★ REVIEW'), true);
   assert.equal(await once("'Liberation' novel review: a family unravels"), true);
   assert.equal(await once('Liberation review: a family unravels'), false);
+  // real finds of the catch-up runs that were news or a film
+  assert.equal(await once('Video: Watch Highlights From Liberation World Premiere'), true);
+  assert.equal(await once('Liberation 4K Ultra HD review: an epic adventure'), true);
+  const bww = (path, title) => N.isNotThisStagingsReview(LIB, { url: `https://www.broadwayworld.com/${path}`, title, snippet: '' }, { shows, readPage: async () => null });
+  assert.equal(await bww('boston/article/United-Dance-Company-Will-Stage-LIBERATION-20261130', 'United Dance Company Will Stage LIBERATION'), true);
+  assert.equal(await bww('chicago/article/Review-LIBERATION-at-Goodman-20261130', 'LIBERATION at the Goodman'), false);
+  assert.equal(await bww('scotland/article/EDINBURGH-2025-Review-LIBERATION-20250823', 'LIBERATION'), false);
+  assert.equal(await bww('article/BWW-Review-LIBERATION-20261130', 'LIBERATION'), false);
   // a touring show is reviewed in every town
-  assert.equal(await N.reviewsAnotherStaging(SYL, { url: 'https://x.test/r', title: 'Sylvia review', snippet: '' }, { shows, readPage: async () => '<article><p>At the Derby Theatre.</p></article>' }), false);
+  assert.equal(await N.isNotThisStagingsReview(SYL, { url: 'https://x.test/r', title: 'Sylvia review', snippet: '' }, { shows, readPage: async () => '<article><p>At the Derby Theatre.</p></article>' }), false);
 });
