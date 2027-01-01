@@ -298,6 +298,9 @@ if (!show) {
 
   let html;
   let fetchFailure = null;
+  // Addresses this article was asked for under (a moved page, a Substack share link).
+  const alternateUrls = [];
+  let movedTo = null;
   try {
     if (htmlFileArg) {
       html = fs.readFileSync(htmlFileArg, 'utf8');
@@ -316,14 +319,16 @@ if (!show) {
           fetchUrl, { fetchPageFn: async (u) => {
             const read = (x) => fetchPage(x, { source: 'process-review-submission' });
             if (u !== fetchUrl) return read(u); // the archive copy
-            const got = await require('./lib/moved-link').fetchPageOrMoved(u, read);
-            if (got.url !== url) {
-              console.log(`↪ ${url} did not load; the site keeps it at ${got.url}`);
-              refuseUrlOrExit(got.url);
-              url = got.url;
-            }
-            return got.page;
+            const live = await require('./lib/moved-link').fetchPageOrMoved(u, read);
+            if (live.url !== u) movedTo = live.url;
+            return live.page;
           } });
+        if (movedTo && got.html && got.via !== 'archive') {
+          console.log(`↪ ${url} did not load; the site keeps it at ${movedTo}`);
+          refuseUrlOrExit(movedTo);
+          alternateUrls.push(url);
+          url = movedTo;
+        }
         html = got.html;
         if (got.via === 'archive') viaArchiveSnapshot = got.snapshot || 'archive';
         if (got.via === 'archive') console.log(`  → Live fetch failed; read the archive.org copy from ${got.snapshot}`);
@@ -360,12 +365,11 @@ if (!show) {
   // Adopt the page's own canonical URL so outlet, filename and stored url are the
   // publication's; re-run every URL refusal against it. The share URL is kept in
   // alternateUrls so submission-landing.js and the gap audit still match it.
-  let shareUrl = null;
   if (!fetchFailure) {
     const canonical = require('./lib/non-review-url-patterns').substackShareCanonicalUrl(url, html);
     if (canonical && canonical !== url) {
       console.log(`↪ ${url} is a Substack share link; ingesting its canonical URL ${canonical}`);
-      shareUrl = url;
+      alternateUrls.push(url);
       url = canonical;
       refuseUrlOrExit(url);
     }
@@ -845,7 +849,7 @@ if (!show) {
     console.log(`  → Score routed to ${routed.field}`);
   }
 
-  if (shareUrl) fields.alternateUrls = [shareUrl];
+  if (alternateUrls.length) fields.alternateUrls = alternateUrls;
   const result = createOrMergeReviewFile(showId, {
     outletId,
     outlet: outletName,

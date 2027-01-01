@@ -25,6 +25,11 @@ test('a page that did not load is read once more where the site keeps it; otherw
   assert.deepEqual(await fetchPageOrMoved(BROKEN, read, { find: async () => REAL }), { page: 'page', url: REAL });
   await assert.rejects(fetchPageOrMoved(BROKEN, read, { find: async () => null }), /first/);
   await assert.rejects(fetchPageOrMoved(BROKEN, read, { find: async () => `${REAL}/gone` }), /first/);
+  // A trailing slash or www is the same page: a failed (paid) read is not repeated.
+  let reads = 0;
+  const fails = async () => { reads++; throw new Error('first'); };
+  await assert.rejects(fetchPageOrMoved(BROKEN, fails, { find: async () => `${BROKEN.replace('//', '//www.')}/` }), /first/);
+  assert.equal(reads, 1);
   assert.deepEqual(await fetchPageOrMoved(REAL, read, { find: async () => assert.fail('not asked when it loads') }), { page: 'page', url: REAL });
 });
 
@@ -50,6 +55,8 @@ test('a rebuilt link that opens nothing is looked up, and kept for the page read
   const deps = { isOutlet: () => true, openLink: async () => null };
   assert.deepEqual((await addHiddenResults(TALE, [row], [], { ...deps, search: async () => [{ title: row.title, url: REAL }] })).results.map((x) => x.url), [REAL]);
   assert.deepEqual((await addHiddenResults(TALE, [row], [], { ...deps, search: async () => null })).results, [row]);
+  // Kept too when another page of the same site is already in hand.
+  assert.deepEqual((await addHiddenResults(TALE, [row], [], { ...deps, knownUrls: ['https://thirdcoastreview.com/about'], search: async () => assert.fail('held site') })).results, [row]);
 });
 
 test('follow-up searches are capped and stop when the run is out of time', async () => {

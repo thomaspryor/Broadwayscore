@@ -32,7 +32,8 @@
  * Each run also reads Google News for free (lib/regional-news-discovery.js, BRO-10446) and searches every current
  * show every 4 to 5 days (lib/regional-search-pick.js).
  *
- * Cost: one SERP query per show, at most 60 a day (about $3 a month). Bright
+ * Cost: one SERP query per show plus up to 4 follow-ups for hidden links (lib/regional-hidden-results.js), at most
+ * 60 shows a day: typically 180 queries, 300 at worst (about $9 to $15 a month). Bright
  * Data is the default primary provider (see url-discovery.js), so ScrapingBee
  * usage should stay near zero. The workflow sets SERP_SB_MAX_CALLS_PER_RUN to
  * bound worst-case batch-wide SERP cost — SB_CREDIT_BUDGET only bounds the
@@ -105,7 +106,7 @@ function getExistingUrls(showId) {
     if (!file.endsWith('.json')) continue;
     try {
       const data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
-      if (data.url) urls.add(data.url.toLowerCase().replace(/\/$/, ''));
+      for (const u of [data.url, ...(Array.isArray(data.alternateUrls) ? data.alternateUrls : [])]) if (u) urls.add(u.toLowerCase().replace(/\/$/, ''));
     } catch {
       // skip unreadable file
     }
@@ -161,7 +162,8 @@ async function processShow(show) {
   let unfinished = false;
   if (!serpFailed && show.market !== 'tour') {
     const h = await addHiddenResults(show, serp, hiddenRows, {
-      search: (q) => serpQuery(q, { nbResults: 5, preferSpeed: false }),
+      // The same dates as the first search: a headline can open like an earlier staging's review on the same site.
+      search: (q) => serpQuery(q, { nbResults: 5, dateRange, preferSpeed: false }),
       isOutlet: (u) => !!resolveRegisteredOutlet(u), knownUrls: existingUrls, budget,
     });
     if (h.followed) console.log(`  hidden links: ${hiddenRows.length}, looked up ${h.followed}, found ${h.found}`);

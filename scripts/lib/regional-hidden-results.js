@@ -25,7 +25,7 @@ async function addHiddenResults(show, visible, hidden, { search, isOutlet, known
   const rows = [...hidden];
   for (const r of visible) {
     if (!r.urlReconstructed) { results.push(r); continue; }
-    const real = await openLink(r.url);
+    const real = budget && budget.exceeded() ? null : await openLink(r.url);
     if (real) results.push({ ...r, url: real });
     else rows.push({ title: r.title, snippet: r.snippet || r.description || '', displayed_link: r.url, rebuilt: r });
   }
@@ -36,7 +36,7 @@ async function addHiddenResults(show, visible, hidden, { search, isOutlet, known
     const w = hiddenReviewQuery(show, row, isOutlet);
     if (w && !SOCIAL_HOST.test(w.host) && !held.has(w.host) && !wanted.some((x) => x.key === w.key)) wanted.push({ ...w, row });
     // A site that refuses our plain GET may still load through the page reader, so its rebuilt link is kept.
-    else if (row.rebuilt && !held.has(hostOf(row.rebuilt.url))) unread.push(row.rebuilt);
+    else if (row.rebuilt) unread.push(row.rebuilt);
   }
   let followed = 0;
   let found = 0;
