@@ -7,6 +7,8 @@
  */
 'use strict';
 
+const os = require('os');
+
 const CRASH_RE = /page crashed|target crashed|browser has been closed|browser has disconnected|target closed|target page, context or browser has been closed/i;
 
 const isBrowserCrash = (error) => CRASH_RE.test(String((error && error.message) || error || ''));
@@ -30,4 +32,29 @@ async function withCrashRetry(attempt, { attempts = 3, waitMs = 60000, mayRetry 
   }
 }
 
-module.exports = { isBrowserCrash, withCrashRetry };
+/**
+ * Say why Chrome died. Playwright reports only "Page crashed", which is all the 2027-01-01 WSJ
+ * failure left behind; Chrome itself tells its debugger the reason ("oom", "killed", "crashed")
+ * and an error code. Logs one line per dead tab: reason, page (no query string), Chrome version,
+ * seconds since launch, and the Mac's free memory and load. Never throws.
+ */
+async function logCrashReason(context, log = console.log) {
+  const started = Date.now();
+  try {
+    const browser = context.browser();
+    const cdp = await browser.newBrowserCDPSession();
+    const urls = new Map();
+    const note = ({ targetInfo: t }) => urls.set(t.targetId, `${t.type} ${String(t.url).split(/[?#]/)[0]}`);
+    cdp.on('Target.targetCreated', note);
+    cdp.on('Target.targetInfoChanged', note);
+    cdp.on('Target.targetCrashed', (e) => {
+      const gb = (n) => (n / 1024 ** 3).toFixed(1);
+      log(`Chrome says: ${e.status} (code ${e.errorCode}) on ${urls.get(e.targetId) || 'unknown page'}, ${Math.round((Date.now() - started) / 1000)}s after launch; Chrome ${browser.version()}; free memory ${gb(os.freemem())} of ${gb(os.totalmem())} GB; load ${os.loadavg()[0].toFixed(1)}`);
+    });
+    await cdp.send('Target.setDiscoverTargets', { discover: true });
+  } catch (error) {
+    log(`crash reasons will not be logged: ${String(error.message).split('\n')[0]}`);
+  }
+}
+
+module.exports = { isBrowserCrash, withCrashRetry, logCrashReason };

@@ -26,6 +26,10 @@ const RUN_SPECIFIC_SOURCES = { dtli: 2006, 'bww-reviews': 2000, 'bww-roundup': 2
 const NYC = new Set(['broadway', 'off-broadway']);
 // Authors are the same on every production, so a playwright's name says nothing about which run it was.
 const RUN_ROLE = /direct|choreograph/i;
+// The Guardian and San Diego Reader print the month as a word: /2013/mar/20/ (BRO-10429).
+const MONTH_IN_PATH = /\/((?:19|20)\d\d)\/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?=\/)/gi;
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const numericMonths = (u) => u.replace(MONTH_IN_PATH, (_, y, m) => `/${y}/${String(MONTHS.indexOf(m.toLowerCase()) + 1).padStart(2, '0')}`);
 const TEXT_FIELDS = ['fullText', 'wrongFullText', 'dtliExcerpt', 'bwwExcerpt', 'showScoreExcerpt', 'playbillVerdictExcerpt', 'nycTheatreExcerpt'];
 
 const iso = (d) => d.toISOString().slice(0, 10);
@@ -85,7 +89,7 @@ const isImportDated = (review, piles) => pileKeys({ ...review, importPublishDate
  * ("1984") is not a date.
  */
 function urlYearMonth(url, show) {
-  const u = String(url || '').replace(/^https?:\/\/web\.archive\.org\/web\/\d+[a-z_]*\//, '').replace(/[?#].*$/, '');
+  const u = numericMonths(String(url || '').replace(/^https?:\/\/web\.archive\.org\/web\/\d+[a-z_]*\//, '').replace(/[?#].*$/, ''));
   const titleYears = showTitleYears(show);
   const ok = (y, m) => (+y >= 1970 && +y <= 2100 && +m >= 1 && +m <= 12 && !titleYears.has(+y) ? { year: +y, month: +m } : null);
   let m = u.match(/(?:^|[^\d])((?:19|20)\d\d)[/-](\d\d?)(?=[/-]|$)/);
@@ -215,7 +219,7 @@ function decideEarlyDated({ review, show, sameTitle }) {
   if (Date.parse(day) > Date.parse(start) - EARLY_DAYS * DAY) return { action: 'none' };
   // The date guard's own window, by the day: outside it a release would only be flagged again.
   const inWindow = (d) => Date.parse(d) >= Date.parse(start) - 14 * DAY && !(Date.parse(d) > Date.parse(show.closingDate) + 7 * DAY);
-  const urlDay = String(review.url).match(/((?:19|20)\d\d)[/-](\d\d)[/-]([0-3]\d)(?!\d)/);
+  const urlDay = numericMonths(String(review.url)).match(/((?:19|20)\d\d)[/-](\d\d)[/-]([0-3]\d)(?!\d)/);
   if (urlDay && !inWindow(urlDay.slice(1).join('-'))) return { action: 'none' };
   const keep = (why) => ({ action: 'keep', why });
   const standing = otherVerdict(review, show, day, EARLY_NOTE);
