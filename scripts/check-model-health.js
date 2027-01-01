@@ -27,6 +27,7 @@ function httpsGet(url, headers = {}) {
       (res) => {
         let body = '';
         res.on('data', (c) => body += c);
+        res.on('error', (e) => resolve({ status: 0, body: e.message }));
         res.on('end', () => resolve({ status: res.statusCode, body }));
       }
     );

@@ -393,6 +393,7 @@ function fetchTmJson(pathAndQuery, { timeoutMs = 30000 } = {}) {
       }
       let body = '';
       res.on('data', c => { body += c; });
+      res.on('error', reject);
       res.on('end', () => {
         try { resolve(JSON.parse(body)); } catch { reject(new Error('Failed to parse TheaterMania API response')); }
       });

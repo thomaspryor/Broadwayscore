@@ -135,6 +135,9 @@ async function fetchArticleFromAPI(articleId) {
       let data = '';
 
       res.on('data', chunk => data += chunk);
+      res.on('error', (e) => {
+        reject(new Error(`HTTP error: ${e.message}`));
+      });
       res.on('end', () => {
         try {
           const json = JSON.parse(data);

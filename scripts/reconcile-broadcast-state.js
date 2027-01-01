@@ -130,6 +130,7 @@ async function getBroadcast(broadcastId) {
       (res) => {
         let body = '';
         res.on('data', (chunk) => { body += chunk; });
+        res.on('error', (e) => resolve({ ok: false, error: e.message }));
         res.on('end', () => {
           const parsed = parseBroadcastResponse(res.statusCode, body);
           if (!parsed.ok && res.headers) parsed.retryAfter = res.headers['retry-after'];
@@ -164,6 +165,7 @@ function deleteBroadcast(broadcastId) {
       (res) => {
         let body = '';
         res.on('data', (c) => { body += c; });
+        res.on('error', (err) => resolve({ statusCode: 0, body: err.message }));
         res.on('end', () => resolve({ statusCode: res.statusCode, body }));
       },
     );

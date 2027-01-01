@@ -74,6 +74,7 @@ function fetchJson(url) {
       if (res.statusCode !== 200) { res.resume(); return reject(new Error(`HTTP ${res.statusCode}`)); }
       let d = '';
       res.on('data', (c) => (d += c));
+      res.on('error', reject);
       res.on('end', () => { try { resolve(JSON.parse(d)); } catch (e) { reject(e); } });
     });
     req.on('error', reject);

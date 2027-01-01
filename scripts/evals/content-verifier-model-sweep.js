@@ -139,6 +139,7 @@ function httpPost(url, headers, body) {
     const req = https.request(url, { method: 'POST', headers }, (res) => {
       let data = '';
       res.on('data', c => data += c);
+      res.on('error', reject);
       res.on('end', () => resolve({ statusCode: res.statusCode, body: data }));
     });
     req.setTimeout(300000, () => req.destroy(new Error('request timed out after 300s idle')));

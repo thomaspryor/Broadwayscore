@@ -42,6 +42,7 @@ function httpsGet(url, headers = {}) {
     const req = https.request(options, (res) => {
       let body = '';
       res.on('data', (chunk) => body += chunk);
+      res.on('error', (err) => resolve({ status: 0, body: err.message, headers: {} }));
       res.on('end', () => resolve({ status: res.statusCode, body, headers: res.headers }));
     });
 
@@ -65,6 +66,7 @@ function httpsPost(url, body, headers = {}) {
     const req = https.request(options, (res) => {
       let data = '';
       res.on('data', (chunk) => data += chunk);
+      res.on('error', (err) => resolve({ status: 0, body: err.message, headers: {} }));
       res.on('end', () => resolve({ status: res.statusCode, body: data, headers: res.headers }));
     });
 

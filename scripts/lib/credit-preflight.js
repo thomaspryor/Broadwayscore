@@ -22,6 +22,7 @@ function httpsGet(url, headers = {}) {
     const req = https.get(url, { headers }, (res) => {
       let body = '';
       res.on('data', (c) => (body += c));
+      res.on('error', reject);
       res.on('end', () => resolve({ status: res.statusCode, body }));
     });
     req.on('error', reject);

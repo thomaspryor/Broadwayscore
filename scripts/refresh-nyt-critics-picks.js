@@ -91,6 +91,7 @@ function fetchPlain(url) {
       }
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => resolve(data));
     });
     req.on('error', reject);

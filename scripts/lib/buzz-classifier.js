@@ -250,6 +250,7 @@ async function callGemini(prompt) {
     }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 200) {
           try {
@@ -295,6 +296,7 @@ async function callOpenAI(prompt) {
     }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 200) {
           try {
@@ -341,6 +343,7 @@ async function callKimi(prompt) {
     }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 200) {
           try {
@@ -386,6 +389,7 @@ async function callClaude(prompt) {
     }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 200) {
           try {

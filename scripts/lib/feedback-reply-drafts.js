@@ -238,7 +238,7 @@ function markReplyDrafted(issueNumber, { token, repo = 'thomaspryor/Broadwayscor
         'Content-Type': 'application/json',
         'Content-Length': Buffer.byteLength(data),
       },
-    }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode >= 200 && res.statusCode < 300)); });
+    }, (res) => { res.resume(); res.on('error', () => resolve(false)); res.on('end', () => resolve(res.statusCode >= 200 && res.statusCode < 300)); });
     req.setTimeout(30000, () => req.destroy());
     req.on('error', () => resolve(false));
     req.write(data);

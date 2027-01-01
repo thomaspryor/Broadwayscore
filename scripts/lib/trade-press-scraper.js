@@ -355,6 +355,7 @@ async function fetchFromArchive(url) {
     const req = https.get(snapshot.url, { timeout: 15000 }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 200) {
           resolve(data);
@@ -404,6 +405,7 @@ async function simpleFetch(url) {
 
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => resolve(data));
     }).on('error', reject).setTimeout(60000, function () { this.destroy(new Error(`timed out after 60s: ${url}`)); }); // BRO-5261
   });

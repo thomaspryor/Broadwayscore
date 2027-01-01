@@ -465,6 +465,7 @@ function fetchJSON(url, headers) {
     }, (res) => {
       let body = '';
       res.on('data', (c) => body += c);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           try { resolve(JSON.parse(body)); } catch { resolve(body); }

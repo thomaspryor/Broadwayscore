@@ -21,6 +21,7 @@ function httpsGetJson(url, timeoutMs = 8000) {
     const req = https.get(url, { timeout: timeoutMs }, (res) => {
       let body = '';
       res.on('data', (c) => (body += c));
+      res.on('error', (e) => resolve({ status: 0, data: null, error: e.message }));
       res.on('end', () => {
         try { resolve({ status: res.statusCode, data: JSON.parse(body) }); }
         catch (e) { resolve({ status: res.statusCode, data: null, error: e.message }); }

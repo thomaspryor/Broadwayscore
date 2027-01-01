@@ -107,6 +107,7 @@ async function callOpenAI(prompt, { model = GPT4O, maxTokens = 500 } = {}) {
     }, (res) => {
       const chunks = [];
       res.on('data', c => chunks.push(c));
+      res.on('error', reject);
       res.on('end', () => {
         try {
           const data = JSON.parse(Buffer.concat(chunks).toString());
@@ -137,6 +138,7 @@ async function callGemini(prompt) {
     }, (res) => {
       const chunks = [];
       res.on('data', c => chunks.push(c));
+      res.on('error', reject);
       res.on('end', () => {
         try {
           const data = JSON.parse(Buffer.concat(chunks).toString());

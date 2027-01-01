@@ -54,6 +54,7 @@ function httpsGet(url, headers = {}) {
       }, (res) => {
         let body = '';
         res.on('data', (chunk) => body += chunk);
+        res.on('error', (err) => resolve({ status: 0, body: err.message, headers: {} }));
         res.on('end', () => resolve({ status: res.statusCode, body, headers: res.headers }));
       });
       req.on('error', (err) => resolve({ status: 0, body: err.message, headers: {} }));

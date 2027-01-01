@@ -257,6 +257,9 @@ function downloadPage(url, filepath) {
 
       let data = '';
       response.on('data', chunk => data += chunk);
+      response.on('error', (err) => {
+        resolve({ error: true, message: err.message });
+      });
       response.on('end', () => {
         // Add metadata header
         const metadata = `<!--

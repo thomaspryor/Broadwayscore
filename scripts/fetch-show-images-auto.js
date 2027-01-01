@@ -524,6 +524,7 @@ async function loadMezzanineProductions() {
             }, res => {
               let d = '';
               res.on('data', c => d += c);
+              res.on('error', reject);
               res.on('end', () => {
                 try { resolve(JSON.parse(d)); }
                 catch (e) { reject(new Error('Mezzanine parse error')); }

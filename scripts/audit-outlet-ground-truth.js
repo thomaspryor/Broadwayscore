@@ -75,6 +75,7 @@ function directGet(url, timeoutMs = 20000, redirects = 4) {
       let d = '';
       res.setEncoding('utf8');
       res.on('data', (c) => { d += c; });
+      res.on('error', reject);
       res.on('end', () => resolve(d));
     });
     req.on('error', reject);

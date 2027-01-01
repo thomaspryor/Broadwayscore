@@ -150,6 +150,7 @@ function httpsGetJson(url, headers = {}, timeoutMs = 8000) {
       }, (res) => {
         let body = '';
         res.on('data', (c) => body += c);
+        res.on('error', () => resolve({ status: 0, data: null }));
         res.on('end', () => {
           try { resolve({ status: res.statusCode, data: JSON.parse(body) }); }
           catch { resolve({ status: res.statusCode, data: null }); }

@@ -24,6 +24,7 @@ function postDiscord(webhook, content) {
     const u = new URL(webhook);
     const req = https.request({ hostname: u.hostname, path: u.pathname + u.search, method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) }, timeout: 15000 }, (res) => {
       res.resume();
+      res.on('error', reject);
       res.on('end', () => (res.statusCode >= 200 && res.statusCode < 300 ? resolve(true) : reject(new Error(`discord HTTP ${res.statusCode}`))));
     });
     req.on('timeout', () => req.destroy(new Error('discord timeout')));

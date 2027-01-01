@@ -36,6 +36,7 @@ function get(url, timeoutMs = 25000, redirects = 4) {
       let body = '';
       res.setEncoding('utf8');
       res.on('data', (c) => { if (body.length < 3e6) body += c; });
+      res.on('error', () => resolve({ status: 0, body: '' }));
       res.on('end', () => resolve({ status: res.statusCode, body }));
     });
     req.on('timeout', () => { req.destroy(); resolve({ status: 0, body: '' }); });

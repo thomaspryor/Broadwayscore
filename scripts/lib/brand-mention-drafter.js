@@ -80,6 +80,7 @@ function callClaude(messages, { apiKey, model = MODEL, maxTokens = 800, temperat
       (res) => {
         let body = '';
         res.on('data', (c) => (body += c));
+        res.on('error', reject);
         res.on('end', () => {
           if (res.statusCode !== 200) {
             return reject(new Error(`Anthropic API ${res.statusCode}: ${body.slice(0, 300)}`));

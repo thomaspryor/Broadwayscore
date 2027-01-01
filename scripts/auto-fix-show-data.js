@@ -465,6 +465,7 @@ function callClaudeAPI(prompt, maxTokens, model = CLAUDE_HAIKU) {
     const req = https.request(options, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', (e) => { console.log(`    · Claude API ${model} request error: ${e.message}`); resolve(null); });
       res.on('end', () => {
         try {
           const response = JSON.parse(data);

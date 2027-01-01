@@ -74,6 +74,7 @@ function httpsRequest(url, options = {}) {
     const req = https.request(reqOptions, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         try {
           resolve({ status: res.statusCode, data: JSON.parse(data) });

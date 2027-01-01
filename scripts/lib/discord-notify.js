@@ -190,6 +190,7 @@ function postResendEmail(apiKey, data, idempotencyKey) {
       }, (res) => {
         let body = '';
         res.on('data', (chunk) => body += chunk);
+        res.on('error', (err) => resolve({ statusCode: 0, body: `request error: ${err.message}` }));
         res.on('end', () => resolve({ statusCode: res.statusCode, body }));
       });
       req.setTimeout(60000, () => req.destroy(new Error('request timed out after 60s idle')));

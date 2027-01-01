@@ -358,6 +358,7 @@ function httpsRequest(reqOptions, body) {
     const req = https.request(reqOptions, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           try {
@@ -1019,6 +1020,7 @@ async function fetchPageSimple(url, timeoutMs = 15000) {
       }
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', () => { clearTimeout(timeoutId); resolve(null); });
       res.on('end', () => { clearTimeout(timeoutId); resolve(data); });
     });
     req.on('error', () => { clearTimeout(timeoutId); resolve(null); });

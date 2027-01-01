@@ -113,6 +113,7 @@ function httpRequest(url, options = {}) {
     const req = proto.request(reqOptions, (res) => {
       let body = '';
       res.on('data', chunk => body += chunk);
+      res.on('error', reject);
       res.on('end', () => resolve({ statusCode: res.statusCode, body }));
     });
     req.on('error', reject);

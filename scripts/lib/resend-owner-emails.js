@@ -28,6 +28,7 @@ function getEmailsPage(apiKey, after) {
       (res) => {
         let body = '';
         res.on('data', (chunk) => { body += chunk; });
+        res.on('error', reject);
         res.on('end', () => {
           if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode}: ${body.slice(0, 200)}`));
           try { resolve(JSON.parse(body)); } catch (e) { reject(e); }

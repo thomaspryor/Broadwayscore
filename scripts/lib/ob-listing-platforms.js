@@ -682,6 +682,7 @@ function getJson(url, { headers = {}, timeoutMs = 30000, raw = false } = {}) {
       let body = '';
       res.setEncoding('utf8');
       res.on('data', c => { body += c; });
+      res.on('error', reject);
       res.on('end', () => {
         if (raw) { resolve(body); return; }
         try { resolve(JSON.parse(body)); } catch { reject(new Error(`non-JSON response from ${url}`)); }

@@ -69,6 +69,7 @@ function sendAlert(to, message) {
     }, res => {
       let body = '';
       res.on('data', c => body += c);
+      res.on('error', reject);
       res.on('end', () => res.statusCode >= 200 && res.statusCode < 300 ? resolve() : reject(new Error(`Resend ${res.statusCode}: ${body.slice(0, 150)}`)));
     });
     req.on('error', reject);

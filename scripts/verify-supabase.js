@@ -41,6 +41,11 @@ function testTable(table) {
     const req = https.request(url, options, (res) => {
       let body = '';
       res.on('data', (chunk) => body += chunk);
+      res.on('error', (e) => {
+        console.error(`  ✗ ${table} — network error: ${e.message}`);
+        failed++;
+        resolve();
+      });
       res.on('end', () => {
         if (res.statusCode === 200) {
           console.log(`  ✓ ${table} — accessible (HTTP ${res.statusCode})`);

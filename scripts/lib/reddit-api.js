@@ -211,6 +211,7 @@ async function fetchViaScrapingBee(url) {
     const req = https.get(apiUrl, { timeout: 15000 }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', (err) => { _rec(false, 'error'); reject(err); });
       res.on('end', () => {
         if (res.statusCode === 200) {
           _rec(true, 200);
@@ -315,7 +316,11 @@ function scrapingDogRequest(apiKey, url, tier) {
   const apiUrl = `${SCRAPINGDOG_BASE_URL}?${params}`;
   const client = apiUrl.startsWith('http:') ? require('http') : https;
 
+  // Once per call: a timeout mid-body also surfaces as an 'error' on the response.
+  let recorded = false;
   const rec = (success, status, credits) => {
+    if (recorded) return;
+    recorded = true;
     try { recordSdCall({ url, fn: tier.name, success, status, credits }); } catch (_) {}
   };
 
@@ -328,6 +333,11 @@ function scrapingDogRequest(apiKey, url, tier) {
     const req = client.get(apiUrl, { timeout: 45000 }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', (e) => {
+        // Dropped mid-body: SD had already answered, so a 200 is billed as one.
+        rec(false, 'error', sdBilledCredits(res.statusCode === 200, tier.credits));
+        reject(e);
+      });
       res.on('end', () => {
         // Record once per response here so every branch below stays
         // billing-neutral (only the parse outcome, not the credit amount, may
@@ -670,6 +680,7 @@ function brightDataRequest(token, zone, url) {
     }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         try { recordBdCall({ url, fn: 'web-unlocker', success: res.statusCode === 200, status: res.statusCode, purpose: 'reddit' }); } catch (_) {}
         // Check for permanent zone errors in headers (zone disabled, trial exhausted, wrong type)
@@ -785,6 +796,7 @@ function getOauthToken() {
     }, (res) => {
       let data = '';
       res.on('data', c => data += c);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode !== 200) {
           if (res.statusCode === 401 || res.statusCode === 403) oauthDown = true;
@@ -816,6 +828,7 @@ async function fetchViaOauth(url, isRetry = false) {
     client.get(u, { headers: { 'Authorization': `Bearer ${token}`, 'User-Agent': USER_AGENT } }, (res) => {
       let data = '';
       res.on('data', c => data += c);
+      res.on('error', reject);
       res.on('end', async () => {
         if (res.statusCode === 200) {
           try { resolve(JSON.parse(data)); }

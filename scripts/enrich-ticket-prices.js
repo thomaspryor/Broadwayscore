@@ -30,6 +30,7 @@ function fetchJson(url) {
     const req = https.get(url, { timeout: 15000 }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         try { resolve(JSON.parse(data)); }
         catch (e) { reject(new Error(`Failed to parse JSON from ${url}`)); }

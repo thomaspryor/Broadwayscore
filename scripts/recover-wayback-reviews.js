@@ -165,6 +165,7 @@ function httpGet(url, timeoutMs = CONFIG.requestTimeoutMs) {
 
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => resolve({ statusCode: res.statusCode, data }));
     });
 

@@ -179,6 +179,7 @@ function callOpus(systemPrompt, userPrompt) {
     }, res => {
       let data = '';
       res.on('data', c => data += c);
+      res.on('error', reject);
       res.on('end', () => {
         try { resolve(JSON.parse(data).content[0].text); }
         catch { reject(new Error(`Opus HTTP ${res.statusCode}: ${data.slice(0, 200)}`)); }

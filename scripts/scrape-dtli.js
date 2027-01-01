@@ -127,6 +127,7 @@ function httpGet(url, maxRedirects = 3) {
       if (res.statusCode === 200) {
         let data = '';
         res.on('data', chunk => data += chunk);
+        res.on('error', (err) => resolve({ found: false, error: err.message }));
         res.on('end', () => resolve({ found: true, html: data, finalUrl: url, status: 200 }));
       } else if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         const redirectUrl = res.headers.location;

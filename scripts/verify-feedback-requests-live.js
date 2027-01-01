@@ -81,6 +81,7 @@ function getJSON(url) {
       if (res.statusCode < 200 || res.statusCode >= 300) { res.resume(); return resolve(null); }
       let body = '';
       res.on('data', (c) => (body += c));
+      res.on('error', () => resolve(null));
       res.on('end', () => {
         try { resolve(JSON.parse(body)); } catch { resolve(null); }
       });
@@ -473,6 +474,7 @@ function githubPatch(issueNumber, body, token) {
     }, (res) => {
       let out = '';
       res.on('data', (c) => (out += c));
+      res.on('error', reject);
       res.on('end', () => (res.statusCode >= 200 && res.statusCode < 300
         ? resolve(out)
         : reject(new Error(`HTTP ${res.statusCode}: ${out.slice(0, 200)}`))));

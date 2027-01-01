@@ -157,6 +157,7 @@ function httpsRequest(url, options = {}) {
     const req = https.request(reqOptions, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           resolve(data);

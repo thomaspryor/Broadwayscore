@@ -708,6 +708,7 @@ function gradeDiff(diff) {
     }, (res) => {
       let data = '';
       res.on('data', (c) => { data += c; });
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode !== 200) return reject(new Error(`OpenAI ${res.statusCode}: ${data.slice(0, 200)}`));
         try { resolve(JSON.parse(data).choices[0].message.content); } catch (e) { reject(e); }

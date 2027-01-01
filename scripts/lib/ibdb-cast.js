@@ -287,6 +287,7 @@ Title 2: "${ibdbTitle}"`;
         const req = https.request(url, { method: 'POST', headers: { 'Content-Type': 'application/json' } }, (res) => {
           let data = '';
           res.on('data', chunk => data += chunk);
+          res.on('error', reject);
           res.on('end', () => {
             if (res.statusCode === 200) {
               try {
@@ -325,6 +326,7 @@ Title 2: "${ibdbTitle}"`;
         }, (res) => {
           let data = '';
           res.on('data', chunk => data += chunk);
+          res.on('error', reject);
           res.on('end', () => {
             if (res.statusCode === 200) {
               try {

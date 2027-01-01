@@ -102,6 +102,7 @@ function httpGet(url, timeoutMs = 15000) {
       if (res.statusCode !== 200) return resolve({ ok: false, status: res.statusCode });
       let body = '';
       res.on('data', c => body += c);
+      res.on('error', () => resolve({ ok: false, error: 'network' }));
       res.on('end', () => resolve({ ok: true, body }));
     });
     req.on('error', () => resolve({ ok: false, error: 'network' }));
