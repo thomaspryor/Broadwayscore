@@ -67,10 +67,9 @@ function standingFlags(d) {
 
 /**
  * Someone already ruled that this page belongs elsewhere: a person, an approved plan, or another settler's live vote.
- * This vote never overturns those (ship-check, BRO-10475: a hand-checked Pasadena review on a Broadway page).
+ * This vote never overturns those, flag or no flag (ship-check, BRO-10475: a hand-checked Pasadena review on a Broadway page).
  */
 function flagsSettledElsewhere(d, flags, now) {
-  if (!flags.length) return false;
   const { isWrongProductionHeld, isWrongShowHeld } = require('./wrong-production-autoclear');
   const held = { wrongShow: isWrongShowHeld, wrongProduction: isWrongProductionHeld };
   // A reason starting "manual" is how a person's verdict is recorded (held-out-queue.js HUMAN_REASON_FIELDS).

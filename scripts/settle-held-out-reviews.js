@@ -30,6 +30,8 @@ const S = require('./lib/held-out-settlement');
 const ROOT = path.join(__dirname, '..');
 /** Every show by default (BRO-10475): reviews found while filling in older shows were never voted on under the old 45-day window. */
 const ALL_DAYS = 365 * 400;
+const openedMs = (show) => Date.parse((show && show.openingDate) || '') || 0;
+
 /** X rows (not kept by hand, no live verdict), then H rows not already in X. Fewer failed attempts first. */
 function collectRows({ only, recentDays }) {
   const { scanCrossShowUrlFlags } = require('./audit-cross-show-url-flags');
@@ -48,7 +50,9 @@ function collectRows({ only, recentDays }) {
   // must not undo a hold (a split or a hand keep) the cross-show class already made.
   const seen = new Set(x.suspects.map((s) => s.file));
   const hRows = h.map((r) => ({ cls: 'H', show: r.showId, file: `${r.showId}/${r.file}`, settlerFailures: r.settlerFailures || 0 }))
-    .filter((r) => !seen.has(r.file));
+    .filter((r) => !seen.has(r.file))
+    // Every age is queued (BRO-10475), so recent openings go first: an older backlog must not use up the run.
+    .sort((p, q) => openedMs(showsById[q.show]) - openedMs(showsById[p.show]));
   for (const r of hRows) seen.add(r.file);
   const mRows = collectOwnRunRows({ showsById, showDirs, reviewDir, only }).filter((r) => !seen.has(r.file));
   return { rows: orderRows(xRows, hRows, mRows), shows, showsById, scanned: x.scanned, showDirs: showDirs.length };

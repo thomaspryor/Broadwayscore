@@ -100,3 +100,13 @@ test('a verdict on a parked body ends when another body is parked', () => {
   const empty = S.applyPlan(structuredClone(none), S.planRow(row('nonReview'), none, { now: NOW }), NOW);
   assert.equal(S.liveSettlement({ ...empty, wrongFullText: body }, 'B', NOW), null, 'text arriving re-opens a no-text verdict');
 });
+
+test('a rejection with no flag beside it still respects a held-out verdict on the same text', () => {
+  const H = require('../../scripts/lib/held-out-settlement.js');
+  const d = rejected({ contentVerification: { wrongArticle: true } });
+  const stamp = (verdict) => ({ [H.STAMP]: { H: { verdict, boundTo: H.binding(d), at: new Date(NOW).toISOString() } } });
+  for (const extra of [stamp('not_review'), stamp('other_production'), { heldOutFlagStands: true }]) {
+    assert.equal(S.planRow(row('nonReview'), { ...d, ...extra }, { now: NOW }).action, 'kept-other-rule', JSON.stringify(extra));
+  }
+  assert.equal(S.planRow(row('nonReview'), { ...d, ...stamp('review') }, { now: NOW }).needsVote, true);
+});
