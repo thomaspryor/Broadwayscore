@@ -29,7 +29,7 @@ const { isAwaitingUrlCorrectionRefetch } = require('./lib/stale-flag-after-url-c
 const { evaluateDatePlausibility } = require('./lib/date-plausibility');
 const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { isLondonMarket } = require('./lib/venue-classification');
-const { evaluateAddressYearGuard, releaseAddressYear, findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
+const { evaluateAddressYearGuard, releaseAddressYear, findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, decideLateReview, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
 
 /** Every review with its show, for the site import dates and the byline counts (BRO-10036). Keeps only the fields they read. */
 function corpusRows(showDirs, showMap) {
@@ -180,6 +180,7 @@ function run() {
 
       // Site import dates (BRO-10036): the day a website was rebuilt is not the day a review ran. Ahead of the
       // already-flagged skip on purpose, so a flag resting only on such a date is lifted here.
+      let lateButOurs = false; // BRO-10427: dated after the closing, but its own text names this run
       if (!laneBypasses(data, 'wrongProduction')) {
         const rivals = sameTitle(show);
         let imported = decideImportDated({ review: data, show, piles: importDatePiles, sameTitle: rivals });
@@ -188,6 +189,12 @@ function run() {
         if (imported.action === 'none' || imported.why === 'other-flag-basis') {
           const second = decideStranded({ review: data, show, piles: importDatePiles, sameTitle: rivals, shownElsewhere: shownUrls.elsewhere(data.url, showDir) });
           if (second.action !== 'none') imported = second;
+        }
+        if (imported.action !== 'release') {
+          const late = decideLateReview({ review: data, show, sameTitle: rivals, file });
+          lateButOurs = late.action === 'release';
+          // Not flagged: nothing to lift, the guards below just leave it alone. A hand-read one still needs its false date dropped.
+          if (data.wrongProduction ? (lateButOurs || imported.action === 'none') : (late.vetted && !late.settled)) imported = late;
         }
         const siblings = imported.action !== 'release' ? [] : fs.readdirSync(path.dirname(filePath)).sort().filter((f) => f.endsWith('.json') && f !== file)
           .map((f) => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), f), 'utf8')); } catch { return {}; } });
@@ -199,7 +206,7 @@ function run() {
           shownUrls.add(data.url, showDir);
           if (wasFlagged) importDateUnflagged++;
           if (imported.stranded) strandedReleased++;
-          console.log(`  IMPORT-DATE ${showDir}/${file}: ${imported.stranded ? 'hidden as another show\'s page, but' : `${data.importPublishDate || 'July 1'} is a site import, page-update or made-up date,`} review is this run's (${imported.why})${wasFlagged ? ', flag lifted' : ''}${repaired.length ? `, repaired ${repaired.join(' + ')}` : ''}`);
+          console.log(`  IMPORT-DATE ${showDir}/${file}: ${imported.stranded ? 'hidden as another show\'s page, but' : imported.late ? `${data.publishDate || data.importPublishDate} is after the closing, but` : `${data.importPublishDate || 'July 1'} is a site import, page-update or made-up date,`} review is this run's (${imported.why})${wasFlagged ? ', flag lifted' : ''}${repaired.length ? `, repaired ${repaired.join(' + ')}` : ''}`);
           if (!DRY_RUN) {
             const r = safeWriteReview(filePath, data, { force: true });
             if (r.lockedSkipped) lockedSkipCount++;
@@ -219,7 +226,7 @@ function run() {
       }
 
       // Skip already-flagged
-      if (data.wrongProduction || data.wrongShow || data.wrongProductionManualClear || data.allowEarlyDate || laneBypasses(data, 'wrongProduction')) { // BRO-4807: lane reviews are never flagged
+      if (data.wrongProduction || data.wrongShow || lateButOurs || data.wrongProductionManualClear || data.allowEarlyDate || laneBypasses(data, 'wrongProduction')) { // BRO-4807: lane reviews are never flagged
         skipped++;
         continue;
       }

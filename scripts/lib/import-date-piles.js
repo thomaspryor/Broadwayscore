@@ -289,6 +289,57 @@ function decideStranded({ review, show, piles, sameTitle, shownElsewhere }) {
   return { action: 'release', stranded: true, samePage: true, keepDate: !onImportDate, why: ev.why };
 }
 
+const LATE_DAYS = 45; // later than this it is usually a return, a tour or a page-update date: left to the date guard
+const LATE_MIN_WORDS = 250;
+const FILMED = /\b(nt live|(national theatre|nt) (live|at home)|(filmed|recorded|streamed|streaming|screened|screening)\b[^.]{0,60}\b(production|performance|stage|show|version|cinemas?|online|platform)|in cinemas|movie theaters?|pro-?shot|live ?stream)/i;
+// Words a review prints while the show runs: a listing line, or where and how long it plays.
+const RUN_LINE = /\b(venue:|runs? (through|until|indefinitely|to)|running (at|through|until)|booking (through|until|to)|(now|currently) (playing|running|on)|(is|are|being|be) (now )?(playing|performed|staged|presented|running)|opened (on broadway )?at|continues (through|until)|(through|until|to) (january|february|march|april|may|june|july|august|september|october|november|december|(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b\.?) \d|(?:january|february|march|april|may|june|july|august|september|october|november|december) \d{1,2} ?[-\u2013\u2014] ?\d{1,2}, (?:19|20)\d\d)/i;
+
+/**
+ * BRO-10427: the plain late review. A student paper ran its Romeo and Juliet review 18 days after the closing, named
+ * the theatre, the director and the dates, and was hidden as "likely a different production" because nothing looked
+ * past the date. Judged only by the full text, and only when no other production of the title was running by then.
+ * Also used before the date guard writes its flag, so such a review is not hidden in the first place.
+ */
+function decideLateReview({ review, show, sameTitle, file = '' }) {
+  const none = { action: 'none' };
+  const vetted = review && show && require('./vetted-late-reviews').vettedLateReview(show.id, file);
+  // The date must be the only thing held against it: a copy also hidden as another show's page is decideStranded's call.
+  const otherReasons = review ? [review.wrongProductionNote, review._wrongProductionReason, review.wrongProductionReason].filter(Boolean).map(String) : [];
+  if (review && review.wrongProduction && !(otherReasons.length && otherReasons.every((n) => DATED_NOTE.test(n)))) return none;
+  if (vetted && review._locked !== true && !review.wrongShow && !review.wrongArticle && !review.wrongAttribution && review.humanReviewedWrongProduction !== true) {
+    // A date inside the run is a real one that somebody has found since: keep it.
+    const d = dayOf(review.publishDate);
+    const falseDate = !vetted.keepDate && !!d && !!show.closingDate && Date.parse(d) > Date.parse(show.closingDate) + require('./date-guard').DAYS_AFTER_CLOSE * DAY;
+    return { action: 'release', late: true, vetted: true, settled: !falseDate && review.allowLateDate === true, keepDate: !falseDate, why: 'its text, read one by one' };
+  }
+  const day = review && show ? dayOf(review.publishDate) : null;
+  const start = show && showStart(show);
+  if (!day || !start || !show.closingDate) return none;
+  const late = Math.round((Date.parse(day) - Date.parse(show.closingDate)) / DAY);
+  const { DAYS_AFTER_CLOSE } = require('./date-guard');
+  if (late <= DAYS_AFTER_CLOSE || late > LATE_DAYS) return none;
+  const keep = (why) => ({ action: 'keep', why });
+  const standing = otherVerdict(review, show, day, DATED_NOTE);
+  if (standing) return keep(standing);
+  const text = review.fullText || review.wrongFullText || '';
+  if (typeof text !== 'string' || text.split(/\s+/).length < LATE_MIN_WORDS) return keep('late-no-text');
+  if (review.isNotReview || review.isNonReview || review.isRoundupArticle || review.isCombinedReview) return keep('late-not-a-review');
+  // The Hollywood Reporter files its theater reviews under /movies/movie-reviews/, so that path says nothing.
+  if (FILMED.test(text) || /\/(movies|film|tv)\//i.test(String(review.url || '').replace('/movies/movie-reviews/', '/'))) return keep('late-filmed');
+  if (!RUN_LINE.test(text)) return keep('late-no-run-line');
+  // The same staging playing somewhere else by then (a transfer, a tour stop) could be what the article saw.
+  const mine = runNames(show);
+  const sameStaging = (r) => [...runNames(r)].some((n) => mine.has(n)) || (venueKey(r) && venueKey(r) === venueKey(show));
+  const on = (r) => { const o = showStart(r); return !o || (Date.parse(o) <= Date.parse(day) + 14 * DAY && Date.parse(r.closingDate || '2100-01-01') >= Date.parse(show.closingDate)); };
+  if (sameTitle.some((r) => on(r) && sameStaging(r))) return keep('late-other-run-on');
+  const ev = runEvidence({ review: { fullText: text, publishDate: review.publishDate }, show, sameTitle });
+  const house = venueKey(show);
+  if (!ev.ok) return keep(ev.why);
+  if (!/^names?$/.test(ev.why) || !house || !` ${fold(text)} `.includes(` ${house} `)) return keep('no-evidence');
+  return { action: 'release', late: true, keepDate: true, why: `${ev.why} and the theatre in a late review` };
+}
+
 /**
  * Decide what to do with one review.
  *   'release' - the date is an import date and the review is this run's: drop the date (and a flag resting on it)
@@ -314,8 +365,9 @@ function decideImportDated({ review, show, piles, sameTitle }) {
 }
 
 /** Apply a release in place: park the import date, drop the flag that rested on it, restore a parked body. */
-function applyImportDateRelease(review, why, { keepDate = false, stranded = false } = {}) {
+function applyImportDateRelease(review, why, { keepDate = false, stranded = false, late = false, vetted = false } = {}) {
   const wasFlagged = review.wrongProduction === true;
+  if (vetted) review.allowLateDate = true; // the rebuild has its own late-date check, which reads only this
   const day = keepDate ? null : review.publishDate; // keepDate: the stored date is right, only the flag was wrong
   if (wasFlagged) {
     const cv = review.contentVerification;
@@ -325,7 +377,7 @@ function applyImportDateRelease(review, why, { keepDate = false, stranded = fals
     // Not when it was also found to be some other page (a hijacked domain's photography tips).
     if (!review.misattributedFullText && !review.showNotMentioned && !review.textMismatch) require('./wrong-production-autoclear').restoreParkedFullText(review);
     require('./wrong-production-clear').clearWrongProductionFlags(review, {
-      source: 'import-date-piles', reason: `${stranded ? 'hidden as another show\'s page' : 'the date behind the flag is a site import, page-update or defaulted date'}, review tied to this run by ${why}`, noOverrideStamp: true,
+      source: 'import-date-piles', reason: `${stranded ? 'hidden as another show\'s page' : late ? 'dated a few weeks after the closing' : 'the date behind the flag is a site import, page-update or defaulted date'}, review tied to this run by ${why}`, noOverrideStamp: true,
     });
     review.wrongProductionAutoCleared = `${stranded ? STRANDED_CLEAR : IMPORT_CLEAR}: ${why} (was: ${note})`;
     review.wrongProductionAutoClearedAt = new Date().toISOString().slice(0, 10);
@@ -456,4 +508,4 @@ function releaseAddressYear(review) {
   review.wrongProductionAutoClearedAt = new Date().toISOString().slice(0, 10);
 }
 
-module.exports = { evaluateAddressYearGuard, releaseAddressYear, findImportDatePiles, isImportDated, urlYearMonth, runEvidence, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, pileKeys, bylineCounts, isForeignByline, alreadyShown, repairReleased };
+module.exports = { evaluateAddressYearGuard, releaseAddressYear, findImportDatePiles, isImportDated, urlYearMonth, runEvidence, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, decideLateReview, FILMED, applyImportDateRelease, sameTitleIndex, pileKeys, bylineCounts, isForeignByline, alreadyShown, repairReleased };

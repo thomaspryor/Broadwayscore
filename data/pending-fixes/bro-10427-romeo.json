@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-10427-romeo",
+  "planId": "4b7f6833-dc15-4acb-9f5f-c09011e72bd4",
+  "status": "pending",
+  "createdAt": "2027-01-01T08:45:22.999Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Romeo and Juliet (London 2026): name the student paper's critic, printed on the page",
+    "steps": [
+      "romeo-and-juliet-west-end-2026/theboar--unknown.json: criticName"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "romeo-and-juliet-west-end-2026/theboar--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Lauren Marples",
+        "description": "romeo-and-juliet-west-end-2026/theboar--unknown.json: criticName"
+      }
+    ]
+  }
+}

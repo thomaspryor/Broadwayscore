@@ -389,3 +389,94 @@ test('an import date inside a run does not shelter a review whose address ends i
   writeFileSync(at('aladdin-2014x'), JSON.stringify({ ...JSON.parse(first), publishDate: '2014-04-03' }));
   assert.ok(!JSON.parse(run()).wrongProduction, 'a real date lifts it');
 });
+
+// BRO-10427: a student paper's Romeo and Juliet ran 18 days after the closing and was hidden on its date alone.
+const LATE = show('romeo-2026', 'Romeo and Juliet', '2026-03-31', '2026-06-20', { category: 'west-end', venue: 'Harold Pinter Theatre', cast: [{ name: 'Sadie Sink' }], creativeTeam: [{ name: 'Robert Icke', role: 'Director' }] });
+const FILL = 'The staging moves quickly and the crowd around me held its breath for most of the second half. '.repeat(18);
+const OURS = `Robert Icke directs Sadie Sink in this Romeo and Juliet, which ran until June 20 at the Harold Pinter Theatre. ${FILL}`;
+const lateReview = (over = {}) => ({ outletId: 'theboar', url: 'https://theboar.org/2026/07/romeo/', publishDate: '2026-07-08', fullText: OURS, wrongProduction: true, wrongProductionNote: 'Date guard: review 2026-07-08 is 11d after 2026-06-20 (close+7d) — likely different production', ...over });
+const late = (r, rivals = []) => L.decideLateReview({ review: r, show: LATE, sameTitle: rivals });
+
+test('a late review that names this run\'s people and theatre is released with its date kept', () => {
+  const d = late(lateReview());
+  assert.equal(d.action, 'release');
+  assert.equal(d.keepDate, true);
+  const r = lateReview();
+  L.applyImportDateRelease(r, d.why, d);
+  assert.notEqual(r.wrongProduction, true);
+  assert.equal(r.publishDate, '2026-07-08');
+});
+
+test('a review not flagged yet gets the same answer, so the guard never hides it', () => {
+  assert.equal(late(lateReview({ wrongProduction: undefined, wrongProductionNote: undefined })).action, 'release');
+});
+
+test('late reviews of something else stay hidden', () => {
+  const why = (over, rivals) => late(lateReview(over), rivals).action;
+  assert.notEqual(why({ fullText: `Sadie Sink and Robert Icke return, now playing in Edinburgh. ${FILL}` }), 'release', 'no theatre named');
+  assert.notEqual(why({ fullText: `Seen in a movie theater: the filmed production by Robert Icke, which ran until June 20 at the Harold Pinter Theatre. ${FILL}` }), 'release', 'a screening');
+  assert.notEqual(why({ fullText: `A new cast, now playing at the Harold Pinter Theatre. ${FILL}` }), 'release', 'names nobody from the run');
+  assert.notEqual(why({ publishDate: '2026-12-01' }), 'release', 'months later');
+  assert.notEqual(why({ wrongProductionNote: 'Checked by hand: this is the tour' }), 'release', 'flag has another basis');
+  assert.notEqual(why({ contentVerification: { wrongArticle: true } }), 'release', 'content check says another article');
+  const transfer = show('romeo-tour', 'Romeo and Juliet', '2026-07-01', '2026-09-01', { venue: 'Lowry', creativeTeam: [{ name: 'Robert Icke', role: 'Director' }] });
+  assert.notEqual(why({}, [transfer]), 'release', 'same staging is playing elsewhere');
+  const unrelated = show('romeo-park', 'Romeo and Juliet', '2026-06-11', '2026-06-28', { venue: 'Delacorte Theater', creativeTeam: [{ name: 'Saheem Ali', role: 'Director' }] });
+  assert.equal(why({}, [unrelated]), 'release', 'another city\'s staging does not block it');
+});
+
+test('a hand-read review is released, its re-import date dropped, and stays released if the date returns', () => {
+  const s = show('hughie-2016', 'Hughie', '2016-02-25', '2016-03-27');
+  const file = 'hollywood-reporter--david-rooney.json';
+  const note = 'Date guard: review October 26, 2016 is 206d after 2016-03-27 (close+7d) — likely different production';
+  const r = { url: 'https://x.com/hughie', publishDate: 'October 26, 2016', fullText: FILL, wrongProduction: true, wrongProductionNote: note };
+  const go = (file2) => L.decideLateReview({ review: r, show: s, sameTitle: [], file: file2 });
+  assert.notEqual(go('someone-else.json').action, 'release');
+  const d = go(file);
+  assert.equal(d.action, 'release');
+  L.applyImportDateRelease(r, d.why, d);
+  assert.equal(r.publishDate, null);
+  assert.notEqual(r.wrongProduction, true);
+  r.publishDate = '2016-10-26T09:00:00';
+  const { evaluateLateDateGuard } = require('../../scripts/lib/review-guards.js');
+  assert.equal(evaluateLateDateGuard(r, { ...s, status: 'closed' }).exclude, false, 'the rebuild leaves it alone too');
+  assert.equal(go(file).action, 'release');
+  assert.equal(L.decideLateReview({ review: { ...r, wrongProduction: true, wrongProductionNote: 'Checked by hand: the tour' }, show: s, sameTitle: [], file }).action === 'release', false);
+});
+
+test('end to end: a late review of this run is never hidden, one of another staging is', (t) => {
+  const dir = require('../../scripts/lib/tmpdir-for-tests.js').makeTmpDir(t, 'late-review-');
+  const at = (f) => join(dir, 'review-texts', LATE.id, f);
+  mkdirSync(join(dir, 'review-texts', LATE.id), { recursive: true });
+  const hughie = show('hughie-2016', 'Hughie', '2016-02-25', '2016-03-27');
+  writeFileSync(join(dir, 'shows.json'), JSON.stringify({ shows: [...SHOWS, LATE, hughie] }));
+  const read = join(dir, 'review-texts', 'hughie-2016', 'hollywood-reporter--david-rooney.json');
+  mkdirSync(dirname(read), { recursive: true });
+  writeFileSync(read, JSON.stringify({ showId: 'hughie-2016', outletId: 'hollywood-reporter', outlet: 'The Hollywood Reporter', url: 'https://x.com/h', fullText: FILL, publishDate: '2016-10-26T09:00:00' }));
+  const fresh = (over) => JSON.stringify(lateReview({ showId: LATE.id, outlet: 'The Boar', wrongProduction: undefined, wrongProductionNote: undefined, ...over }));
+  writeFileSync(at('ours--a.json'), fresh({}));
+  writeFileSync(at('other--b.json'), fresh({ url: 'https://x.com/b', fullText: `A new company plays it in York, until 9 July. ${FILL}` }));
+  const run = () => spawnSync('node', [join(ROOT, 'scripts/flag-wrong-production-by-date.js'), '--apply'], { env: { ...process.env, REVIEW_TEXTS_DIR: join(dir, 'review-texts'), SHOWS_PATH: join(dir, 'shows.json') }, encoding: 'utf8' });
+  const r = run();
+  assert.equal(r.status, 0, r.stderr);
+  const once = readFileSync(read, 'utf8');
+  assert.equal(JSON.parse(once).publishDate, null, 'hand-read: a returned false date is dropped though nothing is flagged');
+  assert.equal(JSON.parse(once).allowLateDate, true);
+  run();
+  assert.equal(readFileSync(read, 'utf8'), once, 'second run changes nothing');
+  assert.ok(!JSON.parse(readFileSync(at('ours--a.json'), 'utf8')).wrongProduction);
+  assert.equal(JSON.parse(readFileSync(at('other--b.json'), 'utf8')).wrongProduction, true);
+});
+
+test('a copy also hidden as another show\'s page is not released here', () => {
+  assert.notEqual(late(lateReview({ _wrongProductionReason: 'Same URL correctly belongs in romeo-park' })).action, 'release');
+  assert.notEqual(late(lateReview({ fullText: `Robert Icke and Sadie Sink, at the Harold Pinter Theatre, lead them to march on. ${FILL}` })).action, 'release', 'no line about the run');
+});
+
+test('another verdict beats the hand-read list', () => {
+  const s = show('hughie-2016', 'Hughie', '2016-02-25', '2016-03-27');
+  const base = { url: 'https://x.com/hughie', publishDate: '2016-10-26', fullText: 'short', wrongProduction: true, wrongProductionNote: 'Date guard: review 2016-10-26 is 206d after 2016-03-27 (close+7d) — likely different production' };
+  const act = (over) => L.decideLateReview({ review: { ...base, ...over }, show: s, sameTitle: [], file: 'hollywood-reporter--david-rooney.json' }).action;
+  assert.equal(act({}), 'release');
+  for (const over of [{ wrongArticle: true }, { wrongAttribution: true }, { wrongShow: true }, { humanReviewedWrongProduction: true }, { _locked: true }, { wrongProductionReason: 'prior-run-republish' }]) assert.notEqual(act(over), 'release', JSON.stringify(over));
+});
