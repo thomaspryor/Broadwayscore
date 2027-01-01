@@ -11190,10 +11190,11 @@
       "ingested": 0
     },
     "a-beautiful-noise-the-neil-diamond-musical-tour-2026|2026-10-30|Paducah": {
-      "at": "2026-11-23",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 3,
+      "attempts": 1,
+      "candidates": 2,
       "ingested": 0
     },
     "mystic-pizza-tour-2026|2026-10-30|New Bedford": {
@@ -12809,10 +12810,11 @@
       "ingested": 0
     },
     "a-beautiful-noise-the-neil-diamond-musical-tour-2026|2026-11-03|Austin": {
-      "at": "2026-11-27",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 3,
+      "attempts": 1,
+      "candidates": 4,
       "ingested": 0
     },
     "dirty-dancing-tour-2026|2026-11-03|Charlotte": {
@@ -15852,9 +15854,10 @@
       "ingested": 0
     },
     "a-beautiful-noise-the-neil-diamond-musical-tour-2026|2026-11-10|College Station": {
-      "at": "2026-12-04",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
+      "attempts": 1,
       "candidates": 3,
       "ingested": 0
     },
@@ -17220,10 +17223,11 @@
       "ingested": 0
     },
     "a-beautiful-noise-the-neil-diamond-musical-tour-2026|2026-11-13|St. Louis": {
-      "at": "2026-12-07",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 0,
+      "attempts": 1,
+      "candidates": 2,
       "ingested": 0
     },
     "dolly-partons-smoky-mountain-christmas-carol-tour-2026|2026-11-13|Johnson City": {
@@ -19103,9 +19107,10 @@
       "ingested": 0
     },
     "a-beautiful-noise-the-neil-diamond-musical-tour-2026|2026-11-17|Auburn": {
-      "at": "2026-12-11",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
+      "attempts": 1,
       "candidates": 3,
       "ingested": 0
     },
@@ -20656,10 +20661,11 @@
       "ingested": 0
     },
     "a-beautiful-noise-the-neil-diamond-musical-tour-2026|2026-11-20|Huntsville": {
-      "at": "2026-12-14",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 1,
+      "attempts": 1,
+      "candidates": 2,
       "ingested": 0
     },
     "a-christmas-story-the-musical-tour-2026|2026-11-20|New Brunswick": {
@@ -22753,8 +22759,8 @@
     "a-beautiful-noise-the-neil-diamond-musical-tour-2026|2026-12-01|Miami": {
       "at": "2027-01-01",
       "v": 3,
-      "done": false,
-      "attempts": 1,
+      "done": true,
+      "attempts": 2,
       "candidates": 4,
       "ingested": 0
     },
@@ -46434,89 +46440,11 @@
     "freestyle-love-supreme-tour-2022|2022-02-16|Seattle|https://seattlegayscene.com/2022/01/seattle-stages-forge-ahead-with-new-openings-including-lin-manuel-mirandas-freestyle-love-supreme-at-seattle-rep": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T12:11:04.502Z",
-    "searched": 10,
-    "ingested": 5,
-    "outOfWindow": 1,
-    "stops": [
-      {
-        "key": "freestyle-love-supreme-tour-2022|2022-07-12|Pasadena",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Freestyle Love Supreme\" review Pasadena",
-        "candidates": 5,
-        "ingested": [
-          {
-            "url": "https://variety.com/2022/legit/reviews/freestyle-love-supreme-pasadena-playhouse-tour-review-1235318529/",
-            "outletId": "variety",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      },
-      {
-        "key": "freestyle-love-supreme-tour-2022|2022-06-21|San Diego",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Freestyle Love Supreme\" review San Diego",
-        "candidates": 6,
-        "ingested": [
-          {
-            "url": "https://timesofsandiego.com/arts/2022/06/29/hilarious-hip-hop-improv-freestyle-love-supreme-at-the-old-globe/",
-            "outletId": "timesofsandiego",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      },
-      {
-        "key": "freestyle-love-supreme-tour-2022|2022-03-18|Boston",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Freestyle Love Supreme\" review Boston",
-        "candidates": 5,
-        "ingested": [
-          {
-            "url": "https://www.bostonglobe.com/2022/03/20/arts/colonial-inspired-improv-freestyle-love-supreme/",
-            "outletId": "boston-globe",
-            "action": "new"
-          },
-          {
-            "url": "https://www.wbur.org/news/2022/03/21/freestyle-love-supreme-colonial",
-            "outletId": "wbur",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      },
-      {
-        "key": "freestyle-love-supreme-tour-2022|2022-01-21|San Francisco",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Freestyle Love Supreme\" review San Francisco",
-        "candidates": 6,
-        "ingested": [
-          {
-            "url": "https://www.starkinsider.com/2022/02/freestyle-love-supreme-launches-american-tour-act-geary-theater.html",
-            "outletId": "stark-insider",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      }
-    ]
+    "at": "2027-01-01T12:16:52.549Z",
+    "searched": 7,
+    "ingested": 0,
+    "outOfWindow": 0,
+    "stops": []
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
@@ -50572,7 +50500,8 @@
     "nwtheatre.org|priced out these seattle area theatres s": "2027-01-01",
     "seattlegayscene.com|seattle stages forge ahead with new open": "2027-01-01",
     "theatermania.com|freestyle love supreme announces nationa": "2027-01-01",
-    "newyorktheatreguide.com|guide to hamilton on broadway": "2027-01-01"
+    "newyorktheatreguide.com|guide to hamilton on broadway": "2027-01-01",
+    "reviewstl.com|theater review a beautiful noise the nei": "2027-01-01"
   },
   "refusedV": 3
 }
