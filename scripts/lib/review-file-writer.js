@@ -2129,6 +2129,7 @@ const URL_BODY_FIELDS = [
   ...require('./url-change-invariant').NEW_ERA_FETCH_FIELDS,
   'publishDate',
   'pagePublishedAt', // BRO-8035
+  'dateSource', 'dateReadAt', // BRO-9922: they describe that date, so they go with it
   // BRO-5169: Guards E/E1/E2/digest/compilation stamp the roundup flag from
   // the WRITE's url/page. When the file keeps its own url, that verdict
   // describes a page this file does not point at: a BWW Review-Roundup SERP hit

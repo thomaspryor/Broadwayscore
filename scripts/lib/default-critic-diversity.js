@@ -211,10 +211,13 @@ const HEAL_GRACE_MS = 36 * 3600 * 1000;
  * fresher is marked by the next corpus-drift run, so it files no card.
  */
 function rowsPastHeal(records, outlets, now = Date.now(), graceMs = HEAL_GRACE_MS) {
-  return findUnflaggedMultiAuthorOutlets((records || []).filter((r) => {
+  const listed = findUnflaggedMultiAuthorOutlets(records || [], outlets);
+  if (!listed.length) return listed;
+  const before = new Set(findUnflaggedMultiAuthorOutlets(records.filter((r) => {
     const seen = Date.parse((r && r.firstSeenAt) || '');
     return !Number.isFinite(seen) || now - seen > graceMs;
-  }), outlets);
+  }), outlets).map((r) => r.outletId));
+  return listed.filter((r) => before.has(r.outletId)); // listed now AND back then
 }
 
 const DIVERSITY_ALERT_KEY = 'default-critic-diversity:unflagged';

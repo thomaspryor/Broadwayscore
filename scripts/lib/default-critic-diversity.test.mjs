@@ -116,6 +116,9 @@ test('the alert waits for the heal, then speaks: a fresh byline is quiet, an old
   assert.equal(past(undefined, undefined), 1);
   // Listed for days already: a new review must not buy the broken heal another 36 hours.
   assert.equal(past('2026-12-20T04:00:00Z', '2027-01-01T05:00:00Z'), 1);
+  // Not listed on today's files (the default has caught up since): nothing to heal, so nothing to report.
+  const caughtUp = [rec('a', 'Bo Park', '2025-01-01', { firstSeenAt: '2026-12-20T04:00:00Z' }), ...[1, 2].map(() => rec('a', 'Ann Lee', '2025-01-01', { firstSeenAt: '2027-01-01T05:00:00Z' }))];
+  assert.equal(rowsPastHeal(caughtUp, outlets, now).length, 0);
 });
 
 test('findUnflaggedMultiAuthorOutlets skips multiAuthor true and reviewed false', () => {

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { prefetchDiscoveredArticle, applyPrefetch } = require('./discovery-prefetch.js');
-const { createOrMergeReviewFile } = require('./review-file-writer.js');
+const { createOrMergeReviewFile, revertBodyFromRefusedUrl } = require('./review-file-writer.js');
 
 const para = 'Rent arrives in the West End with a raw, loud, deeply felt energy that the cast sustains for the whole evening. ';
 const HTML = `<html><head><title>Rent review</title>
@@ -105,4 +105,11 @@ test('collect-outlet-reviews writeReviewFile keeps the empty stub when prefetch 
   const files = fs.readdirSync(path.join(dir, 'rent-west-end-2026')).filter(f => f.endsWith('.json'));
   const d = JSON.parse(fs.readFileSync(path.join(dir, 'rent-west-end-2026', files[0]), 'utf8'));
   assert.ok(!d.fullText);
+});
+
+test('a file that refuses a write\'s link keeps neither its day nor where that day was read (BRO-9922)', () => {
+  const date = { publishDate: '2026-10-09', dateSource: 'html-page', dateReadAt: '2026-10-09T10:00:00Z' };
+  const merged = { url: URL_, ...date };
+  revertBodyFromRefusedUrl({ url: URL_ }, merged, { url: 'https://www.standard.co.uk/culture/theatre/another-review-b999.html' }, date);
+  assert.deepEqual(merged, { url: URL_ });
 });
