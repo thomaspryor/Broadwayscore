@@ -175,8 +175,11 @@ const rowLead = (head) => head.split(/\s+/).slice(0, 2).join(' ');
  */
 function sectionFor(show, article, how) {
   let paras = String(article.text || '').split('\n').map((p) => p.trim()).filter((p) => p && !FOOTER_RE.test(p));
-  const capsule = paras.findIndex((p, i) => i > 0 && p.length > 120 && CAPSULE_RE.test(p));
-  if (capsule > 0 && !STAR_ROW_RE.test(paras[capsule])) paras = paras.slice(0, capsule);
+  // Only the capsules that close the page, and never one about this show: its own last words can end on its address.
+  const own = (p) => venueMentioned(p, show.venue) || titleMentions(p, show.title) > 0;
+  let tail = paras.length;
+  while (tail > 1 && CAPSULE_RE.test(paras[tail - 1]) && !STAR_ROW_RE.test(paras[tail - 1]) && !own(paras[tail - 1])) tail -= 1;
+  paras = paras.slice(0, tail);
   const whole = { text: paras.join('\n\n'), stars: leadingStars(paras[0]), cut: false };
   const rows = paras.map((p, i) => { const m = p.match(STAR_ROW_RE); return m && { i, head: m[1], stars: m[2], rest: m[3] }; }).filter(Boolean);
   // The Times rates out of five and often prints only the filled stars.
@@ -255,7 +258,7 @@ function matchArticle(show, article) {
 
 // Daily critics whose Sunday-dated pieces are the online copy of a weekday review.
 const DAILY_CRITICS = /\b(davis)\b/i;
-const isDaily = (byline, date) => DAILY_CRITICS.test(byline || '') || (/\bmaxwell\b/i.test(byline || '') && date < '2023-01-01');
+const isDaily = (byline, date) => DAILY_CRITICS.test(byline || '') || (/\bmaxwell\b/i.test(byline || '') && !((String(date).match(/\b(?:19|20)\d\d\b/) || [])[0] >= '2023'));
 
 /** A review held as the daily's that The Times' own index shows is a Sunday one. */
 function isMisfiledSunday(review, sundayLink) {

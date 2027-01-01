@@ -26,6 +26,22 @@ test('one rating on a page of two shows is never given to the wrong one', () => 
   assert.equal(lib.sectionFor(duck, text([vanya, `The Wild Duck ${body('limps along')}. DM`, 'The Wild Duck Almeida Theatre, London ★★☆☆☆']), 'headline'), null);
 });
 
+test('a review keeps its own last paragraph when that ends on the address', () => {
+  const mine = `${body('Chekhov')} Hampstead Theatre, London NW3, until Feb 26`;
+  const other = `${body('Ducks')} Almeida, London N1`;
+  const vanya = `Uncle Vanya is fine. ${body('Samovar')}`;
+  const cut = (text) => lib.sectionFor(show(), { headline: 'Uncle Vanya review', text }, 'headline').text;
+  assert.match(cut(`${vanya}\n${mine}`), /until Feb 26$/);
+  assert.match(cut(`${vanya}\n${other}\nA later thought.`), /later thought\.$/, 'nothing after an address is lost');
+  assert.doesNotMatch(cut(`${vanya}\n${other}`), /Ducks/);
+});
+
+test("a daily critic's review with a written-out date is still the daily's", () => {
+  const link = { headline: 'Uncle Vanya at the Hampstead', url: 'https://www.thetimes.com/x-abc' };
+  const r = (publishDate) => ({ url: link.url, criticName: 'Dominic Maxwell', publishDate });
+  assert.deepEqual(['November 5, 2019', '2019-11-05', 'November 5, 2023'].map((d) => lib.isMisfiledSunday(r(d), link)), [false, false, true]);
+});
+
 test('a headline without "The Musical" still names the show', () => {
   const url = 'https://www.thetimes.com/culture/theatre-dance/article/six-abc';
   assert.equal(lib.isCandidateLink({ url, headline: 'Six at the Arts: divorced, beheaded, sold out' }, ['Six The Musical']), true);

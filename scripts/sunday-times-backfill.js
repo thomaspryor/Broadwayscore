@@ -59,7 +59,8 @@ function dropStubs(dir, write) {
   if (!fs.existsSync(dir)) return [];
   const stubs = fs.readdirSync(dir).filter((n) => n.startsWith('sunday-times--') && n.endsWith('.json')).map((n) => path.join(dir, n)).filter((p) => {
     const d = JSON.parse(fs.readFileSync(p, 'utf8'));
-    return !d.fullText && !d.originalScore && !d.wrongShow && !d.wrongProduction && !d.duplicateOf && !d.humanReviewScore;
+    return !d.fullText && !d.originalScore && !d.wrongShow && !d.wrongProduction && !d.duplicateOf && !d.humanReviewScore
+      && !Object.keys(d).some((k) => /excerpt|pullquote|aggregatorstars|assignedscore|thumb/i.test(k) && d[k]);
   });
   return stubs.map((file) => ({ file, body: fs.readFileSync(file) })).filter((s) => !write || safeUnlinkReview(s.file).wrote);
 }
@@ -83,7 +84,9 @@ function main() {
   const articles = Object.entries(byUrl).map(([url, a]) => ({ url, ...a }));
   const missing = lib.missingShows(shows, reviews);
   let ledger = {};
-  try { ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8')).shows; } catch { /* first run */ }
+  let unpushed = { written: [], deleted: [] }; // files of a run whose push failed: they are pushed by the next one
+  try { const l = JSON.parse(fs.readFileSync(LEDGER, 'utf8')); ledger = l.shows; unpushed = l.unpushed || unpushed; } catch { /* first run */ }
+  const saveLedger = (left) => { if (write) fs.writeFileSync(LEDGER, `${JSON.stringify({ shows: ledger, ...(left ? { unpushed: left } : {}) }, null, 2)}\n`); };
 
   const titles = new Map();
   for (const s of missing) for (const d of lib.sundaysFor(s.openingDate)) titles.set(d, [...(titles.get(d) || []), s.title]);
@@ -96,7 +99,8 @@ function main() {
   const { createOrMergeReviewFile } = require('./lib/review-file-writer');
   const { criticForInitials, signOff } = require('./lib/times-round-up');
   const counts = {};
-  const touched = { written: [], deleted: [] };
+  const full = (l) => l.map((rel) => path.join(textsDir, rel));
+  const touched = write ? { written: full(unpushed.written), deleted: full(unpushed.deleted) } : { written: [], deleted: [] };
   const sundayLinks = new Map(Object.values(index).flat().map((l) => [lib.articleKey(l.url), l]));
   for (const show of missing) {
     if (['found', 'moved', 'none'].includes(ledger[show.id]?.outcome)) continue;
@@ -140,14 +144,16 @@ function main() {
     ledger[show.id] = entry;
   }
   console.log(JSON.stringify(counts));
+  const rels = (l) => l.map((f) => path.relative(textsDir, f));
   if (write && touched.written.length) {
+    saveLedger({ written: rels(touched.written), deleted: rels(touched.deleted) }); // before the push, which throws when it fails
     // The recovery scripts' own commit-and-push: it throws unless the files reach the data repo.
     const { checkpointReviewTexts } = require('./lib/review-texts-checkpoint');
     const res = checkpointReviewTexts({ repoDir: textsDir, paths: touched.written, deleted: touched.deleted, message: 'data: file Sunday Times reviews found on The Times date index (BRO-10447)' });
     console.log(`checkpoint: pushed=${res.pushed} landed=${res.landed.length} notLanded=${res.notLanded.length}`);
     for (const n of res.notLanded) console.log(`  not landed: ${n.rel} (${n.why || ''})`);
   }
-  if (write) fs.writeFileSync(LEDGER, `${JSON.stringify({ shows: ledger }, null, 2)}\n`);
+  saveLedger();
 }
 
 if (require.main === module) main();
