@@ -126,6 +126,28 @@ test('a scrambled quote is refused although it is about the right show, and only
   assert.match(C.buildPrompt([{ showId: SHOW.id, show: SHOW, quote: garbled }]), /"garbled": .*two newspaper columns/);
 });
 
+// The judge let a third mixed line through as the replacement of a refused one (five shows, Jan 1 2027).
+test('one model is enough to call the replacement of a refused quote scrambled, in this run and in a later one', async () => {
+  const garbled = 'Damian Lewis is an expert at The play sprang out of playing characters who put up close observation.';
+  const mixed = 'If all this sounds a little Ah, actresses. Or should I say, daunting, take heart: lady players.';
+  const first = model([garbled], 'garbled');
+  const models = () => ({ screens: [model([garbled, mixed], 'garbled'), model([])], judge: first });
+  const { o, row, saved } = world({ quotes: [garbled, mixed, GOOD], models: models() });
+  await settleRows(o);
+  assert.equal(row.pullQuote, GOOD);
+  assert.equal(C.isRefusedQuote(mixed, saved()), true);
+  const later = world({ quotes: [mixed, GOOD], data: { pullQuoteOtherShow: [C.refusalKey(garbled, SHOW.id)] }, models: models() });
+  await settleRows(later.o);
+  assert.equal(later.row.pullQuote, GOOD);
+  const clean = world({ quotes: [mixed, GOOD], models: models() });
+  await settleRows(clean.o);
+  assert.equal(clean.row.pullQuote, mixed, 'a review with no refusal keeps the judge as referee');
+  // Only for scrambled text: a lone 'another show' vote on a replacement still goes to the judge.
+  const ok = { answer: 'this' };
+  assert.equal(C.settle([{ answer: 'other', about: 'Second Play' }, ok], undefined, 'First Play', true), 'judge');
+  assert.equal(C.settle([{ answer: 'other', about: 'Second Play' }, ok], ok, 'First Play', true), 'ok');
+});
+
 test('a quote a person typed is never taken down', async () => {
   const { o, row } = world({ data: { pullQuote: OTHER } });
   await settleRows(o);

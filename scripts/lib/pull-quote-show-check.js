@@ -127,9 +127,13 @@ const isBad = (v, title) => !!v && (v.answer === 'furniture' || v.answer === 'ga
 /**
  * @param {Array<object|null>} screens the cheap models' answers (null = no answer)
  * @param {object|null|undefined} judge the stronger model's answer; undefined = not asked yet
+ * @param {boolean} [strict] a quote from a review that already had one refused: one model calling it garbled is enough. A text
+ *   with mixed columns yields more mixed lines, and the judge let 1 in 4 of those through (BRO-10449). "Another show" still
+ *   needs the judge: on 411 live replacements a single such vote was wrong 18 times.
  * @returns {'ok'|'judge'|'refuse'|'unanswered'} 'unanswered' is asked again on the next run
  */
-function settle(screens, judge, title) {
+function settle(screens, judge, title, strict = false) {
+  if (strict && screens.some((v) => v && v.answer === 'garbled')) return 'refuse';
   if (screens.some((v) => isBad(v, title))) {
     if (judge === undefined) return 'judge';
     if (!judge) return 'unanswered';

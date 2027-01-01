@@ -69,7 +69,7 @@ async function askBatch(ask, items) {
 }
 
 /**
- * @param {Array<{showId:string, show:object, quote:string, article?:string}>} items
+ * @param {Array<{showId:string, show:object, quote:string, article?:string, strict?:boolean}>} items strict: see settle()
  * @param {{screens:Function[], judge:Function}} models each takes a prompt and resolves to the reply text
  * @returns {Promise<string[]>} 'ok' | 'refuse' | 'unanswered' per item
  */
@@ -79,10 +79,10 @@ async function judgeItems(items, models) {
   await Promise.all(Array.from({ length: Math.ceil(items.length / BATCH) }, async (_, b) => {
     const batch = items.slice(b * BATCH, (b + 1) * BATCH);
     const screens = await Promise.all(models.screens.map((ask) => askBatch(ask, batch)));
-    const first = batch.map((it, i) => C.settle(screens.map((s) => s[i]), undefined, title(it)));
+    const first = batch.map((it, i) => C.settle(screens.map((s) => s[i]), undefined, title(it), it.strict));
     const doubted = first.map((v, i) => (v === 'judge' ? i : -1)).filter((i) => i >= 0);
     const judged = doubted.length ? await askBatch(models.judge, doubted.map((i) => batch[i])) : [];
-    doubted.forEach((i, k) => { first[i] = C.settle(screens.map((s) => s[i]), judged[k], title(batch[i])); });
+    doubted.forEach((i, k) => { first[i] = C.settle(screens.map((s) => s[i]), judged[k], title(batch[i]), batch[i].strict); });
     first.forEach((v, i) => { out[b * BATCH + i] = v; });
   }));
   return out;
@@ -140,6 +140,8 @@ async function settleRows(o) {
   const peers = new Map();
   for (const r of o.rows) { if (!peers.has(r.showId)) peers.set(r.showId, []); peers.get(r.showId).push(r); }
   const isBorrowed = (it) => borrowedRows(peers.get(it.row.showId) || [], cache.get(it.row.showId), (it.show || {}).title).has(it.row);
+  // Its text already gave a quote about another show, or an unreadable one: see settle().
+  const suspect = (it) => !!(it.file && Array.isArray(it.file.data.pullQuoteOtherShow) && it.file.data.pullQuoteOtherShow.length);
   const cache = new Map();
   let saved = 0;
   const save = () => { if (o.save && stat.ledger.length > saved) { o.save(stat.ledger.slice(saved)); saved = stat.ledger.length; } };
@@ -161,7 +163,7 @@ async function settleRows(o) {
   for (let round = 0; round < ROUNDS && queue.length; round++) {
     if (o.stop()) { stat.left += queue.length; break; }
     const ask = queue.filter((it) => !known(it.row) && !borrowed.has(it.row));
-    const items = ask.map((it) => ({ showId: it.row.showId, show: it.show, quote: it.row.pullQuote, article: it.file && it.file.data.fullText }));
+    const items = ask.map((it) => ({ showId: it.row.showId, show: it.show, quote: it.row.pullQuote, article: it.file && it.file.data.fullText, strict: suspect(it) }));
     const answers = await judgeItems(items, o.models);
     stat.asked += ask.length;
     const refused = queue.filter(settled);
