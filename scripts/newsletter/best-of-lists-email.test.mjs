@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildBestOfListsEmail, parseOurTopFives } from './best-of-lists-email.mjs';
+import { buildBestOfListsEmail, draftDrift, parseOurTopFives } from './best-of-lists-email.mjs';
 
 const show = (i) => ({ id: `s${i}-2026`, slug: `s${i}`, title: `Show ${i}`, category: i === 2 ? 'off-broadway' : 'broadway', images: {} });
 const shows = Array.from({ length: 12 }, (_, i) => show(i + 1));
@@ -73,6 +73,14 @@ test('the list fades out after ten and ends on one button to the full list', () 
 test('a pick without a show page is named in the error', () => {
   const bad = lists.map((l) => ({ ...l, entries: l.entries.map((e, i) => (i ? e : { title: 'Mystery Play', showId: null })) }));
   assert.throws(() => buildBestOfListsEmail({ lists: bad, shows, ours: parseOurTopFives(page) }), /Mystery Play.*no show page/);
+});
+
+test('a draft the owner changed since --pull is never replaced', () => {
+  const saved = { html: '<p>a</p>', subject: 's', from: 'f', reply_to: ['r'], audience_id: '1', topic_id: '2' };
+  assert.deepEqual(draftDrift(saved, { ...saved, reply_to: ['r'], text: 'x' }), []);
+  assert.deepEqual(draftDrift(saved, { ...saved, html: '<p>his words</p>' }), ['html']);
+  assert.deepEqual(draftDrift(saved, { ...saved, from: 'Tom' }), ['from']);
+  assert.ok(draftDrift(null, saved).length);
 });
 
 test('the script has no send path', () => {

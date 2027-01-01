@@ -204,6 +204,12 @@ async function readDraft(request) {
   return request('GET', `${RESEND_BROADCASTS_URL}/${draft.id}`);
 }
 
+/** What differs between the copy --pull saved and the draft as it stands now. Every field --draft would overwrite. */
+export function draftDrift(base, now) {
+  const fields = ['html', 'subject', 'from', 'reply_to', 'audience_id', 'topic_id'];
+  return base ? fields.filter((f) => JSON.stringify(base[f]) !== JSON.stringify(now[f])) : ['no --base given'];
+}
+
 async function main() {
   const pull = (process.argv.find((a) => a.startsWith('--pull=')) || '').slice(7);
   if (pull) {
@@ -237,8 +243,9 @@ async function main() {
   // The owner edits wording in Resend. Replace the draft only when it is still the copy --pull saved (and someone read).
   const base = arg('base');
   const existing = await readDraft(request).catch((e) => { if (e.message === 'No unsent draft found') return null; throw e; });
-  if (existing && (!base || JSON.parse(fs.readFileSync(base, 'utf8')).html !== existing.html || JSON.parse(fs.readFileSync(base, 'utf8')).subject !== existing.subject)) {
-    throw new Error('The draft in Resend is not the copy in --base. Run --pull, carry over any wording typed there, then pass it as --base.');
+  const changed = existing ? draftDrift(base ? JSON.parse(fs.readFileSync(base, 'utf8')) : null, existing) : [];
+  if (changed.length) {
+    throw new Error(`The draft in Resend is not the copy in --base (${changed.join(', ')}). Run --pull, carry over any change made there, then pass it as --base.`);
   }
   const r = await upsertBroadcastDraft({
     payload: {
