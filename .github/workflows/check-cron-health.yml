@@ -120,6 +120,7 @@ jobs:
             "promote-we-aggregator.yml|60|Promote West End Aggregator Candidates"
             "collect-talkinbroadway-index.yml|60|Collect Talkin Broadway Index"
             "discover-tour-stop-reviews.yml|60|Discover Tour Stop Reviews"
+            "discover-regional-serp-reviews.yml|60|Discover Regional SERP Reviews"
             "historical-backfill.yml|60|Historical Review Backfill"
             # BRO-9539: was cancelled at the rebuild job's 15-min cap 12-13..17 (cap raised to 30); now redispatched like the rest.
             "scrape-new-aggregators.yml|60|Scrape New Aggregators"

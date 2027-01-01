@@ -2,7 +2,8 @@ name: Discover Regional SERP Reviews
 
 on:
   schedule:
-    - cron: '0 15 * * 1'  # Weekly Monday 3 PM UTC (after collect-outlet-reviews at 2 PM)
+    # BRO-10446: daily (was Mondays only). Every current regional and UK-tour show is searched every 4 days.
+    - cron: '0 15 * * *'  # Daily 3 PM UTC (after collect-outlet-reviews at 2 PM)
   workflow_dispatch:
     inputs:
       show:
@@ -15,15 +16,21 @@ on:
         required: false
         default: false
         type: boolean
+      redispatched:
+        # redispatch-after-hours: 32
+        # GitHub drops some runs of daily schedules (BRO-9507), so cron-redispatch.yml starts this one when none is on
+        # record for 32h. A redispatched run behaves like the scheduled one.
+        description: 'Set by cron-redispatch.yml when the schedule was dropped (behaves like the scheduled run)'
+        required: false
+        type: string
+        default: ''
 
-# Per-run group (BRO-4923): scrape-new-aggregators.yml dispatches this for each
-# batch of Guardian-triggered shows, and a static group keeps only ONE pending
-# run, so a dispatch arriving while the weekly run was busy was silently
-# evicted with its show ids. Runs only read the registry and push through
-# push-review-texts (retrying), and each makes one SERP query per show, so
-# overlap is cheap. Only full-pool runs write the registry (the outlet onboarding step, BRO-9306).
+# Runs for named shows (BRO-4923) get a group each: scrape-new-aggregators.yml dispatches one per batch of
+# Guardian-triggered shows, and a shared group keeps only ONE pending run, so ids were silently lost. They never write
+# the audit file, and push through push-review-texts (retrying), so overlap is cheap. Full runs (no `show`) share one
+# group: they are the only writer of the audit file's search dates and of the outlet registry (BRO-9306, BRO-10446).
 concurrency:
-  group: discover-regional-serp-reviews-${{ github.run_id }}
+  group: discover-regional-serp-reviews-${{ github.event.inputs.show && github.run_id || 'full' }}
   cancel-in-progress: false
 
 permissions:
@@ -33,7 +40,7 @@ permissions:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 35  # BRO-9306: outlet vote + candidate ingests run after discovery
+    timeout-minutes: 60  # 30 min search budget (+ one slow show), then the outlet vote and its ingests (BRO-9306)
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -68,8 +75,8 @@ jobs:
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
           SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
-          # Real batch-wide SERP cost cap: 1 query/show, pool is ~7 shows, so 7
-          # calls x 25cr/call = 175cr worst case if every query fell through to
+          # Real batch-wide SERP cost cap: 1 query/show, at most 45 shows a run; ScrapingBee may serve 7 of them
+          # (175cr) if Bright Data fails. Google News is free. Of those 7, the worst case is that every query falls through to
           # SB (Bright Data is the default primary provider, so real usage
           # should be near 0). SB_CREDIT_BUDGET below only bounds the page-fetch
           # step inside each spawned ingest-review-from-url.js subprocess (reset
@@ -78,10 +85,12 @@ jobs:
           SERP_SB_MAX_CALLS_PER_RUN: '7'
           SB_CREDIT_BUDGET: '50'
           INPUT_SHOW: ${{ github.event.inputs.show }}
+          # Kill switch for the free Google News search (repo variable REGIONAL_NEWS_DISABLED=true).
+          REGIONAL_NEWS_DISABLED: ${{ vars.REGIONAL_NEWS_DISABLED }}
         run: |
-          ARGS=""
+          ARGS="--time-budget-min=30"
           if [ -n "${INPUT_SHOW}" ]; then
-            ARGS="--show=${INPUT_SHOW}"
+            ARGS="$ARGS --show=${INPUT_SHOW}"
           fi
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             ARGS="$ARGS --dry-run"
@@ -92,12 +101,12 @@ jobs:
       # BRO-9306: the unknown local review sites the step above skips (its "newOutletCandidates") used to be logged and
       # never read. This folds them into data/audit/regional-outlet-candidates.json, puts a site seen on 2+ US-hub shows
       # to a Claude/OpenAI/Gemini vote over two of its pages, registers unanimous "outlet" winners at tier 4 in
-      # data/outlet-registry.json and ingests their candidate reviews (pushed by the step below). Max 5 votes, $1 a run.
+      # data/outlet-registry.json and ingests their candidate reviews (pushed by the step below). Max 5 votes, $0.25 a run (daily since BRO-10446).
       - name: Onboard new regional review outlets
-        # Full-pool runs only (the weekly cron, or a dispatch without `show`): a targeted run per show from
-        # scrape-new-aggregators.yml can overlap the weekly one, and two runs must not vote on and write the same sites.
+        # Full-pool runs only (the daily cron, or a dispatch without `show`): a targeted run per show from
+        # scrape-new-aggregators.yml can overlap the daily one, and two runs must not vote on and write the same sites.
         if: github.event.inputs.show == '' || github.event.inputs.show == null
-        # lint-allow-swallow: advisory first (CLAUDE.md section 19); a failed run leaves the ledger and registry as they were and the next Monday retries
+        # lint-allow-swallow: advisory first (CLAUDE.md section 19); a failed run leaves the ledger and registry as they were and the next day's run retries
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -111,7 +120,7 @@ jobs:
           SB_CREDIT_BUDGET: '50'
           INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
-          ARGS="--time-budget-min=10"
+          ARGS="--time-budget-min=10 --max-usd=0.25"
           if [ "${INPUT_DRY_RUN}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           node scripts/onboard-regional-outlets.js $ARGS
 
@@ -127,7 +136,7 @@ jobs:
         if: always() && github.event.inputs.dry_run != 'true'
         # data/audit/scraper-spend-ledger.jsonl: discover-regional-serp-reviews.js's
         # serpQuery calls write attribution rows here (task #752/#784) — never
-        # staged before this weekly cron (Sprint 3, card 3b1637c5).
+        # staged before this cron (Sprint 3, card 3b1637c5).
         env:
           PUSH_RECONCILE_MERGED_JSON: '1'
         run: |

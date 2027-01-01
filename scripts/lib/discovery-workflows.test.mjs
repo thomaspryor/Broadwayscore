@@ -81,7 +81,7 @@ test('BRO-9507/9508: the dropped daily discovery crons are redispatch-covered', 
   const entries = parseCriticalCronEntries(fs.readFileSync(path.join(WF_DIR, 'check-cron-health.yml'), 'utf8'));
   const { ALWAYS_FREEZABLE_CRITICAL } = require('./automation-freeze.js');
   for (const f of ['poll-loureviews.yml', 'promote-we-aggregator.yml', 'collect-talkinbroadway-index.yml',
-    'discover-tour-stop-reviews.yml', 'historical-backfill.yml', 'scrape-new-aggregators.yml', 'collect-outlet-reviews.yml']) {
+    'discover-tour-stop-reviews.yml', 'discover-regional-serp-reviews.yml', 'historical-backfill.yml', 'scrape-new-aggregators.yml', 'collect-outlet-reviews.yml']) {
     const yml = fs.readFileSync(path.join(WF_DIR, f), 'utf8');
     const entry = entries.find((e) => e.workflow === f);
     assert.ok(entry, `${f} missing from CRITICAL_CRONS`);

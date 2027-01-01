@@ -504,7 +504,7 @@ jobs:
       # piece ingested above), for the same reason as the image fetch: the
       # dispatched run checks out the new id. ONE dispatch with every id
       # (comma list): the workflow's concurrency group keeps a single pending
-      # run, so per-id dispatches would drop all but the last. Weekly cron still
+      # run, so per-id dispatches would drop all but the last. The daily cron still
       # catches anything this misses.
       - name: Dispatch UK press discovery for Guardian-triggered shows
         # Only once the new show is actually in the private repo; a dispatch
@@ -516,7 +516,7 @@ jobs:
         run: |
           IDS=$(node -e "const d=require('./data/audit/last-promotion-ids.json');console.log(d.promoted.filter(p=>p.source==='guardian-review').map(p=>p.id).join(','))" 2>/dev/null)
           if [ -n "$IDS" ]; then
-            gh workflow run discover-regional-serp-reviews.yml -f show="$IDS" || echo "::warning::regional SERP dispatch failed for $IDS — weekly cron will pick it up"
+            gh workflow run discover-regional-serp-reviews.yml -f show="$IDS" || echo "::warning::regional SERP dispatch failed for $IDS — the daily cron will pick it up"
           fi
       - name: Push aggregator-archive to private repo (PV)
         if: always()
