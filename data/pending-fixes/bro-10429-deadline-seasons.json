@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10429-deadline-seasons",
   "planId": "9334dbdd-4f1b-42d4-927d-82790d175a16",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T21:46:20.894Z",
   "submitter": {
     "name": null,
@@ -197,5 +197,135 @@
         "sourcePath": "stereophonic-2024/deadline--unknown.json"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T22:47:53.715Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-last-five-years-2025/deadline--greg-evans.json isNonReview: true -> false",
+      "reviewUrl": "https://deadline.com/feature/broadway-show-reviews-2024-2025-season-1236284911/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-last-five-years-2025/deadline--greg-evans.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "purpose-2025/deadline--greg-evans.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://deadline.com/feature/broadway-show-reviews-2024-2025-season-1236284911/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "purpose-2025/deadline--greg-evans.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "redwood-2025/deadline--greg-evans.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://deadline.com/feature/broadway-show-reviews-2024-2025-season-1236284911/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "redwood-2025/deadline--greg-evans.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-2024/deadline--greg-evans.json isRoundupArticle: true -> false",
+      "reviewUrl": "https://deadline.com/feature/broadway-show-reviews-spring-2024-1235866317/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "lempicka-2024/deadline--greg-evans.json isRoundupArticle: true -> false",
+      "reviewUrl": "https://deadline.com/feature/broadway-show-reviews-spring-2024-1235866317/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stereophonic-2024/deadline--greg-evans.json isRoundupArticle: true -> false",
+      "reviewUrl": "https://deadline.com/feature/broadway-show-reviews-spring-2024-1235866317/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-outsiders-2024/deadline--greg-evans.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://deadline.com/feature/broadway-show-reviews-spring-2024-1235866317/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-outsiders-2024/deadline--greg-evans.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-streetcar-named-desire-off-broadway-2025/deadline--greg-evans.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://deadline.com/feature/broadway-show-reviews-2024-2025-season-1236284911/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-streetcar-named-desire-off-broadway-2025/deadline--greg-evans.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-streetcar-named-desire-off-broadway-2025/deadline--greg-evans.json isNonReview: true -> false",
+      "reviewUrl": "https://deadline.com/feature/broadway-show-reviews-2024-2025-season-1236284911/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-streetcar-named-desire-off-broadway-2025/deadline--greg-evans.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "suffs-2024/deadline--unknown.json rejectionReason: \"not_a_review\" -> null",
+      "reviewUrl": "https://deadline.com/feature/broadway-show-reviews-spring-2024-1235866317/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "suffs-2024/deadline--unknown.json rejectedAt: \"2026-10-05T03:28:53.746Z\" -> null"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted buena-vista-social-club-2025/deadline--greg-evans.json",
+      "removed": "buena-vista-social-club-2025/deadline--greg-evans.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted operation-mincemeat-2025/deadline--greg-evans.json",
+      "removed": "operation-mincemeat-2025/deadline--greg-evans.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted heart-of-rock-and-roll-2024/deadline--greg-evans.json",
+      "removed": "heart-of-rock-and-roll-2024/deadline--greg-evans.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted suffs-2024/deadline--greg-evans.json",
+      "removed": "suffs-2024/deadline--greg-evans.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted stereophonic-2024/deadline--unknown.json",
+      "removed": "stereophonic-2024/deadline--unknown.json",
+      "reviewUrl": "no-address:stereophonic-2024|deadline|"
+    }
+  ],
+  "executedIn": "ci"
 }
