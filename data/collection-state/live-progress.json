@@ -1,19 +1,37 @@
 {
-  "updatedAt": "2027-01-01T11:43:46.194Z",
-  "processed": 0,
-  "failed": 1,
-  "successRate": "0%",
+  "updatedAt": "2027-01-01T13:38:08.340Z",
+  "processed": 48,
+  "failed": 63,
+  "successRate": "43.2%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 36,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 5,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 3,
+    "archiveToday": 9,
+    "archive": 6
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2027-01-01T13:08:26.536Z",
+      "event": "bb-session",
+      "session": "9bc301a8",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?_r=1&res=9C01E5DE133BF937A25"
+    },
+    {
+      "t": "2027-01-01T13:08:26.655Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-01T13:17:37.793Z",
+      "event": "bb-session",
+      "session": "7428b5c2",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    }
+  ]
 }
