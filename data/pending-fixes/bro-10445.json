@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10445",
   "planId": "d0002d3d-cab8-4cd4-b1fa-6631785f47ac",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T02:47:05.031Z",
   "submitter": {
     "name": null,
@@ -56,5 +56,43 @@
         "description": "Why it is off the Broadway page"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T04:23:19.177Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved slave-play-2021/cititour--brian-scott-lipton.json → slave-play-2019/cititour--brian-scott-lipton.json",
+      "cleared": [],
+      "removed": "slave-play-2021/cititour--brian-scott-lipton.json",
+      "reviewUrl": "https://cititour.com/NYC_Broadway/Slave-Play/978"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved slave-play-2021/newyorker--shauna-lyon.json → slave-play-2019/newyorker--shauna-lyon.json",
+      "cleared": [],
+      "removed": "slave-play-2021/newyorker--shauna-lyon.json",
+      "reviewUrl": "https://www.newyorker.com/goings-on-about-town/theatre/slave-play-10-21-19"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved fun-home-2015/curtainup--elyse-sommer.json → fun-home-off-broadway-2013/curtainup--elyse-sommer.json",
+      "cleared": [],
+      "removed": "fun-home-2015/curtainup--elyse-sommer.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweat-2017/lighting-and-sound-america--david-barbour.json wrongProduction: null -> true",
+      "reviewUrl": "no-address:sweat-2017|lighting-and-sound-america|davidbarbour"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sweat-2017/lighting-and-sound-america--david-barbour.json wrongProductionReason: null -> \"Reviews the fall 2016 Public Theater run; held on sweat-off-broadway-2016\""
+    }
+  ],
+  "executedIn": "ci"
 }
