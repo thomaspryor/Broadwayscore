@@ -119,7 +119,8 @@ const { parseArgs: parseCliArgs } = require('./lib/cli-args.js');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { selectDrainCandidates, fetchDrainIssuesWithComments, isAutoFiledParked, isDrainEligible, isSessionParkedDrainable, drainDispatchOpts } = require('./lib/linear-drain-parked.js');
-const { checkPark, computeContentHash } = require('./lib/attempt-memory.js');
+const { checkPark, computeContentHash, MACHINE_REFUSED_KIND, isMachineRefusedOutcome } = require('./lib/attempt-memory.js');
+const { findFreshClaim } = require('./lib/fresh-claim-guard.js');
 const { selectMacLaneCandidates, MAC_LANE_DEFAULT_CAP } = require('./lib/mac-lane-drain.js');
 // BRO-8997: the Mac lane runs one card at a time per tick and at most 2 alive: each headless session
 // takes a worktree (~2GB) on a Mac that has run low on disk.
@@ -170,6 +171,14 @@ const ORPHAN_TIMEOUT_H = dispatchReconcile.ORPHAN_TIMEOUT_H;
 // actually starts; one that never spawns at all (refused before reaching
 // bsc-runner) is retried automatically once the cooldown clears.
 const RETRY_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+// BRO-10086: a start the Mac itself refused (disk, memory, login, job limit) says nothing about the card, so it
+// waits only as long as the watchdog's own backoff, and does not use up the day's dispatches.
+const MACHINE_REFUSED_COOLDOWN_MS = require('./lib/dispatch-watchdog-core.js').ABANDONED_BACKOFF_MS;
+// Refused starts cost no model spend but do cost a board read and a slot, so they are still bounded.
+const DAILY_START_CAP = 3 * DAILY_DISPATCH_CAP;
+// A card linear-next refused three times in a row gets one more try a day: what refused it (a branch since
+// landed, a claim since released) is often gone, and nothing else would ever offer it again.
+const LAUNCH_REFUSED_RETRY_MS = DAY_MS;
 
 const USAGE = `linear-drain-parked.js — dispatch parked, auto-filed Linear issues (BRO-293).
 
@@ -274,16 +283,24 @@ function readSharedDispatchLedgerStrict() {
   return out;
 }
 
+const startKey = (identifier, ts) => `${identifier}|${ts}`;
+/** PURE. Keys of the starts the Mac refused, from the reconciler's own outcome rows. */
+function machineRefusedStarts(entries) {
+  return new Set((entries || []).filter(isMachineRefusedOutcome).map((e) => startKey(e.cardId, e.judgedDispatchTs)));
+}
+
 // Which identifiers were dispatched within the cooldown window, regardless
 // of outcome — a refused/failed attempt is retried once the cooldown clears
 // (past-cooldown entries are simply ignored, not cleaned up: the ledger is
 // append-only, same convention as dispatch-ledger.js/digest-autofix.js).
 function recentlyAttempted(entries, { now = Date.now(), cooldownMs = RETRY_COOLDOWN_MS } = {}) {
   const set = new Set();
+  const refused = machineRefusedStarts(entries);
   for (const e of entries || []) {
     if (!e || e.event !== 'drain-parked-dispatch' || !e.identifier || !e.ts) continue;
     const age = now - Date.parse(e.ts);
-    if (Number.isFinite(age) && age >= 0 && age < cooldownMs) set.add(e.identifier);
+    const wait = refused.has(startKey(e.identifier, e.ts)) ? Math.min(cooldownMs, MACHINE_REFUSED_COOLDOWN_MS) : cooldownMs;
+    if (Number.isFinite(age) && age >= 0 && age < wait) set.add(e.identifier);
   }
   return set;
 }
@@ -350,7 +367,16 @@ function reconcileOutcomes(ledgerEntries, dispatchLedgerEntries, now = new Date(
     now,
   });
   const newEntries = [];
-  for (const { dispatch: d, cardId, job, kind } of decisions) {
+  for (const { dispatch: d, cardId, job, kind, refusal } of decisions) {
+    if (kind === dispatchReconcile.DECISION_KINDS.MACHINE_REFUSED) {
+      newEntries.push({
+        ts: now.toISOString(),
+        event: 'card-fail', cardId, contentHash: d.contentHash, judgedDispatchTs: d.ts, usd: 0,
+        outcomeKind: MACHINE_REFUSED_KIND, // BRO-10086: no strike, attempt-memory ignores it
+        note: `not started, the Mac refused it: ${String(refusal.reason).slice(0, 160)}`,
+      });
+      continue;
+    }
     if (kind === dispatchReconcile.DECISION_KINDS.ORPHAN) {
       newEntries.push({
       // ts (BRO-3868 regression fix, 2026-09-20): stamp the outcome at the
@@ -508,7 +534,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     log(`[linear-drain-parked] WARN attempt-memory reconcile failed (park checks skipped this run): ${e.message}`);
   }
 
-  const alreadyAttempted = recentlyAttempted(effectiveLedgerEntries);
+  const alreadyAttempted = recentlyAttempted(effectiveLedgerEntries, { now: now.getTime() });
   // BRO-10086: the lane now runs from the watchdog too; read comments only for cards it can take.
   if (macLane) issues = issues.filter((iss) => iss && require('./lib/mac-only-marker.js').isMacOnlyCard(iss));
   issues = await fetchDrainIssuesWithComments(issues, {
@@ -522,11 +548,18 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   for (const iss of issues) {
     if (!iss || !iss.identifier || !isDrainEligible(iss)) continue;
     const hash = computeIssueContentHash(iss);
-    const park = checkPark(effectiveLedgerEntries, iss.identifier, hash);
+    const park = checkPark(effectiveLedgerEntries, iss.identifier, hash, { noStartRetryMs: LAUNCH_REFUSED_RETRY_MS, nowMs: now.getTime() });
     if (park.parked) {
       parkedIds.add(iss.identifier);
       log(`[linear-drain-parked] ${iss.identifier} skipped — ${park.reason}`);
     }
+  }
+  // BRO-10086: linear-next refuses a card another session claimed in the last hours; do not spend a start on it.
+  for (const iss of issues) {
+    const claim = iss && iss.identifier && findFreshClaim((iss.comments && iss.comments.nodes) || [], now.getTime());
+    if (!claim) continue;
+    parkedIds.add(iss.identifier);
+    log(`[linear-drain-parked] ${iss.identifier} skipped — ${claim.holder} claimed it ${Math.round(claim.ageMs / 60000)} min ago`);
   }
   const excluded = parkedIds.size ? new Set([...alreadyAttempted, ...parkedIds]) : alreadyAttempted;
 
@@ -592,9 +625,11 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       concurrency = computeConcurrency(dispatchedTaskIds, freshDispatchLedgerEntries, concurrencyCap);
       breaker = computeSpendCircuitBreaker(freshOwnLedgerEntries, { thresholdUSD: spendThresholdUSD });
       const dayAgo = now.getTime() - DAY_MS;
-      const lastDay = freshOwnLedgerEntries.filter((e) => e && e.event === 'drain-parked-dispatch' && Date.parse(e.ts) > dayAgo).length;
-      dailyLeft = Math.max(0, dailyCap - lastDay);
-      if (!dailyLeft) log(`[linear-drain-parked] daily cap reached (${lastDay}/${dailyCap} dispatches in the last 24h) — nothing dispatched this run`);
+      const starts = freshOwnLedgerEntries.filter((e) => e && e.event === 'drain-parked-dispatch' && Date.parse(e.ts) > dayAgo);
+      const refused = machineRefusedStarts(effectiveLedgerEntries);
+      const lastDay = starts.filter((e) => !refused.has(startKey(e.identifier, e.ts))).length;
+      dailyLeft = Math.max(0, Math.min(dailyCap - lastDay, DAILY_START_CAP - starts.length));
+      if (!dailyLeft) log(`[linear-drain-parked] daily cap reached (${lastDay}/${dailyCap} dispatches, ${starts.length}/${DAILY_START_CAP} starts in the last 24h) — nothing dispatched this run`);
     } catch (e) {
       log(`[linear-drain-parked] WARN spend/concurrency guard computation failed (failing CLOSED — no dispatch this run): ${e.message}`);
     }

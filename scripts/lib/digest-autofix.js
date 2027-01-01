@@ -67,7 +67,7 @@ const { spawn, execFileSync } = require('child_process');
 const dispatchLedger = require('./dispatch-ledger.js');
 const dispatchReconcile = require('./dispatch-reconcile.js');
 const { withFileLock } = require('./file-lock.js');
-const { checkPark, computeContentHash, isNoStartOutcome } = require('./attempt-memory.js');
+const { checkPark, computeContentHash, isNoStartOutcome, MACHINE_REFUSED_KIND } = require('./attempt-memory.js');
 // BRO-3412: this path had neither of the two guards the sibling backlog
 // drain has (spend circuit breaker, concurrency ceiling) — verified by grep,
 // not assumed: this module's require list previously had no path to either
@@ -1253,7 +1253,16 @@ function reconcileDigestOutcomes(digestLedgerEntries, tasksById, dispatchLedgerE
     now,
   });
   const newEntries = [];
-  for (const { dispatch: d, cardId, job, kind } of decisions) {
+  for (const { dispatch: d, cardId, job, kind, refusal } of decisions) {
+    if (kind === dispatchReconcile.DECISION_KINDS.MACHINE_REFUSED) {
+      newEntries.push({
+        ts: now.toISOString(),
+        event: 'card-fail', cardId, contentHash: d.contentHash, judgedDispatchTs: d.ts, usd: 0,
+        outcomeKind: MACHINE_REFUSED_KIND, // BRO-10086: no strike, attempt-memory ignores it
+        note: `not started, the Mac refused it: ${String(refusal.reason).slice(0, 160)}`,
+      });
+      continue;
+    }
     if (kind === dispatchReconcile.DECISION_KINDS.ORPHAN) {
       newEntries.push({
       // ts (BRO-3868 regression fix, 2026-09-20): stamp the outcome at the

@@ -81,6 +81,7 @@
 'use strict';
 
 const dispatchLedger = require('./dispatch-ledger.js');
+const { isMachineRefusal } = require('./login-outage.js');
 
 // How far before our own dispatch timestamp a job-spawned event may sit and
 // still be ours. The child process records its spawn a beat AFTER the parent
@@ -102,6 +103,7 @@ const SPAWN_LOOKBACK_MS = 5000;
 const DECISION_KINDS = Object.freeze({
   ORPHAN: 'orphan',              // no job ever spawned, grace window expired; job is null
   RETRY_TIMEOUT: 'retry-timeout', // chain ends at job-retried, successor never spawned in the window
+  MACHINE_REFUSED: 'machine-refused', // the runner refused the launch for this Mac's sake (disk, memory, login, job limit); job is null
   TERMINAL: 'terminal',           // the job reached a terminal event; the caller decides what it MEANS
 });
 
@@ -125,6 +127,29 @@ function pickSpawn(dispatchLedgerEntries, taskId, sinceTs, excludeJobIds) {
       && new Date(e.ts).getTime() >= sinceMs)
     .sort((a, b) => new Date(a.ts).getTime() - new Date(b.ts).getTime());
   return spawns[0] || null;
+}
+
+// A dispatch's own launch guards and the runner's admission checks answer within this time.
+const REFUSAL_WINDOW_MS = 30 * 60 * 1000;
+
+/**
+ * BRO-10086: the 'job-abandoned' row that answered THIS dispatch, when the reason was the machine and not the
+ * card, else null. The first job row after the dispatch decides: a spawn first means it ran. Such a dispatch owns
+ * no later spawn of the same card, and waiting ORPHAN_TIMEOUT_H to call it an orphan put three strikes on cards
+ * that had done nothing wrong (Dec 28 to Jan 1: 18 of 37 Mac-only starts).
+ */
+function machineRefusalOf(dispatchLedgerEntries, taskId, dispatchTs) {
+  const at = new Date(dispatchTs).getTime();
+  let first = null;
+  for (const e of dispatchLedgerEntries || []) {
+    if (!e || String(e.taskId) !== String(taskId)) continue;
+    const spawned = e.event === dispatchLedger.JOB_EVENTS.SPAWNED;
+    if (!spawned && e.event !== dispatchLedger.JOB_EVENTS.ABANDONED) continue;
+    const t = new Date(e.ts).getTime();
+    if (!(t >= (spawned ? at - SPAWN_LOOKBACK_MS : at) && t <= at + REFUSAL_WINDOW_MS)) continue;
+    if (!first || t < first.t) first = { t, e };
+  }
+  return first && first.e.event === dispatchLedger.JOB_EVENTS.ABANDONED && isMachineRefusal(first.e.reason) ? first.e : null;
 }
 
 /**
@@ -188,6 +213,9 @@ function isDispatchResolved(ledgerEntries, cardId, dispatchTs, resolvingEvents) 
  *                       (kill switch, runner disabled, live cmux duplicate,
  *                       already-started issue, lease held, verify gate), so the
  *                       note is the caller's to write.
+ *     'machine-refused' — the runner refused the launch because of this Mac
+ *                       (disk, memory, login, job limit). job is null, refusal is
+ *                       its job-abandoned row. Says nothing about the card.
  *     'retry-timeout' — the retry chain ends at 'job-retried' whose successor
  *                       never spawned inside the same grace window: the resume
  *                       child died before spawning.
@@ -244,9 +272,12 @@ function classifyDispatches({
   // never claimed.
   const spawnedBy = new Map();
   const takenSpawnIds = new Set();
+  const refusedBy = new Map(); // BRO-10086: a refused dispatch never claims a later attempt's spawn
   const ordered = [...dispatches].sort((a, b) => new Date(a.ts).getTime() - new Date(b.ts).getTime());
   ordered.forEach((dispatch) => {
     const taskId = taskIdOf(dispatch);
+    const refusal = machineRefusalOf(dispatchLedgerEntries, taskId, dispatch.ts);
+    if (refusal) { refusedBy.set(dispatch, refusal); return; }
     const spawn = pickSpawn(dispatchLedgerEntries, taskId, dispatch.ts, takenSpawnIds);
     if (!spawn) return;
     takenSpawnIds.add(spawn.jobId);
@@ -260,6 +291,11 @@ function classifyDispatches({
   for (const dispatch of dispatches) {
     const cardId = cardIdOf(dispatch);
     if (isDispatchResolved(ledgerEntries, cardId, dispatch.ts, resolvingEvents)) continue;
+
+    if (refusedBy.has(dispatch)) {
+      decisions.push({ dispatch, cardId, job: null, refusal: refusedBy.get(dispatch), kind: DECISION_KINDS.MACHINE_REFUSED });
+      continue;
+    }
 
     // No unassigned spawn left: fall back to the plain lookup, which lands on a job another
     // row already owns and is dropped by claimedJobIds below (one spawn, two close dispatch
@@ -358,4 +394,4 @@ function outcomeWindowTs(row) {
   return row.judgedDispatchTs || row.ts;
 }
 
-module.exports = { findMyJob, isDispatchResolved, classifyDispatches, DECISION_KINDS, outcomeWindowTs, ORPHAN_TIMEOUT_H };
+module.exports = { machineRefusalOf, findMyJob, isDispatchResolved, classifyDispatches, DECISION_KINDS, outcomeWindowTs, ORPHAN_TIMEOUT_H };

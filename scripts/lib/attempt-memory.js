@@ -48,9 +48,13 @@ const LAUNCH_REFUSED_PREFIX = 'launch-refused:';
 // The reconcilers' ORPHAN rows (digest-autofix, backlog-drain,
 // linear-drain-parked) carry outcomeKind 'no-start'; older rows only the note.
 const NO_START_NOTE_PREFIX = 'spawn never observed';
+// BRO-10086: the runner refused the launch for this Mac's sake (disk, memory, login, job limit). A no-start that
+// counts toward nothing at all: another card would have been refused too.
+const MACHINE_REFUSED_KIND = 'machine-refused';
+const isMachineRefusedOutcome = (e) => !!e && e.event === 'card-fail' && e.outcomeKind === MACHINE_REFUSED_KIND;
 function isNoStartOutcome(e) {
   if (!e || e.event !== 'card-fail') return false;
-  return e.outcomeKind === 'no-start' || String(e.note || '').startsWith(NO_START_NOTE_PREFIX);
+  return isMachineRefusedOutcome(e) || e.outcomeKind === 'no-start' || String(e.note || '').startsWith(NO_START_NOTE_PREFIX);
 }
 
 // Stable hash of the content that actually determines what the loop would
@@ -82,6 +86,7 @@ function attemptOutcomesForCard(ledgerEntries, cardId) {
     // the file-order-as-chronology bug this sort exists to prevent, just
     // reintroduced for one row instead of all of them.
     if (!Number.isFinite(new Date(e.ts).getTime())) continue;
+    if (isMachineRefusedOutcome(e)) continue;
     if (isNoStartOutcome(e)) {
       outcomes.push({ ts: e.ts, contentHash: e.contentHash, outcome: 'no-start', reason: e.note || null });
     } else if (e.event === 'card-fail' || (e.event === 'recovery' && /^fail:/.test(e.note || ''))) {
@@ -118,6 +123,9 @@ function saveParkOverride(cardId, overridesPath = OVERRIDES_PATH) {
  * @param {string} currentContentHash - computeContentHash() of the FRESH card.
  * @param {object} [opts]
  * @param {number} [opts.maxFailures] - default 2.
+ * @param {number} [opts.noStartRetryMs] - a launch-refused park lasts this long after the newest no-start, then one
+ *   more try is allowed. Default: until the card is edited.
+ * @param {number} [opts.nowMs]
  * @param {object} [opts.overrides] - { [cardId]: isoTimestamp } — cardId → when the
  *   owner cleared the park. Failures at or before that timestamp never count.
  * @returns {{parked: boolean, failureStreak: number, reason: string|null}}
@@ -138,6 +146,7 @@ function checkPark(ledgerEntries, cardId, currentContentHash, opts = {}) {
   // noStartRun counts only the no-starts newer than any real outcome.
   const streak = [];
   let noStartRun = 0;
+  let newestNoStartMs = null;
   let sawRealOutcome = false;
   for (let i = outcomes.length - 1; i >= 0; i--) {
     const o = outcomes[i];
@@ -145,6 +154,7 @@ function checkPark(ledgerEntries, cardId, currentContentHash, opts = {}) {
     if (o.contentHash !== currentContentHash) break;
     if (o.outcome === 'no-start') {
       if (!sawRealOutcome) noStartRun++;
+      if (newestNoStartMs === null) newestNoStartMs = new Date(o.ts).getTime();
       continue;
     }
     sawRealOutcome = true;
@@ -153,7 +163,9 @@ function checkPark(ledgerEntries, cardId, currentContentHash, opts = {}) {
   }
 
   if (streak.length < maxFailures) {
-    if (noStartRun >= maxNoStarts) {
+    const retryDue = Number.isFinite(opts.noStartRetryMs) && newestNoStartMs !== null
+      && (opts.nowMs ?? Date.now()) - newestNoStartMs >= opts.noStartRetryMs;
+    if (noStartRun >= maxNoStarts && !retryDue) {
       return {
         parked: true,
         kind: 'launch-refused',
@@ -180,6 +192,8 @@ module.exports = {
   LAUNCH_REFUSED_PREFIX,
   NO_START_NOTE_PREFIX,
   isNoStartOutcome,
+  MACHINE_REFUSED_KIND,
+  isMachineRefusedOutcome,
   OVERRIDES_PATH,
   computeContentHash,
   attemptOutcomesForCard,

@@ -1089,8 +1089,14 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       console.error(`[linear-next] WARN worktree-branch collision check failed (continuing): ${e.message}`);
     }
     if (branchStatuses) {
-      const branchErr = workBranchCollisionGuard(pseudoTask, branchStatuses, args);
+      // BRO-10086: an ended job's work saved on origin is for this worker to continue, not a reason to refuse it.
+      const branchErr = workBranchCollisionGuard(pseudoTask, branchStatuses.filter((b) => !b.savedRef), args);
       if (branchErr) { console.error(`[linear-next] ${branchErr}`); process.exit(1); }
+      const saved = branchStatuses.filter((b) => b.savedRef).map((b) => `origin/${b.savedRef}`);
+      if (saved.length) {
+        console.log(`[linear-next] ${identifier}: earlier unlanded work is saved on ${saved.join(', ')}; the worker is told to continue from it`);
+        seed += `\n\nEARLIER WORK: a previous job on this card ended before landing. Its commits are on ${saved.join(', ')}. Fetch and read them first, and continue from them (merge or cherry-pick what still applies) instead of redoing the work.`;
+      }
     }
   }
 
