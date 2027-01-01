@@ -4853,10 +4853,11 @@
       "ingested": 1
     },
     "the-whos-tommy-tour-2026|2026-10-14|Overland Park": {
-      "at": "2026-11-08",
-      "done": true,
-      "attempts": 5,
-      "candidates": 9,
+      "at": "2027-01-01",
+      "v": 3,
+      "done": false,
+      "attempts": 1,
+      "candidates": 4,
       "ingested": 0
     },
     "the-music-man-tour-2026|2026-03-30|Champaign": {
@@ -5617,10 +5618,11 @@
       "ingested": 0
     },
     "the-whos-tommy-tour-2026|2026-10-16|Denver": {
-      "at": "2026-11-09",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 10,
+      "attempts": 1,
+      "candidates": 3,
       "ingested": 0
     },
     "mystic-pizza-tour-2026|2026-10-16|Fort Collins": {
@@ -7305,11 +7307,12 @@
       "ingested": 1
     },
     "the-whos-tommy-tour-2026|2026-10-20|Tucson": {
-      "at": "2026-11-13",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 9,
-      "ingested": 1
+      "attempts": 1,
+      "candidates": 4,
+      "ingested": 0
     },
     "the-bodyguard-tour-2026|2026-10-20|Elmira": {
       "at": "2027-01-01",
@@ -10019,11 +10022,12 @@
       "ingested": 4
     },
     "the-whos-tommy-tour-2026|2026-10-27|Los Angeles": {
-      "at": "2026-11-26",
-      "done": false,
-      "attempts": 6,
-      "candidates": 6,
-      "ingested": 4
+      "at": "2027-01-01",
+      "v": 3,
+      "done": true,
+      "attempts": 1,
+      "candidates": 4,
+      "ingested": 1
     },
     "menopause-the-musical-tour-2026|2026-10-27|Shipshewana": {
       "at": "2027-01-01",
@@ -19131,10 +19135,11 @@
       "ingested": 0
     },
     "the-whos-tommy-tour-2026|2026-11-17|San Jose": {
-      "at": "2026-12-11",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 0,
+      "attempts": 1,
+      "candidates": 5,
       "ingested": 1
     },
     "dolly-partons-smoky-mountain-christmas-carol-tour-2026|2026-11-17|Huntington": {
@@ -46452,11 +46457,48 @@
     "beetlejuice-tour-2026|2026-10-27|Springfield|https://www.springfieldmo-theater.com/reviews/customer-reviews/beetlejuice": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T12:28:33.712Z",
-    "searched": 2,
-    "ingested": 0,
+    "at": "2027-01-01T12:35:23.479Z",
+    "searched": 5,
+    "ingested": 1,
     "outOfWindow": 0,
-    "stops": []
+    "stops": [
+      {
+        "key": "the-whos-tommy-tour-2026|2026-11-17|San Jose",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"The Who's Tommy\" review San Jose",
+        "candidates": 5,
+        "ingested": [
+          {
+            "url": "https://www.metrosiliconvalley.com/the-whos-tommy-the-musical-in-san-jose",
+            "outletId": "metro-silicon-valley",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
+      },
+      {
+        "key": "the-whos-tommy-tour-2026|2026-10-27|Los Angeles",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"The Who's Tommy\" review Los Angeles",
+        "candidates": 4,
+        "ingested": [
+          {
+            "url": "https://laexcites.com/review-the-whos-tommy-hollywood-pantages-theatre",
+            "outletId": "la-excites",
+            "action": "updated"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
+      }
+    ]
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
@@ -50521,7 +50563,12 @@
     "broadwayworld.com|tickets to beetlejuice north american to": "2027-01-01",
     "arkansasonline.com|opinion theater review national tour of ": "2027-01-01",
     "commonsensemedia.org|beetlejuice parents guide movie review c": "2027-01-01",
-    "springfieldmo-theater.com|customer reviews for beetlejuice springf": "2027-01-01"
+    "springfieldmo-theater.com|customer reviews for beetlejuice springf": "2027-01-01",
+    "nsmz.ca|review the who s tommy delivers a rock a": "2027-01-01",
+    "theatermania.com|review national tour of the who s tommy ": "2027-01-01",
+    "becauseitoldyouso.com|broadway in tucson review the who s tomm": "2027-01-01",
+    "broadwayworld.com|review the who s tommy the musical at co": "2027-01-01",
+    "discoverhollywood.com|the who s tommy hollywood pantages theat": "2027-01-01"
   },
   "refusedV": 3
 }
