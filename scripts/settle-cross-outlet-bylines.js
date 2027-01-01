@@ -185,10 +185,16 @@ async function main() {
       const others = fs.readdirSync(path.dirname(filePath)).filter((n) => n.endsWith('.json') && n !== path.basename(filePath)).map((n) => { try { return [n, read(`${showId}/${n}`)]; } catch { return [n, null]; } });
       const twin = B.copyOf(d, name, others, (rec, file) => hasValidScore(rec) && isIncludableForRebuild(rec, show, path.join(path.dirname(filePath), file)));
       if (twin) {
+        const writes = B.retire(d, path.basename(filePath), twin, others.find(([n]) => n === twin)[1], name);
+        if (!writes.length) {
+          count('not corrected (kept file set by hand)');
+          say(rel, `the page names ${name}, but ${twin} was set by hand and points back here: both left alone`);
+          write(B.apply(d, 'refused', undefined, `the page names ${name}; ${twin} was set by hand`));
+          continue;
+        }
         count('copy of a review already on file');
         say(rel, `the page names ${name}; ${twin} already holds that review`);
-        const kept = others.find(([n]) => n === twin)[1];
-        B.retire(d, path.basename(filePath), twin, kept, name).every(([n, rec]) => write(rec, path.join(path.dirname(filePath), n)));
+        writes.every(([n, rec]) => write(rec, path.join(path.dirname(filePath), n)));
         continue;
       }
       const taken = B.takeName(d, path.basename(filePath), name, others, isHeldCopy);
