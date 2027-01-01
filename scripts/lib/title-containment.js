@@ -129,32 +129,30 @@ function maskLongerTitles(text, title, knownTitles, norm = basicNorm) {
 
 /**
  * Where `text` prints a known title that is longer than `title` and contains it,
- * as [start, end) offsets into the ORIGINAL text. maskLongerTitles answers "does
- * the short title survive?"; this keeps offsets, for callers that already hold
+ * as [start, end) offsets. maskLongerTitles answers "does the short title
+ * survive?" on normalised text; this keeps offsets, for callers that already hold
  * the short title's own hits (BRO-10459: one mention of "Miss Saigon" was counted
- * as "Miss Saigon" and as "Saigon").
+ * as "Miss Saigon" and as "Saigon"). Pass only titles the caller itself matches or
+ * skips on purpose: a longer title it cannot match must not hide the shorter one,
+ * or the mention is counted as no show at all. Quotes are not folded, for the
+ * same reason.
  * @param {string} text
  * @param {string} title
  * @param {Iterable<string>} knownTitles
  * @param {Map<string, number[][]>} [cache] share one per text across titles
  */
 function longerTitleSpans(text, title, knownTitles, cache = new Map()) {
-  // Same length as the input, so offsets hold.
-  const plain = (s) => String(s || '').toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
-  const target = plain(title);
+  const target = String(title || '').toLowerCase();
   if (!target) return [];
   const spans = [];
   for (const known of knownTitles) {
-    if (known.length <= target.length) continue;
-    const other = plain(known);
-    if (!other.includes(target)) continue;
-    if (!cache.has(other)) {
-      const escaped = other.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (known.length <= target.length || !known.toLowerCase().includes(target)) continue;
+    if (!cache.has(known)) {
+      const escaped = known.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const re = new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'giu');
-      cache.set(other, [...String(text || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').matchAll(re)]
-        .map((m) => [m.index, m.index + m[0].length]));
+      cache.set(known, [...text.matchAll(re)].map((m) => [m.index, m.index + m[0].length]));
     }
-    spans.push(...cache.get(other));
+    spans.push(...cache.get(known));
   }
   return spans;
 }

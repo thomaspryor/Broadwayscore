@@ -1236,14 +1236,17 @@ function isShortSubjectName(hitIndexes, textLength) {
  * BRO-10459: one mention is one show. "Midnight at the Never Get" also matches
  * the title "Midnight", and counting both pushed real reviews over the
  * multi-show limit. Drops a title when every place it was found lies inside a
- * longer catalogue title printed there. The longer title need not be counted
- * itself: it may be the show under review or an excluded common-word title. A
- * title that also stands alone keeps all its hits, so the count can only fall.
+ * longer title that is counted in its place, or that is skipped on purpose (the
+ * show under review, a common-word title, a subject name). A longer title the
+ * matcher misses ("Oh, Mary!": \b fails after "!") hides nothing, so its mention
+ * still counts once. A title that also stands alone keeps all its hits, so the
+ * count can only fall.
  */
-function dropNestedTitles(candidates, text) {
+function dropNestedTitles(candidates, skippedTitles, text) {
   const cache = new Map();
+  const owners = [...candidates.map((c) => c.show), ...skippedTitles];
   return candidates.filter(({ show, hits }) => {
-    const spans = longerTitleSpans(text, show, CURRENT_BROADWAY_SHOWS, cache);
+    const spans = longerTitleSpans(text, show, owners, cache);
     return spans.length === 0 || !hits.every((at) => insideSpan(spans, at, show.length));
   });
 }
@@ -1301,15 +1304,21 @@ function detectMultiShowContent(text, expectedShowId, opts = {}) {
   // one entry here == one distinct title, and foundShows.length is a count of
   // DIFFERENT shows rather than of productions.
   const matched = [];
+  const skipped = []; // titles not counted on purpose; they still own what they contain
   for (const show of CURRENT_BROADWAY_SHOWS) {
     // Skip common English words that happen to be show titles
-    if (COMMON_WORD_SHOW_TITLES.has(show)) continue;
-    if (subjectNames && SUBJECT_MODE_COMMON_WORDS.has(show)) continue;
+    if (COMMON_WORD_SHOW_TITLES.has(show)) { skipped.push(show); continue; }
+    if (subjectNames && SUBJECT_MODE_COMMON_WORDS.has(show)) { skipped.push(show); continue; }
 
     // Skip if this is the expected show
     const showWords = show.split(/\s+/);
     const isExpectedShow = expectedWords.some(ew => showWords.some(sw => sw.includes(ew) || ew.includes(sw)));
-    if (isExpectedShow) continue;
+    if (isExpectedShow) {
+      // The test above is loose ("A View from the Bridge" is skipped for any show id with an "a" in it),
+      // so only a title made of the expected words may absorb a shorter one.
+      if (showWords.every((w) => w.length <= 3 || expectedWords.includes(w))) skipped.push(show);
+      continue;
+    }
 
     // Use word-boundary regex instead of substring matching
     const escaped = show.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1327,10 +1336,10 @@ function detectMultiShowContent(text, expectedShowId, opts = {}) {
     // is the review's SUBJECT (Marilyn, Dorothy, Kilgallen in a play about
     // Monroe), not a cross-show mention. A junk index or sidebar lists each
     // title once or twice, or clusters repeats inside one card.
-    if (subjectNames && isSubjectName(hits, text.length)) continue;
+    if (subjectNames && isSubjectName(hits, text.length)) { skipped.push(show); continue; }
     matched.push({ show, hits });
   }
-  const candidates = opts.nestedTitles === false ? matched : dropNestedTitles(matched, text);
+  const candidates = opts.nestedTitles === false ? matched : dropNestedTitles(matched, skipped, text);
   const threshold = text.length < 1000 ? 3
     : text.length < 3000 ? 5
     : text.length < 5000 ? 7

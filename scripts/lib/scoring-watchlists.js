@@ -151,6 +151,8 @@ const LLM_INPUT_FILES = [
   'scripts/lib/multi-show-asterisk-divider.js',
   'scripts/llm-scoring/trim-multi-show.ts',
   'scripts/llm-scoring/multi-show-detector.ts',
+  // BRO-10459: multi-show-detector.ts and content-quality.js count titles with its longerTitleSpans.
+  'scripts/lib/title-containment.js',
   // BRO-7877: trim-multi-show.ts cuts Vulture / Washington Post columns with these (section + nearby titles).
   'scripts/lib/column-section-extract.js',
   'scripts/lib/opening-night-lane/lane-guards.js',

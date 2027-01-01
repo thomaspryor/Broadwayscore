@@ -12,7 +12,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const TITLES = ['Crowds Shun', 'Miss Saigon', 'Saigon', 'Midnight at the Never Get', 'Midnight', 'A View from the Bridge',
-  'The Bridge', 'Love Me', 'Love', 'Mary Jane', 'Mary', "All the World's a Stage", 'All the World', 'The Boy from Oz', 'The Boy', 'Hamlet'];
+  'The Bridge', 'Love Me', 'Love', 'Mary Jane', 'Mary', "All the World's a Stage", 'All the World', 'The Boy from Oz', 'The Boy', 'Hamlet', 'Oh, Mary!', 'Hamilton'];
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-10459-'));
 const previous = process.env.SHOWS_JSON_PATH;
 process.env.SHOWS_JSON_PATH = path.join(dir, 'shows.json');
@@ -55,9 +55,19 @@ test('the longer title may be the show under review', () => {
   assert.deepEqual(r.showsFound, []);
 });
 
-test('a curly apostrophe in the longer title does not hide it', () => {
-  const r = detectMultiShowContent(review('It borrows from All the World’s a Stage.'), SHOW);
-  assert.ok(!r.showsFound.includes('all the world'), r.showsFound.join(', '));
+test('a longer title the matcher misses still counts once, through the shorter one', () => {
+  const curly = detectMultiShowContent(review('It borrows from All the World’s a Stage.'), SHOW);
+  assert.deepEqual(curly.showsFound, ['all the world']);
+  // \b cannot match after "!", so "Oh, Mary!" is counted as "Mary"; dropping it let this listing through.
+  const listing = detectMultiShowContent(review('Oh, Mary! Hamlet. Hamilton.'), SHOW);
+  assert.deepEqual(listing.showsFound.sort(), ['hamilton', 'hamlet', 'mary']);
+  assert.equal(listing.detected, true);
+});
+
+test('a long title skipped only by the loose expected-show test does not hide the short one', () => {
+  // "a" sits inside "zanzibar", so the long title is skipped; the mention must still count once.
+  const r = detectMultiShowContent(review('It recalls A View from the Bridge.'), 'zanzibar-2020');
+  assert.deepEqual(r.showsFound, ['the bridge']);
 });
 
 test('a listing of different shows is still refused, nested pairs and all', () => {
