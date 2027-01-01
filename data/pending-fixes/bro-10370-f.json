@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10370-f",
+  "planId": "cc8bdde3-650f-4517-8ff7-f5963635d5a4",
+  "status": "pending",
+  "createdAt": "2027-01-01T17:39:30.782Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 17 previews and event listings filed as US tour reviews (part 1 of 2)",
+    "steps": [
+      "hadestown-tour-2024/oazis--unknown.json: wrongProduction",
+      "hadestown-tour-2024/oazis--unknown.json: wrongProductionReason",
+      "the-unauthorized-hallmark-ish-parody-musical-tour-2026/oazis--unknown.json: wrongProduction",
+      "the-unauthorized-hallmark-ish-parody-musical-tour-2026/oazis--unknown.json: wrongProductionReason",
+      "the-bodyguard-tour-2026/oazis--unknown.json: wrongProduction",
+      "the-bodyguard-tour-2026/oazis--unknown.json: wrongProductionReason",
+      "the-bodyguard-tour-2026/post-and-courier--vincent-harris.json: wrongProduction",
+      "the-bodyguard-tour-2026/post-and-courier--vincent-harris.json: wrongProductionReason",
+      "clue-tour-2025/hoodline--caleb-lawson.json: wrongProduction",
+      "clue-tour-2025/hoodline--caleb-lawson.json: wrongProductionReason",
+      "clue-tour-2025/oazis--unknown.json: wrongProduction",
+      "clue-tour-2025/oazis--unknown.json: wrongProductionReason",
+      "the-music-man-tour-2026/oazis--unknown.json: wrongProduction",
+      "the-music-man-tour-2026/oazis--unknown.json: wrongProductionReason",
+      "jersey-boys-tour-2026/wgntv--kristina-miller.json: wrongProduction",
+      "jersey-boys-tour-2026/wgntv--kristina-miller.json: wrongProductionReason",
+      "freestyle-love-supreme-tour-2022/stark-insider--monica-turner.json: wrongProduction",
+      "freestyle-love-supreme-tour-2022/stark-insider--monica-turner.json: wrongProductionReason",
+      "beetlejuice-tour-2026/oazis--unknown.json: wrongProduction",
+      "beetlejuice-tour-2026/oazis--unknown.json: wrongProductionReason",
+      "the-whos-tommy-tour-2026/metro-silicon-valley--aaron-carnes.json: wrongProduction",
+      "the-whos-tommy-tour-2026/metro-silicon-valley--aaron-carnes.json: wrongProductionReason",
+      "the-sound-of-music-tour-2025/buffalorising--unknown.json: wrongProduction",
+      "the-sound-of-music-tour-2025/buffalorising--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2024/oazis--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hadestown-tour-2024/oazis--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-tour-2024/oazis--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hadestown-tour-2024/oazis--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-unauthorized-hallmark-ish-parody-musical-tour-2026/oazis--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-unauthorized-hallmark-ish-parody-musical-tour-2026/oazis--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-unauthorized-hallmark-ish-parody-musical-tour-2026/oazis--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-unauthorized-hallmark-ish-parody-musical-tour-2026/oazis--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bodyguard-tour-2026/oazis--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-bodyguard-tour-2026/oazis--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bodyguard-tour-2026/oazis--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-bodyguard-tour-2026/oazis--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bodyguard-tour-2026/post-and-courier--vincent-harris.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-bodyguard-tour-2026/post-and-courier--vincent-harris.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bodyguard-tour-2026/post-and-courier--vincent-harris.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-bodyguard-tour-2026/post-and-courier--vincent-harris.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "clue-tour-2025/hoodline--caleb-lawson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "clue-tour-2025/hoodline--caleb-lawson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "clue-tour-2025/hoodline--caleb-lawson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "clue-tour-2025/hoodline--caleb-lawson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "clue-tour-2025/oazis--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "clue-tour-2025/oazis--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "clue-tour-2025/oazis--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "clue-tour-2025/oazis--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-music-man-tour-2026/oazis--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-music-man-tour-2026/oazis--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-music-man-tour-2026/oazis--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-music-man-tour-2026/oazis--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jersey-boys-tour-2026/wgntv--kristina-miller.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jersey-boys-tour-2026/wgntv--kristina-miller.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jersey-boys-tour-2026/wgntv--kristina-miller.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "jersey-boys-tour-2026/wgntv--kristina-miller.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "freestyle-love-supreme-tour-2022/stark-insider--monica-turner.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "freestyle-love-supreme-tour-2022/stark-insider--monica-turner.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "freestyle-love-supreme-tour-2022/stark-insider--monica-turner.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "freestyle-love-supreme-tour-2022/stark-insider--monica-turner.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2026/oazis--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "beetlejuice-tour-2026/oazis--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2026/oazis--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "beetlejuice-tour-2026/oazis--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-whos-tommy-tour-2026/metro-silicon-valley--aaron-carnes.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-whos-tommy-tour-2026/metro-silicon-valley--aaron-carnes.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-whos-tommy-tour-2026/metro-silicon-valley--aaron-carnes.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-whos-tommy-tour-2026/metro-silicon-valley--aaron-carnes.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-sound-of-music-tour-2025/buffalorising--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-sound-of-music-tour-2025/buffalorising--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-sound-of-music-tour-2025/buffalorising--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-sound-of-music-tour-2025/buffalorising--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}

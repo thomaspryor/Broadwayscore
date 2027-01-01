@@ -1,0 +1,109 @@
+{
+  "issueNumber": "bro-10370-f-b",
+  "planId": "ad4206f2-33c0-4eb0-a259-64223c3bb292",
+  "status": "pending",
+  "createdAt": "2027-01-01T17:39:30.782Z",
+  "afterPlan": "bro-10370-f",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 17 previews and event listings filed as US tour reviews (part 2 of 2)",
+    "steps": [
+      "the-outsiders-tour-2025/latimes--sarah-mosqueda.json: wrongProduction",
+      "the-outsiders-tour-2025/latimes--sarah-mosqueda.json: wrongProductionReason",
+      "dirty-dancing-tour-2026/arkansas-democrat-gazette--eric-e-harrison.json: wrongProduction",
+      "dirty-dancing-tour-2026/arkansas-democrat-gazette--eric-e-harrison.json: wrongProductionReason",
+      "the-notebook-tour-2025/the-state-news--tye-piotruchowski.json: wrongProduction",
+      "the-notebook-tour-2025/the-state-news--tye-piotruchowski.json: wrongProductionReason",
+      "mamma-mia-tour-2026/oazis--unknown.json: wrongProduction",
+      "mamma-mia-tour-2026/oazis--unknown.json: wrongProductionReason",
+      "mamma-mia-tour-2026/fwtx--kenzie-johnson.json: wrongProduction",
+      "mamma-mia-tour-2026/fwtx--kenzie-johnson.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-outsiders-tour-2025/latimes--sarah-mosqueda.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-outsiders-tour-2025/latimes--sarah-mosqueda.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-outsiders-tour-2025/latimes--sarah-mosqueda.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-outsiders-tour-2025/latimes--sarah-mosqueda.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dirty-dancing-tour-2026/arkansas-democrat-gazette--eric-e-harrison.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dirty-dancing-tour-2026/arkansas-democrat-gazette--eric-e-harrison.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dirty-dancing-tour-2026/arkansas-democrat-gazette--eric-e-harrison.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "dirty-dancing-tour-2026/arkansas-democrat-gazette--eric-e-harrison.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-notebook-tour-2025/the-state-news--tye-piotruchowski.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-notebook-tour-2025/the-state-news--tye-piotruchowski.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-notebook-tour-2025/the-state-news--tye-piotruchowski.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-notebook-tour-2025/the-state-news--tye-piotruchowski.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mamma-mia-tour-2026/oazis--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mamma-mia-tour-2026/oazis--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mamma-mia-tour-2026/oazis--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mamma-mia-tour-2026/oazis--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mamma-mia-tour-2026/fwtx--kenzie-johnson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mamma-mia-tour-2026/fwtx--kenzie-johnson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mamma-mia-tour-2026/fwtx--kenzie-johnson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mamma-mia-tour-2026/fwtx--kenzie-johnson.json: wrongProductionReason"
+      }
+    ]
+  }
+}
