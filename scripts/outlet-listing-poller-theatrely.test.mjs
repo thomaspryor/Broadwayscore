@@ -75,6 +75,7 @@ test('the headline is the story title, never the "read more" button', async () =
   assert.ok(items.length >= 20);
   assert.ok(!items.some((i) => /read more/i.test(i.headline)));
   assert.ok(!items.some((i) => /refreshers/.test(i.url)), 'revisits of long-runners stay out');
+  assert.ok(!items.some((i) => /round-?up/.test(i.url)), 'multi-show roundups are never one show\'s review');
 });
 
 test('a common-word title needs capitals in the headline and a credit on the page', async () => {
