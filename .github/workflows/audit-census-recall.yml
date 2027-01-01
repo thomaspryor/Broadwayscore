@@ -219,7 +219,7 @@ jobs:
   # `measure` would kill the recall trend commit above. It runs even when `measure` fails.
   #
   # FREE EXCEPT ONE LISTING: no scraper secret is in any env here but the UK tours step's (LINEAR_API_KEY is also on
-  # the two card steps, BRO-9644 and BRO-10023), so scraper fallbacks that need a key cannot spend elsewhere. That step
+  # the three card steps, BRO-9644, BRO-10023 and BRO-10515), so scraper fallbacks that need a key cannot spend elsewhere. That step
   # reads The Reviews Hub through the paid page reader (about 47 pages, 10 cents a week, owner approved, BRO-10023);
   # only --paid-pages plus a source's weeklyPaidPages page limit allows it, and no other source has one. --no-serp skips the paid SERP outlets, which keep their committed reports.
   # review-texts is NOT checked out on purpose: the committed reports were built against reviews.json,
@@ -230,7 +230,7 @@ jobs:
     needs: measure
     if: ${{ always() && !inputs.no_trend && vars.CENSUS_RECALL_DISABLED != '1' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 125
+    timeout-minutes: 165
     steps:
       - id: root_checkout
         timeout-minutes: 5
@@ -309,6 +309,19 @@ jobs:
           git commit -m "audit: outlet census reports [skip ci]"
           bash scripts/lib/push-with-retry.sh 5 main
 
+      # BRO-10515: seven more free listings for the two UK finders below, a page limit's worth of recent weeks. Before them on
+      # purpose: a tour seen only with these outlets would otherwise be on neither card. No scraper key, so nothing is spent.
+      - name: More UK review listings (local, not committed)
+        if: ${{ !cancelled() }}
+        continue-on-error: true  # gate-arm-ok: a failed listing keeps its old file, which the finders refuse as stale
+        env:
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+        run: |
+          timeout 900 node scripts/outlet-census.js --market=london --since="$(date -u -d '120 days ago' +%F)" \
+            --outlet=british-theatre,everything-theatre,artsdesk,guardian,telegraph,standard,independent \
+            --concurrency=6 > /tmp/uk-more-census.log 2>&1 || echo "::warning::More UK listings exited $? (see below)"
+          tail -n 20 /tmp/uk-more-census.log
+
       # BRO-10023: a UK tour opens in no London venue, so no London listing ever named one (a reader reported
       # Hamilton's three years late). Reads two years of London outlets' free listings and files or updates ONE
       # Linear card a week naming tours that several outlets reviewed in several cities and we have no page for.
@@ -333,7 +346,44 @@ jobs:
             echo "- WARNING: UK tours step exited $rc" >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      # That step's paid page reads happen after the report commit above, so their spend rows need their own.
+      # BRO-10515: the Mail+ reader drops a review of a show we do not list. This reads the same pages again (owner's
+      # sign-in, free, files nothing) and hands those reviews to the finder below.
+      - name: Daily Mail reviews of shows we do not list (local, not committed)
+        if: ${{ !cancelled() && vars.MAILPLUS_READER_DISABLED != '1' }}
+        continue-on-error: true  # gate-arm-ok: no file means the finder below reports it
+        env:
+          COOKIES_BUNDLE_1: ${{ secrets.COOKIES_BUNDLE_1 }}
+          COOKIES_BUNDLE_2: ${{ secrets.COOKIES_BUNDLE_2 }}
+          COOKIES_BUNDLE_3: ${{ secrets.COOKIES_BUNDLE_3 }}
+          COOKIES_BUNDLE_4: ${{ secrets.COOKIES_BUNDLE_4 }}
+          COOKIES_BUNDLE_5: ${{ secrets.COOKIES_BUNDLE_5 }}
+          COOKIES_BUNDLE_6: ${{ secrets.COOKIES_BUNDLE_6 }}
+          COOKIES_BUNDLE_7: ${{ secrets.COOKIES_BUNDLE_7 }}
+          COOKIES_BUNDLE_8: ${{ secrets.COOKIES_BUNDLE_8 }}
+          COOKIES_BUNDLE_9: ${{ secrets.COOKIES_BUNDLE_9 }}
+          COOKIES_BUNDLE_10: ${{ secrets.COOKIES_BUNDLE_10 }}
+          COOKIES_BUNDLE_11: ${{ secrets.COOKIES_BUNDLE_11 }}
+        run: |
+          timeout 600 node scripts/discover-mailplus-reviews.js --dry-run --lookback-days=60 --max-articles=40 --leads-out=/tmp/mailplus-leads.json \
+            || echo "::warning::Mail+ leads exited $?"
+
+      # BRO-10515: a show at one theatre, or a tour's first stop, never reaches the three theatres the tour finder needs. 41 that
+      # three or more outlets reviewed had no page on 2027-01-01. Files or updates ONE Linear card a week.
+      - name: UK shows at one theatre we have no page for, to a weekly card
+        if: ${{ !cancelled() }}
+        continue-on-error: true  # gate-arm-ok: advisory first, rule 19; arm after 4 clean weekly runs
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          LEADS: ${{ vars.MAILPLUS_READER_DISABLED != '1' && '--leads=/tmp/mailplus-leads.json' || '' }}
+        run: |
+          rc=0
+          node scripts/uk-show-gaps-weekly.js --card $LEADS || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "::warning::uk-show-gaps-weekly.js exited $rc (listings or Mail+ leads missing, or card failure); see the step log"
+            echo "- WARNING: UK shows at one theatre step exited $rc" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The UK tours step's paid page reads happen after the report commit above, so their spend rows need their own.
       - name: Commit scraper-spend ledger
         if: ${{ always() }}
         continue-on-error: true

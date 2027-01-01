@@ -58,6 +58,7 @@ test('weekly plan: lists the show, respects a decision, and a blind week is not 
   assert.equal(buildPlan({ rows: NIGHT_MUSIC, listings }, [{ ...PAGE, title: 'Other' }], { ...RUN, dispositions: { [key]: { decision: 'x', decidedAt: '2026-12-31' } } }).shows.length, 0);
   const { thereviewshub, ...noHub } = listings;
   assert.equal(buildPlan({ rows: NIGHT_MUSIC, listings: noHub }, [PAGE], RUN).ok, false);
+  assert.equal(buildPlan({ rows: NIGHT_MUSIC, listings, incomplete: ['thereviewshub'] }, [PAGE], RUN).ok, false);
 });
 
 test('a Daily Mail review of a show we do not list is the third outlet', () => {
@@ -84,6 +85,13 @@ test('the command files one card, and fails loudly when the Mail leads are missi
   assert.equal(cards.length, 1);
   assert.equal(cards[0].title, CARD_TITLE);
   assert.equal(main([...args, `--leads=${join(dir, 'missing.json')}`], file), 1);
+  // Too few listings: a card of its own, not silence.
+  cards.length = 0;
+  assert.equal(main([...args, `--now=2027-02-01T12:00:00Z`, `--reports-dir=${dir}`], file), 1);
+  assert.equal(cards.length, 0, 'the tour finder reports a stale Reviews Hub');
+  for (const o of Object.keys(listings).slice(1)) writeFileSync(join(dir, `${o}.manifest.json`), JSON.stringify({ outletId: o, generatedAt: '2026-11-01', items: by(o) }));
+  assert.equal(main(args, file), 1);
+  assert.match(cards[0].title, /could not read/);
 });
 
 // ── The Guardian's sentence headlines ──

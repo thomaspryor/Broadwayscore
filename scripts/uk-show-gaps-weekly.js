@@ -28,6 +28,7 @@ const FRESH_DAYS = 2;
 const HUB = 'thereviewshub';
 const MIN_FRESH = 8; // of the 14 outlets the workflow refreshes
 const CARD_TITLE = 'UK shows outside London that several outlets reviewed and we do not list';
+const BLIND_TITLE = 'The weekly check for UK shows at one theatre could not read its listings';
 const USAGE = 'Usage: node scripts/uk-show-gaps-weekly.js [--card] [--max-new=12] [--recent-days=60] [--leads=FILE] [--reports-dir=DIR] [--shows=FILE] [--dispositions=FILE] [--now=ISO] [--out=FILE]';
 
 function parseArgs(argv) {
@@ -52,12 +53,13 @@ const readJson = (f, fallback) => { try { return JSON.parse(fs.readFileSync(f, '
 const keyOf = (g) => `${g.key}|${g.town}`;
 
 /** { ok, problems, week, shows, capped }: shows reviewed in the last recentDays, minus tours and decided ones. */
-function buildPlan({ rows, listings, leads = [] }, shows, { now, recentDays = 60, maxNew = 12, dispositions = {} }) {
+function buildPlan({ rows, listings, incomplete = [], leads = [] }, shows, { now, recentDays = 60, maxNew = 12, dispositions = {} }) {
   const since = new Date(Date.parse(now) - recentDays * DAY).toISOString().slice(0, 10);
   const fresh = Object.entries(listings || {}).filter(([, d]) => (Date.parse(now) - Date.parse(d || 0)) / DAY <= FRESH_DAYS).map(([o]) => o);
   const problems = [];
   if (!shows.length) problems.push('shows.json unreadable or empty');
   if (!fresh.includes(HUB)) problems.push('The Reviews Hub listing was not refreshed in this run');
+  if (incomplete.includes(HUB)) problems.push('The Reviews Hub listing was only partly read');
   if (fresh.length < MIN_FRESH) problems.push(`only ${fresh.length} listings were refreshed in this run, at least ${MIN_FRESH} are needed`);
   if (problems.length) return { ok: false, problems, week: isoWeek(now), shows: [], capped: [] };
   const tours = new Set(missingTours(rows, shows).map((t) => t.key));
@@ -98,7 +100,13 @@ function main(argv, file = fileListCard) {
   console.log(md.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md.join('\n')}\n`); } catch { /* summary is advisory */ } }
   if (o.out) fs.writeFileSync(o.out, `${JSON.stringify(plan, null, 2)}\n`);
-  if (!plan.ok) return 1;
+  if (!plan.ok) {
+    // The tour finder, one step earlier, already files a card when The Reviews Hub is the trouble.
+    if (o.card && !plan.problems.some((p) => p.startsWith('The Reviews Hub'))) {
+      console.log(`card: ${JSON.stringify(file({ title: BLIND_TITLE, notes: `${plan.week}: the check looked at nothing. ${plan.problems.join('; ')}.\n\nThe listing steps just before "UK shows at one theatre" in the latest audit-census-recall.yml run print which outlets failed and why.\n\nCloses when a run of that step prints its section with no HEALTH line.`, week: plan.week }))}`);
+    }
+    return 1;
+  }
   if (o.card && plan.shows.length) {
     const r = file({ title: CARD_TITLE, notes: cardNotes(plan), week: plan.week });
     console.log(`card: ${JSON.stringify(r)}`);
