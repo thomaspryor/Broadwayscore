@@ -7237,11 +7237,12 @@
       "ingested": 0
     },
     "the-great-gatsby-tour-2026|2026-10-20|Philadelphia": {
-      "at": "2026-11-13",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 10,
-      "ingested": 1
+      "attempts": 1,
+      "candidates": 7,
+      "ingested": 0
     },
     "the-outsiders-tour-2025|2026-10-20|Costa Mesa": {
       "at": "2026-11-14",
@@ -12763,11 +12764,12 @@
       "ingested": 0
     },
     "the-great-gatsby-tour-2026|2026-11-03|Providence": {
-      "at": "2026-11-27",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 3,
-      "ingested": 1
+      "attempts": 1,
+      "candidates": 5,
+      "ingested": 0
     },
     "the-notebook-tour-2025|2026-11-03|Richmond": {
       "at": "2026-11-27",
@@ -15784,10 +15786,11 @@
       "ingested": 0
     },
     "the-great-gatsby-tour-2026|2026-11-10|Buffalo": {
-      "at": "2026-12-04",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 2,
+      "attempts": 1,
+      "candidates": 4,
       "ingested": 0
     },
     "the-notebook-tour-2025|2026-11-10|Pittsburgh": {
@@ -19067,11 +19070,12 @@
       "ingested": 0
     },
     "the-great-gatsby-tour-2026|2026-11-17|Detroit": {
-      "at": "2026-12-11",
-      "done": true,
-      "attempts": 5,
-      "candidates": 2,
-      "ingested": 1
+      "at": "2027-01-01",
+      "v": 3,
+      "done": false,
+      "attempts": 1,
+      "candidates": 5,
+      "ingested": 0
     },
     "the-outsiders-tour-2025|2026-11-17|Portland": {
       "at": "2026-12-11",
@@ -46489,56 +46493,15 @@
     "https://itsnotaboutme.tv/news/theatre-water-for-elephants": "2027-01-01",
     "water-for-elephants-tour-2025|2026-10-27|Tempe|https://www.statepress.com/article/2026/10/review-water-for-elephants": "2027-01-01",
     "https://www.onthereels.com/after-46-years-a-christmas-carol": "2027-01-01",
-    "beauty-and-the-beast-tour-2025|2026-10-20|Denver|https://ingoodtastedenver.com/beauty-and-the-beast": "2027-01-01"
+    "beauty-and-the-beast-tour-2025|2026-10-20|Denver|https://ingoodtastedenver.com/beauty-and-the-beast": "2027-01-01",
+    "the-great-gatsby-tour-2026|2026-11-10|Buffalo|https://www.buffalo-theatre.com/shows/sheas-performing-arts-center/the-great-gatsby": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T13:38:01.180Z",
+    "at": "2027-01-01T14:05:39.830Z",
     "searched": 4,
-    "ingested": 3,
+    "ingested": 0,
     "outOfWindow": 1,
-    "stops": [
-      {
-        "key": "beauty-and-the-beast-tour-2025|2026-11-17|Edmonton",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Beauty and the Beast\" review Edmonton",
-        "candidates": 5,
-        "ingested": [
-          {
-            "url": "https://www.broadwayworld.com/edmonton/article/Review-BEAUTY-AND-THE-BEAST-Enchants-Audiences-at-Edmontons-Northern-Alberta-Jubilee-Auditorium-20261120",
-            "outletId": "broadwayworld",
-            "action": "new"
-          },
-          {
-            "url": "https://infoedmonton.com/article/review-beauty-and-the-beast-casts-a-spell-at-the-jubilee/",
-            "outletId": null,
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 1,
-        "serpFailed": false,
-        "complete": false
-      },
-      {
-        "key": "beauty-and-the-beast-tour-2025|2026-11-10|Calgary",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Beauty and the Beast\" review Calgary",
-        "candidates": 5,
-        "ingested": [
-          {
-            "url": "https://calgaryherald.com/arts-life/theatre/review-beauty-and-the-beast-wins-hearts-with-love-story/",
-            "outletId": "calgary-herald",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      }
-    ]
+    "stops": []
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
@@ -50645,7 +50608,12 @@
     "infoedmonton.com|review beauty and the beast casts a spel": "2027-01-01",
     "calgaryherald.com|review beauty and the beast wins hearts ": "2027-01-01",
     "calgaryherald.com|preview broadway s new beauty and the be": "2027-01-01",
-    "cbsnews.com|behind the scenes of disney s beauty and": "2027-01-01"
+    "cbsnews.com|behind the scenes of disney s beauty and": "2027-01-01",
+    "buffalo-theatre.com|the great gatsby shea s buffalo theatre": "2027-01-01",
+    "broadwayworld.com|the great gatsby takes the stage at shea": "2027-01-01",
+    "motifri.com|touring gatsby musical at ppac swaps sub": "2027-01-01",
+    "theatermania.com|original great gatsby broadway cast memb": "2027-01-01",
+    "broadwayworld.com|review the great gatsby at blumenthal pe": "2027-01-01"
   },
   "refusedV": 3
 }
