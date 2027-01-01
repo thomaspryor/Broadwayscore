@@ -161,6 +161,12 @@ test('the collector fetches a thin copy the vote asked for, even one stored as c
   assert.equal(mayShortCircuitCollected(kept, flags), false);
   assert.equal(mayShortCircuitCollected({ ...kept, needsRefetch: false }, flags), true, 'once');
   assert.equal(mayShortCircuitCollected({ ...kept, _locked: true }, flags), true);
+  // The collector's earlier "already full" skip runs first and must let it through too (588 chars marked isFullReview).
+  const src = fs.readFileSync(new URL('../collect-review-texts.js', import.meta.url), 'utf8');
+  const skip = src.split('\n').find((l) => l.includes('data.isFullReview === true || data.textQuality'));
+  assert.match(skip, /!awaitsFullCopy\(data\)/);
+  // The fetch may bring the same teaser back: the question is open again later, not closed for good.
+  assert.equal(S.liveSettlement(kept, NOW + (S.KEEP_RECHECK_DAYS + 1) * 864e5), null);
 });
 
 test('another city on a North American tour is this production', () => {
@@ -180,4 +186,25 @@ test('a thin file the coverage-holes vote hid is re-opened too, and that vote th
   assert.equal(C.planNeverScored({ cls: 'C' }, { ...r.next, fullText: ARTICLE }, { now: NOW }).action, 'vote');
   // A teaser set aside for the same critic's full review is not this vote's.
   assert.equal(S.votedHidden({ ...hidden, isNonReviewReason: 'auto (not a review): teaser linking to the same critic\'s full review counted here' }), null);
+});
+
+test('the scorer\'s own "not a review" on the same copy is lifted with the flag; one about the new text stands', async () => {
+  const rejected = { rejectionReason: 'not_a_review', rejectedBy: 'ensemble-scoreability-check', rejectedAt: '2026-12-27T01:54:38.748Z', rejectionReasoning: 'x' };
+  const d = { ...(await hiddenRec()), ...rejected, fullText: `${ARTICLE} And the encore.`, textFetchedAt: '2026-12-30T02:45:06.578Z' };
+  assert.equal(explainExclusion(S.votedHidden(d).record, show, FP), null);
+  const back = (await settle(d, YES)).next;
+  assert.equal(back.rejectionReason, null);
+  assert.equal(explainExclusion(back, show, FP), null);
+  assert.equal((await settle(d, NO)).next.rejectionReason, 'not_a_review', 'kept hidden: nothing is lifted');
+  assert.equal(S.votedHidden({ ...d, rejectedAt: '2026-12-31T00:00:00Z' }).record.rejectionReason, 'not_a_review');
+  assert.equal(S.votedHidden({ ...d, rejectedBy: 'manual-triage-bro-71' }).record.rejectionReason, 'not_a_review');
+});
+
+test('the newest ruling counts whatever its place in the list, and a spent budget is not a failure', async () => {
+  const d = { ...(await hiddenRec()), fullText: `${ARTICLE} More.` };
+  assert.equal(S.votedHidden({ ...d, approvedFixes: [{ fixId: 'bro-1', field: 'isNonReview', newValue: true, at: '2027-01-02T00:00:00Z' }, ...d.approvedFixes] }), null);
+  const capped = ['claude', 'openai', 'gemini'].map((model) => ({ model, verdict: null, error: 'spend cap reached' }));
+  const r = await settle(rec(), NO, capped);
+  assert.match(r.action, /^deferred/);
+  assert.equal(r.changed, false);
 });

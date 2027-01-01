@@ -179,7 +179,7 @@ function getNytCriticsPicks() {
   return _nytCriticsPicks;
 }
 const { isLondonMarket } = require('./lib/venue-classification');
-const { isUrlCorrectedRefetch, mayShortCircuitCollected, bypassesFetchFailureGate } = require('./lib/url-corrected-refetch');
+const { isUrlCorrectedRefetch, awaitsFullCopy, mayShortCircuitCollected, bypassesFetchFailureGate } = require('./lib/url-corrected-refetch');
 const { shouldSkipScoredReview, shouldSkipWrongProductionAudit, wrongShowCleared, evaluateShowMentionGuard, pickShowTitleForHeuristic, checkLlmVerificationAgainstKeywords, hasHighConfidenceLlmScore } = require('./lib/review-guards');
 const { ownShowTextEvidence } = require('./lib/own-show-text-evidence');
 const { resolveShowIdentity } = require('./lib/show-identity');
@@ -6861,7 +6861,7 @@ function findReviewsToProcess() {
             continue;
           }
           // Always re-try truncated/needs-rescrape reviews - they have text but it's incomplete or garbage
-          if (!isTruncated && !needsUrlDiscovery && !hasGarbageText && !urlCorrectedRefetch && !data._datelessDateRetry && (data.isFullReview === true || data.textQuality === 'full' || textLen > 1500) && !failedFetches.has(reviewId)) {
+          if (!isTruncated && !needsUrlDiscovery && !hasGarbageText && !urlCorrectedRefetch && !awaitsFullCopy(data) && !data._datelessDateRetry && (data.isFullReview === true || data.textQuality === 'full' || textLen > 1500) && !failedFetches.has(reviewId)) {
             continue;
           }
           // Skip complete reviews even if they appear in failedFetches — the failure entry is stale
