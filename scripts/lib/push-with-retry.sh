@@ -1017,6 +1017,24 @@ record_push_failure() {
   fi
 }
 
+# Scan the paths on stdin (one per line) for conflict markers. Exit 0 clean,
+# 1 markers found, anything else = the scan itself did not run to the end.
+# The list goes through a file, never argv: a clone hundreds of commits behind
+# main listed 17,279 paths (1.07 MB), over macOS ARG_MAX, and the failed exec
+# was reported as a conflict marker (BRO-10459 follow-up; BRO-6687 fixed the
+# same call in run-push-audits.sh). mktemp or a short write fails closed.
+_scan_conflict_markers() {
+  local list rc=0
+  list=$(mktemp "${TMPDIR:-/tmp}/push-retry-cm.XXXXXX") || return 3
+  if cat >"$list"; then
+    _timeout 30 node "$SCRIPT_DIR/conflict-markers.js" "--files-from=$list" || rc=$?
+  else
+    rc=3
+  fi
+  rm -f "$list"
+  return "$rc"
+}
+
 # Pre-push conflict-marker guard (root-cause fix, 2026-06-29 / Notion 38e637c5).
 # A bad enrich-reviews rebase once committed unresolved git conflict markers into a
 # review-text JSON file (commit 09e78a7a), making it invalid JSON; the file was then
@@ -1041,7 +1059,10 @@ assert_no_conflict_markers() {
   # committed by a bad rebase and is now queued to push).
   if git rev-parse --verify --quiet "origin/$PULL_BRANCH" >/dev/null 2>&1; then
     local outgoing
-    outgoing=$(git diff --no-renames --name-only --diff-filter=ACM "origin/$PULL_BRANCH"..HEAD 2>/dev/null || true)
+    # Three dots: only what this push adds. Two dots also lists every file main
+    # changed since the merge base. No merge base (shallow clone): use two dots.
+    outgoing=$(git diff --no-renames --name-only --diff-filter=ACM "origin/$PULL_BRANCH"...HEAD 2>/dev/null) \
+      || outgoing=$(git diff --no-renames --name-only --diff-filter=ACM "origin/$PULL_BRANCH"..HEAD 2>/dev/null || true)
     files=$(printf '%s\n%s\n' "$files" "$outgoing")
   fi
 
@@ -1065,7 +1086,14 @@ assert_no_conflict_markers() {
   # ANY unbounded operation in this script from ~17min to the job's 180min. 30s
   # is generous for a local file scan; _timeout fails open (runs uncapped) if
   # no timeout binary exists, matching this file's other _timeout call sites.
-  if ! _timeout 30 node "$SCRIPT_DIR/conflict-markers.js" ${existing[@]+"${existing[@]}"}; then
+  local scan_rc=0
+  printf '%s\n' "${existing[@]}" | _scan_conflict_markers || scan_rc=$?
+  if [ "$scan_rc" -gt 1 ]; then
+    # No marker was seen, so HEAD is not proven corrupt: refuse, but leave it alone.
+    echo "::error::Refusing to push: the conflict-marker scan of ${#existing[@]} file(s) did not finish (exit $scan_rc). Nothing was reset. Re-run, or bypass with PUSH_SKIP_CONFLICT_CHECK=1."
+    exit 1
+  fi
+  if [ "$scan_rc" -eq 1 ]; then
     echo "::error::Refusing to push: one or more staged/outgoing files contain unresolved git conflict markers (see paths above). This is the corruption class that committed invalid JSON to review-texts (commit 09e78a7a). Resolve the markers, re-commit, then push. Bypass only if these are intentional fixture lines: PUSH_SKIP_CONFLICT_CHECK=1."
     # `command -v`: the autostash block calls this guard before restore_head_if_moved
     # is defined (nothing has moved HEAD at that point, so there is nothing to restore).
@@ -1731,7 +1759,11 @@ sync_restore_base_head() {
       while IFS= read -r f; do
         [ -n "$f" ] && [ -f "$f" ] && candidate_files+=("$f")
       done < <(git diff --no-renames --name-only --diff-filter=ACM "$RESTORE_BASE_HEAD" "$current" 2>/dev/null || true)
-      if [ ${#candidate_files[@]} -gt 0 ] && ! node "$SCRIPT_DIR/conflict-markers.js" ${candidate_files[@]+"${candidate_files[@]}"} >/dev/null 2>&1; then
+      local candidate_rc=0
+      [ ${#candidate_files[@]} -eq 0 ] || printf '%s\n' "${candidate_files[@]}" | _scan_conflict_markers >/dev/null 2>&1 || candidate_rc=$?
+      # Only a marker that was actually found may leave these commits open to the
+      # next reset; a scan that failed must not cost a concurrent writer a commit.
+      if [ "$candidate_rc" -eq 1 ]; then
         echo "::warning::push-with-retry: HEAD advanced from $RESTORE_BASE_HEAD to $current but the new commit(s) contain unresolved conflict markers — NOT adopting as the restore point (BRO-259); the existing corruption guard will catch and reset it instead."
         return 0
       fi

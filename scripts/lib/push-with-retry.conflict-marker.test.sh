@@ -57,6 +57,67 @@ else
   echo "PASS[2]: clean file passed the conflict-marker guard"
 fi
 
+# --- Cases 3-6 (BRO-10459 follow-up): a clone far behind main. The scan must see
+#     only what this push adds, through a list file, never every path main changed. ---
+TMP3=$(mktemp -d)
+trap 'rm -rf "$TMP1" "${TMP2:-}" "${TMP3:-}"' EXIT
+mkdir -p "$TMP3/bin" "$TMP3/repo"
+REAL_NODE=$(command -v node)
+# Records each conflict-markers.js call; CM_STUB_RC makes the scan itself fail.
+cat > "$TMP3/bin/node" <<STUB
+#!/usr/bin/env bash
+case "\$1" in
+  */conflict-markers.js)
+    echo "ARGS \${*:2}" >> "$TMP3/calls"
+    for a in "\$@"; do case "\$a" in --files-from=*) cat "\${a#--files-from=}" >> "$TMP3/seen";; esac; done
+    [ -z "\${CM_STUB_RC:-}" ] || exit "\$CM_STUB_RC" ;;
+esac
+exec "$REAL_NODE" "\$@"
+STUB
+chmod +x "$TMP3/bin/node"
+setup_repo "$TMP3/repo"
+G() { git -C "$TMP3/repo" "$@"; }
+G branch -M main
+echo old > "$TMP3/repo/theirs-1.json"; echo old > "$TMP3/repo/theirs-2.json"; G add .; G commit -qm base
+base=$(G rev-parse HEAD)
+echo new > "$TMP3/repo/theirs-1.json"; echo new > "$TMP3/repo/theirs-2.json"; G commit -qam "main moves on"
+G update-ref refs/remotes/origin/main HEAD
+G reset -q --hard "$base"
+echo '{}' > "$TMP3/repo/mine.json"; G add .; G commit -qm mine
+mine=$(G rev-parse HEAD)
+run3() { rm -f "$TMP3/calls" "$TMP3/seen"; out3=$( cd "$TMP3/repo" && PATH="$TMP3/bin:$PATH" bash "$PUSH_SCRIPT" 1 main 2>&1 ); code3=$?; }
+
+run3
+if [ "$(sort -u "$TMP3/seen" 2>/dev/null)" != "mine.json" ] || grep -q 'ARGS .*mine.json' "$TMP3/calls"; then
+  echo "FAIL[3]: the scan must get only mine.json, through --files-from. calls: $(cat "$TMP3/calls" 2>/dev/null) seen: $(cat "$TMP3/seen" 2>/dev/null)"; fail=1
+else
+  echo "PASS[3]: a clone behind main scans only its own outgoing file, by list file"
+fi
+
+export CM_STUB_RC=124; run3; unset CM_STUB_RC
+if [ "$code3" -ne 1 ] || ! grep -q "did not finish (exit 124)" <<<"$out3" || grep -q "unresolved git conflict markers" <<<"$out3" || [ "$(G rev-parse HEAD)" != "$mine" ]; then
+  echo "FAIL[4]: a scan that fails must refuse without blaming a marker or moving HEAD (exit $code3). Output:"; echo "$out3"; fail=1
+else
+  echo "PASS[4]: a failed scan refuses, names itself, and leaves HEAD alone"
+fi
+
+printf '<<<<<<< HEAD\nx\n>>>>>>> other\n' > "$TMP3/repo/mine.json"; G commit -qam "bad merge"
+run3
+if [ "$code3" -ne 1 ] || ! grep -q "unresolved git conflict markers" <<<"$out3"; then
+  echo "FAIL[5]: a committed marker must still be refused on a clone behind main (exit $code3)"; fail=1
+else
+  echo "PASS[5]: a committed marker is still refused on a clone behind main"
+fi
+
+# No merge base (what a shallow clone looks like): the two-dot fallback still sees it.
+G update-ref refs/remotes/origin/main "$(G commit-tree -m unrelated "$(G rev-parse "$base^{tree}")")"
+run3
+if [ "$code3" -ne 1 ] || ! grep -q "unresolved git conflict markers" <<<"$out3"; then
+  echo "FAIL[6]: with no merge base the guard must fall back, not go blind (exit $code3). Output:"; echo "$out3"; fail=1
+else
+  echo "PASS[6]: no merge base falls back to the two-dot list"
+fi
+
 if [ "$fail" -ne 0 ]; then
   echo "conflict-marker guard test: FAILED"; exit 1
 fi
