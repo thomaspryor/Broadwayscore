@@ -1929,20 +1929,18 @@
       "resolvedAt": "2026-10-03T15:33:35.479Z"
     },
     "health-check:Quality: coverageExpectation drift": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "BSC Daily: Quality: coverageExpectation drift",
       "firstSeen": "2026-08-24T07:46:55.105Z",
-      "incidentOpenedAt": "2026-12-15T19:54:11.737Z",
+      "incidentOpenedAt": "2027-01-01T01:22:08.023Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T08:18:54.053Z",
-      "lastNotifiedAt": "2026-12-18T08:18:54.053Z",
-      "lastSurfacedAt": "2026-12-18T08:18:54.053Z",
-      "notifyCount": 8,
+      "lastSeen": "2027-01-01T01:22:08.023Z",
+      "lastNotifiedAt": "2027-01-01T01:22:08.023Z",
+      "lastSurfacedAt": "2027-01-01T01:22:08.023Z",
+      "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": "BRO-9543",
-      "resolvedAt": "2026-12-22T09:05:50.350Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": null
     },
     "cron-health:Commercial Friday Refresh": {
       "status": "resolved",
@@ -33047,20 +33045,18 @@
       "resolveReason": "absent"
     },
     "health-check:Workflow repeat-failure: Test Suite / Test Summary / Check results": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "BSC Daily: Workflow repeat-failure: Test Suite / Test Summary / Check results",
       "firstSeen": "2026-10-30T08:41:11.503Z",
-      "incidentOpenedAt": "2026-12-22T09:05:50.437Z",
+      "incidentOpenedAt": "2027-01-01T01:22:06.415Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-22T09:05:50.437Z",
-      "lastNotifiedAt": "2026-12-22T09:05:50.437Z",
-      "lastSurfacedAt": "2026-12-22T09:05:50.437Z",
-      "notifyCount": 6,
+      "lastSeen": "2027-01-01T01:22:06.415Z",
+      "lastNotifiedAt": "2027-01-01T01:22:06.415Z",
+      "lastSurfacedAt": "2027-01-01T01:22:06.415Z",
+      "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": "BRO-9423",
-      "resolvedAt": "2026-12-27T08:54:44.981Z",
-      "resolveReason": "absent"
+      "linearIdentifier": "BRO-10442"
     },
     "health-check:Workflow repeat-failure: Check Performance Budget / Bundle Size Check / Build and check bundle sizes": {
       "status": "resolved",
@@ -53280,20 +53276,18 @@
       "resolveReason": "absent"
     },
     "health-check:Workflow repeat-failure: Test Suite / Unit Test Shard (4) / Run scripts/lib tests shard": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "BSC Daily: Workflow repeat-failure: Test Suite / Unit Test Shard (4) / Run scripts/lib tests shard",
       "firstSeen": "2026-11-29T10:26:25.289Z",
-      "incidentOpenedAt": "2026-11-29T10:26:25.289Z",
+      "incidentOpenedAt": "2027-01-01T01:22:06.388Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T10:26:25.289Z",
-      "lastNotifiedAt": "2026-11-29T10:26:25.289Z",
-      "lastSurfacedAt": "2026-11-29T10:26:25.289Z",
-      "notifyCount": 1,
+      "lastSeen": "2027-01-01T01:22:06.388Z",
+      "lastNotifiedAt": "2027-01-01T01:22:06.388Z",
+      "lastSurfacedAt": "2027-01-01T01:22:06.388Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-04T02:51:03.403Z",
-      "resolveReason": "absent"
+      "linearIdentifier": null
     },
     "express-retry-still-thin:adriana-mater-english-national-opera-west-end-2026": {
       "status": "resolved",
@@ -65283,7 +65277,7 @@
       "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-empty-cast:the-nutcracker-and-the-mouse-king-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on the-nutcracker-and-the-mouse-king-off-west-end-2026",
       "firstSeen": "2026-12-24T03:24:11.842Z",
@@ -65294,7 +65288,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2027-01-01T01:22:08.103Z",
+      "resolveReason": "absent"
     },
     "time-bomb-tests:unit:scripts/auto-fix-show-data.test.mjs::daily targets include a not-yet-open show opening within the lookahead (synopsis only)": {
       "status": "resolved",
