@@ -118,3 +118,8 @@ test('stored-row cleanup leaves excluded rows and would-be downgrades alone', ()
   const short = 'The actors deliver a measured performance that holds the audience throughout the evening. '.repeat(20).trim();
   assert.equal(stripStageRecord({ outletId: 'thestage', fullText: `${short} ${tail}` }), null);
 });
+
+test('cuts the advert that stands alone with its submissions lead-in', () => {
+  const input = `${body}\n\nSubmissions to The Stage Awards 2027 close 5th November ${advert}`;
+  assert.equal(stripOutletTrailer(input, 'thestage'), body);
+});

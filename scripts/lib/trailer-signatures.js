@@ -281,8 +281,8 @@ const STAGE_PROMO_RE = /\s*Invest in The Stage today with a subscription[^\n]{0,
 const STAGE_COPYRIGHT_SRC = '©\\s*Copyright\\s+(?:Playbook Media Trading|The Stage Media) Company Limited';
 const STAGE_COPYRIGHT_RE = new RegExp(`\\s*${STAGE_COPYRIGHT_SRC}(?:\\s+\\d{4})?\\.?(?:\\s*All rights reserved\\.?)?\\s*$`, 'i');
 // The awards-entry advert some saves carry after the copyright line (BRO-10342).
-const STAGE_AWARDS_RE = /\s*Don['’]t miss your chance to be celebrated among your peers at The Stage Awards[\s\S]{0,900}?start your submission below\.?\s*$/;
-const STAGE_FOOTER_ANCHOR_RE = new RegExp(`Invest in The Stage today with a subscription|${STAGE_COPYRIGHT_SRC}`, 'i');
+const STAGE_AWARDS_RE = /\s*(?:Submissions to The Stage Awards \d{4} close [^\n.]{0,40}?\s+)?Don['’]t miss your chance to be celebrated among your peers at The Stage Awards[\s\S]{0,900}?start your submission below\.?\s*$/;
+const STAGE_FOOTER_ANCHOR_RE = new RegExp(`Invest in The Stage today with a subscription|celebrated among your peers at The Stage Awards|${STAGE_COPYRIGHT_SRC}`, 'i');
 const STAGE_NEWSLETTER_RE = /\s*For all the latest [^\n]{0,80}?sign up to [^\n]{0,80}?newsletter(?: here)?\.?\s*$/i;
 const STAGE_RUN_LISTING_RE = /\n\s*[\p{Lu}][^\n.]{1,80}?,\s+then\s+(?:then\s+)?(?=[^\n]*\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b[^\n]*\d|[^\n]*\d[^\n]*\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b|[^\n]*\b(?:until|from|Theatre|Playhouse|Hall|Centre|Rep)\b)[^\n.]{1,120}$/u;
 // a cut-off sentence ends on a function word; a real bio or listing never does
