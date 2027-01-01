@@ -1186,7 +1186,12 @@ function mergeReviews(existing, incoming, options = {}, context = {}) {
   // invariant above just cleared a stale old-URL excerpt (identical behavior
   // to checking `existing` on every other path).
   const excerptsBefore = EXCERPT_FIELDS.filter((f) => merged[f]).length;
-  require('./aggregator-excerpt-labels').fillMissingExcerpts(merged, incoming, decodeHtmlEntities);
+  // BRO-10372: a raw scraper row carries its quote as bare `excerpt`; label it by
+  // `source` first, or it never reaches an existing file. Not from a row whose url
+  // shows it is about another article. A merely pinned url (blockUrlChange) is not that.
+  const quoteIsOtherArticle = incomingIsOtherArticle || urlIsUnrelatedToShow || urlSwapRegressed || urlCollidesWithSibling;
+  const { fillMissingExcerpts, labelRowExcerpt } = require('./aggregator-excerpt-labels');
+  fillMissingExcerpts(merged, quoteIsOtherArticle ? incoming : labelRowExcerpt(incoming), decodeHtmlEntities);
   // BRO-7505: stamp the addition, so a file changed after the rebuild's scan reads as lag and not as a wiring gap.
   if (EXCERPT_FIELDS.filter((f) => merged[f]).length > excerptsBefore) merged.excerptAddedAt = new Date().toISOString();
 

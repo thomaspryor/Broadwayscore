@@ -38,6 +38,12 @@ function excerptFieldForSource(source) {
   return hit ? hit[1] : null;
 }
 
+/** `row` with its bare `excerpt` also under its source's field. A field set by name is kept. */
+function labelRowExcerpt(row) {
+  const own = excerptFieldForSource(row.source);
+  return own && row.excerpt && !row[own] ? { ...row, [own]: row.excerpt } : row;
+}
+
 /**
  * Excerpt fields for a new review file. A field the caller set by name is kept;
  * the bare `excerpt` goes to its own source's field only.
@@ -59,4 +65,4 @@ function droppedQuoteWarning({ showId, outletId, source, excerpt }) {
   return `Quote dropped: ${showId} ${outletId} source "${source || 'none'}" has no excerpt field (scripts/lib/aggregator-excerpt-labels.js)`;
 }
 
-module.exports = { AGGREGATOR_EXCERPT_FIELDS, getAggregatorExcerpts, fillMissingExcerpts, excerptFieldForSource, excerptFieldsFor, droppedQuoteWarning };
+module.exports = { AGGREGATOR_EXCERPT_FIELDS, getAggregatorExcerpts, fillMissingExcerpts, excerptFieldForSource, labelRowExcerpt, excerptFieldsFor, droppedQuoteWarning };
