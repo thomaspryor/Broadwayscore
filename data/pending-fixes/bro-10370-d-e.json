@@ -1,0 +1,235 @@
+{
+  "issueNumber": "bro-10370-d-e",
+  "planId": "849df40b-b806-4767-8270-1e0cd80e266a",
+  "status": "pending",
+  "createdAt": "2027-01-01T01:27:32.629Z",
+  "afterPlan": "bro-10370-d-d",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 64 interviews, previews, film pieces and overseas reviews filed as reviews of older US tours, and bring back one real review (part 5 of 6)",
+    "steps": [
+      "beetlejuice-tour-2022/the-atlanta-journal-constitution--phil-kloer.json: wrongProduction",
+      "beetlejuice-tour-2022/the-atlanta-journal-constitution--phil-kloer.json: wrongProductionReason",
+      "south-pacific-tour-2022/the-blade--jeff-schmucker.json: wrongProduction",
+      "south-pacific-tour-2022/the-blade--jeff-schmucker.json: wrongProductionReason",
+      "the-lion-king-tour-2021/medium--gibbswav.json: wrongProduction",
+      "the-lion-king-tour-2021/medium--gibbswav.json: wrongProductionReason",
+      "the-lion-king-tour-2021/spectrum-news-1--savanna-tomei.json: wrongProduction",
+      "the-lion-king-tour-2021/spectrum-news-1--savanna-tomei.json: wrongProductionReason",
+      "wicked-tour-2021/firstnightmagazine--guillermonazarareverter.json: wrongProduction",
+      "wicked-tour-2021/firstnightmagazine--guillermonazarareverter.json: wrongProductionReason",
+      "wicked-tour-2021/houston-chronicle--joey-guerra.json: wrongProduction",
+      "wicked-tour-2021/houston-chronicle--joey-guerra.json: wrongProductionReason",
+      "wicked-tour-2021/post-crescent--kelli-arseneau.json: wrongProduction",
+      "wicked-tour-2021/post-crescent--kelli-arseneau.json: wrongProductionReason",
+      "wicked-tour-2021/pubpub--unknown.json: wrongProduction",
+      "wicked-tour-2021/pubpub--unknown.json: wrongProductionReason",
+      "wicked-tour-2021/sacurrent--caroline-wolff.json: wrongProduction",
+      "wicked-tour-2021/sacurrent--caroline-wolff.json: wrongProductionReason",
+      "wicked-tour-2021/the-spokesman-review--greg-mason.json: wrongProduction",
+      "wicked-tour-2021/the-spokesman-review--greg-mason.json: wrongProductionReason",
+      "wicked-tour-2021/theatermania--tricia-baron.json: wrongProduction",
+      "wicked-tour-2021/theatermania--tricia-baron.json: wrongProductionReason",
+      "wicked-tour-2021/theatrely--jordanna-brody.json: wrongProduction",
+      "wicked-tour-2021/theatrely--jordanna-brody.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/the-atlanta-journal-constitution--phil-kloer.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "beetlejuice-tour-2022/the-atlanta-journal-constitution--phil-kloer.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/the-atlanta-journal-constitution--phil-kloer.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "beetlejuice-tour-2022/the-atlanta-journal-constitution--phil-kloer.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "south-pacific-tour-2022/the-blade--jeff-schmucker.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "south-pacific-tour-2022/the-blade--jeff-schmucker.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "south-pacific-tour-2022/the-blade--jeff-schmucker.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "south-pacific-tour-2022/the-blade--jeff-schmucker.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-king-tour-2021/medium--gibbswav.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-lion-king-tour-2021/medium--gibbswav.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-king-tour-2021/medium--gibbswav.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-lion-king-tour-2021/medium--gibbswav.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-king-tour-2021/spectrum-news-1--savanna-tomei.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-lion-king-tour-2021/spectrum-news-1--savanna-tomei.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-king-tour-2021/spectrum-news-1--savanna-tomei.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-lion-king-tour-2021/spectrum-news-1--savanna-tomei.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/firstnightmagazine--guillermonazarareverter.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "wicked-tour-2021/firstnightmagazine--guillermonazarareverter.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/firstnightmagazine--guillermonazarareverter.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "wicked-tour-2021/firstnightmagazine--guillermonazarareverter.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/houston-chronicle--joey-guerra.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "wicked-tour-2021/houston-chronicle--joey-guerra.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/houston-chronicle--joey-guerra.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "wicked-tour-2021/houston-chronicle--joey-guerra.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/post-crescent--kelli-arseneau.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "wicked-tour-2021/post-crescent--kelli-arseneau.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/post-crescent--kelli-arseneau.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "wicked-tour-2021/post-crescent--kelli-arseneau.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/pubpub--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "wicked-tour-2021/pubpub--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/pubpub--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "wicked-tour-2021/pubpub--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/sacurrent--caroline-wolff.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "wicked-tour-2021/sacurrent--caroline-wolff.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/sacurrent--caroline-wolff.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "wicked-tour-2021/sacurrent--caroline-wolff.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/the-spokesman-review--greg-mason.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "wicked-tour-2021/the-spokesman-review--greg-mason.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/the-spokesman-review--greg-mason.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "wicked-tour-2021/the-spokesman-review--greg-mason.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/theatermania--tricia-baron.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "wicked-tour-2021/theatermania--tricia-baron.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/theatermania--tricia-baron.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "wicked-tour-2021/theatermania--tricia-baron.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/theatrely--jordanna-brody.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "wicked-tour-2021/theatrely--jordanna-brody.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/theatrely--jordanna-brody.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "wicked-tour-2021/theatrely--jordanna-brody.json: wrongProductionReason"
+      }
+    ]
+  }
+}

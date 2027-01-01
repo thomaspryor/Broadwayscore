@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10370-d",
+  "planId": "99167ff2-4425-4ab3-9045-749b733dc416",
+  "status": "pending",
+  "createdAt": "2027-01-01T01:27:32.629Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 64 interviews, previews, film pieces and overseas reviews filed as reviews of older US tours, and bring back one real review (part 1 of 6)",
+    "steps": [
+      "hamilton-tour-2017/billboard--bill-donahue.json: wrongProduction",
+      "hamilton-tour-2017/billboard--bill-donahue.json: wrongProductionReason",
+      "hamilton-tour-2017/hamilton--unknown.json: wrongProduction",
+      "hamilton-tour-2017/hamilton--unknown.json: wrongProductionReason",
+      "hamilton-tour-2017/latimes--carlos-de-loera.json: wrongProduction",
+      "hamilton-tour-2017/latimes--carlos-de-loera.json: wrongProductionReason",
+      "hamilton-tour-2017/munroreview--donald-munro.json: wrongProduction",
+      "hamilton-tour-2017/munroreview--donald-munro.json: wrongProductionReason",
+      "hamilton-tour-2017/oc-register--christopher-smith.json: wrongProduction",
+      "hamilton-tour-2017/oc-register--christopher-smith.json: wrongProductionReason",
+      "hamilton-tour-2017/sarasota-herald-tribune--jay-handelman.json: wrongProduction",
+      "hamilton-tour-2017/sarasota-herald-tribune--jay-handelman.json: wrongProductionReason",
+      "hamilton-tour-2017/thoughtsfromthemountaintop--patti-aliventi.json: wrongProduction",
+      "hamilton-tour-2017/thoughtsfromthemountaintop--patti-aliventi.json: wrongProductionReason",
+      "hamilton-tour-2017/tampa-bay-times--maggie-duffy.json: wrongProduction",
+      "hamilton-tour-2017/tampa-bay-times--maggie-duffy.json: wrongProductionReason",
+      "hamilton-tour-2017/wamc--joe-donahue.json: wrongProduction",
+      "hamilton-tour-2017/wamc--joe-donahue.json: wrongProductionReason",
+      "anastasia-tour-2021/artsatl--unknown.json: wrongProduction",
+      "anastasia-tour-2021/artsatl--unknown.json: wrongProductionReason",
+      "anastasia-tour-2021/daily-press--mal-vincent.json: wrongProduction",
+      "anastasia-tour-2021/daily-press--mal-vincent.json: wrongProductionReason",
+      "anastasia-tour-2021/the-blade--unknown.json: wrongProduction",
+      "anastasia-tour-2021/the-blade--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/billboard--bill-donahue.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamilton-tour-2017/billboard--bill-donahue.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/billboard--bill-donahue.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hamilton-tour-2017/billboard--bill-donahue.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/hamilton--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamilton-tour-2017/hamilton--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/hamilton--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hamilton-tour-2017/hamilton--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/latimes--carlos-de-loera.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamilton-tour-2017/latimes--carlos-de-loera.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/latimes--carlos-de-loera.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "hamilton-tour-2017/latimes--carlos-de-loera.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/munroreview--donald-munro.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamilton-tour-2017/munroreview--donald-munro.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/munroreview--donald-munro.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hamilton-tour-2017/munroreview--donald-munro.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/oc-register--christopher-smith.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamilton-tour-2017/oc-register--christopher-smith.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/oc-register--christopher-smith.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hamilton-tour-2017/oc-register--christopher-smith.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/sarasota-herald-tribune--jay-handelman.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamilton-tour-2017/sarasota-herald-tribune--jay-handelman.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/sarasota-herald-tribune--jay-handelman.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hamilton-tour-2017/sarasota-herald-tribune--jay-handelman.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/thoughtsfromthemountaintop--patti-aliventi.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamilton-tour-2017/thoughtsfromthemountaintop--patti-aliventi.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/thoughtsfromthemountaintop--patti-aliventi.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hamilton-tour-2017/thoughtsfromthemountaintop--patti-aliventi.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/tampa-bay-times--maggie-duffy.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamilton-tour-2017/tampa-bay-times--maggie-duffy.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/tampa-bay-times--maggie-duffy.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hamilton-tour-2017/tampa-bay-times--maggie-duffy.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/wamc--joe-donahue.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "hamilton-tour-2017/wamc--joe-donahue.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/wamc--joe-donahue.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "hamilton-tour-2017/wamc--joe-donahue.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anastasia-tour-2021/artsatl--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "anastasia-tour-2021/artsatl--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anastasia-tour-2021/artsatl--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "anastasia-tour-2021/artsatl--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anastasia-tour-2021/daily-press--mal-vincent.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "anastasia-tour-2021/daily-press--mal-vincent.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anastasia-tour-2021/daily-press--mal-vincent.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "anastasia-tour-2021/daily-press--mal-vincent.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anastasia-tour-2021/the-blade--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "anastasia-tour-2021/the-blade--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anastasia-tour-2021/the-blade--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "anastasia-tour-2021/the-blade--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}

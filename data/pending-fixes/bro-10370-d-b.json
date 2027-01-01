@@ -1,0 +1,235 @@
+{
+  "issueNumber": "bro-10370-d-b",
+  "planId": "98d0f712-66a8-4f73-8568-ed087fe7cc38",
+  "status": "pending",
+  "createdAt": "2027-01-01T01:27:32.629Z",
+  "afterPlan": "bro-10370-d",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 64 interviews, previews, film pieces and overseas reviews filed as reviews of older US tours, and bring back one real review (part 2 of 6)",
+    "steps": [
+      "dear-evan-hansen-tour-2018/archeroracle--rio-hundley.json: wrongProduction",
+      "dear-evan-hansen-tour-2018/archeroracle--rio-hundley.json: wrongProductionReason",
+      "dear-evan-hansen-tour-2018/phindie--debra-danese.json: wrongProduction",
+      "dear-evan-hansen-tour-2018/phindie--debra-danese.json: wrongProductionReason",
+      "book-of-mormon-tour-2022/el-paso-inc--carol-viescas.json: wrongProduction",
+      "book-of-mormon-tour-2022/el-paso-inc--carol-viescas.json: wrongProductionReason",
+      "annie-tour-2022/courier-journal--kirby-adams.json: wrongProduction",
+      "annie-tour-2022/courier-journal--kirby-adams.json: wrongProductionReason",
+      "annie-tour-2022/sacurrent--caroline-wolff.json: wrongProduction",
+      "annie-tour-2022/sacurrent--caroline-wolff.json: wrongProductionReason",
+      "annie-tour-2022/san-jose-mercury-news--jim-harrington.json: wrongProduction",
+      "annie-tour-2022/san-jose-mercury-news--jim-harrington.json: wrongProductionReason",
+      "annie-tour-2022/syracuse-herald-journal--adrianna-adame.json: wrongProduction",
+      "annie-tour-2022/syracuse-herald-journal--adrianna-adame.json: wrongProductionReason",
+      "annie-tour-2022/the-news-herald--john-benson.json: wrongProduction",
+      "annie-tour-2022/the-news-herald--john-benson.json: wrongProductionReason",
+      "annie-tour-2022/the-daily-wildcat--madi-lynn-kingsbury-from-el-inde-arizona.json: wrongProduction",
+      "annie-tour-2022/the-daily-wildcat--madi-lynn-kingsbury-from-el-inde-arizona.json: wrongProductionReason",
+      "annie-tour-2022/wamc--bob-goepfert.json: wrongProduction",
+      "annie-tour-2022/wamc--bob-goepfert.json: wrongProductionReason",
+      "legally-blonde-tour-2022/behindthecurtaincincy--robbucher.json: wrongProduction",
+      "legally-blonde-tour-2022/behindthecurtaincincy--robbucher.json: wrongProductionReason",
+      "legally-blonde-tour-2022/screen-rant--aya-tsintziras.json: wrongProduction",
+      "legally-blonde-tour-2022/screen-rant--aya-tsintziras.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "dear-evan-hansen-tour-2018/archeroracle--rio-hundley.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dear-evan-hansen-tour-2018/archeroracle--rio-hundley.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dear-evan-hansen-tour-2018/archeroracle--rio-hundley.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "dear-evan-hansen-tour-2018/archeroracle--rio-hundley.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dear-evan-hansen-tour-2018/phindie--debra-danese.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dear-evan-hansen-tour-2018/phindie--debra-danese.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dear-evan-hansen-tour-2018/phindie--debra-danese.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "dear-evan-hansen-tour-2018/phindie--debra-danese.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "book-of-mormon-tour-2022/el-paso-inc--carol-viescas.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "book-of-mormon-tour-2022/el-paso-inc--carol-viescas.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "book-of-mormon-tour-2022/el-paso-inc--carol-viescas.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "book-of-mormon-tour-2022/el-paso-inc--carol-viescas.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/courier-journal--kirby-adams.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "annie-tour-2022/courier-journal--kirby-adams.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/courier-journal--kirby-adams.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "annie-tour-2022/courier-journal--kirby-adams.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/sacurrent--caroline-wolff.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "annie-tour-2022/sacurrent--caroline-wolff.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/sacurrent--caroline-wolff.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "annie-tour-2022/sacurrent--caroline-wolff.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/san-jose-mercury-news--jim-harrington.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "annie-tour-2022/san-jose-mercury-news--jim-harrington.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/san-jose-mercury-news--jim-harrington.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "annie-tour-2022/san-jose-mercury-news--jim-harrington.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/syracuse-herald-journal--adrianna-adame.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "annie-tour-2022/syracuse-herald-journal--adrianna-adame.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/syracuse-herald-journal--adrianna-adame.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "annie-tour-2022/syracuse-herald-journal--adrianna-adame.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/the-news-herald--john-benson.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "annie-tour-2022/the-news-herald--john-benson.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/the-news-herald--john-benson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "annie-tour-2022/the-news-herald--john-benson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/the-daily-wildcat--madi-lynn-kingsbury-from-el-inde-arizona.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "annie-tour-2022/the-daily-wildcat--madi-lynn-kingsbury-from-el-inde-arizona.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/the-daily-wildcat--madi-lynn-kingsbury-from-el-inde-arizona.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "annie-tour-2022/the-daily-wildcat--madi-lynn-kingsbury-from-el-inde-arizona.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/wamc--bob-goepfert.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "annie-tour-2022/wamc--bob-goepfert.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "annie-tour-2022/wamc--bob-goepfert.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "annie-tour-2022/wamc--bob-goepfert.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "legally-blonde-tour-2022/behindthecurtaincincy--robbucher.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "legally-blonde-tour-2022/behindthecurtaincincy--robbucher.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "legally-blonde-tour-2022/behindthecurtaincincy--robbucher.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "legally-blonde-tour-2022/behindthecurtaincincy--robbucher.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "legally-blonde-tour-2022/screen-rant--aya-tsintziras.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "legally-blonde-tour-2022/screen-rant--aya-tsintziras.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "legally-blonde-tour-2022/screen-rant--aya-tsintziras.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "legally-blonde-tour-2022/screen-rant--aya-tsintziras.json: wrongProductionReason"
+      }
+    ]
+  }
+}

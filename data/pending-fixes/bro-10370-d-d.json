@@ -1,0 +1,235 @@
+{
+  "issueNumber": "bro-10370-d-d",
+  "planId": "f5e26ab2-075e-4612-81ed-a03b8dd0e0d8",
+  "status": "pending",
+  "createdAt": "2027-01-01T01:27:32.629Z",
+  "afterPlan": "bro-10370-d-c",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 64 interviews, previews, film pieces and overseas reviews filed as reviews of older US tours, and bring back one real review (part 4 of 6)",
+    "steps": [
+      "six-tour-2022/providence-journal--susan-mcdonald.json: wrongProduction",
+      "six-tour-2022/providence-journal--susan-mcdonald.json: wrongProductionReason",
+      "six-tour-2022/salt-lake-city-theater--unknown.json: wrongProduction",
+      "six-tour-2022/salt-lake-city-theater--unknown.json: wrongProductionReason",
+      "funny-girl-tour-2023/city-pulse--by-chelsea-lake-roberts.json: wrongProduction",
+      "funny-girl-tour-2023/city-pulse--by-chelsea-lake-roberts.json: wrongProductionReason",
+      "les-miserables-tour-2022/cleveland-plain-dealer--joey-morona.json: wrongProduction",
+      "les-miserables-tour-2022/cleveland-plain-dealer--joey-morona.json: wrongProductionReason",
+      "les-miserables-tour-2022/dallasvoice--rich-lopez.json: wrongProduction",
+      "les-miserables-tour-2022/dallasvoice--rich-lopez.json: wrongProductionReason",
+      "les-miserables-tour-2022/lotzintranslation--roy-lotz.json: wrongProduction",
+      "les-miserables-tour-2022/lotzintranslation--roy-lotz.json: wrongProductionReason",
+      "les-miserables-tour-2022/onstagepittsburgh--sharononstagepittsburghcom.json: wrongProduction",
+      "les-miserables-tour-2022/onstagepittsburgh--sharononstagepittsburghcom.json: wrongProductionReason",
+      "jagged-little-pill-tour-2022/latimes--ashley-lee.json: wrongProduction",
+      "jagged-little-pill-tour-2022/latimes--ashley-lee.json: wrongProductionReason",
+      "beetlejuice-tour-2022/columbus-dispatch--michael-grossberg.json: wrongProduction",
+      "beetlejuice-tour-2022/columbus-dispatch--michael-grossberg.json: wrongProductionReason",
+      "beetlejuice-tour-2022/gephardt-daily--daisy-blake.json: wrongProduction",
+      "beetlejuice-tour-2022/gephardt-daily--daisy-blake.json: wrongProductionReason",
+      "beetlejuice-tour-2022/metro-silicon-valley--addie-mahmassani.json: wrongProduction",
+      "beetlejuice-tour-2022/metro-silicon-valley--addie-mahmassani.json: wrongProductionReason",
+      "beetlejuice-tour-2022/san-diego-union-tribune--ashley-lee.json: wrongProduction",
+      "beetlejuice-tour-2022/san-diego-union-tribune--ashley-lee.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "six-tour-2022/providence-journal--susan-mcdonald.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "six-tour-2022/providence-journal--susan-mcdonald.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "six-tour-2022/providence-journal--susan-mcdonald.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "six-tour-2022/providence-journal--susan-mcdonald.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "six-tour-2022/salt-lake-city-theater--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "six-tour-2022/salt-lake-city-theater--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "six-tour-2022/salt-lake-city-theater--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "six-tour-2022/salt-lake-city-theater--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "funny-girl-tour-2023/city-pulse--by-chelsea-lake-roberts.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "funny-girl-tour-2023/city-pulse--by-chelsea-lake-roberts.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "funny-girl-tour-2023/city-pulse--by-chelsea-lake-roberts.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "funny-girl-tour-2023/city-pulse--by-chelsea-lake-roberts.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-tour-2022/cleveland-plain-dealer--joey-morona.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "les-miserables-tour-2022/cleveland-plain-dealer--joey-morona.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-tour-2022/cleveland-plain-dealer--joey-morona.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "les-miserables-tour-2022/cleveland-plain-dealer--joey-morona.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-tour-2022/dallasvoice--rich-lopez.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "les-miserables-tour-2022/dallasvoice--rich-lopez.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-tour-2022/dallasvoice--rich-lopez.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "les-miserables-tour-2022/dallasvoice--rich-lopez.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-tour-2022/lotzintranslation--roy-lotz.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "les-miserables-tour-2022/lotzintranslation--roy-lotz.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-tour-2022/lotzintranslation--roy-lotz.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "les-miserables-tour-2022/lotzintranslation--roy-lotz.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-tour-2022/onstagepittsburgh--sharononstagepittsburghcom.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "les-miserables-tour-2022/onstagepittsburgh--sharononstagepittsburghcom.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-tour-2022/onstagepittsburgh--sharononstagepittsburghcom.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "les-miserables-tour-2022/onstagepittsburgh--sharononstagepittsburghcom.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jagged-little-pill-tour-2022/latimes--ashley-lee.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jagged-little-pill-tour-2022/latimes--ashley-lee.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jagged-little-pill-tour-2022/latimes--ashley-lee.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "jagged-little-pill-tour-2022/latimes--ashley-lee.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/columbus-dispatch--michael-grossberg.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "beetlejuice-tour-2022/columbus-dispatch--michael-grossberg.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/columbus-dispatch--michael-grossberg.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "beetlejuice-tour-2022/columbus-dispatch--michael-grossberg.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/gephardt-daily--daisy-blake.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "beetlejuice-tour-2022/gephardt-daily--daisy-blake.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/gephardt-daily--daisy-blake.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "beetlejuice-tour-2022/gephardt-daily--daisy-blake.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/metro-silicon-valley--addie-mahmassani.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "beetlejuice-tour-2022/metro-silicon-valley--addie-mahmassani.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/metro-silicon-valley--addie-mahmassani.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "beetlejuice-tour-2022/metro-silicon-valley--addie-mahmassani.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/san-diego-union-tribune--ashley-lee.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "beetlejuice-tour-2022/san-diego-union-tribune--ashley-lee.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beetlejuice-tour-2022/san-diego-union-tribune--ashley-lee.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "beetlejuice-tour-2022/san-diego-union-tribune--ashley-lee.json: wrongProductionReason"
+      }
+    ]
+  }
+}

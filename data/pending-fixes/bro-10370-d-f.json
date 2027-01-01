@@ -1,0 +1,100 @@
+{
+  "issueNumber": "bro-10370-d-f",
+  "planId": "fc2a0eae-ce4a-4a4a-9d1c-7270d5d833b0",
+  "status": "pending",
+  "createdAt": "2027-01-01T01:27:32.629Z",
+  "afterPlan": "bro-10370-d-e",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 64 interviews, previews, film pieces and overseas reviews filed as reviews of older US tours, and bring back one real review (part 6 of 6)",
+    "steps": [
+      "wicked-tour-2021/thelantern--anna-geiser.json: wrongProduction",
+      "wicked-tour-2021/thelantern--anna-geiser.json: wrongProductionReason",
+      "moulin-rouge-tour-2022/cleveland-plain-dealer--joey-morona.json: wrongProduction",
+      "moulin-rouge-tour-2022/cleveland-plain-dealer--joey-morona.json: wrongProductionReason",
+      "moulin-rouge-tour-2022/philadelphia-inquirer--earl-hopkins.json: wrongProduction",
+      "moulin-rouge-tour-2022/philadelphia-inquirer--earl-hopkins.json: wrongProductionReason",
+      "the-lion-king-tour-2021/livingnorth--unknown.json: wrongProduction",
+      "the-lion-king-tour-2021/livingnorth--unknown.json: wrongProductionReason",
+      "hamilton-tour-2017/curtaincallbway--unknown.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/thelantern--anna-geiser.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "wicked-tour-2021/thelantern--anna-geiser.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-tour-2021/thelantern--anna-geiser.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "wicked-tour-2021/thelantern--anna-geiser.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "moulin-rouge-tour-2022/cleveland-plain-dealer--joey-morona.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "moulin-rouge-tour-2022/cleveland-plain-dealer--joey-morona.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "moulin-rouge-tour-2022/cleveland-plain-dealer--joey-morona.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "moulin-rouge-tour-2022/cleveland-plain-dealer--joey-morona.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "moulin-rouge-tour-2022/philadelphia-inquirer--earl-hopkins.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "moulin-rouge-tour-2022/philadelphia-inquirer--earl-hopkins.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "moulin-rouge-tour-2022/philadelphia-inquirer--earl-hopkins.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "moulin-rouge-tour-2022/philadelphia-inquirer--earl-hopkins.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-king-tour-2021/livingnorth--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-lion-king-tour-2021/livingnorth--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-king-tour-2021/livingnorth--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "the-lion-king-tour-2021/livingnorth--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2017/curtaincallbway--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "hamilton-tour-2017/curtaincallbway--unknown.json: wrongProduction"
+      }
+    ]
+  }
+}
