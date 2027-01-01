@@ -63,3 +63,11 @@ test('a locally edited installer is never run into the hook list', { skip }, (t)
   sync('remote_projects');
   assert.ok(read().includes(OLD_MATCHER));
 });
+
+test('a second sync adds nothing twice', { skip }, (t) => {
+  const { sync, read } = setup(t);
+  sync('remote_projects');
+  const first = read();
+  sync('remote_projects');
+  assert.equal(read(), first);
+});

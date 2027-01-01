@@ -633,7 +633,6 @@ function startBackgroundSync(repoDir, { spawnFn = null, expectHead = null } = {}
   } catch { return null; }
 }
 
-/** Process entry for `--bg-sync <repoDir> [expectHead]`: one job per checkout (mkdir lock, heartbeat, stale after 30 min without a heartbeat). */
 /** What the installed thread hook list is built from. */
 const THREAD_HOOK_SOURCES = ['.claude/settings.json', 'scripts/install-home-claude-config.js', 'scripts/lib/cli-help.js'];
 
@@ -652,12 +651,13 @@ function refreshThreadHooks({ repoDir, env = process.env, execFn = execFileSync,
     return;
   }
   try {
-    const out = execFn(process.execPath, ['-e', 'require(process.argv[1]).syncThreadHooks(process.argv[2]).forEach((x) => console.log(x))',
+    const out = execFn(process.execPath, ['-e', 'console.error = console.log; require(process.argv[1]).syncThreadHooks(process.argv[2]).forEach((x) => console.log(x))',
       path.resolve(repoDir, 'scripts/install-home-claude-config.js'), path.dirname(path.resolve(repoDir))], opts);
     for (const line of String(out || '').split('\n').filter(Boolean)) log(`thread hooks: ${line}`);
   } catch (e) { log(`thread hooks not refreshed: ${String(e.message).split('\n')[0]}`); }
 }
 
+/** Process entry for `--bg-sync <repoDir> [expectHead]`: one job per checkout (mkdir lock, heartbeat, stale after 30 min without a heartbeat). */
 function runBackgroundSyncMain(argv) {
   const fs = require('fs');
   const logPath = bgPath('CODE_CHECKOUT_BG_LOG', '/tmp/code-checkout-bg-sync.log');
