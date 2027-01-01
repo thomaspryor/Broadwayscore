@@ -1,0 +1,54 @@
+{
+  "issueNumber": "bro-10393",
+  "planId": "f1c2eca8-937d-4b65-99b0-621c0f191a29",
+  "status": "pending",
+  "createdAt": "2027-01-01T23:37:59.132Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Talkin' Broadway publishDate set to the page's own printed dateline (Seagull stored a year early; three more stored weeks late)",
+    "steps": [
+      "the-seagull-woodstock-ny-off-broadway-2023/talkinbroadway--james-wilson.json: publishDate",
+      "man-and-boy-2011/talkinbroadway--matthew-murray.json: publishDate",
+      "the-pitmen-painters-2010/talkinbroadway--matthew-murray.json: publishDate",
+      "oh-mary-2024/talkinbroadway--matthew-murray.json: publishDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-seagull-woodstock-ny-off-broadway-2023/talkinbroadway--james-wilson.json",
+        "field": "publishDate",
+        "oldValue": "2023-02-28",
+        "newValue": "2023-02-28",
+        "description": "the-seagull-woodstock-ny-off-broadway-2023/talkinbroadway--james-wilson.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "man-and-boy-2011/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": "November 14, 2011",
+        "newValue": "2011-10-09",
+        "description": "man-and-boy-2011/talkinbroadway--matthew-murray.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-pitmen-painters-2010/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": "December 7, 2010",
+        "newValue": "2010-09-30",
+        "description": "the-pitmen-painters-2010/talkinbroadway--matthew-murray.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oh-mary-2024/talkinbroadway--matthew-murray.json",
+        "field": "publishDate",
+        "oldValue": "August 15, 2024",
+        "newValue": "2024-07-11",
+        "description": "oh-mary-2024/talkinbroadway--matthew-murray.json: publishDate"
+      }
+    ]
+  }
+}

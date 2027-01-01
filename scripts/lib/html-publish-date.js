@@ -413,9 +413,22 @@ function jsonLdDatesAmbiguous(html, pageUrl, opts) {
  * @param {string} [pageUrl] - used to pick the publisher's timezone for UTC stamps
  * @returns {{date: string, method: string}|null}
  */
+/**
+ * BRO-10393: Talkin' Broadway prints "Theatre Review by NAME - Month D, YYYY" over every review. It outranks the
+ * page's other stamps (The Seagull/Woodstock was stored a year early). Exactly one such line, or null.
+ */
+function talkinBroadwayDateline(html, pageUrl) {
+  if (!/^https?:\/\/(?:[a-z0-9-]+\.)?talkinbroadway\.com\//i.test(String(pageUrl || ''))) return null;
+  const text = stripTags(html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, ' '))
+    .replace(/&nbsp;|&#160;/gi, ' ').replace(/&[nm]dash;|&#821[12];/gi, '-').replace(/\s+/g, ' ');
+  const found = [...text.matchAll(/Theat(?:re|er) Review by [^-\u2013\u2014]{2,60}?(?:-[^-\s\u2013\u2014]{1,30}?)? ?[-\u2013\u2014] ?([A-Z][a-z]+ \d{1,2}, \d{4})/g)];
+  return found.length === 1 ? parseWrittenDate(found[0][1]) : null;
+}
+
 function extractPublishDateDetailed(html, pageUrl) {
   if (!html || typeof html !== 'string' || html.length < 100) return null;
   let d;
+  if ((d = talkinBroadwayDateline(html, pageUrl))) return { date: d, method: 'outlet-dateline' };
   // Scoped first: og/article:published_time, then the JSON-LD entity whose URL
   // is this page (never an embedded related article's date). article-extractor.js
   // requires this file lazily, so this require stays inside the function.
