@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T16:51:30.832Z",
+  "generatedAt": "2027-01-01T17:32:58.505Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -13,7 +13,7 @@
       "slug": "la-fanciulla-del-west-off-broadway",
       "thumbnail": "/images/shows/la-fanciulla-del-west-off-broadway-2026/thumbnail.jpg",
       "siteScore": null,
-      "liveScore": 60,
+      "liveScore": 54,
       "scoreDrift": null,
       "belowThreshold": true,
       "reviewsNeeded": 2,
@@ -23,8 +23,8 @@
       "t2": 0,
       "t3": 0,
       "positive": 0,
-      "mixed": 1,
-      "negative": 0,
+      "mixed": 0,
+      "negative": 1,
       "readiness": {
         "ready": false,
         "reasons": [
@@ -408,6 +408,18 @@
           "p": 0,
           "m": 1,
           "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2027-01-01T17:32:58.505Z",
+          "rc": 1,
+          "s": 54,
+          "t1": 1,
+          "t2": 0,
+          "t3": 0,
+          "p": 0,
+          "m": 0,
+          "n": 1,
           "bc": "waiting"
         }
       ]
