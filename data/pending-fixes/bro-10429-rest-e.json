@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10429-rest-e",
   "planId": "2436f545-4e30-418d-a7f1-8fcba89571cb",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T01:49:15.912Z",
   "afterPlan": "bro-10429-rest-d",
   "submitter": {
@@ -848,5 +848,134 @@
         "inheritReviews": false
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T03:23:11.038Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added beaches-regional-2024 (priorRuns link on beaches-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added big-river-regional-2001 (priorRuns link on big-river-2003)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bonnie-and-clyde-regional-2010 (priorRuns link on bonnie-and-clyde-2011)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bonnie-and-clyde-regional-2009 (priorRuns link on bonnie-and-clyde-2011)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bright-star-regional-2014 (priorRuns link on bright-star-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bring-it-on-the-musical-regional-2011 (priorRuns link on bring-it-on-the-musical-2012)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added children-of-a-lesser-god-regional-2017 (priorRuns link on children-of-a-lesser-god-2018)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added brooklyn-regional-2003 (priorRuns link on brooklyn-2004)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added brooklyn-boy-regional-2004 (priorRuns link on brooklyn-boy-2005)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added chinglish-regional-2011 (priorRuns link on chinglish-2011)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added chita-rivera-the-dancers-life-regional-2005 (priorRuns link on chita-rivera-the-dancers-life-2005)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added come-from-away-regional-2015 (priorRuns link on come-from-away-2017)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added come-fly-away-regional-2009 (priorRuns link on come-fly-away-2010)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added curtains-regional-2006 (priorRuns link on curtains-2007)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added company-regional-2006 (priorRuns link on company-2006)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added desire-under-the-elms-regional-2009 (priorRuns link on desire-under-the-elms-2009)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dracula-the-musical-regional-2001 (priorRuns link on dracula-the-musical-2004)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dirty-rotten-scoundrels-regional-2004 (priorRuns link on dirty-rotten-scoundrels-2005)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added first-date-regional-2012 (priorRuns link on first-date-2013)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added end-of-the-rainbow-regional-2012 (priorRuns link on end-of-the-rainbow-2012)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added electra-regional-1998 (priorRuns link on electra-1998)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added follies-regional-2011 (priorRuns link on follies-2011)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added flower-drum-song-regional-2001 (priorRuns link on flower-drum-song-2002)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added gigi-regional-2015 (priorRuns link on gigi-2015)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hadestown-regional-2017 (priorRuns link on hadestown-2019)"
+    }
+  ],
+  "executedIn": "ci"
 }
