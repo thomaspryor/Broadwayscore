@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10436-d",
   "planId": "bd8a34c8-424b-48ef-b675-61342d55d565",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T10:17:53.628Z",
   "submitter": {
     "name": null,
@@ -21,5 +21,16 @@
         "description": "theatreinla.com/stereophonic/10926/ is a round-up page quoting several critics, not one outlet review (BRO-10436)"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T13:47:24.424Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted stereophonic-tour-2025/theatreinla--unknown.json",
+      "removed": "stereophonic-tour-2025/theatreinla--unknown.json",
+      "reviewUrl": "https://www.theatreinla.com/stereophonic/10926/"
+    }
+  ],
+  "executedIn": "ci"
 }
