@@ -62,7 +62,12 @@ function loadDiscoveredReviews(showId) {
   if (!discoveredCache.has(showId)) discoveredCache.set(showId, readDiscoveredReviews(showId));
   return discoveredCache.get(showId);
 }
+let warnedNoReviewTexts = false;
 function readDiscoveredReviews(showId) {
+  if (!warnedNoReviewTexts && !fs.existsSync(REVIEW_TEXTS_DIR)) {
+    warnedNoReviewTexts = true;
+    console.log('::warning::data/review-texts is missing: review-based opening checks are skipped (BRO-10381)');
+  }
   const dir = path.join(REVIEW_TEXTS_DIR, showId);
   if (!fs.existsSync(dir)) return [];
   const out = [];
