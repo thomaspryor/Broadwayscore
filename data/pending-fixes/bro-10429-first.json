@@ -1,0 +1,117 @@
+{
+  "issueNumber": "bro-10429-first",
+  "planId": "e305200d-b699-48ee-bc1f-ca795a0c9530",
+  "status": "pending",
+  "createdAt": "2027-01-01T00:25:15.288Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "First three of the missing pre-Broadway runs (owner approved all 220)",
+    "steps": [
+      "Add the pre-Broadway run of & Juliet, Toronto, ON, 2022",
+      "Add the pre-Broadway run of Memphis, Seattle, WA, 2009",
+      "Add the pre-Broadway run of Our Town, Westport, CT, 2002"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of & Juliet, Toronto, ON, 2022",
+        "show": {
+          "id": "and-juliet-regional-2022",
+          "slug": "and-juliet-regional-2022",
+          "title": "& Juliet",
+          "venue": "Princess of Wales Theatre, Toronto, ON",
+          "city": "toronto-on",
+          "previewsStartDate": "2022-06-22",
+          "openingDate": "2022-07-07",
+          "closingDate": "2022-08-14",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2022-2023",
+          "evidenceUrls": [
+            "https://www.mirvish.com/shows/juliet",
+            "https://www.broadwayworld.com/article/Photos-Behind-the-Scenes-of-the-Pre-Broadway-Run-of-JULIET-in-Toronto-20220714",
+            "https://www.broadwayworld.com/article/Review-Roundup-JULIET-Opens-Pre-Broadway-Run-in-Toronto-What-Are-the-Critics-Saying-20220708"
+          ]
+        },
+        "crossLinkFrom": "and-juliet-2022",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Memphis, Seattle, WA, 2009",
+        "show": {
+          "id": "memphis-regional-2009",
+          "slug": "memphis-regional-2009",
+          "title": "Memphis",
+          "venue": "The 5th Avenue Theatre, Seattle, WA",
+          "city": "seattle-wa",
+          "previewsStartDate": "2009-01-27",
+          "openingDate": "2009-02-05",
+          "closingDate": "2009-02-15",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2008-2009",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/washington-dc/article/MEMPHIS-Arrives-At-5th-Avenue-Theater-127-20090105",
+            "https://www.seattlepi.com/entertainment/article/memphis-truly-rocks-5th-avenue-1299526.php",
+            "https://www.broadwayworld.com/seattle/article/Welcome-to-the-salvation-of-the-American-Musical-Memphis-20090207"
+          ]
+        },
+        "crossLinkFrom": "memphis-2009",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Our Town, Westport, CT, 2002",
+        "show": {
+          "id": "our-town-regional-2002",
+          "slug": "our-town-regional-2002",
+          "title": "Our Town",
+          "venue": "Westport Country Playhouse, Westport, CT",
+          "city": "westport-ct",
+          "openingDate": "2002-06-05",
+          "closingDate": "2002-06-22",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "2002-2003",
+          "evidenceUrls": [
+            "https://www.westportplayhouse.org/about-us/history/2000-2009/",
+            "https://www.playbill.com/article/our-town-to-open-on-dec-4-newmans-supporting-cast-announced-com-108533",
+            "https://www.deseret.com/2002/1/13/19631283/our-town-features-newman-on-stage/",
+            "https://theatricalindex.com/show/our-town/our-town-bway-2002"
+          ]
+        },
+        "crossLinkFrom": "our-town-2002",
+        "inheritReviews": false
+      }
+    ]
+  }
+}
