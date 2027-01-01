@@ -275,20 +275,23 @@ describe('BRO-10343: live-data tests never run newer code against older data', (
     return (action.runs.steps || []).map((a) => a.run || '').join('\n');
   };
   const pullsCode = (s) => /push-with-retry\.sh|git (pull|rebase|merge|reset)\b/.test(shellOf(s).replace(/^\s*#.*$/gm, '')) || /^actions\/checkout@/.test(s.uses || '');
-  const refresh = steps.slice(live - 3, live);
+  const prune = steps.findIndex((s) => /^Prune stale audit baselines/.test(s.name || ''));
+  const refresh = steps.slice(prune - 3, prune);
 
-  test('the three private checkouts run directly before the live-data step', () => {
-    assert.ok(live > 3, 'live-data step not found');
+  test('the three private checkouts run directly before the baseline prune, which precedes the tests', () => {
+    assert.ok(prune > 3 && live > prune, 'prune or live-data step not found');
+    for (const s of refresh) assert.ok(steps[prune].if.includes(`steps.${s.id}.outcome == 'success'`), s.name);
     assert.deepEqual(refresh.map((s) => actionName(s) || s.name).sort(), CHECKOUTS);
   });
 
-  test('code is pulled earlier in the job, and never between the refresh and the live-data step', () => {
-    assert.ok(steps.slice(1, live - 3).some(pullsCode), 'the detector no longer sees the heal pushes');
-    assert.deepEqual([...refresh, steps[live]].filter(pullsCode).map((s) => s.name), []);
+  test('code is pulled earlier in the job, and only the prune between the refresh and the live-data step', () => {
+    assert.ok(steps.slice(1, prune - 3).some(pullsCode), 'the detector no longer sees the heal pushes');
+    const between = [...refresh, ...steps.slice(prune + 1, live + 1)];
+    assert.deepEqual(between.filter(pullsCode).map((s) => s.name), []);
   });
 
   test('the old archive copy is cleared first, so a page deleted upstream does not survive', () => {
-    assert.match(steps[live - 4].run || '', /^rm -rf data\/aggregator-archive$/m);
+    assert.match(steps[prune - 4].run || '', /^rm -rf data\/aggregator-archive$/m);
   });
 
   test('a failed refresh skips the live-data step, and a skip fails the job', () => {
