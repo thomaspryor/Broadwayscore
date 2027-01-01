@@ -114,8 +114,11 @@ const CCTLD_REGIONS = Object.freeze({
 });
 
 // Country-code outlets that cover US productions on purpose (a magazine for Americans in Britain wrote up The Last
-// Victorian at Washington Stage Guild): no country verdict. Found by the BRO-9440 dry run over all regional files.
-const US_COVERAGE_CCTLD_HOSTS = new Set(['theamerican.co.uk']);
+// Victorian at Washington Stage Guild; Critics at Large's theater critic lives in Massachusetts, and 3 of its New
+// England reviews were hidden): no country verdict. Found by the BRO-9440 dry run over all regional files and BRO-10446.
+const US_COVERAGE_CCTLD_HOSTS = new Set(['theamerican.co.uk', 'criticsatlarge.ca']);
+
+const hostOf = (url) => { try { return new URL(String(url || '').trim()).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; } };
 
 /** The country-code TLD of a review URL ("ca", "uk"), or null. */
 function urlCountryTld(url) {
@@ -198,6 +201,7 @@ function shouldFlagWrongCityHub(d, show) {
 function shouldReleaseWrongCityHub(d, show) {
   if (!d || d.wrongProduction !== true || d.wrongProductionReason !== WRONG_CITY_HUB_REASON) return false;
   if (isHumanCleared(d) || d.humanReviewedWrongProduction !== undefined) return false;
+  if (show && US_COVERAGE_CCTLD_HOSTS.has(hostOf(d.url))) return true; // the outlet was exempted after the flag was set
   return hubCityMatchesShow(d.url, show).verdict === 'match'; // unknown (missing show/city) keeps the flag
 }
 

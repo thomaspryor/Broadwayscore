@@ -74,6 +74,14 @@ test('shouldFlagWrongCityHub flags a mismatch and honors human clears', () => {
   assert.equal(h.shouldFlagWrongCityHub({ ...d, wrongProduction: true }, watertown).flag, false);
   assert.equal(h.shouldFlagWrongCityHub({ url: BOS }, watertown).flag, false);
 });
+test('Critics at Large reviews New England from Massachusetts: not flagged, and an old flag is lifted (BRO-10446)', () => {
+  const show = { market: 'regional', city: 'ogunquit-me', venue: 'Ogunquit Playhouse, Ogunquit, ME' };
+  const url = 'https://www.criticsatlarge.ca/2026/10/small-town-no-way-out.html';
+  assert.equal(h.shouldFlagWrongCityHub({ url }, show).flag, false);
+  assert.equal(h.shouldReleaseWrongCityHub({ url, wrongProduction: true, wrongProductionReason: 'wrong_city_hub' }, show), true);
+  assert.equal(h.shouldReleaseWrongCityHub({ url: 'https://12thnight.ca/x', wrongProduction: true, wrongProductionReason: 'wrong_city_hub' }, show), false);
+});
+
 test('shouldReleaseWrongCityHub lifts only our own flag after the show city is corrected', () => {
   const d = { url: PS, wrongProduction: true, wrongProductionReason: h.WRONG_CITY_HUB_REASON };
   assert.equal(h.shouldReleaseWrongCityHub(d, watertown), false); // still a mismatch
