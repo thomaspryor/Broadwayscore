@@ -66002,13 +66002,13 @@
       "firstSeen": "2026-12-26T08:01:32.210Z",
       "incidentOpenedAt": "2027-01-01T18:05:34.037Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T21:58:53.644Z",
+      "lastSeen": "2027-01-01T22:43:46.371Z",
       "lastNotifiedAt": "2027-01-01T18:05:34.037Z",
       "lastSurfacedAt": "2027-01-01T18:05:34.037Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "resolved",
@@ -69781,7 +69781,7 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: CLI: healthy fixture exits 0 (tests/unit/check-discovery-source-blind.test.mjs)",
       "firstSeen": "2027-01-01T17:14:32.578Z",
@@ -69793,10 +69793,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2027-01-01T22:43:46.398Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources (tests/unit/check-discovery-source-blind.test.mjs)",
       "firstSeen": "2027-01-01T17:14:32.615Z",
@@ -69808,7 +69810,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2027-01-01T22:43:46.423Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-10439-refetched-search-rows": {
       "status": "resolved",
@@ -70066,6 +70070,20 @@
       "lastSeen": "2027-01-01T22:24:51.823Z",
       "lastNotifiedAt": "2027-01-01T22:24:51.823Z",
       "lastSurfacedAt": "2027-01-01T22:24:51.823Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history: no outlet the registry calls defunct published a review in the last 120 days": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: live history: no outlet the registry calls defunct published a review in the last 120 days (tests/unit/opening-night-lane-sources.test.mjs)",
+      "firstSeen": "2027-01-01T22:43:46.342Z",
+      "incidentOpenedAt": "2027-01-01T22:43:46.342Z",
+      "deferredAuto": true,
+      "lastSeen": "2027-01-01T22:43:46.342Z",
+      "lastNotifiedAt": "2027-01-01T22:43:46.342Z",
+      "lastSurfacedAt": "2027-01-01T22:43:46.342Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
