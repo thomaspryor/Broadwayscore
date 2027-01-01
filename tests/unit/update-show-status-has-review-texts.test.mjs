@@ -18,7 +18,8 @@ test('every job that runs update-show-status.js has review texts checked out fir
     for (const [jobName, job] of Object.entries(doc?.jobs || {})) {
       let haveTexts = false;
       for (const step of job.steps || []) {
-        if (String(step.uses || '').endsWith('/checkout-review-texts')) haveTexts = true;
+        // A checkout gated by `if:` can be skipped on the scheduled run, which is the original bug again.
+        if (String(step.uses || '').endsWith('/checkout-review-texts') && !step.if) haveTexts = true;
         if (/rm -rf data\/review-texts(\s|$)/.test(String(step.run || ''))) haveTexts = false;
         if (/^[^#\n]*\bnode\s+scripts\/update-show-status\.js/m.test(String(step.run || ''))) {
           runs++;
