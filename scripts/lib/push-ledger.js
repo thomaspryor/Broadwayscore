@@ -60,7 +60,6 @@ function buildFailureEntry({
   traceCensus,
   trace2Summary,
   conflictPaths,
-  ref,
 }) {
   if (!reason) throw new Error('buildFailureEntry: reason is required');
   const entry = {
@@ -109,9 +108,6 @@ function buildFailureEntry({
   // BRO-4688: files whose uncommitted edit lost an autostash restore.
   const cpaths = oneLineDiagnostic(conflictPaths, 400);
   if (cpaths) entry.conflictPaths = cpaths;
-  // BRO-10359: the branch the run had checked out, when it is not the one it pushed to.
-  const checkedOut = oneLineDiagnostic(ref, 200);
-  if (checkedOut && checkedOut !== entry.branch) entry.ref = checkedOut;
   return JSON.stringify(entry);
 }
 

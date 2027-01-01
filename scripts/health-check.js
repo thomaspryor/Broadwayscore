@@ -4574,8 +4574,7 @@ async function getOpenFeedbackReviewIssues() {
       skipped: false,
       issues: response
         .filter(i => !i.pull_request)
-        .map(i => ({ number: i.number, title: i.title, createdAt: i.created_at, updatedAt: i.updated_at, url: i.html_url,
-          labels: (i.labels || []).map(l => (typeof l === 'string' ? l : l.name)) })),
+        .map(i => ({ number: i.number, title: i.title, createdAt: i.created_at, url: i.html_url })),
     };
   } catch (err) {
     console.error(`[Feedback issues] API error: ${err.message}`);
@@ -4627,23 +4626,11 @@ function readerReportBacklogResults(summary, now = new Date()) {
 // BRO-5164: a read that found nothing returns a same-name pass row (the only
 // way health-row-probe.js can read a fixed row as 'absent'); a skipped or
 // failed read returns [] so it can never verify a fix.
-// BRO-10359: an issue whose ticket is filed is not waiting to be sorted. #1272 was ticketed 29 minutes after it
-// arrived and still made this row 17 minutes later. A ticket with no word on the issue for a day counts again.
-const FEEDBACK_TICKET_LABELS = ['carded', 'linear-card'];
-function feedbackIssueWaiting(issue, now) {
-  if (!(issue.labels || []).some((l) => FEEDBACK_TICKET_LABELS.includes(l))) return true;
-  const quietMs = now - new Date(issue.updatedAt);
-  return !(quietMs <= 24 * 3600000);
-}
-
 function feedbackBacklogResults(feedbackSummary, now = new Date()) {
   if (!feedbackSummary || feedbackSummary.skipped || !Array.isArray(feedbackSummary.issues)) return [];
-  const issues = feedbackSummary.issues.filter((i) => feedbackIssueWaiting(i, now));
+  const issues = feedbackSummary.issues;
   if (issues.length === 0) {
-    const ticketed = feedbackSummary.issues.length;
-    return [{ name: 'Feedback: needs-manual-review backlog', status: 'pass', message: ticketed
-      ? `No user-feedback issue without a ticket (${ticketed} open, each ticketed and touched in the last day)`
-      : 'No open user-feedback issues awaiting manual review' }];
+    return [{ name: 'Feedback: needs-manual-review backlog', status: 'pass', message: 'No open user-feedback issues awaiting manual review' }];
   }
   const newest = [...issues].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
   const oldest = [...issues].sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))[0];

@@ -95,16 +95,6 @@ function originUrl(cwd) {
   }
 }
 
-// The branch checked out here, '' when detached. Not GITHUB_REF_NAME: many jobs started from a branch check out main.
-function checkedOutBranch(cwd) {
-  try {
-    return execFileSync('git', ['symbolic-ref', '--quiet', '--short', 'HEAD'],
-      { cwd, encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  } catch {
-    return '';
-  }
-}
-
 function parseArgs(argv) {
   const out = {};
   for (const arg of argv) {
@@ -156,7 +146,6 @@ function entryLineFromArgs(args, env) {
     traceCensus: args['trace-census'] || '',
     trace2Summary: args['trace2-summary'] || '',
     conflictPaths: args['conflict-paths'] || '',
-    ref: args.ref || '',
   });
 }
 
@@ -177,9 +166,9 @@ async function main() {
     process.exit(0);
   }
 
-  const cwd = process.cwd();
-  const entryLine = entryLineFromArgs({ ref: checkedOutBranch(cwd), ...args }, process.env);
+  const entryLine = entryLineFromArgs(args, process.env);
 
+  const cwd = process.cwd();
   if (process.env.PUSH_LEDGER_ANY_ORIGIN !== '1' && !CANONICAL_ORIGIN_RE.test(originUrl(cwd))) {
     console.log(`record-push-retry-failure: skipping — cwd origin (${redactRemoteUrl(originUrl(cwd)) || 'none'}) is not the canonical Broadwayscore repo`);
     process.exit(0);

@@ -47,17 +47,6 @@ const STILL_HAPPENING_MS = 30 * 60 * 60 * 1000;
 const NAME = 'Push-retry deadman';
 
 /**
- * BRO-10359: a workflow tried out from a land/ branch must not push that unlanded code to main, and
- * push-with-retry.sh refuses it because the branch was never part of main. That refusal is the rule
- * working. Jan 1: one such run (Weekly Secret Health Check) brought back a week of fixed failures.
- * `ref` is the branch the run had checked out, so the same reason on a main checkout still counts.
- */
-function isBranchTrialRefusal(r) {
-  return Boolean(r) && r.reason === 'shallow-ancestry-unrecoverable'
-    && typeof r.ref === 'string' && r.ref.startsWith('land/') && r.ref !== r.branch;
-}
-
-/**
  * STILL HAPPENING (BRO-10359): a failure counts only while failures are still arriving. The row used
  * to stay red for seven days after the cause was fixed (Dec 30: 63 failures, the last one four hours
  * before the BRO-9632 fix landed), so the digest reported solved work as broken. Nothing since the
@@ -82,7 +71,7 @@ function assessPushRetryDeadman(entries, opts = {}) {
   const cutoff = now - WINDOW_MS;
   const inWindow = entries.filter((r) => {
     const ts = Date.parse(r && r.ts);
-    return Number.isFinite(ts) && ts >= cutoff && !isBranchTrialRefusal(r);
+    return Number.isFinite(ts) && ts >= cutoff;
   });
   const lastMs = Math.max(...inWindow.map((r) => Date.parse(r.ts)));
   if (inWindow.length > 0 && lastMs < now - STILL_HAPPENING_MS) {
@@ -148,4 +137,4 @@ function assessPushRetryDeadman(entries, opts = {}) {
   };
 }
 
-module.exports = { assessPushRetryDeadman, isBranchTrialRefusal, NAME, WINDOW_MS, STILL_HAPPENING_MS };
+module.exports = { assessPushRetryDeadman, NAME, WINDOW_MS, STILL_HAPPENING_MS };

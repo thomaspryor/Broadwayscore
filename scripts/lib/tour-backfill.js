@@ -20,7 +20,6 @@ const { isLikelyTourReview } = require('./review-guards');
 const { WRONG_PRODUCTION_PROVENANCE_FIELDS } = require('./wrongproduction-provenance');
 const { isOverseasHost } = require('./domain-filters');
 const { CLASS_A_FLAG_REASON } = require('./cross-market-contamination');
-const { latestBoundApproval } = require('./approved-fix-writer-guards');
 
 const TOUR_REASON_RE = /\btour(?:ing)?\b|national-tour|BWW regional\/tour/i;
 // Pre-Broadway tryouts are their own production (regional), not the post-Broadway tour.
@@ -502,15 +501,8 @@ const counts = (d) => d && d.wrongProduction !== true && d.wrongShow !== true &&
 // A person already ruled on where this file belongs, or locked it: the
 // integrity pass never overrides that (the write guard would refuse a locked
 // file anyway, every run).
-// An approved data plan that cleared the flag is such a ruling too: this pass hid
-// a review again 37 minutes after one (BRO-10464). Plans do not bind a clear to
-// the text they judged, so a text fetched after it is a new question.
-const approvedClear = (d) => {
-  const a = latestBoundApproval(d, 'wrongProduction');
-  return Boolean(a) && a.newValue !== true && (Boolean(a.boundTo) || !(Date.parse(d.textFetchedAt) > Date.parse(a.at)));
-};
 const humanDecided = (d) => Boolean(d._locked || d.wrongProductionManualClear || d.wrongProductionOverride
-  || d.humanReviewedWrongProduction || approvedClear(d));
+  || d.humanReviewedWrongProduction);
 const INTEGRITY_TAG = 'tour integrity (BRO-4656)';
 
 /**
