@@ -1094,5 +1094,36 @@
       }
     ],
     "queuedAt": "2027-01-01T22:53:02.553Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10468-multi-show-reviews",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-10468-multi-show-reviews",
+    "description": "land.yml did not land land/bro-10468-multi-show-reviews: the scripts-lib-tests gate went red at 3bf27118a8. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53210652842",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10468-multi-show-reviews"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "3bf27118a848147c492d8367fc513c333c2a6a89"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53210652842"
+      }
+    ],
+    "queuedAt": "2027-01-01T22:58:33.633Z"
   }
 ]
