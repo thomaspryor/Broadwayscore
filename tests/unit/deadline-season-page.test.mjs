@@ -92,3 +92,7 @@ test('only the season page is let through; other Deadline features stay blocked'
   assert.equal(isBlockedReviewUrl('https://deadline.com/feature/broadway-2024-tony-nominees-gallery-1235900000/'), true);
   assert.equal(isBlockedReviewUrl('https://example.com/feature/broadway-show-reviews-spring-2024-1/'), true);
 });
+
+test('an accent in a theater name does not stop the match', () => {
+  assert.equal(venueMatches('Théâtre Molière Theatre Director: A Person', 'Moliere Theatre'), true);
+});

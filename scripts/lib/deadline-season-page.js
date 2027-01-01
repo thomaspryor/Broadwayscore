@@ -9,6 +9,8 @@
  * text extractors drop, so an entry is matched to its show by opening night and theater.
  */
 
+const { foldDiacritics } = require('./title-match');
+
 const HOST = /^(?:www\.)?deadline\.com$/i;
 const PATH = /^\/feature\/broadway-show-reviews-[a-z0-9-]+\/?$/i;
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -25,7 +27,7 @@ function isDeadlineSeasonPage(url) {
   } catch { return false; }
 }
 
-const words = (s) => String(s || '').toLowerCase().replace(/[‘’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w && !VENUE_FILLER.has(w));
+const words = (s) => foldDiacritics(String(s || '')).toLowerCase().replace(/[‘’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w && !VENUE_FILLER.has(w));
 
 /** True when the theater named right after "Venue:" is this show's theater ("Broadway's Barrymore Theatre" = "Ethel Barrymore Theatre"). */
 function venueMatches(printed, venue) {
