@@ -186,6 +186,37 @@
     "queuedAt": "2027-01-01T10:42:51.035Z"
   },
   {
+    "conditionKey": "land:land/bro-10449-strict-replacements",
+    "title": "Landing blocked: deadline red on land/bro-10449-strict-replacements",
+    "description": "land.yml did not land land/bro-10449-strict-replacements: the deadline gate went red at a8aec327f1. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10449-strict-replacements @ a8aec327f1 (origin/land/bro-10449-strict-replacements) → origin/main @ b9a64fb551 [land] train: + land/bro-10359-ticketed-not-waiting @ d61b870343 (1 commit(s)) [land] train: + land/bro-9604-lane-suffix @ 8b35a7e812 (3 commit(s)) [land] train: + land/bro-10436-roundup-2 @ 234e7ba245 (2 commit(s)) [land] attempt 1/3: rebased onto fa932cb0dd, 18 file(s) ch Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53123217800",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10449-strict-replacements"
+      },
+      {
+        "name": "gate",
+        "value": "deadline"
+      },
+      {
+        "name": "tip",
+        "value": "a8aec327f1690c67fa2b823942edf673eb19d3bd"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53123217800"
+      }
+    ],
+    "queuedAt": "2027-01-01T11:54:16.897Z"
+  },
+  {
     "conditionKey": "land:land/regional-hidden-results",
     "title": "Landing blocked: rebase red on land/regional-hidden-results",
     "description": "land.yml did not land land/regional-hidden-results: the rebase gate went red at a0e144e8de. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53084153167",
