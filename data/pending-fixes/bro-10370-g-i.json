@@ -1,0 +1,235 @@
+{
+  "issueNumber": "bro-10370-g-i",
+  "planId": "f19fbab7-6f57-4ea0-8f24-c07b205ad3d4",
+  "status": "pending",
+  "createdAt": "2027-01-01T21:47:28.248Z",
+  "afterPlan": "bro-10370-g-h",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Put back real reviews hidden by mistake; two companies' models read each one and agreed (part 9 of 12)",
+    "steps": [
+      "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json: rejectedAt",
+      "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json: rejectedBy",
+      "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json: rejectionReason",
+      "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json: rejectionReasoning",
+      "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json: wrongShowManualClear",
+      "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json: wrongShow",
+      "man-and-boy-west-end-2026/financialtimes--tim-bano.json: rejectedAt",
+      "man-and-boy-west-end-2026/financialtimes--tim-bano.json: rejectedBy",
+      "man-and-boy-west-end-2026/financialtimes--tim-bano.json: rejectionReason",
+      "man-and-boy-west-end-2026/financialtimes--tim-bano.json: rejectionReasoning",
+      "man-and-boy-west-end-2026/financialtimes--tim-bano.json: wrongShowManualClear",
+      "man-and-boy-west-end-2026/financialtimes--tim-bano.json: wrongShow",
+      "marry-harry-off-broadway-2017/huffpost--david-finkle.json: rejectedAt",
+      "marry-harry-off-broadway-2017/huffpost--david-finkle.json: rejectedBy",
+      "marry-harry-off-broadway-2017/huffpost--david-finkle.json: rejectionReason",
+      "marry-harry-off-broadway-2017/huffpost--david-finkle.json: rejectionReasoning",
+      "marry-harry-off-broadway-2017/huffpost--david-finkle.json: wrongShowManualClear",
+      "marry-harry-off-broadway-2017/huffpost--david-finkle.json: wrongShow",
+      "n-a-off-broadway-2024/theatermania--zachary-stewart.json: rejectedAt",
+      "n-a-off-broadway-2024/theatermania--zachary-stewart.json: rejectedBy",
+      "n-a-off-broadway-2024/theatermania--zachary-stewart.json: rejectionReason",
+      "n-a-off-broadway-2024/theatermania--zachary-stewart.json: rejectionReasoning",
+      "n-a-off-broadway-2024/theatermania--zachary-stewart.json: wrongShowManualClear",
+      "n-a-off-broadway-2024/theatermania--zachary-stewart.json: wrongShow"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-10-22T00:55:31.336Z",
+        "newValue": null,
+        "description": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json: rejectedAt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json",
+        "field": "rejectedBy",
+        "oldValue": "ensemble-scoreability-check",
+        "newValue": null,
+        "description": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json: rejectedBy"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_show",
+        "newValue": null,
+        "description": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json: rejectionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json",
+        "field": "rejectionReasoning",
+        "oldValue": "openai: The review text primarily discusses 'Julius Caesar' at the Bridge Theater, not 'Long Day's Journey into Night' at Wyndham's Theatre.; gemini: The review discusses two different shows: 'Long Day's Journey into Night' and 'Julius Caesar'. While it starts with the target show, a significant portion is dedicated to the other production, making it a multi-show roundup that doesn't focus sufficiently on the target show for a high-confidence score.",
+        "newValue": null,
+        "description": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json: rejectionReasoning"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "long-days-journey-into-night-west-end-2018/nytimes--matt-wolf.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "man-and-boy-west-end-2026/financialtimes--tim-bano.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-05-17T03:51:54.331Z",
+        "newValue": null,
+        "description": "man-and-boy-west-end-2026/financialtimes--tim-bano.json: rejectedAt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "man-and-boy-west-end-2026/financialtimes--tim-bano.json",
+        "field": "rejectedBy",
+        "oldValue": "ensemble-scoreability-check",
+        "newValue": null,
+        "description": "man-and-boy-west-end-2026/financialtimes--tim-bano.json: rejectedBy"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "man-and-boy-west-end-2026/financialtimes--tim-bano.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_show",
+        "newValue": null,
+        "description": "man-and-boy-west-end-2026/financialtimes--tim-bano.json: rejectionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "man-and-boy-west-end-2026/financialtimes--tim-bano.json",
+        "field": "rejectionReasoning",
+        "oldValue": "claude: This text reviews a Paddington musical, not 'Man and Boy' at the Dorfman Theatre; openai: The review text is about a different show, specifically a production involving Paddington, not 'Man and Boy' at the Dorfman Theatre.; gemini: The review text is about 'Paddington' the musical, not 'Man and Boy' at the Dorfman Theatre. The critic's name (Sarah Hemming) and the show title in the text do not match the provided context.",
+        "newValue": null,
+        "description": "man-and-boy-west-end-2026/financialtimes--tim-bano.json: rejectionReasoning"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "man-and-boy-west-end-2026/financialtimes--tim-bano.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "man-and-boy-west-end-2026/financialtimes--tim-bano.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "man-and-boy-west-end-2026/financialtimes--tim-bano.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "man-and-boy-west-end-2026/financialtimes--tim-bano.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "marry-harry-off-broadway-2017/huffpost--david-finkle.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-11-02T20:48:30.488Z",
+        "newValue": null,
+        "description": "marry-harry-off-broadway-2017/huffpost--david-finkle.json: rejectedAt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "marry-harry-off-broadway-2017/huffpost--david-finkle.json",
+        "field": "rejectedBy",
+        "oldValue": "ensemble-scoreability-check",
+        "newValue": null,
+        "description": "marry-harry-off-broadway-2017/huffpost--david-finkle.json: rejectedBy"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "marry-harry-off-broadway-2017/huffpost--david-finkle.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_show",
+        "newValue": null,
+        "description": "marry-harry-off-broadway-2017/huffpost--david-finkle.json: rejectionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "marry-harry-off-broadway-2017/huffpost--david-finkle.json",
+        "field": "rejectionReasoning",
+        "oldValue": "claude: This review covers multiple shows in a roundup format. While it does include a section on 'Marry Harry at York Theatre Company', the review text is primarily about 'The Roundabout' at 59E59 Theatres and 'Dead End' by the Axis Company. The section on Marry Harry is present but the show context asks for a review of 'Marry Harry at York Theatre Company'. Let me reconsider — the Marry Harry section is present and scoreable as a multi-show roundup.; openai: The review text primarily discusses 'The Roundabout' and 'Dead End,' not 'Marry Harry' at York Theatre Company.",
+        "newValue": null,
+        "description": "marry-harry-off-broadway-2017/huffpost--david-finkle.json: rejectionReasoning"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "marry-harry-off-broadway-2017/huffpost--david-finkle.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "marry-harry-off-broadway-2017/huffpost--david-finkle.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "marry-harry-off-broadway-2017/huffpost--david-finkle.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "marry-harry-off-broadway-2017/huffpost--david-finkle.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "n-a-off-broadway-2024/theatermania--zachary-stewart.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-10-26T17:01:29.739Z",
+        "newValue": null,
+        "description": "n-a-off-broadway-2024/theatermania--zachary-stewart.json: rejectedAt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "n-a-off-broadway-2024/theatermania--zachary-stewart.json",
+        "field": "rejectedBy",
+        "oldValue": "ensemble-scoreability-check",
+        "newValue": null,
+        "description": "n-a-off-broadway-2024/theatermania--zachary-stewart.json: rejectedBy"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "n-a-off-broadway-2024/theatermania--zachary-stewart.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_show",
+        "newValue": null,
+        "description": "n-a-off-broadway-2024/theatermania--zachary-stewart.json: rejectionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "n-a-off-broadway-2024/theatermania--zachary-stewart.json",
+        "field": "rejectionReasoning",
+        "oldValue": "claude: The show context lists 'N/A at Mitzi E. Newhouse Theatre (Off-Broadway)' — there is no actual show title provided to score. The review excerpt references 'N/A' as the show name, which appears to be a placeholder indicating the show title was not supplied. Cannot score without knowing the target show.; openai: The review text does not specify the show being reviewed, making it impossible to determine if it matches the target show.",
+        "newValue": null,
+        "description": "n-a-off-broadway-2024/theatermania--zachary-stewart.json: rejectionReasoning"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "n-a-off-broadway-2024/theatermania--zachary-stewart.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "n-a-off-broadway-2024/theatermania--zachary-stewart.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "n-a-off-broadway-2024/theatermania--zachary-stewart.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "n-a-off-broadway-2024/theatermania--zachary-stewart.json: wrongShow"
+      }
+    ]
+  }
+}

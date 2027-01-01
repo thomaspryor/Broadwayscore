@@ -57,6 +57,16 @@ test('queue: a wrong-production flag does not cost a full review its place in th
   assert.equal(q(flaggedReview({ wrongProduction: false })), null, 'invalid for another reason stays invalid');
 });
 
+// BRO-10370: 71 real reviews stayed hidden because their text names nobody on our cast list.
+test('queue: a new review dated inside the run is voted on although it names no cast we hold', () => {
+  const noCast = (over = {}) => ({ ...base(), fullText: 'A tense, funny evening.', publishDate: '2026-11-04', firstSeenAt: '2027-01-05T00:00:00Z', ...over });
+  const q = (d) => queueCandidate(d, show, 'f.json', opts('wrongShow'));
+  assert.deepEqual(q(noCast())?.signals, ['contentTierComplete', 'scorePresent', 'datedInRun']);
+  assert.equal(q(noCast({ publishDate: '2025-06-01' })), null, 'another run stays held');
+  assert.equal(q(noCast({ assignedScore: null })), null, 'two signals are still too few');
+  assert.equal(q(noCast({ firstSeenAt: '2026-11-05T00:00:00Z' })), null, 'the older ones were already read in full');
+});
+
 test('queue: needs min signals (default 3) and a recent show', () => {
   assert.equal(queueCandidate({ ...base(), contentTier: 'stub' }, show, 'f.json', opts('wrongShow')), null);
   assert.ok(queueCandidate({ ...base(), contentTier: 'stub' }, show, 'f.json', { ...opts('wrongShow'), minSignals: 2 }));

@@ -1,0 +1,235 @@
+{
+  "issueNumber": "bro-10370-g-k",
+  "planId": "4c747053-d49d-4d97-a8e2-5a341174af26",
+  "status": "pending",
+  "createdAt": "2027-01-01T21:47:28.248Z",
+  "afterPlan": "bro-10370-g-j",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Put back real reviews hidden by mistake; two companies' models read each one and agreed (part 11 of 12)",
+    "steps": [
+      "sumo-off-broadway-2025/theatrely--joey-sims.json: rejectedAt",
+      "sumo-off-broadway-2025/theatrely--joey-sims.json: rejectedBy",
+      "sumo-off-broadway-2025/theatrely--joey-sims.json: rejectionReason",
+      "sumo-off-broadway-2025/theatrely--joey-sims.json: rejectionReasoning",
+      "sumo-off-broadway-2025/theatrely--joey-sims.json: wrongShowManualClear",
+      "sumo-off-broadway-2025/theatrely--joey-sims.json: wrongShow",
+      "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json: rejectedAt",
+      "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json: rejectedBy",
+      "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json: rejectionReason",
+      "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json: rejectionReasoning",
+      "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json: wrongShowManualClear",
+      "the-hunt-off-west-end-2019/observer--susannah-clapp.json: rejectedAt",
+      "the-hunt-off-west-end-2019/observer--susannah-clapp.json: rejectedBy",
+      "the-hunt-off-west-end-2019/observer--susannah-clapp.json: rejectionReason",
+      "the-hunt-off-west-end-2019/observer--susannah-clapp.json: rejectionReasoning",
+      "the-hunt-off-west-end-2019/observer--susannah-clapp.json: wrongShowManualClear",
+      "the-nap-2018/thestage--nicole-serratore.json: wrongProductionManualClear",
+      "the-nap-2018/thestage--nicole-serratore.json: wrongProduction",
+      "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: rejectedAt",
+      "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: rejectedBy",
+      "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: rejectionReason",
+      "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: rejectionReasoning",
+      "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: wrongShowManualClear",
+      "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: wrongShow"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "sumo-off-broadway-2025/theatrely--joey-sims.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-10-25T00:45:12.158Z",
+        "newValue": null,
+        "description": "sumo-off-broadway-2025/theatrely--joey-sims.json: rejectedAt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sumo-off-broadway-2025/theatrely--joey-sims.json",
+        "field": "rejectedBy",
+        "oldValue": "ensemble-scoreability-check",
+        "newValue": null,
+        "description": "sumo-off-broadway-2025/theatrely--joey-sims.json: rejectedBy"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sumo-off-broadway-2025/theatrely--joey-sims.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_show",
+        "newValue": null,
+        "description": "sumo-off-broadway-2025/theatrely--joey-sims.json: rejectionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sumo-off-broadway-2025/theatrely--joey-sims.json",
+        "field": "rejectionReasoning",
+        "oldValue": "openai: The review primarily discusses 'Mary Said What She Said' rather than 'Sumo' at the Public Theater.; gemini: The review primarily discusses 'Mary Said What She Said' and only briefly mentions 'Sumo' in a multi-show roundup. The bulk of the text is not about the target show.",
+        "newValue": null,
+        "description": "sumo-off-broadway-2025/theatrely--joey-sims.json: rejectionReasoning"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sumo-off-broadway-2025/theatrely--joey-sims.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "sumo-off-broadway-2025/theatrely--joey-sims.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sumo-off-broadway-2025/theatrely--joey-sims.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "sumo-off-broadway-2025/theatrely--joey-sims.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-11-01T17:11:33.525Z",
+        "newValue": null,
+        "description": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json: rejectedAt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json",
+        "field": "rejectedBy",
+        "oldValue": "ensemble-scoreability-check",
+        "newValue": null,
+        "description": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json: rejectedBy"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_show",
+        "newValue": null,
+        "description": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json: rejectionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json",
+        "field": "rejectionReasoning",
+        "oldValue": "openai: The review primarily discusses 'How to Defend Yourself' rather than 'The Coast Starlight,' which is the target show.; gemini: The review primarily focuses on 'How to Defend Yourself' and only briefly mentions 'The Coast Starlight' in the opening and closing. The bulk of the evaluative content is for the other show, making it a wrong production for the target show 'The Coast Starlight'.",
+        "newValue": null,
+        "description": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json: rejectionReasoning"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-coast-starlight-off-broadway-2023/theatrely--kobi-kassal.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-hunt-off-west-end-2019/observer--susannah-clapp.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-12-27T01:54:38.809Z",
+        "newValue": null,
+        "description": "the-hunt-off-west-end-2019/observer--susannah-clapp.json: rejectedAt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-hunt-off-west-end-2019/observer--susannah-clapp.json",
+        "field": "rejectedBy",
+        "oldValue": "ensemble-scoreability-check",
+        "newValue": null,
+        "description": "the-hunt-off-west-end-2019/observer--susannah-clapp.json: rejectedBy"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-hunt-off-west-end-2019/observer--susannah-clapp.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_show",
+        "newValue": null,
+        "description": "the-hunt-off-west-end-2019/observer--susannah-clapp.json: rejectionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-hunt-off-west-end-2019/observer--susannah-clapp.json",
+        "field": "rejectionReasoning",
+        "oldValue": "openai: The review begins with substantial evaluation of The Hunt but then switches to reviewing Present Laughter, the named target of the concluding paragraphs. It does not provide a coherent review solely of The Hunt.; gemini: The review text discusses two entirely different productions: the first half is about The Hunt at Almeida Theatre, and the second half switches to a completely different show, Present Laughter directed by Matthew Warchus. Because the text is a mixed-up syndication or roundup discussing a different show than the specified target (The Hunt), it cannot be reliably scored as a dedicated review of the target production.",
+        "newValue": null,
+        "description": "the-hunt-off-west-end-2019/observer--susannah-clapp.json: rejectionReasoning"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-hunt-off-west-end-2019/observer--susannah-clapp.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-hunt-off-west-end-2019/observer--susannah-clapp.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-nap-2018/thestage--nicole-serratore.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-nap-2018/thestage--nicole-serratore.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-nap-2018/thestage--nicole-serratore.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-nap-2018/thestage--nicole-serratore.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-11-13T04:26:58.481Z",
+        "newValue": null,
+        "description": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: rejectedAt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json",
+        "field": "rejectedBy",
+        "oldValue": "ensemble-scoreability-check",
+        "newValue": null,
+        "description": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: rejectedBy"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_show",
+        "newValue": null,
+        "description": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: rejectionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json",
+        "field": "rejectionReasoning",
+        "oldValue": "openai: The review discusses both 'The Portuguese Kid' and 'Jesus Hopped the ‘A’ Train', but the portion about 'The Portuguese Kid' is mixed with content about another show, making it difficult to isolate a clear evaluation of the target show.; gemini: The review discusses two different shows, 'The Portuguese Kid' and 'Jesus Hopped the 'A' Train'. While it starts with 'The Portuguese Kid', it dedicates a significant portion to the second show, making it a multi-show roundup. The prompt specifies to score the portion about the target show, but this review is structured as two separate reviews within one article, making it difficult to isolate and score only the target show without losing context. The prompt also states to set confidence to 'low' if less than ~150 words about it, and the second show takes up more than half the review.",
+        "newValue": null,
+        "description": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: rejectionReasoning"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-portuguese-kid-off-broadway-2017/huffpost--steven-suskin.json: wrongShow"
+      }
+    ]
+  }
+}

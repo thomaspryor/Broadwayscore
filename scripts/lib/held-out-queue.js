@@ -44,6 +44,8 @@ function hasScore(data) {
 }
 
 const DAY_MS = 86400000;
+/** Every hidden review with a stored text was read by two companies' models on this day (BRO-10370). */
+const HIDDEN_READ_IN_FULL_AT = Date.parse('2027-01-01T00:00:00Z');
 /**
  * The review's date falls inside the run, up to two weeks after the last performance. Nobody reviews a run before its
  * first performance (an earlier date is a tour stop or a reprint), so two weeks of lead apply only when just the opening
@@ -109,6 +111,10 @@ function queueCandidate(data, show, filePath, opts = {}) {
   if (tierBeforeFlag(data, show) === 'complete') signals.push('contentTierComplete');
   if (evidence(data.fullText, show).strong) signals.push('ownShowTextEvidence');
   if (hasScore(data)) signals.push('scorePresent');
+  // BRO-10370: a date inside the run counts as evidence too. Most wrongly hidden reviews name no cast member we hold
+  // (small shows, two-show columns), so the cast check alone kept real ones out of the vote for good. Reviews first seen
+  // before the full reading of every hidden review on 2027-01-01 were judged there; only newer ones need the vote.
+  if (datedInRun(data, show) && Date.parse(data.firstSeenAt) >= HIDDEN_READ_IN_FULL_AT) signals.push('datedInRun');
   if (signals.length < minSignals) return null;
   return { rule, signals, signalCount: signals.length };
 }
