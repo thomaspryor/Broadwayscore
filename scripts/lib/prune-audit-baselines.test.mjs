@@ -59,7 +59,7 @@ test('check-corpus-drift.yml runs the prune before the live-data assertions', ()
   assert.ok(prune < yml.indexOf('name: Live-data assertions'));
   // An earlier audit failure must not skip the prune; a failed checkout must.
   const head = yml.slice(yml.indexOf('name: Prune stale audit baselines'), prune);
-  for (const id of ['co_core', 'co_archive', 'co_reviews']) {
+  for (const id of ['re_core', 're_archive', 're_reviews']) { // BRO-10343: the data cloned again just before the prune
     assert.ok(head.includes(`steps.${id}.outcome == 'success'`), id);
     assert.ok(yml.includes(`id: ${id}\n`), id);
   }
