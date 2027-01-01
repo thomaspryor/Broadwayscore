@@ -119,7 +119,7 @@ const { parseArgs: parseCliArgs } = require('./lib/cli-args.js');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { selectDrainCandidates, fetchDrainIssuesWithComments, isAutoFiledParked, isDrainEligible, isSessionParkedDrainable, drainDispatchOpts } = require('./lib/linear-drain-parked.js');
-const { checkPark, computeContentHash, MACHINE_REFUSED_KIND, isMachineRefusedOutcome } = require('./lib/attempt-memory.js');
+const { checkPark, computeContentHash, MACHINE_REFUSED_KIND, isMachineRefusedOutcome, LAUNCH_REFUSED_RETRY_MS } = require('./lib/attempt-memory.js');
 const { findFreshClaim } = require('./lib/fresh-claim-guard.js');
 const { selectMacLaneCandidates, MAC_LANE_DEFAULT_CAP } = require('./lib/mac-lane-drain.js');
 // BRO-8997: the Mac lane runs one card at a time per tick and at most 2 alive: each headless session
@@ -176,9 +176,6 @@ const RETRY_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 const MACHINE_REFUSED_COOLDOWN_MS = require('./lib/dispatch-watchdog-core.js').ABANDONED_BACKOFF_MS;
 // Refused starts cost no model spend but do cost a board read and a slot, so they are still bounded.
 const DAILY_START_CAP = 3 * DAILY_DISPATCH_CAP;
-// A card linear-next refused three times in a row gets one more try a day: what refused it (a branch since
-// landed, a claim since released) is often gone, and nothing else would ever offer it again.
-const LAUNCH_REFUSED_RETRY_MS = DAY_MS;
 
 const USAGE = `linear-drain-parked.js — dispatch parked, auto-filed Linear issues (BRO-293).
 

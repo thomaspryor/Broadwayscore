@@ -45,6 +45,9 @@ const DEFAULT_MAX_FAILURES = 2;
 // the distinct LAUNCH_REFUSED_PREFIX reason.
 const DEFAULT_MAX_NO_STARTS = 3;
 const LAUNCH_REFUSED_PREFIX = 'launch-refused:';
+// BRO-10086: for checkPark's noStartRetryMs. What refused the launches (a branch since landed, a claim since
+// released) is often gone by the next day, and nothing else would offer the card again.
+const LAUNCH_REFUSED_RETRY_MS = 24 * 60 * 60 * 1000;
 // The reconcilers' ORPHAN rows (digest-autofix, backlog-drain,
 // linear-drain-parked) carry outcomeKind 'no-start'; older rows only the note.
 const NO_START_NOTE_PREFIX = 'spawn never observed';
@@ -190,6 +193,7 @@ module.exports = {
   DEFAULT_MAX_FAILURES,
   DEFAULT_MAX_NO_STARTS,
   LAUNCH_REFUSED_PREFIX,
+  LAUNCH_REFUSED_RETRY_MS,
   NO_START_NOTE_PREFIX,
   isNoStartOutcome,
   MACHINE_REFUSED_KIND,

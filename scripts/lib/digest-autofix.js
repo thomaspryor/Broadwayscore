@@ -67,7 +67,7 @@ const { spawn, execFileSync } = require('child_process');
 const dispatchLedger = require('./dispatch-ledger.js');
 const dispatchReconcile = require('./dispatch-reconcile.js');
 const { withFileLock } = require('./file-lock.js');
-const { checkPark, computeContentHash, isNoStartOutcome, MACHINE_REFUSED_KIND } = require('./attempt-memory.js');
+const { checkPark, computeContentHash, isNoStartOutcome, MACHINE_REFUSED_KIND, LAUNCH_REFUSED_RETRY_MS } = require('./attempt-memory.js');
 // BRO-3412: this path had neither of the two guards the sibling backlog
 // drain has (spend circuit breaker, concurrency ceiling) — verified by grep,
 // not assumed: this module's require list previously had no path to either
@@ -1675,7 +1675,7 @@ function runAutofix({
     // BRO-6081: number-free, matching fileCard's reattach, so a live count in
     // the title ("(2194/1750 reqs)") no longer resets attempt-memory daily.
     const contentHash = computeContentHash({ name: numberFreeTitle(row.title) });
-    const park = checkPark(digestLedgerEntries, String(row.taskId), contentHash);
+    const park = checkPark(digestLedgerEntries, String(row.taskId), contentHash, { noStartRetryMs: LAUNCH_REFUSED_RETRY_MS });
     if (park.parked) {
       // BRO-6632: launch-refused (dispatches that never started a job) is told
       // apart from parked (fixes that ran and failed): different owner label.
