@@ -1,7 +1,17 @@
 {
-  "generatedAt": "2027-01-01T11:19:35.889Z",
-  "bannerText": "228/273 Done(14d) verified on main · 30 FAILED · 0 vacuous · 10 stuck-but-done · 5 mis-armed, needs re-arming (BRO-10378, BRO-10374, BRO-10268, +2 more)",
+  "generatedAt": "2027-01-01T14:10:16.712Z",
+  "bannerText": "237/285 Done(14d) verified on main · 33 FAILED · 0 vacuous · 18 stuck-but-done · 5 mis-armed, needs re-arming (BRO-10378, BRO-10374, BRO-10268, +2 more)",
   "items": [
+    {
+      "title": "FAILED BRO-9810 — Root cause: first pass keeps missing fringereview reviews (all markets, 3 shows in 60 days)",
+      "detail": "FAIL: last case 15d ago, needs 28 (newest 2026-12-16T21:00:00.000Z)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9810/root-cause-first-pass-keeps-missing-fringereview-reviews-all-markets-3"
+    },
+    {
+      "title": "FAILED BRO-9755 — Root cause: \"process-feedback.yml is running % of the time it should\" keeps coming back (3 cards in 30 days)",
+      "detail": "FAIL: last case 11d ago, needs 21 (newest 2026-12-21T12:31:12.529Z)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9755/root-cause-process-feedbackyml-is-running-percent-of-the-time-it"
+    },
     {
       "title": "FAILED BRO-9604 — Root cause: \"Opening-night reviews stuck ≥ min\" keeps coming back (6 cards in 30 days)",
       "detail": "FAIL: last case 13d ago, needs 21 (newest 2026-12-19T06:22:08.643Z)",
@@ -9,12 +19,12 @@
     },
     {
       "title": "FAILED BRO-9564 — Stop workflows leaving multi-writer files uncommitted before push (autostash conflicts, 34 in 7d)",
-      "detail": "[check-health-row-absent] FAIL: \"Push-retry deadman\" still listed in the 2027-01-01T11:10:53.937Z health snapshot",
+      "detail": "[check-health-row-absent] FAIL: \"Push-retry deadman\" still listed in the 2027-01-01T13:47:52.107Z health snapshot",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9564/stop-workflows-leaving-multi-writer-files-uncommitted-before-push"
     },
     {
       "title": "FAILED BRO-9542 — Root cause: \"Placeholder synopsis\" keeps coming back (3 cards in 30 days)",
-      "detail": "FAIL: last case 10d ago, needs 21 (newest 2026-12-21T12:31:05.662Z)",
+      "detail": "FAIL: last case 11d ago, needs 21 (newest 2026-12-21T12:31:05.662Z)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9542/root-cause-placeholder-synopsis-keeps-coming-back-3-cards-in-30-days"
     },
     {
@@ -29,19 +39,9 @@
     },
     {
       "title": "FAILED BRO-9180 — Root cause: \"Live show has ZERO critic reviews on site\" keeps coming back (8 cards in 30 days)",
-      "detail": "FAIL: last case 2d ago, needs 21 (newest 2026-12-29T13:33:13.734Z)",
+      "detail": "FAIL: last case 3d ago, needs 21 (newest 2026-12-29T13:33:13.734Z)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9180/root-cause-live-show-has-zero-critic-reviews-on-site-keeps-coming-back"
-    },
-    {
-      "title": "FAILED BRO-9137 — Root cause: \"Bundle Size Check is red on main\" keeps coming back (3 cards in 30 days)",
-      "detail": "FAIL: last case 12d ago, needs 21 (newest 2026-12-19T14:32:01.035Z)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9137/root-cause-bundle-size-check-is-red-on-main-keeps-coming-back-3-cards"
-    },
-    {
-      "title": "FAILED BRO-9087 — Root cause: \"Close-out batch: card with no runnable check\" keeps coming back (3 cards in 30 days)",
-      "detail": "FAIL: last case 0d ago, needs 21 (newest 2026-12-31T13:36:04.610Z)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9087/root-cause-close-out-batch-card-with-no-runnable-check-keeps-coming"
     }
   ],
-  "moreCount": 32
+  "moreCount": 43
 }
