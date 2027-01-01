@@ -1,0 +1,30 @@
+{
+  "issueNumber": "bro-10429-cut-url",
+  "planId": "700eaa29-3901-412c-92fc-4e5c7d485a5b",
+  "status": "pending",
+  "createdAt": "2027-01-01T21:18:43.781Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Two CurtainUp reviews carry a cut-short link that opens an error page and have no text; remove the records so they can be added again from the working page",
+    "steps": [
+      "review-file-op",
+      "review-file-op"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "frozen-2018/curtainup--charles-wright.json"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "john-lithgow-stories-by-heart-2018/curtainup--elyse-sommer.json"
+      }
+    ]
+  }
+}
