@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2027-01-01T13:37:17.223Z",
-  "scanned": 6502,
-  "showsWithViolations": 768,
-  "totalViolations": 1073,
+  "updatedAt": "2027-01-01T14:36:13.074Z",
+  "scanned": 6508,
+  "showsWithViolations": 769,
+  "totalViolations": 1074,
   "newSinceLastRun": 1,
   "newViolationKeys": [
-    "airline-highway-regional-2014::chicago-stage-standard--will-cameron.json"
+    "the-tell-tale-heart-west-end-2018::sunday-times--jane-edwardes.json"
   ],
   "actionableViolations": 1,
   "newActionableSinceLastRun": 0,
@@ -548,6 +548,7 @@
     "im-not-running-west-end-2018::guardian--michael-billington.json",
     "im-not-running-west-end-2018::whatsonstage--whatsonstage-reviewer.json",
     "hadestown-west-end-2018::theatrecat--libby-purves.json",
+    "the-tell-tale-heart-west-end-2018::sunday-times--jane-edwardes.json",
     "when-we-have-sufficiently-tortured-each-other-west-end-2019::the-jewish-chronicle--john-nathan.json",
     "9-to-5-the-musical-west-end-2019::guardian--michael-billington.json",
     "the-american-clock-west-end-2019::guardian--michael-billington.json",
@@ -12464,6 +12465,30 @@
           "criticName": "Libby Purves",
           "haystackLength": 3065,
           "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "the-tell-tale-heart-west-end-2018",
+      "title": "The Tell-Tale Heart",
+      "openingDate": "2018-12-12",
+      "message": "sunday-times/Jane Edwardes (sunday-times--jane-edwardes.json) SHIPPED but fullText never mentions 'The Tell-Tale Heart' (3608 chars): https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-tell-tale-heart-snow-white-timon-of-athens-t7v7s0m7l",
+      "violations": [
+        {
+          "filename": "sunday-times--jane-edwardes.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-tell-tale-heart-snow-white-timon-of-athens-t7v7s0m7l",
+          "outletId": "sunday-times",
+          "criticName": "Jane Edwardes",
+          "haystackLength": 3608,
+          "textIssuesFlag": false,
           "triage": {
             "bucket": "unresolved",
             "evidence": [
@@ -24405,10 +24430,10 @@
     }
   ],
   "triage": {
-    "total": 1073,
+    "total": 1074,
     "counts": {
       "excerpt": 148,
-      "unresolved": 876,
+      "unresolved": 877,
       "wrong-production": 1,
       "truncated": 48
     },
@@ -30506,9 +30531,9 @@
       },
       {
         "outletId": "sunday-times",
-        "total": 23,
+        "total": 24,
         "counts": {
-          "unresolved": 21,
+          "unresolved": 22,
           "truncated": 2
         },
         "requiresArticleReview": true,
@@ -30695,6 +30720,15 @@
           },
           {
             "file": "the-shape-of-things-off-west-end-2023/sunday-times--clive-davis.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-tell-tale-heart-west-end-2018/sunday-times--jane-edwardes.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
