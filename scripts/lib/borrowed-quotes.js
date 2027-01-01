@@ -41,6 +41,9 @@ function quoteKey(q, title) {
 }
 const holds = (d, key) => ownBody(d).includes(` ${key}`);
 
+/** Does the critic's own part of the stored text hold the quote? */
+const holdsQuote = (d, quote) => { const key = quoteKey(quote); return key.length > 0 && holds(d, key); };
+
 const NOBODY = /^(?:|unknown|staff|uncredited|anonymous|n a)$/;
 const names = new Map();
 function critic(d) {
@@ -88,7 +91,7 @@ const fullName = (d) => (critic(d).includes(' ') ? critic(d) : '');
 
 /** A page that quotes many reviewers ("Review Roundup: ...") holds everyone's lines and is the source of none. */
 function isRoundupPage(d, others) {
-  if (d.isRoundupArticle || /round-?up|critics-|reviews?-(?:are|roundup)|broadwayworld\.com\/reviews\//i.test(d.url || '')) return true;
+  if (d.isRoundupArticle || /round-?up|broadwayworld\.com\/reviews\//i.test(d.url || '')) return true;
   const body = ownBody(d);
   const named = new Set(others.filter((o) => o !== d && !samePerson(o, d)).map(fullName).filter(Boolean));
   let n = 0;
@@ -155,15 +158,15 @@ function borrowedRows(rows, files, title) {
   for (const r of rows) { const f = recordOf(r, files); if (f) { live.set(r, f.data); fileOf.set(r, f); } }
   if (live.size < 2) return out;
   const shown = new Map();
-  for (const [r, d] of live) if (r.pullQuote) { const k = quoteKey(r.pullQuote); shown.set(k, (shown.get(k) || new Set()).add(d)); }
+  for (const [r, d] of live) if (r.pullQuote) { const k = quoteKey(r.pullQuote, title); shown.set(k, (shown.get(k) || new Set()).add(d)); }
   const records = [...new Set(live.values())];
   for (const [r, d] of live) {
     if (!r.pullQuote) continue;
-    const same = shown.get(quoteKey(r.pullQuote));
+    const same = shown.get(quoteKey(r.pullQuote, title));
     const v = quoteOwner(r.pullQuote, d, records, (x) => same.has(x), title);
     if (v.verdict !== 'own') out.set(r, { ...v, file: fileOf.get(r) });
   }
   return out;
 }
 
-module.exports = { quoteOwner, borrowedRows, recordOf, sameArticle, isRoundupPage, quoteKey };
+module.exports = { holdsQuote, quoteOwner, borrowedRows, recordOf, sameArticle, isRoundupPage, quoteKey };

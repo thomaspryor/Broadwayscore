@@ -21,7 +21,7 @@ const CAPS_BYLINE = new RegExp(String.raw`\b[A-Z][A-Z.'’-]+(?:\s+[A-Z][A-Z.'�
 const LINKS_LINE = /External links to full reviews/i;
 const SAY = String.raw`(?:(?:had|have)\s+to\s+say|have\s+said|are\s+saying|said|says?)\b`;
 const HEADING = new RegExp(String.raw`(?:^|\n|[.!?"”…)]\s?)\s*(?:and\s+)?(?:(?:here(?:['’]s| is)\s+)?what\s+(?:the\s+|some\s+)?(?:other\s+(?:reviewers|critics)|popular\s+press)\s+${SAY}\s*(?:[:…"“\n]|\.\.)|(?:here(?:['’]s| is)\s+)?what\s+the\s+(?:critics|press)\s+${SAY}\s*(?:[:…]|\.\.))`, 'iu');
-const AFTER_CREDIT = /^[\s,.()–—-]*(?:[★☆✩✭\s]+|(?:\d|one|two|three|four|five)[ -]?stars?|\d ?\/ ?5)?[\s,.()]*(?:["“‘']|Originally published|$)/iu;
+const AFTER_CREDIT = /^[\s,.()–—-]*(?:[★☆✩✭\s]+|(?:\d|one|two|three|four|five)[ -]?stars?|\d ?\/ ?5)?[\s,.()]*(?:["“‘']|Originally published|External links|$)/iu;
 const STRIP_OUTLETS = new Set(['nytg', 'london-theatre']);
 const MAX_CUTTING = 1200;
 const TICKETS_LINE = /tickets are (?:now )?on sale(?: (?:until|now)[^."“]{0,24})?\s*$/i;
@@ -56,7 +56,7 @@ function otherCriticsBlockStart(text, outletId) {
   const all = [...text.matchAll(BYLINE)];
   const end = (m) => m.index + m[0].length;
   // In a strip a credit is followed at once by the next quotation (a star count may sit between), by the links, or by the end.
-  const credits = all.filter((m) => links || AFTER_CREDIT.test(text.slice(end(m), end(m) + 60)));
+  const credits = all.filter((m) => AFTER_CREDIT.test(text.slice(end(m), end(m) + 60)));
   const rest = credits.length ? text.length - end(credits[credits.length - 1]) : 0;
   const single = STRIP_OUTLETS.has(outletId) && rest < 40;
   // A heading says where the strip starts; a quotation the critic made earlier must not pull that forward.
@@ -64,7 +64,9 @@ function otherCriticsBlockStart(text, outletId) {
     for (const c of credits) { const i = openingMark(text, c.index); if (i >= 0) { starts.push(i); break; } } // a cut-off first quotation has no opening mark
   }
   const caps = [...text.matchAll(CAPS_BYLINE)];
-  if (caps.length >= 2) starts.push(caps[0].index);
+  // They follow one another to the end of the page; two colleagues named in the middle of a review do not.
+  const gaps = caps.map((m, i) => (i + 1 < caps.length ? caps[i + 1].index : text.length) - m.index);
+  if (caps.length >= 2 && gaps.every((g) => g <= MAX_CUTTING)) starts.push(caps[0].index);
   const from = Math.min(...starts.filter((i) => i >= 0));
   return Number.isFinite(from) && from >= text.length * MIN_OWN_SHARE ? from : -1;
 }

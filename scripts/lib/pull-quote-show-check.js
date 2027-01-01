@@ -24,6 +24,7 @@
 const crypto = require('crypto');
 const { foldDiacritics } = require('./title-match');
 const { decodeHtmlEntities } = require('./text-cleaning');
+const { holdsQuote } = require('./borrowed-quotes');
 const { quoteIsFromOtherCritics } = require('./other-critics-block');
 
 const VERDICTS = Object.freeze(['this', 'other', 'furniture', 'unsure']);
@@ -162,10 +163,13 @@ function currentRefusals(list, showId, ledger) {
   return list.filter((h) => ledger.get(String(h).slice(0, 10)) === 'refused' || ledger.get(showHash(showId, h, 10)) === 'refused');
 }
 
+const WHILE_ABSENT = ':absent';
+
 /**
  * Has this quote been refused for this record? Read by selectBestExcerpt for every candidate. pullQuoteOtherShow: it is
  * about another show (entries of Dec 31 2026 are a bare quoteHash). pullQuoteOtherCritic: another critic of the same show
- * wrote it (borrowed-quotes.js, BRO-10449). A line from the strip of other reviews a page prints under its own needs no entry.
+ * wrote it (borrowed-quotes.js, BRO-10449); marked WHILE_ABSENT when the line was not in this review's stored text, it
+ * lapses once a repaired or newly fetched text holds it, and the comparison judges it afresh. A line from the strip of other reviews a page prints under its own needs no entry.
  */
 function isRefusedQuote(quote, data) {
   if (!quote || !data) return false;
@@ -173,8 +177,9 @@ function isRefusedQuote(quote, data) {
   if (lists.length) {
     const keys = [refusalKey(quote, data.showId), quoteHash(quote)];
     if (lists.some((l) => keys.some((k) => l.includes(k)))) return true;
+    if (lists.some((l) => l.includes(keys[0] + WHILE_ABSENT)) && !holdsQuote(data, quote)) return true;
   }
   return quoteIsFromOtherCritics(quote, data.fullText, data.outletId);
 }
 
-module.exports = { quoteHash, quoteContext, showFacts, buildPrompt, parseReply, namesSameShow, isBad, settle, ledgerKey, parseLedger, refusalKey, currentRefusals, isRefusedQuote, VERDICTS };
+module.exports = { quoteHash, quoteContext, showFacts, buildPrompt, parseReply, namesSameShow, isBad, settle, ledgerKey, parseLedger, refusalKey, currentRefusals, isRefusedQuote, WHILE_ABSENT, VERDICTS };

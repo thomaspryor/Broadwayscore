@@ -70,7 +70,7 @@ const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
 // BRO-10419: the picked text keeps closing prose the old cut dropped and loses comment forms; repinned without a CHANGED_AT bump, because the
 // files it affects were scored from full text already and are re-queued by isCutVerdictScore below.
 // BRO-10449: the picked text loses the strip of other critics' lines; repinned without a CHANGED_AT bump: re-queued by isOtherCriticsScore below.
-const TEXT_SELECTOR_SOURCE_SHA256 = '014d00fb050c4aaa7b17f8681e6b56eb69bfe94e5efbfd195bae7809eaf5efba';
+const TEXT_SELECTOR_SOURCE_SHA256 = '39481973d81f50d184e255cd38f5738a41c31b1cb83ac82ab4af16d6ac18a915';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks
@@ -176,7 +176,7 @@ function isBotStubContaminatedScore(data, show, filePath) {
   return isScoreable(data, show, filePath);
 }
 
-/** A model's own score, made from the full text before `fixAt`, that may be redone once for `reason`. */
+/** A model's own score, made from the full text before `fixAt`, that may be redone once for `reason`. What the scorer would read today is the caller's question. */
 function isModelScoreFromTextBefore(data, fixAt, reason) {
   if (!data || typeof data !== 'object') return false;
   if (typeof data.assignedScore !== 'number' || !data.fullText) return false;
@@ -188,8 +188,7 @@ function isModelScoreFromTextBefore(data, fixAt, reason) {
   if (data.needsRescore === true) return false;
   if (data.humanReviewScore != null) return false;
   if (data._locked === true) return false;
-  if (data.scoreSource && !isLlmScoreSource(data.scoreSource)) return false;
-  return getBestTextForScoring(data).type === 'fullText';
+  return !data.scoreSource || isLlmScoreSource(data.scoreSource);
 }
 
 /**
@@ -218,6 +217,7 @@ const CUT_VERDICT_MIN_CHARS = 150;
 
 function isCutVerdictScore(data, show, filePath) {
   if (!isModelScoreFromTextBefore(data, CUT_VERDICT_FIX_AT, CUT_VERDICT_RESCORE_REASON)) return false;
+  if (getBestTextForScoring(data).type !== 'fullText') return false;
   const lost = cleanText(data.fullText).length - cleanText(data.fullText, { legacyCuts: true }).length;
   return lost >= CUT_VERDICT_MIN_CHARS && isScoreable(data, show, filePath);
 }

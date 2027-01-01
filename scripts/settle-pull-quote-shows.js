@@ -31,7 +31,7 @@ if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
   process.exit(0);
 }
 const C = require('./lib/pull-quote-show-check');
-const { borrowedRows } = require('./lib/borrowed-quotes');
+const { borrowedRows, holdsQuote } = require('./lib/borrowed-quotes');
 const { markRescoreNeeded, isLlmScoreSource } = require('./lib/rescore-flagging');
 const { isScoreable } = require('./lib/is-scoreable');
 
@@ -138,7 +138,7 @@ async function settleRows(o) {
   // Another critic's line. It is never put in the ledger, which is kept per show: the same words are right on that critic's review.
   const borrowed = new Set((o.borrowed || new Map()).keys());
   const peers = new Map();
-  for (const r of borrowed.size ? o.rows : []) { if (!peers.has(r.showId)) peers.set(r.showId, []); peers.get(r.showId).push(r); }
+  for (const r of o.rows) { if (!peers.has(r.showId)) peers.set(r.showId, []); peers.get(r.showId).push(r); }
   const isBorrowed = (it) => borrowedRows(peers.get(it.row.showId) || [], cache.get(it.row.showId), (it.show || {}).title).has(it.row);
   const cache = new Map();
   let saved = 0;
@@ -180,7 +180,7 @@ async function settleRows(o) {
       const d = o.reread(it.file);
       if (!C.isRefusedQuote(bad, d)) {
         const field = theirs ? 'pullQuoteOtherCritic' : 'pullQuoteOtherShow';
-        d[field] = [...(Array.isArray(d[field]) ? d[field] : []), C.refusalKey(bad, d.showId || it.row.showId)];
+        d[field] = [...(Array.isArray(d[field]) ? d[field] : []), C.refusalKey(bad, d.showId || it.row.showId) + (theirs && !holdsQuote(d, bad) ? C.WHILE_ABSENT : '')];
         if (d.needsRescore !== true && scoredOnRefusedQuote(bad, d, it.show, it.file.path)) { stat.rescore++; markRescoreNeeded(d, theirs ? 'score evidence is another critic\'s line (BRO-10449)' : 'score evidence quotes another show (BRO-10401)'); }
         if (!o.write(it.file.path, d)) return; // the ledger still blanks it on every run
       }
@@ -189,9 +189,10 @@ async function settleRows(o) {
       const q = o.pick(it.file.data, it.show);
       if (!q || C.isRefusedQuote(q, it.file.data)) return;
       it.row.pullQuote = q;
-      if (theirs && isBorrowed(it)) borrowed.add(it.row); // the next pick can be the same colleague's
       next.push(it);
     });
+    // The next pick can be a colleague's too. Compared once every pick of the round is in: two reviews can pick the same line.
+    for (const it of next.filter(isBorrowed)) borrowed.add(it.row);
     queue = next;
     save();
   }

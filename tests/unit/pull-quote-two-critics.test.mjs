@@ -45,6 +45,10 @@ test('a heading marks the start even when the critic quotes a line of the play f
 test('a review that quotes the play, a title or one colleague in passing is not cut', () => {
   const quoting = `${filler('Green')} "I want to be happy," she says. Ben Brantley, The New York Times, once called it "a pie in the face." ${filler('Green again')}`;
   assert.equal(otherCriticsBlockStart(quoting, 'nytimes'), -1);
+  const linked = `${filler('Green')} "A pie in the face," Ben Brantley, The New York Times, once wrote of it. ${MINE} ${filler('Green again')} ${STRIP} External links to full reviews`;
+  assert.ok(stripOtherCriticsBlock(linked, 'nytg').includes(MINE), 'a links line at the foot does not turn an earlier mention into the strip');
+  const capsInside = `${filler('Green')} JOHN SIMON for BLOOMBERG and BEN BRANTLEY of THE NEW YORK TIMES disagreed. ${filler('Green again').repeat(3)}`;
+  assert.equal(otherCriticsBlockStart(capsInside, 'nytg'), -1);
   const prose = `${filler('Green')} She sings well. What other critics said about act two is wrong. ${filler('Green again')}`;
   assert.equal(otherCriticsBlockStart(prose, 'variety'), -1);
   // The first cutting lost its opening mark: the critic's own line further up is not taken for it.
@@ -70,6 +74,8 @@ test('the scorer reads the critic\'s own part only, and a score made with the st
   const scored = { ...d, assignedScore: 70, llmMetadata: { scoredAt: '2026-10-01T00:00:00Z', textSource: { type: 'fullText' } } };
   assert.equal(isOtherCriticsScore(scored), true);
   assert.equal(isOtherCriticsScore({ ...scored, fullText: `${filler('Miller')} ${MINE}` }), false);
+  const short = { ...scored, fullText: `${filler('M').slice(0, 320)} ${STRIP}`, bwwExcerpt: `${MINE} It is a triumph and highly recommended.` };
+  assert.equal(isOtherCriticsScore(short), true, 'queued also when an excerpt outranks what is left of the page');
   assert.equal(isOtherCriticsScore({ ...scored, humanReviewScore: 66 }), false, 'a score set by hand is never replaced');
   assert.equal(isOtherCriticsScore({ ...scored, scoreSource: 'explicit-rating' }), false);
   assert.equal(isOtherCriticsScore({ ...scored, rescoreReason: OTHER_CRITICS_RESCORE_REASON }), false);
@@ -121,6 +127,8 @@ test('one article filed under two credits is a double count, not a borrowed quot
   const c = rec('p1', 'Cy Cole', `${filler('Cole')}`, { url: null });
   const d = rec('p2', 'Di Dunn', `${filler('Dunn')} ${title} is a mess of an evening with little to say.`);
   assert.deepEqual(verdicts([row(c, `${title} is a joy from the first note to the very last one.`), row(d, null)], [c, d], title), ['own', 'own']);
+  const bare = [rec('p3', 'Ed Eads', ''), rec('p4', 'Fi Ford', '')];
+  assert.deepEqual(verdicts([row(bare[0], `${title} is a joy from the first note to the very last one.`), row(bare[1], `${title} is a slog that no amount of good will can rescue.`)], bare, title), ['own', 'own'], 'two different lines that open with the title');
 });
 
 test('a review is matched by its link when the row has no byline or another spelling', () => {
@@ -157,9 +165,33 @@ for (const first of ['borrower', 'author']) test(`before publishing, the line is
   const stat = await settleRows(o);
   assert.deepEqual(rows.map((r) => r.pullQuote), [MINE, THEIRS]);
   assert.deepEqual([stat.refused, stat.borrowed, stat.replaced], [1, 1, 1]);
-  assert.deepEqual(disk.get(pathOf(a)).pullQuoteOtherCritic, [C.refusalKey(THEIRS, SHOW.id)]);
+  assert.deepEqual(disk.get(pathOf(a)).pullQuoteOtherCritic, [C.refusalKey(THEIRS, SHOW.id) + C.WHILE_ABSENT]);
+  const mended = { ...disk.get(pathOf(a)), fullText: `${filler('Able')} ${THEIRS}` };
+  assert.equal(C.isRefusedQuote(THEIRS, disk.get(pathOf(a))), true);
+  assert.equal(C.isRefusedQuote(THEIRS, mended), false, 'the right text arrived later and holds the line');
   assert.equal(disk.get(pathOf(a)).pullQuoteOtherShow, undefined);
   assert.equal(disk.get(pathOf(b)).pullQuoteOtherCritic, undefined, 'the author keeps the line on the next rebuild too');
   assert.equal(ledger.get(C.ledgerKey(SHOW.id, THEIRS)), 'ok', 'the ledger is per show: a refusal there would take the line off its author too');
   assert.equal(findBorrowed(o).size, 0);
+});
+
+test('the line picked in place of a wrong-show quote is compared with the other reviews in the same run', async () => {
+  const WRONG = 'The second play of the evening is a dreary slog that never finds its feet at all.';
+  const a = rec('nysr', 'Ann Able', `${filler('Able')} ${MINE}`, { candidates: [WRONG, THEIRS, MINE] });
+  const b = rec('nysr', 'Bob Baker', `${filler('Baker')} ${THEIRS}`, { candidates: [THEIRS] });
+  const fs = files(b, a);
+  const disk = new Map(fs.map((f) => [f.path, structuredClone(f.data)]));
+  const rows = [row(a, WRONG), row(b, THEIRS)];
+  const ask = async (p) => JSON.stringify([...p.matchAll(/^#(\d+)[\s\S]*?^QUOTE: (.*)$/gm)].map((m) => ({ n: Number(m[1]), ...(m[2] === WRONG ? { answer: 'other', about: 'Second Play' } : { answer: 'this' }) })));
+  const o = {
+    rows, showsById: { [SHOW.id]: SHOW }, ledger: new Map(), limit: 50, stop: () => false,
+    each: async (items, fn) => { await Promise.all(items.map(fn)); },
+    readShow: () => fs, reread: (f) => structuredClone(disk.get(f.path)),
+    write: (p, d) => { disk.set(p, structuredClone(d)); return true; },
+    pick: (d) => (d.candidates || []).find((q) => !C.isRefusedQuote(q, d)) || null,
+    repick: async () => {}, models: { screens: [ask, ask], judge: ask },
+  };
+  o.borrowed = findBorrowed(o);
+  await settleRows(o);
+  assert.deepEqual(rows.map((r) => r.pullQuote), [MINE, THEIRS]);
 });
