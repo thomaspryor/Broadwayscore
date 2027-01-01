@@ -1,19 +1,130 @@
 {
-  "updatedAt": "2027-01-01T15:21:12.453Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2027-01-01T15:26:01.835Z",
+  "processed": 175,
+  "failed": 198,
+  "successRate": "46.9%",
   "tierBreakdown": {
-    "playwright": 1,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 126,
+    "amp": 8,
+    "browserbase": 16,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 17,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 13,
+    "archiveToday": 45,
+    "archive": 16
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 11,
+  "recentActivity": [
+    {
+      "t": "2027-01-01T14:55:39.294Z",
+      "event": "bb-session",
+      "session": "97c894ab",
+      "url": "https://www.nytimes.com/2009/10/02/theater/reviews/02donuts.html?_r=1"
+    },
+    {
+      "t": "2027-01-01T14:55:39.406Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-01T14:56:11.102Z",
+      "event": "bb-session",
+      "session": "2d6e2985",
+      "url": "https://theater.nytimes.com/2008/03/10/theater/reviews/10heig.html"
+    },
+    {
+      "t": "2027-01-01T14:56:11.221Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-01T14:56:26.470Z",
+      "event": "bb-session",
+      "session": "95b6f7f3",
+      "url": "https://theater.nytimes.com/2009/12/10/theater/reviews/10carnage.html?ref=theate"
+    },
+    {
+      "t": "2027-01-01T14:56:26.588Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-01T15:02:52.003Z",
+      "event": "bb-session",
+      "session": "bf13abe3",
+      "url": "https://www.washingtonpost.com/news/arts-and-entertainment/wp/2015/12/22/bright-"
+    },
+    {
+      "t": "2027-01-01T15:02:52.122Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2027-01-01T15:03:26.750Z",
+      "event": "bb-session",
+      "session": "f977ce35",
+      "url": "https://www.nytimes.com/2015/08/04/theater/review-in-dear-evan-hansen-teenage-an"
+    },
+    {
+      "t": "2027-01-01T15:03:26.874Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-01T15:04:17.511Z",
+      "event": "bb-session",
+      "session": "773a4952",
+      "url": "https://www.nytimes.com/2015/02/10/theater/review-tuck-everlasting-swaps-out-the"
+    },
+    {
+      "t": "2027-01-01T15:04:17.630Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-01T15:06:56.913Z",
+      "event": "bb-session",
+      "session": "a49f2240",
+      "url": "https://theater.nytimes.com/2013/02/16/theater/reviews/the-glass-menagerie-at-lo"
+    },
+    {
+      "t": "2027-01-01T15:06:57.042Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2027-01-01T15:10:31.423Z",
+      "event": "bb-session",
+      "session": "d053097b",
+      "url": "https://www.washingtonpost.com/archive/style/2009/01/09/the-directors-route-back"
+    },
+    {
+      "t": "2027-01-01T15:10:31.554Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2027-01-01T15:12:00.570Z",
+      "event": "bb-session",
+      "session": "2b428763",
+      "url": "https://www.washingtonpost.com/archive/entertainment/2008/02/01/should-you-go/6b"
+    },
+    {
+      "t": "2027-01-01T15:12:00.698Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2027-01-01T15:12:10.148Z",
+      "event": "bb-session",
+      "session": "331a6ec6",
+      "url": "https://www.washingtonpost.com/archive/entertainment/2008/02/01/should-you-go/6b"
+    },
+    {
+      "t": "2027-01-01T15:12:10.258Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    }
+  ]
 }
