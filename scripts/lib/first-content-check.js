@@ -71,10 +71,27 @@ function firstCheckRecord(result, now = Date.now(), fullText = null) {
   };
 }
 
-/** A first check that doubted this is a review of the show at all (another article, a film, a feature): the vote rules. */
+/** Labels the content check uses for a page that is not a critic's review (a live one still gets a vote, never a flag). */
+const NOT_REVIEW_TYPES = new Set(['preview', 'feature', 'interview', 'news', 'listing', 'announcement']);
+
+/**
+ * The content check doubted this is a review of the show at all (another article, a film, a feature): the vote rules.
+ * Any doubt from a first check, and a high-confidence one from any check (BRO-10370): once the scorer has scored the text
+ * the rebuild treats that verdict as advisory, and nothing else ever asked, so 500 doubted pages stayed live unvoted.
+ */
 function isArticleDoubt(d) {
   const cv = d && d.contentVerification;
-  return !!(cv && cv.firstCheck && typeof cv.firstCheck === 'object' && (cv.wrongArticle || cv.isFilmTv || (cv.articleType && cv.articleType !== 'review')));
+  if (!cv) return false;
+  if (cv.firstCheck && typeof cv.firstCheck === 'object') return !!(cv.wrongArticle || cv.isFilmTv || (cv.articleType && cv.articleType !== 'review'));
+  return cv.confidence === 'high' && (cv.wrongArticle === true || NOT_REVIEW_TYPES.has(cv.articleType));
 }
 
-module.exports = { MIN_TEXT, isArticleDoubt, needsFirstCheck, awaitsFirstCheck, arrivedAt, isDoubt, firstCheckRecord };
+/**
+ * Is a review with this explainExclusion answer on the site? null is live. The mirror also names
+ * cvWrongArticleHighConfidence, which the rebuild does not apply to a scored review (isCvWrongArticleHighConfidence's note).
+ */
+function liveForVote(d, exclusion) {
+  return exclusion === null || (exclusion === 'cvWrongArticleHighConfidence' && Number.isFinite(d && d.assignedScore));
+}
+
+module.exports = { MIN_TEXT, isArticleDoubt, liveForVote, needsFirstCheck, awaitsFirstCheck, arrivedAt, isDoubt, firstCheckRecord };

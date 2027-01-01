@@ -112,6 +112,20 @@ test('a check that approves a review but names another house sends it to the vot
   assert.equal(S.namesAnotherVenue(at('The Jack Studio'), { ...show, priorRuns: [{ venue: 'Jack Studio', openingDate: '2022-11-20', closingDate: '2022-12-10', inheritReviews: false }] }), true, 'that run has its own page');
 });
 
+test('a scored live page an ordinary check is sure is a preview or another article goes to the vote too (BRO-10370)', () => {
+  const at = (cv, extra = {}) => review({ url: 'https://example.org/stage/carol-first-look', assignedScore: 70, contentVerification: { ...clean, ...cv }, ...extra });
+  const picked = (d) => collectRows({ ...corpus({ 'a--b.json': d }), now: NOW }).rows.map((r) => r.articleDoubt);
+  assert.deepEqual(picked(at({ confidence: 'high', articleType: 'preview' })), [true]);
+  assert.deepEqual(picked(at({ confidence: 'high', wrongArticle: true, articleType: 'feature' })), [true], 'the rebuild publishes a scored one, whatever explainExclusion says');
+  assert.deepEqual(picked(at({ confidence: 'low', articleType: 'preview' })), [], 'an unsure ordinary check is not a doubt');
+  assert.deepEqual(picked(at({ confidence: 'high', articleType: 'review' })), []);
+  const { explainExclusion } = require('../../scripts/lib/review-guards.js');
+  const d = at({ confidence: 'high', wrongArticle: true, articleType: 'feature' });
+  assert.equal(F.liveForVote(d, explainExclusion(d, show, '/tmp/x/a--b.json')), true);
+  assert.equal(F.liveForVote({ ...d, assignedScore: null }, 'cvWrongArticleHighConfidence'), false, 'an unscored one is not on the site');
+  assert.equal(F.liveForVote(d, 'wrongProduction'), false);
+});
+
 test('a first check that doubts it is a review at all goes to the vote, and only a unanimous "not a review" takes it down', async () => {
   const d = review({ url: 'https://example.org/news/carol-casting', contentVerification: F.firstCheckRecord({ ...clean, wrongArticle: true, articleType: 'news' }, NOW) });
   const c = corpus({ 'a--news.json': d });
