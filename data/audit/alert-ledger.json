@@ -65994,7 +65994,7 @@
       "resolvedAt": "2026-12-26T06:31:53.430Z"
     },
     "live-data-test:tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs::no shipped pull quote starts inside a quotation (live data)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no shipped pull quote starts inside a quotation (live data) (tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs)",
       "firstSeen": "2026-12-26T08:01:32.210Z",
@@ -66006,7 +66006,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 9,
+      "resolvedAt": "2027-01-01T02:27:18.644Z",
+      "resolveReason": "live-data test green"
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "open",
@@ -66885,13 +66887,13 @@
       "firstSeen": "2026-12-27T22:36:56.609Z",
       "incidentOpenedAt": "2026-12-31T10:25:55.240Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-31T19:33:08.492Z",
+      "lastSeen": "2027-01-01T02:27:18.601Z",
       "lastNotifiedAt": "2026-12-31T10:25:55.240Z",
       "lastSurfacedAt": "2026-12-31T10:25:55.240Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "cron-health-failed:Scrape New Aggregators": {
       "status": "open",
