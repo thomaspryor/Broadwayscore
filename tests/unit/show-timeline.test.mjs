@@ -3,10 +3,42 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { buildShowTimeline, formatTimelineMoney, timelineDate, tonyDatesBySeason } from '../../src/lib/show-timeline';
 
-const { ceremonies } = JSON.parse(readFileSync(new URL('../../data/tony-ceremony-dates.json', import.meta.url), 'utf8'));
+// The published days, copied from data/tony-ceremony-dates.json; the file itself is checked in
+// tests/unit/tony-ceremony-days.test.mjs.
+const ceremonies = [
+  { ceremony: 50, date: '1996-06-02' },
+  { ceremony: 51, date: '1997-06-01' },
+  { ceremony: 52, date: '1998-06-07', nominations: '1998-05-04' },
+  { ceremony: 53, date: '1999-06-06', nominations: '1999-05-03' },
+  { ceremony: 54, date: '2000-06-04', nominations: '2000-05-08' },
+  { ceremony: 55, date: '2001-06-03', nominations: '2001-05-07' },
+  { ceremony: 56, date: '2002-06-02', nominations: '2002-05-06' },
+  { ceremony: 57, date: '2003-06-08', nominations: '2003-05-12' },
+  { ceremony: 58, date: '2004-06-06', nominations: '2004-05-10' },
+  { ceremony: 59, date: '2005-06-05', nominations: '2005-05-10' },
+  { ceremony: 60, date: '2006-06-11', nominations: '2006-05-16' },
+  { ceremony: 61, date: '2007-06-10', nominations: '2007-05-15' },
+  { ceremony: 62, date: '2008-06-15', nominations: '2008-05-13' },
+  { ceremony: 63, date: '2009-06-07', nominations: '2009-05-05' },
+  { ceremony: 64, date: '2010-06-13', nominations: '2010-05-04' },
+  { ceremony: 65, date: '2011-06-12', nominations: '2011-05-03' },
+  { ceremony: 66, date: '2012-06-10', nominations: '2012-05-01' },
+  { ceremony: 67, date: '2013-06-09', nominations: '2013-04-30' },
+  { ceremony: 68, date: '2014-06-08', nominations: '2014-04-29' },
+  { ceremony: 69, date: '2015-06-07', nominations: '2015-04-28' },
+  { ceremony: 70, date: '2016-06-12', nominations: '2016-05-03' },
+  { ceremony: 71, date: '2017-06-11', nominations: '2017-05-02' },
+  { ceremony: 72, date: '2018-06-10', nominations: '2018-05-01' },
+  { ceremony: 73, date: '2019-06-09', nominations: '2019-04-30' },
+  { ceremony: 74, date: '2021-09-26', nominations: '2020-10-15' },
+  { ceremony: 75, date: '2022-06-12', nominations: '2022-05-09' },
+  { ceremony: 76, date: '2023-06-11', nominations: '2023-05-02' },
+  { ceremony: 77, date: '2024-06-16', nominations: '2024-04-30' },
+  { ceremony: 78, date: '2025-06-08', nominations: '2025-05-01' },
+  { ceremony: 79, date: '2026-06-07', nominations: '2026-05-05' },
+];
 const TONYS = tonyDatesBySeason(ceremonies);
 const build = (facts) => buildShowTimeline(facts, TONYS);
 const line = (r) => `${r.date} | ${r.title}${r.note ? ` | ${r.note}` : ''}`.replaceAll('\u00a0', ' ');
@@ -100,12 +132,6 @@ test('a prize or recoupment known only by year or month prints no invented day',
   assert.deepEqual(rows.map(line), ['Aug 6, 2015 | Opening night', 'Mar 2016 | Recouped | Paid back its investors', '2016 | Won the Pulitzer Prize for Drama']);
   assert.equal(timelineDate('soon'), null);
   assert.equal(formatTimelineMoney(1_999_999), '$1.9M');
-});
-
-test('every ceremony since 1998 has a nomination day before its ceremony', () => {
-  for (const c of ceremonies.filter((x) => x.ceremony >= 52)) {
-    assert.ok(c.nominations && c.nominations < c.date, `ceremony ${c.ceremony}`);
-  }
 });
 
 test('recouped in the month a show closed reads before its last performance (Stereophonic, announced Jan 8, closed Jan 12)', () => {
