@@ -208,10 +208,10 @@ function bodyIndex(dir) {
  */
 const datedLikeAnotherRun = (next, show, group) => makeClassAVeto(group, parseDate)(next, show);
 
-/** The placed review with its page's own date (BRO-9312), unless that date would hide it again: then it stays undated, as before. */
+/** The placed review with its page's own date (BRO-9312), unless that is outside the run (a site move re-dates old pages) or would hide it again: then it stays undated, as before. */
 function withPageDate(next, show, group, file) {
   const dated = datedByItsPage(next, show);
-  return dated && !datedLikeAnotherRun(dated, show, group) && !explainForVote(dated, show, file) ? dated : next;
+  return dated && R.runsOnDate(dated, null, [show]).length && !datedLikeAnotherRun(dated, show, group) && !explainForVote(dated, show, file) ? dated : next;
 }
 
 /** Every model names the page it is hidden on: stop hiding it there. Returns null when done, or why it stayed. */

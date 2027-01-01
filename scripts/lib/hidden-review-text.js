@@ -51,8 +51,9 @@ function readArticle({ html, via }, { url, critic, title, outletId }) {
     const section = sectionCriticFor(url, iso, page.bylineConflict ? null : page.criticName);
     if (section.criticName ? !samePerson(section.criticName, critic) : section.creditsSection) return { why: 'another-critic' };
   }
+  // Only a date the page marks as its own: one read off the visible page can be a recent-posts date (pageDatePreferringRecord).
   const dated = extractPublishDateDetailed(html, url);
-  return { why: 'ok', text, ...(dated && { pageDate: dated.date }) };
+  return { why: 'ok', text, ...(dated && !dated.method.startsWith('html-dateline') && { pageDate: dated.date }) };
 }
 
 /**
@@ -70,14 +71,14 @@ function withArticle(d, got, now = Date.now()) {
 }
 
 /**
- * BRO-9312: a review the vote has just put on a page, with the date its own page printed when it was downloaded. It was
- * dropped before: 849 of 1,277 downloaded reviews had no date (2027-01-01). Only for an undated review still at the address the date was read
- * from, and only a date every other writer would accept for this production.
+ * BRO-9312: a review the vote has just put on a page, with the date its own page printed when it was downloaded; that date
+ * was dropped before. Only for an undated review whose address and text are still the downloaded ones, and only a date
+ * every other writer would accept for this production. Reviews placed without one wait for the daily backfill-review-dates.js.
  * @returns {object|null} the dated record, or null when there is no such date
  */
 function datedByItsPage(d, show) {
   const s = d[FETCH_STAMP];
-  if (d.publishDate || !s || !s.pageDate || s.url !== urlKey(d.url)) return null;
+  if (d.publishDate || !s || !s.pageDate || s.url !== urlKey(d.url) || d.textFetchedAt !== s.at) return null;
   if (require('./gap-acceptance').backfillDateRefusal(s.pageDate, d, show)) return null;
   return { ...d, publishDate: s.pageDate, dateSource: htmlDateSourceFor(s.via || 'direct') };
 }
