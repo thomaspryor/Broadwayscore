@@ -296,4 +296,18 @@ function sourceFromJson(obj) {
   return out;
 }
 
-module.exports = { SOURCES, LONDON_SOURCES, sourceFromJson };
+/**
+ * Is this URL, by itself, proof of a review at this outlet? True when the outlet's source is
+ * reviews-only and has a URL filter the address passes (BRO-10112: search results from sites whose
+ * headlines and URLs never say "review"). A source that also needs the page's author is not proof.
+ */
+function isCensusReviewUrl(outletId, url) {
+  const bare = String(url || '').replace(/[?#].*$/, '');
+  return [SOURCES[outletId], LONDON_SOURCES[outletId]].some((src) => src && (src.parts || [src]).some((part) => {
+    const filter = part.urlFilter || part.linkFilter || src.urlFilter;
+    return (part.sourceSaysReview || src.sourceSaysReview) && !(part.requireReviewAuthor || src.requireReviewAuthor)
+      && filter instanceof RegExp && filter.test(bare);
+  }));
+}
+
+module.exports = { SOURCES, LONDON_SOURCES, sourceFromJson, isCensusReviewUrl };

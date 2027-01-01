@@ -22,6 +22,7 @@ const { isScrapingBeeOff } = require('./sb-switch'); // BRO-8330: global SB off 
 const sbSwitchKey = (_env, cand) => (isScrapingBeeOff() ? '' : (cand || process.env.SCRAPINGBEE_API_KEY || ''));
 const { domainMatchesExpected, setRegistryDomainAliases } = scraper;
 const { isUrlYearOutsideWindow, hasTryoutUrlMarker } = require('./content-filters');
+const { shouldRetryUndated, DATE_FILTER_BLIND_OUTLETS } = require('./serp-undated-retry'); // BRO-10112
 const { isLondonMarket } = require('./venue-classification');
 const { reviewSearchKeyword } = require('./opening-night-discovery-policy');
 const { urlLooksLikeReview, isSluglessReviewUrl } = require('./review-guards');
@@ -228,6 +229,15 @@ function getTryoutRejectionStats() {
 
 function resetTryoutRejectionStats() {
   _tryoutRejections.clear();
+}
+
+// Another row with this title (any market): a revival or transfer (BRO-10112).
+function hasSameTitleShow(showId) {
+  const shows = (_showsJsonCache && _showsJsonCache.shows) || [];
+  const own = shows.find(s => s.id === showId);
+  if (!own) return true;
+  const key = t => foldDiacritics(String(t || '')).toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return shows.some(s => s.id !== showId && key(s.title) === key(own.title));
 }
 
 /**
@@ -1692,22 +1702,29 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
         log('    ✗ All SERP providers unavailable');
         return '__SERP_UNAVAILABLE__';
       }
+      // BRO-10112: for a date-blind outlet, an unrelated page from Fallback 2 must not stop the undated retry.
+      if (DATE_FILTER_BLIND_OUTLETS.includes(outletId)) results = _dropOffDomainOnly(query, results);
     }
 
-    // Fallback 3: for historical shows (closed >3 years ago), drop the date filter.
-    // Google's date-range filter is unreliable for articles >5 years old — indexing dates
-    // are often wrong or missing, causing genuine results to be filtered out. The year
-    // keyword in the query is a more reliable disambiguator for historical shows.
+    // Fallback 3: drop the date filter, for historical shows (closed >3 years ago)
+    // and for off-Broadway outlets whose pages Google cannot date (BRO-10112).
+    // The year keyword in the query is then the disambiguator. Rule:
+    // lib/serp-undated-retry.js.
     if (!results || !results.length) {
-      const closingDate = showInfo.closingDate ? new Date(showInfo.closingDate) : null;
-      const isHistorical = closingDate && (Date.now() - closingDate.getTime()) > 3 * 365 * 24 * 3600 * 1000;
-      if (isHistorical && dateRange) {
+      if (shouldRetryUndated({
+        outletId, category: showInfo.category, closingDate: showInfo.closingDate,
+        // No opening date means no year term in the query: do not retry.
+        startDate: showInfo.openingDate && (showInfo.previewsStartDate || showInfo.openingDate),
+        hasPriorRuns: !!(showInfo.priorRuns && showInfo.priorRuns.length),
+        hasDateRange: !!dateRange, callerDateRange: !!options.dateRange,
+        hasSameTitleShow: hasSameTitleShow(review.showId),
+      })) {
         const noDateQuery = domain
           ? `${buildSiteClause(domain)} "${serpTitle}" ${marketTerm}${yearClause}${criticClause}`
           : `"${serpTitle}" ${marketTerm}${yearClause} "${outletName}"${criticClause}`;
-        log(`    Fallback 3 (no date filter, historical show): ${noDateQuery}`);
+        log(`    Fallback 3 (no date filter): ${noDateQuery}`);
         ({ results, provider } = await _serpWithChain(noDateQuery, scrapingBeeKey, brightDataKey, log, null, preferSpeed, undefined, undefined, emptyAuthoritative, negativeCacheTtlMs, 0, chainOpts));
-        provider = provider ? provider + '-historical' : null;
+        provider = provider ? provider + '-undated' : null;
         if (results === null) {
           log('    ✗ All SERP providers unavailable');
           return '__SERP_UNAVAILABLE__';
@@ -1844,7 +1861,10 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     const reviewTerms = ['review', 'theater', 'theatre', 'stage', 'musical', 'broadway', 'west end',
       'culture', 'arts', 'entertainment', 'article'];
     const titleHasReview = reviewTerms.some(t => title.includes(t));
-    const urlHasReview = reviewTerms.some(t => urlLower.includes(t));
+    // BRO-10112: Off-Off-Online and Front Row Center never write a review word in
+    // the headline or URL; the census knows their article URLs are reviews.
+    const urlHasReview = reviewTerms.some(t => urlLower.includes(t))
+      || require('./outlet-census-sources').isCensusReviewUrl(outletId, url);
 
     // Reject non-review content: interviews, box office reports, ticket/cast announcements, photos
     // (names that merely contain such a word, like London Box Office, do not count: BRO-9879)
