@@ -181,3 +181,24 @@ test('BRO-6745: reverify script stamps clearRefusal on a refused verdict', () =>
   const src = fs.readFileSync(new URL('../../scripts/reverify-stale-cv-promoted.js', import.meta.url), 'utf8');
   assert.match(src, /clearRefusal: \{ guardVersion: CLEAR_GUARD_VERSION/);
 });
+
+// BRO-10370: two Omaha reviews were voted "not a review" on a newspaper's login box, and stayed hidden
+// after the full review was collected, because the written reason kept them out of this sweep.
+test('a settler\'s "not a review" vote is looked at again once the text it judged is gone', () => {
+  const { approvedFixBinding } = require('../../scripts/lib/approved-fix-flag.js');
+  const url = 'https://www.example.com/culture/beetlejuice/article_1.html';
+  const loginBox = 'Get email notifications daily! '.repeat(10);
+  const voted = (by, judgedText) => ({
+    url, fullText: TEXT, isNonReview: true,
+    isNonReviewReason: 'auto (not a review): models agreed the page is not a review of this production',
+    approvedFixes: [{ field: 'isNonReview', newValue: true, by, boundTo: approvedFixBinding({ url, fullText: judgedText }) }],
+  });
+  assert.equal(isCvPromotedNonReviewCandidate(voted('coverage-holes-settler', loginBox)), true, 'text changed');
+  assert.equal(isCvPromotedNonReviewCandidate(voted('coverage-holes-settler', TEXT)), false, 'same text: the vote stands');
+  assert.equal(isCvPromotedNonReviewCandidate(voted('execute-approved-fix', loginBox)), false, 'a person\'s plan stands');
+
+  const dir = fixture();
+  fs.writeFileSync(path.join(dir, 'old-show-2020', 'voted.json'), JSON.stringify(voted('live-wrong-production-settler', loginBox)));
+  const got = selectCvPromotedNonReview(dir, shows, { openedSince: '2026-07-01', includeOlderPure: true }).map(f => `${f.showId}/${f.file}`);
+  assert.equal(got[0], 'old-show-2020/voted.json', 'first, so a capped run reaches it');
+});
