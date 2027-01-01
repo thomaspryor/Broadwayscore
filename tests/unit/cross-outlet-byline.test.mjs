@@ -239,3 +239,24 @@ test('publishedDoubts lists both files of a shared link and both of one critic a
       'oslo-2017/rollingstone--jesse-green.json', 'oslo-2017/vulture--jesse-green.json']);
   } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
 });
+
+test('a shown review whose own copy names someone else is read; other copies raise no question', () => {
+  const shown = review({ outletId: 'nytimes', outlet: 'The New York Times', criticName: 'Calum Marsh' });
+  const copy = { ...shown, criticName: 'Jesse Green', duplicateOf: 'a.json' };
+  const ask = (s, c) => B.copyDisputes([['a.json', s], ['b.json', c]]);
+  assert.deepEqual(ask(shown, copy), ['a.json']);
+  assert.deepEqual(ask(shown, { ...copy, criticName: 'Calum Marsh' }), []);
+  assert.deepEqual(ask(shown, { ...copy, criticName: 'The New York Times' }), [], 'the outlet is not a person');
+  assert.deepEqual(ask(shown, { ...copy, criticName: 'Unknown' }), []);
+  assert.deepEqual(ask(shown, { ...copy, url: 'https://www.nytimes.com/other' }), [], 'another article');
+  assert.deepEqual(ask({ ...shown, duplicateOf: 'c.json' }, copy), [], 'the file itself is hidden');
+  assert.deepEqual(ask(B.apply(shown, 'confirm'), copy), [], 'its page was read');
+});
+
+test('a house name on the page never replaces a person', () => {
+  const d = review({ criticName: 'Nilgün Yusuf' });
+  const page = (only) => ({ names: [only], only });
+  assert.equal(B.decide(d, page('The Reviews Hub - London'), true), 'retry');
+  assert.equal(B.decide(d, page('Jane Darcy'), true), 'correct');
+  assert.equal(B.decide({ ...d, criticName: 'The Reviews Hub - London' }, page('Nilgün Yusuf'), true), 'correct');
+});

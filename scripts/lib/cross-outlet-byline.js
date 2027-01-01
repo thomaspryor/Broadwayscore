@@ -64,6 +64,9 @@ function shortForm(short, full) {
   return s[0] === f[0] && s.at(-1).length === 1 && f.at(-1).startsWith(s.at(-1));
 }
 
+/** A house name never replaces a person: The Reviews Hub signs some pages "The Reviews Hub - London" and names the writer below. */
+const GROUP_NAME = /^the\s/i;
+
 /**
  * @param {object} d the review record
  * @param {{names: string[], only: string|null}|null} page what namesOnPage read, null when the page gave nothing
@@ -74,7 +77,7 @@ function shortForm(short, full) {
  */
 function decide(d, page, suspect) {
   if (page && page.names.some((n) => sameCritic(n, d.criticName))) return 'confirm';
-  if (page && page.only && !shortForm(page.only, d.criticName)) return 'correct';
+  if (page && page.only && !shortForm(page.only, d.criticName) && !GROUP_NAME.test(page.only)) return 'correct';
   if (!suspect) return 'keep';
   const before = d[STAMP];
   return sameSubject(d) && ['unread', 'unverifiable'].includes(before.result) ? 'unverifiable' : 'retry';
@@ -149,6 +152,25 @@ const creditKey = (showId, outletId, criticName) => `${showId}|${outletId}|${fla
 const readLately = (d, nowMs) => sameSubject(d) && (d[STAMP].result !== 'unread' || nowMs - Date.parse(d[STAMP].at) < UNVERIFIABLE_MS);
 const loneUnread = (d, showId, keys, nowMs = Date.now()) => !!(d && d.url && d.criticName && !readLately(d, nowMs) && !d.duplicateOf && !handSet(d) && keys.has(creditKey(showId, d.outletId, d.criticName)));
 
+/**
+ * BRO-9183: a shown review whose own copy, same outlet and same link, is credited to someone else. One of the two names is
+ * wrong and nothing read the page to say which: 419 shown reviews on 2027-01-01, among them a Times review of Merrily We Roll
+ * Along (2023) under Calum Marsh whose copy says Jesse Green. Each earns a free read.
+ * @param {Array<[string, object]>} files every record of one show  @returns {string[]} the shown files still to read
+ */
+function copyDisputes(files, nowMs = Date.now()) {
+  const person = (r) => r && r.criticName && !/^(unknown|staff)\b/i.test(r.criticName) && flat(r.criticName) !== flat(r.outlet || r.outletId || '');
+  const by = new Map(files);
+  const out = new Set();
+  for (const [, c] of files) {
+    const d = c && c.duplicateOf && by.get(c.duplicateOf);
+    if (!d || d.duplicateOf || !d.url || d.url !== c.url || d.outletId !== c.outletId || !person(d) || !person(c)) continue;
+    if (sameCritic(d.criticName, c.criticName) || handSet(d) || readLately(d, nowMs)) continue;
+    out.add(c.duplicateOf);
+  }
+  return [...out];
+}
+
 /** The record after a decision that keeps its file name. */
 function apply(d, decision, now = new Date().toISOString(), detail = null) {
   if (decision === 'confirm') {
@@ -205,4 +227,4 @@ function copyOf(d, pageName, siblings, shown = () => true) {
   return hit ? hit[0] : null;
 }
 
-module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, creditKey, shortForm, apply, copy, corrected, copyOf, takeName };
+module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, copyDisputes, creditKey, shortForm, apply, copy, corrected, copyOf, takeName };
