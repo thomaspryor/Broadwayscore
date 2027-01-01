@@ -134,6 +134,9 @@ const ALLOWED_SCRIPTS = [
   // (rules: scripts/lib/bare-cv-repair.js; accusing verdicts are held). Plans pass
   // --manifest=data/audit/bare-cv-repair-manifest.json --apply --max=N.
   'repair-bare-cv-verdicts.js',
+  // BRO-10362: keep a scanned review's own text from a hand-read offset when another critic's review is
+  // glued in front (queues a rescore). Plans pass --apply --cuts=<show>/<file>.json@OFFSET@SHA12,...
+  'trim-glued-sibling-text.js',
 ];
 
 /** Why the executor would refuse this run-script name, or null. */

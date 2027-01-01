@@ -1,0 +1,52 @@
+{
+  "issueNumber": "bro-10362",
+  "planId": "7abe8aee-1d29-4555-8c44-9a10fa46b231",
+  "status": "pending",
+  "createdAt": "2027-01-01T20:47:40.903Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Cut another critic's glued review from three scanned Theatre Record files, unhide the three reviews it hid",
+    "steps": [
+      "Keep each scanned review's own text; another critic's review is glued in front",
+      "Hidden only because the scanned file carried this review's text",
+      "Hidden only because the scanned file carried this review's text",
+      "Hidden only because the scanned file carried this review's text"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "Keep each scanned review's own text; another critic's review is glued in front",
+        "script": "trim-glued-sibling-text.js",
+        "args": "--apply --cuts=the-madness-of-george-iii-west-end-2012/metro-uk--claire-allfree.json@1941@55c1d7203cd6,julie-west-end-2018/financialtimes--sarah-hemming.json@2351@c73f0e094255,the-ferryman-west-end-2017/the-spectator-uk--lloyd-evans.json@677@ec1c4dff31c3"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-madness-of-george-iii-west-end-2012/telegraph--charles-spencer.json",
+        "field": "duplicateTextOf",
+        "oldValue": "metro-uk--claire-allfree.json",
+        "newValue": null,
+        "description": "Hidden only because the scanned file carried this review's text"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "julie-west-end-2018/times-uk--ann-treneman.json",
+        "field": "duplicateTextOf",
+        "oldValue": "financialtimes--sarah-hemming.json",
+        "newValue": null,
+        "description": "Hidden only because the scanned file carried this review's text"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-ferryman-west-end-2017/tribune--william-russell.json",
+        "field": "duplicateTextOf",
+        "oldValue": "the-spectator-uk--lloyd-evans.json",
+        "newValue": null,
+        "description": "Hidden only because the scanned file carried this review's text"
+      }
+    ]
+  }
+}

@@ -722,6 +722,11 @@ function tourContextForShow(show) {
 
 // A match is not a tour signal when it describes something else: the show's
 // own venue, an earlier year's production, a company name, or history.
+// "a touring production of a farcical sex comedy" is a play's plot, not this production on tour.
+function isGenericPlotProduction(matchText, after) {
+  return /^touring\s+production$/i.test(matchText) && /^\s+of\s+(?:a|an)\s+(?:[a-z]+\s+){0,5}(?:comedy|farce|drama|tragedy)\b(?!\s+(?:called|titled|named)\b)/.test(after);
+}
+
 function tourMatchIsDiscounted(excerpt, index, matchText, context, isVenue) {
   const before = excerpt.slice(Math.max(0, index - TOUR_HISTORY_WINDOW_CHARS), index);
   const after = excerpt.slice(index + matchText.length, index + matchText.length + TOUR_HISTORY_WINDOW_CHARS);
@@ -737,7 +742,7 @@ function tourMatchIsDiscounted(excerpt, index, matchText, context, isVenue) {
     return null;
   }
   // A generic fictional play in a plot description is not a named tour.
-  if (/^touring production$/i.test(matchText) && /^\s+of\s+(?:a|an)\s+(?:[a-z]+\s+){0,5}(?:comedy|farce|drama|tragedy)\b(?!\s+(?:called|titled|named)\b)/.test(after)) return 'generic-plot-production';
+  if (isGenericPlotProduction(matchText, after)) return 'generic-plot-production';
   if (/touring company/i.test(matchText)) {
     if (/Touring Company/.test(matchText)) return 'company-name';
     const prev = (before.match(/([A-Z][\w'-]+)\s+$/) || [])[1];
