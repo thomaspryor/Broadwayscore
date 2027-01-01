@@ -7,16 +7,14 @@ import { MiniShowCard } from '@/components/show-cards';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTaste } from '@/hooks/useTaste';
 import { getMarketDate } from '@/lib/date-utils';
-import { MIN_HOME_PICKS, lovedCount, pickFor, type PicksCityFile } from '@/lib/picks';
+import { MIN_HOME_PICKS, homeRow, lovedCount, pickFor, type PicksCityFile } from '@/lib/picks';
 import { pickAsCard } from '@/lib/picks-card';
 import { PICKS_SLOT_ID, holdPicksRow, rememberPicksRow } from '@/lib/picks-device';
 import { trackUgc } from '@/lib/ugc-analytics';
 
-const ROW = 8;
-
 /**
- * "Picked for you" on the home page (BRO-10298): New York shows matched to the
- * ones this visitor loved. Renders nothing, and downloads nothing, until they
+ * "Picked for you" on the home page (BRO-10298): well-reviewed New York shows,
+ * saying which are like one this visitor loved. Renders nothing, and downloads nothing, until they
  * have loved at least one show. New York only, as the rest of this page is;
  * the full page has London.
  */
@@ -50,10 +48,7 @@ export default function PickedForYouRow() {
   const picks = useMemo(
     () => {
       if (!known || !wanted || !file || file === 'failed') return [];
-      const all = pickFor(file, { ...known, saved: savedBefore.current ?? known.saved }, getMarketDate('broadway'));
-      const linked = all.findIndex((p) => p.because);
-      // The row promises a link to something they loved: one further down the list takes the last place.
-      return linked < 0 ? [] : linked < ROW ? all.slice(0, ROW) : [...all.slice(0, ROW - 1), all[linked]];
+      return homeRow(pickFor(file, { ...known, saved: savedBefore.current ?? known.saved }, getMarketDate('broadway')));
     },
     [known, wanted, file],
   );
