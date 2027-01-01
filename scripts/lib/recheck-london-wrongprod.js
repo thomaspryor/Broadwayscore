@@ -50,6 +50,7 @@ function listFlags(since) {
     let files; try { files = fs.readdirSync(dir).filter(f => f.endsWith('.json')); } catch (e) { continue; }
     for (const f of files) {
       let j; try { j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { continue; }
+      if (j.isNonReview === true) continue; // hidden as not a review either way (a cast-album review, BRO-9080)
       if (j.wrongProduction && /Collector LLM: wrong prod/.test(j.wrongProductionReason || '')) out.push({ show: s, file: f, data: j });
     }
   }
