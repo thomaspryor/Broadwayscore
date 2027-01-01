@@ -40927,19 +40927,17 @@
       "resolveReason": "absent"
     },
     "cron-health-failed:Update Show Status": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Update Show Status",
       "firstSeen": "2026-11-09T21:49:54.829Z",
-      "incidentOpenedAt": "2026-11-09T21:49:54.829Z",
-      "lastSeen": "2026-11-09T21:49:54.829Z",
-      "lastNotifiedAt": "2026-11-09T21:49:54.829Z",
-      "lastSurfacedAt": "2026-11-09T21:49:54.829Z",
-      "notifyCount": 1,
+      "incidentOpenedAt": "2027-01-01T19:21:59.918Z",
+      "lastSeen": "2027-01-01T19:21:59.918Z",
+      "lastNotifiedAt": "2027-01-01T19:21:59.918Z",
+      "lastSurfacedAt": "2027-01-01T19:21:59.918Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-11-14T09:07:42.072Z",
-      "resolveReason": "absent"
+      "linearIdentifier": null
     },
     "cron-health-failed:Enrich West End Dates": {
       "status": "resolved",
@@ -69926,6 +69924,19 @@
       "lastSeen": "2027-01-01T18:58:46.148Z",
       "lastNotifiedAt": "2027-01-01T18:58:46.148Z",
       "lastSurfacedAt": "2027-01-01T18:58:46.148Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-health-failed:Daily Gmail Ingest": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): Daily Gmail Ingest",
+      "firstSeen": "2027-01-01T19:21:59.955Z",
+      "incidentOpenedAt": "2027-01-01T19:21:59.955Z",
+      "lastSeen": "2027-01-01T19:21:59.955Z",
+      "lastNotifiedAt": "2027-01-01T19:21:59.955Z",
+      "lastSurfacedAt": "2027-01-01T19:21:59.955Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
