@@ -98,6 +98,47 @@ function urlDate(url) {
   return urlDateEvidence(url)?.date || null;
 }
 
+/** New York, London, or the town a regional venue names ("Mark Taper Forum, Los Angeles, CA"). '' when unknown. */
+function cityOf(show) {
+  const { isLondonMarket } = require('./venue-classification');
+  if (/^(broadway|off-broadway)$/.test(show.category || 'broadway')) return 'new york';
+  return isLondonMarket(show.category) ? 'london' : String(show.venue).split(',').slice(1).join(',').trim().toLowerCase();
+}
+
+let _houseCities = null;
+/** Every house we list, by name, with the cities it is listed in. */
+function houseCities() {
+  if (_houseCities) return _houseCities;
+  const { normalizeVenueName } = require('./venue-classification');
+  const raw = require('../../data/shows.json');
+  _houseCities = new Map();
+  for (const s of raw.shows || raw) {
+    if (!s.venue || s.category === 'tour') continue;
+    const name = normalizeVenueName(s.venue.split(',')[0]);
+    if (name.length >= 5) _houseCities.set(name, (_houseCities.get(name) || new Set()).add(cityOf(s)));
+  }
+  return _houseCities;
+}
+
+/**
+ * BRO-10445: "Critics Sound Off On SLAVE PLAY At Mark Taper Forum" is the Los Angeles run's roundup; its date sat inside
+ * the 2021 Broadway run's window, so two of its reviews were filed there. Returns the house a headline puts the show in
+ * when we list that house only in another city. ", UK / West End" after a house is BWW's own tag and often wrong.
+ */
+function headlineHouseInAnotherCity(html, show, houses = houseCities()) {
+  if (!show || !show.venue || !cityOf(show)) return null;
+  const { normalizeVenueName } = require('./venue-classification');
+  const { venueTokens } = require('./aggregator-page-production');
+  const title = decode((String(html || '').match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]).replace(/\s*\|[\s\S]*$/, '');
+  const own = [show, ...(show.priorRuns || [])].flatMap((r) => venueTokens(r.venue || ''));
+  for (const m of title.matchAll(/\bat (?:the )?([^,?!:;]+?)(?=$|[,?!:;]| (?:at|starring|with|in|on|and) )/gi)) {
+    if (/^, *(UK|Off-Broadway|Broadway|West End)/i.test(title.slice(m.index + m[0].length))) continue;
+    const cities = houses.get(normalizeVenueName(m[1]));
+    if (cities && !cities.has('') && !cities.has(cityOf(show)) && !venueTokens(m[1]).some((t) => own.includes(t))) return m[1];
+  }
+  return null;
+}
+
 /**
  * Reject a title-matched roundup belonging to another run BEFORE caching or
  * ingesting it. Only dated review anchors vote; undated links cannot rescue
@@ -128,6 +169,8 @@ function checkRoundupRunWindow(html, show, kind) {
       }
     }
   }
+  const elsewhere = kind === 'bww-roundups' ? headlineHouseInAnotherCity(html, show) : null;
+  if (elsewhere) return { ok: false, reason: 'roundup-venue-other-city', pageVenue: elsewhere };
   const opening = Date.parse(show && (show.openingDate || show.previewsStartDate));
   if (!Number.isFinite(opening)) return { ok: true };
   const start = opening - 60 * 86400000;
@@ -219,4 +262,4 @@ function classifyLinks(links, reviewRows, textFiles) {
   });
 }
 
-module.exports = { extractReviewLinks, classifyLinks, isPlausibleForShow, checkRoundupRunWindow, reviewLinksForShow, urlDate, normUrl, siteOf };
+module.exports = { extractReviewLinks, classifyLinks, isPlausibleForShow, checkRoundupRunWindow, headlineHouseInAnotherCity, reviewLinksForShow, urlDate, normUrl, siteOf };
