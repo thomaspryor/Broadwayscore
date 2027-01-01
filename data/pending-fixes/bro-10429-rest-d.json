@@ -1,0 +1,843 @@
+{
+  "issueNumber": "bro-10429-rest-d",
+  "planId": "d07dcfca-6158-41a1-a1b2-aadb658c8ce2",
+  "status": "pending",
+  "createdAt": "2027-01-01T01:49:15.912Z",
+  "afterPlan": "bro-10429-rest-c",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add the remaining pre-Broadway runs the owner approved (BRO-10429) (part 4 of 9)",
+    "steps": [
+      "Add the pre-Broadway run of War Paint, Chicago, IL, 2016",
+      "Add the pre-Broadway run of 9 to 5, Los Angeles, CA, 2008",
+      "Add the pre-Broadway run of 700 Sundays, La Jolla, CA, 2004",
+      "Add the pre-Broadway run of A Bronx Tale The Musical, Millburn, NJ, 2016",
+      "Add the pre-Broadway run of A Catered Affair, San Diego, CA, 2007",
+      "Add the pre-Broadway run of West Side Story, Washington, DC, 2009",
+      "Add the pre-Broadway run of A Gentleman's Guide to Love & Murder, Hartford, CT, 2012",
+      "Add the pre-Broadway run of A Gentleman's Guide to Love & Murder, San Diego, CA, 2013",
+      "Add the pre-Broadway run of A Time to Kill, Washington, DC, 2011",
+      "Add the pre-Broadway run of A Tale of Two Cities, Sarasota, FL, 2007",
+      "Add the pre-Broadway run of A Moon for the Misbegotten, Chicago, IL, 2000",
+      "Add the pre-Broadway run of Ain't Too Proud, Berkeley, CA, 2017",
+      "Add the pre-Broadway run of Ain't Too Proud, Los Angeles, CA, 2018",
+      "Add the pre-Broadway run of A Year With Frog and Toad, Minneapolis, MN, 2002",
+      "Add the pre-Broadway run of Ain't Too Proud, Toronto, ON, 2018",
+      "Add the pre-Broadway run of Ain't Too Proud, Washington, DC, 2018",
+      "Add the pre-Broadway run of All The Way, Cambridge, MA, 2013",
+      "Add the pre-Broadway run of Allegiance, San Diego, CA, 2012",
+      "Add the pre-Broadway run of American Idiot, Berkeley, CA, 2009",
+      "Add the pre-Broadway run of August: Osage County, Chicago, IL, 2007",
+      "Add the pre-Broadway run of Annie Get Your Gun, Washington, DC, 1999",
+      "Add the pre-Broadway run of Baby It's You!, Pasadena, CA, 2009",
+      "Add the pre-Broadway run of Bandstand, Millburn, NJ, 2015",
+      "Add the pre-Broadway run of Anna in the Tropics, Princeton, NJ, 2003",
+      "Add the pre-Broadway run of Big River, Los Angeles, CA, 2002"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of War Paint, Chicago, IL, 2016",
+        "show": {
+          "id": "war-paint-regional-2016",
+          "slug": "war-paint-regional-2016",
+          "title": "War Paint",
+          "venue": "Albert Theatre, Goodman Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2016-06-28",
+          "openingDate": "2016-07-18",
+          "closingDate": "2016-08-21",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2016-2017",
+          "evidenceUrls": [
+            "https://www.goodmantheatre.org/press-rooms/war-paint/",
+            "https://www.chicago.suntimes.com/2016/6/28/18365705/in-war-paint-two-formidable-women-do-battle-with-lipstick",
+            "https://www.playbill.com/article/patti-lupone-and-christine-ebersole-war-paint-ends-run-is-broadway-next",
+            "https://ovrtur.com/production/2902628"
+          ]
+        },
+        "crossLinkFrom": "war-paint-2017",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of 9 to 5, Los Angeles, CA, 2008",
+        "show": {
+          "id": "9-to-5-regional-2008",
+          "slug": "9-to-5-regional-2008",
+          "title": "9 to 5",
+          "venue": "Ahmanson Theatre, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2008-09-09",
+          "openingDate": "2008-09-20",
+          "closingDate": "2008-10-19",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2008-2009",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/9-to-5-delays-first-l-a-preview-to-september-9_15091/",
+            "https://www.playbill.com/article/9-to-5-punches-out-of-la-oct-19-broadway-start-is-april-7-2009-com-154383",
+            "https://ovrtur.com/production/2898048"
+          ]
+        },
+        "crossLinkFrom": "9-to-5-2009",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of 700 Sundays, La Jolla, CA, 2004",
+        "show": {
+          "id": "700-sundays-regional-2004",
+          "slug": "700-sundays-regional-2004",
+          "title": "700 Sundays",
+          "venue": "Mandell Weiss Theatre, La Jolla Playhouse, La Jolla, CA",
+          "city": "san-diego-ca",
+          "openingDate": "2004-04-20",
+          "closingDate": "2004-05-02",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2003-2004",
+          "evidenceUrls": [
+            "https://lajollaplayhouse.org/who-we-are/about-the-playhouse/production-history/",
+            "https://www.theatermania.com/shows/california-theater/los-angeles-theater/700-sundays-billy-crystal-a-life-in-progress_102960/",
+            "https://playbill.com/article/billy-crystal-performs-his-solo-show-in-progress-700-sundays-at-la-jolla-april-20-may-2-com-119181"
+          ]
+        },
+        "crossLinkFrom": "700-sundays-2004",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of A Bronx Tale The Musical, Millburn, NJ, 2016",
+        "show": {
+          "id": "a-bronx-tale-the-musical-regional-2016",
+          "slug": "a-bronx-tale-the-musical-regional-2016",
+          "title": "A Bronx Tale The Musical",
+          "venue": "Paper Mill Playhouse, Millburn, NJ",
+          "city": "millburn-nj",
+          "previewsStartDate": "2016-02-04",
+          "openingDate": "2016-02-14",
+          "closingDate": "2016-03-06",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2015-2016",
+          "evidenceUrls": [
+            "https://playbill.com/article/de-niro-and-zaks-pick-jason-gotay-nick-cordero-richard-h-blake-to-star-in-bronx-tale-the-musical-com-376091",
+            "https://www.theatermania.com/news/a-bronx-tale_75998/",
+            "https://www.njarts.net/a-bronx-tale-the-musical-retells-a-familiar-story-with-charm-and-heart/"
+          ]
+        },
+        "crossLinkFrom": "a-bronx-tale-the-musical-2016",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of A Catered Affair, San Diego, CA, 2007",
+        "show": {
+          "id": "a-catered-affair-regional-2007",
+          "slug": "a-catered-affair-regional-2007",
+          "title": "A Catered Affair",
+          "venue": "Old Globe Theatre, Donald and Darlene Shiley Stage, San Diego, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2007-09-20",
+          "openingDate": "2007-09-30",
+          "closingDate": "2007-11-11",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2007-2008",
+          "evidenceUrls": [
+            "https://pressarchive.theoldglobe.org/_pdf/Programs/2007-08/A%20Catered%20Affair%20Program.pdf#page=1",
+            "https://playbill.com/article/the-broadway-affair-begins-new-fierstein-bucchino-musical-arrives-at-the-kerr-march-25-com-148592"
+          ]
+        },
+        "crossLinkFrom": "a-catered-affair-2008",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of West Side Story, Washington, DC, 2009",
+        "show": {
+          "id": "west-side-story-regional-2009",
+          "slug": "west-side-story-regional-2009",
+          "title": "West Side Story",
+          "venue": "National Theatre, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "2008-12-15",
+          "openingDate": "2009-01-07",
+          "closingDate": "2009-01-17",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2008-2009",
+          "evidenceUrls": [
+            "https://ovrtur.com/venue/1338",
+            "https://www.broadwayworld.com/article/WEST-SIDE-STORY-to-Open-on-March-19-2009-at-the-Palace-Theater-20080928",
+            "https://www.washingtonpost.com/archive/entertainment/2008/12/19/also-playing/582ae152-528b-4a35-8551-65fbd17cd87f/"
+          ]
+        },
+        "crossLinkFrom": "west-side-story-2009",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of A Gentleman's Guide to Love & Murder, Hartford, CT, 2012",
+        "show": {
+          "id": "a-gentlemans-guide-to-love-and-murder-regional-2012",
+          "slug": "a-gentlemans-guide-to-love-and-murder-regional-2012",
+          "title": "A Gentleman's Guide to Love & Murder",
+          "venue": "Hartford Stage, Hartford, CT",
+          "city": "hartford-ct",
+          "previewsStartDate": "2012-10-11",
+          "openingDate": "2012-10-17",
+          "closingDate": "2012-11-11",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2012-2013",
+          "evidenceUrls": [
+            "https://www.hartfordstage.org/gentlemans-guide/",
+            "https://www.broadwayworld.com/connecticut/article/Hartford-Stage-Opens-A-GENTLEMANS-GUIDE-TO-LOVE-AND-MURDER-Starring-Jefferson-Mays-1011-20121010"
+          ]
+        },
+        "crossLinkFrom": "a-gentlemans-guide-to-love-and-murder-2013",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of A Gentleman's Guide to Love & Murder, San Diego, CA, 2013",
+        "show": {
+          "id": "a-gentlemans-guide-to-love-and-murder-regional-2013",
+          "slug": "a-gentlemans-guide-to-love-and-murder-regional-2013",
+          "title": "A Gentleman's Guide to Love & Murder",
+          "venue": "Old Globe Theatre, Donald and Darlene Shiley Stage, Conrad Prebys Theatre Center, San Diego, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2013-03-08",
+          "openingDate": "2013-03-13",
+          "closingDate": "2013-04-14",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2012-2013",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-diego/article/Ken-Barnett-Jefferson-Mays-to-Lead-A-GENTLEMANS-GUIDE-TO-LOVE-AND-MURDER-at-the-Old-Globe-20130201",
+            "https://pressarchive.theoldglobe.org/PressClippings/Gentlemans_Guide_PressClips.pdf#page=175",
+            "https://pressarchive.theoldglobe.org/PressClippings/Gentlemans_Guide_PressClips.pdf#page=197"
+          ]
+        },
+        "crossLinkFrom": "a-gentlemans-guide-to-love-and-murder-2013",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of A Time to Kill, Washington, DC, 2011",
+        "show": {
+          "id": "a-time-to-kill-regional-2011",
+          "slug": "a-time-to-kill-regional-2011",
+          "title": "A Time to Kill",
+          "venue": "Kreeger Theatre at Arena Stage at the Mead Center for American Theater, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "2011-05-06",
+          "openingDate": "2011-05-22",
+          "closingDate": "2011-06-19",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2010-2011",
+          "evidenceUrls": [
+            "https://www.arenastage.org/globalassets/press-room/releases_1011/2010-11-arena-stage-season-release-new-web.pdf#page=4",
+            "https://www.broadwayworld.com/article/Photo-Flash-Arena-Stages-A-TIME-TO-KILL-Celebrates-Opening-Night-20110524"
+          ]
+        },
+        "crossLinkFrom": "a-time-to-kill-2013",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of A Tale of Two Cities, Sarasota, FL, 2007",
+        "show": {
+          "id": "a-tale-of-two-cities-regional-2007",
+          "slug": "a-tale-of-two-cities-regional-2007",
+          "title": "A Tale of Two Cities",
+          "venue": "Harold E. and Esther M. Mertz Theatre, Asolo Repertory Theatre (FSU Center for the Performing Arts), Sarasota, FL",
+          "city": "sarasota-fl",
+          "previewsStartDate": "2007-10-13",
+          "openingDate": "2007-10-19",
+          "closingDate": "2007-11-18",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2007-2008",
+          "evidenceUrls": [
+            "https://playbill.com/article/floridas-asolo-will-premiere-broadway-aimed-tale-of-two-cities-com-139018",
+            "https://www.broadwayworld.com/article/A-Tale-of-Two-Cities-to-Debut-in-Florida-this-October-20070305",
+            "https://www.broadwayworld.com/miami/article/A-Tale-of-Two-Cities-Premieres-at-Sarasota-Oct13-20070901",
+            "https://ovrtur.com/production/2899433"
+          ]
+        },
+        "crossLinkFrom": "a-tale-of-two-cities-2008",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of A Moon for the Misbegotten, Chicago, IL, 2000",
+        "show": {
+          "id": "a-moon-for-the-misbegotten-regional-2000",
+          "slug": "a-moon-for-the-misbegotten-regional-2000",
+          "title": "A Moon for the Misbegotten",
+          "venue": "Goodman Theatre (Albert Theatre), Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2000-01-14",
+          "openingDate": "2000-01-24",
+          "closingDate": "2000-02-19",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1999-2000",
+          "evidenceUrls": [
+            "https://playbill.com/article/cherry-jones-gabriel-byrne-moon-rises-in-chicago-jan-14-feb-19-com-86490",
+            "https://playbill.com/article/jones-byrne-moon-for-the-misbegotten-opens-in-chicago-jan-24-com-86652",
+            "https://www.ibdb.com/broadway-organization/the-goodman-theatre-73504"
+          ]
+        },
+        "crossLinkFrom": "a-moon-for-the-misbegotten-2000",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Ain't Too Proud, Berkeley, CA, 2017",
+        "show": {
+          "id": "aint-too-proud-regional-2017",
+          "slug": "aint-too-proud-regional-2017",
+          "title": "Ain't Too Proud",
+          "venue": "Roda Theatre, Berkeley Repertory Theatre, Berkeley, CA",
+          "city": "san-francisco-ca",
+          "previewsStartDate": "2017-08-31",
+          "openingDate": "2017-09-14",
+          "closingDate": "2017-11-05",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2017-2018",
+          "evidenceUrls": [
+            "https://playbill.com/article/get-a-first-look-at-broadway-aimed-aint-too-proudthe-life-and-times-of-the-temptations",
+            "https://www.broadwayworld.com/article/New-Temptations-Musical-AINT-TOO-PROUD-Extends-Again-at-Berkeley-Rep-20170919",
+            "https://www.broadwayworld.com/shows/Aint-Too-Proud-332177.html"
+          ]
+        },
+        "crossLinkFrom": "aint-too-proud-2019",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Ain't Too Proud, Los Angeles, CA, 2018",
+        "show": {
+          "id": "aint-too-proud-regional-2018",
+          "slug": "aint-too-proud-regional-2018",
+          "title": "Ain't Too Proud",
+          "venue": "Ahmanson Theatre, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2018-08-21",
+          "openingDate": "2018-08-24",
+          "closingDate": "2018-09-30",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2018-2019",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/aint-too-proudthe-life-and-times-of-the-temptations-starts-los-angeles-run",
+            "https://www.playbill.com/article/go-inside-the-opening-night-of-broadway-bound-aint-too-proudthe-life-and-times-of-the-temptations",
+            "https://www.centertheatregroup.org/media/tgbhxawj/c8-ar2223.pdf#page=7"
+          ]
+        },
+        "crossLinkFrom": "aint-too-proud-2019",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of A Year With Frog and Toad, Minneapolis, MN, 2002",
+        "show": {
+          "id": "a-year-with-frog-and-toad-regional-2002",
+          "slug": "a-year-with-frog-and-toad-regional-2002",
+          "title": "A Year With Frog and Toad",
+          "venue": "Children's Theatre Company, Minneapolis, MN",
+          "city": "minneapolis-mn",
+          "openingDate": "2002-08-23",
+          "closingDate": "2002-11-02",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2002-2003",
+          "evidenceUrls": [
+            "https://childrenstheatre.org/about-us/production-history/",
+            "https://www.mtishows.com/show-history/693",
+            "https://www.mtishows.co.uk/print/node/1285",
+            "https://www.shawfest.com/wp-content/uploads/2026/11/A-YEAR-WITH-FROG-AND-TOAD-ISSUU-FINAL-1.pdf#page=26"
+          ]
+        },
+        "crossLinkFrom": "a-year-with-frog-and-toad-2003",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Ain't Too Proud, Toronto, ON, 2018",
+        "show": {
+          "id": "aint-too-proud-toronto-regional-2018",
+          "slug": "aint-too-proud-toronto-regional-2018",
+          "title": "Ain't Too Proud",
+          "venue": "Princess of Wales Theatre, Toronto, ON",
+          "city": "toronto-on",
+          "previewsStartDate": "2018-10-11",
+          "openingDate": "2018-10-16",
+          "closingDate": "2018-11-17",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2018-2019",
+          "evidenceUrls": [
+            "https://www.mirvish.com/shows/aint-too-proud-2018",
+            "https://www.broadwayworld.com/article/Review-Roundup-What-Did-the-Critics-Think-of-the-Pre-Broadway-Run-of-AINT-TOO-PROUD-in-Toronto-20181018",
+            "https://www.stage-door.com/Theatre/2018/Entries/2018/10/22_Aint_Too_Proud.html"
+          ]
+        },
+        "crossLinkFrom": "aint-too-proud-2019",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Ain't Too Proud, Washington, DC, 2018",
+        "show": {
+          "id": "aint-too-proud-washington-regional-2018",
+          "slug": "aint-too-proud-washington-regional-2018",
+          "title": "Ain't Too Proud",
+          "venue": "Eisenhower Theater, Kennedy Center for the Performing Arts, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "2018-06-19",
+          "openingDate": "2018-06-28",
+          "closingDate": "2018-07-22",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2018-2019",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/article/Pre-Broadway-Engagement-of-AINT-TOO-PROUD-to-Run-at-the-Kennedy-Center-20171212",
+            "https://theatrewashington.org/shows/aint-too-proud-life-and-times-temptations",
+            "https://www.washingtonpost.com/entertainment/theater_dance/choreography-lifts-aint-too-proud-above-other-jukebox-musicals/2018/06/28/0d38abde-7ada-11e8-8df3-007495a78738_story.html?noredirect=on",
+            "https://www.broadwayworld.com/washington-dc/article/Review-Roundup-What-Did-Critics-Think-Of-AINT-TOO-PROUD-at-the-Kennedy-Center-20180703"
+          ]
+        },
+        "crossLinkFrom": "aint-too-proud-2019",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of All The Way, Cambridge, MA, 2013",
+        "show": {
+          "id": "all-the-way-regional-2013",
+          "slug": "all-the-way-regional-2013",
+          "title": "All The Way",
+          "venue": "American Repertory Theater, Loeb Drama Center, Cambridge, MA",
+          "city": "boston-ma",
+          "openingDate": "2013-09-13",
+          "closingDate": "2013-10-12",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2013-2014",
+          "evidenceUrls": [
+            "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2019/10/09133736/All-the-Way-Release.pdf",
+            "https://www.theatermania.com/shows/massachusetts-theater/boston-theater/all-the-way_201809/"
+          ]
+        },
+        "crossLinkFrom": "all-the-way-2014",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Allegiance, San Diego, CA, 2012",
+        "show": {
+          "id": "allegiance-regional-2012",
+          "slug": "allegiance-regional-2012",
+          "title": "Allegiance",
+          "venue": "Old Globe Theatre, Donald and Darlene Shiley Stage, San Diego, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2012-09-07",
+          "openingDate": "2012-09-19",
+          "closingDate": "2012-10-28",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2012-2013",
+          "evidenceUrls": [
+            "https://www.theoldglobe.org/about-the-globe/globe-to-broadway/",
+            "https://pressarchive.theoldglobe.org/pressphotos/Allegiance.html",
+            "https://www.latimes.com/entertainment/arts/la-xpm-2012-sep-20-la-et-cm-old-globe-review-20120921-story.html",
+            "https://www.theatermania.com/news/allegiance_61453/"
+          ]
+        },
+        "crossLinkFrom": "allegiance-2015",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of American Idiot, Berkeley, CA, 2009",
+        "show": {
+          "id": "american-idiot-regional-2009",
+          "slug": "american-idiot-regional-2009",
+          "title": "American Idiot",
+          "venue": "Berkeley Repertory Theatre, Roda Theatre, Berkeley, CA",
+          "city": "san-francisco-ca",
+          "previewsStartDate": "2009-09-04",
+          "openingDate": "2009-09-15",
+          "closingDate": "2009-11-15",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2009-2010",
+          "evidenceUrls": [
+            "https://ovrtur.com/production/2897959",
+            "https://www.theatermania.com/news/green-day-musical-american-idiot-extends-at-berkeley-rep-through-november-15_21654/",
+            "https://playbill.com/article/california-world-premiere-of-american-idiot-musical-on-sale-online-aug-7-com-163354"
+          ]
+        },
+        "crossLinkFrom": "american-idiot-2010",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of August: Osage County, Chicago, IL, 2007",
+        "show": {
+          "id": "august-osage-county-regional-2007",
+          "slug": "august-osage-county-regional-2007",
+          "title": "August: Osage County",
+          "venue": "The Downstairs Theater, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2007-06-28",
+          "openingDate": "2007-07-08",
+          "closingDate": "2007-08-26",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2007-2008",
+          "evidenceUrls": [
+            "https://www.steppenwolf.org/whats-on/2006-2007/august-osage-county",
+            "https://curtainup.com/augustosagechi.html"
+          ]
+        },
+        "crossLinkFrom": "august-osage-county-2007",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Annie Get Your Gun, Washington, DC, 1999",
+        "show": {
+          "id": "annie-get-your-gun-regional-1999",
+          "slug": "annie-get-your-gun-regional-1999",
+          "title": "Annie Get Your Gun",
+          "venue": "Kennedy Center Opera House, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "1998-12-29",
+          "openingDate": "1999-01-07",
+          "closingDate": "1999-01-24",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1998-1999",
+          "evidenceUrls": [
+            "https://playbill.com/article/peters-wopat-annie-guns-engine-for-pre-bway-dc-tryout-dec-29-com-79179",
+            "https://playbill.com/article/diva-talk-the-dazzling-peters-lemper-ziemba-com-78585",
+            "https://playbill.com/article/annie-packs-up-gun-in-dc-jan-24-next-stop-broadway-feb-2-com-79626",
+            "https://www.ibdb.com/broadway-organization/the-john-f-kennedy-center-for-the-performing-arts-20439"
+          ]
+        },
+        "crossLinkFrom": "annie-get-your-gun-1999",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Baby It's You!, Pasadena, CA, 2009",
+        "show": {
+          "id": "baby-its-you-regional-2009",
+          "slug": "baby-its-you-regional-2009",
+          "title": "Baby It's You!",
+          "venue": "Pasadena Playhouse, Pasadena, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2009-11-06",
+          "openingDate": "2009-11-13",
+          "closingDate": "2009-12-20",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2009-2010",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/los-angeles/article/BABY-ITS-YOU-Moves-to-Pasadena-Playhouse-Runs-1161213-20090910",
+            "https://www.broadwayworld.com/los-angeles/article/BABY-ITS-YOU-Gets-Extended-Through-1220-At-Pasadena-Playhouse-20010101",
+            "https://www.latimes.com/archives/la-xpm-2009-nov-16-et-baby16-story.html",
+            "https://www.ovrtur.com/venue/2426"
+          ]
+        },
+        "crossLinkFrom": "baby-its-you-2011",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Bandstand, Millburn, NJ, 2015",
+        "show": {
+          "id": "bandstand-regional-2015",
+          "slug": "bandstand-regional-2015",
+          "title": "Bandstand",
+          "venue": "Paper Mill Playhouse, Millburn, NJ",
+          "city": "millburn-nj",
+          "previewsStartDate": "2015-10-08",
+          "openingDate": "2015-10-18",
+          "closingDate": "2015-11-08",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2015-2016",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/laura-osnes-and-beth-leavel-star-in-bandstand-new-musical-from-hamilton-choreographer-opening-tonight-com-367561",
+            "https://www.broadwayworld.com/article/THE-BANDSTAND-Begins-Starry-World-Premiere-at-Paper-Mill-Playhouse-Tonight-20151008",
+            "https://www.broadwayworld.com/article/Laura-Osnes-Corey-Cott-Beth-Leavel-Set-for-New-Musical-THE-BANDSTAND-at-Paper-Mill-20150811"
+          ]
+        },
+        "crossLinkFrom": "bandstand-2017",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Anna in the Tropics, Princeton, NJ, 2003",
+        "show": {
+          "id": "anna-in-the-tropics-regional-2003",
+          "slug": "anna-in-the-tropics-regional-2003",
+          "title": "Anna in the Tropics",
+          "venue": "Roger S. Berlind Theatre, McCarter Theatre Center, Princeton, NJ",
+          "city": "princeton-nj",
+          "previewsStartDate": "2003-09-09",
+          "openingDate": "2003-09-17",
+          "closingDate": "2003-10-19",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2003-2004",
+          "evidenceUrls": [
+            "https://pr.princeton.edu/pwb/03/0915/4a.shtml",
+            "https://www.theatermania.com/shows/new-jersey-theater/south-jersey-theater/anna-in-the-tropics_23272/",
+            "https://www.towntopics.com/backissues/sep2403/theater1.html",
+            "https://curtainup.com/annainthetropics.html"
+          ]
+        },
+        "crossLinkFrom": "anna-in-the-tropics-2003",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Big River, Los Angeles, CA, 2002",
+        "show": {
+          "id": "big-river-regional-2002",
+          "slug": "big-river-regional-2002",
+          "title": "Big River",
+          "venue": "Mark Taper Forum, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2002-11-05",
+          "openingDate": "2002-11-14",
+          "closingDate": "2003-01-05",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2002-2003",
+          "evidenceUrls": [
+            "https://ovrtur.com/production/2900036",
+            "https://ovrtur.com/venue/1214"
+          ]
+        },
+        "crossLinkFrom": "big-river-2003",
+        "inheritReviews": false
+      }
+    ]
+  }
+}

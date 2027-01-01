@@ -1,0 +1,855 @@
+{
+  "issueNumber": "bro-10429-rest-b",
+  "planId": "9514d4d1-1e45-469d-a703-5c036453c2b8",
+  "status": "pending",
+  "createdAt": "2027-01-01T01:49:15.912Z",
+  "afterPlan": "bro-10429-rest",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add the remaining pre-Broadway runs the owner approved (BRO-10429) (part 2 of 9)",
+    "steps": [
+      "Add the pre-Broadway run of Diana, The Musical, La Jolla, CA, 2019",
+      "Add the pre-Broadway run of Fool for Love, Williamstown, MA, 2014",
+      "Add the pre-Broadway run of Finding Neverland, Cambridge, MA, 2014",
+      "Add the pre-Broadway run of Footloose, Washington, DC, 1998",
+      "Add the pre-Broadway run of Head Over Heels, San Francisco, CA, 2018",
+      "Add the pre-Broadway run of Frozen, Denver, CO, 2017",
+      "Add the pre-Broadway run of If/Then, Washington, DC, 2013",
+      "Add the pre-Broadway run of Gem of the Ocean, Boston, MA, 2004",
+      "Add the pre-Broadway run of Lennon, San Francisco, CA, 2005",
+      "Add the pre-Broadway run of Linda Vista, Los Angeles, CA, 2019",
+      "Add the pre-Broadway run of Lestat, San Francisco, CA, 2006",
+      "Add the pre-Broadway run of Kinky Boots, Chicago, IL, 2012",
+      "Add the pre-Broadway run of Mrs. Doubtfire, Seattle, WA, 2019",
+      "Add the pre-Broadway run of Moulin Rouge! The Musical, Boston, MA, 2018",
+      "Add the pre-Broadway run of Natasha, Pierre & The Great Comet of 1812, Cambridge, MA, 2015",
+      "Add the pre-Broadway run of Movin' Out, Chicago, IL, 2002",
+      "Add the pre-Broadway run of Oleanna, Los Angeles, CA, 2009",
+      "Add the pre-Broadway run of Newsies The Musical, Millburn, NJ, 2011",
+      "Add the pre-Broadway run of On Your Feet!, Chicago, IL, 2015",
+      "Add the pre-Broadway run of Pippin, Cambridge, MA, 2013",
+      "Add the pre-Broadway run of Paradise Square, Berkeley, CA, 2019",
+      "Add the pre-Broadway run of Plaza Suite, Boston, MA, 2020",
+      "Add the pre-Broadway run of Ragtime, Los Angeles, CA, 1997",
+      "Add the pre-Broadway run of Pretty Woman: The Musical, Chicago, IL, 2018",
+      "Add the pre-Broadway run of Priscilla Queen of the Desert, Toronto, ON, 2010"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Diana, The Musical, La Jolla, CA, 2019",
+        "show": {
+          "id": "diana-the-musical-regional-2019",
+          "slug": "diana-the-musical-regional-2019",
+          "title": "Diana, The Musical",
+          "venue": "Mandell Weiss Theatre, La Jolla Playhouse, La Jolla, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2019-02-19",
+          "openingDate": "2019-03-03",
+          "closingDate": "2019-04-14",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2018-2019",
+          "evidenceUrls": [
+            "https://lajollaplayhouse.org/wp-content/uploads/2018/09/DIANA_Local_Casting_Notice.pdf",
+            "https://lajollaplayhouse.org/wp-content/uploads/2019/01/La-Jolla-Playhouse-Announces-Full-Cast-and-Creative-Team-for-DIANA.pdf",
+            "https://playbill.com/article/diana-musical-extends-for-second-time-at-la-jolla-playhouse",
+            "https://lajollaplayhouse.org/show/diana/"
+          ]
+        },
+        "crossLinkFrom": "diana-the-musical-2021",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Fool for Love, Williamstown, MA, 2014",
+        "show": {
+          "id": "fool-for-love-regional-2014",
+          "slug": "fool-for-love-regional-2014",
+          "title": "Fool for Love",
+          "venue": "Nikos Stage, Williamstown Theatre Festival, Williamstown, MA",
+          "city": "williamstown-ma",
+          "previewsStartDate": "2014-07-23",
+          "openingDate": "2014-07-24",
+          "closingDate": "2014-08-02",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://www.wtfestival.org/main-events/fool-for-love/",
+            "https://playbill.com/article/photo-call-nina-arianda-and-sam-rockwell-heat-up-williamstowns-fool-for-love-com-325680",
+            "https://www.theatermania.com/news/sam-rockwell-and-tony-winner-nina-arianda-announced-for-sam-shepards-fool-for-love_68938/"
+          ]
+        },
+        "crossLinkFrom": "fool-for-love-2015",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Finding Neverland, Cambridge, MA, 2014",
+        "show": {
+          "id": "finding-neverland-regional-2014",
+          "slug": "finding-neverland-regional-2014",
+          "title": "Finding Neverland",
+          "venue": "Loeb Drama Center, American Repertory Theater, Cambridge, MA",
+          "city": "boston-ma",
+          "previewsStartDate": "2014-07-23",
+          "openingDate": "2014-08-13",
+          "closingDate": "2014-09-28",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://americanrepertorytheater.org/shows-events/finding-neverland/",
+            "https://playbill.com/article/finding-neverland-starring-jeremy-jordan-and-laura-michelle-kelly-opens-tonight-at-art-com-326712",
+            "https://playbill.com/article/finding-neverland-flies-out-of-boston-broadway-on-the-horizon-com-331580",
+            "https://www.broadwayworld.com/article/finding-neverland-breaks-box-office-attendance-records-at-art-20140827"
+          ]
+        },
+        "crossLinkFrom": "finding-neverland-2015",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Footloose, Washington, DC, 1998",
+        "show": {
+          "id": "footloose-regional-1998",
+          "slug": "footloose-regional-1998",
+          "title": "Footloose",
+          "venue": "Kennedy Center Opera House, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "1998-08-25",
+          "openingDate": "1998-08-29",
+          "closingDate": "1998-09-20",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1998-1999",
+          "evidenceUrls": [
+            "https://playbill.com/article/bway-bound-footloose-premieres-aug-29-in-dc-com-77113",
+            "https://www.washingtonpost.com/archive/lifestyle/style/1998/08/23/footloose-and-stressed-out/0eaabee8-561e-46b3-9520-6174bfd3a021/",
+            "https://www.washingtonpost.com/archive/lifestyle/1998/09/01/robin-baxter-home-fires-and-footlights/a33c2b3e-7549-4961-94b8-e28c0db302f2/",
+            "https://www.washingtonpost.com/archive/lifestyle/1998/09/11/mini-reviews-continuing/e805cb85-0712-4e8c-a882-86fef31d8304/"
+          ]
+        },
+        "crossLinkFrom": "footloose-1998",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Head Over Heels, San Francisco, CA, 2018",
+        "show": {
+          "id": "head-over-heels-regional-2018",
+          "slug": "head-over-heels-regional-2018",
+          "title": "Head Over Heels",
+          "venue": "Curran Theatre, San Francisco, CA",
+          "city": "san-francisco-ca",
+          "previewsStartDate": "2018-04-10",
+          "openingDate": "2018-04-18",
+          "closingDate": "2018-05-06",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2017-2018",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/article/Breaking-Andrew-Durand-Jeremy-Kushnier-Rachel-York-More-Will-Star-in-HEAD-OVER-HEELS-Opens-on-Broadway-This-Summer-20180129",
+            "https://www.broadwayworld.com/article/Can-You-Hear-Them-HEAD-OVER-HEELS-Begins-Rehearsals-for-Pre-Broadway-Engagement-20180227",
+            "https://www.sfchronicle.com/home/article/Head-Over-Heels-at-Curran-well-on-its-way-12848554.php"
+          ]
+        },
+        "crossLinkFrom": "head-over-heels-2018",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Frozen, Denver, CO, 2017",
+        "show": {
+          "id": "frozen-regional-2017",
+          "slug": "frozen-regional-2017",
+          "title": "Frozen",
+          "venue": "Buell Theatre, Denver, CO",
+          "city": "denver-co",
+          "previewsStartDate": "2017-08-17",
+          "openingDate": "2017-09-14",
+          "closingDate": "2017-10-01",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2017-2018",
+          "evidenceUrls": [
+            "https://www.theatermania.com/shows/denver-theater/frozen_320087/",
+            "https://www.playbill.com/article/read-reviews-for-the-pre-broadway-engagement-of-frozen",
+            "https://www.thestage.co.uk/reviews/disneys-frozen-review-at-denver-center-for-the-performing-arts--truly-magical",
+            "https://www.debwilker.com/disneys-animated-blockbuster-frozen-heads-broadway-review/"
+          ]
+        },
+        "crossLinkFrom": "frozen-2018",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of If/Then, Washington, DC, 2013",
+        "show": {
+          "id": "ifthen-regional-2013",
+          "slug": "ifthen-regional-2013",
+          "title": "If/Then",
+          "venue": "National Theatre, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "2013-11-05",
+          "openingDate": "2013-11-24",
+          "closingDate": "2013-12-08",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2013-2014",
+          "evidenceUrls": [
+            "https://theatrewashington.org/shows/ifthen",
+            "https://playbill.com/article/new-musical-if-then-starring-idina-menzel-makes-pre-broadway-premiere-in-washington-dc-nov-5-com-211342",
+            "https://ovrtur.com/production/2901559"
+          ]
+        },
+        "crossLinkFrom": "ifthen-2014",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Gem of the Ocean, Boston, MA, 2004",
+        "show": {
+          "id": "gem-of-the-ocean-regional-2004",
+          "slug": "gem-of-the-ocean-regional-2004",
+          "title": "Gem of the Ocean",
+          "venue": "Boston University Theatre (Huntington Theatre Company), Boston, MA",
+          "city": "boston-ma",
+          "openingDate": "2004-09-24",
+          "closingDate": "2004-10-30",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "2004-2005",
+          "evidenceUrls": [
+            "https://shop.concordtheatricals.com/api/v1/product/document/113050#page=6",
+            "https://www.huntingtontheatre.org/2022/01/01/2004-2005-season/",
+            "https://www.bahistory.org/Newspapers/News_ABTab_20041008.pdf#page=23",
+            "https://www.theatermania.com/news/rashad-lindo-hamilton-and-santiago-hudson-to-star-in-wilsons-gem-of-the-ocean_5001/"
+          ]
+        },
+        "crossLinkFrom": "gem-of-the-ocean-2004",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Lennon, San Francisco, CA, 2005",
+        "show": {
+          "id": "lennon-regional-2005",
+          "slug": "lennon-regional-2005",
+          "title": "Lennon",
+          "venue": "Orpheum Theatre, San Francisco, CA",
+          "city": "san-francisco-ca",
+          "previewsStartDate": "2005-04-12",
+          "openingDate": "2005-04-19",
+          "closingDate": "2005-05-14",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2004-2005",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/article/Previews-Begin-Tomorrow-for-LENNON-in-San-Francisco-20050411",
+            "https://www.theatermania.com/shows/california-theater/san-francisco-theater/lennon_106712/",
+            "https://www.sfgate.com/music/article/Vivid-songs-of-Lennon-carry-Broadway-bound-2678554.php"
+          ]
+        },
+        "crossLinkFrom": "lennon-2005",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Linda Vista, Los Angeles, CA, 2019",
+        "show": {
+          "id": "linda-vista-regional-2019",
+          "slug": "linda-vista-regional-2019",
+          "title": "Linda Vista",
+          "venue": "Mark Taper Forum, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2019-01-09",
+          "openingDate": "2019-01-16",
+          "closingDate": "2019-02-17",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2018-2019",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/center-theatre-group-announces-2018-19-season_84662/",
+            "https://www.latimes.com/entertainment/arts/la-et-cm-mark-taper-kirk-douglas-2018-2019-20180404-story.html",
+            "https://www.latimes.com/entertainment/arts/theater/reviews/la-et-cm-linda-vista-review-20190117-story.html",
+            "https://www.broadwayworld.com/article/Review-Roundup-Tacey-Letts-LINDA-VISTA-At-Mark-Taper-Forum-20190118"
+          ]
+        },
+        "crossLinkFrom": "linda-vista-2019",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Lestat, San Francisco, CA, 2006",
+        "show": {
+          "id": "lestat-regional-2006",
+          "slug": "lestat-regional-2006",
+          "title": "Lestat",
+          "venue": "Curran Theatre, San Francisco, CA",
+          "city": "san-francisco-ca",
+          "previewsStartDate": "2005-12-17",
+          "openingDate": "2006-01-08",
+          "closingDate": "2006-01-29",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2005-2006",
+          "evidenceUrls": [
+            "https://ovrtur.com/production/2898413",
+            "https://playbill.com/article/lestat-opens-in-san-francisco-jan-8-prior-to-spring-bow-on-broadway-com-130132",
+            "https://www.theatermania.com/news/jack-noseworthy-exits-lestat_7357/"
+          ]
+        },
+        "crossLinkFrom": "lestat-2006",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Kinky Boots, Chicago, IL, 2012",
+        "show": {
+          "id": "kinky-boots-regional-2012",
+          "slug": "kinky-boots-regional-2012",
+          "title": "Kinky Boots",
+          "venue": "Bank of America Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2012-10-02",
+          "openingDate": "2012-10-17",
+          "closingDate": "2012-11-04",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2012-2013",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/cyndi-lauper-harvey-fierstein-musical-kinky-boots-opens-in-chicago-oct-17-broadway-is-next-com-198750",
+            "https://www.timeout.com/chicago/theater/harvey-fierstein-interview",
+            "https://www.theatermania.com/shows/illinois-theater/chicago-theater/kinky-boots_192670/"
+          ]
+        },
+        "crossLinkFrom": "kinky-boots-2013",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Mrs. Doubtfire, Seattle, WA, 2019",
+        "show": {
+          "id": "mrs-doubtfire-regional-2019",
+          "slug": "mrs-doubtfire-regional-2019",
+          "title": "Mrs. Doubtfire",
+          "venue": "5th Avenue Theatre, Seattle, WA",
+          "city": "seattle-wa",
+          "previewsStartDate": "2019-11-26",
+          "openingDate": "2019-12-13",
+          "closingDate": "2020-01-04",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2019-2020",
+          "evidenceUrls": [
+            "https://playbill.com/article/mrs-doubtfire-musical-will-make-its-world-premiere-in-seattle",
+            "https://playbill.com/article/mrs-doubtfire-opens-in-seattle-december-13",
+            "https://www.5thavenue.org/media/thtdbb2b/1920-mrs-doubtfire-extension-release.pdf",
+            "https://www.broadwayworld.com/seattle/article/BWW-Review-Say-Helloooo-to-MRS-DOUBTFIRE-at-the-5th-Avenue-20191214"
+          ]
+        },
+        "crossLinkFrom": "mrs-doubtfire-2021",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Moulin Rouge! The Musical, Boston, MA, 2018",
+        "show": {
+          "id": "moulin-rouge-regional-2018",
+          "slug": "moulin-rouge-regional-2018",
+          "title": "Moulin Rouge! The Musical",
+          "venue": "Emerson Colonial Theatre, Boston, MA",
+          "city": "boston-ma",
+          "previewsStartDate": "2018-07-10",
+          "openingDate": "2018-08-03",
+          "closingDate": "2018-08-19",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2018-2019",
+          "evidenceUrls": [
+            "https://playbill.com/article/moulin-rouge-musical-to-reopen-bostons-colonial-theatre-before-broadway-bow",
+            "https://playbill.com/article/what-did-critics-think-of-world-premiere-of-moulin-rouge-musical",
+            "https://www.theatermania.com/news/moulin-rouge-reveals-its-set-begins-performances_85789/",
+            "https://ovrtur.com/venue/1330"
+          ]
+        },
+        "crossLinkFrom": "moulin-rouge-2019",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Natasha, Pierre & The Great Comet of 1812, Cambridge, MA, 2015",
+        "show": {
+          "id": "natasha-pierre-and-the-great-comet-of-1812-regional-2015",
+          "slug": "natasha-pierre-and-the-great-comet-of-1812-regional-2015",
+          "title": "Natasha, Pierre & The Great Comet of 1812",
+          "venue": "Loeb Drama Center, Cambridge, MA",
+          "city": "boston-ma",
+          "previewsStartDate": "2015-12-06",
+          "openingDate": "2015-12-16",
+          "closingDate": "2016-01-03",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2015-2016",
+          "evidenceUrls": [
+            "https://americanrepertorytheater.org/shows-events/natasha-pierre-the-great-comet-of-1812/",
+            "https://playbill.com/article/the-verdict-what-did-critics-think-of-newly-staged-great-comet-of-1812-com-376132",
+            "https://www.theatermania.com/news/natasha-pierre-and-the-great-comet-of-1812_75378/"
+          ]
+        },
+        "crossLinkFrom": "natasha-pierre-and-the-great-comet-of-1812-2016",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Movin' Out, Chicago, IL, 2002",
+        "show": {
+          "id": "movin-out-regional-2002",
+          "slug": "movin-out-regional-2002",
+          "title": "Movin' Out",
+          "venue": "Shubert Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2002-06-25",
+          "openingDate": "2002-07-19",
+          "closingDate": "2002-09-01",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2002-2003",
+          "evidenceUrls": [
+            "https://playbill.com/article/billy-joel-twyla-tharp-musical-movin-out-to-open-on-broadway-oct-24-com-103711",
+            "https://www.twylatharp.org/works/movin-out-chicago/",
+            "https://playbill.com/article/movin-out-is-a-big-shot-in-chicago-as-joel-tharp-show-opens-com-107151",
+            "https://playbill.com/article/movin-out-moves-out-of-chicago-broadway-run-begins-sept-30-com-107985"
+          ]
+        },
+        "crossLinkFrom": "movin-out-2002",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Oleanna, Los Angeles, CA, 2009",
+        "show": {
+          "id": "oleanna-regional-2009",
+          "slug": "oleanna-regional-2009",
+          "title": "Oleanna",
+          "venue": "Mark Taper Forum, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2009-05-28",
+          "openingDate": "2009-06-05",
+          "closingDate": "2009-07-12",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2009-2010",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/los-angeles/article/Pullman-and-Stiles-Set-for-Tapers-OLEANNA-528-712-20090208",
+            "https://www.broadwayworld.com/people/galleryphoto.php?photoid=97352",
+            "https://www.latimes.com/archives/la-xpm-2009-jun-08-et-oleanna8-story.html"
+          ]
+        },
+        "crossLinkFrom": "oleanna-2009",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Newsies The Musical, Millburn, NJ, 2011",
+        "show": {
+          "id": "newsies-the-musical-regional-2011",
+          "slug": "newsies-the-musical-regional-2011",
+          "title": "Newsies The Musical",
+          "venue": "Paper Mill Playhouse, Millburn, NJ",
+          "city": "millburn-nj",
+          "previewsStartDate": "2011-09-15",
+          "openingDate": "2011-09-25",
+          "closingDate": "2011-10-16",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2011-2012",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/shows/Newsies-330063.html",
+            "https://www.theatermania.com/news/alan-menken-jack-feldman-harvey-fierstein-musical-adaptation-of-newsies-to-premiere-at-paper-mill-playhouse_34234/",
+            "https://www.theatermania.com/news/john-dossett-jeremy-jordan-et-al-set-for-newsies-at-paper-mill-playhouse_39463/"
+          ]
+        },
+        "crossLinkFrom": "newsies-the-musical-2012",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of On Your Feet!, Chicago, IL, 2015",
+        "show": {
+          "id": "on-your-feet-regional-2015",
+          "slug": "on-your-feet-regional-2015",
+          "title": "On Your Feet!",
+          "venue": "Oriental Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2015-06-02",
+          "openingDate": "2015-06-17",
+          "closingDate": "2015-07-05",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2015-2016",
+          "evidenceUrls": [
+            "https://playbill.com/article/meet-the-stars-of-gloria-estefans-broadway-on-your-feet-com-346599",
+            "https://playbill.com/article/the-verdict-read-even-more-reviews-for-broadway-bound-gloria-estefan-musical-on-your-feet-com-351625",
+            "https://www.broadwayinchicago.com/get-on-your-feet-chicago/",
+            "https://chicago.suntimes.com/2015/6/2/18442662/on-your-feet-a-musical-rooted-in-a-real-life-cuban-american-fairy-tale"
+          ]
+        },
+        "crossLinkFrom": "on-your-feet-2015",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Pippin, Cambridge, MA, 2013",
+        "show": {
+          "id": "pippin-regional-2013",
+          "slug": "pippin-regional-2013",
+          "title": "Pippin",
+          "venue": "Loeb Drama Center, Cambridge, MA",
+          "city": "boston-ma",
+          "previewsStartDate": "2012-12-05",
+          "openingDate": "2013-01-03",
+          "closingDate": "2013-01-20",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2012-2013",
+          "evidenceUrls": [
+            "https://americanrepertorytheater.org/shows-events/pippin/",
+            "https://american-rep-assets.s3.us-east-1.amazonaws.com/wp-content/uploads/2019/10/Pippin-Casting-Release-Rev-11.7.12_0.pdf",
+            "https://ovrtur.com/production/2900655"
+          ]
+        },
+        "crossLinkFrom": "pippin-2013",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Paradise Square, Berkeley, CA, 2019",
+        "show": {
+          "id": "paradise-square-regional-2019",
+          "slug": "paradise-square-regional-2019",
+          "title": "Paradise Square",
+          "venue": "Roda Theatre, Berkeley Repertory Theatre, Berkeley, CA",
+          "city": "san-francisco-ca",
+          "previewsStartDate": "2018-12-27",
+          "openingDate": "2019-01-10",
+          "closingDate": "2019-03-03",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2018-2019",
+          "evidenceUrls": [
+            "https://encorespotlight.com/wp-content/uploads/2019/02/paradise-square-encore-arts-san-francisco.pdf",
+            "https://www.sfchronicle.com/entertainment/theater/article/berkeley-rep-s-paradise-square-a-place-where-21188516.php",
+            "https://www.theaterdogs.net/reviews/2019/01/11/aside-from-dancing-berkeley-rep-square-is-far-from-paradise",
+            "https://www.broadwayworld.com/san-francisco/article/BWW-Review-PARADISE-SQUARE-at-Berkeley-Repertory-Theatre-is-almost-that-20190121"
+          ]
+        },
+        "crossLinkFrom": "paradise-square-2022",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Plaza Suite, Boston, MA, 2020",
+        "show": {
+          "id": "plaza-suite-regional-2020",
+          "slug": "plaza-suite-regional-2020",
+          "title": "Plaza Suite",
+          "venue": "Emerson Colonial Theatre, Boston, MA",
+          "city": "boston-ma",
+          "previewsStartDate": "2020-02-05",
+          "openingDate": "2020-02-21",
+          "closingDate": "2020-02-22",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2019-2020",
+          "evidenceUrls": [
+            "https://broadwaydirect.com/plaza-suite-to-return-to-broadway-in-february-2022/",
+            "https://www.bostonglobe.com/2020/03/02/arts/where-were-reviews-plaza-suite-heres-what-went-down/",
+            "https://playbill.com/article/plaza-suite-ends-february-22-in-boston-ahead-of-planned-broadway-run"
+          ]
+        },
+        "crossLinkFrom": "plaza-suite-2022",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Ragtime, Los Angeles, CA, 1997",
+        "show": {
+          "id": "ragtime-regional-1997",
+          "slug": "ragtime-regional-1997",
+          "title": "Ragtime",
+          "venue": "Shubert Theatre, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "1997-05-29",
+          "openingDate": "1997-06-15",
+          "closingDate": "1998-03-08",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1997-1998",
+          "evidenceUrls": [
+            "https://www.ibdb.com/tour-production/ragtime-los-angeles-528976",
+            "https://playbill.com/article/stars-shine-at-la-ragtime-premiere-june-15-com-329189",
+            "https://playbill.com/article/la-ragtime-to-end-run-march-8-com-72630"
+          ]
+        },
+        "crossLinkFrom": "ragtime-1998",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Pretty Woman: The Musical, Chicago, IL, 2018",
+        "show": {
+          "id": "pretty-woman-the-musical-regional-2018",
+          "slug": "pretty-woman-the-musical-regional-2018",
+          "title": "Pretty Woman: The Musical",
+          "venue": "Oriental Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2018-03-13",
+          "openingDate": "2018-03-28",
+          "closingDate": "2018-04-15",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2017-2018",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/article/Broadway-Bound-PRETTY-WOMAN-THE-MUSICAL-Begins-Performances-In-Chicago-Tonight-20180313",
+            "https://playbill.com/article/what-did-critics-think-of-pretty-woman-the-musical-in-chicago",
+            "https://www.broadwayworld.com/chicago/article/PRETTY-WOMAN-THE-CHER-SHOW-WAITRESS-and-More-Headline-Broadway-In-Chicagos-2018-Season-20171002"
+          ]
+        },
+        "crossLinkFrom": "pretty-woman-the-musical-2018",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Priscilla Queen of the Desert, Toronto, ON, 2010",
+        "show": {
+          "id": "priscilla-queen-of-the-desert-regional-2010",
+          "slug": "priscilla-queen-of-the-desert-regional-2010",
+          "title": "Priscilla Queen of the Desert",
+          "venue": "Princess of Wales Theatre, Toronto, ON",
+          "city": "toronto-on",
+          "previewsStartDate": "2010-10-12",
+          "openingDate": "2010-10-26",
+          "closingDate": "2011-01-02",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2010-2011",
+          "evidenceUrls": [
+            "https://www.mirvish.com/learn/show-archives/priscilla-queen-of-the-desert-the-musical-2010",
+            "https://www.mirvish.com/learn/timelines/princess-of-wales-theatre-timeline",
+            "https://www.broadwayworld.com/article/PRISCILLA-Delays-Toronoto-Bow-LEGALLY-BLONDE-To-Complete-20092010-Season-20090728",
+            "https://www.playbill.com/article/priscilla-queen-of-the-desert-opens-in-toronto-oct-26-broadway-is-next-com-172993"
+          ]
+        },
+        "crossLinkFrom": "priscilla-queen-of-the-desert-2011",
+        "inheritReviews": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,847 @@
+{
+  "issueNumber": "bro-10429-rest-c",
+  "planId": "8613f82c-9a8a-4dcc-b6d0-5fd36e6a3e24",
+  "status": "pending",
+  "createdAt": "2027-01-01T01:49:15.912Z",
+  "afterPlan": "bro-10429-rest-b",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add the remaining pre-Broadway runs the owner approved (BRO-10429) (part 3 of 9)",
+    "steps": [
+      "Add the pre-Broadway run of Seussical, Boston, MA, 2000",
+      "Add the pre-Broadway run of SIX, Cambridge, MA, 2019",
+      "Add the pre-Broadway run of Shrek The Musical, Seattle, WA, 2008",
+      "Add the pre-Broadway run of Side Show, Washington, DC, 2014",
+      "Add the pre-Broadway run of SIX, Chicago, IL, 2019",
+      "Add the pre-Broadway run of Spring Awakening, Beverly Hills, CA, 2015",
+      "Add the pre-Broadway run of SIX, Edmonton, AB, 2019",
+      "Add the pre-Broadway run of The 25th Annual Putnam County Spelling Bee, Sheffield, MA, 2004",
+      "Add the pre-Broadway run of Swept Away, Berkeley, CA, 2022",
+      "Add the pre-Broadway run of The Cher Show, Chicago, IL, 2018",
+      "Add the pre-Broadway run of Sweet Charity, Boston, MA, 2005",
+      "Add the pre-Broadway run of The Drowsy Chaperone, Los Angeles, CA, 2005",
+      "Add the pre-Broadway run of The Last Ship, Chicago, IL, 2014",
+      "Add the pre-Broadway run of The Glass Menagerie, Cambridge, MA, 2013",
+      "Add the pre-Broadway run of The Bridges of Madison County, Williamstown, MA, 2013",
+      "Add the pre-Broadway run of The Lion King, Minneapolis, MN, 1997",
+      "Add the pre-Broadway run of The Diary of Anne Frank, Boston, MA, 1997",
+      "Add the pre-Broadway run of The Little Mermaid, Denver, CO, 2007",
+      "Add the pre-Broadway run of The Pirate Queen, Chicago, IL, 2006",
+      "Add the pre-Broadway run of The Minutes, Chicago, IL, 2017",
+      "Add the pre-Broadway run of Waitress, Cambridge, MA, 2015",
+      "Add the pre-Broadway run of The Visit, Williamstown, MA, 2014",
+      "Add the pre-Broadway run of Tootsie, Chicago, IL, 2018",
+      "Add the pre-Broadway run of The Times They Are A-Changin', San Diego, CA, 2006",
+      "Add the pre-Broadway run of Tuck Everlasting, Atlanta, GA, 2015"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Seussical, Boston, MA, 2000",
+        "show": {
+          "id": "seussical-regional-2000",
+          "slug": "seussical-regional-2000",
+          "title": "Seussical",
+          "venue": "Colonial Theatre, Boston, MA",
+          "city": "boston-ma",
+          "previewsStartDate": "2000-08-27",
+          "openingDate": "2000-09-06",
+          "closingDate": "2000-09-17",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2000-2001",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/oh-the-places-youll-go-boston-tryout-of-seussical-starts-aug-27-com-91502",
+            "https://ovrtur.com/production/2893583",
+            "https://www.playbill.com/article/seussical-leaves-beantown-early-to-re-think-things-in-nyc-previews-start-oct-15-com-92083"
+          ]
+        },
+        "crossLinkFrom": "seussical-2000",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of SIX, Cambridge, MA, 2019",
+        "show": {
+          "id": "six-regional-2019",
+          "slug": "six-regional-2019",
+          "title": "SIX",
+          "venue": "Loeb Drama Center, Cambridge, MA",
+          "city": "boston-ma",
+          "previewsStartDate": "2019-08-21",
+          "openingDate": "2019-08-24",
+          "closingDate": "2019-09-29",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2019-2020",
+          "evidenceUrls": [
+            "https://americanrepertorytheater.org/shows-events/six/",
+            "https://www.broadwayworld.com/boston/article/ART-Adds-Additional-Performances-of-SIX-to-Schedule-20190815",
+            "https://www.theatermania.com/news/see-opening-night-photos-from-six-at-american-repertory-theater_89633/",
+            "https://www.bostonglobe.com/arts/theater/dance/2019/08/26/bow-queens-art-scintillating-six/2JP6TeOwu85t4G4PRI1gYN/story.html"
+          ]
+        },
+        "crossLinkFrom": "six-2021",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Shrek The Musical, Seattle, WA, 2008",
+        "show": {
+          "id": "shrek-the-musical-regional-2008",
+          "slug": "shrek-the-musical-regional-2008",
+          "title": "Shrek The Musical",
+          "venue": "5th Avenue Theatre, Seattle, WA",
+          "city": "seattle-wa",
+          "previewsStartDate": "2008-08-14",
+          "openingDate": "2008-09-10",
+          "closingDate": "2008-09-21",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2008-2009",
+          "evidenceUrls": [
+            "https://ovrtur.com/production/2900114",
+            "https://playbill.com/article/shrek-stomps-out-of-seattle-sept-21-on-its-way-to-broadway-com-153474",
+            "https://www.5thavenue.org/about/past-shows/"
+          ]
+        },
+        "crossLinkFrom": "shrek-the-musical-2008",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Side Show, Washington, DC, 2014",
+        "show": {
+          "id": "side-show-regional-2014",
+          "slug": "side-show-regional-2014",
+          "title": "Side Show",
+          "venue": "Eisenhower Theater, Kennedy Center for the Performing Arts, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "2014-06-14",
+          "openingDate": "2014-06-19",
+          "closingDate": "2014-07-13",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://www.theatrewashington.org/shows/side-show",
+            "https://www.washingtonpost.com/entertainment/theater_dance/side-show-a-searing-soaring-musical-is-reborn-at-the-kennedy-center/2014/06/19/a661820a-f7e8-11e3-8118-eae4d5b48c7d_story.html",
+            "https://www.playbill.com/article/clear-channel-spectacolor-joins-side-show-broadway-producing-team-com-331496",
+            "https://www.youtube.com/watch?v=q1I3zucqPoc"
+          ]
+        },
+        "crossLinkFrom": "side-show-2014",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of SIX, Chicago, IL, 2019",
+        "show": {
+          "id": "six-chicago-regional-2019",
+          "slug": "six-chicago-regional-2019",
+          "title": "SIX",
+          "venue": "The Yard at Chicago Shakespeare, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2019-05-14",
+          "openingDate": "2019-05-22",
+          "closingDate": "2019-08-04",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2018-2019",
+          "evidenceUrls": [
+            "https://www.chicagoshakes.com/productions/six/",
+            "https://playbill.com/article/go-inside-opening-night-of-six-at-chicago-shakespeare-theatre",
+            "https://www.broadwayworld.com/article/SIX-Extends-Chicago-Run-Through-August-4th-20190530"
+          ]
+        },
+        "crossLinkFrom": "six-2021",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Spring Awakening, Beverly Hills, CA, 2015",
+        "show": {
+          "id": "spring-awakening-regional-2015",
+          "slug": "spring-awakening-regional-2015",
+          "title": "Spring Awakening",
+          "venue": "Bram Goldsmith Theater at the Wallis Annenberg Center for the Performing Arts, Beverly Hills, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2015-05-21",
+          "openingDate": "2015-05-28",
+          "closingDate": "2015-06-14",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://playbill.com/article/andy-mientus-and-krysta-rodriguez-will-star-in-spring-awakening-for-deaf-west-com-346890",
+            "https://playbill.com/article/deaf-west-theatres-spring-awakening-directed-by-michael-arden-will-live-on-com-338849",
+            "https://playbill.com/article/exclusive-pics-rehearsals-sleepovers-and-backstage-fun-at-deaf-wests-spring-awakening-com-351249",
+            "https://www.broadwayworld.com/los-angeles/article/Deaf-West-Theatres-SPRING-AWAKENING-Extends-at-the-Wallis-20150603"
+          ]
+        },
+        "crossLinkFrom": "spring-awakening-2015",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of SIX, Edmonton, AB, 2019",
+        "show": {
+          "id": "six-edmonton-regional-2019",
+          "slug": "six-edmonton-regional-2019",
+          "title": "SIX",
+          "venue": "Shoctor Theatre, Citadel Theatre, Edmonton, AB",
+          "city": "edmonton-ab",
+          "previewsStartDate": "2019-11-02",
+          "openingDate": "2019-11-07",
+          "closingDate": "2019-11-24",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2019-2020",
+          "evidenceUrls": [
+            "https://citadeltheatre.com/wp-content/uploads/2021/10/MEDIA_RELEASE_-_Six_Goes_to_Broadway.pdf",
+            "https://citadeltheatre.com/wp-content/uploads/2021/10/Media_Release_-_2019.20_Season_Announcement.pdf",
+            "https://www.edmontonscene.com/2019/11/24/six-the-musical-review/"
+          ]
+        },
+        "crossLinkFrom": "six-2021",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The 25th Annual Putnam County Spelling Bee, Sheffield, MA, 2004",
+        "show": {
+          "id": "the-25th-annual-putnam-county-spelling-bee-regional-2004",
+          "slug": "the-25th-annual-putnam-county-spelling-bee-regional-2004",
+          "title": "The 25th Annual Putnam County Spelling Bee",
+          "venue": "Consolati Performing Arts Center (Stage II), Sheffield, MA",
+          "city": "sheffield-ma",
+          "previewsStartDate": "2004-07-08",
+          "openingDate": "2004-07-15",
+          "closingDate": "2004-08-01",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2004-2005",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/shows/The-25th-Annual-Putnam-County-Spelling-Bee-8060.html",
+            "https://www.playbill.com/article/william-finn-spoofs-spelling-bees-in-new-musical-putnam-county-spelling-bee-july-8-aug-1-in-ma-com-120734"
+          ]
+        },
+        "crossLinkFrom": "the-25th-annual-putnam-county-spelling-bee-2005",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Swept Away, Berkeley, CA, 2022",
+        "show": {
+          "id": "swept-away-regional-2022",
+          "slug": "swept-away-regional-2022",
+          "title": "Swept Away",
+          "venue": "Peet's Theatre, Berkeley Repertory Theatre, Berkeley, CA",
+          "city": "san-francisco-ca",
+          "previewsStartDate": "2022-01-09",
+          "openingDate": "2022-01-27",
+          "closingDate": "2022-03-13",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2021-2022",
+          "evidenceUrls": [
+            "https://www.berkeleyrep.org/media/qilnnzqk/berkeley_rep_swept_away_extension.pdf",
+            "https://www.broadwayworld.com/san-francisco/article/Second-and-Final-Extension-Announced-for-SWEPT-AWAY-at-Berkeley-Rep-20211207",
+            "https://ovrtur.com/venue/3093"
+          ]
+        },
+        "crossLinkFrom": "swept-away-2024",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Cher Show, Chicago, IL, 2018",
+        "show": {
+          "id": "the-cher-show-regional-2018",
+          "slug": "the-cher-show-regional-2018",
+          "title": "The Cher Show",
+          "venue": "Oriental Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2018-06-12",
+          "openingDate": "2018-06-28",
+          "closingDate": "2018-07-15",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2018-2019",
+          "evidenceUrls": [
+            "https://ovrtur.com/production/2902901",
+            "https://www.playbill.com/article/stephanie-j-block-will-play-cher-in-the-upcoming-cher-show",
+            "https://www.broadwayinchicago.com/shows/cher-show/"
+          ]
+        },
+        "crossLinkFrom": "the-cher-show-2018",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Sweet Charity, Boston, MA, 2005",
+        "show": {
+          "id": "sweet-charity-regional-2005",
+          "slug": "sweet-charity-regional-2005",
+          "title": "Sweet Charity",
+          "venue": "Colonial Theatre (Emerson Colonial Theatre), Boston, MA",
+          "city": "boston-ma",
+          "openingDate": "2005-03-18",
+          "closingDate": "2005-03-27",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "2004-2005",
+          "evidenceUrls": [
+            "https://ovrtur.com/production/2886016",
+            "https://www.playbill.com/article/sweet-charity-cancels-broadway-engagement-20050325",
+            "https://www.broadwayworld.com/article/sweet-charity-cancels-broadway-engagement-20050325"
+          ]
+        },
+        "crossLinkFrom": "sweet-charity-2005",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Drowsy Chaperone, Los Angeles, CA, 2005",
+        "show": {
+          "id": "the-drowsy-chaperone-regional-2005",
+          "slug": "the-drowsy-chaperone-regional-2005",
+          "title": "The Drowsy Chaperone",
+          "venue": "Ahmanson Theatre, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2005-11-08",
+          "openingDate": "2005-11-18",
+          "closingDate": "2005-12-24",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2005-2006",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/article/The-Drowsy-Chaperone-Toasts-20s-Shows-in-LA-Nov-8-20050807",
+            "https://www.theatermania.com/news/los-angeles-spotlight-november-2005_6979/",
+            "https://www.broadwayworld.com/shows/The-Drowsy-Chaperone-9728.html",
+            "https://www.latimes.com/archives/la-xpm-2005-nov-21-et-drowsy21-story.html"
+          ]
+        },
+        "crossLinkFrom": "the-drowsy-chaperone-2006",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Last Ship, Chicago, IL, 2014",
+        "show": {
+          "id": "the-last-ship-regional-2014",
+          "slug": "the-last-ship-regional-2014",
+          "title": "The Last Ship",
+          "venue": "Bank of America Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2014-06-10",
+          "openingDate": "2014-06-25",
+          "closingDate": "2014-07-13",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://playbill.com/article/broadway-bound-sting-musical-the-last-ship-premieres-in-chicago-com-322281",
+            "https://www.timeout.com/chicago/theater/sting-musical-the-last-ship-sails-into-chicago",
+            "https://www.broadwayworld.com/chicago/article/Stings-THE-LAST-SHIP-Opens-in-Chicago-Sets-Course-for-Broadway-20140625",
+            "https://www.broadwayworld.com/chicago/article/THE-LAST-SHIP-Ends-Chicago-Run-Sets-Sail-for-Broadway-20140713"
+          ]
+        },
+        "crossLinkFrom": "the-last-ship-2014",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Glass Menagerie, Cambridge, MA, 2013",
+        "show": {
+          "id": "the-glass-menagerie-regional-2013",
+          "slug": "the-glass-menagerie-regional-2013",
+          "title": "The Glass Menagerie",
+          "venue": "Loeb Drama Center, Cambridge, MA",
+          "city": "boston-ma",
+          "previewsStartDate": "2013-02-02",
+          "openingDate": "2013-02-06",
+          "closingDate": "2013-03-17",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2012-2013",
+          "evidenceUrls": [
+            "https://american-rep-assets.s3.us-east-1.amazonaws.com/wp-content/uploads/2019/10/Glass-Menagerie-perf-release.pdf",
+            "https://americanrepertorytheater.org/shows-events/the-glass-menagerie/"
+          ]
+        },
+        "crossLinkFrom": "the-glass-menagerie-2013",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Bridges of Madison County, Williamstown, MA, 2013",
+        "show": {
+          "id": "the-bridges-of-madison-county-regional-2013",
+          "slug": "the-bridges-of-madison-county-regional-2013",
+          "title": "The Bridges of Madison County",
+          "venue": "‘62 Center for Theatre & Dance, Main Stage, Williamstown, MA",
+          "city": "williamstown-ma",
+          "previewsStartDate": "2013-08-01",
+          "openingDate": "2013-08-03",
+          "closingDate": "2013-08-18",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2013-2014",
+          "evidenceUrls": [
+            "https://www.wtfestival.org/main-events/the-bridges-of-madison-county/",
+            "https://www.jasonrobertbrown.com/projects/bridges-of-madison-county",
+            "https://www.timesunion.com/preview/article/Williamstown-fest-presents-Bridges-of-Madison-4697844.php"
+          ]
+        },
+        "crossLinkFrom": "the-bridges-of-madison-county-2014",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Lion King, Minneapolis, MN, 1997",
+        "show": {
+          "id": "the-lion-king-regional-1997",
+          "slug": "the-lion-king-regional-1997",
+          "title": "The Lion King",
+          "venue": "Orpheum Theatre, Minneapolis, MN",
+          "city": "minneapolis-mn",
+          "previewsStartDate": "1997-07-08",
+          "openingDate": "1997-07-23",
+          "closingDate": "1997-08-31",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1997-1998",
+          "evidenceUrls": [
+            "https://playbill.com/article/tickets-on-sale-for-bway-lion-king-com-329188",
+            "https://playbill.com/article/summer-ending-and-many-shows-along-with-it-com-71362",
+            "https://content.time.com/time/subscriber/article/0%2C33009%2C986765-1%2C00.html"
+          ]
+        },
+        "crossLinkFrom": "the-lion-king-1997",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Diary of Anne Frank, Boston, MA, 1997",
+        "show": {
+          "id": "the-diary-of-anne-frank-regional-1997",
+          "slug": "the-diary-of-anne-frank-regional-1997",
+          "title": "The Diary of Anne Frank",
+          "venue": "Colonial Theatre, Boston, MA",
+          "city": "boston-ma",
+          "openingDate": "1997-10-28",
+          "closingDate": "1997-11-16",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "1997-1998",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/bway-anne-frank-to-begin-boston-tryout-oct-28-com-329316",
+            "https://www.thecrimson.com/article/1997/11/7/solid-production-puts-story-first-in/",
+            "https://www.rijha.org/wp-content/uploads/voiceandherald/1997/1997-10-23.pdf#page=13"
+          ]
+        },
+        "crossLinkFrom": "the-diary-of-anne-frank-1997",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Little Mermaid, Denver, CO, 2007",
+        "show": {
+          "id": "the-little-mermaid-regional-2007",
+          "slug": "the-little-mermaid-regional-2007",
+          "title": "The Little Mermaid",
+          "venue": "Ellie Caulkins Opera House, Denver, CO",
+          "city": "denver-co",
+          "previewsStartDate": "2007-07-26",
+          "openingDate": "2007-08-23",
+          "closingDate": "2007-09-09",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2007-2008",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/article/Boggess-Palmer-Scott-Lewis-et-al-Signed-for-The-Little-Mermaid-20070320",
+            "https://www.theatermania.com/shows/colorado-theater/denver-theater/the-little-mermaid_125608/",
+            "https://www.denvercenter.org/news-center/mamma-mia-denver-launches-the-25th-anniversary-national-tour/"
+          ]
+        },
+        "crossLinkFrom": "the-little-mermaid-2008",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Pirate Queen, Chicago, IL, 2006",
+        "show": {
+          "id": "the-pirate-queen-regional-2006",
+          "slug": "the-pirate-queen-regional-2006",
+          "title": "The Pirate Queen",
+          "venue": "Cadillac Palace Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2006-10-03",
+          "openingDate": "2006-10-29",
+          "closingDate": "2006-11-26",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2006-2007",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/the-pirate-queen-now-set-to-sail-into-broadway-on-march-2_8708/",
+            "https://www.playbill.com/article/pirate-queen-packs-up-ship-before-sailing-to-broadway-com-136592",
+            "https://www.broadwayworld.com/article/Pirate-Queen-Opens-at-the-Hilton-322-Full-Cast-Announced-20060726",
+            "https://www.theatreinchicago.com/the-pirate-queen/489/"
+          ]
+        },
+        "crossLinkFrom": "the-pirate-queen-2007",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Minutes, Chicago, IL, 2017",
+        "show": {
+          "id": "the-minutes-regional-2017",
+          "slug": "the-minutes-regional-2017",
+          "title": "The Minutes",
+          "venue": "Steppenwolf Theatre Company, Downstairs Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2017-11-09",
+          "openingDate": "2017-11-19",
+          "closingDate": "2018-01-07",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2017-2018",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/steppenwolf-announces-201718-season",
+            "https://www.steppenwolf.org/about-us/our-history",
+            "https://www.steppenwolf.org/people/anna-d-shapiro"
+          ]
+        },
+        "crossLinkFrom": "the-minutes-2022",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Waitress, Cambridge, MA, 2015",
+        "show": {
+          "id": "waitress-regional-2015",
+          "slug": "waitress-regional-2015",
+          "title": "Waitress",
+          "venue": "Loeb Drama Center, Cambridge, MA",
+          "city": "boston-ma",
+          "previewsStartDate": "2015-08-02",
+          "openingDate": "2015-08-19",
+          "closingDate": "2015-09-27",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2015-2016",
+          "evidenceUrls": [
+            "https://americanrepertorytheater.org/shows-events/waitress/",
+            "https://www.theatermania.com/news/waitress_74054/",
+            "https://www.theatermania.com/news/waitress-musical-rounds-out-its-cast-at-the-american-repertory-theater_73321/"
+          ]
+        },
+        "crossLinkFrom": "waitress-2016",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Visit, Williamstown, MA, 2014",
+        "show": {
+          "id": "the-visit-regional-2014",
+          "slug": "the-visit-regional-2014",
+          "title": "The Visit",
+          "venue": "Main Stage at the '62 Center for Theatre & Dance, Williamstown, MA",
+          "city": "williamstown-ma",
+          "previewsStartDate": "2014-07-31",
+          "openingDate": "2014-08-02",
+          "closingDate": "2014-08-17",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://www.wtfestival.org/main-events/the-visit/",
+            "https://playbill.com/article/broadway-vets-flock-to-chita-rivera-vehicle-the-visit-at-williamstown-com-324345"
+          ]
+        },
+        "crossLinkFrom": "the-visit-2015",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Tootsie, Chicago, IL, 2018",
+        "show": {
+          "id": "tootsie-regional-2018",
+          "slug": "tootsie-regional-2018",
+          "title": "Tootsie",
+          "venue": "Cadillac Palace Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2018-09-11",
+          "openingDate": "2018-09-30",
+          "closingDate": "2018-10-14",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2018-2019",
+          "evidenceUrls": [
+            "https://www.broadwayinchicago.com/tootsie-premiere-fall-2018/",
+            "https://playbill.com/article/read-reviews-for-the-new-tootsie-musical-starring-santino-fontana",
+            "https://www.broadwayworld.com/shows/Tootsie-332554.html",
+            "https://www.broadwayworld.com/article/TOOTSIE-Opens-its-Pre-Broadway-Run-in-Chicago-Today-20180930"
+          ]
+        },
+        "crossLinkFrom": "tootsie-2019",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Times They Are A-Changin', San Diego, CA, 2006",
+        "show": {
+          "id": "the-times-they-are-achangin-regional-2006",
+          "slug": "the-times-they-are-achangin-regional-2006",
+          "title": "The Times They Are A-Changin'",
+          "venue": "Old Globe Theatre, San Diego, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2006-01-25",
+          "openingDate": "2006-02-09",
+          "closingDate": "2006-03-19",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2005-2006",
+          "evidenceUrls": [
+            "https://playbill.com/article/blowin-in-the-wind-twyla-tharp-leads-bob-dylan-in-dance-musical-the-times-they-are-a-changin-com-130440",
+            "https://www.theoldglobe.org/about-the-globe/globe-to-broadway/",
+            "https://www.broadwayworld.com/article/The-Times-They-Are-AChangin-Extends-San-Diego-Run-Through-March-19-20060206"
+          ]
+        },
+        "crossLinkFrom": "the-times-they-are-achangin-2006",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Tuck Everlasting, Atlanta, GA, 2015",
+        "show": {
+          "id": "tuck-everlasting-regional-2015",
+          "slug": "tuck-everlasting-regional-2015",
+          "title": "Tuck Everlasting",
+          "venue": "Alliance Stage at Alliance Theatre, Atlanta, GA",
+          "city": "atlanta-ga",
+          "previewsStartDate": "2015-01-21",
+          "openingDate": "2015-02-04",
+          "closingDate": "2015-02-22",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://www.alliancetheatre.org/production/2014-15/tuck-everlasting/",
+            "https://www.alliancetheatre.org/blog/cast-creative-team-announced-the-alliances-world-premiere-musical-tuck-everlasting/",
+            "https://www.alliancetheatre.org/sites/default/files/FY15%20Tuck%20Everlasting%20Study%20Guide%2003.pdf",
+            "https://www.theatermania.com/shows/georgia-theater/atlanta-theater/tuck-everlasting_307578/"
+          ]
+        },
+        "crossLinkFrom": "tuck-everlasting-2016",
+        "inheritReviews": false
+      }
+    ]
+  }
+}

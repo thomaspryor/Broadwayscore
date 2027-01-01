@@ -1,0 +1,840 @@
+{
+  "issueNumber": "bro-10429-rest-g",
+  "planId": "67051800-f4b7-4e28-bf95-538c5f17fb52",
+  "status": "pending",
+  "createdAt": "2027-01-01T01:49:15.912Z",
+  "afterPlan": "bro-10429-rest-f",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add the remaining pre-Broadway runs the owner approved (BRO-10429) (part 7 of 9)",
+    "steps": [
+      "Add the pre-Broadway run of Latin History for Morons, Berkeley, CA, 2016",
+      "Add the pre-Broadway run of Linda Vista, Chicago, IL, 2017",
+      "Add the pre-Broadway run of Martin Short: Fame Becomes Me, San Francisco, CA, 2006",
+      "Add the pre-Broadway run of Living on Love, Williamstown, MA, 2014",
+      "Add the pre-Broadway run of King Hedley II, Pittsburgh, PA, 1999",
+      "Add the pre-Broadway run of Mike Birbiglia: The Old Man & The Pool, Los Angeles, CA, 2022",
+      "Add the pre-Broadway run of Man of La Mancha, Washington, DC, 2002",
+      "Add the pre-Broadway run of Memphis, San Diego, CA, 2008",
+      "Add the pre-Broadway run of Master Class, Philadelphia, PA, 1995",
+      "Add the pre-Broadway run of Mothers and Sons, New Hope, PA, 2013",
+      "Add the pre-Broadway run of No Man's Land, Berkeley, CA, 2013",
+      "Add the pre-Broadway run of Master Class, Washington, DC, 2010",
+      "Add the pre-Broadway run of On the Town, Pittsfield, MA, 2013",
+      "Add the pre-Broadway run of Not About Nightingales, Houston, TX, 1998",
+      "Add the pre-Broadway run of On Golden Pond, Washington, DC, 2004",
+      "Add the pre-Broadway run of Play On!, San Diego, CA, 1996",
+      "Add the pre-Broadway run of QED, Los Angeles, CA, 2001",
+      "Add the pre-Broadway run of Ragtime, Washington, DC, 2009",
+      "Add the pre-Broadway run of Putting It Together, Los Angeles, CA, 1998",
+      "Add the pre-Broadway run of Ring of Fire, Buffalo, NY, 2005",
+      "Add the pre-Broadway run of Scandalous, Seattle, WA, 2011",
+      "Add the pre-Broadway run of Spamalot, Washington, DC, 2023",
+      "Add the pre-Broadway run of Side Show, La Jolla, CA, 2013",
+      "Add the pre-Broadway run of Stephen Sondheim's Old Friends, Los Angeles, CA, 2025",
+      "Add the pre-Broadway run of SpongeBob SquarePants, Chicago, IL, 2016"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Latin History for Morons, Berkeley, CA, 2016",
+        "show": {
+          "id": "latin-history-for-morons-regional-2016",
+          "slug": "latin-history-for-morons-regional-2016",
+          "title": "Latin History for Morons",
+          "venue": "Peet's Theatre at Berkeley Repertory Theatre, Berkeley, CA",
+          "city": "san-francisco-ca",
+          "openingDate": "2016-07-01",
+          "closingDate": "2016-08-14",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "2016-2017",
+          "evidenceUrls": [
+            "https://www.americantheatre.org/2016/07/21/john-leguizamo-wants-you-to-brush-up-on-your-latin-history/",
+            "https://www.kqed.org/arts/11723000/john-leguizamo-rewrites-history-with-new-solo-show",
+            "https://www.kqed.org/forum/2010101855674/john-leguizamo-brings-latin-history-for-morons-to-berkeley-rep",
+            "https://www.broadwayworld.com/article/Photo-Coverage-John-LeguizamoCelebrates-Opening-Night-of-LATIN-HISTORY-FOR-MORONS-at-the-Public-Theater-20170328"
+          ]
+        },
+        "crossLinkFrom": "latin-history-for-morons-2017",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Linda Vista, Chicago, IL, 2017",
+        "show": {
+          "id": "linda-vista-regional-2017",
+          "slug": "linda-vista-regional-2017",
+          "title": "Linda Vista",
+          "venue": "Downstairs Theatre at Steppenwolf Theatre Company, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2017-03-30",
+          "openingDate": "2017-04-09",
+          "closingDate": "2017-05-29",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2016-2017",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/article/Photo-Flash-In-Rehearsal-with-Tracy-Letts-and-More-for-LINDA-VISTA-at-Steppenwolf-20170316",
+            "https://www.steppenwolf.org/people/ian-barford",
+            "https://www.steppenwolf.org/people/tim-hopper",
+            "https://www.steppenwolf.org/people/sally-murphy"
+          ]
+        },
+        "crossLinkFrom": "linda-vista-2019",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Martin Short: Fame Becomes Me, San Francisco, CA, 2006",
+        "show": {
+          "id": "martin-short-fame-becomes-me-regional-2006",
+          "slug": "martin-short-fame-becomes-me-regional-2006",
+          "title": "Martin Short: Fame Becomes Me",
+          "venue": "Curran Theatre, San Francisco, CA",
+          "city": "san-francisco-ca",
+          "previewsStartDate": "2006-04-25",
+          "openingDate": "2006-05-09",
+          "closingDate": "2006-05-21",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2005-2006",
+          "evidenceUrls": [
+            "https://www.sfgate.com/entertainment/article/Martin-Short-suffers-suffers-for-his-art-2499173.php",
+            "https://www.playbill.com/article/martin-short-fame-becomes-me-adds-toronto-engagement-may-27-july-2-com-131124",
+            "https://forum.broadwayworld.com/thread/Martin-Short--Fame-Becomes-Mecritics-review"
+          ]
+        },
+        "crossLinkFrom": "martin-short-fame-becomes-me-2006",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Living on Love, Williamstown, MA, 2014",
+        "show": {
+          "id": "living-on-love-regional-2014",
+          "slug": "living-on-love-regional-2014",
+          "title": "Living on Love",
+          "venue": "Main Stage, Williamstown Theatre Festival, Williamstown, MA",
+          "city": "williamstown-ma",
+          "openingDate": "2014-07-16",
+          "closingDate": "2014-07-26",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://www.wtfestival.org/main-events/living-on-love/",
+            "https://www.broadwayworld.com/article/Renee-Fleming-Stars-in-Williamstown-Theatre-Festivals-LIVING-ON-LOVE-Opening-Tonight-20140716",
+            "https://artsfuse.org/110926/fuse-theater-review-living-on-love-or-froth/"
+          ]
+        },
+        "crossLinkFrom": "living-on-love-2015",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of King Hedley II, Pittsburgh, PA, 1999",
+        "show": {
+          "id": "king-hedley-ii-regional-1999",
+          "slug": "king-hedley-ii-regional-1999",
+          "title": "King Hedley II",
+          "venue": "Pittsburgh Public Theater / O'Reilly Theater, Pittsburgh, PA",
+          "city": "pittsburgh-pa",
+          "openingDate": "1999-12-11",
+          "closingDate": "2000-01-16",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1999-2000",
+          "evidenceUrls": [
+            "https://www.ppt.org/ppt_home/about/production-history",
+            "https://www.post-gazette.com/sports/rosters/2003/01/01/an-august-heritage-the-pittsburgh-cycle/stories/200301010032/"
+          ]
+        },
+        "crossLinkFrom": "king-hedley-ii-2001",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Mike Birbiglia: The Old Man & The Pool, Los Angeles, CA, 2022",
+        "show": {
+          "id": "mike-birbiglia-the-old-man-and-the-pool-regional-2022",
+          "slug": "mike-birbiglia-the-old-man-and-the-pool-regional-2022",
+          "title": "Mike Birbiglia: The Old Man & The Pool",
+          "venue": "Mark Taper Forum, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2022-07-27",
+          "openingDate": "2022-08-03",
+          "closingDate": "2022-08-28",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2022-2023",
+          "evidenceUrls": [
+            "https://www.theatermania.com/shows/los-angeles-theater/the-old-man-and-the-pool_390839/",
+            "https://www.centertheatregroup.org/media/tgbhxawj/c8-ar2223.pdf#page=6",
+            "https://www.broadwayworld.com/los-angeles/article/MIKE-BIRBIGLIA-THE-OLD-MAN-AND-THE-POOL-to-Begin-Performances-at-Center-Theatre-GroupMark-Taper-Forum-This-Month-20220711"
+          ]
+        },
+        "crossLinkFrom": "mike-birbiglia-the-old-man-and-the-pool-2022",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Man of La Mancha, Washington, DC, 2002",
+        "show": {
+          "id": "man-of-la-mancha-regional-2002",
+          "slug": "man-of-la-mancha-regional-2002",
+          "title": "Man of La Mancha",
+          "venue": "National Theatre, Washington, DC",
+          "city": "washington-dc",
+          "openingDate": "2002-10-08",
+          "closingDate": "2002-11-10",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "2002-2003",
+          "evidenceUrls": [
+            "https://playbill.com/article/the-quest-is-complete-man-of-la-mancha-opens-on-broadway-dec-5-com-110010",
+            "https://www.washingtonpost.com/archive/lifestyle/2002/10/25/man-of-la-mancha-follow-that-star/758f6d03-0085-4280-af36-93a2500b65f0/"
+          ]
+        },
+        "crossLinkFrom": "man-of-la-mancha-2002",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Memphis, San Diego, CA, 2008",
+        "show": {
+          "id": "memphis-regional-2008",
+          "slug": "memphis-regional-2008",
+          "title": "Memphis",
+          "venue": "Mandell Weiss Theatre, San Diego, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2008-08-19",
+          "openingDate": "2008-09-03",
+          "closingDate": "2008-09-28",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2008-2009",
+          "evidenceUrls": [
+            "https://lajollaplayhouse.org/who-we-are/about-the-playhouse/production-history/",
+            "https://www.broadwayworld.com/los-angeles/article/La-Jolla-Announces-Casting-and-Creatives-for-Memphis-20080613",
+            "https://www.theatermania.com/shows/california-theater/los-angeles-theater/memphis_141986/"
+          ]
+        },
+        "crossLinkFrom": "memphis-2009",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Master Class, Philadelphia, PA, 1995",
+        "show": {
+          "id": "master-class-regional-1995",
+          "slug": "master-class-regional-1995",
+          "title": "Master Class",
+          "venue": "Plays & Players Theatre, Philadelphia, PA",
+          "city": "philadelphia-pa",
+          "openingDate": "1995-03-01",
+          "closingDate": "1995-03-26",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1994-1995",
+          "evidenceUrls": [
+            "https://www.concordtheatricals.com/p/13795/master-class",
+            "https://jhsdelaware.org/collections/digital/files/original/171075db83884cceacae8310ab9939ac.pdf#page=42",
+            "https://www.playbill.com/article/master-class-wins-barrymore-com-67601"
+          ]
+        },
+        "crossLinkFrom": "master-class-1995",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Mothers and Sons, New Hope, PA, 2013",
+        "show": {
+          "id": "mothers-and-sons-regional-2013",
+          "slug": "mothers-and-sons-regional-2013",
+          "title": "Mothers and Sons",
+          "venue": "Bucks County Playhouse, New Hope, PA",
+          "city": "new-hope-pa",
+          "previewsStartDate": "2013-06-13",
+          "openingDate": "2013-06-14",
+          "closingDate": "2013-06-23",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2013-2014",
+          "evidenceUrls": [
+            "https://bcptheater.org/past-shows/",
+            "https://www.broadwayworld.com/philadelphia/article/Terrence-McNallys-MOTHERS-AND-SONS-Now-Playing-at-Bucks-County-Playhouse-20130613",
+            "https://www.theatermania.com/news/tyne-daly-celebrates-the-opening-of-mothers-and-sons-at-bucks-county-playhouse_65391/",
+            "https://playbill.com/article/terrence-mcnallys-mothers-and-sons-starring-tyne-daly-opens-on-broadway-march-24-com-216322"
+          ]
+        },
+        "crossLinkFrom": "mothers-and-sons-2014",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of No Man's Land, Berkeley, CA, 2013",
+        "show": {
+          "id": "no-mans-land-regional-2013",
+          "slug": "no-mans-land-regional-2013",
+          "title": "No Man's Land",
+          "venue": "Berkeley Repertory Theatre, Roda Theatre, Berkeley, CA",
+          "city": "san-francisco-ca",
+          "previewsStartDate": "2013-08-03",
+          "openingDate": "2013-08-11",
+          "closingDate": "2013-08-31",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2013-2014",
+          "evidenceUrls": [
+            "https://playbill.com/article/ian-mckellen-and-patrick-stewart-will-play-pre-broadway-engagement-of-no-mans-land-at-berkeley-rep-com-204638",
+            "https://www.playbill.com/article/no-mans-land-with-ian-mckellen-and-patrick-stewart-opens-at-berkeley-aug-11-broadway-is-next-com-208381",
+            "https://www.sfgate.com/performance/article/luminaries-mckellen-stewart-in-berkeley-4457654.php",
+            "https://www.kqed.org/arts/124730/theater_freaks_meet_scifi_geeks_at_berkeley_rep"
+          ]
+        },
+        "crossLinkFrom": "no-mans-land-2013",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Master Class, Washington, DC, 2010",
+        "show": {
+          "id": "master-class-regional-2010",
+          "slug": "master-class-regional-2010",
+          "title": "Master Class",
+          "venue": "Eisenhower Theater, Kennedy Center, Washington, DC",
+          "city": "washington-dc",
+          "openingDate": "2010-03-25",
+          "closingDate": "2010-04-18",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "2009-2010",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/washington-dc/article/Kennedy-Center-Announces-Additional-Casting-for-MASTER-CLASS-20100202",
+            "https://www.broadwayworld.com/washington-dc/article/Photo-Flash-The-Kennedy-Center-Presents-MASTER-CLASS-20100331",
+            "https://www.washingtonpost.com/archive/entertainment/2010/04/09/mini-reviews/a46322d0-c21e-4e4c-a160-ca3d08948b26/"
+          ]
+        },
+        "crossLinkFrom": "master-class-2011",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of On the Town, Pittsfield, MA, 2013",
+        "show": {
+          "id": "on-the-town-regional-2013",
+          "slug": "on-the-town-regional-2013",
+          "title": "On the Town",
+          "venue": "Boyd-Quinson Mainstage, Pittsfield, MA",
+          "city": "pittsfield-ma",
+          "previewsStartDate": "2013-06-12",
+          "openingDate": "2013-06-16",
+          "closingDate": "2013-07-13",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2013-2014",
+          "evidenceUrls": [
+            "https://barringtonstageco.org/Season-Shows/2013-mainstage/",
+            "https://playbill.com/article/photo-call-on-the-town-with-michael-rupert-nancy-opel-tony-yazbeck-elizabeth-stanley-and-more-at-barrington-stage-com-206623"
+          ]
+        },
+        "crossLinkFrom": "on-the-town-2014",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Not About Nightingales, Houston, TX, 1998",
+        "show": {
+          "id": "not-about-nightingales-regional-1998",
+          "slug": "not-about-nightingales-regional-1998",
+          "title": "Not About Nightingales",
+          "venue": "Aerial Theater at Bayou Place (Alley Theatre), Houston, TX",
+          "city": "houston-tx",
+          "previewsStartDate": "1998-06-05",
+          "openingDate": "1998-06-10",
+          "closingDate": "1998-07-03",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1998-1999",
+          "evidenceUrls": [
+            "https://playbill.com/article/leenane-to-have-regional-premiere-at-houstons-alley-jan-99-com-76308",
+            "https://issues.texasobserver.org/pdf/ustxtxb_obs_1998_07_03_issue.pdf#page=26",
+            "https://mail.houstonlgbthistory.org/Houston80s/TWT/1998/98-061298.pdf#page=17",
+            "https://www.houstonpress.com/arts/jailhouse-shock-6570066/"
+          ]
+        },
+        "crossLinkFrom": "not-about-nightingales-1999",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of On Golden Pond, Washington, DC, 2004",
+        "show": {
+          "id": "on-golden-pond-regional-2004",
+          "slug": "on-golden-pond-regional-2004",
+          "title": "On Golden Pond",
+          "venue": "Kennedy Center Eisenhower Theater, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "2004-09-28",
+          "openingDate": "2004-10-02",
+          "closingDate": "2004-10-17",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2004-2005",
+          "evidenceUrls": [
+            "https://playbill.com/article/jones-and-uggams-face-facts-of-family-life-in-broadway-return-of-on-golden-pond-com-125140",
+            "https://www.theatermania.com/shows/washington-dc-theater/on-golden-pond_105510/",
+            "https://www.washingtonpost.com/archive/lifestyle/2004/09/24/hop-skip-jump-olympic-all/457014ac-3c43-467e-9895-39cb69146241/"
+          ]
+        },
+        "crossLinkFrom": "on-golden-pond-2005",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Play On!, San Diego, CA, 1996",
+        "show": {
+          "id": "play-on-regional-1996",
+          "slug": "play-on-regional-1996",
+          "title": "Play On!",
+          "venue": "Old Globe Theatre, San Diego, CA",
+          "city": "san-diego-ca",
+          "openingDate": "1996-09-14",
+          "closingDate": "1996-10-26",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "1996-1997",
+          "evidenceUrls": [
+            "https://ovrtur.com/venue/3345",
+            "https://www.theoldglobe.org/globalassets/pdfs/globe-pdfs/production-list.pdf?id=23620#page=50",
+            "https://www.latimes.com/archives/la-xpm-1996-09-23-ca-46883-story.html"
+          ]
+        },
+        "crossLinkFrom": "play-on-1997",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of QED, Los Angeles, CA, 2001",
+        "show": {
+          "id": "qed-regional-2001",
+          "slug": "qed-regional-2001",
+          "title": "QED",
+          "venue": "Mark Taper Forum, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2001-03-10",
+          "openingDate": "2001-03-22",
+          "closingDate": "2001-05-13",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2000-2001",
+          "evidenceUrls": [
+            "https://calteches.library.caltech.edu/681/1/ES64.1.2001.pdf#page=39",
+            "https://www.latimes.com/archives/la-xpm-2001-mar-15-ca-37856-story.html",
+            "https://www.latimes.com/archives/la-xpm-2001-mar-18-ca-39137-story.html",
+            "https://www.latimes.com/archives/la-xpm-2001-mar-11-ca-36070-story.html"
+          ]
+        },
+        "crossLinkFrom": "qed-2001",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Ragtime, Washington, DC, 2009",
+        "show": {
+          "id": "ragtime-regional-2009",
+          "slug": "ragtime-regional-2009",
+          "title": "Ragtime",
+          "venue": "Eisenhower Theater, John F. Kennedy Center for the Performing Arts, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "2009-04-18",
+          "openingDate": "2009-04-25",
+          "closingDate": "2009-05-17",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2008-2009",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/kennedy-center-extends-run-of-ragtime-com-158821",
+            "https://www.broadwayworld.com/washington-dc/article/Bohmer-Darrington-Noll-Announced-To-Star-In-RAGTIME-At-JFK-20090128",
+            "https://www.broadwayworld.com/washington-dc/article/Photos-RAGTIME-Opens-at-the-Kennedy-Center-20090427",
+            "https://www.broadwayworld.com/washington-dc/article/Original-DC-Cast-Reflects-on-the-RAGTIME-Experience-20091230"
+          ]
+        },
+        "crossLinkFrom": "ragtime-2009",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Putting It Together, Los Angeles, CA, 1998",
+        "show": {
+          "id": "putting-it-together-regional-1998",
+          "slug": "putting-it-together-regional-1998",
+          "title": "Putting It Together",
+          "venue": "Mark Taper Forum, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "1998-10-04",
+          "openingDate": "1998-10-25",
+          "closingDate": "1998-12-06",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1998-1999",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/shows/Putting-It-Together-6801.html",
+            "https://www.latimes.com/archives/la-xpm-1998-oct-25-ca-35814-story.html",
+            "https://www.playbill.com/article/tvs-john-mccook-replaces-michael-nouri-in-taper-together-oct-4-nov-29-com-77624",
+            "https://www.mtishows.co.uk/print/node/981"
+          ]
+        },
+        "crossLinkFrom": "putting-it-together-1999",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Ring of Fire, Buffalo, NY, 2005",
+        "show": {
+          "id": "ring-of-fire-regional-2005",
+          "slug": "ring-of-fire-regional-2005",
+          "title": "Ring of Fire",
+          "venue": "Studio Arena Theatre, Buffalo, NY",
+          "city": "buffalo-ny",
+          "previewsStartDate": "2005-09-02",
+          "openingDate": "2005-09-09",
+          "closingDate": "2005-10-09",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2005-2006",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/maltby-ignites-ring-of-fire-the-johnny-cash-musical-in-buffalo-sept-2-prior-to-sf-and-broadway-com-127220",
+            "https://www.broadwayworld.com/shows/Ring-of-Fire-9571.html",
+            "https://www.ksl.com/article/106835"
+          ]
+        },
+        "crossLinkFrom": "ring-of-fire-2006",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Scandalous, Seattle, WA, 2011",
+        "show": {
+          "id": "scandalous-regional-2011",
+          "slug": "scandalous-regional-2011",
+          "title": "Scandalous",
+          "venue": "The 5th Avenue Theatre, Seattle, WA",
+          "city": "seattle-wa",
+          "previewsStartDate": "2011-09-30",
+          "openingDate": "2011-10-20",
+          "closingDate": "2011-10-30",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2011-2012",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/seattle/article/5th-Avenue-Spotlight-Night-To-Feature-Kathie-Lee-Gifford-David-Pomeranz-20110909",
+            "https://www.broadwayworld.com/article/Carolee-Carmello-Judy-Kaye-and-Roz-Ryan-Lead-5th-Avenues-SAVING-AIMEE-930-1030-20110929"
+          ]
+        },
+        "crossLinkFrom": "scandalous-2012",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Spamalot, Washington, DC, 2023",
+        "show": {
+          "id": "spamalot-regional-2023",
+          "slug": "spamalot-regional-2023",
+          "title": "Spamalot",
+          "venue": "Eisenhower Theater, Kennedy Center, Washington, DC",
+          "city": "washington-dc",
+          "openingDate": "2023-05-12",
+          "closingDate": "2023-05-21",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "2022-2023",
+          "evidenceUrls": [
+            "https://playbill.com/production/spamalot-regional-kennedy-center-eisenhower-theater-2023",
+            "https://playbill.com/article/alex-brightman-james-monroe-iglehart-leslie-kritzer-rob-mcclure-more-star-in-kennedy-center-spamalot-beginning-may-12",
+            "https://playbill.com/article/watch-highlights-from-kennedy-centers-spamalot-starring-alex-brightman-james-monroe-iglehart-leslie-rodriguez-kritzer-more"
+          ]
+        },
+        "crossLinkFrom": "spamalot-2023",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Side Show, La Jolla, CA, 2013",
+        "show": {
+          "id": "side-show-regional-2013",
+          "slug": "side-show-regional-2013",
+          "title": "Side Show",
+          "venue": "Mandell Weiss Theatre, La Jolla, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2013-11-05",
+          "openingDate": "2013-11-15",
+          "closingDate": "2013-12-15",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2013-2014",
+          "evidenceUrls": [
+            "https://lajollaplayhouse.org/who-we-are/about-the-playhouse/production-history/",
+            "https://www.broadwayworld.com/article/SIDE-SHOW-Revival-Aiming-for-Broadway-After-La-Jolla-Playhouse-and-Kennedy-Center-20130710",
+            "https://www.broadwayworld.com/equity-audition/SIDE-SHOW-La-Jolla-Playhouse-2013-5938"
+          ]
+        },
+        "crossLinkFrom": "side-show-2014",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Stephen Sondheim's Old Friends, Los Angeles, CA, 2025",
+        "show": {
+          "id": "stephen-sondheims-old-friends-regional-2025",
+          "slug": "stephen-sondheims-old-friends-regional-2025",
+          "title": "Stephen Sondheim's Old Friends",
+          "venue": "Ahmanson Theatre, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2025-02-08",
+          "openingDate": "2025-02-13",
+          "closingDate": "2025-03-09",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2024-2025",
+          "evidenceUrls": [
+            "https://www.playbill.com/production/stephen-sondheims-old-friends-regional-ahmanson-theatre-2025",
+            "https://www.centertheatregroup.org/media/4r3dcwij/final_old_friends_announcement_ctg_1.pdf#page=2",
+            "https://www.centertheatregroup.org/media/0yapswid/f6-oldf-iw.pdf#page=1"
+          ]
+        },
+        "crossLinkFrom": "stephen-sondheims-old-friends-2025",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of SpongeBob SquarePants, Chicago, IL, 2016",
+        "show": {
+          "id": "spongebob-squarepants-regional-2016",
+          "slug": "spongebob-squarepants-regional-2016",
+          "title": "SpongeBob SquarePants",
+          "venue": "Oriental Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2016-06-07",
+          "openingDate": "2016-06-19",
+          "closingDate": "2016-07-10",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2016-2017",
+          "evidenceUrls": [
+            "https://www.broadwayinchicago.com/world-premiere-of-broadway-bound-the-spongebob-musical-in-chicago/",
+            "https://www.broadwayworld.com/article/World-Premiere-of-THE-SPONGEBOB-MUSICAL-Extends-Chicago-Run-20160509",
+            "https://www.broadwayworld.com/article/Review-Roundup-Broadway-Bound-THE-SPONGEBOB-MUSICAL-in-Chicago-20160620"
+          ]
+        },
+        "crossLinkFrom": "spongebob-squarepants-2017",
+        "inheritReviews": false
+      }
+    ]
+  }
+}

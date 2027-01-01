@@ -1,0 +1,842 @@
+{
+  "issueNumber": "bro-10429-rest-h",
+  "planId": "fd73a94e-1fd0-4065-bebd-9a12a244f3de",
+  "status": "pending",
+  "createdAt": "2027-01-01T01:49:15.912Z",
+  "afterPlan": "bro-10429-rest-g",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add the remaining pre-Broadway runs the owner approved (BRO-10429) (part 8 of 9)",
+    "steps": [
+      "Add the pre-Broadway run of Spring Awakening, Los Angeles, CA, 2014",
+      "Add the pre-Broadway run of Sweat, Ashland, OR, 2015",
+      "Add the pre-Broadway run of Sweat, Washington, DC, 2016",
+      "Add the pre-Broadway run of Sweet Smell of Success, Chicago, IL, 2002",
+      "Add the pre-Broadway run of The 39 Steps, Boston, MA, 2007",
+      "Add the pre-Broadway run of The Adventures of Tom Sawyer, New Haven, CT, 2001",
+      "Add the pre-Broadway run of Sweet Charity, Minneapolis, MN, 2005",
+      "Add the pre-Broadway run of The Civil War, Houston, TX, 1998",
+      "Add the pre-Broadway run of The Elephant Man, Williamstown, MA, 2012",
+      "Add the pre-Broadway run of The Country House, Los Angeles, CA, 2014",
+      "Add the pre-Broadway run of The Dinner Party, Los Angeles, CA, 1999",
+      "Add the pre-Broadway run of The Color Purple, Atlanta, GA, 2004",
+      "Add the pre-Broadway run of The Full Monty, San Diego, CA, 2000",
+      "Add the pre-Broadway run of The Gershwins' Porgy and Bess, Cambridge, MA, 2011",
+      "Add the pre-Broadway run of The Importance of Being Earnest, Stratford, ON, 2009",
+      "Add the pre-Broadway run of The Light in the Piazza, Chicago, IL, 2004",
+      "Add the pre-Broadway run of The Light in the Piazza, Seattle, WA, 2003",
+      "Add the pre-Broadway run of The Man Who Had All the Luck, Williamstown, MA, 2001",
+      "Add the pre-Broadway run of The Last Night of Ballyhoo, Atlanta, GA, 1996",
+      "Add the pre-Broadway run of The Pee-wee Herman Show, Los Angeles, CA, 2010",
+      "Add the pre-Broadway run of The Prom, Atlanta, GA, 2016",
+      "Add the pre-Broadway run of The Price, Williamstown, MA, 1999",
+      "Add the pre-Broadway run of The Old Neighborhood, Cambridge, MA, 1997",
+      "Add the pre-Broadway run of The Sound Inside, Williamstown, MA, 2018",
+      "Add the pre-Broadway run of The Velocity of Autumn, Washington, DC, 2013"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Spring Awakening, Los Angeles, CA, 2014",
+        "show": {
+          "id": "spring-awakening-regional-2014",
+          "slug": "spring-awakening-regional-2014",
+          "title": "Spring Awakening",
+          "venue": "Rosenthal Theater at Inner-City Arts, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2014-09-07",
+          "openingDate": "2014-09-13",
+          "closingDate": "2014-11-09",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://www.theatermania.com/shows/california-theater/los-angeles-theater/spring-awakening_305393/",
+            "https://www.broadwayworld.com/los-angeles/article/Michael-Arden-to-Helm-Deaf-Wests-SPRING-AWAKENING-with-Choreographer-Spencer-Liff-This-Fall-20140805",
+            "https://www.broadwayworld.com/los-angeles/article/Deaf-Wests-SPRING-AWAKENING-Extends-Through-Nov-9-20140922",
+            "https://www.latimes.com/entertainment/arts/la-et-cm-deaf-west-theatres-spring-awakening-20140917-story.html"
+          ]
+        },
+        "crossLinkFrom": "spring-awakening-2015",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Sweat, Ashland, OR, 2015",
+        "show": {
+          "id": "sweat-regional-2015",
+          "slug": "sweat-regional-2015",
+          "title": "Sweat",
+          "venue": "Angus Bowmer Theatre, Ashland, OR",
+          "city": "ashland-or",
+          "previewsStartDate": "2015-07-29",
+          "openingDate": "2015-08-02",
+          "closingDate": "2015-10-31",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2015-2016",
+          "evidenceUrls": [
+            "https://www.osfashland.org/productions/2015-plays/sweat.aspx",
+            "https://www.broadwayworld.com/people/galleryphoto.php?photoid=1639341"
+          ]
+        },
+        "crossLinkFrom": "sweat-2017",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Sweat, Washington, DC, 2016",
+        "show": {
+          "id": "sweat-regional-2016",
+          "slug": "sweat-regional-2016",
+          "title": "Sweat",
+          "venue": "Kreeger Theater, Arena Stage at the Mead Center for American Theater, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "2016-01-15",
+          "openingDate": "2016-01-21",
+          "closingDate": "2016-02-21",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2015-2016",
+          "evidenceUrls": [
+            "https://www.arenastage.org/globalassets/education/school-programs/sweat_study-guide_no-crop.pdf#page=1",
+            "https://www.washingtonpost.com/entertainment/theater_dance/how-the-monster-storm-meant-millions-in-lost-revenue-for-dc-arts/2016/01/25/165e446e-c3a1-11e5-9693-933a4d31bcc8_story.html",
+            "https://www.arenastage.org/contentassets/91e8156e3bb54e11bf23aa16cf973c30/production-history---08.02.23.pdf#page=18"
+          ]
+        },
+        "crossLinkFrom": "sweat-2017",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Sweet Smell of Success, Chicago, IL, 2002",
+        "show": {
+          "id": "sweet-smell-of-success-regional-2002",
+          "slug": "sweet-smell-of-success-regional-2002",
+          "title": "Sweet Smell of Success",
+          "venue": "Shubert Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2001-12-23",
+          "openingDate": "2002-01-13",
+          "closingDate": "2002-01-27",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2001-2002",
+          "evidenceUrls": [
+            "https://playbill.com/article/welcome-to-the-night-sweet-smell-of-success-opens-in-chi-jan-13-bway-begins-feb-23-com-103334",
+            "https://www.broadwayinchicago.com/shows/john-lithgow-sweet-smell-of-success-2001/",
+            "https://www.jaehakim.com/2001/12/speaking-of-chicago-with-john-lithgow/"
+          ]
+        },
+        "crossLinkFrom": "sweet-smell-of-success-2002",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The 39 Steps, Boston, MA, 2007",
+        "show": {
+          "id": "the-39-steps-regional-2007",
+          "slug": "the-39-steps-regional-2007",
+          "title": "The 39 Steps",
+          "venue": "Boston University Theatre (Huntington Theatre Company), Boston, MA",
+          "city": "boston-ma",
+          "previewsStartDate": "2007-09-14",
+          "openingDate": "2007-09-19",
+          "closingDate": "2007-10-14",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2007-2008",
+          "evidenceUrls": [
+            "https://www.huntingtontheatre.org/2022/01/01/2007-2008-season/",
+            "https://huntingtontheatre.blogspot.com/2007/04/",
+            "https://www.love39steps.com/the-show/show-history/"
+          ]
+        },
+        "crossLinkFrom": "the-39-steps-2008",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Adventures of Tom Sawyer, New Haven, CT, 2001",
+        "show": {
+          "id": "the-adventures-of-tom-sawyer-regional-2001",
+          "slug": "the-adventures-of-tom-sawyer-regional-2001",
+          "title": "The Adventures of Tom Sawyer",
+          "venue": "Shubert Performing Arts Center, New Haven, CT",
+          "city": "new-haven-ct",
+          "previewsStartDate": "2001-02-27",
+          "openingDate": "2001-02-28",
+          "closingDate": "2001-03-17",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2000-2001",
+          "evidenceUrls": [
+            "https://playbill.com/article/winter-spring-broadway-season-schedule-com-94974",
+            "https://www.mtishows.com/show-history/945",
+            "https://www.shubert.com/about/history",
+            "https://theatricalindex.com/show/the-adventures-of-tom-sawyer/the-adventures-of-tom-sawyer-bway-2001"
+          ]
+        },
+        "crossLinkFrom": "the-adventures-of-tom-sawyer-2001",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Sweet Charity, Minneapolis, MN, 2005",
+        "show": {
+          "id": "sweet-charity-minneapolis-regional-2005",
+          "slug": "sweet-charity-minneapolis-regional-2005",
+          "title": "Sweet Charity",
+          "venue": "Historic Orpheum Theatre, Minneapolis, MN",
+          "city": "minneapolis-mn",
+          "previewsStartDate": "2005-02-08",
+          "openingDate": "2005-02-17",
+          "closingDate": "2005-02-20",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2004-2005",
+          "evidenceUrls": [
+            "https://playbill.com/article/sweet-charity-begins-its-run-at-broadway-with-feb-8-20-minneapolis-tryout-com-124034",
+            "https://ovrtur.com/production/2886016",
+            "https://playbill.com/article/broadway-bound-revival-of-sweet-charity-ends-chicago-tryout-minus-applegate-com-124651"
+          ]
+        },
+        "crossLinkFrom": "sweet-charity-2005",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Civil War, Houston, TX, 1998",
+        "show": {
+          "id": "the-civil-war-regional-1998",
+          "slug": "the-civil-war-regional-1998",
+          "title": "The Civil War",
+          "venue": "Alley Theatre (Large Stage), Houston, TX",
+          "city": "houston-tx",
+          "previewsStartDate": "1998-09-08",
+          "openingDate": "1998-09-16",
+          "closingDate": "1998-11-01",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1998-1999",
+          "evidenceUrls": [
+            "https://playbill.com/article/frank-wildhorn-wages-civil-war-in-alley-tx-premiere-opens-sept-16-com-77325",
+            "https://playbill.com/article/civil-war-extended-at-texas-alley-theatre-until-nov-1-com-77750",
+            "https://ovrtur.com/production/2897090"
+          ]
+        },
+        "crossLinkFrom": "the-civil-war-1999",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Elephant Man, Williamstown, MA, 2012",
+        "show": {
+          "id": "the-elephant-man-regional-2012",
+          "slug": "the-elephant-man-regional-2012",
+          "title": "The Elephant Man",
+          "venue": "Nikos Stage, Williamstown, MA",
+          "city": "williamstown-ma",
+          "previewsStartDate": "2012-07-25",
+          "openingDate": "2012-07-26",
+          "closingDate": "2012-08-05",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2012-2013",
+          "evidenceUrls": [
+            "https://www.wtfestival.org/main-events/the-elephant-man/",
+            "https://www.theatermania.com/new-york-city-theater/news/05-2012/tyne-daly-brandon-victor-dixon-lili-taylor-finn-wi_51322.html/",
+            "https://www.broadwayworld.com/article/THE-ELEPHANT-MAN-Opens-at-Williamstown-Theatre-Festival-Tonight-20120726-page2",
+            "https://www.timesunion.com/local/article/Great-drama-in-Elephant-Man-3743570.php"
+          ]
+        },
+        "crossLinkFrom": "the-elephant-man-2014",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Country House, Los Angeles, CA, 2014",
+        "show": {
+          "id": "the-country-house-regional-2014",
+          "slug": "the-country-house-regional-2014",
+          "title": "The Country House",
+          "venue": "Gil Cates Theater at Geffen Playhouse, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2014-06-03",
+          "openingDate": "2014-06-11",
+          "closingDate": "2014-07-13",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://www.geffenplayhouse.org/tickets/theater-production-archives/",
+            "https://www.geffenplayhouse.org/site/assets/files/24259/1392841339_2013-2014_full_season_release.pdf",
+            "https://www.broadwayworld.com/los-angeles/article/Broadway-Bound-THE-COUNTRY-HOUSE-Starring-Blythe-Danner-Ends-LA-Run-20140713"
+          ]
+        },
+        "crossLinkFrom": "the-country-house-2014",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Dinner Party, Los Angeles, CA, 1999",
+        "show": {
+          "id": "the-dinner-party-regional-1999",
+          "slug": "the-dinner-party-regional-1999",
+          "title": "The Dinner Party",
+          "venue": "Mark Taper Forum, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "1999-11-21",
+          "openingDate": "1999-12-02",
+          "closingDate": "2000-01-16",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1999-2000",
+          "evidenceUrls": [
+            "https://www.latimes.com/archives/la-xpm-1999-nov-21-ca-35870-story.html",
+            "https://www.playbill.com/article/tina-landau-fills-las-taper-with-space-oct-7-nov-14-com-84675",
+            "https://www.latimes.com/archives/la-xpm-1999-dec-03-ca-39888-story.html",
+            "https://jewishjournal.com/old_stories/2130/"
+          ]
+        },
+        "crossLinkFrom": "the-dinner-party-2000",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Color Purple, Atlanta, GA, 2004",
+        "show": {
+          "id": "the-color-purple-regional-2004",
+          "slug": "the-color-purple-regional-2004",
+          "title": "The Color Purple",
+          "venue": "Woodruff Arts Center, Alliance Stage, Atlanta, GA",
+          "city": "atlanta-ga",
+          "previewsStartDate": "2004-09-09",
+          "openingDate": "2004-09-17",
+          "closingDate": "2004-10-17",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2004-2005",
+          "evidenceUrls": [
+            "https://playbill.com/article/the-color-purple-musical-holds-open-casting-call-in-atlanta-april-16-17-com-118952",
+            "https://ovrtur.com/production/2890580",
+            "https://www.broadwayworld.com/shows/The-Color-Purple-4069.html"
+          ]
+        },
+        "crossLinkFrom": "the-color-purple-2005",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Full Monty, San Diego, CA, 2000",
+        "show": {
+          "id": "the-full-monty-regional-2000",
+          "slug": "the-full-monty-regional-2000",
+          "title": "The Full Monty",
+          "venue": "Old Globe Theatre, San Diego, CA",
+          "city": "san-diego-ca",
+          "openingDate": "2000-06-01",
+          "closingDate": "2000-07-09",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2000-2001",
+          "evidenceUrls": [
+            "https://www.latimes.com/archives/la-xpm-2000-jun-03-ca-36808-story.html",
+            "https://playbill.com/article/broadway-gets-bare-with-full-monty-beginning-previews-sept-25-com-92080",
+            "https://www.theoldglobe.org/about-the-globe/globe-to-broadway/",
+            "https://www.broadwayworld.com/shows/The-Full-Monty-10574.html"
+          ]
+        },
+        "crossLinkFrom": "the-full-monty-2000",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Gershwins' Porgy and Bess, Cambridge, MA, 2011",
+        "show": {
+          "id": "the-gershwins-porgy-and-bess-regional-2011",
+          "slug": "the-gershwins-porgy-and-bess-regional-2011",
+          "title": "The Gershwins' Porgy and Bess",
+          "venue": "Loeb Drama Center, Cambridge, MA",
+          "city": "boston-ma",
+          "previewsStartDate": "2011-08-17",
+          "openingDate": "2011-08-31",
+          "closingDate": "2011-10-02",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2011-2012",
+          "evidenceUrls": [
+            "https://americanrepertorytheater.org/media/porgy-and-me/",
+            "https://www.theatermania.com/news/joshua-henry-norm-lewis-audra-mcdonald-natasha-yvette-williams-et-al-set-for-a-r-t-s-the-gershwins-porgy-and-bess_36241/",
+            "https://www.playbill.com/article/the-gershwins-porgy-and-bess-will-be-a-limited-broadway-run-com-183331",
+            "https://www.bostonglobe.com/arts/theater-art/2011/09/09/critic-picks/PhKben1V8zHmndwNYEPUyK/story.html"
+          ]
+        },
+        "crossLinkFrom": "the-gershwins-porgy-and-bess-2012",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Importance of Being Earnest, Stratford, ON, 2009",
+        "show": {
+          "id": "the-importance-of-being-earnest-regional-2009",
+          "slug": "the-importance-of-being-earnest-regional-2009",
+          "title": "The Importance of Being Earnest",
+          "venue": "Avon Theatre, Stratford, ON",
+          "city": "stratford-on",
+          "previewsStartDate": "2009-05-09",
+          "openingDate": "2009-06-02",
+          "closingDate": "2009-10-30",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2009-2010",
+          "evidenceUrls": [
+            "https://www.stage-door.com/Theatre/2009/Entries/2009/6/12_The_Importance_of_Being_Earnest.html",
+            "https://nowtoronto.com/culture/the-importance-of-being-earnest/",
+            "https://www.playbill.com/article/canadas-stratford-festival-celebrates-opening-week-with-mcanuffs-macbeth-and-more-com-161370"
+          ]
+        },
+        "crossLinkFrom": "the-importance-of-being-earnest-2011",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Light in the Piazza, Chicago, IL, 2004",
+        "show": {
+          "id": "the-light-in-the-piazza-regional-2004",
+          "slug": "the-light-in-the-piazza-regional-2004",
+          "title": "The Light in the Piazza",
+          "venue": "Goodman Theatre (Albert Theatre), Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2004-01-10",
+          "openingDate": "2004-01-20",
+          "closingDate": "2004-02-22",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2003-2004",
+          "evidenceUrls": [
+            "https://www.goodmantheatre.org/show/the-light-in-the-piazza/",
+            "https://www.theatermania.com/news/the-light-in-the-piazza_4321/",
+            "https://www.playbill.com/article/on-april-18-2005-adam-guettel-and-craig-lucas-the-light-in-the-piazza-opens-on-broadway"
+          ]
+        },
+        "crossLinkFrom": "the-light-in-the-piazza-2005",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Light in the Piazza, Seattle, WA, 2003",
+        "show": {
+          "id": "the-light-in-the-piazza-regional-2003",
+          "slug": "the-light-in-the-piazza-regional-2003",
+          "title": "The Light in the Piazza",
+          "venue": "Intiman Playhouse, Seattle, WA",
+          "city": "seattle-wa",
+          "previewsStartDate": "2003-05-31",
+          "openingDate": "2003-06-14",
+          "closingDate": "2003-07-19",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2003-2004",
+          "evidenceUrls": [
+            "https://playbill.com/article/the-light-in-the-piazza-shines-as-world-premiere-lucas-guettel-musical-starts-in-seattle-may-31-com-113431",
+            "https://ovrtur.com/production/2892098",
+            "https://www.theatermania.com/shows/washington-theater/seattle-theater/the-light-in-the-piazza_22380/",
+            "https://www.seattlepi.com/entertainment/article/light-in-the-piazza-is-an-elegant-luxury-1117087.php"
+          ]
+        },
+        "crossLinkFrom": "the-light-in-the-piazza-2005",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Man Who Had All the Luck, Williamstown, MA, 2001",
+        "show": {
+          "id": "the-man-who-had-all-the-luck-regional-2001",
+          "slug": "the-man-who-had-all-the-luck-regional-2001",
+          "title": "The Man Who Had All the Luck",
+          "venue": "Adams Memorial Theatre, Williamstown, MA",
+          "city": "williamstown-ma",
+          "openingDate": "2001-07-18",
+          "closingDate": "2001-07-29",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "2001-2002",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/williamstown-2001-season-to-feature-miller-rice-gurney-and-giering-com-95797",
+            "https://www.theatermania.com/news/miller-time-in-williamstown_1553/",
+            "https://curtainup.com/manwhohadalltheluck.html"
+          ]
+        },
+        "crossLinkFrom": "the-man-who-had-all-the-luck-2002",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Last Night of Ballyhoo, Atlanta, GA, 1996",
+        "show": {
+          "id": "the-last-night-of-ballyhoo-regional-1996",
+          "slug": "the-last-night-of-ballyhoo-regional-1996",
+          "title": "The Last Night of Ballyhoo",
+          "venue": "Alliance Studio Theatre (opened) and 14th Street Playhouse (continued run), Atlanta, GA",
+          "city": "atlanta-ga",
+          "openingDate": "1996-07-20",
+          "closingDate": "1996-10-06",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1996-1997",
+          "evidenceUrls": [
+            "https://playbill.com/article/theatre-muscles-into-atlanta-olympics-com-68150",
+            "https://www.alliancetheatre.org/about/alliance-theatre-production-history/"
+          ]
+        },
+        "crossLinkFrom": "the-last-night-of-ballyhoo-1997",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Pee-wee Herman Show, Los Angeles, CA, 2010",
+        "show": {
+          "id": "the-peewee-herman-show-regional-2010",
+          "slug": "the-peewee-herman-show-regional-2010",
+          "title": "The Pee-wee Herman Show",
+          "venue": "Club Nokia @ L.A. LIVE, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2010-01-12",
+          "openingDate": "2010-01-20",
+          "closingDate": "2010-02-07",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2009-2010",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/lynne-marie-stewart-phil-lamarr-jesse-garcia-et-al-join-paul-reubens-for-the-pee-wee-herman-show_24059/",
+            "https://www.latimes.com/archives/blogs/culture-monster-blog/story/2010-01-21/theater-review-the-pee-wee-herman-show-at-club-nokia",
+            "https://www.latimes.com/archives/blogs/culture-monster-blog/story/2009-10-06/pee-wee-herman-moves-to-club-nokia-pushes-back-show-dates",
+            "https://www.broadwayworld.com/los-angeles/article/THE-PEEWEE-HERMAN-SHOW-Closes-27-at-Club-Nokia-LA-LIVE-20100207"
+          ]
+        },
+        "crossLinkFrom": "the-peewee-herman-show-2010",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Prom, Atlanta, GA, 2016",
+        "show": {
+          "id": "the-prom-regional-2016",
+          "slug": "the-prom-regional-2016",
+          "title": "The Prom",
+          "venue": "Alliance Stage at Alliance Theatre, Atlanta, GA",
+          "city": "atlanta-ga",
+          "previewsStartDate": "2016-08-18",
+          "openingDate": "2016-09-07",
+          "closingDate": "2016-09-25",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2016-2017",
+          "evidenceUrls": [
+            "https://www.alliancetheatre.org/production/2016-17/the-prom/",
+            "https://www.broadwayworld.com/atlanta/article/Review-Roundup-Alliance-Theatres-THE-PROM-Starring-Brooks-Ashmanskas-Beth-Leavel-Christopher-Sieber-and-More-20160908",
+            "https://www.theatermania.com/news/first-look-at-beth-leavel-christopher-sieber-and-more-in-the-prom_78323/"
+          ]
+        },
+        "crossLinkFrom": "the-prom-2018",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Price, Williamstown, MA, 1999",
+        "show": {
+          "id": "the-price-regional-1999",
+          "slug": "the-price-regional-1999",
+          "title": "The Price",
+          "venue": "Main Stage, Williamstown, MA",
+          "city": "williamstown-ma",
+          "openingDate": "1999-08-18",
+          "closingDate": "1999-08-29",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1999-2000",
+          "evidenceUrls": [
+            "https://www.wtfestival.org/main-events/price-the-2/",
+            "https://www.playbill.com/article/williamstown-season-ends-aug-29-by-paying-the-price-w-yulin-dishy-com-83870"
+          ]
+        },
+        "crossLinkFrom": "the-price-1999",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Old Neighborhood, Cambridge, MA, 1997",
+        "show": {
+          "id": "the-old-neighborhood-regional-1997",
+          "slug": "the-old-neighborhood-regional-1997",
+          "title": "The Old Neighborhood",
+          "venue": "Hasty Pudding Theater, Cambridge, MA",
+          "city": "boston-ma",
+          "openingDate": "1997-04-11",
+          "closingDate": "1997-05-04",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1996-1997",
+          "evidenceUrls": [
+            "https://americanrepertorytheater.org/shows-events/the-old-neighborhood/",
+            "https://www.scribd.com/document/929943594/Modern-Dramatists-Research-and-Production-Sourcebooks-Series-Janice-a-Sauer-David-K-Sauer-David-Mamet-a-Research-and-Production-Sourcebook-a"
+          ]
+        },
+        "crossLinkFrom": "the-old-neighborhood-1997",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Sound Inside, Williamstown, MA, 2018",
+        "show": {
+          "id": "the-sound-inside-regional-2018",
+          "slug": "the-sound-inside-regional-2018",
+          "title": "The Sound Inside",
+          "venue": "Nikos Stage, Williamstown Theatre Festival, Williamstown, MA",
+          "city": "williamstown-ma",
+          "openingDate": "2018-06-27",
+          "closingDate": "2018-07-08",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2018-2019",
+          "evidenceUrls": [
+            "https://www.wtfestival.org/main-events/the-sound-inside/",
+            "https://www.broadwayworld.com/shows/The-Sound-Inside-332674.html",
+            "https://www.broadwayworld.com/article/Williamstown-to-Broadway-A-Look-Back-on-Some-Recent-Transfers-From-the-Williamstown-Theatre-Festival-20200126"
+          ]
+        },
+        "crossLinkFrom": "the-sound-inside-2019",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of The Velocity of Autumn, Washington, DC, 2013",
+        "show": {
+          "id": "the-velocity-of-autumn-regional-2013",
+          "slug": "the-velocity-of-autumn-regional-2013",
+          "title": "The Velocity of Autumn",
+          "venue": "Kreeger Theater at Arena Stage, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "2013-09-06",
+          "openingDate": "2013-09-18",
+          "closingDate": "2013-10-20",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2013-2014",
+          "evidenceUrls": [
+            "https://www.arenastage.org/contentassets/91e8156e3bb54e11bf23aa16cf973c30/production-history-7.18.23.pdf",
+            "https://www.arenastage.org/globalassets/press-room/releases_1314/molly_smith_celebrates_15yrs-release-web.pdf",
+            "https://www.washingtonpost.com/entertainment/theater_dance/the-velocity-of-autumn-does-mom-know-best-in-her-golden-years/2013/09/23/3498f264-246e-11e3-9372-92606241ae9c_story.html"
+          ]
+        },
+        "crossLinkFrom": "the-velocity-of-autumn-2014",
+        "inheritReviews": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,852 @@
+{
+  "issueNumber": "bro-10429-rest-e",
+  "planId": "2436f545-4e30-418d-a7f1-8fcba89571cb",
+  "status": "pending",
+  "createdAt": "2027-01-01T01:49:15.912Z",
+  "afterPlan": "bro-10429-rest-d",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add the remaining pre-Broadway runs the owner approved (BRO-10429) (part 5 of 9)",
+    "steps": [
+      "Add the pre-Broadway run of Beaches, A New Musical, Calgary, AB, 2024",
+      "Add the pre-Broadway run of Big River, North Hollywood, CA, 2001",
+      "Add the pre-Broadway run of Bonnie and Clyde, Sarasota, FL, 2010",
+      "Add the pre-Broadway run of Bonnie and Clyde, La Jolla, CA, 2009",
+      "Add the pre-Broadway run of Bright Star, San Diego, CA, 2014",
+      "Add the pre-Broadway run of Bring It On The Musical, Atlanta, GA, 2011",
+      "Add the pre-Broadway run of Children of a Lesser God, Stockbridge, MA, 2017",
+      "Add the pre-Broadway run of Brooklyn, Denver, CO, 2003",
+      "Add the pre-Broadway run of Brooklyn Boy, Costa Mesa, CA, 2004",
+      "Add the pre-Broadway run of Chinglish, Chicago, IL, 2011",
+      "Add the pre-Broadway run of Chita Rivera: The Dancer's Life, San Diego, CA, 2005",
+      "Add the pre-Broadway run of Come From Away, Seattle, WA, 2015",
+      "Add the pre-Broadway run of Come Fly Away, Atlanta, GA, 2009",
+      "Add the pre-Broadway run of Curtains, Los Angeles, CA, 2006",
+      "Add the pre-Broadway run of Company, Cincinnati, OH, 2006",
+      "Add the pre-Broadway run of Desire Under the Elms, Chicago, IL, 2009",
+      "Add the pre-Broadway run of Dracula, the Musical, La Jolla, CA, 2001",
+      "Add the pre-Broadway run of Dirty Rotten Scoundrels, San Diego, CA, 2004",
+      "Add the pre-Broadway run of First Date, Seattle, WA, 2012",
+      "Add the pre-Broadway run of End of the Rainbow, Minneapolis, MN, 2012",
+      "Add the pre-Broadway run of Electra, Princeton, NJ, 1998",
+      "Add the pre-Broadway run of Follies, Washington, DC, 2011",
+      "Add the pre-Broadway run of Flower Drum Song, Los Angeles, CA, 2001",
+      "Add the pre-Broadway run of Gigi, Washington, DC, 2015",
+      "Add the pre-Broadway run of Hadestown, Edmonton, AB, 2017"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Beaches, A New Musical, Calgary, AB, 2024",
+        "show": {
+          "id": "beaches-regional-2024",
+          "slug": "beaches-regional-2024",
+          "title": "Beaches, A New Musical",
+          "venue": "Max Bell Theatre (Arts Commons), Calgary, AB",
+          "city": "calgary-ab",
+          "previewsStartDate": "2024-05-18",
+          "openingDate": "2024-05-24",
+          "closingDate": "2024-06-16",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2023-2024",
+          "evidenceUrls": [
+            "https://www.theatrecalgary.com/blog/what-is-a-preview-performance/",
+            "https://www.theatrecalgary.com/assets/downloads/Season-Brochures-and-Marketing/TCSeasonBrochure202324.pdf#page=9",
+            "https://www.theatrecalgary.com/assets/downloads/Annual-Reports/2023-24-Annual-Report-Final-Oct-21.pdf#page=5"
+          ]
+        },
+        "crossLinkFrom": "beaches-2026",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Big River, North Hollywood, CA, 2001",
+        "show": {
+          "id": "big-river-regional-2001",
+          "slug": "big-river-regional-2001",
+          "title": "Big River",
+          "venue": "Deaf West Theatre, North Hollywood, CA",
+          "city": "los-angeles-ca",
+          "openingDate": "2001-10-27",
+          "closingDate": "2001-12-16",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2001-2002",
+          "evidenceUrls": [
+            "https://steamboats.com/museum/davet-livetheatre.html",
+            "https://www.latimes.com/archives/la-xpm-2001-oct-30-ca-63202-story.html"
+          ]
+        },
+        "crossLinkFrom": "big-river-2003",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Bonnie and Clyde, Sarasota, FL, 2010",
+        "show": {
+          "id": "bonnie-and-clyde-regional-2010",
+          "slug": "bonnie-and-clyde-regional-2010",
+          "title": "Bonnie and Clyde",
+          "venue": "FSU Center for the Performing Arts, Harold E. and Esther M. Mertz Theatre, Sarasota, FL",
+          "city": "sarasota-fl",
+          "previewsStartDate": "2010-11-12",
+          "openingDate": "2010-11-19",
+          "closingDate": "2010-12-19",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2010-2011",
+          "evidenceUrls": [
+            "https://ovrtur.com/production/2899774",
+            "https://www.broadwayworld.com/article/Photo-Flash-BONNIE-CLYDE-Opens-at-the-Asolo-Rep-20101120",
+            "https://www.broadwayworld.com/miami/article/Asolo-Rep-Tix-Go-On-Sale-This-Week-For-New-Season-20100914",
+            "https://www.sarasotamagazine.com/news-and-profiles/2010/12/whats-happening-at-asolo-rep"
+          ]
+        },
+        "crossLinkFrom": "bonnie-and-clyde-2011",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Bonnie and Clyde, La Jolla, CA, 2009",
+        "show": {
+          "id": "bonnie-and-clyde-regional-2009",
+          "slug": "bonnie-and-clyde-regional-2009",
+          "title": "Bonnie and Clyde",
+          "venue": "Mandell Weiss Theatre, La Jolla, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2009-11-10",
+          "openingDate": "2009-11-22",
+          "closingDate": "2009-12-20",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2009-2010",
+          "evidenceUrls": [
+            "https://ovrtur.com/production/2898527",
+            "https://lajollaplayhouse.org/who-we-are/about-the-playhouse/production-history/",
+            "https://playbill.com/article/wildhorn-black-will-make-bonnie-clyde-sing-at-la-jolla-in-fall-2009-com-161631"
+          ]
+        },
+        "crossLinkFrom": "bonnie-and-clyde-2011",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Bright Star, San Diego, CA, 2014",
+        "show": {
+          "id": "bright-star-regional-2014",
+          "slug": "bright-star-regional-2014",
+          "title": "Bright Star",
+          "venue": "Donald and Darlene Shiley Stage, Old Globe Theatre, San Diego, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2014-09-13",
+          "openingDate": "2014-09-28",
+          "closingDate": "2014-11-02",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://www.theoldglobe.org/news--media/latest-news/press-release-page/press-release-bright-star1/",
+            "https://www.theoldglobe.org/news--media/latest-news/press-release-page/press-release-bright-star/",
+            "https://playbill.com/article/old-globe-will-feature-world-premiere-of-bright-star-plus-buyer-cellar-and-murder-for-two-in-2014-15-season-com-217354"
+          ]
+        },
+        "crossLinkFrom": "bright-star-2016",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Bring It On The Musical, Atlanta, GA, 2011",
+        "show": {
+          "id": "bring-it-on-the-musical-regional-2011",
+          "slug": "bring-it-on-the-musical-regional-2011",
+          "title": "Bring It On The Musical",
+          "venue": "Alliance Stage, Atlanta, GA",
+          "city": "atlanta-ga",
+          "previewsStartDate": "2011-01-15",
+          "openingDate": "2011-01-28",
+          "closingDate": "2011-02-20",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2010-2011",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/article/The-Alliance-Theatre-Presents-BRING-IT-ON-THE-MUSICAL-115-20110113",
+            "https://www.broadwayworld.com/atlanta/article/BRING-IT-ON-Preview-at-Alliance-Theatre-Cancelled-Due-to-Weather-20110115",
+            "https://www.broadwayworld.com/atlanta/article/The-Alliance-Theatre-Presents-BRING-IT-ON-THE-MUSICAL-115-20110113",
+            "https://www.artsatl.org/theater-review-the-alliance-might-have-a-broadway-hit-with-sassy-and-fun-bring-it-on/"
+          ]
+        },
+        "crossLinkFrom": "bring-it-on-the-musical-2012",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Children of a Lesser God, Stockbridge, MA, 2017",
+        "show": {
+          "id": "children-of-a-lesser-god-regional-2017",
+          "slug": "children-of-a-lesser-god-regional-2017",
+          "title": "Children of a Lesser God",
+          "venue": "Fitzpatrick Main Stage, Stockbridge, MA",
+          "city": "stockbridge-ma",
+          "previewsStartDate": "2017-06-22",
+          "openingDate": "2017-06-24",
+          "closingDate": "2017-07-22",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2017-2018",
+          "evidenceUrls": [
+            "https://www.berkshiretheatregroup.org/images/press-releases/170713/Children_of_a_Lesser_God_PR.pdf",
+            "https://www.broadwayworld.com/shows/One-Way-Street-317959/news/page/5",
+            "https://www.timesunion.com/preview/article/Review-Children-portrayal-is-spellbinding-11245587.php"
+          ]
+        },
+        "crossLinkFrom": "children-of-a-lesser-god-2018",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Brooklyn, Denver, CO, 2003",
+        "show": {
+          "id": "brooklyn-regional-2003",
+          "slug": "brooklyn-regional-2003",
+          "title": "Brooklyn",
+          "venue": "New Denver Civic Theatre, Denver, CO",
+          "city": "denver-co",
+          "previewsStartDate": "2003-04-30",
+          "openingDate": "2003-05-07",
+          "closingDate": "2003-06-15",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2002-2003",
+          "evidenceUrls": [
+            "https://www.concordtheatricals.co.uk/p/102266/bklyn-the-musical",
+            "https://www.broadwayworld.com/shows/Brooklyn-8022.html",
+            "https://www.broadwayworld.com/article/Brooklyn-The-Musical-Set-To-Close-June-26th-20050524"
+          ]
+        },
+        "crossLinkFrom": "brooklyn-2004",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Brooklyn Boy, Costa Mesa, CA, 2004",
+        "show": {
+          "id": "brooklyn-boy-regional-2004",
+          "slug": "brooklyn-boy-regional-2004",
+          "title": "Brooklyn Boy",
+          "venue": "Segerstrom Stage, South Coast Repertory, Costa Mesa, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2004-09-03",
+          "openingDate": "2004-09-10",
+          "closingDate": "2004-10-10",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2004-2005",
+          "evidenceUrls": [
+            "https://www.scr.org/media/0ucfp3vm/brooklyn.pdf#page=1",
+            "https://archives.sandiegoreader.com/2004/sdreader-20040909.pdf#page=99",
+            "https://www.latimes.com/archives/la-xpm-2004-sep-13-et-shirley13-story.html"
+          ]
+        },
+        "crossLinkFrom": "brooklyn-boy-2005",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Chinglish, Chicago, IL, 2011",
+        "show": {
+          "id": "chinglish-regional-2011",
+          "slug": "chinglish-regional-2011",
+          "title": "Chinglish",
+          "venue": "Goodman Theatre (Albert Theatre), Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2011-06-18",
+          "openingDate": "2011-06-27",
+          "closingDate": "2011-07-31",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2011-2012",
+          "evidenceUrls": [
+            "https://www.goodmantheatre.org/show/chinglish/",
+            "https://www.broadwayworld.com/chicago/article/Goodman-Theatre-Presents-CHINGLISH-618724-20110323",
+            "https://www.broadwayworld.com/chicago/article/Goodman-Theatre-to-Present-CANDIDE-A-CHRISTMAS-CAROL-et-al-in-20102011-Season-20110306",
+            "https://www.broadwayworld.com/chicago/article/GREASE-NORTHWEST-HIGHWAY-et-al-Continue-for-Chicagos-Summer-Season-20110714"
+          ]
+        },
+        "crossLinkFrom": "chinglish-2011",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Chita Rivera: The Dancer's Life, San Diego, CA, 2005",
+        "show": {
+          "id": "chita-rivera-the-dancers-life-regional-2005",
+          "slug": "chita-rivera-the-dancers-life-regional-2005",
+          "title": "Chita Rivera: The Dancer's Life",
+          "venue": "Old Globe Theatre, San Diego, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2005-09-10",
+          "openingDate": "2005-09-22",
+          "closingDate": "2005-11-06",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2005-2006",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/article/Chita-Rivera-The-Dancers-Life-to-Open-December-11-at-the-Shoenfeld-Theatre-20050818",
+            "https://pressarchive.theoldglobe.org/pressphotos/Chita%20Rivera.html",
+            "https://www.broadwayworld.com/article/Chita-Rivera-The-Dancers-Life-Extends-again-Through-Nov-6-20051007",
+            "https://archives.sandiegoreader.com/2005/sdreader-20051013.pdf#page=115"
+          ]
+        },
+        "crossLinkFrom": "chita-rivera-the-dancers-life-2005",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Come From Away, Seattle, WA, 2015",
+        "show": {
+          "id": "come-from-away-regional-2015",
+          "slug": "come-from-away-regional-2015",
+          "title": "Come From Away",
+          "venue": "Seattle Repertory Theatre (Bagley Wright Theatre), Seattle, WA",
+          "city": "seattle-wa",
+          "previewsStartDate": "2015-11-13",
+          "openingDate": "2015-11-18",
+          "closingDate": "2015-12-20",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2015-2016",
+          "evidenceUrls": [
+            "https://ovrtur.com/production/2902655",
+            "https://www.broadwayworld.com/seattle/article/COME-FROM-AWAY-with-Jenn-Colella-Chad-Kimball-and-More-Opens-Tonight-at-Seattle-Rep-20151118",
+            "https://www.broadwayworld.com/seattle/article/Review-Emotionally-Transcendent-COME-FROM-AWAY-at-Seattle-Rep-20151119",
+            "https://www.cityartsmagazine.com/art-human-kindness/"
+          ]
+        },
+        "crossLinkFrom": "come-from-away-2017",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Come Fly Away, Atlanta, GA, 2009",
+        "show": {
+          "id": "come-fly-away-regional-2009",
+          "slug": "come-fly-away-regional-2009",
+          "title": "Come Fly Away",
+          "venue": "Alliance Theatre, Atlanta, GA",
+          "city": "atlanta-ga",
+          "previewsStartDate": "2009-09-15",
+          "openingDate": "2009-09-23",
+          "closingDate": "2009-10-11",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2009-2010",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/article/Tharp-To-Celebrate-Sinatras-Voice-With-COME-FLY-WITH-ME-At-Atlantas-Alliance-Theatre-20090811",
+            "https://www.theatermania.com/news/twyla-tharps-frank-sinatra-musical-to-open-alliance-season-tour-and-possibly-come-to-broadway_18587/",
+            "https://www.washingtonpost.com/archive/entertainment/2009/10/04/when-tharp-meets-sinatra-she-does-it-her-way/85e121ec-f187-4759-a1d8-bd9a010dd278/"
+          ]
+        },
+        "crossLinkFrom": "come-fly-away-2010",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Curtains, Los Angeles, CA, 2006",
+        "show": {
+          "id": "curtains-regional-2006",
+          "slug": "curtains-regional-2006",
+          "title": "Curtains",
+          "venue": "Ahmanson Theatre, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2006-07-25",
+          "openingDate": "2006-08-09",
+          "closingDate": "2006-09-10",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2006-2007",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/danieley-hibbert-monk-paice-racey-and-ziemba-join-pierce-in-cast-of-ahmansons-curtains_8401/",
+            "https://www.playbill.com/article/going-up-curtains-kander-and-ebb-murder-mystery-musical-opens-in-la-com-134173",
+            "https://www.latimes.com/archives/la-xpm-2006-aug-11-et-curtains11-story.html"
+          ]
+        },
+        "crossLinkFrom": "curtains-2007",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Company, Cincinnati, OH, 2006",
+        "show": {
+          "id": "company-regional-2006",
+          "slug": "company-regional-2006",
+          "title": "Company",
+          "venue": "Robert S. Marx Theatre, Cincinnati, OH",
+          "city": "cincinnati-oh",
+          "previewsStartDate": "2006-03-14",
+          "openingDate": "2006-03-16",
+          "closingDate": "2006-04-14",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2005-2006",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/everybody-rise-and-grab-an-instrument-barbara-walsh-to-star-in-cincy-company-com-129854",
+            "https://www.cincyplay.com/about/tony-awards",
+            "https://www.theatermania.com/shows/ohio-theater/cincinnati-theater/company_117674/"
+          ]
+        },
+        "crossLinkFrom": "company-2006",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Desire Under the Elms, Chicago, IL, 2009",
+        "show": {
+          "id": "desire-under-the-elms-regional-2009",
+          "slug": "desire-under-the-elms-regional-2009",
+          "title": "Desire Under the Elms",
+          "venue": "Albert Theatre, Goodman Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2009-01-17",
+          "openingDate": "2009-01-26",
+          "closingDate": "2009-03-01",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2008-2009",
+          "evidenceUrls": [
+            "https://www.goodmantheatre.org/show/desire-under-the-elms/",
+            "https://playbill.com/article/oneills-desire-under-the-elms-with-dennehy-gugino-schreiber-opens-in-chicago-com-157313",
+            "https://www.theatreinchicago.com/desire-under-the-elms/2990/"
+          ]
+        },
+        "crossLinkFrom": "desire-under-the-elms-2009",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Dracula, the Musical, La Jolla, CA, 2001",
+        "show": {
+          "id": "dracula-the-musical-regional-2001",
+          "slug": "dracula-the-musical-regional-2001",
+          "title": "Dracula, the Musical",
+          "venue": "Mandell Weiss Theatre, La Jolla, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2001-10-09",
+          "openingDate": "2001-10-21",
+          "closingDate": "2001-11-25",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2001-2002",
+          "evidenceUrls": [
+            "https://lajollaplayhouse.org/who-we-are/about-the-playhouse/production-history/",
+            "https://ovrtur.com/production/2890818",
+            "https://playbill.com/article/dracula-closes-at-la-jolla-playhouse-nov-25-broadway-follows-in-fall-2002-com-99924"
+          ]
+        },
+        "crossLinkFrom": "dracula-the-musical-2004",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Dirty Rotten Scoundrels, San Diego, CA, 2004",
+        "show": {
+          "id": "dirty-rotten-scoundrels-regional-2004",
+          "slug": "dirty-rotten-scoundrels-regional-2004",
+          "title": "Dirty Rotten Scoundrels",
+          "venue": "Old Globe Theatre, San Diego, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2004-09-15",
+          "openingDate": "2004-09-22",
+          "closingDate": "2004-11-07",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2004-2005",
+          "evidenceUrls": [
+            "https://playbill.com/article/dirty-rotten-scoundrels-the-musical-opens-in-san-diego-sept-22-com-122029",
+            "https://ovrtur.com/production/2890761",
+            "https://pressarchive.theoldglobe.org/pressphotos/Dirty%20Rotten%20Scoundrels.html"
+          ]
+        },
+        "crossLinkFrom": "dirty-rotten-scoundrels-2005",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of First Date, Seattle, WA, 2012",
+        "show": {
+          "id": "first-date-regional-2012",
+          "slug": "first-date-regional-2012",
+          "title": "First Date",
+          "venue": "ACT Theatre, Falls Theatre, Seattle, WA",
+          "city": "seattle-wa",
+          "previewsStartDate": "2012-03-10",
+          "openingDate": "2012-03-29",
+          "closingDate": "2012-05-20",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2011-2012",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/seattle/article/Casting-Announced-for-FIRST-DATE-a-Collaboration-Between-ACT-and-The-5th-Avenue-Theatre-20120223",
+            "https://www.broadwayworld.com/seattle/article/STAGE-TUBE-Sneak-Peek-at-5th-Avenue-ATCs-FIRST-DATE-20120310",
+            "https://www.broadwayworld.com/seattle/article/BWW-Reviews-FIRST-DATE-at-ACT-20120330",
+            "https://www.talkinbroadway.com/page/regional/seattle/se518.html"
+          ]
+        },
+        "crossLinkFrom": "first-date-2013",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of End of the Rainbow, Minneapolis, MN, 2012",
+        "show": {
+          "id": "end-of-the-rainbow-regional-2012",
+          "slug": "end-of-the-rainbow-regional-2012",
+          "title": "End of the Rainbow",
+          "venue": "McGuire Proscenium Stage, Guthrie Theater, Minneapolis, MN",
+          "city": "minneapolis-mn",
+          "openingDate": "2012-01-28",
+          "closingDate": "2012-03-11",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2011-2012",
+          "evidenceUrls": [
+            "https://www.theatermania.com/shows/minnesota-theater/minneapolis-theater/end-of-the-rainbow_182563/",
+            "https://www.guthrietheater.org/about/our-history/",
+            "https://www.playbill.com/productions/end-of-the-rainbow-belasco-theatre-vault-0000013763",
+            "https://www.playbill.com/article/guthrie-plans-musical-roman-holiday-and-broadway-bound-garland-play-end-of-the-rainbow-com-178383"
+          ]
+        },
+        "crossLinkFrom": "end-of-the-rainbow-2012",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Electra, Princeton, NJ, 1998",
+        "show": {
+          "id": "electra-regional-1998",
+          "slug": "electra-regional-1998",
+          "title": "Electra",
+          "venue": "McCarter Theatre, Princeton, NJ",
+          "city": "princeton-nj",
+          "openingDate": "1998-09-18",
+          "closingDate": "1998-10-04",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1998-1999",
+          "evidenceUrls": [
+            "https://playbill.com/article/mccarters-wanamaker-bloom-electra-may-transfer-to-new-york-com-77468",
+            "https://playbill.com/production/electra-ethel-barrymore-theatre-vault-0000004301",
+            "https://www.digifind-it.com/westfield/data/newspapers/The%20Westfield%20Record%20Press/1998/1998-09-25.pdf#page=10",
+            "https://web.english.upenn.edu/~cmazer/electra2.html"
+          ]
+        },
+        "crossLinkFrom": "electra-1998",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Follies, Washington, DC, 2011",
+        "show": {
+          "id": "follies-regional-2011",
+          "slug": "follies-regional-2011",
+          "title": "Follies",
+          "venue": "Eisenhower Theater, Kennedy Center, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "2011-05-07",
+          "openingDate": "2011-05-21",
+          "closingDate": "2011-06-19",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2010-2011",
+          "evidenceUrls": [
+            "https://www.washingtonpost.com/archive/style/2010/08/26/peters-to-star-in-follies/f60943bc-ff16-4a83-a2fd-ba6d94ad4af4/",
+            "https://www.washingtonpost.com/lifestyle/style/kennedy-centers-follies-is-broadway-bound/2011/06/15/AGlyGNWH_story.html",
+            "https://www.broadwayworld.com/article/FOLLIES-Ends-Kennedy-Center-Run-Heads-for-Broadway-20110619",
+            "https://www.washingtonpost.com/lifestyle/style/peter-marks-reviews-kennedy-centers-revival-of-sondheims-follies/2011/05/22/AFNZ9M9G_story.html"
+          ]
+        },
+        "crossLinkFrom": "follies-2011",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Flower Drum Song, Los Angeles, CA, 2001",
+        "show": {
+          "id": "flower-drum-song-regional-2001",
+          "slug": "flower-drum-song-regional-2001",
+          "title": "Flower Drum Song",
+          "venue": "Mark Taper Forum, Los Angeles, CA",
+          "city": "los-angeles-ca",
+          "previewsStartDate": "2001-10-02",
+          "openingDate": "2001-10-14",
+          "closingDate": "2001-12-02",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2001-2002",
+          "evidenceUrls": [
+            "https://playbill.com/article/revised-flower-drum-song-w-salonga-and-llana-plays-la-oct-2-dec-2-com-98891",
+            "https://playbill.com/article/hwang-revised-flower-drum-song-w-salonga-and-llana-opens-in-la-oct-14-com-99147",
+            "https://www.latimes.com/archives/la-xpm-2001-oct-15-ca-57392-story.html",
+            "https://www.latimes.com/archives/la-xpm-2003-feb-26-et-quick26.3-story.html"
+          ]
+        },
+        "crossLinkFrom": "flower-drum-song-2002",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Gigi, Washington, DC, 2015",
+        "show": {
+          "id": "gigi-regional-2015",
+          "slug": "gigi-regional-2015",
+          "title": "Gigi",
+          "venue": "Eisenhower Theater, The John F. Kennedy Center for the Performing Arts, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "2015-01-16",
+          "openingDate": "2015-01-29",
+          "closingDate": "2015-02-12",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/gigi-starring-vanessa-hudgens-ends-kennedy-center-run-broadway-is-next-com-341525",
+            "https://www.theatermania.com/news/high-school-musical-star-vanessa-hudgens-to-lead-cast-of-broadway-bound-gigi_69846/",
+            "https://www.theatermania.com/news/vanessa-hudgens-led-gigi-to-release-cast-album_72200/",
+            "https://www.washingtonpost.com/entertainment/theater_dance/kennedy-centers-gigi-starring-vanessa-hudgens-affirms-its-undistinguished-status/2015/01/29/2f3140e2-a7ee-11e4-a162-121d06ca77f1_story.html"
+          ]
+        },
+        "crossLinkFrom": "gigi-2015",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Hadestown, Edmonton, AB, 2017",
+        "show": {
+          "id": "hadestown-regional-2017",
+          "slug": "hadestown-regional-2017",
+          "title": "Hadestown",
+          "venue": "Shoctor Stage, Citadel Theatre, Edmonton, AB",
+          "city": "edmonton-ab",
+          "previewsStartDate": "2017-11-11",
+          "openingDate": "2017-11-16",
+          "closingDate": "2017-12-03",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2017-2018",
+          "evidenceUrls": [
+            "https://citadeltheatre.com/wp-content/uploads/2021/10/MEDIA_RELEASE-Hadestown_VHD7wWB.pdf",
+            "https://citadeltheatre.com/wp-content/uploads/2021/10/Media_Release_Season_Launch.pdf",
+            "https://www.ibdb.com/broadway-organization/the-citadel-theatre-522076",
+            "https://12thnight.ca/2017/11/11/the-high-line-to-hadestown/"
+          ]
+        },
+        "crossLinkFrom": "hadestown-2019",
+        "inheritReviews": false
+      }
+    ]
+  }
+}

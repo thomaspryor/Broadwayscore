@@ -1,0 +1,844 @@
+{
+  "issueNumber": "bro-10429-rest-f",
+  "planId": "c84c65f1-9f40-4795-ab67-5895944ef49e",
+  "status": "pending",
+  "createdAt": "2027-01-01T01:49:15.912Z",
+  "afterPlan": "bro-10429-rest-e",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add the remaining pre-Broadway runs the owner approved (BRO-10429) (part 6 of 9)",
+    "steps": [
+      "Add the pre-Broadway run of Glory Days, Arlington, VA, 2008",
+      "Add the pre-Broadway run of Grand Horizons, Williamstown, MA, 2019",
+      "Add the pre-Broadway run of Hairspray, Seattle, WA, 2002",
+      "Add the pre-Broadway run of Here There Are Blueberries, La Jolla, CA, 2022",
+      "Add the pre-Broadway run of Having Our Say, Princeton, NJ, 1995",
+      "Add the pre-Broadway run of High, Hartford, CT, 2010",
+      "Add the pre-Broadway run of High Society, San Francisco, CA, 1997",
+      "Add the pre-Broadway run of Holiday Inn, The New Irving Berlin Musical, East Haddam, CT, 2014",
+      "Add the pre-Broadway run of High Fidelity, Boston, MA, 2006",
+      "Add the pre-Broadway run of Honeymoon in Vegas, Millburn, NJ, 2013",
+      "Add the pre-Broadway run of How to Dance in Ohio, Syracuse, NY, 2022",
+      "Add the pre-Broadway run of Hot Feet, Washington, DC, 2006",
+      "Add the pre-Broadway run of Hollywood Arms, Chicago, IL, 2002",
+      "Add the pre-Broadway run of Illinoise, Annandale-on-Hudson, NY, 2023",
+      "Add the pre-Broadway run of How to Succeed in Business Without Really Trying, La Jolla, CA, 1994",
+      "Add the pre-Broadway run of Imaginary Friends, San Diego, CA, 2002",
+      "Add the pre-Broadway run of Illinoise, Chicago, IL, 2024",
+      "Add the pre-Broadway run of Indecent, New Haven, CT, 2015",
+      "Add the pre-Broadway run of It Shoulda Been You, New Brunswick, NJ, 2011",
+      "Add the pre-Broadway run of Jersey Boys, La Jolla, CA, 2004",
+      "Add the pre-Broadway run of Jane Eyre, La Jolla, CA, 1999",
+      "Add the pre-Broadway run of Jesus Christ Superstar, San Diego, CA, 2011",
+      "Add the pre-Broadway run of La Bohème, San Francisco, CA, 2002",
+      "Add the pre-Broadway run of Legally Blonde, San Francisco, CA, 2007",
+      "Add the pre-Broadway run of Jesus Christ Superstar, Stratford, ON, 2011"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Glory Days, Arlington, VA, 2008",
+        "show": {
+          "id": "glory-days-regional-2008",
+          "slug": "glory-days-regional-2008",
+          "title": "Glory Days",
+          "venue": "The Max at Signature Theatre, Arlington, VA",
+          "city": "washington-dc",
+          "previewsStartDate": "2008-01-15",
+          "openingDate": "2008-01-24",
+          "closingDate": "2008-02-17",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2007-2008",
+          "evidenceUrls": [
+            "https://shop.concordtheatricals.com/api/v1/product/document/126577#page=5",
+            "https://www.metroweekly.com/2008/01/young-bucks/",
+            "https://www.broadwayworld.com/washington-dc/article/Glory-Days-World-Premiere-Musical-at-Signature-Theatre-20080125"
+          ]
+        },
+        "crossLinkFrom": "glory-days-2008",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Grand Horizons, Williamstown, MA, 2019",
+        "show": {
+          "id": "grand-horizons-regional-2019",
+          "slug": "grand-horizons-regional-2019",
+          "title": "Grand Horizons",
+          "venue": "MainStage, '62 Center for Theatre & Dance, Williamstown, MA",
+          "city": "williamstown-ma",
+          "openingDate": "2019-07-17",
+          "closingDate": "2019-07-28",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "2019-2020",
+          "evidenceUrls": [
+            "https://www.wtfestival.org/main-events/grand-horizons/",
+            "https://www.wtfestival.org/seasons/2019/",
+            "https://www.wtfestival.org/place/"
+          ]
+        },
+        "crossLinkFrom": "grand-horizons-2020",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Hairspray, Seattle, WA, 2002",
+        "show": {
+          "id": "hairspray-regional-2002",
+          "slug": "hairspray-regional-2002",
+          "title": "Hairspray",
+          "venue": "The 5th Avenue Theatre, Seattle, WA",
+          "city": "seattle-wa",
+          "previewsStartDate": "2002-05-30",
+          "openingDate": "2002-06-12",
+          "closingDate": "2002-06-23",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2002-2003",
+          "evidenceUrls": [
+            "https://playbill.com/article/broadway-will-sport-a-new-do-with-hairspray-com-105655",
+            "https://www.seattlepi.com/entertainment/article/hairspray-the-musical-1080375.php",
+            "https://playbill.com/article/cant-stop-the-beat-hairspray-ends-in-seattle-june-23-begins-broadway-july-18-com-106664"
+          ]
+        },
+        "crossLinkFrom": "hairspray-2002",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Here There Are Blueberries, La Jolla, CA, 2022",
+        "show": {
+          "id": "here-there-are-blueberries-regional-2022",
+          "slug": "here-there-are-blueberries-regional-2022",
+          "title": "Here There Are Blueberries",
+          "venue": "Sheila and Hughes Potiker Theatre, La Jolla Playhouse, La Jolla, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2022-07-26",
+          "openingDate": "2022-07-31",
+          "closingDate": "2022-08-21",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2022-2023",
+          "evidenceUrls": [
+            "https://lajollaplayhouse.org/wp-content/uploads/BLUEBERRIES-Cast-Creative-Team-Announcement.pdf#page=3",
+            "https://playbill.com/production/here-there-are-blueberries-regional-la-jolla-playhouse-sheila-and-hughes-potiker-theatre-2022"
+          ]
+        },
+        "crossLinkFrom": "here-there-are-blueberries-2026",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Having Our Say, Princeton, NJ, 1995",
+        "show": {
+          "id": "having-our-say-regional-1995",
+          "slug": "having-our-say-regional-1995",
+          "title": "Having Our Say",
+          "venue": "McCarter Theatre Center, Princeton, NJ",
+          "city": "princeton-nj",
+          "openingDate": "1995-02-07",
+          "closingDate": "1995-02-26",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1994-1995",
+          "evidenceUrls": [
+            "https://www.concordtheatricals.com/p/13525/having-our-say-the-delany-sisters-first-100-years",
+            "https://www.digifind-it.com/franklin/data/newspapers/Franklin%20Focus/1995/1995-02-09.pdf#page=35"
+          ]
+        },
+        "crossLinkFrom": "having-our-say-1995",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of High, Hartford, CT, 2010",
+        "show": {
+          "id": "high-regional-2010",
+          "slug": "high-regional-2010",
+          "title": "High",
+          "venue": "TheaterWorks, Hartford, CT",
+          "city": "hartford-ct",
+          "openingDate": "2010-07-02",
+          "closingDate": "2010-08-22",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "2010-2011",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/connecticut/article/Berresse-Jonigkeit-and-Turner-Lead-HIGH-At-TheaterWorks-in-Hartford-72-20100702",
+            "https://www.broadwayworld.com/article/Kathleen-Turner-to-Star-in-Matthew-Lombardos-HIGH-at-TheaterWorks-79822-20100709"
+          ]
+        },
+        "crossLinkFrom": "high-2011",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of High Society, San Francisco, CA, 1997",
+        "show": {
+          "id": "high-society-regional-1997",
+          "slug": "high-society-regional-1997",
+          "title": "High Society",
+          "venue": "Geary Theatre (American Conservatory Theatre), San Francisco, CA",
+          "city": "san-francisco-ca",
+          "previewsStartDate": "1997-09-01",
+          "openingDate": "1997-09-10",
+          "closingDate": "1997-10-05",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1997-1998",
+          "evidenceUrls": [
+            "https://ovrtur.com/production/2891600",
+            "https://www.sfgate.com/performance/article/High-on-Society-ACT-s-Broadway-bound-Cole-2807761.php",
+            "https://www.sfgate.com/entertainment/article/Cole-Porter-ridin-high-3101177.php"
+          ]
+        },
+        "crossLinkFrom": "high-society-1998",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Holiday Inn, The New Irving Berlin Musical, East Haddam, CT, 2014",
+        "show": {
+          "id": "holiday-inn-the-new-irving-berlin-musical-regional-2014",
+          "slug": "holiday-inn-the-new-irving-berlin-musical-regional-2014",
+          "title": "Holiday Inn, The New Irving Berlin Musical",
+          "venue": "The Goodspeed, East Haddam, CT",
+          "city": "east-haddam-ct",
+          "previewsStartDate": "2014-09-19",
+          "openingDate": "2014-10-15",
+          "closingDate": "2014-12-28",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2014-2015",
+          "evidenceUrls": [
+            "https://www.goodspeed.org/shows/irving-berlins-holiday-inn",
+            "https://www.playbill.com/article/photo-exclusive-so-much-to-celebrate-a-two-show-day-at-goodspeeds-holiday-inn-with-hayley-podschun-com-334817",
+            "https://www.broadwayworld.com/article/Noah-Racey-Corey-Mach-Hayley-Podschun-Patti-Murin-and-More-to-Lead-Goodspeeds-IRVING-BERLINS-HOLIDAY-INN-World-Premiere-20140918"
+          ]
+        },
+        "crossLinkFrom": "holiday-inn-the-new-irving-berlin-musical-2016",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of High Fidelity, Boston, MA, 2006",
+        "show": {
+          "id": "high-fidelity-regional-2006",
+          "slug": "high-fidelity-regional-2006",
+          "title": "High Fidelity",
+          "venue": "Colonial Theatre, Boston, MA",
+          "city": "boston-ma",
+          "previewsStartDate": "2006-09-30",
+          "openingDate": "2006-10-05",
+          "closingDate": "2006-10-22",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2006-2007",
+          "evidenceUrls": [
+            "https://ovrtur.com/production/2897274",
+            "https://www.broadwayworld.com/article/High-Fidelity-Spins-Into-Bway-After-Fall-Boston-Tryout-20060424",
+            "https://www.broadwayworld.com//article/Fidelity-Tix-On-Sale-to-Visa-Holders-99-to-Public-924-20060908",
+            "https://www.bahistory.org/Newspapers/News_ABTab_20061013.pdf#page=18"
+          ]
+        },
+        "crossLinkFrom": "high-fidelity-2006",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Honeymoon in Vegas, Millburn, NJ, 2013",
+        "show": {
+          "id": "honeymoon-in-vegas-regional-2013",
+          "slug": "honeymoon-in-vegas-regional-2013",
+          "title": "Honeymoon in Vegas",
+          "venue": "Paper Mill Playhouse, Millburn, NJ",
+          "city": "millburn-nj",
+          "previewsStartDate": "2013-09-26",
+          "openingDate": "2013-10-06",
+          "closingDate": "2013-10-27",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2013-2014",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/in-rehearsal-with-paper-mill-playhouses-honeymoon-in-vegas-starring-tony-danza_65992/",
+            "https://www.playbill.com/article/complete-cast-and-creative-team-announced-for-paper-mills-broadway-bound-honeymoon-in-vegas-com-208605",
+            "https://curtainup.com/honeymoonnj.html",
+            "https://www.theatermania.com/shows/new-jersey-theater/north-jersey-theater/honeymoon-in-vegas_199018/"
+          ]
+        },
+        "crossLinkFrom": "honeymoon-in-vegas-2015",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of How to Dance in Ohio, Syracuse, NY, 2022",
+        "show": {
+          "id": "how-to-dance-in-ohio-regional-2022",
+          "slug": "how-to-dance-in-ohio-regional-2022",
+          "title": "How to Dance in Ohio",
+          "venue": "Syracuse Stage, Syracuse, NY",
+          "city": "syracuse-ny",
+          "previewsStartDate": "2022-09-21",
+          "openingDate": "2022-09-23",
+          "closingDate": "2022-10-09",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2022-2023",
+          "evidenceUrls": [
+            "https://playbill.com/production/how-to-dance-in-ohio-regional-syracuse-stage-2022",
+            "https://playbill.com/article/see-photos-of-the-new-musical-how-to-dance-in-ohio",
+            "https://thenewshouse.com/entertainment/arts-and-culture/how-to-dance-in-ohio-syracuse-stage/"
+          ]
+        },
+        "crossLinkFrom": "how-to-dance-in-ohio-2023",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Hot Feet, Washington, DC, 2006",
+        "show": {
+          "id": "hot-feet-regional-2006",
+          "slug": "hot-feet-regional-2006",
+          "title": "Hot Feet",
+          "venue": "National Theatre, Washington, DC",
+          "city": "washington-dc",
+          "previewsStartDate": "2006-03-21",
+          "openingDate": "2006-03-28",
+          "closingDate": "2006-04-09",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2005-2006",
+          "evidenceUrls": [
+            "https://www.washingtonpost.com/archive/lifestyle/2006/03/10/the-week-of-march-17/a2a6e3c8-bc42-4880-8a3b-f014099a497b/",
+            "https://www.washingtonpost.com/archive/lifestyle/2006/03/30/at-the-national-hot-feet-tramples-earth-wind-38/94d81546-7159-4622-88fb-cf54048c846e/",
+            "https://www.broadwayworld.com/article/Hot-Feet-Begins-Pre-Broadway-Run-in-DC-March-21-20060317",
+            "https://www.playbill.com/article/getaway-earth-wind-fire-musical-flies-from-dc-april-9-next-stop-broadway-com-131872"
+          ]
+        },
+        "crossLinkFrom": "hot-feet-2006",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Hollywood Arms, Chicago, IL, 2002",
+        "show": {
+          "id": "hollywood-arms-regional-2002",
+          "slug": "hollywood-arms-regional-2002",
+          "title": "Hollywood Arms",
+          "venue": "Goodman Theatre, Albert Theatre, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2002-04-19",
+          "openingDate": "2002-04-29",
+          "closingDate": "2002-05-26",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2001-2002",
+          "evidenceUrls": [
+            "https://www.goodmantheatre.org/show/hollywood-arms/",
+            "https://www.ibdb.com/broadway-production/hollywood-arms-13416",
+            "https://www.broadwaytovegas.com/April28%2C2002.html",
+            "https://www.concordtheatricals.com/a/101176/carrie-hamilton"
+          ]
+        },
+        "crossLinkFrom": "hollywood-arms-2002",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Illinoise, Annandale-on-Hudson, NY, 2023",
+        "show": {
+          "id": "illinoise-regional-2023",
+          "slug": "illinoise-regional-2023",
+          "title": "Illinoise",
+          "venue": "Sosnoff Theater, Annandale-on-Hudson, NY",
+          "city": "annandale-on-hudson-ny",
+          "openingDate": "2023-06-23",
+          "closingDate": "2023-07-02",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2023-2024",
+          "evidenceUrls": [
+            "https://fishercenter.bard.edu/explore-learn/illinoise/",
+            "https://fishercenter.bard.edu/events/illinois/2023-06-23/",
+            "https://fishercenter.bard.edu/events/month/2023-06/",
+            "https://fishercenter.bard.edu/events/list/?tribe-bar-date=2023-06-01"
+          ]
+        },
+        "crossLinkFrom": "illinoise-2024",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of How to Succeed in Business Without Really Trying, La Jolla, CA, 1994",
+        "show": {
+          "id": "how-to-succeed-in-business-without-really-trying-regional-1994",
+          "slug": "how-to-succeed-in-business-without-really-trying-regional-1994",
+          "title": "How to Succeed in Business Without Really Trying",
+          "venue": "Mandell Weiss Theatre, La Jolla, CA",
+          "city": "san-diego-ca",
+          "openingDate": "1994-10-30",
+          "closingDate": "1994-12-04",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research:first-performance",
+          "closingDateSource": "press-research",
+          "season": "1994-1995",
+          "evidenceUrls": [
+            "https://ovrtur.com/production/2883244",
+            "https://lajollaplayhouse.org/highlights/",
+            "https://www.latimes.com/archives/la-xpm-1994-11-01-ca-57119-story.html"
+          ]
+        },
+        "crossLinkFrom": "how-to-succeed-in-business-without-really-trying-1995",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Imaginary Friends, San Diego, CA, 2002",
+        "show": {
+          "id": "imaginary-friends-regional-2002",
+          "slug": "imaginary-friends-regional-2002",
+          "title": "Imaginary Friends",
+          "venue": "Old Globe Theatre, San Diego, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2002-09-21",
+          "openingDate": "2002-09-28",
+          "closingDate": "2002-11-03",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2002-2003",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/san-diegos-globe-has-imaginary-friends-pericles-millers-sons-com-104738",
+            "https://www.theatermania.com/shows/california-theater/san-diego-theater/imaginary-friends_15719/",
+            "https://www.theoldglobe.org/globalassets/pdfs/globe-pdfs/production-list.pdf?id=23620#page=57"
+          ]
+        },
+        "crossLinkFrom": "imaginary-friends-2002",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Illinoise, Chicago, IL, 2024",
+        "show": {
+          "id": "illinoise-regional-2024",
+          "slug": "illinoise-regional-2024",
+          "title": "Illinoise",
+          "venue": "The Yard at Chicago Shakespeare Theater, Chicago, IL",
+          "city": "chicago-il",
+          "previewsStartDate": "2024-01-28",
+          "openingDate": "2024-02-03",
+          "closingDate": "2024-02-18",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2023-2024",
+          "evidenceUrls": [
+            "https://www.chicagoshakes.com/press-releases/2324_illinoise/",
+            "https://www.chicagoshakes.com/productions/2324-illinoise/",
+            "https://news.wttw.com/2024/02/01/15-things-know-about-sufjan-stevens-and-album-inspired-illinoise-new-show-chicago-shakespeare-theater",
+            "https://news.wttw.com/2024/02/07/illinoise-unique-and-brilliantly-realized-interpretation-music-sufjan-stevens-review"
+          ]
+        },
+        "crossLinkFrom": "illinoise-2024",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Indecent, New Haven, CT, 2015",
+        "show": {
+          "id": "indecent-regional-2015",
+          "slug": "indecent-regional-2015",
+          "title": "Indecent",
+          "venue": "Yale Repertory Theatre's University Theatre, New Haven, CT",
+          "city": "new-haven-ct",
+          "previewsStartDate": "2015-10-02",
+          "openingDate": "2015-10-08",
+          "closingDate": "2015-10-24",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2015-2016",
+          "evidenceUrls": [
+            "https://news.yale.edu/2015/07/21/blisteringly-funny-comedies-highlight-yale-rep-s-new-season",
+            "https://www.broadwayworld.com/equity-audition/YALE-REPERTORY-THEATRE-2015-16-SEASON-Yale-Repertory-Theatre-2015-10685",
+            "https://news.yale.edu/2015/09/23/yale-rep-begins-its-new-season-world-premiere-indecent",
+            "https://www.nhregister.com/entertainment/article/Review-Indecent-triumphs-on-all-fronts-at-11348360.php"
+          ]
+        },
+        "crossLinkFrom": "indecent-2017",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of It Shoulda Been You, New Brunswick, NJ, 2011",
+        "show": {
+          "id": "it-shoulda-been-you-regional-2011",
+          "slug": "it-shoulda-been-you-regional-2011",
+          "title": "It Shoulda Been You",
+          "venue": "George Street Playhouse, New Brunswick, NJ",
+          "city": "new-brunswick-nj",
+          "previewsStartDate": "2011-10-04",
+          "openingDate": "2011-10-14",
+          "closingDate": "2011-11-06",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2011-2012",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/new-jersey/regional/It-Shoulda-Been-You-14754",
+            "https://www.theatermania.com/news/edward-hibbert-to-join-tyne-daly-harriet-harris-in-it-shoulda-been-you_38582/",
+            "https://www.lisahowardnyc.com/wp-content/uploads/2011/10/variety-111017-shoulda-been-you.pdf",
+            "https://www.lisahowardnyc.com/wp-content/uploads/2011/10/backstage-111017-shoulda-been-you.pdf"
+          ]
+        },
+        "crossLinkFrom": "it-shoulda-been-you-2015",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Jersey Boys, La Jolla, CA, 2004",
+        "show": {
+          "id": "jersey-boys-regional-2004",
+          "slug": "jersey-boys-regional-2004",
+          "title": "Jersey Boys",
+          "venue": "Mandell Weiss Theatre, La Jolla, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2004-10-05",
+          "openingDate": "2004-10-17",
+          "closingDate": "2005-01-16",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2004-2005",
+          "evidenceUrls": [
+            "https://lajollaplayhouse.org/who-we-are/about-the-playhouse/production-history/",
+            "https://playbill.com/article/the-four-seasons-musical-jersey-boys-debut-extends-again-to-jan-16-com-122939",
+            "https://www.latimes.com/archives/la-xpm-2004-oct-19-et-jersey19-story.html"
+          ]
+        },
+        "crossLinkFrom": "jersey-boys-2005",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Jane Eyre, La Jolla, CA, 1999",
+        "show": {
+          "id": "jane-eyre-regional-1999",
+          "slug": "jane-eyre-regional-1999",
+          "title": "Jane Eyre",
+          "venue": "Mandell Weiss Theatre, La Jolla Playhouse, La Jolla, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "1999-07-13",
+          "openingDate": "1999-07-25",
+          "closingDate": "1999-08-29",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "1999-2000",
+          "evidenceUrls": [
+            "https://lajollaplayhouse.org/who-we-are/about-the-playhouse/production-history/",
+            "https://ovrtur.com/production/2898756",
+            "https://playbill.com/article/jane-eyre-loses-first-preview-nov-7-romance-begins-nov-8-com-93008"
+          ]
+        },
+        "crossLinkFrom": "jane-eyre-2000",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Jesus Christ Superstar, San Diego, CA, 2011",
+        "show": {
+          "id": "jesus-christ-superstar-regional-2011",
+          "slug": "jesus-christ-superstar-regional-2011",
+          "title": "Jesus Christ Superstar",
+          "venue": "Mandell Weiss Theatre, San Diego, CA",
+          "city": "san-diego-ca",
+          "previewsStartDate": "2011-11-18",
+          "openingDate": "2011-11-30",
+          "closingDate": "2011-12-31",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2011-2012",
+          "evidenceUrls": [
+            "https://www.theatermania.com/shows/california-theater/los-angeles-theater/jesus-christ-superstar_185143/",
+            "https://lajollaplayhouse.org/who-we-are/about-the-playhouse/production-history/"
+          ]
+        },
+        "crossLinkFrom": "jesus-christ-superstar-2012",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of La Bohème, San Francisco, CA, 2002",
+        "show": {
+          "id": "la-boheme-regional-2002",
+          "slug": "la-boheme-regional-2002",
+          "title": "La Bohème",
+          "venue": "Curran Theatre, San Francisco, CA",
+          "city": "san-francisco-ca",
+          "previewsStartDate": "2002-10-01",
+          "openingDate": "2002-10-15",
+          "closingDate": "2002-11-10",
+          "status": "closed",
+          "type": "special",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2002-2003",
+          "evidenceUrls": [
+            "https://playbill.com/article/hello-young-lovers-san-francisco-welcomes-la-boheme-oct-1-tix-on-sale-aug-4-com-107227",
+            "https://playbill.com/article/la-boheme-opens-pre-broadway-run-in-san-francisco-oct-15-com-108913",
+            "https://www.sfgate.com/entertainment/article/luhrmann-s-radical-new-boheme-director-brings-2796029.php"
+          ]
+        },
+        "crossLinkFrom": "la-boheme-2002",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Legally Blonde, San Francisco, CA, 2007",
+        "show": {
+          "id": "legally-blonde-regional-2007",
+          "slug": "legally-blonde-regional-2007",
+          "title": "Legally Blonde",
+          "venue": "Golden Gate Theatre, San Francisco, CA",
+          "city": "san-francisco-ca",
+          "previewsStartDate": "2007-01-23",
+          "openingDate": "2007-02-06",
+          "closingDate": "2007-02-24",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2006-2007",
+          "evidenceUrls": [
+            "https://www.playbill.com/article/an-elle-of-a-town-san-fran-welcomes-world-premiere-of-legally-blonde-com-137882",
+            "https://www.playbill.com/article/omigod-you-guys-legally-blonde-opens-in-san-francisco-feb-6-com-138281",
+            "https://www.theatermania.com/news/san-francisco-spotlight-january-2007_9750/",
+            "https://www.broadwayworld.com/san-francisco/article/Legally-Blonde-to-PreBway-Debut-SF-Jan-23-2007-20060717"
+          ]
+        },
+        "crossLinkFrom": "legally-blonde-2007",
+        "inheritReviews": false
+      },
+      {
+        "type": "add-show",
+        "description": "Add the pre-Broadway run of Jesus Christ Superstar, Stratford, ON, 2011",
+        "show": {
+          "id": "jesus-christ-superstar-stratford-regional-2011",
+          "slug": "jesus-christ-superstar-stratford-regional-2011",
+          "title": "Jesus Christ Superstar",
+          "venue": "Avon Theatre, Stratford, ON",
+          "city": "stratford-on",
+          "openingDate": "2011-06-03",
+          "closingDate": "2011-11-06",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "season": "2011-2012",
+          "evidenceUrls": [
+            "https://ovrtur.com/venue/2107",
+            "https://www.broadwayworld.com/article/Photo-Coverage-Des-McAnuff-Takes-on-Jesus-Christ-Superstar-at-Stratford-20110605-page2",
+            "https://www.broadwayworld.com/article/Stratford-Shakespeare-Festivals-JESUS-CHRIST-SUPERSTAR-Extended-Through-116-20110722",
+            "https://www.stage-door.com/Theatre/2011/Entries/2011/6/4_Jesus_Christ_Superstar.html"
+          ]
+        },
+        "crossLinkFrom": "jesus-christ-superstar-2012",
+        "inheritReviews": false
+      }
+    ]
+  }
+}
