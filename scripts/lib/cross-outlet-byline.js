@@ -190,12 +190,20 @@ function copy(d, twin, pageName, now = new Date().toISOString()) {
 /**
  * The kept file without its own pointer back at the copy. A pair that points both ways can drop out of the published reviews
  * whole: Vulture's Spamalot (2023) did on 2027-01-01, when the copy was marked and the kept file still said its text was the
- * copy's. Null when there is nothing to clear.
+ * copy's. Null when there is nothing to clear, or the file was set or locked by hand.
  */
 function freeKeeper(kept, copyName) {
-  if (!kept || kept.duplicateTextOf !== copyName) return null;
+  if (!kept || handSet(kept) || kept.duplicateTextOf !== copyName) return null;
   const { duplicateTextOf, ...rest } = kept;
   return { ...rest, duplicateClearReason: `cross-outlet-byline: ${duplicateTextOf} is the copy, this file is the one kept` };
+}
+
+/** The writes, in order, that make `file` a copy of `twin` without leaving the two pointing at each other. None when the kept
+ *  file is hand-set and points back: both then stay as they are. @returns {Array<[string, object]>} */
+function retire(d, file, twin, kept, pageName) {
+  const freed = freeKeeper(kept, file);
+  if (!freed && kept && kept.duplicateTextOf === file) return [];
+  return [...(freed ? [[twin, freed]] : []), [file, copy(d, twin, pageName)]];
 }
 
 /** Kept files of one show that still point back at a copy this settler marked. @returns {Array<[string, object]>} */
@@ -251,4 +259,4 @@ function copyOf(d, pageName, siblings, shown = () => true) {
   return hit ? hit[0] : null;
 }
 
-module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, copyDisputes, creditKey, shortForm, apply, copy, corrected, copyOf, takeName, freeKeeper, bothWays };
+module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, copyDisputes, creditKey, shortForm, apply, copy, corrected, copyOf, takeName, freeKeeper, retire, bothWays };

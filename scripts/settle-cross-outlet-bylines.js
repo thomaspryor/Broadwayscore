@@ -187,8 +187,8 @@ async function main() {
       if (twin) {
         count('copy of a review already on file');
         say(rel, `the page names ${name}; ${twin} already holds that review`);
-        const freed = B.freeKeeper(others.find(([n]) => n === twin)[1], path.basename(filePath));
-        if (!freed || write(freed, path.join(path.dirname(filePath), twin))) write(B.copy(d, twin, name));
+        const kept = others.find(([n]) => n === twin)[1];
+        B.retire(d, path.basename(filePath), twin, kept, name).every(([n, rec]) => write(rec, path.join(path.dirname(filePath), n)));
         continue;
       }
       const taken = B.takeName(d, path.basename(filePath), name, others, isHeldCopy);
