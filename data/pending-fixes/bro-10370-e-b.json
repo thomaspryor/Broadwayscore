@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-10370-e-b",
+  "planId": "e2f79b3a-4e46-4cf6-9b09-7989af08bed5",
+  "status": "pending",
+  "createdAt": "2027-01-01T03:51:30.713Z",
+  "afterPlan": "bro-10370-e",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Take 4 UK reviews and 9 other wrong finds off US tour pages (part 2 of 2)",
+    "steps": [
+      "waitress-tour-2026/wgntv--kristina-miller.json: wrongProduction",
+      "waitress-tour-2026/wgntv--kristina-miller.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2026/wgntv--kristina-miller.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2026/wgntv--kristina-miller.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2026/wgntv--kristina-miller.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "waitress-tour-2026/wgntv--kristina-miller.json: wrongProductionReason"
+      }
+    ]
+  }
+}

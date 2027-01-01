@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-10370-e",
+  "planId": "d4eb6c1f-8e9e-4925-9fbe-6fdfc248613c",
+  "status": "pending",
+  "createdAt": "2027-01-01T03:51:30.713Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Take 4 UK reviews and 9 other wrong finds off US tour pages (part 1 of 2)",
+    "steps": [
+      "my-fair-lady-tour-2019/north-west-end--oliver-giggins.json: wrongProductionManualClear",
+      "my-fair-lady-tour-2019/north-west-end--oliver-giggins.json: wrongProduction",
+      "my-fair-lady-tour-2019/north-west-end--oliver-giggins.json: wrongProductionReason",
+      "an-american-in-paris-tour-2022/simon-parris-man-in-chair--simon-parris.json: wrongProduction",
+      "an-american-in-paris-tour-2022/simon-parris-man-in-chair--simon-parris.json: wrongProductionReason",
+      "book-of-mormon-tour-2022/thescotsreviewer--callum-stott.json: wrongProduction",
+      "book-of-mormon-tour-2022/thescotsreviewer--callum-stott.json: wrongProductionReason",
+      "waitress-tour-2019/stylebham--scarlett-rea.json: wrongProduction",
+      "waitress-tour-2019/stylebham--scarlett-rea.json: wrongProductionReason",
+      "jesus-christ-superstar-tour-2019/liamrudden--unknown.json: wrongProduction",
+      "jesus-christ-superstar-tour-2019/liamrudden--unknown.json: wrongProductionReason",
+      "mrs-doubtfire-tour-2023/rollingstone--charisma-madarang.json: wrongProduction",
+      "mrs-doubtfire-tour-2023/rollingstone--charisma-madarang.json: wrongProductionReason",
+      "stereophonic-tour-2025/maryland-theatre-guide--unknown.json: wrongProduction",
+      "stereophonic-tour-2025/maryland-theatre-guide--unknown.json: wrongProductionReason",
+      "an-american-in-paris-tour-2022/keith-gow--unknown.json: wrongProduction",
+      "an-american-in-paris-tour-2022/keith-gow--unknown.json: wrongProductionReason",
+      "the-wiz-tour-2026/oazis--unknown.json: wrongProduction",
+      "the-wiz-tour-2026/oazis--unknown.json: wrongProductionReason",
+      "the-wiz-tour-2026/spryfilm--john-spry.json: wrongProduction",
+      "the-wiz-tour-2026/spryfilm--john-spry.json: wrongProductionReason",
+      "the-wiz-tour-2026/the-spokesman-review--erik-etherton.json: wrongProduction",
+      "the-wiz-tour-2026/the-spokesman-review--erik-etherton.json: wrongProductionReason",
+      "mystic-pizza-tour-2026/oazis--unknown.json: wrongProduction",
+      "mystic-pizza-tour-2026/oazis--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/north-west-end--oliver-giggins.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": true,
+        "newValue": false,
+        "description": "my-fair-lady-tour-2019/north-west-end--oliver-giggins.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/north-west-end--oliver-giggins.json",
+        "field": "wrongProduction",
+        "oldValue": false,
+        "newValue": true,
+        "description": "my-fair-lady-tour-2019/north-west-end--oliver-giggins.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-fair-lady-tour-2019/north-west-end--oliver-giggins.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "my-fair-lady-tour-2019/north-west-end--oliver-giggins.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-american-in-paris-tour-2022/simon-parris-man-in-chair--simon-parris.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "an-american-in-paris-tour-2022/simon-parris-man-in-chair--simon-parris.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-american-in-paris-tour-2022/simon-parris-man-in-chair--simon-parris.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "an-american-in-paris-tour-2022/simon-parris-man-in-chair--simon-parris.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "book-of-mormon-tour-2022/thescotsreviewer--callum-stott.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "book-of-mormon-tour-2022/thescotsreviewer--callum-stott.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "book-of-mormon-tour-2022/thescotsreviewer--callum-stott.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews the UK production, not the North American tour",
+        "description": "book-of-mormon-tour-2022/thescotsreviewer--callum-stott.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/stylebham--scarlett-rea.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "waitress-tour-2019/stylebham--scarlett-rea.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "waitress-tour-2019/stylebham--scarlett-rea.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews the UK production, not the North American tour",
+        "description": "waitress-tour-2019/stylebham--scarlett-rea.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/liamrudden--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jesus-christ-superstar-tour-2019/liamrudden--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jesus-christ-superstar-tour-2019/liamrudden--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews the UK production, not the North American tour",
+        "description": "jesus-christ-superstar-tour-2019/liamrudden--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-doubtfire-tour-2023/rollingstone--charisma-madarang.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mrs-doubtfire-tour-2023/rollingstone--charisma-madarang.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-doubtfire-tour-2023/rollingstone--charisma-madarang.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "mrs-doubtfire-tour-2023/rollingstone--charisma-madarang.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "stereophonic-tour-2025/maryland-theatre-guide--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "stereophonic-tour-2025/maryland-theatre-guide--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "stereophonic-tour-2025/maryland-theatre-guide--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "stereophonic-tour-2025/maryland-theatre-guide--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-american-in-paris-tour-2022/keith-gow--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "an-american-in-paris-tour-2022/keith-gow--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-american-in-paris-tour-2022/keith-gow--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Reviews another production, not the North American tour",
+        "description": "an-american-in-paris-tour-2022/keith-gow--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wiz-tour-2026/oazis--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-wiz-tour-2026/oazis--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wiz-tour-2026/oazis--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-wiz-tour-2026/oazis--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wiz-tour-2026/spryfilm--john-spry.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-wiz-tour-2026/spryfilm--john-spry.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wiz-tour-2026/spryfilm--john-spry.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Film or television review, not the North American tour",
+        "description": "the-wiz-tour-2026/spryfilm--john-spry.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wiz-tour-2026/the-spokesman-review--erik-etherton.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-wiz-tour-2026/the-spokesman-review--erik-etherton.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-wiz-tour-2026/the-spokesman-review--erik-etherton.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "the-wiz-tour-2026/the-spokesman-review--erik-etherton.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mystic-pizza-tour-2026/oazis--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mystic-pizza-tour-2026/oazis--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mystic-pizza-tour-2026/oazis--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Interview, preview or news item, not a review of the tour",
+        "description": "mystic-pizza-tour-2026/oazis--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}
