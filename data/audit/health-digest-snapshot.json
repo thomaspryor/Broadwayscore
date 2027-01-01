@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2027-01-01T10:27:23.379Z",
-  "showDataAt": "2027-01-01T09:49:43.627Z",
-  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 192)",
-  "bannerText": "2 errors, 8 warnings",
-  "consecutiveErrorDays": 192,
+  "generatedAt": "2027-01-01T11:10:53.937Z",
+  "showDataAt": "2027-01-01T10:30:32.389Z",
+  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 193)",
+  "bannerText": "2 errors, 9 warnings",
+  "consecutiveErrorDays": 193,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3618 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 2954 new ones arrived; 1078 more are parked with nothing to try now; 1181 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 4h old)",
+      "message": "FAIL: 3618 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 2954 new ones arrived; 1078 more are parked with nothing to try now; 1181 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 5h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
     },
     {
       "name": "Push-retry deadman",
-      "message": "64 push-retry failure(s) in the last 7d across Broadwayscore:main [Ingest Review URLs x42, Gather Review Data x7, Collect Review Texts x4, Collect WE/OB Review Texts x2, City Finder Daily x1, Rebuild Reviews Data x1, Test Suite x1, NYT Critics Picks Refresh x1, Rebuild Reviews (Fast) x1, Outlet Listing Poller (Opening Window) x1, Scrape New Aggregators x1, Audit WE Closing Dates x1, Weekly Secret Health Check x1]. Most recent reason: shallow-ancestry-unrecoverable. 420 committed file(s) discarded across 63 run(s). 14 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line).",
+      "message": "65 push-retry failure(s) in the last 7d across Broadwayscore:main [Ingest Review URLs x42, Gather Review Data x7, Collect Review Texts x4, Collect WE/OB Review Texts x2, NYT Critics Picks Refresh x2, City Finder Daily x1, Rebuild Reviews Data x1, Test Suite x1, Rebuild Reviews (Fast) x1, Outlet Listing Poller (Opening Window) x1, Scrape New Aggregators x1, Audit WE Closing Dates x1, Weekly Secret Health Check x1]. Most recent reason: retries-exhausted(deadline). 420 committed file(s) discarded across 63 run(s). 14 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line).",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     }
   ],
   "warns": [
     {
       "name": "Data quality: cross-outlet attribution drift",
-      "message": "Unreviewed cross-outlet attribution suspect(s) found (0h ago). The automatic repair ran this morning and this is still listed.",
+      "message": "Unreviewed cross-outlet attribution suspect(s) found (0h ago). The automatic repair did not finish this morning (still running).",
       "firstSeen": "2026-12-18T08:18:53.089Z"
     },
     {
@@ -29,7 +29,7 @@
     },
     {
       "name": "Autofix: digest rows listed 4+ days with no card",
-      "message": "1 digest row(s) listed 4+ days with no card: Feedback: needs-manual-review backlog (82d)",
+      "message": "1 digest row(s) listed 4+ days with no card: Data quality: cross-outlet attribution drift (14d)",
       "firstSeen": "2026-12-31T19:01:47.323Z"
     }
   ],
@@ -112,11 +112,6 @@
     "Data: national tours added automatically": {
       "at": "2026-12-31T13:18:38.586Z",
       "firstSeen": "2026-12-25T09:08:51.374Z",
-      "status": "warn"
-    },
-    "Cron: exempt-cron liveness": {
-      "at": "2026-12-31T13:18:38.586Z",
-      "firstSeen": "1970-01-01T00:00:00.000Z",
       "status": "warn"
     },
     "Quality: star-vs-score mismatch": {
@@ -289,7 +284,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-01T10:27:22.804Z"
+          "2027-01-01T11:10:53.812Z"
         ]
       ],
       "days": {
@@ -505,7 +500,7 @@
         ],
         [
           "2027-01-01T10:27:22.804Z",
-          "2027-01-01T10:27:22.804Z"
+          "2027-01-01T11:10:53.812Z"
         ]
       ],
       "returnedAt": "2027-01-01T10:27:22.804Z",
@@ -823,7 +818,7 @@
         ],
         [
           "2026-12-31T15:33:07.026Z",
-          "2027-01-01T10:27:22.804Z"
+          "2027-01-01T11:10:53.812Z"
         ]
       ],
       "returnedAt": "2027-01-01T06:53:04.839Z",
@@ -2491,7 +2486,7 @@
         ],
         [
           "2026-12-31T19:01:47.323Z",
-          "2027-01-01T10:27:22.804Z"
+          "2027-01-01T11:10:53.812Z"
         ]
       ],
       "returnedAt": "2027-01-01T10:27:22.804Z",
@@ -2773,7 +2768,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2027-01-01T10:27:22.804Z"
+          "2027-01-01T11:10:53.812Z"
         ]
       ],
       "days": {
@@ -2924,16 +2919,15 @@
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2026-12-31T10:22:26.536Z"
+          "2027-01-01T11:10:53.812Z"
         ]
       ],
       "reports": true,
-      "returnedAt": "2026-12-30T16:25:15.332Z",
+      "returnedAt": "2027-01-01T11:10:53.812Z",
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "gone"
-      },
-      "absentSince": "2026-12-31T13:18:38.586Z"
+        "2027-01-01": "listed"
+      }
     },
     "Commercial model: Boring Waltz fit": {
       "name": "Commercial model: Boring Waltz fit",
@@ -3150,10 +3144,10 @@
   },
   "queued": [
     {
-      "conditionKey": "express-retry-still-thin:la-fanciulla-del-west-off-broadway-2026",
-      "title": "Opening Night Express retry still found thin review coverage for la-fanciulla-del-west-off-broadway-2026",
-      "description": "The early auto-fire found next to nothing, and the same-night retry (still thin after retry — zero scoreable review records found) still hasn't closed the gap. Full-text upgrade will otherwise wait on the weekly recollect-for-scores.yml cron.",
-      "severity": "warn",
+      "conditionKey": "live-data-test:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url",
+      "title": "Live-data test failing: reviews.json: no new included review stores an aggregator-page url (scripts/lib/non-review-url-patterns.test.mjs)",
+      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"reviews.json: no new included review stores an aggregator-page url\" in scripts/lib/non-review-url-patterns.test.mjs is red against the live corpus.\n\naggregator-page urls on live reviews: oklahoma-tour-2021/theatreinla https://www.theatreinla.com/oklahoma/9538/; stereophonic-tour-2025/theatreinla https://www.theatreinla.com/stereophonic/10926/\n\n2 !== 0\n",
+      "severity": "error",
       "url": null,
       "decision": false,
       "info": false,
@@ -3161,74 +3155,11 @@
       "model": null,
       "tracked": null,
       "fields": [],
-      "testId": null,
-      "queuedAt": "2027-01-01T06:54:52.434Z"
-    },
-    {
-      "conditionKey": "health-check:Data: approved-fix drift",
-      "title": "BSC Daily: Data: approved-fix drift — still happening after 3 days",
-      "description": "Filed BRO-10464: this has been happening for 3+ days without clearing.\n\n1 unexplained approved-fix drift(s) across 11343 files with approvals\n\nnode scripts/audit-approved-fix-drift.js --strict lists the erased approvals; restore them with a pending-fix plan and fix the writer.",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-10464",
-      "fields": [
-        {
-          "name": "Check",
-          "value": "Data: approved-fix drift"
-        }
-      ],
-      "testId": null,
-      "queuedAt": "2027-01-01T06:53:06.880Z"
-    },
-    {
-      "conditionKey": "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c",
-      "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
-      "description": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10458-test-clock. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53099994110",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "gate",
-          "value": "unit-tests-node"
-        },
-        {
-          "name": "test",
-          "value": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]"
-        },
-        {
-          "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53099994110"
-        }
-      ],
-      "testId": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
-      "queuedAt": "2027-01-01T08:34:46.287Z"
-    },
-    {
-      "conditionKey": "corpus-drift:monitor-only",
-      "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +20 more). Checked 2027-01-01.",
-      "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-      "severity": "info",
-      "url": null,
-      "decision": false,
-      "info": true,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "testId": null,
-      "queuedAt": "2027-01-01T10:13:44.378Z"
+      "testId": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url",
+      "queuedAt": "2027-01-01T10:33:36.263Z"
     }
   ],
   "autoFixedCount": 0,
-  "passedCount": 154,
+  "passedCount": 153,
   "totalCount": 169
 }

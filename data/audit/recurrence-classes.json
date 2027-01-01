@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T10:19:51.608Z",
+  "generatedAt": "2027-01-01T11:04:33.052Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -1132,24 +1132,24 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 631,
-      "root-cause": 233,
-      "system": 288,
-      "instance": 110,
-      "share": 82.6
+      "total": 624,
+      "root-cause": 232,
+      "system": 290,
+      "instance": 102,
+      "share": 83.7
     },
     "lastWeek": {
-      "total": 305,
-      "root-cause": 85,
-      "system": 138,
-      "instance": 82,
-      "share": 73.1
+      "total": 315,
+      "root-cause": 90,
+      "system": 137,
+      "instance": 88,
+      "share": 72.1
     }
   },
   "recurringCount": 66,
   "withRootCause": 66,
   "preventions": {
-    "claimed": 38,
+    "claimed": 39,
     "failed": 25,
     "unclaimed": 38
   },
@@ -3290,7 +3290,7 @@
       "firstSeen": "2026-10-29T22:00:00.000Z",
       "lastSeen": "2026-12-08T22:00:00.000Z",
       "rootCause": "BRO-9465",
-      "rootCauseState": "backlog",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-16T13:30:24.338Z",
       "rootCauseStartedAt": null,
@@ -4246,10 +4246,10 @@
       "firstSeen": "2026-11-25T11:27:29.426Z",
       "lastSeen": "2027-01-01T06:53:06.460Z",
       "rootCause": "BRO-9080",
-      "rootCauseState": "completed",
+      "rootCauseState": "started",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-09T14:14:23.267Z",
-      "rootCauseStartedAt": null,
+      "rootCauseStartedAt": "2027-01-01T10:36:34.601Z",
       "extraRootCauses": [],
       "subtypes": {},
       "example": "BSC Daily: Data: approved-fix drift",
@@ -4272,9 +4272,7 @@
           "recurredAs": "BRO-10464"
         }
       ],
-      "recurredAfterRootClosed": [
-        "BRO-10464"
-      ]
+      "recurredAfterRootClosed": []
     },
     {
       "key": "close out batch runnable check",
@@ -4773,7 +4771,7 @@
     },
     {
       "key": "opening night miss",
-      "inWindow": 6,
+      "inWindow": 5,
       "reason": "one grade card per press night with a miss (press-night-digest.js); review misses recur per outlet and are tracked by missed-at-first-pass classes (BRO-7375, BRO-8979)"
     },
     {
@@ -5142,6 +5140,10 @@
     }
   },
   "lastSeenByKey": {
+    "critic own site counted beside paper reposts when": "2027-01-01T11:02:59.038Z",
+    "reviews ruled out though they look verified sit": "2027-01-01T11:02:18.444Z",
+    "finish old review link byline leftovers": "2027-01-01T10:48:33.396Z",
+    "review quotes say opposite score wrong genre tags": "2027-01-01T10:31:32.097Z",
     "stop filing board overdue queue alert close bro": "2027-01-01T10:17:05.714Z",
     "unrelated site page stops undated retry": "2027-01-01T09:50:53.477Z",
     "reviews yet live older round pages filed whole": "2027-01-01T09:04:47.412Z",
@@ -5732,7 +5734,7 @@
     "app new unresolved error reported user": "2026-12-23T09:51:36.247Z",
     "digest shows needs help but bill bailey cinderella": "2026-12-23T09:51:35.331Z",
     "worth seeing answer tells readers": "2026-12-23T09:07:01.246Z",
-    "cross outlet attribution drift": "2026-12-30T07:01:43.928Z",
+    "cross outlet attribution drift": "2027-01-01T10:27:22.804Z",
     "compute show scores build time first page loads": "2026-12-23T08:13:19.975Z",
     "recheck bro bright data cut talkin broadway theatre": "2026-12-23T07:23:20.585Z",
     "escape structured data every page tidy two sign": "2026-12-23T06:20:31.508Z",
@@ -6958,7 +6960,7 @@
     "cameBack": 35,
     "cameBackEarly": 18,
     "untested": 0,
-    "tooEarly": 105,
+    "tooEarly": 106,
     "superseded": 76,
     "noFix": 0,
     "cameBackIds": [
@@ -6994,7 +6996,7 @@
       "BRO-7117",
       "BRO-7116"
     ],
-    "at": "2027-01-01T10:19:51.608Z"
+    "at": "2027-01-01T11:04:33.052Z"
   },
   "fixOutcomesHistory": [
     {
