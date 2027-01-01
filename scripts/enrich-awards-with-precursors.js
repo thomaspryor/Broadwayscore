@@ -117,6 +117,7 @@ const PULITZER = loadPrecursor('pulitzer');
 // fails on multiple revival history (e.g. 5 Death of a Salesman entries).
 // See data/precursors/pulitzer-historic.json header for full rationale.
 const HISTORIC_PULITZER = loadPrecursor('pulitzer-historic');
+const { settlePulitzerCredits } = require('./lib/pulitzer-credits');
 
 
 // ============================================================
@@ -943,9 +944,13 @@ function applyPulitzer(source, awardsShows, titleById, opts) {
  *  Direct lookup, no fuzzy matching — historic titles + revivals are too
  *  ambiguous for the predictions-era matcher. Skips entries whose showId is
  *  missing from awards.json (e.g. OB-only winners and finalists). */
-function applyHistoricPulitzerById(source, awardsShows) {
+function applyHistoricPulitzerById(source, awardsShows, showById) {
   let matched = 0;
   const missing = [];
+  // A show of ours with no other award has no entry yet: start one, so the credit is not lost.
+  for (const id of source.flatMap((e) => [e.winnerId, ...(e.finalistIds || [])])) {
+    if (id && !awardsShows[id] && showById.has(id)) awardsShows[id] = {};
+  }
   for (const e of source) {
     if (e.winnerId) {
       const sh = awardsShows[e.winnerId];
@@ -1125,8 +1130,15 @@ function main() {
   const ccRes = applyDDOCCDL(CRITICS_CIRCLE, 'criticsCircle', awardsShows, titleById, matcherOpts);
   const esRes = applyDDOCCDL(EVENING_STANDARD, 'eveningStandard', awardsShows, titleById, matcherOpts);
   const wosRes = applyDDOCCDL(WHATSONSTAGE, 'whatsOnStage', awardsShows, titleById, matcherOpts);
+  // Before adding, so a credit stored under the wrong year is re-added with the right one; after, for a wrong title match.
+  const pulitzerFixed = settlePulitzerCredits(awardsShows, PULITZER);
   const pulRes = applyPulitzer(PULITZER, awardsShows, titleById, matcherOpts);
-  const histPulRes = applyHistoricPulitzerById(HISTORIC_PULITZER, awardsShows);
+  const histPulRes = applyHistoricPulitzerById(HISTORIC_PULITZER, awardsShows, showsById);
+  pulitzerFixed.push(...settlePulitzerCredits(awardsShows, PULITZER));
+  if (pulitzerFixed.length) {
+    console.log(`Corrected ${pulitzerFixed.length} Pulitzer credit(s) the real list does not have:`);
+    for (const line of pulitzerFixed) console.log(`  - ${line}`);
+  }
 
   // New York awards an earlier run put on London pages, and one London Best
   // Actress win ("Summer and Smoke") filed under the musical Summer.
@@ -1239,8 +1251,10 @@ function main() {
   applyDDOCCDL(CRITICS_CIRCLE, 'criticsCircle', secondShows, titleById, matcherOpts);
   applyDDOCCDL(EVENING_STANDARD, 'eveningStandard', secondShows, titleById, matcherOpts);
   applyDDOCCDL(WHATSONSTAGE, 'whatsOnStage', secondShows, titleById, matcherOpts);
+  settlePulitzerCredits(secondShows, PULITZER);
   applyPulitzer(PULITZER, secondShows, titleById, matcherOpts);
-  applyHistoricPulitzerById(HISTORIC_PULITZER, secondShows);
+  applyHistoricPulitzerById(HISTORIC_PULITZER, secondShows, showsById);
+  settlePulitzerCredits(secondShows, PULITZER);
   canonicalizeAllShows(secondShows);
   // Don't update _meta on second pass (timestamp would diverge); strip before compare
   const firstNoMeta = JSON.parse(serialized);

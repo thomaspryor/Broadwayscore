@@ -31,11 +31,11 @@ const CEREMONY_KEYS = [
 ];
 
 /**
- * Raise when a rule below or in tony-gaps.js changes what awards.json should hold. The
+ * Raise when a rule below, in tony-gaps.js or in pulitzer-credits.js changes what awards.json should hold. The
  * enricher stamps it on the file (_meta.awardRules), and the data gates judge only a file
  * stamped with it: a landing is tested against data the old rules made (BRO-10106).
  */
-const AWARD_RULES_VERSION = 3;
+const AWARD_RULES_VERSION = 4;
 /** Whether awards.json was written by the current rules. */
 const madeByCurrentRules = (awardsJson) => awardsJson?._meta?.awardRules === AWARD_RULES_VERSION;
 
