@@ -19123,10 +19123,11 @@
       "ingested": 0
     },
     "a-christmas-story-the-musical-tour-2026|2026-11-17|Schenectady": {
-      "at": "2026-12-11",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 0,
+      "attempts": 1,
+      "candidates": 2,
       "ingested": 0
     },
     "the-whos-tommy-tour-2026|2026-11-17|San Jose": {
@@ -20678,10 +20679,11 @@
       "ingested": 0
     },
     "a-christmas-story-the-musical-tour-2026|2026-11-20|New Brunswick": {
-      "at": "2026-12-14",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 2,
+      "attempts": 1,
+      "candidates": 4,
       "ingested": 0
     },
     "the-unauthorized-hallmark-ish-parody-musical-tour-2026|2026-11-20|Tampa": {
@@ -46450,53 +46452,11 @@
     "beetlejuice-tour-2026|2026-10-27|Springfield|https://www.springfieldmo-theater.com/reviews/customer-reviews/beetlejuice": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T12:23:50.663Z",
-    "searched": 9,
-    "ingested": 3,
-    "outOfWindow": 1,
-    "stops": [
-      {
-        "key": "beetlejuice-tour-2026|2026-11-20|Omaha",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Beetlejuice\" review Omaha",
-        "candidates": 10,
-        "ingested": [
-          {
-            "url": "https://www.dailynebraskan.com/culture/jump-in-the-line-with-beetlejuice-musical-at-omaha-s-orpheum/article_ceb29e6b-e452-47d5-965f-78122435d24f.html",
-            "outletId": "the-daily-nebraskan",
-            "action": "new"
-          },
-          {
-            "url": "https://www.unothegateway.com/culture/broadways-beetlejuice-brings-big-laughs-to-downtown-omaha/article_2e54bf73-4a9e-4e2c-97b0-13912a6b79fc.html",
-            "outletId": "the-gateway",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      },
-      {
-        "key": "beetlejuice-tour-2026|2026-11-03|Houston",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Beetlejuice\" review Houston",
-        "candidates": 6,
-        "ingested": [
-          {
-            "url": "https://oazis.app/en/event/beetlejuice-houston-2026-11-08",
-            "outletId": "oazis",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      }
-    ]
+    "at": "2027-01-01T12:28:33.712Z",
+    "searched": 2,
+    "ingested": 0,
+    "outOfWindow": 0,
+    "stops": []
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
