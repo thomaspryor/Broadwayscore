@@ -1,0 +1,25 @@
+{
+  "issueNumber": "bro-10436-b",
+  "planId": "26bb0654-01ef-4cc1-b5dc-892b6daa940f",
+  "status": "pending",
+  "createdAt": "2027-01-01T05:25:24.627Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Remove a round-up page filed as a review on the Oklahoma tour",
+    "steps": [
+      "theatreinla.com/oklahoma/9538/ is a round-up page quoting several critics, not one outlet review (BRO-10436)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "oklahoma-tour-2021/theatreinla--unknown.json",
+        "description": "theatreinla.com/oklahoma/9538/ is a round-up page quoting several critics, not one outlet review (BRO-10436)"
+      }
+    ]
+  }
+}
