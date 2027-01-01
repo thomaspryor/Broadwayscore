@@ -107,6 +107,6 @@ test('a run out of time stops reading headlines and says so, so the show is sear
 test('a UK tour whose title also played London keeps its stops, and not the London house', () => {
   const london = { id: 'sylvia-west-end-2023', title: 'Sylvia', market: 'west-end', venue: 'Old Vic' };
   const kept = (title) => N.reviewItems([row(title, 'One Plymouth', '2026-10-10')], SYL, NOW, [SYL, london]).length;
-  for (const t of ['Review: Sylvia at Theatre Royal Plymouth', 'Review: Sylvia, Liverpool Playhouse', 'Sylvia – Hull New Theatre ★★★★ review']) assert.equal(kept(t), 1, t);
+  for (const t of ['Review: Sylvia at Theatre Royal Plymouth', 'Review: Sylvia, Liverpool Playhouse', 'Sylvia – Hull New Theatre ★★★★ review', 'What’s On | Theatre Review: Sylvia']) assert.equal(kept(t), 1, t);
   assert.equal(kept('Review: Sylvia at the Old Vic'), 0);
 });
