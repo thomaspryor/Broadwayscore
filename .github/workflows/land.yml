@@ -936,7 +936,7 @@ jobs:
       # variable LAND_BRANCH_RECHECK_DISABLED=true.
       - name: Re-check refused files on the branch
         id: recheck
-        if: steps.delta.outcome == 'failure' && steps.confirm.outcome != 'success' && vars.LAND_BRANCH_RECHECK_DISABLED != 'true' && vars.LAND_STRICT_GATES != '1' && steps.rebase.outputs.deps_changed != 'true'
+        if: steps.delta.outcome == 'failure' && steps.confirm.outcome != 'success' && (steps.confirm.outcome != 'failure' || steps.confirm.outputs.fresh == 'true') && vars.LAND_BRANCH_RECHECK_DISABLED != 'true' && vars.LAND_STRICT_GATES != '1' && steps.rebase.outputs.deps_changed != 'true'
         continue-on-error: true
         timeout-minutes: 10
         env:
@@ -1006,6 +1006,7 @@ jobs:
           # The delta step is continue-on-error: its refusal is final only if
           # no fresh-base confirmation ran, or the confirmation refused too.
           if [ "$GATE" = "delta" ]; then
+            FROM_DELTA=1
             case "${{ steps.confirm.outcome }}" in
               success) GATE=""; echo "refusal on the cached base NOT confirmed against a fresh base — verdict is GREEN" ;;
               failure) GATE="${{ steps.confirm.outputs.gate }}"; GATE="${GATE:-confirm}" ;;
@@ -1013,10 +1014,9 @@ jobs:
             esac
           fi
           # BRO-10366: a refusal whose files passed a second branch run is flaky.
-          if [ -n "$GATE" ] && [ "${{ steps.recheck.outcome }}" = "success" ]; then
-            case "${{ steps.delta.outcome }}" in
-              failure) GATE=""; echo "refusal was flaky on the branch — verdict is GREEN" ;;
-            esac
+          # Only the delta/confirm refusal can be cleared, never another step's failure.
+          if [ -n "$GATE" ] && [ "${FROM_DELTA:-}" = "1" ] && [ "${{ steps.recheck.outcome }}" = "success" ]; then
+            GATE=""; echo "refusal was flaky on the branch — verdict is GREEN"
           fi
           # BRO-7150: a fast-fail refusal names the gate it judged.
           if [ "$GATE" = "fast-fail" ]; then GATE="${{ steps.fast.outputs.gate }}"; GATE="${GATE:-fast-fail}"; fi
