@@ -125,13 +125,15 @@ test('Time Out editions: /newyork (and non-city paths) -> timeout; /london, /uk,
   // BRO-8393: Sydney has its own registered edition.
   assert.equal(id('https://www.timeout.com/sydney/theatre/x'), 'timeout-sydney');
   assert.equal(resolveOutletFromUrlIfPathInformed('https://www.timeout.com/sydney/theatre/x')?.outletId, 'timeout-sydney');
+  // BRO-10429: Chicago has its own registered edition too.
+  assert.equal(id('https://www.timeout.com/chicago/theater/x'), 'timeout-chicago');
   // No registered outlet: never T1 Time Out New York.
-  for (const city of ['chicago', 'melbourne', 'edinburgh', 'australia', 'los-angeles', 'brisbane']) {
+  for (const city of ['melbourne', 'edinburgh', 'australia', 'los-angeles', 'brisbane']) {
     assert.equal(id(`https://www.timeout.com/${city}/theater/x`), null, city);
     assert.equal(resolveOutletFromUrlIfPathInformed(`https://www.timeout.com/${city}/theater/x`), null, city);
   }
   // …so a name-derived id stands for them.
-  assert.equal(resolveUrlEditionOutletId({ outletName: 'Time Out Chicago', url: 'https://www.timeout.com/chicago/theater/x' }).source, 'name');
+  assert.equal(resolveUrlEditionOutletId({ outletName: 'Time Out Melbourne', url: 'https://www.timeout.com/melbourne/theater/x' }).source, 'name');
 });
 
 // ── resolveUrlEditionOutletId (the writers' helper) ─────────────────────────
@@ -184,7 +186,7 @@ test('corpus checks: flag both shapes, skip clean / excluded / relay / aggregato
     w('nytimes--nine.json', { outletId: 'nytimes', url: 'https://www.nytimes.com/2026/01/01/theater/i.html' });
     w('observer--ten.json', { outletId: 'observer', url: 'https://www.theguardian.com/stage/j' });
     // Another city edition resolves to nothing, so check 1 has no opinion.
-    w('timeout--twelve.json', { outletId: 'timeout', url: 'https://www.timeout.com/chicago/theater/l' });
+    w('timeout--twelve.json', { outletId: 'timeout', url: 'https://www.timeout.com/melbourne/theatre/l' });
     // Stale previousUrl never counts.
     w('timeout--eleven.json', { outletId: 'timeout', url: 'https://www.timeout.com/newyork/theater/k', previousUrl: 'https://www.timeout.com/london/theatre/old' });
 
