@@ -6014,8 +6014,8 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
         && require('./lib/unvetted-serp-sources').isUnvettedSerpSource(review.source)
         && /thestage\.co\.uk/i.test(review.url) && !require('./lib/undated-stage-stub-guard').urlPathHasYear(review.url)) {
       try {
-        const _pre = await require('./lib/discovery-prefetch').prefetchDiscoveredArticle(review.url, { outletId: review.outletId, showId });
-        if (_pre && _pre.publishDate) review.publishDate = _pre.publishDate;
+        const _dp = require('./lib/discovery-prefetch');
+        Object.assign(review, _dp.prefetchDateFields(await _dp.prefetchDiscoveredArticle(review.url, { outletId: review.outletId, showId })));
       } catch { /* parked below */ }
       if (!review.publishDate) {
         // BRO-6762 hole 3: archive.org first capture inside the review window, before parking.

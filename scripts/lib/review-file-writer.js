@@ -2452,8 +2452,11 @@ function _mergeIntoExisting(filepath, existing, ctx) {
   // Default field merge: set scraper-specific fields if existing value is falsy.
   // Exception: skip isRoundupArticle if it was manually cleared — !false would otherwise
   // re-flag the file even though a human explicitly cleared it.
+  // BRO-9922: where a date came from belongs to that date. When the file keeps its own day, this write's source is not its source.
+  const keepsOwnDate = !!(existing.publishDate && fields.publishDate && existing.publishDate !== fields.publishDate);
   for (const [key, val] of Object.entries(fields)) {
     if (key === 'isRoundupArticle' && shouldSkipRoundupAudit(existing)) continue;
+    if (keepsOwnDate && (key === 'dateSource' || key === 'dateReadAt')) continue;
     if (HUMAN_PROTECTED.has(key)) {
       // Scrapers: skip once set (even if stored value is falsy — e.g. humanReviewedWrongProduction:false).
       // Manual entry: always update (intentional human correction should win).
@@ -2540,6 +2543,10 @@ function _mergeIntoExisting(filepath, existing, ctx) {
       for (const key of ['fullText', 'publishDate']) {
         const val = fields[key];
         if (val != null && val !== '' && !existing[key]) existing[key] = val;
+      }
+      if (fields.dateSource && !existing.dateSource && existing.publishDate === fields.publishDate) {
+        existing.dateSource = fields.dateSource;
+        if (fields.dateReadAt) existing.dateReadAt = fields.dateReadAt;
       }
       // A byline read from the OLD page's content went with that page (913:
       // "News Desk" from a broadcast post stayed on the moved review).

@@ -1,0 +1,44 @@
+{
+  "issueNumber": "bro-10320-daily",
+  "planId": "b48dfc55-6950-4561-b1e5-3eeb59ff97e8",
+  "status": "pending",
+  "createdAt": "2027-01-01T12:45:05.232Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "A Daily Californian review filed under another student paper, and a page-read date that lost its source (BRO-10320, BRO-9922)",
+    "steps": [
+      "dailycal.org is The Daily Californian (Berkeley), not The Daily of the University of Washington",
+      "file name follows the outlet",
+      "the day was read off the page by the discovery prefetch, which did not record it"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "aint-too-proud-regional-2017/the-daily--lynn-zhou.json",
+        "field": "outletId",
+        "oldValue": "the-daily",
+        "newValue": "daily-cal",
+        "description": "dailycal.org is The Daily Californian (Berkeley), not The Daily of the University of Washington"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "aint-too-proud-regional-2017/the-daily--lynn-zhou.json",
+        "destPath": "aint-too-proud-regional-2017/daily-cal--lynn-zhou.json",
+        "description": "file name follows the outlet"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "latin-history-for-morons-regional-2016/washpost--peter-marks.json",
+        "field": "dateSource",
+        "oldValue": null,
+        "newValue": "html-page",
+        "description": "the day was read off the page by the discovery prefetch, which did not record it"
+      }
+    ]
+  }
+}

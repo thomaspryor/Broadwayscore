@@ -19,6 +19,11 @@
  *   node scripts/audit-default-critic-diversity.js --alert    file/refresh a worker card (owner-alert-router);
  *                                                             clears it when clean, never on missing input (BRO-7181)
  *
+ *   node scripts/audit-default-critic-diversity.js --heal     set multiAuthor:true on every listed outlet in
+ *                                                             data/outlet-registry.json (BRO-10320, check-corpus-drift.yml)
+ *
+ * --alert leaves out rows younger than the heal's grace (rowsPastHeal): the next heal marks them.
+ *
  * Exit: 0 clean (or no review-texts checkout, with a warning), 1 --strict and
  * outlets listed, 2 bad input (unreadable registry, or a checkout with no files), 3 crash.
  */
@@ -32,6 +37,8 @@ const {
   summarizeOutletBylines,
   classifyOutlet,
   findUnflaggedMultiAuthorOutlets,
+  healMultiAuthor,
+  rowsPastHeal,
   decideDefaultCriticAlert,
 } = require('./lib/default-critic-diversity');
 const { routeAuditDecisions } = require('./lib/audit-alert');
@@ -58,6 +65,7 @@ function loadRecords(dir) {
           wrongAttribution: d.wrongAttribution,
           wrongShow: d.wrongShow,
           wrongProduction: d.wrongProduction,
+          firstSeenAt: d.firstSeenAt,
           isRoundupArticle: d.isRoundupArticle,
         });
       } catch { unreadable++; /* validate-review-texts reports the file itself */ }
@@ -80,9 +88,13 @@ async function main() {
   const strict = args.includes('--strict');
   const all = args.includes('--all');
 
+  let registry;
   let outlets;
+  let raw;
   try {
-    outlets = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')).outlets;
+    raw = fs.readFileSync(REGISTRY_PATH, 'utf8');
+    registry = JSON.parse(raw);
+    outlets = registry.outlets;
   } catch (e) {
     console.error(`Cannot read ${REGISTRY_PATH}: ${e.message}`);
     return 2;
@@ -97,7 +109,15 @@ async function main() {
     console.error(`No review-text files read from ${dir}: an empty checkout cannot pass this audit.`);
     return 2;
   }
-  const rows = findUnflaggedMultiAuthorOutlets(records, outlets);
+  let rows = findUnflaggedMultiAuthorOutlets(records, outlets);
+  if (args.includes('--heal')) {
+    const marked = healMultiAuthor(outlets, rows, new Date().toISOString().slice(0, 10));
+    if (marked.length) {
+      fs.writeFileSync(REGISTRY_PATH, JSON.stringify(registry, null, 2) + (raw.endsWith('\n') ? '\n' : ''));
+      rows = findUnflaggedMultiAuthorOutlets(records, outlets);
+    }
+    (asJson ? console.error : console.log)(`[heal] marked ${marked.length} outlet(s) multiAuthor${marked.length ? `: ${marked.join(', ')}` : ''}`);
+  }
 
   if (asJson) {
     console.log(JSON.stringify({ reviewTextsDir: dir, files: records.length, unreadable: records.unreadable, unflagged: rows }, null, 2));
@@ -121,7 +141,7 @@ async function main() {
       console.log('\nFix: set "multiAuthor": true with a "multiAuthorNote" in data/outlet-registry.json, or "multiAuthor": false after checking the default writes nearly all of them.');
     }
   }
-  if (args.includes('--alert')) await routeAuditDecisions(decideDefaultCriticAlert(rows), 'audit-default-critic-diversity');
+  if (args.includes('--alert')) await routeAuditDecisions(decideDefaultCriticAlert(rowsPastHeal(records, outlets)), 'audit-default-critic-diversity');
   return strict && rows.length ? 1 : 0;
 }
 

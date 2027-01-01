@@ -21,6 +21,25 @@ test('prefetch returns body + JSON-LD byline', async () => {
   const pre = await prefetchDiscoveredArticle(URL_, { criticName: null, fetchPageFn: async () => ({ content: HTML }) });
   assert.ok(pre.fullText && pre.fullText.length >= 200, 'fullText filled');
   assert.equal(pre.criticName, 'Nick Curtis');
+  // BRO-9922: the day comes with where and when it was read.
+  assert.equal(pre.publishDate, '2026-10-09');
+  assert.equal(pre.dateSource, 'html-page');
+  assert.ok(Number.isFinite(Date.parse(pre.dateReadAt)));
+  const archived = await prefetchDiscoveredArticle(URL_, { criticName: null, fetchPageFn: async () => ({ content: HTML, source: 'archive.org' }) });
+  assert.equal(archived.dateSource, 'html-archive');
+});
+
+test('a file that keeps its own day does not take the source of the day it refused (BRO-9922)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9922-'));
+  const base = { outletId: 'evening-standard', outlet: 'Evening Standard', criticName: 'Nick Curtis', url: URL_, source: 'opening-night-discovery' };
+  const first = createOrMergeReviewFile('rent-west-end-2026', { ...base, fields: { publishDate: '2026-10-08', fullText: para.repeat(8) } }, { reviewTextsDir: dir });
+  assert.ok(first.filepath, JSON.stringify(first));
+  const write = (fields) => { createOrMergeReviewFile('rent-west-end-2026', { ...base, fields }, { reviewTextsDir: dir }); return JSON.parse(fs.readFileSync(first.filepath, 'utf8')); };
+  const other = write({ publishDate: '2026-10-09', dateSource: 'html-page', dateReadAt: '2026-10-09T10:00:00Z' });
+  assert.equal(other.publishDate, '2026-10-08');
+  assert.notEqual(other.dateSource, 'html-page');
+  const same = write({ publishDate: '2026-10-08', dateSource: 'html-page', dateReadAt: '2026-10-09T10:00:00Z' });
+  assert.equal(same.dateSource, 'html-page');
 });
 
 test('prefetch failure is non-fatal and leaves stub fields empty', async () => {

@@ -89,3 +89,27 @@ test('BRO-9922: every script that stores a date read off a page also stores when
   }
   assert.ok(sites >= 6, `found ${sites} writers; the pattern has gone stale`);
 });
+
+test('BRO-9922: a day read by the discovery prefetch is stored with its source, and no script copies the bare day', async () => {
+  const { prefetchDateFields, applyPrefetch } = require('./lib/discovery-prefetch.js');
+  const pre = { publishDate: '2017-03-28', dateSource: 'html-page', dateReadAt: '2027-01-01T06:57:35.000Z' };
+  // Latin History for Morons, Washington Post: the link says 03/27, the page prints March 28.
+  const rec = { source: 'outlet-serp-discovery', url: 'https://www.washingtonpost.com/news/arts-and-entertainment/wp/2017/03/27/a/', firstSeenAt: '2027-01-01T06:57:35.638Z' };
+  assert.equal(utcShiftCorrection({ ...rec, publishDate: pre.publishDate }), '2017-03-27', 'the bare day is the false alarm');
+  assert.equal(utcShiftCorrection({ ...rec, ...prefetchDateFields(pre) }), null);
+  assert.equal(utcShiftCorrection({ ...rec, ...applyPrefetch({ fields: {} }, pre).fields }), null);
+  assert.deepEqual(prefetchDateFields({ publishDate: null }), {});
+
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const root = new URL('.', import.meta.url).pathname;
+  const users = [];
+  for (const dir of [root, path.join(root, 'lib')]) for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) {
+    const src = fs.readFileSync(path.join(dir, f), 'utf8');
+    if (f === 'discovery-prefetch.js' || !/prefetchDiscoveredArticle\(/.test(src)) continue;
+    users.push(f);
+    assert.doesNotMatch(src, /\.publishDate = \w*(?:pre|prefetch)\w*\.publishDate/i, `${f} copies the prefetched day without its source: use prefetchDateFields`);
+    assert.match(src, /prefetchDateFields|applyPrefetch/, `${f} uses the prefetch but not its date fields`);
+  }
+  assert.ok(users.length >= 3, `found ${users.length} users of the prefetch; the pattern has gone stale`);
+});

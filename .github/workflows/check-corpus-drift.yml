@@ -369,12 +369,15 @@ jobs:
           # outlet-registry.json is union-merged (the rebuild commits it too).
           PUSH_RECONCILE_MERGED_JSON: '1'
         run: |
+          # BRO-10320: an outlet whose reviews name several critics stops crediting its unsigned ones to one of them.
+          # About 5 seconds. It can only stop a name being filled in, never add one. The daily audit alerts if this fails.
+          timeout 90 node scripts/audit-default-critic-diversity.js --heal || echo "::warning::default-critic heal failed (BRO-10320)"
           status=0; timeout 180 node scripts/audit-registry-slug-displaynames.js --fetch --apply || status=$?
           # BRO-5732: mastheads found for outlets the rebuild parked land on
           # the staging file; the next rebuild registers them from there.
           if git status --porcelain data/outlet-registry.json data/audit/outlet-registry-staging.json | grep -q .; then
             git add data/outlet-registry.json data/audit/outlet-registry-staging.json
-            git commit -m "data: Auto-heal slug-shaped outlet names (corpus-drift self-heal, BRO-5728) [skip ci]"
+            git commit -m "data: Auto-heal outlet names and multi-critic marks (corpus-drift self-heal, BRO-5728, BRO-10320) [skip ci]"
             bash scripts/lib/push-with-retry.sh
           fi
           exit "$status"

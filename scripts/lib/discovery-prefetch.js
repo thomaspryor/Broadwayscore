@@ -46,12 +46,15 @@ async function prefetchDiscoveredArticle(url, opts = {}) {
   const { stripTrailingJunk } = require('./text-cleaning');
   const { isolateMultiShowSectionForShowId, sectionCriticFor } = require('./multi-show-section-extract');
   const { resolveCritic } = require('./resolve-critic');
+  const { htmlDateSourceFor } = require('./publish-date-provenance');
   let html;
+  let method;
   try {
     let timer;
     const timeout = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('prefetch timeout')), opts.timeoutMs || 45000); });
     const r = await Promise.race([fetchPageFn(url, { source: 'opening-night-discovery' }), timeout]).finally(() => clearTimeout(timer));
     html = (r && (r.content || r.html || r.body)) || (typeof r === 'string' ? r : null);
+    method = r && (r.source || r.method || r.fetchMethod);
   } catch {
     return empty;
   }
@@ -86,8 +89,18 @@ async function prefetchDiscoveredArticle(url, opts = {}) {
     html,
     ...(sectionOfPage ? { sectionOfPage: true } : {}),
     publishDate,
+    ...(publishDate ? { dateSource: htmlDateSourceFor(method), dateReadAt: new Date().toISOString() } : {}),
     criticName,
   };
+}
+
+/**
+ * The date fields to store from a prefetch: the day, where it came from and when it was read. Without the last two
+ * a day read off the page looks like a truncated UTC stamp to fix-utc-shifted-publish-dates.js (BRO-9922).
+ */
+function prefetchDateFields(pre) {
+  if (!pre || !pre.publishDate) return {};
+  return { publishDate: pre.publishDate, ...(pre.dateSource ? { dateSource: pre.dateSource, dateReadAt: pre.dateReadAt } : {}) };
 }
 
 /** Merge a prefetch result into the createOrMergeReviewFile input. */
@@ -98,8 +111,8 @@ function applyPrefetch(input, pre) {
   if (pre && pre.fullText) out.fields.fullText = pre.fullText;
   if (pre && pre.html) out.html = pre.html;
   if (pre && pre.sectionOfPage) out.sectionOfPage = true;
-  if (pre && pre.publishDate) out.fields.publishDate = pre.publishDate;
+  Object.assign(out.fields, prefetchDateFields(pre));
   return out;
 }
 
-module.exports = { prefetchDiscoveredArticle, applyPrefetch, MIN_BODY_CHARS };
+module.exports = { prefetchDiscoveredArticle, applyPrefetch, prefetchDateFields, MIN_BODY_CHARS };

@@ -10,6 +10,7 @@ const require = createRequire(import.meta.url);
 const {
   normName, isNamedByline, isSameCritic, yearOf,
   summarizeOutletBylines, classifyOutlet, findUnflaggedMultiAuthorOutlets,
+  healMultiAuthor, rowsPastHeal,
 } = require('./default-critic-diversity.js');
 const { shouldFillDefaultCritic } = require('./critic-fill-rules.js');
 
@@ -68,13 +69,53 @@ test('a dominant default with one-off guests stays single-author', () => {
   assert.equal(classifyOutlet(summarizeOutletBylines(records, outlets).get('amny')).verdict, 'single-author');
 });
 
-test('one other critic is not enough; flagged files do not count', () => {
+test('one other critic is not enough while the default writes most; flagged files do not count', () => {
   const outlets = { x: { defaultCritic: 'Ann Lee' } };
-  const one = [rec('x', 'Bo Park'), rec('x', 'Bo Park'), rec('x', 'Ann Lee')];
+  const one = [rec('x', 'Ann Lee'), rec('x', 'Ann Lee'), rec('x', 'Bo Park')];
   assert.equal(classifyOutlet(summarizeOutletBylines(one, outlets).get('x')).verdict, 'single-author');
   const flagged = [...one, rec('x', 'Cy Diaz', '2025-01-01', { wrongAttribution: true })];
   assert.equal(classifyOutlet(summarizeOutletBylines(flagged, outlets).get('x')).verdict, 'single-author');
   assert.equal(classifyOutlet(summarizeOutletBylines([...one, rec('x', 'Cy Diaz')], outlets).get('x')).verdict, 'multi-author');
+});
+
+test('a default who wrote no more than half is multi-author against one other critic (BRO-10320)', () => {
+  const outlets = { csm: { defaultCritic: 'John Beaufort', displayName: 'The Christian Science Monitor' } };
+  // An unnamed 2022 tour review was credited to Beaufort, whose one review here is from 1988.
+  const records = [rec('csm', 'John Beaufort', '1988-01-27'), rec('csm', 'Iris Fanger', '2000-05-01'), rec('csm', 'Unknown', '2022-10-11')];
+  assert.equal(classifyOutlet(summarizeOutletBylines(records, outlets).get('csm')).verdict, 'multi-author');
+  const noneYet = summarizeOutletBylines([rec('csm', 'Unknown')], outlets).get('csm');
+  assert.equal(classifyOutlet(noneYet).verdict, 'single-author'); // a one-writer blog that never prints a byline
+});
+
+test("an outlet named after its writer is not a second critic: curly quotes and a place in brackets", () => {
+  const outlets = { od: { defaultCritic: "Liam O'Dell", displayName: "Liam O'Dell" }, bee: { defaultCritic: 'Theatre Bee', displayName: 'Theatre Bee' } };
+  const s = summarizeOutletBylines([rec('od', 'Liam O\u2019Dell'), rec('bee', 'Theatre Bee (UK)')], outlets);
+  assert.deepEqual([...s.values()].map((x) => [x.defaultCount, x.others.length]), [[1, 0], [1, 0]]);
+  // One guest does not outvote the writer whose own byline is the outlet's name.
+  const guest = [...Array.from({ length: 9 }, () => rec('od', "Liam O'Dell")), rec('od', 'Bo Park')];
+  assert.equal(classifyOutlet(summarizeOutletBylines(guest, outlets).get('od')).verdict, 'single-author');
+});
+
+test('healMultiAuthor marks the listed outlets, keeps reviewed decisions, and leaves nothing to list (BRO-10320)', () => {
+  const outlets = { a: { defaultCritic: 'Ann Lee' }, c: { defaultCritic: 'Ann Lee', multiAuthor: false } };
+  const records = ['a', 'c'].flatMap((id) => [rec(id, 'Bo Park'), rec(id, 'Cy Diaz')]);
+  const rows = findUnflaggedMultiAuthorOutlets(records, outlets);
+  assert.deepEqual(healMultiAuthor(outlets, [...rows, { outletId: 'c', reason: 'x' }, { outletId: 'gone', reason: 'x' }], '2027-01-01'), ['a']);
+  assert.equal(shouldFillDefaultCritic(outlets.a), false);
+  assert.match(outlets.a.multiAuthorNote, /2027-01-01.*Ann Lee wrote 0 of 2/);
+  assert.equal(outlets.c.multiAuthor, false);
+  assert.deepEqual(findUnflaggedMultiAuthorOutlets(records, outlets), []);
+});
+
+test('the alert waits for the heal, then speaks: a fresh byline is quiet, an old or undated one is not (BRO-10320)', () => {
+  const now = Date.parse('2027-01-01T12:00:00Z');
+  const outlets = { a: { defaultCritic: 'Ann Lee' } };
+  const past = (...seen) => rowsPastHeal(seen.map((firstSeenAt, i) => rec('a', ['Bo Park', 'Cy Diaz'][i], '2025-01-01', { firstSeenAt })), outlets, now).length;
+  assert.equal(past('2027-01-01T04:00:00Z', '2027-01-01T05:00:00Z'), 0);
+  assert.equal(past('2026-12-30T04:00:00Z', '2026-12-30T04:00:00Z'), 1);
+  assert.equal(past(undefined, undefined), 1);
+  // Listed for days already: a new review must not buy the broken heal another 36 hours.
+  assert.equal(past('2026-12-20T04:00:00Z', '2027-01-01T05:00:00Z'), 1);
 });
 
 test('findUnflaggedMultiAuthorOutlets skips multiAuthor true and reviewed false', () => {

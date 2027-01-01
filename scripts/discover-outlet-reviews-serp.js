@@ -36,7 +36,7 @@ const { validateUrlDomain, serpQuery } = require('./lib/url-discovery');
 const { safeWriteReview, preserveFlaggedFields } = require('./lib/review-write-guard');
 const { namedNonReviewReason } = require('./lib/non-review-url-patterns');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { prefetchDiscoveredArticle } = require('./lib/discovery-prefetch');
+const { prefetchDiscoveredArticle, prefetchDateFields } = require('./lib/discovery-prefetch');
 const { captureStarFromTextOrPage } = require('./lib/published-star-capture');
 const { classifyContentTier } = require('./lib/content-quality');
 
@@ -339,7 +339,7 @@ async function discoverForOutlet(outletId, config, shows, opts) {
       const pre = await prefetchDiscoveredArticle(result.url, { criticName, outletId: normOutlet, showId });
       if (pre && pre.fullText) {
         reviewData.fullText = pre.fullText;
-        if (pre.publishDate) reviewData.publishDate = pre.publishDate;
+        Object.assign(reviewData, prefetchDateFields(pre));
         reviewData.contentTier = classifyContentTier(reviewData).contentTier || 'stub';
       }
 
