@@ -13,8 +13,8 @@
  * false positives, see cloud-memory/feedback_nyt_critics_pick_source.md).
  */
 const { canonicalPickUrl, isFlagged } = require('./nyt-pick-refresh-needed');
+const { EXCERPT_FIELDS } = require('./excerpt-fields');
 
-const EXCERPT_FIELDS = ['showScoreExcerpt', 'bwwExcerpt', 'dtliExcerpt'];
 const OPENING_LABEL_RE = /^[\s"'“”‘’*]*(?:NY\s?Times\s+)?critic(?:['’‘]s|s['’‘])\s+pick\b/i;
 // Older reviews are on file as http:// and theater.nytimes.com links too. A dated path
 // or an .html page is required, so a guessed link never enters the append-only list.
