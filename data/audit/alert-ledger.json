@@ -10025,13 +10025,13 @@
       "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 22 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2027-01-01T11:12:47.537Z",
+      "lastSeen": "2027-01-01T13:50:50.754Z",
       "lastNotifiedAt": "2027-01-01T01:25:41.117Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 88,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18881,13 +18881,13 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.382Z",
-      "lastSeen": "2027-01-01T11:16:32.606Z",
+      "lastSeen": "2027-01-01T14:06:19.710Z",
       "lastNotifiedAt": "2027-01-01T01:28:22.382Z",
       "lastSurfacedAt": "2027-01-01T01:28:22.382Z",
       "notifyCount": 34,
       "cardId": null,
       "linearIdentifier": "BRO-10125",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40545,7 +40545,7 @@
       "resolveReason": "show aged out of the recent window and has no B/F/G row (BRO-8250)"
     },
     "syndicated-critic-pairs:unexplained": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Same-critic outlet pairs: 2 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
@@ -40555,7 +40555,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 51,
       "cardId": null,
-      "linearIdentifier": "BRO-9183"
+      "linearIdentifier": "BRO-9183",
+      "resolvedAt": "2027-01-01T13:51:27.102Z",
+      "resolveReason": "no unexplained same-critic outlet pairs"
     },
     "default-critic-diversity:unflagged": {
       "status": "open",
@@ -40563,13 +40565,13 @@
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
       "incidentOpenedAt": "2027-01-01T06:59:47.647Z",
-      "lastSeen": "2027-01-01T11:13:50.007Z",
+      "lastSeen": "2027-01-01T13:52:20.373Z",
       "lastNotifiedAt": "2027-01-01T06:59:47.647Z",
       "lastSurfacedAt": null,
       "notifyCount": 31,
       "cardId": null,
       "linearIdentifier": "BRO-10320",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "approved-fix-drift:unexplained": {
       "status": "resolved",
@@ -66748,7 +66750,7 @@
       "resolveReason": "card BRO-10035 is completed; the branch was left behind (BRO-9066)"
     },
     "land-preexisting:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggrega#7bcc0e123b": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure] (non-review-url-patterns.test.mjs)",
       "firstSeen": "2026-12-27T20:28:28.631Z",
@@ -66758,7 +66760,9 @@
       "lastSurfacedAt": "2027-01-01T13:06:36.654Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T13:53:00.324Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-10093-critic-names": {
       "status": "resolved",
@@ -69064,7 +69068,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-10400-tour-receipt": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: colocated-tests red on land/bro-10400-tour-receipt",
       "firstSeen": "2026-12-31T12:56:49.571Z",
@@ -69074,7 +69078,9 @@
       "lastSurfacedAt": "2026-12-31T12:56:49.571Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T13:53:45.229Z",
+      "resolveReason": "card BRO-10400 is completed; the branch was left behind (BRO-9066)"
     },
     "land-preexisting:tests/unit/fetch-same-article-redirect.test.mjs::chooseIngestUrl keeps a BroadwayWorld city and any #9e3cd315ee": {
       "status": "resolved",
@@ -69372,13 +69378,13 @@
       "title": "LLM reviewer daily spend over budget",
       "firstSeen": "2027-01-01T01:28:22.537Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.537Z",
-      "lastSeen": "2027-01-01T11:16:32.629Z",
+      "lastSeen": "2027-01-01T14:06:19.741Z",
       "lastNotifiedAt": "2027-01-01T01:28:22.537Z",
       "lastSurfacedAt": "2027-01-01T01:28:22.537Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "aggregator-health:lbo-roundups:coverage-drop": {
       "status": "open",
@@ -69410,7 +69416,7 @@
       "resolvedAt": "2027-01-01T08:45:10.510Z"
     },
     "land:land/bro-10429-outlets": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/bro-10429-outlets",
       "firstSeen": "2027-01-01T04:15:24.738Z",
@@ -69420,7 +69426,9 @@
       "lastSurfacedAt": "2027-01-01T10:42:51.035Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T13:53:45.487Z",
+      "resolveReason": "superseded: land/bro-10429-outlets-2 landed after this ref's last failure (BRO-9066)"
     },
     "feedback-outcomes:2027-01-01T05:56:49.245977+00:00": {
       "status": "open",
@@ -69549,7 +69557,7 @@
       "resolvedAt": "2027-01-01T09:39:38.316Z"
     },
     "land:land/bro-10436-roundup": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: colocated-tests red on land/bro-10436-roundup",
       "firstSeen": "2027-01-01T08:38:38.004Z",
@@ -69559,7 +69567,9 @@
       "lastSurfacedAt": "2027-01-01T08:38:38.004Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T13:53:45.723Z",
+      "resolveReason": "superseded: land/bro-10436-roundup-2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro10447-sunday-times": {
       "status": "open",
