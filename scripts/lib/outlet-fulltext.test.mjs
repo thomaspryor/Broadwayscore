@@ -78,19 +78,21 @@ test('evaluateFloors: attempted gaps cannot waive strict floors; stale unattempt
 });
 
 test('nightly queue: a major-outlet gap sorts ahead of a newer minor-outlet gap (recent first still wins)', () => {
+  // Years follow the clock: the boost is "this year and last" (a hardcoded 2025 went red on 2027-01-01).
+  const [last, now] = F.recentYears();
   const c = [
-    { reviewKey: 'minor-new', showId: 'a-2026', outletId: 'some-blog', recency: 'recent', showDate: '2026-11-01', strategy: 'REFETCH_FREE' },
-    { reviewKey: 'major-old', showId: 'b-2025', outletId: 'times-uk', recency: 'recent', showDate: '2025-03-01', strategy: 'REFETCH_FREE' },
-    { reviewKey: 'major-2024', showId: 'c-2024', outletId: 'wsj', recency: 'recent', showDate: '2024-12-01', strategy: 'REFETCH_FREE' },
+    { reviewKey: 'minor-new', showId: `a-${now}`, outletId: 'some-blog', recency: 'recent', showDate: `${now}-11-01`, strategy: 'REFETCH_FREE' },
+    { reviewKey: 'major-old', showId: `b-${last}`, outletId: 'times-uk', recency: 'recent', showDate: `${last}-03-01`, strategy: 'REFETCH_FREE' },
+    { reviewKey: 'major-2024', showId: `c-${last - 1}`, outletId: 'wsj', recency: 'recent', showDate: `${last - 1}-12-01`, strategy: 'REFETCH_FREE' },
     { reviewKey: 'major-historic', showId: 'd-2019', outletId: 'wsj', recency: 'historic', showDate: '2019-01-01', strategy: 'REFETCH_FREE' },
   ].sort(T.compareCandidates).map((x) => x.reviewKey);
-  // a 2024 show is outside the floor, so it gets no boost
+  // a show from two years back is outside the floor, so it gets no boost
   assert.deepEqual(c, ['major-old', 'minor-new', 'major-2024', 'major-historic']);
   const u = [
-    { reviewKey: 'x-2026/some-t1--a.json', outletId: 'some-t1', recency: 'recent', showDate: '2026-11-01' },
-    { reviewKey: 'y-2025/standard--b.json', outletId: 'standard', recency: 'recent', showDate: '2025-01-01' },
+    { reviewKey: `x-${now}/some-t1--a.json`, outletId: 'some-t1', recency: 'recent', showDate: `${now}-11-01` },
+    { reviewKey: `y-${last}/standard--b.json`, outletId: 'standard', recency: 'recent', showDate: `${last}-01-01` },
   ].sort(UF.urlFindPriority(() => 1)).map((x) => x.reviewKey);
-  assert.deepEqual(u, ['y-2025/standard--b.json', 'x-2026/some-t1--a.json']);
+  assert.deepEqual(u, [`y-${last}/standard--b.json`, `x-${now}/some-t1--a.json`]);
 });
 
 test('digest line: names outlets below target and stale unattempted gaps; silent when all at floor', () => {

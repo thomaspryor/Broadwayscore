@@ -8,6 +8,7 @@ const censusListing = require('./outlet-listing-census');
 const { jsonLdReviewAuthor } = require('./outlet-census');
 const { laneFeedAccepts } = require('./daily-lane-feeds');
 const { settleContestedTitles } = require('./contested-title'); // BRO-9420
+const { toDateMs } = require('./date-utils');
 const {
   findMatchingShows, venueHeadlineMatches, slugReviewNominee, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
   findPageConfirmCandidates, feedMatchCandidates, dropShowsOutrankedByConfirmed, itemReadsAsReview, headlineLooksLikeNews,
@@ -190,7 +191,7 @@ async function decideFiling(item, ctx) {
   const settled = new Set();
   if (fromFeed && !viaCensus && matchedShows.length) {
     const { drop, add } = await settleContestedTitles({ url, headline, urlSlug, publishDate }, matchedShows, {
-      allShows, rivalPool, readPage: ctx.readPage, holdShow: ctx.holdShow, isFiled, skipCandidate, nowMs: Date.parse(publishDate) || now, log,
+      allShows, rivalPool, readPage: ctx.readPage, holdShow: ctx.holdShow, isFiled, skipCandidate, nowMs: toDateMs(publishDate) || now, log,
       mayAdd: (s) => closedOk(s) && !venueDropped.has(s.id) && !skipCandidate(s.id) && ow.poolForMarkets([s], outletCfg.markets).length > 0,
     });
     if (drop.length) {

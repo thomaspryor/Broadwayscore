@@ -14,6 +14,7 @@
 const {
   titleForms, venueForms, pageNamesHouse, pageConfirmsShow, publishedWhileRunning, itemNamesShowHouse,
 } = require('./outlet-listing-helpers');
+const { toDateMs } = require('./date-utils');
 
 const houseForms = (show) => venueForms(show).filter((f) => f.split(/\s+/).length >= 2);
 const sameTitle = (a, b) => { const theirs = titleForms(b); return titleForms(a).some((f) => theirs.includes(f)); };
@@ -53,7 +54,7 @@ const isHistory = (sentence, year) => /\b(?:first|originally|previously|formerly
  * Theatre"; the Perelman Carol is "the Old Vic rendition"). A name in brackets counts too ("... Center (PAC NYC)").
  */
 function pageStatesHouse(text, show, publishDate = null) {
-  const year = publishDate ? new Date(publishDate).getUTCFullYear() : new Date().getUTCFullYear();
+  const year = new Date(toDateMs(publishDate) || Date.now()).getUTCFullYear();
   // venueForms drops apostrophes ("st anns warehouse"), so the page drops them too.
   const sentences = String(text || '').replace(/['\u2019]/g, '').split(SENTENCE_END).filter((x) => !isHistory(x, year));
   return [...houseForms(show), ...bracketedNames(show)].some((f) => {
