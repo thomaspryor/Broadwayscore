@@ -72,7 +72,8 @@ function runMutexFallback({ root, base, head, env, budgetMs, spawn = spawnSync, 
       else if (again.status === 1) {
         // A gate that did not finish the repeat says nothing about its repo audits.
         const second = new Set(names(again));
-        red = red.filter((n) => second.has(n) || (again.out?.reason && REPO_AUDIT.test(n)));
+        const why = `; ${again.out?.reason || ''}`;
+        red = red.filter((n) => second.has(n) || (REPO_AUDIT.test(n) && why.includes(`; ${n.split(':')[0]} `)));
       }
       else {
         // BRO-10395: a repo audit reads committed files, so load does not explain it. It stays blocking.

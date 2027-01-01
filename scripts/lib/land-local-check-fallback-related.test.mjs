@@ -54,3 +54,23 @@ test('a repo audit whose gate timed out on the repeat still blocks', () => {
     { status: 1, stdout: JSON.stringify({ newFailures: other, reason: 'unit-tests-node timed out' }) });
   assert.equal(r.code, 1);
 });
+
+test('a repo audit that passed on the repeat is dropped even when another gate timed out', () => {
+  const other = [{ gate: 'scripts-lib-tests', file: 'scripts/lib/other.test.mjs', name: 'y' }];
+  const r = fallback([{ gate: 'unit-tests-node', file: 'scripts/audit-x.test.mjs', name: 'n' }],
+    { status: 1, stdout: JSON.stringify({ newFailures: other, reason: 'scripts-lib-tests timed out' }) });
+  assert.equal(r.code, 4);
+});
+
+test('a timed-out gate keeps its printed failures and the other gates failures', async () => {
+  const res = await L.runFast({
+    root: process.cwd(), base: 'B',
+    selection: { files: [{ file: 'a.test.mjs', gate: 'unit-tests-node' }, { file: 'b.test.mjs', gate: 'scripts-lib-tests' }] },
+    withBase: async () => {},
+    runGate: async (root, gate) => (gate === 'unit-tests-node'
+      ? { exit: 124, text: '' }
+      : { exit: 1, text: `TAP version 13\n# Subtest: boom\nnot ok 1 - boom\n  ---\n  location: '${root}/b.test.mjs:1:1'\n  failureType: 'testCodeFailure'\n  ...\n1..1\n` }),
+  });
+  assert.equal(res.status, 'fail');
+  assert.match(res.reason, /unit-tests-node timed out/);
+});

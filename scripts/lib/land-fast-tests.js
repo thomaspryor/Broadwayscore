@@ -294,9 +294,11 @@ function selectFastTests({ changed, universe, readText, invariants = INVARIANT_T
   const targeted = [];
   // BRO-10395: the mutex-timeout fallback replaces the full suite, so every test that imports a changed
   // file runs there, past the slow list and both caps.
-  if (allDirect && !wide) {
+  if (allDirect && graph && !wide) {
+    // Depth 1 on its own: the deeper walk lets a longer non-hub path overwrite a direct hub import.
+    const direct = require('./land-import-graph.js').reachedFrom(graph, changed, 1);
     for (const f of all) {
-      const r = reached.get(f);
+      const r = direct.get(f);
       if (!r || r.dist !== 1 || picked.has(f) || skip.has(f) || !gateFor(f, universe)) continue;
       picked.set(f, { file: f, gate: gateFor(f, universe), why: `imports ${r.via}`, tier: -1 });
     }
@@ -541,7 +543,7 @@ async function withWorktree(root, sha, fn) {
   }
 }
 
-async function runFast({ root, base, selection, withBase = null, timeoutMs = 240000 }) {
+async function runFast({ root, base, selection, withBase = null, timeoutMs = 240000, runGate = runGateFiles }) {
   const t0 = Date.now();
   const byGate = new Map();
   for (const f of selection.files) {
@@ -551,16 +553,17 @@ async function runFast({ root, base, selection, withBase = null, timeoutMs = 240
   const done = (status, extra) => ({ status, newFailures: [], ran: selection.files.length, ms: Date.now() - t0, ...extra });
   let tipMs = null;
   // The gates run side by side; each node --test already runs its files in parallel.
-  const results = await Promise.all([...byGate].map(async ([gate, files]) => ({ gate, ...(await runGateFiles(root, gate, files, { timeoutMs })) })));
+  const results = await Promise.all([...byGate].map(async ([gate, files]) => ({ gate, ...(await runGate(root, gate, files, { timeoutMs })) })));
   tipMs = Date.now() - t0;
   const red = [];
-  let unfinished = null; // BRO-10395: one gate that did not finish must not discard what the others found
+  const notDone = []; // BRO-10395: a gate that did not finish keeps the failures it printed, and the others'
   for (const r of results) {
-    if (r.exit === 124) { unfinished = unfinished || `${r.gate} timed out`; continue; }
     const fails = failuresOf(r.gate, r.text, root);
-    if (r.exit !== 0 && fails.size === 0) { unfinished = unfinished || `${r.gate} exited ${r.exit} with no parsable failure`; continue; }
+    if (r.exit === 124) notDone.push(`${r.gate} timed out`);
+    else if (r.exit !== 0 && fails.size === 0) notDone.push(`${r.gate} exited ${r.exit} with no parsable failure`);
     for (const f of fails.values()) red.push({ gate: r.gate, file: f.file, name: f.name });
   }
+  const unfinished = notDone.join('; ') || null;
   if (!red.length) return unfinished ? done('skip', { reason: unfinished }) : done('clean', { tipMs });
   // A failure already red on base is not this branch's (land.yml judges new failures only).
   const baseRun = withBase || ((sha, fn) => withWorktree(ROOT, sha, fn));
@@ -574,7 +577,7 @@ async function runFast({ root, base, selection, withBase = null, timeoutMs = 240
         gates.get(r.gate).add(r.file);
       }
       await Promise.all([...gates].map(async ([gate, files]) => {
-        const r = await runGateFiles(wt, gate, [...files], { timeoutMs });
+        const r = await runGate(wt, gate, [...files], { timeoutMs });
         // A base run that timed out proves nothing; counting its files as new would refuse a clean branch.
         if (r.exit === 124) throw new Error(`${gate} timed out on base`);
         const fails = failuresOf(gate, r.text, wt);
