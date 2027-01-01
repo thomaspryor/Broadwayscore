@@ -362,14 +362,16 @@ function landedSameChange(holdRef, issueId, sinceSec, cwd, main = 'origin/main',
   }
   if (!want) return false;
   const named = new RegExp(`\\b${id}(?![0-9])`, 'i');
-  // (git reads --since=@0 as unset, intermittently: never pass 0.)
+  // --max-age, never --since=@N: git reads @N below 100000000 as a date ("@1" = the 1st of this month, now), which
+  // dropped real commits (on Jan 1 2027, ones a second old). --max-age is the raw epoch, 0 included (BRO-10434).
+  const maxAge = `--max-age=${Math.max(0, Math.floor(Number(sinceSec)) || 0)}`;
   // One log call, filtered here: main takes ~1,400 commits a day, so a process per commit would blow the job limit.
-  const log = git(['log', main, `--since=@${Math.max(1, Math.floor(Number(sinceSec)) || 1)}`, '--no-merges', `--grep=${id}`, '-i', '--format=%H%x00%s%n%b%x1e'], { cwd });
+  const log = git(['log', main, maxAge, '--no-merges', `--grep=${id}`, '-i', '--format=%H%x00%s%n%b%x1e'], { cwd });
   const recs = log.split('\x1e').map((rec) => { const [sha, msg] = rec.trim().split('\x00'); return { sha, msg: msg || '' }; }).filter((r) => r.sha);
   // A later `git revert` of the shipping commit (its message names the card and quotes the sha) means the change is NOT
   // on main: that commit must not prove it. A hand-written "Revert ..." subject naming the card counts the same way.
   // The revert may not name the card (a hand edit of the message), so its commits come from their own log call.
-  const revLog = git(['log', main, `--since=@${Math.max(1, Math.floor(Number(sinceSec)) || 1)}`, '--grep=This reverts commit', '--format=%B%x1e'], { cwd });
+  const revLog = git(['log', main, maxAge, '--grep=This reverts commit', '--format=%B%x1e'], { cwd });
   const reverted = [...revLog.matchAll(/This reverts commit ([0-9a-f]{7,40})/gi)].map((m) => m[1].toLowerCase());
   let unread = null;
   for (const { sha, msg } of recs) {

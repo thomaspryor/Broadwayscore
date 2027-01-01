@@ -176,3 +176,20 @@ test('the hold is never fetched together with --shallow-since, and main gets the
   assert.ok(Math.abs(Date.now() - since - 36 * 3600 * 1000) < 60000, 'a 30-hour-old ask reaches 36 hours back');
 });
 
+
+// Jan 1 2027: git read the old `--since=@1` as "the 1st of this month, now", so older commits vanished and an unrelated
+// landing was refused. 2020 commit dates make both log calls fail on any day with that form.
+test('landedSameChange with no start time reads commits of any age, and their reverts', (t) => {
+  const { dir, g, write } = repo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  const saved = process.env.GIT_COMMITTER_DATE;
+  process.env.GIT_COMMITTER_DATE = '2020-06-15T00:00:00Z';
+  t.after(() => { if (saved === undefined) delete process.env.GIT_COMMITTER_DATE; else process.env.GIT_COMMITTER_DATE = saved; });
+  write('f.txt', 'old\n'); g('add', '.'); g('commit', '-qm', 'base');
+  g('checkout', '-q', '-b', 'hold'); write('f.txt', 'new\n'); g('commit', '-qam', 'the held change');
+  g('checkout', '-q', 'main'); write('f.txt', 'new\n'); g('commit', '-qam', 'fix(BRO-1): ships it');
+  for (const none of [0, null, undefined]) assert.equal(landedSameChange('hold', 'BRO-1', none, dir, 'main'), true, String(none));
+  const sha = g('rev-parse', 'HEAD').trim();
+  write('f.txt', 'old\n'); g('commit', '-qam', 'undo it\n\nThis reverts commit ' + sha + '.');
+  assert.equal(landedSameChange('hold', 'BRO-1', 0, dir, 'main'), false);
+});
