@@ -917,5 +917,32 @@
       }
     ],
     "queuedAt": "2027-01-01T21:37:09.008Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2027-01-01T21:38:00.975875+00:00",
+    "title": "Feedback: 1 being worked on",
+    "description": "1 message from users came in. 1 being worked on.\n\nProducers — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Disregard my previous bug about the Producers show-score missing. Looks like the show-score site is from a revival/regional show... So your site is accurate.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1278",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53203481836",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2027-01-01T21:42:19.244Z"
   }
 ]
