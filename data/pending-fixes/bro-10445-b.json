@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10445-b",
   "planId": "7b73736a-2927-4ba2-a71f-c6ba3d2e78f2",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T02:56:18.118Z",
   "submitter": {
     "name": null,
@@ -111,5 +111,74 @@
         "description": "Reviews the 2010 opening; the 2012 cast is never named"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T06:07:40.474Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved heathers-the-musical-off-broadway-2025/northjerseycom--robert-feldberg.json → heathers-the-musical-off-broadway-2014/northjerseycom--robert-feldberg.json",
+      "cleared": [],
+      "removed": "heathers-the-musical-off-broadway-2025/northjerseycom--robert-feldberg.json",
+      "reviewUrl": "http://www.northjersey.com/arts-and-entertainment/theater/revisiting-the-dark-side-of-high-school-1.839003"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "here-lies-love-2023/the-daily--daniel-green.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.dailyuw.com/arts_and_leisure/article_06662300-2896-11e7-94b1-eb1f04ce21bf.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "here-lies-love-2023/the-daily--daniel-green.json wrongProductionReason: null -> \"Reviews the 2017 Seattle Rep run, not Broadway 2023\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-frogs-off-west-end-2025/timeout-london--tim-bano.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.timeout.com/london/theatre/the-frogs-2-review"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-frogs-off-west-end-2025/timeout-london--tim-bano.json wrongProductionReason: null -> \"Reviews the 2024 Spymonkey play, not the 2025 Southwark Playhouse musical\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-tempest-off-broadway-2023/exeunt-magazine--jordan-g-teicher.json wrongProduction: null -> true",
+      "reviewUrl": "http://exeuntmagazine.com/reviews/the-tempest-7/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-tempest-off-broadway-2023/exeunt-magazine--jordan-g-teicher.json wrongProductionReason: null -> \"Reviews the 2015 Delacorte Tempest with Sam Waterston, not the 2023 run\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "schmigadoon-2026/vulture--kathryn-vanarendonk.json wrongProductionManualClear: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "schmigadoon-2026/vulture--kathryn-vanarendonk.json wrongShow: null -> true",
+      "reviewUrl": "https://www.vulture.com/article/schmigadoon-series-review.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "elf-2012/hollywood-reporter--david-rooney.json publishDate: \"November 15, 2012\" -> null"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved elf-2012/hollywood-reporter--david-rooney.json → elf-2010/hollywood-reporter--david-rooney.json",
+      "cleared": [],
+      "removed": "elf-2012/hollywood-reporter--david-rooney.json",
+      "reviewUrl": "https://www.hollywoodreporter.com/news/general-news/elf-theater-review-45233/"
+    }
+  ],
+  "executedIn": "ci"
 }
