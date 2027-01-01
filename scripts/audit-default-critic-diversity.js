@@ -31,6 +31,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const { hasHelpFlag } = require('./lib/cli-help.js');
+if (hasHelpFlag(process.argv.slice(2))) {
+  console.log('audit-default-critic-diversity.js [--all] [--json] [--strict] [--alert] [--heal]: outlets whose default critic would be credited with reviews other people wrote. --heal marks them in data/outlet-registry.json.');
+  process.exit(0);
+}
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const {

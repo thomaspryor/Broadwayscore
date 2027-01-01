@@ -4169,6 +4169,7 @@ function createReviewFile(showId, reviewData, options = {}) {
     url: reviewData.url || null,
     publishDate: normalizePublishDate(reviewData.publishDate) || null,
     ...(reviewData.dateSource ? { dateSource: reviewData.dateSource } : {}),
+    ...(reviewData.dateReadAt ? { dateReadAt: reviewData.dateReadAt } : {}),
     // NOTE: Previously fell back to show's opening date when no review date available.
     // Removed: fake dates mask wrong-production reviews (e.g., OB review stamped with
     // Broadway opening date defeats date-based guards). Null is safer — downstream

@@ -113,3 +113,25 @@ test('BRO-9922: a day read by the discovery prefetch is stored with its source, 
   }
   assert.ok(users.length >= 3, `found ${users.length} users of the prefetch; the pattern has gone stale`);
 });
+
+test('BRO-9922: a gathered review merged into a dateless file keeps where its day was read, and a new link drops the old link\'s', async () => {
+  const { mergeReviews } = require('./lib/review-normalization.js');
+  const { applyUrlChangeInvariant } = require('./lib/url-change-invariant.js');
+  const wapo = 'https://www.washingtonpost.com/news/arts-and-entertainment/wp/2017/03/27/a/';
+  const read = { dateSource: 'html-page', dateReadAt: '2027-01-01T06:57:35.000Z' };
+  const file = { showId: 'x-2017', outletId: 'washpost', criticName: 'Peter Marks', url: wapo, source: 'serp-discovery', firstSeenAt: '2026-01-01T00:00:00.000Z' };
+  const merged = mergeReviews(file, { ...file, publishDate: '2017-03-28', ...read });
+  assert.deepEqual([merged.publishDate, merged.dateSource, merged.dateReadAt], ['2017-03-28', read.dateSource, read.dateReadAt]);
+  assert.equal(utcShiftCorrection(merged), null);
+  // A later day with no source of its own must not inherit one.
+  const bare = mergeReviews({ ...file, ...read }, { ...file, publishDate: '2017-03-28' });
+  assert.equal(bare.publishDate, '2017-03-28');
+  assert.equal(bare.dateSource, undefined);
+
+  const old = { ...file, publishDate: '2017-03-28', ...read };
+  const moved = (over) => { const m = { ...old, url: 'https://www.washingtonpost.com/theater/another-article/', ...over }; applyUrlChangeInvariant(old, m); return [m.publishDate, m.dateSource, m.dateReadAt]; };
+  assert.deepEqual(moved({}), [undefined, undefined, undefined]);
+  assert.deepEqual(moved({ publishDate: '2019-05-06' }), ['2019-05-06', undefined, undefined]);
+  const fresh = { publishDate: '2019-05-06', dateSource: 'html-page', dateReadAt: '2027-01-01T09:00:00.000Z' };
+  assert.deepEqual(moved(fresh), Object.values(fresh));
+});

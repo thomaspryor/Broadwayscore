@@ -752,6 +752,14 @@ function areOutletsSame(outlet1, outlet2) {
   return normalizeOutlet(outlet1) === normalizeOutlet(outlet2);
 }
 
+/** Take the incoming day together with where and when it was read, never with the old day's source (BRO-9922). */
+function takeDate(merged, incoming) {
+  merged.publishDate = incoming.publishDate;
+  for (const key of ['dateSource', 'dateReadAt']) {
+    if (incoming[key]) merged[key] = incoming[key]; else delete merged[key];
+  }
+}
+
 /**
  * Merge two review objects, keeping the best data from each.
  * Prefers: longer text, more complete URLs, original scores, etc.
@@ -1108,7 +1116,7 @@ function mergeReviews(existing, incoming, options = {}, context = {}) {
       // old-URL text regardless of length (the length-preference above was
       // written for same-URL refreshes and would keep the OLD article's
       // longer text here).
-      if (incoming.publishDate) merged.publishDate = incoming.publishDate;
+      if (incoming.publishDate) takeDate(merged, incoming);
       if (incoming.fullText) {
         const decodedIncoming = decodeHtmlEntities(incoming.fullText);
         if (decodedIncoming === decodeHtmlEntities(existing.fullText || '')) {
@@ -1201,9 +1209,7 @@ function mergeReviews(existing, incoming, options = {}, context = {}) {
   }
 
   // Keep better publish date
-  if (incoming.publishDate && !existing.publishDate && !incomingMetaRefused) {
-    merged.publishDate = incoming.publishDate;
-  }
+  if (incoming.publishDate && !existing.publishDate && !incomingMetaRefused) takeDate(merged, incoming);
 
   // Track all sources
   const sources = new Set();

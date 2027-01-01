@@ -99,6 +99,8 @@ const URL_DERIVED_FIELDS = Array.from(new Set([
   // any later correction. Cleared here (when carried over), re-derived by
   // collect-review-texts from the new URL's page.
   'publishDate', 'publishDateVerified', 'publishDateSource',
+  // Where and when that date was read (BRO-9922): handled with publishDate below.
+  'dateSource', 'dateReadAt',
   // Exact post time read off the OLD url's page (BRO-8035).
   'pagePublishedAt',
   // Dedup pointers key on URL (duplicateOf) or on fullText fingerprint
@@ -380,6 +382,7 @@ function applyUrlChangeInvariant(existing, merged, { fileLabel = '?', preserveFi
       if (merged[f] === undefined) merged[f] = existing[f];
     }
   }
+  const dateProvenanceCarried = _valuesEqual(merged.dateSource, existing.dateSource) && _valuesEqual(merged.dateReadAt, existing.dateReadAt);
   const cleared = [];
   for (const field of URL_DERIVED_FIELDS) {
     if (preserveFields && preserveFields.has(field)) continue;
@@ -394,6 +397,16 @@ function applyUrlChangeInvariant(existing, merged, { fileLabel = '?', preserveFi
       } else if (existing.publishDate !== undefined && existing.publishDate !== null) {
         cleared.push('publishDate'); // omission
       }
+      continue;
+    }
+    if (field === 'dateSource' || field === 'dateReadAt') {
+      // They share the date's fate: gone with a cleared date, kept with a preserved one. A new date keeps
+      // them only when this write read it itself, which shows as a different source or read time.
+      if (preserveFields && preserveFields.has('publishDate')) continue;
+      if (!publishDateWillClear && !dateProvenanceCarried) continue;
+      if (merged[field] === undefined && existing[field] === undefined) continue;
+      delete merged[field];
+      cleared.push(field);
       continue;
     }
     if (merged[field] === undefined) {
