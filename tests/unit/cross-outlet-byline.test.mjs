@@ -174,9 +174,9 @@ test('a critic\'s stray review for an outlet in a year spent at another is liste
   assert.deepEqual([later(1), later(31)], [false, true], 'a page that would not open is tried again a month on');
 });
 
-test("a page that shortens the credited name confirms it and never replaces it (Mildly Bitter's 'Nicole S')", () => {
+test("a page that shortens the credited name settles nothing and never replaces it (Mildly Bitter's 'Nicole S')", () => {
   const d = review({ criticName: 'Nicole Serratore' });
-  for (const n of ['Nicole S', 'Nicole S.', 'Nicole', 'Serratore']) assert.equal(B.decide(d, { names: [n], only: n }, true), 'confirm', n);
+  for (const n of ['Nicole S', 'Nicole S.', 'Nicole', 'Serratore']) assert.equal(B.decide(d, { names: [n], only: n }, true), 'retry', n);
   for (const n of ['Nicole T', 'Nick S', 'Nicole Smith', 'S']) assert.equal(B.decide(d, { names: [n], only: n }, true), 'correct', n);
 });
 
@@ -197,6 +197,22 @@ test('the copy is found when the two links differ by http and www only (Time and
   assert.equal(B.copyOf(d, 'Jeremy Gerard', [['deadline--jeremy-gerard.json', { ...right, url: 'https://deadline.com/2017/10/other-1202185720/' }]]), null);
 });
 
+test('a shown file under the wrong name takes the right one from the file held as its copy', () => {
+  const { copyOfShown } = require('../../scripts/lib/held-out-settlement.js');
+  const { isHeldCopy } = require('../../scripts/lib/same-url-live-groups.js');
+  const d = review({ criticName: 'William Wolf' });
+  const right = review({ criticName: 'Kathleen Campion', wrongProduction: true });
+  const held = copyOfShown(right, 'H', 'nytg--william-wolf.json');
+  const take = (sib) => B.takeName(d, 'nytg--william-wolf.json', 'Kathleen Campion', [['nytg--kathleen-campion.json', sib]], isHeldCopy);
+  const t = take(held);
+  assert.equal(t.shown.criticName, 'Kathleen Campion');
+  assert.equal(t.shown.crossOutletOriginalCritic, 'William Wolf');
+  assert.equal(B.settled(t.shown), true, 'not read again tomorrow');
+  assert.deepEqual([t.twin, t.twinRecord.duplicateOf, t.twinRecord.wrongProduction], ['nytg--kathleen-campion.json', 'nytg--william-wolf.json', true]);
+  assert.equal(take(right), null, 'held for a reason of its own: left alone');
+  assert.equal(take({ ...held, url: 'https://www.newyorktheatreguide.com/reviews/other' }), null);
+});
+
 test('publishedDoubts lists both files of a shared link and both of one critic at two outlets, and nothing else', () => {
   const dir = mkdtempSync(join(tmpdir(), 'doubts-'));
   try {
@@ -210,9 +226,10 @@ test('publishedDoubts lists both files of a shared link and both of one critic a
     put('oslo-2017', 'ew--other-person.json', { outletId: 'ew', criticName: 'Other Person', url: 'https://ew.com/oslo/' });
     const rows = ['rollingstone', 'vulture'].map((outletId) => ({ showId: 'oslo-2017', outletId, outlet: outletId, criticName: 'Jesse Green', url: `https://${outletId}.com/oslo` }));
     // Held only because the other file shows the link, and under another name: the shown one still has to be read.
-    const held = { wrongShow: true, [require('../../scripts/lib/held-out-settlement.js').STAMP]: { wrongShow: { verdict: 'copy-of-shown' } } };
+    const held = require('../../scripts/lib/held-out-settlement.js').copyOfShown({ outletId: 'theatermania', criticName: 'Cy Dee', url: 'https://theatermania.com/how/', contentTier: 'complete', wrongShow: true }, 'H', 'theatermania--a-b.json');
     put('how-2023', 'theatermania--a-b.json', { outletId: 'theatermania', criticName: 'Ann Bee', url: 'https://theatermania.com/how/', contentTier: 'complete' });
-    put('how-2023', 'theatermania--c-d.json', { outletId: 'theatermania', criticName: 'Cy Dee', url: 'https://theatermania.com/how/', contentTier: 'complete', ...held });
+    put('how-2023', 'theatermania--c-d.json', held);
+    put('how-2023', 'theatermania--e-f.json', { ...held, criticName: 'Ed Eff', url: 'https://theatermania.com/how/?a=1', fullText: body }); // changed since it was held
     assert.deepEqual([...publishedDoubts(rows, dir)].sort(), [
       'home-2024/vulture--amelia-merrill.json', 'home-2024/vulture--jackson-mchenry.json', 'how-2023/theatermania--a-b.json', 'how-2023/theatermania--c-d.json',
       'oslo-2017/rollingstone--jesse-green.json', 'oslo-2017/vulture--jesse-green.json']);

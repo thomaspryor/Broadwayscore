@@ -116,6 +116,7 @@ async function main() {
   const LIMIT = Number(arg('limit') || 30);
   const MAX_USD = Number(arg('max-usd') || 2);
   const { explainForVote } = require('./lib/own-run-holds'); // explainExclusion plus the market gates of the rebuild and the data check
+  const { hasValidScore } = require('./lib/review-guards');
   const { safeWriteReview } = require('./lib/review-write-guard');
   const { editsThatDidNotStick } = require('./settle-coverage-holes');
   const { buildVoters, castVote } = require('./lib/model-vote');
@@ -134,7 +135,7 @@ async function main() {
     let d;
     try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
     const show = showsById[row.show];
-    const twin = shownTwin(d, path.basename(filePath), path.dirname(filePath), (rec, file) => !explainForVote(rec, show, file));
+    const twin = shownTwin(d, path.basename(filePath), path.dirname(filePath), (rec, file) => hasValidScore(rec) && !explainForVote(rec, show, file));
     const r = twin ? { action: `kept: ${twin} already shows this link`, changed: true, next: S.copyOfShown(d, row.cls, twin) } : await S.settleRecord(row, d, {
       show, filePath, explain: explainForVote, voterCount: voters.length,
       prompt: () => S.buildPrompt(show, d, S.siblingProductions(show, shows)),

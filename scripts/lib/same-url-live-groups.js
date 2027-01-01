@@ -49,7 +49,10 @@ function isLiveForSameUrl(d) {
 }
 
 /** Kept off the site only because another file already shows its link (settle-held-out-reviews.js, BRO-9183). */
-const isHeldCopy = (d) => !!d && !d.duplicateOf && Object.values(d[require('./held-out-settlement').STAMP] || {}).some((s) => s && s.verdict === 'copy-of-shown');
+function isHeldCopy(d) {
+  const { liveSettlement, CLASSES } = require('./held-out-settlement');
+  return !!d && !d.duplicateOf && CLASSES.some((c) => (liveSettlement(d, c) || {}).verdict === 'copy-of-shown');
+}
 
 function _articleKey(url) {
   if (!url || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return null;
@@ -147,6 +150,7 @@ function bylineMentions(text, names) {
 module.exports = {
   LIVE_TIERS,
   SAME_URL_ALLOWLIST,
+  isHeldCopy,
   isLiveForSameUrl,
   findShowSameUrlLiveGroups,
   findSameUrlLiveGroups,

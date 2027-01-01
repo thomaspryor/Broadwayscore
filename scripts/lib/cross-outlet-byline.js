@@ -56,7 +56,7 @@ function tooSoon(d, nowMs) {
   return Number.isFinite(at) && sameSubject(d) && nowMs - at < RETRY_MS;
 }
 
-/** "Nicole S" or "Nicole" for Nicole Serratore: a blog's profile name is no other person, and no better name. */
+/** "Nicole S" or "Nicole" for Nicole Serratore: a blog's profile name proves no one and is no better name. */
 function shortForm(short, full) {
   const [s, f] = [short, full].map((n) => flat(n).trim().split(' ').filter(Boolean));
   if (!s.length || f.length < 2 || s.join('').length >= f.join('').length) return false;
@@ -73,8 +73,8 @@ function shortForm(short, full) {
  *   evidence against it) and stops being listed; the record says why.
  */
 function decide(d, page, suspect) {
-  if (page && page.names.some((n) => sameCritic(n, d.criticName) || shortForm(n, d.criticName))) return 'confirm';
-  if (page && page.only) return 'correct';
+  if (page && page.names.some((n) => sameCritic(n, d.criticName))) return 'confirm';
+  if (page && page.only && !shortForm(page.only, d.criticName)) return 'correct';
   if (!suspect) return 'keep';
   const before = d[STAMP];
   return sameSubject(d) && ['unread', 'unverifiable'].includes(before.result) ? 'unverifiable' : 'retry';
@@ -96,7 +96,7 @@ const isUnverifiable = (d, nowMs = Date.now()) => sameSubject(d) && d[STAMP].res
  * This link and this name were already settled by the page: confirmed, or found to name nobody twice. The lists below
  * are about the published rows, so a settled credit stays on them; without this each run would read its page again.
  */
-const settled = (d, nowMs = Date.now()) => sameSubject(d) && (d[STAMP].result === 'confirmed' || isUnverifiable(d, nowMs));
+const settled = (d, nowMs = Date.now()) => sameSubject(d) && (['confirmed', 'corrected'].includes(d[STAMP].result) || isUnverifiable(d, nowMs));
 
 /**
  * BRO-9183: one link at one outlet filed under two critics. Only one of the two is shown and nothing says it is the right
@@ -175,6 +175,21 @@ function corrected(d, pageName, now = new Date().toISOString()) {
   };
 }
 
+/**
+ * The shown file carries the wrong name and the file under the right one is held only because this one is shown (Vulture's
+ * Home, 2024, before its release). The name then goes onto the shown file and the held one becomes its copy: a rename is
+ * refused while that file exists, and the two would block each other for good.
+ * @param {Array<[string, object]>} siblings  @param {(rec: object) => boolean} held isHeldCopy
+ * @returns {{shown: object, twin: string, twinRecord: object}|null}
+ */
+function takeName(d, file, pageName, siblings, held, now = new Date().toISOString()) {
+  const twins = (siblings || []).filter(([, s]) => s && held(s));
+  const twin = copyOf(d, pageName, twins.map(([n, s]) => [n, { ...s, wrongProduction: undefined, wrongShow: undefined }]));
+  if (!twin) return null;
+  return { shown: { ...corrected(d, pageName, now), criticName: pageName }, twin,
+    twinRecord: { ...twins.find(([n]) => n === twin)[1], duplicateOf: file, duplicateReason: 'cross-outlet-byline: same article, shown under this name there' } };
+}
+
 /** The same outlet's file for the same article already credited to the person the page names: this one is its copy.
  *  `shown(rec, file)`: does the site include it? Pointing at a file that is itself hidden would take the review off the site. */
 function copyOf(d, pageName, siblings, shown = () => true) {
@@ -189,4 +204,4 @@ function copyOf(d, pageName, siblings, shown = () => true) {
   return hit ? hit[0] : null;
 }
 
-module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, creditKey, shortForm, apply, copy, corrected, copyOf };
+module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, creditKey, shortForm, apply, copy, corrected, copyOf, takeName };

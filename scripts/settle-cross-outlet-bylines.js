@@ -26,6 +26,7 @@ const B = require('./lib/cross-outlet-byline');
 const ROOT = path.join(__dirname, '..');
 const REVIEW_DIR = path.join(ROOT, 'data', 'review-texts');
 const TAG = '[cross-outlet-bylines]';
+const PAID_MAX = 25; // paid page tries in one run; the rest wait for the next
 
 /** Files the audit reports, over its three scans. Throws when a scan cannot run: silence would read as "no suspects". */
 function auditSuspects() {
@@ -95,8 +96,9 @@ async function main() {
   const { createRunBudget, parseTimeBudgetMin } = require('./lib/run-budget');
   const { safeWriteReview } = require('./lib/review-write-guard');
   const { applyPageByline } = require('./lib/review-file-writer');
+  const { isHeldCopy } = require('./lib/same-url-live-groups');
   const { hasApprovedCriticName } = require('./lib/cross-outlet-triage');
-  const { isIncludableForRebuild } = require('./lib/review-guards');
+  const { isIncludableForRebuild, hasValidScore } = require('./lib/review-guards');
   const budget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
   const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
   const shows = new Map((Array.isArray(raw) ? raw : raw.shows).map((s) => [s.id, s]));
@@ -132,6 +134,7 @@ async function main() {
   const tally = {};
   const count = (k) => { tally[k] = (tally[k] || 0) + 1; };
   let refused = 0;
+  let paidLeft = PAID_MAX;
   const say = (rel, msg) => console.log(`${TAG} ${rel}: ${msg}`);
   for (const { rel, suspect } of work) {
     if (budget.exceeded()) { count('left for the next run'); continue; }
@@ -142,21 +145,29 @@ async function main() {
     if (B.handSet(d)) { count('set by hand, left alone'); say(rel, `${d.criticName} was set by hand`); continue; }
     if (suspect && B.tooSoon(d, Date.now())) { count('waiting for another day'); continue; }
     let got = await readPage(d, show);
-    if (got.blocked && suspect) got = await readPage(d, show, { paid: true });
+    if (got.blocked && suspect && paidLeft-- > 0) got = await readPage(d, show, { paid: true });
     const what = B.decide(d, got.page, suspect);
-    const write = (rec) => {
+    const write = (rec, to = filePath) => {
       if (!APPLY) return;
-      const w = safeWriteReview(filePath, rec, { force: true });
+      const w = safeWriteReview(to, rec, { force: true });
       if (!w || w.wrote === false) { refused++; say(rel, `write refused: ${(w && w.skipped) || 'unknown'}`); }
     };
     if (what === 'correct') {
       const name = got.page.only;
       const others = fs.readdirSync(path.dirname(filePath)).filter((n) => n.endsWith('.json') && n !== path.basename(filePath)).map((n) => { try { return [n, read(`${showId}/${n}`)]; } catch { return [n, null]; } });
-      const twin = B.copyOf(d, name, others, (rec, file) => isIncludableForRebuild(rec, show, path.join(path.dirname(filePath), file)));
+      const twin = B.copyOf(d, name, others, (rec, file) => hasValidScore(rec) && isIncludableForRebuild(rec, show, path.join(path.dirname(filePath), file)));
       if (twin) {
         count('copy of a review already on file');
         say(rel, `the page names ${name}; ${twin} already holds that review`);
         write(B.copy(d, twin, name));
+        continue;
+      }
+      const taken = B.takeName(d, path.basename(filePath), name, others, isHeldCopy);
+      if (taken) {
+        count('corrected');
+        say(rel, `${d.criticName} -> ${name}; ${taken.twin} was held as its copy`);
+        write(taken.shown);
+        write(taken.twinRecord, path.join(path.dirname(filePath), taken.twin));
         continue;
       }
       const r = applyPageByline(filePath, B.corrected(d, name), { showId, criticName: name, source: 'settle-cross-outlet', placeholderNamed: true, dryRun: !APPLY });
