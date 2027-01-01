@@ -892,17 +892,30 @@
     "queuedAt": "2027-01-01T21:04:05.309Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "conditionKey": "feedback-outcomes:2027-01-01T21:31:52.106214+00:00,2027-01-01T21:33:25.815127+00:00",
+    "title": "Feedback: 2 being worked on",
+    "description": "2 messages from users came in. 2 being worked on.\n\nMy Fair Lady — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Thank you for fixing the Critic's Pick bug! I see it is working now, except for (at least) one show: My Fair Lady revival (2018), is still missing the critic's pick label. Further, it also seems to be missing the NYT review blurb, so I'm guessing there may be a bigger issue with parsing this show's NYT review?\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1276\n\nProducers — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Producers is missing it's show-score reviews. I'm pretty sure they were there before, so not sure why they dropped off? It's only ~300 reviews, so maybe not a big deal.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1277",
     "severity": "info",
-    "url": null,
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53202756947",
     "decision": false,
     "info": true,
     "decisionPrompt": null,
     "model": null,
     "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T21:31:28.522Z"
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "2"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2027-01-01T21:37:09.008Z"
   }
 ]
