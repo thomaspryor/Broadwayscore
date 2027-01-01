@@ -1,5 +1,6 @@
 // BRO-10334: GitHub will not start a run from a workflow file over 500 KB (docs: Actions limits), so CI would
 // just stop. Fail 50 KB early. test.yml reached 503,886 bytes, mostly comments in its on.push.paths list.
+// No manifest line needed: scripts/lib/unit-test-collection.js collects tests/unit/*.test.mjs by glob (NODE_TEST_DIRS).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, statSync } from 'node:fs';
