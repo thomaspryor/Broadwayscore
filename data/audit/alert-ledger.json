@@ -12965,20 +12965,18 @@
       "resolveReason": "absent"
     },
     "llm-scoring:cost-breach": {
-      "status": "resolved",
-      "disposition": "digest",
+      "status": "open",
+      "disposition": "auto",
       "title": "LLM scoring spend over budget",
       "firstSeen": "2026-10-07T13:20:33.805Z",
-      "incidentOpenedAt": "2026-11-12T02:44:25.738Z",
-      "lastSeen": "2026-11-13T06:42:27.533Z",
-      "lastNotifiedAt": "2026-11-12T22:47:43.437Z",
-      "lastSurfacedAt": "2026-11-12T22:47:43.437Z",
-      "notifyCount": 16,
+      "incidentOpenedAt": "2027-01-01T04:02:09.472Z",
+      "lastSeen": "2027-01-01T04:12:53.533Z",
+      "lastNotifiedAt": "2027-01-01T04:02:09.472Z",
+      "lastSurfacedAt": "2027-01-01T04:02:09.472Z",
+      "notifyCount": 17,
       "cardId": null,
-      "linearIdentifier": "BRO-7395",
-      "silentRefires": 14,
-      "resolvedAt": "2026-11-15T02:57:36.187Z",
-      "resolveReason": "All 27 GitHub runs active in the last 24h are at or below the $6.00 per-run alarm line (largest cumulative cost $1.57)."
+      "linearIdentifier": "BRO-10451",
+      "silentRefires": 1
     },
     "mezzanine:session-token-expired": {
       "status": "resolved",
