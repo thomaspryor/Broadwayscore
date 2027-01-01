@@ -7229,11 +7229,12 @@
       "ingested": 0
     },
     "maybe-happy-ending-tour-2026|2026-10-20|Detroit": {
-      "at": "2026-11-13",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 9,
-      "ingested": 1
+      "attempts": 1,
+      "candidates": 4,
+      "ingested": 0
     },
     "the-great-gatsby-tour-2026|2026-10-20|Philadelphia": {
       "at": "2026-11-13",
@@ -12742,11 +12743,12 @@
       "ingested": 0
     },
     "maybe-happy-ending-tour-2026|2026-11-03|Columbus": {
-      "at": "2026-11-27",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 3,
-      "ingested": 1
+      "attempts": 1,
+      "candidates": 5,
+      "ingested": 0
     },
     "mrs-doubtfire-tour-2025|2026-11-03|Kitchener": {
       "at": "2027-01-01",
@@ -15757,11 +15759,12 @@
       "ingested": 2
     },
     "maybe-happy-ending-tour-2026|2026-11-10|Grand Rapids": {
-      "at": "2026-12-04",
-      "done": true,
-      "attempts": 5,
-      "candidates": 1,
-      "ingested": 1
+      "at": "2027-01-01",
+      "v": 3,
+      "done": false,
+      "attempts": 1,
+      "candidates": 5,
+      "ingested": 0
     },
     "mrs-doubtfire-tour-2025|2026-11-10|Wichita": {
       "at": "2027-01-01",
@@ -19035,11 +19038,12 @@
       "ingested": 2
     },
     "maybe-happy-ending-tour-2026|2026-11-17|Minneapolis": {
-      "at": "2026-12-11",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 3,
-      "ingested": 4
+      "attempts": 1,
+      "candidates": 5,
+      "ingested": 0
     },
     "mrs-doubtfire-tour-2025|2026-11-17|Indianapolis": {
       "at": "2027-01-01",
@@ -46461,30 +46465,11 @@
     "beetlejuice-tour-2026|2026-10-27|Springfield|https://www.springfieldmo-theater.com/reviews/customer-reviews/beetlejuice": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T12:42:00.142Z",
+    "at": "2027-01-01T12:47:59.790Z",
     "searched": 4,
-    "ingested": 1,
+    "ingested": 0,
     "outOfWindow": 0,
-    "stops": [
-      {
-        "key": "buena-vista-social-club-tour-2026|2026-10-20|Orlando",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"Buena Vista Social Club\" review Orlando",
-        "candidates": 7,
-        "ingested": [
-          {
-            "url": "https://mamasmission.com/buena-vista-social-club-review",
-            "outletId": null,
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      }
-    ]
+    "stops": []
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
@@ -50559,7 +50544,14 @@
     "yahoo.com|buena vista social club brings the music": "2027-01-01",
     "onstagentx.com|buena vista social club broadway dallas ": "2027-01-01",
     "voxatl.org|buena vista social club speaks where wor": "2027-01-01",
-    "attractionsmagazine.com|review buena vista social club brings th": "2027-01-01"
+    "attractionsmagazine.com|review buena vista social club brings th": "2027-01-01",
+    "broadwayworld.com|review maybe happy ending at orpheum the": "2027-01-01",
+    "therapidian.org|broadway grand rapids brings maybe happy": "2027-01-01",
+    "broadwayworld.com|maybe happy ending us tour musical broad": "2027-01-01",
+    "broadwayworld.com|maybe happy ending at ohio theatre colum": "2027-01-01",
+    "broadwayworld.com|review maybe happy ending at ohio theatr": "2027-01-01",
+    "hourdetroit.com|maybe happy ending charms and challenges": "2027-01-01",
+    "theoaklandpress.com|maybe happy ending is for sure a delight": "2027-01-01"
   },
   "refusedV": 3
 }
