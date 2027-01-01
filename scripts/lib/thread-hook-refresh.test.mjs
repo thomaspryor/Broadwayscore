@@ -17,7 +17,7 @@ const skip = process.platform !== 'linux' && 'thread hooks are only wired in the
 
 function setup(t) {
   const dir = mkdtempSync(path.join(tmpdir(), 'thread-hooks-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5 }));
   const origin = path.join(dir, 'origin');
   const cloud = path.join(dir, 'user');
   const home = path.join(dir, 'home');
