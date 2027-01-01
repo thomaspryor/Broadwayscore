@@ -145,7 +145,10 @@ async function main() {
     if (B.handSet(d)) { count('set by hand, left alone'); say(rel, `${d.criticName} was set by hand`); continue; }
     if (suspect && B.tooSoon(d, Date.now())) { count('waiting for another day'); continue; }
     let got = await readPage(d, show);
-    if (got.blocked && suspect && paidLeft-- > 0) got = await readPage(d, show, { paid: true });
+    if (got.blocked && suspect) {
+      if (paidLeft-- <= 0) { count('left for the next run'); continue; } // no stamp: it has not had its try
+      got = await readPage(d, show, { paid: true });
+    }
     const what = B.decide(d, got.page, suspect);
     const write = (rec, to = filePath) => {
       if (!APPLY) return;
