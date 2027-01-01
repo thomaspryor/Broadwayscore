@@ -1006,6 +1006,23 @@ function extractToledoBladeBody(html) {
   return best;
 }
 
+/**
+ * theamerican.co.uk (BRO-10453). Since spring 2026 a review page shows its text in a Calameo page-flip embed and keeps
+ * the same article in the markup commented out, in one comment or several ("<!-- BODY TEXT <p>...</p>-->
+ * <!--Inset Image ...--> <!-- <p>...</p>-->"). Every extractor drops comments, so only captions and the copyright footer
+ * were saved and the scorer refused them as not_a_review. All layouts share one region, "BODY TEXT" to "End Image", so
+ * read that region with its comments opened. The caption spans and the section labels are not prose.
+ */
+function extractTheAmericanBody(html) {
+  const m = /<!--\s*BODY TEXT\b([\s\S]*?)<!--\s*End Image\b/i.exec(String(html || ''));
+  if (!m) return null;
+  const opened = m[1]
+    .replace(/<span\b[^>]*class="footer"[^>]*>[\s\S]*?<\/span>/gi, ' ')
+    .replace(/<!--\s*(?:Inset Image\b)?|-->/gi, ' ');
+  const text = stripHtmlKeepParagraphs(opened);
+  return text.length >= 300 ? text : null;
+}
+
 function extractRadioTimesBody(html) {
   const inner = extractBalancedDivByClass(html, 'post__content');
   if (!inner) return null;
@@ -1555,6 +1572,12 @@ function extractArticleTextUnchecked(html, hostname, criticHint, { outletOnly = 
     return adText && adText.length >= 300 ? adText : null;
   }
 
+  // theamerican.co.uk: see extractTheAmericanBody. A miss (a page without the marker) falls through to the generic pass.
+  if (/(?:^|\.)theamerican\.co\.uk$/.test(host)) {
+    const taText = extractTheAmericanBody(html);
+    if (taText) return taText;
+  }
+
   // stagebuddy.com — review body lives in <div class="articleblock">, not any
   // of the common WordPress class names, and pages have no <article>/<main>
   // wrapper either — every review fell through to the noisy paragraph-density
@@ -1696,6 +1719,7 @@ const OUTLET_BRANCH_HOSTS = [
   'lavocedinewyork.com', 'nysun.com', 'broadwayworld.com', 'thestage.co.uk', 'thetimes.co.uk',
   'thetimes.com', 'newyorker.com', 'lightingandsoundamerica.com', 'curtainup.com',
   'theatreweekly.com', 'theartsdesk.com', 'stagebuddy.com', 'dailymail.', 'britishtheatre.com', 'frontmezzjunkies.com',
+  'theamerican.co.uk',
 ];
 
 /**
@@ -2010,4 +2034,4 @@ function isExclusiveExtractorHost(urlOrHost) {
   return /(?:^|\.)(?:theartsdesk\.com|weekendnotes\.com|weekendnotes\.co\.uk|frontmezzjunkies\.com)$/i.test(h);
 }
 
-module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, extractPublishedAt, stripHtml, stripHtmlKeepParagraphs, stripTags, stripImgTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };
+module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, extractPublishedAt, stripHtml, stripHtmlKeepParagraphs, stripTags, stripImgTags, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody, extractTheAmericanBody };
