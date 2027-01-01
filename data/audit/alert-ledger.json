@@ -10025,13 +10025,13 @@
       "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 22 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2027-01-01T10:30:27.436Z",
+      "lastSeen": "2027-01-01T11:12:47.537Z",
       "lastNotifiedAt": "2027-01-01T01:25:41.117Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 88,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18880,13 +18880,13 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.382Z",
-      "lastSeen": "2027-01-01T10:34:00.425Z",
+      "lastSeen": "2027-01-01T11:16:32.606Z",
       "lastNotifiedAt": "2027-01-01T01:28:22.382Z",
       "lastSurfacedAt": "2027-01-01T01:28:22.382Z",
       "notifyCount": 34,
       "cardId": null,
       "linearIdentifier": "BRO-10125",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40544,20 +40544,17 @@
       "resolveReason": "show aged out of the recent window and has no B/F/G row (BRO-8250)"
     },
     "syndicated-critic-pairs:unexplained": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 4 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 2 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
-      "incidentOpenedAt": "2026-12-30T16:28:09.634Z",
-      "lastSeen": "2027-01-01T06:58:53.398Z",
-      "lastNotifiedAt": "2026-12-31T13:21:45.249Z",
+      "incidentOpenedAt": "2027-01-01T11:13:06.447Z",
+      "lastSeen": "2027-01-01T11:13:06.447Z",
+      "lastNotifiedAt": "2027-01-01T11:13:06.447Z",
       "lastSurfacedAt": null,
-      "notifyCount": 50,
+      "notifyCount": 51,
       "cardId": null,
-      "linearIdentifier": "BRO-9183",
-      "silentRefires": 6,
-      "resolvedAt": "2027-01-01T10:30:53.369Z",
-      "resolveReason": "no unexplained same-critic outlet pairs"
+      "linearIdentifier": "BRO-9183"
     },
     "default-critic-diversity:unflagged": {
       "status": "open",
@@ -40565,13 +40562,13 @@
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
       "incidentOpenedAt": "2027-01-01T06:59:47.647Z",
-      "lastSeen": "2027-01-01T10:31:45.039Z",
+      "lastSeen": "2027-01-01T11:13:50.007Z",
       "lastNotifiedAt": "2027-01-01T06:59:47.647Z",
       "lastSurfacedAt": null,
       "notifyCount": 31,
       "cardId": null,
       "linearIdentifier": "BRO-10320",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "approved-fix-drift:unexplained": {
       "status": "resolved",
@@ -66752,7 +66749,7 @@
       "resolveReason": "card BRO-10035 is completed; the branch was left behind (BRO-9066)"
     },
     "land-preexisting:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggrega#7bcc0e123b": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure] (non-review-url-patterns.test.mjs)",
       "firstSeen": "2026-12-27T20:28:28.631Z",
@@ -66763,7 +66760,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 19
+      "silentRefires": 19,
+      "resolvedAt": "2027-01-01T11:14:17.601Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-10093-critic-names": {
       "status": "resolved",
@@ -69376,13 +69375,13 @@
       "title": "LLM reviewer daily spend over budget",
       "firstSeen": "2027-01-01T01:28:22.537Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.537Z",
-      "lastSeen": "2027-01-01T10:34:00.461Z",
+      "lastSeen": "2027-01-01T11:16:32.629Z",
       "lastNotifiedAt": "2027-01-01T01:28:22.537Z",
       "lastSurfacedAt": "2027-01-01T01:28:22.537Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "aggregator-health:lbo-roundups:coverage-drop": {
       "status": "open",
@@ -69467,7 +69466,7 @@
       "linearIdentifier": "BRO-10458"
     },
     "land:land/long-listing-reread": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: e2e-local red on land/long-listing-reread",
       "firstSeen": "2027-01-01T05:42:12.359Z",
@@ -69477,7 +69476,9 @@
       "lastSurfacedAt": "2027-01-01T05:42:12.359Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T11:15:01.704Z",
+      "resolveReason": "superseded: land/long-listing-reread-v2 landed after this ref's last failure (BRO-9066)"
     },
     "express-retry-still-thin:la-fanciulla-del-west-off-broadway-2026": {
       "status": "open",
