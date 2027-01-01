@@ -6,6 +6,7 @@ import ceremonyDates from '../../data/tony-ceremony-dates.json';
 import { featureFlags } from '@/config/feature-flags';
 import { tonyTally } from '../../scripts/lib/tony-tally';
 import { recoupReportedAfterClosing } from '../../scripts/lib/recoup-reported-after-closing';
+import { isEstimatedOpening } from '../../scripts/lib/uk-regional-opening-date';
 import { getShowAwards } from './data-awards';
 import { getShowCommercial } from './data-commercial';
 import { getBiggestWeek } from './data-grosses-history';
@@ -34,6 +35,9 @@ export interface TimelineShow {
 }
 type Lookup = (id: string) => { slug: string; status?: string; category?: string | null; venue?: string | null; openingDate?: string | null } | undefined;
 
+/** The page's show carries the answer; the app's feed passes the stored row, which carries the source it comes from. */
+const isEstimate = (s: object) => (s as { openingDateIsEstimate?: boolean }).openingDateIsEstimate === true || isEstimatedOpening(s);
+
 /** Regional venues carry their city already; London and Off-Broadway ones don't. */
 function withCity(venue: string | null | undefined, category: string | null | undefined): string | null {
   if (!venue) return null;
@@ -52,7 +56,8 @@ function earlierRuns(show: TimelineShow, lookup: Lookup): TimelineFacts['earlier
     if (!venue || !openingDate || (began && openingDate >= began)) return [];
     // A London run that is still on is not "earlier", only opened earlier.
     const title = page?.status === 'open' ? (isLondonMarket(page.category ?? undefined) ? 'Opened in London' : 'Opened elsewhere') : undefined;
-    return [{ venue, openingDate, ...(title ? { title } : {}), ...(page ? { href: `/show/${page.slug}` } : {}) }];
+    const guess = !!page && page.openingDate === openingDate && isEstimate(page);
+    return [{ venue, openingDate, ...(guess ? { openingDateIsEstimate: true } : {}), ...(title ? { title } : {}), ...(page ? { href: `/show/${page.slug}` } : {}) }];
   });
 }
 
@@ -73,7 +78,7 @@ export function getShowTimeline(show: TimelineShow, lookup: Lookup): TimelineRow
   const pulitzerYear = won ?? finalist;
   return buildShowTimeline(
     {
-      show,
+      show: { ...show, openingDateIsEstimate: isEstimate(show) },
       earlierRuns: earlierRuns(show, lookup),
       tony: tony && awards?.tony ? { season: awards.tony.season, nominations: tony.noms, wins: awards.tony.wins ?? [] } : null,
       olivier: olivier?.season
@@ -81,6 +86,7 @@ export function getShowTimeline(show: TimelineShow, lookup: Lookup): TimelineRow
         : null,
       pulitzer: pulitzerYear ? { year: pulitzerYear, won: won !== undefined } : null,
       recoupedDate: recoupedDate(show),
+      today: new Date().toISOString().slice(0, 10),
       biggestWeek: show.category === 'broadway' ? getBiggestWeek(show.slug, MIN_WEEKS_FOR_BIGGEST) : null,
     },
     TONY_DATES,
