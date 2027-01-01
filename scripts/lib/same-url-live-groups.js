@@ -57,7 +57,7 @@ function _articleKey(url) {
 /**
  * Live same-url groups in one show folder.
  * @param {string} showDir data/review-texts/<showId>
- * @param {{fs?: object}} [opts]
+ * @param {{fs?: object, minMembers?: number}} [opts] minMembers: 1 lists every live link, also those held once
  * @returns {Array<{showId: string, key: string, members: Array<{file: string, criticName: string|null, outletId: string|null, url: string, duplicateTextOf: string|null}>}>}
  */
 function findShowSameUrlLiveGroups(showDir, opts = {}) {
@@ -86,7 +86,7 @@ function findShowSameUrlLiveGroups(showDir, opts = {}) {
   }
   const groups = [];
   for (const [key, members] of byKey) {
-    if (members.length >= 2) groups.push({ showId, key, members });
+    if (members.length >= (opts.minMembers || 2)) groups.push({ showId, key, members });
   }
   return groups;
 }

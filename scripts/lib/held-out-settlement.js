@@ -213,6 +213,14 @@ function applyPlan(d, plan, now = Date.now()) {
   return d;
 }
 
+/**
+ * BRO-9183: the file holds the same link as another file of this outlet that is already shown. Releasing it adds no
+ * review; it only lets the two compete for the one slot, and the released one may carry the wrong critic (Vulture's Home,
+ * 2024-06-05, lost Jackson McHenry and 17 points that way on 2027-01-01). Kept held, and asked again after the recheck.
+ */
+const copyOfShown = (d, cls, twin, now = Date.now()) => applyPlan(JSON.parse(JSON.stringify(d)),
+  { stamp: stampOf(d, cls, { verdict: 'copy-of-shown', reason: `${twin} already shows this link`, recheckAfter: recheck(now) }, now) });
+
 const MAX_RELEASE_STEPS = 4; // rules one "review" verdict may lift in turn (e.g. wrongProduction, then rejectionReason)
 
 /**
@@ -318,6 +326,6 @@ function buildSecondRoundPrompt(basePrompt, firstRound) {
 
 module.exports = {
   STAMP, SETTLER, SPLIT_RECHECK_DAYS, MAX_FAILURES, CLASSES, VERDICTS,
-  releaseEdits, releaseDecision, binding, liveSettlement, saysReview, failureCount, planRow, applyPlan, settleRecord, siblingProductions, buildPrompt, buildSecondRoundPrompt,
+  releaseEdits, releaseDecision, binding, liveSettlement, saysReview, failureCount, planRow, applyPlan, copyOfShown, settleRecord, siblingProductions, buildPrompt, buildSecondRoundPrompt,
   tallyVotes, parseVerdict,
 };

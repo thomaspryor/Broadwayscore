@@ -84,6 +84,62 @@ const stamp = (d, result, now, critic = d.criticName) => ({ ...d, [STAMP]: { at:
 const UNVERIFIABLE_MS = 30 * 86400000;
 const isUnverifiable = (d, nowMs = Date.now()) => sameSubject(d) && d[STAMP].result === 'unverifiable' && nowMs - Date.parse(d[STAMP].at) < UNVERIFIABLE_MS;
 
+/**
+ * This link and this name were already settled by the page: confirmed, or found to name nobody twice. The lists below
+ * are about the published rows, so a settled credit stays on them; without this each run would read its page again.
+ */
+const settled = (d, nowMs = Date.now()) => sameSubject(d) && (d[STAMP].result === 'confirmed' || isUnverifiable(d, nowMs));
+
+/**
+ * BRO-9183: one link at one outlet filed under two critics. Only one of the two is shown and nothing says it is the right
+ * one: on 2027-01-01 Vulture's Home (2024) went live under New York Theatre Guide's critic when the copy carrying that
+ * name was released. Takes findSameUrlLiveGroups' groups; names that differ in spelling only are not a question.
+ * @returns {string[]} `<showId>/<file>`
+ */
+function sameLinkTwoCritics(groups) {
+  const out = [];
+  for (const g of groups || []) {
+    const named = g.members.filter((m) => m.criticName && !/^(unknown|staff)$/i.test(m.criticName));
+    for (const m of named) {
+      if (named.some((o) => o.outletId === m.outletId && !sameCritic(o.criticName, m.criticName))) out.push(`${g.showId}/${m.file}`);
+    }
+  }
+  return out;
+}
+
+const LONE_MAX = 2; // reviews for this outlet in the year
+const LONE_HOME_MIN = 4; // reviews for another outlet in the same year
+/**
+ * BRO-9183: a critic who wrote one or two reviews for this outlet in a year of four or more for another is often a mixed-up
+ * credit (seven Variety reviews of 2005-2009 stood under Charles Isherwood, who was at The New York Times by then), and
+ * just as often a real guest piece. So it earns one free read of the page and nothing more.
+ * @returns {Set<string>} keys `<showId>|<outletId>|<critic>`, see creditKey
+ */
+function loneCredits(reviews) {
+  const year = (r) => (String(r.publishDate || '').match(/\b(?:19|20)\d\d\b/) || [])[0];
+  const counts = new Map();
+  for (const r of reviews || []) {
+    const y = year(r);
+    if (!y || !r.criticName || /^(unknown|staff)$/i.test(r.criticName)) continue;
+    const k = `${flat(r.criticName)}|${y}`;
+    if (!counts.has(k)) counts.set(k, new Map());
+    const byOutlet = counts.get(k);
+    if (!byOutlet.has(r.outletId)) byOutlet.set(r.outletId, []);
+    byOutlet.get(r.outletId).push(r);
+  }
+  const out = new Set();
+  for (const byOutlet of counts.values()) {
+    const most = Math.max(...[...byOutlet.values()].map((l) => l.length));
+    if (most < LONE_HOME_MIN) continue;
+    for (const list of byOutlet.values()) if (list.length <= LONE_MAX) for (const r of list) out.add(creditKey(r.showId, r.outletId, r.criticName));
+  }
+  return out;
+}
+const creditKey = (showId, outletId, criticName) => `${showId}|${outletId}|${flat(criticName)}`;
+
+/** Worth the one free read a lone credit gets: the file behind that published row, never read before. */
+const loneUnread = (d, showId, keys) => !!(d && d.url && d.criticName && !d[STAMP] && !d.duplicateOf && !handSet(d) && keys.has(creditKey(showId, d.outletId, d.criticName)));
+
 /** The record after a decision that keeps its file name. */
 function apply(d, decision, now = new Date().toISOString(), detail = null) {
   if (decision === 'confirm') {
@@ -113,10 +169,14 @@ function corrected(d, pageName, now = new Date().toISOString()) {
 /** The same outlet's file for the same article already credited to the person the page names: this one is its copy. */
 function copyOf(d, pageName, siblings) {
   const { canonicalReviewUrl } = require('./review-url-clusters');
+  const { canonicalArticleKey } = require('./review-normalization');
+  // The write guard's article key too: http and https, www and not, are one article (Time and the Conways, Deadline).
+  const key = (u) => { try { return canonicalArticleKey(u) || null; } catch { return null; } };
   const url = canonicalReviewUrl(d.url);
-  const hit = (siblings || []).find(([, s]) => s && s !== d && s.outletId === d.outletId && s.url && canonicalReviewUrl(s.url) === url
+  const article = key(d.url);
+  const hit = (siblings || []).find(([, s]) => s && s !== d && s.outletId === d.outletId && s.url && (canonicalReviewUrl(s.url) === url || (article && key(s.url) === article))
     && !s.duplicateOf && !s.wrongProduction && !s.wrongShow && sameCritic(s.criticName, pageName));
   return hit ? hit[0] : null;
 }
 
-module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, apply, copy, corrected, copyOf };
+module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, creditKey, apply, copy, corrected, copyOf };

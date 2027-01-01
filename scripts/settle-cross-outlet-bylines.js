@@ -4,11 +4,13 @@
  * settle-cross-outlet-bylines.js (BRO-10359): reads the page of every review credited to another outlet's critic and
  * confirms or corrects the name. Rules: scripts/lib/cross-outlet-byline.js. The suspects come from the audit
  * itself (audit-cross-outlet-attributions.js, its three scans). Also reads, once each, pages of credits that were
- * accepted without anyone reading the page. Runs in enrich-reviews.yml before the Unknown-critic backfill.
+ * accepted without anyone reading the page. BRO-9183 added three lists built from the published reviews: one link filed
+ * under two critics, one critic at two outlets for the same show, and (one free read each) a critic's stray review for an
+ * outlet in a year he wrote for another. Runs in enrich-reviews.yml before the Unknown-critic backfill.
  *
  *   node scripts/settle-cross-outlet-bylines.js [--apply] [--recheck=25] [--time-budget-min=N]
  *
- * Dry run by default. No model; direct fetches are free; a suspect whose page would not open that way gets one paid try.
+ * Dry run by default. No model; direct fetches are free; a suspect or stray credit whose page would not open that way gets one paid try.
  * Prints file names and critic names only, never review text (public CI logs). Exit 1 when a write was refused.
  */
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -34,6 +36,25 @@ function auditSuspects() {
     const j = JSON.parse(r.stdout);
     for (const s of j.suspects || []) files.add(s.file);
     for (const g of j.groups || []) for (const f of g.files) files.add(f.file);
+  }
+  return files;
+}
+
+/** Published reviews whose critic is in doubt by what else is published (BRO-9183), as `<showId>/<file>`. */
+function publishedDoubts(reviews, reviewDir = REVIEW_DIR) {
+  const A = require('./audit-syndicated-critic-pairs');
+  const { findSameUrlLiveGroups } = require('./lib/same-url-live-groups');
+  const { criticFileSlug } = require('./lib/syndication-pairs');
+  const files = new Set(B.sameLinkTwoCritics(findSameUrlLiveGroups(reviewDir).groups));
+  const { unexplained } = A.findUnexplainedSameCriticPairs(reviews, A.readAllowlist(), A.provedSeparate(reviews, reviewDir));
+  for (const p of unexplained) {
+    const dir = path.join(reviewDir, p.showId);
+    for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+      if (!f.endsWith('.json')) continue;
+      let d;
+      try { d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { continue; }
+      if (p.outlets.includes(d.outletId) && !d.duplicateOf && criticFileSlug(d.criticName) === criticFileSlug(p.criticName)) files.add(`${p.showId}/${f}`);
+    }
   }
   return files;
 }
@@ -82,6 +103,14 @@ async function main() {
   const read = (rel) => JSON.parse(fs.readFileSync(path.join(REVIEW_DIR, rel), 'utf8'));
 
   const suspects = auditSuspects();
+  const published = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'reviews.json'), 'utf8'));
+  const reviews = Array.isArray(published) ? published : published.reviews;
+  for (const rel of publishedDoubts(reviews)) {
+    const d = read(rel);
+    if (!B.settled(d) && !hasApprovedCriticName(d) && isIncludableForRebuild(d, shows.get(rel.split('/')[0]), path.join(REVIEW_DIR, rel))) suspects.add(rel);
+  }
+  const lone = B.loneCredits(reviews);
+  const loneShows = new Set([...lone].map((k) => k.split('|')[0]));
   const work = [...suspects].map((rel) => ({ rel, suspect: true }));
   const recheck = Number(arg('recheck') ?? 25);
   let left = 0;
@@ -91,20 +120,20 @@ async function main() {
       if (!name.endsWith('.json')) continue;
       const rel = `${dir.name}/${name}`;
       const text = fs.readFileSync(path.join(REVIEW_DIR, rel), 'utf8');
-      if (!text.includes('"crossOutletVerified"')) continue;
+      if (!text.includes('"crossOutletVerified"') && !loneShows.has(dir.name)) continue;
       let d;
       try { d = JSON.parse(text); } catch { continue; }
-      if (!B.verifiedUnread(d) || hasApprovedCriticName(d) || !isIncludableForRebuild(d, shows.get(dir.name), path.join(REVIEW_DIR, rel))) continue;
-      if (left++ < recheck) work.push({ rel, suspect: false });
+      if (suspects.has(rel) || !(B.verifiedUnread(d) || B.loneUnread(d, dir.name, lone)) || hasApprovedCriticName(d) || !isIncludableForRebuild(d, shows.get(dir.name), path.join(REVIEW_DIR, rel))) continue;
+      if (left++ < recheck) work.push({ rel, suspect: false, stray: B.loneUnread(d, dir.name, lone) });
     }
   }
-  console.log(`${TAG} ${suspects.size} suspect(s), ${left} accepted credit(s) whose page was never read; ${APPLY ? 'APPLY' : 'dry run'}`);
+  console.log(`${TAG} ${suspects.size} suspect(s), ${left} accepted or stray credit(s) whose page was never read; ${APPLY ? 'APPLY' : 'dry run'}`);
 
   const tally = {};
   const count = (k) => { tally[k] = (tally[k] || 0) + 1; };
   let refused = 0;
   const say = (rel, msg) => console.log(`${TAG} ${rel}: ${msg}`);
-  for (const { rel, suspect } of work) {
+  for (const { rel, suspect, stray } of work) {
     if (budget.exceeded()) { count('left for the next run'); continue; }
     const filePath = path.join(REVIEW_DIR, rel);
     const showId = rel.split('/')[0];
@@ -113,7 +142,7 @@ async function main() {
     if (B.handSet(d)) { count('set by hand, left alone'); say(rel, `${d.criticName} was set by hand`); continue; }
     if (suspect && B.tooSoon(d, Date.now())) { count('waiting for another day'); continue; }
     let got = await readPage(d, show);
-    if (got.blocked && suspect) got = await readPage(d, show, { paid: true });
+    if (got.blocked && (suspect || stray)) got = await readPage(d, show, { paid: true });
     const what = B.decide(d, got.page, suspect);
     const write = (rec) => {
       if (!APPLY) return;
@@ -149,7 +178,7 @@ async function main() {
   if (refused) { console.error(`${TAG} ${refused} write(s) refused`); process.exitCode = 1; }
 }
 
-module.exports = { readPage, auditSuspects };
+module.exports = { readPage, auditSuspects, publishedDoubts };
 
 if (require.main === module) {
   main().catch((err) => { console.error(`${TAG} ${err.stack || err.message}`); process.exitCode = 1; });
