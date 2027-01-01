@@ -2,7 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <!-- Monthly WSJ cookie refresh (task #779).
+    <!-- WSJ cookie refresh (task #779). Runs every day at 9 AM and does nothing
+         while the last refresh is under 25 days old (BRO-10500). It was monthly:
+         one crashed Chrome tab on 2027-01-01 meant no new try until Feb 1.
 
          macOS Tahoe no longer persists httpOnly cookies to Safari's
          Cookies.binarycookies, so extract-safari-cookies.py can never
@@ -18,8 +20,8 @@
          a headless/background-only agent.
 
          Cookies are good for weeks per the paywall-subscriptions memory
-         (djcs_session historically ~30d TTL); monthly refresh gives margin
-         before expiry without needlessly burning OTP requests.
+         (djcs_session historically ~30d TTL); refreshing at 25 days leaves five
+         daily tries before expiry without needlessly burning OTP requests.
 
          Secrets (WSJ_USER/WSJ_EMAIL) come from the repo's .env via the
          script's own env — launchd does NOT inherit shell env, so this
@@ -45,7 +47,7 @@
     <array>
         <string>/bin/bash</string>
         <string>-c</string>
-        <string>cd /Users/tompryor/Broadwayscore &amp;&amp; set -a &amp;&amp; source .env &amp;&amp; set +a &amp;&amp; exec node scripts/wsj-otp-login.js --push</string>
+        <string>cd /Users/tompryor/Broadwayscore &amp;&amp; set -a &amp;&amp; source .env &amp;&amp; set +a &amp;&amp; exec node scripts/wsj-otp-login.js --push --if-older-than-days=25</string>
     </array>
     <!-- PATH (2026-11-08): launchd's default PATH is /usr/bin:/bin:/usr/sbin:/sbin,
          so the bare `node` above (and `gh` for --push) was not found: the job
@@ -57,8 +59,6 @@
     </dict>
     <key>StartCalendarInterval</key>
     <dict>
-        <key>Day</key>
-        <integer>1</integer>
         <key>Hour</key>
         <integer>9</integer>
         <key>Minute</key>

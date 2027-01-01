@@ -10,6 +10,8 @@
 //  2. Install launchd jobs committed under scripts/launchd/ that the Mac has no
 //     trace of (scripts/lib/mac-launchd-installer.js, BRO-7389).
 //  3. Post the applied-sha heartbeat (scripts/lib/mac-applied-heartbeat.js).
+//  4. Alert on any of our launchd jobs whose last run failed
+//     (scripts/lib/mac-job-failures.js, BRO-10500).
 //
 // Always exits 0: nothing here may turn a good sync into a refusal.
 //
@@ -18,7 +20,7 @@
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const gitGuard = require('./lib/git-proc-guard.js'); // BRO-7458: network git timeouts kill orphaned helpers
 if (hasHelpFlag(process.argv.slice(2))) {
-  console.log('Usage: node scripts/checkout-sync-post.js [--dry-run] [--no-heartbeat]\nRuns after a successful checkout-sync: retires launchd jobs in config/mac-retired.json, installs never-installed scripts/launchd jobs, posts the applied-sha heartbeat.');
+  console.log('Usage: node scripts/checkout-sync-post.js [--dry-run] [--no-heartbeat]\nRuns after a successful checkout-sync: retires launchd jobs in config/mac-retired.json, installs never-installed scripts/launchd jobs, posts the applied-sha heartbeat, alerts on jobs whose last run failed.');
   process.exit(0);
 }
 
@@ -111,6 +113,26 @@ async function untracked() {
   }
 }
 
+// launchd records a failed run and tells nobody; say so, and clear it on the next good run.
+async function failedJobs() {
+  const { classifyJobs, failureAlert, conditionKey, neverRan } = require('./lib/mac-job-failures.js');
+  const { failed, healthy } = classifyJobs(execFileSync('launchctl', ['list'], { encoding: 'utf8', timeout: 30000 }));
+  log(`[mac-job-failures] ${healthy.length} jobs fine, ${failed.length} failed${failed.length ? `: ${failed.map((f) => `${f.label} (${f.status})`).join(', ')}` : ''}`);
+  if (DRY) return;
+  const { routeAlert, resolveCondition, loadLedger } = require('./lib/owner-alert-router.js');
+  const { conditions } = loadLedger();
+  for (const label of healthy) {
+    if ((conditions[conditionKey(label)] || {}).status !== 'open') continue;
+    try {
+      const print = execFileSync('launchctl', ['print', `gui/${process.getuid()}/${label}`], { encoding: 'utf8', timeout: 30000 });
+      if (!neverRan(print)) resolveCondition(conditionKey(label));
+    } catch (err) { log(`[mac-job-failures] could not clear ${label} (non-fatal): ${err.message.split('\n')[0]}`); }
+  }
+  for (const job of failed) {
+    try { await routeAlert(failureAlert(job)); } catch (err) { log(`[mac-job-failures] alert for ${job.label} failed (non-fatal): ${err.message}`); }
+  }
+}
+
 function postStatus(context, state, description) {
   try {
     const git = (...a) => gitGuard.runGitOrThrow(a, { cwd: ROOT, encoding: 'utf8', timeout: 15000 }).trim();
@@ -147,7 +169,7 @@ function heartbeat() {
 }
 
 (async () => {
-  for (const [name, fn] of [['reconcile', reconcile], ['install', install], ['heartbeat', heartbeat], ['untracked', untracked]]) {
+  for (const [name, fn] of [['reconcile', reconcile], ['install', install], ['heartbeat', heartbeat], ['untracked', untracked], ['failedJobs', failedJobs]]) {
     if (name === 'heartbeat' && args.has('--no-heartbeat')) continue;
     try { await fn(); } catch (err) { log(`[checkout-sync-post] ${name} failed (non-fatal): ${err.message}`); }
   }

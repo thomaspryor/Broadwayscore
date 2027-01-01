@@ -16,6 +16,7 @@ const { listShowDirs } = require('./lib/list-show-dirs');
 const { chooseArticleBody } = require('./lib/jsonld-body-choice');
 const { extractFromJsonLd, extractParagraphText } = require('./lib/html-article-text');
 const { extractVarietyBody } = require('./lib/article-extractor');
+const { fetchSignedIn } = require('./lib/cookie-redirect-walk');
 
 const REVIEW_TEXTS_DIR = path.join(__dirname, '..', 'data', 'review-texts');
 const COOKIES_DIR = path.join(__dirname, '..', 'data', 'cookies');
@@ -120,7 +121,7 @@ async function fetchWithCookies(url) {
   const timeout = setTimeout(() => controller.abort(), 30000);
 
   try {
-    const resp = await fetch(url, {
+    const resp = await fetchSignedIn(url, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
         'Cookie': cookieHeader,
@@ -135,7 +136,6 @@ async function fetchWithCookies(url) {
         'Sec-Fetch-Site': 'same-origin',
         'Upgrade-Insecure-Requests': '1',
       },
-      redirect: 'follow',
       signal: controller.signal,
     });
 

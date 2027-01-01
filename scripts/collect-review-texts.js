@@ -66,6 +66,7 @@ const { listShowDirs } = require('./lib/list-show-dirs');
 const { matchesReviewFilter, isForcedRefetch, shouldRescoreForcedReplacement, shouldRescoreCompletedTruncated, forcedRefetchTrim, applyCrossOutletSkip, setDuplicateTextOf, staleCrossOutletFlagAfterRefetch, staleScoreOverridesAfterRefetch } = require('./lib/review-filter');
 const { hostMatchesOutletDomain } = require('./lib/outlet-domain-validation');
 const { loadCookiesForDomain, hasCookiesForUrl, buildCookieHeaderForUrl, COOKIE_DOMAIN_MAP } = require('./lib/cookie-loader');
+const { fetchSignedIn } = require('./lib/cookie-redirect-walk');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { pushWithRetry } = require('./lib/push-with-retry.js');
 const { markReviewTextsPushed } = require('./lib/review-texts-pushed-marker.js'); // BRO-5308
@@ -2877,7 +2878,7 @@ async function fetchWithDirectCookies(url) {
     const hostname = new URL(url).hostname;
     const referrer = `https://${hostname}/`;
 
-    const resp = await fetch(url, {
+    const resp = await fetchSignedIn(url, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
         ...(cookieHeader ? { 'Cookie': cookieHeader } : {}),
@@ -2895,7 +2896,6 @@ async function fetchWithDirectCookies(url) {
         'Upgrade-Insecure-Requests': '1',
         'Cache-Control': 'max-age=0',
       },
-      redirect: 'follow',
       signal: controller.signal,
     });
 

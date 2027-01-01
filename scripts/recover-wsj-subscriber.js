@@ -36,6 +36,7 @@ const { execSync } = require('child_process');
 const { classifyContentTier, isGarbageContent, validateShowMentioned, countWords } = require('./lib/content-quality');
 const { cleanText, stripTrailingJunk } = require('./lib/text-cleaning');
 const { loadCookiesForDomain } = require('./lib/cookie-loader');
+const { fetchSignedIn } = require('./lib/cookie-redirect-walk');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { markRescoreNeeded } = require('./lib/rescore-flagging');
@@ -111,7 +112,7 @@ async function fetchArticle(url, cookieHeader) {
   const timeout = setTimeout(() => controller.abort(), CONFIG.requestTimeoutMs);
 
   try {
-    const resp = await fetch(url, {
+    const resp = await fetchSignedIn(url, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
         'Cookie': cookieHeader,
@@ -122,7 +123,6 @@ async function fetchArticle(url, cookieHeader) {
         'Sec-Fetch-Mode': 'navigate',
         'Sec-Fetch-Site': 'same-origin',
       },
-      redirect: 'follow',
       signal: controller.signal,
     });
 

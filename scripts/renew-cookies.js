@@ -63,7 +63,6 @@ if (hasHelpFlag(process.argv.slice(2))) {
 
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { extractArticleTextFromUrl } = require('./lib/article-extractor');
 const { COOKIE_PROBES } = require('./lib/cookie-probes');
 const renew = require('./lib/cookie-renew');
 const {
@@ -89,24 +88,8 @@ const arg = (n) => { const a = args.find((x) => x.startsWith(`--${n}=`)); return
 
 // --- helpers -----------------------------------------------------------------
 
-function cookieHeader(cookies, host) {
-  return (cookies || [])
-    .filter((c) => c.name && c.value && c.domain)
-    .filter((c) => { const d = c.domain.replace(/^\./, ''); return host === d || host.endsWith('.' + d); })
-    .map((c) => `${c.name}=${c.value}`)
-    .join('; ');
-}
-
-async function fetchProbe(probe, cookies) {
-  const url = probe.url;
-  const headers = { 'User-Agent': UA, Accept: 'text/html' };
-  if (cookies) headers.Cookie = cookieHeader(cookies, new URL(url).hostname);
-  const res = await fetch(url, { headers, redirect: 'follow', signal: AbortSignal.timeout(30000) });
-  const html = await res.text();
-  // A 403 bot page is classified (as 'error') rather than thrown.
-  if (!res.ok && !require('./lib/cookie-probes').isBotChallenge(html)) throw new Error(`HTTP ${res.status} for ${url}`);
-  return { html, body: probe.extractBody ? probe.extractBody(html) || '' : extractArticleTextFromUrl(html, url) || '' };
-}
+// The walled article over HTTPS: lib/cookie-fetch-probe.js (tested there).
+const fetchProbe = (probe, cookies) => require('./lib/cookie-fetch-probe').fetchProbe(probe, cookies, { userAgent: UA });
 
 function readLocalCookies(fileKey) {
   try {
@@ -252,7 +235,8 @@ async function runOutlet(outlet, all, opts) {
   const cfg = RENEW_OUTLETS[outlet];
   const probe = COOKIE_PROBES[outlet];
   const state = { ...emptyOutletState(), ...(all[outlet] || {}) };
-  const persist = () => { all[outlet] = state; saveState(STATE_PATH, all); };
+  // --probe-only reports and changes nothing, the state file included (BRO-10500).
+  const persist = () => { if (opts.probeOnly) return; all[outlet] = state; saveState(STATE_PATH, all); };
   const done = (code, summary) => ({ code, summary });
 
   if (opts.reset) {
@@ -533,12 +517,17 @@ async function main() {
       results[outlet] = r;
       console.log(`${outlet}: ${r.summary}`);
       // An outlet stuck on an uncertain probe never logs in (by design), so
-      // it would otherwise fail quietly forever: one digest alert after 12h.
+      // it would otherwise fail quietly forever: a digest alert after 12h, repeated on every
+      // run (the router sets the pace and files a card if it lasts). It used to be sent once,
+      // and Mail+ then failed 20 runs in silence (BRO-10500).
       if (!opts.probeOnly && !opts.reset) {
         const t = renew.trackUncertain(all[outlet], r.code, Date.now());
         all[outlet] = t.state;
         saveState(STATE_PATH, all);
-        if (t.alert) {
+        if (r.code === 0) {
+          try { require('./lib/owner-alert-router').resolveCondition(`cookie-renew:stuck-uncertain:${outlet}`); } catch (e) { console.error(`[alert] resolve failed: ${e.message}`); }
+        }
+        if (t.state.uncertainAlerted) {
           await alertOwner({ outlet, kind: 'stuck-uncertain', title: `Cookie renew: ${outlet} login state unreadable for 12h+`,
             description: `renew-cookies.js has not been able to tell whether ${outlet} is logged in since ${t.state.uncertainSince} (last: ${r.summary}). It will not log in on an uncertain reading. Check: node scripts/verify-cookie-login.js --outlets=${outlet}`, url: COOKIE_PROBES[outlet].url });
         }

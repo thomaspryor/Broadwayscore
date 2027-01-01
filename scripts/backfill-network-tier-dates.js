@@ -189,22 +189,23 @@ async function fetchPlain(url) {
 
 async function fetchWithCookies(url) {
   const { loadCookiesForDomain } = require('./lib/cookie-loader');
+  const { fetchSignedIn } = require('./lib/cookie-redirect-walk');
   const domain = new URL(url).hostname.replace(/^www\./, '');
   const cookies = loadCookiesForDomain(domain);
   if (!cookies || cookies.length === 0) throw new Error(`No cookies for ${domain}`);
   const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
-  const resp = await axios.get(url, {
-    timeout: 30000,
+  const resp = await fetchSignedIn(url, {
+    signal: AbortSignal.timeout(30000),
     headers: {
       'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
       'Cookie': cookieHeader,
       'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
       'Accept-Language': 'en-US,en;q=0.5',
     },
-    maxRedirects: 5,
   });
-  if (isRedirectBounce(resp.request?.res?.responseUrl, url)) throw new Error('redirect-bounce');
-  return { html: require('./lib/archive-first').refuseStageAccountHtml(url, resp.data) }; // BRO-10119
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  if (isRedirectBounce(resp.url, url)) throw new Error('redirect-bounce');
+  return { html: require('./lib/archive-first').refuseStageAccountHtml(url, await resp.text()) }; // BRO-10119
 }
 
 // Serializes fetchPage() calls (see comment at call site) without blocking
