@@ -1633,6 +1633,8 @@ function loadUnconfirmedCache(file = UNCONFIRMED_CACHE, nowMs = Date.now(), logi
 // BRO-8125: a label-less item's failed page is held for its own shows only (same one-day life), so it cannot hold back
 // another show, or a labeled copy of the article matched to one.
 const heldKey = (url, showId) => `${unconfirmedKey(url, showId)}|${FAILED_SHOW_ID}`;
+/** BRO-10446: the page reviews another staging. Its own key, so a page that could not be read never drops a title match. */
+const elsewhereKey = (url, showId) => `${unconfirmedKey(url, showId)}|*elsewhere*`;
 function isUnconfirmedCached(cache, url, showId) { return [unconfirmedKey(url, showId), heldKey(url, showId), unconfirmedKey(url, FAILED_SHOW_ID)].some((k) => !!cache[k]); }
 /** The hold decideFiling keeps on a bylined item it has read (BRO-8945): one entry per article, whatever shows were tried. */
 function bylinedHold(cache, url, { write = true } = {}) {
@@ -1720,18 +1722,24 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
   return out;
 }
 
-// BRO-9420: pages read per run to tell same-titled shows apart. Over the cap (or unreadable) the title match stands, as before.
-const SAME_TITLE_MAX_FETCHES = 20;
-function sameTitlePageReader(stats, { fetcher = (u) => fetchSimple(u, 20000), max = SAME_TITLE_MAX_FETCHES } = {}) {
+// BRO-9420 / BRO-10446: pages read per run to tell a title match's production. Over the cap (or unreadable) the match stands,
+// as before, so the cap grows with the lookback: a 45-day run used up the daily 20 and filed 5 more on the title alone.
+const TITLE_PAGES_PER_WEEK = 60;
+const titlePageCap = (lookbackDays) => TITLE_PAGES_PER_WEEK * Math.max(1, Math.ceil((lookbackDays || 7) / 7));
+function sameTitlePageReader(stats, { fetcher = (u) => fetchSimple(u, 20000), max = titlePageCap(7) } = {}) {
+  const read = new Map(); // one reader per item: two rules may ask for the same page
   return async (url) => {
+    if (read.has(url)) return read.get(url);
     if (stats.fetched >= max) { stats.overBudget++; return null; }
     stats.fetched++;
+    let text = null;
     try {
       const html = await fetcher(url);
-      if (html && html.length >= 2000) return pageText(html);
+      if (html && html.length >= 2000) text = pageText(html);
     } catch { /* counted below */ }
-    stats.failed++;
-    return null;
+    if (!text) stats.failed++;
+    read.set(url, text);
+    return text;
   };
 }
 
@@ -2060,7 +2068,9 @@ async function main() {
         isFiled: (showId) => alreadyFiled(showId, outletId, url),
         ...bylinedHold(unconfirmedCache, url, { write: !censusDry }),
         // BRO-9420: same-titled shows are told apart by the page's house. Plain fetch only, so it never spends paid fetches.
-        readPage: sameTitlePageReader(sameTitleStats),
+        readPage: sameTitlePageReader(sameTitleStats, { max: titlePageCap(opts.lookbackDays) }),
+        isElsewhere: (showId) => !!unconfirmedCache[elsewhereKey(url, showId)],
+        holdElsewhere: (showId) => { unconfirmedCache[elsewhereKey(url, showId)] = new Date().toISOString(); },
         holdShow: (showId) => { unconfirmedCache[unconfirmedKey(url, showId)] = new Date().toISOString(); },
         skipCandidate: (showId) => skipFilingCandidate({ showId, outletId, url, unconfirmedCache: censusDry ? null : unconfirmedCache }),
         confirm: (u, candidates, { lateOnly, ...o }) => {
@@ -2152,7 +2162,7 @@ async function main() {
   console.log(`Census listing (BRO-7076): ${censusStats.outlets} outlet(s) read, ${censusStats.items} extra item(s), ${censusStats.wouldAdd} would-add, ${censusStats.added} added; page-confirm ${censusPageStats.fetched} fetched/${censusPageStats.confirmed} confirmed/${censusPageStats.overBudget} over cap; paid ${censusFetch.stats.paid}/${censusFetch.stats.paidRefused} refused; add cap ${CENSUS_MAX_ADDS}; mode=${censusDisabled ? 'disabled' : censusWrite ? 'write' : 'report-only'}; reasons=${JSON.stringify(censusStats.reasons)}; incomplete=${censusStats.incomplete.length}${censusStats.incomplete.length ? ' [' + censusStats.incomplete.join(',') + ']' : ''}`);
   if (win) console.log(`Page-confirm, shows past the normal window (BRO-8125): ${latePageStats.fetched}/${ow.LATE_PAGE_CHECKS_PER_RUN} pages, ${latePageStats.confirmed} confirmed, ${latePageStats.unconfirmed} not confirmed, ${latePageStats.overBudget} left for the next run, ${latePageStats.failed} unreadable`);
   console.log(`Page-confirm (BRO-6921): ${pageConfirmStats.fetched} pages fetched, ${pageConfirmStats.confirmed} confirmed, ${pageConfirmStats.unconfirmed} not confirmed, ${pageConfirmStats.overBudget} over budget, ${pageConfirmStats.failed} fetch failures`);
-  console.log(`Same-title page reads (BRO-9420): ${sameTitleStats.fetched}/${SAME_TITLE_MAX_FETCHES}, ${sameTitleStats.failed} unreadable, ${sameTitleStats.overBudget} over the cap`);
+  console.log(`Title-match page reads (BRO-9420): ${sameTitleStats.fetched}/${titlePageCap(opts.lookbackDays)}, ${sameTitleStats.failed} unreadable, ${sameTitleStats.overBudget} over the cap`);
   if (outletsFailed > 0) console.warn(`Outlets with errors: ${outletsFailed}`);
   if (serpOnlyEmpty.length > 0) {
     console.warn(`SERP-only outlets with 0 results (unverified, not proof of no reviews): ${serpOnlyEmpty.length} — ${serpOnlyEmpty.join(', ')}`);
@@ -2267,7 +2277,7 @@ module.exports = {
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470
   fetchFreshFeed, // BRO-9430
-  confirmOnPage, sameTitlePageReader, skipFilingCandidate, loadUnconfirmedCache, saveUnconfirmedCache, isUnconfirmedCached, bylinedHold,
+  confirmOnPage, sameTitlePageReader, titlePageCap, skipFilingCandidate, loadUnconfirmedCache, saveUnconfirmedCache, isUnconfirmedCached, bylinedHold,
   alreadyFiled, stubCriticName,
   shouldCacheSkipReason, unexpiredRejections, // BRO-10310
   buildFeedHealthReport, fetchViaSerpPerShow, fetchViaListingConfigWithSerp,

@@ -1544,7 +1544,21 @@ function pageNamesTitle(text, show) { const hay = openedHay(text); return titleF
 /** Does the page text name the show's own house (a form of two or more words)? Theater/theatre compare equal. */
 function pageNamesHouse(text, show) {
   const hay = oneTheatreSpelling(openedHay(text));
-  return venueForms(show).map(oneTheatreSpelling).some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${f} `));
+  return venueForms(show).map(oneTheatreSpelling).some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${f} `))
+    || hayNamesHouseAndCity(hay, show);
+}
+
+/**
+ * BRO-10446: our "House, City, ST" venues ("Black Ensemble Theater, Chicago, IL") are matched whole (venueForms), and no
+ * review prints that string, so 1,900 shows could never be confirmed by their house. A page that gives the house and, anywhere
+ * else, the city has named both; the city still tells two Paramounts apart (BRO-7372). `hay` is oneTheatreSpelling(openedHay).
+ */
+function hayNamesHouseAndCity(hay, show) {
+  const [house, city] = String((show && show.venue) || '').split(',').map((x) => oneTheatreSpelling(hyphenSpaced(x.replace(/\(.*?\)|\(.*$/g, ' '))));
+  if (!house || !city || GENERIC_VENUES.has(house)) return false;
+  const words = house.split(/\s+/);
+  const ownWord = words.some((w) => w.length >= 3 && !GENERIC_VENUE_WORDS.has(w) && !PLACE_WORDS.has(w) && !city.split(/\s+/).includes(w));
+  return words.length >= 2 && ownWord && hay.includes(` ${house} `) && hay.replaceAll(` ${house} `, ' | ').includes(` ${city} `);
 }
 
 /** How often the text prints the show's title (BRO-8945): a review names its show again and again, a passing mention once. */
@@ -1700,6 +1714,9 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
     if (g.some((x) => x.replace(/ /g, '') === f.replace(/ /g, ''))) return named(o) && (!ownReview || sameTitle(o)); // joined or spaced, one house
     return g.some((x) => formWithin(f, x) && (named(o) || !headHay || !headlineClears(f, x)));
   };
+  // BRO-10446: unless the page also names another running show of the same house, the rule voids() keeps below.
+  const sameVenue = (o) => hyphenSpaced(String(o.venue || '').split(',').slice(0, 2).join(',')) === hyphenSpaced(String(show.venue || '').split(',').slice(0, 2).join(','));
+  if (!houseAsCredit && hayNamesHouseAndCity(venueHay, show) && !rivals.some((o) => sameVenue(o) && named(o))) return true;
   return houseForms(show)
     .filter((f) => f.split(/\s+/).length >= 2 && !rivals.some((o) => voids(f, o)))
     // BRO-9900: publishers also join a house's words ("AsylumNYC" for our "Asylum NYC"), and a show with no credits
@@ -1724,7 +1741,7 @@ function confirmLogicFingerprint() {
   // file drops the cache once; a missed rule change would keep stale verdicts for 7 days.
   const fs = require('fs');
   // bundle-safe-ok: lazy, called only by the poller scripts, never from a Next route
-  const src = [__filename, require.resolve('./title-match'), require.resolve('./contested-title')].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+  const src = [__filename, require.resolve('./title-match'), require.resolve('./contested-title'), require.resolve('./title-match-elsewhere')].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   return require('crypto').createHash('sha1').update(src).digest('hex').slice(0, 12);
 }
 
