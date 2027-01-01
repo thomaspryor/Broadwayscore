@@ -83,3 +83,26 @@ test('an item on the row’s own line, directly above the next row, keeps its re
   assert.match(sec.text, /Chekhov/);
   assert.doesNotMatch(sec.text, /Frayn/);
 });
+
+test('a short title hidden behind "The Musical" still needs the venue', () => {
+  const s = show({ title: 'Six The Musical', venue: 'Arts Theatre' });
+  const a = { headline: 'Theatre review: Pinter Five, Pinter Six', byline: 'Christopher Hart', text: 'Pinter Six at the Harold Pinter is sharp.' };
+  assert.equal(lib.matchArticle(s, a), null);
+});
+
+test('one closing star row does not give its show the whole column', () => {
+  const text = [`It starts with a bang. ${body('Pygmalion')}`, `Anthropology at Hampstead is clever. ${body('Machines')} Anthropology wins.`, 'Anthropology Hampstead Theatre ★★★'].join('\n');
+  const sec = lib.sectionFor(show({ title: 'Anthropology' }), { headline: 'Pygmalion review', text }, 'body');
+  assert.doesNotMatch(sec.text, /Pygmalion/);
+});
+
+test('closing capsules and later signed items are not part of a review', () => {
+  const capsules = `Uncle Vanya is fine. ${body('Chekhov')}\n${body('Bennett comedy')} Menier Chocolate Factory, London SE1, until Feb 26`;
+  assert.doesNotMatch(lib.sectionFor(show(), { headline: 'Uncle Vanya', text: capsules }, 'headline').text, /Bennett/);
+});
+
+test('a daily critic’s Sunday-indexed review is neither filed nor moved', () => {
+  const a = { url: 'https://www.thetimes.com/article/x-zz9', date: '2018-12-09', headline: 'Uncle Vanya review', byline: 'Clive Davis', text: 'Uncle Vanya at the Hampstead.' };
+  assert.equal(lib.pickArticle(show(), [a], []), null);
+  assert.equal(lib.isMisfiledSunday({ url: 'u', criticName: 'Unknown', publishDate: '2018-12-09' }, { headline: 'Uncle Vanya review' }), false);
+});
