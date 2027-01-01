@@ -832,6 +832,7 @@ function fetchSimpleWithHeaders(url, timeoutMs = 15000, redirectsLeft = 5) {
         if (res.statusCode !== 200) { res.resume(); return reject(new Error(`HTTP ${res.statusCode} for ${url}`)); }
         const chunks = [];
         res.on('data', c => chunks.push(c));
+        res.on('error', reject);
         res.on('end', () => resolve({ body: Buffer.concat(chunks).toString('utf-8'), headers: res.headers }));
       }
     );

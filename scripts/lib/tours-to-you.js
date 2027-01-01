@@ -89,6 +89,7 @@ function fetchText(url, redirects = 3) {
       }
       let body = '';
       res.on('data', (c) => { body += c; });
+      res.on('error', reject);
       res.on('end', () => resolve(body));
     }).on('error', reject).on('timeout', function () { this.destroy(new Error('timeout')); });
   });

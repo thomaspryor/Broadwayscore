@@ -29,6 +29,7 @@ function download(url) {
       if (res.statusCode !== 200) { res.resume(); reject(new Error(`HTTP ${res.statusCode} for ${url}`)); return; }
       const chunks = [];
       res.on('data', c => chunks.push(c));
+      res.on('error', reject);
       res.on('end', () => resolve(Buffer.concat(chunks)));
     });
     req.on('error', reject);

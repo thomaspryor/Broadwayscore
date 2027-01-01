@@ -50,6 +50,7 @@ function callClaude(prompt, text) {
     const req = https.request(options, (res) => {
       let data = '';
       res.on('data', (chunk) => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         try {
           const parsed = JSON.parse(data);

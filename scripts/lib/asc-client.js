@@ -31,6 +31,7 @@ function ascGet(path) {
     const req = https.get({ hostname: 'api.appstoreconnect.apple.com', path, headers: { Authorization: `Bearer ${token}` }, timeout: 15000 }, (res) => {
       let data = '';
       res.on('data', (chunk) => { data += chunk; });
+      res.on('error', reject);
       res.on('end', () => {
         try {
           const json = JSON.parse(data);

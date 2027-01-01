@@ -40,6 +40,7 @@ function fetchJson(url) {
       if (res.statusCode !== 200) { res.resume(); reject(new Error(`HTTP ${res.statusCode} ${url}`)); return; }
       let data = '';
       res.on('data', c => { data += c; });
+      res.on('error', reject);
       res.on('end', () => { try { resolve(JSON.parse(data)); } catch { reject(new Error(`Bad JSON from ${url}`)); } });
     });
     req.on('error', reject);

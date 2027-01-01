@@ -871,6 +871,7 @@ function apiGet(url, token) {
       .get(url, opts, (res) => {
         let body = '';
         res.on('data', (d) => (body += d));
+        res.on('error', reject);
         res.on('end', () => {
           if (res.statusCode === 200) {
             try {

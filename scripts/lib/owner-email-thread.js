@@ -63,6 +63,7 @@ function resendTransport(env = process.env) {
     }, (res) => {
       let body = '';
       res.on('data', (c) => { body += c; });
+      res.on('error', reject);
       res.on('end', () => (res.statusCode >= 200 && res.statusCode < 300
         ? resolve(body)
         : reject(new Error(`Resend ${res.statusCode} ${body.slice(0, 160)}`))));

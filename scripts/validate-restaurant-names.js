@@ -46,6 +46,7 @@ async function searchPlace(name) {
     }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 200) {
           try {

@@ -29,6 +29,7 @@ function fetchPage(url) {
 
       let data = '';
       response.on('data', chunk => data += chunk);
+      response.on('error', reject);
       response.on('end', () => resolve(data));
     });
     req.on('error', reject);

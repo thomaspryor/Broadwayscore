@@ -68,6 +68,7 @@ function queryParse(className, body, { appId, sessionToken } = {}) {
     }, res => {
       let resBody = '';
       res.on('data', c => resBody += c);
+      res.on('error', reject);
       res.on('end', () => {
         const out = classifyParseResponse(res.statusCode, resBody);
         if (out.error) reject(out.error); else resolve(out.json);
@@ -99,6 +100,7 @@ function getObject(className, objectId, { appId, sessionToken } = {}) {
     }, res => {
       let resBody = '';
       res.on('data', c => resBody += c);
+      res.on('error', reject);
       res.on('end', () => {
         const out = classifyParseResponse(res.statusCode, resBody);
         // Parse answers a missing object with 404 + {code: 101}; keep that a null.

@@ -66,6 +66,7 @@ function postJSON(url, body, headers) {
     const req = https.request(options, (res) => {
       let responseBody = '';
       res.on('data', (chunk) => responseBody += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           try { resolve(JSON.parse(responseBody)); } catch { resolve(responseBody); }
