@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -167,4 +167,24 @@ test('a branch blocks its card only while its work is neither on main nor saved 
     commit('b.txt', 'more\n', 'a resumed job goes on (BRO-10266)');
     assert.equal(look('BRO-10266').savedRef, undefined); // not saved yet: blocks as before
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('linear-next starts a card whose earlier work is saved, and tells the worker where it is', () => {
+  const run = (branch) => spawnSync(process.execPath, ['-e', `
+    const { main } = require('./scripts/linear-next.js');
+    const issue = { id: 'u', identifier: 'BRO-10266', title: 'Mac disk', priority: 2, state: { id: 't', name: 'Todo', type: 'unstarted' },
+      description: '## Acceptance criteria\\n\`node --test tests/unit/mac-lane-refusal-replay.test.mjs\`', labels: { nodes: [] }, comments: { nodes: [] } };
+    main(['--id', 'BRO-10266', '--headless'], {
+      getIssue: async () => issue, readLedgerEntries: () => [], appendLedgerEntry: () => {},
+      runJobFn: async (o) => { console.error('SEED<' + o.prompt + '>'); return { ok: true, jobId: 'j', logFile: null, headlessOutcome: 'done' }; },
+      cmuxAvailable: () => false, listWorkspaces: () => [], isDoneTitle: () => false, claudeAliveIn: () => false, terminalSurfaceAliveIn: () => false,
+      listOpenIssuesWithDescriptions: async () => [], loadNotionMirrorTasks: () => [], acquireDispatchClaim: () => true, releaseDispatchClaim: () => {},
+      listWorkBranchStatuses: () => [${JSON.stringify(branch)}],
+      linear: { createComment: async () => {}, getTeam: async () => ({ states: [] }), getIssue: async () => issue, updateIssue: async () => {}, TEAM_KEY: 'BRO' },
+    });`], { cwd: path.join(import.meta.dirname, '..', '..'), encoding: 'utf8', timeout: 15000 }).stderr;
+  const branch = { name: 'job/linear-BRO-10266-x', unlandedCommits: ['abc fix'] };
+  assert.match(run({ ...branch, savedRef: 'parked/job/linear-BRO-10266-x' }), /SEED<[\s\S]*EARLIER WORK[\s\S]*origin\/parked\/job\/linear-BRO-10266-x/);
+  const refused = run(branch);
+  assert.match(refused, /already carry unlanded work/);
+  assert.doesNotMatch(refused, /SEED</);
 });
