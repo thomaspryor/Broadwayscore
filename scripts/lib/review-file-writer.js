@@ -1084,6 +1084,10 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     console.warn(`  ✎ Byline: ${outletId} page prints "${printedByline}", replacing "${criticName}"`);
     criticName = sanitizeCriticName(printedByline);
   }
+  // BRO-10332: a show title read as the byline names nobody. Settle it before the filename is chosen, so the
+  // record lands as --unknown and applyPageByline can still fill in the real critic.
+  const titleShow = require('./review-write-guard')._getShowById(showId);
+  if (titleShow && require('./critic-name-title').isTitleByline(criticName, titleShow.title)) criticName = 'Unknown';
   // Guardian hosts the Observer too. Use the final byline before naming the
   // file, including SERP and roundup inputs without publication metadata.
   outletId = guardianReviewOutletId({ outletId, criticName, url: input.url, guardianApi: fields.guardianApi });

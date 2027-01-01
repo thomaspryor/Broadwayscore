@@ -10,7 +10,7 @@ process.on('exit', require('../../scripts/lib/shows-json-fixture').useShowsFixtu
 const guard = require('../../scripts/lib/review-write-guard');
 const { readReviewForUpdate, persistReviewSnapshot } = require('../../scripts/lib/persist-review-snapshot');
 const { findTitleBylines } = require('../../scripts/lib/critic-name-title');
-const { applyPageByline } = require('../../scripts/lib/review-file-writer');
+const { applyPageByline, createOrMergeReviewFile } = require('../../scripts/lib/review-file-writer');
 
 test('audit identifies whole titles and multiword prefixes only', () => {
   const rows = [
@@ -63,4 +63,20 @@ test('both writers reject bad bylines and preserve real names', t => {
     persistReviewSnapshot({ filePath: file, data }, () => {});
     assert.equal(JSON.parse(fs.readFileSync(file)).criticName, expected);
   }
+});
+
+test('a new review with a title byline is filed as unknown and can be named later', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'title-create-'));
+  t.after(() => { guard._setShowsCacheForTest(null); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); });
+  guard._setShowsCacheForTest(new Map(shows.map(s => [s.id, s])));
+  const result = createOrMergeReviewFile('maria', {
+    outlet: 'The Guardian', outletId: 'guardian', criticName: 'Maria Stuarda', url: 'https://www.theguardian.com/stage/2026/jan/01/maria-stuarda-review',
+    source: 'test',
+  }, { reviewTextsDir: dir, knownShowIds: ['maria'] });
+  assert.equal(result.action, 'new', JSON.stringify(result));
+  assert.equal(path.basename(result.filepath), 'guardian--unknown.json');
+  const record = JSON.parse(fs.readFileSync(result.filepath, 'utf8'));
+  assert.equal(record.criticName, 'Unknown');
+  const named = applyPageByline(result.filepath, record, { showId: 'maria', criticName: 'Arifa Akbar' });
+  assert.equal(named.applied, true, named.reason);
 });
