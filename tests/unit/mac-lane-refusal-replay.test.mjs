@@ -111,6 +111,11 @@ test('one refusal belongs to one start: a second start that ran keeps its outcom
     job('job-abandoned', 11, 'b', { reason: 'disk-pressure: x' }), job('job-spawned', 12, 'a'), job('job-failed', 900, 'a', { costUSD: 12 }),
   ], new Date(t0 + 2 * HOUR));
   assert.deepEqual(out.map((e) => [e.outcomeKind, e.usd]), [['machine-refused', 0], [undefined, 12]]);
+  // The other way round, one second apart: the first ran, the second was refused.
+  const swapped = drain.reconcileOutcomes([startRow('BRO-1', iso(0)), startRow('BRO-1', iso(3))], [
+    job('job-spawned', 2, 'a'), job('job-abandoned', 4, 'b', { reason: 'disk-pressure: Mac job limit: a is already running' }), job('job-done', 900, 'a'),
+  ], new Date(t0 + 2 * HOUR));
+  assert.deepEqual(swapped.map((e) => [e.event, e.outcomeKind]), [['card-pass', undefined], ['card-fail', 'machine-refused']]);
 });
 
 test('the auto-fix health check does not read refused launches as jobs that never reported back', () => {

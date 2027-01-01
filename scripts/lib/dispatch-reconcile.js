@@ -137,15 +137,17 @@ const REFUSAL_WINDOW_MS = 30 * 60 * 1000;
  * card, else null. The first job row after the dispatch decides: a spawn first means it ran. Such a dispatch owns
  * no later spawn of the same card, and waiting ORPHAN_TIMEOUT_H to call it an orphan put three strikes on cards
  * that had done nothing wrong (Dec 28 to Jan 1: 18 of 37 Mac-only starts).
- * `taken`: refusals an earlier dispatch already owns, so one refusal never hides a second start that ran.
+ * `taken`, `takenSpawnIds`: rows an earlier dispatch already owns, so each refusal and each spawn answers one start.
+ * Callers of classifyDispatches: linear-drain-parked.js, digest-autofix.js, dispatch-watchdog-core.js (the old
+ * scripts/backlog-drain.js is gone).
  */
-function machineRefusalOf(dispatchLedgerEntries, taskId, dispatchTs, taken = new Set()) {
+function machineRefusalOf(dispatchLedgerEntries, taskId, dispatchTs, taken = new Set(), takenSpawnIds = new Set()) {
   const at = new Date(dispatchTs).getTime();
   let first = null;
   for (const e of dispatchLedgerEntries || []) {
     if (!e || taken.has(e) || String(e.taskId) !== String(taskId)) continue;
     const spawned = e.event === dispatchLedger.JOB_EVENTS.SPAWNED;
-    if (!spawned && e.event !== dispatchLedger.JOB_EVENTS.ABANDONED) continue;
+    if (spawned ? takenSpawnIds.has(e.jobId) : e.event !== dispatchLedger.JOB_EVENTS.ABANDONED) continue;
     const t = new Date(e.ts).getTime();
     if (!(t >= (spawned ? at - SPAWN_LOOKBACK_MS : at) && t <= at + REFUSAL_WINDOW_MS)) continue;
     if (!first || t < first.t) first = { t, e };
@@ -278,7 +280,7 @@ function classifyDispatches({
   const ordered = [...dispatches].sort((a, b) => new Date(a.ts).getTime() - new Date(b.ts).getTime());
   ordered.forEach((dispatch) => {
     const taskId = taskIdOf(dispatch);
-    const refusal = machineRefusalOf(dispatchLedgerEntries, taskId, dispatch.ts, takenRefusals);
+    const refusal = machineRefusalOf(dispatchLedgerEntries, taskId, dispatch.ts, takenRefusals, takenSpawnIds);
     if (refusal) { takenRefusals.add(refusal); refusedBy.set(dispatch, refusal); return; }
     const spawn = pickSpawn(dispatchLedgerEntries, taskId, dispatch.ts, takenSpawnIds);
     if (!spawn) return;
