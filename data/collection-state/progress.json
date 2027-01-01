@@ -1,34 +1,79 @@
 {
   "processed": [
-    "christmas-carol-goes-wrong-west-end-2026/jackstage--unknown.json",
-    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
-    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
-    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
-    "finn-off-broadway-2026/kidsoutandabout--unknown.json",
-    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json"
+    "slave-play-2021/ew--maureen-lee-lenker.json",
+    "slave-play-2021/ap--unknown.json",
+    "9-to-5-2009/nytimes--maya-phillips.json",
+    "9-to-5-2009/variety--unknown.json",
+    "9-to-5-2009/newsday--unknown.json",
+    "9-to-5-2009/backstage--unknown.json",
+    "9-to-5-2009/gothamist--unknown.json",
+    "9-to-5-2009/people--dave-quinn.json",
+    "9-to-5-2009/philadelphia-inquirer--unknown.json",
+    "9-to-5-2009/the-globe-and-mail--unknown.json",
+    "a-bronx-tale-2007/broadwaypodcastnetwork--unknown.json",
+    "a-bronx-tale-2007/chicago-reader--unknown.json",
+    "a-bronx-tale-2007/exeunt-magazine--unknown.json",
+    "a-bronx-tale-2007/metrmag--unknown.json",
+    "a-bronx-tale-2007/npr--unknown.json",
+    "a-bronx-tale-2007/san-francisco-chronicle--unknown.json",
+    "the-ritz-2007/broadwayworld--unknown.json",
+    "the-color-purple-2005/newyorker--richard-brody.json"
+  ],
+  "failed": [
+    "slave-play-2021/theater-scene--unknown.json",
+    "slave-play-2021/independent--alice-saville.json",
+    "slave-play-2021/standard--nick-curtis.json",
+    "elf-2012/new-jersey-newsroom--michael-sommers.json",
+    "elf-2012/dailybeast--unknown.json",
+    "9-to-5-2009/guardian--unknown.json",
+    "9-to-5-2009/plays-to-see--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "christmas-carol-goes-wrong-west-end-2026/jackstage--unknown.json",
-      "finn-off-broadway-2026/kidsoutandabout--unknown.json"
+      "slave-play-2021/ap--unknown.json",
+      "9-to-5-2009/gothamist--unknown.json",
+      "9-to-5-2009/people--dave-quinn.json",
+      "a-bronx-tale-2007/broadwaypodcastnetwork--unknown.json",
+      "a-bronx-tale-2007/chicago-reader--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [
-      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
-      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
-      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json"
+      "slave-play-2021/theater-scene--unknown.json",
+      "9-to-5-2009/the-globe-and-mail--unknown.json",
+      "a-bronx-tale-2007/metrmag--unknown.json"
     ],
     "scrapingbee": [],
-    "brightdata": [],
-    "archiveToday": [],
+    "brightdata": [
+      "9-to-5-2009/variety--unknown.json",
+      "9-to-5-2009/philadelphia-inquirer--unknown.json",
+      "a-bronx-tale-2007/exeunt-magazine--unknown.json",
+      "a-bronx-tale-2007/san-francisco-chronicle--unknown.json"
+    ],
+    "archiveToday": [
+      "data/review-texts/9-to-5-2009/plays-to-see--unknown.json"
+    ],
     "archive": [
-      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json"
+      "slave-play-2021/ew--maureen-lee-lenker.json",
+      "9-to-5-2009/nytimes--maya-phillips.json",
+      "elf-2012/new-jersey-newsroom--michael-sommers.json",
+      "9-to-5-2009/newsday--unknown.json",
+      "9-to-5-2009/backstage--unknown.json",
+      "a-bronx-tale-2007/npr--unknown.json",
+      "the-ritz-2007/broadwayworld--unknown.json",
+      "the-color-purple-2005/newyorker--richard-brody.json"
     ]
   },
-  "startTime": "2027-01-01T05:21:28.053Z",
-  "lastProcessed": "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
-  "log": []
+  "startTime": "2027-01-01T08:04:39.763Z",
+  "lastProcessed": "the-color-purple-2005/newyorker--richard-brody.json",
+  "log": [
+    {
+      "t": "2027-01-01T08:12:21.668Z",
+      "event": "bb-session",
+      "session": "0b3b71c1",
+      "url": "https://www.metrmag.com/latest-reviews/a-bronx-tale-hanover-theatre-for-the-perf"
+    }
+  ]
 }

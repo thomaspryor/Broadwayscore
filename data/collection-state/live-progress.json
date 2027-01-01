@@ -1,19 +1,26 @@
 {
-  "updatedAt": "2027-01-01T05:50:26.201Z",
-  "processed": 6,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2027-01-01T08:12:54.620Z",
+  "processed": 18,
+  "failed": 7,
+  "successRate": "72.0%",
   "tierBreakdown": {
-    "playwright": 2,
+    "playwright": 5,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
     "scrapingdog": 3,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 1
+    "brightdata": 4,
+    "archiveToday": 1,
+    "archive": 8
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2027-01-01T08:12:21.668Z",
+      "event": "bb-session",
+      "session": "0b3b71c1",
+      "url": "https://www.metrmag.com/latest-reviews/a-bronx-tale-hanover-theatre-for-the-perf"
+    }
+  ]
 }
