@@ -16210,7 +16210,8 @@
       "displayName": "Time Out Chicago",
       "tier": 3,
       "aliases": [
-        "timeout-chicago"
+        "timeout-chicago",
+        "time-out-chicago"
       ],
       "domain": "timeout.com",
       "accessModel": "free"
@@ -16372,13 +16373,15 @@
       "accessModel": "free"
     },
     "hicksbiz": {
-      "displayName": "Hicksbiz",
+      "displayName": "HicksBiz",
       "tier": 4,
       "aliases": [
         "hicksbiz"
       ],
       "domain": "hicksbiz.com",
-      "accessModel": "free"
+      "accessModel": "free",
+      "displayNameReviewed": true,
+      "displayNameEvidence": "Homepage text says HicksBiz, https://hicksbiz.com/ (checked 2027-01-01, BRO-10429)"
     },
     "the-newshouse": {
       "displayName": "The NewsHouse",
@@ -18970,6 +18973,7 @@
     "brooklynrail": "brooklyn-rail",
     "arizona": "the-daily-wildcat",
     "timeout-chicago": "timeout-chicago",
+    "time-out-chicago": "timeout-chicago",
     "theaterdogs": "theaterdogs",
     "stage-door-toronto": "stage-door-toronto",
     "pat-launer": "pat-launer",
