@@ -63,6 +63,17 @@ function editsThatDidNotStick(filePath, edits) {
   return Object.entries(edits || {}).filter(([k, v]) => (after[k] ?? null) !== v).map(([k]) => k);
 }
 
+/** planRow, told whether a person or another settler already ruled on this page. */
+function planFor(row, d, opts = {}) {
+  const { ruledElsewhere } = require('./lib/coverage-hole-prior-rulings');
+  return S.planRow(row, d, { ...opts, ruledElsewhere: row.cls === 'B' && ruledElsewhere(d, opts.now) });
+}
+
+/** Put a parked body back as the live text (the release half of quarantine-body.js). */
+function restoreBody(d, nowIso) {
+  require('./lib/quarantine-body').restoreReleasedBody(d, require('./lib/content-quality').classifyContentTier, nowIso);
+}
+
 async function main() {
   const { sweep } = require('./audit-coverage-holes');
   const guards = require('./lib/review-guards');
@@ -80,7 +91,6 @@ async function main() {
   const rows = pickRows(out, { isCurrent, openedMs: (id) => Date.parse((showsById.get(id) || {}).openingDate || '') || 0 });
   const allShows = [...showsById.values()];
   const { siblingProductions } = require('./lib/held-out-settlement');
-  const { classifyContentTier } = require('./lib/content-quality');
   const { voters, totalUsd } = buildVoters();
   console.log(`[settle] ${rows.length} unsettled row(s) (B ${rows.filter((r) => r.cls === 'B').length}, C ${rows.filter((r) => r.cls === 'C').length}, F ${rows.filter((r) => r.cls === 'F').length}, G ${rows.filter((r) => r.cls === 'G').length}; older shows ${rows.filter((r) => !isCurrent(r.show)).length}); voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
 
@@ -102,16 +112,16 @@ async function main() {
         continue;
       }
     }
-    let plan = S.planRow(row, d, { scoreable: row.cls === 'F' ? isScoreable(d, show, filePath) : true });
+    let plan = planFor(row, d, { scoreable: row.cls === 'F' ? isScoreable(d, show, filePath) : true });
     let votes = null;
     if (plan.needsVote) {
       if (Date.now() - startedAt > MAX_MINUTES * 6e4) { results.push({ file: row.file, cls: row.cls, action: 'deferred (time)' }); continue; }
       if (totalUsd() >= MAX_USD) { results.push({ file: row.file, cls: row.cls, action: 'deferred (spend cap)' }); continue; }
       // Under two voters no vote can reach quorum: count the failure without paying for a call.
       votes = voters.length >= 2 ? await castVote(voters, S.buildDisputePrompt(show, d, { siblings: siblingProductions(show, allShows) })) : [];
-      plan = S.planRow(row, d, { tally: S.tallyVotes(votes) });
+      plan = planFor(row, d, { tally: S.tallyVotes(votes) });
     }
-    const next = S.applyPlan(JSON.parse(JSON.stringify(d)), plan, Date.now(), { classifyContentTier });
+    const next = S.applyPlan(JSON.parse(JSON.stringify(d)), plan, Date.now(), { restoreBody });
     if (plan.rescore) markRescoreNeeded(next, plan.rescore, undefined, { requeue: true });
     let action = plan.action;
     // A restore lifts the rejection only; another rule (duplicateOf, wrong show...) may still keep the file off.
@@ -150,7 +160,7 @@ async function main() {
   }
 }
 
-module.exports = { castVote, pickRows, editsThatDidNotStick };
+module.exports = { castVote, pickRows, planFor, restoreBody, editsThatDidNotStick };
 
 if (require.main === module) {
   main().catch((err) => { console.error(`[settle] ${err.stack || err.message}`); process.exitCode = 1; });

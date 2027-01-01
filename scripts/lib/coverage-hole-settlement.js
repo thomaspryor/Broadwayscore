@@ -32,8 +32,6 @@
 const { approvedFixBinding } = require('./approved-fix-flag');
 const { canChangeApprovedField } = require('./approved-fix-writer-guards');
 
-const { restoreReleasedBody } = require('./quarantine-body');
-
 const STAMP = 'coverageHoleSettlement';
 const SETTLER = 'coverage-holes-settler';
 const SPLIT_RECHECK_DAYS = 30;
@@ -63,21 +61,6 @@ function binding(d) {
 /** The wrong-show / wrong-production flags still standing on a record (no clear marker beside them). */
 function standingFlags(d) {
   return Object.keys(FLAG_RULES).filter((f) => d && d[f] === true && d[`${f}ManualClear`] !== true);
-}
-
-/**
- * Someone already ruled that this page belongs elsewhere: a person, an approved plan, or another settler's live vote.
- * This vote never overturns those, flag or no flag (ship-check, BRO-10475: a hand-checked Pasadena review on a Broadway page).
- */
-function flagsSettledElsewhere(d, flags, now) {
-  const { isWrongProductionHeld, isWrongShowHeld } = require('./wrong-production-autoclear');
-  const held = { wrongShow: isWrongShowHeld, wrongProduction: isWrongProductionHeld };
-  // A reason starting "manual" is how a person's verdict is recorded (held-out-queue.js HUMAN_REASON_FIELDS).
-  const byPerson = d.heldOutFlagStands === true || flags.some((f) => held[f](d) || /^\s*manual/i.test(String(d[`${f}Reason`] || '')) || !canChangeApprovedField(d, f, false));
-  if (byPerson) return true;
-  const heldOut = require('./held-out-settlement');
-  return heldOut.CLASSES.some((c) => (heldOut.liveSettlement(d, c, now) || { verdict: 'review' }).verdict !== 'review')
-    || [require('./live-wrong-production-settlement'), require('./unnamed-show-settlement')].some((m) => (m.liveSettlement(d, now) || {}).verdict === 'other_production');
 }
 
 /**
@@ -222,8 +205,10 @@ function stampOf(d, cls, fields, now) {
  *  - rescore: reason to pass to markRescoreNeeded
  *  - needsVote: B row that needs tallyVotes() output passed back in as `tally`
  * `scoreable` (F): isScoreable() of the record, from the caller.
+ * `ruledElsewhere` (B): ruledElsewhere() of coverage-hole-prior-rulings.js, from the caller. Passed in, never required
+ * here: review-guards.js loads this file, and the other settlers' modules would follow it into the site's server code.
  */
-function planRow(row, d, { tally = null, scoreable = true, now = Date.now() } = {}) {
+function planRow(row, d, { tally = null, scoreable = true, ruledElsewhere = false, now = Date.now() } = {}) {
   // A locked record is hand-curated: the write guard reverts protected fields on it, so an edit would half-apply.
   // Leave it as it is and record that (ship-check, BRO-9070).
   if (d && d._locked === true && (row.cls === 'B' || row.cls === 'G')) {
@@ -252,7 +237,7 @@ function planRow(row, d, { tally = null, scoreable = true, now = Date.now() } = 
   // Every standing flag goes with the release: lifting one of two would leave the file off the site and out of this queue.
   const flags = standingFlags(d);
   const flagEdits = flags.length ? Object.assign({}, ...flags.map((f) => FLAG_RULES[f])) : null;
-  if ((!CLEARING_RULES.has(row.blockedBy) && !flags.includes(row.blockedBy)) || flagsSettledElsewhere(d, flags, now)) {
+  if ((!CLEARING_RULES.has(row.blockedBy) && !flags.includes(row.blockedBy)) || ruledElsewhere || flags.some((f) => !canChangeApprovedField(d, f, false))) {
     return { action: 'kept-other-rule', stamp: stampOf(d, 'B', { verdict: 'blocked-by-other-rule', reason: `excluded by ${row.blockedBy}, not by the rejection`, recheckAfter: new Date(now + SPLIT_RECHECK_DAYS * 864e5).toISOString() }, now) };
   }
   // The vote only decides "is this a review of this production". A rejection for another reason (garbage text, wrong
@@ -349,13 +334,17 @@ function planNeverScored(row, d, { tally = null, now = Date.now() } = {}) {
  * deleted: the push restore (review-write-guard.js) honours an explicit isNonReview=false + reason null, a missing
  * field it may restore from the committed copy. markRescoreNeeded is the caller's (it lives with the write guard).
  */
-function applyPlan(d, plan, now = Date.now(), { classifyContentTier } = {}) {
+function applyPlan(d, plan, now = Date.now(), { restoreBody } = {}) {
   for (const [k, v] of Object.entries(plan.edits || {})) {
     if (v === null && !(k in d)) continue; // nothing to clear
     d[k] = v;
   }
   // Before the binding below: the approval is about the body the models read.
-  if (plan.restoreBody) restoreReleasedBody(d, classifyContentTier, new Date(now).toISOString());
+  // The caller passes the restorer (quarantine-body.js restoreReleasedBody), for the same reason as ruledElsewhere.
+  if (plan.restoreBody) {
+    if (!restoreBody) throw new Error('applyPlan: this plan puts a parked body back and needs { restoreBody }');
+    restoreBody(d, new Date(now).toISOString());
+  }
   for (const fix of plan.approvedFix ? [plan.approvedFix, ...(plan.alsoApproved || [])] : []) {
     const entry = { fixId: `${SETTLER}-${new Date(now).toISOString().slice(0, 10)}`, field: fix.field, at: new Date(now).toISOString(), newValue: fix.newValue, by: SETTLER, ...(plan.votes ? { votes: plan.votes } : {}) };
     entry.boundTo = approvedFixBinding(d); // bound for clears too: a new body re-opens the question
@@ -367,5 +356,5 @@ function applyPlan(d, plan, now = Date.now(), { classifyContentTier } = {}) {
 
 module.exports = {
   STAMP, SETTLER, SPLIT_RECHECK_DAYS, MAX_FAILURES, VERDICTS, CLEARING_RULES, TEASER_REASON_PREFIX, MAX_TEXT_CHARS,
-  binding, judgedText, liveSettlement, revoteDue, REVOTE_GRACE_HOURS, failureCount, tallyVotes, parseVerdict, buildDisputePrompt, planRow, planNeverScored, applyPlan, C_REVIEW_RECHECK_DAYS,
+  binding, judgedText, standingFlags, liveSettlement, revoteDue, REVOTE_GRACE_HOURS, failureCount, tallyVotes, parseVerdict, buildDisputePrompt, planRow, planNeverScored, applyPlan, C_REVIEW_RECHECK_DAYS,
 };

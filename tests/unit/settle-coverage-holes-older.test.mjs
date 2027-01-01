@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 // Shows come from a fixture, never the live data/shows.json (BRO-8107 live-data lane).
 process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const S = require('../../scripts/lib/coverage-hole-settlement.js');
-const { pickRows } = require('../../scripts/settle-coverage-holes.js');
+const { pickRows, planFor, restoreBody } = require('../../scripts/settle-coverage-holes.js');
 
 const NOW = Date.parse('2027-01-01T00:00:00Z');
 const body = 'The cast is superb and the staging sings. '.repeat(20);
@@ -50,7 +50,7 @@ test('an approved wrong-production verdict about this text is never put to the v
 test('a body set aside is what the models read, and a release puts it back', () => {
   const d = rejected({ fullText: null, wrongFullText: body, incompleteReason: 'partial_text' });
   assert.ok(S.buildDisputePrompt({ title: 'X' }, d).includes('The cast is superb'));
-  const next = S.applyPlan(structuredClone(d), S.planRow(row('nonReview'), d, { tally: votes('review', 'review'), now: NOW }), NOW);
+  const next = S.applyPlan(structuredClone(d), S.planRow(row('nonReview'), d, { tally: votes('review', 'review'), now: NOW }), NOW, { restoreBody });
   assert.equal(next.fullText, body);
   assert.ok(require('../../scripts/lib/approved-fix-flag.js').approvedFixStillBound(next.approvedFixes[0], next), 'bound to the restored body');
 });
@@ -80,7 +80,7 @@ test('a wrong-show or wrong-production flag a person or another vote settled is 
   const flagged = (extra) => rejected({ wrongProduction: true, ...extra });
   const lwp = require('../../scripts/lib/live-wrong-production-settlement.js');
   settled.push({ [lwp.STAMP]: { verdict: 'other_production', boundTo: lwp.binding(flagged()), at: new Date(NOW).toISOString() } });
-  for (const extra of settled) assert.equal(S.planRow(row('wrongProduction'), flagged(extra), { now: NOW }).action, 'kept-other-rule', JSON.stringify(extra));
+  for (const extra of settled) assert.equal(planFor(row('wrongProduction'), flagged(extra), { now: NOW }).action, 'kept-other-rule', JSON.stringify(extra));
 });
 
 test('a page flagged both wrong show and wrong production is released with both, never half', () => {
@@ -106,7 +106,7 @@ test('a rejection with no flag beside it still respects a held-out verdict on th
   const d = rejected({ contentVerification: { wrongArticle: true } });
   const stamp = (verdict) => ({ [H.STAMP]: { H: { verdict, boundTo: H.binding(d), at: new Date(NOW).toISOString() } } });
   for (const extra of [stamp('not_review'), stamp('other_production'), { heldOutFlagStands: true }]) {
-    assert.equal(S.planRow(row('nonReview'), { ...d, ...extra }, { now: NOW }).action, 'kept-other-rule', JSON.stringify(extra));
+    assert.equal(planFor(row('nonReview'), { ...d, ...extra }, { now: NOW }).action, 'kept-other-rule', JSON.stringify(extra));
   }
-  assert.equal(S.planRow(row('nonReview'), { ...d, ...stamp('review') }, { now: NOW }).needsVote, true);
+  assert.equal(planFor(row('nonReview'), { ...d, ...stamp('review') }, { now: NOW }).needsVote, true);
 });
