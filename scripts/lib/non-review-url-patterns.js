@@ -1394,6 +1394,8 @@ const INGEST_REFUSED_URL_REASONS = new Set([
   'production-database-listing', 'access-listings-page', 'talent-agency-credit-page',
   'institutional-press-release', 'pr-firm-press-release', 'ugc-platform',
   'non-stage-review', 'podcast-episode', 'video-feature',
+  // BRO-10436: a tour-stop ingest filed theatreinla's round-up page as a review (1 live row matches).
+  'roundup-page',
 ]);
 
 /** The refusal reason ingest-review-from-url.js would give this URL, or null. */

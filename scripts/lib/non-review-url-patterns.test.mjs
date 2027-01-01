@@ -1059,3 +1059,8 @@ test('listingPageUrlReason: a bare date folder is an archive, an article under i
   for (const u of ['https://www.chicagotribune.com/2026/12/09/galileo-review/', 'https://dctheatrescene.com/2026/11/20/x/', 'https://example.com/2026/12/?p=123',
     'http://www.newnownext.com/the-prom-broadway-review/11/2018/', 'https://saysmesaysmom.blogspot.com/2017/06/', 'https://www.theatermania.com/news/review-1984_81000/', 'https://example.com/2026/13']) assert.equal(listingPageUrlReason(u), null, u);
 });
+
+test('BRO-10436: the ingest path refuses a round-up page', () => {
+  const { ingestRefusalReason } = require('./non-review-url-patterns.js');
+  assert.equal(ingestRefusalReason('https://www.theatreinla.com/oklahoma/9538/'), 'roundup-page');
+});
