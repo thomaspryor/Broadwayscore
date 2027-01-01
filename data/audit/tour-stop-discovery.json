@@ -4384,11 +4384,12 @@
       "ingested": 1
     },
     "oh-mary-tour-2026|2026-10-13|San Francisco": {
-      "at": "2026-11-12",
-      "done": false,
-      "attempts": 6,
-      "candidates": 10,
-      "ingested": 5
+      "at": "2027-01-01",
+      "v": 3,
+      "done": true,
+      "attempts": 1,
+      "candidates": 6,
+      "ingested": 0
     },
     "operation-mincemeat-tour-2026|2026-10-13|Boston": {
       "at": "2026-11-06",
@@ -12814,11 +12815,12 @@
       "ingested": 0
     },
     "oh-mary-tour-2026|2026-11-03|Seattle": {
-      "at": "2026-11-27",
-      "done": false,
-      "attempts": 5,
-      "candidates": 4,
-      "ingested": 4
+      "at": "2027-01-01",
+      "v": 3,
+      "done": true,
+      "attempts": 1,
+      "candidates": 9,
+      "ingested": 0
     },
     "hadestown-tour-2024|2026-11-03|Cleveland": {
       "at": "2026-11-09",
@@ -15852,11 +15854,12 @@
       "ingested": 0
     },
     "oh-mary-tour-2026|2026-11-10|Los Angeles": {
-      "at": "2026-12-16",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 7,
+      "attempts": 1,
       "candidates": 5,
-      "ingested": 4
+      "ingested": 0
     },
     "boop-tour-2026|2026-11-10|Hartford": {
       "at": "2027-01-01",
@@ -46543,48 +46546,11 @@
     "and-juliet-tour-2024|2026-10-27|Palm Desert|https://www.palm-desert-theater.com/reviews/our/-juliet": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T17:10:44.984Z",
-    "searched": 4,
-    "ingested": 2,
-    "outOfWindow": 1,
-    "stops": [
-      {
-        "key": "and-juliet-tour-2024|2026-11-11|Sioux Falls",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"& Juliet\" review Sioux Falls",
-        "candidates": 3,
-        "ingested": [
-          {
-            "url": "https://www.thedakotascout.com/p/review-juliet-turns-the-bard-upside-down-with-pop-nostalgia-big-laughs-a-whole-lot-of-heart",
-            "outletId": null,
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      },
-      {
-        "key": "and-juliet-tour-2024|2026-10-20|Boise",
-        "why": "backfill",
-        "searched": true,
-        "query": "\"& Juliet\" review Boise",
-        "candidates": 4,
-        "ingested": [
-          {
-            "url": "https://www.spokesman.com/stories/2026/oct/14/review-tragedy-turned-comedy-juliet-gives-voice-to/",
-            "outletId": "the-spokesman-review",
-            "action": "new"
-          }
-        ],
-        "outOfWindow": 0,
-        "errors": 0,
-        "serpFailed": false,
-        "complete": true
-      }
-    ]
+    "at": "2027-01-01T17:17:40.729Z",
+    "searched": 3,
+    "ingested": 0,
+    "outOfWindow": 0,
+    "stops": []
   },
   "lookedUp": {
     "broadwayworld.com|once on this island 2019 us tour musical": "2026-12-31",
@@ -50732,7 +50698,14 @@
     "lansingcitypulse.com|the notebook tugs at the heartstrings la": "2027-01-01",
     "dctheaterarts.org|mamma mia on tour at the national is pur": "2027-01-01",
     "oazis.app|mamma mia in hartford oct 22 2026 7 30 p": "2027-01-01",
-    "broadwayworld.com|juliet to mark fourth anniversary on bro": "2027-01-01"
+    "broadwayworld.com|juliet to mark fourth anniversary on bro": "2027-01-01",
+    "425magazine.com|the riotous oh mary starts its broadway ": "2027-01-01",
+    "talkinbroadway.com|reviews oh mary 11 7 26 talkin broadway ": "2027-01-01",
+    "seattletimes.com|oh mary seattle stop brings broadway hit": "2027-01-01",
+    "mercurynews.com|review oh mary in sf is so so but it sho": "2027-01-01",
+    "marinij.com|review oh mary in sf is so so but it sho": "2027-01-01",
+    "kqed.org|in oh mary a closeted president s unhing": "2027-01-01",
+    "sfchronicle.com|oh mary review is s f show worth it as t": "2027-01-01"
   },
   "refusedV": 3
 }
