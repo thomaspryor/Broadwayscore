@@ -1,15 +1,15 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-31T17:44:54.260Z",
+  "generatedAt": "2027-01-01T14:41:22.515Z",
   "generator": "scripts/grade-openings.js (BRO-7082)",
-  "from": "2026-12-17",
-  "to": "2026-12-31",
+  "from": "2026-12-18",
+  "to": "2027-01-01",
   "windowHours": {
     "before": 72,
     "after": 168
   },
-  "historyFrom": "2026-12-06T17:49:53.000Z",
-  "commitsScanned": 2064,
+  "historyFrom": "2026-12-07T14:47:19.000Z",
+  "commitsScanned": 2231,
   "summary": {
     "broadway": {
       "openings": 0,
@@ -23,20 +23,20 @@
       "notGradable": 0
     },
     "off-broadway": {
-      "openings": 9,
+      "openings": 7,
       "onItsOwn": 1,
       "neededHands": 0,
       "neededHandsIngestOnly": 0,
       "incomplete": 1,
-      "noReviews": 7,
-      "noReviewsClosed": 6,
+      "noReviews": 5,
+      "noReviewsClosed": 4,
       "coverageUnknown": 0,
       "notGradable": 0
     },
     "west-end": {
-      "openings": 2,
+      "openings": 0,
       "onItsOwn": 0,
-      "neededHands": 2,
+      "neededHands": 0,
       "neededHandsIngestOnly": 0,
       "incomplete": 0,
       "noReviews": 0,
@@ -45,11 +45,11 @@
       "notGradable": 0
     },
     "off-west-end": {
-      "openings": 8,
-      "onItsOwn": 3,
+      "openings": 4,
+      "onItsOwn": 1,
       "neededHands": 1,
       "neededHandsIngestOnly": 0,
-      "incomplete": 3,
+      "incomplete": 1,
       "noReviews": 1,
       "noReviewsClosed": 1,
       "coverageUnknown": 0,
@@ -63,7 +63,7 @@
       "category": "off-broadway",
       "openingDate": "2026-12-31",
       "embargoAt": "2027-01-01T03:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
+      "embargoFrom": "press-night record",
       "windowEnd": "2027-01-08T03:00:00.000Z",
       "windowClosed": false,
       "live": 0,
@@ -224,7 +224,7 @@
       "openingWeekLive": 0,
       "known": 0,
       "missing": 0,
-      "censusCandidates": 5,
+      "censusCandidates": 6,
       "hoursToLive": null,
       "verdict": "no-reviews",
       "onlyIngestDispatches": false,
@@ -288,8 +288,7 @@
           "outletId": "londontheatre1",
           "cause": "discovery-gap",
           "fileChange": "added",
-          "source": "da835254 ingest: audit-aggregator-gap auto-ingested review-texts",
-          "soonAfterPosting": true
+          "source": "da835254 ingest: audit-aggregator-gap auto-ingested review-texts"
         }
       ],
       "historyCovers": true,
@@ -356,304 +355,6 @@
       "signals": [],
       "historyCovers": true,
       "expectedMissing": null
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "category": "west-end",
-      "openingDate": "2026-12-17",
-      "embargoAt": "2026-12-17T21:00:00.000Z",
-      "embargoFrom": "press-night record",
-      "windowEnd": "2026-12-24T21:00:00.000Z",
-      "windowClosed": true,
-      "live": 9,
-      "lateLive": 0,
-      "openingWeekLive": 9,
-      "known": 9,
-      "missing": 0,
-      "censusCandidates": 11,
-      "hoursToLive": 1.4,
-      "verdict": "needed-hands",
-      "onlyIngestDispatches": false,
-      "signals": [
-        {
-          "kind": "hand-commit",
-          "at": "2026-12-20T14:17:58.000Z",
-          "outletId": "london-theatre",
-          "cause": "wrong-label",
-          "source": "b912532d data: revert 3 wrong title-only wrongShow clears (clear-stale-wrong-show-flags.js 2026-12)",
-          "fileChange": "modified",
-          "excludedReview": true
-        },
-        {
-          "kind": "hand-commit",
-          "at": "2026-12-20T14:03:18.000Z",
-          "outletId": "london-theatre",
-          "cause": "wrong-label",
-          "source": "d539989f data: flag 3 wrong-show reviews on cinderella-west-end-2026 (Northern Ballet Leeds x2, Bourne Sadler's Wells)",
-          "fileChange": "modified",
-          "excludedReview": true
-        },
-        {
-          "kind": "hand-commit",
-          "at": "2026-12-20T14:03:18.000Z",
-          "outletId": "thereviewshub",
-          "cause": "wrong-label",
-          "source": "d539989f data: flag 3 wrong-show reviews on cinderella-west-end-2026 (Northern Ballet Leeds x2, Bourne Sadler's Wells)",
-          "fileChange": "modified",
-          "excludedReview": true
-        },
-        {
-          "kind": "hand-commit",
-          "at": "2026-12-20T14:03:18.000Z",
-          "outletId": "times-uk",
-          "cause": "wrong-label",
-          "source": "d539989f data: flag 3 wrong-show reviews on cinderella-west-end-2026 (Northern Ballet Leeds x2, Bourne Sadler's Wells)",
-          "fileChange": "modified",
-          "excludedReview": true
-        }
-      ],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-24T06:48:11.000Z",
-          "outletId": "thestage",
-          "cause": "text-gap",
-          "fileChange": "modified",
-          "source": "07f5853d feat: gap-recovery driver checkpoint 24 - 24 accepted (BRO-7171 Stage 2)"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-19T16:27:43.000Z",
-          "outletId": "overtures-live-on-stage",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "2902f297 ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "jacob-mosley-one-night-off-broadway-2026",
-      "title": "Jacob Mosley: One Night",
-      "category": "off-broadway",
-      "openingDate": "2026-12-17",
-      "embargoAt": "2026-12-18T03:00:00.000Z",
-      "embargoFrom": "press-night record",
-      "windowEnd": "2026-12-25T03:00:00.000Z",
-      "windowClosed": true,
-      "live": 0,
-      "lateLive": 0,
-      "openingWeekLive": 0,
-      "known": 0,
-      "missing": 0,
-      "censusCandidates": 0,
-      "hoursToLive": null,
-      "verdict": "no-reviews",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "mother-russia-off-west-end-2026",
-      "title": "Mother Russia",
-      "category": "off-west-end",
-      "openingDate": "2026-12-17",
-      "embargoAt": "2026-12-17T22:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-12-24T22:00:00.000Z",
-      "windowClosed": true,
-      "live": 14,
-      "lateLive": 0,
-      "openingWeekLive": 14,
-      "known": 14,
-      "missing": 0,
-      "censusCandidates": 16,
-      "hoursToLive": null,
-      "verdict": "on-its-own",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-22T09:08:10.000Z",
-          "outletId": "financialtimes",
-          "cause": "text-gap",
-          "fileChange": "modified",
-          "source": "953c9af3 feat: gap-recovery driver final - 1 accepted (BRO-7171 Stage 2)"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-21T14:42:42.000Z",
-          "outletId": "financialtimes",
-          "cause": "text-gap",
-          "fileChange": "modified",
-          "source": "cf32c841 feat: gap-recovery driver final - 1 accepted (BRO-7171 Stage 2)"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-19T06:38:54.000Z",
-          "outletId": "times-uk",
-          "cause": "text-gap",
-          "fileChange": "modified",
-          "source": "6a3bd759 feat: gap-recovery driver checkpoint 4 - 4 accepted (BRO-7171 Stage 2)"
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "category": "west-end",
-      "openingDate": "2026-12-17",
-      "embargoAt": "2026-12-17T22:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-12-24T22:00:00.000Z",
-      "windowClosed": true,
-      "live": 20,
-      "lateLive": 3,
-      "openingWeekLive": 17,
-      "known": 17,
-      "missing": 0,
-      "censusCandidates": 12,
-      "hoursToLive": null,
-      "verdict": "needed-hands",
-      "onlyIngestDispatches": false,
-      "signals": [
-        {
-          "kind": "approved-fix",
-          "at": "2026-12-21T21:38:27.194Z",
-          "file": "nutcracker-west-end-2026/thestage--siobhan-murphy.json",
-          "outletId": "thestage",
-          "cause": "wrong-label",
-          "fields": [
-            "wrongProduction"
-          ]
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "category": "off-west-end",
-      "openingDate": "2026-12-17",
-      "embargoAt": "2026-12-18T21:00:00.000Z",
-      "embargoFrom": "press-night record",
-      "windowEnd": "2026-12-25T21:00:00.000Z",
-      "windowClosed": true,
-      "live": 32,
-      "lateLive": 2,
-      "openingWeekLive": 30,
-      "known": 30,
-      "missing": 0,
-      "censusCandidates": 33,
-      "hoursToLive": 4.1,
-      "verdict": "incomplete",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-22T02:59:39.000Z",
-          "outletId": "jolienstheatrediary",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "a8835763 ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "standing-on-the-corner-off-broadway-2026",
-      "title": "Standing On the Corner",
-      "category": "off-broadway",
-      "openingDate": "2026-12-17",
-      "embargoAt": "2026-12-18T03:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-12-25T03:00:00.000Z",
-      "windowClosed": true,
-      "live": 0,
-      "lateLive": 0,
-      "openingWeekLive": 0,
-      "known": 0,
-      "missing": 0,
-      "censusCandidates": 2,
-      "hoursToLive": null,
-      "verdict": "no-reviews",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "taylor-mac-holiday-sauce-off-west-end-2026",
-      "title": "Taylor Mac: Holiday Sauce",
-      "category": "off-west-end",
-      "openingDate": "2026-12-17",
-      "embargoAt": "2026-12-18T21:00:00.000Z",
-      "embargoFrom": "press-night record",
-      "windowEnd": "2026-12-25T21:00:00.000Z",
-      "windowClosed": true,
-      "live": 7,
-      "lateLive": 0,
-      "openingWeekLive": 7,
-      "known": 7,
-      "missing": 0,
-      "censusCandidates": 7,
-      "hoursToLive": 0.5,
-      "verdict": "on-its-own",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-22T02:18:14.000Z",
-          "outletId": "a-youngish-perspective",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "a23d83e0 ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "title": "The Animals Come to the Table",
-      "category": "off-west-end",
-      "openingDate": "2026-12-17",
-      "embargoAt": "2026-12-17T22:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-12-24T22:00:00.000Z",
-      "windowClosed": true,
-      "live": 24,
-      "lateLive": 3,
-      "openingWeekLive": 21,
-      "known": 21,
-      "missing": 0,
-      "censusCandidates": 25,
-      "hoursToLive": null,
-      "verdict": "incomplete",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-12-23T10:18:58.000Z",
-          "outletId": "theqr",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "24789960 ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
     }
   ],
   "firstPassMisses": [
@@ -677,17 +378,6 @@
       "cause": "discovery-gap",
       "at": "2026-11-02T02:40:28.000Z",
       "via": "1bd477e2 ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "west-end",
-      "outletId": "britishtheatrecom",
-      "showId": "the-lives-of-others-west-end-2026",
-      "title": "The Lives of Others",
-      "embargoAt": "2026-10-29T21:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-11-04T06:38:29.000Z",
-      "via": "6309458c ingest: audit-aggregator-gap auto-ingested review-texts",
       "by": "sweep"
     },
     {
@@ -879,17 +569,6 @@
     },
     {
       "category": "off-west-end",
-      "outletId": "coffee-table-notes",
-      "showId": "ceilidh-the-musical-off-west-end-2026",
-      "title": "Ceilidh The Musical",
-      "embargoAt": "2026-10-29T22:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-11-01T03:54:03.000Z",
-      "via": "dba83277 ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "off-west-end",
       "outletId": "everything-theatre",
       "showId": "ceilidh-the-musical-off-west-end-2026",
       "title": "Ceilidh The Musical",
@@ -919,17 +598,6 @@
       "cause": "discovery-gap",
       "at": "2026-10-31T16:30:59.000Z",
       "via": "06e68999 ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "off-west-end",
-      "outletId": "soundsandstage",
-      "showId": "ceilidh-the-musical-off-west-end-2026",
-      "title": "Ceilidh The Musical",
-      "embargoAt": "2026-10-29T22:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-11-02T04:12:51.000Z",
-      "via": "fd8be0e7 ingest: audit-aggregator-gap auto-ingested review-texts",
       "by": "sweep"
     },
     {
@@ -978,17 +646,6 @@
     {
       "category": "broadway",
       "outletId": "globalnews2",
-      "showId": "a-few-good-men-2026",
-      "title": "A Few Good Men",
-      "embargoAt": "2026-10-30T02:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-10-31T02:59:28.000Z",
-      "via": "26db9e06 ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "broadway",
-      "outletId": "hoodline",
       "showId": "a-few-good-men-2026",
       "title": "A Few Good Men",
       "embargoAt": "2026-10-30T02:00:00.000Z",
@@ -1048,17 +705,6 @@
       "cause": "discovery-gap",
       "at": "2026-10-30T23:33:28.000Z",
       "via": "be8ab770 ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "off-broadway",
-      "outletId": "boothhistory",
-      "showId": "the-heart-off-broadway-2026",
-      "title": "The Heart",
-      "embargoAt": "2026-10-30T02:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-10-30T19:13:45.000Z",
-      "via": "77ee627b ingest: audit-aggregator-gap auto-ingested review-texts",
       "by": "sweep"
     },
     {
@@ -1230,50 +876,6 @@
       "cause": "discovery-gap",
       "at": "2026-10-31T23:44:10.000Z",
       "via": "53b9db5d ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "west-end",
-      "outletId": "bestoftheatre",
-      "showId": "tosca-english-national-opera-west-end-2026",
-      "title": "Tosca - English National Opera",
-      "embargoAt": "2026-10-30T22:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-11-04T07:52:32.000Z",
-      "via": "51feb3f3 ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "west-end",
-      "outletId": "cherylmarkosky",
-      "showId": "tosca-english-national-opera-west-end-2026",
-      "title": "Tosca - English National Opera",
-      "embargoAt": "2026-10-30T22:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-10-31T23:09:24.000Z",
-      "via": "c2f00539 ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "off-broadway",
-      "outletId": "theatermania",
-      "showId": "specimen-off-broadway-2026",
-      "title": "Specimen",
-      "embargoAt": "2026-10-31T02:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-10-31T10:22:02.000Z",
-      "via": "bcf3ac3c ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "off-broadway",
-      "outletId": "theatrely",
-      "showId": "specimen-off-broadway-2026",
-      "title": "Specimen",
-      "embargoAt": "2026-10-31T02:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-10-31T10:22:02.000Z",
-      "via": "bcf3ac3c ingest: audit-aggregator-gap auto-ingested review-texts",
       "by": "sweep"
     },
     {
@@ -2019,17 +1621,6 @@
     },
     {
       "category": "off-west-end",
-      "outletId": "cherylmarkosky",
-      "showId": "dogstar-off-west-end-2026",
-      "title": "Dogstar",
-      "embargoAt": "2026-11-09T21:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-11-13T02:07:12.000Z",
-      "via": "ee617cc8 ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "off-west-end",
       "outletId": "everything-theatre",
       "showId": "dogstar-off-west-end-2026",
       "title": "Dogstar",
@@ -2037,17 +1628,6 @@
       "cause": "discovery-gap",
       "at": "2026-11-15T10:34:11.000Z",
       "via": "a843aaeb ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "off-west-end",
-      "outletId": "express-uk",
-      "showId": "dogstar-off-west-end-2026",
-      "title": "Dogstar",
-      "embargoAt": "2026-11-09T21:00:00.000Z",
-      "cause": "text-gap",
-      "at": "2026-11-10T06:39:05.000Z",
-      "via": "0b291996 feat: gap-recovery driver checkpoint 1 - 1 accepted (card Stage 2)",
       "by": "sweep"
     },
     {
@@ -2136,17 +1716,6 @@
       "cause": "discovery-gap",
       "at": "2026-11-14T16:58:24.000Z",
       "via": "55cbbe52 ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "off-broadway",
-      "outletId": "gay-city-news",
-      "showId": "kate-allie-and-the-86-mets-off-broadway-2026",
-      "title": "Kate, Allie and the '86 Mets",
-      "embargoAt": "2026-11-10T03:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-11-16T03:23:02.000Z",
-      "via": "0d73372b ingest: audit-aggregator-gap auto-ingested review-texts",
       "by": "sweep"
     },
     {
@@ -3029,17 +2598,6 @@
     },
     {
       "category": "west-end",
-      "outletId": "theatremonkey",
-      "showId": "the-afronauts-west-end-2026",
-      "title": "The Afronauts",
-      "embargoAt": "2026-11-23T21:00:00.000Z",
-      "cause": "text-gap",
-      "at": "2026-11-26T15:14:37.000Z",
-      "via": "74ba67c7 feat: gap-recovery driver checkpoint 1 - 1 accepted (card Stage 2)",
-      "by": "sweep"
-    },
-    {
-      "category": "west-end",
       "outletId": "theupcoming",
       "showId": "the-afronauts-west-end-2026",
       "title": "The Afronauts",
@@ -3838,17 +3396,6 @@
       "cause": "discovery-gap",
       "at": "2026-12-04T16:11:16.000Z",
       "via": "b4280a86 ingest: audit-aggregator-gap auto-ingested review-texts",
-      "by": "sweep"
-    },
-    {
-      "category": "off-west-end",
-      "outletId": "londontheatredirect",
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "embargoAt": "2026-12-03T21:00:00.000Z",
-      "cause": "discovery-gap",
-      "at": "2026-12-05T19:54:43.000Z",
-      "via": "d9faf3ca ingest: audit-aggregator-gap auto-ingested review-texts",
       "by": "sweep"
     },
     {
@@ -4881,6 +4428,17 @@
       "cause": "discovery-gap",
       "at": "2026-12-20T06:49:10.000Z",
       "via": "8f6df292 ingest: audit-aggregator-gap auto-ingested review-texts",
+      "by": "sweep"
+    },
+    {
+      "category": "off-west-end",
+      "outletId": "londontheatre1",
+      "showId": "dickens-christmas-off-west-end-2026",
+      "title": "A Dickens of a Christmas",
+      "embargoAt": "2026-12-18T22:00:00.000Z",
+      "cause": "discovery-gap",
+      "at": "2026-12-19T15:28:55.000Z",
+      "via": "da835254 ingest: audit-aggregator-gap auto-ingested review-texts",
       "by": "sweep"
     },
     {
