@@ -221,7 +221,7 @@
     "title": "Data audit failing: Audit non-review content (weather/sports/junk pages)",
     "description": "The \"Audit non-review content (weather/sports/junk pages)\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53156918319",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53160112361",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -238,10 +238,10 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/53156918319)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/53160112361)"
       }
     ],
-    "queuedAt": "2027-01-01T15:51:15.108Z"
+    "queuedAt": "2027-01-01T16:26:45.301Z"
   },
   {
     "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece",
