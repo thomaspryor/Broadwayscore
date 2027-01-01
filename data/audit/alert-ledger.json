@@ -66749,13 +66749,13 @@
       "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure] (non-review-url-patterns.test.mjs)",
       "firstSeen": "2026-12-27T20:28:28.631Z",
       "incidentOpenedAt": "2027-01-01T03:16:02.829Z",
-      "lastSeen": "2027-01-01T08:59:10.216Z",
+      "lastSeen": "2027-01-01T09:19:32.417Z",
       "lastNotifiedAt": "2027-01-01T03:16:02.829Z",
       "lastSurfacedAt": "2027-01-01T03:16:02.829Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 15
+      "silentRefires": 16
     },
     "land:land/bro-10093-critic-names": {
       "status": "resolved",
@@ -66855,7 +66855,7 @@
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
       "firstSeen": "2026-12-27T22:05:26.986Z",
       "incidentOpenedAt": "2026-12-31T08:19:52.750Z",
-      "lastSeen": "2027-01-01T08:59:56.723Z",
+      "lastSeen": "2027-01-01T09:19:32.385Z",
       "lastNotifiedAt": "2027-01-01T08:25:25.115Z",
       "lastSurfacedAt": "2027-01-01T08:25:25.115Z",
       "notifyCount": 4,
@@ -69497,7 +69497,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-10461-older-nyt-picks": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10461-older-nyt-picks",
       "firstSeen": "2027-01-01T07:27:56.750Z",
@@ -69507,7 +69507,8 @@
       "lastSurfacedAt": "2027-01-01T07:27:56.750Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T09:19:32.277Z"
     },
     "land:land/long-listing-reread-v2": {
       "status": "open",
