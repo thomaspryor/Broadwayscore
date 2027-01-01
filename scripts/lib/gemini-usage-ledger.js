@@ -397,9 +397,9 @@ function mirrorSessionLedger(p, { dir = sharedSessionDir(), session = process.en
     // Renamed into place, so a reader never sees half a file. A parallel process may have added rows
     // while this one wrote: whoever finishes last re-checks, so the last copy is complete.
     for (let i = 0; i < 5; i++) {
-      const tmp = `${to}.${process.pid}.tmp`;
-      fs.writeFileSync(tmp, body);
-      fs.renameSync(tmp, to);
+      const usageCopyTmp = `${to}.${process.pid}.tmp`;
+      fs.writeFileSync(usageCopyTmp, body);
+      fs.renameSync(usageCopyTmp, to);
       const now = fs.readFileSync(p, 'utf8');
       if (now === body) break;
       body = now;
