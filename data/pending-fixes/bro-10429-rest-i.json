@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10429-rest-i",
   "planId": "6e66907c-dea7-455b-ba60-8655a2cf2482",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T01:49:15.912Z",
   "afterPlan": "bro-10429-rest-h",
   "submitter": {
@@ -479,5 +479,79 @@
         "inheritReviews": false
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T07:01:18.241Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-scottsboro-boys-regional-2010 (priorRuns link on the-scottsboro-boys-2010)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-wedding-singer-regional-2006 (priorRuns link on the-wedding-singer-2006)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added thoughts-of-a-colored-man-regional-2019 (priorRuns link on thoughts-of-a-colored-man-2021)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added thoughts-of-a-colored-man-syracuse-regional-2019 (priorRuns link on thoughts-of-a-colored-man-2021)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added urban-cowboy-regional-2002 (priorRuns link on urban-cowboy-2003)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-young-man-from-atlanta-regional-1997 (priorRuns link on the-young-man-from-atlanta-1997)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added vanya-and-sonia-and-masha-and-spike-regional-2012 (priorRuns link on vanya-and-sonia-and-masha-and-spike-2013)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added victor-victoria-regional-1995 (priorRuns link on victor-victoria-1995)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wonderland-regional-2010 (priorRuns link on wonderland-2011)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added whos-afraid-of-virginia-woolf-regional-2010 (priorRuns link on whos-afraid-of-virginia-woolf-2012)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wicked-regional-2003 (priorRuns link on wicked-2003)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wonderland-regional-2009 (priorRuns link on wonderland-2011)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wrong-mountain-regional-1999 (priorRuns link on wrong-mountain-2000)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added young-frankenstein-regional-2007 (priorRuns link on young-frankenstein-2007)"
+    }
+  ],
+  "executedIn": "ci"
 }
