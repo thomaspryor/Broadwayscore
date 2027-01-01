@@ -62,7 +62,7 @@ jobs:
     # BRO-9865: 110->118 (archive heal: 180s cap + 5 min push cap).
     # BRO-9345: 104->110 (sibling-misroute heal: 300s cap + one review-texts push).
     # BRO-9657: 92->104 (orphan auto-draft step: 600s cap + two data pushes + ledger commit).
-    timeout-minutes: 153 # BRO-10271: +15. BRO-10134: +20. BRO-9550: 86->92 (split vote). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit); BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
+    timeout-minutes: 175 # BRO-10343: +22 (data refresh before the live-data step). BRO-10271: +15. BRO-10134: +20. BRO-9550: 86->92 (split vote). BRO-8217: 80->86 (critic auto-alias heal step: 120s script + 240s push). BRO-7101: 60->80 (live-data step cap 22->40 for the collected lane). BRO-5788: 30->60 (reached live-data at 29m + 22m step cap + 8m routing/commit); BRO-5729: +verify-contamination-gate (2 audit runs, up to 600s each) in the live-data step
 
     steps:
       - name: Checkout repository
@@ -741,9 +741,43 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: timeout -k 10 240 node scripts/check-actions-cache-budget.js --heal || echo "::warning::cache heal failed (non-blocking)"
 
+      # BRO-10343: the pushes above rebase this checkout onto the newest main, so the tests and
+      # pending-fix statuses below can be newer than the data cloned at job start (run 53181366776: 28
+      # false failures). Clone the data again here. Keep these steps directly before the live-data step,
+      # with nothing that pulls code in between (tests/unit/check-corpus-drift.test.mjs).
+      - name: Clear the start-of-job archive copy
+        # checkout-aggregator-archive copies over the top, so a page deleted upstream would stay.
+        if: ${{ !cancelled() }}
+        run: rm -rf data/aggregator-archive
+
+      - name: Refresh core data before the live-data check
+        id: re_core
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Refresh aggregator-archive before the live-data check
+        id: re_archive
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        uses: ./.github/actions/checkout-aggregator-archive
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Refresh review-texts before the live-data check
+        id: re_reviews
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        uses: ./.github/actions/checkout-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
       - name: Live-data assertions (moved from test.yml unit batch)
         id: livedata
-        if: always()
+        # A failed refresh skips the tests (no false cards); the last step still fails the job on "skipped".
+        if: always() && steps.re_core.outcome == 'success' && steps.re_archive.outcome == 'success' && steps.re_reviews.outcome == 'success'
         # BRO-6983: pass/fail is decided by the last step, "Fail on NEW live-data failures",
         # so a failure that already has an owner stops reddening the job. steps.livedata.outcome
         # still reports the raw result for the routing step below.
@@ -854,7 +888,7 @@ jobs:
           # failure, cancelled (a step timeout reports cancelled, .github/workflows/CLAUDE.md) or skipped:
           # only "failure with every failure already owned" is allowed through.
           if [ "$OUTCOME" != failure ]; then
-            echo "::error::Live-data assertions did not finish (outcome=$OUTCOME), e.g. the 40-minute step timeout. Treated as a new failure."
+            echo "::error::Live-data assertions did not finish (outcome=$OUTCOME), e.g. the 40-minute step timeout or a failed data refresh before it. Treated as a new failure."
             exit 1
           fi
           NEW='${{ steps.route.outputs.new_failures }}'

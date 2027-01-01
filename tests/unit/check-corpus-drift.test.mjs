@@ -257,3 +257,52 @@ test('BRO-7193: every AUDITS review-texts reader uses the corpus guard or has an
     if (!name.startsWith('backfill-')) assert.ok(audit.crashCodes.length > 0, `${name}: register the custom crash code`);
   }
 });
+
+describe('BRO-10343: live-data tests never run newer code against older data', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const yaml = require('js-yaml');
+  const root = path.resolve(import.meta.dirname, '../..');
+  const { steps } = yaml.load(fs.readFileSync(path.join(root, '.github/workflows/check-corpus-drift.yml'), 'utf8')).jobs.drift;
+  const live = steps.findIndex((s) => s.id === 'livedata');
+  const CHECKOUTS = ['checkout-aggregator-archive', 'checkout-core-data', 'checkout-review-texts'];
+  const actionName = (s) => (/^\.\/\.github\/actions\/([\w-]+)/.exec(s.uses || '') || [])[1];
+  // A local composite action can push (and so rebase) too: read its shell as well.
+  const shellOf = (s) => {
+    const name = actionName(s);
+    if (!name) return s.run || '';
+    const action = yaml.load(fs.readFileSync(path.join(root, '.github/actions', name, 'action.yml'), 'utf8'));
+    return (action.runs.steps || []).map((a) => a.run || '').join('\n');
+  };
+  const pullsCode = (s) => /push-with-retry\.sh|git (pull|rebase|merge|reset)\b/.test(shellOf(s).replace(/^\s*#.*$/gm, '')) || /^actions\/checkout@/.test(s.uses || '');
+  const refresh = steps.slice(live - 3, live);
+
+  test('the three private checkouts run directly before the live-data step', () => {
+    assert.ok(live > 3, 'live-data step not found');
+    assert.deepEqual(refresh.map((s) => actionName(s) || s.name).sort(), CHECKOUTS);
+  });
+
+  test('code is pulled earlier in the job, and never between the refresh and the live-data step', () => {
+    assert.ok(steps.slice(1, live - 3).some(pullsCode), 'the detector no longer sees the heal pushes');
+    assert.deepEqual([...refresh, steps[live]].filter(pullsCode).map((s) => s.name), []);
+  });
+
+  test('the old archive copy is cleared first, so a page deleted upstream does not survive', () => {
+    assert.match(steps[live - 4].run || '', /^rm -rf data\/aggregator-archive$/m);
+  });
+
+  test('a failed refresh skips the live-data step, and a skip fails the job', () => {
+    for (const s of refresh) {
+      assert.ok(s.id && steps[live].if.includes(`steps.${s.id}.outcome == 'success'`), s.name);
+      assert.ok(!s['continue-on-error'], s.name);
+      assert.match(s.if || '', /!cancelled\(\)/, 'an earlier audit failure must not skip the refresh');
+    }
+    const verdict = steps.find((s) => /^Fail on NEW live-data failures/.test(s.name || ''));
+    assert.match(verdict.run, /if \[ "\$OUTCOME" != failure \]; then[\s\S]*?exit 1/);
+  });
+
+  test('no private-data push runs after the refresh (it reset the push snapshots)', () => {
+    const late = steps.slice(live).map(actionName).filter((n) => /^push-(core-data|review-texts|aggregator-archive)$/.test(n || ''));
+    assert.deepEqual(late, []);
+  });
+});
