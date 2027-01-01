@@ -1,0 +1,55 @@
+{
+  "issueNumber": "bro-10341-b",
+  "planId": "ef9eb0ec-7940-47ad-923b-fa07fe74fcf2",
+  "status": "pending",
+  "createdAt": "2027-01-01T17:26:44.198Z",
+  "afterPlan": "bro-10341",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Pin whole short Daily News and EW reviews as complete (part 2 of 2)",
+    "steps": [
+      "the-weir-off-broadway-2013/nydailynews--joe-dziemianowicz.json: manualContentTier",
+      "the-whirligig-off-broadway-2017/nydailynews--joe-dziemianowicz.json: manualContentTier",
+      "time-stands-still-2010/ew--melissa-rose-bernardo.json: manualContentTier",
+      "wicked-2003/ew--alice-king.json: manualContentTier"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-weir-off-broadway-2013/nydailynews--joe-dziemianowicz.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "the-weir-off-broadway-2013/nydailynews--joe-dziemianowicz.json: manualContentTier"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-whirligig-off-broadway-2017/nydailynews--joe-dziemianowicz.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "the-whirligig-off-broadway-2017/nydailynews--joe-dziemianowicz.json: manualContentTier"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "time-stands-still-2010/ew--melissa-rose-bernardo.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "time-stands-still-2010/ew--melissa-rose-bernardo.json: manualContentTier"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wicked-2003/ew--alice-king.json",
+        "field": "manualContentTier",
+        "oldValue": null,
+        "newValue": "complete",
+        "description": "wicked-2003/ew--alice-king.json: manualContentTier"
+      }
+    ]
+  }
+}
