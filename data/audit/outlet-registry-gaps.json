@@ -4,25 +4,38 @@
     "armedCount": 6
   },
   "invalidRegistryFields": [],
-  "generatedAt": "2026-12-31T20:11:09.321Z",
+  "generatedAt": "2027-01-01T15:55:53.507Z",
   "summary": {
-    "totalOutletsInReviews": 1393,
-    "inRegistry": 1370,
-    "missing": 23,
-    "unused": 336
+    "totalOutletsInReviews": 1481,
+    "inRegistry": 1447,
+    "missing": 34,
+    "unused": 316
   },
   "missingOutlets": [
     {
       "outletId": "writingbookishnotes",
-      "count": 4,
+      "count": 6,
       "ownSite": true,
       "shows": [
         "aladdin-tour-2022",
         "hadestown-tour-2021",
+        "hamilton-tour-2017",
         "jesus-christ-superstar-tour-2019",
-        "mean-girls-tour-2019"
+        "mean-girls-tour-2019",
+        "six-tour-2022"
       ],
       "exampleFile": "data/review-texts/aladdin-tour-2022/writingbookishnotes--writingbookishnotes.json"
+    },
+    {
+      "outletId": "cincinnati",
+      "count": 3,
+      "ownSite": true,
+      "shows": [
+        "dear-evan-hansen-tour-2018",
+        "school-of-rock-the-musical-tour-2017",
+        "waitress-tour-2017"
+      ],
+      "exampleFile": "data/review-texts/dear-evan-hansen-tour-2018/cincinnati--david-lyman.json"
     },
     {
       "outletId": "phillymag",
@@ -45,14 +58,23 @@
       "exampleFile": "data/review-texts/dear-evan-hansen-tour-2018/blacktexasmag--nick-bailey.json"
     },
     {
-      "outletId": "cincinnati",
+      "outletId": "ocmusicnews",
       "count": 2,
       "ownSite": true,
       "shows": [
-        "school-of-rock-the-musical-tour-2017",
-        "waitress-tour-2017"
+        "hadestown-tour-2021",
+        "hamilton-tour-2017"
       ],
-      "exampleFile": "data/review-texts/school-of-rock-the-musical-tour-2017/cincinnati--david-lyman.json"
+      "exampleFile": "data/review-texts/hadestown-tour-2021/ocmusicnews--unknown.json"
+    },
+    {
+      "outletId": "theatre1234",
+      "count": 1,
+      "ownSite": false,
+      "shows": [
+        "airline-highway-regional-2014"
+      ],
+      "exampleFile": "data/review-texts/airline-highway-regional-2014/theatre1234--sean-margaret-wagner.json"
     },
     {
       "outletId": "miamiartzine",
@@ -64,6 +86,60 @@
       "exampleFile": "data/review-texts/aladdin-tour-2017/miamiartzine--michelle-f-solomon.json"
     },
     {
+      "outletId": "pittsburgh-theater",
+      "count": 1,
+      "ownSite": true,
+      "shows": [
+        "aladdin-tour-2017"
+      ],
+      "exampleFile": "data/review-texts/aladdin-tour-2017/pittsburgh-theater--nicola.json"
+    },
+    {
+      "outletId": "uhclthesignal",
+      "count": 1,
+      "ownSite": true,
+      "shows": [
+        "aladdin-tour-2017"
+      ],
+      "exampleFile": "data/review-texts/aladdin-tour-2017/uhclthesignal--emily-nichelle-wolfe.json"
+    },
+    {
+      "outletId": "jadedragon",
+      "count": 1,
+      "ownSite": true,
+      "shows": [
+        "allegiance-regional-2012"
+      ],
+      "exampleFile": "data/review-texts/allegiance-regional-2012/jadedragon--scott-gilson.json"
+    },
+    {
+      "outletId": "coogradio",
+      "count": 1,
+      "ownSite": true,
+      "shows": [
+        "beetlejuice-tour-2022"
+      ],
+      "exampleFile": "data/review-texts/beetlejuice-tour-2022/coogradio--alina-velasquez.json"
+    },
+    {
+      "outletId": "jewishrhody",
+      "count": 1,
+      "ownSite": true,
+      "shows": [
+        "company-tour-2023"
+      ],
+      "exampleFile": "data/review-texts/company-tour-2023/jewishrhody--bob-abelman.json"
+    },
+    {
+      "outletId": "beyondthenest",
+      "count": 1,
+      "ownSite": true,
+      "shows": [
+        "dear-evan-hansen-tour-2018"
+      ],
+      "exampleFile": "data/review-texts/dear-evan-hansen-tour-2018/beyondthenest--katie-beltramo.json"
+    },
+    {
       "outletId": "punctualsally",
       "count": 1,
       "ownSite": true,
@@ -71,6 +147,15 @@
         "dear-evan-hansen-uk-tour-regional-2024"
       ],
       "exampleFile": "data/review-texts/dear-evan-hansen-uk-tour-regional-2024/punctualsally--unknown.json"
+    },
+    {
+      "outletId": "indyschild",
+      "count": 1,
+      "ownSite": true,
+      "shows": [
+        "frozen-tour-2019"
+      ],
+      "exampleFile": "data/review-texts/frozen-tour-2019/indyschild--haley-tewell.json"
     },
     {
       "outletId": "culturemap",
@@ -82,15 +167,6 @@
       "exampleFile": "data/review-texts/hadestown-tour-2021/culturemap--lindsey-wilson.json"
     },
     {
-      "outletId": "ocmusicnews",
-      "count": 1,
-      "ownSite": true,
-      "shows": [
-        "hadestown-tour-2021"
-      ],
-      "exampleFile": "data/review-texts/hadestown-tour-2021/ocmusicnews--unknown.json"
-    },
-    {
       "outletId": "city-journal",
       "count": 1,
       "ownSite": true,
@@ -98,6 +174,24 @@
         "hamilton-off-broadway-2015"
       ],
       "exampleFile": "data/review-texts/hamilton-off-broadway-2015/city-journal--upton-sahm.json"
+    },
+    {
+      "outletId": "hbaeagleeye",
+      "count": 1,
+      "ownSite": true,
+      "shows": [
+        "hamilton-tour-2017"
+      ],
+      "exampleFile": "data/review-texts/hamilton-tour-2017/hbaeagleeye--olivia-kim.json"
+    },
+    {
+      "outletId": "pdxmonthly",
+      "count": 1,
+      "ownSite": true,
+      "shows": [
+        "hamilton-tour-2017"
+      ],
+      "exampleFile": "data/review-texts/hamilton-tour-2017/pdxmonthly--conner-reed.json"
     },
     {
       "outletId": "richmondmagazine",
@@ -109,13 +203,13 @@
       "exampleFile": "data/review-texts/hamilton-tour-2017/richmondmagazine--harry-kollatz-jr.json"
     },
     {
-      "outletId": "cornwalllive",
+      "outletId": "lauravanarendonkbaugh",
       "count": 1,
       "ownSite": true,
       "shows": [
-        "jesus-christ-superstar-uk-tour-regional-2023"
+        "les-miserables-tour-2022"
       ],
-      "exampleFile": "data/review-texts/jesus-christ-superstar-uk-tour-regional-2023/cornwalllive--l-j-trewhela.json"
+      "exampleFile": "data/review-texts/les-miserables-tour-2022/lauravanarendonkbaugh--laura.json"
     },
     {
       "outletId": "cambridge",
@@ -172,15 +266,6 @@
       "exampleFile": "data/review-texts/mystic-pizza-tour-2026/usmfreepress--jared-lennon.json"
     },
     {
-      "outletId": "jacksonville-theater",
-      "count": 1,
-      "ownSite": true,
-      "shows": [
-        "pretty-woman-the-musical-tour-2021"
-      ],
-      "exampleFile": "data/review-texts/pretty-woman-the-musical-tour-2021/jacksonville-theater--saadiqah.json"
-    },
-    {
       "outletId": "peterviney",
       "count": 1,
       "ownSite": true,
@@ -188,6 +273,15 @@
         "the-cherry-orchard-royal-shakespeare-regional-2026"
       ],
       "exampleFile": "data/review-texts/the-cherry-orchard-royal-shakespeare-regional-2026/peterviney--anton-chekhov.json"
+    },
+    {
+      "outletId": "onbostonstages",
+      "count": 1,
+      "ownSite": true,
+      "shows": [
+        "the-notebook-tour-2025"
+      ],
+      "exampleFile": "data/review-texts/the-notebook-tour-2025/onbostonstages--onbostonstages.json"
     },
     {
       "outletId": "theartecat-com",
@@ -208,13 +302,22 @@
       "exampleFile": "data/review-texts/the-play-that-goes-wrong-tour-2018/focuslgbt--lauren-means.json"
     },
     {
-      "outletId": "stylebham",
+      "outletId": "jameskarasreviews",
       "count": 1,
       "ownSite": true,
       "shows": [
-        "waitress-tour-2019"
+        "waitress-tour-2017"
       ],
-      "exampleFile": "data/review-texts/waitress-tour-2019/stylebham--scarlett-rea.json"
+      "exampleFile": "data/review-texts/waitress-tour-2017/jameskarasreviews--james-karas.json"
+    },
+    {
+      "outletId": "peacelovearts",
+      "count": 1,
+      "ownSite": true,
+      "shows": [
+        "waitress-tour-2017"
+      ],
+      "exampleFile": "data/review-texts/waitress-tour-2017/peacelovearts--delaneyr10.json"
     },
     {
       "outletId": "thegatewayonline",
@@ -306,10 +409,6 @@
     {
       "outletId": "hollywood-life",
       "displayName": "Hollywood Life"
-    },
-    {
-      "outletId": "la-weekly",
-      "displayName": "LA Weekly"
     },
     {
       "outletId": "movie-fanatic",
@@ -412,18 +511,6 @@
       "displayName": "Geeks of Color"
     },
     {
-      "outletId": "oakland-post",
-      "displayName": "The Oakland Post"
-    },
-    {
-      "outletId": "daily-cal",
-      "displayName": "The Daily Californian"
-    },
-    {
-      "outletId": "berkeleyside",
-      "displayName": "Berkeleyside"
-    },
-    {
       "outletId": "business-insider",
       "displayName": "Business Insider"
     },
@@ -524,10 +611,6 @@
       "displayName": "ArtsATL"
     },
     {
-      "outletId": "atlanta-intown",
-      "displayName": "Atlanta INtown"
-    },
-    {
       "outletId": "culture-vulture",
       "displayName": "Culture Vulture"
     },
@@ -542,10 +625,6 @@
     {
       "outletId": "contra-costa-times",
       "displayName": "Contra Costa Times"
-    },
-    {
-      "outletId": "harvard-magazine",
-      "displayName": "Harvard Magazine"
     },
     {
       "outletId": "wgbh",
@@ -608,16 +687,8 @@
       "displayName": "Abc14"
     },
     {
-      "outletId": "haineshisway",
-      "displayName": "Haines His Way"
-    },
-    {
       "outletId": "blogcritics",
       "displayName": "Blogcritics"
-    },
-    {
-      "outletId": "washingtonian",
-      "displayName": "Washingtonian"
     },
     {
       "outletId": "broadstreetreview",
@@ -636,20 +707,8 @@
       "displayName": "Indianapolis Business Journal"
     },
     {
-      "outletId": "chicago-critic",
-      "displayName": "Chicago Critic"
-    },
-    {
       "outletId": "chicago-splash",
       "displayName": "Chicago Splash"
-    },
-    {
-      "outletId": "chicago-stage-standard",
-      "displayName": "Chicago Stage Standard"
-    },
-    {
-      "outletId": "rockchicago",
-      "displayName": "Rock Chicago"
     },
     {
       "outletId": "windy-city-media-group",
@@ -660,10 +719,6 @@
       "displayName": "Desert Local News"
     },
     {
-      "outletId": "gay-sd",
-      "displayName": "Gay Sd"
-    },
-    {
       "outletId": "lajollalight",
       "displayName": "La Jolla Light"
     },
@@ -672,40 +727,16 @@
       "displayName": "Lamag"
     },
     {
-      "outletId": "lgbtweekly",
-      "displayName": "LGBT Weekly"
-    },
-    {
       "outletId": "sandiegodowntownnews",
       "displayName": "San Diego Downtown News"
-    },
-    {
-      "outletId": "sdamustang",
-      "displayName": "The Mustang"
-    },
-    {
-      "outletId": "sdcitybeat",
-      "displayName": "San Diego CityBeat"
     },
     {
       "outletId": "chicago-land-theater-reviews",
       "displayName": "Chicago Land Theater Reviews"
     },
     {
-      "outletId": "gapers-block",
-      "displayName": "Gapers Block"
-    },
-    {
       "outletId": "hinsdale-living",
       "displayName": "Hinsdale Living"
-    },
-    {
-      "outletId": "lebontravel-culture",
-      "displayName": "Lebontravel Culture"
-    },
-    {
-      "outletId": "loyola-phoenix",
-      "displayName": "Loyola Phoenix"
     },
     {
       "outletId": "showbiz-chicago",
@@ -722,10 +753,6 @@
     {
       "outletId": "hello-beautiful",
       "displayName": "Hello Beautiful"
-    },
-    {
-      "outletId": "the-rogovoy-report",
-      "displayName": "The Rogovoy Report"
     },
     {
       "outletId": "the-verge",
@@ -846,10 +873,6 @@
     {
       "outletId": "mycentraljerseycom",
       "displayName": "Mycentraljersey.com"
-    },
-    {
-      "outletId": "spartanburg-herald-journal",
-      "displayName": "Spartanburg Herald Journal"
     },
     {
       "outletId": "boise-weekly",
@@ -976,10 +999,6 @@
       "displayName": "Rapid River Magazine"
     },
     {
-      "outletId": "houstonia",
-      "displayName": "Houstonia Magazine"
-    },
-    {
       "outletId": "oandan",
       "displayName": "O&AN"
     },
@@ -998,14 +1017,6 @@
     {
       "outletId": "nbc-los-angeles",
       "displayName": "Nbc Los Angeles"
-    },
-    {
-      "outletId": "seth-saith",
-      "displayName": "Seth Saith"
-    },
-    {
-      "outletId": "break-point",
-      "displayName": "BreakPoint"
     },
     {
       "outletId": "et",
@@ -1284,20 +1295,12 @@
       "displayName": "Bnn"
     },
     {
-      "outletId": "classicalfm",
-      "displayName": "Classical FM"
-    },
-    {
       "outletId": "losangelesblade",
       "displayName": "Los Angeles Blade"
     },
     {
       "outletId": "rochestermedia",
       "displayName": "Rochester Media"
-    },
-    {
-      "outletId": "theatreinla",
-      "displayName": "Theatre in LA"
     },
     {
       "outletId": "goseeashowpodcast",
@@ -1500,6 +1503,30 @@
       "displayName": "Audrey Journal"
     },
     {
+      "outletId": "seattle-met",
+      "displayName": "Seattle Met"
+    },
+    {
+      "outletId": "boston-phoenix",
+      "displayName": "The Boston Phoenix"
+    },
+    {
+      "outletId": "bay-area-reporter",
+      "displayName": "Bay Area Reporter"
+    },
+    {
+      "outletId": "ct-insider",
+      "displayName": "CT Insider"
+    },
+    {
+      "outletId": "jewish-journal",
+      "displayName": "Jewish Journal"
+    },
+    {
+      "outletId": "urban-cny",
+      "displayName": "Urban CNY"
+    },
+    {
       "outletId": "anti-defamation-au",
       "displayName": "Anti-Defamation Commission"
     },
@@ -1536,10 +1563,6 @@
       "displayName": "AMERICAN THEATRE"
     },
     {
-      "outletId": "brooklyn-rail",
-      "displayName": "The Brooklyn Rail"
-    },
-    {
       "outletId": "cola-daily",
       "displayName": "Cola Daily"
     },
@@ -1568,8 +1591,8 @@
       "displayName": "The Fulcrum"
     },
     {
-      "outletId": "bettybuckley",
-      "displayName": "Betty Buckley"
+      "outletId": "vancouversun",
+      "displayName": "Vancouver Sun"
     }
   ],
   "suggestedAdditions": [
@@ -1581,6 +1604,15 @@
         "writingbookishnotes"
       ],
       "domain": "writingbookishnotes.wordpress.com"
+    },
+    {
+      "outletId": "cincinnati",
+      "displayName": "Cincinnati",
+      "tier": 3,
+      "aliases": [
+        "cincinnati"
+      ],
+      "domain": "cincinnati.com"
     },
     {
       "outletId": "phillymag",
@@ -1601,13 +1633,22 @@
       "domain": "blacktexasmag.com"
     },
     {
-      "outletId": "cincinnati",
-      "displayName": "Cincinnati",
+      "outletId": "ocmusicnews",
+      "displayName": "Ocmusicnews",
       "tier": 3,
       "aliases": [
-        "cincinnati"
+        "ocmusicnews"
       ],
-      "domain": "cincinnati.com"
+      "domain": "ocmusicnews.com"
+    },
+    {
+      "outletId": "theatre1234",
+      "displayName": "Theatre1234",
+      "tier": 3,
+      "aliases": [
+        "theatre1234"
+      ],
+      "domain": "theatre1234.com"
     },
     {
       "outletId": "miamiartzine",
@@ -1619,6 +1660,61 @@
       "domain": "miamiartzine.com"
     },
     {
+      "outletId": "pittsburgh-theater",
+      "displayName": "Pittsburgh Theater",
+      "tier": 3,
+      "aliases": [
+        "pittsburgh-theater",
+        "pittsburgh theater"
+      ],
+      "domain": "pittsburgh-theater.com"
+    },
+    {
+      "outletId": "uhclthesignal",
+      "displayName": "Uhclthesignal",
+      "tier": 3,
+      "aliases": [
+        "uhclthesignal"
+      ],
+      "domain": "uhclthesignal.com"
+    },
+    {
+      "outletId": "jadedragon",
+      "displayName": "Jadedragon",
+      "tier": 3,
+      "aliases": [
+        "jadedragon"
+      ],
+      "domain": "jadedragon.com"
+    },
+    {
+      "outletId": "coogradio",
+      "displayName": "Coogradio",
+      "tier": 3,
+      "aliases": [
+        "coogradio"
+      ],
+      "domain": "coogradio.com"
+    },
+    {
+      "outletId": "jewishrhody",
+      "displayName": "Jewishrhody",
+      "tier": 3,
+      "aliases": [
+        "jewishrhody"
+      ],
+      "domain": "jewishrhody.com"
+    },
+    {
+      "outletId": "beyondthenest",
+      "displayName": "Beyondthenest",
+      "tier": 3,
+      "aliases": [
+        "beyondthenest"
+      ],
+      "domain": "nashville.beyondthenest.com"
+    },
+    {
       "outletId": "punctualsally",
       "displayName": "Punctualsally",
       "tier": 3,
@@ -1628,6 +1724,15 @@
       "domain": "punctualsally.wordpress.com"
     },
     {
+      "outletId": "indyschild",
+      "displayName": "Indyschild",
+      "tier": 3,
+      "aliases": [
+        "indyschild"
+      ],
+      "domain": "indyschild.com"
+    },
+    {
       "outletId": "culturemap",
       "displayName": "Culturemap",
       "tier": 3,
@@ -1635,15 +1740,6 @@
         "culturemap"
       ],
       "domain": "dallas.culturemap.com"
-    },
-    {
-      "outletId": "ocmusicnews",
-      "displayName": "Ocmusicnews",
-      "tier": 3,
-      "aliases": [
-        "ocmusicnews"
-      ],
-      "domain": "ocmusicnews.com"
     },
     {
       "outletId": "city-journal",
@@ -1656,6 +1752,24 @@
       "domain": "city-journal.org"
     },
     {
+      "outletId": "hbaeagleeye",
+      "displayName": "Hbaeagleeye",
+      "tier": 3,
+      "aliases": [
+        "hbaeagleeye"
+      ],
+      "domain": "hbaeagleeye.com"
+    },
+    {
+      "outletId": "pdxmonthly",
+      "displayName": "Pdxmonthly",
+      "tier": 3,
+      "aliases": [
+        "pdxmonthly"
+      ],
+      "domain": "pdxmonthly.com"
+    },
+    {
       "outletId": "richmondmagazine",
       "displayName": "Richmondmagazine",
       "tier": 3,
@@ -1665,13 +1779,13 @@
       "domain": "richmondmagazine.com"
     },
     {
-      "outletId": "cornwalllive",
-      "displayName": "Cornwalllive",
+      "outletId": "lauravanarendonkbaugh",
+      "displayName": "Lauravanarendonkbaugh",
       "tier": 3,
       "aliases": [
-        "cornwalllive"
+        "lauravanarendonkbaugh"
       ],
-      "domain": "cornwalllive.com"
+      "domain": "lauravanarendonkbaugh.com"
     },
     {
       "outletId": "cambridge",
@@ -1729,16 +1843,6 @@
       "domain": "usmfreepress.org"
     },
     {
-      "outletId": "jacksonville-theater",
-      "displayName": "Jacksonville Theater",
-      "tier": 3,
-      "aliases": [
-        "jacksonville-theater",
-        "jacksonville theater"
-      ],
-      "domain": "jacksonville-theater.com"
-    },
-    {
       "outletId": "peterviney",
       "displayName": "Peterviney",
       "tier": 3,
@@ -1746,6 +1850,15 @@
         "peterviney"
       ],
       "domain": "peterviney.com"
+    },
+    {
+      "outletId": "onbostonstages",
+      "displayName": "Onbostonstages",
+      "tier": 3,
+      "aliases": [
+        "onbostonstages"
+      ],
+      "domain": "onbostonstages.blog"
     },
     {
       "outletId": "theartecat-com",
@@ -1767,13 +1880,22 @@
       "domain": "focuslgbt.com"
     },
     {
-      "outletId": "stylebham",
-      "displayName": "Stylebham",
+      "outletId": "jameskarasreviews",
+      "displayName": "Jameskarasreviews",
       "tier": 3,
       "aliases": [
-        "stylebham"
+        "jameskarasreviews"
       ],
-      "domain": "stylebham.com"
+      "domain": "jameskarasreviews.blogspot.com"
+    },
+    {
+      "outletId": "peacelovearts",
+      "displayName": "Peacelovearts",
+      "tier": 3,
+      "aliases": [
+        "peacelovearts"
+      ],
+      "domain": "peacelovearts.wordpress.com"
     },
     {
       "outletId": "thegatewayonline",
@@ -2071,6 +2193,7 @@
         "data/review-texts/birthday-candles-2022/amny--matt-windman.json",
         "data/review-texts/blackbird-2016/amny--matt-windman.json",
         "data/review-texts/buena-vista-social-club-2025/amny--matt-windman.json",
+        "data/review-texts/burn-this-2019/amny--matt-windman.json",
         "data/review-texts/cat-on-a-hot-tin-roof-2003/amny--matt-windman.json",
         "data/review-texts/cat-on-a-hot-tin-roof-2013/amny--matt-windman.json",
         "data/review-texts/cats-2016/amny--matt-windman.json",
@@ -2688,6 +2811,7 @@
         "data/review-texts/enron-2010/bloomberg--john-simon.json",
         "data/review-texts/everyday-rapture-2010/bloomberg--john-simon.json",
         "data/review-texts/fences-2010/bloomberg--john-simon.json",
+        "data/review-texts/glengarry-glen-ross-2012/bloomberg--jeremy-gerard.json",
         "data/review-texts/god-of-carnage-2009/bloomberg--john-simon.json",
         "data/review-texts/good-people-2011/bloomberg--jeremy-gerard.json",
         "data/review-texts/high-2011/bloomberg--jeremy-gerard.json",
@@ -2921,6 +3045,7 @@
       "canonicalId": "hollywood-reporter",
       "files": [
         "data/review-texts/700-sundays-2013/hollywood-reporter--david-rooney.json",
+        "data/review-texts/9-to-5-2009/hollywood-reporter--david-rooney.json",
         "data/review-texts/a-dolls-house-2023/hollywood-reporter--david-rooney.json",
         "data/review-texts/a-dolls-house-part-2-2017/hollywood-reporter--david-rooney.json",
         "data/review-texts/a-night-with-janis-joplin-2013/hollywood-reporter--david-rooney.json",
@@ -3147,6 +3272,7 @@
         "data/review-texts/just-for-us-2023/new-york-sun--elysa-gardner.json",
         "data/review-texts/kimberly-akimbo-2022/new-york-sun--elysa-gardner.json",
         "data/review-texts/kpop-2022/new-york-sun--elysa-gardner.json",
+        "data/review-texts/leopoldstadt-2022/new-york-sun--ar-hoffman.json",
         "data/review-texts/life-of-pi-2023/new-york-sun--elysa-gardner.json",
         "data/review-texts/marcel-on-the-train-off-broadway-2026/new-york-sun--elysa-gardner.json",
         "data/review-texts/mary-jane-2024/new-york-sun--elysa-gardner.json",
@@ -3547,6 +3673,7 @@
       "canonicalId": "san-jose-mercury-news",
       "files": [
         "data/review-texts/a-beautiful-noise-the-neil-diamond-musical-tour-2024/san-jose-mercury-news--jim-harrington.json",
+        "data/review-texts/aint-too-proud-regional-2017/san-jose-mercury-news--unknown.json",
         "data/review-texts/harry-potter-and-the-cursed-child-regional-2019/san-jose-mercury-news--unknown.json",
         "data/review-texts/miss-saigon-tour-2018/san-jose-mercury-news--reviews-sam-hurwitt.json",
         "data/review-texts/shucked-tour-2024/san-jose-mercury-news--jim-harrington.json"
@@ -3746,6 +3873,7 @@
         "data/review-texts/the-river-2014/huffpost--steven-suskin.json",
         "data/review-texts/the-snow-geese-2013/huffpost--danny-groner.json",
         "data/review-texts/the-terms-of-my-surrender-2017/huffpost--steven-suskin.json",
+        "data/review-texts/the-velocity-of-autumn-2014/huffpost--steven-suskin.json",
         "data/review-texts/therese-raquin-2015/huffpost--alexandra-villarreal.json",
         "data/review-texts/this-is-our-youth-2014/huffpost--david-finkle.json",
         "data/review-texts/tuck-everlasting-2016/huffpost--steven-suskin.json",
@@ -4763,6 +4891,7 @@
         "data/review-texts/a-little-night-music-2009/new-jersey-newsroom--michael-sommers.json",
         "data/review-texts/bonnie-and-clyde-2011/new-jersey-newsroom--michael-sommers.json",
         "data/review-texts/clybourne-park-2012/new-jersey-newsroom--michael-sommers.json",
+        "data/review-texts/elf-2012/new-jersey-newsroom--michael-sommers.json",
         "data/review-texts/elling-2010/new-jersey-newsroom--michael-sommers.json",
         "data/review-texts/end-of-the-rainbow-2012/new-jersey-newsroom--michael-sommers.json",
         "data/review-texts/macbeth-ethel-barrymore-2013/new-jersey-newsroom--michael-sommers.json",
@@ -5072,10 +5201,11 @@
         "data/review-texts/constellations-2015/northjerseycom--robert-feldberg.json",
         "data/review-texts/eclipsed-2016/northjerseycom--robert-feldberg.json",
         "data/review-texts/evita-2012/northjerseycom--robert-feldberg.json",
+        "data/review-texts/falsettos-2016/northjerseycom--robert-feldberg.json",
         "data/review-texts/first-date-2013/northjerseycom--robert-feldberg.json",
         "data/review-texts/fully-committed-2016/northjerseycom--robert-feldberg.json",
         "data/review-texts/fun-home-2015/northjerseycom--robert-feldberg.json",
-        "data/review-texts/heathers-the-musical-off-broadway-2025/northjerseycom--robert-feldberg.json",
+        "data/review-texts/heathers-the-musical-off-broadway-2014/northjerseycom--robert-feldberg.json",
         "data/review-texts/hedwig-and-the-angry-inch-2014/northjerseycom--robert-feldberg.json",
         "data/review-texts/heisenberg-2016/northjerseycom--robert-feldberg.json",
         "data/review-texts/holler-if-ya-hear-me-2014/northjerseycom--robert-feldberg.json",
@@ -5454,6 +5584,7 @@
         "data/review-texts/suffs-2024/times-uk--nancy-durrant.json",
         "data/review-texts/summerfolk-west-end-2026/times-uk--clive-davis.json",
         "data/review-texts/the-constant-wife-royal-shakespeare-regional-2025/times-uk--dominic-maxwell.json",
+        "data/review-texts/the-front-page-2016/times-uk--kate-maltby.json",
         "data/review-texts/the-hunger-games-on-stage-off-west-end-2025/times-uk--clive-davis.json",
         "data/review-texts/the-tempest-globe-off-west-end-2026/times-uk--clive-davis.json",
         "data/review-texts/the-unlikely-pilgrimage-of-harold-fry-west-end-2026/times-uk--clive-davis.json",
@@ -5481,7 +5612,7 @@
         "data/review-texts/accidental-death-of-an-anarchist-west-end-2023/revstanstheatreblog--unknown.json",
         "data/review-texts/darkling-off-west-end-2026/revstanstheatreblog--unknown.json",
         "data/review-texts/golden-boy-off-west-end-2026/revstanstheatreblog--unknown.json",
-        "data/review-texts/orlando-west-end-2022/revstanstheatreblog--unknown.json",
+        "data/review-texts/orlando-west-end-2022/revstanstheatreblog--rightrevstan.json",
         "data/review-texts/othello-west-end-2022/revstanstheatreblog--unknown.json",
         "data/review-texts/the-children-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
         "data/review-texts/the-hungry-ghost-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
@@ -5627,6 +5758,68 @@
       ]
     },
     {
+      "showId": "airline-highway-regional-2014",
+      "outletId": "chicago-critic",
+      "currentDisplayName": "chicago-critic",
+      "expectedDisplayName": "Chicago Critic",
+      "canonicalId": "chicago-critic",
+      "files": [
+        "data/review-texts/airline-highway-regional-2014/chicago-critic--jacob-davis.json"
+      ]
+    },
+    {
+      "showId": "airline-highway-regional-2014",
+      "outletId": "chicago-stage-standard",
+      "currentDisplayName": "chicago-stage-standard",
+      "expectedDisplayName": "Chicago Stage Standard",
+      "canonicalId": "chicago-stage-standard",
+      "files": [
+        "data/review-texts/airline-highway-regional-2014/chicago-stage-standard--will-cameron.json",
+        "data/review-texts/amazing-grace-regional-2014/chicago-stage-standard--kyle-whalen.json"
+      ]
+    },
+    {
+      "showId": "airline-highway-regional-2014",
+      "outletId": "chicago-theater-beat",
+      "currentDisplayName": "chicago-theater-beat",
+      "expectedDisplayName": "Chicago Theater Beat",
+      "canonicalId": "chicago-theater-beat",
+      "files": [
+        "data/review-texts/airline-highway-regional-2014/chicago-theater-beat--catey-sullivan.json"
+      ]
+    },
+    {
+      "showId": "airline-highway-regional-2014",
+      "outletId": "chicago-theatre-review",
+      "currentDisplayName": "chicago-theatre-review",
+      "expectedDisplayName": "Chicago Theatre Review",
+      "canonicalId": "chicago-theatre-review",
+      "files": [
+        "data/review-texts/airline-highway-regional-2014/chicago-theatre-review--colin-douglas.json"
+      ]
+    },
+    {
+      "showId": "airline-highway-regional-2014",
+      "outletId": "chicagoontheaisle",
+      "currentDisplayName": "chicagoontheaisle",
+      "expectedDisplayName": "Chicago On the Aisle",
+      "canonicalId": "chicagoontheaisle",
+      "files": [
+        "data/review-texts/airline-highway-regional-2014/chicagoontheaisle--lawrence-b-johnson.json"
+      ]
+    },
+    {
+      "showId": "airline-highway-regional-2014",
+      "outletId": "timeout-chicago",
+      "currentDisplayName": "time-out-chicago",
+      "expectedDisplayName": "Time Out Chicago",
+      "canonicalId": "timeout-chicago",
+      "files": [
+        "data/review-texts/airline-highway-regional-2014/timeout-chicago--kris-vire.json",
+        "data/review-texts/war-paint-regional-2016/timeout-chicago--kris-vire.json"
+      ]
+    },
+    {
       "showId": "akhnaten-off-broadway-2019",
       "outletId": "operawire",
       "currentDisplayName": "Operawire",
@@ -5666,6 +5859,16 @@
     },
     {
       "showId": "aladdin-tour-2017",
+      "outletId": "buffalo-theatre",
+      "currentDisplayName": "buffalo-theatre",
+      "expectedDisplayName": "Buffalo Theatre",
+      "canonicalId": "buffalo-theatre",
+      "files": [
+        "data/review-texts/aladdin-tour-2017/buffalo-theatre--nicola.json"
+      ]
+    },
+    {
+      "showId": "aladdin-tour-2017",
       "outletId": "carolina-curtain-call",
       "currentDisplayName": "carolina-curtain-call",
       "expectedDisplayName": "Carolina Curtain Call",
@@ -5683,6 +5886,57 @@
       "canonicalId": "desert-news",
       "files": [
         "data/review-texts/aladdin-tour-2017/desert-news--cristy-meiners.json"
+      ]
+    },
+    {
+      "showId": "aladdin-tour-2017",
+      "outletId": "mouseinfo",
+      "currentDisplayName": "mouseinfo",
+      "expectedDisplayName": "MouseInfo.com",
+      "canonicalId": "mouseinfo",
+      "files": [
+        "data/review-texts/aladdin-tour-2017/mouseinfo--alexandre-torres.json"
+      ]
+    },
+    {
+      "showId": "aladdin-tour-2017",
+      "outletId": "pdxparent",
+      "currentDisplayName": "pdxparent",
+      "expectedDisplayName": "PDX Parent",
+      "canonicalId": "pdxparent",
+      "files": [
+        "data/review-texts/aladdin-tour-2017/pdxparent--amy-conway.json",
+        "data/review-texts/school-of-rock-the-musical-tour-2017/pdxparent--rachel-austin.json"
+      ]
+    },
+    {
+      "showId": "aladdin-tour-2017",
+      "outletId": "theprincessblog",
+      "currentDisplayName": "theprincessblog",
+      "expectedDisplayName": "The Princess Blog",
+      "canonicalId": "theprincessblog",
+      "files": [
+        "data/review-texts/aladdin-tour-2017/theprincessblog--lisa-dawn.json"
+      ]
+    },
+    {
+      "showId": "aladdin-tour-2017",
+      "outletId": "thereader",
+      "currentDisplayName": "thereader",
+      "expectedDisplayName": "The Reader",
+      "canonicalId": "thereader",
+      "files": [
+        "data/review-texts/aladdin-tour-2017/thereader--natalie-mcgovern.json"
+      ]
+    },
+    {
+      "showId": "aladdin-tour-2017",
+      "outletId": "thewesterlysun",
+      "currentDisplayName": "thewesterlysun",
+      "expectedDisplayName": "Westerly Sun",
+      "canonicalId": "thewesterlysun",
+      "files": [
+        "data/review-texts/aladdin-tour-2017/thewesterlysun--nancy-burns-fusaro-sun-staff-writer.json"
       ]
     },
     {
@@ -6041,7 +6295,8 @@
       "expectedDisplayName": "Examiner",
       "canonicalId": "examiner",
       "files": [
-        "data/review-texts/allegiance-2015/examiner--richard-cameron.json"
+        "data/review-texts/allegiance-2015/examiner--richard-cameron.json",
+        "data/review-texts/living-on-love-regional-2014/examiner--andrew-beck.json"
       ]
     },
     {
@@ -6171,6 +6426,46 @@
       "canonicalId": "womens-voices-for-change",
       "files": [
         "data/review-texts/allegiance-2015/womens-voices-for-change--alexandra-macaaron.json"
+      ]
+    },
+    {
+      "showId": "allegiance-regional-2012",
+      "outletId": "gay-sd",
+      "currentDisplayName": "gay-sd",
+      "expectedDisplayName": "Gay Sd",
+      "canonicalId": "gay-sd",
+      "files": [
+        "data/review-texts/allegiance-regional-2012/gay-sd--cuauhtmoc-kish.json"
+      ]
+    },
+    {
+      "showId": "allegiance-regional-2012",
+      "outletId": "lgbtweekly",
+      "currentDisplayName": "lgbtweekly",
+      "expectedDisplayName": "LGBT Weekly",
+      "canonicalId": "lgbtweekly",
+      "files": [
+        "data/review-texts/allegiance-regional-2012/lgbtweekly--tom-andrew.json"
+      ]
+    },
+    {
+      "showId": "allegiance-regional-2012",
+      "outletId": "sdamustang",
+      "currentDisplayName": "sdamustang",
+      "expectedDisplayName": "The Mustang",
+      "canonicalId": "sdamustang",
+      "files": [
+        "data/review-texts/allegiance-regional-2012/sdamustang--andrew-walker.json"
+      ]
+    },
+    {
+      "showId": "allegiance-regional-2012",
+      "outletId": "sdcitybeat",
+      "currentDisplayName": "sdcitybeat",
+      "expectedDisplayName": "San Diego CityBeat",
+      "canonicalId": "sdcitybeat",
+      "files": [
+        "data/review-texts/allegiance-regional-2012/sdcitybeat--david-coddon.json"
       ]
     },
     {
@@ -6305,7 +6600,7 @@
       "expectedDisplayName": "The American",
       "canonicalId": "theamerican",
       "files": [
-        "data/review-texts/alvin-ailey-american-dance-theater-new-works-off-west-end-2026/theamerican--unknown.json",
+        "data/review-texts/alvin-ailey-american-dance-theater-new-works-off-west-end-2026/theamerican--jarlath-oconnell.json",
         "data/review-texts/the-resistible-rise-of-arturo-ui-royal-shakespeare-regional-2026/theamerican--bertolt-brecht.json",
         "data/review-texts/top-hat-chichester-festival-regional-2025/theamerican--jarlath.json"
       ]
@@ -6352,6 +6647,46 @@
         "data/review-texts/old-times-2015/philadelphia-inquirer--toby-zinman.json",
         "data/review-texts/rocky-2014/philadelphia-inquirer--david-patrick-stern.json",
         "data/review-texts/the-realistic-joneses-2014/philadelphia-inquirer--toby-zinman.json"
+      ]
+    },
+    {
+      "showId": "amazing-grace-regional-2014",
+      "outletId": "break-point",
+      "currentDisplayName": "break-point",
+      "expectedDisplayName": "BreakPoint",
+      "canonicalId": "break-point",
+      "files": [
+        "data/review-texts/amazing-grace-regional-2014/break-point--eric-metaxas.json"
+      ]
+    },
+    {
+      "showId": "amazing-grace-regional-2014",
+      "outletId": "gapers-block",
+      "currentDisplayName": "gapers-block",
+      "expectedDisplayName": "Gapers Block",
+      "canonicalId": "gapers-block",
+      "files": [
+        "data/review-texts/amazing-grace-regional-2014/gapers-block--sarah-brooks.json"
+      ]
+    },
+    {
+      "showId": "amazing-grace-regional-2014",
+      "outletId": "lebontravel-culture",
+      "currentDisplayName": "lebontravel-culture",
+      "expectedDisplayName": "Lebontravel Culture",
+      "canonicalId": "lebontravel-culture",
+      "files": [
+        "data/review-texts/amazing-grace-regional-2014/lebontravel-culture--betty-mohr.json"
+      ]
+    },
+    {
+      "showId": "amelie-a-new-musical-regional-2016",
+      "outletId": "haineshisway",
+      "currentDisplayName": "Haineshisway.com",
+      "expectedDisplayName": "Haines His Way",
+      "canonicalId": "haineshisway",
+      "files": [
+        "data/review-texts/amelie-a-new-musical-regional-2016/haineshisway--rob-stevens.json"
       ]
     },
     {
@@ -6560,6 +6895,16 @@
     },
     {
       "showId": "anastasia-tour-2018",
+      "outletId": "beltlinetobroadway",
+      "currentDisplayName": "beltlinetobroadway",
+      "expectedDisplayName": "Beltline to Broadway",
+      "canonicalId": "beltlinetobroadway",
+      "files": [
+        "data/review-texts/anastasia-tour-2018/beltlinetobroadway--lauren-van-hemert.json"
+      ]
+    },
+    {
+      "showId": "anastasia-tour-2018",
       "outletId": "foodwinesunshine",
       "currentDisplayName": "foodwinesunshine",
       "expectedDisplayName": "Food Wine Sunshine",
@@ -6580,6 +6925,26 @@
         "data/review-texts/jesus-christ-superstar-tour-2019/mooneyontheatre--sam-mooney.json",
         "data/review-texts/the-play-that-goes-wrong-tour-2018/mooneyontheatre--wayne-leung.json",
         "data/review-texts/waitress-tour-2017/mooneyontheatre--wayne-leung.json"
+      ]
+    },
+    {
+      "showId": "anastasia-tour-2021",
+      "outletId": "thegauntlet",
+      "currentDisplayName": "thegauntlet",
+      "expectedDisplayName": "Gauntlet",
+      "canonicalId": "thegauntlet",
+      "files": [
+        "data/review-texts/anastasia-tour-2021/thegauntlet--ramiro-bustamante-torres.json"
+      ]
+    },
+    {
+      "showId": "anastasia-tour-2021",
+      "outletId": "thewoodword",
+      "currentDisplayName": "thewoodword",
+      "expectedDisplayName": "The Wood Word",
+      "canonicalId": "thewoodword",
+      "files": [
+        "data/review-texts/anastasia-tour-2021/thewoodword--ellen-frantz.json"
       ]
     },
     {
@@ -7467,6 +7832,39 @@
       ]
     },
     {
+      "showId": "bandstand-regional-2015",
+      "outletId": "center-on-the-aisle",
+      "currentDisplayName": "center-on-the-aisle",
+      "expectedDisplayName": "Center On The Aisle",
+      "canonicalId": "center-on-the-aisle",
+      "files": [
+        "data/review-texts/bandstand-regional-2015/center-on-the-aisle--r-jones.json",
+        "data/review-texts/cats-2016/center-on-the-aisle--meredith-ganzman.json",
+        "data/review-texts/come-from-away-2017/center-on-the-aisle--meredith-ganzman.json",
+        "data/review-texts/fool-for-love-2015/center-on-the-aisle--steve-schonberg.json",
+        "data/review-texts/heisenberg-2016/center-on-the-aisle--meredith-ganzman.json",
+        "data/review-texts/holiday-inn-the-new-irving-berlin-musical-2016/center-on-the-aisle--meredith-ganzman.json",
+        "data/review-texts/hughie-2016/center-on-the-aisle--shari-lifland.json",
+        "data/review-texts/john-lithgow-stories-by-heart-2018/center-on-the-aisle--meredith-ganzman.json",
+        "data/review-texts/once-on-this-island-2017/center-on-the-aisle--meredith-ganzman.json",
+        "data/review-texts/prince-of-broadway-2017/center-on-the-aisle--unknown.json",
+        "data/review-texts/significant-other-2017/center-on-the-aisle--meredith-ganzman.json",
+        "data/review-texts/sylvia-2015/center-on-the-aisle--steve-schonberg.json",
+        "data/review-texts/the-encounter-2016/center-on-the-aisle--meredith-ganzman.json",
+        "data/review-texts/the-gin-game-2015/center-on-the-aisle--steve-schonberg.json"
+      ]
+    },
+    {
+      "showId": "bandstand-regional-2015",
+      "outletId": "tap-into",
+      "currentDisplayName": "Tap Into",
+      "expectedDisplayName": "TAPinto",
+      "canonicalId": "tap-into",
+      "files": [
+        "data/review-texts/bandstand-regional-2015/tap-into--liz-keill.json"
+      ]
+    },
+    {
       "showId": "be-more-chill-2019",
       "outletId": "adriandimanlig",
       "currentDisplayName": "Adriandimanlig",
@@ -8096,16 +8494,6 @@
     },
     {
       "showId": "book-of-mormon-tour-2022",
-      "outletId": "thescotsreviewer",
-      "currentDisplayName": "thescotsreviewer",
-      "expectedDisplayName": "The Scots Reviewer",
-      "canonicalId": "thescotsreviewer",
-      "files": [
-        "data/review-texts/book-of-mormon-tour-2022/thescotsreviewer--callum-stott.json"
-      ]
-    },
-    {
-      "showId": "book-of-mormon-tour-2022",
       "outletId": "wtlgomag",
       "currentDisplayName": "wtlgomag",
       "expectedDisplayName": "When the Lights Go Out",
@@ -8327,6 +8715,26 @@
       ]
     },
     {
+      "showId": "bright-star-regional-2014",
+      "outletId": "san-diego-story",
+      "currentDisplayName": "san-diego-story",
+      "expectedDisplayName": "San Diego Story",
+      "canonicalId": "san-diego-story",
+      "files": [
+        "data/review-texts/bright-star-regional-2014/san-diego-story--welton-jones.json"
+      ]
+    },
+    {
+      "showId": "bright-star-regional-2014",
+      "outletId": "ucsd-the-guardian",
+      "currentDisplayName": "ucsd-the-guardian",
+      "expectedDisplayName": "UCSD The Guardian",
+      "canonicalId": "ucsd-the-guardian",
+      "files": [
+        "data/review-texts/bright-star-regional-2014/ucsd-the-guardian--teiko-yakobson.json"
+      ]
+    },
+    {
       "showId": "bring-it-on-the-musical-2012",
       "outletId": "vulture",
       "currentDisplayName": "Vuture",
@@ -8357,6 +8765,16 @@
       "canonicalId": "jala-news",
       "files": [
         "data/review-texts/buena-vista-social-club-off-broadway-2023/jala-news--david-miller.json"
+      ]
+    },
+    {
+      "showId": "buena-vista-social-club-tour-2026",
+      "outletId": "mamasmission",
+      "currentDisplayName": "mamasmission",
+      "expectedDisplayName": "Mama's Mission",
+      "canonicalId": "mamasmission",
+      "files": [
+        "data/review-texts/buena-vista-social-club-tour-2026/mamasmission--mama-e.json"
       ]
     },
     {
@@ -8620,6 +9038,19 @@
       ]
     },
     {
+      "showId": "carrie-the-musical-off-west-end-2015",
+      "outletId": "telegraph",
+      "currentDisplayName": "Dailytelegraph",
+      "expectedDisplayName": "The Telegraph",
+      "canonicalId": "telegraph",
+      "files": [
+        "data/review-texts/carrie-the-musical-off-west-end-2015/telegraph--rebecca-hawkes.json",
+        "data/review-texts/democracy-west-end-2012/telegraph--jane-shilling.json",
+        "data/review-texts/hysteria-off-west-end-2013/telegraph--charles-spencer.json",
+        "data/review-texts/the-human-comedy-off-west-end-2010/telegraph--charles-spe11cer.json"
+      ]
+    },
+    {
       "showId": "catarina-and-the-beauty-of-killing-fascists-west-end-2026",
       "outletId": "aviewfromrowjay",
       "currentDisplayName": "Aviewfromrowjay",
@@ -8629,28 +9060,6 @@
         "data/review-texts/catarina-and-the-beauty-of-killing-fascists-west-end-2026/aviewfromrowjay--jay.json",
         "data/review-texts/thelma-and-louise-a-new-musical-off-west-end-2026/aviewfromrowjay--jay.json",
         "data/review-texts/white-rabbit-red-rabbit-west-end-2026/aviewfromrowjay--jay.json"
-      ]
-    },
-    {
-      "showId": "cats-2016",
-      "outletId": "center-on-the-aisle",
-      "currentDisplayName": "center-on-the-aisle",
-      "expectedDisplayName": "Center On The Aisle",
-      "canonicalId": "center-on-the-aisle",
-      "files": [
-        "data/review-texts/cats-2016/center-on-the-aisle--meredith-ganzman.json",
-        "data/review-texts/come-from-away-2017/center-on-the-aisle--meredith-ganzman.json",
-        "data/review-texts/fool-for-love-2015/center-on-the-aisle--steve-schonberg.json",
-        "data/review-texts/heisenberg-2016/center-on-the-aisle--meredith-ganzman.json",
-        "data/review-texts/holiday-inn-the-new-irving-berlin-musical-2016/center-on-the-aisle--meredith-ganzman.json",
-        "data/review-texts/hughie-2016/center-on-the-aisle--shari-lifland.json",
-        "data/review-texts/john-lithgow-stories-by-heart-2018/center-on-the-aisle--meredith-ganzman.json",
-        "data/review-texts/once-on-this-island-2017/center-on-the-aisle--meredith-ganzman.json",
-        "data/review-texts/prince-of-broadway-2017/center-on-the-aisle--unknown.json",
-        "data/review-texts/significant-other-2017/center-on-the-aisle--meredith-ganzman.json",
-        "data/review-texts/sylvia-2015/center-on-the-aisle--steve-schonberg.json",
-        "data/review-texts/the-encounter-2016/center-on-the-aisle--meredith-ganzman.json",
-        "data/review-texts/the-gin-game-2015/center-on-the-aisle--steve-schonberg.json"
       ]
     },
     {
@@ -8718,6 +9127,16 @@
       "canonicalId": "the-sunflower",
       "files": [
         "data/review-texts/cats-tour-2019/the-sunflower--karen-galindo.json"
+      ]
+    },
+    {
+      "showId": "cats-tour-2019",
+      "outletId": "theatresensation",
+      "currentDisplayName": "theatresensation",
+      "expectedDisplayName": "Theatre Sensation",
+      "canonicalId": "theatresensation",
+      "files": [
+        "data/review-texts/cats-tour-2019/theatresensation--unknown.json"
       ]
     },
     {
@@ -9270,6 +9689,17 @@
       ]
     },
     {
+      "showId": "dear-evan-hansen-tour-2018",
+      "outletId": "wfrv",
+      "currentDisplayName": "wfrv",
+      "expectedDisplayName": "Wfrv",
+      "canonicalId": "wfrv",
+      "files": [
+        "data/review-texts/dear-evan-hansen-tour-2018/wfrv--unknown.json",
+        "data/review-texts/miss-saigon-tour-2018/wfrv--unknown.json"
+      ]
+    },
+    {
       "showId": "dear-evan-hansen-uk-tour-regional-2024",
       "outletId": "asmallmindatthetheatre",
       "currentDisplayName": "asmallmindatthetheatre",
@@ -9447,18 +9877,6 @@
       "canonicalId": "city-living-boston",
       "files": [
         "data/review-texts/delirium-regional-2026/city-living-boston--leah-klein.json"
-      ]
-    },
-    {
-      "showId": "democracy-west-end-2012",
-      "outletId": "telegraph",
-      "currentDisplayName": "Dailytelegraph",
-      "expectedDisplayName": "The Telegraph",
-      "canonicalId": "telegraph",
-      "files": [
-        "data/review-texts/democracy-west-end-2012/telegraph--jane-shilling.json",
-        "data/review-texts/hysteria-off-west-end-2013/telegraph--charles-spencer.json",
-        "data/review-texts/the-human-comedy-off-west-end-2010/telegraph--charles-spe11cer.json"
       ]
     },
     {
@@ -9880,6 +10298,16 @@
     },
     {
       "showId": "fiddler-on-the-roof-tour-2018",
+      "outletId": "mcgeetraveltales",
+      "currentDisplayName": "mcgeetraveltales",
+      "expectedDisplayName": "McGee Travel Tales",
+      "canonicalId": "mcgeetraveltales",
+      "files": [
+        "data/review-texts/fiddler-on-the-roof-tour-2018/mcgeetraveltales--laci.json"
+      ]
+    },
+    {
+      "showId": "fiddler-on-the-roof-tour-2018",
       "outletId": "noguiltlife",
       "currentDisplayName": "noguiltlife",
       "expectedDisplayName": "No-Guilt Life",
@@ -10009,6 +10437,26 @@
       ]
     },
     {
+      "showId": "fool-for-love-regional-2014",
+      "outletId": "northjerseycom",
+      "currentDisplayName": "The Record Theater",
+      "expectedDisplayName": "NorthJersey.com",
+      "canonicalId": "northjerseycom",
+      "files": [
+        "data/review-texts/fool-for-love-regional-2014/northjerseycom--bob-goepfert.json"
+      ]
+    },
+    {
+      "showId": "fool-for-love-regional-2014",
+      "outletId": "the-rogovoy-report",
+      "currentDisplayName": "the-rogovoy-report",
+      "expectedDisplayName": "The Rogovoy Report",
+      "canonicalId": "the-rogovoy-report",
+      "files": [
+        "data/review-texts/fool-for-love-regional-2014/the-rogovoy-report--seth-rogovoy.json"
+      ]
+    },
+    {
       "showId": "frank-and-percy-off-west-end-2023",
       "outletId": "queer-guru",
       "currentDisplayName": "queer-guru",
@@ -10111,6 +10559,27 @@
       "canonicalId": "amy-clary",
       "files": [
         "data/review-texts/frozen-tour-2019/amy-clary--unknown.json"
+      ]
+    },
+    {
+      "showId": "frozen-tour-2019",
+      "outletId": "queer-reviewed",
+      "currentDisplayName": "queer-reviewed",
+      "expectedDisplayName": "Queer Reviewed",
+      "canonicalId": "queer-reviewed",
+      "files": [
+        "data/review-texts/frozen-tour-2019/queer-reviewed--frank-schierloh.json"
+      ]
+    },
+    {
+      "showId": "frozen-tour-2019",
+      "outletId": "seligfilmnews",
+      "currentDisplayName": "seligfilmnews",
+      "expectedDisplayName": "Selig Film News",
+      "canonicalId": "seligfilmnews",
+      "files": [
+        "data/review-texts/frozen-tour-2019/seligfilmnews--gadi-elkon.json",
+        "data/review-texts/my-fair-lady-tour-2019/seligfilmnews--gadi-elkon.json"
       ]
     },
     {
@@ -10685,6 +11154,26 @@
     },
     {
       "showId": "hamilton-tour-2017",
+      "outletId": "greenvillebusinessmag",
+      "currentDisplayName": "greenvillebusinessmag",
+      "expectedDisplayName": "Greenville Business Magazine",
+      "canonicalId": "greenvillebusinessmag",
+      "files": [
+        "data/review-texts/hamilton-tour-2017/greenvillebusinessmag--david-dykes.json"
+      ]
+    },
+    {
+      "showId": "hamilton-tour-2017",
+      "outletId": "leoweekly",
+      "currentDisplayName": "leoweekly",
+      "expectedDisplayName": "LEO Weekly",
+      "canonicalId": "leoweekly",
+      "files": [
+        "data/review-texts/hamilton-tour-2017/leoweekly--dortha-hagan.json"
+      ]
+    },
+    {
+      "showId": "hamilton-tour-2017",
       "outletId": "ocsaledger",
       "currentDisplayName": "ocsaledger",
       "expectedDisplayName": "The OCSA Ledger",
@@ -11070,7 +11559,8 @@
       "expectedDisplayName": "Escape Into Life",
       "canonicalId": "escape-into-life",
       "files": [
-        "data/review-texts/heisenberg-2016/escape-into-life--scott-klavan.json"
+        "data/review-texts/heisenberg-2016/escape-into-life--scott-klavan.json",
+        "data/review-texts/oslo-2017/escape-into-life--scott-klavan.json"
       ]
     },
     {
@@ -11112,6 +11602,16 @@
         "data/review-texts/once-on-this-island-2017/theater-time--joseph-cervelli.json",
         "data/review-texts/significant-other-2017/theater-time--joseph-cervelli.json",
         "data/review-texts/the-parisian-woman-2017/theater-time--joseph-cervelli.json"
+      ]
+    },
+    {
+      "showId": "hello-dolly-tour-2018",
+      "outletId": "bettybuckley",
+      "currentDisplayName": "bettybuckley",
+      "expectedDisplayName": "Betty Buckley",
+      "canonicalId": "bettybuckley",
+      "files": [
+        "data/review-texts/hello-dolly-tour-2018/bettybuckley--unknown.json"
       ]
     },
     {
@@ -11596,6 +12096,16 @@
       ]
     },
     {
+      "showId": "jagged-little-pill-tour-2022",
+      "outletId": "myboysandtheirtoys",
+      "currentDisplayName": "myboysandtheirtoys",
+      "expectedDisplayName": "My Boys and Their Toys",
+      "canonicalId": "myboysandtheirtoys",
+      "files": [
+        "data/review-texts/jagged-little-pill-tour-2022/myboysandtheirtoys--jennifer.json"
+      ]
+    },
+    {
       "showId": "jane-eyre-off-west-end-2026",
       "outletId": "musicaltheatremusings",
       "currentDisplayName": "musicaltheatremusings",
@@ -11717,6 +12227,26 @@
       "canonicalId": "ninertimes",
       "files": [
         "data/review-texts/jesus-christ-superstar-tour-2019/ninertimes--sylvia-sriniwass.json"
+      ]
+    },
+    {
+      "showId": "jesus-christ-superstar-tour-2019",
+      "outletId": "triangleexplorer",
+      "currentDisplayName": "triangleexplorer",
+      "expectedDisplayName": "The Triangle Explorer",
+      "canonicalId": "triangleexplorer",
+      "files": [
+        "data/review-texts/jesus-christ-superstar-tour-2019/triangleexplorer--triangleexplorer.json"
+      ]
+    },
+    {
+      "showId": "jesus-christ-superstar-uk-tour-regional-2023",
+      "outletId": "cornwalllive",
+      "currentDisplayName": "cornwalllive",
+      "expectedDisplayName": "Cornwall Live",
+      "canonicalId": "cornwalllive",
+      "files": [
+        "data/review-texts/jesus-christ-superstar-uk-tour-regional-2023/cornwalllive--l-j-trewhela.json"
       ]
     },
     {
@@ -12207,6 +12737,16 @@
       "canonicalId": "la-voce-di-new-york",
       "files": [
         "data/review-texts/little-bear-ridge-road-2025/la-voce-di-new-york--elise-nussbaum.json"
+      ]
+    },
+    {
+      "showId": "living-on-love-regional-2014",
+      "outletId": "berkshire-on-stage",
+      "currentDisplayName": "Berkshire On Stage",
+      "expectedDisplayName": "Berkshire on Stage",
+      "canonicalId": "berkshire-on-stage",
+      "files": [
+        "data/review-texts/living-on-love-regional-2014/berkshire-on-stage--larry-murray.json"
       ]
     },
     {
@@ -12962,8 +13502,7 @@
       "expectedDisplayName": "London Box Office",
       "canonicalId": "london-box-office",
       "files": [
-        "data/review-texts/my-neighbour-totoro-off-west-end-2022/london-box-office--unknown.json",
-        "data/review-texts/my-neighbour-totoro-west-end-2025/london-box-office--unknown.json"
+        "data/review-texts/my-neighbour-totoro-off-west-end-2022/london-box-office--unknown.json"
       ]
     },
     {
@@ -12973,8 +13512,7 @@
       "expectedDisplayName": "The Stage",
       "canonicalId": "thestage",
       "files": [
-        "data/review-texts/my-neighbour-totoro-off-west-end-2022/thestage--unknown.json",
-        "data/review-texts/my-neighbour-totoro-west-end-2025/thestage--unknown.json"
+        "data/review-texts/my-neighbour-totoro-off-west-end-2022/thestage--unknown.json"
       ]
     },
     {
@@ -13040,16 +13578,6 @@
     },
     {
       "showId": "my-neighbour-totoro-west-end-2025",
-      "outletId": "telegraph",
-      "currentDisplayName": "The Telegraph (Barbican)",
-      "expectedDisplayName": "The Telegraph",
-      "canonicalId": "telegraph",
-      "files": [
-        "data/review-texts/my-neighbour-totoro-west-end-2025/telegraph--unknown.json"
-      ]
-    },
-    {
-      "showId": "my-neighbour-totoro-west-end-2025",
       "outletId": "whatsonstage",
       "currentDisplayName": "WhatsOnStage (Barbican)",
       "expectedDisplayName": "WhatsOnStage",
@@ -13097,6 +13625,16 @@
       "canonicalId": "show-buzz-nyc",
       "files": [
         "data/review-texts/natasha-pierre-and-the-great-comet-of-1812-2016/show-buzz-nyc--laura-heller.json"
+      ]
+    },
+    {
+      "showId": "natasha-pierre-and-the-great-comet-of-1812-regional-2015",
+      "outletId": "the-artery",
+      "currentDisplayName": "the-artery",
+      "expectedDisplayName": "The Artery",
+      "canonicalId": "the-artery",
+      "files": [
+        "data/review-texts/natasha-pierre-and-the-great-comet-of-1812-regional-2015/the-artery--carolyn-clay.json"
       ]
     },
     {
@@ -13200,6 +13738,16 @@
       "canonicalId": "mamarazziknowsbest",
       "files": [
         "data/review-texts/oh-mary-tour-2026/mamarazziknowsbest--suzette-valle.json"
+      ]
+    },
+    {
+      "showId": "oklahoma-tour-2021",
+      "outletId": "dpacnc",
+      "currentDisplayName": "dpacnc",
+      "expectedDisplayName": "Dpacnc",
+      "canonicalId": "dpacnc",
+      "files": [
+        "data/review-texts/oklahoma-tour-2021/dpacnc--dpac-official-site.json"
       ]
     },
     {
@@ -13314,7 +13862,7 @@
       "expectedDisplayName": "The Indiependent",
       "canonicalId": "indiependent",
       "files": [
-        "data/review-texts/orlando-west-end-2022/indiependent--unknown.json"
+        "data/review-texts/orlando-west-end-2022/indiependent--thomas-messner.json"
       ]
     },
     {
@@ -13600,6 +14148,17 @@
       "canonicalId": "hec",
       "files": [
         "data/review-texts/pretty-woman-the-musical-tour-2021/hec--gerry-kowarsky.json"
+      ]
+    },
+    {
+      "showId": "pretty-woman-the-musical-tour-2021",
+      "outletId": "jacksonville-theater",
+      "currentDisplayName": "jacksonville-theater",
+      "expectedDisplayName": "Jacksonville Theater",
+      "canonicalId": "jacksonville-theater",
+      "files": [
+        "data/review-texts/pretty-woman-the-musical-tour-2021/jacksonville-theater--saadiqah.json",
+        "data/review-texts/the-unauthorized-hallmark-ish-parody-musical-tour-2026/jacksonville-theater--unknown.json"
       ]
     },
     {
@@ -13905,6 +14464,16 @@
       "canonicalId": "freep",
       "files": [
         "data/review-texts/school-of-rock-the-musical-tour-2017/freep--john-monaghan.json"
+      ]
+    },
+    {
+      "showId": "school-of-rock-the-musical-tour-2017",
+      "outletId": "lpm",
+      "currentDisplayName": "lpm",
+      "expectedDisplayName": "Lpm",
+      "canonicalId": "lpm",
+      "files": [
+        "data/review-texts/school-of-rock-the-musical-tour-2017/lpm--unknown.json"
       ]
     },
     {
@@ -14264,6 +14833,16 @@
       "canonicalId": "broadwayspotted",
       "files": [
         "data/review-texts/spring-awakening-2015/broadwayspotted--jordan-riefe.json"
+      ]
+    },
+    {
+      "showId": "stephen-sondheims-old-friends-regional-2025",
+      "outletId": "daily-trojan",
+      "currentDisplayName": "daily-trojan",
+      "expectedDisplayName": "Daily Trojan",
+      "canonicalId": "daily-trojan",
+      "files": [
+        "data/review-texts/stephen-sondheims-old-friends-regional-2025/daily-trojan--asha-mody.json"
       ]
     },
     {
@@ -16628,6 +17207,16 @@
       "canonicalId": "whatdidshesay",
       "files": [
         "data/review-texts/waitress-tour-2017/whatdidshesay--unknown.json"
+      ]
+    },
+    {
+      "showId": "waitress-tour-2019",
+      "outletId": "theatreteachertalk",
+      "currentDisplayName": "theatreteachertalk",
+      "expectedDisplayName": "Theatre Teacher Talk",
+      "canonicalId": "theatreteachertalk",
+      "files": [
+        "data/review-texts/waitress-tour-2019/theatreteachertalk--marcalexander88.json"
       ]
     },
     {
