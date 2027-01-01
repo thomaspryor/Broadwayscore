@@ -1,67 +1,23 @@
 {
-  "updatedAt": "2027-01-01T15:27:53.747Z",
-  "processed": 9,
-  "failed": 1,
-  "successRate": "90.0%",
+  "updatedAt": "2027-01-01T15:39:11.509Z",
+  "processed": 242,
+  "failed": 219,
+  "successRate": "52.5%",
   "tierBreakdown": {
-    "playwright": 8,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 170,
+    "amp": 2,
+    "browserbase": 7,
     "directCookies": 0,
-    "scrapingdog": 17,
+    "scrapingdog": 19,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 1
+    "brightdata": 12,
+    "archiveToday": 29,
+    "archive": 45
   },
-  "browserbaseSessions": 11,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
-      "t": "2027-01-01T14:55:39.294Z",
-      "event": "bb-session",
-      "session": "97c894ab",
-      "url": "https://www.nytimes.com/2009/10/02/theater/reviews/02donuts.html?_r=1"
-    },
-    {
-      "t": "2027-01-01T14:55:39.406Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-01T14:56:11.102Z",
-      "event": "bb-session",
-      "session": "2d6e2985",
-      "url": "https://theater.nytimes.com/2008/03/10/theater/reviews/10heig.html"
-    },
-    {
-      "t": "2027-01-01T14:56:11.221Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-01T14:56:26.470Z",
-      "event": "bb-session",
-      "session": "95b6f7f3",
-      "url": "https://theater.nytimes.com/2009/12/10/theater/reviews/10carnage.html?ref=theate"
-    },
-    {
-      "t": "2027-01-01T14:56:26.588Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2027-01-01T15:02:52.003Z",
-      "event": "bb-session",
-      "session": "bf13abe3",
-      "url": "https://www.washingtonpost.com/news/arts-and-entertainment/wp/2015/12/22/bright-"
-    },
-    {
-      "t": "2027-01-01T15:02:52.122Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
-    },
-    {
-      "t": "2027-01-01T15:03:26.750Z",
+      "t": "2027-01-01T13:52:20.342Z",
       "event": "bb-session",
       "session": "f977ce35",
       "url": "https://www.nytimes.com/2015/08/04/theater/review-in-dear-evan-hansen-teenage-an"
@@ -118,13 +74,66 @@
     {
       "t": "2027-01-01T15:12:10.148Z",
       "event": "bb-session",
-      "session": "331a6ec6",
-      "url": "https://www.washingtonpost.com/archive/entertainment/2008/02/01/should-you-go/6b"
+      "session": "02728094",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
     },
     {
-      "t": "2027-01-01T15:12:10.258Z",
+      "t": "2027-01-01T15:05:49.263Z",
+      "event": "bb-session",
+      "session": "6eea0f47",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2027-01-01T15:06:43.361Z",
+      "event": "bb-session",
+      "session": "6c94fabc",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2027-01-01T15:08:18.688Z",
+      "event": "bb-session",
+      "session": "bc0c3fe5",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2027-01-01T15:12:27.917Z",
+      "event": "bb-session",
+      "session": "c3e25fec",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2027-01-01T15:12:28.780Z",
       "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2027-01-01T15:17:16.561Z",
+      "event": "bb-session",
+      "session": "e6f0fd20",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/dua-lipa-amy-poehler-bowen-yang"
+    },
+    {
+      "t": "2027-01-01T15:22:28.123Z",
+      "event": "bb-session",
+      "session": "f328b04c",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2027-01-01T15:23:21.684Z",
+      "event": "bb-session",
+      "session": "634fb591",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2027-01-01T15:23:54.837Z",
+      "event": "bb-session",
+      "session": "322016f9",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2027-01-01T15:23:55.720Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
