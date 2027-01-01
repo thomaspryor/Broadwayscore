@@ -78,6 +78,20 @@ test('a block stops the run and is not held against the links', async () => {
   assert.deepEqual(seen, []);
 });
 
+test('a block on a short daily run is not held against the links either', async () => {
+  const { counts, seen } = await run(articles(2), async () => 'blocked');
+  assert.equal(counts.blocked, true);
+  assert.deepEqual(seen, []);
+  const dead = await run(articles(2), async (u) => (u.endsWith('/ok.html') ? page(u) : 'gone'));
+  assert.deepEqual([dead.counts.blocked, dead.seen.length], [false, 2]);
+});
+
+test('judge: a show with no flag beside a pick keeps a roundup from being a pick', () => {
+  const mixed = box(true, false).replace('"isCriticsPick":false', '"isCriticsPick":null');
+  assert.match(mixed, /null/);
+  assert.equal(judge(page(A, '', mixed), A), 'unclear');
+});
+
 test('a cluster of dead links is counted and does not stop the run', async () => {
   const todo = articles(MAX_CONSECUTIVE_FAILS + 1);
   const last = todo[MAX_CONSECUTIVE_FAILS].fetchUrl;
