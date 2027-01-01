@@ -47,6 +47,7 @@ function buildWrongProductionUserPrompt({ show, result, reviewData, revivals }) 
     || reviewData.bwwExcerpt
     || reviewData.dtliExcerpt
     || reviewData.showScoreExcerpt
+    || require('./aggregator-excerpt-labels').getAggregatorExcerpts(reviewData)[0] // West End quotes (BRO-10129)
     || reviewData.pullQuote
     || '';
 

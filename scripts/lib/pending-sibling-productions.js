@@ -7,6 +7,7 @@
 
 const { isArticleOutsideProductionWindow } = require('./date-guard');
 const { normalizeTitle } = require('./title-match');
+const { getAggregatorExcerpts } = require('./aggregator-excerpt-labels');
 
 function makeFetchCache(fetchImpl) {
   const memo = new Map();
@@ -68,7 +69,7 @@ function stubNamesVenue(stub, sib) {
   const fold = (x) => normalizeTitle(String(x || '')).split(' ').filter(Boolean);
   const venue = fold(String((sib && sib.venue) || '').split('/')[0]).filter((w) => !VENUE_NOISE.has(w));
   if (!venue.length) return false;
-  const hay = ' ' + fold([stub && stub.url, stub && stub.dtliExcerpt, stub && stub.bwwExcerpt, stub && stub.showScoreExcerpt, stub && stub.fullText].filter(Boolean).join(' ').replace(/[-_/.]/g, ' ')).join(' ') + ' ';
+  const hay = ' ' + fold([stub && stub.url, ...getAggregatorExcerpts(stub || {}), stub && stub.fullText].filter(Boolean).join(' ').replace(/[-_/.]/g, ' ')).join(' ') + ' ';
   return hay.includes(' ' + venue.join(' ') + ' ');
 }
 

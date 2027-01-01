@@ -3320,7 +3320,7 @@ const NON_ARTICLE_URL_RE = /[?&](?:s|preview|preview_id)=|\/(?:search|tag|tags|c
  *
  * The flag clears only with positive evidence the file is this show's review:
  * its own text (500+ chars) names the show, or an aggregator listed it with an
- * excerpt on this show's page (Show Score, DTLI, BWW round-up). A root
+ * excerpt on this show's page (Show Score, DTLI, any round-up). A root
  * homepage, a search page or a draft preview keeps the flag.
  *
  * @param {object} data - Review-text JSON
@@ -3341,7 +3341,7 @@ function isStaleGenericHomepageWrongShow(data, show, { urlFiledUnderOtherShow = 
   if (!deepPath && !articleId) return false;
   const text = typeof data.fullText === 'string' ? data.fullText : '';
   if (text.length >= 500) return findShowKeywordInText(text, buildShowKeywordSet(show)) != null;
-  const excerpt = [data.showScoreExcerpt, data.dtliExcerpt, data.bwwExcerpt]
+  const excerpt = require('./aggregator-excerpt-labels').getAggregatorExcerpts(data)
     .find((x) => typeof x === 'string' && x.trim().length >= 80);
   return Boolean(excerpt);
 }

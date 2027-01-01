@@ -4174,7 +4174,6 @@ function createReviewFile(showId, reviewData, options = {}) {
     // scripts (backfill-review-dates, backfill-llm-dates) will fill in real dates later.
     fullText: null,  // Never populate from excerpts — let collect-review-texts.js scrape real fullText
     isFullReview: false,
-    dtliExcerpt: cleanText(reviewData.dtliExcerpt || (reviewData.source !== 'serp-discovery' ? reviewData.excerpt : null)) || null,
     // AGGREGATOR SCORE GUARD: Never store aggregator-sourced scores as originalScore.
     // Aggregator stars are third-party ratings, not the outlet's own score.
     // No-rating outlets (london-theatre) start with no score (BRO-5064): initialScoreFields.
@@ -4187,9 +4186,9 @@ function createReviewFile(showId, reviewData, options = {}) {
     source: reviewData.source || 'gather-reviews',
     dtliThumb: reviewData.dtliThumb || null,
     dtliUrl: reviewData.dtliUrl || null,
-    bwwExcerpt: cleanText(reviewData.bwwExcerpt) || null,
     bwwRoundupUrl: reviewData.bwwRoundupUrl || null,
-    showScoreExcerpt: cleanText(reviewData.showScoreExcerpt || (reviewData.source !== 'serp-discovery' ? reviewData.excerpt : null)) || null
+    // Each quote goes to its own source's field, never relabelled (BRO-10129).
+    ...require('./lib/aggregator-excerpt-labels').excerptFieldsFor(reviewData, cleanText),
   };
 
   // Auto-tag known roundup outlets whose pages OFTEN cover multiple shows.

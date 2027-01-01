@@ -3,6 +3,7 @@
  * Pure helpers shared by detect-cross-outlet-duplicates.js and
  * audit-cross-outlet-different-critic.js (BRO-6774).
  */
+const { getAggregatorExcerpts } = require('./aggregator-excerpt-labels');
 
 /**
  * Best available text of a review file: fullText (>50 chars), else the joined
@@ -11,7 +12,7 @@
  */
 function getBestText(data) {
   if (data && data.fullText && data.fullText.length > 50) return { text: data.fullText, source: 'fullText' };
-  const excerpts = [data && data.dtliExcerpt, data && data.bwwExcerpt, data && data.showScoreExcerpt, data && data.nycTheatreExcerpt].filter(Boolean);
+  const excerpts = data ? getAggregatorExcerpts(data) : [];
   if (excerpts.length > 0) return { text: excerpts.join(' '), source: 'excerpts' };
   return { text: '', source: 'none' };
 }

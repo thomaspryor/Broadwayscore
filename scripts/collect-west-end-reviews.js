@@ -32,6 +32,7 @@ const { createOrMergeReviewFile } = require('./lib/review-file-writer');
 const { isLondonMarket } = require('./lib/venue-classification');
 const { buildOutletMaps } = require('./lib/outlet-region-map');
 const { parseDate } = require('./lib/date-utils');
+const { excerptFieldsFor } = require('./lib/aggregator-excerpt-labels');
 
 const REVIEW_TEXTS_DIR = path.join(__dirname, '..', 'data', 'review-texts');
 const DEFAULT_INPUT = path.join(__dirname, '..', 'data', 'west-end-reviews-input.json');
@@ -175,6 +176,8 @@ function main() {
     // cross-show URL ownership, roundup detection). onMerge aborts — this
     // importer only CREATES files; the exact-name + canonical-variant
     // pre-checks above already enforced its skip-if-exists contract.
+    const excerptFields = excerptFieldsFor({ source, excerpt });
+    const hasQuote = Object.values(excerptFields).some(Boolean);
     const res = createOrMergeReviewFile(showId, {
       outlet: outlet || canonicalOutletId,
       outletId: canonicalOutletId,
@@ -188,12 +191,10 @@ function main() {
         originalScore: `${stars}/${maxStars}`,
         assignedScore,
         scoreSource: 'explicit-rating',
-        showScoreExcerpt: excerpt || null,
-        dtliExcerpt: null,
+        ...excerptFields, // filed under its own source (BRO-10129)
         dtliThumb: null,
-        bwwExcerpt: null,
-        contentTier: excerpt ? 'excerpt' : 'stub',
-        contentTierReason: excerpt
+        contentTier: hasQuote ? 'excerpt' : 'stub',
+        contentTierReason: hasQuote
           ? `Excerpt from ${source || 'review roundup'}`
           : 'Star rating only, no excerpt',
         addedAt: new Date().toISOString(),

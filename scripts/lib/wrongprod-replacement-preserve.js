@@ -24,9 +24,8 @@ const { WRONG_PRODUCTION_PROVENANCE_FIELDS } = require('./wrongproduction-proven
 // Aggregator signals — always preserve regardless of scoring state. These live
 // in the source review JSON and are independent of production validity.
 const AGGREGATOR_FIELDS = [
-  'bwwScore', 'bwwExcerpt',
-  'showScoreRating', 'showScoreExcerpt',
-  'dtliThumb', 'dtliExcerpt',
+  'bwwScore', 'showScoreRating', 'dtliThumb',
+  ...require('./aggregator-excerpt-labels').AGGREGATOR_EXCERPT_FIELDS,
 ];
 
 // Human-decision fields — a policy statement from a human reviewer. Survives
