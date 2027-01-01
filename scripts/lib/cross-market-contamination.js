@@ -129,7 +129,7 @@ function isUkTourStopReview(pubDate, show, parseDate) {
 function isClassAExempt(show, pubDate, parseDate, { data = null, shows = null } = {}) {
   if (!classAApplies(show) || isUkTourStopReview(pubDate, show, parseDate)) return true;
   if (data && isVotedOwnRunReview({ ...data, publishDate: pubDate }, show, parseDate)) return true;
-  if (!data || !shows || !namesOwnVenueInOwnRun({ ...data, publishDate: pubDate }, show, parseDate)) return false;
+  if (!data || !shows || !data.fullText) return false;
   const title = normalizeShowTitle(show.title);
   const pub = toEpoch(parseDate(pubDate));
   let near = null, best = Infinity;
@@ -138,7 +138,8 @@ function isClassAExempt(show, pubDate, parseDate, { data = null, shows = null } 
     const diff = Math.abs(pub - toEpoch(parseDate(s.openingDate)));
     if (diff < best) { best = diff; near = s; }
   }
-  return isNewYorkOwnRunReview({ ...data, publishDate: pubDate }, show, near, parseDate);
+  return isNewYorkOwnRunReview({ ...data, publishDate: pubDate }, show, near, parseDate)
+    || textNamesThisRunOnly({ ...data, publishDate: pubDate }, show, near);
 }
 
 /**
@@ -159,6 +160,18 @@ function isNewYorkOwnRunReview(data, show, sibling, parseDate) {
   const places = String(sibling.venue || '').split(',').map(p => baseVenue(p).trim()).filter(p => p.length > 3);
   if (sibling.category === 'regional' && !places.length) return false;
   return !places.some(p => text.toLowerCase().includes(p.toLowerCase()));
+}
+
+/**
+ * BRO-10427: the same question the router asks when it files a review (market-routing textPicksShowOver). The Verdict's review
+ * of the London Producers names the Garrick Theatre, and was quarantined because an
+ * Illinois staging had opened four weeks before. Any outlet, but only a review someone added to this show by hand: for
+ * scraped ones the stricter rules above and below stand. The text must not name the other run's house or city, and a tour
+ * (whose reviews recall the home theatre) never qualifies.
+ */
+function textNamesThisRunOnly(data, show, sibling) {
+  return Boolean(data && data.fullText) && (data.ingestOrigin === 'manual' || data.ingestSource === 'manual')
+    && require('./market-routing').textPicksShowOver(data.fullText, show, sibling, data.publishDate);
 }
 
 let newYorkOutlets = null;
@@ -200,7 +213,8 @@ function namesOwnVenueInOwnRun(data, show, parseDate) {
  * strict verdict (a wrong closingDate on a same-venue annual show must still trip it).
  */
 function isVerifiedOwnRunReview(data, show, sibling, parseDate) {
-  if (isNewYorkOwnRunReview(data, show, sibling, parseDate) || isVotedOwnRunReview(data, show, parseDate)) return true;
+  if (isNewYorkOwnRunReview(data, show, sibling, parseDate) || isVotedOwnRunReview(data, show, parseDate)
+    || textNamesThisRunOnly(data, show, sibling)) return true;
   const cv = data && data.contentVerification;
   if (!cv || cv.isValid !== true || cv.confidence !== 'high' || cv.wrongProduction !== false
     || cv.wrongArticle === true || !cv.reviewedVenue) return false;

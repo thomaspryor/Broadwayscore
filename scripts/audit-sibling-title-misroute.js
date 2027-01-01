@@ -250,6 +250,7 @@ function main() {
         publishDate: d.publishDate,
         category: show.category,
         siblingIndex,
+        text: d.fullText || null, // the writer reads it too, so the two agree
       });
 
       if (decision.action === 'reroute' && !isAlreadyFlagged(d)) {

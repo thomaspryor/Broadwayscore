@@ -771,3 +771,50 @@ test('BRO-8292: a lede cue comparing to a person, not another show, still joint-
   assert.equal(p.strategy, 'joint');
   assert.deepEqual(p.otherSections.map((s) => s.showId), ['present-laughter-test-2017']);
 });
+
+// BRO-10427: the LA Times review of the Los Angeles Amélie names "Hamilton" three times, always as Phillipa Soo's earlier
+// job. Its second half was filed as a review of the Los Angeles Hamilton.
+test('BRO-10427: a show named only as the star\'s earlier job never splits the review', () => {
+  const SHOWS = [
+    { id: 'amelie-test-2016', title: 'Amélie', category: 'regional', openingDate: '2016-12-16' },
+    { id: 'hamilton-test-2016', title: 'Hamilton', category: 'regional', openingDate: '2016-12-20' },
+  ];
+  const filler = (t, n) => Array.from({ length: n }, (_, i) => `The ${t} passage number ${i + 1} moves along at a patient, deliberate pace that the cast keeps up with real care.`).join(' ');
+  const text = [
+    `Ann Actor is the heroine of “Amélie” at the Ahmanson. “Amélie” is fun. ${filler('goldfish', 14)} “Amélie” glows.`,
+    `She leads the night with ease, coming off a long run in “Hamilton,” where she had less to do. ${filler('macaron', 14)}`,
+    // The page footer's related links: the closing "listing" that made the split look real.
+    'Read more: ‘Amélie’ tickets, Ahmanson Theatre. ‘Hamilton’ star Ann Actor at Lakeside Playhouse.',
+  ].join(' ');
+  const review = base({ showId: SHOWS[0].id, publishDate: '2016-12-17', fullText: text });
+  assert.equal(planMultiShowFanout(review, SHOWS, { joint: true }), null);
+  assert.ok(planMultiShowFanout(review, SHOWS, { joint: true, skipLedeComparison: true }), 'without the rule this fixture is cut in two');
+  // Two real reviews still split when the second show is reviewed, not credited.
+  const two = text.replace('coming off a long run in “Hamilton,”', 'while “Hamilton,” at the Pantages,').replace('‘Hamilton’ star Ann Actor at Lakeside Playhouse.', '“Hamilton,” Pantages Theatre, through May 1.');
+  assert.ok(planMultiShowFanout({ ...review, fullText: `“Amélie” and “Hamilton” both opened this week. ${two}` }, SHOWS, { joint: true }), 'a real pair still splits');
+  // "stars" the verb, and a director's credit before the title, are about the show under review.
+  for (const opening of ['“Hamilton” stars Kate Smith at the Pantages, and', 'The director, best known for his dry wit, stages “Hamilton,”']) {
+    const pair = `“Amélie” and “Hamilton” both opened this week. ${two.replace('while “Hamilton,” at the Pantages,', opening)}`;
+    assert.ok(planMultiShowFanout({ ...review, fullText: pair }, SHOWS, { joint: true }), opening);
+  }
+});
+
+test('BRO-10427: undoing such an old split marks the other show\'s half instead of handing it the whole article', () => {
+  const SHOWS = [
+    { id: 'amelie-test-2016', title: 'Amélie', category: 'regional', openingDate: '2016-12-16' },
+    { id: 'hamilton-test-2016', title: 'Hamilton', category: 'regional', openingDate: '2016-12-20' },
+  ];
+  const filler = (t, n) => Array.from({ length: n }, (_, i) => `The ${t} passage number ${i + 1} moves along at a patient, deliberate pace that the cast keeps up with real care.`).join(' ');
+  const text = `Ann Actor is the heroine of “Amélie” at the Ahmanson. “Amélie” is fun. ${filler('goldfish', 14)} “Amélie” glows. She is coming off a long run in “Hamilton,” where she had less to do. ${filler('macaron', 14)} Read more: ‘Amélie’ tickets, Ahmanson Theatre. ‘Hamilton’ star Ann Actor at Lakeside Playhouse.`;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro10427-'));
+  for (const s of SHOWS) fs.mkdirSync(path.join(dir, s.id));
+  const file = path.join(dir, SHOWS[0].id, 'g--c.json'), childFile = path.join(dir, SHOWS[1].id, 'g--c.json');
+  const common = { outletId: 'g', outlet: 'G', criticName: 'C', url: 'https://e.com/a', contentTier: 'complete', publishDate: '2016-12-17', multiShowSplitAnchorKind: 'joint' };
+  fs.writeFileSync(file, JSON.stringify({ ...common, showId: SHOWS[0].id, fullText: text, multiShowSplitParent: true, multiShowSplitTextLength: 900, multiShowSplitOriginalLength: text.length, multiShowSplitChildShowIds: [SHOWS[1].id] }));
+  fs.writeFileSync(childFile, JSON.stringify({ ...common, showId: SHOWS[1].id, fullText: text.slice(-900), multiShowSplitChild: true, multiShowSplitParentShowId: SHOWS[0].id }));
+  try {
+    assert.ok(applyMultiShowFanoutToFile(file, { shows: SHOWS, reviewTextsDir: dir, joint: true }).unsplit);
+    assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).fullText, text);
+    assert.equal(JSON.parse(fs.readFileSync(childFile, 'utf8')).wrongShow, true);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

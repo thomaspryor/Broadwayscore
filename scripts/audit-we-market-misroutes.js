@@ -143,6 +143,7 @@ function main() {
         publishDate: data.publishDate,
         category: show.category,
         siblingIndex,
+        text: data.fullText || null, // the writer reads it too, so the two agree
       });
 
       if (decision.action === 'accept') {
