@@ -10,6 +10,9 @@ const require = createRequire(import.meta.url);
 // Never read the real data/audit/job-leases (live-data-lane, BRO-8124): every
 // gatherDigest call here uses an empty fixture lease root.
 process.env.BSC_JOB_LEASE_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'stuck-pipeline-leases-'));
+// Work under a day old is never stuck (BRO-9666), so these folders' commits are two days old unless a test says otherwise.
+const daysAgo = (n) => `${Math.floor(Date.now() / 1000) - n * 86400} +0000`;
+process.env.GIT_COMMITTER_DATE = daysAgo(2);
 const digest = require('./overnight-digest.js');
 const { rowAbsentCheckCmd, rowRequiresLive } = require('./health-row-check-cmd.js');
 const { isIssueMissingOnRead } = require('./linear-client.js');
@@ -195,5 +198,31 @@ test('BRO-7276: a dead session is only a stuck line when nothing restarts the ca
     assert.deepEqual(stuck.ownerAlerts.map((x) => x.split(' ')[0]), ['BRO-2', 'BRO-3']);
   } finally {
     fs.rmSync(repo, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});
+
+test('BRO-9666: finished work still in the landing line (touched today) is not stuck; the same work a day later is', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stuck-pipeline-fresh-'));
+  const git = (cwd, env, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env } }).trim();
+  try {
+    git(root, {}, 'init', '-q', '-b', 'main');
+    git(root, {}, 'config', 'user.name', 'Test');
+    git(root, {}, 'config', 'user.email', 'test@example.invalid');
+    fs.writeFileSync(path.join(root, 'base'), 'base\n');
+    git(root, {}, 'add', '.'); git(root, {}, 'commit', '-qm', 'base');
+    git(root, {}, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    // the three folders of the 2027-01-01 row, last touched under 8 hours before it, and one left alone for a day
+    const ages = { 'job-linear-BRO-10403-mycgiw1b': 0.3, 'job-linear-BRO-10447-myco2z4y': 0.15, 'job-linear-BRO-9080-mycuy3zd': 0, 'job-left': 1.1 };
+    for (const [name, age] of Object.entries(ages)) {
+      const wt = path.join(root, '.claude', 'worktrees', name);
+      git(root, {}, 'worktree', 'add', '-qb', name, wt);
+      fs.writeFileSync(path.join(wt, `${name}.js`), 'work\n');
+      git(wt, {}, 'add', '.'); git(wt, { GIT_COMMITTER_DATE: daysAgo(age).replace(/\.\d+/, '') }, 'commit', '-qm', `feat: ${name}`);
+    }
+    const result = digest.gatherDigest({ repo: root, skipFetch: true, skipCmux: true });
+    assert.deepEqual(result.stuck.worktrees.map(x => x.split(':')[0]), ['job-left']);
+    assert.deepEqual(result.errors, []);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });

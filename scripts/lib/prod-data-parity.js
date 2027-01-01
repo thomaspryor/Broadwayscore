@@ -12,6 +12,21 @@ const ROOT = path.resolve(__dirname, '../..');
 const SNAPSHOT_PATH = '/data/prod-data-parity.json';
 const CONDITION = 'prod-data-parity:mismatch';
 
+/**
+ * The score and count the show page prints, by the page's own rule (`pq`: review minimum, previews and upcoming, coverage
+ * floor). The slim file's `cs` knows the minimum only, so a score kept public below it read as a wrong page (BRO-10497:
+ * An American in Paris tour, 80 on two reviews).
+ */
+function pageExpectation(show, reviews, registry, floorInputs, now) {
+  const { buildMobileCriticScore } = require('./mobile-critic-score');
+  const { coverageFloorOptsForShow } = require('./coverage-floor-inputs');
+  const { shouldHideReviews } = require('./should-hide-reviews');
+  const { dedupByCritic } = require('./dedup-by-critic');
+  if (shouldHideReviews(show) || show.status === 'announced') return { score: null, reviewCount: 0 };
+  const built = buildMobileCriticScore(show, dedupByCritic(reviews || []), registry, { ...coverageFloorOptsForShow(floorInputs, show), ...(now != null ? { now } : {}) });
+  return built ? { score: built.pq ? Math.round(built.s) : null, reviewCount: built.rc } : { score: null, reviewCount: 0 };
+}
+
 function selectSample(shows, { limit = 20, now = new Date() } = {}) {
   const sorted = [...shows].sort((a, b) => a.id.localeCompare(b.id));
   const markets = [...new Set(sorted.map(s => s.category))].sort();
@@ -52,26 +67,19 @@ function buildSnapshot() {
   if (!Array.isArray(shows) || !shows.length || !Array.isArray(reviews) || !reviews.length) {
     throw new Error('Parity snapshot requires real shows.json and reviews.json');
   }
-  const { getCriticScore, resetCache } = require('tsx/cjs/api').require('./canonical-critic-scores.ts', __filename);
   const { loadReviewsWithBlog } = require('./load-reviews-with-blog');
-  const { computeSlimCriticScore } = require('./slim-critic-score');
+  const floorInputs = require('./coverage-floor-inputs').loadCoverageFloorInputs(path.join(ROOT, 'data'));
   const registry = JSON.parse(readData('outlet-registry.json')).outlets;
   const byShow = new Map();
   for (const review of loadReviewsWithBlog()) {
     if (!byShow.has(review.showId)) byShow.set(review.showId, []);
     byShow.get(review.showId).push(review);
   }
-  resetCache();
+  // The expectation goes on before sampling, so "no score" is sampled from pages that really show none.
   const candidates = shows.filter(s => s.slug && fs.existsSync(path.join(ROOT, 'public/data/shows', `${s.id}.json`)))
     .map(s => ({ id: s.id, slug: s.slug, category: s.category || 'broadway', status: s.status,
-      openingDate: s.openingDate || null, score: getCriticScore(s.id) }));
-  const originals = new Map(shows.map(s => [s.id, s]));
-  const sample = selectSample(candidates).map(s => {
-    // Count scored, deduplicated, visible reviews, just as the site does. Slim
-    // rc is null below the score threshold even when the page has 1-4 reviews.
-    const { scoreResult } = computeSlimCriticScore(originals.get(s.id), byShow.get(s.id), registry);
-    return { ...s, reviewCount: scoreResult?.rc || 0 };
-  });
+      openingDate: s.openingDate || null, ...pageExpectation(s, byShow.get(s.id), registry, floorInputs) }));
+  const sample = selectSample(candidates);
   if (!sample.length) throw new Error('No generated show details; run the show-details generator first');
   const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
   const snapshot = { version: 1, commit, showsBlobSha: blobSha(showsBytes), reviewsBlobSha: blobSha(reviewsBytes), sample };
@@ -301,4 +309,4 @@ async function main(args = process.argv.slice(2)) {
 }
 
 if (require.main === module) main().then(code => { process.exitCode = code; }).catch(err => { console.error(err.message); process.exitCode = 2; });
-module.exports = { selectSample, buildSnapshot, validateSnapshot, readPage, readRefreshMarker, comparePage, probe, runProbe, main, defaultRefreshExpectation };
+module.exports = { selectSample, pageExpectation, buildSnapshot, validateSnapshot, readPage, readRefreshMarker, comparePage, probe, runProbe, main, defaultRefreshExpectation };

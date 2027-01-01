@@ -235,6 +235,15 @@ test('landRefCardNumber reads bro-N anywhere in a land ref, case-insensitive', (
   assert.equal(landRefCardNumber('feature/bro-100'), null);
 });
 
+test('a refused landing named without the dash is resumed too; the retry job keeps the strict name (BRO-9666)', () => {
+  assert.equal(landRefCardNumber('land/bro10403-b10', { undashed: true }), 10403);
+  assert.equal(landRefCardNumber('land/bro10447-sunday-times', { undashed: true }), 10447);
+  assert.equal(landRefCardNumber('land/bro-2311-x', { undashed: true }), 2311);
+  assert.equal(landRefCardNumber('land/macbro10403', { undashed: true }), null);
+  assert.equal(landRefCardNumber('land/bro10403-b10'), null, 'the retry job would keep only the newest part of a split landing');
+  assert.equal(findResumeCard([startedCard()], [landRef({ ref: 'refs/heads/land/bro100-fix' })], { nowMs: NOW }).ref, 'land/bro100-fix');
+});
+
 test('resumes a started P0/P1 card whose land ref was refused and left alone', () => {
   const r = findResumeCard([startedCard()], [landRef()], { nowMs: NOW });
   assert.equal(r.issue.identifier, 'BRO-100');

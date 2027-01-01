@@ -154,6 +154,8 @@ function separateByText(reviewTextsDir) {
   };
 }
 
+const readAllowlist = (file = DEFAULT_ALLOWLIST) => JSON.parse(fs.readFileSync(file, 'utf8')).pairs;
+
 const PAIR_ALERT_KEY = 'syndicated-critic-pairs:unexplained';
 
 /**
@@ -194,7 +196,7 @@ async function main(argv) {
   const textsDir = textsArg ? textsArg.split('=')[1] : path.join(__dirname, '..', 'data', 'review-texts');
   if (!fs.existsSync(textsDir)) console.log('::warning::review-texts is missing, so no pair can be proved separate by its text');
   const allowArg = argv.find(a => a.startsWith('--allowlist='));
-  const allowlist = JSON.parse(fs.readFileSync(allowArg ? allowArg.split('=')[1] : DEFAULT_ALLOWLIST, 'utf8')).pairs;
+  const allowlist = readAllowlist(allowArg ? allowArg.split('=')[1] : undefined);
   const { unexplained, separate, stale } = findUnexplainedSameCriticPairs(reviews, allowlist, provedSeparate(reviews, textsDir));
   console.log(`[syndicated-critic-pairs] ${separate.length} same-critic outlet pair(s) proved separate by their texts${separate.map((p) => `\n  ${p.showId}: ${p.criticName}, ${p.outlets.join(' and ')}`).join('')}`);
   console.log(`[syndicated-critic-pairs] ${unexplained.length} same-critic outlet pair(s) not explained by syndication or the allowlist`);
@@ -216,4 +218,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { areSeparateTexts, separateByText, provedSeparate, findSyndicatedCriticPairs, findUnexplainedSameCriticPairs, decideSyndicatedPairAlert, PAIR_ALERT_KEY };
+module.exports = { readAllowlist, areSeparateTexts, separateByText, provedSeparate, findSyndicatedCriticPairs, findUnexplainedSameCriticPairs, decideSyndicatedPairAlert, PAIR_ALERT_KEY };

@@ -93,12 +93,30 @@ function orderRows(...queues) {
   return all.sort((a, b) => (a.r.settlerFailures - b.r.settlerFailures) || (a.i - b.i) || (a.q - b.q)).map((e) => e.r);
 }
 
+/** The file of this outlet that already shows d's link (BRO-9183), or null. `shown(rec, file)`: does the site include it? */
+function shownTwin(d, file, showDir, shown) {
+  const { findShowSameUrlLiveGroups } = require('./lib/same-url-live-groups');
+  const { canonicalArticleKey } = require('./lib/review-normalization');
+  let key = null;
+  try { key = d && d.url ? canonicalArticleKey(d.url) : null; } catch { /* not a link */ }
+  if (!key) return null;
+  for (const g of findShowSameUrlLiveGroups(showDir, { minMembers: 1 })) {
+    if (g.key !== key) continue;
+    for (const m of g.members) {
+      if (m.file === file || m.outletId !== d.outletId) continue;
+      if (shown(JSON.parse(fs.readFileSync(path.join(showDir, m.file), 'utf8')), path.join(showDir, m.file))) return m.file;
+    }
+  }
+  return null;
+}
+
 async function main() {
   const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
   const APPLY = process.argv.includes('--apply');
   const LIMIT = Number(arg('limit') || 30);
   const MAX_USD = Number(arg('max-usd') || 2);
   const { explainForVote } = require('./lib/own-run-holds'); // explainExclusion plus the market gates of the rebuild and the data check
+  const { hasValidScore } = require('./lib/review-guards');
   const { safeWriteReview } = require('./lib/review-write-guard');
   const { editsThatDidNotStick } = require('./settle-coverage-holes');
   const { buildVoters, castVote } = require('./lib/model-vote');
@@ -117,7 +135,8 @@ async function main() {
     let d;
     try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
     const show = showsById[row.show];
-    const r = await S.settleRecord(row, d, {
+    const twin = shownTwin(d, path.basename(filePath), path.dirname(filePath), (rec, file) => hasValidScore(rec) && !explainForVote(rec, show, file));
+    const r = twin ? { action: `kept: ${twin} already shows this link`, changed: true, next: S.copyOfShown(d, row.cls, twin) } : await S.settleRecord(row, d, {
       show, filePath, explain: explainForVote, voterCount: voters.length,
       prompt: () => S.buildPrompt(show, d, S.siblingProductions(show, shows)),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
@@ -157,7 +176,7 @@ async function main() {
   }
 }
 
-module.exports = { collectRows, collectOwnRunRows, orderRows };
+module.exports = { shownTwin, collectRows, collectOwnRunRows, orderRows };
 
 if (require.main === module) {
   main().catch((err) => { console.error(`[settle-held-out] ${err.stack || err.message}`); process.exitCode = 1; });

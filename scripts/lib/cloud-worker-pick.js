@@ -201,6 +201,7 @@ const STRANDED_MS = 90 * 60 * 1000;
 const RESUME_WINDOW_MS = 7 * 24 * HOUR_MS;
 const MAX_LAND_RUNS = 6;
 const LAND_REF_CARD_RE = /(?:^|[^a-z0-9])bro-(\d+)(?![0-9])/i;
+const LAND_REF_CARD_UNDASHED_RE = /(?:^|[^a-z0-9])bro-?(\d+)(?![0-9])/i;
 const RECENT_PAUSE_MS = 72 * HOUR_MS;
 const RECENT_PAUSE_URGENT_MS = 24 * HOUR_MS;
 // Paused this many times with no person commenting since: retrying again is
@@ -996,11 +997,15 @@ function ownerWaitHolds(comments, nowMs) {
   return namesOwnerHold(body);
 }
 
-/** Card number named by a land ref ('land/bro-2311-x' -> 2311), or null. */
-function landRefCardNumber(ref) {
+/**
+ * Card number named by a land ref ('land/bro-2311-x' -> 2311), or null. `undashed` also reads 'land/bro10403-b10': two
+ * refused landings of 2027-01-01 were named that way and no sweep could tell whose they were (BRO-9666). Not the default:
+ * land-retry-cancelled.js keeps only the newest ref per card, and would drop parts b1 to b9 of a split landing.
+ */
+function landRefCardNumber(ref, { undashed = false } = {}) {
   const name = String(ref || '').replace(/^refs\/heads\//, '');
   if (!name.startsWith('land/')) return null;
-  const m = name.slice('land/'.length).match(LAND_REF_CARD_RE);
+  const m = name.slice('land/'.length).match(undashed ? LAND_REF_CARD_UNDASHED_RE : LAND_REF_CARD_RE);
   return m ? Number(m[1]) : null;
 }
 
@@ -1043,7 +1048,7 @@ function findResumeCandidates(issues, landRefs, { nowMs, landDispatchInFlight = 
   const cards = resumableCardsByNumber(issues, { includeP2, includeP3 });
   const refsByCard = new Map();
   for (const r of Array.isArray(landRefs) ? landRefs : []) {
-    const n = landRefCardNumber(r && r.ref);
+    const n = landRefCardNumber(r && r.ref, { undashed: true });
     if (n == null || !cards.has(n)) continue;
     if (!refsByCard.has(n)) refsByCard.set(n, []);
     refsByCard.get(n).push(r);

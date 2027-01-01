@@ -147,7 +147,7 @@ async function stallEntry(linear, identifier, refs, nowMs, idleMs, local = false
   const { issue } = await linear.graphql(ISSUE_QUERY, { id: identifier }, { timeoutMs: 15000, maxAttempts: 2 });
   if (!issue) return { issue: null, named: [], entry: { action: 'skip', reason: 'not-found' } };
   const n = Number(String(issue.identifier).split('-')[1]);
-  const named = refs.filter((r) => landRefCardNumber(r.ref) === n).map((r) => ({ ref: r.ref, ...landRefState(r, nowMs) }));
+  const named = refs.filter((r) => landRefCardNumber(r.ref, { undashed: true }) === n).map((r) => ({ ref: r.ref, ...landRefState(r, nowMs) }));
   return { issue, named, entry: stalledSessionEntry({ issue, comments: issue.comments.nodes, landRefs: named, nowMs, idleMs, local }) };
 }
 
@@ -256,24 +256,23 @@ async function macStallSweep() {
   console.log(JSON.stringify(results, null, 1));
 }
 
-/** Latest land.yml run per land/ ref, as {runId, conclusion, url}; null when unreadable. */
+/** Latest land.yml run per land/ ref, as {runId, conclusion, url, at}; null when unreadable. */
 function latestLandRun(ref) {
   try {
     const run = (gh([`repos/${repo}/actions/workflows/land.yml/runs?branch=${encodeURIComponent(ref)}&per_page=1`]).workflow_runs || [])[0];
-    return run ? { runId: run.id, conclusion: run.conclusion, url: run.html_url } : null;
+    return run ? { runId: run.id, conclusion: run.conclusion, url: run.html_url, at: run.updated_at } : null;
   } catch { return null; }
 }
 
-/** Main commits since a date, paginated once (newest first; 10 pages = 1000 commits): land.yml deletes the ref on success, so a landed card shows no ref. null when unreadable. */
-function mainCommits(sinceIso) {
-  const out = [];
+/**
+ * Is there a commit on main naming this card since `sinceMs`? land.yml deletes the ref on success, so a landed card shows no
+ * ref. null when unreadable. One search per card that would otherwise be flagged: listing main's commits stopped working
+ * when the jobs passed 1000 commits in the window (6,800 in three days on 2027-01-01), and every card was skipped (BRO-9666).
+ */
+function landedOnMainSince(card, sinceMs) {
   try {
-    for (let page = 1; page <= 10; page += 1) {
-      const rows = gh([`repos/${repo}/commits?since=${encodeURIComponent(sinceIso)}&per_page=100&page=${page}`]);
-      out.push(...rows.map((c) => ({ at: Date.parse(c.commit && c.commit.committer && c.commit.committer.date), msg: String(c.commit && c.commit.message || '') })));
-      if (rows.length < 100) return out;
-    }
-    return null; // more than 1000 commits since the window start: cannot prove nothing landed
+    const q = `repo:${repo} "${card}" committer-date:>=${new Date(sinceMs).toISOString().slice(0, 19)}Z`;
+    return require('./lib/silent-dispatch-sweep.js').landedInSearch(gh([`search/commits?q=${encodeURIComponent(q)}&per_page=100`]), card, sinceMs);
   } catch { return null; }
 }
 
@@ -287,11 +286,10 @@ async function silentDispatchSweep() {
   const receipts = await linear.listRecentCommentsContaining({ sinceIso, text: '(headless)', max: 500 });
   const cards = new Set(receipts.filter((c) => /^Dispatched\b/.test(String(c.body).trim())).map((c) => c.issue.identifier));
   const refs = landRefs();
-  const refCards = new Set(refs.map((r) => landRefCardNumber(r.ref)).filter((n) => n != null).map((n) => `BRO-${n}`));
+  const refCards = new Set(refs.map((r) => landRefCardNumber(r.ref, { undashed: true })).filter((n) => n != null).map((n) => `BRO-${n}`));
   for (const c of refCards) cards.add(c);
   const team = (await linear.getTeam()).states.nodes;
   const stateId = (name) => { const st = team.find((x) => x.name === name); if (!st) throw new Error(`no "${name}" state`); return st.id; };
-  const commits = mainCommits(sinceIso);
   const results = [];
   let requeues = 0;
   let landNotes = 0;
@@ -302,7 +300,7 @@ async function silentDispatchSweep() {
       const comments = issue.comments.nodes;
       if (comments.length >= 250) { results.push({ card, action: 'skip', reason: 'comments-truncated' }); continue; }
       const n = Number(String(issue.identifier).split('-')[1]);
-      const named = refs.filter((r) => landRefCardNumber(r.ref) === n);
+      const named = refs.filter((r) => landRefCardNumber(r.ref, { undashed: true }) === n);
       // 1. A failed Land run the card never mentions.
       const runs = named.map((r) => ({ ref: r.ref, ...(latestLandRun(r.ref) || {}) })).filter((r) => r.runId);
       const unseen = S.unseenFailedLandRuns({ runs, comments });
@@ -315,14 +313,13 @@ async function silentDispatchSweep() {
       const acts = named.map((r) => Date.parse(lastActivityAt(r)));
       const pushUnknown = acts.some((t) => !Number.isFinite(t));
       const lastPushMs = acts.filter(Number.isFinite).length ? Math.max(...acts.filter(Number.isFinite)) : null;
-      const disp = comments.filter((c) => /^Dispatched\b.*\(headless\)\s*$/.test(String(c.body).trim())).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
-      let landedSince = false;
-      if (disp && nowMs - Date.parse(disp.createdAt) >= S.DISPATCH_SILENT_MS) {
-        if (commits === null) { results.push({ card, action: 'skip', reason: 'main commits unreadable' }); continue; }
-        const idRe = new RegExp(`\\b${issue.identifier}\\b`);
-        landedSince = commits.some((c) => c.at >= Date.parse(disp.createdAt) && idRe.test(c.msg));
+      const decide = (landedSince) => S.silentDispatchDecision({ issue, comments, lastPushMs, pushUnknown, landedSince, requeueEnabled: requeue, nowMs });
+      let d = decide(false);
+      if (d.action !== 'skip') {
+        const landedSince = landedOnMainSince(issue.identifier, Date.parse(d.dispatchAt));
+        if (landedSince === null) { results.push({ card, action: 'skip', reason: 'main commits unreadable' }); continue; }
+        d = decide(landedSince);
       }
-      const d = S.silentDispatchDecision({ issue, comments, lastPushMs, pushUnknown, landedSince, requeueEnabled: requeue, nowMs });
       if (d.action === 'skip') { if (d.reason !== 'no-headless-dispatch') results.push({ card, action: 'skip', reason: d.reason }); continue; }
       if (d.action !== 'flag') {
         if (requeues >= S.MAX_REQUEUES_PER_RUN) { results.push({ card, action: 'skip', reason: 'requeue cap for this run' }); continue; }
@@ -483,7 +480,7 @@ async function main() {
       const { issue } = await linear.graphql(ISSUE_QUERY, { id: c.identifier }, { timeoutMs: 15000, maxAttempts: 2 });
       if (!issue) { console.log(`${c.identifier}: not found`); continue; }
       const n = Number(String(issue.identifier).split('-')[1]);
-      const namedRefs = refs.filter((r) => landRefCardNumber(r.ref) === n);
+      const namedRefs = refs.filter((r) => landRefCardNumber(r.ref, { undashed: true }) === n);
       if (namedRefs.length && landDispatchLive) { console.log(`${issue.identifier}: keep (land ref while a dispatched Land run is in flight)`); continue; }
       const named = namedRefs.map((r) => ({ ref: r.ref, ...landRefState(r, nowMs) }));
       const d = reclaimDecision({ issue, comments: issue.comments.nodes, landRefs: named, nowMs });
