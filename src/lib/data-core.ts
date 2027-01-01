@@ -34,7 +34,7 @@ import { BROWSE_PAGES, BrowsePageConfig, BrowseFilterContext, getAllBrowseSlugs 
 import { slugify as urlSlugify } from '../../scripts/lib/url-slug';
 import { broadwayTheaterNames, stubTheaterName, foldVenueName, HIDDEN_LONDON_IDS } from '../../scripts/lib/page-name-sources';
 import { buildShowInputs, computableShows, groupByShowId } from '../../scripts/lib/show-refresh/inputs';
-import { differentWorks, playedBroadway } from '../../scripts/lib/work-identity';
+import { normalizeTitle, playedBroadway, sameShow } from '../../scripts/lib/work-identity';
 import { belongsOnOffBroadwayListing } from '../../scripts/lib/off-broadway-listing';
 import { readCoverageFloorInputs } from '../../scripts/lib/coverage-floor-inputs';
 import { resolveNameRedirect, type SlugRedirectMap } from './slug-redirects';
@@ -648,8 +648,7 @@ export function recentShowSlugsFrom(rows: readonly any[], nowMs: number, windowD
  */
 let sharedTitleCounts: Map<string, number> | null = null;
 function sharedTitleKey(s: any): string {
-  const t = String(s.title || '').toLowerCase().replace(/[\u2018\u2019\u2032]/g, "'").replace(/[^\w\s']/g, '').trim();
-  return `${t}|${s.category || 'broadway'}`;
+  return `${normalizeTitle(s.title)}|${s.category || 'broadway'}`;
 }
 export function getSharedTitleYear(show: { title: string; category?: string; openingDate?: string; id?: string }): number | undefined {
   if (!sharedTitleCounts) {
@@ -1586,7 +1585,7 @@ export function getAllBrowseSlugs(): string[] {
  */
 // Strip year suffix to get base title for same-show detection
 function baseTitle(title: string): string {
-  return title.toLowerCase().replace(/\s*\(\d{4}\)\s*$/, '').trim();
+  return normalizeTitle(title.replace(/\s*\(\d{4}\)\s*$/, ''));
 }
 
 function isSameShow(a: ComputedShow, b: ComputedShow): boolean {
@@ -1676,20 +1675,16 @@ export function getRelatedShowsClosed(show: ComputedShow, limit = 6): ComputedSh
  * Find other productions of the same show across markets/years
  */
 export function getOtherProductions(show: ComputedShow): ComputedShow[] {
-  const normalize = (t: string) => t.toLowerCase().replace(/[\u2018\u2019\u2032'']/g, "'").replace(/[^\w\s']/g, '').trim();
-  const baseTitle = normalize(show.title);
   // 'regional' last (4): when a regional tryout later transfers to Broadway, the
   // Broadway production (0) leads the cross-production list and the tryout trails it.
   const marketOrder: Record<string, number> = { broadway: 0, 'west-end': 1, 'off-west-end': 2, 'off-broadway': 3, regional: 4, tour: 5 };
   // Flag-gated categories are skipped while their flag is off: their detail pages
   // aren't built, so a card here would be a dead link (BRO-4211 flag-off build).
   return getAllShows()
-    // Linked productions count even when the title differs (a tryout's title can
-    // differ from the Broadway one): the show page no longer repeats the tryout
-    // in the top card, so this list is where it is found. A shared title is not a
-    // shared work (BRO-7429): Brecht's Galileo is not the 2026 Galileo musical, so
-    // same-title matches drop out when scripts/lib/work-identity.js knows better.
-    .filter(s => s.id !== show.id && isCategoryEnabled(s.category) && (s.id === show.transferOf || s.transferOf === show.id || (normalize(s.title) === baseTitle && !differentWorks(show, s))))
+    // sameShow (scripts/lib/work-identity.js) is the whole rule: linked productions count even when the title
+    // differs (a tryout's can), one title in two spellings is one title (BRO-10505), and a shared title is
+    // not a shared work (BRO-7429: Brecht's Galileo is not the 2026 Galileo musical).
+    .filter(s => isCategoryEnabled(s.category) && sameShow(show, s))
     .sort((a, b) => {
       const catA = marketOrder[(a.category || 'broadway')] ?? 3;
       const catB = marketOrder[(b.category || 'broadway')] ?? 3;

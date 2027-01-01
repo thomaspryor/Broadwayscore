@@ -73,6 +73,9 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   // validate-data to triage expired seasons and later occupants of the venue.
   'announcedRunWindow',
   'cancelledBeforeOpening',
+  // BRO-10505: a production whose title differs but is the same work (Les Misérables: The Arena Concert
+  // Spectacular), so Other Productions lists it. Plan-only, value-checked below.
+  'sameWorkAs',
   'localOnly', 'reviewEmbargoAt'];
 
 // BRO-6191: plan-only (owner-approved) commercial.json extras with value checks
@@ -293,6 +296,14 @@ function applyDataEdit(data, action, { root = ROOT, today = new Date().toISOStri
       const { workKeyValueProblem } = require('./feedback-pipeline-fields.js');
       const problem = workKeyValueProblem(newValue);
       if (problem) return { ok: false, reason: problem };
+    }
+
+    if (field === 'sameWorkAs') {
+      const ids = newValue === null ? [] : newValue;
+      const known = Array.isArray(ids) && ids.every((id) => id !== showId && shows.some((s) => s && s.id === id));
+      if (!known || new Set(ids).size !== ids.length) {
+        return { ok: false, reason: 'sameWorkAs: expected null or a list of distinct ids of other shows in shows.json' };
+      }
     }
 
     if (field === 'firstRunStart') {

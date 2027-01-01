@@ -13,6 +13,7 @@
  */
 
 import { formatClosingLabel } from '@/lib/closing-label';
+import { normalizeTitle } from '../../scripts/lib/work-identity';
 
 /** Only accounts this young get the welcome; older ones (e.g. made on iOS) never do. */
 export const WELCOME_ACCOUNT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -136,7 +137,7 @@ function addDays(iso: string, days: number): string {
 }
 
 function titleKey(title: string): string {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return normalizeTitle(title);
 }
 
 const byReviewsThenTitle = (a: WelcomeShowSource, b: WelcomeShowSource) =>

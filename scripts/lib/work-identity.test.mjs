@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { playedBroadway, workIdentity, differentWorks, writerSurnames, undistinguishableSibling, sameWorkFromText } = require('./work-identity.js');
+const { playedBroadway, workIdentity, differentWorks, writerSurnames, undistinguishableSibling, sameWorkFromText, normalizeTitle, sameShow } = require('./work-identity.js');
 const { applyAddShow } = require('./add-show-action.js');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -90,12 +90,52 @@ test('writerSurnames: staging is not writing, parentheticals are dropped, writte
   assert.deepEqual([...s].sort(), ['baker', 'hansberry']);
 });
 
-test('getOtherProductions consults work-identity (reverting the wiring re-links unrelated same-title works)', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'src/lib/data-core.ts'), 'utf8');
-  const fn = src.slice(src.indexOf('export function getOtherProductions'));
-  const body = fn.slice(0, fn.indexOf('\n}\n'));
-  assert.match(src, /from '..\/..\/scripts\/lib\/work-identity'/);
-  assert.match(body, /differentWorks\(show, s\)/);
+test('one title in two spellings is one title (BRO-10505: "Les Misérables" never met "Les Miserables")', () => {
+  for (const [x, y] of [
+    ['Les Misérables', 'Les Miserables'],
+    ['Les Mise\u0301rables', 'Les Mis\u00e9rables'], // decomposed vs composed
+    ['Dead Girl’s Quinceañera', "Dead Girl's Quinceanera"],
+    ['Romeo & Juliet', 'Romeo and Juliet'], ['Romeo + Juliet', 'Romeo and Juliet'],
+    ['Heathers – The Musical', 'Heathers: The Musical'],
+    ['Topdog/Underdog', 'Topdog / Underdog'], ['Moby-Dick', 'Moby Dick'],
+    ["Love's Labour's Lost", 'Loves Labours Lost'], ["Trelawny of the 'Wells'", 'Trelawny of the "Wells"'],
+    ['Tick, Tick… BOOM!', 'tick...tick, Boom!'], ['Wonder.land', 'Wonderland'],
+  ]) {
+    assert.equal(normalizeTitle(x), normalizeTitle(y), `${x} / ${y}`);
+    assert.equal(sameShow({ id: 'a', title: x }, { id: 'b', title: y }), true, `${x} / ${y}`);
+  }
+  assert.notEqual(normalizeTitle('The Life'), normalizeTitle('A Life'));
+});
+
+test('a title that differs by article or "the Musical" joins only with proof of one work', () => {
+  const by = (id, title, writer, type) => ({ id, title, type, creativeTeam: writer ? [{ name: writer, role: 'Playwright' }] : [] });
+  assert.equal(sameShow(by('a', 'The Three Sisters', 'Anton Chekhov'), by('b', 'Three Sisters', 'Anton Chekhov')), true);
+  assert.equal(sameShow(by('a', 'Amélie, A New Musical', 'Craig Lucas'), by('b', 'Amelie', 'Craig Lucas')), true);
+  assert.equal(sameShow(by('a', 'The Girls'), by('b', 'Girls')), false);
+  assert.equal(sameShow(by('a', 'A Life', 'Hugh Leonard', 'play'), by('b', 'The Life', 'Cy Coleman', 'musical')), false);
+});
+
+test('sameShow: a link joins different titles, a known different work splits equal ones', () => {
+  assert.equal(sameShow({ id: 'a', title: 'X', transferOf: 'b' }, { id: 'b', title: 'Y' }), true);
+  assert.equal(sameShow({ id: 'a', title: 'X', sameWorkAs: ['b'] }, { id: 'b', title: 'X: In Concert' }), true);
+  assert.equal(sameShow(musical, brechtCredited), false);
+  assert.equal(sameShow(musical, musical), false);
+});
+
+test('the site, its related lists, and the app all match titles through work-identity, with no private copy', () => {
+  const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+  const core = read('src/lib/data-core.ts');
+  const body = core.slice(core.indexOf('export function getOtherProductions'));
+  assert.match(core, /from '..\/..\/scripts\/lib\/work-identity'/);
+  assert.match(body.slice(0, body.indexOf('\n}\n')), /sameShow\(show, s\)/);
+  const mobile = read('scripts/generate-mobile-show-details.js');
+  const sib = mobile.slice(mobile.indexOf('function siblingProductions'));
+  assert.match(sib.slice(0, sib.indexOf('\n}\n')), /sameShow\(show, s\)/);
+  // A strip like [^\w\s'] deletes accented letters: the BRO-10505 bug.
+  for (const p of ['src/lib/data-core.ts', 'src/lib/same-title-shows.ts', 'src/lib/welcome-onboarding.ts']) {
+    assert.match(read(p), /normalizeTitle/, p);
+    assert.doesNotMatch(read(p), /title[^\n]*toLowerCase\(\)\.replace\([^\n]*\[\^(?:\\w|a-z0-9)/i, `${p} has its own title key again`);
+  }
 });
 
 test('live data: no audited different-work pair is still linked, and the Galileo musical lists only its tryout', { skip: !fs.existsSync(path.join(ROOT, 'data/shows.json')) }, () => {

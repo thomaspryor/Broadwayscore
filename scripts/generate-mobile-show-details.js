@@ -41,6 +41,7 @@ const { sanitizeShowScoreUrl } = require('./lib/show-score-link');
 const { mobileSeatNotes } = require('./lib/seat-notes-publish');
 const { scoredShowIds, isDetailVisible } = require('./lib/mobile-detail-visibility');
 const { criticLinksWith } = require('./lib/mobile-critic-links');
+const { linked, sameShow, titleCore } = require('./lib/work-identity');
 
 const dataDir = path.join(__dirname, '../data');
 const outputDir = path.join(__dirname, '../public/data/shows');
@@ -647,23 +648,20 @@ if (SHOW_ARG) {
 
 // `op` (Other Productions) carries each sibling production's score and
 // poster, so a show re-generates when a sibling's entry or reviews change.
-// Same match as data-core getOtherProductions (title or transfer link); a
-// looser match only costs an extra regeneration.
+// Same rule as data-core getOtherProductions (sameShow), so an app card never
+// goes stale for a sibling the site lists.
 let siblingIndex = null;
 function siblingProductions(show) {
-  const norm = t => String(t || '').toLowerCase().replace(/[\u2018\u2019\u2032'']/g, "'").replace(/[^\w\s']/g, '').trim();
   if (!siblingIndex) {
     siblingIndex = new Map();
     for (const s of shows) {
-      const k = norm(s.title);
+      const k = titleCore(s.title);
       if (!siblingIndex.has(k)) siblingIndex.set(k, []);
       siblingIndex.get(k).push(s);
     }
   }
-  const out = (siblingIndex.get(norm(show.title)) || []).filter(s => s.id !== show.id);
-  for (const s of shows) {
-    if (s.id !== show.id && (s.id === show.transferOf || s.transferOf === show.id) && !out.includes(s)) out.push(s);
-  }
+  const out = (siblingIndex.get(titleCore(show.title)) || []).filter(s => sameShow(show, s));
+  for (const s of shows) if (s.id !== show.id && linked(show, s) && !out.includes(s)) out.push(s);
   return out.map(s => [s, reviewsByShow[s.id] ?? null]);
 }
 

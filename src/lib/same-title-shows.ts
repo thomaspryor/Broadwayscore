@@ -1,3 +1,5 @@
+import { normalizeTitle } from '../../scripts/lib/work-identity';
+
 /**
  * Ids of shows whose title also belongs to another show in the same list
  * (e.g. two concurrent London "Cinderella" productions). List cards use this to
@@ -6,10 +8,6 @@
  * all the same (two "North American Tour" rows) is skipped: a venue line would
  * add clutter without telling them apart.
  */
-export function normalizeTitle(t: string): string {
-  return t.toLowerCase().replace(/[‘’'`]/g, '').replace(/\s+/g, ' ').trim();
-}
-
 export function sameTitleShowIds(shows: ReadonlyArray<{ id: string; title: string; venue?: string | null }>): Set<string> {
   const byTitle = new Map<string, typeof shows[number][]>();
   for (const s of shows) {

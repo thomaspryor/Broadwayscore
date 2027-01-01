@@ -1,7 +1,7 @@
 {
   "issueNumber": 1275,
   "planId": "68014318-0d93-4968-aeb5-928027449378",
-  "status": "pending",
+  "status": "superseded",
   "createdAt": "2027-01-01T17:44:54.243Z",
   "diagnosis": {
     "fixType": "data",
@@ -68,5 +68,7 @@
     "skipped": false,
     "issues": [],
     "confidence": "high"
-  }
+  },
+  "supersededAt": "2027-01-01T20:00:00.000Z",
+  "supersededReason": "Replaced by data/pending-fixes/bro-10505.json: title is not editable through data-edit, so these actions would be refused; the same three titles are fixed there with retitle-show, and the matcher itself now folds accents."
 }

@@ -369,3 +369,11 @@ test('a type or genre set by an edit is settled: the weekly model check does not
   assert.equal(applyDataEdit(data, { file: 'shows.json', showId: 'm-2026', field: 'type', oldValue: 'musical', newValue: 'play' }).ok, true);
   assert.equal(isTypeCandidate(data.shows[0]), false);
 });
+
+test('sameWorkAs links real other shows only, and only through a plan (BRO-10505)', () => {
+  const { FEEDBACK_EDITABLE_FIELDS } = require('./feedback-pipeline-fields');
+  assert.equal(FEEDBACK_EDITABLE_FIELDS['shows.json'].includes('sameWorkAs'), false);
+  const edit = (newValue) => applyDataEdit(shows(), { file: 'shows.json', showId: 'a-2026', field: 'sameWorkAs', oldValue: null, newValue });
+  assert.equal(edit(['b-2026']).ok, true, edit(['b-2026']).reason);
+  for (const bad of [['missing-2026'], ['a-2026'], ['b-2026', 'b-2026'], 'b-2026', [null]]) assert.equal(edit(bad).ok, false, JSON.stringify(bad));
+});

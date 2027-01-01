@@ -1,0 +1,134 @@
+{
+  "issueNumber": "bro-10505",
+  "planId": "410aeb9a-b7d4-495a-ab9a-d7d79e4b42d8",
+  "status": "pending",
+  "createdAt": "2027-01-01T17:51:11.035Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Accent the unaccented Les Misérables, Amélie and Quinceañera titles, link the Les Misérables arena concert, and key four different works that share a title",
+    "steps": [
+      "retitle-show",
+      "retitle-show",
+      "retitle-show",
+      "retitle-show",
+      "retitle-show",
+      "retitle-show",
+      "Boublil/Schönberg concert staging of the same musical",
+      "Gary McNair one-man play, not the Wildhorn musical",
+      "Evan Placey play; source https://everymanplayhouse.com/event/jekyll-and-hyde/",
+      "Evan Placey play, was typed musical; source https://everymanplayhouse.com/event/jekyll-and-hyde/",
+      "Robert Wilson / Anna Calvi staging, not the 2019 Dave Malloy musical",
+      "Albarn/Buffini musical, not the 2011 Wildhorn Wonderland"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retitle-show",
+        "id": "les-miserables-1987",
+        "expectTitle": "Les Miserables",
+        "newTitle": "Les Misérables",
+        "reason": "Accent missing; the other productions carry it"
+      },
+      {
+        "type": "retitle-show",
+        "id": "les-miserables-regional-2024",
+        "expectTitle": "Les Miserables",
+        "newTitle": "Les Misérables",
+        "reason": "Accent missing; the other productions carry it"
+      },
+      {
+        "type": "retitle-show",
+        "id": "les-miserables-regional-2026",
+        "expectTitle": "Les Miserables",
+        "newTitle": "Les Misérables",
+        "reason": "Accent missing; the other productions carry it"
+      },
+      {
+        "type": "retitle-show",
+        "id": "amelie-west-end-2021",
+        "expectTitle": "Amelie",
+        "newTitle": "Amélie",
+        "reason": "Accent missing; the other productions carry it"
+      },
+      {
+        "type": "retitle-show",
+        "id": "amelie-regional-2025",
+        "expectTitle": "Amelie",
+        "newTitle": "Amélie",
+        "reason": "Accent missing; the other productions carry it"
+      },
+      {
+        "type": "retitle-show",
+        "id": "dead-girls-quinceanera-regional-2026",
+        "expectTitle": "Dead Girl's Quinceanera",
+        "newTitle": "Dead Girl's Quinceañera",
+        "reason": "Accent missing; Goodman Theatre prints Quinceañera (https://www.goodmantheatre.org/show/dead-girls-quinceanera/)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "les-miserables-arena-concert-spectacular-off-broadway-2026",
+        "field": "sameWorkAs",
+        "oldValue": null,
+        "newValue": [
+          "les-miserables-1987",
+          "les-miserables-2006",
+          "les-miserables-2014",
+          "les-miserables-west-end-2021",
+          "les-miserables-tour-2022",
+          "les-miserables-regional-2024",
+          "les-miserables-regional-2026"
+        ],
+        "description": "Boublil/Schönberg concert staging of the same musical"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jekyll-and-hyde-royal-lyceum-edinburgh-regional-2024",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "jekyll-and-hyde-gary-mcnair-play",
+        "description": "Gary McNair one-man play, not the Wildhorn musical"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jekyll-and-hyde-liverpool-everyman-regional-2026",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "jekyll-and-hyde-evan-placey-play",
+        "description": "Evan Placey play; source https://everymanplayhouse.com/event/jekyll-and-hyde/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jekyll-and-hyde-liverpool-everyman-regional-2026",
+        "field": "type",
+        "oldValue": "musical",
+        "newValue": "play",
+        "description": "Evan Placey play, was typed musical; source https://everymanplayhouse.com/event/jekyll-and-hyde/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "moby-dick-off-broadway-2026",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "moby-dick-robert-wilson",
+        "description": "Robert Wilson / Anna Calvi staging, not the 2019 Dave Malloy musical"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "wonder-land-west-end-2015",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "wonder-land-albarn-buffini-musical",
+        "description": "Albarn/Buffini musical, not the 2011 Wildhorn Wonderland"
+      }
+    ]
+  }
+}

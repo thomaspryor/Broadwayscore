@@ -88,8 +88,48 @@ function differentWorks(a, b) {
   return workIdentity(a, b).verdict === 'different';
 }
 
+const titleKeys = new Map();
+/**
+ * One key per title, whatever its spelling: accents, "&"/"+"/"and", dashes, slashes, quotes, apostrophes
+ * and spacing do not split a title. Accents are FOLDED, never deleted: deleting them made "Les Misérables"
+ * "les misrables", so it never met "Les Miserables" (BRO-10505).
+ */
 function normalizeTitle(t) {
-  return String(t || '').toLowerCase().replace(/[‘’′'']/g, "'").replace(/[^\w\s']/g, '').trim();
+  const raw = String(t || '');
+  let key = titleKeys.get(raw);
+  if (key === undefined) {
+    key = fold(raw)
+      .replace(/['‘’′`"“”]/g, '')
+      .replace(/[&+]/g, ' and ')
+      .replace(/(\w)\.(?=\w)/g, '$1') // "Wonder.land", "4.48 Psychosis"
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    titleKeys.set(raw, key);
+  }
+  return key;
+}
+
+/**
+ * The title without a leading article or a "the Musical" / "A New Musical" tail. Looser than
+ * normalizeTitle ("Girls" and "The Girls" are different plays), so a match here needs proof of one work.
+ */
+function titleCore(t) {
+  const full = normalizeTitle(t);
+  const core = full.replace(/^(?:the|an?) (?=\S)/, '').replace(/(\S) (?:the|a|a new) musical$/, '$1');
+  return core || full;
+}
+
+/**
+ * Are these two rows productions of the same show? The one rule behind "Other Productions"
+ * (getOtherProductions), the app's copy of it, and playedBroadway. An explicit link always counts; the same
+ * title counts unless the works are known to differ; a title that differs only by article or "the Musical"
+ * counts only when a shared writer or workKey proves it.
+ */
+function sameShow(a, b) {
+  if (!a || !b || a.id === b.id) return false;
+  if (linked(a, b)) return true;
+  if (titleCore(a.title) !== titleCore(b.title)) return false;
+  const { verdict } = workIdentity(a, b);
+  return normalizeTitle(a.title) === normalizeTitle(b.title) ? verdict !== 'different' : verdict === 'same';
 }
 
 /**
@@ -155,18 +195,16 @@ const PLAYED_STATUSES = new Set(['open', 'previews', 'closed']);
 
 /**
  * Has this show's work played Broadway? (BRO-9320, homepage Path E.) True when a
- * Broadway production that has played is explicitly linked to it, or shares its
- * normalized title and is not known to be a different work. Same rules as
+ * Broadway production that has played is a production of the same show. Same rule (sameShow) as
  * getOtherProductions (src/lib/data-core.ts), so the homepage and the show page
  * agree on which productions are the same work.
  */
 function playedBroadway(show, allShows) {
   if (!show || !Array.isArray(allShows)) return false;
-  const title = normalizeTitle(show.title);
   return allShows.some((s) => s && s.id !== show.id
     && (s.category ?? 'broadway') === 'broadway' // data-core treats a missing category as Broadway
     && PLAYED_STATUSES.has(s.status)
-    && (linked(show, s) || (normalizeTitle(s.title) === title && !differentWorks(show, s))));
+    && sameShow(show, s));
 }
 
-module.exports = { playedBroadway, sameWorkFromText, writerSurnames, workIdentity, differentWorks, undistinguishableSibling, findIndistinguishableSiblings, normalizeTitle, typeConflict };
+module.exports = { playedBroadway, sameWorkFromText, writerSurnames, workIdentity, differentWorks, undistinguishableSibling, findIndistinguishableSiblings, normalizeTitle, titleCore, linked, sameShow, typeConflict };
