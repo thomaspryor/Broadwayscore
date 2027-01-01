@@ -15,6 +15,9 @@
  * doubted, 433 refused, 430 of those right when read by hand. One model alone, a split or no
  * answer leaves the quote as it is. Only the quote is refused, never the review.
  *
+ * "garbled" (BRO-10449): scans of old London papers can hold two columns read straight across, and a quote picked from one
+ * is about the right show and by the right critic, yet no sentence. It is refused like the others.
+ *
  * Where the answer lives: a refused quote's hash goes on the review record
  * (pullQuoteOtherShow), which selectBestExcerpt reads, so every rebuild picks the next
  * candidate and the per-show row cache notices the change by itself.
@@ -27,7 +30,7 @@ const { decodeHtmlEntities } = require('./text-cleaning');
 const { holdsQuote } = require('./borrowed-quotes');
 const { quoteIsFromOtherCritics } = require('./other-critics-block');
 
-const VERDICTS = Object.freeze(['this', 'other', 'furniture', 'unsure']);
+const VERDICTS = Object.freeze(['this', 'other', 'furniture', 'garbled', 'unsure']);
 const CONTEXT_BEFORE = 700;
 const CONTEXT_AFTER = 250;
 
@@ -83,7 +86,8 @@ function buildPrompt(items) {
 Answers:
 - "this": it is about this show, or could be. Comparing this show with another, naming an actor's earlier role, a generic line of praise, a line about the playwright, theme, songs or characters, or a line covering this show together with another all count as "this". Another production, cast or year of the same title is "this" too. Character names, plot points or performers missing from the facts given are NOT evidence against it: the facts are incomplete, and casts change.
 - "other": the sentence is clearly judging or describing a DIFFERENT show, film or event. There must be positive evidence: it names another work as its subject, or names people, characters or a plot that belong to another work you can name, or the text just before it shows that the critic has moved on to another show there.
-- "furniture": it is not the critic's review at all but website text (legal notice, cookie or newsletter prompt, ticket sales line, navigation, author biography).
+- "furniture": it is not the critic's review at all but website text (legal notice, cookie or newsletter prompt, ticket sales line, navigation, author biography) or page code.
+- "garbled": a reader could not make sense of it, because lines from two newspaper columns were run together ("Damian Lewis is an expert at The play sprang out of Mamet's playing characters who put up close observation"), a sentence breaks off and a different one carries on, or many words are stuck together. This counts even when the words are about this show. An odd style, slang, a quote that starts or ends mid-sentence, "..." where words were left out, one typo or one missing space is NOT garbled.
 - "unsure": you cannot tell.
 
 When in doubt answer "this" or "unsure", never "other". For "other", name the show the sentence is really about.
@@ -118,7 +122,7 @@ function namesSameShow(about, title) {
   return !!a && !!t && (a === t || ` ${a} `.includes(` ${t} `) || ` ${t} `.includes(` ${a} `));
 }
 
-const isBad = (v, title) => !!v && (v.answer === 'furniture' || (v.answer === 'other' && !!v.about && !namesSameShow(v.about, title)));
+const isBad = (v, title) => !!v && (v.answer === 'furniture' || v.answer === 'garbled' || (v.answer === 'other' && !!v.about && !namesSameShow(v.about, title)));
 
 /**
  * @param {Array<object|null>} screens the cheap models' answers (null = no answer)

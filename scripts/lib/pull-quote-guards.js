@@ -1621,6 +1621,7 @@ const NOTICE_HEAD_RES = [
   /^Updated: \d{1,2}:\d{2}, [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{4}(?: PH)?\s+/,
   /^Read more audience reviews of .{2,80}? on Show-Score\.\s+/,
   /^.{0,300}?\bStaff Writer [A-Z][a-z]+ \d{1,2}, \d{4}\s+(?:\((?:Courtesy|Photo)[^()]{1,80}\)\s+)?/s,
+  /^.{0,300}?"datePublished"\s*:.{0,200}?"articleBody"\s*:\s*"/s, // the page's own data block: headline", "datePublished":"...", "articleBody": "
 ];
 function stripPageNotices(excerpt) {
   if (typeof excerpt !== 'string' || !excerpt) return excerpt;

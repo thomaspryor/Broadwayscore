@@ -27,6 +27,7 @@ test('a header or label before the prose is cut and the prose kept', () => {
     'Share Button Disabled Subscribe Log in Cancel By Jo Bloggs PUBLISHED: November 15, 2018 at 11:00 PM EST | UPDATED: December 12, 2018 at 4:46 AM EST ',
     'Updated: 12:05, Fri, Mar 9, 2018 PH ', 'All production photos courtesy of Somebody. ',
     'Read more audience reviews of Some Show on Show-Score. ',
+    'Some Show and Another", "datePublished":"2025-04-23T12:25:48-05:00", "articleBody": "',
     'Review: \u2018Some Show\u2019 fails Jo Bloggs , Staff Writer October 30, 2026 (Courtesy of A Person) ',
   ]) assert.equal(stripPageNotices(head + PROSE), PROSE, head);
   for (const head of ['"Facebook Twitter Pinterest Email ', '\u201cAdvertisement ', '  Log in ']) {

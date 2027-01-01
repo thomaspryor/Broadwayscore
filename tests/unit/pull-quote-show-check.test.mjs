@@ -112,6 +112,20 @@ test('a known answer is not asked again, and a known-refused quote is corrected 
   assert.equal(seeded.row.pullQuote, GOOD);
 });
 
+// BRO-10449: scans of old London papers hold two columns read straight across.
+test('a scrambled quote is refused although it is about the right show, and only when the stronger model agrees', async () => {
+  const garbled = 'Damian Lewis is an expert at The play sprang out of playing characters who put up close observation.';
+  const says = model([garbled], 'garbled');
+  const { o, row, saved } = world({ quotes: [garbled, GOOD], models: { screens: [says, model([])], judge: says } });
+  await settleRows(o);
+  assert.equal(row.pullQuote, GOOD);
+  assert.equal(C.isRefusedQuote(garbled, saved()), true);
+  const kept = world({ quotes: [garbled], models: { screens: [says, says], judge: model([]) } });
+  await settleRows(kept.o);
+  assert.equal(kept.row.pullQuote, garbled);
+  assert.match(C.buildPrompt([{ showId: SHOW.id, show: SHOW, quote: garbled }]), /"garbled": .*two newspaper columns/);
+});
+
 test('a quote a person typed is never taken down', async () => {
   const { o, row } = world({ data: { pullQuote: OTHER } });
   await settleRows(o);

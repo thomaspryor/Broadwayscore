@@ -260,7 +260,7 @@ async function main() {
   const dropped = await quiet(() => dropMovedRefusals(work));
 
   const at = `${((Date.now() - started) / 1000).toFixed(0)}s, $${D.spend.usd.toFixed(3)}`;
-  console.log(`[pull-quote-show] ${stat.asked} new quote(s) asked, ${stat.refused} refused: ${stat.refused - stat.borrowed} about another show, ${stat.borrowed} by another critic of the show (${stat.replaced} replaced, ${stat.blank} left without a quote; ${stat.rescore} queued for a new score), ${stat.unanswered} unanswered, ${stat.left} left for the next run (${at}, ${scanned}s comparing reviews)${APPLY ? '' : ' DRY RUN'}`);
+  console.log(`[pull-quote-show] ${stat.asked} new quote(s) asked, ${stat.refused} refused: ${stat.refused - stat.borrowed} about another show or unreadable, ${stat.borrowed} by another critic of the show (${stat.replaced} replaced, ${stat.blank} left without a quote; ${stat.rescore} queued for a new score), ${stat.unanswered} unanswered, ${stat.left} left for the next run (${at}, ${scanned}s comparing reviews)${APPLY ? '' : ' DRY RUN'}`);
   if (dropped) console.log(`[pull-quote-show] ${dropped} moved review(s) freed of a refusal made for another show`);
   for (const r of stat.changed) console.log(`[pull-quote-show] ${r.showId} / ${r.outletId}: ${r.pullQuote ? 'replaced' : 'no quote'}`);
   if (!APPLY) return;
