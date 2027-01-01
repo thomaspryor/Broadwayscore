@@ -598,13 +598,39 @@ function headlineIsLabelledReview(headline, show) {
   const text = decodeEntities(String(headline || '')).replace(RATING_GLYPHS_RE, ' ').trim();
   const body = text.replace(REVIEW_LABEL_RE, '').replace(/\s+[-‐‑‒–—]\s+review\s*$/i, '');
   if (!show || body === text) return false;
-  const titles = titleForms(show);
+  return cutsAfterSeparators(body).some((cut) => isTitleAndHouse(cut, show));
+}
+/** [title, house] as an outlet printed them: this show's whole title and this show's own house. */
+function isTitleAndHouse([lead, rest], show) {
+  if (!titleForms(show).includes(hyphenSpaced(lead.replace(/[_/]+/g, ' '))) || HEADLINE_NEWS_TAIL_RE.test(rest)) return false;
   const houses = headlineHouses(show, houseFormsWithRenames(show));
   // Every naming word must agree, not just one: "Soho Theatre Walthamstow" is not Soho Theatre.
-  const sameHouse = (rest) => sameHouseExactly(rest, houses)
+  return sameHouseExactly(rest, houses)
     || (houseNameWords(rest) !== '' && houses.some((h) => houseNameWords(h) === houseNameWords(rest)));
-  return cutsAfterSeparators(body).some(([lead, rest]) =>
-    titles.includes(hyphenSpaced(lead.replace(/[_/]+/g, ' '))) && !HEADLINE_NEWS_TAIL_RE.test(rest) && sameHouse(rest));
+}
+/**
+ * BRO-10421: the other ways a UK outlet prints title and house on a review, none of which starts with "Review:".
+ *   The Arts Desk:          "A Christmas Carol, Old Vic review - Giles Terera is a sensational Scrooge ..."
+ *   The Spy in the Stalls:  "JACK AND THE BEANSTALK ★★★★ Hackney Empire"
+ *   British Theatre Guide:  headline "Cinderella"; the feed's description is "Theatre review of Cinderella (Joel Horwood)
+ *                           from <company> at Lyric Hammersmith Theatre - reviewer: Simon Sladen"
+ * Title and house must both be this show's, whole: pantos share a title, so the house is what tells them apart. Like
+ * headlineIsLabelledReview it only earns a page read; the page must still prove the production.
+ */
+function itemIsTitleHouseReview({ headline, description }, show) {
+  if (!show) return false;
+  const text = decodeEntities(String(headline || '')).trim();
+  const cuts = [];
+  const beforeReview = text.match(/^(.+?)\s+review(?:\s*[-‐‑‒–—:]\s|\s*$)/i);
+  if (beforeReview) cuts.push(...cutsAfterSeparators(beforeReview[1].replace(RATING_GLYPHS_RE, ' ')));
+  const aroundStars = text.split(RATING_GLYPHS_RE).map((x) => x.trim()).filter(Boolean);
+  if (aroundStars.length === 2) cuts.push(aroundStars);
+  const credit = decodeEntities(String(description || '')).trim().match(/^theatre review of (.+) - reviewer: \S.*$/i);
+  // The house is whatever follows an " at " up to the end; the company ("from Lyric Hammersmith Theatre at ...") never counts.
+  if (credit && text && credit[1].toLowerCase().startsWith(text.toLowerCase())) {
+    for (const m of credit[1].slice(text.length).matchAll(/\s+at\s+/gi)) cuts.push([text, credit[1].slice(text.length + m.index + m[0].length)]);
+  }
+  return cuts.some((cut) => isTitleAndHouse(cut, show));
 }
 function preferNamedMarket(shows, headline, urlSlug) {
   if (!Array.isArray(shows) || shows.length < 2) return shows;
@@ -2092,17 +2118,21 @@ function feedItemCritic(outletId, item) {
  * BRO-8618: so does "Review: <Title> at <House>" (headlineIsLabelledReview). Theatre Weekly headlines every review that way,
  * and its slot was held by a rejected "First look images" page on Nine Night, Club NVRLND, Cranford and One Day, so
  * the poller read and confirmed each review and then refused to file it.
+ * BRO-10421: and so do the title-and-house forms of The Arts Desk, The Spy in the Stalls and British Theatre Guide
+ * (itemIsTitleHouseReview); `description` is the feed item's own, where British Theatre Guide names the house.
  * Returns { retried: false, reason } or { retried: true, criticName, result }.
  */
-async function collisionBylineRetry({ show, url, headline, outletId, publishDate, fetchHtml, slotCritic, write, rivalShows = [] }) {
+async function collisionBylineRetry({ show, url, headline, outletId, publishDate, description = '', fetchHtml, slotCritic, write, rivalShows = [] }) {
   // Read from the headline only, never the URL slug (CLAUDE.md: no metadata from URLs). The headline must
   // be "<this show's title> – <this show's house>[, City]" (headlineIsTitleAtVenue): the house alone would let
   // another production at the same house (its next panto, a one-night gig) be filed under this show.
   if (!show) return { retried: false, reason: 'not-title-at-venue' };
-  if (headlineLooksLikeNews(headline) || /\binterview/i.test(String(headline || ''))) return { retried: false, reason: 'reads-as-news' };
+  // A "<Title>, <House> review - <standfirst>" headline is a review whatever its standfirst says ("enjoyable transfer of ...").
+  const titleHouse = itemIsTitleHouseReview({ headline, description }, show);
+  if ((!titleHouse && headlineLooksLikeNews(headline)) || /\binterview/i.test(String(headline || ''))) return { retried: false, reason: 'reads-as-news' };
   const byHouse = headlineIsTitleAtVenue(headline, show, { loose: true });
   const labelled = !byHouse && headlineIsLabelledReview(headline, show);
-  if (!byHouse && !labelled && !headlineIsMarketReview(headline, show)) return { retried: false, reason: 'not-title-at-venue' };
+  if (!byHouse && !labelled && !titleHouse && !headlineIsMarketReview(headline, show)) return { retried: false, reason: 'not-title-at-venue' };
   let html = null;
   try { html = await fetchHtml(url); } catch { html = null; }
   if (!html) return { retried: false, reason: 'fetch-failed' };
@@ -2494,7 +2524,7 @@ module.exports = {
   bulkTouchedLastmod, undateItems, feedMatchCandidates, BULK_LASTMOD_MIN_SAME_DAY, // BRO-7470
   FEED_BYLINE_SOURCES,
   feedItemCritic,
-  collisionBylineRetry, itemNamesShowHouse, // BRO-7821
+  collisionBylineRetry, itemIsTitleHouseReview, itemNamesShowHouse, // BRO-7821
   pageIsStarRated, starLineNamesRun, // BRO-8034
   headlineOnlyInCompound,
   publishedInRunWindow,
