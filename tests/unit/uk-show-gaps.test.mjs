@@ -13,6 +13,7 @@ const { missingShows, findProductions } = require('../../scripts/lib/uk-show-gap
 const { buildPlan, cardNotes, main, CARD_TITLE } = require('../../scripts/uk-show-gaps-weekly.js');
 const { unlistedShows } = require('../../scripts/discover-mailplus-reviews.js');
 const { extractGuardianReview, parseGuardianReviewsRss, guardianReadable, guardianReaderBlind, isCandidateStillMissing, buildShowTitleIndex } = require('../../scripts/lib/reverse-discovery.js');
+const { ukVenueEntry } = require('../../scripts/lib/uk-regional-guardian.js');
 const { stageOweGuardianCandidates } = require('../../scripts/lib/owe-guardian-staging.js');
 const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 
@@ -52,6 +53,30 @@ test('a tour hides its own stops from this card, and a tour that ended long ago 
   assert.deepEqual(towns(['Leeds Playhouse', 'Nottingham Playhouse', 'Birmingham Hippodrome'].flatMap((h, i) => at('Hamilton', h, `2026-11-1${i}`, i))), []);
   const old = ['Leeds Playhouse', 'Nottingham Playhouse', 'Birmingham Hippodrome'].flatMap((h, i) => at('Hamilton', h, `2025-03-1${i}`, i));
   assert.deepEqual(towns([...old, ...at('Hamilton', 'Leeds Playhouse', '2026-12-10', 'n')]), ['leeds']);
+});
+
+test('a London house named like a town, a casting item and a Fringe venue are not missing shows', () => {
+  const three = (h, d = '2026-12-10') => ['whatsonstage', 'thestage', 'theguardian'].map((o, i) => row(o, d, h, `${i}${h.length}`));
+  const listed = (rows) => buildPlan({ rows, listings }, [{ ...PAGE, title: 'Other' }], RUN).shows.map((g) => `${g.key} | ${g.town}`);
+  assert.deepEqual(listed(three('Teeth n Smiles review Duke of York s Theatre')), []);
+  assert.deepEqual(listed(three('Matilda review at Cambridge Theatre')), []);
+  assert.deepEqual(listed(three('Linus Karp review at Underbelly, Edinburgh')), []);
+  const real = [row('whatsonstage', '2026-12-10', 'Some New Play review at Salford Lowry', 'a'), row('thestage', '2026-12-10', 'Some New Play review at Salford Lowry', 'b')];
+  assert.deepEqual(listed([...real, row('thereviewshub', '2026-12-10', 'Some New Play confirms casting – The Lowry, Salford', 'c')]), []);
+  assert.equal(listed([...real, row('thereviewshub', '2026-12-10', 'Some New Play – The Lowry, Salford', 'c')]).length, 1);
+});
+
+test('the house table answers to either way round of a theatre name', () => {
+  assert.equal(ukVenueEntry('Lyceum Theatre, Sheffield')?.idKey, 'sheffield-lyceum');
+  assert.equal(ukVenueEntry('Sheffield Lyceum Theatre')?.idKey, 'sheffield-lyceum');
+  assert.equal(ukVenueEntry('Royal Lyceum Theatre')?.idKey, 'royal-lyceum');
+  assert.equal(ukVenueEntry('Lyceum Theatre'), undefined);
+});
+
+test('the Guardian alarm sounds when the theatre line disappears, not only when titles go unread', () => {
+  assert.equal(guardianReaderBlind({ stage: 18, seen: 0, read: 0 }), true);
+  assert.equal(guardianReaderBlind({ stage: 20, seen: 17, read: 16 }), false);
+  assert.equal(guardianReaderBlind({ stage: 3, seen: 0, read: 0 }), false);
 });
 
 const RUN = { now: '2027-01-01T12:00:00Z' };

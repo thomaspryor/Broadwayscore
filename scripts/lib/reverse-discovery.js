@@ -139,18 +139,20 @@ function extractGuardianReview(item) {
  * `read` the ones a title came out of. The old alarm asked only whether any headline said "review", so two leftovers
  * of twenty kept it quiet for months (BRO-10515).
  */
-function guardianReaderBlind({ seen, read }) {
-  return seen >= 5 && read < seen / 2;
+function guardianReaderBlind({ seen, read, stage = 0 }) {
+  // Most of this feed is reviews with a theatre line (17 of 20 on 1 Jan 2027). Nearly none left means the markup moved.
+  return (seen >= 5 && read < seen / 2) || (stage >= 8 && seen < stage / 4);
 }
 
 /** { seen, read } for one feed item: does it carry a theatre line, and did a title come out of it (whatever the town)? */
 function guardianReadable(item) {
   const lead = venueLead(item && item.description);
   const tags = ((item && item.categories) || []).map((c) => decodeDiscoveryText(String(c)).trim().toLowerCase());
-  if (!lead || !/\/stage\//.test(item.link || '') || !tags.includes('theatre')) return { seen: false, read: false };
+  const stage = /\/stage\//.test((item && item.link) || '') && tags.includes('theatre');
+  if (!lead || !stage) return { stage, seen: false, read: false };
   const headline = decodeDiscoveryText(item.title).replace(/\s+/g, ' ').trim();
   const slug = (item.link || '').split('?')[0].split('/').filter(Boolean).pop();
-  return { seen: true, read: GUARDIAN_REVIEW_TITLE_RE.test(headline) || !!titleFromSentence({ headline, description: item.description, slug, tags }) };
+  return { stage, seen: true, read: GUARDIAN_REVIEW_TITLE_RE.test(headline) || !!titleFromSentence({ headline, description: item.description, slug, tags }) };
 }
 
 /**

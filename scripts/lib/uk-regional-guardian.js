@@ -90,7 +90,8 @@ function ukFlagshipVenueFor({ tags = [], slug = '' } = {}) {
 /** The table entry for `venue` (as stored on a candidate or show), or undefined. */
 function ukVenueEntry(venue) {
   const v = norm(venue);
-  return v ? UK_VENUES.find((e) => v.includes(norm(e.match))) || houseOfRoom(venue) : undefined;
+  return v ? UK_VENUES.find((e) => v.includes(norm(e.match))) || houseOfRoom(venue)
+    || UK_VENUES.find((e) => (e.aliases || []).some((a) => ` ${v} `.includes(` ${norm(a)} `))) : undefined;
 }
 
 /** True when `venue` (as stored on a candidate or show) is one of the flagship UK houses. */
