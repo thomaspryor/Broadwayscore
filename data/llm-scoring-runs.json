@@ -8222,5 +8222,137 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-01T22:55:22.650Z",
+    "completedAt": "2027-01-01T22:55:31.011Z",
+    "totalReviews": 5,
+    "processed": 1,
+    "firstScored": 1,
+    "skipped": 4,
+    "errors": 381,
+    "tokensUsed": {
+      "input": 121404,
+      "output": 3415,
+      "cacheRead": 72333,
+      "cacheWrite": 3762,
+      "total": 299739
+    },
+    "costUsd": 0.2020909,
+    "runId": "53211272362",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "windows-regional-2026",
+        "outletId": "windycitytimes",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "game-of-thrones-the-mad-king-regional-2026",
+        "outletId": "guardian",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "a-new-era-regional-2026",
+        "outletId": "baystatebanner",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "a-new-era-regional-2026",
+        "outletId": "wbur",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "betrayal-regional-2026",
+        "outletId": "wgbh",
+        "error": "resume_prep_failed:input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "the-zionists-regional-2026",
+        "outletId": "albany-times-union",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "leopoldstadt-regional-2026",
+        "outletId": "wbez",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "the-hombres-regional-2026",
+        "outletId": "san-diego-union-tribune",
+        "error": "resume_prep_failed:input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "black-swan-regional-2026",
+        "outletId": "wbur",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "becoming-a-man-regional-2026",
+        "outletId": "san-francisco-chronicle",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "our-public-house-leeds-regional-2026",
+        "outletId": "charles-hutchinson-press",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "the-assassination-of-margaret-thatcher-liverpool-everyman-regional-2026",
+        "outletId": "bbc-news",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "ruthless-the-musical-regional-2026",
+        "outletId": "daily-herald",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "windfall-regional-2026",
+        "outletId": "playbill",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "changing-channels-regional-2026",
+        "outletId": "chicagotribune",
+        "error": "resume_prep_failed:input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "the-ladies-football-club-crucible-regional-2026",
+        "outletId": "guardian",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "starstruck-regional-2026",
+        "outletId": "whyy",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "white-rooster-regional-2026",
+        "outletId": "chicagotribune",
+        "error": "hallucinated_score: LLM admitted scoring non-review content"
+      }
+    ],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-01T23:00:28.229Z",
+    "completedAt": "2027-01-01T23:00:28.252Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "53211272362",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
   }
 ]
