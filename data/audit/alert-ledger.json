@@ -70053,16 +70053,16 @@
       "title": "Test red on main: live history: no outlet the registry calls defunct published a review in the last 120 days [testCodeFailure] (opening-night-lane-sources.test.mjs)",
       "firstSeen": "2027-01-01T22:10:04.440Z",
       "incidentOpenedAt": "2027-01-01T22:10:04.440Z",
-      "lastSeen": "2027-01-01T23:29:31.688Z",
+      "lastSeen": "2027-01-01T23:53:11.513Z",
       "lastNotifiedAt": "2027-01-01T22:10:04.440Z",
       "lastSurfacedAt": "2027-01-01T22:10:04.440Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-10486-gemini-costs": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10486-gemini-costs",
       "firstSeen": "2027-01-01T22:24:51.823Z",
@@ -70072,7 +70072,8 @@
       "lastSurfacedAt": "2027-01-01T22:24:51.823Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T23:53:11.403Z"
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history: no outlet the registry calls defunct published a review in the last 120 days": {
       "status": "open",
