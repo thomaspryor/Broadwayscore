@@ -2,11 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const { useShowsFixture } = require('./shows-json-fixture.js');
 // Everything under test gets its shows passed in; the fixture keeps the modules' own catalogue reads off live data.
 process.on('exit', useShowsFixture([{ id: 'cake-heist-off-broadway-2026', title: 'Cake Heist!', category: 'off-broadway', status: 'open' }]));
@@ -63,7 +63,7 @@ const jointRecord = (over = {}) => ({
   showId: CAKE.id, outletId: 'mag', outlet: 'Mag', criticName: 'Ann Critic', url: JOINT_URL, publishDate: '2026-12-20', fullText: JOINT, contentTier: 'complete', ...over,
 });
 
-test('an uncut article counts for another show only on its address, its run, its title and its people', () => {
+test('an uncut article counts for another show only on its address, its run, its title and its people', (t) => {
   const ids = (d, shows = SHOWS) => jointArticleShows(d, shows, CAKE.id).map((s) => s.id);
   assert.deepEqual(ids(jointRecord()), [MOLE.id]);
   assert.deepEqual(ids(jointRecord({ url: 'https://mag.test/2026/12/cake-heist-review' })), [], 'address names one show');
@@ -73,8 +73,8 @@ test('an uncut article counts for another show only on its address, its run, its
   assert.deepEqual(ids(jointRecord({ isNonReview: true })), [], 'already ruled on');
 });
 
-function corpus(records) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'joint-'));
+function corpus(t, records) {
+  const dir = makeTmpDir(t, 'joint-');
   for (const r of records) {
     fs.mkdirSync(path.join(dir, r.showId), { recursive: true });
     fs.writeFileSync(path.join(dir, r.showId, 'mag--ann-critic.json'), JSON.stringify(r));
@@ -83,8 +83,8 @@ function corpus(records) {
 }
 const read = (dir, id) => JSON.parse(fs.readFileSync(path.join(dir, id, 'mag--ann-critic.json'), 'utf8'));
 
-test('the whole article is filed under the other show, both marked as one joint review', () => {
-  const dir = corpus([jointRecord()]);
+test('the whole article is filed under the other show, both marked as one joint review', (t) => {
+  const dir = corpus(t, [jointRecord()]);
   const r = applyMultiShowFanoutToFile(path.join(dir, CAKE.id, 'mag--ann-critic.json'), { shows: SHOWS, reviewTextsDir: dir });
   assert.equal(r.strategy, 'joint-copy');
   const [own, copy] = [read(dir, CAKE.id), read(dir, MOLE.id)];
@@ -94,8 +94,8 @@ test('the whole article is filed under the other show, both marked as one joint 
   assert.equal(copy.assignedScore, undefined, 'scored on its own, never copied');
 });
 
-test('the sweep finds a recent article filed under one show only, and finds nothing the second time', () => {
-  const dir = corpus([jointRecord()]);
+test('the sweep finds a recent article filed under one show only, and finds nothing the second time', (t) => {
+  const dir = corpus(t, [jointRecord()]);
   const now = Date.parse('2026-12-28');
   const opts = { reviewTextsDir: dir, shows: SHOWS, nowMs: now, log: () => {} };
   assert.equal(sweepRecentJointArticles({ ...opts, dryRun: true }).filed.length, 1);
@@ -104,8 +104,8 @@ test('the sweep finds a recent article filed under one show only, and finds noth
   assert.equal(sweepRecentJointArticles(opts).filed.length, 0);
 });
 
-test('a run that stopped half-way is finished by the next sweep', () => {
-  const dir = corpus([jointRecord()]);
+test('a run that stopped half-way is finished by the next sweep', (t) => {
+  const dir = corpus(t, [jointRecord()]);
   const opts = { reviewTextsDir: dir, shows: SHOWS, nowMs: Date.parse('2026-12-28'), log: () => {} };
   sweepRecentJointArticles(opts);
   const { isCombinedReview, combinedWith, ...unlinked } = read(dir, CAKE.id);
@@ -114,17 +114,17 @@ test('a run that stopped half-way is finished by the next sweep', () => {
   assert.deepEqual(read(dir, CAKE.id).combinedWith, [MOLE.id]);
 });
 
-test('a copy ruled out for a show is neither named as joint nor refiled', () => {
-  const dir = corpus([jointRecord(), { ...jointRecord(), showId: MOLE.id, wrongShow: true }]);
+test('a copy ruled out for a show is neither named as joint nor refiled', (t) => {
+  const dir = corpus(t, [jointRecord(), { ...jointRecord(), showId: MOLE.id, wrongShow: true }]);
   applyMultiShowFanoutToFile(path.join(dir, CAKE.id, 'mag--ann-critic.json'), { shows: SHOWS, reviewTextsDir: dir });
   assert.equal(read(dir, CAKE.id).combinedWith, undefined);
   assert.equal(read(dir, MOLE.id).wrongShow, true);
 });
 
-test('a hidden copy under one show does not stop the clean copy under another being shared', () => {
+test('a hidden copy under one show does not stop the clean copy under another being shared', (t) => {
   const three = `https://mag.test/2026/12/cake-heist-the-polite-mole-lamplighters-wake-reviews`;
   const text = `${JOINT}\n\nLamplighter's Wake has Oona Rusk, Sid Farrow and Nell Abbott. Lamplighter's Wake ends the week.`;
-  const dir = corpus([jointRecord({ url: three, fullText: text, wrongShow: true }), { ...jointRecord({ url: three, fullText: text }), showId: MOLE.id }]);
+  const dir = corpus(t, [jointRecord({ url: three, fullText: text, wrongShow: true }), { ...jointRecord({ url: three, fullText: text }), showId: MOLE.id }]);
   const r = sweepRecentJointArticles({ reviewTextsDir: dir, shows: SHOWS, nowMs: Date.parse('2026-12-28'), log: () => {} });
   assert.ok(r.filed.some((f) => f.from === MOLE.id && f.to === LAMP.id), JSON.stringify(r.filed));
 });
