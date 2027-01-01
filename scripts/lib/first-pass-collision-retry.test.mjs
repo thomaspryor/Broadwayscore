@@ -117,6 +117,8 @@ const byOutlet = (id) => CASES.find((c) => c.outletId === id);
 test('another production of the same title never files: its house is not this show\'s, so its page is never read', async (t) => {
   const others = [
     ['Theatre Royal Windsor', 'The Arts Theatre Cambridge', 'Lyric Hammersmith', 'Emerald Theatre', 'Empire Theatre'].map((h) => [byOutlet('the-spy-in-the-stalls'), { headline: spyHeadline('JACK AND THE BEANSTALK', '★★★★', h) }]),
+    // The adults' version at the same house is another production.
+    [[byOutlet('the-spy-in-the-stalls'), { headline: spyHeadline('JACK AND THE BEANSTALK (Adult Version)', '★★★★', 'Hackney Empire') }]],
     [[byOutlet('the-spy-in-the-stalls'), { headline: spyHeadline('CINDERELLA', '★★★★', 'Hackney Empire') }]],
     ['The Broadway Theatre, Catford', 'The Lyric, Theatre Royal Plymouth', 'Lyric Theatre, Belfast', 'Lyric Theatre'].map((h) => [byOutlet('british-theatre'), { description: btg('Cinderella', h, 'Simon Sladen') }]),
     [

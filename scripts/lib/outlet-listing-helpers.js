@@ -602,6 +602,8 @@ function headlineIsLabelledReview(headline, show) {
 }
 /** [title, house] as an outlet printed them: this show's whole title and this show's own house. */
 function isTitleAndHouse([lead, rest], show) {
+  // Title matching drops brackets, and "Dick Whittington and His Cat (Adult Version)" is not the family panto at the same house.
+  if (/[([]/.test(lead) && !/[([]/.test(show.title || '')) return false;
   if (!titleForms(show).includes(hyphenSpaced(lead.replace(/[_/]+/g, ' '))) || HEADLINE_NEWS_TAIL_RE.test(rest)) return false;
   const houses = headlineHouses(show, houseFormsWithRenames(show));
   // Every naming word must agree, not just one: "Soho Theatre Walthamstow" is not Soho Theatre.
