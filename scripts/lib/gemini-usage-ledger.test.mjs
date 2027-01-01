@@ -354,6 +354,9 @@ test('BRO-10487: a script run inside a Claude session lands in the session ledge
   const files = [path.join(home, 'gone.jsonl'), path.join(shared, copies[0])];
   assert.equal(L.foldSessionRows({ from: files, to }), 2);
   assert.equal(L.foldSessionRows({ from: files, to }), 0);
+  // A shared copy that cannot be read costs its own rows, never the others'.
+  fs.mkdirSync(path.join(shared, 'bad.jsonl'));
+  assert.equal(L.foldSessionRows({ from: [path.join(shared, 'bad.jsonl'), path.join(shared, copies[0])], to: path.join(home, 't2.jsonl') }), 2);
   const { mergeLedgerRows } = require('./llm-usage-summary.js');
   assert.equal(mergeLedgerRows({ base: [], tracked: rows, home: rows }).length, 2, 'the folded row and its original count once');
   const local = { kind: 'api', workflow: 'local', ts: 'x' };
@@ -379,4 +382,7 @@ test('BRO-10487: one-shot calls skip the storage fee; a web-search call, which r
     await askOpenAI('x', { model: 'gpt-5.6-terra', search: true });
   } finally { globalThis.fetch = realFetch; }
   assert.deepEqual(bodies.map((b) => b.prompt_cache_options), [{ mode: 'explicit' }, undefined]);
+  const { callReviewer } = await import('./thread-done-claim-review.mjs');
+  await callReviewer('x', { env: { OPENAI_API_KEY: 'k' }, fetchImpl: async (_u, init) => { bodies.push(JSON.parse(init.body)); return new Response('{}'); } });
+  assert.deepEqual(bodies[2].prompt_cache_options, { mode: 'explicit' });
 });

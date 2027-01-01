@@ -303,7 +303,7 @@ Try these in order. Move to the next source only if the previous didn't have wha
 3. **BroadwayWorld forums** — search site:forum.broadwayworld.com "${title}" capitalization OR budget
 4. **SEC EDGAR** — search site:sec.gov "${title}" for Form D filings. A Form D usually names a company, not the show (an LLC such as "Make Way Broadway LLC" for Wanted): find the producing company from an Equity audition notice, a producer announcement, or the legal pages of the show's official website (terms of use, privacy or cookie notice, contest rules, the copyright line in the footer), search EDGAR full-text search (efts.sec.gov) and Form D listing sites such as equityfiling.com for that name and for the lead producers' and general manager's names (cite the sec.gov filing itself as the figure's source: a listing site only helps find it), and list that page in sources too (the filing only counts once a cited page names the company with the show). Code names are common: Celebrity Autobiography filed as "Can't Make This Stuff Up LLC", It's a Wonderful Life as "Million Dollar Hot Dog LLC", The Heart as "Mend The Living LLC"
 5. **Trade press** — "${title}" broadway capitalization OR budget OR recouped
-6. **Trade press, weekly cost** — "${title}" broadway "per week to run" OR "a week to run" OR "weekly running costs" OR "weekly nut" OR "break even" OR "breakeven". Columnists (New York Post, Broadway Journal, Variety, The New York Times) often report what a show costs a week even when the producers never say. Then search site:reddit.com/r/Broadway "grosses analysis" "${title}" "weekly operating cost": those weekly posts print an estimated weekly operating cost for each show. Do not conclude that there is no weekly cost before you have run both searches. When sources give different weekly costs, report the most recent one.
+6. **Trade press, weekly cost** — "${title}" broadway "per week to run" OR "a week to run" OR "weekly running costs" OR "weekly nut" OR "break even" OR "breakeven". Columnists (New York Post, Broadway Journal, Variety, The New York Times) often report what a show costs a week even when the producers never say. Then search site:reddit.com/r/Broadway "grosses analysis" "${title}" "weekly operating cost": those weekly posts print an estimated weekly operating cost for each show. Do not conclude that there is no weekly cost before you have run both searches. A figure a news outlet or a filing reports beats one of these estimates, even an older one; between two reported figures, give the most recent.
 7. ${producerPageStep(title)}
 
 ## Rules
@@ -566,7 +566,7 @@ async function main() {
   // cost log so it holds across the weekly, Friday and on-demand callers.
   const monthCostLog = readCostLog(COST_LOG_PATH);
   const monthStartSpend = monthToDateSpend(monthCostLog, new Date().toISOString());
-  if (monthlyRunsLeft(monthCostLog, new Date().toISOString()) === 0) {
+  if (monthlyRunsLeft(monthCostLog, new Date().toISOString(), 0, MODEL) === 0) {
     console.log(`Monthly money-research cap reached ($${monthStartSpend.toFixed(2)} of $${MONTHLY_RESEARCH_CAP_USD}). Exiting.`);
     process.exit(0);
   }
@@ -885,7 +885,7 @@ async function main() {
       console.log(`\nWeekly spend cap reached ($${weeklySpend.toFixed(2)}). Stopping.`);
       break;
     }
-    if (monthlyRunsLeft(monthCostLog, new Date().toISOString(), totalCost) === 0) {
+    if (monthlyRunsLeft(monthCostLog, new Date().toISOString(), totalCost, MODEL) === 0) {
       console.log(`\nMonthly money-research cap reached ($${(monthStartSpend + totalCost).toFixed(2)} of $${MONTHLY_RESEARCH_CAP_USD}). Stopping.`);
       break;
     }

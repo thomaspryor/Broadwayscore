@@ -11,11 +11,12 @@ const fs = require('fs');
 const path = require('path');
 const { summarize } = require('./llm-usage-summary');
 const GAP_THRESHOLD = 0.2;
+const VALID_MONTH = /^\d{4}-(?:0[1-9]|1[0-2])$/;
 
 /** Same activity, pay-per-use estimates and unpriced counts as the daily digest. */
 function ledgerTotalsForMonth(rows, month) {
   // The observation-only CLI must also complete on a mistyped month.
-  if (typeof month !== 'string' || !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)) return {};
+  if (typeof month !== 'string' || !VALID_MONTH.test(month)) return {};
   const start = new Date(`${month}-01T00:00:00Z`);
   const fromMs = start.getTime();
   const toMs = start.setUTCMonth(start.getUTCMonth() + 1);
@@ -53,14 +54,16 @@ function reconcile({ rows, receipts, month, threshold = GAP_THRESHOLD }) {
   return { month, lines, flagged, missingReceipts };
 }
 
-/** Providers that had a receipt in some earlier month but have none for this one, though the ledger shows spend. Pure. */
-function receiptsOverdue(receipts, { month, missingReceipts }) {
+/** Providers that had a receipt in some earlier month but have none for this one, whether or not the ledger saw any spend: a dead meter must not hide it. Pure. */
+function receiptsOverdue(receipts, month) {
+  const now = (receipts && receipts[month]) || {};
   const before = Object.entries(receipts || {}).filter(([m]) => /^\d{4}-\d\d$/.test(m) && m < month).flatMap(([, r]) => Object.keys(r || {}));
-  return missingReceipts.filter((p) => before.includes(p));
+  return [...new Set(before)].filter((p) => !p.startsWith('_') && !(now[p] && Number.isFinite(now[p].usd))).sort();
 }
 
 /** Show Takes usage rows kept in the first private data checkout found. A run can cross into the next month, so read the folder before too. */
 function readPrivateMeters(dataDirs, month) {
+  if (!VALID_MONTH.test(month)) return [];
   const root = dataDirs.map((d) => path.join(d, 'analytics', 'show-takes')).find((d) => fs.existsSync(d));
   if (!root) return [];
   const out = [];

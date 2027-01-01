@@ -390,19 +390,30 @@ function sharedSessionDir(env = process.env) {
 function mirrorSessionLedger(p, { dir = sharedSessionDir(), session = process.env.CLAUDE_CODE_SESSION_ID } = {}) {
   try {
     if (!dir || path.resolve(p) !== path.resolve(homeSessionLedger())) return null;
-    const body = fs.readFileSync(p, 'utf8');
+    let body = fs.readFileSync(p, 'utf8');
     const first = crypto.createHash('sha1').update(body.split('\n', 1)[0]).digest('hex').slice(0, 8);
     fs.mkdirSync(dir, { recursive: true });
     const to = path.join(dir, `${String(session || 'unknown').replace(/[^\w-]/g, '')}-${first}.jsonl`);
-    fs.writeFileSync(to, body);
+    // Renamed into place, so a reader never sees half a file. A parallel process may have added rows
+    // while this one wrote: whoever finishes last re-checks, so the last copy is complete.
+    for (let i = 0; i < 5; i++) {
+      const tmp = `${to}.${process.pid}.tmp`;
+      fs.writeFileSync(tmp, body);
+      fs.renameSync(tmp, to);
+      const now = fs.readFileSync(p, 'utf8');
+      if (now === body) break;
+      body = now;
+    }
     return to;
   } catch { return null; } // record only
 }
 
 /** Every session ledger this machine can read: its own file, then other sessions' shared copies. */
 function sessionLedgerPaths() {
-  const out = [sessionLedgerPath()];
-  const dir = sharedSessionDir();
+  const own = sessionLedgerPath();
+  const out = [own];
+  // An isolated ledger (CI, tests, GEMINI_USAGE_LEDGER_PATH) never pulls in other sessions.
+  const dir = path.resolve(own) === path.resolve(homeSessionLedger()) || process.env.LLM_SESSION_LEDGER_PATH ? sharedSessionDir() : null;
   if (dir) try { for (const f of fs.readdirSync(dir).sort()) if (f.endsWith('.jsonl')) out.push(path.join(dir, f)); } catch { /* none yet */ }
   return out;
 }
@@ -442,7 +453,10 @@ function foldSessionRows({ from = sessionLedgerPaths(), to = TRACKED_SESSION_LED
     return n !== r ? JSON.stringify(n) : null;
   };
   const add = [];
-  for (const raw of sources.flatMap(lines)) { const l = asSessionLine(raw); if (l === null || have.has(l)) continue; have.add(l); add.push(l); }
+    // One unreadable shared copy must not stop this session's own rows; the own file still throws.
+  const own = path.resolve(sessionLedgerPath());
+  const read = (f) => { try { return lines(f); } catch (e) { if (sources.length === 1 || path.resolve(f) === own) throw e; return []; } };
+  for (const raw of sources.flatMap(read)) { const l = asSessionLine(raw); if (l === null || have.has(l)) continue; have.add(l); add.push(l); }
   if (!add.length) return 0;
   fs.mkdirSync(path.dirname(to), { recursive: true });
   // A hand-edited or conflict-resolved file may lack its final newline: never glue two rows.

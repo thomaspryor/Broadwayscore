@@ -177,6 +177,11 @@ function modelShutdownStatus(model, todayStr, warnDays = 30) {
 const MONTHLY_RESEARCH_CAP_USD = 75;
 const API_RUN_ESTIMATE_USD = 0.6;
 
+/** Dollars to reserve for one show on a model: the largest runs seen (130K in, 6K out, 20 searches) plus 15%. */
+function runEstimateUsd(model) {
+  return +(researchCallCost({ input_tokens: 130000, output_tokens: 6000 }, model, 20).total * 1.15).toFixed(2);
+}
+
 /**
  * How many OpenAI API research runs fit in what is left of this month's cap. `spentThisMonth` is dollars already
  * spent on money research this calendar month; a run needs its estimate to fit under the cap, so the cap is never
@@ -187,4 +192,4 @@ function apiRunsAllowed(spentThisMonth, { cap = MONTHLY_RESEARCH_CAP_USD, perRun
   return left < perRun ? 0 : Math.floor(left / perRun);
 }
 
-module.exports = { MONTHLY_RESEARCH_CAP_USD, API_RUN_ESTIMATE_USD, apiRunsAllowed, RATES, WEB_SEARCH_CALL_USD, oneShotCacheOptions, MODEL_SHUTDOWNS, ACCEPTED_SHUTDOWNS, ACCEPTED_SHUTDOWN_MIN_DAYS, ratesFor, perTokenUsd, countSearchCalls, researchCallCost, modelShutdownStatus };
+module.exports = { MONTHLY_RESEARCH_CAP_USD, API_RUN_ESTIMATE_USD, runEstimateUsd, apiRunsAllowed, RATES, WEB_SEARCH_CALL_USD, oneShotCacheOptions, MODEL_SHUTDOWNS, ACCEPTED_SHUTDOWNS, ACCEPTED_SHUTDOWN_MIN_DAYS, ratesFor, perTokenUsd, countSearchCalls, researchCallCost, modelShutdownStatus };

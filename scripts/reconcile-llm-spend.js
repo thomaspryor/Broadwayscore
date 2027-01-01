@@ -26,7 +26,7 @@ const res = reconcile({ rows: [...readRows(), ...readPrivateMeters(DATA_DIRS, mo
 if (!receipts[month]) console.log(`${month}: no receipts in data/audit/llm-vendor-receipts.json; ledger only`);
 for (const l of res.lines) console.log(l);
 const firstWeek = arg || new Date().getUTCDate() <= 7;
-const overdue = receiptsOverdue(receipts, res);
+const overdue = receiptsOverdue(receipts, month);
 if (process.env.GITHUB_ACTIONS && overdue.length && firstWeek) console.log(`::warning title=LLM receipt missing::${month} ${overdue.join(', ')}: add the month's usage total to data/audit/llm-vendor-receipts.json`);
 // Warn in CI only during the first week of the month so a standing gap does not repeat daily.
 if (process.env.GITHUB_ACTIONS && res.flagged.length && firstWeek) console.log(`::warning title=LLM spend gap::${month} ${res.flagged.join(', ')} ledger differs from receipts by more than 20%`);

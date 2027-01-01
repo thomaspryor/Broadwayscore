@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { makeTmpDir } = require('./tmpdir-for-tests.js');
@@ -13,9 +14,17 @@ const row = (ts, provider, costUsd) => ({ ts, provider, calls: 1, unknownCalls: 
 test('a provider that had receipts before is overdue when the month has none', () => {
   const receipts = { _note: 'x', '2026-10': { openai: { usd: 580 } } };
   const rows = [row('2026-12-02T00:00:00Z', 'openai', 5), row('2026-12-02T00:00:00Z', 'anthropic', 5)];
-  assert.deepEqual(receiptsOverdue(receipts, reconcile({ rows, receipts, month: '2026-12' })), ['openai'], 'anthropic never had one');
+  assert.deepEqual(receiptsOverdue(receipts, '2026-12'), ['openai'], 'even with an empty ledger');
+  assert.deepEqual(reconcile({ rows, receipts, month: '2026-12' }).missingReceipts, ['anthropic', 'openai']);
   receipts['2026-12'] = { openai: { usd: 5 } };
-  assert.deepEqual(receiptsOverdue(receipts, reconcile({ rows, receipts, month: '2026-12' })), []);
+  assert.deepEqual(receiptsOverdue(receipts, '2026-12'), []);
+});
+
+test('the CLI warns in CI about a missing receipt, and a mistyped month still exits 0', (t) => {
+  const env = { PATH: process.env.PATH, GITHUB_ACTIONS: 'true', GEMINI_USAGE_LEDGER_PATH: path.join(makeTmpDir(t, 'bro10487-cli-'), 'none.jsonl') };
+  const run = (m) => spawnSync(process.execPath, [new URL('../reconcile-llm-spend.js', import.meta.url).pathname, `--month=${m}`], { env, encoding: 'utf8' });
+  assert.match(run('2099-01').stdout, /::warning title=LLM receipt missing::2099-01 gemini, openai/);
+  assert.equal(run('2026-13').status, 0);
 });
 
 test('the private Show Takes meter counts toward the month it ran in', (t) => {
