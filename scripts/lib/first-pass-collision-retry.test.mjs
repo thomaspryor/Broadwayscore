@@ -166,6 +166,14 @@ test('a standfirst with a news word is still a review; an interview is not', asy
   assert.equal(itemIsTitleHouseReview({ headline: 'A Christmas Carol extends at the Old Vic' }, c.show), false);
 });
 
+test('an empty or malformed headline is refused without a page read', async (t) => {
+  for (const headline of [null, undefined, '', '   ', '★★★★', ', review', ' review - x', '★★★★ Hackney Empire', 'JACK AND THE BEANSTALK ★★★★', 'JACK AND THE BEANSTALK ★★ x ★★ Hackney Empire', 'Jack and the Beanstalk, review - x']) {
+    const c = { ...byOutlet('the-spy-in-the-stalls'), headline };
+    const retry = await retryOf(setup(t, c), c, { description: null, fetchHtml: async () => { throw new Error('must not fetch'); } });
+    assert.deepEqual(retry, { retried: false, reason: 'not-title-at-venue' }, String(headline));
+  }
+});
+
 test('the poller hands the feed description to the retry (British Theatre Guide names the house only there)', () => {
   const src = fs.readFileSync(new URL('../outlet-listing-poller.js', import.meta.url), 'utf8');
   assert.match(src, /await collisionBylineRetry\(\{\s*show, url, headline, description,/);
