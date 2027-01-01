@@ -417,8 +417,7 @@ function reconcileOutcomes(ledgerEntries, dispatchLedgerEntries, now = new Date(
       });
       continue;
     }
-    // Explicit, not fall-through (ship-check finding) — see the same guard in
-    // scripts/backlog-drain.js's reconcileOutcomes: a new `kind` from the
+    // Explicit, not fall-through (ship-check finding): a new `kind` from the
     // shared lib must stop the pass rather than be silently treated as
     // terminal and dereference a job that may be null.
     if (kind !== dispatchReconcile.DECISION_KINDS.TERMINAL) throw new Error(`reconcileOutcomes: unhandled dispatch kind '${kind}'`);
