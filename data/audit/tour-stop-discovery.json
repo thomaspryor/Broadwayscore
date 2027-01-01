@@ -7245,10 +7245,11 @@
       "ingested": 0
     },
     "the-outsiders-tour-2025|2026-10-20|Costa Mesa": {
-      "at": "2026-11-14",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 2,
+      "attempts": 1,
+      "candidates": 7,
       "ingested": 2
     },
     "water-for-elephants-tour-2025|2026-10-20|Reno": {
@@ -12781,11 +12782,12 @@
       "ingested": 0
     },
     "the-outsiders-tour-2025|2026-11-03|San Diego": {
-      "at": "2026-11-27",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 5,
-      "ingested": 1
+      "attempts": 1,
+      "candidates": 6,
+      "ingested": 2
     },
     "water-for-elephants-tour-2025|2026-11-03|Fresno": {
       "at": "2027-01-01",
@@ -15803,11 +15805,12 @@
       "ingested": 1
     },
     "the-outsiders-tour-2025|2026-11-10|Salt Lake City": {
-      "at": "2026-12-04",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 6,
-      "ingested": 2
+      "attempts": 1,
+      "candidates": 5,
+      "ingested": 0
     },
     "waitress-tour-2026|2026-11-10|Bellingham": {
       "at": "2027-01-01",
@@ -19081,10 +19084,11 @@
       "ingested": 0
     },
     "the-outsiders-tour-2025|2026-11-17|Portland": {
-      "at": "2026-12-11",
+      "at": "2027-01-01",
+      "v": 3,
       "done": true,
-      "attempts": 5,
-      "candidates": 2,
+      "attempts": 1,
+      "candidates": 6,
       "ingested": 1
     },
     "boop-tour-2026|2026-11-17|Philadelphia": {
@@ -46498,24 +46502,71 @@
     "water-for-elephants-tour-2025|2026-10-27|Tempe|https://www.statepress.com/article/2026/10/review-water-for-elephants": "2027-01-01",
     "https://www.onthereels.com/after-46-years-a-christmas-carol": "2027-01-01",
     "beauty-and-the-beast-tour-2025|2026-10-20|Denver|https://ingoodtastedenver.com/beauty-and-the-beast": "2027-01-01",
-    "the-great-gatsby-tour-2026|2026-11-10|Buffalo|https://www.buffalo-theatre.com/shows/sheas-performing-arts-center/the-great-gatsby": "2027-01-01"
+    "the-great-gatsby-tour-2026|2026-11-10|Buffalo|https://www.buffalo-theatre.com/shows/sheas-performing-arts-center/the-great-gatsby": "2027-01-01",
+    "https://itsnotaboutme.tv/news/theatre-the-outsiders": "2027-01-01"
   },
   "lastRun": {
-    "at": "2027-01-01T14:11:42.937Z",
+    "at": "2027-01-01T14:23:54.944Z",
     "searched": 4,
-    "ingested": 1,
+    "ingested": 5,
     "outOfWindow": 0,
     "stops": [
       {
-        "key": "boop-tour-2026|2026-10-27|St. Louis",
+        "key": "the-outsiders-tour-2025|2026-11-17|Portland",
         "why": "backfill",
         "searched": true,
-        "query": "\"Boop! The Musical\" review St. Louis",
+        "query": "\"The Outsiders\" review Portland",
+        "candidates": 6,
+        "ingested": [
+          {
+            "url": "https://www.showsiveseen.com/the-outsiders-musical-review-paramount-theatre",
+            "outletId": "showsiveseen",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
+      },
+      {
+        "key": "the-outsiders-tour-2025|2026-11-03|San Diego",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"The Outsiders\" review San Diego",
+        "candidates": 6,
+        "ingested": [
+          {
+            "url": "https://timesofsandiego.com/arts/2026/11/05/review-tremendous-homecoming-for-the-outsiders-musical-tour/",
+            "outletId": "timesofsandiego",
+            "action": "new"
+          },
+          {
+            "url": "https://www.mamarazziknowsbest.com/2026/11/05/the-outsiders-musical-review-a-powerful-return-to-san-diego/",
+            "outletId": "mamarazziknowsbest",
+            "action": "new"
+          }
+        ],
+        "outOfWindow": 0,
+        "errors": 0,
+        "serpFailed": false,
+        "complete": true
+      },
+      {
+        "key": "the-outsiders-tour-2025|2026-10-20|Costa Mesa",
+        "why": "backfill",
+        "searched": true,
+        "query": "\"The Outsiders\" review Costa Mesa",
         "candidates": 7,
         "ingested": [
           {
-            "url": "https://marqueebymarquis.com/2026/11/boop-the-musical-fox-theater-review/",
-            "outletId": "marqueebymarquis",
+            "url": "https://www.theshowreport.org/post/review-the-outsiders-segerstrom-center-for-the-arts",
+            "outletId": "the-show-report",
+            "action": "new"
+          },
+          {
+            "url": "https://www.latimes.com/socal/daily-pilot/entertainment/story/2026-10-20/the-outsiders-springs-from-page-to-stage-at-segerstrom",
+            "outletId": "latimes",
             "action": "new"
           }
         ],
@@ -50643,7 +50694,13 @@
     "broadwayworld.com|review broadway in cincinnati presents b": "2027-01-01",
     "news.frombroadway.com|review roundup boop the musical north am": "2027-01-01",
     "leagueofcincytheatres.info|review boop the musical bursts into colo": "2027-01-01",
-    "broadwayworld.com|boop the betty boop musical touring revi": "2027-01-01"
+    "broadwayworld.com|boop the betty boop musical touring revi": "2027-01-01",
+    "yahoo.com|tony award winning show the outsiders ta": "2027-01-01",
+    "frontrowreviewers.com|broadway across america s production of ": "2027-01-01",
+    "broadwayworld.com|review the outsiders at keller auditoriu": "2027-01-01",
+    "mamarazziknowsbest.com|the outsiders musical review a powerful ": "2027-01-01",
+    "itsnotaboutme.tv|theatre the outsiders itsnotaboutme tv": "2027-01-01",
+    "latimes.com|the outsiders springs from the page to t": "2027-01-01"
   },
   "refusedV": 3
 }
