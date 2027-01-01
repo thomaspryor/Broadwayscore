@@ -18,9 +18,9 @@ import { setPick } from '@/lib/picks-device';
 import { safeReplaceState } from '@/lib/safe-replace-state';
 import { trackUgc } from '@/lib/ugc-analytics';
 
-// Picked for you (BRO-10298): well-reviewed shows the reader hasn't seen, the
-// ones that share something with a show they loved first. All of it is worked
-// out in the browser; see src/lib/picks.ts.
+// Picked for you (BRO-10298): well-reviewed shows the reader hasn't seen, best
+// first, saying which share something with a show they loved. All of it is
+// worked out in the browser; see src/lib/picks.ts.
 
 const ROWS = 8;
 /** Below this many loved shows, the page offers to add more. */
@@ -115,7 +115,7 @@ export default function PicksClient() {
     const key = `${city}|${choosing}`;
     if (tracked.current === key) return;
     tracked.current = key;
-    trackUgc('picks_viewed', { city, choosing, matched: picks.matched.length, loved });
+    trackUgc('picks_viewed', { city, choosing, matched: picks.filter((p) => p.because).length, loved });
   }, [picks, city, choosing, loved, mock]);
 
   const show = (on: boolean) => {
@@ -127,7 +127,7 @@ export default function PicksClient() {
     <button type="button" onClick={() => show(true)} className="toolbar-control w-full !justify-between !h-auto !py-3 mb-6 text-left">
       <span>
         <span className="block">Tap a few more shows you loved</span>
-        <span className="block text-sm font-normal text-fg-muted">Each one can add more matched picks</span>
+        <span className="block text-sm font-normal text-fg-muted">We’ll point out shows like them</span>
       </span>
       <span aria-hidden="true" className="text-gray-400">›</span>
     </button>
@@ -140,7 +140,7 @@ export default function PicksClient() {
       <Breadcrumb className="mb-3" items={[{ label: 'To See', href: '/my-shows?tab=watchlist' }, { label: 'Picked for you' }]} />
       <h1 className="text-3xl sm:text-4xl leading-tight font-bold text-white mb-1">Picked for you</h1>
       <p className="text-sm text-gray-400 mb-4">
-        {choosing ? 'Tell us a few shows you loved and we’ll find what to see next.' : loved > 0 ? 'Well-reviewed shows you haven’t seen, matched to the ones you loved.' : 'Well-reviewed shows you haven’t seen.'}
+        {choosing ? 'Tell us a few shows you loved and we’ll find what to see next.' : loved > 0 ? 'Well-reviewed shows you haven’t seen, ranked by critics and audiences together. Shows like ones you loved get a small boost.' : 'Well-reviewed shows you haven’t seen.'}
       </p>
       <div className="mb-4">
         <ToggleBar variant="pill" size="compact" ariaLabel="City" options={PICK_CITIES as { value: PickCity; label: string }[]} value={city ?? 'new-york'} onChange={setCity} />
@@ -159,10 +159,8 @@ export default function PicksClient() {
         <Starter past={file.past} taste={ready} loved={loved} onDone={() => show(false)} />
       ) : (
         <>
-          {picks.matched.length > 0 && <Rows key={`matched-${city}`} title="Matched to shows you loved" picks={picks.matched} saved={ready.saved} />}
           {loved < ENOUGH_LOVED && addLoved}
-          {picks.more.length > 0 && <Rows key={`more-${city}`} title={picks.matched.length ? 'More top-reviewed shows you haven’t seen' : 'Top-reviewed shows you haven’t seen'} picks={picks.more} saved={ready.saved} />}
-          {picks.matched.length + picks.more.length === 0 && (
+          {picks.length > 0 ? <Rows key={city} title="Top-reviewed shows you haven’t seen" picks={picks} saved={ready.saved} /> : (
             <div className="card p-5 text-center">
               <p className="text-base font-semibold text-white mb-1">You’re all caught up here</p>
               <p className="text-sm text-gray-400">You’ve seen, saved or skipped every well-reviewed show in this city. New ones appear as they open.</p>

@@ -8,21 +8,27 @@ import { parsePicksDevice, togglePick } from '../../src/lib/picks-device';
 // The iPhone app runs the same cases against its copy of the rule (BRO-10298).
 const { file, today, cases } = JSON.parse(readFileSync(path.join(__dirname, 'fixtures/picks-cases.json'), 'utf8')) as {
   file: PicksCityFile; today: string;
-  cases: { name: string; ratings?: Record<string, number>; loved?: string[]; dismissed?: string[]; saved?: string[]; matched: [string, string][]; more: string[] }[];
+  cases: { name: string; ratings?: Record<string, number>; loved?: string[]; dismissed?: string[]; saved?: string[]; picks: [string, string | null][] }[];
 };
 
 for (const c of cases) {
   test(c.name, () => {
     const taste: Taste = { ratings: new Map(Object.entries(c.ratings ?? {})), loved: c.loved ?? [], dismissed: c.dismissed ?? [], saved: new Set(c.saved ?? []) };
     const got = pickFor(file, taste, today);
-    assert.deepEqual(got.matched.map((p) => [p.show.id, p.because!.title]), c.matched);
-    assert.deepEqual(got.more.map((p) => p.show.id), c.more);
+    assert.deepEqual(got.map((p) => [p.show.id, p.because?.title ?? null]), c.picks);
   });
 }
 
 test('one loved show never explains more than the limit', () => {
   const shows: PickShow[] = Array.from({ length: 6 }, (_, i) => ({ ...file.shows[0], id: `s${i}`, same: undefined, closingDate: undefined, m: [[0, 3, 'Same thing']] }));
-  assert.equal(pickFor({ ...file, shows }, { ratings: new Map([[file.past[0].ids[0], 5]]), loved: [], dismissed: [], saved: new Set() }, today).matched.length, MAX_PER_LOVED);
+  assert.equal(pickFor({ ...file, shows }, { ratings: new Map([[file.past[0].ids[0], 5]]), loved: [], dismissed: [], saved: new Set() }, today).filter((p) => p.because).length, MAX_PER_LOVED);
+});
+
+test('a loved show lifts a pick two places, never to the top of the list (BRO-10456)', () => {
+  // Jan 2027: every explained pick led, and the first six brought back fewer hidden favorites than plain review order.
+  const shows: PickShow[] = Array.from({ length: 8 }, (_, i) => ({ ...file.shows[0], id: `s${i}`, same: undefined, closingDate: undefined, m: i === 6 ? [[0, 3, 'Same thing']] : [] }));
+  const got = pickFor({ ...file, shows }, { ratings: new Map([[file.past[0].ids[0], 5]]), loved: [], dismissed: [], saved: new Set() }, today);
+  assert.deepEqual(got.map((p) => p.show.id), ['s0', 's1', 's2', 's3', 's6', 's4', 's5', 's7']);
 });
 
 test('loved count: four stars and up, plus taps that have no rating', () => {
@@ -32,7 +38,7 @@ test('loved count: four stars and up, plus taps that have no rating', () => {
 test('a low rating for one production outranks a tap on another', () => {
   const [bw, we] = file.past[0].ids;
   const shows: PickShow[] = [{ ...file.shows[0], id: 's', same: undefined, closingDate: undefined, m: [[0, 3, 'Same thing']] }];
-  const look = (ratings: [string, number][]) => pickFor({ ...file, shows }, { ratings: new Map(ratings), loved: [bw], dismissed: [], saved: new Set() }, today).matched.length;
+  const look = (ratings: [string, number][]) => pickFor({ ...file, shows }, { ratings: new Map(ratings), loved: [bw], dismissed: [], saved: new Set() }, today).filter((p) => p.because).length;
   assert.equal(look([]), 1);
   assert.equal(look([[we, 2]]), 0);
   assert.equal(look([[bw, 0]]), 1); // seen, no stars: the tap is all there is

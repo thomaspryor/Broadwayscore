@@ -12,9 +12,7 @@ import { pickAsCard } from '@/lib/picks-card';
 import { PICKS_SLOT_ID, holdPicksRow, rememberPicksRow } from '@/lib/picks-device';
 import { trackUgc } from '@/lib/ugc-analytics';
 
-/** Matched shows lead; top-reviewed ones they haven't seen fill the row up to this many. */
 const ROW = 8;
-const MAX_CARDS = 10;
 
 /**
  * "Picked for you" on the home page (BRO-10298): New York shows matched to the
@@ -52,8 +50,10 @@ export default function PickedForYouRow() {
   const picks = useMemo(
     () => {
       if (!known || !wanted || !file || file === 'failed') return [];
-      const { matched, more } = pickFor(file, { ...known, saved: savedBefore.current ?? known.saved }, getMarketDate('broadway'));
-      return matched.length === 0 ? [] : [...matched.slice(0, MAX_CARDS), ...more.slice(0, Math.max(0, ROW - matched.length))];
+      const all = pickFor(file, { ...known, saved: savedBefore.current ?? known.saved }, getMarketDate('broadway'));
+      const linked = all.findIndex((p) => p.because);
+      // The row promises a link to something they loved: one further down the list takes the last place.
+      return linked < 0 ? [] : linked < ROW ? all.slice(0, ROW) : [...all.slice(0, ROW - 1), all[linked]];
     },
     [known, wanted, file],
   );

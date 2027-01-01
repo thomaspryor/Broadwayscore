@@ -14,13 +14,13 @@
     ]
   },
   "cases": [
-    { "name": "no taste yet: best reviewed first, nothing claimed, a show closing in two days left out", "matched": [], "more": ["a", "b", "d"] },
-    { "name": "a loved show explains its picks, whichever production they saw", "ratings": { "hades-we": 4 }, "matched": [["a", "Hadestown"], ["b", "Hadestown"]], "more": ["d"] },
-    { "name": "the stronger match gives the reason, not the higher rating", "ratings": { "hades-bw": 5, "six-bw": 4 }, "matched": [["a", "Six"], ["b", "Hadestown"]], "more": ["d"] },
-    { "name": "a show they rated 3.5 or marked seen without stars explains nothing", "ratings": { "hades-bw": 3.5, "six-bw": 0 }, "matched": [], "more": ["a", "b", "d"] },
-    { "name": "a real rating outranks an earlier tap", "ratings": { "six-bw": 2 }, "loved": ["six-bw"], "matched": [], "more": ["a", "b", "d"] },
-    { "name": "seeing another production of the title counts as seen", "ratings": { "b-we": 0 }, "matched": [], "more": ["a", "d"] },
-    { "name": "taps work like loved shows", "loved": ["hades-bw"], "matched": [["a", "Hadestown"], ["b", "Hadestown"]], "more": ["d"] },
-    { "name": "not for me and already saved are left out", "loved": ["hades-bw"], "dismissed": ["a"], "saved": ["d"], "matched": [["b", "Hadestown"]], "more": [] }
+    { "name": "no taste yet: best reviewed first, nothing claimed, a show closing in two days left out", "picks": [["a", null], ["b", null], ["d", null]] },
+    { "name": "a loved show explains its picks, whichever production they saw", "ratings": {"hades-we": 4}, "picks": [["a", "Hadestown"], ["b", "Hadestown"], ["d", null]] },
+    { "name": "the stronger match gives the reason, not the higher rating", "ratings": {"hades-bw": 5, "six-bw": 4}, "picks": [["a", "Six"], ["b", "Hadestown"], ["d", null]] },
+    { "name": "a show they rated 3.5 or marked seen without stars explains nothing", "ratings": {"hades-bw": 3.5, "six-bw": 0}, "picks": [["a", null], ["b", null], ["d", null]] },
+    { "name": "a real rating outranks an earlier tap", "ratings": {"six-bw": 2}, "loved": ["six-bw"], "picks": [["a", null], ["b", null], ["d", null]] },
+    { "name": "seeing another production of the title counts as seen", "ratings": {"b-we": 0}, "picks": [["a", null], ["d", null]] },
+    { "name": "taps work like loved shows", "loved": ["hades-bw"], "picks": [["a", "Hadestown"], ["b", "Hadestown"], ["d", null]] },
+    { "name": "not for me and already saved are left out", "loved": ["hades-bw"], "dismissed": ["a"], "saved": ["d"], "picks": [["b", "Hadestown"]] }
   ]
 }

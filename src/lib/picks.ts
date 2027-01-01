@@ -1,13 +1,15 @@
 /**
  * Picked for you (BRO-10298): well-reviewed shows running in a city that the
- * person has not seen, those that share something with a show they loved first.
+ * person has not seen, best reviewed first, saying which share something with a show they loved.
  * Pure: no clock, no storage, no network, so the page, the home row and
  * tests/unit/picks.test.ts share it and the iPhone app mirrors it. It runs on
  * the reader's own device; their ratings are never sent anywhere for this.
  *
  * Order is critics and audiences together. A backtest on readers' ratings
  * (Dec 2026) found no personal ordering that beat it, so there is no "match"
- * number: a loved show explains a pick, it does not score it.
+ * number: a loved show explains a pick, it does not score it. Listing every
+ * explained show first hid favorites (Jan 2027: 42% of hidden ones in the first
+ * six, against 56% in review order), so an explanation lifts a show a little.
  */
 import { addDays } from './add-days';
 
@@ -22,6 +24,8 @@ export const PICK_CITIES: readonly { value: PickCity; label: string }[] = [
 export const LOVED_FROM = 4;
 /** One loved show explains at most this many picks, so the list stays varied. */
 export const MAX_PER_LOVED = 2;
+/** Places a pick moves up for sharing something with a loved show; the half settles ties its way. */
+const LINK_LIFT = 2.5;
 /** A show that closes sooner than this many days from today is too late to suggest. */
 export const MIN_DAYS_LEFT = 3;
 /** The home page row needs this many shows, at least one of them matched, to be worth its space. */
@@ -95,11 +99,6 @@ export interface Pick {
   because: { title: string; share: string } | null;
 }
 
-export interface Picks {
-  matched: Pick[];
-  more: Pick[];
-}
-
 const TAPPED_STARS = 4.5;
 
 /** Their best star rating for any production of a title; 0 when they gave none. It outranks an earlier tap. */
@@ -126,25 +125,22 @@ export function lovedCount(taste: { ratings: Taste['ratings']; loved: Taste['lov
   return ids.size;
 }
 
-export function pickFor(file: PicksCityFile, taste: Taste, today: string): Picks {
+export function pickFor(file: PicksCityFile, taste: Taste, today: string): Pick[] {
   const loved = lovedPast(file.past, taste);
   const gone = new Set([...taste.ratings.keys(), ...taste.loved, ...taste.dismissed, ...taste.saved]);
   const lastDay = addDays(today, MIN_DAYS_LEFT);
   const used = new Map<number, number>();
-  const matched: Pick[] = [];
-  const more: Pick[] = [];
+  const picks: Pick[] = [];
   for (const show of file.shows) {
     if (gone.has(show.id) || show.same?.some((id) => gone.has(id))) continue;
     if (show.closingDate && show.closingDate < lastDay) continue;
     const best = show.m
       .filter(([i]) => loved.has(i) && (used.get(i) ?? 0) < MAX_PER_LOVED)
       .sort((a, b) => b[1] - a[1] || loved.get(b[0])! - loved.get(a[0])!)[0];
-    if (best) {
-      used.set(best[0], (used.get(best[0]) ?? 0) + 1);
-      matched.push({ show, because: { title: file.past[best[0]].title, share: best[2] } });
-    } else more.push({ show, because: null });
+    if (best) used.set(best[0], (used.get(best[0]) ?? 0) + 1);
+    picks.push({ show, because: best ? { title: file.past[best[0]].title, share: best[2] } : null });
   }
-  return { matched, more };
+  return picks.map((pick, i) => ({ pick, at: i - (pick.because ? LINK_LIFT : 0) })).sort((a, b) => a.at - b.at).map((x) => x.pick);
 }
 
 /** The city to open in: the one where they have seen more shows, New York when it is even. */
