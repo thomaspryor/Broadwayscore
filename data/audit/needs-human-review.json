@@ -1,12 +1,12 @@
 {
   "_meta": {
-    "generatedAt": "2027-01-01T08:23:44.632Z",
-    "totalFlagged": 39,
+    "generatedAt": "2027-01-01T08:35:31.487Z",
+    "totalFlagged": 40,
     "reasons": {
       "originalScore-llm-conflict": 21,
       "aggregator-thumb-contradicts-llm": 7,
       "possible-tour-fulltext": 2,
-      "venue-url-mismatch": 9
+      "venue-url-mismatch": 10
     }
   },
   "reviews": [
@@ -232,7 +232,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T08:22:39.274Z"
+      "flaggedAt": "2027-01-01T08:34:51.150Z"
     },
     {
       "showId": "legally-blonde-tour-2022",
@@ -414,7 +414,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2027-01-01T08:23:09.247Z"
+      "flaggedAt": "2027-01-01T08:35:08.340Z"
     },
     {
       "showId": "the-addams-family-2010",
@@ -513,6 +513,20 @@
       "bwwThumb": null,
       "bwwScore": null,
       "flaggedAt": "2027-01-01T08:03:18.588Z"
+    },
+    {
+      "showId": "the-weatherman-off-west-end-2019",
+      "outletId": "sunday-times",
+      "criticName": "Quentin Letts",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Almeida Theatre but show venue is Park Theatre",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2027-01-01T08:35:15.307Z"
     },
     {
       "showId": "the-wedding-singer-regional-2026",
