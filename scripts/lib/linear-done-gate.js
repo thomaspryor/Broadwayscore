@@ -246,6 +246,10 @@ function checkDoneEvidence({ targetStateType, title = '', description = '', comm
   }
 
   const result = execute(evaluateDoneTransition({ prRef, notes: description, comments }));
+  // BRO-10469 cousin: a partial claim (say, no "checked") must be named next to the red check too.
+  if (prRef && result.cmd && result.allowed === false) {
+    result.reason += '\n\nThe PR-EVIDENCE line on this card was NOT accepted either: it must say merged, deployed and checked.';
+  }
   return { gated: true, ...result };
 }
 

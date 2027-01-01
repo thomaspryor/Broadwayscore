@@ -31,3 +31,15 @@ test('a rejected PR claim is named in the refusal next to the red check', () => 
   assert.ok(r.reason.includes(why), r.reason);
   assert.match(r.reason, /whose message names this issue/);
 });
+
+test('a partial PR claim is named in the refusal next to the red check', () => {
+  const r = checkLinearDoneTransition({
+    targetStateType: 'completed',
+    description: `## Acceptance criteria\n\nVERIFY: ${CMD}`,
+    commentText: 'PR-EVIDENCE: merged deployed (https://github.com/thomaspryor/Broadwayscore/commit/82b4b4c5b0a3df6575fe058f7bbc0665be23ca49)',
+    verifyCmdEvidence: () => ({ allowed: false, verdict: 'own-verify-failed', reason: 'FAIL: last case 23d ago, needs 28' }),
+  });
+  assert.equal(r.allowed, false);
+  assert.match(r.reason, /needs 28/);
+  assert.match(r.reason, /must say merged, deployed and checked/);
+});
