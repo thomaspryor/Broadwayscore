@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10427-second-flag",
+  "planId": "1728c06c-ee49-49b9-9a1f-b387fe6819f4",
+  "status": "pending",
+  "createdAt": "2027-01-01T14:09:37.475Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Put back 12 reviews every model called real that stayed hidden under a second flag (BRO-10427)",
+    "steps": [
+      "allegiance-2015/vulture--jesse-green.json: wrongShow",
+      "allegiance-2015/vulture--jesse-green.json: wrongShowManualClear",
+      "american-son-2018/newyorker--vinson-cunningham.json: wrongShow",
+      "american-son-2018/newyorker--vinson-cunningham.json: wrongShowManualClear",
+      "art-2025/la-voce-di-new-york--jk-clarke.json: wrongShow",
+      "art-2025/la-voce-di-new-york--jk-clarke.json: wrongShowManualClear",
+      "diana-the-musical-2021/guardian--alexis-soloski.json: wrongShow",
+      "diana-the-musical-2021/guardian--alexis-soloski.json: wrongShowManualClear",
+      "driving-miss-daisy-2010/village-voice--michael-feingold.json: wrongShow",
+      "driving-miss-daisy-2010/village-voice--michael-feingold.json: wrongShowManualClear",
+      "natasha-pierre-and-the-great-comet-of-1812-2016/cultural-weekly--david-sheward.json: wrongShow",
+      "natasha-pierre-and-the-great-comet-of-1812-2016/cultural-weekly--david-sheward.json: wrongShowManualClear",
+      "the-bands-visit-2017/gay-city-news--christopher-byrne.json: wrongShow",
+      "the-bands-visit-2017/gay-city-news--christopher-byrne.json: wrongShowManualClear",
+      "the-ferryman-2018/newyorker--vinson-cunningham.json: wrongShow",
+      "the-ferryman-2018/newyorker--vinson-cunningham.json: wrongShowManualClear",
+      "the-last-ship-2014/timeout--david-cote.json: wrongShow",
+      "the-last-ship-2014/timeout--david-cote.json: wrongShowManualClear",
+      "the-price-2017/huffpost--michael-glitz.json: wrongShow",
+      "the-price-2017/huffpost--michael-glitz.json: wrongShowManualClear",
+      "the-prom-2018/newyorker--alexandra-schwartz.json: wrongShow",
+      "the-prom-2018/newyorker--alexandra-schwartz.json: wrongShowManualClear",
+      "to-kill-a-mockingbird-2018/newyorker--vinson-cunningham.json: wrongShow",
+      "to-kill-a-mockingbird-2018/newyorker--vinson-cunningham.json: wrongShowManualClear"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "allegiance-2015/vulture--jesse-green.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "allegiance-2015/vulture--jesse-green.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "allegiance-2015/vulture--jesse-green.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "allegiance-2015/vulture--jesse-green.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "american-son-2018/newyorker--vinson-cunningham.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "american-son-2018/newyorker--vinson-cunningham.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "american-son-2018/newyorker--vinson-cunningham.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "american-son-2018/newyorker--vinson-cunningham.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "art-2025/la-voce-di-new-york--jk-clarke.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "art-2025/la-voce-di-new-york--jk-clarke.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "art-2025/la-voce-di-new-york--jk-clarke.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "art-2025/la-voce-di-new-york--jk-clarke.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "diana-the-musical-2021/guardian--alexis-soloski.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "diana-the-musical-2021/guardian--alexis-soloski.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "diana-the-musical-2021/guardian--alexis-soloski.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "diana-the-musical-2021/guardian--alexis-soloski.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "driving-miss-daisy-2010/village-voice--michael-feingold.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "driving-miss-daisy-2010/village-voice--michael-feingold.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "driving-miss-daisy-2010/village-voice--michael-feingold.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "driving-miss-daisy-2010/village-voice--michael-feingold.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/cultural-weekly--david-sheward.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "natasha-pierre-and-the-great-comet-of-1812-2016/cultural-weekly--david-sheward.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/cultural-weekly--david-sheward.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "natasha-pierre-and-the-great-comet-of-1812-2016/cultural-weekly--david-sheward.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-2017/gay-city-news--christopher-byrne.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-bands-visit-2017/gay-city-news--christopher-byrne.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-bands-visit-2017/gay-city-news--christopher-byrne.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-bands-visit-2017/gay-city-news--christopher-byrne.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-ferryman-2018/newyorker--vinson-cunningham.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-ferryman-2018/newyorker--vinson-cunningham.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-ferryman-2018/newyorker--vinson-cunningham.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-ferryman-2018/newyorker--vinson-cunningham.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-last-ship-2014/timeout--david-cote.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-last-ship-2014/timeout--david-cote.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-last-ship-2014/timeout--david-cote.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-last-ship-2014/timeout--david-cote.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-price-2017/huffpost--michael-glitz.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-price-2017/huffpost--michael-glitz.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-price-2017/huffpost--michael-glitz.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-price-2017/huffpost--michael-glitz.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-prom-2018/newyorker--alexandra-schwartz.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "the-prom-2018/newyorker--alexandra-schwartz.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-prom-2018/newyorker--alexandra-schwartz.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-prom-2018/newyorker--alexandra-schwartz.json: wrongShowManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "to-kill-a-mockingbird-2018/newyorker--vinson-cunningham.json",
+        "field": "wrongShow",
+        "oldValue": true,
+        "newValue": false,
+        "description": "to-kill-a-mockingbird-2018/newyorker--vinson-cunningham.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "to-kill-a-mockingbird-2018/newyorker--vinson-cunningham.json",
+        "field": "wrongShowManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "to-kill-a-mockingbird-2018/newyorker--vinson-cunningham.json: wrongShowManualClear"
+      }
+    ]
+  }
+}

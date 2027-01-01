@@ -59,6 +59,13 @@ function releaseEdits(rule, d) {
   switch (rule) {
     case 'wrongProduction': return { wrongProduction: false, wrongProductionManualClear: true };
     case 'wrongShow': return { wrongShow: false, wrongShowManualClear: true };
+    // BRO-10427: the content check files one doubt under both flags (wrongProduction AND wrongShow, with incompleteReason
+    // wrong_content). Lifting the first surfaces this rule for the second; without this case 12 of 260 reviews every
+    // model called real stayed hidden, and a settled vote is never asked again.
+    case 'wrongContentFlagsUncleared': return {
+      ...(d && d.wrongShow ? { wrongShow: false, wrongShowManualClear: true } : {}),
+      ...(d && d.wrongProduction === true ? { wrongProduction: false, wrongProductionManualClear: true } : {}),
+    };
     case 'cvWrongArticleHighConfidence': return { wrongArticleManualClear: true };
     // explainExclusion's nonReview reads four flags (isNonReview, isNotReview, nonReviewFlag, nonReviewContent); clear
     // each one the record carries, the way review-field-edit.js lets a fix plan (marker first, then the flag false).

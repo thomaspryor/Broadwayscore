@@ -141,6 +141,20 @@ test('settleRecord: one review verdict lifts each releasable rule in turn (wrong
   assert.match(r.action, /^release wrongProduction/);
 });
 
+test('settleRecord: one doubt filed as wrong production AND wrong show is lifted whole (BRO-10427)', async () => {
+  // The shape the content check leaves: both flags plus incompleteReason; a url that does not name the show.
+  const d = { ...base(), url: 'https://www.nytimes.com/2025/03/02/theater/two-plays.html', wrongProduction: true, wrongProductionReason: 'CV-promoted: another play',
+    wrongShow: true, wrongShowReason: 'CV-promoted: another play', incompleteReason: 'wrong_content', contentTier: 'invalid' };
+  const vote = (verdict) => async () => ['claude', 'openai', 'gemini'].map((model) => ({ model, verdict }));
+  const opts = { show, filePath: FP, explain: explainExclusion, prompt: () => 'P', voterCount: 3, now: NOW };
+  const r = await settleRecord({ cls: 'H' }, d, { ...opts, castVote: vote('review') });
+  assert.doesNotMatch(r.action, /still excluded/);
+  assert.equal(explainExclusion(r.next, show, FP), null);
+  assert.equal(r.next.wrongShowManualClear, true);
+  const stays = await settleRecord({ cls: 'H' }, d, { ...opts, castVote: vote('not_review') });
+  assert.equal(stays.next.wrongShow, true, 'a "not a review" vote lifts nothing');
+});
+
 test('settleRecord: a release that does not lift the rule writes no edit and counts a failure', async () => {
   const d = held('nonReview');
   const r = await settleRecord({ cls: 'H' }, d, {
