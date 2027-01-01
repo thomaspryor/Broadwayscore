@@ -305,7 +305,7 @@ describe('BRO-10343: live-data tests never run newer code against older data', (
   });
 
   test('no private-data push runs after the refresh (it reset the push snapshots)', () => {
-    const late = steps.slice(live).map(actionName).filter((n) => /^push-(core-data|review-texts|aggregator-archive)$/.test(n || ''));
+    const late = steps.slice(prune).map(actionName).filter((n) => /^push-(core-data|review-texts|aggregator-archive)$/.test(n || ''));
     assert.deepEqual(late, []);
   });
 });
