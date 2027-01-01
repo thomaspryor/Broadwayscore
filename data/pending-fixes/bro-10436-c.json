@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10436-c",
   "planId": "b0df5be8-003d-4c74-b52f-b9636fac2d30",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T08:47:41.924Z",
   "submitter": {
     "name": null,
@@ -23,5 +23,17 @@
         "overwrite": true
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T09:47:52.889Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved garry-starr-classic-penguins-off-west-end-2026/the-100-word-review--unknown.json → garry-starr-classic-penguins-off-broadway-2026/the-100-word-review--unknown.json",
+      "cleared": [],
+      "removed": "garry-starr-classic-penguins-off-west-end-2026/the-100-word-review--unknown.json",
+      "reviewUrl": "https://www.the100wordreview.com/garry-starr-classic-penguins-at-studio-seaview-1-2"
+    }
+  ],
+  "executedIn": "ci"
 }
