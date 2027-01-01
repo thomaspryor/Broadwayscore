@@ -77,7 +77,7 @@ function flagsSettledElsewhere(d, flags, now) {
   if (byPerson) return true;
   const heldOut = require('./held-out-settlement');
   return heldOut.CLASSES.some((c) => (heldOut.liveSettlement(d, c, now) || { verdict: 'review' }).verdict !== 'review')
-    || ['./live-wrong-production-settlement', './unnamed-show-settlement'].some((m) => (require(m).liveSettlement(d, now) || {}).verdict === 'other_production');
+    || [require('./live-wrong-production-settlement'), require('./unnamed-show-settlement')].some((m) => (m.liveSettlement(d, now) || {}).verdict === 'other_production');
 }
 
 /**
