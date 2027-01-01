@@ -1,13 +1,10 @@
 {
-  "updatedAt": "2027-01-01T03:36:11.993Z",
-  "scanned": 6320,
-  "showsWithViolations": 767,
-  "totalViolations": 1071,
-  "newSinceLastRun": 2,
-  "newViolationKeys": [
-    "blues-for-an-alabama-sky-west-end-2022::express-uk--neil-norman.json",
-    "101-dalmatians-off-west-end-2022::express-uk--neil-norman.json"
-  ],
+  "updatedAt": "2027-01-01T06:44:10.578Z",
+  "scanned": 6345,
+  "showsWithViolations": 766,
+  "totalViolations": 1070,
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
   "actionableViolations": 1,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -814,7 +811,6 @@
     "the-fellowship-off-west-end-2022::british-theatre--howard-loxton.json",
     "the-fellowship-off-west-end-2022::thestage--jn-benjamin.json",
     "the-dance-of-death-off-west-end-2022::whatsonstage--alun-hood.json",
-    "101-dalmatians-off-west-end-2022::express-uk--neil-norman.json",
     "the-trials-off-west-end-2022::guardian--arifa-akbar.json",
     "play-on-off-west-end-2025::thestage--dave-fargnoli.json",
     "play-on-off-west-end-2025::times-uk--clive-davis.json",
@@ -18379,30 +18375,6 @@
       ]
     },
     {
-      "showId": "101-dalmatians-off-west-end-2022",
-      "title": "101 Dalmatians",
-      "openingDate": "2022-07-25",
-      "message": "express-uk/Neil Norman (express-uk--neil-norman.json) SHIPPED but fullText never mentions '101 Dalmatians' (1330 chars, textIssues flag set): https://www.express.co.uk/entertainment/theatre/1647458/101-dalmatians-musical-review-dodie-smith-regents-park",
-      "violations": [
-        {
-          "filename": "express-uk--neil-norman.json",
-          "url": "https://www.express.co.uk/entertainment/theatre/1647458/101-dalmatians-musical-review-dodie-smith-regents-park",
-          "outletId": "express-uk",
-          "criticName": "Neil Norman",
-          "haystackLength": 1330,
-          "textIssuesFlag": true,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "the-trials-off-west-end-2022",
       "title": "The Trials",
       "openingDate": "2022-08-16",
@@ -24364,10 +24336,10 @@
     }
   ],
   "triage": {
-    "total": 1071,
+    "total": 1070,
     "counts": {
       "excerpt": 147,
-      "unresolved": 875,
+      "unresolved": 874,
       "wrong-production": 1,
       "truncated": 48
     },
@@ -25846,22 +25818,13 @@
       },
       {
         "outletId": "express-uk",
-        "total": 11,
+        "total": 10,
         "counts": {
-          "unresolved": 6,
+          "unresolved": 5,
           "truncated": 5
         },
         "requiresArticleReview": true,
         "candidates": [
-          {
-            "file": "101-dalmatians-off-west-end-2022/express-uk--neil-norman.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
           {
             "file": "blues-for-an-alabama-sky-west-end-2022/express-uk--neil-norman.json",
             "bucket": "truncated",

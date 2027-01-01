@@ -1,28 +1,27 @@
 {
-  "updatedAt": "2027-01-01T03:35:59.552Z",
-  "scanned": 6320,
+  "updatedAt": "2027-01-01T06:43:53.011Z",
+  "scanned": 6345,
   "showsWithViolations": 0,
   "totalViolations": 0,
   "newSinceLastRun": 0,
   "handled": {
     "not-shipped": 90,
-    "live-vote-kept": 2794,
+    "live-vote-kept": 2797,
     "duplicate-not-shipped": 94,
     "rebuild-skip-audit": 30,
     "manual-clear-reason": 11,
     "prior-run-or-tour-leg": 90,
     "self-healed": 75,
-    "temporal-override-low-confidence": 6,
-    "awaiting-live-vote": 1,
-    "first-check-voted": 1
+    "temporal-override-low-confidence": 5,
+    "awaiting-live-vote": 1
   },
   "newViolationKeys": [],
   "violationKeys": [],
   "pendingSince": {
-    "jagged-little-pill-tour-2022::media-mikes--special.json": {
+    "christmas-carol-goes-wrong-west-end-2026::jackstage--venelina-peneva.json": {
       "settler": "awaiting-live-vote",
-      "since": "2027-01-01T03:35:56.806Z",
-      "first": "2027-01-01T03:35:56.806Z"
+      "since": "2027-01-01T06:43:46.643Z",
+      "first": "2027-01-01T06:43:46.643Z"
     }
   },
   "hits": []
