@@ -1,0 +1,120 @@
+{
+  "issueNumber": "bro-10514",
+  "planId": "b2b8a241-6abf-408b-9d5c-95cca4e04987",
+  "status": "pending",
+  "createdAt": "2027-01-01T21:14:46.392Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Two running UK shows with no page: Singin' in the Rain tour and Charlie at Curve, Leicester",
+    "steps": [
+      "add-show",
+      "add-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "singin-in-the-rain-uk-tour-regional-2026",
+          "slug": "singin-in-the-rain-uk-tour-regional-2026",
+          "title": "Singin' in the Rain",
+          "venue": "Crucible Theatre, Sheffield (UK and Ireland Tour)",
+          "previewsStartDate": "2026-11-26",
+          "openingDate": "2026-12-03",
+          "closingDate": "2027-09-04",
+          "status": "open",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "discoverySource": "manual-user-request",
+          "provisional": true,
+          "closingDateSource": "two-source:web",
+          "tags": [
+            "regional",
+            "uk-tour",
+            "musical"
+          ],
+          "city": "sheffield-uk",
+          "synopsis": "Hollywood, 1927. Silent film star Don Lockwood has fame, adulation and a studio-made romance with his leading lady, Lina Lamont. Then he meets chorus girl Kathy Selden, and the arrival of talking pictures turns the whole business upside down. Jonathan Church's staging of the MGM film musical opens in Sheffield before touring the UK and Ireland.",
+          "creativeTeam": [
+            {
+              "name": "Jonathan Church",
+              "role": "Director"
+            },
+            {
+              "name": "Andrew Wright",
+              "role": "Choreographer"
+            }
+          ],
+          "openingDateSource": "first-review-date",
+          "officialUrl": "https://singinintherainshow.com/",
+          "evidenceUrls": [
+            "https://singinintherainshow.com/",
+            "https://www.broadwayworld.com/article/SINGIN-IN-THE-RAIN-Musical-Will-Return-on-UK-and-Ireland-Tour-20260514",
+            "https://everything-theatre.co.uk/2026/12/review-singin-in-the-rain-crucible-theatre-sheffield/",
+            "https://www.whatsonstage.com/news/singin-in-the-rain-at-sheffield-crucible-and-on-tour-review_1738857/"
+          ],
+          "statusSource": "First performance 2026-11-26 at the Crucible, Sheffield; final tour stop Cardiff to 2027-09-04 (tour's own site and Everything Theatre agree). Opening set to the day before the first reviews, all dated 2026-12-04 (BRO-10514)",
+          "images": {
+            "poster": "/images/shows/singin-in-the-rain-uk-tour-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/singin-in-the-rain-uk-tour-regional-2026/thumbnail.webp",
+            "hero": "/images/shows/singin-in-the-rain-uk-tour-regional-2026/hero.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "charlie-and-the-chocolate-factory-curve-regional-2026",
+          "slug": "charlie-and-the-chocolate-factory-curve-regional-2026",
+          "title": "Charlie and the Chocolate Factory",
+          "venue": "Curve, Leicester",
+          "previewsStartDate": "2026-11-21",
+          "openingDate": "2026-12-02",
+          "closingDate": "2027-01-16",
+          "status": "open",
+          "type": "musical",
+          "isRevival": true,
+          "category": "regional",
+          "market": "regional",
+          "discoverySource": "manual-user-request",
+          "provisional": true,
+          "closingDateSource": "two-source:web",
+          "tags": [
+            "regional",
+            "musical"
+          ],
+          "city": "leicester-uk",
+          "synopsis": "Charlie Bucket finds the last golden ticket and steps inside Willy Wonka's secretive factory with four far less charming winners. Nikolai Foster directs this staging of the Roald Dahl musical, with songs by Marc Shaiman and Scott Wittman, at Curve in Leicester ahead of its London season at the Coliseum.",
+          "creativeTeam": [
+            {
+              "name": "Nikolai Foster",
+              "role": "Director"
+            },
+            {
+              "name": "Ebony Molina",
+              "role": "Choreographer"
+            }
+          ],
+          "openingDateSource": "two-source:web",
+          "officialUrl": "https://www.curveonline.co.uk/shows/charlie-and-the-chocolate-factory-2026/",
+          "evidenceUrls": [
+            "https://www.curveonline.co.uk/shows/charlie-and-the-chocolate-factory-2026/",
+            "https://eastmidlandstheatre.com/2026/08/26/promo-curve-announce-cast-and-extension-of-charlie-and-the-chocolate-factory/",
+            "https://www.londontheatre.co.uk/theatre-news/news/everything-you-need-to-know-about-charlie-and-the-chocolate-factory-in-the-west-end"
+          ],
+          "statusSource": "Curve, Leicester, 2026-11-21 to 2027-01-16, press night 2026-12-02 (Curve and East Midlands Theatre agree) (BRO-10514)",
+          "images": {
+            "poster": "/images/shows/charlie-and-the-chocolate-factory-curve-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/charlie-and-the-chocolate-factory-curve-regional-2026/thumbnail.webp",
+            "hero": "/images/shows/charlie-and-the-chocolate-factory-curve-regional-2026/hero.webp"
+          }
+        }
+      }
+    ]
+  }
+}
