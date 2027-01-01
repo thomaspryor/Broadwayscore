@@ -63,6 +63,7 @@ jobs:
         shell: bash
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FLEX: '1' # half price, catch-up work only (scripts/lib/gemini-flex.js)
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}

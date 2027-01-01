@@ -175,7 +175,7 @@ function buildUserPrompt(text, score, hint, showTitle) {
 // ============================================================
 // LLM Providers
 // ============================================================
-function callGemini(systemPrompt, userPrompt) {
+async function callGemini(systemPrompt, userPrompt) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('GEMINI_API_KEY not set');
 
@@ -192,36 +192,22 @@ function callGemini(systemPrompt, userPrompt) {
     generationConfig: { temperature: 0.1, maxOutputTokens: 300, thinkingConfig: geminiThinkingOff(GEMINI_FLASH) }
   });
 
-  return new Promise((resolve, reject) => {
-    const req = https.request(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      timeout: 60000,
-    }, (res) => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('error', reject);
-      res.on('end', () => {
-        if (res.statusCode === 200) {
-          try {
-            const json = JSON.parse(data);
-            const text = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            resolve(text.trim());
-          } catch (e) {
-            reject(new Error(`Gemini parse error: ${e.message}`));
-          }
-        } else if (res.statusCode === 429) {
-          reject(new Error('RATE_LIMIT'));
-        } else {
-          reject(new Error(`Gemini HTTP ${res.statusCode}: ${data.slice(0, 200)}`));
-        }
-      });
-    });
-    req.on('error', reject);
-    req.on('timeout', () => { req.destroy(new Error('Gemini API request timed out after 60s')); }); // BRO-3838
-    req.write(body);
-    req.end();
-  });
+  // fetch, not https.request: the half-price lane (gemini-flex.js, GEMINI_FLEX=1) only covers fetch.
+  let res;
+  let data;
+  try {
+    res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(60000) });
+    data = await res.text();
+  } catch (e) {
+    // Never pass on a message that could quote the URL: it carries the key.
+    throw new Error(e && e.name === 'TimeoutError' ? 'Gemini API request timed out after 60s' : `Gemini network error: ${(e && e.cause && e.cause.code) || (e && e.name) || 'unknown'}`);
+  }
+  if (res.status === 429) throw new Error('RATE_LIMIT');
+  if (res.status !== 200) throw new Error(`Gemini HTTP ${res.status}: ${data.slice(0, 200)}`);
+  let json;
+  try { json = JSON.parse(data); } catch (e) { throw new Error(`Gemini parse error: ${e.message}`); }
+  const text = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  return text.trim();
 }
 
 function callOpenAI(systemPrompt, userPrompt) {

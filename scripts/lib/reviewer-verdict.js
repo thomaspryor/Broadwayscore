@@ -20,6 +20,7 @@ const { execFileSync } = require('child_process');
 
 const VERDICT_FILE = 'reviewer-verdicts.jsonl';
 const MAX_DIFF_CHARS = 400_000;
+const SPEND_LEDGER = 'data/audit/llm-session-usage.jsonl';
 const VERDICT_LINE_RE = /^VERDICT: (SHIP|FIX)$/;
 
 // A picture or font the reviewer cannot read is not code; anything else it cannot be shown blocks.
@@ -90,12 +91,25 @@ function recordGate({ root, cwdRoot, fromReviewer, evidence }) {
   return { ...v, evidence: { ...evidence, checks: [...((evidence && evidence.checks) || []), 'reviewer-verdict ship'] } };
 }
 
+/** PURE. Is this ledger diff nothing but new session spend rows (short, flat JSON)? Removed or edited lines, or anything else, were never reviewed. */
+function onlySpendRowsAdded(diff) {
+  const lines = String(diff).split('\n');
+  const at = lines.findIndex((l) => l.startsWith('@@'));
+  if (at < 0) return !String(diff).trim();
+  return lines.slice(at).every((l) => {
+    if (l === '' || l.startsWith('@@')) return true;
+    if (!l.startsWith('+') || l.length > 800) return false;
+    try { const r = JSON.parse(l.slice(1)); return r.kind === 'session' && !!r.provider && Object.values(r).every((v) => v === null || typeof v !== 'object'); } catch { return false; }
+  });
+}
+
 /** PURE. -> { ok, reason } */
-function evaluateVerdicts({ entries, state, baseCovers }) {
+function evaluateVerdicts({ entries, state, baseCovers, sameButLedger = () => false }) {
   if (state.dirty) return { ok: false, reason: 'tracked files have uncommitted edits: commit, then run the reviewer again' };
   const all = codeRows(entries);
-  const mine = all.filter((e) => e.tree === state.tree && baseCovers(e.base));
-  if (hasFix(all, state)) return { ok: false, reason: FIX_REASON };
+  // BRO-10486: recording a pass commits this session's spend rows into the ledger, which changes the tree and nothing under review.
+  const mine = all.filter((e) => (e.tree === state.tree && baseCovers(e.base)) || (e.base === state.base && sameButLedger(e.commit)));
+  if (hasFix(all, state) || mine.some((e) => e.verdict === 'fix')) return { ok: false, reason: FIX_REASON };
   if (!mine.some((e) => e.verdict === 'ship')) return { ok: false, reason: 'no reviewer SHIP verdict for this exact code: commit, then run `node scripts/gemini/review.js --verdict`' };
   return { ok: true, reason: 'reviewer SHIP on this exact code' };
 }
@@ -107,7 +121,11 @@ function checkRecordable(root) {
     const baseCovers = (base) => {
       try { git(root, ['merge-base', '--is-ancestor', String(base), state.base]); return true; } catch { return false; }
     };
-    return evaluateVerdicts({ entries: readVerdicts(root), state, baseCovers });
+    const sameButLedger = (commit) => {
+      if (!/^[0-9a-f]{40}$/.test(String(commit))) return false;
+      try { git(root, ['diff', '--quiet', commit, 'HEAD', '--', '.', `:(exclude)${SPEND_LEDGER}`]); return onlySpendRowsAdded(git(root, ['diff', '-U0', '--no-color', '--no-ext-diff', commit, 'HEAD', '--', SPEND_LEDGER])); } catch { return false; }
+    };
+    return evaluateVerdicts({ entries: readVerdicts(root), state, baseCovers, sameButLedger });
   } catch (e) {
     return { ok: false, reason: `could not check the reviewer verdict: ${String(e && e.message).split('\n')[0]}` };
   }
@@ -175,7 +193,8 @@ async function runVerdictReview({ root, rules = '', buildBundle, ask, now = new 
 // file cannot be reviewed again by this tool after its first edit, so it needs a session with a person.
 
 const REVIEWER_FILES = ['scripts/gemini/review.js', 'scripts/gemini/review-bundle.js', 'scripts/lib/reviewer-verdict.js',
-  'scripts/lib/review-gate.mjs', 'scripts/lib/infra-review-scope.js', 'scripts/lib/models.js', 'scripts/lib/llm-usage-install.js'];
+  'scripts/lib/review-gate.mjs', 'scripts/lib/infra-review-scope.js', 'scripts/lib/models.js', 'scripts/lib/llm-usage-install.js',
+  'scripts/lib/gemini-flex.js', 'scripts/lib/gemini-usage-ledger.js', 'scripts/lib/llm-batch.js'];
 const PLAN_MIN_CHARS = 400;
 const PLAN_MAX_CHARS = 60_000;
 const PLAN_SHIP_MS = 60 * 60_000;
@@ -301,4 +320,4 @@ function checkPlanRecordable({ root, planText, sessionId, ledger, nowMs = Date.n
   } catch (e) { return { ok: false, reason: `could not check the plan verdict: ${String(e && e.message).split('\n')[0]}` }; }
 }
 
-module.exports = { REVIEWER_FILES, gatedInPlan, planHash, runPlanReview, planRecordable, checkPlanRecordable, verdictPath, repoState, parseVerdict, readVerdicts, evaluateVerdicts, checkRecordable, recordGate, runVerdictReview, MAX_DIFF_CHARS };
+module.exports = { REVIEWER_FILES, onlySpendRowsAdded, gatedInPlan, planHash, runPlanReview, planRecordable, checkPlanRecordable, verdictPath, repoState, parseVerdict, readVerdicts, evaluateVerdicts, checkRecordable, recordGate, runVerdictReview, MAX_DIFF_CHARS };

@@ -39,8 +39,9 @@ async function askGemini(prompt, opts = {}) {
     if (res.status === 429 || res.status >= 500) { await sleep(4000 * (a + 1)); continue; }
     if (j.error) throw new Error(`gemini: ${j.error.message}`);
     const u = j.usageMetadata || {};
-    const cost = ((u.promptTokenCount || 0) + (u.toolUsePromptTokenCount || 0)) * PRICE.gemini.in
-      + ((u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0)) * PRICE.gemini.out + (opts.grounded ? PRICE.gemini.grounded : 0);
+    const lane = u.serviceTier === 'flex' ? 0.5 : 1; // gemini-flex.js: half the token price
+    const cost = lane * (((u.promptTokenCount || 0) + (u.toolUsePromptTokenCount || 0)) * PRICE.gemini.in
+      + ((u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0)) * PRICE.gemini.out) + (opts.grounded ? PRICE.gemini.grounded : 0);
     spend.usd += cost; spend.gemini += cost; spend.calls++;
     const c = (j.candidates || [])[0] || {};
     return ((c.content || {}).parts || []).map((p) => p.text || '').join('');

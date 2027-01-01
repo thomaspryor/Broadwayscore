@@ -118,6 +118,7 @@ jobs:
           # Two voters on purpose (BRO-10182): checked against 444 known ratings with this pair; a third costs about 5x.
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FLEX: '1' # half price, catch-up work only (scripts/lib/gemini-flex.js)
           AUDIT_OPENAI_MODEL: gpt-5.6-luna
           INPUT_MODE: ${{ inputs.mode }}
           INPUT_LIMIT: ${{ inputs.limit }}
