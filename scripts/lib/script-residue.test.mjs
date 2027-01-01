@@ -171,3 +171,9 @@ test('prose between two ad calls survives, a bare prose word before braces is no
   const out2 = stripScriptResidue(`${lede}\n\n${ad}\n\n${REVIEW}\n\n${ad}\n\n${ad}`);
   assert.ok(out2.includes('is a complete disaster'), 'real opening verdict kept');
 });
+
+test('two leftover Word section rules at the head both go (BRO-10352)', () => {
+  const prose = 'The revival at the Booth is a warm, precise evening that earns every laugh it gets from a happy crowd. '.repeat(2);
+  const text = `div.WordSection1 { page: WordSection1; } div.WordSection2 { page: WordSection2; } --> ${prose}`;
+  assert.equal(stripScriptResidue(text), prose);
+});
