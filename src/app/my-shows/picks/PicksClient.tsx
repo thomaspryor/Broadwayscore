@@ -140,7 +140,7 @@ export default function PicksClient() {
       <Breadcrumb className="mb-3" items={[{ label: 'To See', href: '/my-shows?tab=watchlist' }, { label: 'Picked for you' }]} />
       <h1 className="text-3xl sm:text-4xl leading-tight font-bold text-white mb-1">Picked for you</h1>
       <p className="text-sm text-gray-400 mb-4">
-        {choosing ? 'Tell us a few shows you loved and we’ll find what to see next.' : loved > 0 ? 'Well-reviewed shows you haven’t seen, ranked by critics and audiences together. Shows like ones you loved get a small boost.' : 'Well-reviewed shows you haven’t seen.'}
+        {choosing ? 'Tell us a few shows you loved and we’ll find what to see next.' : loved > 0 ? 'Well-reviewed shows you haven’t seen, ranked by critics and audiences together. Shows like the ones you loved get a small boost.' : 'Well-reviewed shows you haven’t seen.'}
       </p>
       <div className="mb-4">
         <ToggleBar variant="pill" size="compact" ariaLabel="City" options={PICK_CITIES as { value: PickCity; label: string }[]} value={city ?? 'new-york'} onChange={setCity} />
