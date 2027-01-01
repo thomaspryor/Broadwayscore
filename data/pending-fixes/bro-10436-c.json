@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-10436-c",
+  "planId": "b0df5be8-003d-4c74-b52f-b9636fac2d30",
+  "status": "pending",
+  "createdAt": "2027-01-01T08:47:41.924Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Finish moving the Garry Starr New York review off the London show",
+    "steps": [
+      "Finish the bro-10436 move: the destination holds only an empty stub of the same page (BRO-10436)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "garry-starr-classic-penguins-off-west-end-2026/the-100-word-review--unknown.json",
+        "destPath": "garry-starr-classic-penguins-off-broadway-2026/the-100-word-review--unknown.json",
+        "description": "Finish the bro-10436 move: the destination holds only an empty stub of the same page (BRO-10436)",
+        "overwrite": true
+      }
+    ]
+  }
+}
