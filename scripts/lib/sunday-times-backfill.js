@@ -90,7 +90,174 @@ function venueMentioned(text, venue) {
   return norm(text).includes(core.length >= 3 ? ` ${core} ` : norm(venue));
 }
 
+// Titles that are also ordinary words or shared phrases need the venue even with a title in the headline.
+const isShortTitle = (title) => norm(title).trim().length <= 8;
+
+const articleKey = (url) => {
+  const slug = String(url || '').split(/[?#]/)[0].replace(/\/+$/, '').split('/').pop() || '';
+  return slug.split('-').pop().toLowerCase();
+};
+
+/** Case-sensitive title mention, so "Network" or "Six" as ordinary words do not count. */
+function titleMentions(text, title) {
+  const clean = (v) => foldDiacritics(String(v || '')).replace(/[‘’']/g, '').replace(/\s+/g, ' ');
+  const t = clean(title).replace(/[^A-Za-z0-9 ]+$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!t) return 0;
+  return (clean(text).match(new RegExp(`(?<![A-Za-z0-9])${t}(?![A-Za-z0-9])`, 'g')) || []).length;
+}
+
+// Sunday Times theatre writers. A feature or listing by anyone else is not a review.
+const ST_CRITICS = /\b(letts|hart|jays|maxwell|segal|szalwinska|nicol|edwardes|davis|hodgkinson|treneman|marlowe|peter|halliburton)\b/i;
+const LISTING_RE = /what[’']s on|best of|critical list|things to do|the critics|unmissable|best (shows|theatre|plays)|to book now|preview/i;
+const FOOTER_RE = /^(●|For (theatre )?tickets|What.s the best show|Follow @)/i;
+const STAR_ROW_RE = /^(.{2,140}?)\s*(★{1,5}[✰☆]{0,4})(?![★✰☆])\s*(.*)$/;
+
+function isReviewArticle(article) {
+  const h = String(article.headline || '');
+  if (LISTING_RE.test(h)) return false;
+  // Round-up items are signed with initials, whatever the page byline says.
+  return ST_CRITICS.test(article.byline || '') || /\breviews?\b|^theatre\s*:/i.test(h);
+}
+
+const headlineItems = (headline) => {
+  const list = String(headline || '').replace(/^[^:]*reviews?\s*:\s*/i, '').split(/\s*;\s*/);
+  return list.length > 1 ? list : [];
+};
+
+/** Index of the paragraph where each title's section starts, in page order; -1 if not found. */
+function sectionStarts(paras, titles, from) {
+  let next = from;
+  return titles.map((t) => {
+    for (let i = next; i < paras.length; i++) {
+      if (titleMentions(paras[i], t)) { next = i + 1; return i; }
+    }
+    return -1;
+  });
+}
+
+/** A round-up item ends at its writer's initials; what follows is the next item. */
+function upToSignOff(paras) {
+  const i = paras.findIndex((p) => /[.!?…’”"')][ \t]+[A-Z]{2,3}$/.test(p));
+  return paras.slice(0, i < 0 ? paras.length : i + 1).join('\n\n');
+}
+
+const between = (paras, starts, k) => {
+  const end = starts.slice(k + 1).find((i) => i > starts[k]);
+  return paras.slice(starts[k], end === undefined ? paras.length : end).join('\n\n');
+};
+
+/** "Ain't Too Proud Prince Edward Theatre, London" -> the words that open the row. */
+const rowLead = (head) => head.split(/\s+/).slice(0, 2).join(' ');
+
+/**
+ * This show's own part of a Sunday page: { text, stars, cut } or null when the
+ * page holds several shows and this one's part cannot be told apart.
+ * `how` is matchArticle's answer.
+ */
+function sectionFor(show, article, how) {
+  const paras = String(article.text || '').split('\n').map((p) => p.trim()).filter((p) => p && !FOOTER_RE.test(p));
+  const whole = { text: paras.join('\n\n'), stars: null, cut: false };
+  const rows = paras.map((p, i) => { const m = p.match(STAR_ROW_RE); return m && { i, head: m[1], stars: m[2], rest: m[3] }; }).filter(Boolean);
+  // The Times rates out of five and often prints only the filled stars.
+  const five = (r) => `${(r.stars.match(/★/g) || []).length}/5`;
+  const isOwn = (head) => norm(head).startsWith(norm(show.title).replace(/ $/, ''));
+  if (rows.length) {
+    const own = rows.filter((r) => isOwn(r.head));
+    if (own.length === 1) {
+      const r = own[0];
+      if (rows.length === 1) return { ...whole, stars: five(r) };
+      // Rows that sit together are headings printed ahead of their reviews.
+      const at = new Set(rows.map((x) => x.i));
+      let first = r.i;
+      let last = r.i;
+      while (at.has(first - 1) && !paras[first - 1].match(STAR_ROW_RE)[3]) first -= 1;
+      while (at.has(last + 1) && !paras[last].match(STAR_ROW_RE)[3]) last += 1;
+      const next = rows.find((x) => x.i > last);
+      const end = next ? next.i : paras.length;
+      if (first === last && end > last + 1) return { text: upToSignOff(paras.slice(r.i, end)), stars: five(r), cut: true };
+      const block = rows.filter((x) => x.i >= first && x.i <= last);
+      const k = block.indexOf(r);
+      // Some pages print the heading block after the reviews instead.
+      const trailing = end <= last + 1;
+      const from = trailing ? 0 : last + 1;
+      const body = paras.slice(0, trailing ? first : end);
+      const starts = sectionStarts(body, block.map((x) => (x === r ? show.title : rowLead(x.head))), from);
+      if (k === 0) starts[0] = from;
+      if (starts[k] < 0 || (block[k + 1] && starts[k + 1] < 0)) return null;
+      return { text: `${r.head} ${r.stars}\n\n${upToSignOff(between(body, starts, k).split('\n\n'))}`, stars: five(r), cut: true };
+    }
+    // A page rating only another show is not this show's, unless the headline is ours.
+    if (rows.length > 1) return null;
+  }
+  const items = headlineItems(article.headline);
+  if (items.length) {
+    const k = items.findIndex((t) => norm(t).includes(norm(show.title)));
+    if (k >= 0) {
+      const starts = sectionStarts(paras, items.map((t, i) => (i === k ? show.title : t.split(/\s+(?:at|and)\s+|,/)[0])), 0);
+      if (k === 0) starts[0] = 0;
+      if (starts[k] < 0 || (items[k + 1] && starts[k + 1] < 0)) return null;
+      return { text: between(paras, starts, k), stars: null, cut: true };
+    }
+  }
+  if (how === 'headline') return whole;
+  // A later show in a column without headings: from its first mention on.
+  const first = paras.findIndex((p) => titleMentions(p, show.title));
+  if (first < 0) return null;
+  const text = paras.slice(first).join('\n\n');
+  return venueMentioned(text, show.venue) && titleMentions(text, show.title) >= 2 ? { text, stars: null, cut: first > 0 } : null;
+}
+
+/**
+ * Is this Sunday article this show's review? 'headline' (named in the headline),
+ * 'body' (a column that names the title and the venue), or null.
+ */
+function matchArticle(show, article) {
+  if (!isReviewArticle(article)) return null;
+  const named = norm(article.headline).includes(norm(show.title));
+  const inBody = titleMentions(article.text, show.title);
+  if (!inBody) return null;
+  const venue = venueMentioned(article.text, show.venue);
+  if (named && (venue || !isShortTitle(show.title))) return 'headline';
+  // A column's headline need not name every show; one passing mention is not a review.
+  if (venue && inBody >= 2) return 'body';
+  return null;
+}
+
+/**
+ * The one article to file for a show, or null. `heldUrls` are the daily
+ * reviews already on file: the same article is never a second, Sunday review.
+ */
+function pickArticle(show, articles, heldUrls) {
+  const held = new Set(heldUrls.filter(Boolean).map(articleKey));
+  const window = new Set(sundaysFor(show.openingDate));
+  const open = Date.parse(show.openingDate);
+  const hits = articles
+    .filter((a) => window.has(a.date) && !held.has(articleKey(a.url)))
+    .map((a) => ({ ...a, how: matchArticle(show, a) }))
+    .filter((a) => a.how)
+    .map((a) => ({ ...a, section: sectionFor(show, a, a.how) }));
+  // A page we cannot cut ranks last: it is reported, never filed whole.
+  const rank = (a) => (a.section ? 0 : 1) * 1e6 + (a.how === 'headline' ? 0 : 1) * 1000 + Math.abs(Date.parse(a.date) - open) / DAY_MS;
+  return hits.sort((a, b) => rank(a) - rank(b))[0] || null;
+}
+
+/** "★★★✰✰ I'm all for..." on a single-show page is that review's own rating. */
+function leadingStars(text) {
+  const m = String(text || '').match(/^\s*(★{1,5})(✰{0,4}|☆{0,4})(?![★✰☆])/);
+  return m && m[1].length + m[2].length === 5 ? `${m[1].length}/5` : null;
+}
+
+/** A show is settled (never searched again) once filed, or once every Sunday of its run was read. */
+function outcomeFor(show, hit, readSundays, unreadUrls) {
+  if (hit) return hit.section ? 'found' : 'needs-split';
+  const window = sundaysFor(show.openingDate);
+  if (!window.length || window.some((d) => !readSundays.has(d))) return 'incomplete';
+  return unreadUrls.some((u) => window.includes(u.date)) ? 'incomplete' : 'none';
+}
+
 module.exports = {
+  sectionFor, isReviewArticle,
+  articleKey, titleMentions, matchArticle, pickArticle, leadingStars, outcomeFor,
   FIRST_YEAR, LAST_YEAR, norm, isLondonShow, coverageByYear, missingShows,
   sundaysFor, isCandidateLink, venueMentioned,
 };
