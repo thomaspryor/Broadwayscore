@@ -67,6 +67,7 @@ jobs:
           ref: main
           sparse-checkout: |
             scripts
+            src/lib
             .github/actions
           persist-credentials: false
 
