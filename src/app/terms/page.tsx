@@ -418,7 +418,7 @@ export default function TermsOfServicePage() {
 
         {/* Footer */}
         <div className="border-t border-white/10 pt-6 mt-10 text-center text-sm text-fg-muted">
-          <p>&copy; 2026 Broadway Scorecard LLC. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Broadway Scorecard LLC. All rights reserved.</p>
           <p className="mt-1">broadwayscorecard.com</p>
         </div>
       </div>
