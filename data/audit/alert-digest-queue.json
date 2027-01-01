@@ -327,6 +327,34 @@
     "queuedAt": "2027-01-01T01:43:11.210Z"
   },
   {
+    "conditionKey": "land-preexisting:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggrega#7bcc0e123b",
+    "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure] (non-review-url-patterns.test.mjs)",
+    "description": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10359-quiet-reminder. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53073874210",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53073874210"
+      }
+    ],
+    "queuedAt": "2027-01-01T03:12:32.986Z"
+  },
+  {
     "conditionKey": "secrets-health:Sentry",
     "title": "Secret Health Check — 1 Failed",
     "description": "1 critical service is down or has expired credentials. Immediate action required.",

@@ -66745,20 +66745,17 @@
       "resolveReason": "card BRO-10035 is completed; the branch was left behind (BRO-9066)"
     },
     "land-preexisting:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggrega#7bcc0e123b": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
-      "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure]",
+      "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure] (non-review-url-patterns.test.mjs)",
       "firstSeen": "2026-12-27T20:28:28.631Z",
-      "incidentOpenedAt": "2026-12-27T20:28:28.631Z",
-      "lastSeen": "2026-12-28T09:50:55.240Z",
-      "lastNotifiedAt": "2026-12-27T20:28:28.631Z",
-      "lastSurfacedAt": "2026-12-27T20:28:28.631Z",
-      "notifyCount": 1,
+      "incidentOpenedAt": "2027-01-01T03:12:32.985Z",
+      "lastSeen": "2027-01-01T03:12:32.985Z",
+      "lastNotifiedAt": "2027-01-01T03:12:32.985Z",
+      "lastSurfacedAt": "2027-01-01T03:12:32.985Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 46,
-      "resolvedAt": "2026-12-28T10:04:30.433Z",
-      "resolveReason": "test file passes on main (BRO-9069)"
+      "linearIdentifier": null
     },
     "land:land/bro-10093-critic-names": {
       "status": "resolved",
@@ -66858,13 +66855,13 @@
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
       "firstSeen": "2026-12-27T22:05:26.986Z",
       "incidentOpenedAt": "2026-12-31T08:19:52.750Z",
-      "lastSeen": "2027-01-01T02:45:28.501Z",
+      "lastSeen": "2027-01-01T03:12:32.954Z",
       "lastNotifiedAt": "2026-12-31T08:19:52.750Z",
       "lastSurfacedAt": "2026-12-31T08:19:52.750Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 56
+      "silentRefires": 57
     },
     "land:land/bro-9780-adults-variant": {
       "status": "resolved",
