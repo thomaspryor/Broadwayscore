@@ -630,6 +630,7 @@ function createHeldStageEmitter({ logFile, emit = emitStage, now } = {}) {
  */
 function createExcludedStageEmitter({ logFile, emit = emitStage, now } = {}) {
   let seen = null;
+  const everExcluded = new Set(); // identities that already have an 'excluded' line
   const load = () => {
     const file = logFile || process.env.STAGE_LATENCY_LOG || DEFAULT_LOG;
     let text = '';
@@ -641,12 +642,15 @@ function createExcludedStageEmitter({ logFile, emit = emitStage, now } = {}) {
     }
     // Same rule the SLA reads with: a superseded exclusion is re-emitted.
     seen = excludedReviewIdentities(wanted);
+    for (const e of wanted) {
+      if (e && e.stage === 'excluded' && e.showId && e.reviewKey) everExcluded.add(reviewIdentity(e.showId, e.reviewKey));
+    }
   };
   return function maybeEmitExcluded(showId, reason, data, reviewKey) {
     if (!shouldEmitExcludedStage(reason, data, now || new Date())) return false;
     // BRO-9604: a url corrected after first-seen leaves the 'review-first-seen' line under
     // the old url, which then never got a terminal (BRO-8720). Clear that identity too; a
-    // later re-discovery at the old url is newer than this line and pages again.
+    // later discovery at the old url is newer than that one line and pages again.
     const keys = [reviewKey];
     if (data.urlCorrectedFrom) keys.push(`${String(reviewKey || '').split(':').slice(0, 2).join(':')}:${data.urlCorrectedFrom}`);
     let wrote = false;
@@ -654,8 +658,11 @@ function createExcludedStageEmitter({ logFile, emit = emitStage, now } = {}) {
       const id = reviewIdentity(showId, key);
       if (!id) continue;
       if (!seen) load();
-      if (seen.has(id)) continue;
+      // The old url (key !== reviewKey) is cleared once ever: it can be another file's real
+      // url, and writing it again would silence that review's later discovery.
+      if (seen.has(id) || (key !== reviewKey && everExcluded.has(id))) continue;
       seen.add(id);
+      everExcluded.add(id);
       emit({ showId, reviewKey: key, stage: 'excluded', metadata: { reason } });
       wrote = true;
     }

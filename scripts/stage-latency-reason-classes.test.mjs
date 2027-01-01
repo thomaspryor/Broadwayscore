@@ -16,6 +16,8 @@ const reasons = [...new Set([
   ...src.matchAll(/["'](skipped[A-Za-z]*(?:Dedup|Dupe|Duplicate[A-Za-z]*))["']/g),
 ].map(m => m[1]))];
 
+const { makeTmpDir } = require('./lib/tmpdir-for-tests.js');
+
 test('rebuild logs a plausible number of literal exclusion reasons', () => {
   assert.ok(reasons.length > 40, `found ${reasons.length}`);
 });
@@ -73,7 +75,7 @@ test('rebuild uses the opening-night hold, with the show category', () => {
   assert.match(src, /isHeldBeforeOpeningNight\(statKey, heldShow\.openingDate, heldShow\.category\)/);
 });
 
-test('an exclusion after a url correction also clears the url the review was first seen under (BRO-8720)', () => {
+test('an exclusion after a url correction also clears the url the review was first seen under (BRO-8720)', (t) => {
   const show = 'jack-and-the-beanstalk-off-west-end-2026';
   const a = 'https://eastmidlandstheatre.com/2026/12/02/review-jack-and-the-beanstalk-arts-theatre-cambridge/';
   const b = 'https://eastmidlandstheatre.com/2026/11/30/review-jack-and-the-beanstalk-theatre-royal-nottingham/comment-page-1/';
@@ -93,7 +95,17 @@ test('an exclusion after a url correction also clears the url the review was fir
   // Found again at the first url afterwards: back in flight.
   log.push({ ...log[0], at: '2026-12-03T05:00:00.000Z' });
   assert.equal(at('2026-12-03T07:00:00Z') > 0, true);
+  // The next rebuild is a new process: it must not write the old-url line again.
+  const next = sl.createExcludedStageEmitter({ logFile: writeLog(t, log), now: new Date('2026-12-03T05:30:00Z'), emit: (e) => log.push({ ...e, at: '2026-12-03T05:30:00.000Z' }) });
+  next(show, 'skippedWrongProduction', data, `east-midlands-theatre:philiplowe:${b}`);
+  assert.equal(at('2026-12-03T07:00:00Z') > 0, true);
 });
+
+function writeLog(t, entries) {
+  const file = path.join(makeTmpDir(t, 'stage-log-'), 'stage-latency.jsonl');
+  fs.writeFileSync(file, entries.map((e) => JSON.stringify(e)).join('\n') + '\n');
+  return file;
+}
 
 test('re-collecting excluded junk with no text does not put it back in flight; real text does', () => {
   const { evaluateSlaForReviews } = require('./lib/opening-night-sla.js');
