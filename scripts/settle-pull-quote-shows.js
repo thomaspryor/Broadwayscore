@@ -181,7 +181,7 @@ async function settleRows(o) {
       if (!C.isRefusedQuote(bad, d)) {
         const field = theirs ? 'pullQuoteOtherCritic' : 'pullQuoteOtherShow';
         d[field] = [...(Array.isArray(d[field]) ? d[field] : []), C.refusalKey(bad, d.showId || it.row.showId) + (theirs && !holdsQuote(d, bad) ? C.WHILE_ABSENT : '')];
-        if (d.needsRescore !== true && scoredOnRefusedQuote(bad, d, it.show, it.file.path)) { stat.rescore++; markRescoreNeeded(d, theirs ? 'score evidence is another critic\'s line (BRO-10449)' : 'score evidence quotes another show (BRO-10401)'); }
+        if (d.needsRescore !== true && scoredOnRefusedQuote(bad, d, it.show, it.file.path)) { stat.rescore++; markRescoreNeeded(d, theirs ? 'score evidence is another critic\'s line (BRO-10449)' : 'score evidence is a refused quote: another show or unreadable (BRO-10401)'); }
         if (!o.write(it.file.path, d)) return; // the ledger still blanks it on every run
       }
       if (!it.repicked && !o.stop(0.6)) { it.repicked = true; try { await o.repick({ ...it.file, data: d }, it.row); } catch { /* slow or down: the next source is used */ } }
