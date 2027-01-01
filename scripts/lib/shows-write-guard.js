@@ -65,6 +65,7 @@ const { healShowTitles, undoNormalizedTitle } = require('./show-title-normalize'
 const { resolveTitleGapRevivals } = require('./revival-title-gap');
 const { holdUncheckedLongRuntimes } = require('./runtime-check-guard');
 const { holdNewlySharedIbdbUrls } = require('./fix-shared-ibdb-urls');
+const { newSiblingTypeMismatches } = require('./sibling-type-mismatch');
 
 const SHOWS_PATH = path.join(__dirname, '..', '..', 'data', 'shows.json');
 
@@ -208,6 +209,10 @@ function createShowsWriteGuard(showsPath, options = {}) {
       const readBefore = () => (onDisk === undefined ? (onDisk = readOnDiskShows(guard.filePath)) : onDisk);
       const healed = healChangedTitles(finalData.shows, readBefore);
       if (healed.length) console.log(`shows-write-guard: healed title on ${healed.length} show(s): ${healed.map((h) => `${h.id} ("${h.from}" -> "${h.to}" [${h.steps.join(' + ')}])`).join('; ')}`);
+      // Every importer compares with siblings here. A title match cannot safely overwrite the type:
+      // the source-backed settler reads these even when a previous synopsis check said "stands" (BRO-10466).
+      const typeMismatches = newSiblingTypeMismatches(readBefore(), finalData.shows);
+      if (typeMismatches.length) console.log(`::warning::shows-write-guard: ${typeMismatches.length} new sibling type mismatch(es) await settle-show-types: ${typeMismatches.map(m => m.show.id).join(', ')}`);
       // A runtime over 3.5h is held for the model check (settle-long-runtimes.js), never published straight
       // from a scraper (BRO-9258: Rope was published as "5h"). Kill switch:
       // RUNTIME_CHECK_GUARD_DISABLED=true.
