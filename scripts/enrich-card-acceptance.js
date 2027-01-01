@@ -278,6 +278,7 @@ function callAnthropic(prompt, apiKey) {
     }, res => {
       let data = '';
       res.on('data', c => data += c);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode !== 200) return reject(new Error(`Anthropic HTTP ${res.statusCode}: ${data.slice(0, 200)}`));
         try {
@@ -316,6 +317,7 @@ function callOpenRouter(prompt, apiKey) {
     }, res => {
       let data = '';
       res.on('data', c => data += c);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode !== 200) return reject(new Error(`OpenRouter HTTP ${res.statusCode}: ${data.slice(0, 200)}`));
         try {
@@ -354,6 +356,7 @@ function callGemini(prompt, apiKey) {
     }, res => {
       let data = '';
       res.on('data', c => data += c);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode !== 200) return reject(new Error(`Gemini HTTP ${res.statusCode}: ${data.slice(0, 200)}`));
         try {

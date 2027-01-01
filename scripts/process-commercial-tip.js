@@ -109,6 +109,7 @@ function callClaude(prompt) {
     const req = https.request(options, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         try {
           const parsed = JSON.parse(data);
@@ -150,6 +151,7 @@ function postGitHubComment(comment) {
     const req = https.request(options, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
           resolve(JSON.parse(data));
@@ -186,6 +188,7 @@ function addLabel(label) {
     const req = https.request(options, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => resolve());
     });
     req.setTimeout(60000, () => req.destroy(new Error('request timed out after 60s idle')));
@@ -214,6 +217,7 @@ function closeIssue() {
     }, (res) => {
       res.on('data', () => {});
       // A refused close must fail loudly: the issue would otherwise sit open with no label anything reads.
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode < 300) return resolve();
         const err = new Error(`closing the issue failed (HTTP ${res.statusCode})`);

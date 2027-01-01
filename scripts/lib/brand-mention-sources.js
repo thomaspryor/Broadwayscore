@@ -67,6 +67,7 @@ function fetchJson(url, opts = {}) {
         }
         let body = '';
         res.on('data', (chunk) => (body += chunk));
+        res.on('error', reject);
         res.on('end', () => {
           try {
             resolve(JSON.parse(body));
@@ -104,6 +105,7 @@ function postJson(url, body, opts = {}) {
       (res) => {
         let data = '';
         res.on('data', (chunk) => (data += chunk));
+        res.on('error', reject);
         res.on('end', () => {
           if (res.statusCode !== 200) {
             return reject(new Error(`HTTP ${res.statusCode} for ${url}: ${data.slice(0, 200)}`));

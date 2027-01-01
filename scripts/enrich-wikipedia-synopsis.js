@@ -88,6 +88,7 @@ function callClaudeAPI(prompt, maxTokens, model = CLAUDE_OPUS) {
     const req = https.request(options, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', () => resolve(null));
       res.on('end', () => {
         try {
           const response = JSON.parse(data);
@@ -120,6 +121,7 @@ function fetchJson(url, attempt = 1) {
     const req = https.get(url, { headers: { 'User-Agent': USER_AGENT }, timeout: 15000 }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 429 || res.statusCode === 503) {
           if (attempt > MAX_RETRIES) {
