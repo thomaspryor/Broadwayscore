@@ -3627,5 +3627,392 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-01T00:59:16.108Z",
+    "completedAt": "2027-01-01T00:59:46.181Z",
+    "totalReviews": 106684,
+    "processed": 289,
+    "firstScored": 284,
+    "skipped": 106679,
+    "errors": 69,
+    "tokensUsed": {
+      "input": 1837969,
+      "output": 95568,
+      "cacheRead": 1107017,
+      "cacheWrite": 30180,
+      "total": 4573408
+    },
+    "costUsd": 3.4465703000000003,
+    "runId": "53064688753",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "once-on-this-island-off-west-end-2023",
+        "outletId": "whatsonstage",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "the-lonely-few-regional-2023",
+        "outletId": "stageandcinema",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "rehab-the-musical-off-west-end-2022",
+        "outletId": "musicaltheatremusings",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "the-devil-wears-prada-regional-2022",
+        "outletId": "nypost",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "oklahoma-off-west-end-2022",
+        "outletId": "telegraph",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "hairspray-tour-2021",
+        "outletId": "behindthecurtaincincy",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "hairspray-tour-2021",
+        "outletId": "hartford-courant",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "the-prom-tour-2021",
+        "outletId": "dallasvoice",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "the-prom-tour-2021",
+        "outletId": "latimes",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "pretty-woman-the-musical-tour-2021",
+        "outletId": "apt-613",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "pretty-woman-the-musical-tour-2021",
+        "outletId": "chicago-sun-times",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "pretty-woman-the-musical-tour-2021",
+        "outletId": "columbus-dispatch",
+        "error": "resume_prep_failed:input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "pretty-woman-the-musical-tour-2021",
+        "outletId": "dallas-theater",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "pretty-woman-the-musical-tour-2021",
+        "outletId": "hotchka",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/pretty-woman-the-musical-tour-2021/hotchka--unknown.json'"
+      },
+      {
+        "showId": "pretty-woman-the-musical-tour-2021",
+        "outletId": "irish-times",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "pretty-woman-the-musical-tour-2021",
+        "outletId": "jacksonville-theater",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "pretty-woman-the-musical-tour-2021",
+        "outletId": "maryland-theatre-guide",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "pretty-woman-the-musical-tour-2021",
+        "outletId": "twin-cities-arts-reader",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "chrisgrum",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/my-fair-lady-tour-2019/chrisgrum--unknown.json'"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "cincinnatifamilymagazine",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "coolcleveland",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "extraordinarychaos",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "hartford-courant",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "hotchka",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/my-fair-lady-tour-2019/hotchka--unknown.json'"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "houstonia",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "lisa-in-the-theatre",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "reviewstl",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/my-fair-lady-tour-2019/reviewstl--unknown.json'"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "showsiveseen",
+        "error": "resume_prep_failed:input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "theatrestorm",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "twin-cities-arts-reader",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "vogue",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "my-fair-lady-tour-2019",
+        "outletId": "wgntv",
+        "error": "resume_prep_failed:input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "frozen-tour-2019",
+        "outletId": "hotchka",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "frozen-tour-2019",
+        "outletId": "ottawacitizen",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "frozen-tour-2019",
+        "outletId": "patch",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "frozen-tour-2019",
+        "outletId": "seattle-times",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "frozen-tour-2019",
+        "outletId": "seattles-child",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "frozen-tour-2019",
+        "outletId": "theatrecriticism",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "jesus-christ-superstar-tour-2019",
+        "outletId": "cornwalllive",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/jesus-christ-superstar-tour-2019/cornwalllive--l-j-trewhela.json'"
+      },
+      {
+        "showId": "jesus-christ-superstar-tour-2019",
+        "outletId": "providence-journal",
+        "error": "resume_prep_failed:input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "jesus-christ-superstar-tour-2019",
+        "outletId": "the-news-herald",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "jesus-christ-superstar-tour-2019",
+        "outletId": "toronto-star",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "jesus-christ-superstar-tour-2019",
+        "outletId": "toronto-star",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "jesus-christ-superstar-tour-2019",
+        "outletId": "twin-cities-arts-reader",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "jesus-christ-superstar-tour-2019",
+        "outletId": "westfield-news",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "jesus-christ-superstar-tour-2019",
+        "outletId": "willamette-week",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "the-bands-visit-tour-2019",
+        "outletId": "around-the-town-chicago",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "the-bands-visit-tour-2019",
+        "outletId": "jhpentertainment",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "cats-tour-2019",
+        "outletId": "florida-theater-on-stage",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "cats-tour-2019",
+        "outletId": "nashville-noise",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "fiddler-on-the-roof-tour-2018",
+        "outletId": "buffalo-theatre-guide",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "fiddler-on-the-roof-tour-2018",
+        "outletId": "columbus-dispatch",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "fiddler-on-the-roof-tour-2018",
+        "outletId": "critics-at-large",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "fiddler-on-the-roof-tour-2018",
+        "outletId": "hotchka",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/fiddler-on-the-roof-tour-2018/hotchka--unknown.json'"
+      },
+      {
+        "showId": "anastasia-tour-2018",
+        "outletId": "chicagotribune",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "anastasia-tour-2018",
+        "outletId": "onstage-blog",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "hello-dolly-tour-2018",
+        "outletId": "coolcleveland",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "hello-dolly-tour-2018",
+        "outletId": "paste-magazine",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "hello-dolly-tour-2018",
+        "outletId": "twin-cities-arts-reader",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "charlie-and-the-chocolate-factory-tour-2018",
+        "outletId": "broadwayworld",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "charlie-and-the-chocolate-factory-tour-2018",
+        "outletId": "filmgurulad",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "charlie-and-the-chocolate-factory-tour-2018",
+        "outletId": "metrosource",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "charlie-and-the-chocolate-factory-tour-2018",
+        "outletId": "phindie",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "charlie-and-the-chocolate-factory-tour-2018",
+        "outletId": "timeout-sydney",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "miss-saigon-tour-2018",
+        "outletId": "coolcleveland",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "summer-and-smoke-off-broadway-2018",
+        "outletId": "theatermania",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "waitress-tour-2017",
+        "outletId": "media-mikes",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "carrie-the-musical-off-west-end-2015",
+        "outletId": "telegraph",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "sweeney-todd-2023",
+        "outletId": "bloomberg",
+        "error": "resume_input_hash_mismatch"
+      }
+    ],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2027-01-01T01:04:42.596Z",
+    "completedAt": "2027-01-01T01:09:58.050Z",
+    "totalReviews": 142,
+    "processed": 142,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 370306,
+      "output": 32569,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 402875
+    },
+    "costUsd": 0.6983033999999999,
+    "runId": "53064688753",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-30T00:00:00.000Z"
   }
 ]
