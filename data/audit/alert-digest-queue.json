@@ -241,5 +241,33 @@
       }
     ],
     "queuedAt": "2027-01-01T01:22:08.024Z"
+  },
+  {
+    "conditionKey": "llm-scoring:daily-cost-breach",
+    "title": "LLM scoring daily spend over budget (still open — BRO-10125)",
+    "description": "Still firing after 34 notifications since it was filed. Tracked at BRO-10125.\n\nLLM scoring daily spend over budget: averaging $10.38/day on re-scoring over the last 7 measured days, above the $10 llmScoringDailyUsd line. 2026-12-31: $24.28, of which $2.24 for first scores.",
+    "severity": "warning",
+    "url": null,
+    "decision": true,
+    "info": false,
+    "decisionPrompt": "LLM scoring daily spend over budget: averaging $10.38/day on re-scoring over the last 7 measured days, above the $10 llmScoringDailyUsd line. Raise the line, or re-score old reviews less often? New reviews keep being scored either way.",
+    "model": null,
+    "tracked": "BRO-10125",
+    "fields": [],
+    "queuedAt": "2027-01-01T01:28:22.518Z"
+  },
+  {
+    "conditionKey": "llm-session:daily-spend",
+    "title": "LLM reviewer daily spend over budget",
+    "description": "LLM reviewer daily spend over budget: $38.62 on 2026-12-31, above the $25 llmSessionDailyUsd line.",
+    "severity": "warning",
+    "url": null,
+    "decision": true,
+    "info": false,
+    "decisionPrompt": "LLM reviewer daily spend over budget: an estimated $38.62 (list prices, not the invoice) on 2026-12-31 against a $25/day line. Raise the line, or switch the reviewers to a cheaper model?",
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T01:28:22.538Z"
   }
 ]
