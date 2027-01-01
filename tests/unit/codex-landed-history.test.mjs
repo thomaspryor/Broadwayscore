@@ -11,7 +11,6 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const H = require('../../scripts/lib/codex-landed-history.js');
-const DF = require('../../scripts/lib/codex-data-fixes.js');
 const RUNNER = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'scripts/codex/daily-runner.js'), 'utf8');
 
 /** A real main with three commits, and a depth-1 clone of it: what a cloud container starts with. */
@@ -33,45 +32,47 @@ function clones(t) {
   return { shallow: clone('shallow', '--depth=1'), full: clone('full') };
 }
 const since = Date.now() - 3600_000;
+const now = () => new Date().toISOString();
 const ghOk = (rows) => () => ({ code: 0, stdout: typeof rows === 'string' ? rows : JSON.stringify(rows) });
 const ghNever = () => { throw new Error('GitHub must not be asked with the full history here'); };
 
 test('a shallow clone asks GitHub, so a landing it cannot see locally is found', (t) => {
   const { shallow } = clones(t);
-  assert.deepEqual(shallow(['log', 'origin/main', `--author=${H.RUNNER_AUTHOR}`, '--format=%s']).trim(), '', 'the local history really is blind here');
-  const r = H.runnerSubjectsSince(since, { git: shallow, gh: ghOk(['fix(BRO-10): first']), repo: 'o/r' });
-  assert.deepEqual(r, { subjects: ['fix(BRO-10): first'], complete: true });
+  assert.equal(shallow(['log', 'origin/main', `--author=${H.RUNNER_AUTHOR}`, '--format=%s']).trim(), '', 'the local history really is blind here');
+  const r = H.runnerCommitsSince(since, { git: shallow, gh: ghOk([[now(), 'fix(BRO-10): first']]), repo: 'o/r' });
+  assert.equal(r.complete, true);
+  assert.deepEqual(H.landedIds(r.commits), ['BRO-10']);
 });
 
 test('a full clone answers by itself', (t) => {
   const { full } = clones(t);
-  assert.deepEqual(H.runnerSubjectsSince(since, { git: full, gh: ghNever, repo: 'o/r' }), { subjects: ['fix(BRO-10): first'], complete: true });
-  assert.match(H.lastCommitTo('plan.json', { git: full, gh: ghNever, repo: 'o/r' }), /^github-actions\[bot\]\tfix\(data\)/);
+  const r = H.runnerCommitsSince(since, { git: full, gh: ghNever, repo: 'o/r' });
+  assert.equal(r.complete, true);
+  assert.deepEqual(H.landedIds(r.commits), ['BRO-10']);
+  assert.ok(r.commits[0].at >= since);
 });
 
 test('GitHub failing in a shallow clone is "unknown", never "nothing landed"', (t) => {
   const { shallow } = clones(t);
   for (const gh of [() => ({ code: 1, stdout: '' }), ghOk('not json'), ghOk('{"message":"rate limited"}')]) {
-    assert.equal(H.runnerSubjectsSince(since, { git: shallow, gh, repo: 'o/r' }).complete, false);
+    assert.equal(H.runnerCommitsSince(since, { git: shallow, gh, repo: 'o/r' }).complete, false);
   }
-  assert.throws(() => H.lastCommitTo('plan.json', { git: shallow, gh: () => ({ code: 1, stdout: '' }), repo: 'o/r' }));
 });
 
 test('pages past the first hundred commits', () => {
   const git = (a) => (a[0] === 'rev-parse' ? 'true\n' : '');
-  const pages = [Array.from({ length: 100 }, (_, i) => `fix(BRO-${i}): x`), ['fix(BRO-900): last']];
+  const pages = [Array.from({ length: 100 }, (_, i) => [now(), `fix(BRO-${i}): x`]), [[now(), 'fix(BRO-900): last']]];
   const gh = (a) => ({ code: 0, stdout: JSON.stringify(pages[Number(a.find((x) => /^page=/.test(x)).slice(5)) - 1]) });
-  const r = H.runnerSubjectsSince(since, { git, gh, repo: 'o/r' });
+  const r = H.runnerCommitsSince(since, { git, gh, repo: 'o/r' });
   assert.equal(r.complete, true);
-  assert.equal(H.landedIds(r.subjects).length, 101);
+  assert.equal(H.landedIds(r.commits).length, 101);
 });
 
-test('a plan an earlier run applied still counts as applied in a shallow clone', (t) => {
-  const { shallow } = clones(t);
-  assert.match(shallow(['log', '-1', '--format=%an', 'origin/main', '--', 'plan.json']), /^Claude/, 'git names the wrong commit here');
-  const gh = ghOk('github-actions[bot]\tfix(data): Execute approved fix bro-10\n');
-  assert.match(H.lastCommitTo('plan.json', { git: shallow, gh, repo: 'o/r' }), /^github-actions/);
-  assert.equal(typeof DF.applyCardFixPlans, 'function');
+test('a landing from before the current claim does not settle the card', () => {
+  const commits = [{ at: 1000, subject: 'fix(BRO-10): first try' }, { at: 1000, subject: 'fix(BRO-101): another card' }];
+  assert.equal(H.landedAfter(commits, 'BRO-10', 1000), true);
+  assert.equal(H.landedAfter(commits, 'BRO-10', 2000), false); // reopened, second landing not on main
+  assert.equal(H.landedAfter(commits, 'BRO-1', 0), false);
 });
 
 test('a landing that outlasted its run is settled, unless someone claimed the card since', () => {
@@ -80,6 +81,7 @@ test('a landing that outlasted its run is settled, unless someone claimed the ca
   assert.equal(H.awaitsReconcile([note, claim]).settle, true);           // BRO-10321
   assert.equal(H.awaitsReconcile([{ body: 'a passing remark' }, note]).settle, true);
   assert.equal(H.awaitsReconcile([claim, note]).settle, false);          // BRO-10367: a session took it over
+  assert.equal(H.awaitsReconcile([{ body: 'Dispatched to a worker' }, note]).settle, false);
   assert.equal(H.awaitsReconcile([{ body: '## Codex runner: landed' }, note]).settle, false);
   assert.equal(H.awaitsReconcile([]).settle, false);
   assert.equal(H.awaitsReconcile(undefined).settle, false);
@@ -92,6 +94,19 @@ test('the runner never reads its own landings from the local log alone', () => {
   assert.ok(RUNNER.indexOf('LH.isShallow(historyIo.git)') > 0 && RUNNER.indexOf('LH.isShallow(historyIo.git)') < RUNNER.indexOf(reads[0]));
   for (const fn of ['landedOnMain', 'reconcileLanded']) {
     const body = RUNNER.slice(RUNNER.indexOf(`function ${fn}(`)).split('\n}\n')[0];
-    assert.match(body, /LH\.runnerSubjectsSince\(/, fn);
+    assert.match(body, /LH\.runnerCommitsSince\(/, fn);
   }
+});
+
+test('an earlier run\'s card with a data-fix plan is left to the lane with the full history', () => {
+  // git names the wrong last commit for the plan file in a shallow clone, so "was it applied" cannot be told there.
+  const fn = RUNNER.slice(RUNNER.indexOf('async function deferPlanCard(')).split('\n}\n')[0];
+  assert.match(fn, /if \(!LH\.isShallow\(historyIo\.git\)\) return false;/);
+  assert.match(fn, /DEFER_HEADING\}/);
+  for (const name of ['reconcileLanded', 'recoverOrphans']) {
+    const body = RUNNER.slice(RUNNER.indexOf(`async function ${name}(`)).split('\n}\n')[0];
+    assert.ok(body.indexOf('deferPlanCard(') > 0 && body.indexOf('deferPlanCard(') < body.indexOf('settleLanded('), name);
+  }
+  const recon = RUNNER.slice(RUNNER.indexOf('async function reconcileLanded(')).split('\n}\n')[0];
+  assert.ok(recon.indexOf('LH.landedAfter(') > 0 && recon.indexOf('LH.landedAfter(') < recon.indexOf('settleLanded('));
 });

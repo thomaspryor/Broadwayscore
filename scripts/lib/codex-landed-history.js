@@ -14,53 +14,47 @@ const MAX_PAGES = 5; // about 60 commits in four days (Jan 2027); five pages is 
 
 const isShallow = (git) => git(['rev-parse', '--is-shallow-repository']).trim() !== 'false';
 
-/** Card ids in runner commit subjects, which read `fix(BRO-N): ...`. */
-function landedIds(subjects) {
-  return [...new Set((subjects || []).map((s) => (String(s).match(/^fix\((BRO-\d+)\):/) || [])[1]).filter(Boolean))];
+/** Card ids in runner commits ([{ at, subject }]), whose subjects read `fix(BRO-N): ...`. */
+function landedIds(commits) {
+  return [...new Set((commits || []).map((c) => (String(c.subject).match(/^fix\((BRO-\d+)\):/) || [])[1]).filter(Boolean))];
+}
+
+/** Did this card land at or after a time? A landing from before the card's current claim belongs to an earlier attempt. */
+function landedAfter(commits, id, sinceMs) {
+  return (commits || []).some((c) => c.at >= sinceMs && String(c.subject).startsWith(`fix(${id}):`));
 }
 
 /**
- * Subjects of the runner's commits on main since a time. git(args) -> stdout (throws on failure); gh(args) ->
- * { code, stdout }. -> { subjects, complete }; complete is false when a shallow clone could not be topped up from
+ * The runner's commits on main since a time. git(args) -> stdout (throws on failure); gh(args) -> { code, stdout }.
+ * -> { commits: [{ at, subject }], complete }; complete is false when a shallow clone could not be topped up from
  * GitHub, so a missing card then means "unknown", never "not landed".
  */
-function runnerSubjectsSince(sinceMs, { git, gh, repo }) {
+function runnerCommitsSince(sinceMs, { git, gh, repo }) {
   const since = new Date(sinceMs).toISOString();
-  const local = git(['log', 'origin/main', `--since=${since}`, `--author=${RUNNER_AUTHOR}`, '--format=%s']).split('\n').filter(Boolean);
-  if (!isShallow(git)) return { subjects: local, complete: true };
-  const remote = [];
+  const row = (at, subject) => ({ at: Date.parse(at), subject });
+  const commits = git(['log', 'origin/main', `--since=${since}`, `--author=${RUNNER_AUTHOR}`, '--format=%cI%x09%s']).split('\n').filter(Boolean)
+    .map((l) => row(l.slice(0, l.indexOf('\t')), l.slice(l.indexOf('\t') + 1)));
+  if (!isShallow(git)) return { commits, complete: true };
   for (let page = 1; page <= MAX_PAGES; page++) {
     const r = gh(['api', '-X', 'GET', `repos/${repo}/commits`, '-f', 'sha=main', '-f', `author=${RUNNER_EMAIL}`, '-f', `since=${since}`,
-      '-f', `per_page=${PER_PAGE}`, '-f', `page=${page}`, '--jq', '[.[].commit.message | split("\\n")[0]]']);
+      '-f', `per_page=${PER_PAGE}`, '-f', `page=${page}`, '--jq', '[.[].commit | [.committer.date, (.message | split("\\n")[0])]]']);
     let rows = null;
     try { rows = r && r.code === 0 ? JSON.parse(r.stdout) : null; } catch { /* unreadable: incomplete */ }
-    if (!Array.isArray(rows)) return { subjects: [...new Set([...local, ...remote])], complete: false };
-    remote.push(...rows);
-    if (rows.length < PER_PAGE) return { subjects: [...new Set([...local, ...remote])], complete: true };
+    if (!Array.isArray(rows)) return { commits, complete: false };
+    commits.push(...rows.map(([at, subject]) => row(at, subject)));
+    if (rows.length < PER_PAGE) return { commits, complete: true };
   }
-  return { subjects: [...new Set([...local, ...remote])], complete: false };
-}
-
-/**
- * "author<TAB>subject" of the last commit on main to touch a file. In a shallow clone git names the oldest commit it
- * holds for every file untouched since, so GitHub answers there. Throws when it cannot be read.
- */
-function lastCommitTo(file, { git, gh, repo }) {
-  if (!isShallow(git)) return git(['log', '-1', '--format=%an%x09%s', 'origin/main', '--', file]).trim();
-  const r = gh(['api', '-X', 'GET', `repos/${repo}/commits`, '-f', 'sha=main', '-f', `path=${file}`, '-f', 'per_page=1',
-    '--jq', '.[0] | .commit.author.name + "\t" + (.commit.message | split("\n")[0])']);
-  if (!r || r.code !== 0 || !r.stdout.trim()) throw new Error(`could not read the last commit to ${file} from GitHub`);
-  return r.stdout.trim();
+  return { commits, complete: false };
 }
 
 /**
  * Should a card whose landing outlasted its run be settled now? Only when the runner's own newest note says the landing
- * did not finish, and nobody has claimed the card since: that session is working on it. comments: newest first.
+ * did not finish, and nobody has taken the card since: that session is working on it. comments: newest first.
  */
 function awaitsReconcile(comments) {
   for (const c of comments || []) {
     const body = String((c && c.body) || '');
-    if (/^Claimed by\b/.test(body)) return { settle: false, note: null };
+    if (/^(?:Claimed by |Dispatched\b)/.test(body)) return { settle: false, note: null };
     if (body.startsWith('## Codex runner')) {
       return body.startsWith('## Codex runner: landing did not finish') ? { settle: true, note: body } : { settle: false, note: null };
     }
@@ -68,4 +62,4 @@ function awaitsReconcile(comments) {
   return { settle: false, note: null };
 }
 
-module.exports = { RUNNER_AUTHOR, RUNNER_EMAIL, isShallow, landedIds, runnerSubjectsSince, lastCommitTo, awaitsReconcile };
+module.exports = { RUNNER_AUTHOR, RUNNER_EMAIL, isShallow, landedIds, landedAfter, runnerCommitsSince, awaitsReconcile };

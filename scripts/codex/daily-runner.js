@@ -1103,6 +1103,30 @@ const historyIo = {
   gh: (args) => sh('gh', args, { timeoutMs: 120_000 }),
   repo: process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore',
 };
+
+/** When the card was claimed (NaN when it never was); null, logged, when Linear could not be read. */
+async function claimedAt(id) {
+  try {
+    const i = (await linear.graphql('query($id: String!) { issue(id: $id) { startedAt } }', { id })).issue;
+    return i && i.startedAt ? Date.parse(i.startedAt) : NaN;
+  } catch { log(`${id}: could not read when it was claimed; left as it is for the next run`); return null; }
+}
+
+/**
+ * An earlier run's card with a data-fix plan, read from a shallow clone: whether the plan was applied is told by who last
+ * touched the file, which git answers wrongly there. The GHA lane has the whole history, so it is left to that lane
+ * with the note its reconcile looks for. -> true when deferred.
+ */
+async function deferPlanCard(id, note) {
+  if (!LH.isShallow(historyIo.git)) return false;
+  let files;
+  try { files = DF.cardPlanFiles(git(['ls-tree', '--name-only', 'origin/main', 'data/pending-fixes/'], ROOT).split('\n').filter(Boolean), id); } catch (e) { log(`${id}: could not list its data-fix plans (${String(e.message).split('\n')[0]}); left as it is`); return true; }
+  if (!files.length) return false;
+  log(`${id}: has a data-fix plan and this clone is shallow; left to the GHA lane`);
+  if (!String(note || '').startsWith(DEFER_HEADING)) await linearBrain(['update', id, '--comment', `${DEFER_HEADING}\n\nThe change is on main. This runner's git history is too short to tell whether the plan was applied; the GHA Codex lane checks and closes the card.`]);
+  return true;
+}
+
 /** The card's runner commit is on origin/main (a landing that outlived wait-for-land). */
 // ROOT, not WT: recoverOrphans runs before setupWorktree, and in a fresh container the runner
 // worktree does not exist yet, so a WT git call threw and read as "not on main" (BRO-5287:
@@ -1111,8 +1135,8 @@ const historyIo = {
 function landedOnMain(id, sinceMs, { onError = false } = {}) {
   try {
     git(['fetch', 'origin', 'main'], ROOT);
-    const { subjects, complete } = LH.runnerSubjectsSince(Number.isFinite(sinceMs) ? sinceMs : Date.now() - FOUR_DAYS_MS, historyIo);
-    return LH.landedIds(subjects).includes(id) || (complete ? false : onError);
+    const { commits, complete } = LH.runnerCommitsSince(Number.isFinite(sinceMs) ? sinceMs : Date.now() - FOUR_DAYS_MS, historyIo);
+    return LH.landedIds(commits).includes(id) || (complete ? false : onError);
   } catch { return onError; }
 }
 
@@ -1125,7 +1149,6 @@ function landedOnMain(id, sinceMs, { onError = false } = {}) {
 async function applyLandedPlans(id, opts = {}) {
   const io = {
     git: (args) => git(args, ROOT),
-    lastCommitTo: (file) => LH.lastCommitTo(file, historyIo),
     log,
     dispatch: (args) => new Promise((resolve) => {
       const p = spawn('node', ['scripts/cloud-dispatch.js', ...args], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], env: process.env });
@@ -1252,10 +1275,8 @@ async function pauseForFlap(id, refusal, body) {
 
 /** Comments + startedAt of a card, to tell whether its pending landing is partial; null when Linear could not be read. */
 async function partialLanding(id, startedAtMs) {
-  let sinceMs = startedAtMs;
-  if (!Number.isFinite(sinceMs)) {
-    try { const i = (await linear.graphql('query($id: String!) { issue(id: $id) { startedAt } }', { id })).issue; sinceMs = i && i.startedAt ? Date.parse(i.startedAt) : NaN; } catch { log(`${id}: could not read when it was claimed; left as it is for the next run`); return null; }
-  }
+  const sinceMs = Number.isFinite(startedAtMs) ? startedAtMs : await claimedAt(id);
+  if (sinceMs === null) { return null; } // claimedAt said why
   const byCard = await linear.listIssueComments([id]).catch(() => null);
   // Unknown is not "whole": closing here would drop the open items of a partial fix (BRO-10145).
   if (!byCard) { log(`${id}: could not read its comments; left as it is for the next run`); return null; }
@@ -2140,8 +2161,8 @@ function landedPerLane() {
     // A shallow clone holds only the newest commits (BRO-10454: it said 1 when there were 13). GitHub counts this
     // runner's; the Claude count would need every commit of the day, so it is left out rather than wrong.
     if (LH.isShallow(historyIo.git)) {
-      const { subjects, complete } = LH.runnerSubjectsSince(Date.now() - 24 * 3600_000, historyIo);
-      return `Codex runner ${complete ? '' : 'at least '}${LH.landedIds(subjects).length} card(s) (Claude sessions not counted: short git history here)`;
+      const { commits, complete } = LH.runnerCommitsSince(Date.now() - 24 * 3600_000, historyIo);
+      return `Codex runner ${complete ? '' : 'at least '}${LH.landedIds(commits).length} card(s) (Claude sessions not counted: short git history here)`;
     }
     const lane = R.landedPerLane(git(['log', 'origin/main', '--since=24.hours', `--format=${R.LANDED_LOG_FORMAT}`], ROOT));
     return `Codex runner ${lane.codex} card(s), Claude sessions ${lane.claude} card(s)`;
@@ -2161,13 +2182,13 @@ function ladderLine() {
 
 /** Close cards whose runner commit reached main after an earlier run stopped waiting (left In Progress). */
 async function reconcileLanded(stats, { onlyDeferred = false } = {}) {
-  let ids = [];
+  let landed = [];
   try {
-    const { subjects, complete } = LH.runnerSubjectsSince(Date.now() - FOUR_DAYS_MS, historyIo);
+    const { commits, complete } = LH.runnerCommitsSince(Date.now() - FOUR_DAYS_MS, historyIo);
     if (!complete) log('reconcile: GitHub did not give the full list of landed cards; settling the ones it named');
-    ids = LH.landedIds(subjects);
+    landed = commits;
   } catch (e) { log(`reconcile: could not read what landed (${String(e.message).split('\n')[0]})`); return; }
-  for (const id of ids) {
+  for (const id of LH.landedIds(landed)) {
     const card = await linear.getIssue(id).catch(() => null);
     if (!card || !card.state || card.state.type !== 'started') continue;
     // Only when the runner's own newest note on the card is "landing did not finish" (not a reopen), and no session
@@ -2177,7 +2198,11 @@ async function reconcileLanded(stats, { onlyDeferred = false } = {}) {
     // A deferred data-fix apply is for a runner that can dispatch; a cloud slot re-reading it would only defer again.
     const deferred = waits.note.startsWith(DEFER_HEADING);
     if (DF.reconcileSkips({ deferred, onlyDeferred, canDispatch: DF.canReconcileDeferred() })) continue;
-    const partial = await partialLanding(id, NaN);
+    // An earlier attempt's commit says nothing about the landing this note is about.
+    const claimedMs = await claimedAt(id);
+    if (!Number.isFinite(claimedMs) || !LH.landedAfter(landed, id, claimedMs)) continue;
+    if (await deferPlanCard(id, waits.note)) continue;
+    const partial = await partialLanding(id, claimedMs);
     if (partial === null) continue;
     await settleLanded(id, stats, { partial, body: 'The runner\'s commit for this card is on main; an earlier run stopped waiting before the landing finished.' });
   }
@@ -2210,7 +2235,7 @@ async function recoverOrphans(stats) {
     if (action === 'done') {
       const partial = await partialLanding(id, startedAtMs);
       if (partial === null) continue;
-      handled = await settleLanded(id, stats, { partial, body: 'An earlier run stopped before closing this card; its commit is on main.' });
+      handled = await deferPlanCard(id) || await settleLanded(id, stats, { partial, body: 'An earlier run stopped before closing this card; its commit is on main.' });
     } else if (action === 'park') {
       const partial = await partialLanding(id, startedAtMs);
       handled = (await linearBrain(['update', id, '--comment', `## Codex runner: landing did not finish (an earlier run stopped)\n\nThe land ref \`${ref}\` is left for the cloud worker's resume step.${partial ? `\n\n${R.PARTIAL_MARKER}` : ''}`])).code === 0;

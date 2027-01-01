@@ -101,10 +101,7 @@ function latestLandingPlans(io, cardId) {
 const EXECUTOR_SUBJECT_RE = /^fix\(data\): Execute approved fix\b/;
 function executorWroteLast(io, f) {
   try {
-    const file = `${PLAN_DIR}/${f}`;
-    // io.lastCommitTo also answers in a shallow clone (BRO-10454), where git names the wrong commit.
-    const last = io.lastCommitTo ? io.lastCommitTo(file) : io.git(['log', '-1', '--format=%an%x09%s', 'origin/main', '--', file]);
-    const [author, subject] = last.trim().split('\t');
+    const [author, subject] = io.git(['log', '-1', '--format=%an%x09%s', 'origin/main', '--', `${PLAN_DIR}/${f}`]).trim().split('\t');
     return /github-actions/i.test(author || '') && EXECUTOR_SUBJECT_RE.test(subject || '');
   } catch { return false; }
 }
