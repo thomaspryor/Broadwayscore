@@ -1,0 +1,86 @@
+{
+  "issueNumber": "bro-10449-a",
+  "planId": "85d45f35-ddcc-43f7-8310-1061734c6441",
+  "status": "pending",
+  "createdAt": "2027-01-01T14:50:15.056Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Three pages that are not a critic's review are hidden, and two reviews saved with a round-up page's text are removed so their own pages can be collected",
+    "steps": [
+      "galileo-2026/headtopics--unknown.json: isNonReviewReason",
+      "galileo-2026/headtopics--unknown.json: isNonReview",
+      "impossible-west-end-2015/whatsonstage--emily-cole.json: isNonReviewReason",
+      "impossible-west-end-2015/whatsonstage--emily-cole.json: isNonReview",
+      "bengal-tiger-at-the-baghdad-zoo-2011/nytimes--ben-brantley.json: isNonReviewReason",
+      "bengal-tiger-at-the-baghdad-zoo-2011/nytimes--ben-brantley.json: isNonReview",
+      "BRO-10449: the stored text is the outlet's round-up page, not this critic's review; the review is collected again from its own page right after",
+      "BRO-10449: this link is a round-up of other critics; the critic's own review (2014-05-01) is collected right after"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "galileo-2026/headtopics--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): an automatic digest compiled from two other outlets' reports (BRO-10449)",
+        "description": "galileo-2026/headtopics--unknown.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "galileo-2026/headtopics--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "galileo-2026/headtopics--unknown.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "impossible-west-end-2015/whatsonstage--emily-cole.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): a round-up of other critics' lines, with no review of its own (BRO-10449)",
+        "description": "impossible-west-end-2015/whatsonstage--emily-cole.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "impossible-west-end-2015/whatsonstage--emily-cole.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "impossible-west-end-2015/whatsonstage--emily-cole.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bengal-tiger-at-the-baghdad-zoo-2011/nytimes--ben-brantley.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): a page of readers' comments, not this critic's review (BRO-10449)",
+        "description": "bengal-tiger-at-the-baghdad-zoo-2011/nytimes--ben-brantley.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bengal-tiger-at-the-baghdad-zoo-2011/nytimes--ben-brantley.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "bengal-tiger-at-the-baghdad-zoo-2011/nytimes--ben-brantley.json: isNonReview"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "jesus-christ-superstar-west-end-2026/whatsonstage--sarah-crompton.json",
+        "description": "BRO-10449: the stored text is the outlet's round-up page, not this critic's review; the review is collected again from its own page right after"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "cabaret-2014/nyt-theater--jonathan-mandell.json",
+        "description": "BRO-10449: this link is a round-up of other critics; the critic's own review (2014-05-01) is collected right after"
+      }
+    ]
+  }
+}
