@@ -169,6 +169,15 @@ test('a critic\'s stray review for an outlet in a year spent at another is liste
   assert.equal(unread({ duplicateOf: 'x.json' }), false);
   assert.equal(unread({ url: null }), false);
   assert.equal(B.loneUnread(file, 'other-2007', keys), false);
+  const outage = B.apply(file, 'keep', NOW);
+  const later = (days) => B.loneUnread(outage, 'cyrano-de-bergerac-2007', keys, Date.parse(NOW) + days * 86400000);
+  assert.deepEqual([later(1), later(31)], [false, true], 'a page that would not open is tried again a month on');
+});
+
+test("a page that shortens the credited name confirms it and never replaces it (Mildly Bitter's 'Nicole S')", () => {
+  const d = review({ criticName: 'Nicole Serratore' });
+  for (const n of ['Nicole S', 'Nicole S.', 'Nicole', 'Serratore']) assert.equal(B.decide(d, { names: [n], only: n }, true), 'confirm', n);
+  for (const n of ['Nicole T', 'Nick S', 'Nicole Smith', 'S']) assert.equal(B.decide(d, { names: [n], only: n }, true), 'correct', n);
 });
 
 test('a doubt the page already settled is not read again', () => {
@@ -184,6 +193,7 @@ test('the copy is found when the two links differ by http and www only (Time and
   const d = review({ url: 'http://deadline.com/2017/10/time-and-the-conways-review-1202185719/', outletId: 'deadline' });
   const right = { ...d, url: 'https://www.deadline.com/2017/10/time-and-the-conways-review-1202185719/', criticName: 'Jeremy Gerard' };
   assert.equal(B.copyOf(d, 'Jeremy Gerard', [['deadline--jeremy-gerard.json', right]]), 'deadline--jeremy-gerard.json');
+  assert.equal(B.copyOf(d, 'Jeremy Gerard', [['deadline--jeremy-gerard.json', right]], () => false), null, 'a file the site hides keeps nothing');
   assert.equal(B.copyOf(d, 'Jeremy Gerard', [['deadline--jeremy-gerard.json', { ...right, url: 'https://deadline.com/2017/10/other-1202185720/' }]]), null);
 });
 
@@ -199,8 +209,12 @@ test('publishedDoubts lists both files of a shared link and both of one critic a
     put('oslo-2017', 'vulture--jesse-green.json', { outletId: 'vulture', criticName: 'Jesse Green', url: 'https://vulture.com/oslo.html' });
     put('oslo-2017', 'ew--other-person.json', { outletId: 'ew', criticName: 'Other Person', url: 'https://ew.com/oslo/' });
     const rows = ['rollingstone', 'vulture'].map((outletId) => ({ showId: 'oslo-2017', outletId, outlet: outletId, criticName: 'Jesse Green', url: `https://${outletId}.com/oslo` }));
+    // Held only because the other file shows the link, and under another name: the shown one still has to be read.
+    const held = { wrongShow: true, [require('../../scripts/lib/held-out-settlement.js').STAMP]: { wrongShow: { verdict: 'copy-of-shown' } } };
+    put('how-2023', 'theatermania--a-b.json', { outletId: 'theatermania', criticName: 'Ann Bee', url: 'https://theatermania.com/how/', contentTier: 'complete' });
+    put('how-2023', 'theatermania--c-d.json', { outletId: 'theatermania', criticName: 'Cy Dee', url: 'https://theatermania.com/how/', contentTier: 'complete', ...held });
     assert.deepEqual([...publishedDoubts(rows, dir)].sort(), [
-      'home-2024/vulture--amelia-merrill.json', 'home-2024/vulture--jackson-mchenry.json',
+      'home-2024/vulture--amelia-merrill.json', 'home-2024/vulture--jackson-mchenry.json', 'how-2023/theatermania--a-b.json', 'how-2023/theatermania--c-d.json',
       'oslo-2017/rollingstone--jesse-green.json', 'oslo-2017/vulture--jesse-green.json']);
   } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
 });

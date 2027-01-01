@@ -122,7 +122,8 @@ function stampOf(d, cls, fields, now) {
   return { [cls]: { ...fields, by: SETTLER, boundTo: binding(d), at: new Date(now).toISOString() } };
 }
 
-const recheck = (now) => new Date(now + SPLIT_RECHECK_DAYS * 864e5).toISOString();
+const recheck = (now, days = SPLIT_RECHECK_DAYS) => new Date(now + days * 864e5).toISOString();
+const COPY_RECHECK_DAYS = 2; // looking for the shown file is free, and a file hidden since must not keep this one off the site
 
 /**
  * What the settler does with one row.
@@ -219,7 +220,7 @@ function applyPlan(d, plan, now = Date.now()) {
  * 2024-06-05, lost Jackson McHenry and 17 points that way on 2027-01-01). Kept held, and asked again after the recheck.
  */
 const copyOfShown = (d, cls, twin, now = Date.now()) => applyPlan(JSON.parse(JSON.stringify(d)),
-  { stamp: stampOf(d, cls, { verdict: 'copy-of-shown', reason: `${twin} already shows this link`, recheckAfter: recheck(now) }, now) });
+  { stamp: stampOf(d, cls, { verdict: 'copy-of-shown', reason: `${twin} already shows this link`, recheckAfter: recheck(now, COPY_RECHECK_DAYS) }, now) });
 
 const MAX_RELEASE_STEPS = 4; // rules one "review" verdict may lift in turn (e.g. wrongProduction, then rejectionReason)
 

@@ -48,6 +48,9 @@ function isLiveForSameUrl(d) {
   return LIVE_TIERS.has(d.contentTier);
 }
 
+/** Kept off the site only because another file already shows its link (settle-held-out-reviews.js, BRO-9183). */
+const isHeldCopy = (d) => !!d && !d.duplicateOf && Object.values(d[require('./held-out-settlement').STAMP] || {}).some((s) => s && s.verdict === 'copy-of-shown');
+
 function _articleKey(url) {
   if (!url || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return null;
   const { canonicalArticleKey } = require('./review-normalization');
@@ -57,7 +60,7 @@ function _articleKey(url) {
 /**
  * Live same-url groups in one show folder.
  * @param {string} showDir data/review-texts/<showId>
- * @param {{fs?: object, minMembers?: number}} [opts] minMembers: 1 lists every live link, also those held once
+ * @param {{fs?: object, minMembers?: number, heldCopies?: boolean}} [opts] minMembers: 1 lists every live link, also those held once; heldCopies: also files held as a copy of a shown one
  * @returns {Array<{showId: string, key: string, members: Array<{file: string, criticName: string|null, outletId: string|null, url: string, duplicateTextOf: string|null}>}>}
  */
 function findShowSameUrlLiveGroups(showDir, opts = {}) {
@@ -72,7 +75,7 @@ function findShowSameUrlLiveGroups(showDir, opts = {}) {
     let d;
     try { d = JSON.parse(fsImpl.readFileSync(path.join(showDir, file), 'utf8')); }
     catch { continue; }
-    if (!isLiveForSameUrl(d)) continue;
+    if (!isLiveForSameUrl(d) && !(opts.heldCopies && isHeldCopy(d))) continue;
     const key = _articleKey(d.url);
     if (!key) continue;
     if (!byKey.has(key)) byKey.set(key, []);
@@ -94,7 +97,7 @@ function findShowSameUrlLiveGroups(showDir, opts = {}) {
 /**
  * Every live same-url group under review-texts, split by the allowlist.
  * @param {string} reviewTextsDir
- * @param {{allowlist?: object, fs?: object}} [opts]
+ * @param {{allowlist?: object, fs?: object, heldCopies?: boolean}} [opts]
  * @returns {{groups: Array<object>, allowlisted: Array<object>}}
  */
 function findSameUrlLiveGroups(reviewTextsDir, opts = {}) {
@@ -109,7 +112,7 @@ function findSameUrlLiveGroups(reviewTextsDir, opts = {}) {
       .map((e) => e.name).sort();
   } catch { return { groups, allowlisted }; }
   for (const name of dirs) {
-    for (const g of findShowSameUrlLiveGroups(path.join(reviewTextsDir, name), { fs: fsImpl })) {
+    for (const g of findShowSameUrlLiveGroups(path.join(reviewTextsDir, name), { fs: fsImpl, heldCopies: opts.heldCopies })) {
       const entry = allow[`${g.showId}|${g.key}`];
       if (entry) allowlisted.push({ ...g, reason: entry.reason || String(entry) });
       else groups.push(g);

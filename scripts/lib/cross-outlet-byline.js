@@ -56,6 +56,14 @@ function tooSoon(d, nowMs) {
   return Number.isFinite(at) && sameSubject(d) && nowMs - at < RETRY_MS;
 }
 
+/** "Nicole S" or "Nicole" for Nicole Serratore: a blog's profile name is no other person, and no better name. */
+function shortForm(short, full) {
+  const [s, f] = [short, full].map((n) => flat(n).trim().split(' ').filter(Boolean));
+  if (!s.length || f.length < 2 || s.join('').length >= f.join('').length) return false;
+  if (s.length === 1) return s[0].length > 1 && (s[0] === f[0] || s[0] === f.at(-1));
+  return s[0] === f[0] && s.at(-1).length === 1 && f.at(-1).startsWith(s.at(-1));
+}
+
 /**
  * @param {object} d the review record
  * @param {{names: string[], only: string|null}|null} page what namesOnPage read, null when the page gave nothing
@@ -65,7 +73,7 @@ function tooSoon(d, nowMs) {
  *   evidence against it) and stops being listed; the record says why.
  */
 function decide(d, page, suspect) {
-  if (page && page.names.some((n) => sameCritic(n, d.criticName))) return 'confirm';
+  if (page && page.names.some((n) => sameCritic(n, d.criticName) || shortForm(n, d.criticName))) return 'confirm';
   if (page && page.only) return 'correct';
   if (!suspect) return 'keep';
   const before = d[STAMP];
@@ -112,7 +120,7 @@ const LONE_HOME_MIN = 4; // reviews for another outlet in the same year
 /**
  * BRO-9183: a critic who wrote one or two reviews for this outlet in a year of four or more for another is often a mixed-up
  * credit (seven Variety reviews of 2005-2009 stood under Charles Isherwood, who was at The New York Times by then), and
- * just as often a real guest piece. So it earns one free read of the page and nothing more.
+ * just as often a real guest piece. So it earns a free read of the page and nothing more.
  * @returns {Set<string>} keys `<showId>|<outletId>|<critic>`, see creditKey
  */
 function loneCredits(reviews) {
@@ -137,8 +145,9 @@ function loneCredits(reviews) {
 }
 const creditKey = (showId, outletId, criticName) => `${showId}|${outletId}|${flat(criticName)}`;
 
-/** Worth the one free read a lone credit gets: the file behind that published row, never read before. */
-const loneUnread = (d, showId, keys) => !!(d && d.url && d.criticName && !d[STAMP] && !d.duplicateOf && !handSet(d) && keys.has(creditKey(showId, d.outletId, d.criticName)));
+/** Worth a lone credit's free read: the file behind that published row, never read, or not readable a month ago. */
+const readLately = (d, nowMs) => sameSubject(d) && (d[STAMP].result !== 'unread' || nowMs - Date.parse(d[STAMP].at) < UNVERIFIABLE_MS);
+const loneUnread = (d, showId, keys, nowMs = Date.now()) => !!(d && d.url && d.criticName && !readLately(d, nowMs) && !d.duplicateOf && !handSet(d) && keys.has(creditKey(showId, d.outletId, d.criticName)));
 
 /** The record after a decision that keeps its file name. */
 function apply(d, decision, now = new Date().toISOString(), detail = null) {
@@ -166,17 +175,18 @@ function corrected(d, pageName, now = new Date().toISOString()) {
   };
 }
 
-/** The same outlet's file for the same article already credited to the person the page names: this one is its copy. */
-function copyOf(d, pageName, siblings) {
+/** The same outlet's file for the same article already credited to the person the page names: this one is its copy.
+ *  `shown(rec, file)`: does the site include it? Pointing at a file that is itself hidden would take the review off the site. */
+function copyOf(d, pageName, siblings, shown = () => true) {
   const { canonicalReviewUrl } = require('./review-url-clusters');
   const { canonicalArticleKey } = require('./review-normalization');
   // The write guard's article key too: http and https, www and not, are one article (Time and the Conways, Deadline).
   const key = (u) => { try { return canonicalArticleKey(u) || null; } catch { return null; } };
   const url = canonicalReviewUrl(d.url);
   const article = key(d.url);
-  const hit = (siblings || []).find(([, s]) => s && s !== d && s.outletId === d.outletId && s.url && (canonicalReviewUrl(s.url) === url || (article && key(s.url) === article))
-    && !s.duplicateOf && !s.wrongProduction && !s.wrongShow && sameCritic(s.criticName, pageName));
+  const hit = (siblings || []).find(([name, s]) => s && s !== d && s.outletId === d.outletId && s.url && (canonicalReviewUrl(s.url) === url || (article && key(s.url) === article))
+    && !s.duplicateOf && !s.wrongProduction && !s.wrongShow && sameCritic(s.criticName, pageName) && shown(s, name));
   return hit ? hit[0] : null;
 }
 
-module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, creditKey, apply, copy, corrected, copyOf };
+module.exports = { STAMP, RETRY_MS, handSet, verifiedUnread, pageIsReview, namesOnPage, tooSoon, decide, isUnverifiable, settled, sameLinkTwoCritics, loneCredits, loneUnread, creditKey, shortForm, apply, copy, corrected, copyOf };

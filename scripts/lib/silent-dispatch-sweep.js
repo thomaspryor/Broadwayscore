@@ -116,14 +116,16 @@ function buildSilentRequeueComment(d, nowMs) {
 /**
  * Failed Land runs the card never mentions after they failed. A mention from before the run ended ("run N is still
  * queued", a session at its time limit) says nobody has seen the result: BRO-10403 and BRO-10447 sat refused on
- * 2027-01-01 behind exactly that line (BRO-9666). An unreadable time on either side keeps the old rule, any mention.
+ * 2027-01-01 behind exactly that line (BRO-9666); posted late, that line still tells nobody. An unreadable time on either side keeps the old rule, any mention.
  * @param {{runs:Array<{ref:string, runId:number|string, conclusion:?string, url:?string, at:?string}>, comments:Array<{body:string}>}} p
  *   runs: the LATEST land.yml run per land/ ref naming this card.
  * @returns {Array<{ref:string, runId:string, url:?string}>}
  */
 function unseenFailedLandRuns({ runs, comments }) {
   const list = Array.isArray(comments) ? comments : [];
-  const seen = (r) => list.some((c) => String((c && c.body) || '').includes(String(r.runId)) && !(ms(c) < Date.parse(r.at)));
+  const waiting = /\b(?:still (?:queued|running|waiting|pending)|in progress|waiting for (?:the|a) runner)\b/i;
+  const line = (c, id) => String((c && c.body) || '').split('\n').find((l) => l.includes(id)); // what the comment says about this run
+  const seen = (r) => list.some((c) => { const l = line(c, String(r.runId)); return l && !(ms(c) < Date.parse(r.at)) && !(r.at && waiting.test(l)); });
   return (Array.isArray(runs) ? runs : [])
     .filter((r) => r && r.conclusion === 'failure' && r.runId != null && !seen(r))
     .map((r) => ({ ref: r.ref, runId: String(r.runId), url: r.url || null }));

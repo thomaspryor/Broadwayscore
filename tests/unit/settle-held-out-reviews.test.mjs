@@ -562,5 +562,6 @@ test('a held file whose link the site already shows is not released beside it (V
     assert.equal(next.wrongShow, true, 'it stays held');
     assert.equal(wrong[S.STAMP], undefined, 'the record passed in is untouched');
     assert.ok(S.liveSettlement(next, 'wrongShow', NOW + 86400000), 'the next run does not ask again');
+    assert.equal(S.liveSettlement(next, 'wrongShow', NOW + 3 * 86400000), null, 'the shown file may be hidden since: looked at again within days');
   } finally { fs.rmSync(path.dirname(dir), { recursive: true, force: true, maxRetries: 5 }); }
 });
