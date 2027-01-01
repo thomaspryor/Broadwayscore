@@ -90,7 +90,8 @@ jobs:
       - name: Check the app
         env:
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          # BRO-10311: read-only step. The sessions key can read crash records; the shared one, which triage writes with, cannot.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_SESSIONS_TOKEN || secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}

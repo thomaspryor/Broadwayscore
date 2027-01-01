@@ -22,3 +22,11 @@ test('a failed secret check cannot skip the later weekly health checks', () => {
     assert.match(s, new RegExp(`- name: ${name}\\n        if: \\$\\{\\{ !cancelled\\(\\) \\}\\}`), name);
   }
 });
+
+test('steps that read crash sessions prefer the sessions key; the triage job keeps the key it writes with', () => {
+  const token = (f) => fs.readFileSync(new URL(f, dir), 'utf8').match(/^\s+SENTRY_AUTH_TOKEN: (.*)$/m)[1];
+  for (const f of ['app-health-watch.yml', 'check-secrets-health.yml', 'press-night-preflight.yml']) {
+    assert.equal(token(f), '${{ secrets.SENTRY_SESSIONS_TOKEN || secrets.SENTRY_AUTH_TOKEN }}', f);
+  }
+  assert.equal(token('sentry-triage.yml'), '${{ secrets.SENTRY_AUTH_TOKEN }}');
+});
