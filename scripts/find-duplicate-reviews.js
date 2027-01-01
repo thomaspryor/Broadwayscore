@@ -12,6 +12,7 @@
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');
+const { getAggregatorExcerpts } = require('./lib/aggregator-excerpt-labels');
 const {
   normalizeOutlet,
   normalizeCritic,
@@ -89,11 +90,7 @@ function analyzeShowDuplicates(showDir) {
       llmScore: review.llmScore ? review.llmScore.score : null,
       assignedScore: review.assignedScore,
       url: review.url,
-      excerptCount: [
-        review.dtliExcerpt,
-        review.bwwExcerpt,
-        review.showScoreExcerpt
-      ].filter(Boolean).length,
+      excerptCount: getAggregatorExcerpts(review).length,
       dtliExcerpt: review.dtliExcerpt,
       bwwExcerpt: review.bwwExcerpt,
       showScoreExcerpt: review.showScoreExcerpt,
@@ -284,11 +281,7 @@ function main() {
           hasLlmScore: review && review.llmScore && review.llmScore.score !== null,
           llmScore: review && review.llmScore ? review.llmScore.score : null,
           assignedScore: review ? review.assignedScore : null,
-          excerptCount: review ? [
-            review.dtliExcerpt,
-            review.bwwExcerpt,
-            review.showScoreExcerpt
-          ].filter(Boolean).length : 0,
+          excerptCount: review ? getAggregatorExcerpts(review).length : 0,
           url: review ? review.url : null
         };
       });

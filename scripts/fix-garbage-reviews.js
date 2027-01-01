@@ -20,6 +20,7 @@
 require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
+const { AGGREGATOR_EXCERPT_FIELDS } = require('./lib/aggregator-excerpt-labels');
 
 // Import content quality module
 const { assessTextQuality, qualityOptsFor } = require('./lib/content-quality.js');
@@ -69,15 +70,11 @@ function isGarbageQuick(text) {
 
 function getExcerpts(data) {
   const excerpts = [];
-  if (data.bwwExcerpt && data.bwwExcerpt.length >= 50) {
-    excerpts.push({ source: 'bww', text: data.bwwExcerpt });
-  }
-  if (data.dtliExcerpt && data.dtliExcerpt.length >= 50 && data.dtliExcerpt !== data.bwwExcerpt) {
-    excerpts.push({ source: 'dtli', text: data.dtliExcerpt });
-  }
-  if (data.showScoreExcerpt && data.showScoreExcerpt.length >= 50 &&
-      data.showScoreExcerpt !== data.bwwExcerpt && data.showScoreExcerpt !== data.dtliExcerpt) {
-    excerpts.push({ source: 'showScore', text: data.showScoreExcerpt });
+  for (const field of AGGREGATOR_EXCERPT_FIELDS) {
+    const text = data[field];
+    if (text && text.length >= 50 && !excerpts.some((e) => e.text === text)) {
+      excerpts.push({ source: field.replace(/Excerpt$/, ''), text });
+    }
   }
   return excerpts;
 }

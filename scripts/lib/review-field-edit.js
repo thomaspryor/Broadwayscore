@@ -1072,7 +1072,7 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
   }
   // A restore stays on the same review, so what aggregators recorded for it stays too.
   if (action.field === 'url' && restoresFetchedUrl(record, action.newValue)) {
-    writeOptions.preserveUrlDerivedFields.push('dtliExcerpt', 'bwwExcerpt', 'showScoreExcerpt', 'originalScore', 'playbillVerdictUrl',
+    writeOptions.preserveUrlDerivedFields.push(...require('./aggregator-excerpt-labels').AGGREGATOR_EXCERPT_FIELDS, 'originalScore', 'playbillVerdictUrl',
       'llmScore', 'llmMetadata', 'ensembleData', 'assignedScore', 'bucket', 'llmConfidence', 'scoreSource',
       'aggregatorStars', 'originalScoreNormalized', 'originalScoreSource', 'textFetchedAt', 'textWordCount', 'textStatus', 'textQuality', 'isFullReview', 'sourceMethod', 'contentTierReason', 'fetchAttempts');
   }

@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { getAggregatorExcerpts } = require('./lib/aggregator-excerpt-labels');
 const { listShowDirs } = require('./lib/list-show-dirs');
 
 const dryRun = !process.argv.includes('--fix');
@@ -154,8 +155,7 @@ for (const showDir of showDirs) {
 
     // No fullText and no substantial excerpt — can't verify content
     const hasSubstantialText = (data.fullText && data.fullText.length > 200) ||
-      (data.showScoreExcerpt && data.showScoreExcerpt.length > 50) ||
-      (data.bwwExcerpt && data.bwwExcerpt.length > 50);
+      getAggregatorExcerpts(data).some((t) => t.length > 50);
     if (!hasSubstantialText) {
       signals.push('no-substantial-text');
       confidence -= 2;

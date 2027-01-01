@@ -18,6 +18,7 @@
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');
+const { getAggregatorExcerpts, fillMissingExcerpts } = require('./lib/aggregator-excerpt-labels');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs');
@@ -104,9 +105,7 @@ function scoreFile(data, domain) {
   }
 
   // Has excerpts
-  if (data.dtliExcerpt) score += 5;
-  if (data.bwwExcerpt) score += 5;
-  if (data.showScoreExcerpt) score += 5;
+  score += 5 * new Set(getAggregatorExcerpts(data)).size;
 
   return score;
 }
@@ -139,9 +138,7 @@ function mergeFiles(canonical, others) {
     }
 
     // Merge excerpts (prefer having them)
-    if (!merged.dtliExcerpt && other.dtliExcerpt) merged.dtliExcerpt = other.dtliExcerpt;
-    if (!merged.bwwExcerpt && other.bwwExcerpt) merged.bwwExcerpt = other.bwwExcerpt;
-    if (!merged.showScoreExcerpt && other.showScoreExcerpt) merged.showScoreExcerpt = other.showScoreExcerpt;
+    fillMissingExcerpts(merged, other);
 
     // Merge thumbs
     if (!merged.dtliThumb && other.dtliThumb) merged.dtliThumb = other.dtliThumb;

@@ -1086,9 +1086,8 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   // Guardian hosts the Observer too. Use the final byline before naming the
   // file, including SERP and roundup inputs without publication metadata.
   outletId = guardianReviewOutletId({ outletId, criticName, url: input.url, guardianApi: fields.guardianApi });
-  if (!laneHolds('scraperGarbage') && criticName === 'Unknown' && !input.url && !fields.fullText && !fields.bwwExcerpt
-      && !fields.dtliExcerpt && !fields.showScoreExcerpt && !fields.nycTheatreExcerpt
-      && !fields.stagedoorExcerpt && !fields.lboRoundupExcerpt) {
+  if (!laneHolds('scraperGarbage') && criticName === 'Unknown' && !input.url && !fields.fullText
+      && !require('./aggregator-excerpt-labels').getAggregatorExcerpts(fields).length) {
     return { action: 'skipped', reason: 'empty-unknown: no URL, no text, unknown critic' };
   }
   // --- Guard F3 (BRO-7569): an Unknown-critic row with no URL is a placeholder, not a second review ---

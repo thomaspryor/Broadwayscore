@@ -586,11 +586,8 @@ for (const showId of showDirs) {
       ]);
       const EXCERPT_FIELDS = [
         'aggregatorStars', 'scoreSource',
-        'stagedoorUrl', 'stagedoorExcerpt',
-        'dtliExcerpt', 'nycTheatreExcerpt', 'nysrExcerpt',
-        'talkinbroadwayExcerpt', 'nyTheatreGuideExcerpt',
-        'showScoreExcerpt', 'theatreReviewsExcerpt',
-        'bwwExcerpt', 'playbillVerdict',
+        ...require('./lib/aggregator-excerpt-labels').AGGREGATOR_EXCERPT_FIELDS,
+        'stagedoorUrl', 'nysrExcerpt', 'talkinbroadwayExcerpt', 'nyTheatreGuideExcerpt', 'playbillVerdict',
         'wetExcerpt', 'stageExcerpt',
       ];
       const hasAggregatorField = EXCERPT_FIELDS.some(k => d[k]);

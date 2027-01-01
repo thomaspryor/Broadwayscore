@@ -37,8 +37,7 @@ const { toDateMs } = require('./date-utils');
 const { textMentionsTitle, textMentionsShortTitle, buildShowTitleVariants, normalizeForMention, findVariantSpans } = require('./show-title-variants');
 
 // An aggregator listed this record under the show (its excerpt or roundup link was stored for this show).
-const AGGREGATOR_FIELDS = ['dtliExcerpt', 'dtliUrl', 'bwwExcerpt', 'bwwRoundupUrl', 'showScoreExcerpt', 'theatreReviewsExcerpt',
-  'theStageExcerpt', 'westEndTheatreExcerpt', 'lboRoundupExcerpt', 'nycTheatreExcerpt', 'stagedoorExcerpt'];
+const AGGREGATOR_FIELDS = ['dtliUrl', 'bwwRoundupUrl', ...require('./aggregator-excerpt-labels').AGGREGATOR_EXCERPT_FIELDS];
 // Discovery sources that read the review off the show's own aggregator page (not a search result). Checked against
 // the `source` values in review-texts, 2026-12-03.
 const AGGREGATOR_SOURCES = new Set(['show-score', 'show-score-playwright', 'showscore-roundup', 'theatre-record', 'playbill-verdict',

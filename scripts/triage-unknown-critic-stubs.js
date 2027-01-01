@@ -66,9 +66,7 @@ const SCORE_SIGNALS = [
 // showScoreExcerpt/stagedoorExcerpt/lboRoundupExcerpt were missing and caused a
 // real scored review to be deleted — see ship-check.)
 const EXCERPT_FIELDS = [
-  'dtliExcerpt', 'nycTheatreExcerpt', 'bwwExcerpt',
-  'showScoreExcerpt', 'stagedoorExcerpt', 'lboRoundupExcerpt',
-  'westEndTheatreExcerpt', 'theatreReviewsExcerpt', 'theStageExcerpt',
+  ...require('./lib/aggregator-excerpt-labels').AGGREGATOR_EXCERPT_FIELDS,
   'excerpt', 'pullQuote',
 ];
 

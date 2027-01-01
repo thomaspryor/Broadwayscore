@@ -74,15 +74,7 @@ function classifyRebuildExclusion(data, show, filePath) {
   if (data.contentTier === 'invalid' && !wpClearedFlags(data) && !invalidTierClearedByHuman(data) && !laneOk('headlineBackstop')) return 'contentTier_invalid';
 
   if (isFullTextWrongAuthorActive(data)) {
-    const hasExc = !!(
-      data.dtliExcerpt ||
-      data.bwwExcerpt ||
-      data.showScoreExcerpt ||
-      data.nycTheatreExcerpt ||
-      data.lboRoundupExcerpt ||
-      data.stagedoorExcerpt
-    );
-    if (!hasExc) return 'fullTextWrongAuthor_noExcerpt';
+    if (!hasExcerpt(data)) return 'fullTextWrongAuthor_noExcerpt';
     return ''; // fullTextWrongAuthor with excerpt → included
   }
 

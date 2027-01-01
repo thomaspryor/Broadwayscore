@@ -7366,9 +7366,8 @@ function hasAggregatorExcerpt(data) {
 // field and a short one (a photo caption sitting in one field) shouldn't hide
 // a substantial one in another.
 function bestAggregatorExcerptText(data) {
-  const fields = [data.bwwExcerpt, data.dtliExcerpt, data.showScoreExcerpt,
-    data.nycTheatreExcerpt, data.stagedoorExcerpt, data.lboRoundupExcerpt];
-  const texts = fields.filter(t => typeof t === 'string' && t.trim().length > 0);
+  const texts = require('./aggregator-excerpt-labels').getAggregatorExcerpts(data)
+    .filter(t => typeof t === 'string' && t.trim().length > 0);
   if (!texts.length) return null;
   return texts.reduce((a, b) => (b.length > a.length ? b : a));
 }

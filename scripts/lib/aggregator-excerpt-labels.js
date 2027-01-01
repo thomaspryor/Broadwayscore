@@ -26,6 +26,12 @@ function getAggregatorExcerpts(data) {
   return AGGREGATOR_EXCERPT_FIELDS.map((f) => data[f]).filter(Boolean);
 }
 
+/** Copy each aggregator quote `target` lacks from `other`. For merges that drop or delete `other`. */
+function fillMissingExcerpts(target, other, clean = (t) => t) {
+  for (const f of AGGREGATOR_EXCERPT_FIELDS) if (other[f] && !target[f]) target[f] = clean(other[f]);
+  return target;
+}
+
 function excerptFieldForSource(source) {
   const s = String(source || '');
   const hit = SOURCE_FIELD.find(([prefix]) => s === prefix || s.startsWith(prefix + '-'));
@@ -47,4 +53,10 @@ function excerptFieldsFor(reviewData, clean = (t) => t) {
   return out;
 }
 
-module.exports = { AGGREGATOR_EXCERPT_FIELDS, getAggregatorExcerpts, excerptFieldForSource, excerptFieldsFor };
+/** The warning to print when a row's quote has no field to go in and is lost, else null. */
+function droppedQuoteWarning({ showId, outletId, source, excerpt }) {
+  if (!excerpt || excerptFieldForSource(source)) return null;
+  return `Quote dropped: ${showId} ${outletId} source "${source || 'none'}" has no excerpt field (scripts/lib/aggregator-excerpt-labels.js)`;
+}
+
+module.exports = { AGGREGATOR_EXCERPT_FIELDS, getAggregatorExcerpts, fillMissingExcerpts, excerptFieldForSource, excerptFieldsFor, droppedQuoteWarning };

@@ -4,12 +4,14 @@
  * the filesystem. See scripts/clear-wrong-show-blockers.js for the CLI.
  */
 
+const { getAggregatorExcerpts } = require('./aggregator-excerpt-labels');
+
 // A wrongShow=true review-text file is "useful" (kept by default) if it
 // carries a score, an LLM score, or aggregator data worth preserving.
 function hasUsefulWrongShowData(data) {
   const hasScore = !!(data.assignedScore || data.originalScore);
   const hasLlmScore = !!data.llmScore;
-  const hasAggData = !!(data.bwwScore || data.bwwExcerpt || data.showScoreRating || data.showScoreExcerpt);
+  const hasAggData = !!(data.bwwScore || data.showScoreRating) || getAggregatorExcerpts(data).length > 0;
   return hasScore || hasLlmScore || hasAggData;
 }
 

@@ -49,8 +49,7 @@ const { extractHost, hostMatchesDomain, getOutletDomains } = require('./outlet-d
 // words, and the whole point here is to read them.
 const TEXT_FIELDS = [
   'fullText', 'wrongFullText', 'headline', 'subhead',
-  'bwwExcerpt', 'dtliExcerpt', 'showScoreExcerpt', 'nycTheatreExcerpt',
-  'lboRoundupExcerpt', 'westEndTheatreExcerpt', 'llmPullQuote',
+  ...require('./aggregator-excerpt-labels').AGGREGATOR_EXCERPT_FIELDS, 'llmPullQuote',
 ];
 
 // Trailing venue tokens that carry no identity ("Delacorte Theater" →

@@ -17,6 +17,7 @@ const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { preferNamedKeeper } = require('./lib/duplicate-keeper');
 const fs = require('fs');
 const path = require('path');
+const { getAggregatorExcerpts } = require('./lib/aggregator-excerpt-labels');
 const { normalizeOutlet, normalizeCritic, mergeReviews } = require('./lib/review-normalization');
 const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { listShowDirs } = require('./lib/list-show-dirs');
@@ -124,8 +125,7 @@ function compareReviewPriority(a, b) {
   if (aScored !== bScored) return bScored - aScored;
 
   // 3. Longer combined excerpt text
-  const excerptLen = (d) => (d.bwwExcerpt || '').length + (d.dtliExcerpt || '').length +
-    (d.showScoreExcerpt || '').length + (d.nycTheatreExcerpt || '').length;
+  const excerptLen = (d) => [...new Set(getAggregatorExcerpts(d))].join('').length;
   const aExc = excerptLen(a.data);
   const bExc = excerptLen(b.data);
   if (aExc !== bExc) return bExc - aExc;

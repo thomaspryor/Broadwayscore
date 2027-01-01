@@ -22,6 +22,7 @@
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');
+const { getAggregatorExcerpts } = require('./lib/aggregator-excerpt-labels');
 const { normalizeOutlet } = require('./lib/review-normalization');
 const { listShowDirs } = require('./lib/list-show-dirs');
 
@@ -267,9 +268,7 @@ function isExcerptOnly(reviewData) {
   }
 
   // Has at least some excerpt content
-  const hasContent = reviewData.dtliExcerpt ||
-                     reviewData.bwwExcerpt ||
-                     reviewData.showScoreExcerpt ||
+  const hasContent = getAggregatorExcerpts(reviewData)[0] ||
                      (reviewData.fullText && reviewData.fullText.length > 50);
 
   return hasContent;

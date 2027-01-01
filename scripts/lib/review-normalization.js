@@ -1178,18 +1178,7 @@ function mergeReviews(existing, incoming, options = {}, context = {}) {
   // invariant above just cleared a stale old-URL excerpt (identical behavior
   // to checking `existing` on every other path).
   const excerptsBefore = EXCERPT_FIELDS.filter((f) => merged[f]).length;
-  if (incoming.dtliExcerpt && !merged.dtliExcerpt) {
-    merged.dtliExcerpt = decodeHtmlEntities(incoming.dtliExcerpt);
-  }
-  if (incoming.bwwExcerpt && !merged.bwwExcerpt) {
-    merged.bwwExcerpt = decodeHtmlEntities(incoming.bwwExcerpt);
-  }
-  if (incoming.showScoreExcerpt && !merged.showScoreExcerpt) {
-    merged.showScoreExcerpt = decodeHtmlEntities(incoming.showScoreExcerpt);
-  }
-  if (incoming.nycTheatreExcerpt && !merged.nycTheatreExcerpt) {
-    merged.nycTheatreExcerpt = decodeHtmlEntities(incoming.nycTheatreExcerpt);
-  }
+  require('./aggregator-excerpt-labels').fillMissingExcerpts(merged, incoming, decodeHtmlEntities);
   // BRO-7505: stamp the addition, so a file changed after the rebuild's scan reads as lag and not as a wiring gap.
   if (EXCERPT_FIELDS.filter((f) => merged[f]).length > excerptsBefore) merged.excerptAddedAt = new Date().toISOString();
 

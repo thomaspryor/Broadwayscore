@@ -32,9 +32,9 @@ const { createOrMergeReviewFile } = require('./lib/review-file-writer');
 const { isLondonMarket } = require('./lib/venue-classification');
 const { buildOutletMaps } = require('./lib/outlet-region-map');
 const { parseDate } = require('./lib/date-utils');
-const { excerptFieldsFor } = require('./lib/aggregator-excerpt-labels');
+const { excerptFieldsFor, droppedQuoteWarning } = require('./lib/aggregator-excerpt-labels');
 
-const REVIEW_TEXTS_DIR = path.join(__dirname, '..', 'data', 'review-texts');
+const REVIEW_TEXTS_DIR = require('./lib/review-texts-env-dir').reviewTextsDirFromEnv(path.join(__dirname, '..', 'data', 'review-texts'));
 const DEFAULT_INPUT = path.join(__dirname, '..', 'data', 'west-end-reviews-input.json');
 
 // Load outlet registry for region guard
@@ -178,6 +178,8 @@ function main() {
     // pre-checks above already enforced its skip-if-exists contract.
     const excerptFields = excerptFieldsFor({ source, excerpt });
     const hasQuote = Object.values(excerptFields).some(Boolean);
+    const dropped = droppedQuoteWarning({ showId, outletId, source, excerpt });
+    if (dropped) console.warn(dropped);
     const res = createOrMergeReviewFile(showId, {
       outlet: outlet || canonicalOutletId,
       outletId: canonicalOutletId,

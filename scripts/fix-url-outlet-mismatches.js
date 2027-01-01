@@ -13,6 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { fillMissingExcerpts } = require('./lib/aggregator-excerpt-labels');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -142,9 +143,7 @@ function main() {
           }
 
           // Merge excerpts
-          if (!merged.dtliExcerpt && data.dtliExcerpt) merged.dtliExcerpt = data.dtliExcerpt;
-          if (!merged.bwwExcerpt && data.bwwExcerpt) merged.bwwExcerpt = data.bwwExcerpt;
-          if (!merged.showScoreExcerpt && data.showScoreExcerpt) merged.showScoreExcerpt = data.showScoreExcerpt;
+          fillMissingExcerpts(merged, data);
 
           // Track merge
           merged.mergedFrom = merged.mergedFrom || [];

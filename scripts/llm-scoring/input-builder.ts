@@ -24,6 +24,19 @@ const { otherVenueNames, buildParentBuildingNote } = require('../lib/venue-alias
 const { isShortPartialReview } = require('../lib/scorable-text');
 const { buildPriorRunsNote } = require('../lib/prior-runs-note');
 const { buildSplitExcerptNote } = require('../lib/split-excerpt-note');
+const { EXCERPT_FIELDS } = require('../lib/excerpt-fields');
+
+// Every excerpt field the scorer can be shown, labelled by where it came from (BRO-10129). The first four keep their
+// order so existing prompts do not change; the rest follow the shared list, so a new field can never be left out.
+const EXCERPT_LABELS: Record<string, string> = {
+  showScoreExcerpt: 'Show Score', dtliExcerpt: 'DTLI', bwwExcerpt: 'BWW', lboRoundupExcerpt: 'LBO Roundup',
+  nycTheatreExcerpt: 'NYC Theatre', westEndTheatreExcerpt: 'West End Theatre', theatreReviewsExcerpt: 'theatre.reviews',
+  theStageExcerpt: 'The Stage roundup', stagedoorExcerpt: 'Stagedoor', playbillVerdictExcerpt: 'Playbill Verdict',
+  metaExcerpt: 'Review page headline and standfirst',
+};
+const EXCERPT_CONTEXT_LABELS: [string, string][] = Array.from(new Set<string>(['showScoreExcerpt', 'dtliExcerpt', 'bwwExcerpt', 'lboRoundupExcerpt', ...EXCERPT_FIELDS])) // excerpt-subset-ok: display order only, the full list follows
+  .map(field => [field, EXCERPT_LABELS[field] || field]);
+const EXACT_MATCH_FIELDS = new Set(['showScoreExcerpt', 'dtliExcerpt', 'bwwExcerpt']); // excerpt-subset-ok: the oldest fields' duplicate rule
 
 // ========================================
 // TYPES
@@ -314,25 +327,14 @@ export function buildScoringInput(rawReview: ReviewInputData): ScoringInput {
     if (textQualityStatus === 'truncated' || textQualityStatus === 'corrupted') {
       const excerpts: string[] = [];
 
-      if (review.showScoreExcerpt && review.showScoreExcerpt !== textResult.text) {
-        excerpts.push(`Show Score excerpt: "${review.showScoreExcerpt}"`);
-      }
-      if (review.dtliExcerpt && review.dtliExcerpt !== textResult.text && review.dtliExcerpt !== review.showScoreExcerpt) {
-        excerpts.push(`DTLI excerpt: "${review.dtliExcerpt}"`);
-      }
-      if (review.bwwExcerpt && review.bwwExcerpt !== textResult.text && review.bwwExcerpt !== review.dtliExcerpt && review.bwwExcerpt !== review.showScoreExcerpt) {
-        excerpts.push(`BWW excerpt: "${review.bwwExcerpt}"`);
-      }
-      const lboExcerpt = review.lboRoundupExcerpt;
-      if (lboExcerpt && lboExcerpt !== textResult.text &&
-          !excerpts.some(e => e.includes(lboExcerpt))) {
-        excerpts.push(`LBO Roundup excerpt: "${lboExcerpt}"`);
-      }
-      // BRO-10129: these quotes used to arrive mislabelled as DTLI/Show Score text; they now have their own fields.
-      for (const [field, label] of [['westEndTheatreExcerpt', 'West End Theatre'], ['theatreReviewsExcerpt', 'theatre.reviews'],
-        ['theStageExcerpt', 'The Stage roundup'], ['stagedoorExcerpt', 'Stagedoor']]) {
+      const shown: string[] = [];
+      for (const [field, label] of EXCERPT_CONTEXT_LABELS) {
         const quote = (review as any)[field];
-        if (quote && quote !== textResult.text && !excerpts.some(e => e.includes(quote))) excerpts.push(`${label} excerpt: "${quote}"`);
+        if (!quote || quote === textResult.text || shown.includes(quote)) continue;
+        // A quote that only repeats part of one already listed adds nothing (the three oldest fields keep their exact-match rule).
+        if (!EXACT_MATCH_FIELDS.has(field) && shown.some(s => s.includes(quote))) continue;
+        shown.push(quote);
+        excerpts.push(`${label} excerpt: "${quote}"`);
       }
 
       if (excerpts.length > 0) {
@@ -396,19 +398,9 @@ export function combineExcerpts(rawReview: ReviewInputData): string {
   const review = withoutInventedExcerpts(rawReview);
   const excerpts: string[] = [];
 
-  if (review.showScoreExcerpt) excerpts.push(review.showScoreExcerpt);
-  if (review.dtliExcerpt && review.dtliExcerpt !== review.showScoreExcerpt) {
-    excerpts.push(review.dtliExcerpt);
-  }
-  if (review.bwwExcerpt && review.bwwExcerpt !== review.showScoreExcerpt && review.bwwExcerpt !== review.dtliExcerpt) {
-    excerpts.push(review.bwwExcerpt);
-  }
-  if (review.nycTheatreExcerpt && review.nycTheatreExcerpt !== review.showScoreExcerpt &&
-      review.nycTheatreExcerpt !== review.dtliExcerpt && review.nycTheatreExcerpt !== review.bwwExcerpt) {
-    excerpts.push(review.nycTheatreExcerpt);
-  }
-  if (review.lboRoundupExcerpt && !excerpts.some(e => e === review.lboRoundupExcerpt)) {
-    excerpts.push(review.lboRoundupExcerpt);
+  for (const [field] of EXCERPT_CONTEXT_LABELS) {
+    const quote = (review as any)[field];
+    if (field !== 'metaExcerpt' && quote && !excerpts.includes(quote)) excerpts.push(quote);
   }
 
   return excerpts.join('\n\n');

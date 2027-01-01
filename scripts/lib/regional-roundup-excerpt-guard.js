@@ -12,7 +12,6 @@
 const { LONDON_CATEGORIES } = require('./tour-family');
 const ALL_EXCERPTS = require('./excerpt-fields').EXCERPT_FIELDS;
 const ROUNDUP_SOURCES = new Set(['nyc-theatre', 'nyc-theatre-roundups', 'nysr']);
-const OWN_BODY_FIELDS = ['fullText', 'bwwExcerpt', 'dtliExcerpt', 'showScoreExcerpt', 'playbillExcerpt'];
 const EXCERPT_FIELDS = ['nycTheatreExcerpt', 'nysrExcerpt'];
 // The part of the two lists above that never covers London.
 const NYC_ONLY_SOURCES = new Set(['nyc-theatre', 'nyc-theatre-roundups']);
@@ -20,6 +19,7 @@ const NYC_ONLY_EXCERPT_FIELDS = ['nycTheatreExcerpt'];
 // Any other aggregator's excerpt means the file is not roundup-only.
 const LONDON_SCORE_FIELDS = ['aggregatorStars', 'originalScore', 'westEndTheatreScore'];
 const LONDON_BODY_FIELDS = ALL_EXCERPTS.filter((k) => k !== 'nycTheatreExcerpt');
+const OWN_BODY_FIELDS = ['fullText', 'playbillExcerpt', ...LONDON_BODY_FIELDS];
 
 /** Shows whose reviews are never from a New York production: city-hub regional rows and tours. */
 function isLocalOrTourShow(show) {

@@ -134,7 +134,7 @@ function hasValue(v) {
 }
 function hasReviewShapedEvidence(d) {
   if (!d) return false;
-  return hasValue(d.originalScore) || hasValue(d.showScoreExcerpt);
+  return hasValue(d.originalScore) || require('./aggregator-excerpt-labels').getAggregatorExcerpts(d).some(hasValue);
 }
 // Deterministic exclusions (date gates) are not LLM opinions; a rating on the page does not
 // undo "published 10 days before opening" (BRO-6689 monstagigz: self-labelled preview).
