@@ -35,6 +35,7 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { withReviewTextsLock } = require('./review-texts-lock');
 const { countUnpushedCommits, decideCheckpointAction } = require('./review-texts-checkpoint-gate');
+const { redirectRetired } = require('./retired-show-push-guard');
 
 const PUSH_WITH_RETRY = path.join(__dirname, 'push-with-retry.sh');
 
@@ -413,7 +414,7 @@ function landOnSuccessors(repo, gone, { onLanded, meta, pendingPath, pushScript,
  * @param {object} [args.pushEnv]
  * @returns {{committed: boolean, pushed: boolean, commit: string|null, landed: object[], notLanded: object[]}}
  */
-function checkpointReviewTexts({ repoDir, paths, expected, deleted, message, onLanded, meta, pendingPath = pendingPathDefault(), pushScript, pushEnv, retries, renamedFrom }) {
+function checkpointReviewTexts({ repoDir, paths, expected, deleted, message, onLanded, meta, pendingPath = pendingPathDefault(), pushScript, pushEnv, retries, renamedFrom, retiredIds }) {
   const repo = fs.realpathSync(repoDir);
   const expectedByRel = new Map();
   const deletedSet = deleted || paths.deleted;
@@ -429,9 +430,18 @@ function checkpointReviewTexts({ repoDir, paths, expected, deleted, message, onL
     // and wedge every later checkpoint of the run; there is nothing to land.
     // That is a lost write, unless the run deleted it on purpose (`deleted`):
     // removing a file that was never committed is a no-op, not a failure.
-    const rels = allRels.filter((rel) => fs.existsSync(path.join(repo, rel)) || blobOrNull(repo, 'HEAD', rel));
+    let rels = allRels.filter((rel) => fs.existsSync(path.join(repo, rel)) || blobOrNull(repo, 'HEAD', rel));
     const vanished = allRels.filter((rel) => !rels.includes(rel) && !deletedRels.has(rel)).map((rel) => ({ rel, abs: path.join(repo, rel), landed: false, why: 'file vanished before commit' }));
-    if (!rels.length) return { committed: false, pushed: false, commit: null, landed: [], notLanded: vanished };
+    // BRO-10327: new files of a show retired since this job started go to _retired/.
+    const redirect = redirectRetired(repo, rels, { retiredIds, isNew: (rel) => !blobOrNull(repo, 'HEAD', rel) });
+    rels = redirect.rels;
+    const origins = new Map(renamedFrom || []);
+    for (const { from, to, duplicate } of redirect.retired) {
+      if (duplicate) continue;
+      origins.set(to, from);
+      if (expectedByRel.has(from)) expectedByRel.set(to, expectedByRel.get(from));
+    }
+    if (!rels.length) return { committed: false, pushed: false, commit: null, landed: [], notLanded: vanished, retired: redirect.retired };
     // BRO-8276: what HEAD held before our commit (tells a deletion upstream from our own addition).
     const baseBlobs = new Map(rels.map((rel) => [rel, blobOrNull(repo, 'HEAD', rel)]));
     git(repo, ['add', '-A', '--sparse', '--', ...rels]); // --sparse: a path outside a sparse cone (_pending/<show>/) must not fail the add (stage-review-texts.js)
@@ -462,7 +472,7 @@ function checkpointReviewTexts({ repoDir, paths, expected, deleted, message, onL
           baseBlob: baseBlobs.get(rel) || null,
           // BRO-8276: carried onto this successor from a path gone upstream;
           // kept in the journal so a later retry still reports the move.
-          ...(renamedFrom && renamedFrom.has(rel) ? { renamedFrom: renamedFrom.get(rel) } : {}),
+          ...(origins.has(rel) ? { renamedFrom: origins.get(rel) } : {}),
         };
       }),
     };
@@ -523,7 +533,7 @@ function checkpointReviewTexts({ repoDir, paths, expected, deleted, message, onL
     const deferredRels = moved.deferred.map((d) => d.rel);
     trimEntry(pendingPath, entry.id, (rel) => notLandedRels.includes(rel) || (goneRels.includes(rel) && deferredRels.includes(rel)));
     if (notLanded.length || lost.length || vanished.length) failLanding(notLanded, [...landed, ...moved.landed], true);
-    return { committed, pushed: true, commit, landed: [...landed, ...moved.landed], notLanded, renamed: moved.landed, superseded: moved.superseded, deferred: moved.deferred };
+    return { committed, pushed: true, commit, landed: [...landed, ...moved.landed], notLanded, renamed: moved.landed, superseded: moved.superseded, deferred: moved.deferred, retired: redirect.retired };
   });
 }
 

@@ -28,6 +28,7 @@
  */
 
 const { execFileSync } = require('child_process');
+const { redirectRetired } = require('./retired-show-push-guard');
 
 /** Pure: which untracked paths may be staged as new content. */
 function isStageableNewPath(rel) {
@@ -44,11 +45,12 @@ function isStageableNewPath(rel) {
  * @param {string} repoDir
  * @returns {{added: string[], skipped: string[]}} new files staged / left untracked
  */
-function stageReviewTexts(repoDir) {
+function stageReviewTexts(repoDir, { retiredIds } = {}) {
   const git = (args) => execFileSync('git', args, { cwd: repoDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
   git(['add', '-u', '--', '.']);
   const untracked = git(['ls-files', '-z', '--others', '--exclude-standard']).split('\0').filter(Boolean);
-  const added = untracked.filter(isStageableNewPath);
+  // BRO-10327: a file for a show retired since this job started goes to _retired/.
+  const added = redirectRetired(repoDir, untracked.filter(isStageableNewPath), { retiredIds }).rels;
   const skipped = untracked.filter((p) => !isStageableNewPath(p));
   // --sparse: a lane checkout is sparse (just <show>/) but also writes _pending/<show>/; without it git refuses every
   // path outside the cone and the whole push fails (The Dead, 1904 lane, 2026-12-01). A no-op in a full checkout.

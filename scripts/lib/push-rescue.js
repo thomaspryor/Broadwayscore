@@ -50,6 +50,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { runGit } = require('./git-proc-guard.js'); // BRO-7458: a timed-out network git must not orphan its index-pack
 const { isReviewFilePath } = require('./review-texts-api-fallback.js');
+const { retiredCopyPath } = require('./retired-show-push-guard');
 
 const RESCUE_PREFIX = 'push-rescue/';
 const REF_RE = /^push-rescue\/(\d{8}T\d{6}Z)-([A-Za-z0-9_.]+)-([0-9a-f]{40})$/;
@@ -58,7 +59,7 @@ const REF_RE = /^push-rescue\/(\d{8}T\d{6}Z)-([A-Za-z0-9_.]+)-([0-9a-f]{40})$/;
 function isRecoverablePath(p) {
   if (isReviewFilePath(p)) return true;
   const parts = String(p || '').split('/');
-  return parts.length === 3 && parts[0] === '_pending' && parts[1] && !parts[1].startsWith('.')
+  return parts.length === 3 && (parts[0] === '_pending' || parts[0] === '_retired') && parts[1] && !parts[1].startsWith('.')
     && parts[2].endsWith('.json');
 }
 
@@ -458,16 +459,26 @@ function replayOne({ sha, ref, info }, claimed, mainWins = false) {
   const adds = [...candidates].filter(p => !held.has(p));
   const modified = rows.filter((r) => !(r.status === 'A' && isRecoverablePath(r.path))).map((r) => r.path);
   const mainBlob = new Map();
+  // BRO-10327: the stager may have moved a retired show's file to _retired/; that
+  // copy is where main holds it.
+  const mainPaths = new Map();
+  const mainPathFor = (p) => {
+    if (!mainPaths.has(p)) {
+      const moved = retiredCopyPath(p);
+      mainPaths.set(p, !blobAt('origin/main', p) && moved && blobAt('origin/main', moved) ? moved : p);
+    }
+    return mainPaths.get(p);
+  };
   const rescueBlob = new Map(files.map(({ name, id }) => [name, id]));
   for (const p of adds) {
-    const m = blobAt('origin/main', p);
+    const m = blobAt('origin/main', mainPathFor(p));
     if (m) mainBlob.set(p, m);
   }
   const since = new Date(baseTime * 1000).toISOString();
   const touched = new Set(adds.filter((p) => !mainBlob.has(p)
-    && gitOk(['log', '-1', '--format=%H', `--since=${since}`, 'origin/main', '--', p]).trim() !== ''));
+    && gitOk(['log', '-1', '--format=%H', `--since=${since}`, 'origin/main', '--', p, ...(retiredCopyPath(p) ? [retiredCopyPath(p)] : [])]).trim() !== ''));
   const show = (rev, p) => { const r = git(['show', `${rev}:${p}`]); return r.status === 0 ? r.stdout : ''; };
-  const superseded = (p) => mainSupersedesRescue(show(sha, p), show('origin/main', p));
+  const superseded = (p) => mainSupersedesRescue(show(sha, p), show('origin/main', mainPathFor(p)));
   // BRO-7549: a conflict a machine can settle (rescued copy holds nothing main lacks) no longer waits for a person.
   // The decision is per path and applies only to main conflicts; kill switch PUSH_RESCUE_AUTO_SETTLE_DISABLE=1.
   // Fails closed: any non-empty value except an explicit off word disables auto-settle.
@@ -475,7 +486,7 @@ function replayOne({ sha, ref, info }, claimed, mainWins = false) {
   const autoOn = killVal === '' || ['0', 'false', 'no', 'off'].includes(killVal);
   const verdicts = new Map();
   const verdictFor = (p) => {
-    if (!verdicts.has(p)) { try { verdicts.set(p, settleConflict(show('origin/main', p), show(sha, p))); } catch { verdicts.set(p, { decision: 'wait', reasons: ['comparison failed'] }); } }
+    if (!verdicts.has(p)) { try { verdicts.set(p, settleConflict(show('origin/main', mainPathFor(p)), show(sha, p))); } catch { verdicts.set(p, { decision: 'wait', reasons: ['comparison failed'] }); } }
     return verdicts.get(p);
   };
   const autoMain = (p) => autoOn && verdictFor(p).decision === 'main';
@@ -553,12 +564,12 @@ function replayOne({ sha, ref, info }, claimed, mainWins = false) {
   console.log(`push-rescue: ${ref}: restoring ${plan.restore.length}, skipping ${plan.skipped.length}, conflicts ${plan.conflicts.length}${modified.length ? `, ${modified.length} modified/deleted path(s) not replayed` : ''}`);
   for (const x of [...plan.skipped, ...plan.conflicts]) console.log(`  ${plan.conflicts.includes(x) ? 'CONFLICT' : 'skip'} ${x.path}: ${x.why}${x.rescueBlob ? ` (rescue blob ${x.rescueBlob}, main blob ${x.mainBlob}; branch tip ${sha})` : ''}`);
   for (const x of plan.skipped.filter((y) => y.why === AUTO_MAIN_WHY)) {
-    try { console.log(`  COMPARE ${x.path}: main[${describeReviewFile(show('origin/main', x.path))}] rescued[${describeReviewFile(show(sha, x.path))}]`); } catch { /* logging only */ }
+    try { console.log(`  COMPARE ${x.path}: main[${describeReviewFile(show('origin/main', mainPathFor(x.path)))}] rescued[${describeReviewFile(show(sha, x.path))}]`); } catch { /* logging only */ }
     console.log(`  AUTO-SETTLE ${x.path}: main wins (${verdictFor(x.path).reasons.join('; ')}); tip ${sha} is archived as a tag before the branch is deleted`);
   }
   for (const x of plan.conflicts) {
     if (x.why === MAIN_CONFLICT_WHY) { const v = verdictFor(x.path); console.log(`  AUTO-SETTLE ${x.path}: ${autoOn ? `waits for a person (${v.decision}: ${v.reasons.join('; ')})` : 'disabled by PUSH_RESCUE_AUTO_SETTLE_DISABLE'}`); }
-    try { console.log(`  COMPARE ${x.path}: main[${describeReviewFile(show('origin/main', x.path))}] rescued[${describeReviewFile(show(sha, x.path))}]`); }
+    try { console.log(`  COMPARE ${x.path}: main[${describeReviewFile(show('origin/main', mainPathFor(x.path)))}] rescued[${describeReviewFile(show(sha, x.path))}]`); }
     catch (e) { console.log(`  COMPARE ${x.path}: unavailable (${annotate(e.message).slice(0, 80)})`); }
   }
   return { ref, tip: sha, restored: plan.restore, restoredBlobs: Object.fromEntries(plan.restore.map((p) => [p, rescueBlob.get(p)])), skipped: plan.skipped, conflicts: plan.conflicts, keepForHuman: plan.keepForHuman, modified: modified.slice(0, 50) };
@@ -618,7 +629,11 @@ function cliReplay(args) {
  */
 function prunable(manifest, blobOnMain) {
   return (manifest.refs || []).filter((r) => !r.keepForHuman
-    && r.restored.every((p) => blobOnMain(p) === (r.restoredBlobs || {})[p])
+    && r.restored.every((p) => {
+      const want = (r.restoredBlobs || {})[p];
+      const moved = retiredCopyPath(p);
+      return blobOnMain(p) === want || (!!moved && !!want && blobOnMain(moved) === want);
+    })
     // A stub skipped for a sibling's sake needs that sibling unchanged; otherwise the next run judges again.
     && (r.skipped || []).every((x) => !x.sibling || (x.sibling.blob && blobOnMain(x.sibling.path) === x.sibling.blob)));
 }
@@ -676,7 +691,7 @@ function waitingForPerson(manifest) {
   return (manifest.refs || []).filter((r) => r.keepForHuman);
 }
 
-module.exports = { cliRescue, waitingForPerson, RESCUE_PREFIX, isRecoverablePath, parseNameStatusZ, recoverableAdds, rescueRefName, parseRescueRef, replayPlan, prunable, mainSupersedesRescue, parseMainWins, mainWinsFor, onlyMainConflicts, MAIN_CONFLICT_WHY, AUTO_MAIN_WHY, SIBLING_WHY, coveredBySibling, describeReviewFile, reviewFacts, settleConflict, retryFetch, isTransientGitError };
+module.exports = { retiredCopyPath, cliRescue, waitingForPerson, RESCUE_PREFIX, isRecoverablePath, parseNameStatusZ, recoverableAdds, rescueRefName, parseRescueRef, replayPlan, prunable, mainSupersedesRescue, parseMainWins, mainWinsFor, onlyMainConflicts, MAIN_CONFLICT_WHY, AUTO_MAIN_WHY, SIBLING_WHY, coveredBySibling, describeReviewFile, reviewFacts, settleConflict, retryFetch, isTransientGitError };
 
 if (require.main === module) {
   const [cmd, ...rest] = process.argv.slice(2);
