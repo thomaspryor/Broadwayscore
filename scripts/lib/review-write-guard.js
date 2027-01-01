@@ -4127,6 +4127,8 @@ function safeRenameReview(srcPath, dstPath, options = {}) {
   let pinnedApprovedExclusions = [];
   if (path.resolve(path.dirname(srcPath)) === path.resolve(path.dirname(dstPath))) {
     pinnedApprovedExclusions = require('./approved-fix-writer-guards').keepApprovedExclusions(contentToWrite, srcData, { name: dstBasename, caller: newData });
+  } else {
+    contentToWrite = require('./approved-fix-writer-guards').bindClearsToShow(contentToWrite, path.basename(path.dirname(srcPath)));
   }
   require('./critic-name-title').guardTitleByline(dstPath, contentToWrite, _getShowById);
   writeReviewFileAtomic(dstPath, JSON.stringify(contentToWrite, null, 2) + '\n');

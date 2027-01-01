@@ -24,6 +24,7 @@ const { applyReviewFieldEdit } = require('../../scripts/lib/review-field-edit');
 
 const AT = '2027-01-01T00:10:00.000Z';
 const body = 'The touring company fills the house with energy, and the staging sparkles from first number to last. '.repeat(20);
+const REJECTION = { wrongShow: 'wrong_show', wrongProduction: 'wrong_production', isNonReview: 'not_a_review' };
 let n = 0;
 /** A review an approved plan cleared. `legacy`: the stamp has no binding, as every clear before BRO-10464. */
 function seed(field, { legacy = false, stamp = {}, ...extra } = {}) {
@@ -67,7 +68,7 @@ for (const field of PINNED_EXCLUSION_FIELDS) {
   for (const force of [false, true]) {
     test(`${field}: a write that sets it again keeps the approved clear${force ? ' (force)' : ''}`, () => {
       const file = seed(field);
-      safeWriteReview(file, { ...read(file), [field]: true, contentTier: 'invalid', rejectionReason: 'not_a_review', textStatus: 'touched' }, { force });
+      safeWriteReview(file, { ...read(file), [field]: true, contentTier: 'invalid', rejectionReason: REJECTION[field], textStatus: 'touched' }, { force });
       const out = read(file);
       assert.equal(out[field], false);
       assert.equal(out.contentTier, 'complete');
@@ -140,6 +141,49 @@ test('once the text changes, a later flag on a kept clear is effective (no marke
   safeWriteReview(file, { ...read(file), wrongShow: true });
   assert.equal(read(file).wrongShow, true);
   assert.equal(wrongShowCleared(read(file)), false);
+});
+
+test('an unbound clear stops holding once the text or url changed, in this write or an earlier one', () => {
+  const other = 'A different article about a different evening, in a different theatre altogether. '.repeat(20);
+  const file = seed('wrongProduction', { legacy: true });
+  safeWriteReview(file, { ...read(file), fullText: other }, { force: true });
+  assert.equal(approvedClearHolds(read(file), 'wrongProduction'), false);
+  safeWriteReview(file, tourFlag(read(file)));
+  assert.equal(read(file).wrongProduction, true);
+  for (const extra of [{ urlDiscoveredAt: '2027-01-02' }, { _urlChangedClear: { from: 'a', to: 'b', at: '2027-01-01' } }]) {
+    assert.equal(approvedClearHolds(read(seed('wrongProduction', { legacy: true, ...extra })), 'wrongProduction'), false);
+  }
+});
+
+test('a move to another show ends the clear there, also after a later byline rename', () => {
+  const file = seed('wrongProduction');
+  const there = path.join(ROOT, 'another-run-2005', path.basename(file));
+  fs.mkdirSync(path.dirname(there), { recursive: true });
+  assert.equal(safeRenameReview(file, there).wrote, true);
+  const renamed = path.join(path.dirname(there), 'li-herald--someone-else.json');
+  assert.equal(safeRenameReview(there, renamed).wrote, true);
+  assert.equal(approvedClearHolds(read(renamed), 'wrongProduction'), false);
+  safeWriteReview(renamed, tourFlag(read(renamed)));
+  assert.equal(read(renamed).wrongProduction, true);
+});
+
+test('a rejection of another kind arriving with the flag stands', () => {
+  const file = seed('wrongProduction');
+  safeWriteReview(file, { ...read(file), wrongProduction: true, rejectionReason: 'not_a_review', contentTier: 'invalid' }, { force: true });
+  const out = read(file);
+  assert.equal(out.wrongProduction, false);
+  assert.equal(out.rejectionReason, 'not_a_review');
+  assert.equal(out.contentTier, 'invalid');
+});
+
+test('every mark a person leaves on a flag is respected', () => {
+  const marks = [['isNonReview', { isNonReviewManual: true }], ['isNonReview', { manualNonReviewSet: true }], ['isNonReview', { isNonReviewReason: 'manual (not a review): listing' }],
+    ['wrongProduction', { wrongProductionProvenance: 'manual' }], ['wrongShow', { manualReviewedBy: 'owner' }]];
+  for (const [field, mark] of marks) {
+    const file = seed(field);
+    safeWriteReview(file, { ...read(file), [field]: true, ...mark });
+    assert.equal(read(file)[field], true, JSON.stringify(mark));
+  }
 });
 
 test('an unrelated rejection, or a removal, in the same write stands', () => {

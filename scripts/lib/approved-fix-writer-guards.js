@@ -164,7 +164,7 @@ const FLAG_COMPANIONS = {
 };
 // Shared by every exclusion, so each goes back only when the value that arrived is one a re-flag writes, and no other
 // exclusion arrives with it: a garbage-text rejection or a deliberate removal in the same write stands.
-const FLAG_REJECTIONS = new Set(['wrong_show', 'wrong_production', 'not_a_review']);
+const FLAG_REJECTION = { wrongShow: 'wrong_show', wrongProduction: 'wrong_production', isNonReview: 'not_a_review' };
 const FLAG_TIER_REASON = /^(wrong (show|production)|not a review|non-?review|roundup)/i;
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -186,13 +186,55 @@ function clearIsAboutThisPage(stamp, record) {
   return true;
 }
 
-/** Was it given on the text the record holds now? An older clear has no binding, so a later fetch ends it. */
+const CONTENT_CHANGED_AT = ['textFetchedAt', 'urlUpdatedAt', 'urlDiscoveredAt'];
+
+const sameContent = (a, b) => {
+  const x = approvedFixBinding(a);
+  const y = approvedFixBinding(b);
+  return x.url === y.url && x.contentHash === y.contentHash;
+};
+
+/**
+ * Was it given on the text the record holds now? A clear from before BRO-10464 has no binding: it holds until the
+ * record shows its url or text changed after it. bindClearsBeforeChange() keeps that true for changes from now on.
+ */
 function clearIsAboutThisText(stamp, incoming, disk) {
   if (stamp.boundTo) return approvedFixStillBound(stamp, incoming);
-  const before = approvedFixBinding(disk);
-  const after = approvedFixBinding(incoming);
-  if (before.url !== after.url || before.contentHash !== after.contentHash) return false;
-  return !(incoming.textFetchedAt && String(incoming.textFetchedAt) > String(stamp.at || ''));
+  const at = String(stamp.at || '');
+  if (CONTENT_CHANGED_AT.some((k) => incoming[k] && String(incoming[k]) > at)) return false;
+  // `at` of a url change can be a bare day: the day of the clear itself counts as later.
+  const moved = incoming._urlChangedClear;
+  if (moved && moved.at && String(moved.at) >= at.slice(0, String(moved.at).length)) return false;
+  return sameContent(disk, incoming);
+}
+
+/** A write that changes the url or text: note on each unbound clear which page and text it was about. */
+function bindClearsBeforeChange(incoming, disk) {
+  if (!Array.isArray(incoming?.approvedFixes) || !disk || sameContent(disk, incoming)) return;
+  const unbound = (e) => e && !e.boundTo && PINNED_EXCLUSION_FIELDS.includes(e.field) && normalized(e.newValue) === null
+    && Object.hasOwn(e, 'newValue') && (disk.approvedFixes || []).some((d) => stampKey(d) === stampKey(e));
+  if (!incoming.approvedFixes.some(unbound)) return;
+  const boundTo = approvedFixBinding(disk);
+  incoming.approvedFixes = incoming.approvedFixes.map((e) => (unbound(e) ? { ...e, boundTo } : e));
+}
+
+/** A move to another show: note on each clear which show it was about, for when a later rename hides the move. */
+function bindClearsToShow(record, showId, movedAt = new Date().toISOString()) {
+  if (!Array.isArray(record?.approvedFixes)) return record;
+  return { ...record, approvedFixes: record.approvedFixes.map((e) => (e && !e.judgedShowId
+    && PINNED_EXCLUSION_FIELDS.includes(e.field) && Object.hasOwn(e, 'newValue') && normalized(e.newValue) === null
+    && !(Date.parse(movedAt) - Date.parse(e.at) < SAME_PLAN_MS) ? { ...e, judgedShowId: showId } : e)) };
+}
+
+/** Did a person set this flag in this very write (the marks review-guards.js reads), without an approved stamp? */
+function personSetsFlag(incoming, disk, field) {
+  const arrives = (k) => present(incoming[k]) && !same(incoming[k], disk[k]);
+  if (arrives(`humanReviewed${field[0].toUpperCase()}${field.slice(1)}`) || arrives('manualReviewedBy')) return true;
+  if (REASON_FIELDS[field].some((k) => arrives(k) && /^(manual|human)\b/i.test(String(incoming[k])))) return true;
+  if (arrives('rejectedBy') && require('./stale-automated-text-verdict').isHumanRejecter(incoming.rejectedBy)) return true;
+  if (field === 'wrongProduction') return arrives('wrongProductionProvenance') && incoming.wrongProductionProvenance === 'manual';
+  return field === 'isNonReview' && (['manualNonReviewSet', 'manualNonReviewBy', 'isNonReviewManual', 'isNotReview'].some(arrives)
+    || (arrives('nonReviewMethod') && /^(manual|human)/i.test(String(incoming.nonReviewMethod))));
 }
 
 /** True when `field` is off and the newest approval cleared it, for the page and text this record has now. */
@@ -208,8 +250,8 @@ function approvedClearHolds(record, field) {
  * a writer is setting it again: the write keeps everything else and drops the flag. No manual-clear marker is added:
  * a marker survives a later url or text change, and this clear must not.
  *
- * Passes a write whose flag a newer approved stamp sets (an approved plan), one a person marked as reviewed
- * (humanReviewedWrongProduction and the like), and a flag that was already on disk (the drift audit reports that one).
+ * Passes a write whose flag a newer approved stamp sets (an approved plan), one a person sets in this write
+ * (personSetsFlag), and a flag that was already on disk (the drift audit reports that one).
  * Mutates `incoming`. Returns [{ field, fixId, touched }] with the keys it changed.
  */
 function pinApprovedClears(incoming, disk) {
@@ -223,7 +265,7 @@ function pinApprovedClears(incoming, disk) {
     const stamp = newestStamp(view, field);
     if (!stamp || normalized(stamp.newValue) !== null) continue;
     if (!clearIsAboutThisPage(stamp, view) || !clearIsAboutThisText(stamp, view, disk)) continue;
-    if (incoming[`humanReviewed${field[0].toUpperCase()}${field.slice(1)}`] === true) continue;
+    if (personSetsFlag(incoming, disk, field)) continue;
     pinned.push({ field, fixId: stamp.fixId || null, touched: [] });
   }
   if (!pinned.length) return pinned;
@@ -243,7 +285,7 @@ function pinApprovedClears(incoming, disk) {
     if (/^retracted wrong(Show|Production)AutoCleared/.test(incoming.clearBreadcrumbRetracted || '')) {
       for (const k of ['clearBreadcrumbRetracted', 'clearBreadcrumbRetractedAt', 'clearBreadcrumbRetractedFields']) putBack(k, touched);
     }
-    if (FLAG_REJECTIONS.has(incoming.rejectionReason) && incoming.rejectionReason !== disk.rejectionReason) {
+    if (pinned.some((p) => FLAG_REJECTION[p.field] === incoming.rejectionReason) && incoming.rejectionReason && incoming.rejectionReason !== disk.rejectionReason) {
       for (const k of ['rejectionReason', 'rejectedAt', 'rejectedBy']) putBack(k, touched);
     }
     const tierReason = incoming.contentTierReason;
@@ -274,6 +316,7 @@ function keepApprovedExclusions(incoming, disk, { log = console.warn, name = '',
       }
     }
   }
+  bindClearsBeforeChange(incoming, disk);
   const pinned = pinApprovedExclusions(incoming, disk);
   if (!pinned.length) return pinned;
   if (disk.contentTier === 'invalid' && incoming.contentTier !== 'invalid') {
@@ -284,4 +327,4 @@ function keepApprovedExclusions(incoming, disk, { log = console.warn, name = '',
   return pinned;
 }
 
-module.exports = { keepApprovedExclusions, canChangeApprovedField, canRecoverReview, canRepairCircularPair, holdsApprovedValue, latestBoundApproval, pinApprovedExclusions, pinApprovedClears, approvedClearHolds, PINNED_EXCLUSION_FIELDS };
+module.exports = { keepApprovedExclusions, canChangeApprovedField, canRecoverReview, canRepairCircularPair, holdsApprovedValue, latestBoundApproval, pinApprovedExclusions, pinApprovedClears, approvedClearHolds, bindClearsToShow, PINNED_EXCLUSION_FIELDS };
