@@ -944,5 +944,33 @@
       }
     ],
     "queuedAt": "2027-01-01T21:42:19.244Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/opening-night-lane-sources.test.mjs::live history: no outlet the registry calls defunct p#280e6497c0",
+    "title": "Test red on main: live history: no outlet the registry calls defunct published a review in the last 120 days [testCodeFailure] (opening-night-lane-sources.test.mjs)",
+    "description": "tests/unit/opening-night-lane-sources.test.mjs::live history: no outlet the registry calls defunct published a review in the last 120 days [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10511-times. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53203601317",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/opening-night-lane-sources.test.mjs::live history: no outlet the registry calls defunct published a review in the last 120 days",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/opening-night-lane-sources.test.mjs::live history: no outlet the registry calls defunct published a review in the last 120 days [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53203601317"
+      }
+    ],
+    "queuedAt": "2027-01-01T22:10:04.441Z"
   }
 ]

@@ -69830,13 +69830,13 @@
       "title": "Test red on main: CLI: healthy fixture exits 0 [testCodeFailure] (check-discovery-source-blind.test.mjs)",
       "firstSeen": "2027-01-01T17:44:09.111Z",
       "incidentOpenedAt": "2027-01-01T17:44:09.111Z",
-      "lastSeen": "2027-01-01T21:49:06.380Z",
+      "lastSeen": "2027-01-01T22:10:04.341Z",
       "lastNotifiedAt": "2027-01-01T17:44:09.111Z",
       "lastSurfacedAt": "2027-01-01T17:44:09.111Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 18
+      "silentRefires": 19
     },
     "land-preexisting:tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 w#453c1ff4eb": {
       "status": "open",
@@ -69844,13 +69844,13 @@
       "title": "Test red on main: CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources [testCodeFailure] (check-discovery-source-blind.test.mjs)",
       "firstSeen": "2027-01-01T17:44:09.165Z",
       "incidentOpenedAt": "2027-01-01T17:44:09.165Z",
-      "lastSeen": "2027-01-01T21:49:06.430Z",
+      "lastSeen": "2027-01-01T22:10:04.391Z",
       "lastNotifiedAt": "2027-01-01T17:44:09.165Z",
       "lastSurfacedAt": "2027-01-01T17:44:09.165Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 18
+      "silentRefires": 19
     },
     "feedback-outcomes:2027-01-01T17:37:56.988586+00:00": {
       "status": "open",
@@ -70039,6 +70039,19 @@
       "lastSeen": "2027-01-01T21:42:19.242Z",
       "lastNotifiedAt": "2027-01-01T21:42:19.242Z",
       "lastSurfacedAt": "2027-01-01T21:42:19.242Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:tests/unit/opening-night-lane-sources.test.mjs::live history: no outlet the registry calls defunct p#280e6497c0": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: live history: no outlet the registry calls defunct published a review in the last 120 days [testCodeFailure] (opening-night-lane-sources.test.mjs)",
+      "firstSeen": "2027-01-01T22:10:04.440Z",
+      "incidentOpenedAt": "2027-01-01T22:10:04.440Z",
+      "lastSeen": "2027-01-01T22:10:04.440Z",
+      "lastNotifiedAt": "2027-01-01T22:10:04.440Z",
+      "lastSurfacedAt": "2027-01-01T22:10:04.440Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
