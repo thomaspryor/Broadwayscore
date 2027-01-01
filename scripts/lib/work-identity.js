@@ -22,6 +22,8 @@
  *      unreliable: regional Annie, Godspell and Joseph are labelled "play").
  */
 
+const { productionTitleKey } = require('./production-title-key');
+
 const WRITER_ROLE_RE = /^(book|books|music|lyrics?|lyricist|lyricists|composer|composers|playwright|playwrights|writer|writers|written|adapt|adaptation|adaptor|adapter|libretto|librettist|screenplay|story|created|conceived|translat|text|script|words)/i;
 // "Music Direction", "Music Supervision", "Orchestrations" etc. are not authorship.
 const NOT_WRITER_RE = /(direct|supervis|orchestrat|arrang|coordinat|staging|design|contract|associate|assistant|casting|producer|choreograph)/i;
@@ -88,9 +90,8 @@ function differentWorks(a, b) {
   return workIdentity(a, b).verdict === 'different';
 }
 
-function normalizeTitle(t) {
-  return String(t || '').toLowerCase().replace(/[‘’′'']/g, "'").replace(/[^\w\s']/g, '').trim();
-}
+// The one same-title rule, shared with getOtherProductions (BRO-10505).
+const normalizeTitle = productionTitleKey;
 
 /**
  * A NEW show that cannot be told apart from an existing same-title work it

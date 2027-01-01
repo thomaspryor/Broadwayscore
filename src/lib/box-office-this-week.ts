@@ -1,3 +1,5 @@
+import { productionTitleKey } from '../../scripts/lib/production-title-key';
+
 /**
  * Rows of the /box-office "This week" table. The public table lists open and
  * closed shows only; the Box Office v3 page (BRO-5007, unreleased) passes the
@@ -40,7 +42,7 @@ export function allTimeLeaderRows<S extends AllTimeShow, G extends AllTimeGrosse
     .filter((item) => item.grosses?.allTime?.gross)
     .sort((a, b) => (b.grosses?.allTime?.gross || 0) - (a.grosses?.allTime?.gross || 0))
     .filter((item) => {
-      const key = item.show.title.trim().toLowerCase();
+      const key = productionTitleKey(item.show.title);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;

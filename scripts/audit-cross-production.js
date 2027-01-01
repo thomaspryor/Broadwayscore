@@ -10,6 +10,7 @@
  */
 
 const fs = require('fs');
+const { productionTitleKey } = require('./lib/production-title-key');
 const path = require('path');
 const { urlYearFromPath } = require('./lib/review-guards');
 const { venueSlug } = require('./lib/venue-classification');
@@ -29,7 +30,7 @@ const shows = showsData.shows;
 // Build title → [show objects] map
 const byTitle = {};
 shows.forEach(s => {
-  const base = s.title.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
+  const base = productionTitleKey(s.title);
   if (!byTitle[base]) byTitle[base] = [];
   byTitle[base].push(s);
 });

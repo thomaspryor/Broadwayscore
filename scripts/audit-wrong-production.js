@@ -15,6 +15,7 @@
 
 require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
+const { productionTitleKey } = require('./lib/production-title-key');
 const { getExcerpts } = require('./lib/excerpt-fields');
 const { exitOnHelp } = require('./lib/cli-help.js');
 
@@ -43,7 +44,7 @@ shows.forEach(s => { showById[s.id] = s; });
 // Group shows by base title for cross-production checks
 const titleGroups = {};
 shows.forEach(s => {
-  const base = s.title.replace(/\s*\(.*?\)/g, '').replace(/:\s.*$/, '').trim().toLowerCase();
+  const base = productionTitleKey(s.title.replace(/\s*\(.*?\)/g, '').replace(/:\s.*$/, ''));
   if (!titleGroups[base]) titleGroups[base] = [];
   titleGroups[base].push(s);
 });
@@ -267,7 +268,7 @@ for (const showDir of showDirs) {
     .map(ct => ct.name.toLowerCase());
 
   // Get creative teams for OTHER productions of the same title
-  const baseTitle = show.title.replace(/\s*\(.*?\)/g, '').replace(/:\s.*$/, '').trim().toLowerCase();
+  const baseTitle = productionTitleKey(show.title.replace(/\s*\(.*?\)/g, '').replace(/:\s.*$/, ''));
   const otherProductions = (titleGroups[baseTitle] || []).filter(s => s.id !== show.id);
 
   const otherDirectors = new Set();

@@ -13,6 +13,7 @@
  */
 
 import { formatClosingLabel } from '@/lib/closing-label';
+import { productionTitleKey } from '../../scripts/lib/production-title-key';
 
 /** Only accounts this young get the welcome; older ones (e.g. made on iOS) never do. */
 export const WELCOME_ACCOUNT_MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -135,9 +136,7 @@ function addDays(iso: string, days: number): string {
   return dt.toISOString().slice(0, 10);
 }
 
-function titleKey(title: string): string {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, '');
-}
+const titleKey = productionTitleKey;
 
 const byReviewsThenTitle = (a: WelcomeShowSource, b: WelcomeShowSource) =>
   b.reviewCount - a.reviewCount || a.title.localeCompare(b.title);

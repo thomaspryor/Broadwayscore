@@ -25,6 +25,7 @@ const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { hasExcerpt } = require('./lib/excerpt-fields');
 const { quarantineBody } = require('./lib/quarantine-body');
 const fs = require('fs');
+const { productionTitleKey } = require('./lib/production-title-key');
 const path = require('path');
 const { verifyFullTextContent } = require('./lib/content-quality');
 const { parseHistoricalDate } = require('./lib/date-utils');
@@ -253,10 +254,10 @@ for (const showDir of showDirs) {
       // Check if another production exists (makes the flag more likely correct)
       let otherProductionExists = false;
       if (show) {
-        const baseTitle = show.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const baseTitle = productionTitleKey(show.title);
         for (const s of showsData) {
           if (s.id !== show.id) {
-            const otherBase = s.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const otherBase = productionTitleKey(s.title);
             if (otherBase === baseTitle) {
               otherProductionExists = true;
               break;

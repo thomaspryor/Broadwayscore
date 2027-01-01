@@ -1,0 +1,134 @@
+{
+  "issueNumber": "bro-10505",
+  "planId": "3c13132e-388a-4291-a33b-fef153d4f444",
+  "status": "pending",
+  "createdAt": "2027-01-01T18:59:54.571Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10505 (reader report #1275): give seven rows their accents and apostrophes back, and name six same-title rows that are different works",
+    "steps": [
+      "retitle-show",
+      "retitle-show",
+      "retitle-show",
+      "retitle-show",
+      "retitle-show",
+      "retitle-show",
+      "retitle-show",
+      "Dave Malloy's musical (New York Stage Review on file), not the Wilson/Calvi/Koall Moby Dick at BAM. The title now groups with or without the hyphen, so name the work.",
+      "The Damon Albarn and Moira Buffini musical (row synopsis and London Box Office review), not Frank Wildhorn's Wonderland (wonderland-2011).",
+      "Gary McNair's one-person play (row synopsis, All Edinburgh Theatre and British Theatre Guide reviews), not the Wildhorn/Bricusse musical.",
+      "Evan Placey's adaptation for the Young Everyman Playhouse company (All That Dazzles and Northern Arts Review), not the Wildhorn/Bricusse musical.",
+      "Sabrina Mahfouz's adaptation for Pilot Theatre (The Stage, The Reviews Hub), not Dominic Cooke's adaptation at the Open Air Theatre in 2025.",
+      "English National Ballet's production at the London Coliseum (TodayTix listing 47034), a ballet, not Shakespeare's play."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retitle-show",
+        "id": "les-miserables-1987",
+        "expectTitle": "Les Miserables",
+        "newTitle": "Les Misérables",
+        "reason": "Reader report #1275: the accented spelling is the show's title and the one our other Les Misérables rows use."
+      },
+      {
+        "type": "retitle-show",
+        "id": "les-miserables-regional-2024",
+        "expectTitle": "Les Miserables",
+        "newTitle": "Les Misérables",
+        "reason": "Reader report #1275: the accented spelling is the show's title and the one our other Les Misérables rows use."
+      },
+      {
+        "type": "retitle-show",
+        "id": "les-miserables-regional-2026",
+        "expectTitle": "Les Miserables",
+        "newTitle": "Les Misérables",
+        "reason": "Reader report #1275: the accented spelling is the show's title and the one our other Les Misérables rows use."
+      },
+      {
+        "type": "retitle-show",
+        "id": "amelie-west-end-2021",
+        "expectTitle": "Amelie",
+        "newTitle": "Amélie",
+        "reason": "The musical is titled Amélie (amelie-off-west-end-2019 and the Broadway row carry the accent)."
+      },
+      {
+        "type": "retitle-show",
+        "id": "amelie-regional-2025",
+        "expectTitle": "Amelie",
+        "newTitle": "Amélie",
+        "reason": "The musical is titled Amélie (amelie-off-west-end-2019 and the Broadway row carry the accent)."
+      },
+      {
+        "type": "retitle-show",
+        "id": "loves-labours-lost-off-west-end-2026",
+        "expectTitle": "Loves Labours Lost",
+        "newTitle": "Love's Labour's Lost",
+        "reason": "Shakespeare's title, as on our other three rows of the play; the listing dropped the apostrophes."
+      },
+      {
+        "type": "retitle-show",
+        "id": "dead-girls-quinceanera-regional-2026",
+        "expectTitle": "Dead Girl's Quinceanera",
+        "newTitle": "Dead Girl's Quinceañera",
+        "reason": "The listing's own synopsis and the 2026 Barrington Stage row both spell Quinceañera with the ñ."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "moby-dick-regional-2019",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "moby-dick-malloy-musical",
+        "description": "Dave Malloy's musical (New York Stage Review on file), not the Wilson/Calvi/Koall Moby Dick at BAM. The title now groups with or without the hyphen, so name the work."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "wonder-land-west-end-2015",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "wonder-land-albarn-buffini-musical",
+        "description": "The Damon Albarn and Moira Buffini musical (row synopsis and London Box Office review), not Frank Wildhorn's Wonderland (wonderland-2011)."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jekyll-and-hyde-royal-lyceum-edinburgh-regional-2024",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "jekyll-and-hyde-mcnair-solo-adaptation",
+        "description": "Gary McNair's one-person play (row synopsis, All Edinburgh Theatre and British Theatre Guide reviews), not the Wildhorn/Bricusse musical."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jekyll-and-hyde-liverpool-everyman-regional-2026",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "jekyll-and-hyde-placey-adaptation",
+        "description": "Evan Placey's adaptation for the Young Everyman Playhouse company (All That Dazzles and Northern Arts Review), not the Wildhorn/Bricusse musical."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "noughts-and-crosses-uk-tour-regional-2022",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "noughts-and-crosses-mahfouz-adaptation",
+        "description": "Sabrina Mahfouz's adaptation for Pilot Theatre (The Stage, The Reviews Hub), not Dominic Cooke's adaptation at the Open Air Theatre in 2025."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "romeo-and-juliet-west-end-2027",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "romeo-and-juliet-english-national-ballet",
+        "description": "English National Ballet's production at the London Coliseum (TodayTix listing 47034), a ballet, not Shakespeare's play."
+      }
+    ]
+  }
+}

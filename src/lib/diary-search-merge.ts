@@ -7,6 +7,7 @@
  */
 import { isSameRun } from '@/lib/run-choice';
 import { withoutTourTown } from './diary-tour';
+import { productionTitleKey } from '../../scripts/lib/production-title-key';
 
 // ---------------------------------------------------------------------------
 // Diary catalog merge (shared by ImportShows matching + the My Shows Add-show
@@ -57,7 +58,7 @@ export function mergeDiaryShows<T extends MergeableShow>(baseShows: T[], diarySh
   // left in — collapsing them isn't this function's job.
   const byTitle = new Map<string, T[]>();
   for (const s of baseShows) {
-    const key = s.title.toLowerCase();
+    const key = productionTitleKey(s.title);
     const bucket = byTitle.get(key);
     if (bucket) bucket.push(s);
     else byTitle.set(key, [s]);
@@ -67,7 +68,7 @@ export function mergeDiaryShows<T extends MergeableShow>(baseShows: T[], diarySh
   const covered = (sameTitle: T[] | undefined, venue: string, od?: string) =>
     !!sameTitle?.some(b => isSameRun({ venue: b.venue, openingDate: b.od, closingDate: b.cd }, { venue, openingDate: od }));
   for (const s of diaryShows) {
-    const sameTitle = byTitle.get(s.title.toLowerCase());
+    const sameTitle = byTitle.get(productionTitleKey(s.title));
     if (s.prods) {
       for (const p of s.prods) {
         const venue = p.v || '';
