@@ -21,6 +21,7 @@
  * outside the band back into it.
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
+const { voteMayEdit } = require('./approved-fix-writer-guards');
 const { detectBandFromReviewFile } = require('./star-reliability');
 const { onPrintedScale } = require('./printed-star-scale');
 // The relay check the rebuild uses before trusting aggregatorStars (a WET roundup row from another show, BRO Book of
@@ -111,6 +112,9 @@ function decide(d, votes) {
   const rec = recordedRating(d);
   // A block left from when the file had a primary rating it no longer has (an aggregator relay never binds): stale.
   if (!rec) return { result: 'kept', reason: 'no primary rating recorded any more; nothing binds the score' };
+  // BRO-10503: a rating a hand-made fix set for this text stands, in any of the fields a correction moves together. null:
+  // any other value would be an edit.
+  if (RATING_FIELDS.some((f) => d[f] && !voteMayEdit(d, { [f]: null }))) return { result: 'kept', reason: 'an approved fix set this rating for this text' };
   const answered = votes.filter((v) => v.verdict);
   if (answered.length < 2) return { result: 'failed', reason: `${answered.length} model(s) answered` };
   // A bare "**" does not say what it is out of, and the models fill that in (BRO-8350: "2/4" at a five-star outlet).

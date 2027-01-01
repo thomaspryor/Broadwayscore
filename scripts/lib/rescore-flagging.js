@@ -71,7 +71,9 @@ const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
 // BRO-10419: the picked text keeps closing prose the old cut dropped and loses comment forms; repinned without a CHANGED_AT bump, because the
 // files it affects were scored from full text already and are re-queued by isCutVerdictScore below.
 // BRO-10449: the picked text loses the strip of other critics' lines; repinned without a CHANGED_AT bump: re-queued by isOtherCriticsScore below.
-const TEXT_SELECTOR_SOURCE_SHA256 = '71155baf3c6def4cf54b626eab0c6572e71ff340dd627f084a1f6221aec9d783';
+// BRO-10342: Stage footer rules widened (older copyright, awards advert); the selector calls
+// stripKnownTrailers without an outlet id, so selection is unchanged: repinned without a CHANGED_AT bump.
+const TEXT_SELECTOR_SOURCE_SHA256 = 'cd73fbd1160f66208ee5b8f8055c5ce3d391e93aa6bb847910fabb92fc08fbc8';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks

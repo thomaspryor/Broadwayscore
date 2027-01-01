@@ -30,7 +30,7 @@
  * same way. Only rows the settler failed on MAX_FAILURES times running reach a worker card; never the owner.
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
-const { canChangeApprovedField } = require('./approved-fix-writer-guards');
+const { canChangeApprovedField, voteMayEdit } = require('./approved-fix-writer-guards');
 
 const STAMP = 'coverageHoleSettlement';
 const SETTLER = 'coverage-holes-settler';
@@ -215,6 +215,9 @@ function planRow(row, d, { tally = null, scoreable = true, ruledElsewhere = fals
     return { action: 'kept-locked', stamp: stampOf(d, row.cls, { verdict: 'locked', reason: 'record is locked; left as curated' }, now) };
   }
   if (row.cls === 'G') {
+    if (!voteMayEdit(d, { isNonReview: true })) { // BRO-10503: put back by hand for this text
+      return { action: 'kept-approved', stamp: stampOf(d, 'G', { verdict: 'approved-hold', reason: 'an approved fix says it is a review' }, now) };
+    }
     // lane-exempt: drops only a teaser while the same critic's full review stays counted (the CLI checks the twin is
     // on the site first), so no critic leaves an opening-night lane
     return {
@@ -237,7 +240,8 @@ function planRow(row, d, { tally = null, scoreable = true, ruledElsewhere = fals
   // Every standing flag goes with the release: lifting one of two would leave the file off the site and out of this queue.
   const flags = standingFlags(d);
   const flagEdits = flags.length ? Object.assign({}, ...flags.map((f) => FLAG_RULES[f])) : null;
-  if ((!CLEARING_RULES.has(row.blockedBy) && !flags.includes(row.blockedBy)) || ruledElsewhere || flags.some((f) => !canChangeApprovedField(d, f, false))) {
+  if ((!CLEARING_RULES.has(row.blockedBy) && !flags.includes(row.blockedBy)) || ruledElsewhere || flags.some((f) => !canChangeApprovedField(d, f, false))
+    || !voteMayEdit(d, { isNonReview: false, rejectionReason: null })) {
     return { action: 'kept-other-rule', stamp: stampOf(d, 'B', { verdict: 'blocked-by-other-rule', reason: `excluded by ${row.blockedBy}, not by the rejection`, recheckAfter: new Date(now + SPLIT_RECHECK_DAYS * 864e5).toISOString() }, now) };
   }
   // The vote only decides "is this a review of this production". A rejection for another reason (garbage text, wrong
@@ -304,6 +308,11 @@ const C_REVIEW_RECHECK_DAYS = 14;
 function planNeverScored(row, d, { tally = null, now = Date.now() } = {}) {
   if (d && d._locked === true) return { action: 'kept-locked', stamp: stampOf(d, 'C', { verdict: 'locked', reason: 'record is locked; left as curated' }, now) };
   if (!String((d && d.fullText) || '').trim()) return { action: 'skip (no stored text)' };
+  // BRO-10503: a fix made by hand says this is a review. The only edit this vote can make is the opposite, so none is
+  // paid for; the text retries may still bring a copy the scorer can read.
+  if (!voteMayEdit(d, { isNonReview: true })) {
+    return { action: 'kept-approved', stamp: stampOf(d, 'C', { verdict: 'review-text-unscoreable', reason: 'an approved fix says it is a review; the scorer cannot read the stored copy yet', recheckAfter: new Date(now + C_REVIEW_RECHECK_DAYS * 864e5).toISOString() }, now) };
+  }
   if (!tally) return { action: 'vote', needsVote: true };
   const votes = tally.counts || {};
   if (tally.outcome === 'no-quorum') return { action: 'failed', stamp: stampOf(d, 'C', { verdict: null, failures: failureCount(d, 'C') + 1, answered: tally.answered }, now) };

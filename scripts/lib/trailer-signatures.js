@@ -278,7 +278,11 @@ function stripStageCriticBio(text) {
 // order) and the result is used only when what is left ends a sentence and is
 // review-length, so a review cut off mid-sentence in front of them stays truncated.
 const STAGE_PROMO_RE = /\s*Invest in The Stage today with a subscription[^\n]{0,60}$/;
-const STAGE_COPYRIGHT_RE = /\s*©\s*Copyright\s+Playbook Media Trading Company Limited(?:\s+\d{4})?\.?\s*$/i;
+const STAGE_COPYRIGHT_SRC = '©\\s*Copyright\\s+(?:Playbook Media Trading|The Stage Media) Company Limited';
+const STAGE_COPYRIGHT_RE = new RegExp(`\\s*${STAGE_COPYRIGHT_SRC}(?:\\s+\\d{4})?\\.?(?:\\s*All rights reserved\\.?)?\\s*$`, 'i');
+// The awards-entry advert some saves carry after the copyright line (BRO-10342).
+const STAGE_AWARDS_RE = /\s*(?:Submissions to The Stage Awards \d{4} close [^\n.]{0,40}?\s+)?Don['’]t miss your chance to be celebrated among your peers at The Stage Awards[\s\S]{0,900}?start your submission below\.?\s*$/;
+const STAGE_FOOTER_ANCHOR_RE = new RegExp(`Invest in The Stage today with a subscription|celebrated among your peers at The Stage Awards|${STAGE_COPYRIGHT_SRC}`, 'i');
 const STAGE_NEWSLETTER_RE = /\s*For all the latest [^\n]{0,80}?sign up to [^\n]{0,80}?newsletter(?: here)?\.?\s*$/i;
 const STAGE_RUN_LISTING_RE = /\n\s*[\p{Lu}][^\n.]{1,80}?,\s+then\s+(?:then\s+)?(?=[^\n]*\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b[^\n]*\d|[^\n]*\d[^\n]*\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b|[^\n]*\b(?:until|from|Theatre|Playhouse|Hall|Centre|Rep)\b)[^\n.]{1,120}$/u;
 // a cut-off sentence ends on a function word; a real bio or listing never does
@@ -293,7 +297,8 @@ function stripStagePageTail(text) {
   let peeled = false;
   let promoSeen = false;
   for (let i = 0; i < 6; i++) {
-    let n = t.replace(STAGE_COPYRIGHT_RE, '');
+    let n = t.replace(STAGE_AWARDS_RE, '');
+    if (n === t) n = t.replace(STAGE_COPYRIGHT_RE, '');
     if (n === t) {
       n = t.replace(STAGE_PROMO_RE, '');
       if (n !== t) promoSeen = true;
@@ -750,7 +755,7 @@ const CLASSIFY_ONLY_OUTLETS = Object.freeze(new Set(['times-uk', 'sunday-times',
  *   strippers; the save path (stripTrailingJunk) leaves it off.
  */
 function stripOutletTrailer(text, outletId, { forClassify = false } = {}) {
-  if (outletId === 'thestage' && (forClassify || /Invest in The Stage today with a subscription|©\s*Copyright\s+Playbook Media Trading Company Limited/i.test(text))) return stripStagePageTail(text);
+  if (outletId === 'thestage' && (forClassify || STAGE_FOOTER_ANCHOR_RE.test(text))) return stripStagePageTail(text);
   const fn = outletId && OUTLET_TRAILER_STRIPPERS[outletId];
   if (!fn) return text;
   if (!forClassify && CLASSIFY_ONLY_OUTLETS.has(outletId)) return text;
@@ -862,6 +867,7 @@ module.exports = {
   stripRelatedPostHeadlines,
   stripStageCriticBio,
   stripStagePageTail,
+  STAGE_FOOTER_ANCHOR_RE,
   stripTimesFooter,
   stripTelegraphFooter,
   stripRunInfoTrailer,

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2027-01-01T16:33:02.981Z",
+  "generatedAt": "2027-01-01T19:50:42.841Z",
   "maxAgeHours": 12,
   "showsAffected": 0,
   "strandedFiles": 0,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 18,
-  "agedStubShows": 17,
+  "agedStubFiles": 20,
+  "agedStubShows": 19,
   "agedStubs": [
     {
       "showId": "rodgers-hammersteins-cinderella-2013",
@@ -111,6 +111,18 @@
       ]
     },
     {
+      "showId": "my-fair-lady-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--jesse-green.json",
+          "url": "https://www.nytimes.com/2018/04/19/theater/my-fair-lady-review-lincoln-center-lauren-ambrose.html",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
       "showId": "escape-to-margaritaville-2018",
       "status": "closed",
       "stubs": [
@@ -118,6 +130,18 @@
           "file": "vulture--jesse-green.json",
           "url": "https://www.vulture.com/2018/03/theater-review-escape-to-margaritaville.html",
           "outlet": "Vulture",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "on-the-town-2014",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "washpost--peter-marks.json",
+          "url": "https://www.washingtonpost.com/entertainment/theater_dance/on-the-town-on-broadway-young-sailors-take-manhattan/2014/10/17/8c8f4e5e-5649-11e4-809b-8cc0a295c773_story.html",
+          "outlet": "The Washington Post",
           "ageHours": null
         }
       ]
@@ -202,7 +226,7 @@
           "file": "jazzwise--andy-robson.json",
           "url": "https://www.jazzwise.com/reviews/mary-halvorson-amaryllis-belladonna",
           "outlet": "Jazzwise",
-          "ageHours": 155.61369666666667
+          "ageHours": 158.90810222222223
         }
       ]
     },

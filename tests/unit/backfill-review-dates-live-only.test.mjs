@@ -26,6 +26,12 @@ test('only undated live reviews match, scoped to production, outlet, byline and 
   assert.equal(createLiveUndatedFilter([])('show-a', row()), false);
 });
 
+test('a parked copy beside a restored article does not hide a live review; a parked-only one stays out', () => {
+  const live = createLiveUndatedFilter([row()]);
+  assert.equal(live('show-a', row({ fullText: 'The article.', wrongFullText: 'The same article, parked.' })), true);
+  for (const fullText of [null, '', '  ']) assert.equal(live('show-a', row({ fullText, wrongFullText: 'Parked.' })), false);
+});
+
 test('URL tracking variants and injected canonical identity normalizers match', () => {
   const live = createLiveUndatedFilter([row()], {
     normalizeOutlet: value => value === 'old-paper' ? 'paper' : value,

@@ -17,6 +17,7 @@
 
 const { isPreFirstPerformance, todayISO } = require('./lib/pre-first-performance');
 const fs = require('fs');
+const { productionTitleKey } = require('./lib/production-title-key');
 const path = require('path');
 const crypto = require('crypto');
 const { loadReviewsWithBlog } = require('./lib/load-reviews-with-blog');
@@ -651,16 +652,15 @@ if (SHOW_ARG) {
 // looser match only costs an extra regeneration.
 let siblingIndex = null;
 function siblingProductions(show) {
-  const norm = t => String(t || '').toLowerCase().replace(/[\u2018\u2019\u2032'']/g, "'").replace(/[^\w\s']/g, '').trim();
   if (!siblingIndex) {
     siblingIndex = new Map();
     for (const s of shows) {
-      const k = norm(s.title);
+      const k = productionTitleKey(s.title);
       if (!siblingIndex.has(k)) siblingIndex.set(k, []);
       siblingIndex.get(k).push(s);
     }
   }
-  const out = (siblingIndex.get(norm(show.title)) || []).filter(s => s.id !== show.id);
+  const out = (siblingIndex.get(productionTitleKey(show.title)) || []).filter(s => s.id !== show.id);
   for (const s of shows) {
     if (s.id !== show.id && (s.id === show.transferOf || s.transferOf === show.id) && !out.includes(s)) out.push(s);
   }

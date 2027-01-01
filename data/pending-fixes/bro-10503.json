@@ -1,0 +1,167 @@
+{
+  "issueNumber": "bro-10503",
+  "planId": "a44beb76-b846-4a33-9b60-0c71d38a85ba",
+  "status": "applied",
+  "createdAt": "2027-01-01T16:28:43.379Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Five approved fixes that a model vote overturned are put back: the 2008 cast-change piece leaves August: Osage County, four reviews are no longer marked as not a review",
+    "steps": [
+      "august-osage-county-2007/nytimes--charles-isherwood.json: wrongProductionManualClear",
+      "august-osage-county-2007/nytimes--charles-isherwood.json: wrongProduction",
+      "dear-england-west-end-2023/cherylmarkosky--cherylmarkosky.json: nonReviewManualClear",
+      "dear-england-west-end-2023/cherylmarkosky--cherylmarkosky.json: isNonReview",
+      "echo-every-cold-hearted-oxygen-west-end-2024/british-theatre--unknown.json: nonReviewManualClear",
+      "echo-every-cold-hearted-oxygen-west-end-2024/british-theatre--unknown.json: isNonReview",
+      "jeff-ross-take-a-banana-for-the-ride-2025/hollywood-soapbox--john-soltes.json: nonReviewManualClear",
+      "jeff-ross-take-a-banana-for-the-ride-2025/hollywood-soapbox--john-soltes.json: isNonReview",
+      "player-kings-west-end-2024/british-theatre--unknown.json: nonReviewManualClear",
+      "player-kings-west-end-2024/british-theatre--unknown.json: isNonReview"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "august-osage-county-2007/nytimes--charles-isherwood.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": true,
+        "newValue": false,
+        "description": "august-osage-county-2007/nytimes--charles-isherwood.json: wrongProductionManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "august-osage-county-2007/nytimes--charles-isherwood.json",
+        "field": "wrongProduction",
+        "oldValue": false,
+        "newValue": true,
+        "description": "august-osage-county-2007/nytimes--charles-isherwood.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dear-england-west-end-2023/cherylmarkosky--cherylmarkosky.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dear-england-west-end-2023/cherylmarkosky--cherylmarkosky.json: nonReviewManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dear-england-west-end-2023/cherylmarkosky--cherylmarkosky.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "dear-england-west-end-2023/cherylmarkosky--cherylmarkosky.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "echo-every-cold-hearted-oxygen-west-end-2024/british-theatre--unknown.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "echo-every-cold-hearted-oxygen-west-end-2024/british-theatre--unknown.json: nonReviewManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "echo-every-cold-hearted-oxygen-west-end-2024/british-theatre--unknown.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "echo-every-cold-hearted-oxygen-west-end-2024/british-theatre--unknown.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jeff-ross-take-a-banana-for-the-ride-2025/hollywood-soapbox--john-soltes.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jeff-ross-take-a-banana-for-the-ride-2025/hollywood-soapbox--john-soltes.json: nonReviewManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jeff-ross-take-a-banana-for-the-ride-2025/hollywood-soapbox--john-soltes.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "jeff-ross-take-a-banana-for-the-ride-2025/hollywood-soapbox--john-soltes.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "player-kings-west-end-2024/british-theatre--unknown.json",
+        "field": "nonReviewManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "player-kings-west-end-2024/british-theatre--unknown.json: nonReviewManualClear"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "player-kings-west-end-2024/british-theatre--unknown.json",
+        "field": "isNonReview",
+        "oldValue": true,
+        "newValue": false,
+        "description": "player-kings-west-end-2024/british-theatre--unknown.json: isNonReview"
+      }
+    ]
+  },
+  "executedAt": "2027-01-01T17:50:58.352Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "august-osage-county-2007/nytimes--charles-isherwood.json wrongProductionManualClear: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "august-osage-county-2007/nytimes--charles-isherwood.json wrongProduction: false -> true (retracted _previousWrongProductionClear, clearBreadcrumbRetracted, clearBreadcrumbRetractedAt, clearBreadcrumbRetractedFields, wrongProductionManualClear)",
+      "reviewUrl": "http://theater.nytimes.com/2008/07/16/theater/reviews/16osag.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dear-england-west-end-2023/cherylmarkosky--cherylmarkosky.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dear-england-west-end-2023/cherylmarkosky--cherylmarkosky.json isNonReview: true -> false",
+      "reviewUrl": "https://cherylmarkosky.com/2023/10/30/bww-review-dear-england-prince-edward-theatre/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "echo-every-cold-hearted-oxygen-west-end-2024/british-theatre--unknown.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "echo-every-cold-hearted-oxygen-west-end-2024/british-theatre--unknown.json isNonReview: true -> false",
+      "reviewUrl": "https://www.britishtheatreguide.info/reviews/echo-every-cold-hearted-royal-court-22440"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jeff-ross-take-a-banana-for-the-ride-2025/hollywood-soapbox--john-soltes.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jeff-ross-take-a-banana-for-the-ride-2025/hollywood-soapbox--john-soltes.json isNonReview: true -> false",
+      "reviewUrl": "https://www.hollywoodsoapbox.com/review-jeff-ross-brings-humor-and-heart-to-broadway/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "player-kings-west-end-2024/british-theatre--unknown.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "player-kings-west-end-2024/british-theatre--unknown.json isNonReview: true -> false",
+      "reviewUrl": "https://www.britishtheatreguide.info/reviews/player-kings-noel-coward-theatre-21956"
+    }
+  ],
+  "executedIn": "ci"
+}

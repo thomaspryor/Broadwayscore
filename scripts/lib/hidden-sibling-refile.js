@@ -19,7 +19,8 @@
  *
  * Pure (CLAUDE.md §15): the CLI reads files, casts votes and moves.
  */
-const { binding, releaseEdits, applyPlan } = require('./held-out-settlement');
+const { binding, releaseEdits, applyPlan, liveSettlement } = require('./held-out-settlement');
+const { voteMayEdit } = require('./approved-fix-writer-guards');
 const { reviewDateMs, parseDate, urlKey, DAY } = require('./orphan-production-clusters');
 const { BEFORE_DAYS, AFTER_DAYS } = require('./listed-rehome');
 const { buildVenueContext, getVenueAliases } = require('./venue-aliases');
@@ -213,7 +214,9 @@ function ownPageHold(d) {
   const reasons = [d.wrongProductionReason, d.wrongProductionNote].filter(Boolean).map(String);
   if (d.humanReviewedWrongProduction || by.concat(reasons).some((s) => s && JUDGED.test(String(s)))) return 'judged-before';
   if (reasons.some((s) => !AUTOMATIC_REASON.test(s.trim()))) return 'judged-before';
-  const said = [...Object.values(d.heldOutSettlement || {}), d.liveWrongProductionSettlement].filter(Boolean).map((s) => s.verdict);
+  // "Another file shows this link" says nothing about the file itself, and holds only while it is current (BRO-9183).
+  const current = Object.entries(d.heldOutSettlement || {}).filter(([cls, s]) => s && (s.verdict !== 'copy-of-shown' || liveSettlement(d, cls))).map(([, s]) => s);
+  const said = [...current, d.liveWrongProductionSettlement].filter(Boolean).map((s) => s.verdict);
   return said.some((v) => v && v !== 'review') ? 'judged-before' : null;
 }
 
@@ -380,6 +383,8 @@ function clearForTarget(moved, explain, votes, now = Date.now(), judgedShowId = 
     const edits = released.includes(rule) || NOT_OURS.has(rule) || released.length >= MAX_RELEASES
       ? null : releaseEdits(rule, next);
     if (!edits || !Object.keys(edits).length) return { next, held: rule, released };
+    // BRO-10503: a hand-made fix about this text stands. "Other run" is what the move itself acts on.
+    if (rule !== 'wrongProduction' && !voteMayEdit(next, edits)) return { next, held: rule, released };
     next = applyPlan(next, { edits, approvedFix: { rule }, votes, judgedShowId }, now);
     released.push(rule);
   }

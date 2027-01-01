@@ -92,4 +92,21 @@ function checkWsjOtpFreshness(meta, nowUnix = Date.now() / 1000) {
   };
 }
 
-module.exports = { checkWsjOtpFreshness, WSJ_OTP_WARN_DAYS, WSJ_OTP_FAIL_DAYS };
+/**
+ * Should the daily job refresh now? Yes when the last good refresh is `maxAgeDays` old or older,
+ * or when nothing usable is recorded (another writer's record does not count).
+ * @returns {{due:boolean, ageDays:number|null}}
+ */
+function refreshDue(meta, maxAgeDays, nowUnix = Date.now() / 1000) {
+  const { ageDays } = checkWsjOtpFreshness(meta, nowUnix);
+  // pushPending: signed in, but GitHub never got the cookies, so the jobs there still use old ones.
+  const pending = !!(meta && meta.pushPending);
+  return { due: pending || !(Number.isFinite(ageDays) && ageDays < maxAgeDays), ageDays: Number.isFinite(ageDays) ? ageDays : null };
+}
+
+/** May a scheduled run ask WSJ for another one-time code? At most one in 7 days. */
+function codeAllowed(lastRequestedUnix, nowUnix = Date.now() / 1000) {
+  return !(Number.isFinite(lastRequestedUnix) && nowUnix - lastRequestedUnix < 7 * 86400);
+}
+
+module.exports = { refreshDue, codeAllowed, checkWsjOtpFreshness, WSJ_OTP_WARN_DAYS, WSJ_OTP_FAIL_DAYS };

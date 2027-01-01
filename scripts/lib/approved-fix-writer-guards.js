@@ -30,6 +30,24 @@ function canChangeApprovedField(record, field, nextValue) {
 }
 
 /**
+ * BRO-10503: may a model vote write these edits? A vote signs its edit as a new approval, so the write guard's pin sees
+ * nothing to keep and the vote would silently overturn a fix made by hand for this same text. By Jan 1 2027
+ * that had happened to 7 reviews, 5 of them wrongly. A hand-made fix (no `by`) for this url and body stands until either changes;
+ * a vote may still revise an earlier vote.
+ */
+function voteMayEdit(record, edits) {
+  return Object.entries(edits || {}).every(([field, value]) => {
+    // The wording and the clear marker follow the verdict. Neither is bound to a text, so they would outlive it.
+    if (/(?:Reason|ManualClear)$/.test(field) && field !== 'rejectionReason') return true;
+    const latest = latestBoundApproval(record, field);
+    return !latest || !!latest.by || normalized(latest.newValue) === normalized(value);
+  });
+}
+
+/** May a vote set this flag? */
+const voteMayFlag = (record, field) => voteMayEdit(record, { [field]: true });
+
+/**
  * True when the record's current, non-empty `field` value is exactly what the
  * newest bound approval set (BRO-7174). Heuristic "this pointer looks stale"
  * checks treat it like protectedFields: a human approved this pointer for this
@@ -327,4 +345,4 @@ function keepApprovedExclusions(incoming, disk, { log = console.warn, name = '',
   return pinned;
 }
 
-module.exports = { keepApprovedExclusions, canChangeApprovedField, canRecoverReview, canRepairCircularPair, holdsApprovedValue, latestBoundApproval, pinApprovedExclusions, pinApprovedClears, approvedClearHolds, bindClearsToShow, PINNED_EXCLUSION_FIELDS };
+module.exports = { keepApprovedExclusions, canChangeApprovedField, voteMayEdit, voteMayFlag, canRecoverReview, canRepairCircularPair, holdsApprovedValue, latestBoundApproval, pinApprovedExclusions, pinApprovedClears, approvedClearHolds, bindClearsToShow, PINNED_EXCLUSION_FIELDS };

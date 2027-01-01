@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const scriptsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'scripts');
 
-const VERIFYING_CALLERS = ['ingest-manual-review.js', 'ingest-review-from-url.js', 'ingest-urls.js'];
+const VERIFYING_CALLERS = ['ingest-manual-review.js', 'ingest-review-from-url.js', 'ingest-urls.js', 'sunday-times-backfill.js'];
 
 const BULK_BATCH_CALLERS = new Set([
   // Poll/discover callers count any non-skipped action as success (no 'updated' literal).

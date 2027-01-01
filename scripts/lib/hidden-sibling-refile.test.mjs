@@ -186,6 +186,9 @@ test('only a reason an automatic rule writes may be overturned on its own page',
   for (const r of ['other-production-url', 'Date guard: review 2026-01-22 is 12d after 2026-01-10', 'Collector LLM: wrong production (high) — x',
     'Cross-market: London outlet "express-uk" reviewing broadway show', undefined]) assert.equal(R.ownPageHold({ wrongProduction: true, wrongProductionReason: r }), null, r);
   assert.equal(R.ownPageHold({ wrongProduction: true, wrongProductionNote: 'West End transfer, not the original' }), 'judged-before');
+  const copy = (at) => require('./held-out-settlement.js').copyOfShown({ url: 'https://x.com/a', wrongProduction: true }, 'H', 'x--a.json', at);
+  assert.equal(R.ownPageHold(copy(Date.now())), 'judged-before', 'another file shows this link');
+  assert.equal(R.ownPageHold(copy(Date.now() - 3 * 86400000)), null, 'nobody judged the file itself, so the hold lapses (BRO-9183)');
 });
 
 test('a vote that named its own page before that counted is asked again once', () => {

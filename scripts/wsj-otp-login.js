@@ -50,6 +50,8 @@ if (args.some(a => a === '--help' || a === '-h' || a.startsWith('--help='))) {
   console.log('Requires WSJ_USER or WSJ_EMAIL in the environment, and a working');
   console.log('~/.claude/bin/gmail (read-only IMAP) to retrieve the passcode email.');
   console.log('');
+  console.log('--if-older-than-days=N  Do nothing while the last refresh is younger than N days');
+  console.log('         (the daily launchd run: a failed day is simply tried again the next).');
   console.log('--push   Also push the fresh cookies to the WSJ_COOKIES GitHub secret');
   console.log('         (requires authenticated `gh` CLI) so CI workflows that read');
   console.log('         cookies via cookie-loader.js pick up the fresh session.');
@@ -57,6 +59,12 @@ if (args.some(a => a === '--help' || a === '-h' || a.startsWith('--help='))) {
 }
 
 const shouldPush = args.includes('--push');
+const maxAgeArg = args.find(a => a.startsWith('--if-older-than-days='));
+const maxAgeDays = maxAgeArg ? Number(maxAgeArg.split('=')[1]) : null;
+if (maxAgeArg && !(maxAgeDays > 0)) {
+  console.error(`ERROR: ${maxAgeArg} needs a number of days above 0.`);
+  process.exit(1);
+}
 
 const PROJECT_ROOT = path.join(__dirname, '..');
 const COOKIE_DIR = path.join(PROJECT_ROOT, 'data', 'cookies');
@@ -64,6 +72,8 @@ const COOKIE_PATH = path.join(COOKIE_DIR, 'wsj.json');
 const META_PATH = path.join(COOKIE_DIR, '_extracted-at.json');
 const { isAlreadyLoggedIn, WSJ_WALLED_PROBE_URL, WSJ_WALLED_MIN_BODY } = require('./lib/wsj-login-state');
 const { loadProbe } = require('./lib/cookie-browser-probe');
+const { withCrashRetry, logCrashReason } = require('./lib/browser-crash-retry');
+const { refreshDue, codeAllowed } = require('./lib/wsj-otp-freshness');
 
 // Keep the jar being replaced in data/cookies/_prev/ (same rollback spot
 // renew-cookies.js backupJar uses; the extractor never bundles that dir).
@@ -110,7 +120,7 @@ function getOtpCode(sinceEpochSeconds) {
   return codeMatch ? codeMatch[1] : null;
 }
 
-async function requestAndSubmitOtp(page, email) {
+async function requestAndSubmitOtp(page, email, onRequest) {
   const emailField = page.getByRole('textbox', { name: /email or username/i });
   await emailField.fill(email);
 
@@ -122,6 +132,7 @@ async function requestAndSubmitOtp(page, email) {
   // anchored to this instant, so it is structurally impossible to pick up
   // an email that predates this specific OTP request.
   const requestedAtEpochSec = Math.floor(Date.now() / 1000) - 30; // small backdate to absorb clock skew, never enough to reach a prior code's email
+  onRequest(); // only now: a page that breaks before the click has asked for nothing
   await otpButton.click();
 
   console.log(`OTP requested at epoch ${requestedAtEpochSec}. Polling Gmail for a NEWER code (up to 90s)...`);
@@ -136,7 +147,7 @@ async function requestAndSubmitOtp(page, email) {
     if (!code) console.log(`  ...no code yet (attempt ${attempt + 1}/18)`);
   }
   if (!code) throw new Error('Could not retrieve a fresh WSJ OTP code from Gmail after 90s');
-  console.log(`Got OTP code: ${code}`);
+  console.log('Got the one-time code.'); // never the code itself: this log is a plain file in /tmp
 
   const otpField = page.getByRole('textbox', { name: /one time passcode/i });
   await otpField.fill(code);
@@ -167,6 +178,15 @@ async function requestAndSubmitOtp(page, email) {
   console.log(`Login complete. Landed on: ${page.url()}`);
 }
 
+function readMeta() {
+  try { return JSON.parse(fs.readFileSync(META_PATH, 'utf8')); } catch { return {}; }
+}
+
+function writeMeta(meta) {
+  fs.mkdirSync(path.dirname(META_PATH), { recursive: true });
+  fs.writeFileSync(META_PATH, JSON.stringify(meta, null, 2) + '\n');
+}
+
 async function main() {
   const email = process.env.WSJ_USER || process.env.WSJ_EMAIL;
   if (!email) {
@@ -174,9 +194,15 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`Logging into WSJ as ${email} via one-time passcode...`);
+  if (maxAgeDays) {
+    const due = refreshDue(readMeta().wsj, maxAgeDays); // no record: refresh
+    if (!due.due) {
+      console.log(`${new Date().toISOString()} WSJ sign-in refreshed ${due.ageDays.toFixed(1)} days ago (limit ${maxAgeDays}); nothing to do.`);
+      return false;
+    }
+  }
 
-  let pushFailed = false;
+  console.log(`${new Date().toISOString()} Logging into WSJ as ${email} via one-time passcode...`);
 
   const { chromium } = require('playwright');
   const launchOpts = {
@@ -188,9 +214,18 @@ async function main() {
     timezoneId: 'America/New_York',
   };
 
+  // A crashed tab gets a fresh browser, unless a one-time code was already asked for.
+  const run = { codeRequested: false };
+  return withCrashRetry(() => refreshOnce({ chromium, launchOpts, email, run }), { mayRetry: () => !run.codeRequested });
+}
+
+/** One browser, one sign-in check. Returns true when only the GitHub push failed. */
+async function refreshOnce({ chromium, launchOpts, email, run }) {
+  let pushFailed = false;
   // BRO-8870: claim first; EPROFILEBUSY aborts instead of relaunching unlocked.
   const context = await require('./lib/wsj-launch-context').launchWsjContext({ chromium, claim: claimProfile, launchOpts, launch: (d, o) => chromium.launchPersistentContext(d, o) });
 
+  await logCrashReason(context);
   const page = context.pages()[0] || (await context.newPage());
 
   try {
@@ -214,7 +249,15 @@ async function main() {
     if (alreadyLoggedIn) {
       console.log(`Already logged in (landed on ${page.url()}); skipping one-time passcode and exporting the existing session.`);
     } else {
-      await requestAndSubmitOtp(page, email);
+      // The daily run may ask for one code a week: a sign-in that keeps failing must not mail
+      // one every morning. A profile that is still signed in never gets here.
+      if (maxAgeDays && !codeAllowed(readMeta().wsjCodeRequestedAtUnix)) {
+        throw new Error('signed out, and a one-time code was already asked for in the last 7 days; not asking again yet');
+      }
+      await requestAndSubmitOtp(page, email, () => {
+        run.codeRequested = true;
+        writeMeta({ ...readMeta(), wsjCodeRequestedAtUnix: Math.floor(Date.now() / 1000) });
+      });
     }
 
     // BRO-8869 review: a redirect plus a session cookie names a candidate
@@ -249,20 +292,24 @@ async function main() {
     fs.writeFileSync(COOKIE_PATH, JSON.stringify(wsjCookies, null, 2) + '\n');
 
     const nowIso = new Date().toISOString();
-    let meta = {};
-    try {
-      meta = JSON.parse(fs.readFileSync(META_PATH, 'utf8'));
-    } catch {}
+    const meta = readMeta();
     meta.wsj = {
       extractedAt: nowIso,
       extractedAtUnix: Math.floor(Date.now() / 1000),
       method: alreadyLoggedIn ? 'reused-session' : 'otp-login',
+      // Set before the push and cleared after it, so a run killed in between is tried again
+      // tomorrow instead of in 25 days. A run without --push leaves an owed push owed.
+      ...(shouldPush || (meta.wsj && meta.wsj.pushPending) ? { pushPending: true } : {}),
     };
-    fs.writeFileSync(META_PATH, JSON.stringify(meta, null, 2) + '\n');
+    writeMeta(meta);
 
     console.log(`Wrote ${wsjCookies.length} cookies to ${COOKIE_PATH}`);
 
-    if (shouldPush && !pushCookiesToGitHubSecret(wsjCookies, meta.wsj)) {
+    const { pushPending: _p, ...pushed } = meta.wsj;
+    if (shouldPush && pushCookiesToGitHubSecret(wsjCookies, pushed)) {
+      meta.wsj = pushed;
+      writeMeta(meta);
+    } else if (shouldPush) {
       // Login + local write already succeeded above — a push failure here
       // is a distinct, secondary problem (network/gh-auth), not a login
       // failure. Don't throw: that would make main()'s catch print "FATAL"
@@ -272,7 +319,8 @@ async function main() {
       pushFailed = true;
     }
   } finally {
-    await context.close();
+    // A crashed browser can fail to close; that must not hide the real error.
+    await context.close().catch(() => {});
   }
 
   return pushFailed;
@@ -299,12 +347,33 @@ function pushCookiesToGitHubSecret(cookies, meta) {
   return result.cookiesPushed;
 }
 
+// Nothing read this job's log or exit code, so a failed refresh stayed unseen (BRO-10500).
+// Only the scheduled run reports: a person running it by hand sees the error.
+async function reportFailure(err) {
+  if (!maxAgeDays) return;
+  try {
+    await require('./lib/owner-alert-router').routeAlert({
+      conditionKey: 'wsj-cookie-refresh:failed',
+      disposition: 'digest',
+      title: 'WSJ sign-in refresh failed on the Mac',
+      description: `scripts/wsj-otp-login.js: ${String((err && err.message) || err).split('\n')[0]}. It tries again tomorrow at 9 AM. Log: /tmp/wsj-cookie-refresh.log`,
+      url: 'https://github.com/thomaspryor/Broadwayscore/blob/main/scripts/wsj-otp-login.js',
+    });
+  } catch (e) {
+    console.error(`[alert] failed: ${e.message}`);
+  }
+}
+
 main()
   .then(pushFailed => {
     console.log('Done.');
+    if (!pushFailed && maxAgeDays) {
+      try { require('./lib/owner-alert-router').resolveCondition('wsj-cookie-refresh:failed'); } catch (e) { console.error(`[alert] resolve failed: ${e.message}`); }
+    }
     if (pushFailed) process.exit(2); // login+local write OK, secret push failed — distinct from FATAL
   })
-  .catch(err => {
+  .catch(async err => {
     console.error('FATAL:', err.message);
+    await reportFailure(err);
     process.exit(1);
   });

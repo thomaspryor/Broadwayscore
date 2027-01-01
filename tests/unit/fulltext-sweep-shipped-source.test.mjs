@@ -28,12 +28,12 @@ const flagged = (extra) => ({ ...live(), criticName: 'Other Name', fullText: bod
 const CV_OK = { isValid: true, confidence: 'high', articleType: 'review', wrongProduction: false, wrongArticle: false };
 const CV_WRONG = { isValid: false, confidence: 'high', wrongProduction: true, verifiedBy: 'llm:x' };
 
-function run(t, files, module = check) {
+function run(t, files, module = check, shows = undefined) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-8697-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, SHOW.id));
   for (const [name, data] of Object.entries(files)) fs.writeFileSync(path.join(root, SHOW.id, name), JSON.stringify(data));
-  return module.run(SHOW, { reviewTextsRoot: root, reviewsDoc: { [SHOW.id]: [{ url: URL_, outletId: 'variety', criticName: 'Real Critic' }] } });
+  return module.run(SHOW, { shows, reviewTextsRoot: root, reviewsDoc: { [SHOW.id]: [{ url: URL_, outletId: 'variety', criticName: 'Real Critic' }] } });
 }
 const evidence = (res) => ((res.details && res.details.violations) || []).filter(isContaminationEvidence).map((v) => v.filename);
 
@@ -200,4 +200,44 @@ test('BRO-10241 (dracula): a leftover flagged copy of the article the model vote
   assert.deepEqual(evidence(run(t, pair({ contentVerification: CV_WRONG }))), copy, 'its own check disagrees');
   assert.deepEqual(evidence(run(t, pair({}, { duplicateOf: undefined }))), copy, 'not known to be a copy of the live file');
   assert.deepEqual(evidence(run(t, pair({}, { wrongFullText: `Another article. ${body('other')}` }))), copy, 'its own words differ: maybe another article at that address');
+});
+
+// BRO-10359: The Ritz's Times review (address .../12ritz.html) carried The Break of Noon's roundup link and was reported as a
+// review on the wrong show, though its text names The Ritz 10 times. All 3 reviews doubted that day were right.
+test('roundup-url-mismatch: a review whose text is about this show is not doubted, one about the roundup\'s show is', (t) => {
+  const OTHER = { id: 'lost-lanterns-2026', title: 'The Lost Lanterns', category: 'broadway', status: 'open', openingDate: '2026-01-12' };
+  const doubted = (fullText, link = 'Review-Roundup-THE-LOST-LANTERNS-Arrives-on-Broadway-20260112', shows = [SHOW, OTHER]) => {
+    const r = run(t, { 'variety--real-critic.json': live({ bwwRoundupUrl: `https://www.broadwayworld.com/article/${link}`, fullText }) }, roundup, shows);
+    assert.equal(r.details.mismatches.length, 1, 'the stale link itself is still recorded');
+    return roundup.isMisfiledEvidence(r.details.mismatches[0]);
+  };
+  const own = `Synthetic Title opens. ${body('a')} Synthetic Title is a triumph.`;
+  const theirs = `The Lost Lanterns opens. Lost Lanterns glows. The Lost Lanterns beats Synthetic Title and Synthetic Title again. ${body('b')}`;
+  assert.equal(doubted(own), false);
+  // Every headline shape BroadwayWorld uses: the verb, the order and the words around the title must not matter. This show is
+  // named more often here, so only reading the other one off the link keeps the doubt.
+  const both = `${theirs} ${'Synthetic Title. '.repeat(6)}`;
+  for (const link of [undefined, 'Review-Roundup-Jane-Doe-Stars-in-THE-LOST-LANTERNS-20260112', 'Broadway-Blog-THE-LOST-LANTERNS-Review-Roundup-20260112',
+    'Review-Roundup-What-Did-Critics-Think-of-THE-LOST-LANTERNS-20260112?utm_source=x']) assert.equal(doubted(both, link), true, link);
+  assert.equal(doubted(`One mention of Synthetic Title. ${body('c')}`), true, 'one passing mention proves nothing');
+  assert.equal(doubted(''), true, 'no text, no proof');
+  // Cat on a Hot Tin Roof: named twice, tied with an everyday word that is also a title; the roundup's show is never named.
+  const SUMMER = { id: 'summer-2018', title: 'Summer' };
+  const tied = `${own} That summer, every summer, last summer, in summer.`;
+  assert.equal(doubted(tied, undefined, [SHOW, OTHER, SUMMER]), false);
+  assert.equal(doubted(`${tied} The Lost Lanterns.`, undefined, [SHOW, OTHER, SUMMER]), true);
+  // A roundup show we do not list: the text must name this show more often than any show we do.
+  const unlisted = 'Review-Roundup-AN-UNKNOWN-PIECE-20260112';
+  assert.equal(doubted(own, unlisted), false);
+  assert.equal(doubted(theirs, unlisted), true);
+  // A one-word title we do list, named in the text, keeps the doubt even when this show is named more.
+  const SIX = { id: 'six-2021', title: 'Six' };
+  const six = 'Review-Roundup-SIX-on-Broadway-20260112';
+  assert.equal(doubted(`${own} Synthetic Title. Six rocks.`, six, [SHOW, SIX]), true);
+  assert.equal(doubted(own, six, [SHOW, SIX]), false);
+  assert.equal(doubted(own, undefined, []), true, 'no show list to compare with: stays doubted');
+});
+
+test('roundup-url-mismatch: the sweep hands the check the show list it compares with', () => {
+  assert.match(fs.readFileSync(new URL('../../scripts/audit-roundup-url-mismatch-lifetime.js', import.meta.url), 'utf8'), /needsShows: true/);
 });

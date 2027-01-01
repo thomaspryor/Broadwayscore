@@ -1,5 +1,16 @@
 # BRO-10333: held verdict review, 2026-12-31
 
+## Final decision, 2027-01-01: restore none
+
+This supersedes the "partial" status and the per-file "Hold" rows below.
+
+The manifest was rebuilt against a blob-less clone with full history, so every held path now has its source (and superseding) blob in `heldSources`. 86 files are held (the other 4 of the original 90 no longer exist, so there is nothing to restore into). All 86 historical verdicts were read next to the current record.
+
+* **61 are not in reviews.json.** Their exclusion already comes from the record itself, not from the stripped verdict. Putting the reasoning back changes nothing a reader sees.
+* **25 are published in reviews.json.** Their historical verdicts accuse the review (wrong production, invalid, non-review). Restoring any of them could drop a live review. Where the current text was sampled, it is a review of the listed production and the old verdict was wrong (venue naming such as Young Vic or Royal Court, a declared prior run, or a scrape that has since been replaced).
+
+No private record was changed and no paid verifier was run. Manifest `entries` stays empty, so an apply run of `repair-bare-cv-verdicts.js` restores nothing.
+
 Status: **partial, keep the card open**. No private files were changed and no historical verdict was restored. This report is a frozen triage of every path in BRO-9746's held list, not a claim that all 90 files have been resolved.
 
 The manifest contains 90 held paths. The supplied private checkout at `31c1fc9fc` contains 86 of them, all still bare: 60 have a `fullText` field and 26 do not. Four paths are absent. I inspected the records, available text evidence, existing exclusions, manual clears, settlements and show windows. Where the evidence is partial, the decision remains held. No metadata was inferred from URLs. These notes paraphrase observations and contain no review text.

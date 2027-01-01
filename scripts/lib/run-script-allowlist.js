@@ -101,6 +101,7 @@ const ALLOWED_SCRIPTS = [
   'unlink-tour-aggregate.js',
   'strip-variety-promo-bleed.js', // BRO-5254: strip Variety promo modules from stored texts
   'strip-script-residue.js', // BRO-9639: cut inline page JS/CSS (and Metro Weekly related-review tail) from stored texts; plans pass --apply --expect=N [--files=...]
+  'strip-stage-page-tail.js', // BRO-10342: cut The Stage page footer from stored texts; plans pass --apply [--expect=N] [--files=...]
   'strip-leaked-img-markup.js', // BRO-9418: cut leaked <img> markup from stored texts (incl. _pending), no rescore; plans pass --apply --max=N
   'strip-onceaweek-footer.js', // BRO-9933: cut booking line, photo credit and tags from stored onceaweektheatre texts (incl. _pending), rescore only where the footer caused a false truncation warning; plans pass --apply --expect=N
   'strip-leading-site-nav.js', // BRO-5859: cut site nav menus / Stage and Cinema footer from stored texts

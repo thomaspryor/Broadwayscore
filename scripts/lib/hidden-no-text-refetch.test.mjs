@@ -103,6 +103,34 @@ test('an undated review stays undated, so it still needs the stricter proof', as
   assert.equal(read(dir).publishDate, null);
 });
 
+// BRO-9312: the page's date used to be dropped here, and 849 of 1,277 downloaded reviews stayed undated for good.
+test('an undated review gets its own page\'s date once the vote has placed it, unless that date does not fit the run', async () => {
+  const placed = async (html, change = {}, verdictFor = 'Palace Theatre, Manchester', via = 'live', shows = SHOWS) => {
+    const dir = corpus(review({ publishDate: null, wrongProductionReason: 'Date guard: review is 3800d after close' }));
+    await get(dir, html, via);
+    fs.writeFileSync(path.join(dir, REL), JSON.stringify({ ...read(dir), ...change }));
+    const voters = ['openai', 'gemini', 'claude'].map((model) => ({ model, ask: async (prompt) => JSON.stringify({ verdict: prompt.split('\n').find((l) => l.includes(verdictFor))[0] }) }));
+    const { results } = await C.settle(C.collectRows(shows, dir, { now: NOW }).rows, { shows, dir, voters, castVote: require('./model-vote.js').castVote, apply: true });
+    const host = verdictFor === 'Palace Theatre, Manchester' ? TOUR : LONDON;
+    assert.match(results[0].action, host === TOUR ? /^move -> / : /^back on its own page/);
+    const d = read(dir, `${host.id}/loureviews--jo-bloggs.json`);
+    assert.equal(explainExclusion(d, host), null, 'it counts there');
+    return [d.publishDate, d.dateSource];
+  };
+  const on = (day) => GOOD.replace('2026-04-01T', `${day}T`);
+  assert.deepEqual(await placed(GOOD), ['2026-04-01', 'html-page']);
+  assert.deepEqual(await placed(GOOD, {}, undefined, 'archive'), ['2026-04-01', 'html-archive']);
+  assert.deepEqual(await placed(on('2014-11-02'), {}, 'Harold Pinter Theatre'), ['2014-11-02', 'html-page']);
+  assert.equal((await placed(on('2019-02-03')))[0], null, 'a page re-dated or about an earlier staging');
+  assert.equal((await placed(GOOD, { url: 'https://loureviews.example/right-address/' }))[0], null, 'the address the date was read from was corrected');
+  assert.equal((await placed(GOOD, { textFetchedAt: '2026-12-31T00:00:00.000Z' }))[0], null, 'the text was replaced since');
+  const printed = GOOD.replace(/<meta[^>]*>/, '').replace('<article>', '<article><p class="post-date">1 April 2026</p>');
+  assert.equal((await placed(printed))[0], null, 'a date only printed on the page is left to the backfill, which asks the site');
+  const openEnded = [{ ...LONDON, closingDate: null }, TOUR];
+  assert.equal((await placed(on('2019-02-03'), {}, 'Harold Pinter Theatre', 'live', openEnded))[0], null, 'years after a closed run with no closing date');
+  assert.equal((await placed(on('2014-11-02'), {}, 'Harold Pinter Theatre', 'live', openEnded))[0], '2014-11-02');
+});
+
 test('an address corrected during the download keeps nothing of the old page, and a dead page is given up after three tries', async () => {
   const dir = corpus(review());
   const fixed = { ...review(), url: 'https://loureviews.example/right-address/' };

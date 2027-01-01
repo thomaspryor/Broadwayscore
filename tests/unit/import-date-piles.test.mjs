@@ -300,6 +300,9 @@ test('url dates: slash, dash, compact and US forms; article ids are ignored', ()
   assert.equal(L.urlYearMonth('http://a.com/x?d=2008/12/01'), null, 'query string');
   assert.equal(L.urlYearMonth('http://a.com/x/05112008/'), null, 'day-first or an id');
   assert.equal(L.urlYearMonth('http://www.variety.com/review/VE1117939837.html'), null);
+  assert.deepEqual(L.urlYearMonth('https://a.com/news/2013/mar/20/theater-x/'), { year: 2013, month: 3 }, 'month as a word');
+  assert.deepEqual(L.urlYearMonth('https://a.com/stage/2014/Oct/08/x'), { year: 2014, month: 10 });
+  assert.equal(L.urlYearMonth('https://a.com/2013/marvellous/20/'), null, 'a word that only starts like a month');
   assert.equal(L.urlYearMonth('http://web.archive.org/web/20100417211256/http://a.com/x'), null);
 });
 

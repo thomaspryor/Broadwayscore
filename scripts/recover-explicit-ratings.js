@@ -39,6 +39,7 @@ const { explainExclusion } = require('./lib/review-guards');
 const { hasExcerpt } = require('./lib/excerpt-fields');
 const { extractScore } = require('./lib/score-extractors');
 const { buildCookieHeaderForUrl } = require('./lib/cookie-loader');
+const { fetchSignedIn } = require('./lib/cookie-redirect-walk');
 const { pageIsAnotherCriticsReview } = require('./lib/page-critic-mismatch');
 const { setExtractedScore } = require('./lib/score-routing');
 const { isMissingOriginalScore } = require('./lib/star-score-mismatch');
@@ -956,7 +957,7 @@ async function httpGetWithCookies(url) {
 
   try {
     const hostname = new URL(url).hostname;
-    const resp = await fetch(url, {
+    const resp = await fetchSignedIn(url, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         ...(cookieHeader ? { 'Cookie': cookieHeader } : {}),
@@ -964,7 +965,6 @@ async function httpGetWithCookies(url) {
         'Accept-Language': 'en-US,en;q=0.9',
         'Referer': `https://${hostname}/`,
       },
-      redirect: 'follow',
       signal: AbortSignal.timeout(30000),
     });
     if (resp.status !== 200) return null;

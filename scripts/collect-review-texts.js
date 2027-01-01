@@ -63,9 +63,11 @@ const fs = require('fs');
 const { readReviewForUpdate, persistReviewSnapshot, renameReviewSnapshot } = require('./lib/persist-review-snapshot');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');
+const { gotoWithCertFallback, isSignedIn } = require('./lib/cert-fallback');
 const { matchesReviewFilter, isForcedRefetch, shouldRescoreForcedReplacement, shouldRescoreCompletedTruncated, forcedRefetchTrim, applyCrossOutletSkip, setDuplicateTextOf, staleCrossOutletFlagAfterRefetch, staleScoreOverridesAfterRefetch } = require('./lib/review-filter');
 const { hostMatchesOutletDomain } = require('./lib/outlet-domain-validation');
 const { loadCookiesForDomain, hasCookiesForUrl, buildCookieHeaderForUrl, COOKIE_DOMAIN_MAP } = require('./lib/cookie-loader');
+const { fetchSignedIn } = require('./lib/cookie-redirect-walk');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { pushWithRetry } = require('./lib/push-with-retry.js');
 const { markReviewTextsPushed } = require('./lib/review-texts-pushed-marker.js'); // BRO-5308
@@ -1024,10 +1026,10 @@ async function fetchWithPlaywright(url, review) {
       // Set Google referrer to bypass metered paywalls (many soft paywalls allow search traffic)
       await page.setExtraHTTPHeaders({ 'Referer': 'https://www.google.com/' });
 
-      await page.goto(url, {
+      await gotoWithCertFallback(page, url, {
         waitUntil: 'domcontentloaded',
         timeout: CONFIG.pageTimeout,
-      });
+      }, { signedIn: isSignedIn(paywallCreds, hasCookiesForUrl(url)) });
 
       // Check for outlet-specific wait configuration
       const urlDomain = new URL(url).hostname.replace(/^www\./, '');
@@ -2877,7 +2879,7 @@ async function fetchWithDirectCookies(url) {
     const hostname = new URL(url).hostname;
     const referrer = `https://${hostname}/`;
 
-    const resp = await fetch(url, {
+    const resp = await fetchSignedIn(url, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
         ...(cookieHeader ? { 'Cookie': cookieHeader } : {}),
@@ -2895,7 +2897,6 @@ async function fetchWithDirectCookies(url) {
         'Upgrade-Insecure-Requests': '1',
         'Cache-Control': 'max-age=0',
       },
-      redirect: 'follow',
       signal: controller.signal,
     });
 
@@ -4731,7 +4732,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
   // Clean text (decode entities, strip control chars, collapse whitespace, strip junk) before classification
   // Remove the banner lines isGarbageContent() exempts as trailing/leading junk (BRO-2860)
   // Shared with verifyFetchedContent so the verifier judges the stored body (BRO-5243).
-  let preCleanedText = preCleanForStorage(text);
+  let preCleanedText = preCleanForStorage(text, data.outletId || review.outletId);
   // True when an isolated multi-show item was credited to its own section byline (Nine wrap):
   // the page-author overrides below must not re-credit it to the page's (first item's) critic.
   let sectionCredited = false;

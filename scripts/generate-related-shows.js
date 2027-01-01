@@ -20,6 +20,7 @@
 require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 require('./lib/llm-usage-install'); // LLM spend meter: before any client is built (BRO-5043)
 const fs = require('fs');
+const { productionTitleKeyNoYear } = require('./lib/production-title-key');
 const path = require('path');
 const https = require('https');
 const { GPT4O_MINI, GEMINI_FLASH } = require('./lib/models');
@@ -418,7 +419,7 @@ Return ONLY the JSON object, no other text.\n\n`;
 
 // ─── Multi-production dedup ───
 function getBaseTitle(title) {
-  return title.toLowerCase().replace(/\s*\(\d{4}\)\s*$/, '').trim();
+  return productionTitleKeyNoYear(title);
 }
 
 function deduplicateProductions(ids, sourceShow) {

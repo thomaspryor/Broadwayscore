@@ -65,3 +65,11 @@ test('selectForTree turns the rule on for the ci profile only', (t) => {
   assert.ok(names('ci').includes('scripts/lib/walker.test.mjs'));
   assert.ok(!names('local').includes('scripts/lib/walker.test.mjs'));
 });
+
+test('a flat listing held in scriptsDir counts, a listing inside the tree does not (BRO-10447)', () => {
+  assert.deepEqual(F.treeScanRoots("const scriptsDir = path.join(here, '..', '..', 'scripts');\nfs.readdirSync(scriptsDir)"), ['scripts']);
+  assert.deepEqual(F.treeScanRoots("const scriptsLib = path.join(here, '..', '..', 'scripts', 'lib');\nfs.readdirSync(scriptsLib)"), []);
+  const picked = pick(['scripts/some-new-script.js']);
+  assert.ok(picked.includes('tests/unit/create-or-merge-callers-sweep.test.mjs'));
+  assert.ok(F.INVARIANT_TESTS.includes('tests/unit/text-fetched-at-stamp-audit.test.mjs'));
+});

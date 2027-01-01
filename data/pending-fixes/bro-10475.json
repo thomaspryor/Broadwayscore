@@ -1,0 +1,67 @@
+{
+  "issueNumber": "bro-10475",
+  "planId": "250c5d70-8c39-4824-9239-15853add6e51",
+  "status": "applied",
+  "createdAt": "2027-01-01T18:16:18.813Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Two reviews released by the BRO-10475 vote that could not be scored from their stored text",
+    "steps": [
+      "Put back the full text of this tour review: the live copy is a cut-off piece of the same article and its wrong-production flag was released by model vote",
+      "Re-ingested by the next action: the page carries a second, unrelated review under the Sweat one, so the stored text was rejected as a mix",
+      "Ingest sweat-off-west-end-2018 from handed-off HTML: https://www.cityam.com/sweat-donmar-warehouse-review-pulitzer-winning-play/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "Put back the full text of this tour review: the live copy is a cut-off piece of the same article and its wrong-production flag was released by model vote",
+        "script": "restore-released-quarantined-body.js",
+        "args": "--file=beetlejuice-tour-2022/broadwayworld--perry-tannenbaum.json --apply"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "sweat-off-west-end-2018/city-am--unknown.json",
+        "description": "Re-ingested by the next action: the page carries a second, unrelated review under the Sweat one, so the stored text was rejected as a mix"
+      },
+      {
+        "type": "ingest-html-handoff",
+        "showId": "sweat-off-west-end-2018",
+        "url": "https://www.cityam.com/sweat-donmar-warehouse-review-pulitzer-winning-play/",
+        "outlet": "city-am",
+        "publishDate": "2018-12-20",
+        "description": "City A.M. review of Sweat at the Donmar, without the unrelated Richard II review the page carries underneath it",
+        "htmlBytes": 111773,
+        "html": {
+          "kid": "ecc142c27b1b7f86",
+          "sha256": "1dfd1986bb7a8ad3e7c149f0ed6a9139710fb4618dbb783a519ec2466222323a",
+          "scrubbed": true
+        }
+      }
+    ]
+  },
+  "executedAt": "2027-01-01T18:36:39.509Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted sweat-off-west-end-2018/city-am--unknown.json",
+      "removed": "sweat-off-west-end-2018/city-am--unknown.json"
+    },
+    {
+      "action": "ingest-html-handoff",
+      "ok": true,
+      "msg": "Ingested https://www.cityam.com/sweat-donmar-warehouse-review-pulitzer-winning-play/ for sweat-off-west-end-2018 from handed-off HTML (111773 chars)"
+    }
+  ],
+  "executedIn": "ci"
+}

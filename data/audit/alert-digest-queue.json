@@ -221,7 +221,7 @@
     "title": "Data audit failing: Audit non-review content (weather/sports/junk pages)",
     "description": "The \"Audit non-review content (weather/sports/junk pages)\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53160112361",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53160555320",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -238,10 +238,10 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/53160112361)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/53160555320)"
       }
     ],
-    "queuedAt": "2027-01-01T16:26:45.301Z"
+    "queuedAt": "2027-01-01T17:05:05.608Z"
   },
   {
     "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::plan bro-4889-e excludes the 2012 Cumming Macbeth review and the 2008 Osage replacement-cast piece",
@@ -333,6 +333,373 @@
     "queuedAt": "2027-01-01T16:09:47.680Z"
   },
   {
+    "conditionKey": "live-data-test:tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0",
+    "title": "Live-data test failing: CLI: healthy fixture exits 0 (tests/unit/check-discovery-source-blind.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"CLI: healthy fixture exits 0\" in tests/unit/check-discovery-source-blind.test.mjs is red against the live corpus.\n\nstdout:\n\nstderr:\n::error::1 discovery blindness signal(s) — failing the run (S4-T3):\n- West End: \"Redcliffe\" @ Criterion Theatre (first performance 2027-01-28) is listed but still not in shows.json since 2026-12-31T03:41:22.303Z: discovery is not adding it (check the dedup/gate reason in the \"Discover new shows\" log)\nFix the source (parser/DOM drift, blocked fetch, missing secret) and confirm the streak resets in data/audit/discovery-source-coverage.json on the next run.\n\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0",
+    "fields": [],
+    "queuedAt": "2027-01-01T17:14:32.579Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources",
+    "title": "Live-data test failing: CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources (tests/unit/check-discovery-source-blind.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources\" in tests/unit/check-discovery-source-blind.test.mjs is red against the live corpus.\n\nThe input did not match the regular expression /::error::3 discovery blindness signal/. Input:\n\n'::error::4 discovery blindness signal(s) — failing the run (S4-T3):\\n' +\n'  - playbillBroadway: 0 candidates for 24 consecutive runs (threshold 3; last non-zero 2026-08-14T03:01:01.985Z)\\n' +\n'  - olt: 0 candidates for 23 consecutive runs (threshold 3; last non-zero never)\\n' +\n'  - theatremonkey: 0 candidates for 23 consecutive runs (threshold 3; last non-zero never)\\n' +\n'  - West End: \"Redcliffe\" @ Criterion Theatre (first performance 2027-01-28) is listed but still not in shows.json since 2026-12-31T03:41:22.303Z: discovery is not adding it (check the dedup/gate reason in the \"Discover new shows\" log)\\n' +\n'Fix the source (parser/DOM drift, blocked fetch, missing secret) and confirm the streak resets in data/audit/discovery-source-coverage.json on the next run.\\n'\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources",
+    "fields": [],
+    "queuedAt": "2027-01-01T17:14:32.615Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10439-refetched-search-rows",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-10439-refetched-search-rows",
+    "description": "land.yml did not land land/bro-10439-refetched-search-rows: the scripts-lib-tests gate went red at d2c8e5f37e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53166138395",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10439-refetched-search-rows"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "d2c8e5f37ea946a53cfc2d6de6a7c6f67d687a52"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53166138395"
+      }
+    ],
+    "queuedAt": "2027-01-01T17:02:16.951Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0 [testCodeFailure]",
+    "title": "Test red on main: CLI: healthy fixture exits 0 [testCodeFailure] (check-discovery-source-blind.test.mjs)",
+    "description": "tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0 [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10503-votes-respect-fixes. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53170579152",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0 [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53170579152"
+      }
+    ],
+    "queuedAt": "2027-01-01T17:44:09.115Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 w#453c1ff4eb",
+    "title": "Test red on main: CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources [testCodeFailure] (check-discovery-source-blind.test.mjs)",
+    "description": "tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10503-votes-respect-fixes. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53170579152",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/check-discovery-source-blind.test.mjs::CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53170579152"
+      }
+    ],
+    "queuedAt": "2027-01-01T17:44:09.165Z"
+  },
+  {
+    "conditionKey": "corpus-drift:cv-flag-contradiction",
+    "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff) (still open — BRO-5563)",
+    "description": "Still firing after 68 notifications since it was filed. Tracked at BRO-5563.\n\ncheck-corpus-drift.js audit \"cv-flag-contradiction\" (node scripts/audit-cv-flag-contradiction.js --window=30 --strict) has been drifting. Latest output:\n\nFlag-vs-CV contradiction sweep: 276 shows in the last 30d window, 8 contradiction(s) found.\n  [isRoundupArticle] the-rise-and-fall-of-little-voice-west-end-2026/guardian--marianne-calnan-holland.json (2310w)\n  [wrongShow] the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json (350w)\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/telegraph--claire-allfree.json (567w)\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/times-uk--rachel-halliburton.json (406w)\n  [wrongProduction] nutcracker-west-end-2026/artsdesk--jenny-gilbert.json (834w)\n  [wrongProduction] nutcracker-west-end-2026/london-box-office--stuart-king.json (910w)\n  [wrongProduction] stick-man-off-west-end-2026/whatsonstage--michael-coveney.json (311w)\n  [isRoundupArticle] cirque-alice-west-end-2026/guardian--marianne-calnan-holland.json (2046w)\nCoverage: examined 135 of 7805 corpus show(s) (1796 review file(s) parsed).\n  --window=30d selected 276 show(s): 117 already opened, 159 not yet opened (the window filter has no upper bound).\n  141 selected show(s) yielded no readable review file (directory missing, unreadable, empty, or every file failed to parse).\n  7670 corpus show(s) were NOT examined, of which 428 carry no usable openingDate (missing or unparseable) and are excluded at EVERY window.\n  A clean result above covers only the examined shows. It is not a statement about the corpus.\n\n(0 baselined, 8 new)\n\n⚠️  NEW flag-vs-CV contradiction(s), not in the baseline (/home/runner/work/Broadwayscore/Broadwayscore/data/audit/cv-flag-contradiction-baseline.json):\n  [isRoundupArticle] the-rise-and-fall-of-little-voice-west-end-2026/guardian--marianne-calnan-holland.json\n  [wrongShow] the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/telegraph--claire-allfree.json\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/times-uk--rachel-halliburton.json\n  [wrongProduction] nutcracker-west-end-2026/artsdesk--jenny-gilbert.json\n  [wrongProduction] nutcracker-west-end-2026/london-box-office--stuart-king.json\n  [wrongProduction] stick-man-off-west-end-2026/whatsonstage--michael-coveney.json\n  [isRoundupArticle] cirque-alice-west-end-2026/guardian--marianne-calnan-holland.json\n\nInvestigate, or if this is deliberate progress, refresh the baseline:\n  node scripts/audit-cv-flag-contradiction.js --update-baseline",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-5563",
+    "fields": [],
+    "queuedAt": "2027-01-01T17:40:27.171Z"
+  },
+  {
+    "conditionKey": "corpus-drift:aggregator-archive-integrity",
+    "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff) — escalated after 90 notifications",
+    "description": "Filed BRO-10504 for owner triage after 90 repeats with no tracker.\n\ncheck-corpus-drift.js audit \"aggregator-archive-integrity\" (node scripts/audit-aggregator-archive-integrity.js --strict) has been drifting. Latest output:\n\nAggregator-archive integrity:\n  Scanned: 8575 files\n  Skipped (no show in shows.json): 254\n  Bad: 5\n\n❌ NEW bad archives (5):\n   - bww-roundups/a-christmas-carol-west-end-2025\n   - bww-roundups/dreamgirls-2026\n   - bww-roundups/garry-starr-classic-penguins-off-west-end-2026\n   - bww-roundups/rent-san-regional-2026\n   - bww-roundups/slave-play-2021\n\nEach represents a cached aggregator HTML file whose page title\ndoes not match the showId in the filename — i.e., poisoned cache.\n\nRemediate by re-fetching or quarantining the file, then re-running\nthe audit. To accept these intentionally, run --update-baseline.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-10504",
+    "fields": [],
+    "queuedAt": "2027-01-01T17:40:29.597Z"
+  },
+  {
+    "conditionKey": "corpus-drift:award-category-coverage",
+    "title": "Corpus drift: award category we do not collect or score, or an award article that could not be read",
+    "description": "check-corpus-drift.js audit \"award-category-coverage\" (node scripts/audit-award-category-coverage.js) has been drifting. Latest output:\n\nDrama Desk: 49 categories listed\nOlivier: 43 categories listed\nTony: 35 categories listed\n86 source pages looked up\n1 award category problem(s):\n  Drama League: could not check (HTTP 503 on https://en.wikipedia.org/wiki/Drama_League_Award)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T17:40:31.187Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2027-01-01T17:37:56.988586+00:00",
+    "title": "Feedback: 1 being worked on",
+    "description": "1 message from users came in. 1 being worked on.\n\nLes Miserables — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Some versions of Les Miserables have an accent over the e in the title, and some do not. This means they are not showing up properly in the Other Productions of this show section of the page.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1275",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53174493034",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2027-01-01T17:41:59.268Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs::no shipped pull quote starts inside a quotation (live data)",
+    "title": "Live-data test failing: no shipped pull quote starts inside a quotation (live data) (tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no shipped pull quote starts inside a quotation (live data)\" in tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs is red against the live corpus.\n\npull quotes that start inside a quotation: the-full-monty-regional-2000/latimes\n+ actual - expected\n\n+ [\n+   'the-full-monty-regional-2000/latimes'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs::no shipped pull quote starts inside a quotation (live data)",
+    "fields": [],
+    "queuedAt": "2027-01-01T18:05:34.038Z"
+  },
+  {
+    "conditionKey": "land:land/codex-bro-10466",
+    "title": "Landing blocked: rebase red on land/codex-bro-10466",
+    "description": "land.yml did not land land/codex-bro-10466: the rebase gate went red at 51a05744fd. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/codex-bro-10466 @ 51a05744fd (origin/land/codex-bro-10466) → origin/main @ 98b9bd1246 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 98b9bd1246: Rebasing (1/1) error: could not apply 51a05744fdf... fix(BRO-10466): Musicals labelled as plays: shows whose other productions are all musicals hint: Resolve all conflicts manually, mark them as resolved with hint: \"git ad Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53170949454",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/codex-bro-10466"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "51a05744fdfc7b0e64cb11d8c66e178d4208b07f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53170949454"
+      }
+    ],
+    "queuedAt": "2027-01-01T17:49:10.988Z"
+  },
+  {
+    "conditionKey": "mac:job-failed:com.broadwayscore.gap-recovery-nightly",
+    "title": "Mac job gap-recovery-nightly failed on its last run",
+    "description": "MAC-ONLY. launchd job com.broadwayscore.gap-recovery-nightly ended with error 1 and has not had a good run since. Log path: StandardOutPath in scripts/launchd/com.broadwayscore.gap-recovery-nightly.plist. Find the cause, fix it, then run it once: launchctl kickstart gui/$(id -u)/com.broadwayscore.gap-recovery-nightly",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T17:25:14.378Z"
+  },
+  {
+    "conditionKey": "mac:job-failed:com.broadwayscore.cookie-renew",
+    "title": "Mac job cookie-renew failed on its last run",
+    "description": "MAC-ONLY. launchd job com.broadwayscore.cookie-renew ended with error 1 and has not had a good run since. Log path: StandardOutPath in scripts/launchd/com.broadwayscore.cookie-renew.plist. Find the cause, fix it, then run it once: launchctl kickstart gui/$(id -u)/com.broadwayscore.cookie-renew",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T17:25:14.381Z"
+  },
+  {
+    "conditionKey": "mac:job-failed:com.broadwayscore.wsj-cookie-refresh",
+    "title": "Mac job wsj-cookie-refresh failed on its last run",
+    "description": "MAC-ONLY. launchd job com.broadwayscore.wsj-cookie-refresh ended with error 1 and has not had a good run since. Log path: StandardOutPath in scripts/launchd/com.broadwayscore.wsj-cookie-refresh.plist. Find the cause, fix it, then run it once: launchctl kickstart gui/$(id -u)/com.broadwayscore.wsj-cookie-refresh",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T17:25:14.384Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9183-critic-credits-and-stuck-work",
+    "title": "Landing blocked: e2e-local red on land/bro-9183-critic-credits-and-stuck-work",
+    "description": "land.yml did not land land/bro-9183-critic-credits-and-stuck-work: the e2e-local gate went red at 0e03f6e924. The branch ref was left in place and nothing was pushed to main. First failure: land/bro-9183-critic-credits-and-stuck-work was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: failure; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-53174667844). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53174667844",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9183-critic-credits-and-stuck-work"
+      },
+      {
+        "name": "gate",
+        "value": "e2e-local"
+      },
+      {
+        "name": "tip",
+        "value": "0e03f6e924ce612233bd9d713865c2d7ba66de50"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53174667844"
+      }
+    ],
+    "queuedAt": "2027-01-01T18:18:27.390Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9875-haiku-compare",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9875-haiku-compare",
+    "description": "land.yml did not land land/bro-9875-haiku-compare: the unit-tests-node gate went red at a1cf06b049. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53178623678",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9875-haiku-compare"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "a1cf06b0492a51894ddfbcf4231e5ddbe1ce1710"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53178623678"
+      }
+    ],
+    "queuedAt": "2027-01-01T18:31:04.031Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10447-sunday-times-script",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10447-sunday-times-script",
+    "description": "land.yml did not land land/bro-10447-sunday-times-script: the unit-tests-node gate went red at 9ee519efce. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53177466113",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10447-sunday-times-script"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "9ee519efce6d91ba016e9907c356499fa0ba60aa"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53177466113"
+      }
+    ],
+    "queuedAt": "2027-01-01T18:58:46.149Z"
+  },
+  {
     "conditionKey": "corpus-drift:monitor-only",
     "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
     "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
@@ -344,6 +711,78 @@
     "model": null,
     "tracked": null,
     "fields": [],
-    "queuedAt": "2027-01-01T16:48:17.989Z"
+    "queuedAt": "2027-01-01T19:37:48.997Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Update Show Status",
+    "title": "Cron's latest run failed (not yet stale): Update Show Status",
+    "description": "Update Show Status: Latest run failed (last success 9h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53186666238",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/53186666238)"
+      }
+    ],
+    "queuedAt": "2027-01-01T19:21:59.918Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Daily Gmail Ingest",
+    "title": "Cron's latest run failed (not yet stale): Daily Gmail Ingest",
+    "description": "Daily Gmail Ingest: Latest run failed (last success 6h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53186666238",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/53186666238)"
+      }
+    ],
+    "queuedAt": "2027-01-01T19:21:59.956Z"
+  },
+  {
+    "conditionKey": "cron-cancelled:rebuild-reviews.yml",
+    "title": "rebuild-reviews.yml: 4 of its 14 scheduled runs were cancelled",
+    "description": "Cancelled runs skip failure notification (`if: always()` does not run on cancel), so a workflow killed at its timeout cap or by a concurrency group is silent. 4 of 14 scheduled runs in the last 14 days were cancelled.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Cancelled / scheduled runs",
+        "value": "4 / 14"
+      }
+    ],
+    "queuedAt": "2027-01-01T20:09:50.452Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/short-archive-rows-dn-times-ew.test.mjs::each whole row is stored complete",
+    "title": "Live-data test failing: each whole row is stored complete (tests/unit/short-archive-rows-dn-times-ew.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"each whole row is stored complete\" in tests/unit/short-archive-rows-dn-times-ew.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'a-streetcar-named-desire-off-broadway-2016/nydailynews--joe-dziemianowicz.json',\n+   'after-miss-julie-2009/ew--jeff-labrecque.json',\n+   'bridge-and-tunnel-2006/ew--melissa-rose-bernardo.json',\n+   'everyday-rapture-2010/nydailynews--joe-dziemianowicz.json',\n+   'fool-for-love-2015/nydailynews--joe-dziemianowicz.json',\n+   'hamlet-off-broadway-2015/nydailynews--joe-dziemianowicz.json',\n+   'heisenberg-2016/nydailynews--joe-dziemianowicz.json',\n+   'in-the-body-of-the-world-off-broadway-2018/nydailynews--joe-dziemianowicz.json',\n+   'king-charles-iii-2015/nydailynews--joe-dziemianowicz.json',\n+   'king-liz-off-broadway-2015/nydailynews--joe-dziemianowicz.json',\n+   'lazarus-off-broadway-2015/nydailynews--joe-dziemianowicz.json',\n+   'les-liaisons-dangereuses-2008/ew--lisa-schwarzbaum.json',\n+   'living-on-love-2015/nydailynews--joe-dziemianowicz.json',\n+   'macbeth-2013/ew--melissa-rose-bernardo.json',\n+   'man-from-nebraska-off-broadway-2017/nydailynews--joe-dziemianowicz.json',\n+   'mary-shelleys-frankenstein-off-broadway-2017/nydailynews--joe-dziemianowicz.json',\n+   'nice-fish-off-broadway-2016/nydailynews--joe-dziemianowicz.json',\n+   'significant-other-2017/nydailynews--joe-dziemianowicz.json',\n+   'sylvia-2015/nydailynews--joe-dziemianowicz.json',\n+   'the-big-knife-2013/nydailynews--joe-dziemianowicz.json',\n+   'the-effect-off-broadway-2016/nydailynews--joe-dziemianowicz.json',\n+   'the-encounter",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/short-archive-rows-dn-times-ew.test.mjs::each whole row is stored complete",
+    "fields": [],
+    "queuedAt": "2027-01-01T20:07:08.734Z"
   }
 ]

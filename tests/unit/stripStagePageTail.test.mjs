@@ -83,3 +83,43 @@ test('recovery gate stores cleaned Stage text and compares cleaned lengths', () 
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
+
+// BRO-10342 remainder: older copyright wording, the awards advert, and stored-row cleanup.
+const { stripStageRecord } = require('../../scripts/lib/stage-tail-record');
+const { preCleanForStorage } = require('../../scripts/lib/stored-text-form');
+const promo = 'Invest in The Stage today with a subscription starting at just £7.99';
+const advert = "Don't miss your chance to be celebrated among your peers at The Stage Awards 2027, in association with Tysers Live. Submit your entry - discover the categories & criteria and start your submission below.";
+
+test('cuts the older copyright line and the awards advert', () => {
+  assert.equal(stripOutletTrailer(`${body} © Copyright The Stage Media Company Limited 2019.`, 'thestage'), body);
+  const input = `${body} ${promo} © Copyright Playbook Media Trading Company Limited 2026. All rights reserved. ${advert}`;
+  assert.equal(stripStagePageTail(input), body);
+});
+test('the collector pre-clean applies the Stage bio rule when told the outlet', () => {
+  const input = `${body}\n\nSam Marlowe is reviews editor for The Stage.\n\n${promo}\n\n© Copyright Playbook Media Trading Company Limited 2026.`;
+  assert.equal(preCleanForStorage(input, 'thestage').trim(), body);
+});
+test('stored-row cleanup strips unlocked Stage rows only and queues no rescore', () => {
+  const row = { outletId: 'thestage', fullText: `${body} ${tail}`, textWordCount: 999, assignedScore: 70 };
+  const out = stripStageRecord(row, '2027-01-01T00:00:00Z');
+  assert.equal(out.fullText, body);
+  assert.equal(out.textWordCount, body.split(/\s+/).length);
+  assert.equal(out.needsRescore, undefined);
+  assert.equal(stripStageRecord({ ...row, _locked: true }), null);
+  assert.equal(stripStageRecord({ ...row, outletId: 'variety' }), null);
+  assert.equal(stripStageRecord(out), null);
+});
+
+test('stored-row cleanup leaves excluded rows and would-be downgrades alone', () => {
+  const row = { outletId: 'thestage', fullText: `${body} ${tail}` };
+  assert.equal(stripStageRecord({ ...row, wrongProduction: true }), null);
+  assert.equal(stripStageRecord({ ...row, wrongShow: true }), null);
+  // 270-word review that only clears the 300-word "complete" bar with the footer counted.
+  const short = 'The actors deliver a measured performance that holds the audience throughout the evening. '.repeat(20).trim();
+  assert.equal(stripStageRecord({ outletId: 'thestage', fullText: `${short} ${tail}` }), null);
+});
+
+test('cuts the advert that stands alone with its submissions lead-in', () => {
+  const input = `${body}\n\nSubmissions to The Stage Awards 2027 close 5th November ${advert}`;
+  assert.equal(stripOutletTrailer(input, 'thestage'), body);
+});

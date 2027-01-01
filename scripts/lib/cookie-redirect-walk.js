@@ -28,13 +28,22 @@ const _jars = new Map();
  * Stored expiry is not applied: the first request has always sent these cookies and let the
  * site judge them.
  */
-function jarForUrl(url) {
+function jarForUrl(url, cookies = null) {
+  // A caller that holds the cookies itself (renew-cookies.js tests the file it is about to
+  // push) passes them: a jar for that list only, never the process-wide one.
+  if (cookies) return cookies.length ? buildJar(url, cookies) : null;
   const key = cookieLoader.hasCookiesForUrl(url);
   const stored = key ? cookieLoader.loadCookiesForDomain(key) : null;
   if (!stored) return null;
   const known = _jars.get(key);
   // A cleared or reloaded cookie cache hands back a new list: start again from it.
   if (known && known.stored === stored) return known.jar;
+  const jar = buildJar(url, stored);
+  _jars.set(key, { jar, stored });
+  return jar;
+}
+
+function buildJar(url, stored) {
   // Loaded on demand: jsdom is heavy and only these hosts need it.
   const { CookieJar } = require('jsdom');
   const jar = new CookieJar();
@@ -47,7 +56,6 @@ function jarForUrl(url) {
     jar.setCookieSync(`${c.name}=${c.value}; Path=${c.path || '/'}; Secure${wide ? `; Domain=${domain}` : ''}`,
       `https://${domain}/`, { ignoreError: true });
   }
-  _jars.set(key, { jar, stored });
   return jar;
 }
 
@@ -56,12 +64,13 @@ const safeName = (line) => (/^\s*([\w.-]{1,32})=/.exec(line) || [])[1] || '?';
 
 /**
  * @param {string} url
- * @param {{headers: object, signal?: AbortSignal}} opts request headers, minus Cookie
+ * @param {{headers: object, signal?: AbortSignal, cookies?: object[]}} opts request headers, minus
+ *   Cookie; cookies: use this list instead of the outlet's stored one
  * @returns {Promise<Response>} the first answer that is not a redirect
  * @throws {Error} naming each hop's status, host and the cookie names it set (never values or urls)
  */
-async function fetchWalkingRedirects(url, { headers, signal }) {
-  const jar = jarForUrl(url);
+async function fetchWalkingRedirects(url, { headers, signal, cookies = null }) {
+  const jar = jarForUrl(url, cookies);
   if (!jar) throw new Error('no stored cookies for this site');
   const trail = [];
   const seen = new Set();
@@ -91,6 +100,31 @@ async function fetchWalkingRedirects(url, { headers, signal }) {
   throw new Error(`more than ${MAX_HOPS} redirects: ${trail.join(' > ')}`);
 }
 
+/** undici reports every network failure as "fetch failed"; the reason is on error.cause. */
+function fetchErrorReason(error) {
+  const c = error && error.cause;
+  return c ? `${error.message} (${c.code || c.message})` : String((error && error.message) || error);
+}
+
+const isRedirectLoop = (error) => /redirect count exceeded/i.test((error && error.cause && error.cause.message) || '');
+
+/**
+ * Drop-in for `fetch(url, { headers: { Cookie }, redirect: 'follow' })`. Same single request
+ * normally; when the site answers with a loop because it is renewing the session by cookie plus
+ * redirect, walk it and keep the cookies. Every signed-in fetch goes through here or
+ * fetchWithCookiesPlain (tests/unit/signed-in-fetch-guard.test.mjs): Mail+ was fixed in one
+ * of them on Dec 27 and kept failing in the other for five days (BRO-10500).
+ */
+async function fetchSignedIn(url, { headers, signal, cookies = null }) {
+  try {
+    return await fetch(url, { headers, redirect: 'follow', signal: signal || AbortSignal.timeout(HOP_TIMEOUT_MS) });
+  } catch (error) {
+    if (!isRedirectLoop(error) || !(headers.Cookie || headers.cookie)) throw error;
+    const { Cookie: _c, cookie: _d, ...rest } = headers;
+    return fetchWalkingRedirects(url, { headers: rest, signal, cookies });
+  }
+}
+
 function _resetJarsForTests() { _jars.clear(); }
 
-module.exports = { fetchWalkingRedirects, jarForUrl, _resetJarsForTests };
+module.exports = { fetchWalkingRedirects, fetchSignedIn, fetchErrorReason, isRedirectLoop, jarForUrl, _resetJarsForTests };

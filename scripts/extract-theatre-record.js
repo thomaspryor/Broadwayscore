@@ -27,6 +27,7 @@ const { normalizeCritic, generateReviewFilename, findExistingReviewFile, getOutl
 const { splitOutletForLabel } = require('./lib/outlet-mismatch-heal');
 const { findHeldUnderRelatedOutlet } = require('./lib/tr-held-review');
 const { safeWriteReview } = require('./lib/review-write-guard');
+const { findSiblingOverlap } = require('./lib/tr-joined-bodies');
 const { checkWrongShowMentionGuard, checkFilmTvGuard, isCorroboratedByRoundup } = require('./lib/tr-wrongshow-guard');
 const { pickTrProduction, trTitleMatches } = require('./lib/tr-production-pick');
 const { candidateIssueLinks, loadAzSamples, isInPressWindow } = require('./lib/tr-issue-estimate');
@@ -653,6 +654,18 @@ async function main() {
         seen(fileExists ? filepath : existingVariant.path);
         skippedCount++;
         heldCount++;
+        continue;
+      }
+
+      // Refuse a scan joined to another credited review, including one already
+      // on disk. Do not log private review text.
+      const heldReviews = fs.existsSync(showDir) ? fs.readdirSync(showDir).filter(f => f.endsWith('.json')).flatMap(f => {
+        try { const d = JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf8')); return [{ outlet: d.outlet, outletId: d.outletId, critic: d.criticName, fullText: d.fullText }]; }
+        catch (_) { return []; }
+      }) : [];
+      if (findSiblingOverlap(review, [...reviews, ...heldReviews])) {
+        console.log(`    SKIP: ${review.outlet} — joined sibling review text`);
+        skippedCount++;
         continue;
       }
 

@@ -296,6 +296,33 @@ function restoresFetchedUrl(record, v) {
   return path.length > 20 && String(record.archiveOrgUrl || '').replace(/^https?:\/\/web\.archive\.org\/web\/\d+(?:[a-z]{2}_)?\/https?:\/\/(www\.)?/, '') === path;
 }
 
+// BRO-10369: these two checked opening reviews were replaced by later cast
+// revisits of the SAME production. The other-production and non-review guards
+// cannot prove that mistake. Bind this repair to the exact records and saved
+// swap pairs supplied on the card; never infer an opening date from a URL.
+function checkedOpeningReviewRestore(record, v) {
+  if (record.urlManualOverride || (record.urlVerified === true && !record.urlVerifiedAuto)) return false;
+  const repairs = [
+    {
+      showId: 'on-the-town-2014', outletId: 'washpost', criticName: 'Peter Marks',
+      opening: 'https://www.washingtonpost.com/entertainment/theater_dance/on-the-town-on-broadway-young-sailors-take-manhattan/2014/10/17/8c8f4e5e-5649-11e4-809b-8cc0a295c773_story.html',
+      later: 'https://www.washingtonpost.com/entertainment/theater_dance/misty-copeland-brings-star-power-to-on-the-town/2015/08/26/706a5914-4bad-11e5-bfb9-9736d04fc8e4_story.html?wprss=rss_theater_dance',
+    },
+    {
+      showId: 'my-fair-lady-2018', outletId: 'nytimes', criticName: 'Jesse Green',
+      opening: 'https://www.nytimes.com/2018/04/19/theater/my-fair-lady-review-lincoln-center-lauren-ambrose.html',
+      later: 'https://www.nytimes.com/2019/01/27/theater/my-fair-lady-review.html',
+    },
+  ];
+  const swap = record._urlChangedClear;
+  if (!swap || swap.from !== v || record.urlUpdatedFrom !== v) return false;
+  const { normalizeUrl } = require('./review-normalization');
+  return repairs.some(r => record.showId === r.showId && record.outletId === r.outletId
+    && record.criticName === r.criticName && v === r.opening
+    && normalizeUrl(record.url) === normalizeUrl(r.later)
+    && normalizeUrl(swap.to) === normalizeUrl(r.later));
+}
+
 // BRO-10203: checked against the two outlet pages, not inferred from URL slugs.
 // The Seattle article credits another critic and production; Aliya's August 12
 // article matches the Regent's Park print review. Keep this exception bound to
@@ -505,6 +532,7 @@ const FIELD_VALUE_CHECKS = {
       || undoesSwapVotedDown(record, v)
       || checkedPrintUrlRepair(record, v)
       || restoresFetchedUrl(record, v)
+      || checkedOpeningReviewRestore(record, v)
       || undoesOutOfRunSwap(record, v, ctx);
     if (!currentWrong) return 'url: the current url is not provably wrong (aggregator, non-review page, another critic\'s review, another show\'s review, a swap the model vote ruled another production, a discovery swap to an article dated outside the run, or an unverified legacy web-search url)';
     if (v === '') {
@@ -701,6 +729,14 @@ function applyReviewFieldEdit(record, action, stamp, ctx = {}) {
     next.urlCorrectedFrom = record.url || null;
     next.urlCorrectedReason = `approved fix ${stamp.fixId}: current url was wrong for this file`;
     next.needsRefetch = true;
+    if (checkedOpeningReviewRestore(record, newValue)) {
+      // These describe the later article too, but are outside the shared URL
+      // clear list. Do not reuse its cached archive or quote during recovery.
+      for (const key of ['llmPullQuote', 'archivePath', 'archiveOrgUrl', 'archiveOrgTimestamp', 'fetchMethod', 'wordCount']) {
+        delete next[key];
+        sideEffectKeys.push(key);
+      }
+    }
     const undo = splitRelabelUndo(record, newValue);
     if (undo) {
       next.outletId = undo.outletId;
@@ -1064,6 +1100,7 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
   // attempt already stamped its breadcrumb. Only the requested field may
   // bypass that stale-payload check; collision and lock guards still run.
   const writeOptions = action.field === 'url' ? { approvedUrlRepair: true } : {};
+  if (action.field === 'url' && checkedOpeningReviewRestore(record, action.newValue)) writeOptions.merge = false;
   if (action.field === 'url' && (checkedPrintUrlRepair(record, action.newValue) || restoresFetchedUrl(record, action.newValue))) {
     // These came from the checked text, not the wrong web page. Web
     // ratings and fetch metadata still go through the ordinary URL clear.

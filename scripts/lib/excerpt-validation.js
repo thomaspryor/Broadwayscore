@@ -736,6 +736,8 @@ function tourMatchIsDiscounted(excerpt, index, matchText, context, isVenue) {
     if (venue && venue.includes(word)) return 'own-venue';
     return null;
   }
+  // A generic fictional play in a plot description is not a named tour.
+  if (/^touring production$/i.test(matchText) && /^\s+of\s+(?:a|an)\s+(?:[a-z]+\s+){0,5}(?:comedy|farce|drama|tragedy)\b(?!\s+(?:called|titled|named)\b)/.test(after)) return 'generic-plot-production';
   if (/touring company/i.test(matchText)) {
     if (/Touring Company/.test(matchText)) return 'company-name';
     const prev = (before.match(/([A-Z][\w'-]+)\s+$/) || [])[1];

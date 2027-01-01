@@ -72,4 +72,4 @@ function timesRoundUpItem(url, text, showTitle) {
   return null;
 }
 
-module.exports = { timesRoundUpItem, criticForInitials, endsSignedOff };
+module.exports = { timesRoundUpItem, criticForInitials, endsSignedOff, signOff };

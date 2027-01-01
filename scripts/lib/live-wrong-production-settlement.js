@@ -40,6 +40,7 @@
  * Pure (CLAUDE.md §15): scripts/settle-live-wrong-production.js reads files and casts votes.
  */
 const { approvedFixBinding } = require('./approved-fix-flag');
+const { voteMayEdit, voteMayFlag } = require('./approved-fix-writer-guards');
 const { STAMP, binding } = require('./live-vote-binding');
 const { tallyVotes, parseVerdict, buildDisputePrompt, VERDICTS, MAX_TEXT_CHARS } = require('./coverage-hole-settlement');
 const { buildSecondRoundPrompt } = require('./held-out-settlement');
@@ -286,7 +287,18 @@ function stampOf(d, fields, now) {
  * @param {object|null} tally tallyVotes() output; null asks for a vote
  * @returns {{action:string, needsVote?:boolean, edits?:object, stamp?:object, votes?:object}}
  */
-function planRow(d, { tally = null, round = 1, venueRow = false, articleDoubt = false, urlPlace = null, doubted = contentCheckDoubts(d), now = Date.now() } = {}) {
+function planRow(d, opts = {}) {
+  const now = opts.now || Date.now();
+  const plan = planVote(d, { ...opts, now });
+  return !plan.edits || voteMayEdit(d, plan.edits) ? plan : keptApproved(d, now);
+}
+
+/** BRO-10503: a fix made by hand kept this very text live; a vote does not overturn it. Final until the text changes. */
+function keptApproved(d, now) {
+  return { action: 'kept-approved', stamp: stampOf(d, { verdict: 'split-kept-live', reason: 'an approved fix for this text says it belongs here; kept live' }, now) };
+}
+
+function planVote(d, { tally = null, round = 1, venueRow = false, articleDoubt = false, urlPlace = null, doubted = contentCheckDoubts(d), now = Date.now() } = {}) {
   const stamped = (fields) => stampOf(d, { ...fields, ...(round > 1 ? { round } : {}) }, now);
   if (!tally) return { action: 'vote', needsVote: true };
   if (tally.outcome === 'no-quorum') {
@@ -382,6 +394,10 @@ function decideStuckAlert(out) {
  * still live after it, nothing is written and the attempt counts as a failure.
  */
 async function settleRecord(d, { show, filePath, explain, castVote, prompt, voterCount, venueRow = false, articleDoubt = false, urlPlace = null, doubted = contentCheckDoubts(d), now = Date.now() }) {
+  // No flag this vote could place is open to it: nothing to ask, nothing to pay for.
+  if (!voteMayFlag(d, 'wrongProduction') && !(articleDoubt && voteMayFlag(d, 'isNonReview'))) {
+    return { action: 'kept-approved', changed: true, next: applyPlan(JSON.parse(JSON.stringify(d)), keptApproved(d, now), now), votes: null };
+  }
   // Under two voters no vote can reach quorum: count the failure without paying for a call.
   const base = voterCount >= 2 ? prompt() : '';
   let votes = voterCount >= 2 ? await castVote(base) : [];

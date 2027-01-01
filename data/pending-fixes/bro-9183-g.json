@@ -1,0 +1,165 @@
+{
+  "issueNumber": "bro-9183-g",
+  "planId": "9dfb0ec6-c4d1-4ced-a8a8-db9c5cf78c26",
+  "status": "applied",
+  "createdAt": "2027-01-01T17:00:10.675Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Seven Variety reviews of 2005-2009 credited to David Rooney, as Variety's own pages say; two second copies and one Oslo entry no page or roundup shows are hidden",
+    "steps": [
+      "boeingboeing-2008/variety--charles-isherwood.json: criticName",
+      "cyrano-de-bergerac-2007/variety--charles-isherwood.json: criticName",
+      "fela-2009/variety--charles-isherwood.json: criticName",
+      "ring-of-fire-2006/variety--charles-isherwood.json: criticName",
+      "the-pirate-queen-2007/variety--charles-isherwood.json: criticName",
+      "the-woman-in-white-2005/variety--charles-isherwood.json: criticName",
+      "wishful-drinking-2009/variety--charles-isherwood.json: criticName",
+      "boeingboeing-2008/variety--david-rooney.json: duplicateOf",
+      "fela-2009/variety--sam-thielman.json: duplicateOf",
+      "oslo-2017/rollingstone--jesse-green.json: wrongAttribution"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "boeingboeing-2008/variety--charles-isherwood.json",
+        "field": "criticName",
+        "oldValue": "Charles Isherwood",
+        "newValue": "David Rooney",
+        "description": "boeingboeing-2008/variety--charles-isherwood.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cyrano-de-bergerac-2007/variety--charles-isherwood.json",
+        "field": "criticName",
+        "oldValue": "Charles Isherwood",
+        "newValue": "David Rooney",
+        "description": "cyrano-de-bergerac-2007/variety--charles-isherwood.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fela-2009/variety--charles-isherwood.json",
+        "field": "criticName",
+        "oldValue": "Charles Isherwood",
+        "newValue": "David Rooney",
+        "description": "fela-2009/variety--charles-isherwood.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ring-of-fire-2006/variety--charles-isherwood.json",
+        "field": "criticName",
+        "oldValue": "Charles Isherwood",
+        "newValue": "David Rooney",
+        "description": "ring-of-fire-2006/variety--charles-isherwood.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-pirate-queen-2007/variety--charles-isherwood.json",
+        "field": "criticName",
+        "oldValue": "Charles Isherwood",
+        "newValue": "David Rooney",
+        "description": "the-pirate-queen-2007/variety--charles-isherwood.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-woman-in-white-2005/variety--charles-isherwood.json",
+        "field": "criticName",
+        "oldValue": "Charles Isherwood",
+        "newValue": "David Rooney",
+        "description": "the-woman-in-white-2005/variety--charles-isherwood.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wishful-drinking-2009/variety--charles-isherwood.json",
+        "field": "criticName",
+        "oldValue": "Charles Isherwood",
+        "newValue": "David Rooney",
+        "description": "wishful-drinking-2009/variety--charles-isherwood.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "boeingboeing-2008/variety--david-rooney.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "variety--charles-isherwood.json",
+        "description": "boeingboeing-2008/variety--david-rooney.json: duplicateOf"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fela-2009/variety--sam-thielman.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "variety--charles-isherwood.json",
+        "description": "fela-2009/variety--sam-thielman.json: duplicateOf"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oslo-2017/rollingstone--jesse-green.json",
+        "field": "wrongAttribution",
+        "oldValue": null,
+        "newValue": true,
+        "description": "oslo-2017/rollingstone--jesse-green.json: wrongAttribution"
+      }
+    ]
+  },
+  "executedAt": "2027-01-01T19:56:46.235Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "boeingboeing-2008/variety--charles-isherwood.json criticName: \"Charles Isherwood\" -> \"David Rooney\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cyrano-de-bergerac-2007/variety--charles-isherwood.json criticName: \"Charles Isherwood\" -> \"David Rooney\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fela-2009/variety--charles-isherwood.json criticName: \"Charles Isherwood\" -> \"David Rooney\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ring-of-fire-2006/variety--charles-isherwood.json criticName: \"Charles Isherwood\" -> \"David Rooney\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-pirate-queen-2007/variety--charles-isherwood.json criticName: \"Charles Isherwood\" -> \"David Rooney\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-woman-in-white-2005/variety--charles-isherwood.json criticName: \"Charles Isherwood\" -> \"David Rooney\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wishful-drinking-2009/variety--charles-isherwood.json criticName: \"Charles Isherwood\" -> \"David Rooney\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "boeingboeing-2008/variety--david-rooney.json duplicateOf: null -> \"variety--charles-isherwood.json\"",
+      "reviewUrl": "no-address:boeingboeing-2008|variety|davidrooney"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fela-2009/variety--sam-thielman.json duplicateOf: null -> \"variety--charles-isherwood.json\"",
+      "reviewUrl": "https://www.variety.com/review/VE1117941667.html?categoryid=33&cs=1&ref=ssp"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oslo-2017/rollingstone--jesse-green.json wrongAttribution: null -> true",
+      "reviewUrl": "https://www.rollingstone.com/culture/culture-theater/oslo-review-broadway-political-theater-at-its-most-gripping-122396/"
+    }
+  ],
+  "executedIn": "ci"
+}

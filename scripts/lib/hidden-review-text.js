@@ -17,6 +17,8 @@ const { isSoft404Body } = require('./soft-404-body');
 const { pageMentionsShowTitle } = require('./submission-show-match');
 const { urlKey } = require('./orphan-production-clusters');
 const { MIN_BODY, FETCH_STAMP } = require('./hidden-sibling-refile');
+const { extractPublishDateDetailed } = require('./html-publish-date');
+const { htmlDateSourceFor } = require('./publish-date-provenance');
 
 // "Liam O’Dell" is "Liam Odell", "Maureen Lee Lenker" is "Lee Lenker", and "The Stage" filed as the critic names no one.
 const words = (s) => String(s || '').normalize('NFD').replace(/[^a-z\s-]/gi, '').toLowerCase().split(/[\s-]+/).filter(Boolean);
@@ -49,20 +51,36 @@ function readArticle({ html, via }, { url, critic, title, outletId }) {
     const section = sectionCriticFor(url, iso, page.bylineConflict ? null : page.criticName);
     if (section.criticName ? !samePerson(section.criticName, critic) : section.creditsSection) return { why: 'another-critic' };
   }
-  return { why: 'ok', text };
+  // Only a date the page marks as its own: one read off the visible page can be a recent-posts date (pageDatePreferringRecord).
+  const dated = extractPublishDateDetailed(html, url);
+  return { why: 'ok', text, ...(dated && !dated.method.startsWith('html-dateline') && { pageDate: dated.date }) };
 }
 
 /**
- * The review with what the page gave. Still hidden. The page's own date is not taken: a site move re-dates old pages, and
- * a date would excuse the review from the stricter proof an undated one needs.
+ * The review with what the page gave. Still hidden. The page's own date is not taken as the review's: a site move re-dates old
+ * pages, and a date would excuse the review from the stricter proof an undated one needs. It waits on the stamp, which no
+ * guard reads, until the vote has placed the review (datedByItsPage).
  */
 function withArticle(d, got, now = Date.now()) {
   const at = new Date(now).toISOString();
   const last = d[FETCH_STAMP] || {};
   const url = urlKey(d.url);
-  const next = { ...d, [FETCH_STAMP]: { at, url, result: got.why, tries: last.url === url ? (last.tries || 0) + 1 : 1, ...(got.via === 'archive' && { via: 'archive' }) } };
+  const next = { ...d, [FETCH_STAMP]: { at, url, result: got.why, tries: last.url === url ? (last.tries || 0) + 1 : 1, ...(got.via === 'archive' && { via: 'archive' }), ...(got.pageDate && { pageDate: got.pageDate }) } };
   if (got.why !== 'ok') return next;
   return Object.assign(next, { fullText: got.text, textFetchedAt: at, incompleteReason: null });
 }
 
-module.exports = { readArticle, withArticle };
+/**
+ * BRO-9312: a review the vote has just put on a page, with the date its own page printed when it was downloaded; that date
+ * was dropped before. Only for an undated review whose address and text are still the downloaded ones, and only a date
+ * every other writer would accept for this production. Reviews placed without one wait for the daily backfill-review-dates.js.
+ * @returns {object|null} the dated record, or null when there is no such date
+ */
+function datedByItsPage(d, show) {
+  const s = d[FETCH_STAMP];
+  if (d.publishDate || !s || !s.pageDate || s.url !== urlKey(d.url) || d.textFetchedAt !== s.at) return null;
+  if (require('./gap-acceptance').backfillDateRefusal(s.pageDate, d, show)) return null;
+  return { ...d, publishDate: s.pageDate, dateSource: htmlDateSourceFor(s.via || 'direct') };
+}
+
+module.exports = { readArticle, withArticle, datedByItsPage };

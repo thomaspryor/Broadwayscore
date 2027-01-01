@@ -39,6 +39,7 @@ const fs = require('fs');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { isStaleScoreInput, isTruncatedScoreNowComplete, markRescoreNeeded } = require('./lib/rescore-flagging');
+const { isLegacyWebSearchOnly } = require('./lib/legacy-web-search');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseMaxArgOrExit } = require('./lib/parse-max-arg.js');
 
@@ -82,6 +83,10 @@ function loadShowTitles() {
 function isCandidate(data) {
   if (!data) return false;
   if (data.contentTier !== 'complete' && data.contentTier !== 'truncated') return false;
+  // BRO-10439: a legacy web-search row's score with no record of what it was read from can be from that step's invented
+  // excerpt, and the site holds a short-page one until it is rescored on its page, so something has to queue it.
+  // No llmScore means the unscored queue takes it.
+  if (isLegacyWebSearchOnly(data) && data.llmScore && !data.llmMetadata?.textSource?.type) return true;
   // BRO-4486: also a paywall-cut "fullText" score once the complete text landed.
   return data.llmMetadata?.textSource?.type === 'excerpt' || isTruncatedScoreNowComplete(data);
 }

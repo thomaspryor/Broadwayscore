@@ -241,6 +241,52 @@ function isRejectedBodyUpgrade(existing, incomingText) {
     && !require('./content-quality').isGarbageContent(next).isGarbage;
 }
 
+// BRO-10439: how much of a good body must reappear, and how many times longer the fetch must be, before it is taken.
+const FULLER_COPY_MIN_KEPT = 0.85;
+const FULLER_COPY_MIN_GROWTH = 1.15;
+const FULLER_COPY_MIN_NEW_PROSE = 0.6; // of the added text, in full sentences: teaser headlines and site links are not
+
+/**
+ * BRO-10439: true when a stored body that classifies `complete` is really a cut copy of the article just fetched. The old
+ * reader stopped at a teaser card or photo in the middle of a page, and what it kept ended on a full stop, so it reads as
+ * complete: the San Francisco Chronicle on Mean Girls and The Cook, and the Berkshire Eagle on Summer, 1976, were scored
+ * without their verdicts. The caller must have proved both texts come from the same url and that the new one classifies
+ * complete, and must queue a rescore. Growth makes it one-way. A file a person has ruled on is left alone.
+ * @param {object} existing  record on disk
+ * @param {string} incomingText
+ * @returns {boolean}
+ */
+function isFullerCopyOfCompleteBody(existing, incomingText) {
+  if (!existing || existing.contentTier !== 'complete' || existing.needsRefetch) return false;
+  if (existing.rejectionReason || existing.rejectedAt || existing.rejectedBy) return false;
+  if (existing._locked === true || existing.manualContentTier || existing.duplicateOf) return false;
+  // One show's part of a shared article is meant to be shorter than the page.
+  if (Object.keys(existing).some((k) => /^multiShow/.test(k) && existing[k])) return false;
+  if (require('./contradicted-flag-basis').hasHumanAssertedFlag(existing)) return false;
+  const next = typeof incomingText === 'string' ? incomingText.trim() : '';
+  if (next.length < REJECTED_BODY_MIN_CHARS) return false;
+  const oldWords = _words(existing.fullText);
+  const newWords = _words(next);
+  if (newWords.length < oldWords.length * FULLER_COPY_MIN_GROWTH) return false;
+  const oldShingles = _shingles(oldWords, 5);
+  const newShingles = _shingles(newWords, 5);
+  if (oldShingles.size < 8) return false;
+  let shared = 0;
+  for (const s of oldShingles) if (newShingles.has(s)) shared++;
+  if (shared / oldShingles.size < FULLER_COPY_MIN_KEPT) return false;
+  let added = 0;
+  let prose = 0;
+  for (const unit of next.split(/(?<=[.!?]["'”’)]*)\s+|\n+/)) {
+    const own = [..._shingles(_words(unit), 5)];
+    if (own.length && own.filter((s) => oldShingles.has(s)).length * 2 >= own.length) continue;
+    added += unit.length;
+    if (/[.!?]["'”’)]*$/.test(unit.trim()) && unit.length <= 500) prose += unit.length;
+  }
+  if (!added || prose / added < FULLER_COPY_MIN_NEW_PROSE) return false;
+  return !require('./junk-body').junkBodyReason(next)
+    && !require('./content-quality').isGarbageContent(next).isGarbage;
+}
+
 // BRO-10453: longest body still treated as a page shell, and how many times longer the article must be.
 const REJECTED_SHELL_MAX_WORDS = 200;
 const REJECTED_SHELL_MIN_GROWTH = 4;
@@ -271,4 +317,4 @@ function isRejectedShellUpgrade(existing, incomingText) {
     && !require('./content-quality').isGarbageContent(next).isGarbage;
 }
 
-module.exports = { isRejectedBodyUpgrade, isRejectedShellUpgrade, findStaleMergeFields, findStaleFieldsAfterUpdate, buildManualIngestIntended, alignLandedPublishDate, isPreExistingContentBad, isSameArticleBodyUpgrade, TEASER_MAX_WORDS, REJECTED_SHELL_MAX_WORDS };
+module.exports = { isFullerCopyOfCompleteBody, isRejectedBodyUpgrade, isRejectedShellUpgrade, findStaleMergeFields, findStaleFieldsAfterUpdate, buildManualIngestIntended, alignLandedPublishDate, isPreExistingContentBad, isSameArticleBodyUpgrade, TEASER_MAX_WORDS, REJECTED_SHELL_MAX_WORDS };

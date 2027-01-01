@@ -24,6 +24,8 @@
 require('./lib/llm-usage-install'); // LLM spend meter, before any client is built (BRO-5043)
 
 const { CLAUDE_HAIKU } = require('./lib/models.js');
+const { buildMessagesBody } = require('./lib/anthropic-request');
+const { finalResponseText } = require('./lib/anthropic-response-text');
 const { LAUNCH_REFUSED_PREFIX } = require('./lib/attempt-memory.js');
 const fs = require('fs');
 const path = require('path');
@@ -86,16 +88,19 @@ const QUEUE_SUMMARY_MAX_AGE_H = 24; // stale queues describe a different night
 // — one short call per item, ≤3 items/night.
 const PLAIN_LANGUAGE_MODEL = process.env.AUTONOMOUS_EMAIL_COPY_MODEL || CLAUDE_HAIKU;
 
-for (const envPath of [path.join(REPO, '.env'), path.join(MAIN_REPO_ROOT, '.env')]) {
-  if (!fs.existsSync(envPath)) continue;
-  for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
-    const t = line.trim();
-    if (!t || t.startsWith('#')) continue;
-    const eq = t.indexOf('=');
-    if (eq === -1) continue;
-    if (!process.env[t.slice(0, eq)]) process.env[t.slice(0, eq)] = t.slice(eq + 1);
+// Only when run as a script: a test that requires this must not load real secrets (BRO-9102).
+if (require.main === module) {
+  for (const envPath of [path.join(REPO, '.env'), path.join(MAIN_REPO_ROOT, '.env')]) {
+    if (!fs.existsSync(envPath)) continue;
+    for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
+      const t = line.trim();
+      if (!t || t.startsWith('#')) continue;
+      const eq = t.indexOf('=');
+      if (eq === -1) continue;
+      if (!process.env[t.slice(0, eq)]) process.env[t.slice(0, eq)] = t.slice(eq + 1);
+    }
+    break;
   }
-  break;
 }
 
 function parseArgs(argv) {
@@ -150,15 +155,16 @@ function httpsJson(method, url, headers, body) {
 // the first real email). Fail-soft: no ANTHROPIC_API_KEY, a non-200, or a
 // network error just means renderItem() falls back to the old technical
 // layout — a broken copy call must never block the email itself.
-async function generatePlainLanguageText(item) {
+async function generatePlainLanguageText(item, { model = PLAIN_LANGUAGE_MODEL, onUsage } = {}) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return null;
   try {
     const res = await httpsJson('POST', 'https://api.anthropic.com/v1/messages',
       { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-      { model: PLAIN_LANGUAGE_MODEL, max_tokens: 300, messages: [{ role: 'user', content: buildPlainLanguageItemPrompt(item) }] });
+      buildMessagesBody({ model, maxTokens: 300, prompt: buildPlainLanguageItemPrompt(item) }));
     if (res.status !== 200 || !res.json) return null;
-    const text = (res.json.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    if (onUsage) onUsage(res.json.usage, model);
+    const text = finalResponseText(res.json.content);
     const clean = sanitizePlainLanguageText(text);
     return clean || null;
   } catch {
@@ -646,4 +652,4 @@ if (require.main === module) {
   main().catch(err => { console.error(`[email] fatal: ${err.message}`); process.exit(1); });
 }
 
-module.exports = { fetchAdminUsage, latestEvidenceByCard, MAX_EMAIL_ITEMS, MAX_ATTACHMENTS, MAX_ATTACH_BYTES };
+module.exports = { generatePlainLanguageText, fetchAdminUsage, latestEvidenceByCard, MAX_EMAIL_ITEMS, MAX_ATTACHMENTS, MAX_ATTACH_BYTES };

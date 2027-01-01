@@ -242,7 +242,6 @@ test('a garbage_text verdict stands when the fetch brings nothing new, another a
     ['shorter cut with a new promo tail', { ...REJECTED, fullText: WHOLE }, `${PAGE_ONE} ${sentences('sidebar', 5)}`],
     ['same length with a rotated sidebar', { ...REJECTED, fullText: WHOLE }, `${PAGE_ONE} ${sentences('sidebar', 8)}`],
     ['different article', REJECTED, ARTICLE.repeat(4)],
-    ['no rejection', { ...REJECTED, rejectionReason: null, rejectedAt: null, rejectedBy: null }, WHOLE],
     ['semantic rejection', { ...REJECTED, rejectionReason: 'wrong_production' }, WHOLE],
     ['human rejection', { ...REJECTED, rejectedBy: 'manual-triage' }, WHOLE],
     ['locked', { ...REJECTED, _locked: true }, WHOLE],

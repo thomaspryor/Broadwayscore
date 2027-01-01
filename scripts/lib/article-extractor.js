@@ -1467,9 +1467,103 @@ function extractArticleText(html, hostname, criticHint, opts = {}) {
   return text;
 }
 
+/**
+ * BLOX CMS (TownNews) local papers: The Suburban, Daily Gazette, NUVO, Channel 3000. The <article> around the review also
+ * holds share bars, gift-link and login dialogs, newsletter forms and polls, and the word "paywall" in them made the tier
+ * classifier call a whole Daily Gazette review invalid (BRO-10439). Keep the headline (the sanity check looks for the
+ * show's name) and the body's own paragraphs.
+ */
+function extractBloxBody(html) {
+  if (!/\btncms\b/i.test(html)) return null;
+  const open = html.match(/<div\b[^>]*\bid="article-body"[^>]*\bitemprop="articleBody"[^>]*>/i);
+  if (!open) return null;
+  const tagRe = /<div\b[^>]*>|<\/div>/gi;
+  tagRe.lastIndex = open.index + open[0].length;
+  let depth = 1;
+  let m;
+  while (depth && (m = tagRe.exec(html))) depth += m[0][1] === '/' ? -1 : 1;
+  if (!m) return null; // unbalanced: bail rather than guess
+  // Subheads, quotes and list items are the critic's too, unless they are only a link to another story.
+  const body = html.slice(open.index + open[0].length, m.index).replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ');
+  const blockRe = /<(p|h[2-6]|blockquote|li)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+  // A body that keeps review sentences in bare <div>s is left to the generic pattern: part of a review is worse than junk.
+  if (body.replace(blockRe, '<br>').split(/<\/?(?:div|br|figure|figcaption|article|section|ul|ol)\b[^>]*>/i).some((x) => /[.!?]["'”’)]*$/.test(stripHtml(x).trim()) && stripHtml(x).trim().length >= 200)) return null;
+  const paras = (body.match(blockRe) || [])
+    .filter((x) => /^<p\b/i.test(x) || stripHtml(x.replace(/<a\b[\s\S]*?<\/a>/gi, ' ')).trim())
+    .map((x) => stripHtml(x).trim()).filter(Boolean);
+  if (!paras.length) return null;
+  const h1 = html.match(/<h1\b[^>]*\bheadline\b[^>]*>([\s\S]*?)<\/h1>/i);
+  const headline = h1 ? stripHtml(h1[1]).replace(/\s+/g, ' ').trim() : '';
+  return (headline ? [headline, ...paras] : paras).join('\n\n');
+}
+
+// BRO-10439: a WordPress "Related" box dropped into the middle of a review (Newspack sites such as Houston Press) holds
+// its teaser cards as <article> tags inside the review's own <article>. The generic pattern stops at the first
+// </article>, so the stored review ended at the box: Mean Girls kept 1,039 of its ~5,000 characters. Cut the cards out
+// first, and Drupal's inline photos (<article class="media">, Georgetown Dish) with them. A card is short, holds a link or
+// a picture and next to no prose, so a roundup's capsule reviews and a theme that wraps the body in a nested <article>
+// are left alone.
+const NESTED_CARD_MAX_CHARS = 700;
+const NESTED_CARD_MAX_PROSE = 250;
+const MIN_PROSE_AFTER_CARD = 400; // more than an author bio
+const proseChars = (html) => (html.match(/<p\b[^>]*>[\s\S]*?<\/p>/gi) || []).map((p) => stripHtml(p).trim())
+  .filter((p) => p.length >= 80 && /[.!?]["'”’)]*$/.test(p)).join(' ').length;
+function dropNestedArticleCards(html) {
+  const tagRe = /<article\b[^>]*>|<\/article\s*>/gi;
+  const open = [];
+  const nested = [];
+  let m;
+  while ((m = tagRe.exec(html))) {
+    if (m[0][1] !== '/') { open.push({ start: m.index, tag: m[0] }); continue; }
+    const el = open.pop();
+    if (!el) continue;
+    el.closeAt = m.index;
+    el.end = m.index + m[0].length;
+    if (open.length) nested.push({ ...el, parent: open[open.length - 1], comment: /\b(?:id|class)="(?:[^"]*\s)?(?:div-)?comment(?:-body|-\d+)?[\s"]/i.test(el.tag) });
+  }
+  const isCard = ({ start, end }) => {
+    const inner = html.slice(start, end);
+    return /<(?:a|img|picture|video|iframe)\b/i.test(inner) && stripHtml(inner).length <= NESTED_CARD_MAX_CHARS && proseChars(inner) < NESTED_CARD_MAX_PROSE;
+  };
+  // Where the reader comments start inside an article: they are neither more review nor to be let in. Only the
+  // section's own names count, since a bare class="comments" is often a comment-count badge in the byline.
+  const commentsAt = (parent) => {
+    const at = html.slice(parent.start, parent.end).search(/<(?:div|section|ol|ul)\b[^>]*(?:\bid="(?:comments|respond)"|\bclass="(?:[^"]*\s)?(?:comments-area|comment-list|commentlist)[\s"])/i);
+    return at === -1 ? null : parent.start + at;
+  };
+  const cutIn = new Set();
+  const cuts = [];
+  for (const el of nested.sort((x, y) => x.start - y.start)) {
+    if (!el.parent.end) continue; // an unclosed <article> upstream makes every later one look nested
+    // Once the review runs past its first card it would also run into reader comments nested in the same article.
+    if (el.comment) { if (cutIn.has(el.parent)) cuts.push(el); continue; }
+    if (!isCard(el)) continue;
+    // Cards under the last paragraph still end the review: what follows them is more cards and site furniture.
+    const rest = html.slice(el.end, Math.max(el.end, commentsAt(el.parent) ?? el.parent.end)).replace(/<article\b[\s\S]*?<\/article\s*>/gi, ' ');
+    if (proseChars(rest) < MIN_PROSE_AFTER_CARD) continue;
+    cutIn.add(el.parent);
+    cuts.push(el);
+  }
+  for (const parent of cutIn) {
+    const start = commentsAt(parent);
+    if (start !== null) cuts.push({ start, end: parent.closeAt });
+  }
+  cuts.sort((x, y) => x.start - y.start);
+  let out = '';
+  let at = 0;
+  for (const { start, end } of cuts) {
+    if (start < at) continue; // inside one already cut
+    // The box's own heading goes with its first card.
+    out += html.slice(at, start).replace(/<h[2-6]\b[^>]*>\s*(?:Related|Related (?:Stories|Articles|Posts|Reading)|Read More)\s*<\/h[2-6]>((?:\s*<div\b[^>]*>)*\s*)$/i, '$1');
+    at = end;
+  }
+  return out + html.slice(at);
+}
+
 function extractArticleTextUnchecked(html, hostname, criticHint, { outletOnly = false } = {}) {
   if (!html || typeof html !== 'string') return null;
   html = decodeBloxRot47(html); // BRO-4221: BLOX CMS ROT47-scrambled paragraphs
+  html = dropNestedArticleCards(html); // after the decode: it counts sentences
   const host = effectiveHost(hostname);
   const isDedicatedHost = DEDICATED_EXTRACTOR_HOSTS.some((d) => host.includes(d));
 
@@ -1653,6 +1747,11 @@ function extractArticleTextUnchecked(html, hostname, criticHint, { outletOnly = 
   // the same auto-loaded-next-story bleed). See extractZoxNewsBody.
   const zoxText = extractZoxNewsBody(html);
   if (zoxText && zoxText.length >= 300) return zoxText;
+
+  if (!isDedicatedHost && !PATTERNS.some(([h]) => h && host.includes(h))) {
+    const bloxText = extractBloxBody(html);
+    if (bloxText && bloxText.length >= 300) return bloxText;
+  }
 
   let matchedDedicatedPattern = false;
   for (const [hostMatch, re, minLen] of PATTERNS) {

@@ -70,14 +70,21 @@ function isBrowserErrorBody(text) {
   return rest.length < BROWSER_ERROR_MAX_REST;
 }
 
+// BRO-10439: a BLOX local paper's "follow this author" dialog kept as the whole review (28 stored bodies carry its unfilled
+// {{subject}} template; in 14 of them it is all there is). Short only: after a full review it is just a footer.
+const FOLLOW_BOX_RE = /Get email notifications on \{\{subject\}\} daily!/;
+const FOLLOW_BOX_MAX_CHARS = 700;
+const isFollowBoxBody = (text) => typeof text === 'string' && text.length <= FOLLOW_BOX_MAX_CHARS && FOLLOW_BOX_RE.test(text);
+
 /**
  * Why a body is a page dump, or null when it reads as an article.
  * @param {string} text
- * @returns {'raw-html'|'consent-banner'|'browser-error'|null}
+ * @returns {'raw-html'|'consent-banner'|'browser-error'|'follow-box'|null}
  */
 function junkBodyReason(text) {
   if (isRawHtmlBody(text)) return 'raw-html';
   if (isBrowserErrorBody(text)) return 'browser-error';
+  if (isFollowBoxBody(text)) return 'follow-box';
   const c = consentShare(text);
   if (c.share >= BANNER_MIN_SHARE && c.sentences >= BANNER_MIN_SENTENCES) return 'consent-banner';
   return null;

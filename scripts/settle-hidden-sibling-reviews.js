@@ -28,7 +28,7 @@ const { isUkTourVenue } = require('./lib/market-label');
 const { reviewDateMs, urlKey } = require('./lib/orphan-production-clusters');
 const { isFallbackPublishDate } = require('./lib/fallback-date-source');
 const { normalizeOutlet } = require('./lib/review-normalization');
-const { readArticle, withArticle } = require('./lib/hidden-review-text');
+const { readArticle, withArticle, datedByItsPage } = require('./lib/hidden-review-text');
 const { explainWithMarketGate, explainForVote } = require('./lib/own-run-holds');
 
 const { makeClassAVeto } = require('./lib/cross-market-contamination');
@@ -208,14 +208,21 @@ function bodyIndex(dir) {
  */
 const datedLikeAnotherRun = (next, show, group) => makeClassAVeto(group, parseDate)(next, show);
 
+/** The placed review with its page's own date (BRO-9312), unless that is outside the run (a site move re-dates old pages) or would hide it again: then it stays undated, as before. */
+function withPageDate(next, show, group, file) {
+  const dated = datedByItsPage(next, show);
+  return dated && R.runsOnDate(dated, null, [show]).length && !datedLikeAnotherRun(dated, show, group) && !explainForVote(dated, show, file) ? dated : next;
+}
+
 /** Every model names the page it is hidden on: stop hiding it there. Returns null when done, or why it stayed. */
 function releaseOne(row, votes, dir, index = bodyIndex(dir)) {
   const now = countsNow(row, row.host, dir);
   if (now) return now === row.host.id ? 'already-on-that-page' : `already-counts-on ${now}`;
   const file = path.join(dir, row.rel);
-  const { next, held } = R.clearForTarget(readJson(file), (d) => explainForVote(d, row.host, file), asReviewVotes(votes), Date.now(), row.host.id);
+  const { next: cleared, held } = R.clearForTarget(readJson(file), (d) => explainForVote(d, row.host, file), asReviewVotes(votes), Date.now(), row.host.id);
   if (held) return `held-there-by ${held}`;
-  if (datedLikeAnotherRun(next, row.host, row.group)) return 'dated-like-another-run';
+  if (datedLikeAnotherRun(cleared, row.host, row.group)) return 'dated-like-another-run';
+  const next = withPageDate(cleared, row.host, row.group, file);
   next.showId = row.host.id; // some still name the page they were first filed on
   const m = { data: next, from: file, to: file, host: row.host.id };
   const borrowed = dropBorrowedBodies([m], dir, [...new Set([row.host.id, ...index.pages(next)])]);
@@ -240,9 +247,10 @@ function moveOne(row, targetId, votes, shows, dir, index = bodyIndex(dir)) {
   const { moves, skipped } = plan({ [targetId]: [row.rel] }, shows, dir, { allowUndated: new Set([row.rel]), checkBodies: false });
   if (!moves.length) return (skipped[0] || {}).why || 'not-planned';
   const m = moves[0];
-  const { next, held } = R.clearForTarget(m.data, (d) => explainForVote(d, target, m.to), asReviewVotes(votes), Date.now(), targetId);
+  const { next: cleared, held } = R.clearForTarget(m.data, (d) => explainForVote(d, target, m.to), asReviewVotes(votes), Date.now(), targetId);
   if (held) return `held-there-by ${held}`;
-  if (datedLikeAnotherRun(next, target, row.group)) return 'dated-like-another-run';
+  if (datedLikeAnotherRun(cleared, target, row.group)) return 'dated-like-another-run';
+  const next = withPageDate(cleared, target, row.group, m.to);
   m.data = next;
   // Checked last, once a parked body is back: the rebuild keeps one copy per text, so a borrowed one could drop a real review.
   const borrowed = dropBorrowedBodies([m], dir, [...new Set([row.host.id, targetId, ...index.pages(next)])]);

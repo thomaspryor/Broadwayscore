@@ -124,6 +124,8 @@ const { selectRearmCandidates, refuseRearmWrite } = require('./lib/card-rearm.js
 const { guardFilerVerify, preserveFilerVerify } = require('./lib/filer-verify-guard.js');
 const { sortedCommentBodies } = require('./lib/linear-dispatch.js');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
+const { buildMessagesBody } = require('./lib/anthropic-request');
+const { finalResponseText } = require('./lib/anthropic-response-text');
 const { geminiThinkingOff } = require('./lib/llm-batch.js'); // 2.x: thinkingBudget 0, 3.x: thinkingLevel minimal (BRO-7511)
 
 const { isStandingCard } = require('./lib/idle-cards.js');
@@ -265,12 +267,8 @@ function selectProvider(env = process.env) {
 // never kicks in if provider N simply never responds.
 const LLM_REQUEST_TIMEOUT_MS = 60_000;
 
-function callAnthropic(prompt, apiKey) {
-  const body = JSON.stringify({
-    model: MODEL,
-    max_tokens: 600,
-    messages: [{ role: 'user', content: prompt }],
-  });
+function callAnthropic(prompt, apiKey, { model = MODEL, onUsage } = {}) {
+  const body = JSON.stringify(buildMessagesBody({ model, maxTokens: 600, prompt }));
   return new Promise((resolve, reject) => {
     const req = https.request('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -283,7 +281,8 @@ function callAnthropic(prompt, apiKey) {
         if (res.statusCode !== 200) return reject(new Error(`Anthropic HTTP ${res.statusCode}: ${data.slice(0, 200)}`));
         try {
           const json = JSON.parse(data);
-          const text = (json.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+          if (onUsage) onUsage(json.usage, model);
+          const text = finalResponseText(json.content);
           if (json.stop_reason === 'max_tokens') return reject(new Error(`response truncated at max_tokens (${text.length} chars)`));
           resolve(text);
         } catch (e) { reject(new Error(`Anthropic parse error: ${e.message}`)); }

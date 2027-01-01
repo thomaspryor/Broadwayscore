@@ -59,6 +59,8 @@ import {
   type ComputedShow,
 } from '../../src/lib/data-core';
 import { isCategoryEnabled } from '../../src/lib/markets';
+import { productionTitleKey } from '../../scripts/lib/production-title-key';
+import { differentWorks } from '../../scripts/lib/work-identity';
 
 // ===========================================
 // slugify — pure string transformation
@@ -965,7 +967,7 @@ describe('getOtherProductions', () => {
     const titleCounts = new Map<string, ComputedShow[]>();
     // Flag-off categories (regional while its flag is off) are hidden by getOtherProductions.
     for (const s of allShows.filter(x => isCategoryEnabled(x.category))) {
-      const norm = s.title.toLowerCase().replace(/[^\w\s']/g, '').trim();
+      const norm = productionTitleKey(s.title);
       const group = titleCounts.get(norm) || [];
       group.push(s);
       titleCounts.set(norm, group);
@@ -999,7 +1001,7 @@ describe('getOtherProductions', () => {
     const titleCounts = new Map<string, ComputedShow[]>();
     // Flag-off categories (regional while its flag is off) are hidden by getOtherProductions.
     for (const s of allShows.filter(x => isCategoryEnabled(x.category))) {
-      const norm = s.title.toLowerCase().replace(/[^\w\s']/g, '').trim();
+      const norm = productionTitleKey(s.title);
       const group = titleCounts.get(norm) || [];
       group.push(s);
       titleCounts.set(norm, group);
@@ -1033,10 +1035,31 @@ describe('getOtherProductions', () => {
     }
   });
 
+  test('accents and punctuation do not split a title (BRO-10505, GitHub #1275)', () => {
+    const groups = new Map<string, ComputedShow[]>();
+    for (const s of getAllShows().filter(x => isCategoryEnabled(x.category))) {
+      const k = productionTitleKey(s.title);
+      groups.set(k, [...(groups.get(k) || []), s]);
+    }
+    let checked = 0;
+    for (const group of Array.from(groups.values())) {
+      if (new Set(group.map(s => s.title)).size < 2) continue;
+      for (const show of group) {
+        const ids = new Set(getOtherProductions(show).map(o => o.id));
+        for (const other of group) {
+          if (other.id === show.id || differentWorks(show, other)) continue;
+          assert.ok(ids.has(other.id), `${show.id} ("${show.title}") must list ${other.id} ("${other.title}")`);
+          checked++;
+        }
+      }
+    }
+    assert.ok(checked > 0, 'no title with two spellings left to check');
+  });
+
   test('never returns a production from a flag-off category', () => {
     // The two tests above group candidates the way getOtherProductions does, so they cannot see
     // the flag gate itself. Check it directly on every title that has a flag-off production.
-    const normalize = (t: string) => t.toLowerCase().replace(/[^\w\s']/g, '').trim();
+    const normalize = productionTitleKey;
     const allShows = getAllShows();
     const hiddenTitles = new Set(allShows.filter(s => !isCategoryEnabled(s.category)).map(s => normalize(s.title)));
     let checked = 0;

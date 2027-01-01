@@ -23,10 +23,10 @@ const { cleanStoredText } = require('./leaked-html-tags');
 const { isolateMultiShowSection } = require('./multi-show-section-extract');
 
 /** Leaked <img> markup (BRO-9418), entity decode, whitespace and banner chrome: the save path's first step. */
-function preCleanForStorage(raw) {
+function preCleanForStorage(raw, outletId = null) {
   if (typeof raw !== 'string' || !raw) return raw;
   raw = stripLeakedImgMarkup(raw) || raw;
-  const text = stripExemptedChrome(cleanText(raw) || raw);
+  const text = stripExemptedChrome(cleanText(raw, outletId === 'thestage' ? outletId : undefined) || raw);
   const clean = stripLeakedImgMarkup(text) || text; // cleanText decodes entities: &lt;img ...&gt; is a tag only now
   return cleanStoredText(clean) || clean; // BRO-10109/10127
 }
@@ -45,7 +45,7 @@ function textAsStored(raw, opts = {}) {
  * it is a wasted LLM call (BRO-5261).
  */
 function storedTextForm(raw, { url = null, showTitle = '', outletId = null } = {}) {
-  let pre = preCleanForStorage(raw);
+  let pre = preCleanForStorage(raw, outletId);
   if (typeof pre !== 'string' || !pre.trim()) return { text: pre, refused: false };
   if (url) {
     const iso = isolateMultiShowSection(url, pre, showTitle);

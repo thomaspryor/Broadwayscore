@@ -33,7 +33,6 @@ const BASELINE = new Set([
   'scripts/linear-next.js',
   'scripts/posthog-friction-analyzer.js',
   'scripts/backfill-unknown-critics.js',
-  'scripts/backfill-cast-web.js',
   'scripts/linear-drain-parked.js',
 ]);
 

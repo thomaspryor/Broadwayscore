@@ -410,7 +410,8 @@ function stripScriptResidue(text) {
   if (typeof cut !== 'string') return cut;
   // Once the rules before it are cut, a Word export can leave its last section rule and comment closer at the head
   // (BRO-10198). Head only: inside a closed comment it is findCssRanges' anchor.
-  const head = /^\s*div\.(?:Word)?Section\d+\s*\{\s*page\s*:\s*(?:Word)?Section\d+\s*;\s*\}\s*(?:-->)?\s*/i;
+  // One or more: a multi-section export leaves several in a row (BRO-10352).
+  const head = /^\s*(?:div\.(?:Word)?Section\d+\s*\{\s*page\s*:\s*(?:Word)?Section\d+\s*;\s*\}\s*)+(?:-->)?\s*/i;
   return head.test(cut) ? cut.replace(head, '') : cut;
 }
 

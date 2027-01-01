@@ -538,6 +538,12 @@ function validateNoDuplicates(shows) {
     if (indistinct.length > 0) warn(`${indistinct.length} new show(s) cannot be told apart from a same-title musical/play (no writers, no workKey): ${indistinct.slice(0, 8).map(x => `${x.s.id} vs ${x.sib}`).join(', ')}. Add creativeTeam writers (cited), workKey or sameWorkAs.`);
     else ok('No new same-title row is indistinguishable from a different kind of work');
   }
+  // Advisory (BRO-10505, reader report #1275): one show stored with and without its accents or apostrophes.
+  {
+    const splits = require('./lib/production-title-key').titleSpellingSplits(shows);
+    if (splits.length > 0) warn(`${splits.length} title(s) are stored with two spellings (missing accent or apostrophe): ${splits.slice(0, 8).map(x => `${x.titles.join(' / ')}: ${x.ids.join(', ')}`).join('; ')}. Fix with a retitle-show plan.`);
+    else ok('No title is stored with and without its accents or apostrophes');
+  }
   // Advisory (BRO-10335): a UK production whose theatre is missing from the UK table is shown as a US regional.
   {
     const { ukShowsLabelledUs } = require('./lib/market-label');

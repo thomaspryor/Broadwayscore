@@ -1,0 +1,74 @@
+{
+  "issueNumber": 1275,
+  "planId": "68014318-0d93-4968-aeb5-928027449378",
+  "status": "superseded",
+  "supersededAt": "2027-01-01",
+  "supersededReason": "BRO-10505: replaced by data/pending-fixes/bro-10505.json. These three rows still hold 'Les Miserables' on 2027-01-01, but a data-edit on title is refused (identity field) and covered only three rows. bro-10505 carries the same retitles as retitle-show actions, and the grouping fault itself is fixed in scripts/lib/production-title-key.js.",
+  "createdAt": "2027-01-01T17:44:54.243Z",
+  "diagnosis": {
+    "fixType": "data",
+    "confidence": "high",
+    "showId": "les-miserables-west-end-2021",
+    "showSlug": "les-miserables-west-end",
+    "showIds": [
+      "les-miserables-2014",
+      "les-miserables-2006",
+      "les-miserables-1987",
+      "les-miserables-west-end-2021",
+      "les-miserables-tour-2022",
+      "les-miserables-regional-2024",
+      "les-miserables-regional-2026",
+      "other-off-broadway-2025"
+    ]
+  },
+  "submitter": {
+    "name": null,
+    "email": null,
+    "show": "Les Miserables",
+    "message": ""
+  },
+  "plan": {
+    "summary": "Three Les Misérables productions use 'Les Miserables' (no accent) while the rest use 'Les Misérables' (with accent), preventing them from grouping together in the Other Productions section. Updating the three unaccented entries to use the correct accented spelling fixes the grouping.",
+    "steps": [
+      "Update the title field in les-miserables-1987 from 'Les Miserables' to 'Les Misérables'",
+      "Update the title field in les-miserables-regional-2024 from 'Les Miserables' to 'Les Misérables'",
+      "Update the title field in les-miserables-regional-2026 from 'Les Miserables' to 'Les Misérables'"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "les-miserables-1987",
+        "field": "title",
+        "oldValue": "Les Miserables",
+        "newValue": "Les Misérables",
+        "description": "Standardize title to use the accented spelling so this production groups correctly with other Les Misérables productions in the Other Productions section"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "les-miserables-regional-2024",
+        "field": "title",
+        "oldValue": "Les Miserables",
+        "newValue": "Les Misérables",
+        "description": "Standardize title to use the accented spelling so this production groups correctly with other Les Misérables productions in the Other Productions section"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "les-miserables-regional-2026",
+        "field": "title",
+        "oldValue": "Les Miserables",
+        "newValue": "Les Misérables",
+        "description": "Standardize title to use the accented spelling so this production groups correctly with other Les Misérables productions in the Other Productions section"
+      }
+    ]
+  },
+  "verification": {
+    "passed": true,
+    "skipped": false,
+    "issues": [],
+    "confidence": "high"
+  }
+}

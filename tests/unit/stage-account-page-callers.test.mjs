@@ -101,8 +101,8 @@ const PINNED = {
   'scripts/recollect-for-scores.js': /refuseStageAccountHtml\(url, await page\.content\(\)\)/,
   'scripts/recover-explicit-ratings.js': /refuseStageAccountHtml\(url, await resp\.text\(\)\)/,
   'scripts/recover-login-page-reviews.js': /refuseStageAccountHtml\(url, await resp\.text\(\)\)/,
-  'scripts/backfill-review-dates.js': /refuseStageAccountHtml\(url, resp\.data\)/,
-  'scripts/backfill-network-tier-dates.js': /refuseStageAccountHtml\(url, resp\.data\)/,
+  'scripts/backfill-review-dates.js': /refuseStageAccountHtml\(url, await resp\.text\(\)\)/,
+  'scripts/backfill-network-tier-dates.js': /refuseStageAccountHtml\(url, await resp\.text\(\)\)/,
   'scripts/collect-review-texts.js': /refuseStageAccountPage\(url, \{ html: await bbPage\.content\(\) \}\)/,
 };
 // Covered by one of the behaviour tests above, or by tests/unit/thestage-fetch for the round-up scraper.
@@ -120,7 +120,7 @@ const EXEMPT = new Set([
   'check-cookie-health.js', 'renew-cookies.js', 'lib/cookie-browser-probe.js', // detect the page themselves
   'export-cookies.js', 'lib/cookie-loader.js', 'lib/cookie-redirect-walk.js', 'lib/fetch-plain.js', // transport
   'newspapers-com-extract.js', 'wsj-crawl-theater-review-index.js', 'recover-wsj-browser.js', 'recover-wsj-subscriber.js',
-  'recover-nyt-browser.js', 'recover-newyorker-browser.js', 'recover-wapo-browser.js', 'recover-thetimes-browser.js', // other outlets
+  'recover-nyt-browser.js', 'recover-newyorker-browser.js', 'recover-wapo-browser.js', 'recover-thetimes-browser.js', 'sunday-times-backfill-fetch.js', // other outlets
   'visual-qa.mjs', 'visual-identical.mjs', 'visual-record.mjs', // our own site
 ]);
 
