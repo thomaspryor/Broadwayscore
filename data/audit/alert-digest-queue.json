@@ -333,20 +333,6 @@
     "queuedAt": "2027-01-01T16:09:47.680Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T16:48:17.989Z"
-  },
-  {
     "conditionKey": "live-data-test:tests/unit/check-discovery-source-blind.test.mjs::CLI: healthy fixture exits 0",
     "title": "Live-data test failing: CLI: healthy fixture exits 0 (tests/unit/check-discovery-source-blind.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"CLI: healthy fixture exits 0\" in tests/unit/check-discovery-source-blind.test.mjs is red against the live corpus.\n\nstdout:\n\nstderr:\n::error::1 discovery blindness signal(s) — failing the run (S4-T3):\n- West End: \"Redcliffe\" @ Criterion Theatre (first performance 2027-01-28) is listed but still not in shows.json since 2026-12-31T03:41:22.303Z: discovery is not adding it (check the dedup/gate reason in the \"Discover new shows\" log)\nFix the source (parser/DOM drift, blocked fetch, missing secret) and confirm the streak resets in data/audit/discovery-source-coverage.json on the next run.\n\n\n1 !== 0\n",
@@ -406,6 +392,62 @@
       }
     ],
     "queuedAt": "2027-01-01T17:02:16.951Z"
+  },
+  {
+    "conditionKey": "corpus-drift:cv-flag-contradiction",
+    "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff) (still open — BRO-5563)",
+    "description": "Still firing after 68 notifications since it was filed. Tracked at BRO-5563.\n\ncheck-corpus-drift.js audit \"cv-flag-contradiction\" (node scripts/audit-cv-flag-contradiction.js --window=30 --strict) has been drifting. Latest output:\n\nFlag-vs-CV contradiction sweep: 276 shows in the last 30d window, 8 contradiction(s) found.\n  [isRoundupArticle] the-rise-and-fall-of-little-voice-west-end-2026/guardian--marianne-calnan-holland.json (2310w)\n  [wrongShow] the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json (350w)\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/telegraph--claire-allfree.json (567w)\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/times-uk--rachel-halliburton.json (406w)\n  [wrongProduction] nutcracker-west-end-2026/artsdesk--jenny-gilbert.json (834w)\n  [wrongProduction] nutcracker-west-end-2026/london-box-office--stuart-king.json (910w)\n  [wrongProduction] stick-man-off-west-end-2026/whatsonstage--michael-coveney.json (311w)\n  [isRoundupArticle] cirque-alice-west-end-2026/guardian--marianne-calnan-holland.json (2046w)\nCoverage: examined 135 of 7805 corpus show(s) (1796 review file(s) parsed).\n  --window=30d selected 276 show(s): 117 already opened, 159 not yet opened (the window filter has no upper bound).\n  141 selected show(s) yielded no readable review file (directory missing, unreadable, empty, or every file failed to parse).\n  7670 corpus show(s) were NOT examined, of which 428 carry no usable openingDate (missing or unparseable) and are excluded at EVERY window.\n  A clean result above covers only the examined shows. It is not a statement about the corpus.\n\n(0 baselined, 8 new)\n\n⚠️  NEW flag-vs-CV contradiction(s), not in the baseline (/home/runner/work/Broadwayscore/Broadwayscore/data/audit/cv-flag-contradiction-baseline.json):\n  [isRoundupArticle] the-rise-and-fall-of-little-voice-west-end-2026/guardian--marianne-calnan-holland.json\n  [wrongShow] the-rise-and-fall-of-little-voice-west-end-2026/lovelondonloveculture--emma-clarendon.json\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/telegraph--claire-allfree.json\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/times-uk--rachel-halliburton.json\n  [wrongProduction] nutcracker-west-end-2026/artsdesk--jenny-gilbert.json\n  [wrongProduction] nutcracker-west-end-2026/london-box-office--stuart-king.json\n  [wrongProduction] stick-man-off-west-end-2026/whatsonstage--michael-coveney.json\n  [isRoundupArticle] cirque-alice-west-end-2026/guardian--marianne-calnan-holland.json\n\nInvestigate, or if this is deliberate progress, refresh the baseline:\n  node scripts/audit-cv-flag-contradiction.js --update-baseline",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-5563",
+    "fields": [],
+    "queuedAt": "2027-01-01T17:40:27.171Z"
+  },
+  {
+    "conditionKey": "corpus-drift:aggregator-archive-integrity",
+    "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff) — escalated after 90 notifications",
+    "description": "Filed BRO-10504 for owner triage after 90 repeats with no tracker.\n\ncheck-corpus-drift.js audit \"aggregator-archive-integrity\" (node scripts/audit-aggregator-archive-integrity.js --strict) has been drifting. Latest output:\n\nAggregator-archive integrity:\n  Scanned: 8575 files\n  Skipped (no show in shows.json): 254\n  Bad: 5\n\n❌ NEW bad archives (5):\n   - bww-roundups/a-christmas-carol-west-end-2025\n   - bww-roundups/dreamgirls-2026\n   - bww-roundups/garry-starr-classic-penguins-off-west-end-2026\n   - bww-roundups/rent-san-regional-2026\n   - bww-roundups/slave-play-2021\n\nEach represents a cached aggregator HTML file whose page title\ndoes not match the showId in the filename — i.e., poisoned cache.\n\nRemediate by re-fetching or quarantining the file, then re-running\nthe audit. To accept these intentionally, run --update-baseline.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-10504",
+    "fields": [],
+    "queuedAt": "2027-01-01T17:40:29.597Z"
+  },
+  {
+    "conditionKey": "corpus-drift:award-category-coverage",
+    "title": "Corpus drift: award category we do not collect or score, or an award article that could not be read",
+    "description": "check-corpus-drift.js audit \"award-category-coverage\" (node scripts/audit-award-category-coverage.js) has been drifting. Latest output:\n\nDrama Desk: 49 categories listed\nOlivier: 43 categories listed\nTony: 35 categories listed\n86 source pages looked up\n1 award category problem(s):\n  Drama League: could not check (HTTP 503 on https://en.wikipedia.org/wiki/Drama_League_Award)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T17:40:31.187Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +22 more). Checked 2027-01-01.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2027-01-01T17:40:31.201Z"
   },
   {
     "conditionKey": "feedback-outcomes:2027-01-01T17:37:56.988586+00:00",
