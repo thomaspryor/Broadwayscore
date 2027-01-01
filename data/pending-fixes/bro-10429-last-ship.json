@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-10429-last-ship",
+  "planId": "4f4310ab-c0a8-4b6a-beea-5ac649bdaedd",
+  "status": "pending",
+  "createdAt": "2027-01-01T08:28:42.011Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "The Last Ship (London): count Time Out London's 3-star review instead of the copy saved under a dead 2014 Chicago link",
+    "steps": [
+      "Saved as Time Out New York under a dead 2014 Chicago link; it is Time Out London's review, already saved there",
+      "This is the original, with the critic's printed 3 stars"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-last-ship-west-end-2026/timeout--andrzej-lukowski.json",
+        "field": "wrongAttribution",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Saved as Time Out New York under a dead 2014 Chicago link; it is Time Out London's review, already saved there"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-last-ship-west-end-2026/timeout-london--andrzej-lukowski.json",
+        "field": "isSyndicatedDuplicate",
+        "oldValue": true,
+        "newValue": false,
+        "description": "This is the original, with the critic's printed 3 stars"
+      }
+    ]
+  }
+}
