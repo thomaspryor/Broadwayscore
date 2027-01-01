@@ -192,7 +192,7 @@ async function findProblems(reports, { facts, panel, work, knownTopics = [] }) {
         if (v && Array.isArray(v.verdict)) break;
       }
       if (!v || !Array.isArray(v.verdict)) { stats.panelShort += 1; candidates[i] = []; continue; }
-      candidates[i] = v.verdict.map((c) => ({ ...c, email: reports[i] }));
+      candidates[i] = v.verdict.filter((c) => !R.isGoodDayStuckClaim(c, reports[i].body)).map((c) => ({ ...c, email: reports[i] }));
     }
   };
   await Promise.all(Array.from({ length: Math.min(6, reports.length) }, worker));
