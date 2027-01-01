@@ -1,6 +1,6 @@
 {
-  "lastRun": "2027-01-01T11:10:53.812Z",
-  "consecutiveErrorDays": 193,
+  "lastRun": "2027-01-01T13:47:50.506Z",
+  "consecutiveErrorDays": 194,
   "results": [
     {
       "name": "Freshness: reviews.json",
@@ -20,22 +20,22 @@
     {
       "name": "Freshness: audience-buzz.json",
       "status": "pass",
-      "message": "3h old"
+      "message": "0h old"
     },
     {
       "name": "Freshness: commercial.json",
       "status": "pass",
-      "message": "14h old"
+      "message": "17h old"
     },
     {
       "name": "Freshness: critic-consensus.json",
       "status": "pass",
-      "message": "0h old"
+      "message": "2h old"
     },
     {
       "name": "Freshness: lottery-rush.json",
       "status": "pass",
-      "message": "17h old"
+      "message": "20h old"
     },
     {
       "name": "Freshness: cast-changes.json",
@@ -45,7 +45,7 @@
     {
       "name": "Freshness: nyt-critics-picks.json",
       "status": "pass",
-      "message": "22h old"
+      "message": "0h old"
     },
     {
       "name": "Freshness: video-reviews.json",
@@ -70,27 +70,27 @@
     {
       "name": "Freshness: audit/t1-silent-gaps.json",
       "status": "pass",
-      "message": "0h old"
+      "message": "2h old"
     },
     {
       "name": "Freshness: audit/uncollected-live-reviews.json",
       "status": "pass",
-      "message": "0h old"
+      "message": "2h old"
     },
     {
       "name": "Freshness: audit/imageless-scored-shows.json",
       "status": "pass",
-      "message": "10h old"
+      "message": "1h old"
     },
     {
       "name": "Freshness: audit/venue-date-mismatches.json",
       "status": "pass",
-      "message": "9h old"
+      "message": "12h old"
     },
     {
       "name": "Freshness: audit/alert-sender-inventory.json",
       "status": "pass",
-      "message": "14h old"
+      "message": "17h old"
     },
     {
       "name": "Freshness: audit/ob-closing-candidates.json",
@@ -110,32 +110,32 @@
     {
       "name": "Freshness: audit/open-backlog-acceptance-sweep.json",
       "status": "pass",
-      "message": "0h old"
+      "message": "2h old"
     },
     {
       "name": "Freshness: audit/progress-watch-state.json",
       "status": "pass",
-      "message": "22h old"
+      "message": "1d old"
     },
     {
       "name": "Freshness: audit/stuck-card-closer.json",
       "status": "pass",
-      "message": "0h old"
+      "message": "2h old"
     },
     {
       "name": "Freshness: board-dispatch ledger",
       "status": "pass",
-      "message": "last scheduled row 0h old"
+      "message": "last scheduled row 2h old"
     },
     {
       "name": "Push verify: shows.json",
       "status": "pass",
-      "message": "Data synced (1h old, workflow 2h ago)"
+      "message": "Data synced (1h old, workflow 4h ago)"
     },
     {
       "name": "Push verify: opening-night-history.json",
       "status": "pass",
-      "message": "History synced (newest entry 3h old, workflow 3h ago)"
+      "message": "History synced (newest entry 2h old, workflow 2h ago)"
     },
     {
       "name": "Data: review-texts checkout coverage",
@@ -145,7 +145,7 @@
     {
       "name": "Sync: review-texts vs reviews.json",
       "status": "pass",
-      "message": "107391 files, 72191 reviews (surplus: 35200)"
+      "message": "107742 files, 72238 reviews (surplus: 35504)"
     },
     {
       "name": "Sync: open show coverage",
@@ -170,7 +170,7 @@
     {
       "name": "Sync: baseline drift",
       "status": "pass",
-      "message": "7805 shows, 298 open, 72191 reviews (no loss against the baseline; 4 scheduled closing(s) since the baseline)"
+      "message": "7805 shows, 298 open, 72238 reviews (no loss against the baseline; 4 scheduled closing(s) since the baseline)"
     },
     {
       "name": "Sync: grosses weekEnding",
@@ -185,17 +185,17 @@
     {
       "name": "Pipeline: rebuild-reviews",
       "status": "pass",
-      "message": "Last success 1h ago"
+      "message": "Last success 0h ago"
     },
     {
       "name": "Pipeline: update-show-status",
       "status": "pass",
-      "message": "Last success 1h ago"
+      "message": "Last success 4h ago"
     },
     {
       "name": "Pipeline: collect-review-texts",
       "status": "pass",
-      "message": "Last success 0h ago"
+      "message": "Last success 2h ago"
     },
     {
       "name": "Pipeline: weekly-grosses",
@@ -210,12 +210,12 @@
     {
       "name": "Pipeline: test",
       "status": "pass",
-      "message": "Last success 0h ago"
+      "message": "Last success 1h ago"
     },
     {
       "name": "Pipeline: ibdb-near-opening",
       "status": "pass",
-      "message": "Last success 1h ago"
+      "message": "Last success 4h ago"
     },
     {
       "name": "Scoring: batch state",
@@ -225,7 +225,7 @@
     {
       "name": "Quality: opening date vs review dates",
       "status": "pass",
-      "message": "No opening date contradicts its reviews (1 acked); advisory, 3 show(s) reviewed 3+ days before the stored opening: total-immediate-collective-imminent-terrestrial-salvation-west-end-2019 (stored 2019-09-05, first review 2019-08-08); carmen-regional-2026 (stored 2026-10-28, first review 2026-10-19); the-rocky-horror-show-west-end-2015 (stored 2015-09-11, first review 2015-08-26); advisory, 37 stored date(s) look too early: calf-scramble-off-broadway-2026 (stored 2026-03-10, first review 2026-03-15); kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); the-car-man-off-west-end-2026 (stored 2026-07-28, first review 2026-08-07)"
+      "message": "No opening date contradicts its reviews (1 acked); advisory, 4 show(s) reviewed 3+ days before the stored opening: total-immediate-collective-imminent-terrestrial-salvation-west-end-2019 (stored 2019-09-05, first review 2019-08-08); carmen-regional-2026 (stored 2026-10-28, first review 2026-10-19); dalloway-first-love-regional-2026 (stored 2026-08-22, first review 2026-08-17); advisory, 37 stored date(s) look too early: calf-scramble-off-broadway-2026 (stored 2026-03-10, first review 2026-03-15); kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); the-car-man-off-west-end-2026 (stored 2026-07-28, first review 2026-08-07)"
     },
     {
       "name": "Quality: closing dates being read",
@@ -245,7 +245,7 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.5% scored (72191/73325)"
+      "message": "98.1% scored (72238/73659)"
     },
     {
       "name": "Quality: corpus drift",
@@ -255,7 +255,7 @@
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "36115 messages, 11 auth failures (p=reject)"
+      "message": "36126 messages, 11 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -285,22 +285,22 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2143 outlet(s), 106875 review(s)"
+      "message": "No broken-extractor signature in 2155 outlet(s), 107223 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 2143 outlet(s), 106875 review(s)"
+      "message": "No broken-extractor signature in 2155 outlet(s), 107223 review(s)"
     },
     {
       "name": "Improvement: root-cause share",
       "status": "pass",
-      "message": "Fixes that held: 52 of 87 fixes old enough to judge (at least 3 to 4 weeks since they landed). 35 came back. 18 newer fixes have already come back too. Last week: 37 of 63. 106 more are quiet so far but too new to judge. Old problems still showing up: 23 in the week of 2026-12-21 (the 4 weeks before: 24, 18, 16, 14). It should fall. Fixing causes: 84% of the 624 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 72%). An independent check of 5 fixes from this week, reading only the code, found 5 of 5 fixed the cause."
+      "message": "Fixes that held: 52 of 87 fixes old enough to judge (at least 3 to 4 weeks since they landed). 35 came back. 18 newer fixes have already come back too. Last week: 37 of 63. 106 more are quiet so far but too new to judge. Old problems still showing up: 23 in the week of 2026-12-21 (the 4 weeks before: 24, 18, 16, 14). It should fall. Fixing causes: 84% of the 620 cards finished this week fixed a cause or added a system, the rest fixed one more case of a repeat problem (last week 71%). An independent check of 5 fixes from this week, reading only the code, found 5 of 5 fixed the cause."
     },
     {
       "name": "Improvement: done claims that held",
       "status": "pass",
-      "message": "Done cards whose own test still passes: 93% (1069 of 1147) over 30 days, 94% (317 of 337) over 7 days; 26 more could not be checked on the recheck machine. On the first independent check: 89% (1031 of 1159)."
+      "message": "Done cards whose own test still passes: 93% (1072 of 1151) over 30 days, 94% (320 of 341) over 7 days; 26 more could not be checked on the recheck machine. On the first independent check: 89% (1035 of 1163)."
     },
     {
       "name": "Revenue: affiliate health",
@@ -310,37 +310,37 @@
     {
       "name": "Data quality: provider spend ledger",
       "status": "pass",
-      "message": "Newest entry (day=2026-12-31) 11h past its end-of-day"
+      "message": "Newest entry (day=2026-12-31) 14h past its end-of-day"
     },
     {
       "name": "Data quality: cross-outlet attribution drift",
       "status": "warn",
-      "message": "Unreviewed cross-outlet attribution suspect(s) found (0h ago). The automatic repair did not finish this morning (still running)."
+      "message": "Unreviewed cross-outlet attribution suspect(s) found (0h ago)"
     },
     {
       "name": "Data quality: cv-wrongproduction lifetime sweep",
       "status": "pass",
-      "message": "No new unhandled violations since last run (0 known baseline across 6440 show(s), 0h ago)"
+      "message": "No new unhandled violations since last run (0 known baseline across 6502 show(s), 0h ago)"
     },
     {
       "name": "Data quality: fulltext-mentions-show lifetime sweep",
       "status": "pass",
-      "message": "No open violations with contamination evidence (1073 known baseline across 6440 show(s), 0h ago)"
+      "message": "No open violations with contamination evidence (1073 known baseline across 6502 show(s); 1 new hit(s) with no contamination evidence added to the backlog, 0h ago)"
     },
     {
       "name": "Data quality: slug-mismatch lifetime sweep",
       "status": "pass",
-      "message": "No open violations with contamination evidence (264 known baseline across 6440 show(s); 1 new hit(s) with no contamination evidence added to the backlog, 0h ago)"
+      "message": "No open violations with contamination evidence (264 known baseline across 6502 show(s), 0h ago)"
     },
     {
       "name": "Data quality: roundup-url-mismatch lifetime sweep",
       "status": "pass",
-      "message": "No open violations with an address that does not name this show (34 known baseline across 6440 show(s), 0h ago)"
+      "message": "No open violations with an address that does not name this show (34 known baseline across 6502 show(s), 0h ago)"
     },
     {
       "name": "Data quality: revival-unverified lifetime sweep",
       "status": "pass",
-      "message": "No open violations with a same-title earlier production (15 known baseline across 6440 show(s), 0h ago)"
+      "message": "No open violations with a same-title earlier production (15 known baseline across 6502 show(s), 0h ago)"
     },
     {
       "name": "Data quality: missed opening-night broadcasts",
@@ -380,22 +380,22 @@
     {
       "name": "Backlog forecast: Wayback archive lookups queue",
       "status": "pass",
-      "message": "5 left, finishes within the limit (about 0 days) (nightly row 5h old)"
+      "message": "5 left, finishes within the limit (about 0 days) (nightly row 7h old)"
     },
     {
       "name": "Backlog forecast: missing review texts",
       "status": "error",
-      "message": "FAIL: 3618 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 2954 new ones arrived; 1078 more are parked with nothing to try now; 1181 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 5h old)"
+      "message": "FAIL: 3618 left, no net progress in the last day, over the 14-day limit (1309 recovered in 7 days, 2954 new ones arrived; 1078 more are parked with nothing to try now; 1181 of them need a saved copy from the Internet Archive, which is refusing our computer) (nightly row 7h old)"
     },
     {
       "name": "Backlog forecast: paid-fetch queue",
       "status": "pass",
-      "message": "36 left, finishes within the limit (about 1 days) (nightly row 5h old)"
+      "message": "36 left, finishes within the limit (about 1 days) (nightly row 7h old)"
     },
     {
       "name": "Backlog forecast: link-sweep search budget",
       "status": "pass",
-      "message": "finishes within the limit (nightly row 5h old)"
+      "message": "finishes within the limit (nightly row 7h old)"
     },
     {
       "name": "Memory: cloud mirror reconcile failing",
@@ -465,12 +465,12 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "171 outlet×market rows checked, none NEW silent 2+ consecutive weeks (3 known/baselined, 31 dormant 1y+, 13 selective-coverage, 22h ago)"
+      "message": "171 outlet×market rows checked, none NEW silent 2+ consecutive weeks (3 known/baselined, 31 dormant 1y+, 13 selective-coverage, 1d ago)"
     },
     {
       "name": "Quality: outlet feed staleness",
       "status": "pass",
-      "message": "114 feed(s) checked, none stale or failing"
+      "message": "113 feed(s) checked, none stale or failing"
     },
     {
       "name": "Commercial pending-review queue",
@@ -520,42 +520,42 @@
     {
       "name": "SEO: health",
       "status": "pass",
-      "message": "Healthy (4d ago)"
+      "message": "Healthy (5d ago)"
     },
     {
       "name": "Cron: Update Show Status",
       "status": "pass",
-      "message": "2h ago, success"
+      "message": "4h ago, success"
     },
     {
       "name": "Cron: Rebuild Reviews",
-      "status": "pass",
-      "message": "2h ago, success (newest run in progress)"
+      "status": "warn",
+      "message": "Last run still running (started 0h ago)"
     },
     {
       "name": "Cron: Collect Review Texts",
       "status": "pass",
-      "message": "0h ago, success"
+      "message": "2h ago, success (newest run in progress)"
     },
     {
       "name": "Cron: LLM Ensemble Score",
       "status": "pass",
-      "message": "0h ago, success"
+      "message": "0h ago, success (newest run in progress)"
     },
     {
       "name": "Cron: Test Suite",
       "status": "pass",
-      "message": "3h ago, success (newest run in progress)"
+      "message": "1h ago, success (newest run in progress)"
     },
     {
       "name": "Cron: Opening Night Broadcast",
       "status": "pass",
-      "message": "1h ago, success"
+      "message": "0h ago, success (newest run in progress)"
     },
     {
       "name": "Cron: Update Lottery/Rush",
       "status": "pass",
-      "message": "17h ago, success"
+      "message": "20h ago, success"
     },
     {
       "name": "Cron: Weekly Grosses",
@@ -565,12 +565,12 @@
     {
       "name": "Cron: Update Show Score",
       "status": "pass",
-      "message": "4h ago, success"
+      "message": "0h ago, success"
     },
     {
       "name": "Cron: Update Mezzanine",
       "status": "pass",
-      "message": "4h ago, success"
+      "message": "6h ago, success"
     },
     {
       "name": "Cron: Update Cast Changes",
@@ -580,7 +580,7 @@
     {
       "name": "Cron: NYT Critics Picks",
       "status": "pass",
-      "message": "0h ago, success (newest run in progress)"
+      "message": "0h ago, success"
     },
     {
       "name": "Cron: Weekly Video Reviews",
@@ -595,12 +595,12 @@
     {
       "name": "Cron: Reverse Discovery",
       "status": "pass",
-      "message": "8h ago, success"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: Cron Health Watchdog",
       "status": "pass",
-      "message": "16h ago, ran (success; liveness-only check)"
+      "message": "18h ago, ran (success; liveness-only check)"
     },
     {
       "name": "Cron: Affiliate Link Integrity",
@@ -610,7 +610,7 @@
     {
       "name": "Cron: Cloud Memory Reconcile",
       "status": "pass",
-      "message": "4h ago, success"
+      "message": "7h ago, success"
     },
     {
       "name": "Cron: exempt-cron liveness",
@@ -630,22 +630,22 @@
     {
       "name": "Main: green rate",
       "status": "pass",
-      "message": "rate 89% (green 599 / red 74, 673 runs, 10 hung (cancelled >= 10 min, counted red)), 7d trend from 74.7%, day 5 of 14 at ≥80% → PASS"
+      "message": "rate 89.2% (green 610 / red 74, 684 runs, 10 hung (cancelled >= 10 min, counted red)), 7d trend from 74.7%, day 5 of 14 at ≥80% → PASS"
     },
     {
       "name": "Main: mid-setup cancels",
       "status": "pass",
-      "message": "0% of the last 9 test.yml main runs cancelled mid-setup (threshold 30%)"
+      "message": "0% of the last 11 test.yml main runs cancelled mid-setup (threshold 30%)"
     },
     {
       "name": "Main: job time headroom",
       "status": "pass",
-      "message": "every test.yml job's p90 is under 80% of its time limit (tightest: Unit Tests p90 15 of 30 min (50%, n=9))"
+      "message": "every test.yml job's p90 is under 80% of its time limit (tightest: Unit Tests p90 15 of 30 min (50%, n=11))"
     },
     {
       "name": "Secrets: health",
       "status": "pass",
-      "message": "Last check passed (3h ago)"
+      "message": "Last check passed (5h ago)"
     },
     {
       "name": "Credits: ScrapingBee",
@@ -670,17 +670,17 @@
     {
       "name": "Deploy: production freshness",
       "status": "pass",
-      "message": "Latest READY production deploy: a304898eaa, age 0.4h"
+      "message": "Latest READY production deploy: 730a467304, age 0.2h"
     },
     {
       "name": "Alert Router: dispatch deadman",
       "status": "pass",
-      "message": "74/74 auto-dispatch attempts LAUNCHED ok in the last 7d (launch only — see \"Autofix: jobs actually succeeding\" for whether they fixed anything)"
+      "message": "78/78 auto-dispatch attempts LAUNCHED ok in the last 7d (launch only — see \"Autofix: jobs actually succeeding\" for whether they fixed anything)"
     },
     {
       "name": "Codex runner: landing cards",
       "status": "pass",
-      "message": "20 run(s), 9 card(s) landed, 0 crashed mid-card in the last 24h."
+      "message": "19 run(s), 10 card(s) landed, 0 crashed mid-card in the last 24h."
     },
     {
       "name": "Push-retry deadman",
@@ -695,7 +695,7 @@
     {
       "name": "Skeptic review: gate telemetry",
       "status": "pass",
-      "message": "Skeptic review (last 7 days, from session retros): 85 blocks in 34 of 220 recorded sessions (39 sessions with a gate hit); ship-check skeptic runs: 291 runs in 107 sessions, 289 gaps found, 279 answered (6 sessions left gaps unanswered; 62 \"ran\" answers older than a later code edit), 20 errors"
+      "message": "Skeptic review (last 7 days, from session retros): 79 blocks in 32 of 217 recorded sessions (37 sessions with a gate hit); ship-check skeptic runs: 289 runs in 106 sessions, 285 gaps found, 275 answered (6 sessions left gaps unanswered; 64 \"ran\" answers older than a later code edit), 20 errors"
     },
     {
       "name": "Dispatch outcomes: abandoned",
@@ -729,8 +729,8 @@
     },
     {
       "name": "Feedback: needs-manual-review backlog",
-      "status": "warn",
-      "message": "1 open user-feedback issue(s) awaiting manual review (oldest 0d). Newest: #1272 Bug Diagnosis: The NYT Critics Pick label is not displaying correctly "
+      "status": "pass",
+      "message": "No user-feedback issue without a ticket (1 open, each ticketed and touched in the last day)"
     },
     {
       "name": "Feedback: reader reports still open",
@@ -769,8 +769,8 @@
     },
     {
       "name": "Data: review coverage holes",
-      "status": "pass",
-      "message": "No unexplained coverage holes across 896 current shows"
+      "status": "warn",
+      "message": "Unexplained: 2 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 16 with a blocked URL (0 published on the site), across 896 current shows"
     },
     {
       "name": "Press night: openings not watched",
@@ -780,17 +780,17 @@
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (69468 checked)"
+      "message": "No published review score contradicts the critic's rating (69515 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "12 early publish date(s) awaiting recheck (limit 40); 304 already attempted and not yet confirmed"
+      "message": "31 early publish date(s) awaiting recheck (limit 40); 304 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 11431 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 11482 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -814,8 +814,8 @@
     },
     {
       "name": "Autofix: digest rows listed 4+ days with no card",
-      "status": "warn",
-      "message": "1 digest row(s) listed 4+ days with no card: Data quality: cross-outlet attribution drift (14d)"
+      "status": "pass",
+      "message": "Every digest row listed 4+ days has a card"
     },
     {
       "name": "Production page parity",
@@ -835,7 +835,7 @@
     {
       "name": "Infra: disk space",
       "status": "ok",
-      "message": "77GB free (47% used)"
+      "message": "75GB free (48% used)"
     },
     {
       "name": "Infra: notion-schedule-coupling audit",
@@ -845,15 +845,16 @@
     {
       "name": "Push: Git Data API fallback usage (24h)",
       "status": "pass",
-      "message": "105 push(es) landed via the API fallback instead of a normal local push in the last 24h — Gather Review Data: 23, Ingest Review URLs: 66, Opening Night Poller: 3, LLM Ensemble Score Reviews: 3, Process Review Submission: 3, Press Night Probe: 1, Opening-night lane watchdog: 1, Codex card runner: 1, Land: 2, Update Shows: 1, Enrich Reviews: 1."
+      "message": "74 push(es) landed via the API fallback instead of a normal local push in the last 24h — Ingest Review URLs: 64, Gather Review Data: 4, Update Shows: 1, Enrich Reviews: 2, Check Corpus Drift: 1, Discover Tour Stop Reviews: 1, NYT Critics Picks Refresh: 1."
     }
   ],
   "lastCleanStreak": 0,
   "lastErrorFingerprint": "Backlog forecast: missing review texts|Push-retry deadman",
   "lastVisitorErrorFingerprint": "",
   "firstSeen": {
-    "Data quality: cross-outlet attribution drift": "2026-12-18T08:18:53.089Z",
+    "Data quality: cross-outlet attribution drift": "2027-01-01T11:22:03.009Z",
     "Backlog forecast: missing review texts": "2026-12-08T13:18:55.621Z",
+    "Cron: Rebuild Reviews": "2026-12-31T19:01:47.323Z",
     "Cron: exempt-cron liveness": "1970-01-01T00:00:00.000Z",
     "Push-retry deadman": "1970-01-01T00:00:00.000Z",
     "Infra-review: gate telemetry": "1970-01-01T00:00:00.000Z",
@@ -861,10 +862,19 @@
     "Dispatch health: dead-launch rate (unmeasurable here)": "1970-01-01T00:00:00.000Z",
     "Headless dispatch: success rate (unmeasurable here)": "1970-01-01T00:00:00.000Z",
     "cmux socket: reachability (unmeasurable here)": "1970-01-01T00:00:00.000Z",
-    "Feedback: needs-manual-review backlog": "2027-01-01T06:07:24.000Z",
-    "Autofix: digest rows listed 4+ days with no card": "2026-12-31T19:01:47.323Z"
+    "Data: review coverage holes": "2027-01-01T13:47:50.506Z"
   },
   "cleared": {
+    "Feedback: needs-manual-review backlog": {
+      "at": "2027-01-01T13:47:50.506Z",
+      "firstSeen": "2027-01-01T06:07:24.000Z",
+      "status": "warn"
+    },
+    "Autofix: digest rows listed 4+ days with no card": {
+      "at": "2027-01-01T13:47:50.506Z",
+      "firstSeen": "2026-12-31T19:01:47.323Z",
+      "status": "warn"
+    },
     "Secrets: health": {
       "at": "2027-01-01T10:27:22.804Z",
       "firstSeen": "2027-01-01T03:43:55.209Z",
@@ -873,11 +883,6 @@
     "Data: approved-fix drift": {
       "at": "2027-01-01T10:27:22.804Z",
       "firstSeen": "2026-12-27T08:54:41.612Z",
-      "status": "warn"
-    },
-    "Cron: Rebuild Reviews": {
-      "at": "2027-01-01T06:53:04.839Z",
-      "firstSeen": "2026-12-31T19:01:47.323Z",
       "status": "warn"
     },
     "Cron: Test Suite": {
@@ -923,11 +928,6 @@
     "Dispatch: owner-judgment cards without owner notification": {
       "at": "2026-12-31T19:01:47.323Z",
       "firstSeen": "2026-12-15T19:54:06.261Z",
-      "status": "warn"
-    },
-    "Data: review coverage holes": {
-      "at": "2026-12-31T19:01:47.323Z",
-      "firstSeen": "1970-01-01T00:00:00.000Z",
       "status": "warn"
     },
     "Data quality: cv-wrongproduction lifetime sweep": {
@@ -1084,6 +1084,7 @@
   "openStatus": {
     "Data quality: cross-outlet attribution drift": "warn",
     "Backlog forecast: missing review texts": "error",
+    "Cron: Rebuild Reviews": "warn",
     "Cron: exempt-cron liveness": "warn",
     "Push-retry deadman": "error",
     "Infra-review: gate telemetry": "warn",
@@ -1091,8 +1092,7 @@
     "Dispatch health: dead-launch rate (unmeasurable here)": "warn",
     "Headless dispatch: success rate (unmeasurable here)": "warn",
     "cmux socket: reachability (unmeasurable here)": "warn",
-    "Feedback: needs-manual-review backlog": "warn",
-    "Autofix: digest rows listed 4+ days with no card": "warn"
+    "Data: review coverage holes": "warn"
   },
   "rowHistory": {
     "Main: red streak": {
@@ -1128,7 +1128,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2027-01-01T11:10:53.812Z"
+          "2027-01-01T13:47:50.506Z"
         ]
       ],
       "days": {
@@ -1344,7 +1344,7 @@
         ],
         [
           "2027-01-01T10:27:22.804Z",
-          "2027-01-01T11:10:53.812Z"
+          "2027-01-01T13:47:50.506Z"
         ]
       ],
       "returnedAt": "2027-01-01T10:27:22.804Z",
@@ -1669,8 +1669,9 @@
       "reports": true,
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "listed"
-      }
+        "2027-01-01": "gone"
+      },
+      "absentSince": "2027-01-01T13:47:50.506Z"
     },
     "Data: armed-but-vacuous backlog cards": {
       "name": "Data: armed-but-vacuous backlog cards",
@@ -1712,16 +1713,15 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-31T15:33:07.026Z"
+          "2027-01-01T13:47:50.506Z"
         ]
       ],
       "reports": true,
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "gone"
+        "2027-01-01": "listed"
       },
-      "returnedAt": "2026-12-31T15:33:07.026Z",
-      "absentSince": "2026-12-31T19:01:47.323Z"
+      "returnedAt": "2027-01-01T13:47:50.506Z"
     },
     "Data: published scores outside the critic's rating": {
       "name": "Data: published scores outside the critic's rating",
@@ -3337,8 +3337,9 @@
       "reports": true,
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "listed"
-      }
+        "2027-01-01": "gone"
+      },
+      "absentSince": "2027-01-01T13:47:50.506Z"
     },
     "Quality: DMARC deliverability": {
       "name": "Quality: DMARC deliverability",
@@ -3612,7 +3613,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2027-01-01T11:10:53.812Z"
+          "2027-01-01T13:47:50.506Z"
         ]
       ],
       "days": {
@@ -3763,7 +3764,7 @@
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2027-01-01T11:10:53.812Z"
+          "2027-01-01T13:47:50.506Z"
         ]
       ],
       "reports": true,
@@ -3946,16 +3947,15 @@
       "ep": [
         [
           "2026-12-31T19:01:47.323Z",
-          "2027-01-01T03:43:55.209Z"
+          "2027-01-01T13:47:50.506Z"
         ]
       ],
       "days": {
         "2026-12-31": "gone",
-        "2027-01-01": "gone"
+        "2027-01-01": "listed"
       },
       "reports": true,
-      "returnedAt": "2027-01-01T03:43:55.209Z",
-      "absentSince": "2027-01-01T06:53:04.839Z"
+      "returnedAt": "2027-01-01T13:47:50.506Z"
     },
     "Cron: Test Suite": {
       "name": "Cron: Test Suite",
@@ -4015,6 +4015,22 @@
       "74baab596edc": {
         "first": null,
         "last": "2026-12-31T19:01:47.323Z"
+      }
+    },
+    "Data quality: cross-outlet attribution drift": {
+      "high-regional-2010/curtainup--lauren-yarger.json": {
+        "first": "2027-01-01T11:22:03.009Z",
+        "last": "2027-01-01T13:47:50.506Z"
+      }
+    },
+    "Data: review coverage holes": {
+      "A:419d02ae9c6c": {
+        "first": "2027-01-01T13:47:50.506Z",
+        "last": "2027-01-01T13:47:50.506Z"
+      },
+      "A:258d65512eb0": {
+        "first": "2027-01-01T13:47:50.506Z",
+        "last": "2027-01-01T13:47:50.506Z"
       }
     }
   }

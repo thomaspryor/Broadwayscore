@@ -1,36 +1,5 @@
 [
   {
-    "conditionKey": "land:land/long-listing-reread",
-    "title": "Landing blocked: e2e-local red on land/long-listing-reread",
-    "description": "land.yml did not land land/long-listing-reread: the e2e-local gate went red at b85242680d. The branch ref was left in place and nothing was pushed to main. First failure: land/long-listing-reread was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: failure; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-53087159962). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53087159962",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/long-listing-reread"
-      },
-      {
-        "name": "gate",
-        "value": "e2e-local"
-      },
-      {
-        "name": "tip",
-        "value": "b85242680dccab7b3161b1e1aa661e57157f235e"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53087159962"
-      }
-    ],
-    "queuedAt": "2027-01-01T05:42:12.359Z"
-  },
-  {
     "conditionKey": "land:land/bro10403-b10",
     "title": "Landing blocked: scripts-lib-tests red on land/bro10403-b10",
     "description": "land.yml did not land land/bro10403-b10: the scripts-lib-tests gate went red at 68d42b8deb. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53095200363",
@@ -186,34 +155,6 @@
     "queuedAt": "2027-01-01T10:42:51.035Z"
   },
   {
-    "conditionKey": "land-preexisting:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggrega#7bcc0e123b",
-    "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure] (non-review-url-patterns.test.mjs)",
-    "description": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10449-strict-replacements. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53123217800",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url",
-    "fields": [
-      {
-        "name": "gate",
-        "value": "scripts-lib-tests"
-      },
-      {
-        "name": "test",
-        "value": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url [testCodeFailure]"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53123217800"
-      }
-    ],
-    "queuedAt": "2027-01-01T13:06:36.655Z"
-  },
-  {
     "conditionKey": "land:land/bro-10436-roundup-2",
     "title": "Landing blocked: colocated-tests red on land/bro-10436-roundup-2",
     "description": "land.yml did not land land/bro-10436-roundup-2: the colocated-tests gate went red at 234e7ba245. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10436-roundup-2 @ 234e7ba245 (origin/land/bro-10436-roundup-2) → origin/main @ 46bb3646af [land] attempt 1/3: rebased onto 46bb3646af, 4 file(s) changed — running checks [land] verified-base: main moved 8da3d5c54a → 46bb3646af across 281 file(s), substantive — re-checking on the merged tree (+8 test file(s) changed on main since the verified base); full re-check: branch and main bo Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53125203593",
@@ -307,37 +248,6 @@
     "queuedAt": "2027-01-01T12:10:45.192Z"
   },
   {
-    "conditionKey": "land:land/bro-10449-strict-replacements",
-    "title": "Landing blocked: deadline red on land/bro-10449-strict-replacements",
-    "description": "land.yml did not land land/bro-10449-strict-replacements: the deadline gate went red at a8aec327f1. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10449-strict-replacements @ a8aec327f1 (origin/land/bro-10449-strict-replacements) → origin/main @ b9a64fb551 [land] train: + land/bro-10359-ticketed-not-waiting @ d61b870343 (1 commit(s)) [land] train: + land/bro-9604-lane-suffix @ 8b35a7e812 (3 commit(s)) [land] train: + land/bro-10436-roundup-2 @ 234e7ba245 (2 commit(s)) [land] attempt 1/3: rebased onto fa932cb0dd, 18 file(s) ch Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53123217800",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "branch",
-        "value": "land/bro-10449-strict-replacements"
-      },
-      {
-        "name": "gate",
-        "value": "deadline"
-      },
-      {
-        "name": "tip",
-        "value": "a8aec327f1690c67fa2b823942edf673eb19d3bd"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53123217800"
-      }
-    ],
-    "queuedAt": "2027-01-01T11:54:16.897Z"
-  },
-  {
     "conditionKey": "land:land/regional-hidden-results",
     "title": "Landing blocked: rebase red on land/regional-hidden-results",
     "description": "land.yml did not land land/regional-hidden-results: the rebase gate went red at a0e144e8de. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53084153167",
@@ -367,48 +277,6 @@
       }
     ],
     "queuedAt": "2027-01-01T11:32:38.822Z"
-  },
-  {
-    "conditionKey": "corpus-drift:self-contradictory-clears",
-    "title": "Corpus drift: a review asserting an exclusion flag AND its own retraction breadcrumb at once (baseline-diff)",
-    "description": "check-corpus-drift.js audit \"self-contradictory-clears\" (node scripts/audit-self-contradictory-clears.js --gate --baseline) has been drifting. Latest output:\n\nSelf-contradictory clear sweep: 107159 review file(s) scanned, 30 contradiction(s).\n    30 | wrongShow + contentVerificationPromoted (#1022)\n         a-streetcar-named-desire-off-broadway-2016/theater-life--david-sheward.json\n         american-utopia-2019/the-globe-and-mail--barry-hertz.json\n         anansi-the-spider-off-west-end-2026/london-box-office--shehrazade-zafar-arif.json\n         angry-alan-off-broadway-2025/one-minute-critic--bobby-mcguire.json\n         art-west-end-2016/artshub--gina-fairley.json\n         … and 25 more\n\nBaseline 11 (±15) — now 30 (+19).\n\nFAIL: 30 self-contradictory clear(s) is 19 over the committed baseline of 11 (tolerance ±15).\nThis is a REGRESSION: something started writing an exclusion flag alongside its own\nclear breadcrumb. Find the writer — do NOT re-record the baseline to make this pass,\nand do NOT bulk-run --fix (it excludes scored reviews; see the comment in this file).",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T12:20:33.290Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, commercial-source-coverage, +20 more). Checked 2027-01-01.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T12:20:33.468Z"
-  },
-  {
-    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain",
-    "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs) — escalated after 16 notifications",
-    "description": "Filed BRO-10484 for owner triage after 16 repeats with no tracker.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed T1/T2 fullText-present cross-outlet suspects remain (first 5): [\n{\n\"file\": \"high-regional-2010/curtainup--lauren-yarger.json\",\n\"criticName\": \"Lauren Yarger\",\n\"defaultCriticOf\": [\n\"reflections-in-the-light\"\n],\n\"source\": \"ingest-urls\",\n\"url\": \"https://curtainup.com/highct.html\",\n\"mode\": \"fulltext\"\n}\n]\n\n1 !== 0\n",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": "BRO-10484",
-    "fields": [],
-    "queuedAt": "2027-01-01T12:39:21.447Z"
   },
   {
     "conditionKey": "land:land/best-of-email-final",
@@ -471,19 +339,5 @@
       }
     ],
     "queuedAt": "2027-01-01T12:51:11.306Z"
-  },
-  {
-    "conditionKey": "watchdog-park:linear:BRO-9925",
-    "title": "Watchdog parked #linear:BRO-9925 — redispatch never produced a launch",
-    "description": "Watchdog: card \"Codex cloud firing landed nothing: cards take 35 to 110 minutes to reach a land-check verdict\" was claimed for redispatch at 2027-01-01T12:37:43.512Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-9925), then re-arm with node scripts/linear-next.js --id BRO-9925 --force once fixed.",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2027-01-01T12:52:59.649Z"
   }
 ]

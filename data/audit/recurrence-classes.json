@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T11:04:33.052Z",
+  "generatedAt": "2027-01-01T13:38:24.240Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -1065,6 +1065,10 @@
       "successors": [],
       "lastSeen": null
     },
+    "opening night orchestrator failed": {
+      "successors": [],
+      "lastSeen": null
+    },
     "replay push rescue": {
       "successors": [],
       "lastSeen": null
@@ -1089,6 +1093,10 @@
       "successors": [],
       "lastSeen": null
     },
+    "review missing pullquote recoverable excerpt sitting unused texts": {
+      "successors": [],
+      "lastSeen": null
+    },
     "sync cast coverage": {
       "successors": [],
       "lastSeen": null
@@ -1106,6 +1114,10 @@
       "lastSeen": null
     },
     "early publish dates awaiting page date recheck": {
+      "successors": [],
+      "lastSeen": null
+    },
+    "armed but vacuous backlog cards": {
       "successors": [],
       "lastSeen": null
     },
@@ -1132,26 +1144,26 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 624,
-      "root-cause": 232,
-      "system": 290,
-      "instance": 102,
-      "share": 83.7
+      "total": 620,
+      "root-cause": 228,
+      "system": 293,
+      "instance": 99,
+      "share": 84
     },
     "lastWeek": {
-      "total": 315,
-      "root-cause": 90,
-      "system": 137,
-      "instance": 88,
-      "share": 72.1
+      "total": 322,
+      "root-cause": 93,
+      "system": 136,
+      "instance": 93,
+      "share": 71.1
     }
   },
-  "recurringCount": 66,
-  "withRootCause": 66,
+  "recurringCount": 65,
+  "withRootCause": 65,
   "preventions": {
-    "claimed": 39,
+    "claimed": 38,
     "failed": 25,
-    "unclaimed": 38
+    "unclaimed": 35
   },
   "classes": [
     {
@@ -4239,11 +4251,11 @@
       "key": "data approved drift",
       "slug": "data-approved-drift",
       "inWindow": 3,
-      "total": 5,
+      "total": 4,
       "reasons": [
         "3 cards in 30 days"
       ],
-      "firstSeen": "2026-11-25T11:27:29.426Z",
+      "firstSeen": "2026-11-29T12:47:40.386Z",
       "lastSeen": "2027-01-01T06:53:06.460Z",
       "rootCause": "BRO-9080",
       "rootCauseState": "started",
@@ -4254,7 +4266,6 @@
       "subtypes": {},
       "example": "BSC Daily: Data: approved-fix drift",
       "instances": [
-        "BRO-8302",
         "BRO-8489",
         "BRO-9073",
         "BRO-10242",
@@ -4403,32 +4414,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "fulltext mentions show lifetime sweep",
-      "slug": "fulltext-mentions-show-lifetime-sweep",
-      "inWindow": 3,
-      "total": 3,
-      "reasons": [
-        "3 cards in 30 days"
-      ],
-      "firstSeen": "2026-12-02T12:53:28.442Z",
-      "lastSeen": "2026-12-29T12:49:57.453Z",
-      "rootCause": "BRO-8697",
-      "rootCauseState": "completed",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-02T21:33:45.210Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "BSC Daily: Data quality: fulltext-mentions-show lifetime sweep",
-      "instances": [
-        "BRO-8676",
-        "BRO-9132",
-        "BRO-10241"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "review broadway business fact from theater newsletters",
       "slug": "review-broadway-business-fact-from-theater-newsletters",
       "inWindow": 3,
@@ -4527,11 +4512,11 @@
       "key": "star score mismatch",
       "slug": "star-score-mismatch",
       "inWindow": 3,
-      "total": 4,
+      "total": 3,
       "reasons": [
         "3 cards in 30 days"
       ],
-      "firstSeen": "2026-11-25T13:00:17.215Z",
+      "firstSeen": "2026-12-10T12:37:45.842Z",
       "lastSeen": "2026-12-27T08:54:43.877Z",
       "rootCause": "BRO-8350",
       "rootCauseState": "completed",
@@ -4542,7 +4527,6 @@
       "subtypes": {},
       "example": "BSC Daily: Quality: star-vs-score mismatch",
       "instances": [
-        "BRO-8320",
         "BRO-9128",
         "BRO-9708",
         "BRO-10066"
@@ -4735,13 +4719,18 @@
   ],
   "expected": [
     {
+      "key": "opening night audit",
+      "inWindow": 18,
+      "reason": "scheduled per-night opening-night audit/watch log card"
+    },
+    {
       "key": "needs manual check",
       "inWindow": 6,
       "reason": "one card per parked reader submission (file-review-submission-card.js, BRO-7606): count is queue size, not a recurring defect (BRO-8036)"
     },
     {
       "key": "touch data audit canary marker",
-      "inWindow": 29,
+      "inWindow": 28,
       "reason": "canary: filed on purpose to prove the alert chain works"
     },
     {
@@ -4758,11 +4747,6 @@
       "key": "tech scorecard weekly port",
       "inWindow": 4,
       "reason": "weekly porting routine (tech-scorecard docs/PORTING.md) files one dated card per week on purpose (BRO-7334)"
-    },
-    {
-      "key": "opening night audit",
-      "inWindow": 18,
-      "reason": "scheduled per-night opening-night audit/watch log card"
     },
     {
       "key": "done claim longer hold main",
@@ -4918,10 +4902,6 @@
       "rootCause": "BRO-7275",
       "classKey": "show need review"
     },
-    "BRO-8302": {
-      "rootCause": "BRO-9080",
-      "classKey": "data approved drift"
-    },
     "BRO-8489": {
       "rootCause": "BRO-9080",
       "classKey": "data approved drift"
@@ -4990,18 +4970,6 @@
       "rootCause": "BRO-10315",
       "classKey": "ugc tests red main"
     },
-    "BRO-8676": {
-      "rootCause": "BRO-8697",
-      "classKey": "fulltext mentions show lifetime sweep"
-    },
-    "BRO-9132": {
-      "rootCause": "BRO-8697",
-      "classKey": "fulltext mentions show lifetime sweep"
-    },
-    "BRO-10241": {
-      "rootCause": "BRO-8697",
-      "classKey": "fulltext mentions show lifetime sweep"
-    },
     "BRO-9292": {
       "rootCause": "BRO-10219",
       "classKey": "review broadway business fact from theater newsletters"
@@ -5037,10 +5005,6 @@
     "BRO-10075": {
       "rootCause": "BRO-9138",
       "classKey": "landed changes without run proof"
-    },
-    "BRO-8320": {
-      "rootCause": "BRO-8350",
-      "classKey": "star score mismatch"
     },
     "BRO-9128": {
       "rootCause": "BRO-8350",
@@ -5140,6 +5104,17 @@
     }
   },
   "lastSeenByKey": {
+    "saving review fails argument list too long when": "2027-01-01T13:29:31.706Z",
+    "tests unit codex landed history test mjs full": "2027-01-01T13:21:21.688Z",
+    "explain github cost increase": "2027-01-01T13:01:18.354Z",
+    "explain november december openai api cost increase": "2027-01-01T12:54:47.160Z",
+    "explain december gemini cost increase": "2027-01-01T12:54:41.888Z",
+    "check live pages draft reddit post": "2027-01-01T12:40:14.557Z",
+    "unreviewed fulltext present cross outlet attribution suspects remain": "2027-01-01T12:39:21.230Z",
+    "give each slot own machine second stops queuing": "2027-01-01T12:36:46.026Z",
+    "cross outlet attribution drift": "2027-01-01T12:35:48.734Z",
+    "restore ian eisendrath music lyric credits": "2027-01-01T11:35:09.217Z",
+    "compare pages show only first name per credit": "2027-01-01T11:07:25.201Z",
     "critic own site counted beside paper reposts when": "2027-01-01T11:02:59.038Z",
     "reviews ruled out though they look verified sit": "2027-01-01T11:02:18.444Z",
     "finish old review link byline leftovers": "2027-01-01T10:48:33.396Z",
@@ -5438,7 +5413,6 @@
     "avoid repeated recap requests when one codex question": "2026-12-28T18:07:10.314Z",
     "opening night lane discovers washington post review": "2026-12-28T17:10:38.879Z",
     "codex last message replaces full report finished cards": "2026-12-28T16:54:18.936Z",
-    "unreviewed fulltext present cross outlet attribution suspects remain": "2026-12-28T16:41:51.339Z",
     "mac email worker switched off renew app password": "2026-12-28T16:37:32.505Z",
     "every finished refused close whole run stops": "2026-12-28T16:35:34.666Z",
     "redo last audited night": "2026-12-28T16:12:54.542Z",
@@ -5734,7 +5708,6 @@
     "app new unresolved error reported user": "2026-12-23T09:51:36.247Z",
     "digest shows needs help but bill bailey cinderella": "2026-12-23T09:51:35.331Z",
     "worth seeing answer tells readers": "2026-12-23T09:07:01.246Z",
-    "cross outlet attribution drift": "2027-01-01T10:27:22.804Z",
     "compute show scores build time first page loads": "2026-12-23T08:13:19.975Z",
     "recheck bro bright data cut talkin broadway theatre": "2026-12-23T07:23:20.585Z",
     "escape structured data every page tidy two sign": "2026-12-23T06:20:31.508Z",
@@ -6575,10 +6548,6 @@
     "replay inter alia night through current lane make": "2026-12-02T15:27:03.167Z",
     "lane published tribune reprint after taking down": "2026-12-02T14:29:41.112Z",
     "reviews whose llm quote rejected too long ship": "2026-12-02T14:20:17.671Z",
-    "collect review texts yml running time should": "2026-12-02T12:50:32.785Z",
-    "includability predicate counts humanreviewedwrongproduction false clear rebuild does": "2026-12-02T12:25:05.516Z",
-    "feed census urls lane inbox give roundup adapter": "2026-12-02T12:09:53.681Z",
-    "link only serves stale core data copy session": "2026-12-02T11:46:00.223Z",
     "missed-at-first-pass:*:all-that-dazzles-uk": "2026-12-06T22:00:00.000Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-12-16T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-12-16T21:00:00.000Z",
@@ -6996,7 +6965,7 @@
       "BRO-7117",
       "BRO-7116"
     ],
-    "at": "2027-01-01T11:04:33.052Z"
+    "at": "2027-01-01T13:38:24.240Z"
   },
   "fixOutcomesHistory": [
     {
