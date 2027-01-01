@@ -34,6 +34,8 @@ const { isCreativeCreditAllowed } = require('./lib/creative-roles'); // BRO-8655
 const { serpQuery } = require('./lib/url-discovery');
 const { verifyCreativeTeamViaSerp: verifyCreativeTeamViaSerpLib } = require('./lib/creative-team-verify');
 const { CLAUDE_HAIKU, CLAUDE_OPUS } = require('./lib/models');
+const { buildMessagesBody } = require('./lib/anthropic-request');
+const { finalResponseText } = require('./lib/anthropic-response-text');
 const showsWriteGuard = require('./lib/shows-write-guard');
 const { validateChangeStability } = require('./lib/change-stability-guard');
 const { cleanup: cleanupScraper } = require('./lib/scraper');
@@ -335,6 +337,20 @@ async function fetchHtmlForSynopsis(url) {
   return result && result.content ? result.content : null;
 }
 
+/** Why a model's synopsis reply is unusable, or null when it can go to grounding. */
+function synopsisRejection(reply, show, { copies = null } = {}) {
+  const raw = (reply || '').trim();
+  const t = cutToLastSentence(raw, show.title);
+  if (copies && copies(t, show)) return 'dropped, repeats review wording';
+  if (!raw) return 'no text returned';
+  // UNKNOWN has no sentence end, so test it before the cut (run 37868803406
+  // logged bare UNKNOWN replies as "no text returned").
+  if (/^UNKNOWN\.?$/i.test(raw)) return 'replied UNKNOWN';
+  if (!t) return `no complete sentence: "${raw.slice(0, 120)}"`;
+  if (!isValidSynopsis(t, { title: show.title })) return `fails isValidSynopsis: "${t.trim().slice(0, 120)}"`;
+  return null;
+}
+
 async function generateSynopsisWithLLM(show, { foundPage = null, fetchHtml = fetchHtmlForSynopsis, loadReviews = s => loadReviewEvidence(s.id, { title: s.title }), copies = (t, s) => copiesReviewText(t, s.id, { title: s.title }) } = {}) {
   if (!ANTHROPIC_API_KEY) return null;
   const page = await fetchProductionPageText(show, fetchHtml) || foundPage; // foundPage: from the venue-page search (BRO-9542)
@@ -347,21 +363,9 @@ async function generateSynopsisWithLLM(show, { foundPage = null, fetchHtml = fet
   // Say why a candidate is dropped: run 37857317226 left 20 of 27 rows empty
   // after a bare "Generating via Claude..." with no reason (BRO-4884).
   const usable = (t, model) => {
-    let why = null;
-    if (reviews.length && copies(cutToLastSentence((t || '').trim(), show.title), show)) {
-      console.log(`    · ${model}: dropped, repeats review wording`);
-      return null;
-    }
-    // UNKNOWN has no sentence end, so test it before the cut (run 37868803406
-    // logged bare UNKNOWN replies as "no text returned").
-    const raw = (t || '').trim();
-    t = cutToLastSentence(raw, show.title);
-    if (!raw) why = 'no text returned';
-    else if (/^UNKNOWN\.?$/i.test(raw)) why = 'replied UNKNOWN';
-    else if (!t) why = `no complete sentence: "${raw.slice(0, 120)}"`;
-    else if (!isValidSynopsis(t, { title: show.title })) why = `fails isValidSynopsis: "${t.trim().slice(0, 120)}"`;
+    const why = synopsisRejection(t, show, { copies: reviews.length ? copies : null });
     if (why) console.log(`    · ${model}: ${why}`);
-    return why ? null : t;
+    return why ? null : cutToLastSentence(t.trim(), show.title);
   };
   // Every model answer must be grounded: the wrong-show verifier confirms
   // the title, not the plot, so it cannot catch invented details. Keep a plot
@@ -442,13 +446,9 @@ Return ONLY the JSON array, no other text.`;
 }
 
 // Helper function to call Claude API
-function callClaudeAPI(prompt, maxTokens, model = CLAUDE_HAIKU) {
+function callClaudeAPI(prompt, maxTokens, model = CLAUDE_HAIKU, { onUsage } = {}) {
   return new Promise((resolve) => {
-    const postData = JSON.stringify({
-      model,
-      max_tokens: maxTokens,
-      messages: [{ role: 'user', content: prompt }]
-    });
+    const postData = JSON.stringify(buildMessagesBody({ model, maxTokens, prompt }));
 
     const options = {
       hostname: 'api.anthropic.com',
@@ -469,7 +469,8 @@ function callClaudeAPI(prompt, maxTokens, model = CLAUDE_HAIKU) {
       res.on('end', () => {
         try {
           const response = JSON.parse(data);
-          const text = response.content?.[0]?.text;
+          if (onUsage && response.usage) onUsage(response.usage, model);
+          const text = finalResponseText(response.content);
           if (!text) console.log(`    · Claude API ${model} HTTP ${res.statusCode}: ${response.error ? `${response.error.type}: ${String(response.error.message).slice(0, 160)}` : `stop_reason=${response.stop_reason}`}`);
           resolve(text || null);
         } catch {
@@ -631,16 +632,12 @@ async function fixSynopsis(show, todayTixIds, { fetchTodayTix = fetchSynopsisFro
   return null;
 }
 
-// SERP-verified LLM creative team generation (off-Broadway / West End only)
-// Step 1: LLM proposes director (and optionally playwright/composer)
-// Step 2: For each proposed member, verify via SERP before accepting
-// Only accepts a member if a SERP snippet confirms "directed by [name]" or equivalent.
-async function generateCreativeTeamWithSerpVerification(show) {
+function buildCreativeTeamPrompt(show) {
   const year = (show.openingDate || show.previewsStartDate)?.slice(0, 4) || 'upcoming';
   const synopsis = (show.synopsis || '').slice(0, 500);
   const marketHint = show.ibdbUrl ? '' : (show.slug?.includes('west-end') || show.venue?.toLowerCase().includes('london') ? 'West End' : 'off-Broadway');
 
-  const prompt = `List the main creative team for this specific theatrical production.
+  return `List the main creative team for this specific theatrical production.
 
 Title: ${show.title}
 Type: ${show.type || 'play'}
@@ -653,19 +650,28 @@ Only include people you are certain about for THIS specific production.
 If uncertain about any person, omit them rather than guessing.
 Return ONLY the JSON array, no other text. Example:
 [{"name": "Sam Gold", "role": "Director"}, {"name": "Suzan-Lori Parks", "role": "Playwright"}]`;
+}
 
-  const response = await callClaudeAPI(prompt, 300);
+/** The credits a reply proposes, or null when it holds no readable list. */
+function parseCreativeTeamReply(response) {
   if (!response) return null;
-
-  let proposed;
   try {
     const jsonMatch = response.match(/\[[\s\S]*\]/);
     if (!jsonMatch) return null;
-    proposed = JSON.parse(jsonMatch[0]).filter(t => t.name && t.role && isValidCreativeTeamName(t.name) && isCreativeCreditAllowed(t));
+    return JSON.parse(jsonMatch[0]).filter(t => t.name && t.role && isValidCreativeTeamName(t.name) && isCreativeCreditAllowed(t));
   } catch {
     return null;
   }
+}
 
+// SERP-verified LLM creative team generation (off-Broadway / West End only)
+// Step 1: LLM proposes director (and optionally playwright/composer)
+// Step 2: For each proposed member, verify via SERP before accepting
+// Only accepts a member if a SERP snippet confirms "directed by [name]" or equivalent.
+async function generateCreativeTeamWithSerpVerification(show) {
+  const year = (show.openingDate || show.previewsStartDate)?.slice(0, 4) || 'upcoming';
+  const prompt = buildCreativeTeamPrompt(show);
+  const proposed = parseCreativeTeamReply(await callClaudeAPI(prompt, 300));
   if (!proposed || proposed.length === 0) return null;
 
   // Step 2: SERP-verify each proposed member. Shared with the IBDB scrape
@@ -1198,6 +1204,11 @@ module.exports = {
   extractSynopsisFromHtml,
   generateSynopsisWithLLM,
   buildSynopsisPrompt,
+  // For scripts/evals/haiku-callers-compare.js (BRO-9875).
+  callClaudeAPI,
+  synopsisRejection,
+  buildCreativeTeamPrompt,
+  parseCreativeTeamReply,
   selectDailyTargets,
   prioritizeDailyTargets,
   dailyFixBudget,

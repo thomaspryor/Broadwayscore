@@ -53,6 +53,8 @@ const { cleanRole } = require('./lib/cast-role');
 const { tourCastFromHtml, tourCastUrl, tourCastDue, tourCastChanged, isOtherCompany } = require('./lib/tour-cast');
 const { directCastPages, isStoredOwnSite, namesPrintedIn, tidyKnownCast, betterCast, knownPagePrompt, isLongRun } = require('./lib/cast-direct-sources');
 const { castRecheckDue, recheckReplaces } = require('./lib/cast-page-gaps');
+const { buildMessagesBody } = require('./lib/anthropic-request');
+const { finalResponseText } = require('./lib/anthropic-response-text');
 const { geminiThinkingOff } = require('./lib/llm-batch.js'); // 2.x: thinkingBudget 0, 3.x: thinkingLevel minimal (BRO-7511)
 
 const SHOWS_FILE = path.join(__dirname, '..', 'data', 'shows.json');
@@ -199,7 +201,7 @@ async function fetchPageText(url) {
 // LLM cast extraction
 // ============================================================================
 
-async function extractCastWithLLM(pageText, showTitle, showYear, showVenue) {
+function buildCastPrompt(pageText, showTitle, showYear, showVenue) {
   const yearLine = showYear ? `Year/season: ${showYear}` : '';
   const venueLine = showVenue ? `Venue/market: ${showVenue}` : '';
 
@@ -208,7 +210,7 @@ async function extractCastWithLLM(pageText, showTitle, showYear, showVenue) {
   // grabbed pages for: Met Opera productions with the same name (Kavalier &
   // Clay), other shows by the same creative (Sting → "The Last Ship"), or
   // older productions of a same-titled play (Pride 2009 vs Pride 2026 WE).
-  const prompt = `Extract the cast members from this web page about the show "${showTitle}".
+  return `Extract the cast members from this web page about the show "${showTitle}".
 ${yearLine}
 ${venueLine}
 
@@ -233,7 +235,10 @@ Example output:
 
 Web page text:
 ${pageText}`;
-  return askForCast(prompt);
+}
+
+async function extractCastWithLLM(pageText, showTitle, showYear, showVenue) {
+  return askForCast(buildCastPrompt(pageText, showTitle, showYear, showVenue));
 }
 
 async function askForCast(prompt) {
@@ -292,7 +297,7 @@ async function callGemini(prompt, apiKey) {
   return parseJsonFromLLM(text);
 }
 
-async function callAnthropic(prompt, apiKey) {
+async function callAnthropic(prompt, apiKey, { model = CLAUDE_HAIKU, onUsage } = {}) {
   const result = await httpRequest('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -300,18 +305,13 @@ async function callAnthropic(prompt, apiKey) {
       'x-api-key': apiKey,
       'anthropic-version': '2023-06-01',
     },
-    body: JSON.stringify({
-      model: CLAUDE_HAIKU,
-      max_tokens: 2000,
-      temperature: 0.1,
-      messages: [{ role: 'user', content: prompt }],
-    }),
+    body: JSON.stringify(buildMessagesBody({ model, maxTokens: 2000, temperature: 0.1, prompt })),
   });
 
   if (result.statusCode !== 200) throw new Error(`Anthropic HTTP ${result.statusCode}`);
   const json = JSON.parse(result.body);
-  const text = json.content?.[0]?.text || '';
-  return parseJsonFromLLM(text);
+  if (onUsage) onUsage(json.usage, model);
+  return parseJsonFromLLM(finalResponseText(json.content));
 }
 
 function parseJsonFromLLM(text) {
@@ -797,7 +797,11 @@ async function main() {
   }
 }
 
-module.exports = { processShow, searchCast, castFromKnownPages };
+module.exports = {
+  processShow, searchCast, castFromKnownPages,
+  // For scripts/evals/haiku-callers-compare.js (BRO-9875).
+  callAnthropic, buildCastPrompt, fetchPageTextViaChain, deriveVenueLabel,
+};
 
 if (require.main === module) {
   main().catch(e => {

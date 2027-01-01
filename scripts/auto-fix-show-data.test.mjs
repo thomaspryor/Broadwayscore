@@ -253,7 +253,7 @@ test('generateSynopsisWithLLM logs UNKNOWN and cut-off replies by their real rea
       const res = new EventEmitter();
       res.statusCode = 200;
       onRes(res);
-      res.emit('data', JSON.stringify({ content: [{ text: replies.shift() }] }));
+      res.emit('data', JSON.stringify({ content: [{ type: 'text', text: replies.shift() }] }));
       res.emit('end');
     };
     return req;
@@ -297,7 +297,7 @@ async function runReplies(replyList, extra = {}) {
       const res = new EventEmitter();
       res.statusCode = 200;
       onRes(res);
-      res.emit('data', JSON.stringify({ content: [{ text: replies.shift() }] }));
+      res.emit('data', JSON.stringify({ content: [{ type: 'text', text: replies.shift() }] }));
       res.emit('end');
     };
     return req;
@@ -369,7 +369,7 @@ test('generateCreativeTeamWithSerpVerification anchors directors to the venue', 
       // The credit-grounding judge (lib/credit-grounding.js) and the team proposal share callClaudeAPI.
       const isJudge = /checking one theatre credit/.test(body);
       if (isJudge) grounded.push(body);
-      res.emit('data', JSON.stringify({ content: [{ text: isJudge ? 'SUPPORTED: result 2 credits him' : '[{"name": "Dominic Cooke", "role": "Director"}, {"name": "Rupert Holmes", "role": "Book"}]' }] }));
+      res.emit('data', JSON.stringify({ content: [{ type: 'text', text: isJudge ? 'SUPPORTED: result 2 credits him' : '[{"name": "Dominic Cooke", "role": "Director"}, {"name": "Rupert Holmes", "role": "Book"}]' }] }));
       res.emit('end');
     };
     return req;
@@ -579,7 +579,7 @@ test('generateSynopsisWithLLM writes from the production page text and grounds a
       const res = new EventEmitter();
       res.statusCode = 200;
       onRes(res);
-      res.emit('data', JSON.stringify({ content: [{ text: replies.shift() }] }));
+      res.emit('data', JSON.stringify({ content: [{ type: 'text', text: replies.shift() }] }));
       res.emit('end');
     };
     return req;

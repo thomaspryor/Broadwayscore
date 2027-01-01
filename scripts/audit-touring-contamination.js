@@ -74,6 +74,8 @@ const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
 const { CLAUDE_HAIKU, GPT4O_MINI, GEMINI_FLASH } = require('./lib/models');
 const { openaiChatBody, geminiThinkingOff } = require('./lib/llm-batch');
+const { buildMessagesBody } = require('./lib/anthropic-request');
+const { finalResponseText } = require('./lib/anthropic-response-text');
 const { isBroadwayCategory } = require('./lib/venue-classification');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -85,7 +87,7 @@ Usage:
   node scripts/audit-touring-contamination.js --help, -h    print this usage and exit
 `;
 // --- Load .env ---
-require('./lib/load-env').loadEnv();
+if (require.main === module) require('./lib/load-env').loadEnv(); // never on require (BRO-9102)
 
 // --- CLI ---
 const args = process.argv.slice(2);
@@ -432,15 +434,12 @@ function gatherSignals(review) {
 // LLM Providers
 // ============================================================
 
-function callClaude(systemPrompt, userPrompt) {
+function callClaude(systemPrompt, userPrompt, { model = CLAUDE_HAIKU, onUsage } = {}) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY not set');
   const body = JSON.stringify({
-    model: CLAUDE_HAIKU,
-    max_tokens: 400,
-    temperature: 0.1,
+    ...buildMessagesBody({ model, maxTokens: 400, temperature: 0.1, prompt: userPrompt }),
     system: systemPrompt,
-    messages: [{ role: 'user', content: userPrompt }],
   });
   return new Promise((resolve, reject) => {
     const req = https.request('https://api.anthropic.com/v1/messages', {
@@ -459,7 +458,8 @@ function callClaude(systemPrompt, userPrompt) {
         if (res.statusCode === 200) {
           try {
             const json = JSON.parse(data);
-            resolve(json.content?.[0]?.text || '');
+            if (onUsage) onUsage(json.usage, model);
+            resolve(finalResponseText(json.content));
           } catch (e) { reject(new Error(`Claude parse: ${e.message}`)); }
         } else if (res.statusCode === 429) {
           reject(new Error('RATE_LIMIT'));
@@ -1107,7 +1107,12 @@ async function main() {
   }
 }
 
-main().catch(e => {
-  console.error('FATAL:', e);
-  process.exit(1);
-});
+// Exported for scripts/evals/haiku-callers-compare.js (BRO-9875).
+module.exports = { callClaude, generateCandidates, gatherSignals, buildUserPrompt, parseResponse, SYSTEM_PROMPT, REVIEW_TEXTS_DIR };
+
+if (require.main === module) {
+  main().catch(e => {
+    console.error('FATAL:', e);
+    process.exit(1);
+  });
+}
