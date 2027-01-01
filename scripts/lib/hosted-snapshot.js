@@ -16,19 +16,28 @@ function requireCheck(ok) {
   if (!ok) throw new Error('snapshot check failed');
 }
 
-function checkBranch(parent, branches, expected, now) {
-  requireCheck(Array.isArray(branches));
-  const found = branches.filter(b => b?.name === expected);
-  requireCheck(found.length === 1);
-  const [b] = found;
-  const ref = b.project_ref;
-  requireCheck(!drill.hostedTargetProblem(ref, parent, branches) &&
-    branches.filter(x => x?.project_ref === ref).length === 1);
-  const age = now - Date.parse(b.created_at);
-  requireCheck(!b.git_branch && !b.pr_number && !b.notify_url && !b.deletion_scheduled_at &&
-    b.is_default === false && b.with_data === false && age >= 0 && age < 90 * 60000 &&
-    b.preview_project_status === 'ACTIVE_HEALTHY' && b.status === 'FUNCTIONS_DEPLOYED');
-  return ref;
+const PROJECT_REF = /^[a-z0-9]{20}$/;
+const DRILL_PREFIX = 'restore-drill-snapshot-';
+const MAX_AGE_MS = 6 * 3600000;
+
+// A preview branch inherits the live site's functions and replays its migrations, so it can
+// never pass the blank and isolation checks below. Only one separate project, made for this
+// exact backup, is accepted. Every field is required: a changed API answer must refuse.
+function checkProject(live, projects, branches, expected, now) {
+  requireCheck(PROJECT_REF.test(live || '') && Array.isArray(projects) && Array.isArray(branches));
+  const source = projects.filter(p => p?.ref === live);
+  const drills = projects.filter(p => typeof p?.name === 'string' && p.name.startsWith(DRILL_PREFIX));
+  requireCheck(source.length === 1 && drills.length === 1);
+  const [home] = source, [p] = drills;
+  requireCheck(p.name === expected && PROJECT_REF.test(p.ref || '') && p.id === p.ref && p.ref !== live &&
+    projects.filter(x => x?.ref === p.ref).length === 1);
+  requireCheck(!branches.some(b => b?.project_ref === p.ref));
+  for (const field of ['organization_id', 'region']) {
+    requireCheck(typeof home[field] === 'string' && home[field] && p[field] === home[field]);
+  }
+  const age = now - Date.parse(p.created_at);
+  requireCheck(p.status === 'ACTIVE_HEALTHY' && age >= 0 && age < MAX_AGE_MS);
+  return p.ref;
 }
 
 function regular(file) {
@@ -101,7 +110,7 @@ async function checkArchive({ dir, selector, env }) {
   const settings = JSON.parse(read('sign-in-settings.json'));
   requireCheck(Array.isArray(settings.leftOut) && settings.leftOut.length === sign_in.left_out &&
     isDeepStrictEqual(core.splitSignInSettings(settings.settings).settings, settings.settings));
-  // Check the full plan, including the archive we deliberately exclude, before touching the branch.
+  // Check the full plan, including the archive we deliberately exclude, before touching the project.
   const full = prepareRestore({ dir, includeAuth: true });
   requireCheck(!full.external.size);
   const plan = prepareRestore({ dir, includeAuth: true, skipConfig: true });
@@ -120,25 +129,36 @@ async function checkArchive({ dir, selector, env }) {
   requireCheck(['external_email_enabled', 'external_phone_enabled', 'external_google_enabled',
     'external_anonymous_users_enabled', 'hook_after_user_created_enabled', 'hook_send_email_enabled',
     'hook_send_sms_enabled', 'hook_before_user_created_enabled'].every(k => expectedFlags.includes(k)));
-  return { plan, pre, post, counts, photos, expectedFlags, settingsCount: sign_in.saved, branchName: 'restore-drill-snapshot-' + pin[3] };
+  return { plan, pre, post, counts, photos, expectedFlags, settingsCount: sign_in.saved, projectName: DRILL_PREFIX + pin[3] };
 }
 
 
 const restore = require('../supabase-backup-restore');
 const sql = require('./hosted-snapshot-sql');
 
-// Credentials stay attached to one transport. Only branch discovery can address the parent.
+// Credentials stay attached to one transport. Only target discovery reads the account or the parent.
+async function call(url, token, send, method = 'GET', body) {
+  const response = await send('https://api.supabase.com/v1/projects' + url, {
+    method, body: body && JSON.stringify(body),
+    signal: AbortSignal.timeout(60000), redirect: 'error',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+  });
+  requireCheck(response.ok);
+  return response.json();
+}
+
 function management(ref, token, send) {
-  requireCheck(/^[a-z0-9]{20}$/.test(ref) && token);
-  return async (endpoint, method = 'GET', body) => {
-    const response = await send('https://api.supabase.com/v1/projects/' + ref + '/' + endpoint, {
-      method, body: body && JSON.stringify(body),
-      signal: AbortSignal.timeout(60000), redirect: 'error',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    });
-    requireCheck(response.ok);
-    return response.json();
-  };
+  requireCheck(PROJECT_REF.test(ref) && token);
+  return (endpoint, method, body) => call('/' + ref + '/' + endpoint, token, send, method, body);
+}
+
+// Newer projects have one secret key in place of the legacy service_role key.
+function serviceKey(keys) {
+  requireCheck(Array.isArray(keys));
+  const legacy = keys.filter(k => k?.name === 'service_role');
+  const found = legacy.length ? legacy : keys.filter(k => k?.type === 'secret');
+  requireCheck(found.length === 1 && typeof found[0].api_key === 'string' && /^[a-zA-Z0-9._-]+$/.test(found[0].api_key));
+  return found[0].api_key;
 }
 
 const authOff = {
@@ -225,11 +245,12 @@ async function runSnapshot({ dir, selector, env = process.env, send = fetch, now
     requireCheck(env.GITHUB_ACTIONS === 'true' && env.GITHUB_REF === 'refs/heads/main' &&
       env.GITHUB_EVENT_NAME === 'workflow_dispatch');
     const archive = await checkArchive({ dir, selector, env });
-    const { plan, photos, counts, settingsCount, branchName } = archive;
+    const { plan, photos, counts, settingsCount, projectName } = archive;
     log(`Snapshot verified: ${counts.tables} tables, ${settingsCount} sign-in settings (inventory only)`);
-    stage = 'branch';
+    stage = 'project';
     const prod = env.SUPABASE_PROJECT_REF?.trim(), token = env.SUPABASE_ACCESS_TOKEN;
-    const discover = async () => checkBranch(prod, await management(prod, token, send)('branches'), branchName, now());
+    const parent = management(prod, token, send);
+    const discover = async () => checkProject(prod, await call('', token, send), await parent('branches'), projectName, now());
     const target = await discover();
     const api = management(target, token, send);
     const origin = 'https://' + target + '.supabase.co';
@@ -237,6 +258,10 @@ async function runSnapshot({ dir, selector, env = process.env, send = fetch, now
       const rows = await api('database/query', 'POST', { query: statement + '\nselect true as drill_ok;' });
       requireCheck(Array.isArray(rows) && rows.length === 1 && rows[0].drill_ok === true);
     };
+    // Read the key first: failing after the schema is written would use up the blank project.
+    stage = 'target key';
+    const key = serviceKey(await api('api-keys?reveal=true'));
+    log('::add-mask::' + key);
     stage = 'empty database';
     await idle(api);
     await execute(sql.EMPTY);
@@ -247,11 +272,6 @@ async function runSnapshot({ dir, selector, env = process.env, send = fetch, now
     stage = 'synthetic access';
     await execute(sql.privacy({ synthetic: true }));
     await execute(sql.structure(counts, false));
-    stage = 'target key';
-    const keys = await api('api-keys?reveal=true');
-    const key = keys.find(k => k.name === 'service_role')?.api_key;
-    requireCheck(typeof key === 'string' && /^[a-zA-Z0-9._-]+$/.test(key));
-    log('::add-mask::' + key);
     const request = restore.client(origin, key, send);
     stage = 'schema ready';
     // A newly created relation can take several seconds to appear in PostgREST.
@@ -268,7 +288,7 @@ async function runSnapshot({ dir, selector, env = process.env, send = fetch, now
     await isolated(api, archive.expectedFlags);
     await signInOff(request, pause);
     await execute(sql.structure(counts, false));
-    log('Branch, private schema and synthetic access verified. Importing once.');
+    log('Project, private schema and synthetic access verified. Importing once.');
     stage = 'rows and readback';
     await restore.importAndReadBack(request, plan, () => {});
     stage = 'occupied target';
@@ -298,8 +318,8 @@ async function runSnapshot({ dir, selector, env = process.env, send = fetch, now
   } catch {
     throw new Error('snapshot rehearsal stopped at ' + stage);
   } finally {
-    log('Remove the temporary branch and independently confirm its absence, including on failure.');
+    log('Delete the temporary project and independently confirm its absence, including on failure.');
   }
 }
 
-module.exports = { runSnapshot, checkArchive, checkBranch };
+module.exports = { runSnapshot, checkArchive, checkProject };

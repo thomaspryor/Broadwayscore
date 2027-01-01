@@ -1,6 +1,6 @@
 'use strict';
 
-// Only the manual disposable-branch drill uses this SQL. Never issue it to the source.
+// Only the manual disposable-project drill uses this SQL. Never issue it to the source.
 // The two files come from the digest-pinned, decrypted export of our own catalog.
 // Keep role changes local to a transaction. No caller-supplied identifiers, no row output.
 const triggers = `from pg_trigger t join pg_class c on c.oid=t.tgrelid

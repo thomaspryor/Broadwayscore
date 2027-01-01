@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
-const { runSnapshot, checkBranch, checkArchive } = require('./hosted-snapshot');
+const { runSnapshot, checkProject, checkArchive } = require('./hosted-snapshot');
 const core = require('./supabase-backup-core');
 const { keys } = require('./supabase-restore-plan');
 const { STEPS } = require('./supabase-schema-snapshot');
@@ -18,24 +18,38 @@ const parent = 'a'.repeat(20), target = 'b'.repeat(20);
 const owner = '00000000-0000-4000-8000-000000000001';
 const photo = owner + '/example.jpg';
 const user = { id: owner, email: 'fixture@example.invalid' };
-const branch = {
-  name: 'restore-drill-snapshot-12345-1', project_ref: target, parent_project_ref: parent, persistent: false,
-  is_default: false, with_data: false, created_at: new Date(now - 300000).toISOString(),
-  preview_project_status: 'ACTIVE_HEALTHY', status: 'FUNCTIONS_DEPLOYED',
-};
+const live = { id: parent, ref: parent, organization_id: 'org', region: 'us-west-2', name: 'live',
+  created_at: '2026-01-28T00:00:00Z', status: 'ACTIVE_HEALTHY' };
+const project = { ...live, id: target, ref: target, name: 'restore-drill-snapshot-12345-1',
+  created_at: new Date(now - 300000).toISOString() };
 const prefix = 'daily/2026-12-29/run-12345-1';
 const bytes = Buffer.from([255, 216, 255, 217]);
 
-test('only one recent, ready, blank, explicitly temporary sibling matches the pinned export', () => {
-  const check = list => checkBranch(parent, list, branch.name, now);
-  assert.equal(check([branch]), target);
-  for (const fault of [{ project_ref: parent }, { project_ref: 'bad' }, { parent_project_ref: target },
-    { persistent: true }, { is_default: undefined }, { is_default: true }, { with_data: true }, { with_data: undefined },
-    { name: 'restore-drill-snapshot-12345-2' }, { preview_project_status: 'CREATING' },
-    { created_at: '2026-12-28' }, { created_at: '2030-03-03' }, { status: 'CREATING_PROJECT' }]) {
-    assert.throws(() => check([{ ...branch, ...fault }]));
+test('only one recent, ready, separate project made for the pinned export is accepted', () => {
+  const check = (list, branches = []) => checkProject(parent, list, branches, project.name, now);
+  const main = { name: 'main', project_ref: parent };
+  assert.equal(check([live, project]), target);
+  assert.equal(check([project, live], [main]), target);
+  for (const fault of [{ ref: parent, id: parent }, { ref: 'bad', id: 'bad' }, { ref: undefined, id: undefined }, { id: 'c'.repeat(20) },
+    { organization_id: 'other' }, { organization_id: undefined }, { region: 'eu-west-1' },
+    { name: 'restore-drill-snapshot-12345-2' }, { name: 'live' }, { name: undefined },
+    { status: 'COMING_UP' }, { status: undefined }, { created_at: undefined },
+    { created_at: new Date(now - 6 * 3600000).toISOString() }, { created_at: '2030-03-03' }]) {
+    assert.throws(() => check([live, { ...project, ...fault }]), JSON.stringify(fault));
   }
-  for (const bad of [null, [], [branch, branch], [branch, { ...branch, name: 'other' }]]) assert.throws(() => check(bad));
+  const other = { ...project, ref: 'c'.repeat(20), id: 'c'.repeat(20) };
+  for (const bad of [null, {}, [], [live], [project], [live, live, project], [live, project, project], [live, project, other],
+    [live, project, { ...other, name: 'restore-drill-snapshot-9-9' }], [live, project, { ...project, name: 'other' }]]) {
+    assert.throws(() => check(bad));
+  }
+  // A changed answer that drops the same field from both projects must not match by absence.
+  for (const field of ['organization_id', 'region']) {
+    assert.throws(() => check([{ ...live, [field]: undefined }, { ...project, [field]: undefined }]));
+  }
+  for (const branches of [null, {}, [{ project_ref: target }], [main, { project_ref: target }]]) {
+    assert.throws(() => check([live, project], branches));
+  }
+  for (const ref of [undefined, '', target]) assert.throws(() => checkProject(ref, [live, project], [], project.name, now));
 });
 
 function fixture(t) {
@@ -97,7 +111,7 @@ test('only a complete matching snapshot, a parseable inventory and the original 
   const archive = await checkArchive(good);
   assert.equal(archive.plan.tables.length, 4);
   assert.equal(archive.photos[0].linked, true);
-  assert.equal(archive.branchName, branch.name);
+  assert.equal(archive.projectName, project.name);
   assert.equal(archive.settingsCount, Object.keys(good.settings).length);
   for (const fault of [
     f => { f.env.DAILY_PREFIX = 'daily/2026-12-29/run-12345-2'; },
@@ -156,7 +170,12 @@ function rehearsal(t, fault = '') {
       if (endpoint === '/v1/projects/' + parent + '/branches') {
         assert.equal(method, 'GET');
         trace.push('discovery');
-        return ok([fault === 'wrong' || (fault === 'changed' && trace.filter(x => x === 'discovery').length > 1) ? { ...branch, is_default: true } : branch]);
+        return ok(fault === 'branch' ? [{ project_ref: target }] : []);
+      }
+      if (endpoint === '/v1/projects') {
+        assert.equal(method, 'GET');
+        const wrong = fault === 'wrong' || (fault === 'changed' && trace.includes('discovery'));
+        return ok([live, wrong ? { ...project, organization_id: 'other' } : project]);
       }
       const prefix = '/v1/projects/' + target + '/';
       assert.ok(endpoint.startsWith(prefix));
@@ -186,7 +205,10 @@ function rehearsal(t, fault = '') {
       if (name === 'config/auth/third-party-auth' || name === 'functions') return ok(fault === name ? [{}] : []);
       if (name === 'custom-hostname') return ok({ status: fault === 'alias' ? '5_services_reconfigured' : '1_not_started' });
       if (name === 'vanity-subdomain') return ok({ status: 'not-used' });
-      if (name === 'api-keys?reveal=true') return ok([{ name: 'service_role', api_key: 'mock-key' }]);
+      if (name === 'api-keys?reveal=true') return ok(fault === 'no key' ? [{ name: 'anon', type: 'legacy', api_key: 'public' }]
+        : fault === 'two keys' ? [{ name: 'a', type: 'secret', api_key: 'mock-key' }, { name: 'b', type: 'secret', api_key: 'x' }]
+          : fault === 'new key' ? [{ name: 'default', type: 'publishable', api_key: 'public' }, { name: 'default', type: 'secret', api_key: 'mock-key' }]
+            : [{ name: 'service_role', api_key: 'mock-key' }]);
       throw new Error('unexpected request');
     }
     assert.equal(u.host, target + '.supabase.co');
@@ -246,7 +268,7 @@ function rehearsal(t, fault = '') {
 test('complete rehearsal checks schema, auth, one import, readback, bytes, RLS and triggers in order', async t => {
   const { run, logs, trace } = rehearsal(t);
   await run();
-  const order = ['discovery','empty','PATCH config/auth','setup','synthetic','GET api-keys?reveal=true','GET profiles',
+  const order = ['discovery','GET api-keys?reveal=true','empty','PATCH config/auth','setup','synthetic','GET profiles',
     'discovery','GET config/auth','GET sign-in','POST users','POST reviews','GET reviews','POST photo','GET photo','access','triggers','access'];
   let i = 0;
   for (const part of trace) if (part === order[i]) i++;
@@ -255,8 +277,15 @@ test('complete rehearsal checks schema, auth, one import, readback, bytes, RLS a
   assert.equal(logs.filter(s => s.startsWith('::add-mask::')).length, 1);
 });
 
+test('a project with only the newer secret key restores, and a missing key stops before any write', async t => {
+  await rehearsal(t, 'new key').run();
+  const { run, trace } = rehearsal(t, 'no key');
+  await assert.rejects(run(), /stopped at target key/);
+  assert.ok(!trace.some(s => /^(POST|PATCH) |^(empty|setup)$/.test(s)));
+});
+
 test('wrong or unverified destinations and config drift never receive a record', async t => {
-  for (const fault of ['wrong','changed','empty','answer','smtp','hook','ignored','alias','functions',
+  for (const fault of ['wrong','branch','changed','no key','two keys','empty','answer','smtp','hook','ignored','alias','functions',
     'config/auth/third-party-auth','seeding','missing','null','runtime','setup','synthetic','cache','dirty']) {
     const { run, trace } = rehearsal(t, fault);
     await assert.rejects(run(), /^Error: snapshot rehearsal stopped at [a-z -]+$/, fault);
@@ -293,7 +322,7 @@ test('only the manual hosted step receives project access and it refuses either 
     assert.ok(hosted.includes(name + ': ${{ secrets.' + name + ' }}'));
     const { f, run, trace } = rehearsal(t);
     delete f.env[name];
-    await assert.rejects(run(), /stopped at branch/);
+    await assert.rejects(run(), /stopped at project/);
     assert.deepEqual(trace, []);
   }
 });
