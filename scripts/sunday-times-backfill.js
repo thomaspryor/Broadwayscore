@@ -11,7 +11,7 @@ require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const lib = require('./lib/sunday-times-backfill');
-const { safeRenameReview, safeUnlinkReview } = require('./lib/review-write-guard');
+const { safeWriteReview, safeRenameReview, safeUnlinkReview } = require('./lib/review-write-guard');
 
 if (require.main === module && process.argv.some((a) => a === '--help' || a === '-h')) {
   console.log('Usage: node scripts/sunday-times-backfill.js --cache=DIR --review-texts=DIR [--write] | --coverage');
@@ -62,7 +62,7 @@ function dropStubs(dir, write) {
     return !d.fullText && !d.originalScore && !d.wrongShow && !d.wrongProduction && !d.duplicateOf && !d.humanReviewScore
       && !Object.keys(d).some((k) => /excerpt|pullquote|aggregatorstars|assignedscore|thumb/i.test(k) && d[k]);
   });
-  return stubs.map((file) => ({ file, body: fs.readFileSync(file) })).filter((s) => !write || safeUnlinkReview(s.file).wrote);
+  return stubs.map((file) => ({ file, body: fs.readFileSync(file, 'utf8') })).filter((s) => !write || safeUnlinkReview(s.file).wrote);
 }
 
 function main() {
@@ -129,7 +129,7 @@ function main() {
       }, { dryRun: !write, reviewTextsDir: textsDir });
       Object.assign(entry, { url: hit.url, date: hit.date, critic, match: hit.how, write: res.action, ...(res.reason ? { reason: res.reason } : {}), ...(res.heldOutRule ? { heldOutRule: res.heldOutRule } : {}) });
       // Nothing was filed in its place: the stub goes back.
-      if (res.action === 'skipped') { if (write) for (const s of stubs) fs.writeFileSync(s.file, s.body); }
+      if (res.action === 'skipped') { if (write) for (const s of stubs) safeWriteReview(s.file, JSON.parse(s.body), { force: true }); }
       else if (write) for (const s of stubs) if (s.file !== res.filepath) touched.deleted.push(s.file);
       if (write && res.filepath && res.action !== 'skipped') touched.written.push(res.filepath);
       // A refused or suppressed write is not a held review: leave it to be looked at again.
