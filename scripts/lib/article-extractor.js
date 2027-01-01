@@ -529,14 +529,56 @@ function extractBritishTheatreBody(html) {
  */
 function extractCurtainUpBody(html) {
   const credit = /<table\b[^>]*class\s*=\s*["']?[^"'>]*\bcredit\b/i.exec(html);
-  if (!credit) return null;
+  const body = credit ? curtainUpBodyBefore(html, credit.index, /<\/table>/gi) : null;
+  return body || curtainUpOtherLayoutBody(html);
+}
+
+/** Review-sized running prose: long enough, and written in sentences (menus, cast and song lists are not). */
+function curtainUpIsProse(html, min) {
+  const text = stripHtml(html.replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, ' '));
+  return text.length >= min && (text.match(/[a-z)\d]{2}[.?!]["'”’)]*\s/g) || []).length >= Math.max(3, text.length / 500);
+}
+
+/** The bare text between the last layout close (`startRe`) and `end`, or null when there is too little of it. */
+function curtainUpBodyBefore(html, end, startRe, { min = 300, whole = false } = {}) {
   // Photo tables (class pic) can sit mid-review; drop them so the last </table>
   // is the header/nav one and the whole review is kept.
-  const region = html.slice(0, credit.index).replace(/<table\b[^>]*class\s*=\s*["']?[^"'>]*\bpic\b[\s\S]*?<\/table>/gi, ' ');
-  const start = region.toLowerCase().lastIndexOf('</table>');
-  if (start < 0) return null;
-  const body = stripHtml(region.slice(start + 8));
-  return body.length >= 300 ? body : null;
+  const region = html.slice(0, end).replace(/<table\b[^>]*class\s*=\s*["']?[^"'>]*\bpic\b[\s\S]*?<\/table>/gi, ' ');
+  const starts = [...region.matchAll(startRe)];
+  if (!starts.length) return null;
+  const last = starts[starts.length - 1];
+  const from = last.index + last[0].length;
+  const body = stripHtml(region.slice(from));
+  if (body.length < min) return null;
+  // `whole`: some pages stack a newer review above an older one, or break one review with a heading or table. Keeping only
+  // the lower part would file half a review, or another production's, so prose above the start means no text at all.
+  // The right-aligned cell is the quote from the play that opens many 2016-19 pages.
+  if (whole && (!curtainUpIsProse(region.slice(from), min)
+    || region.slice(0, last.index).split(/(?=<\/?(?:table|td|tr|h[1-4])\b)/i)
+      .some((part) => !/^<td\b[^>]*align\s*=\s*["']?right/i.test(part) && curtainUpIsProse(part, 400)))) return null;
+  return body;
+}
+
+/**
+ * CurtainUp's other layouts (BRO-10429); 129 of 353 reviews had no text, mostly because of them. 2016-19 pages close the review with the
+ * white "Search CurtainUp" cell; the 1990s pages wrap everything in one table, open the review after an <h2>/<h3> and close
+ * it with a grey, bordered or song-list table; some never close the menu table, so the review opens with the "center"
+ * cell. The first boundary with a review-sized text before it wins.
+ */
+function curtainUpOtherLayoutBody(html) {
+  // An unquoted value ends at the first space, so `class=yellow bgcolor=white` is not a white cell.
+  const cls = (names) => `class\\s*=\\s*(?:"[^">]*\\b|'[^'>]*\\b)?(?:${names})\\b`;
+  const endRe = new RegExp(`<td\\b[^>]*${cls('white|gr[ae]y')}|<table\\b[^>]*(?:bgcolor\\s*=\\s*["']?#cccccc|${cls('credit|plain')}|border\\s*=\\s*["']?4\\b)`, 'gi');
+  const startRe = new RegExp(`</table>|</h[1-4]>|<td\\b[^>]*${cls('center')}[^>]*>`, 'gi');
+  for (const end of html.matchAll(endRe)) {
+    const body = curtainUpBodyBefore(html, end.index, startRe, { min: 900, whole: true });
+    if (!body) continue;
+    // More review below the boundary: it was a box inside the review, or the page holds two.
+    const more = html.slice(end.index).split(/(?=<\/?(?:table|td|tr|h[1-4])\b)/i)
+      .some((part) => !/Search\s+CurtainUp|<script|REVIEW FEEDBACK/i.test(part) && curtainUpIsProse(part, 900));
+    return more ? null : body;
+  }
+  return null;
 }
 
 /**
