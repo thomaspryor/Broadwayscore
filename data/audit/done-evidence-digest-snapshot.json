@@ -1,12 +1,7 @@
 {
-  "generatedAt": "2027-01-01T10:39:16.293Z",
-  "bannerText": "240/286 Done(14d) verified on main · 31 FAILED · 0 vacuous · 16 stuck-but-done · 6 mis-armed, needs re-arming (BRO-9523, BRO-10378, BRO-10374, +3 more)",
+  "generatedAt": "2027-01-01T11:19:35.889Z",
+  "bannerText": "228/273 Done(14d) verified on main · 30 FAILED · 0 vacuous · 10 stuck-but-done · 5 mis-armed, needs re-arming (BRO-10378, BRO-10374, BRO-10268, +2 more)",
   "items": [
-    {
-      "title": "FAILED BRO-9755 — Root cause: \"process-feedback.yml is running % of the time it should\" keeps coming back (3 cards in 30 days)",
-      "detail": "FAIL: last case 10d ago, needs 21 (newest 2026-12-21T12:31:12.529Z)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9755/root-cause-process-feedbackyml-is-running-percent-of-the-time-it"
-    },
     {
       "title": "FAILED BRO-9604 — Root cause: \"Opening-night reviews stuck ≥ min\" keeps coming back (6 cards in 30 days)",
       "detail": "FAIL: last case 13d ago, needs 21 (newest 2026-12-19T06:22:08.643Z)",
@@ -14,7 +9,7 @@
     },
     {
       "title": "FAILED BRO-9564 — Stop workflows leaving multi-writer files uncommitted before push (autostash conflicts, 34 in 7d)",
-      "detail": "[check-health-row-absent] FAIL: \"Push-retry deadman\" still listed in the 2027-01-01T10:27:23.379Z health snapshot",
+      "detail": "[check-health-row-absent] FAIL: \"Push-retry deadman\" still listed in the 2027-01-01T11:10:53.937Z health snapshot",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9564/stop-workflows-leaving-multi-writer-files-uncommitted-before-push"
     },
     {
@@ -41,7 +36,12 @@
       "title": "FAILED BRO-9137 — Root cause: \"Bundle Size Check is red on main\" keeps coming back (3 cards in 30 days)",
       "detail": "FAIL: last case 12d ago, needs 21 (newest 2026-12-19T14:32:01.035Z)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9137/root-cause-bundle-size-check-is-red-on-main-keeps-coming-back-3-cards"
+    },
+    {
+      "title": "FAILED BRO-9087 — Root cause: \"Close-out batch: card with no runnable check\" keeps coming back (3 cards in 30 days)",
+      "detail": "FAIL: last case 0d ago, needs 21 (newest 2026-12-31T13:36:04.610Z)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9087/root-cause-close-out-batch-card-with-no-runnable-check-keeps-coming"
     }
   ],
-  "moreCount": 39
+  "moreCount": 32
 }
