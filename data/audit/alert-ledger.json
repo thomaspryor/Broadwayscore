@@ -10025,13 +10025,13 @@
       "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 22 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2027-01-01T13:50:50.754Z",
+      "lastSeen": "2027-01-01T14:46:06.270Z",
       "lastNotifiedAt": "2027-01-01T01:25:41.117Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 88,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18881,13 +18881,13 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.382Z",
-      "lastSeen": "2027-01-01T14:06:19.710Z",
+      "lastSeen": "2027-01-01T14:59:18.671Z",
       "lastNotifiedAt": "2027-01-01T01:28:22.382Z",
       "lastSurfacedAt": "2027-01-01T01:28:22.382Z",
       "notifyCount": 34,
       "cardId": null,
       "linearIdentifier": "BRO-10125",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40545,22 +40545,20 @@
       "resolveReason": "show aged out of the recent window and has no B/F/G row (BRO-8250)"
     },
     "syndicated-critic-pairs:unexplained": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Same-critic outlet pairs: 2 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
-      "incidentOpenedAt": "2027-01-01T11:13:06.447Z",
-      "lastSeen": "2027-01-01T11:13:06.447Z",
-      "lastNotifiedAt": "2027-01-01T11:13:06.447Z",
+      "incidentOpenedAt": "2027-01-01T14:46:27.597Z",
+      "lastSeen": "2027-01-01T14:46:27.597Z",
+      "lastNotifiedAt": "2027-01-01T14:46:27.597Z",
       "lastSurfacedAt": null,
-      "notifyCount": 51,
+      "notifyCount": 52,
       "cardId": null,
-      "linearIdentifier": "BRO-9183",
-      "resolvedAt": "2027-01-01T13:51:27.102Z",
-      "resolveReason": "no unexplained same-critic outlet pairs"
+      "linearIdentifier": "BRO-9183"
     },
     "default-critic-diversity:unflagged": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
@@ -40571,7 +40569,9 @@
       "notifyCount": 31,
       "cardId": null,
       "linearIdentifier": "BRO-10320",
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2027-01-01T14:47:10.512Z",
+      "resolveReason": "every multi-critic defaultCritic outlet is marked multiAuthor"
     },
     "approved-fix-drift:unexplained": {
       "status": "resolved",
@@ -69376,13 +69376,13 @@
       "title": "LLM reviewer daily spend over budget",
       "firstSeen": "2027-01-01T01:28:22.537Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.537Z",
-      "lastSeen": "2027-01-01T14:06:19.741Z",
+      "lastSeen": "2027-01-01T14:59:18.690Z",
       "lastNotifiedAt": "2027-01-01T01:28:22.537Z",
       "lastSurfacedAt": "2027-01-01T01:28:22.537Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "aggregator-health:lbo-roundups:coverage-drop": {
       "status": "open",
@@ -69624,7 +69624,7 @@
       "resolvedAt": "2027-01-01T13:41:28.931Z"
     },
     "land:land/bro-10359-ticketed-not-waiting": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: colocated-tests red on land/bro-10359-ticketed-not-waiting",
       "firstSeen": "2027-01-01T12:10:45.191Z",
@@ -69634,7 +69634,9 @@
       "lastSurfacedAt": "2027-01-01T12:10:45.191Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T14:48:21.040Z",
+      "resolveReason": "superseded: land/bro-10359-ticketed-not-waiting-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-10449-strict-replacements": {
       "status": "resolved",
