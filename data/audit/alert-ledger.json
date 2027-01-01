@@ -69827,7 +69827,7 @@
       "title": "Test red on main: CLI: healthy fixture exits 0 [testCodeFailure] (check-discovery-source-blind.test.mjs)",
       "firstSeen": "2027-01-01T17:44:09.111Z",
       "incidentOpenedAt": "2027-01-01T17:44:09.111Z",
-      "lastSeen": "2027-01-01T19:11:51.682Z",
+      "lastSeen": "2027-01-01T19:24:01.156Z",
       "lastNotifiedAt": "2027-01-01T17:44:09.111Z",
       "lastSurfacedAt": "2027-01-01T17:44:09.111Z",
       "notifyCount": 1,
@@ -69841,7 +69841,7 @@
       "title": "Test red on main: CLI: the live file shape (streaks 22-24) exits 1 with a ::error:: naming the sources [testCodeFailure] (check-discovery-source-blind.test.mjs)",
       "firstSeen": "2027-01-01T17:44:09.165Z",
       "incidentOpenedAt": "2027-01-01T17:44:09.165Z",
-      "lastSeen": "2027-01-01T19:11:51.727Z",
+      "lastSeen": "2027-01-01T19:24:01.183Z",
       "lastNotifiedAt": "2027-01-01T17:44:09.165Z",
       "lastSurfacedAt": "2027-01-01T17:44:09.165Z",
       "notifyCount": 1,
@@ -69890,7 +69890,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-9875-haiku-compare": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9875-haiku-compare",
       "firstSeen": "2027-01-01T18:31:04.031Z",
@@ -69900,7 +69900,8 @@
       "lastSurfacedAt": "2027-01-01T18:31:04.031Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T19:24:01.061Z"
     },
     "dependabot-pr:1273": {
       "status": "open",
