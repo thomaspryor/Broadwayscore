@@ -20,15 +20,19 @@ const BYLINE = new RegExp(String.raw`["”'’]\s*[-–—]?\s*${NAME}\s*(?:\s(?
 const CAPS_BYLINE = new RegExp(String.raw`\b[A-Z][A-Z.'’-]+(?:\s+[A-Z][A-Z.'’-]+){1,2}\s+(?:for|of|from)\s+(?:the\s+)?${PRESS}(?![\p{L}])`, 'gu');
 const LINKS_LINE = /External links to full reviews/i;
 const SAY = String.raw`(?:(?:had|have)\s+to\s+say|have\s+said|are\s+saying|said|says?)\b`;
-const HEADING = new RegExp(String.raw`(?:^|\n|[.!?"”…)]\s?)\s*(?:and\s+)?(?:(?:here(?:['’]s| is)\s+)?what\s+(?:the\s+|some\s+)?(?:other\s+(?:reviewers|critics)|popular\s+press)\s+${SAY}|(?:here(?:['’]s| is)\s+)?what\s+the\s+(?:critics|press)\s+${SAY}\s*(?:[:…]|\.\.))`, 'iu');
+const HEADING = new RegExp(String.raw`(?:^|\n|[.!?"”…)]\s?)\s*(?:and\s+)?(?:(?:here(?:['’]s| is)\s+)?what\s+(?:the\s+|some\s+)?(?:other\s+(?:reviewers|critics)|popular\s+press)\s+${SAY}\s*(?:[:…"“\n]|\.\.)|(?:here(?:['’]s| is)\s+)?what\s+the\s+(?:critics|press)\s+${SAY}\s*(?:[:…]|\.\.))`, 'iu');
 const AFTER_CREDIT = /^[\s,.()–—-]*(?:[★☆✩✭\s]+|(?:\d|one|two|three|four|five)[ -]?stars?|\d ?\/ ?5)?[\s,.()]*(?:["“‘']|Originally published|$)/iu;
 const STRIP_OUTLETS = new Set(['nytg', 'london-theatre']);
+const MAX_CUTTING = 1200;
 const TICKETS_LINE = /tickets are (?:now )?on sale(?: (?:until|now)[^."“]{0,24})?\s*$/i;
 const MIN_OWN_SHARE = 0.25; // earlier than this it is a page of cuttings or a critic's opening aside, not a strip under a review
 
-/** Where the quotation closed at `close` opens: the nearest mark that starts a sentence, not a title inside one. */
+/**
+ * Where the quotation closed at `close` opens: the nearest mark that starts a sentence, not a title inside one. -1 when
+ * none opens near: the cutting lost its opening mark, and further up is the critic's own text.
+ */
 function openingMark(text, close) {
-  for (let i = close - 1; i >= 0; i--) {
+  for (let i = close - 1; i >= Math.max(0, close - MAX_CUTTING); i--) {
     if (!'"“‘\''.includes(text[i])) continue;
     const before = text.slice(Math.max(0, i - 40), i);
     if (/\S$/.test(before) && /\s/.test(text[i + 1] || ' ')) continue; // glued to the word before, loose after: a closing mark

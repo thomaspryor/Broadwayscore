@@ -45,6 +45,11 @@ test('a heading marks the start even when the critic quotes a line of the play f
 test('a review that quotes the play, a title or one colleague in passing is not cut', () => {
   const quoting = `${filler('Green')} "I want to be happy," she says. Ben Brantley, The New York Times, once called it "a pie in the face." ${filler('Green again')}`;
   assert.equal(otherCriticsBlockStart(quoting, 'nytimes'), -1);
+  const prose = `${filler('Green')} She sings well. What other critics said about act two is wrong. ${filler('Green again')}`;
+  assert.equal(otherCriticsBlockStart(prose, 'variety'), -1);
+  // The first cutting lost its opening mark: the critic's own line further up is not taken for it.
+  const torn = `${filler('Green')} At the end she shouts: "We are home!" The second act collapses all the same. ${filler('Greene').repeat(3)} a ruined evening"Ben Brantley for New York Times ${STRIP}`;
+  assert.ok(stripOtherCriticsBlock(torn, 'nytg').includes('The second act collapses all the same.'));
   assert.equal(otherCriticsBlockStart(`${STRIP} ${filler('Roundup')}`, 'nytg'), -1, 'a page that opens with cuttings is not a review with a strip under it');
 });
 
@@ -97,6 +102,8 @@ test('both texts hold the line: a credit to the colleague or a scanned page with
   const b = rec('guardian', 'Bob Baker', `${filler('Baker')} ${THEIRS}`);
   const week = rec('theweek', 'Ann Able', `${filler('Able')} "${THEIRS}" said Bob Baker in The Guardian. ${filler('tail')}`);
   assert.deepEqual(verdicts([row(week, THEIRS), row(b, THEIRS)], [week, b]), ['borrowed:credited-to-them', 'own']);
+  const nameless = { ...week, criticName: 'Unknown' };
+  assert.deepEqual(verdicts([row(nameless, THEIRS), row(b, THEIRS)], [nameless, b]), ['own', 'own'], 'the name near the line may be the missing byline');
   const scan = rec('mail', 'Cy Cole', `${filler('Cole')} ${THEIRS}`, { url: null });
   assert.deepEqual(verdicts([row(scan, THEIRS), row(b, THEIRS)], [scan, b]), ['borrowed:print-scan', 'own']);
   const scan2 = rec('times', 'Di Dunn', `${filler('Dunn')} ${THEIRS}`, { url: null });
@@ -116,16 +123,24 @@ test('one article filed under two credits is a double count, not a borrowed quot
   assert.deepEqual(verdicts([row(c, `${title} is a joy from the first note to the very last one.`), row(d, null)], [c, d], title), ['own', 'own']);
 });
 
+test('a review is matched by its link when the row has no byline or another spelling', () => {
+  const a = rec('blog', 'Unknown', filler('Able'));
+  const b = rec('paper', 'Bob Baker', `${filler('Baker')} ${THEIRS}`);
+  assert.deepEqual(verdicts([{ ...row(a, THEIRS), criticName: null }, row(b, THEIRS)], [a, b]), ['borrowed:only-in-theirs', 'own']);
+  assert.deepEqual(verdicts([{ ...row(a, THEIRS), criticName: 'Anne  Able' }, row(b, THEIRS)], [a, b]), ['borrowed:only-in-theirs', 'own']);
+});
+
 test('no text holds a line shown on two critics: it is shown on neither', () => {
   const a = rec('paper', 'Ann Able', filler('Able'));
   const b = rec('blog', 'Bob Baker', filler('Baker'));
   assert.deepEqual(verdicts([row(a, THEIRS), row(b, THEIRS)], [a, b]), ['unclear:in-neither', 'unclear:in-neither']);
 });
 
-test('before publishing, the line is taken off the wrong critic, replaced and checked, and stays on its author', async () => {
+for (const first of ['borrower', 'author']) test(`before publishing, the line is taken off the wrong critic, replaced and checked, and stays on its author (${first} first on disk)`, async () => {
   const a = rec('nysr', 'Ann Able', `${filler('Able')} ${MINE}`, { candidates: [THEIRS, MINE] });
   const b = rec('nysr', 'Bob Baker', `${filler('Baker')} ${THEIRS}`, { candidates: [THEIRS] });
-  const fs = files(a, b);
+  const fs = first === 'author' ? files(b, a) : files(a, b);
+  const pathOf = (d) => fs.find((f) => f.data.criticName === d.criticName).path;
   const disk = new Map(fs.map((f) => [f.path, structuredClone(f.data)]));
   const rows = [row(a, THEIRS), row(b, THEIRS)];
   const ledger = new Map([[C.ledgerKey(SHOW.id, THEIRS), 'ok']]); // the show check passed it: it is about the right show
@@ -142,8 +157,9 @@ test('before publishing, the line is taken off the wrong critic, replaced and ch
   const stat = await settleRows(o);
   assert.deepEqual(rows.map((r) => r.pullQuote), [MINE, THEIRS]);
   assert.deepEqual([stat.refused, stat.borrowed, stat.replaced], [1, 1, 1]);
-  assert.deepEqual(disk.get('/x/0.json').pullQuoteOtherCritic, [C.refusalKey(THEIRS, SHOW.id)]);
-  assert.equal(disk.get('/x/0.json').pullQuoteOtherShow, undefined);
+  assert.deepEqual(disk.get(pathOf(a)).pullQuoteOtherCritic, [C.refusalKey(THEIRS, SHOW.id)]);
+  assert.equal(disk.get(pathOf(a)).pullQuoteOtherShow, undefined);
+  assert.equal(disk.get(pathOf(b)).pullQuoteOtherCritic, undefined, 'the author keeps the line on the next rebuild too');
   assert.equal(ledger.get(C.ledgerKey(SHOW.id, THEIRS)), 'ok', 'the ledger is per show: a refusal there would take the line off its author too');
   assert.equal(findBorrowed(o).size, 0);
 });

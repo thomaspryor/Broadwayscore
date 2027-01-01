@@ -40,12 +40,12 @@ const LEDGER = path.join(ROOT, 'data', 'audit', 'pull-quote-show-checked.txt');
 const BATCH = 10;
 const ROUNDS = 4; // a refused quote's replacement is checked too, this many times in one run
 
-/** The review file a row was built from: the one whose own pick is the row's quote, else the same critic's. */
+/** The review file a row was built from: the one whose own pick is the row's quote (the same critic's first), else the same critic's. */
 function findRecord(row, files, pick) {
   const mine = files.filter((f) => f.data.outletId === row.outletId || f.name.startsWith(`${row.outletId}--`));
   const hash = C.quoteHash(row.pullQuote);
   const picks = (f) => { try { return C.quoteHash(pick(f.data)) === hash; } catch { return false; } };
-  return mine.find(picks) || mine.find((f) => !f.data.duplicateOf && f.data.criticName === row.criticName) || null;
+  return mine.find((f) => f.data.criticName === row.criticName && picks(f)) || mine.find(picks) || mine.find((f) => !f.data.duplicateOf && f.data.criticName === row.criticName) || null;
 }
 
 /** Did a model score this review citing the refused quote as its evidence? Then it read the other show. Only a score the scorer may redo counts. */
@@ -152,7 +152,10 @@ async function settleRows(o) {
   for (const it of queue) {
     if (!cache.has(it.row.showId)) cache.set(it.row.showId, o.readShow(it.row.showId));
     it.show = o.showsById[it.row.showId];
-    it.file = findRecord(it.row, cache.get(it.row.showId), (d) => o.pick(d, it.show));
+    // The record the comparison read, never a colleague's that yields the same quote: the refusal would land on its author.
+    const compared = borrowed.has(it.row) && o.borrowed.get(it.row).file;
+    it.file = compared ? cache.get(it.row.showId).find((f) => f.name === compared.name) || null
+      : findRecord(it.row, cache.get(it.row.showId), (d) => o.pick(d, it.show));
   }
   queue = queue.filter((it) => !human(it));
   for (let round = 0; round < ROUNDS && queue.length; round++) {

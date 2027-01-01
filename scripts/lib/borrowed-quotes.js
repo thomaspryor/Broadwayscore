@@ -116,7 +116,8 @@ function quoteOwner(quote, mine, others, shownOn = () => false, title = '') {
   for (const d of others) {
     if (d === mine || samePerson(mine, d) || (d.url && d.url === mine.url)) continue;
     const both = shownOn(d);
-    const credited = inMine && creditsLineTo(mine, key, fullName(d));
+    // On a review stored without its byline a name near the line is most likely that byline.
+    const credited = inMine && !!critic(mine) && creditsLineTo(mine, key, fullName(d));
     if (inMine && mine.url && !credited && !both) continue; // nothing below can apply: spares reading every other text
     if (!holds(d, key)) {
       if (both && !inMine) unclear = unclear || { verdict: 'unclear', rule: 'in-neither', from: d };
@@ -135,20 +136,23 @@ function quoteOwner(quote, mine, others, shownOn = () => false, title = '') {
 }
 
 const outletOf = (d) => d.outletId || '';
-/** The record a live row was built from, without running the picker. */
+/** The record a live row was built from, by outlet, name and link. A row without a byline, or spelled otherwise, is matched by its link. */
 function recordOf(row, files) {
-  const mine = files.filter((f) => f.data.criticName === row.criticName && (outletOf(f.data) === row.outletId || f.name.startsWith(`${row.outletId}--`)));
-  return mine.find((f) => !f.data.duplicateOf && (!row.url || f.data.url === row.url)) || mine.find((f) => !f.data.duplicateOf) || null;
+  const outlet = files.filter((f) => !f.data.duplicateOf && (outletOf(f.data) === row.outletId || f.name.startsWith(`${row.outletId}--`)));
+  const linked = (list) => list.find((f) => row.url && f.data.url === row.url);
+  const named = outlet.filter((f) => critic(f.data) === critic(row));
+  return linked(named) || named.find((f) => critic(row) || named.length === 1) || linked(outlet) || null;
 }
 
 /**
  * The rows of one show whose quote is another critic's, or stands under two critics with nothing to tell whose it is.
- * @returns {Map<object, {verdict:string, rule:string, from:object}>}
+ * @returns {Map<object, {verdict:string, rule:string, from:object, file:object}>} file = the row's own record: two critics of one outlet are easily mixed up
  */
 function borrowedRows(rows, files, title) {
   const out = new Map();
   const live = new Map();
-  for (const r of rows) { const f = recordOf(r, files); if (f) live.set(r, f.data); }
+  const fileOf = new Map();
+  for (const r of rows) { const f = recordOf(r, files); if (f) { live.set(r, f.data); fileOf.set(r, f); } }
   if (live.size < 2) return out;
   const shown = new Map();
   for (const [r, d] of live) if (r.pullQuote) { const k = quoteKey(r.pullQuote); shown.set(k, (shown.get(k) || new Set()).add(d)); }
@@ -157,7 +161,7 @@ function borrowedRows(rows, files, title) {
     if (!r.pullQuote) continue;
     const same = shown.get(quoteKey(r.pullQuote));
     const v = quoteOwner(r.pullQuote, d, records, (x) => same.has(x), title);
-    if (v.verdict !== 'own') out.set(r, v);
+    if (v.verdict !== 'own') out.set(r, { ...v, file: fileOf.get(r) });
   }
   return out;
 }

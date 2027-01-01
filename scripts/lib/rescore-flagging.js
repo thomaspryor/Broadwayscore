@@ -70,7 +70,7 @@ const TEXT_SELECTOR_CHANGED_AT = '2026-11-23T12:00:00Z';
 // BRO-10419: the picked text keeps closing prose the old cut dropped and loses comment forms; repinned without a CHANGED_AT bump, because the
 // files it affects were scored from full text already and are re-queued by isCutVerdictScore below.
 // BRO-10449: the picked text loses the strip of other critics' lines; repinned without a CHANGED_AT bump: re-queued by isOtherCriticsScore below.
-const TEXT_SELECTOR_SOURCE_SHA256 = '3c913d2dd4cf8cc4c36f47c8417f7d4a6392a5a7759284a3b279793b22721b5d';
+const TEXT_SELECTOR_SOURCE_SHA256 = '014d00fb050c4aaa7b17f8681e6b56eb69bfe94e5efbfd195bae7809eaf5efba';
 
 /**
  * Scored from an excerpt by an OLD selector, and the CURRENT selector now picks

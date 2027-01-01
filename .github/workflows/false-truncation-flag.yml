@@ -24,7 +24,7 @@ on:
         default: '0'
         type: string
       kind:
-        description: 'footer (BRO-4804) | bot-stub (BRO-2610, rescoreReason bot-stub-text) | cut-verdict (BRO-10419, closing-verdict-cut)'
+        description: 'footer (BRO-4804) | bot-stub (BRO-2610, rescoreReason bot-stub-text) | cut-verdict (BRO-10419, closing-verdict-cut) | other-critics (BRO-10449, other-critics-text)'
         required: false
         default: 'footer'
         type: string
@@ -69,7 +69,7 @@ jobs:
           KIND: ${{ inputs.kind }}
         run: |
           case "$MODE" in dry|apply) ;; *) echo "::error::mode must be dry|apply"; exit 1 ;; esac
-          case "$KIND" in footer|bot-stub|cut-verdict) ;; *) echo "::error::kind must be footer|bot-stub|cut-verdict"; exit 1 ;; esac
+          case "$KIND" in footer|bot-stub|cut-verdict|other-critics) ;; *) echo "::error::kind must be footer|bot-stub|cut-verdict|other-critics"; exit 1 ;; esac
           case "$WITHIN" in ''|*[!0-9]*) echo "::error::within_days must be a number"; exit 1 ;; esac
           case "$SAMPLE" in ''|*[!0-9]*) echo "::error::sample must be a number"; exit 1 ;; esac
 
@@ -88,14 +88,16 @@ jobs:
       # Before the push: once the flags are in the private repo a scheduled drain can score the
       # files, and their old scores would be missing from the A/B.
       - name: Snapshot scores for the A/B
-        if: inputs.mode == 'apply' && inputs.kind == 'cut-verdict'
+        if: inputs.mode == 'apply' && (inputs.kind == 'cut-verdict' || inputs.kind == 'other-critics')
+        env:
+          REASON: ${{ inputs.kind == 'other-critics' && 'other-critics-text' || 'closing-verdict-cut' }}
         shell: bash
         run: |
           mkdir -p ab
-          node scripts/report-false-truncation-ab.js --snapshot=ab/before.json --reason=closing-verdict-cut | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/report-false-truncation-ab.js --snapshot=ab/before.json --reason="$REASON" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload snapshot
-        if: inputs.mode == 'apply' && inputs.kind == 'cut-verdict'
+        if: inputs.mode == 'apply' && (inputs.kind == 'cut-verdict' || inputs.kind == 'other-critics')
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: ab-before
@@ -107,7 +109,7 @@ jobs:
         uses: ./.github/actions/push-review-texts
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
-          message: 'chore: flag ${{ inputs.kind }} scores for rescore [BRO-4804/BRO-2610/BRO-10419]'
+          message: 'chore: flag ${{ inputs.kind }} scores for rescore [BRO-4804/BRO-2610/BRO-10419/BRO-10449]'
 
       - name: Notify on failure
         if: failure()
