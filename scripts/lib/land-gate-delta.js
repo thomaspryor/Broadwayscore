@@ -505,6 +505,11 @@ function computeBranchRecheck(decisions, read, readFiles) {
   return { gates: scopes.map((x) => x.gate), scopes, failures, reason: `${failures.length} failure(s) to re-check` };
 }
 
+/** <out>/<gate>.files: the list land-gauntlet.sh GAUNTLET_SCOPE_DIR reads. Runner temp only. */
+function writeScopeFile(out, scope) {
+  fs.writeFileSync(path.join(out, `${scope.gate}.files`), `${scope.files.join('\n')}\n`);
+}
+
 function normalizeTestPath(p) {
   return path.posix.normalize(String(p).trim().replace(/\\/g, '/')).replace(/^\.\//, '');
 }
@@ -714,7 +719,7 @@ function main(argv = process.argv.slice(2)) {
     fs.mkdirSync(out, { recursive: true });
     for (const gate of gates) {
       const d = computeRerunScope({ gate, branch: readGateResult(dir, gate), branchFiles: readGateFiles(dir, gate) });
-      if (d.scoped) fs.writeFileSync(path.join(out, `${gate}.files`), `${d.files.join('\n')}\n`);
+      if (d.scoped) writeScopeFile(out, d);
       console.log(`${gate}: ${d.scoped ? 'base re-check scoped' : 'full base re-check'} — ${d.reason}`);
     }
     return 0;
@@ -740,7 +745,7 @@ function main(argv = process.argv.slice(2)) {
     const out = String(args['branch-recheck-scope']);
     const r = computeBranchRecheck(decisions, (g) => readGateResult(branchDir, g), (g) => readGateFiles(branchDir, g));
     fs.mkdirSync(out, { recursive: true });
-    for (const sc of r.scopes) fs.writeFileSync(path.join(out, `${sc.gate}.files`), `${sc.files.join('\n')}\n`);
+    for (const sc of r.scopes) writeScopeFile(out, sc);
     console.log(r.gates.length ? `recheck_gates=${r.gates.join(',')}` : `no branch re-check — ${r.reason}`);
     if (r.gates.length) {
       const lines = r.failures.map((f) => `- ${f.gate}: ${f.file}::${f.name}`);

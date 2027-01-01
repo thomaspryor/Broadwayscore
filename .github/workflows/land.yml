@@ -936,6 +936,7 @@ jobs:
       # variable LAND_BRANCH_RECHECK_DISABLED=true.
       - name: Re-check refused files on the branch
         id: recheck
+        shell: bash
         if: steps.delta.outcome == 'failure' && steps.confirm.outcome != 'success' && (steps.confirm.outcome != 'failure' || steps.confirm.outputs.fresh == 'true') && vars.LAND_BRANCH_RECHECK_DISABLED != 'true' && vars.LAND_STRICT_GATES != '1' && steps.rebase.outputs.deps_changed != 'true'
         continue-on-error: true
         timeout-minutes: 10

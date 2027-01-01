@@ -171,5 +171,10 @@
     "step": "Email owner \"it's fixed\" follow-ups (+ Gmail draft replies)",
     "script": "scripts/draft-fixed-replies.js",
     "reason": "Only reads data/audit/reader-outcomes.json; it writes no audit file."
+  },
+  {
+    "workflow": "land.yml",
+    "script": "scripts/lib/land-gate-delta.js",
+    "reason": "The land verdict judge writes only runner-temp files and the step summary, no audit data. Its continue-on-error steps hand their outcome to the 'Gate verdict' step, which fails the job."
   }
 ]

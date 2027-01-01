@@ -59,7 +59,7 @@ test('nothing is re-checked for a crash, an incomplete split or a file the gate 
 
 test('land.yml runs the re-check and clears a refusal only when it succeeds', () => {
   const yml = fs.readFileSync(new URL('../../.github/workflows/land.yml', import.meta.url), 'utf8');
-  assert.match(yml, /id: recheck\n\s+if: steps\.delta\.outcome == 'failure'/);
+  assert.match(yml, /id: recheck\n\s+shell: bash\n\s+if: steps\.delta\.outcome == 'failure'/);
   assert.match(yml, /--branch-recheck-scope/);
   assert.match(yml, /\[ "\$\{\{ steps\.recheck\.outcome \}\}" = "success" \]/);
 });
