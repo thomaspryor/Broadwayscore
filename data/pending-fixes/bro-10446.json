@@ -1,0 +1,117 @@
+{
+  "issueNumber": "bro-10446",
+  "planId": "a51fa4d2-7da0-4ede-980a-c23065fb7deb",
+  "status": "pending",
+  "createdAt": "2027-01-01T06:58:25.006Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Hide 8 items the review searches filed on the wrong production or that are not reviews",
+    "steps": [
+      "jack-and-the-beanstalk-off-west-end-2026/west-end-best-friend--unknown.json: wrongProduction",
+      "heathers-uk-tour-regional-2026/broadwayworld--jade-kops.json: wrongProduction",
+      "dirty-dancing-uk-tour-regional-2026/broadwayworld--angela-lin.json: wrongProduction",
+      "dr-seuss-how-the-grinch-stole-christmas-tour-2026/maryland-theatre-guide--unknown.json: wrongProduction",
+      "much-ado-about-nothing-2026/operawire--unknown.json: wrongShow",
+      "the-cherry-orchard-west-end-2026/telegraph--unknown.json: isNonReviewReason",
+      "the-cherry-orchard-west-end-2026/telegraph--unknown.json: isNonReview",
+      "one-day-the-musical-west-end-2026/whatsonstage--unknown.json: isNonReviewReason",
+      "one-day-the-musical-west-end-2026/whatsonstage--unknown.json: isNonReview",
+      "midnight-off-broadway-2026/arts-review-au--unknown.json: isNonReviewReason",
+      "midnight-off-broadway-2026/arts-review-au--unknown.json: isNonReview"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "jack-and-the-beanstalk-off-west-end-2026/west-end-best-friend--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jack-and-the-beanstalk-off-west-end-2026/west-end-best-friend--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "heathers-uk-tour-regional-2026/broadwayworld--jade-kops.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "heathers-uk-tour-regional-2026/broadwayworld--jade-kops.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dirty-dancing-uk-tour-regional-2026/broadwayworld--angela-lin.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dirty-dancing-uk-tour-regional-2026/broadwayworld--angela-lin.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dr-seuss-how-the-grinch-stole-christmas-tour-2026/maryland-theatre-guide--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dr-seuss-how-the-grinch-stole-christmas-tour-2026/maryland-theatre-guide--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "much-ado-about-nothing-2026/operawire--unknown.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "much-ado-about-nothing-2026/operawire--unknown.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cherry-orchard-west-end-2026/telegraph--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): ticket booking page",
+        "description": "the-cherry-orchard-west-end-2026/telegraph--unknown.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cherry-orchard-west-end-2026/telegraph--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-cherry-orchard-west-end-2026/telegraph--unknown.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "one-day-the-musical-west-end-2026/whatsonstage--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): production footage news",
+        "description": "one-day-the-musical-west-end-2026/whatsonstage--unknown.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "one-day-the-musical-west-end-2026/whatsonstage--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "one-day-the-musical-west-end-2026/whatsonstage--unknown.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "midnight-off-broadway-2026/arts-review-au--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): season announcement for a different show",
+        "description": "midnight-off-broadway-2026/arts-review-au--unknown.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "midnight-off-broadway-2026/arts-review-au--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "midnight-off-broadway-2026/arts-review-au--unknown.json: isNonReview"
+      }
+    ]
+  }
+}
