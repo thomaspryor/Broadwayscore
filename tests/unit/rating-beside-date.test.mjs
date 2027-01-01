@@ -65,7 +65,8 @@ for (const content of [{ quote: 'A review quote.' }, { summary: 'A review summar
       assert.equal(lead.textContent, 'Test Critic: ');
       const after = card.querySelector('[data-testid="review-rating-after-quote"]');
       assert.ok(after && after.parentElement.classList.contains('sm:hidden'));
-      assert.equal(after.textContent, ' · 4/5 stars');
+      // BRO-10389: the line sits under the quote, so nothing precedes its first item.
+      assert.equal(after.textContent, '4/5 stars');
       assert.ok(after.querySelector('[aria-label="Rated 4/5 stars"]'));
       // BRO-8994: the rating follows the quote text, not the lead-in.
       const body = card.querySelector('[data-testid="review-body"]').textContent;
@@ -92,7 +93,7 @@ test('tour stop rides with the published rating on phones and desktop', () => {
   const { dom, card } = render({ stopLabel: 'Chicago, IL', quote: 'A review quote.' });
   try {
     assert.equal(card.querySelector('[data-testid="review-lead-in"]').textContent, 'Test Critic (Chicago, IL): ');
-    assert.equal(card.querySelector('[data-testid="review-rating-after-quote"]').textContent, ' · 4/5 stars');
+    assert.equal(card.querySelector('[data-testid="review-rating-after-quote"]').textContent, '4/5 stars');
     assert.match(card.querySelector('[data-testid="review-quote"]').textContent, /Test Critic · Reviewed in Chicago, IL, 4\/5 stars/);
   } finally { dom.window.close(); }
   const bare = render({ stopLabel: 'Chicago, IL' });
@@ -122,7 +123,7 @@ test('unrated reviews keep their dates without a rating or dangling separator', 
     assert.equal(card.querySelector('[data-testid="review-date-mobile"]').getAttribute('title'), 'Nov 7, 2025');
     assert.doesNotMatch(card.textContent, /Rated|stars/);
     assert.equal(card.querySelector('[data-testid="review-rating-after-quote"]'), null);
-    assert.equal(card.querySelector('[data-testid="review-date-mobile"]').textContent, ' · Nov \u201925');
+    assert.equal(card.querySelector('[data-testid="review-date-mobile"]').textContent, 'Nov \u201925');
   } finally { dom.window.close(); }
 });
 

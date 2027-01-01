@@ -71,3 +71,10 @@ test('legacy awards category toggle also labels both states', () => {
   const source = readFileSync(new URL('../../src/components/AwardsCard.tsx', import.meta.url), 'utf8');
   assert.match(source, /expanded \? 'Hide categories' : `See all categories/);
 });
+
+test('the phone rating and date line does not start with a stray dot', () => {
+  const src = readFileSync(new URL('../../src/components/ReviewsList.tsx', import.meta.url), 'utf8');
+  const footer = src.slice(src.indexOf('const quoteRating'), src.indexOf('const attribution ='));
+  assert.ok(footer.includes("rating ? ' · ' : ''"));
+  assert.ok(!footer.includes('> · <span'));
+});

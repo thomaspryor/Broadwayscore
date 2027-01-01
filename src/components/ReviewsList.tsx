@@ -426,8 +426,8 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
   // 2026-12-08: rating "at the end of the pull quote"; date "at end of quote").
   const quoteRating = (rating || shortDate) ? (
     <span className="sm:hidden text-fg-muted">
-      {rating && <span className="whitespace-nowrap" data-testid="review-rating-after-quote"> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></span>}
-      {shortDate && <span className="whitespace-nowrap" title={dateLabel} data-testid="review-date-mobile" suppressHydrationWarning> · {shortDate}</span>}
+      {rating && <span className="whitespace-nowrap" data-testid="review-rating-after-quote"><span role="img" aria-label={`Rated ${rating}`}>{rating}</span></span>}
+      {shortDate && <span className="whitespace-nowrap" title={dateLabel} data-testid="review-date-mobile" suppressHydrationWarning>{rating ? ' · ' : ''}{shortDate}</span>}
     </span>
   ) : null;
   const attribution = (
