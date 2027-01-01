@@ -68667,12 +68667,13 @@
       "firstSeen": "2026-12-30T15:07:00.528Z",
       "incidentOpenedAt": "2027-01-01T15:18:19.462Z",
       "deferredAuto": true,
-      "lastSeen": "2027-01-01T15:18:19.462Z",
+      "lastSeen": "2027-01-01T16:09:47.645Z",
       "lastNotifiedAt": "2027-01-01T15:18:19.462Z",
       "lastSurfacedAt": "2027-01-01T15:18:19.462Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land-preexisting:tests/unit/name-slug-redirects.test.ts::the tracked data/slug-redirects-compact.json resolves throug#2bdb210a08": {
       "status": "open",
@@ -69747,7 +69748,21 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 1
+    },
+    "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: reviews.json: other productions' reviews are not counted on the older pages (tests/unit/revival-promo-older-broadway.test.mjs)",
+      "firstSeen": "2027-01-01T16:09:47.680Z",
+      "incidentOpenedAt": "2027-01-01T16:09:47.680Z",
+      "deferredAuto": true,
+      "lastSeen": "2027-01-01T16:09:47.680Z",
+      "lastNotifiedAt": "2027-01-01T16:09:47.680Z",
+      "lastSurfacedAt": "2027-01-01T16:09:47.680Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     },
     "land:land/bro-10500-signin-renewals": {
       "status": "open",

@@ -316,5 +316,20 @@
       }
     ],
     "queuedAt": "2027-01-01T16:07:13.315Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages",
+    "title": "Live-data test failing: reviews.json: other productions' reviews are not counted on the older pages (tests/unit/revival-promo-older-broadway.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"reviews.json: other productions' reviews are not counted on the older pages\" in tests/unit/revival-promo-older-broadway.test.mjs is red against the live corpus.\n\nOsage 2007 counts the July 2008 replacement-cast piece\n+ actual - expected\n\n+ [\n+   {\n+     assignedScore: 91,\n+     bucket: 'Rave',\n+     bwwThumb: null,\n+     contentTier: 'complete',\n+     criticName: 'Charles Isherwood',\n+     designation: null,\n+     dtliThumb: 'Up',\n+     modelAgreement: 'All 3 models agree: Rave',\n+     needsReview: false,\n+     originalRating: null,\n+     outlet: 'The New York Times',\n+     outletId: 'nytimes',\n+     publishDate: '2008-07-16',\n+     pullQuote: 'All the hallmarks of Violet’s character \\x97 the implacable cruelty, the shrill self-pity, the wily manipulation and the will of iron \\x97 are present and accounted for in Ms. Parsons’s superb performance.',\n+     scoreConfidence: 'high',\n+     scoreDelta: 2,\n+     scoreSource: 'llm-v6',\n+     showId: 'august-osage-county-2007',\n+     thumb: 'Up',\n+     url: 'http://theater.nytimes.com/2008/07/16/theater/reviews/16osag.html',\n+     verdict: 'rave'\n+   }\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages",
+    "fields": [],
+    "queuedAt": "2027-01-01T16:09:47.680Z"
   }
 ]
