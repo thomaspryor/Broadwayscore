@@ -1,7 +1,25 @@
 {
   "_comment": "Outlets seen on included reviews that the rebuild REFUSED to auto-register (BRO-4370): no resolvable domain, a critic name, or a domain collision. Resolve by adding the outlet to data/outlet-registry.json with a domain, merging it into the right outlet, or fixing the review files; the rebuild prunes resolved rows on its next run.",
-  "updatedAt": "2027-01-01T06:08:28.438Z",
+  "updatedAt": "2027-01-01T07:47:58.920Z",
   "staged": [
+    {
+      "outletId": "beyondthenest",
+      "reason": "name-unresolved",
+      "domainHint": "nashville.beyondthenest.com",
+      "reviewCount": 1,
+      "exampleShowId": "dear-evan-hansen-tour-2018",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "blackandredgister",
+      "reason": "name-unresolved",
+      "domainHint": "blackandredgister.com",
+      "reviewCount": 1,
+      "exampleShowId": "dear-evan-hansen-tour-2018",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
     {
       "outletId": "blacktexasmag",
       "reason": "name-unresolved",
@@ -9,7 +27,7 @@
       "reviewCount": 2,
       "exampleShowId": "dear-evan-hansen-tour-2018",
       "firstSeenAt": "2026-12-30T01:37:26.515Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "caryacademy",
@@ -18,16 +36,34 @@
       "reviewCount": 1,
       "exampleShowId": "mean-girls-tour-2019",
       "firstSeenAt": "2026-12-31T13:22:15.563Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "cincinnati",
       "reason": "name-unresolved",
       "domainHint": "cincinnati.com",
-      "reviewCount": 2,
-      "exampleShowId": "school-of-rock-the-musical-tour-2017",
+      "reviewCount": 3,
+      "exampleShowId": "dear-evan-hansen-tour-2018",
       "firstSeenAt": "2026-12-31T03:33:39.491Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "coldhealing",
+      "reason": "name-unresolved",
+      "domainHint": "coldhealing.substack.com",
+      "reviewCount": 1,
+      "exampleShowId": "hamilton-tour-2017",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "coogradio",
+      "reason": "name-unresolved",
+      "domainHint": "coogradio.com",
+      "reviewCount": 1,
+      "exampleShowId": "beetlejuice-tour-2022",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "culturemap",
@@ -36,7 +72,7 @@
       "reviewCount": 1,
       "exampleShowId": "hadestown-tour-2021",
       "firstSeenAt": "2026-12-31T03:24:40.310Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "focuslgbt",
@@ -45,7 +81,7 @@
       "reviewCount": 1,
       "exampleShowId": "the-play-that-goes-wrong-tour-2018",
       "firstSeenAt": "2026-12-31T03:33:39.491Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "foxcitiespac",
@@ -57,13 +93,31 @@
       "lastSeenAt": "2026-12-23T01:26:11.199Z"
     },
     {
+      "outletId": "greenvillebusinessmag",
+      "reason": "name-unresolved",
+      "domainHint": "greenvillebusinessmag.com",
+      "reviewCount": 1,
+      "exampleShowId": "hamilton-tour-2017",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "hbaeagleeye",
+      "reason": "name-unresolved",
+      "domainHint": "hbaeagleeye.com",
+      "reviewCount": 1,
+      "exampleShowId": "hamilton-tour-2017",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
       "outletId": "indyschild",
       "reason": "name-unresolved",
       "domainHint": "indyschild.com",
       "reviewCount": 1,
       "exampleShowId": "frozen-tour-2019",
       "firstSeenAt": "2027-01-01T00:59:32.059Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "jameskarasreviews",
@@ -72,7 +126,34 @@
       "reviewCount": 1,
       "exampleShowId": "waitress-tour-2017",
       "firstSeenAt": "2027-01-01T00:59:32.059Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "jewishrhody",
+      "reason": "name-unresolved",
+      "domainHint": "jewishrhody.com",
+      "reviewCount": 1,
+      "exampleShowId": "company-tour-2023",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "lauravanarendonkbaugh",
+      "reason": "name-unresolved",
+      "domainHint": "lauravanarendonkbaugh.com",
+      "reviewCount": 1,
+      "exampleShowId": "les-miserables-tour-2022",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "leoweekly",
+      "reason": "name-unresolved",
+      "domainHint": "leoweekly.com",
+      "reviewCount": 1,
+      "exampleShowId": "hamilton-tour-2017",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "miamiartzine",
@@ -81,7 +162,16 @@
       "reviewCount": 1,
       "exampleShowId": "aladdin-tour-2017",
       "firstSeenAt": "2026-12-31T03:33:39.491Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "michaelpcoleman",
+      "reason": "name-unresolved",
+      "domainHint": "michaelpcoleman.wordpress.com",
+      "reviewCount": 1,
+      "exampleShowId": "dear-evan-hansen-tour-2018",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "mouseinfo",
@@ -90,16 +180,34 @@
       "reviewCount": 1,
       "exampleShowId": "aladdin-tour-2017",
       "firstSeenAt": "2027-01-01T02:01:28.099Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "myboysandtheirtoys",
+      "reason": "name-unresolved",
+      "domainHint": "myboysandtheirtoys.com",
+      "reviewCount": 1,
+      "exampleShowId": "jagged-little-pill-tour-2022",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "ocmusicnews",
       "reason": "name-unresolved",
       "domainHint": "ocmusicnews.com",
-      "reviewCount": 1,
+      "reviewCount": 2,
       "exampleShowId": "hadestown-tour-2021",
       "firstSeenAt": "2026-12-31T03:24:40.310Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "pdxmonthly",
+      "reason": "name-unresolved",
+      "domainHint": "pdxmonthly.com",
+      "reviewCount": 1,
+      "exampleShowId": "hamilton-tour-2017",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "pdxparent",
@@ -108,7 +216,7 @@
       "reviewCount": 2,
       "exampleShowId": "aladdin-tour-2017",
       "firstSeenAt": "2027-01-01T02:01:28.099Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "peacelovearts",
@@ -117,7 +225,7 @@
       "reviewCount": 1,
       "exampleShowId": "waitress-tour-2017",
       "firstSeenAt": "2027-01-01T00:59:32.059Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "peterviney",
@@ -126,7 +234,7 @@
       "reviewCount": 1,
       "exampleShowId": "the-cherry-orchard-royal-shakespeare-regional-2026",
       "firstSeenAt": "2026-12-30T13:32:38.011Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "phillymag",
@@ -135,7 +243,7 @@
       "reviewCount": 2,
       "exampleShowId": "aladdin-tour-2017",
       "firstSeenAt": "2026-12-31T03:33:39.491Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "punctualsally",
@@ -144,7 +252,7 @@
       "reviewCount": 1,
       "exampleShowId": "dear-evan-hansen-uk-tour-regional-2024",
       "firstSeenAt": "2026-12-30T13:32:38.011Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "rahsville",
@@ -153,7 +261,7 @@
       "reviewCount": 1,
       "exampleShowId": "maybe-happy-ending-tour-2026",
       "firstSeenAt": "2026-12-30T18:15:41.729Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "richmondmagazine",
@@ -162,7 +270,7 @@
       "reviewCount": 1,
       "exampleShowId": "hamilton-tour-2017",
       "firstSeenAt": "2026-12-30T01:37:26.515Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "theartecat-com",
@@ -171,7 +279,7 @@
       "reviewCount": 1,
       "exampleShowId": "the-ocean-at-the-end-of-the-lane-west-end-2021",
       "firstSeenAt": "2026-12-30T22:56:05.515Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "thegatewayonline",
@@ -180,7 +288,16 @@
       "reviewCount": 1,
       "exampleShowId": "waitress-tour-2019",
       "firstSeenAt": "2026-12-31T03:24:40.310Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "thegauntlet",
+      "reason": "name-unresolved",
+      "domainHint": "thegauntlet.ca",
+      "reviewCount": 1,
+      "exampleShowId": "anastasia-tour-2021",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "theprincessblog",
@@ -189,7 +306,7 @@
       "reviewCount": 1,
       "exampleShowId": "aladdin-tour-2017",
       "firstSeenAt": "2027-01-01T02:01:28.099Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "thereader",
@@ -198,7 +315,7 @@
       "reviewCount": 1,
       "exampleShowId": "aladdin-tour-2017",
       "firstSeenAt": "2027-01-01T02:01:28.099Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "thewesterlysun",
@@ -207,7 +324,16 @@
       "reviewCount": 1,
       "exampleShowId": "aladdin-tour-2017",
       "firstSeenAt": "2027-01-01T02:01:28.099Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "thewoodword",
+      "reason": "name-unresolved",
+      "domainHint": "thewoodword.org",
+      "reviewCount": 1,
+      "exampleShowId": "anastasia-tour-2021",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "time-out-chicago",
@@ -216,7 +342,7 @@
       "reviewCount": 1,
       "exampleShowId": "war-paint-regional-2016",
       "firstSeenAt": "2027-01-01T05:00:12.078Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "timesonline",
@@ -225,7 +351,7 @@
       "reviewCount": 1,
       "exampleShowId": "mean-girls-tour-2019",
       "firstSeenAt": "2026-12-31T13:22:15.563Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "uhclthesignal",
@@ -234,7 +360,7 @@
       "reviewCount": 1,
       "exampleShowId": "aladdin-tour-2017",
       "firstSeenAt": "2027-01-01T02:01:28.099Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "usmfreepress",
@@ -243,7 +369,16 @@
       "reviewCount": 1,
       "exampleShowId": "mystic-pizza-tour-2026",
       "firstSeenAt": "2026-12-27T11:04:02.741Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
+    },
+    {
+      "outletId": "vancouversun",
+      "reason": "name-unresolved",
+      "domainHint": "vancouversun.com",
+      "reviewCount": 1,
+      "exampleShowId": "hamilton-tour-2017",
+      "firstSeenAt": "2027-01-01T07:47:58.920Z",
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     },
     {
       "outletId": "writingbookishnotes",
@@ -252,7 +387,7 @@
       "reviewCount": 6,
       "exampleShowId": "aladdin-tour-2022",
       "firstSeenAt": "2026-12-30T09:10:45.772Z",
-      "lastSeenAt": "2027-01-01T06:08:28.437Z"
+      "lastSeenAt": "2027-01-01T07:47:58.920Z"
     }
   ]
 }
