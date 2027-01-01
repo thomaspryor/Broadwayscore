@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10427-verdict",
   "planId": "0a3daf1a-6d62-4068-b0be-f4f01a6f1593",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2027-01-01T09:10:41.954Z",
   "submitter": {
     "name": null,
@@ -79,5 +79,46 @@
         "description": "hamilton-regional-2016/latimes--charles-mcnulty.json: wrongShow"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T11:26:33.968Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for stereophonic-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for stereophonic-tour-2025"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)",
+      "reviewUrl": "https://www.theverdictnyc.com/post/review-jesus-christ-superstar"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionManualClear: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)",
+      "reviewUrl": "https://www.theverdictnyc.com/post/review-paddington-the-musical"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProductionManualClear: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-regional-2016/latimes--charles-mcnulty.json wrongShow: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
