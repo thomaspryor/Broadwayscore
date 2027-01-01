@@ -184,10 +184,8 @@ const BWW_WESTEND_REVIEW_URL_FILTER = /broadwayworld\.com\/westend\/article\/(?:
 const THEATER_SCENE_URL_FILTER = /\/(plays|musicals|reviews)\//;
 // BRO-9246: the100wordreview.com review slugs end "-at-<venue>" or carry "-presented-by-". Exported for the class guard.
 const THE_100_WORD_REVIEW_URL_FILTER = /the100wordreview\.com\/[a-z0-9-]*(-at-|-presented-by-)[a-z0-9-]+$/;
-// BRO-9466: theatrely post URLs (Webflow /post/<slug>); excludes /tag/, /advertise, previews. Exported for the class guard.
-// Not reviews: roundups/refreshers, announcements, casting, closings, interviews, features. Headline-style review slugs
-// ("an-astonishing-new-spring-awakening-for-today") carry no "review", so the poll is reviewsOnly and this filter does the work.
-const THEATRELY_POST_URL_FILTER = /theatrely\.com\/post\/(?![a-z0-9-]*(?:roundup|refreshers?|announce|cast(?:ing)?-|to-star|will-close|closing|interview|first-listen|exclusive|on-the-scene|season|festival|grammys|tickets|extends|extension|transfer|awards?-|nominat|podcast|playlist|news))[a-z0-9-]+\/?$/;
+// BRO-9466: theatrely's /category/reviews holds only its reviews; "Review Refreshers" revisit long-runners. Exported for the class guard.
+const THEATRELY_REVIEW_URL_FILTER = /theatrely\.com\/post\/(?![a-z0-9-]*refreshers?)[a-z0-9-]+\/?$/;
 // BRO-9179: LBO individual review URLs, never round-ups (exported for the class guard).
 const LBO_INDIVIDUAL_REVIEW_URL_FILTER = /londonboxoffice\.co\.uk\/news\/post\/(?!review-round-?up)(?:review-[^/?#]+|[^/?#]+-review)\/?$/i;
 
@@ -349,11 +347,6 @@ const OUTLET_STRATEGY_CONFIG = {
   // page carries too little cast text to pass the page check. `markets`: it reviews US stages only; without it its Studio
   // Seaview Garry Starr review was filed to the London run (2026-12-17) and NYCB's Nutcracker matched a London one.
   'the-100-word-review': { strategy: 'sitemap', urlTemplate: () => 'https://www.the100wordreview.com/sitemap.xml', urlFilter: THE_100_WORD_REVIEW_URL_FILTER, markets: ['broadway', 'off-broadway', 'regional', 'tour'] },
-  // BRO-9466: theatrely (Webflow, no feed: probe-outlet-feeds tried 6 URLs) was SERP-only, so the opening-window runs skipped it
-  // and the first pass missed Specimen, Wanted and Spring Awakening. Its sitemap lists every /post/ with a lastmod. Slugs are
-  // headline-style ("an-astonishing-new-spring-awakening-for-today" has no "review"), so news slugs are filtered out and the
-  // rest read as reviews (reviewsOnly); slug match + page check (pageConfirmAll) pick the shows. Exported THEATRELY_POST_URL_FILTER for the class guard.
-  theatrely:           { strategy: 'sitemap', urlTemplate: () => 'https://www.theatrely.com/sitemap.xml', urlFilter: THEATRELY_POST_URL_FILTER, reviewsOnly: true, pageConfirmAll: true },
   vulture:             { strategy: 'sitemap', urlTemplate: year => `https://www.vulture.com/sitemaps/sitemap-${year}.xml`, urlFilter: VULTURE_ARTICLE_URL_FILTER, pageConfirmAll: true },
 
   // Listing-page HTML strategies (known-good review index URLs)
@@ -363,6 +356,11 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-9494: each list page holds only 10 reviews (page 0 = newest), so a busy opening week pushes a review off page 0;
   // ?page=2 is the second page (?page=1 repeats page 0). Guard: tests/unit/nytg-first-pass.test.mjs.
   nytg:              { strategy: 'listing-html', url: 'https://www.newyorktheatreguide.com/reviews/broadway', extraUrls: ['https://www.newyorktheatreguide.com/reviews/off-broadway', 'https://www.newyorktheatreguide.com/reviews/broadway?page=2', 'https://www.newyorktheatreguide.com/reviews/off-broadway?page=2'], urlFilter: /\/reviews\/[^/]+-review/, usePlainFetch: true, reviewsOnly: true },
+  // BRO-9466: theatrely (Webflow, no feed) was SERP-only, then read its sitemap, which Webflow rebuilds only on a full site
+  // publish: on 2027-01-01 it was still the 2026-12-14 copy, 4 posts behind. /category/reviews (newest 100) updates with every
+  // post. Its printed dates are the authors' join dates, so items go in undated and the page's own date decides. www only:
+  // the bare host refuses TLS (keepHost). capsTitles: titles are printed in capitals, which names WANTED, a common word.
+  theatrely:           { strategy: 'listing-html', url: 'https://www.theatrely.com/category/reviews', urlFilter: THEATRELY_REVIEW_URL_FILTER, usePlainFetch: true, altHeadline: true, keepHost: true, capsTitles: true, reviewsOnly: true, pageConfirmAll: true },
   // BRO-9178: columbiaspectator has no feed (site RSS has no arts items; probed 2026-12-11) and was SERP-only, so
   // the opening-window runs skipped it and The Fantasticks, Much Ado and To the Playground were found days later.
   // The arts section is SSR (plain fetch 200); review slugs start with "review-".
@@ -1380,7 +1378,7 @@ function recordSitemapHealth(health, xml, urlFilter) {
   health.filteredCount = (health.filteredCount || 0) + matching.length;
 }
 
-async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetch, { plainFetch = fetchFreshPlain, paidFetch = paidFetchPage, paidFallback = false, altHeadline = false } = {}) {
+async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetch, { plainFetch = fetchFreshPlain, paidFetch = paidFetchPage, paidFallback = false, altHeadline = false, keepHost = false } = {}) {
   console.log(`  [listing-html] Fetching ${listingUrl}`);
   let html;
   if (usePlainFetch && paidFallback) {
@@ -1414,7 +1412,8 @@ async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetc
     console.log(`  [listing-html] Empty or too-short response`);
     return [];
   }
-  const domain = new URL(listingUrl).hostname.replace(/^www\./, '');
+  const { hostname } = new URL(listingUrl);
+  const domain = keepHost ? hostname : hostname.replace(/^www\./, '');
   let items = extractListingUrls(html, domain, { altHeadline });
   if (urlFilter) items = items.filter(i => urlFilter.test(i.url));
   console.log(`  [listing-html] ${items.length} links extracted`);
@@ -1432,7 +1431,7 @@ function keepsItem({ url, headline }, urlFilter, orHeadline) {
 // with other links (BRO-8348 Time Out London hub); its orHeadline also keeps a tile by headline (keepsItem). `listingFetch` is injectable for tests.
 async function fetchViaListingConfig(outletId, sc, { listingFetch = fetchViaListingHtml } = {}) {
   // sc.orHeadline (BRO-9429) applies to the main list and to every extra list given as a bare url.
-  const articles = (await listingFetch(outletId, sc.url, sc.orHeadline ? null : sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback }))
+  const articles = (await listingFetch(outletId, sc.url, sc.orHeadline ? null : sc.urlFilter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, keepHost: !!sc.keepHost, paidFallback: !!sc.paidFallback }))
     .filter(a => !sc.orHeadline || keepsItem(a, sc.urlFilter, sc.orHeadline));
   const seen = new Set(articles.map(a => a.url));
   for (const entry of sc.extraUrls || []) {
@@ -1440,7 +1439,7 @@ async function fetchViaListingConfig(outletId, sc, { listingFetch = fetchViaList
     const filter = typeof entry === 'string' || !('urlFilter' in entry) ? sc.urlFilter : entry.urlFilter;
     const orHeadline = typeof entry === 'object' ? entry.orHeadline : sc.orHeadline;
     try {
-      for (const a of await listingFetch(outletId, extra, orHeadline ? null : filter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, paidFallback: !!sc.paidFallback })) {
+      for (const a of await listingFetch(outletId, extra, orHeadline ? null : filter, sc.usePlainFetch, { altHeadline: !!sc.altHeadline, keepHost: !!sc.keepHost, paidFallback: !!sc.paidFallback })) {
         if (orHeadline && !keepsItem(a, filter, orHeadline)) continue;
         if (!seen.has(a.url)) { seen.add(a.url); articles.push(a); }
       }
@@ -2260,7 +2259,7 @@ module.exports = {
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS, RESERVED_WP_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, WINDOW_SKIP_OUTLETS, BWW_WESTEND_REVIEW_URL_FILTER, resolveGoogleNewsArticles, hasFiledArticle, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER, TIMEOUT_LONDON_ANY_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList, serpHitAllowed,
+  SKIP_OUTLETS, WINDOW_SKIP_OUTLETS, BWW_WESTEND_REVIEW_URL_FILTER, resolveGoogleNewsArticles, hasFiledArticle, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER, TIMEOUT_LONDON_ANY_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_REVIEW_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList, serpHitAllowed,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470

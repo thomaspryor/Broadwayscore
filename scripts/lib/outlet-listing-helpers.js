@@ -1412,7 +1412,19 @@ function dropShowsOutrankedByConfirmed(matched, confirmed) {
   return matched.filter((s) => ids.has(s.id) || !confirmed.some((c) => differentMarkets(c, s)));
 }
 
-function findPageConfirmCandidates(item, activeShows, { alreadyMatched = [], reviewOnlyFeed = false, titleLedReviews = false, nowMs = Date.now() } = {}) {
+/**
+ * BRO-9466: on an outlet that prints every show title in capitals ("The Clarke Sisters Get Their Broadway Debut In
+ * WANTED — Review"), a title that is also an ordinary word (Wanted, Giant) is named when it is a whole capitalised run
+ * of a headline that is otherwise in mixed case. It only nominates: the page check still decides.
+ */
+function headlinePrintsCapsTitle(headline, form) {
+  const text = decodeEntities(String(headline || ''));
+  if (!/\p{Ll}{2}/u.test(text)) return false;
+  return (text.match(/(?<![\p{L}\p{N}])\p{Lu}[\p{Lu}\p{N}'’]*(?:[ -][\p{Lu}\p{N}'’]+)*(?![\p{L}\p{N}])/gu) || [])
+    .some((run) => hyphenSpaced(run) === form);
+}
+
+function findPageConfirmCandidates(item, activeShows, { alreadyMatched = [], reviewOnlyFeed = false, titleLedReviews = false, capsTitles = false, nowMs = Date.now() } = {}) {
   const headline = String((item && item.headline) || '');
   let slug = '';
   try { slug = new URL(item.url).pathname; } catch { slug = String((item && item.url) || ''); }
@@ -1424,7 +1436,7 @@ function findPageConfirmCandidates(item, activeShows, { alreadyMatched = [], rev
   for (const show of activeShows) {
     if (skip.has(show.id)) continue;
     const forms = titleForms(show);
-    if (!forms.length || COMMON_WORD_SHOW_TITLES.has(forms[0])) continue;
+    if (!forms.length || (COMMON_WORD_SHOW_TITLES.has(forms[0]) && !(capsTitles && headlinePrintsCapsTitle(headline, forms[0])))) continue;
     // A one-word form written only inside a hyphenated compound (Waller-Bridge,
     // Sleight-of-Heart) is not named, as in findMatchingShows.
     const form = forms.find((f) => formInHay(f, hay) && !(!f.includes(' ') && headlineOnlyInCompound(headline, f, slug)));
@@ -2484,7 +2496,7 @@ module.exports = {
   pageConfirmsShow,
   hyphenSpaced, // BRO-8610: the compound-venue class guard normalizes a venue's city the same way
   confirmLogicFingerprint,
-  titleMentions, commonTitlePrinted, creditNames,
+  titleMentions, commonTitlePrinted, creditNames, headlinePrintsCapsTitle,
   pageNamesTitle,
   pageText,
   titleForms,

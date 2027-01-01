@@ -211,7 +211,7 @@ async function decideFiling(item, ctx) {
   const named = [
     ...feedMatchCandidates(starCheck, { confirmAll: true, publishDate }),
     ...feedMatchCandidates(feedMatched, { confirmAll, publishDate, needsPage: (show) => lateOnly.has(show.id) }), // undated → page date must be in the run (BRO-7470)
-    ...(unlabeled || (starCheck.length && !starsOnly) ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: [...feedMatched, ...starCheck], reviewOnlyFeed, titleLedReviews: titleLed || titleLedExtra })),
+    ...(unlabeled || (starCheck.length && !starsOnly) ? [] : findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: [...feedMatched, ...starCheck], reviewOnlyFeed, titleLedReviews: titleLed || titleLedExtra, capsTitles: !!outletCfg.capsTitles && fromFeed, nowMs: now })),
   ];
   // BRO-8945: titleMatched, not feedMatched: a headline that names a show the rules above refused stays refused.
   const bylined = fromFeed && !viaCensus && isBylinedReview(item, outletCfg);

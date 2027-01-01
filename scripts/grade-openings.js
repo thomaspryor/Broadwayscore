@@ -207,7 +207,7 @@ function main() {
       og.firstPassMisses(grades),
       // A grade whose git history does not reach its window cannot vouch that
       // a show had no misses: its earlier rows stay (ship-check).
-      { nowMs, gradedShows: grades.filter((g) => g.historyCovers !== false).map((g) => g.showId) },
+      { nowMs, gradedShows: grades.filter((g) => g.historyCovers !== false).map((g) => g.showId), filesOf: (id) => loadFiles(rtDir, id) },
     ),
   };
   for (const g of grades) console.log(`${g.verdict.padEnd(13)} ${g.showId}  ${og.gradeLine(g)}`);

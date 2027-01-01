@@ -791,13 +791,20 @@ const sortMisses = (rows) => rows.sort((a, b) => String(a.embargoAt).localeCompa
  * PURE. Rolling miss history: the current grades replace every earlier row
  * of a show they still grade (so a re-caused signal never lingers), older
  * shows keep theirs until their opening is MISS_HISTORY_DAYS old.
+ * BRO-9466: filesOf(showId) re-judges those older rows: one whose every file from that outlet has since been found not to be
+ * a review of this show was never a miss (theatrely's "Specimen returns to Axis Theatre Company" is an announcement).
  */
-function mergeMissHistory(prev, current, { nowMs = Date.now(), keepDays = MISS_HISTORY_DAYS, gradedShows = null } = {}) {
+function mergeMissHistory(prev, current, { nowMs = Date.now(), keepDays = MISS_HISTORY_DAYS, gradedShows = null, filesOf = null } = {}) {
   const fresh = new Set(gradedShows || (current || []).map((r) => r.showId));
   const cutoff = nowMs - keepDays * 864e5;
   const keep = (r) => r && r.showId && r.outletId && !(Date.parse(r.embargoAt) < cutoff);
+  const notReview = (f) => !!(f.wrongProduction || f.wrongShow || (f.isNonReview && !f.nonReviewManualClear) || (f.rejectionReason === 'not_a_review' && isRejectedNonReview(f))); // never the invalid tier: a real review can hold a 404 page
+  const neverAReview = (r) => {
+    const mine = filesOf ? (filesOf(r.showId) || []).filter((f) => f && f._file && outletIdFromFile(f._file, r.showId) === r.outletId) : [];
+    return mine.length > 0 && mine.every(notReview);
+  };
   const byKey = new Map();
-  for (const r of [...(prev || []).filter((x) => keep(x) && !fresh.has(x.showId)), ...(current || []).filter(keep)]) byKey.set(`${r.showId}|${r.outletId}|${r.cause}`, r);
+  for (const r of [...(prev || []).filter((x) => keep(x) && !fresh.has(x.showId) && !neverAReview(x)), ...(current || []).filter(keep)]) byKey.set(`${r.showId}|${r.outletId}|${r.cause}`, r);
   return sortMisses([...byKey.values()]);
 }
 
