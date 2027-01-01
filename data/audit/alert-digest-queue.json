@@ -164,9 +164,9 @@
   {
     "conditionKey": "feedback-outcomes:2027-01-01T05:56:49.245977+00:00",
     "title": "Feedback: 1 being worked on",
-    "description": "1 message from users came in. 1 being worked on.\n\nA message with no show named — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"The NYT Critics Pick label is not showing up for some shows, like Jagged Little Pill and Next To Normal, probably others as well. Should this label be automatically picked up from the review article?\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1272",
+    "description": "1 message from users came in. 1 being worked on.\n\nA message with no show named — The NYT Critics Pick label is not displaying correctly for some shows, including Jagged Little Pill and Next to Normal, and possibly others. The user asks whether this label should be automatically parsed from the review article.. No fix is live yet. Nothing is confirmed fixed until the issue closes. If the automatic fix does not land, a worker takes over. You get one email with the outcome when it closes.\n  They wrote: \"The NYT Critics Pick label is not showing up for some shows, like Jagged Little Pill and Next To Normal, probably others as well. Should this label be automatically picked up from the review article?\"",
     "severity": "info",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53095713407",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53097407597",
     "decision": false,
     "info": true,
     "decisionPrompt": null,
@@ -186,7 +186,7 @@
         "value": "success"
       }
     ],
-    "queuedAt": "2027-01-01T06:07:36.090Z"
+    "queuedAt": "2027-01-01T06:35:42.539Z"
   },
   {
     "conditionKey": "land:land/long-listing-reread",
