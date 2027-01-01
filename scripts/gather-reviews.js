@@ -707,6 +707,7 @@ async function searchAggregator(aggregatorName, searchUrl, maxRedirects = 3) {
       if (res.statusCode === 200) {
         let data = '';
         res.on('data', chunk => data += chunk);
+        res.on('error', (err) => resolve({ found: false, error: err.message }));
         res.on('end', () => resolve({ found: true, html: data, finalUrl: searchUrl }));
       } else if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         // Check if redirect goes to homepage (not what we want)
@@ -5219,7 +5220,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
         const homepageHtml = await new Promise(r => {
           trHttp.get('https://theatre.reviews/', {
             headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', Accept: 'text/html' },
-          }, res => { if (res.statusCode !== 200) { r(null); return; } let d = ''; res.on('data', c => d += c); res.on('end', () => r(d)); }).on('error', () => r(null)).setTimeout(30000, function () { this.destroy(new Error('timeout')); }); // BRO-5261
+          }, res => { if (res.statusCode !== 200) { r(null); return; } let d = ''; res.on('data', c => d += c); res.on('error', () => r(null)); res.on('end', () => r(d)); }).on('error', () => r(null)).setTimeout(30000, function () { this.destroy(new Error('timeout')); }); // BRO-5261
         });
 
         // BRO-4431: the homepage only lists the latest ~10 posts, so a
@@ -5232,7 +5233,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
             const apiReq = trHttp.get(apiUrl, {
               headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', Accept: 'application/json' },
               timeout: 15000,
-            }, res => { if (res.statusCode !== 200) { res.resume(); r(null); return; } let d = ''; res.on('data', c => d += c); res.on('end', () => { try { r(JSON.parse(d)); } catch { r(null); } }); });
+            }, res => { if (res.statusCode !== 200) { res.resume(); r(null); return; } let d = ''; res.on('data', c => d += c); res.on('error', () => r(null)); res.on('end', () => { try { r(JSON.parse(d)); } catch { r(null); } }); });
             apiReq.on('error', () => r(null));
             apiReq.on('timeout', () => { apiReq.destroy(); r(null); });
           });
@@ -5257,7 +5258,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
             const trPageHtml = await new Promise(r => {
               trHttp.get(roundupUrl, {
                 headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'text/html' },
-              }, res => { if (res.statusCode !== 200) { r(null); return; } let d = ''; res.on('data', c => d += c); res.on('end', () => r(d)); }).on('error', () => r(null)).setTimeout(30000, function () { this.destroy(new Error('timeout')); }); // BRO-5261
+              }, res => { if (res.statusCode !== 200) { r(null); return; } let d = ''; res.on('data', c => d += c); res.on('error', () => r(null)); res.on('end', () => r(d)); }).on('error', () => r(null)).setTimeout(30000, function () { this.destroy(new Error('timeout')); }); // BRO-5261
             });
 
             // BRO-6968: the same page checks the archive read applies (above) and the

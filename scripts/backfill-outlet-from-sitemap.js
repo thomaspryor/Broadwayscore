@@ -68,6 +68,7 @@ function fetchUrl(url) {
       }
       const chunks = [];
       res.on('data', c => chunks.push(c));
+      res.on('error', reject);
       res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     });
     req.on('error', reject);

@@ -51,6 +51,7 @@ function ghGet(apiPath, token) {
     }, (res) => {
       let out = '';
       res.on('data', (c) => (out += c));
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error(`HTTP ${res.statusCode}: ${out.slice(0, 200)}`));
         try { resolve(JSON.parse(out)); } catch (e) { reject(e); }
@@ -105,7 +106,7 @@ function unlabel(n, token) {
     const req = https.request(`https://api.github.com/repos/${REPO}/issues/${n}/labels/${DRAFTED_LABEL}`, {
       method: 'DELETE', timeout: 30000,
       headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'broadwayscorecard-reply-drafts', Accept: 'application/vnd.github+json' },
-    }, (r) => { r.resume(); r.on('end', () => resolve(r.statusCode < 300)); });
+    }, (r) => { r.resume(); r.on('error', () => resolve(false)); r.on('end', () => resolve(r.statusCode < 300)); });
     req.on('timeout', () => req.destroy());
     req.on('error', () => resolve(false));
     req.end();

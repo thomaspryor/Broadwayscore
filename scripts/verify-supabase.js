@@ -38,9 +38,20 @@ function testTable(table) {
       },
     };
 
+    // A timeout mid-body reports on both the request and the response: count it once.
+    let reported = false;
+    const networkError = (e) => {
+      if (reported) return;
+      reported = true;
+      console.error(`  ✗ ${table} — network error: ${e.message}`);
+      failed++;
+      resolve();
+    };
+
     const req = https.request(url, options, (res) => {
       let body = '';
       res.on('data', (chunk) => body += chunk);
+      res.on('error', networkError);
       res.on('end', () => {
         if (res.statusCode === 200) {
           console.log(`  ✓ ${table} — accessible (HTTP ${res.statusCode})`);
@@ -54,11 +65,7 @@ function testTable(table) {
     });
     req.setTimeout(60000, () => req.destroy(new Error('request timed out after 60s idle')));
 
-    req.on('error', (e) => {
-      console.error(`  ✗ ${table} — network error: ${e.message}`);
-      failed++;
-      resolve();
-    });
+    req.on('error', networkError);
 
     req.end();
   });

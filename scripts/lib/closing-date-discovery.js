@@ -71,6 +71,7 @@ function callClaudeSonnet(prompt) {
     }, (res) => {
       let data = '';
       res.on('data', c => data += c);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode === 200) {
           try { resolve(JSON.parse(data).content?.[0]?.text || ''); }

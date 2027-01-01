@@ -417,6 +417,7 @@ function fetchUrl(url) {
       if (res.statusCode === 200) {
         let data = '';
         res.on('data', chunk => data += chunk);
+        res.on('error', () => resolve(null));
         res.on('end', () => resolve(data));
       } else {
         resolve(null);
