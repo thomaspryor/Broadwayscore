@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10464",
   "planId": "47a8edb1-cd66-478f-b18e-45c58c964446",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T08:37:48.913Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,20 @@
         "description": "hamilton-tour-2017/curtaincallbway--unknown.json: wrongProductionManualClear"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T09:39:20.736Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/curtaincallbway--unknown.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://curtaincallbway.com/2022/08/09/show-review-hamilton-at-the-kennedy-center/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/curtaincallbway--unknown.json wrongProductionManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
