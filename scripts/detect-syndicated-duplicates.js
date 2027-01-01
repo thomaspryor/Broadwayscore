@@ -358,6 +358,10 @@ console.log(`Unknown-critic outlet-pair matches: ${unknownPairsFlagged}`);
 // byline, which the same-critic pass above cannot. The rule itself: scripts/lib/same-text-across-outlets.js.
 console.log('\n--- Same-Text Scan ---');
 const { findSameTextCopies, matchPublishedFiles } = require('./lib/same-text-across-outlets');
+// A page made of colleagues' lines filed as one critic's review (BRO-10449). Same records, so it runs in the same loop.
+const { findRoundupPages } = require('./lib/round-up-by-text');
+const { shouldSkipRoundupAudit } = require('./lib/review-guards');
+let roundupPages = 0;
 // Only files the site publishes today: the rebuild already settles many pairs itself (The Times and The Sunday Times),
 // and hiding the copy it would have kept changes which outlet gets the credit.
 const rowsByShow = new Map();
@@ -399,8 +403,24 @@ for (const showId of listShowDirs(REVIEW_TEXTS_DIR, { skipHolding: true })) {
     });
     sameTextFlagged++;
   }
+  const copies = new Set(flagged.filter((f) => f.showId === showId).map((f) => f.secondaryFile));
+  for (const { file, colleagues, share } of findRoundupPages([...live.values()].filter((f) => !copies.has(f.file)))) {
+    const { data } = live.get(file);
+    const what = `${Math.round(share * 100)}% of the text is ${colleagues} other critics' lines`;
+    // Cleared by hand: the review is real and only the stored text is the wrong page, so hiding it would lose the review.
+    if (shouldSkipRoundupAudit(data)) { console.log(`  ::warning::${showId}: ${file} holds a round-up page's text (${what}); re-collect the review's own page`); continue; }
+    console.log(`  ${showId}: ${file} is a round-up of other critics (${what})`);
+    roundupPages++;
+    if (DRY_RUN) continue;
+    if (shouldSkipLockedEnrichment(data).skip) { lockedSkipCount++; continue; }
+    Object.assign(data, { isRoundupArticle: true, roundupNote: `detect-syndicated-duplicates: ${what} (BRO-10449)` });
+    const r = safeWriteReview(path.join(showDir, file), data);
+    if (r.lockedSkipped) lockedSkipCount++;
+    filesWritten++;
+  }
 }
 console.log(`Same-text copies: ${sameTextFlagged}`);
+console.log(`Round-up pages filed as a review: ${roundupPages}`);
 
 // --- AP content scan (catches misattributed AP wire stories) ---
 console.log('\n--- AP Content Scan ---');

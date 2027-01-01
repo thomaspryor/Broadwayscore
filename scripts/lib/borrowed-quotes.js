@@ -149,13 +149,14 @@ function recordOf(row, files) {
 
 /**
  * The rows of one show whose quote is another critic's, or stands under two critics with nothing to tell whose it is.
+ * @param {(row:object)=>object|null} [recordFor] finds a row's record; a row carried over from an earlier run has it in that run's folder
  * @returns {Map<object, {verdict:string, rule:string, from:object, file:object}>} file = the row's own record: two critics of one outlet are easily mixed up
  */
-function borrowedRows(rows, files, title) {
+function borrowedRows(rows, files, title, recordFor = (r) => recordOf(r, files)) {
   const out = new Map();
   const live = new Map();
   const fileOf = new Map();
-  for (const r of rows) { const f = recordOf(r, files); if (f) { live.set(r, f.data); fileOf.set(r, f); } }
+  for (const r of rows) { const f = recordFor(r); if (f) { live.set(r, f.data); fileOf.set(r, f); } }
   if (live.size < 2) return out;
   const shown = new Map();
   for (const [r, d] of live) if (r.pullQuote) { const k = quoteKey(r.pullQuote, title); shown.set(k, (shown.get(k) || new Set()).add(d)); }

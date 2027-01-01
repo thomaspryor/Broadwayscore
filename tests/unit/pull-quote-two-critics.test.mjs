@@ -198,3 +198,51 @@ test('the line picked in place of a wrong-show quote is compared with the other 
   await settleRows(o);
   assert.deepEqual(rows.map((r) => r.pullQuote), [MINE, THEIRS]);
 });
+
+// One critic's review is filed in the earlier run and copied to the later one, where colleagues reviewed too.
+function carriedOver(candidates, colleagues) {
+  const LATER = { id: 'pie-show-2017', title: 'Pie Show' };
+  const own = rec('nysr', 'Ann Able', `${filler('Able')} ${MINE}`, { candidates });
+  const stray = { ...own, showId: LATER.id, wrongProduction: true }; // a second, unused file of the same review in the later run's folder
+  const others = colleagues.map(([name, line]) => ({ ...rec(name.split(' ')[1].toLowerCase(), name, `${filler(name.split(' ')[1])} ${line}`, { candidates: [line] }), showId: LATER.id }));
+  const at = (show, data) => ({ name: `${data.outletId}--x.json`, path: `/${show}/${data.outletId}--x.json`, data });
+  const folders = { [SHOW.id]: [at(SHOW.id, own)], [LATER.id]: [stray, ...others].map((d) => at(LATER.id, d)) };
+  const disk = new Map(Object.values(folders).flat().map((f) => [f.path, structuredClone(f.data)]));
+  const source = row(own, candidates[0]);
+  const copy = { ...source, showId: LATER.id, inheritedFromShowId: SHOW.id };
+  const rows = [source, copy, ...others.map((d) => ({ ...row(d, d.candidates[0]), showId: LATER.id }))];
+  const ok = async (p) => JSON.stringify([...p.matchAll(/^#(\d+)/gm)].map((m) => ({ n: Number(m[1]), answer: 'this' })));
+  const o = {
+    rows, showsById: { [SHOW.id]: SHOW, [LATER.id]: LATER }, ledger: new Map(), limit: 50, stop: () => false,
+    each: async (items, fn) => { for (const it of items) await fn(it); },
+    readShow: (id) => folders[id], reread: (f) => structuredClone(disk.get(f.path)),
+    write: (p, d) => { disk.set(p, structuredClone(d)); return true; },
+    pick: (d) => (d.candidates || []).find((q) => !C.isRefusedQuote(q, d)) || null,
+    repick: async () => {}, models: { screens: [ok, ok], judge: ok },
+  };
+  o.borrowed = findBorrowed(o);
+  return { o, rows, refusedOn: (show) => (disk.get(`/${show}/nysr--x.json`).pullQuoteOtherCritic || []).length, LATER };
+}
+
+test('a review carried over from an earlier run is corrected where it was copied from, so the next rebuild copies the right line', async () => {
+  const { o, rows, refusedOn, LATER } = carriedOver([THEIRS, MINE], [['Bob Baker', THEIRS]]);
+  await settleRows(o);
+  assert.deepEqual(rows.map((r) => r.pullQuote), [MINE, MINE, THEIRS]);
+  assert.deepEqual([refusedOn(SHOW.id), refusedOn(LATER.id)], [1, 0]);
+});
+
+test('the next pick for a carried-over review is compared with the critics of the later run too', async () => {
+  const CALS = 'A third helping of pastry jokes lands harder than any of the ballads in the second act.';
+  const { o, rows } = carriedOver([THEIRS, CALS, MINE], [['Bob Baker', THEIRS], ['Cal Cook', CALS]]);
+  await settleRows(o);
+  assert.deepEqual(rows.map((r) => r.pullQuote), [MINE, MINE, THEIRS, CALS]);
+});
+
+test('a copy whose source row is gone is still corrected in the folder it was copied from', async () => {
+  const { o, rows, refusedOn, LATER } = carriedOver([THEIRS, MINE], [['Bob Baker', THEIRS]]);
+  o.rows.splice(0, 1);
+  o.borrowed = findBorrowed(o);
+  await settleRows(o);
+  assert.deepEqual(rows.map((r) => r.pullQuote), [MINE, THEIRS]);
+  assert.deepEqual([refusedOn(SHOW.id), refusedOn(LATER.id)], [1, 0]);
+});

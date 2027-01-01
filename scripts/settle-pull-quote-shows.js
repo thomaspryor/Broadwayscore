@@ -31,7 +31,7 @@ if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
   process.exit(0);
 }
 const C = require('./lib/pull-quote-show-check');
-const { borrowedRows, holdsQuote } = require('./lib/borrowed-quotes');
+const { borrowedRows, holdsQuote, recordOf } = require('./lib/borrowed-quotes');
 const { markRescoreNeeded, isLlmScoreSource } = require('./lib/rescore-flagging');
 const { isScoreable } = require('./lib/is-scoreable');
 
@@ -105,14 +105,34 @@ function dropMovedRefusals({ rows, ledger, readShow, reread, write }) {
   return dropped;
 }
 
+/**
+ * A review carried over from an earlier run of the show (inheritedFromShowId) is a copy the rebuild makes again every time,
+ * so a correction on the copy comes undone (Jesus Christ Superstar, 2027-01-01). The review it was copied from is corrected
+ * instead, and its quote is put on the copy.
+ * @returns {Map<object, object>} copy -> the row it was copied from
+ */
+function carriedRows(rows) {
+  const key = (showId, r) => `${showId}|${r.outletId}|${r.criticName || ''}|${r.url || ''}`;
+  const own = new Map(rows.filter((r) => !r.inheritedFromShowId).map((r) => [key(r.showId, r), r]));
+  const out = new Map();
+  for (const r of rows) { const from = r.inheritedFromShowId && own.get(key(r.inheritedFromShowId, r)); if (from) out.set(r, from); }
+  return out;
+}
+
+/** The folder a row's review file is in. */
+const home = (row) => row.inheritedFromShowId || row.showId;
+const byShowId = (rows) => { const m = new Map(); for (const r of rows) { if (!m.has(r.showId)) m.set(r.showId, []); m.get(r.showId).push(r); } return m; };
+
 /** Every row whose quote another critic of the show wrote. One show is read at a time: all of them do not fit in memory. */
 function findBorrowed({ rows, showsById, readShow }) {
-  const byShow = new Map();
-  for (const r of rows) { if (!byShow.has(r.showId)) byShow.set(r.showId, []); byShow.get(r.showId).push(r); }
+  const carried = carriedRows(rows);
   const out = new Map();
-  for (const [id, list] of byShow) {
+  for (const [id, list] of byShowId(rows)) {
     if (list.length < 2 || !list.some((r) => r.pullQuote)) continue;
-    for (const [r, v] of borrowedRows(list, readShow(id), (showsById[id] || {}).title)) out.set(r, v);
+    const folders = new Map();
+    const files = (showId) => { if (!folders.has(showId)) folders.set(showId, readShow(showId)); return folders.get(showId); };
+    const recordFor = (r) => recordOf(r, files(home(r)));
+    for (const [r, v] of borrowedRows(list, files(id), (showsById[id] || {}).title, recordFor)) out.set(carried.get(r) || r, v);
   }
   return out;
 }
@@ -137,27 +157,33 @@ async function settleRows(o) {
   };
   // Another critic's line. It is never put in the ledger, which is kept per show: the same words are right on that critic's review.
   const borrowed = new Set((o.borrowed || new Map()).keys());
-  const peers = new Map();
-  for (const r of o.rows) { if (!peers.has(r.showId)) peers.set(r.showId, []); peers.get(r.showId).push(r); }
-  const isBorrowed = (it) => borrowedRows(peers.get(it.row.showId) || [], cache.get(it.row.showId), (it.show || {}).title).has(it.row);
+  const peers = byShowId(o.rows);
+  const cache = new Map();
+  const files = (showId) => { if (!cache.has(showId)) cache.set(showId, o.readShow(showId)); return cache.get(showId); };
+  // A carried-over review stands beside other critics in each show that has a copy of it, so it is compared in all of them.
+  const carried = carriedRows(o.rows);
+  const copies = new Map();
+  for (const [copy, from] of carried) { if (!copies.has(from)) copies.set(from, []); copies.get(from).push(copy); }
+  const isBorrowed = (it) => [it.row, ...(copies.get(it.row) || [])].some((r) =>
+    borrowedRows(peers.get(r.showId), files(r.showId), (o.showsById[r.showId] || {}).title, (x) => recordOf(x, files(home(x)))).has(r));
+  const putOnCopies = () => { for (const [copy, from] of carried) copy.pullQuote = from.pullQuote; };
+  const before = new Map([...carried.keys()].map((copy) => [copy, copy.pullQuote]));
   // Its text already gave a quote about another show, or an unreadable one: see settle().
   const suspect = (it) => !!(it.file && Array.isArray(it.file.data.pullQuoteOtherShow) && it.file.data.pullQuoteOtherShow.length);
-  const cache = new Map();
   let saved = 0;
   const save = () => { if (o.save && stat.ledger.length > saved) { o.save(stat.ledger.slice(saved)); saved = stat.ledger.length; } };
-  let queue = o.rows.filter((r) => r.pullQuote && (known(r) !== 'ok' || borrowed.has(r))).map((row) => ({ row }));
+  let queue = o.rows.filter((r) => r.pullQuote && !carried.has(r) && (known(r) !== 'ok' || borrowed.has(r))).map((row) => ({ row }));
   // Known-refused and borrowed quotes first: they need no first question and are wrong on the site right now.
   const settled = (it) => borrowed.has(it.row) || known(it.row) === 'refused';
   queue.sort((a, b) => Number(settled(b)) - Number(settled(a)));
   stat.left = Math.max(0, queue.length - o.limit);
   queue = queue.slice(0, o.limit);
   for (const it of queue) {
-    if (!cache.has(it.row.showId)) cache.set(it.row.showId, o.readShow(it.row.showId));
     it.show = o.showsById[it.row.showId];
     // The record the comparison read, never a colleague's that yields the same quote: the refusal would land on its author.
     const compared = borrowed.has(it.row) && o.borrowed.get(it.row).file;
-    it.file = compared ? cache.get(it.row.showId).find((f) => f.name === compared.name) || null
-      : findRecord(it.row, cache.get(it.row.showId), (d) => o.pick(d, it.show));
+    it.file = compared ? files(home(it.row)).find((f) => f.name === compared.name) || null
+      : findRecord(it.row, files(home(it.row)), (d) => o.pick(d, it.show));
   }
   queue = queue.filter((it) => !human(it));
   for (let round = 0; round < ROUNDS && queue.length; round++) {
@@ -194,12 +220,15 @@ async function settleRows(o) {
       next.push(it);
     });
     // The next pick can be a colleague's too. Compared once every pick of the round is in: two reviews can pick the same line.
+    putOnCopies();
     for (const it of next.filter(isBorrowed)) borrowed.add(it.row);
     queue = next;
     save();
   }
   // Same for one that ran out of rounds or time.
   for (const it of queue) if (it.refused && (known(it.row) !== 'ok' || borrowed.has(it.row))) it.row.pullQuote = null;
+  putOnCopies();
+  for (const [copy, quote] of before) if (copy.pullQuote !== quote) stat.changed.push(copy);
   stat.replaced = stat.changed.filter((r) => r.pullQuote).length;
   stat.blank = stat.changed.length - stat.replaced;
   return stat;
@@ -230,9 +259,10 @@ async function main() {
   const quiet = async (fn) => { const log = console.log; console.log = () => {}; try { return await fn(); } finally { console.log = log; } };
   // The step has a hard limit of its own, and being killed there loses the corrected reviews.json: no call may outlast this.
   const inTime = (p) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error('time up')), Math.max(1000, started + maxMs + 60000 - Date.now())); })]).finally(() => clearTimeout(t)); };
+  const sources = new Set(only ? [...carriedRows(out.reviews)].filter(([copy]) => copy.showId === only).map(([, from]) => from) : []);
   const dry = new Map(); // a dry run keeps its writes here
   const work = {
-    rows: out.reviews.filter((r) => !only || r.showId === only),
+    rows: only ? out.reviews.filter((r) => r.showId === only || sources.has(r)) : out.reviews,
     showsById,
     ledger,
     limit: Number(arg('limit', 600)),
@@ -272,7 +302,7 @@ async function main() {
   }
 }
 
-module.exports = { findBorrowed, dropMovedRefusals, findRecord, scoredOnRefusedQuote, judgeItems, settleRows };
+module.exports = { carriedRows, findBorrowed, dropMovedRefusals, findRecord, scoredOnRefusedQuote, judgeItems, settleRows };
 
 if (require.main === module) {
   main().then(() => process.exit(0)).catch((e) => { console.error(`[pull-quote-show] ${e.stack || e.message}`); process.exit(1); });
