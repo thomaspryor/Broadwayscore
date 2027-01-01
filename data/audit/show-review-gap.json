@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2027-01-01T07:23:58.937Z",
+  "generatedAt": "2027-01-01T08:26:02.853Z",
   "windowDays": 1095,
-  "targets": 4,
-  "auditedThisRun": 4,
-  "carriedForward": 3587,
+  "targets": 11,
+  "auditedThisRun": 11,
+  "carriedForward": 3580,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 742,
-    "missingCurrentRun": 1968,
+    "missingCurrentRun": 1969,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 899,
     "totalRecoverable": 44,
@@ -16,7 +16,7 @@
     "humanExcluded": 72,
     "automatedExcluded": 926,
     "automatedExcludedListed": 727,
-    "priorProductionCitations": 10871
+    "priorProductionCitations": 10857
   },
   "results": [
     {
@@ -11085,8 +11085,8 @@
         "count": 196,
         "byReason": {
           "aggregator-internal-nav": 96,
-          "non-stage-review": 4,
           "non-review-host": 43,
+          "non-stage-review": 4,
           "not-http-url": 25,
           "production-database-listing": 19,
           "aggregator-section-root": 9
@@ -11342,7 +11342,7 @@
         "liveCount": 2,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-31T19:57:18.908Z"
+      "computedAt": "2027-01-01T08:26:02.853Z"
     },
     {
       "showId": "a-christmas-carol-regional-2025",
@@ -13305,8 +13305,8 @@
         "count": 196,
         "byReason": {
           "aggregator-internal-nav": 96,
-          "non-stage-review": 4,
           "non-review-host": 43,
+          "non-stage-review": 4,
           "not-http-url": 25,
           "production-database-listing": 19,
           "aggregator-section-root": 9
@@ -13402,7 +13402,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=mdtheatreguide.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=mdtheatreguide.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -13473,7 +13473,7 @@
         "liveCount": 2,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-31T19:57:18.908Z"
+      "computedAt": "2027-01-01T08:26:02.853Z"
     },
     {
       "showId": "a-christmas-carol-regional-2026-paramount-theatre",
@@ -124082,11 +124082,16 @@
         "https://www.timeout.com/london/theatre/cirque-alice-review",
         "https://markaspen.com/2026/12/16/cirque-alice/"
       ],
-      "dirFiles": 28,
-      "dirClean": 25,
-      "inReviewsJson": 25,
+      "dirFiles": 29,
+      "dirClean": 26,
+      "inReviewsJson": 26,
       "missing": [],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "standard.co.uk",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
@@ -124148,80 +124153,13 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Cirque Alice\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Cirque Alice\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Cirque Alice\" review festival",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 9
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Cirque Alice Royal Festival Hall review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null,
-            "hidden": 4
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Cirque Alice Royal Festival Hall review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Cirque Alice Royal Festival Hall review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 13,
+        "count": 2,
         "byReason": {
-          "write-path-blocked": 2,
-          "non-review-host": 6,
-          "ugc-platform": 1,
-          "tag-index-page": 2,
-          "bare-host": 2
+          "write-path-blocked": 2
         }
       },
       "dedupedVariants": [],
@@ -124431,7 +124369,7 @@
         "liveCount": 25,
         "candidateCount": 25
       },
-      "computedAt": "2026-12-31T11:35:05.661Z"
+      "computedAt": "2027-01-01T08:26:02.853Z"
     },
     {
       "showId": "cirque-berserk-west-end-2026",
@@ -198845,10 +198783,10 @@
         "count": 13,
         "byReason": {
           "aggregator-internal-nav": 3,
-          "non-stage-review": 1,
-          "non-review-host": 2,
           "other-place": 2,
           "write-path-blocked": 1,
+          "non-review-host": 2,
+          "non-stage-review": 1,
           "tag-index-page": 1,
           "show-hub": 1,
           "census-junk-host": 1,
@@ -198864,7 +198802,7 @@
           "host": "kidsoutandabout.com",
           "outletId": "kidsoutandabout",
           "provisional": false,
-          "ok": false,
+          "ok": true,
           "noop": false,
           "conflict": false,
           "conflictReason": null,
@@ -198872,14 +198810,14 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⛔ Refusing write: kidsoutandabout--unknown.json is a flagged/rejected record (wrongProduction/duplicateOf/rejectionReason) and the incoming critic is unresolved — a human/override flow must clear it first\n\n❌ Write-guard refused the write — nothing changed on disk (flagged-filename-collision)"
+          "reason": null
         },
         {
           "url": "https://queens.kidsoutandabout.com/content/atlantic-kids-presents-finn",
           "host": "kidsoutandabout.com",
           "outletId": "kidsoutandabout",
           "provisional": false,
-          "ok": false,
+          "ok": true,
           "noop": false,
           "conflict": false,
           "conflictReason": null,
@@ -198887,7 +198825,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⛔ Refusing write: kidsoutandabout--unknown.json is a flagged/rejected record (wrongProduction/duplicateOf/rejectionReason) and the incoming critic is unresolved — a human/override flow must clear it first\n\n❌ Write-guard refused the write — nothing changed on disk (flagged-filename-collision)"
+          "reason": null
         },
         {
           "url": "https://www.backstage.com/forums/finn-atlantic-theatre-39382",
@@ -198932,7 +198870,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -199039,7 +198977,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-31T19:57:18.908Z"
+      "computedAt": "2027-01-01T08:26:02.853Z"
     },
     {
       "showId": "fiorello-off-broadway-2016",
@@ -233641,8 +233579,7 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [
-        "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray",
-        "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+        "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray"
       ],
       "aggregatorListedUrls": [
         "https://theartsdesk.com/film/hairspray-london-coliseum-review-brighter-and-more-welcome-ever",
@@ -233656,24 +233593,10 @@
         "https://www.thetimes.co.uk/article/hairspray-review-enormous-fun-with-michael-ball-and-les-dennis-leading-the-way-jjk0lwrt0",
         "https://theatreweekly.com/review-hairspray-the-musical-at-the-london-coliseum/",
         "https://www.theupcoming.co.uk/2021/06/30/hairspray-at-london-coliseum-theatre-review/",
-        "http://www.latimes.com/entertainment/tv/la-et-st-hairspray-live-review-20161208-story.html",
-        "http://nypost.com/2016/12/08/hairspray-was-the-best-tv-musical-so-far/",
-        "http://www.usatoday.com/story/life/tv/2016/12/07/review-hairspray-live-nbc-robert-bianco/95104776/",
-        "http://www.stltoday.com/news/national/review-hairspray-live-pushes-the-boundaries-and-wins-big/article_2bc54b6a-8879-5996-bde6-b4de95c6f725.html",
-        "http://deadline.com/2016/12/hairspray-live-review-1201866323/",
-        "https://www.avclub.com/tvclub/exuberant-hairspray-live-offers-light-darkness-247101",
-        "http://www.nytimes.com/2016/12/08/arts/television/review-hairspray-live.html",
-        "http://www.hollywoodreporter.com/review/hairspray-live-953980",
-        "http://variety.com/2016/tv/reviews/tv-review-hairspray-live-jennifer-hudson-ariana-grande-1201936567/",
-        "http://variety.com/t/hairspray-live/",
-        "http://variety.com/t/nbc/",
-        "http://www.newsday.com/entertainment/tv/hairspray-live-review-despite-much-primping-tv-musical-falls-flat-1.12719759",
-        "http://time.com/4594716/review-hairspray-live-nbc/",
-        "http://hollywoodlife.com/2016/12/07/hairspray-live-review-ariana-grande-derek-hough/",
+        "https://chicagoreader.com/performing-arts/theater/theater-review/hairspray-music-theater-works/",
         "https://chicagoreader.com/performing-arts/hairspray-music-theater-works",
         "https://aroundthetownchicago.com/theatre-reviews/hairspray-3",
         "https://aroundthetownchicago.com/theatre-reviews/hairspray-2",
-        "https://chicagoreader.com/performing-arts/theater/theater-review/hairspray-music-theater-works/",
         "https://evanstonroundtable.com/2026/12/20/theater-review-hairspray-music-theater-works/",
         "https://thirdcoastreview.com/stages/2026/12/21/review-music-theater-works-hairspray",
         "https://aroundthetownchicago.com/theatre-reviews/hairspray-2/"
@@ -233824,188 +233747,6 @@
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.latimes.com/entertainment/tv/la-et-st-hairspray-live-review-20161208-story.html",
-          "host": "latimes.com",
-          "knownOutletId": "latimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://nypost.com/2016/12/08/hairspray-was-the-best-tv-musical-so-far/",
-          "host": "nypost.com",
-          "knownOutletId": "nypost",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.usatoday.com/story/life/tv/2016/12/07/review-hairspray-live-nbc-robert-bianco/95104776/",
-          "host": "usatoday.com",
-          "knownOutletId": "usatoday",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.stltoday.com/news/national/review-hairspray-live-pushes-the-boundaries-and-wins-big/article_2bc54b6a-8879-5996-bde6-b4de95c6f725.html",
-          "host": "stltoday.com",
-          "knownOutletId": "st-louis-post-dispatch",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://deadline.com/2016/12/hairspray-live-review-1201866323/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.avclub.com/tvclub/exuberant-hairspray-live-offers-light-darkness-247101",
-          "host": "avclub.com",
-          "knownOutletId": "av-club",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.nytimes.com/2016/12/08/arts/television/review-hairspray-live.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.hollywoodreporter.com/review/hairspray-live-953980",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://variety.com/2016/tv/reviews/tv-review-hairspray-live-jennifer-hudson-ariana-grande-1201936567/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://variety.com/t/hairspray-live/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://variety.com/t/nbc/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.newsday.com/entertainment/tv/hairspray-live-review-despite-much-primping-tv-musical-falls-flat-1.12719759",
-          "host": "newsday.com",
-          "knownOutletId": "newsday",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://time.com/4594716/review-hairspray-live-nbc/",
-          "host": "time.com",
-          "knownOutletId": "time",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://hollywoodlife.com/2016/12/07/hairspray-live-review-ariana-grande-derek-hough/",
-          "host": "hollywoodlife.com",
-          "knownOutletId": "hollywood-life",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
         }
       ],
       "dirOnly": [
@@ -234046,18 +233787,93 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Hairspray\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Hairspray\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Hairspray\" review shore",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Hairspray\" O'Donnell review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null,
+            "hidden": 0
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 370,
+        "count": 109,
         "byReason": {
-          "aggregator-internal-nav": 271,
+          "aggregator-internal-nav": 61,
+          "non-review-host": 25,
           "non-stage-review": 2,
-          "non-review-host": 43,
-          "not-http-url": 35,
+          "no-review-evidence": 1,
+          "not-http-url": 5,
           "production-database-listing": 11,
-          "aggregator-section-root": 8
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
@@ -234065,10 +233881,6 @@
         {
           "url": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray",
           "publishDate": "2021-07-02"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208",
-          "publishDate": "2016-12-08"
         }
       ],
       "automatedExcludedListed": 0,
@@ -234150,104 +233962,6 @@
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
-        },
-        {
-          "url": "http://www.latimes.com/entertainment/tv/la-et-st-hairspray-live-review-20161208-story.html",
-          "host": "latimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://nypost.com/2016/12/08/hairspray-was-the-best-tv-musical-so-far/",
-          "host": "nypost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.usatoday.com/story/life/tv/2016/12/07/review-hairspray-live-nbc-robert-bianco/95104776/",
-          "host": "usatoday.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.stltoday.com/news/national/review-hairspray-live-pushes-the-boundaries-and-wins-big/article_2bc54b6a-8879-5996-bde6-b4de95c6f725.html",
-          "host": "stltoday.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://deadline.com/2016/12/hairspray-live-review-1201866323/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.avclub.com/tvclub/exuberant-hairspray-live-offers-light-darkness-247101",
-          "host": "avclub.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.nytimes.com/2016/12/08/arts/television/review-hairspray-live.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.hollywoodreporter.com/review/hairspray-live-953980",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://variety.com/2016/tv/reviews/tv-review-hairspray-live-jennifer-hudson-ariana-grande-1201936567/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://variety.com/t/hairspray-live/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://variety.com/t/nbc/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.newsday.com/entertainment/tv/hairspray-live-review-despite-much-primping-tv-musical-falls-flat-1.12719759",
-          "host": "newsday.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://time.com/4594716/review-hairspray-live-nbc/",
-          "host": "time.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://hollywoodlife.com/2016/12/07/hairspray-live-review-ariana-grande-derek-hough/",
-          "host": "hollywoodlife.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
         }
       ],
       "ingestResults": [],
@@ -234258,6 +233972,12 @@
         "missing": [],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://chicagoreader.com/performing-arts/theater/theater-review/hairspray-music-theater-works/",
+            "outletId": "chicagoreader.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-29T05:17:52.593Z"
+          },
           {
             "url": "https://chicagoreader.com/performing-arts/hairspray-music-theater-works",
             "outletId": "chicagoreader.com",
@@ -234275,12 +233995,6 @@
             "outletId": "aroundthetownchicago.com",
             "state": "live",
             "firstSeenAt": "2026-12-27T01:38:51.142Z"
-          },
-          {
-            "url": "https://chicagoreader.com/performing-arts/theater/theater-review/hairspray-music-theater-works/",
-            "outletId": "chicagoreader.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-29T05:17:52.593Z"
           },
           {
             "url": "https://evanstonroundtable.com/2026/12/20/theater-review-hairspray-music-theater-works/",
@@ -234306,7 +234020,7 @@
         "liveCount": 4,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-31T19:57:18.908Z"
+      "computedAt": "2027-01-01T08:26:02.853Z"
     },
     {
       "showId": "hairspray-san-regional-2026",
@@ -279990,8 +279704,8 @@
         "https://variety.com/legit/reviews/inspecting-carol-2-1200519738",
         "https://www.theatreinla.com/inspecting-carol"
       ],
-      "dirFiles": 3,
-      "dirClean": 2,
+      "dirFiles": 4,
+      "dirClean": 3,
       "inReviewsJson": 2,
       "missing": [
         {
@@ -280019,7 +279733,12 @@
           ]
         }
       ],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "nohoartsdistrict.com",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [
         {
           "url": "https://www.theatreinla.com/inspecting-carol",
@@ -280176,7 +279895,7 @@
         "liveCount": 2,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-31T19:57:18.908Z"
+      "computedAt": "2027-01-01T08:26:02.853Z"
     },
     {
       "showId": "inspector-morse-house-of-ghosts-uk-tour-regional-2025",
@@ -305286,8 +305005,8 @@
         "count": 110,
         "byReason": {
           "aggregator-internal-nav": 67,
-          "non-stage-review": 2,
           "non-review-host": 20,
+          "non-stage-review": 2,
           "not-http-url": 6,
           "production-database-listing": 11,
           "aggregator-section-root": 4
@@ -305454,7 +305173,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-31T19:57:18.908Z"
+      "computedAt": "2027-01-01T08:26:02.853Z"
     },
     {
       "showId": "kid-victory-off-broadway-2017",
@@ -402368,9 +402087,9 @@
         "https://t2conline.com/you-are-there-inside-the-opening-of-penelope-or-how-the-odyssey-was-really-written/",
         "https://www.broadwayworld.com/washington-dc/article/Review-ODYSSEY-at-Washington-National-Opera-at-Arenas-Kreeger-20261220"
       ],
-      "dirFiles": 2,
-      "dirClean": 2,
-      "inReviewsJson": 2,
+      "dirFiles": 3,
+      "dirClean": 3,
+      "inReviewsJson": 3,
       "missing": [
         {
           "url": "https://dcmetrotheaterarts.com/2022/04/07/retelling-an-ancient-myth-in-the-new-musical-comedy-penelope-or-how-the-odyssey-was-really-written-at-off-broadways-the-york/",
@@ -402414,6 +402133,10 @@
       ],
       "dirOnly": [
         {
+          "host": "mdtheatreguide.com",
+          "count": 1
+        },
+        {
           "host": "newsbreak.com",
           "count": 1
         }
@@ -402422,82 +402145,18 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"Odyssey\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Odyssey\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Odyssey\" review kreeger",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null,
-            "hidden": 0
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Odyssey Kreeger Theater at Arena Stage at the Mead Center for American Theater, Washington, DC review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Odyssey Kreeger Theater at Arena Stage at the Mead Center for American Theater, Washington, DC review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Odyssey Kreeger Theater at Arena Stage at the Mead Center for American Theater, Washington, DC review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 108,
+        "count": 100,
         "byReason": {
-          "non-review-host": 27,
-          "not-http-url": 5,
-          "aggregator-internal-nav": 58,
-          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 57,
+          "non-review-host": 21,
           "non-stage-review": 2,
+          "not-http-url": 5,
           "production-database-listing": 11,
-          "show-hub": 1
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
@@ -402552,7 +402211,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-31T11:35:05.661Z"
+      "computedAt": "2027-01-01T08:26:02.853Z"
     },
     {
       "showId": "oedipus-2025",
@@ -541752,7 +541411,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-31T19:57:18.908Z"
+      "computedAt": "2027-01-01T08:26:02.853Z"
     },
     {
       "showId": "the-deep-blue-sea-west-end-2025",
@@ -588796,78 +588455,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": false,
-        "cooldownEligible": true,
-        "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 0
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Nutcracker Suite: Dorrance Dance\" review skirball",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null,
-            "hidden": 1
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null,
-            "hidden": 6
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null,
-            "hidden": 7
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "no-review-evidence": 1,
-          "non-review-host": 5
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -589004,7 +588597,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-31T11:35:05.661Z"
+      "computedAt": "2027-01-01T08:26:02.853Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -625007,10 +624600,12 @@
       "previewsStartDate": "2026-12-16",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21",
+        "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-very-gay-christmas.html",
         "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-23",
         "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2027-01-02",
+        "https://www.the100wordreview.com/the-very-gay-christmas-prince-at-soho-playhouse-review",
         "https://taragiancaspro.substack.com/the-very-gay-christmas-prince",
+        "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21",
         "https://taragiancaspro.substack.com/p/the-very-gay-christmas-prince",
         "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york",
         "https://www.flickermagazine.art/queer-events/the-very-gay-christmas-prince-nyc-2026"
@@ -625020,9 +624615,9 @@
       "inReviewsJson": 2,
       "missing": [
         {
-          "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21",
-          "host": "oazis.app",
-          "knownOutletId": "oazis",
+          "url": "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-very-gay-christmas.html",
+          "host": "saysmesaysmom.blogspot.com",
+          "knownOutletId": "says-me-says-mom",
           "serpCensus": true,
           "sources": [
             {
@@ -625059,6 +624654,18 @@
           "url": "https://taragiancaspro.substack.com/the-very-gay-christmas-prince",
           "host": "taragiancaspro.substack.com",
           "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21",
+          "host": "oazis.app",
+          "knownOutletId": "oazis",
           "serpCensus": true,
           "sources": [
             {
@@ -625096,10 +624703,6 @@
         {
           "host": "adriandimanlig.com",
           "count": 1
-        },
-        {
-          "host": "the100wordreview.com",
-          "count": 1
         }
       ],
       "flaggedMisses": [
@@ -625136,12 +624739,91 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"The (Very Gay) Christmas Prince\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The (Very Gay) Christmas Prince\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The (Very Gay) Christmas Prince\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The (Very Gay) Christmas Prince\" Karp review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 3,
+            "error": null,
+            "hidden": 4
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 14,
+        "byReason": {
+          "non-review-host": 8,
+          "show-hub": 1,
+          "no-review-evidence": 4,
+          "event-listing": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -625164,11 +624846,11 @@
       ],
       "ingestResults": [
         {
-          "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21",
-          "host": "oazis.app",
-          "outletId": "oazis",
+          "url": "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-very-gay-christmas.html",
+          "host": "saysmesaysmom.blogspot.com",
+          "outletId": "says-me-says-mom",
           "provisional": false,
-          "ok": false,
+          "ok": true,
           "noop": false,
           "conflict": false,
           "conflictReason": null,
@@ -625176,7 +624858,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": null
         },
         {
           "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-23",
@@ -625191,7 +624873,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⛔ Refusing write: oazis--unknown.json is a flagged/rejected record (wrongProduction/duplicateOf/rejectionReason) and the incoming critic is unresolved — a human/override flow must clear it first\n\n❌ Write-guard refused the write — nothing changed on disk (flagged-filename-collision)"
         },
         {
           "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2027-01-02",
@@ -625207,6 +624889,21 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "⛔ Refusing write: oazis--unknown.json is a flagged/rejected record (wrongProduction/duplicateOf/rejectionReason) and the incoming critic is unresolved — a human/override flow must clear it first\n\n❌ Write-guard refused the write — nothing changed on disk (flagged-filename-collision)"
+        },
+        {
+          "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21",
+          "host": "oazis.app",
+          "outletId": "oazis",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york",
@@ -625230,11 +624927,11 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "oazis",
-            "outlet": "oazis",
+            "outletId": "says-me-says-mom",
+            "outlet": "says-me-says-mom",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21"
+            "url": "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-very-gay-christmas.html"
           },
           {
             "outletId": "oazis",
@@ -625256,6 +624953,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://taragiancaspro.substack.com/the-very-gay-christmas-prince"
+          },
+          {
+            "outletId": "oazis",
+            "outlet": "oazis",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21"
           },
           {
             "outletId": "taragiancaspro.substack.com",
@@ -625282,11 +624986,17 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21",
-            "outletId": "oazis",
+            "url": "https://www.the100wordreview.com/the-very-gay-christmas-prince-at-soho-playhouse-review",
+            "outletId": "the100wordreview.com",
+            "state": "live",
+            "firstSeenAt": "2027-01-01T08:26:02.853Z"
+          },
+          {
+            "url": "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-very-gay-christmas.html",
+            "outletId": "says-me-says-mom",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-31T07:41:58.631Z"
+            "firstSeenAt": "2027-01-01T08:26:02.853Z"
           },
           {
             "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-23",
@@ -625305,6 +625015,13 @@
           {
             "url": "https://taragiancaspro.substack.com/the-very-gay-christmas-prince",
             "outletId": "taragiancaspro.substack.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-31T07:41:58.631Z"
+          },
+          {
+            "url": "https://oazis.app/en/event/the-very-gay-christmas-prince-new-york-2026-12-21",
+            "outletId": "oazis",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-31T07:41:58.631Z"
@@ -625333,10 +625050,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 0,
-        "candidateCount": 3
+        "liveCount": 1,
+        "candidateCount": 5
       },
-      "computedAt": "2026-12-31T19:57:18.908Z"
+      "computedAt": "2027-01-01T08:26:02.853Z"
     },
     {
       "showId": "the-very-hungry-caterpillar-interactive-show-off-broadway-2026",
@@ -686868,18 +686585,21 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-01T07:23:58.937Z",
+    "at": "2027-01-01T08:26:02.853Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "adriana-mater-english-national-opera-west-end-2026"
+      "the-very-gay-christmas-prince-off-broadway-2026",
+      "inspecting-carol-regional-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [],
+    "catalogueAttempted": [
+      "the-death-of-meyerhold-regional-2026"
+    ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "adriana-mater-english-national-opera-west-end-2026",
-      "computedAt": "2026-12-18T07:36:49.106Z",
-      "ageHours": 335.8
+      "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
+      "computedAt": "2026-12-31T11:35:05.661Z",
+      "ageHours": 20.7
     },
     "oldestDueRowAfterRun": null
   }

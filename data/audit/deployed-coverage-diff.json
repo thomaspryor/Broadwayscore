@@ -1,145 +1,160 @@
 {
-  "generatedAt": "2027-01-01T07:25:16.634Z",
+  "generatedAt": "2027-01-01T08:29:03.516Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 326,
-  "clean": 319,
-  "defective": 7,
+  "clean": 320,
+  "defective": 6,
   "byType": {
-    "missing-from-prod": 7
+    "missing-from-prod": 5,
+    "score-drift": 4
   },
   "shows": [
     {
-      "showId": "anything-goes-regional-2026",
-      "title": "Anything Goes",
-      "openingDate": "2026-11-19",
+      "showId": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "openingDate": "2026-12-09",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: reviewsgate"
+          "detail": "1 scored outlet(s) absent from the deployed payload: frontmezzjunkies"
         }
       ],
       "missingFromProd": [
-        "reviewsgate"
+        "frontmezzjunkies"
       ],
-      "localCount": 9,
-      "deployedCount": 8,
-      "firstDefectAt": "2027-01-01T07:25:08.416Z"
+      "localCount": 18,
+      "deployedCount": 17,
+      "firstDefectAt": "2027-01-01T08:28:54.961Z"
     },
     {
-      "showId": "middlemarch-rsc-regional-2026",
-      "title": "Middlemarch",
-      "openingDate": "2026-10-29",
+      "showId": "other-bodies-off-broadway-2026",
+      "title": "Other Bodies",
+      "openingDate": "2026-11-23",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: theatreandtonic"
-        }
-      ],
-      "missingFromProd": [
-        "theatreandtonic"
-      ],
-      "localCount": 19,
-      "deployedCount": 18,
-      "firstDefectAt": "2027-01-01T07:25:08.416Z"
-    },
-    {
-      "showId": "back-to-the-future-uk-tour-regional-2026",
-      "title": "Back to the Future: The Musical",
-      "openingDate": "2026-10-08",
-      "ok": false,
-      "defects": [
+          "detail": "1 scored outlet(s) absent from the deployed payload: stephenkearley"
+        },
         {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: corrblimey, theqr"
+          "type": "score-drift",
+          "detail": "deployed cs 79.52 vs local 80.18 (Δ0.66)"
         }
       ],
       "missingFromProd": [
-        "corrblimey",
-        "theqr"
-      ],
-      "localCount": 9,
-      "deployedCount": 7,
-      "firstDefectAt": "2027-01-01T07:25:08.416Z"
-    },
-    {
-      "showId": "cats-uk-tour-regional-2026",
-      "title": "Cats",
-      "openingDate": "2026-10-06",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "4 scored outlet(s) absent from the deployed payload: a-youngish-perspective, corrblimey, pinkprincetheatre, theqr"
-        }
-      ],
-      "missingFromProd": [
-        "a-youngish-perspective",
-        "corrblimey",
-        "pinkprincetheatre",
-        "theqr"
-      ],
-      "localCount": 10,
-      "deployedCount": 6,
-      "firstDefectAt": "2027-01-01T07:25:08.416Z"
-    },
-    {
-      "showId": "the-other-side-of-murder-uk-tour-regional-2026",
-      "title": "The Other Side of Murder",
-      "openingDate": "2026-09-04",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: everything-theatre"
-        }
-      ],
-      "missingFromProd": [
-        "everything-theatre"
+        "stephenkearley"
       ],
       "localCount": 8,
       "deployedCount": 7,
-      "firstDefectAt": "2027-01-01T07:25:08.416Z"
+      "firstDefectAt": "2027-01-01T08:28:54.961Z"
     },
     {
-      "showId": "heathers-uk-tour-regional-2026",
-      "title": "Heathers",
-      "openingDate": "2026-08-26",
+      "showId": "six-tour-2022",
+      "title": "SIX",
+      "openingDate": "2022-09-20",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: broadwayworld"
+          "detail": "14 scored outlet(s) absent from the deployed payload: case, cityscenecolumbus, columbus-underground, denver-post, maryland-theatre-guide, oklahoma-city-free-press, pghlesbian, philadelphia-inquirer, post-crescent, spectrum-news-1, the-news-herald, the-spokesman-review, the-sunflower, whats-up-newp"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.24 vs local 84.17 (Δ0.93)"
         }
       ],
       "missingFromProd": [
-        "broadwayworld"
+        "case",
+        "cityscenecolumbus",
+        "columbus-underground",
+        "denver-post",
+        "maryland-theatre-guide",
+        "oklahoma-city-free-press",
+        "pghlesbian",
+        "philadelphia-inquirer",
+        "post-crescent",
+        "spectrum-news-1",
+        "the-news-herald",
+        "the-spokesman-review",
+        "the-sunflower",
+        "whats-up-newp"
       ],
-      "localCount": 12,
+      "localCount": 25,
       "deployedCount": 11,
-      "firstDefectAt": "2027-01-01T07:25:08.416Z"
+      "firstDefectAt": "2027-01-01T08:28:54.961Z"
     },
     {
-      "showId": "dirty-dancing-uk-tour-regional-2026",
-      "title": "Dirty Dancing",
-      "openingDate": "2026-08-25",
+      "showId": "the-lion-king-tour-2021",
+      "title": "The Lion King",
+      "openingDate": "2021-10-01",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: manchester-evening-news, theqr"
+          "detail": "8 scored outlet(s) absent from the deployed payload: chicagoonstage, coolcleveland, dallasvoice, la-excites, latheatrix, nola-times-picayune, the-show-report, themommyavenger"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 87.73 vs local 87.4 (Δ0.33)"
         }
       ],
       "missingFromProd": [
-        "manchester-evening-news",
-        "theqr"
+        "chicagoonstage",
+        "coolcleveland",
+        "dallasvoice",
+        "la-excites",
+        "latheatrix",
+        "nola-times-picayune",
+        "the-show-report",
+        "themommyavenger"
       ],
-      "localCount": 8,
-      "deployedCount": 6,
-      "firstDefectAt": "2027-01-01T07:25:08.416Z"
+      "localCount": 78,
+      "deployedCount": 70,
+      "firstDefectAt": "2027-01-01T08:28:54.961Z"
+    },
+    {
+      "showId": "wicked-tour-2021",
+      "title": "Wicked",
+      "openingDate": "2021-08-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "8 scored outlet(s) absent from the deployed payload: florida-theater-on-stage, laughingplace, nola-times-picayune, outinjersey, reclining-standards, theater-mirror, thestagesofmn, voxatl"
+        }
+      ],
+      "missingFromProd": [
+        "florida-theater-on-stage",
+        "laughingplace",
+        "nola-times-picayune",
+        "outinjersey",
+        "reclining-standards",
+        "theater-mirror",
+        "thestagesofmn",
+        "voxatl"
+      ],
+      "localCount": 74,
+      "deployedCount": 66,
+      "firstDefectAt": "2027-01-01T08:28:54.961Z"
+    },
+    {
+      "showId": "showstopper-the-improvised-musical-west-end-2023",
+      "title": "Showstopper! The Improvised Musical",
+      "openingDate": "2015-09-01",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.96 vs local 86.75 (Δ0.21)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 11,
+      "deployedCount": 11,
+      "firstDefectAt": "2027-01-01T08:28:54.961Z"
     }
   ],
   "persistentDefective": 0,
