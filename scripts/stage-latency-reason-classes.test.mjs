@@ -49,3 +49,62 @@ test('abandoned unscored stub emits excluded; inherited-flag duplicates stay pag
   assert.equal(sl.shouldEmitExcludedStage('skippedNoScore', base), false);
   assert.equal(sl.shouldEmitExcludedStage('skippedNoScore', { ...base, fetchDiscoveryAbandoned: true }), true);
 });
+
+// Real cases, replayed from data/audit/stage-latency.jsonl (BRO-9604 follow-up).
+test('a show still skipped whole on its opening day is held until that evening, then pages', () => {
+  const held = (...a) => sl.isHeldBeforeOpeningNight(...a);
+  // card, skip reason, openingDate, category, time the card was filed
+  for (const [card, why, d, cat, at] of [
+    ['BRO-7828', 'skippedPreviewsShows', '2026-11-19', 'broadway', '2026-11-19T11:16:56Z'],
+    ['BRO-7913', 'skippedUpcomingShows', '2026-11-21', 'off-west-end', '2026-11-21T02:24:39Z'],
+    ['BRO-8836', 'skippedPreviewsShows', '2026-12-06', 'broadway', '2026-12-06T13:41:50Z'],
+    ['BRO-9599', 'skippedUpcomingShows', '2026-12-19', 'off-broadway', '2026-12-19T06:22:07Z'],
+  ]) assert.equal(held(why, d, cat, new Date(at)), true, card);
+  // Press night itself: a status nobody flipped is the stall the SLA exists for.
+  assert.equal(held('skippedUpcomingShows', '2026-11-21', 'off-west-end', new Date('2026-11-21T18:00:00Z')), false);
+  assert.equal(held('skippedPreviewsShows', '2026-12-06', 'broadway', new Date('2026-12-06T21:59:00Z')), true);
+  assert.equal(held('skippedPreviewsShows', '2026-12-06', 'broadway', new Date('2026-12-06T22:00:00Z')), false);
+  // No date: same answer as isHeldBeforeOpening.
+  assert.equal(held('skippedUpcomingShows', null, 'broadway', new Date()), true);
+  assert.equal(held('skippedPreviewsShows', 'TBA', 'broadway', new Date()), false);
+});
+
+test('rebuild uses the opening-night hold, with the show category', () => {
+  assert.match(src, /isHeldBeforeOpeningNight\(statKey, heldShow\.openingDate, heldShow\.category\)/);
+});
+
+test('an exclusion after a url correction also clears the url the review was first seen under (BRO-8720)', () => {
+  const show = 'jack-and-the-beanstalk-off-west-end-2026';
+  const a = 'https://eastmidlandstheatre.com/2026/12/02/review-jack-and-the-beanstalk-arts-theatre-cambridge/';
+  const b = 'https://eastmidlandstheatre.com/2026/11/30/review-jack-and-the-beanstalk-theatre-royal-nottingham/comment-page-1/';
+  const log = [{ showId: show, reviewKey: `east-midlands-theatre:philiplowe:${a}`, stage: 'review-first-seen', at: '2026-12-03T02:00:48.533Z' }];
+  const emit = sl.createExcludedStageEmitter({
+    logFile: '/nonexistent/stage-latency.jsonl',
+    now: new Date('2026-12-03T02:23:29Z'),
+    emit: (e) => log.push({ ...e, at: '2026-12-03T02:23:29.052Z' }),
+  });
+  const data = { url: b, urlCorrectedFrom: a, outletId: 'east-midlands-theatre', firstSeenAt: '2026-12-03T02:00:48.953Z' };
+  emit(show, 'skippedWrongProduction', data, `east-midlands-theatre:philiplowe:${b}`);
+  emit(show, 'skippedWrongProduction', data, `east-midlands-theatre:philiplowe:${b}`);
+  assert.equal(log.length, 3, 'one line per url, once');
+  const { evaluateSlaForReviews } = require('./lib/opening-night-sla.js');
+  const at = (now) => evaluateSlaForReviews(log, { now: new Date(now), activeShowIds: [show] }).pages.length;
+  assert.equal(at('2026-12-03T04:38:04Z'), 0);
+  // Found again at the first url afterwards: back in flight.
+  log.push({ ...log[0], at: '2026-12-03T05:00:00.000Z' });
+  assert.equal(at('2026-12-03T07:00:00Z') > 0, true);
+});
+
+test('re-collecting excluded junk with no text does not put it back in flight; real text does', () => {
+  const { evaluateSlaForReviews } = require('./lib/opening-night-sla.js');
+  const show = 'galileo-2026';
+  const k = (critic) => `deadline:${critic}:https://deadline.com/2026/11/raul-esparza-michael-park-broadway-galileo-1237226617/`;
+  const log = (textLength) => [
+    { showId: show, reviewKey: k('unknown'), stage: 'review-first-seen', at: '2026-12-06T17:52:46.066Z' },
+    { showId: show, reviewKey: k('unknown'), stage: 'excluded', at: '2026-12-06T18:08:05.477Z', metadata: { reason: 'skippedNonReview' } },
+    { showId: show, reviewKey: k('Unknown'), stage: 'review-text-collected', at: '2026-12-06T20:08:18.252Z', metadata: { textLength } },
+  ];
+  const pages = (n) => evaluateSlaForReviews(log(n), { now: new Date('2026-12-06T20:17:00Z'), activeShowIds: [show] }).pages.length;
+  assert.equal(pages(0), 0);
+  assert.equal(pages(3654), 1);
+});

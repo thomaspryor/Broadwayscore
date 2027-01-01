@@ -85,7 +85,7 @@ const {
 } = require('./lib/pull-quote-guards');
 const { isRefusedQuote } = require('./lib/pull-quote-show-check'); // BRO-10401
 const { isTrailerOnlyTruncation, isKnownTrailerComplete, trailerSafeBody, PAYWALL_PROMPT_TAIL_RE } = require('./lib/trailer-signatures');
-const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, createHeldStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpening } = require('./lib/stage-latency');
+const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, createHeldStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpeningNight } = require('./lib/stage-latency');
 const emitExcludedStage = createExcludedStageEmitter();
 const emitHeldStage = createHeldStageEmitter();
 let _heldTrackedShows = null; // lazy: readTrackedShowIds() once per run, only if a held show is seen
@@ -394,10 +394,11 @@ function exclusionSideEffects(statKey, showId, file, details, data) {
   // per-review 'excluded' terminal, so the opening-night SLA stops paging it as stuck.
   // BRO-5480: a tracked show skipped wholesale as not yet open gets a
   // show-level 'held' line, so its pre-opening finds do not page as stuck.
-  // Only BEFORE its opening date: a show still marked 'previews' on opening
-  // night (status flips daily) is exactly the stall the SLA must catch.
+  // Only until opening NIGHT (BRO-9604): the status flips some hours into opening
+  // day, and a show still marked 'previews' that evening is the stall the SLA must catch.
+  const heldShow = showById[showId] || {};
   if ((!file || file === '-') && SHOW_HELD_REASONS.has(statKey) && showId
-      && isHeldBeforeOpening(statKey, showById[showId] && showById[showId].openingDate)) {
+      && isHeldBeforeOpeningNight(statKey, heldShow.openingDate, heldShow.category)) {
     if (!_heldTrackedShows) { try { _heldTrackedShows = readTrackedShowIds(); } catch { _heldTrackedShows = new Set(); } }
     if (_heldTrackedShows.has(showId)) emitHeldStage(showId, statKey);
   }

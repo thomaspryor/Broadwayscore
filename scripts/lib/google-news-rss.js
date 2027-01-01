@@ -150,8 +150,16 @@ const NON_REVIEW_HEADLINE = /\b(interviews?|previews?|tickets|roundups?|reviews|
 // Culture guides and listicles (BRO-8597): see listicle-headline.js.
 const { isListicleHeadline } = require('./listicle-headline');
 
+// Google News titles end " - <Publisher>". A publisher can share a show's name ("The
+// Conversation", "Vanity Fair"), and then every article it runs "named" the show (BRO-8871).
+function headlineWithoutPublisher(item) {
+  const title = String(item.title || ''), suffix = ` - ${item.sourceName || ''}`;
+  return item.sourceName && title.endsWith(suffix) ? title.slice(0, -suffix.length) : title;
+}
+const publisherIsShowName = (item, show) => searchTitles(show).some((t) => foldPhrase(t) === foldPhrase(item.sourceName));
+
 function isReviewHeadline(item, show) {
-  if (!headlineNamesShow(item.title, show)) return false;
+  if (!headlineNamesShow(headlineWithoutPublisher(item), show)) return false;
   if (NON_REVIEW_HEADLINE.test(item.title) || isListicleHeadline(item.title, searchTitles(show))) return false;
   if (/\breview\b/i.test(item.title)) return true;
   return isWithinOpeningWindow(item.pubDate, show.openingDate, 0, REVIEW_FREE_POST_DAYS);
@@ -165,7 +173,9 @@ function isReviewHeadline(item, show) {
 // "Zach Grenier Will Star in ...", "... Hitting The Road With a Concert Tour").
 const HEADLINE_FREE_FEATURE = /\b(look at|opening[- ]night|red carpet|will star|to star|stars? in|joins?|cast|casting|tour|concert|announce[sd]?|exclusive|video|watch|listen|podcast|q&a|in conversation)\b/i;
 function isHeadlineFreeCandidate(item, show) {
-  return !headlineNamesShow(item.title, show) && !NON_REVIEW_HEADLINE.test(item.title)
+  // Such a publisher's pages always carry the show's name, so articleNamesShow proves nothing.
+  if (publisherIsShowName(item, show)) return false;
+  return !headlineNamesShow(headlineWithoutPublisher(item), show) && !NON_REVIEW_HEADLINE.test(item.title)
     && !HEADLINE_FREE_FEATURE.test(item.title) && !isListicleHeadline(item.title, searchTitles(show))
     && isWithinOpeningWindow(item.pubDate, show.openingDate, 0, REVIEW_FREE_POST_DAYS);
 }

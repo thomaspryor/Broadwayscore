@@ -515,3 +515,21 @@ test('BRO-8034: listing-title qualifier: recency base drops the suffix; own comp
   assert.equal(listingSuffixBase('Spider-Man'), null, 'an unspaced hyphen is part of the title');
   assert.equal(listingSuffixBase('Dog Man - The Musical'), 'Dog Man');
 });
+
+test('the publisher suffix on a Google News title never counts as the show name (BRO-8871)', () => {
+  const { isHeadlineFreeCandidate } = require('./google-news-rss');
+  const show = { id: 'the-conversation-off-broadway-2026', title: 'The Conversation', openingDate: '2026-12-07', category: 'off-broadway' };
+  const conv = (title) => ({ title: `${title} - The Conversation`, sourceName: 'The Conversation', pubDate: new Date('2026-12-07T12:00:00Z') });
+  for (const t of [
+    'Soon the tax office will have to tell businesses more about how it uses AI – but there’s a catch',
+    'Turmeric supplements have little to no effect on knee pain or function, a major new review has found',
+    'Murray-Darling review finds reforms are making a difference but climate change is a threat',
+  ]) {
+    assert.equal(isReviewHeadline(conv(t), show), false, t);
+    assert.equal(isHeadlineFreeCandidate(conv(t), show), false, t);
+  }
+  // A real review of the show, from any publisher, still passes.
+  const real = { title: 'Review: The Conversation Is a Taut Two-Hander - TheaterMania', sourceName: 'TheaterMania', pubDate: new Date('2026-12-08T02:00:00Z') };
+  assert.equal(isReviewHeadline(real, show), true);
+  assert.equal(isReviewHeadline(conv('Review: The Conversation at the Cherry Lane'), show), true);
+});

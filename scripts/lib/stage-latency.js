@@ -495,6 +495,27 @@ function isHeldBeforeOpening(statKey, openingDate, now = new Date()) {
   return isBeforeOpeningDate(openingDate, now);
 }
 
+// BRO-9604: the daily status job flips a show to 'open' hours into its opening day
+// (11:08-18:03 UTC on five real openings), and rebuild skips the whole show until then.
+// With the hold ending at 00:00 UTC, every old-production find made that morning paged
+// (BRO-7828, 7913, 8836, 9599). Press night is the evening, so the hold for a show that
+// is STILL skipped whole runs to just before curtain; after that it is a real stall.
+const OPENING_NIGHT_UTC_HOUR = { london: 18, other: 22 };
+
+/**
+ * isHeldBeforeOpening, but held through opening DAY until that evening.
+ * @param {string} statKey whole-show skip reason
+ * @param {string} openingDate 'YYYY-MM-DD'
+ * @param {string} category shows.json category (picks the market's curtain hour)
+ */
+function isHeldBeforeOpeningNight(statKey, openingDate, category, now = new Date()) {
+  if (isHeldBeforeOpening(statKey, openingDate, now)) return true;
+  const d = String(openingDate || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const hour = require('./venue-classification').isLondonMarket(category) ? OPENING_NIGHT_UTC_HOUR.london : OPENING_NIGHT_UTC_HOUR.other;
+  return now.getTime() < Date.parse(`${d}T${hour}:00:00Z`);
+}
+
 /** Latest show-level 'held' timestamp per show. */
 function latestShowHeldAt(entries) {
   const out = new Map();
@@ -529,6 +550,10 @@ function excludedReviewIdentities(entries) {
     if (!e || !e.showId || !e.reviewKey || !e.at) continue;
     const isExcl = e.stage === 'excluded';
     if (!isExcl && e.stage !== 'review-text-collected' && e.stage !== 'review-first-seen') continue;
+    // BRO-9604: a collection that kept no text brings nothing new to re-decide. The
+    // collector re-visits flagged junk and logs textLength 0, which put it back in
+    // flight for another hour-plus each time (Deadline and SMH finds, Dec 6-7).
+    if (e.stage === 'review-text-collected' && e.metadata && e.metadata.textLength === 0) continue;
     const id = reviewIdentity(e.showId, e.reviewKey);
     if (!id) continue;
     const m = isExcl ? lastExcluded : lastActivity;
@@ -619,13 +644,22 @@ function createExcludedStageEmitter({ logFile, emit = emitStage, now } = {}) {
   };
   return function maybeEmitExcluded(showId, reason, data, reviewKey) {
     if (!shouldEmitExcludedStage(reason, data, now || new Date())) return false;
-    const id = reviewIdentity(showId, reviewKey);
-    if (!id) return false;
-    if (!seen) load();
-    if (seen.has(id)) return false;
-    seen.add(id);
-    emit({ showId, reviewKey, stage: 'excluded', metadata: { reason } });
-    return true;
+    // BRO-9604: a url corrected after first-seen leaves the 'review-first-seen' line under
+    // the old url, which then never got a terminal (BRO-8720). Clear that identity too; a
+    // later re-discovery at the old url is newer than this line and pages again.
+    const keys = [reviewKey];
+    if (data.urlCorrectedFrom) keys.push(`${String(reviewKey || '').split(':').slice(0, 2).join(':')}:${data.urlCorrectedFrom}`);
+    let wrote = false;
+    for (const key of keys) {
+      const id = reviewIdentity(showId, key);
+      if (!id) continue;
+      if (!seen) load();
+      if (seen.has(id)) continue;
+      seen.add(id);
+      emit({ showId, reviewKey: key, stage: 'excluded', metadata: { reason } });
+      wrote = true;
+    }
+    return wrote;
   };
 }
 
@@ -639,6 +673,7 @@ module.exports = {
   isShowHeld,
   isBeforeOpeningDate,
   isHeldBeforeOpening,
+  isHeldBeforeOpeningNight,
   createExcludedStageEmitter,
   excludedReviewIdentities,
   reviewIdentity,
