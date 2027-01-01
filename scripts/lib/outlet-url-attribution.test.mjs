@@ -208,18 +208,19 @@ test('corpus checks: a missing directory is not an error', () => {
 // ── Real corpus ─────────────────────────────────────────────────────────────
 
 const REQUIRE_CORPUS = process.env.REQUIRE_REVIEW_CORPUS === '1';
-const REVIEW_TEXTS_DIR = resolveReviewTextsDir();
+// Only when asked: the blocking batch must not read live data (live-data-lane.js), and test.yml's data-validation job asks.
+const REVIEW_TEXTS_DIR = REQUIRE_CORPUS || process.env.REVIEW_TEXTS_DIR ? resolveReviewTextsDir() : null;
 const MIN_CORPUS_ENTRIES = 10;
 
 function corpusUsable() {
-  const ok = fs.existsSync(REVIEW_TEXTS_DIR) && fs.readdirSync(REVIEW_TEXTS_DIR).length > MIN_CORPUS_ENTRIES;
+  const ok = !!REVIEW_TEXTS_DIR && fs.existsSync(REVIEW_TEXTS_DIR) && fs.readdirSync(REVIEW_TEXTS_DIR).length > MIN_CORPUS_ENTRIES;
   if (REQUIRE_CORPUS) {
     assert.ok(ok, `REQUIRE_REVIEW_CORPUS=1 but ${REVIEW_TEXTS_DIR} isn't a real corpus (>${MIN_CORPUS_ENTRIES} entries expected)`);
     return true;
   }
   return ok;
 }
-const SKIP = !corpusUsable() && `no usable corpus at ${REVIEW_TEXTS_DIR} (run ./scripts/setup-local-data.sh, or set REVIEW_TEXTS_DIR)`;
+const SKIP = !corpusUsable() && `no usable corpus (set REVIEW_TEXTS_DIR, or REQUIRE_REVIEW_CORPUS=1 after ./scripts/setup-local-data.sh)`;
 
 test('real corpus: zero path-split edition misattributions (any outletId)', { skip: SKIP }, () => {
   const v = findPathSplitEditionMisattributions(REVIEW_TEXTS_DIR);
