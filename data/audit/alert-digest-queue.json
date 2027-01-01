@@ -406,5 +406,32 @@
       }
     ],
     "queuedAt": "2027-01-01T17:02:16.951Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2027-01-01T17:37:56.988586+00:00",
+    "title": "Feedback: 1 being worked on",
+    "description": "1 message from users came in. 1 being worked on.\n\nLes Miserables — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"Some versions of Les Miserables have an accent over the e in the title, and some do not. This means they are not showing up properly in the Other Productions of this show section of the page.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1275",
+    "severity": "info",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53174493034",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "0"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2027-01-01T17:41:59.268Z"
   }
 ]
