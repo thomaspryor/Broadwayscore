@@ -72,7 +72,7 @@ const COOKIE_PATH = path.join(COOKIE_DIR, 'wsj.json');
 const META_PATH = path.join(COOKIE_DIR, '_extracted-at.json');
 const { isAlreadyLoggedIn, WSJ_WALLED_PROBE_URL, WSJ_WALLED_MIN_BODY } = require('./lib/wsj-login-state');
 const { loadProbe } = require('./lib/cookie-browser-probe');
-const { withCrashRetry } = require('./lib/browser-crash-retry');
+const { withCrashRetry, logCrashReason } = require('./lib/browser-crash-retry');
 const { refreshDue, codeAllowed } = require('./lib/wsj-otp-freshness');
 
 // Keep the jar being replaced in data/cookies/_prev/ (same rollback spot
@@ -147,7 +147,7 @@ async function requestAndSubmitOtp(page, email, onRequest) {
     if (!code) console.log(`  ...no code yet (attempt ${attempt + 1}/18)`);
   }
   if (!code) throw new Error('Could not retrieve a fresh WSJ OTP code from Gmail after 90s');
-  console.log(`Got OTP code: ${code}`);
+  console.log('Got the one-time code.'); // never the code itself: this log is a plain file in /tmp
 
   const otpField = page.getByRole('textbox', { name: /one time passcode/i });
   await otpField.fill(code);
@@ -225,6 +225,7 @@ async function refreshOnce({ chromium, launchOpts, email, run }) {
   // BRO-8870: claim first; EPROFILEBUSY aborts instead of relaunching unlocked.
   const context = await require('./lib/wsj-launch-context').launchWsjContext({ chromium, claim: claimProfile, launchOpts, launch: (d, o) => chromium.launchPersistentContext(d, o) });
 
+  await logCrashReason(context);
   const page = context.pages()[0] || (await context.newPage());
 
   try {
