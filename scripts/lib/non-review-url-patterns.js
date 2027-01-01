@@ -1162,7 +1162,7 @@ function classifyReviewUrl(url) {
  * poller filed as a review. "review" in the address keeps it: radiotimes.com/going-out/tickets/<show>-review/ are real ones.
  */
 function isBookingPageUrl(url) {
-  return classifyReviewUrl(url).reason === 'non-review-path' && !/(?<!p)review/i.test(String(url));
+  return /^https?:\/\/[^/]+\/(?:[^?#]*\/)?tickets\//i.test(String(url)) && !/(?<!p)review/i.test(String(url));
 }
 
 

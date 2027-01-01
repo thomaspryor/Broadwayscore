@@ -93,7 +93,10 @@ async function decideFiling(item, ctx) {
   const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted, pastLookback, starsOnly } = item;
   const { outletId, outletCfg = {}, win = false, activeShows = [], lateShows = [], feedPool = [], censusShows = [], liveShows = [], announcedShows = [], allShows = [],
     outletMarkets = null, outletHomeMarkets, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, isFiled = () => false, isHeld = () => false, holdItem = () => {}, confirm } = ctx;
-  if (isBookingPageUrl(url)) return { matchedShows: [], stubDate: publishDate }; // BRO-10446
+  if (isBookingPageUrl(url)) { // BRO-10446
+    log(`  [booking-page] not filed: ${url}`);
+    return { matchedShows: [], stubDate: publishDate };
+  }
   if (unlabeled && !unlabeledItemMayBeReview({ headline, author, categories }, critics)) return { matchedShows: [], stubDate: publishDate };
   // BRO-8126: a config's `markets` says which shows its items can be about (BroadwayWorld's London feed is never a Broadway review).
   const basePool = ow.poolForMarkets(viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows, now) : feedPool), viaCensus ? null : outletCfg.markets);

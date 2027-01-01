@@ -39,6 +39,9 @@ test('a "House, City, ST" venue is confirmed by a page that gives the house and 
   assert.equal(pageConfirmsShow(page, cinderella), true);
   const aurora = { ...cinderella, title: 'Cats', venue: 'Paramount Theatre, Aurora, IL' };
   assert.equal(pageConfirmsShow('Cats at the Paramount Theatre in Seattle.', aurora), false, 'another city\'s Paramount');
+  const nextSeason = { ...cinderella, id: 'beta-day', title: 'Beta Day' };
+  const both = `${page} Next season brings Beta Day.`;
+  assert.equal(pageConfirmsShow(both, nextSeason, { otherShows: [cinderella] }), false, 'a page naming two shows of the house proves neither');
   const generic = { ...cinderella, title: 'Cats', venue: 'Chicago Theatre, Chicago, IL' };
   assert.equal(pageConfirmsShow('Cats, and other Chicago theatre news from Chicago.', generic), false, 'generic prose is not a house');
 });
@@ -46,6 +49,7 @@ test('a "House, City, ST" venue is confirmed by a page that gives the house and 
 test('a booking page is not filed; a review under /tickets/ is', () => {
   assert.equal(isBookingPageUrl('https://www.telegraph.co.uk/theatre/tickets/london/cherry-orchard-play'), true);
   assert.equal(isBookingPageUrl('https://www.radiotimes.com/going-out/tickets/hercules-musical-review/'), false);
+  assert.equal(isBookingPageUrl('https://www.theatermania.com/news/ticket-to-heaven-off-broadway_1/'), false);
   assert.equal(isBookingPageUrl('https://www.wbur.org/news/2026/11/06/the-wash'), false);
 });
 

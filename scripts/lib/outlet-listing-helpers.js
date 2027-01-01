@@ -1680,7 +1680,9 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
     if (g.some((x) => x.replace(/ /g, '') === f.replace(/ /g, ''))) return named(o); // joined or spaced, one house
     return g.some((x) => formWithin(f, x) && (named(o) || !headHay || !headlineClears(f, x)));
   };
-  if (!houseAsCredit && hayNamesHouseAndCity(venueHay, show)) return true; // BRO-10446
+  // BRO-10446: unless the page also names another running show of the same house, the rule voids() keeps below.
+  const sameVenue = (o) => hyphenSpaced(String(o.venue || '').split(',').slice(0, 2).join(',')) === hyphenSpaced(String(show.venue || '').split(',').slice(0, 2).join(','));
+  if (!houseAsCredit && hayNamesHouseAndCity(venueHay, show) && !rivals.some((o) => sameVenue(o) && named(o))) return true;
   return houseForms(show)
     .filter((f) => f.split(/\s+/).length >= 2 && !rivals.some((o) => voids(f, o)))
     // BRO-9900: publishers also join a house's words ("AsylumNYC" for our "Asylum NYC"), and a show with no credits
