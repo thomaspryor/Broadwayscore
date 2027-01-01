@@ -62,6 +62,8 @@ const INCLUSION_FILES = [
   'scripts/lib/trailer-signatures.js',
   // BRO-9639: classifyContentTier/isGarbageContent judge the text after page script/CSS residue is cut.
   'scripts/lib/script-residue.js',
+  // BRO-10459: decides which titles count toward the multi-show limit (a title inside a longer one does not).
+  'scripts/lib/title-containment.js',
   // BRO-10383: a stored model vote answers the title checks here and in review-guards.js (evaluateShowMentionGuard).
   'scripts/lib/unnamed-show-settlement.js',
   'scripts/lib/paywall-detector.js',

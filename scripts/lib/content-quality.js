@@ -12,6 +12,7 @@ const { buildShowTitleVariants, normalizeForMention, countVariant, findVariantSp
 const { hasExcerpt: hasAnyExcerpt, getLongestExcerpt } = require('./excerpt-fields');
 const { stripKnownTrailers, trailerFixesEnabled } = require('./trailer-signatures');
 const { stripScriptResidue, countScriptMarkers } = require('./script-residue');
+const { longerTitleSpans, insideSpan } = require('./title-containment');
 
 /**
  * Patterns that indicate ad blocker messages
@@ -1232,13 +1233,30 @@ function isShortSubjectName(hitIndexes, textLength) {
 }
 
 /**
+ * BRO-10459: one mention is one show. "Midnight at the Never Get" also matches
+ * the title "Midnight", and counting both pushed real reviews over the
+ * multi-show limit. Drops a title when every place it was found lies inside a
+ * longer catalogue title printed there. The longer title need not be counted
+ * itself: it may be the show under review or an excluded common-word title. A
+ * title that also stands alone keeps all its hits, so the count can only fall.
+ */
+function dropNestedTitles(candidates, text) {
+  const cache = new Map();
+  return candidates.filter(({ show, hits }) => {
+    const spans = longerTitleSpans(text, show, CURRENT_BROADWAY_SHOWS, cache);
+    return spans.length === 0 || !hits.every((at) => insideSpan(spans, at, show.length));
+  });
+}
+
+/**
  * Detect if text contains references to multiple different Broadway shows
  * This indicates a 404/index page or navigation junk, not a single review
  *
  * @param {string} text - Text to check
  * @param {string} [expectedShowId] - The show this review should be about (excluded from count)
- * @param {{ requireTitleCase?: boolean, subjectNames?: boolean }} [opts] - subjectNames:
- *   false turns off the BRO-7053 subject-name exemption (replay audits only). requireTitleCase: a title
+ * @param {{ requireTitleCase?: boolean, subjectNames?: boolean, nestedTitles?: boolean }} [opts] - subjectNames:
+ *   false turns off the BRO-7053 subject-name exemption (replay audits only). nestedTitles: false
+ *   counts a title inside a longer one again (BRO-10459, replay audits only). requireTitleCase: a title
  *   counts only where it appears in Title Case (see titleCaseMatch, BRO-5373).
  *   Defaults to MULTI_SHOW_REQUIRE_TITLE_CASE.
  * @returns {{ detected: boolean, showsFound: string[], reason: string | null }}
@@ -1282,7 +1300,7 @@ function detectMultiShowContent(text, expectedShowId, opts = {}) {
   // CURRENT_BROADWAY_SHOWS is deduped at construction (loadBroadwayShows), so
   // one entry here == one distinct title, and foundShows.length is a count of
   // DIFFERENT shows rather than of productions.
-  const candidates = [];
+  const matched = [];
   for (const show of CURRENT_BROADWAY_SHOWS) {
     // Skip common English words that happen to be show titles
     if (COMMON_WORD_SHOW_TITLES.has(show)) continue;
@@ -1310,8 +1328,9 @@ function detectMultiShowContent(text, expectedShowId, opts = {}) {
     // Monroe), not a cross-show mention. A junk index or sidebar lists each
     // title once or twice, or clusters repeats inside one card.
     if (subjectNames && isSubjectName(hits, text.length)) continue;
-    candidates.push({ show, hits });
+    matched.push({ show, hits });
   }
+  const candidates = opts.nestedTitles === false ? matched : dropNestedTitles(matched, text);
   const threshold = text.length < 1000 ? 3
     : text.length < 3000 ? 5
     : text.length < 5000 ? 7

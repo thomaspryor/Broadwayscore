@@ -127,6 +127,43 @@ function maskLongerTitles(text, title, knownTitles, norm = basicNorm) {
   return masked;
 }
 
+/**
+ * Where `text` prints a known title that is longer than `title` and contains it,
+ * as [start, end) offsets into the ORIGINAL text. maskLongerTitles answers "does
+ * the short title survive?"; this keeps offsets, for callers that already hold
+ * the short title's own hits (BRO-10459: one mention of "Miss Saigon" was counted
+ * as "Miss Saigon" and as "Saigon").
+ * @param {string} text
+ * @param {string} title
+ * @param {Iterable<string>} knownTitles
+ * @param {Map<string, number[][]>} [cache] share one per text across titles
+ */
+function longerTitleSpans(text, title, knownTitles, cache = new Map()) {
+  // Same length as the input, so offsets hold.
+  const plain = (s) => String(s || '').toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+  const target = plain(title);
+  if (!target) return [];
+  const spans = [];
+  for (const known of knownTitles) {
+    if (known.length <= target.length) continue;
+    const other = plain(known);
+    if (!other.includes(target)) continue;
+    if (!cache.has(other)) {
+      const escaped = other.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'giu');
+      cache.set(other, [...String(text || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').matchAll(re)]
+        .map((m) => [m.index, m.index + m[0].length]));
+    }
+    spans.push(...cache.get(other));
+  }
+  return spans;
+}
+
+/** True when [at, at + length) lies wholly inside one of `spans`. */
+function insideSpan(spans, at, length) {
+  return spans.some(([from, to]) => from <= at && at + length <= to);
+}
+
 // Words that don't make a longer title a different show on their own:
 // "Hadestown" vs "Hadestown: The Musical", "Six" vs "Six on Broadway".
 // Everything else counts ("concert", "ball", "rock", "fun", "upon").
@@ -261,6 +298,8 @@ module.exports = {
   distinctTitleKey,
   containsTitle,
   maskLongerTitles,
+  longerTitleSpans,
+  insideSpan,
   buildContainingTitleIndex,
   findContainingTitleSibling,
   NON_DISTINGUISHING_WORDS,

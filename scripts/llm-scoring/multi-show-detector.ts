@@ -8,10 +8,10 @@
  */
 
 import * as fs from 'fs';
-import * as path from 'path';
 import { extractVenueBoxSectionForShowId } from './venue-box-sections';
 import { ReviewColumnSource, trimByColumnSection } from './trim-multi-show';
 const { trimByAsteriskDivider } = require('../lib/multi-show-asterisk-divider');
+const { longerTitleSpans, insideSpan } = require('../lib/title-containment');
 
 // ========================================
 // TYPES
@@ -44,7 +44,7 @@ let cachedTitlesById: Map<string, string> = new Map();
 function loadShowTitles(): Map<string, string> {
   if (cachedShowTitles) return cachedShowTitles;
 
-  const showsPath = path.join(__dirname, '../../data/shows.json');
+  const showsPath = require('../lib/shows-json-path').showsJsonPath(); // honours SHOWS_JSON_PATH (test fixtures)
 
   try {
     const raw = JSON.parse(fs.readFileSync(showsPath, 'utf-8'));
@@ -109,7 +109,7 @@ const SKIP_TITLES = new Set([
  * (issue #316: New Yorker joint Schmigadoon!/Lost Boys review missed detection
  * with 7 Schmigadoon! mentions because of this bug).
  */
-function countMentions(text: string, title: string): number {
+function countMentions(text: string, title: string, insideLonger: number[][] = []): number {
   // Skip very short titles (3 chars or less) — too many false positives
   if (title.length <= 3) return 0;
 
@@ -123,8 +123,7 @@ function countMentions(text: string, title: string): number {
   // immediately before/after the title. Works whether the title ends in a
   // letter (`The Lost Boys`), digit (`9 to 5`), or punctuation (`Schmigadoon!`).
   const regex = new RegExp(`(?<![A-Za-z0-9])${escaped}(?![A-Za-z0-9])`, 'gi');
-  const matches = text.match(regex);
-  return matches ? matches.length : 0;
+  return [...text.matchAll(regex)].filter((m) => !insideSpan(insideLonger, m.index, m[0].length)).length;
 }
 
 /**
@@ -166,6 +165,7 @@ export function detectMultiShow(
     .filter(w => w.length > 3);
 
   const otherShows: Array<{ title: string; mentions: number }> = [];
+  const spanCache = new Map<string, number[][]>();
 
   for (const [title, showId] of showTitles) {
     // Skip the target show itself
@@ -177,7 +177,10 @@ export function detectMultiShow(
     const overlap = titleWords.filter(w => targetIdWords.includes(w)).length;
     if (overlap > 0 && overlap >= titleWords.length * 0.5) continue;
 
-    const mentions = countMentions(lowerText, title);
+    let mentions = countMentions(lowerText, title);
+    // BRO-10459: "Mary Jane" is not also a mention of "Mary"; count only what
+    // stands outside every longer title, the show under review included.
+    if (mentions >= 5) mentions = countMentions(lowerText, title, longerTitleSpans(lowerText, title, showTitles.keys(), spanCache));
 
     if (mentions >= 5) {
       otherShows.push({ title, mentions });
