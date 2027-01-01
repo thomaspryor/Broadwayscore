@@ -299,7 +299,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
           const browseUrl = TAG_BROWSE_MAP[tag.toLowerCase()];
           const pill = (
             <span key={tag} className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.06] text-gray-400">
-              {tag}
+              {tag.replace(/-/g, ' ')}
             </span>
           );
           return browseUrl ? <Link key={tag} href={browseUrl}>{pill}</Link> : pill;
@@ -422,13 +422,13 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
           <SectionLabel>Venue & Schedule</SectionLabel>
           <Row
             label="Runtime"
-            valueA={<Link href="/browse/broadway-show-runtimes" className="text-gray-300 hover:text-brand transition-colors">{showA.runtime || 'TBD'}</Link>}
-            valueB={<Link href="/browse/broadway-show-runtimes" className="text-gray-300 hover:text-brand transition-colors">{showB.runtime || 'TBD'}</Link>}
+            valueA={<Link href="/browse/broadway-show-runtimes" className="text-gray-300 hover:text-brand transition-colors">{showA.runtime || (showA.status === 'closed' ? '–' : 'TBD')}</Link>}
+            valueB={<Link href="/browse/broadway-show-runtimes" className="text-gray-300 hover:text-brand transition-colors">{showB.runtime || (showB.status === 'closed' ? '–' : 'TBD')}</Link>}
           />
           <Row
             label="Intermissions"
-            valueA={showA.intermissions !== undefined ? showA.intermissions : 'TBD'}
-            valueB={showB.intermissions !== undefined ? showB.intermissions : 'TBD'}
+            valueA={showA.intermissions ?? (showA.status === 'closed' ? '–' : 'TBD')}
+            valueB={showB.intermissions ?? (showB.status === 'closed' ? '–' : 'TBD')}
           />
           <Row
             label="Theater"
