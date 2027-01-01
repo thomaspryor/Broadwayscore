@@ -103,6 +103,30 @@ test('a refused start does not take the outcome of the next attempt', () => {
   assert.deepEqual(out.map((e) => [e.judgedDispatchTs, e.event, e.outcomeKind]), [[iso(0), 'card-fail', 'machine-refused'], [iso(40), 'card-pass', undefined]]);
 });
 
+test('one refusal belongs to one start: a second start that ran keeps its outcome and its cost', () => {
+  const t0 = Date.parse('2026-12-31T01:00:00Z');
+  const iso = (s) => new Date(t0 + s * 1000).toISOString();
+  const job = (event, s, jobId, extra = {}) => ({ ts: iso(s), event, taskId: 'linear:BRO-1', jobId, ...extra });
+  const out = drain.reconcileOutcomes([startRow('BRO-1', iso(0)), startRow('BRO-1', iso(10))], [
+    job('job-abandoned', 11, 'b', { reason: 'disk-pressure: x' }), job('job-spawned', 12, 'a'), job('job-failed', 900, 'a', { costUSD: 12 }),
+  ], new Date(t0 + 2 * HOUR));
+  assert.deepEqual(out.map((e) => [e.outcomeKind, e.usd]), [['machine-refused', 0], [undefined, 12]]);
+});
+
+test('the auto-fix health check does not read refused launches as jobs that never reported back', () => {
+  const { assessAutofixEffectiveness } = require('../../scripts/lib/autofix-effectiveness.js');
+  const now = Date.parse('2026-12-31T20:00:00Z');
+  const ts = (h) => new Date(now - h * HOUR).toISOString();
+  const rows = [5, 6, 7].flatMap((h) => [
+    { ts: ts(h), event: 'auto-dispatch', taskId: 'linear:BRO-1' },
+    { ts: ts(h - 1), event: 'card-fail', cardId: 'linear:BRO-1', judgedDispatchTs: ts(h), outcomeKind: 'machine-refused' },
+  ]);
+  const silent = rows.map((r) => (r.event === 'card-fail' ? { ...r, judgedDispatchTs: ts(99) } : r));
+  const text = (r) => JSON.stringify(assessAutofixEffectiveness(r, { now }));
+  assert.doesNotMatch(text(rows), /DEAD/);
+  assert.match(text(silent), /DEAD/); // the alarm itself still works
+});
+
 test('a card another session claimed is skipped without spending a start', async () => {
   const now = '2027-01-01T22:07:00Z'; // the real BRO-10086 start, refused 85 minutes after a cloud session claimed it
   const claim = { body: 'Claimed by https://claude.ai/code/session_x at 2027-01-01T20:42Z', createdAt: '2027-01-01T20:42:00Z' };

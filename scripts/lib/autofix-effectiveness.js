@@ -144,9 +144,15 @@ function assessAutofixEffectiveness(rows, opts = {}) {
   // so, not report an empty window.
   let tooYoung = 0;
 
+  // BRO-10086: a launch the Mac refused (disk, memory, login) tried no fix, so neither its outcome nor its
+  // dispatch counts: counting the dispatch alone would read as a job that never reported back.
+  const startKey = (id, ts) => `${id}|${ts}`;
+  const refused = new Set((Array.isArray(rows) ? rows : []).filter(isMachineRefusedOutcome).map((r) => startKey(r.cardId, r.judgedDispatchTs)));
+
   for (const r of Array.isArray(rows) ? rows : []) {
-    if (!r) continue;
+    if (!r || isMachineRefusedOutcome(r)) continue;
     const ev = r.event;
+    if (ev === 'auto-dispatch' && refused.has(startKey(r.taskId, r.ts))) continue;
     if (ev !== 'card-pass' && ev !== 'card-fail' && ev !== 'auto-dispatch') continue;
     // An outcome ages by the dispatch it judges; a dispatch ages by itself,
     // because for a dispatch the write IS the event.
@@ -167,7 +173,6 @@ function assessAutofixEffectiveness(rows, opts = {}) {
       continue;
     }
     if (ev === 'card-pass') passes++;
-    else if (isMachineRefusedOutcome(r)) continue; // BRO-10086: the Mac refused the launch, no fix was tried
     else if (ev === 'card-fail') fails++;
     else dispatched++;
   }

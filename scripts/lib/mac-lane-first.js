@@ -84,8 +84,8 @@ function lastLaneLaunchMs(laneEntries, dispatchEntries, nowMs) {
 
 /** PURE. Lane starts since the High queue's last claim that did not run. */
 function refusedRunSince(laneEntries, dispatchEntries, sinceMs, nowMs) {
-  const from = sinceMs === null ? -Infinity : sinceMs;
-  const starts = (laneEntries || []).filter((e) => e && isLaneRow(e) && Date.parse(e.ts) > from && Date.parse(e.ts) <= nowMs).length;
+  const from = sinceMs === null ? -Infinity : sinceMs + 1;
+  const starts = (laneEntries || []).filter((e) => e && isLaneRow(e) && Date.parse(e.ts) >= from && Date.parse(e.ts) <= nowMs).length;
   return starts - laneLaunchesSince(laneEntries, dispatchEntries, from, nowMs);
 }
 

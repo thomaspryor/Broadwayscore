@@ -137,12 +137,13 @@ const REFUSAL_WINDOW_MS = 30 * 60 * 1000;
  * card, else null. The first job row after the dispatch decides: a spawn first means it ran. Such a dispatch owns
  * no later spawn of the same card, and waiting ORPHAN_TIMEOUT_H to call it an orphan put three strikes on cards
  * that had done nothing wrong (Dec 28 to Jan 1: 18 of 37 Mac-only starts).
+ * `taken`: refusals an earlier dispatch already owns, so one refusal never hides a second start that ran.
  */
-function machineRefusalOf(dispatchLedgerEntries, taskId, dispatchTs) {
+function machineRefusalOf(dispatchLedgerEntries, taskId, dispatchTs, taken = new Set()) {
   const at = new Date(dispatchTs).getTime();
   let first = null;
   for (const e of dispatchLedgerEntries || []) {
-    if (!e || String(e.taskId) !== String(taskId)) continue;
+    if (!e || taken.has(e) || String(e.taskId) !== String(taskId)) continue;
     const spawned = e.event === dispatchLedger.JOB_EVENTS.SPAWNED;
     if (!spawned && e.event !== dispatchLedger.JOB_EVENTS.ABANDONED) continue;
     const t = new Date(e.ts).getTime();
@@ -272,12 +273,13 @@ function classifyDispatches({
   // never claimed.
   const spawnedBy = new Map();
   const takenSpawnIds = new Set();
+  const takenRefusals = new Set();
   const refusedBy = new Map(); // BRO-10086: a refused dispatch never claims a later attempt's spawn
   const ordered = [...dispatches].sort((a, b) => new Date(a.ts).getTime() - new Date(b.ts).getTime());
   ordered.forEach((dispatch) => {
     const taskId = taskIdOf(dispatch);
-    const refusal = machineRefusalOf(dispatchLedgerEntries, taskId, dispatch.ts);
-    if (refusal) { refusedBy.set(dispatch, refusal); return; }
+    const refusal = machineRefusalOf(dispatchLedgerEntries, taskId, dispatch.ts, takenRefusals);
+    if (refusal) { takenRefusals.add(refusal); refusedBy.set(dispatch, refusal); return; }
     const spawn = pickSpawn(dispatchLedgerEntries, taskId, dispatch.ts, takenSpawnIds);
     if (!spawn) return;
     takenSpawnIds.add(spawn.jobId);
