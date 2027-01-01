@@ -109,3 +109,12 @@ test('stored-row cleanup strips unlocked Stage rows only and queues no rescore',
   assert.equal(stripStageRecord({ ...row, outletId: 'variety' }), null);
   assert.equal(stripStageRecord(out), null);
 });
+
+test('stored-row cleanup leaves excluded rows and would-be downgrades alone', () => {
+  const row = { outletId: 'thestage', fullText: `${body} ${tail}` };
+  assert.equal(stripStageRecord({ ...row, wrongProduction: true }), null);
+  assert.equal(stripStageRecord({ ...row, wrongShow: true }), null);
+  // 270-word review that only clears the 300-word "complete" bar with the footer counted.
+  const short = 'The actors deliver a measured performance that holds the audience throughout the evening. '.repeat(20).trim();
+  assert.equal(stripStageRecord({ outletId: 'thestage', fullText: `${short} ${tail}` }), null);
+});
