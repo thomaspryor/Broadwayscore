@@ -490,7 +490,7 @@ const AUTO_FIX_PLAYBOOK = [
 
   // Secrets — needs manual rotation
   { match: /^Secrets:/, urgency: 'fix-now',
-    ownerText: "A password or API key the site uses may be expiring soon. Renewing some keys needs your login to that service; if so, you will be told which one.",
+    ownerText: "The weekly check of our service accounts failed: a key was refused, lacks a permission, or ran out of credit. Renewing some keys needs your login to that service; if so, you will be told which one.",
     workerInstruction: "Find which secrets need rotation and rotate them. If a rotation needs the owner's login or a payment, name the service in one plain sentence." },
 
   // API Credits — needs attention if low. Provider-specific entries first;
@@ -2949,7 +2949,7 @@ function checkSecretsHealth() {
         if (!runs.length) {
           return { name: 'Secrets: health', status: 'warn', message: 'No secrets check runs found' };
         }
-        const { refusedServicesSuffix } = require('./lib/cron-health-verdict');
+        const { failedServicesSuffix } = require('./lib/cron-health-verdict');
         const run = runs[0];
         const age = hoursAgo(run.createdAt);
         if (age > 336) { // 14 days — weekly check
@@ -2959,7 +2959,10 @@ function checkSecretsHealth() {
           return { name: 'Secrets: health', status: 'pass', message: `Last check passed (${formatAge(age)} ago)` };
         }
         if (run.conclusion === 'failure') {
-          return { name: 'Secrets: health', status: 'error', message: `Last check FAILED (${formatAge(age)} ago)${refusedServicesSuffix(require('./lib/owner-alert-router').loadLedger())}`, hint: 'Check check-secrets-health workflow logs' };
+          let failedServices = '';
+          // The names are extra: an unreadable alert list must not hide the failure itself.
+          try { failedServices = failedServicesSuffix(require('./lib/owner-alert-router').loadLedger()); } catch { /* unnamed */ }
+          return { name: 'Secrets: health', status: 'error', message: `Last check FAILED (${formatAge(age)} ago)${failedServices}`, hint: 'Check check-secrets-health workflow logs' };
         }
         if (!run.conclusion) {
           // Still running/queued — limit=1 with no status filter can return an

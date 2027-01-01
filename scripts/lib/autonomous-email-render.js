@@ -224,6 +224,8 @@ function renderRecheckBlock(recheck) {
 // Plain-English translations for recurring health checks (owner mandate
 // 2026-08-02: "I can't even tell from any of the descriptions what they are or
 // mean"). Keyed by name prefix; unmapped names fall back to the raw name.
+// Covers every way the weekly check fails: a refused key, a missing permission, credit run out.
+const SECRETS_LINE = 'One of our service accounts failed its check';
 const PLAIN_HEALTH = [
   // "Cron failed:" (last-run failure) and "Workflow repeat-failure:" (N-in-a-
   // row failure) are the SAME row family as digest-autofix.js's rowFamilyKey
@@ -247,7 +249,7 @@ const PLAIN_HEALTH = [
   [/^Credits: (.+)/, (m) => `${m[1]} scraping credits are running low`],
   [/^Stuck work/, () => 'Some high-priority fix cards have sat paused too long'],
   [/^SEO/, () => 'Google page-speed/search health degraded'],
-  [/^Secrets/, () => 'An API key or login may be expiring'],
+  [/^Secrets/, () => SECRETS_LINE],
   [/^Data freshness/, () => 'Some open shows are missing a poster, synopsis, or ticket link'],
   [/^Stuck pipeline/, () => 'A data pipeline looks stalled'],
   [/^Progress watch/, () => 'Some review scores are waiting longer than usual to be redone'],
@@ -405,7 +407,7 @@ function plainHealthFromMessage(name, message) {
   if (/^Secrets: health/.test(name)) {
     // "may be expiring" named no key and was wrong when a key only lacked a permission (Sentry, 2027-01-01).
     const m = msg.match(/^Last check FAILED \([^)]*\): (.+)$/);
-    return m ? `The key for ${m[1]} was refused (expired, or missing a permission)` : null;
+    return m ? `${SECRETS_LINE} (${m[1]})` : null;
   }
   if (/^Cron: failing every scheduled run/.test(name)) {
     // Everything after the failing list (switched off, passed when re-run, lookups) is not failing. Counting those

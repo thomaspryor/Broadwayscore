@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { cronHealthVerdict, needsOlderRuns, refusedServicesSuffix } = require('./cron-health-verdict.js');
+const { cronHealthVerdict, needsOlderRuns, failedServicesSuffix } = require('./cron-health-verdict.js');
 
 const NOW = Date.parse('2026-11-28T11:00:00Z');
 const hoursAgo = (iso) => (NOW - Date.parse(iso)) / 3600000;
@@ -110,18 +110,18 @@ assert.strictEqual(needsOlderRuns(busy.slice(0, 3), 5), false);
 const src = require('node:fs').readFileSync(new URL('../health-check.js', import.meta.url), 'utf8');
 assert.match(src, /needsOlderRuns\(runs, 5\)\) runs = readRuns\(100\)/);
 
-// 15. A refused key is named, the newest failed check first; closed alerts are not.
-assert.strictEqual(refusedServicesSuffix({ conditions: {
+// 15. A failed service is named, the newest failed check first; closed alerts are not.
+assert.strictEqual(failedServicesSuffix({ conditions: {
   'secrets-health:Vercel': { status: 'open', lastSeen: '2026-12-01T00:00:00Z' },
   'secrets-health:Sentry+Resend': { status: 'open', lastSeen: '2027-01-01T00:00:00Z' },
   'secrets-health:OpenAI': { status: 'resolved', lastSeen: '2027-01-02T00:00:00Z' },
 } }), ': Sentry, Resend');
-assert.strictEqual(refusedServicesSuffix({ conditions: {} }), '');
-assert.strictEqual(refusedServicesSuffix(null), '');
+assert.strictEqual(failedServicesSuffix({ conditions: {} }), '');
+assert.strictEqual(failedServicesSuffix(null), '');
 
-// 16. The email line names the key instead of "may be expiring".
+// 16. The email line names the key and never guesses "may be expiring".
 const { plainHealthLine } = require('./autonomous-email-render.js');
-assert.strictEqual(plainHealthLine('Secrets: health', 'Last check FAILED (1h ago): Sentry'), 'The key for Sentry was refused (expired, or missing a permission)');
-assert.strictEqual(plainHealthLine('Secrets: health', 'Last check FAILED (1h ago)'), 'An API key or login may be expiring');
+assert.strictEqual(plainHealthLine('Secrets: health', 'Last check FAILED (1h ago): Sentry'), 'One of our service accounts failed its check (Sentry)');
+assert.strictEqual(plainHealthLine('Secrets: health', 'Last check FAILED (1h ago)'), 'One of our service accounts failed its check');
 
 console.log('cron-health-verdict: 16/16 passed');

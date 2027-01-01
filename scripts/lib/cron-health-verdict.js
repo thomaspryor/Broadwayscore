@@ -70,15 +70,15 @@ function needsOlderRuns(runs, pageSize) {
 /**
  * ": Sentry, Vercel" for the services the last failed secrets check named, or
  * ''. check-secrets-health.js files its alert under `secrets-health:A+B` and
- * closes it when the check passes, so the open alert names what is refused.
+ * closes it when the check passes, so the open alert names what failed.
  *
  * @param {{conditions?:Object<string,{status?:string}>}} ledger alert ledger
  */
-function refusedServicesSuffix(ledger) {
+function failedServicesSuffix(ledger) {
   const open = Object.entries((ledger && ledger.conditions) || {})
     .filter(([k, v]) => k.startsWith('secrets-health:') && v && v.status === 'open')
     .sort((a, b) => String(b[1].lastSeen || '').localeCompare(String(a[1].lastSeen || '')));
   return open.length ? `: ${open[0][0].slice('secrets-health:'.length).split('+').join(', ')}` : '';
 }
 
-module.exports = { cronHealthVerdict, needsOlderRuns, refusedServicesSuffix };
+module.exports = { cronHealthVerdict, needsOlderRuns, failedServicesSuffix };
