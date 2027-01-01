@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { MAX_PER_LOVED, defaultPickCity, inSentence, lovedCount, pickFor, type PickShow, type PicksCityFile, type Taste } from '../../src/lib/picks';
+import { MAX_PER_LOVED, defaultPickCity, homeRow, inSentence, lovedCount, pickFor, type PickShow, type PicksCityFile, type Taste } from '../../src/lib/picks';
 import { parsePicksDevice, togglePick } from '../../src/lib/picks-device';
 
 // The iPhone app runs the same cases against its copy of the rule (BRO-10298).
@@ -24,11 +24,19 @@ test('one loved show never explains more than the limit', () => {
   assert.equal(pickFor({ ...file, shows }, { ratings: new Map([[file.past[0].ids[0], 5]]), loved: [], dismissed: [], saved: new Set() }, today).filter((p) => p.because).length, MAX_PER_LOVED);
 });
 
-test('a loved show lifts a pick two places, never to the top of the list (BRO-10456)', () => {
+test('a loved show lifts a pick two places, not ahead of every other pick (BRO-10456)', () => {
   // Jan 2027: every explained pick led, and the first six brought back fewer hidden favorites than plain review order.
   const shows: PickShow[] = Array.from({ length: 8 }, (_, i) => ({ ...file.shows[0], id: `s${i}`, same: undefined, closingDate: undefined, m: i === 6 ? [[0, 3, 'Same thing']] : [] }));
   const got = pickFor({ ...file, shows }, { ratings: new Map([[file.past[0].ids[0], 5]]), loved: [], dismissed: [], saved: new Set() }, today);
   assert.deepEqual(got.map((p) => p.show.id), ['s0', 's1', 's2', 's3', 's6', 's4', 's5', 's7']);
+});
+
+test('home row: eight at most, always one with a link, nothing without one (BRO-10456)', () => {
+  const list = (linked: number) => Array.from({ length: 12 }, (_, i) => ({ show: { ...file.shows[0], id: `s${i}` }, because: i === linked ? { title: 'X', share: 'Y' } : null }));
+  const ids = (linked: number) => homeRow(list(linked)).map((p) => p.show.id).join(' ');
+  assert.equal(ids(-1), '');
+  assert.equal(ids(7), 's0 s1 s2 s3 s4 s5 s6 s7');
+  assert.equal(ids(10), 's0 s1 s2 s3 s4 s5 s6 s10');
 });
 
 test('loved count: four stars and up, plus taps that have no rating', () => {

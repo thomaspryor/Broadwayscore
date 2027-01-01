@@ -3,7 +3,7 @@ import PicksClient from './PicksClient';
 
 export const metadata: Metadata = {
   title: 'Picked for You',
-  description: 'Well-reviewed shows you haven’t seen, matched to the ones you loved.',
+  description: 'Well-reviewed shows you haven’t seen, ranked by critics and audiences together.',
   robots: { index: false, follow: false },
 };
 

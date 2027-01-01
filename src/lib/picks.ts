@@ -30,6 +30,8 @@ const LINK_LIFT = 2.5;
 export const MIN_DAYS_LEFT = 3;
 /** The home page row needs this many shows, at least one of them matched, to be worth its space. */
 export const MIN_HOME_PICKS = 3;
+/** And shows at most this many. */
+const HOME_ROW = 8;
 
 /** One running show in a city file, which lists them best first. */
 export interface PickShow {
@@ -141,6 +143,16 @@ export function pickFor(file: PicksCityFile, taste: Taste, today: string): Pick[
     picks.push({ show, because: best ? { title: file.past[best[0]].title, share: best[2] } : null });
   }
   return picks.map((pick, i) => ({ pick, at: i - (pick.because ? LINK_LIFT : 0) })).sort((a, b) => a.at - b.at).map((x) => x.pick);
+}
+
+/**
+ * The home row: the top of the list, and nothing when no pick has a link. The row promises a link to
+ * something they loved, so one further down the list takes the last place.
+ */
+export function homeRow(picks: Pick[]): Pick[] {
+  const linked = picks.findIndex((p) => p.because);
+  if (linked < 0) return [];
+  return linked < HOME_ROW ? picks.slice(0, HOME_ROW) : [...picks.slice(0, HOME_ROW - 1), picks[linked]];
 }
 
 /** The city to open in: the one where they have seen more shows, New York when it is even. */
