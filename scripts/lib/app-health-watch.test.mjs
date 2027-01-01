@@ -377,3 +377,16 @@ test('the launch query compares each launch with the previous session (BRO-10306
   assert.match(sql, /lagInFrame\(if\(event = 'first_launch_update' AND toString\(properties\.outcome\) = 'reloading', 'Application Updated', event\)\)/);
   assert.match(sql, /WHERE WHERE_HERE AND event != 'app_launch_timing'[\s\S]*GROUP BY sid[\s\S]*ts >= SINCE[\s\S]*LIMIT 5$/);
 });
+
+// BRO-10510: another phone's abnormal session hours later confirmed a crash on a phone that said it had not crashed.
+test('sessionWindow: a phone that did not crash is judged on the hour its own session started', () => {
+  const { sessionWindow } = require('./app-health-watch.js');
+  const c = { lastRunCrashed: false, prevEvent: 'Application Became Active', prevTs: '2027-01-01T15:44:21Z', ts: '2027-01-01T18:45:20Z' };
+  const now = Date.parse('2027-01-01T19:41:00Z');
+  assert.deepEqual(sessionWindow(c, now), { startMs: Date.parse('2027-01-01T15:43:21Z'), endMs: Date.parse('2027-01-01T15:45:21Z') });
+  const wide = { startMs: Date.parse('2027-01-01T12:44:21Z'), endMs: now };
+  assert.deepEqual(sessionWindow({ ...c, lastRunCrashed: undefined }, now), wide);
+  assert.deepEqual(sessionWindow({ ...c, prevEvent: 'show_detail_viewed' }, now), wide);
+  // A background under 30s keeps the older session.
+  assert.deepEqual(sessionWindow({ ...c, prev2Event: 'Application Backgrounded', prev2Ts: '2027-01-01T15:44:11Z' }, now), wide);
+});

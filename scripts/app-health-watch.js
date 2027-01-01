@@ -117,16 +117,16 @@ async function sentryAppIssues() {
 
 /**
  * Sessions of the app version this restart came from, by how they ended, around
- * the restart. Sentry counts a session in the hour it STARTED, so look back 3h
- * from the last action. Null when it can't be read.
+ * the restart (which hours: lib sessionWindow). Null when it can't be read.
  */
 async function sentrySessions(crash, nowMs) {
   if (!process.env.SENTRY_AUTH_TOKEN) return null;
   const org = process.env.SENTRY_ORG || 'broadway-scorecard';
   const day = (ms) => new Date(ms).toISOString().slice(0, 19);
+  const { startMs, endMs } = L.sessionWindow(crash, nowMs);
   const params = new URLSearchParams({
     project: SENTRY_PROJECT_ID, interval: '1h', field: 'sum(session)', groupBy: 'session.status',
-    start: day(Date.parse(crash.prevTs) - 3 * 3600e3), end: day(Math.min(nowMs, Date.parse(crash.ts) + 3600e3)),
+    start: day(startMs), end: day(endMs),
     query: `release:"com.broadwayscorecard.app@${crash.version}+${crash.build}"`,
   });
   try {
