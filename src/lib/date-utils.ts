@@ -60,6 +60,20 @@ export function wholeMonthsBetween(from: string, to: string): number | null {
 }
 
 /**
+ * How long an open show has been running, for the compare table: "< 1 month",
+ * "5 months", "3 years". Null before opening day. Today is the UTC day, as in
+ * getBroadwayDuration, so compare and the show page never disagree.
+ */
+export function getTimeRunning(openingDate: string, today = new Date().toISOString()): string | null {
+  const months = wholeMonthsBetween(openingDate, today);
+  if (months === null) return null;
+  if (months < 1) return '< 1 month';
+  if (months < 12) return `${months} month${months === 1 ? '' : 's'}`;
+  const years = Math.floor(months / 12);
+  return `${years} year${years === 1 ? '' : 's'}`;
+}
+
+/**
  * Calculate a human-readable run duration from an opening date.
  * Returns null if openingDate is falsy or the show hasn't opened yet.
  * Returns "Just opened" on opening day and for the first month.
