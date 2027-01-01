@@ -1,160 +1,46 @@
 {
-  "generatedAt": "2027-01-01T08:29:03.516Z",
+  "generatedAt": "2027-01-01T09:18:06.713Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 326,
-  "clean": 320,
-  "defective": 6,
+  "clean": 324,
+  "defective": 2,
   "byType": {
-    "missing-from-prod": 5,
-    "score-drift": 4
+    "score-drift": 2
   },
   "shows": [
     {
-      "showId": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
-      "openingDate": "2026-12-09",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: frontmezzjunkies"
-        }
-      ],
-      "missingFromProd": [
-        "frontmezzjunkies"
-      ],
-      "localCount": 18,
-      "deployedCount": 17,
-      "firstDefectAt": "2027-01-01T08:28:54.961Z"
-    },
-    {
-      "showId": "other-bodies-off-broadway-2026",
-      "title": "Other Bodies",
-      "openingDate": "2026-11-23",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: stephenkearley"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 79.52 vs local 80.18 (Δ0.66)"
-        }
-      ],
-      "missingFromProd": [
-        "stephenkearley"
-      ],
-      "localCount": 8,
-      "deployedCount": 7,
-      "firstDefectAt": "2027-01-01T08:28:54.961Z"
-    },
-    {
-      "showId": "six-tour-2022",
-      "title": "SIX",
-      "openingDate": "2022-09-20",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "14 scored outlet(s) absent from the deployed payload: case, cityscenecolumbus, columbus-underground, denver-post, maryland-theatre-guide, oklahoma-city-free-press, pghlesbian, philadelphia-inquirer, post-crescent, spectrum-news-1, the-news-herald, the-spokesman-review, the-sunflower, whats-up-newp"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 83.24 vs local 84.17 (Δ0.93)"
-        }
-      ],
-      "missingFromProd": [
-        "case",
-        "cityscenecolumbus",
-        "columbus-underground",
-        "denver-post",
-        "maryland-theatre-guide",
-        "oklahoma-city-free-press",
-        "pghlesbian",
-        "philadelphia-inquirer",
-        "post-crescent",
-        "spectrum-news-1",
-        "the-news-herald",
-        "the-spokesman-review",
-        "the-sunflower",
-        "whats-up-newp"
-      ],
-      "localCount": 25,
-      "deployedCount": 11,
-      "firstDefectAt": "2027-01-01T08:28:54.961Z"
-    },
-    {
-      "showId": "the-lion-king-tour-2021",
-      "title": "The Lion King",
-      "openingDate": "2021-10-01",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "8 scored outlet(s) absent from the deployed payload: chicagoonstage, coolcleveland, dallasvoice, la-excites, latheatrix, nola-times-picayune, the-show-report, themommyavenger"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 87.73 vs local 87.4 (Δ0.33)"
-        }
-      ],
-      "missingFromProd": [
-        "chicagoonstage",
-        "coolcleveland",
-        "dallasvoice",
-        "la-excites",
-        "latheatrix",
-        "nola-times-picayune",
-        "the-show-report",
-        "themommyavenger"
-      ],
-      "localCount": 78,
-      "deployedCount": 70,
-      "firstDefectAt": "2027-01-01T08:28:54.961Z"
-    },
-    {
-      "showId": "wicked-tour-2021",
-      "title": "Wicked",
-      "openingDate": "2021-08-03",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "8 scored outlet(s) absent from the deployed payload: florida-theater-on-stage, laughingplace, nola-times-picayune, outinjersey, reclining-standards, theater-mirror, thestagesofmn, voxatl"
-        }
-      ],
-      "missingFromProd": [
-        "florida-theater-on-stage",
-        "laughingplace",
-        "nola-times-picayune",
-        "outinjersey",
-        "reclining-standards",
-        "theater-mirror",
-        "thestagesofmn",
-        "voxatl"
-      ],
-      "localCount": 74,
-      "deployedCount": 66,
-      "firstDefectAt": "2027-01-01T08:28:54.961Z"
-    },
-    {
-      "showId": "showstopper-the-improvised-musical-west-end-2023",
-      "title": "Showstopper! The Improvised Musical",
-      "openingDate": "2015-09-01",
+      "showId": "odyssey-regional-2026",
+      "title": "Odyssey",
+      "openingDate": "2026-12-20",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 86.96 vs local 86.75 (Δ0.21)"
+          "detail": "deployed payload has no numeric cs (local 74.33)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 11,
-      "deployedCount": 11,
-      "firstDefectAt": "2027-01-01T08:28:54.961Z"
+      "localCount": 2,
+      "deployedCount": 2,
+      "firstDefectAt": "2027-01-01T09:17:59.608Z"
+    },
+    {
+      "showId": "a-christmas-carol-off-broadway-2026",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-12-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.47 vs local 83.1 (Δ2.37)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 6,
+      "deployedCount": 6,
+      "firstDefectAt": "2027-01-01T09:17:59.608Z"
     }
   ],
   "persistentDefective": 0,

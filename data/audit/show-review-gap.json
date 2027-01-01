@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2027-01-01T08:26:02.853Z",
+  "generatedAt": "2027-01-01T09:14:48.996Z",
   "windowDays": 1095,
-  "targets": 11,
-  "auditedThisRun": 11,
-  "carriedForward": 3580,
+  "targets": 5,
+  "auditedThisRun": 5,
+  "carriedForward": 3586,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 742,
-    "missingCurrentRun": 1969,
+    "withGap": 744,
+    "missingCurrentRun": 1970,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 899,
+    "totalFlaggedMisses": 900,
     "totalRecoverable": 44,
     "totalRecovered": 287,
-    "humanExcluded": 72,
-    "automatedExcluded": 926,
-    "automatedExcludedListed": 727,
-    "priorProductionCitations": 10857
+    "humanExcluded": 71,
+    "automatedExcluded": 928,
+    "automatedExcludedListed": 729,
+    "priorProductionCitations": 10814
   },
   "results": [
     {
@@ -138130,7 +138130,7 @@
     {
       "showId": "cranford-off-west-end-2026",
       "title": "Cranford",
-      "openingDate": "2026-11-12",
+      "openingDate": "2026-11-13",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-11-03",
@@ -138175,8 +138175,7 @@
         "https://actinguk.com/london-fringe-theatre/cranford-orange-tree",
         "https://actinguk.com/london-fringe-theatre/cranford-orange-tree.html",
         "https://books.mailshop.co.uk/cranford-9781839046544/",
-        "https://juliarank.substack.com/p/review-cranford-orange-tree-theatre/comments",
-        "https://viewfromthegods.co.uk/2026/11/15/cranford-orange-tree-richmond-co-uk/"
+        "https://juliarank.substack.com/p/review-cranford-orange-tree-theatre/comments"
       ],
       "dirFiles": 31,
       "dirClean": 27,
@@ -138274,99 +138273,10 @@
           ],
           "serpCensus": true,
           "reverify": true
-        },
-        {
-          "url": "https://viewfromthegods.co.uk/2026/11/15/cranford-orange-tree-richmond-co-uk/",
-          "host": "viewfromthegods.co.uk",
-          "knownOutletId": "viewfromthegods",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "viewfromthegods--simon-jenner.json",
-              "flag": "clean",
-              "urlInDir": "https://viewfromthegods.co.uk/2026/11/15/cranford-orange-tree-richmond-co-uk/?utm_source=rss&utm_medium=rss&utm_campaign=cranford-orange-tree-richmond-co-uk"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "crossOutletDuplicate"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "cross-outlet-duplicate-of-held"
-          ],
-          "copyOfLiveReview": true,
-          "sources": [
-            {
-              "source": "bestoftheatre",
-              "sourceUrl": "https://www.bestoftheatre.co.uk/blog/post/review-roundup-cranford-orange-tree-theatre"
-            }
-          ],
-          "listingDate": "2026-11-15",
-          "listingSource": "bestoftheatre",
-          "weRef": true,
-          "weRefSources": [
-            "bestoftheatre"
-          ],
-          "weRefStars": 5,
-          "weRefStarsSource": "bestoftheatre",
-          "reverify": false
         }
       ],
       "citedNoUrl": [],
-      "weReference": {
-        "rowCount": 20,
-        "sources": {
-          "westendtheatre": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "theatre-reviews": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "lbo-roundup": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "bestoftheatre": {
-            "found": true,
-            "rows": 20,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "thestage-archive": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "passive": true
-          }
-        },
-        "allSourcesFailed": false,
-        "currentRunRows": 20,
-        "corroborated": 19,
-        "perSource": {
-          "bestoftheatre": {
-            "cited": 20,
-            "corroborated": 19
-          }
-        }
-      },
+      "weReference": null,
       "serpCensus": {
         "ran": false,
         "reason": "out-of-window"
@@ -138410,6 +138320,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -138698,17 +138609,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://viewfromthegods.co.uk/2026/11/15/cranford-orange-tree-richmond-co-uk/",
-            "host": "viewfromthegods.co.uk",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 25,
         "candidateCount": 29
       },
-      "computedAt": "2026-12-25T09:03:07.198Z"
+      "computedAt": "2027-01-01T09:14:48.996Z"
     },
     {
       "showId": "crazy-mama-a-true-story-of-love-and-madness-off-broadway-2026",
@@ -319308,37 +319213,197 @@
       "status": "open",
       "category": "off-broadway",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
+      "aggregatorListedUrls": [
+        "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
+        "https://www.fandango.com/critic-reviews"
+      ],
+      "dirFiles": 1,
       "dirClean": 0,
       "inReviewsJson": 0,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://www.fandango.com/critic-reviews",
+          "host": "fandango.com",
+          "knownOutletId": "fandango",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nytimes--unknown.json",
+              "flag": "clean",
+              "urlInDir": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"La Fanciulla del West\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null,
+            "hidden": 7
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"La Fanciulla del West\" review metropolitan",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 2
+          },
+          {
+            "arm": "naive-p0",
+            "query": "La Fanciulla del West Metropolitan Opera House review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "naive-p1",
+            "query": "La Fanciulla del West Metropolitan Opera House review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 8
+          },
+          {
+            "arm": "naive-p2",
+            "query": "La Fanciulla del West Metropolitan Opera House review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null,
+            "hidden": 5
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "aggregator-internal-nav": 1,
+          "non-review-host": 3,
+          "cast-album-review": 1,
+          "bare-host": 1,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
+      "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://www.fandango.com/critic-reviews",
+          "host": "fandango.com",
+          "outletId": "fandango",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fandango.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+        }
+      ],
+      "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "no-census-yet",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "fandango",
+            "outlet": "fandango",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.fandango.com/critic-reviews"
+          }
+        ],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://www.fandango.com/critic-reviews",
+            "outletId": "fandango",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2027-01-01T09:14:48.996Z"
+          }
+        ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.nytimes.com/2026/12/28/arts/music/met-opera-richard-jones-fanciulla-del-west.html",
+            "host": "nytimes.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 0,
-        "candidateCount": 0
+        "candidateCount": 1
       },
-      "computedAt": "2027-01-01T07:23:58.937Z"
+      "computedAt": "2027-01-01T09:14:48.996Z"
     },
     {
       "showId": "la-fille-du-regiment-off-broadway-2025",
@@ -468469,6 +468534,7 @@
       "aggregatorListedUrls": [
         "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html",
         "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
+        "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
         "https://www.broadwayworld.com/westend/article/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229",
         "https://www.broadwayworld.com/translate/nl/Review-SCROOGE-CIRQUE-EXTRAVAGANZA-ExCel-London-20261229",
         "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house"
@@ -468525,8 +468591,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -468556,16 +468621,97 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": false,
+        "cooldownEligible": true,
+        "query": "\"Scrooge: Cirque Extravaganza\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Scrooge: Cirque Extravaganza\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null,
+            "hidden": 6
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Scrooge: Cirque Extravaganza\" review excel",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null,
+            "hidden": 9
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Scrooge: Cirque Extravaganza Excel London review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 1
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Scrooge: Cirque Extravaganza Excel London review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null,
+            "hidden": 5
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Scrooge: Cirque Extravaganza Excel London review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null,
+            "hidden": 6
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 3,
+          "venue-production-page": 1,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
-      "unextractable": [],
+      "unextractable": [
+        {
+          "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
+          "host": "number9reviews.blogspot.com",
+          "knownOutletId": "number9reviews",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "zeroCharAttempts": 4
+        }
+      ],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
@@ -468617,7 +468763,7 @@
         "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-31T12:42:30.242Z"
+      "computedAt": "2027-01-01T09:14:48.996Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -479175,73 +479321,15 @@
       "status": "open",
       "category": "west-end",
       "aggregatorArticles": [
-        "https://playbill.com/article/read-the-reviews-for-six-on-broadway",
-        "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six",
-        "https://www.broadwayworld.com/article/Review-Roundup-SIX-Opens-on-Broadway-20211003",
-        "https://www.broadwayworld.com/article/Review-Roundup-SIX-Launches-National-Tour-What-Are-the-Critics-Saying-20220720",
-        "https://www.broadwayworld.com/article/Review-Roundup-Critics-Sound-Off-On-The-Twin-Cities-Run-Of-Broadway-Bound-SIX-20191206",
-        "https://www.broadwayworld.com/article/Review-Roundup-SIX-THE-MUSICAL-What-Do-the-Critics-Think-of-the-Broadway-Bound-Production-at-American-Rep-20190827",
         "https://www.broadwayworld.com/article/Review-Roundup-SIX-THE-MUSICAL-What-Do-the-Critics-Think-of-the-North-American-Premiere-in-Chicago-20190524"
       ],
       "aggregatorListedUrls": [
-        "https://www.amny.com/entertainment/broadway/review-english-renaissance-royalty-meets-the-real-housewives-in-female-empowerment-musical-six/",
-        "https://broadwaynews.com/2021/10/03/review-six-pops-back-on-broadway/",
-        "https://cititour.com/NYC_Broadway/Six/1045",
-        "https://www.thedailybeast.com/the-musical-six-finally-fabulously-opens-on-broadway",
-        "https://deadline.com/2021/10/six-broadway-review-musical-crowns-henrys-wives-royal-treatment-1234848186/",
-        "https://didtheylikeit.com/six-they-run-this-mutha-yeah/",
-        "https://ew.com/theater/theater-reviews/six-review/",
-        "http://exeuntnyc.com/reviews/review-six-at-the-brooks-atkinson-theatre/",
-        "https://www.hollywoodreporter.com/lifestyle/arts/six-broadway-review-1235024613/",
-        "https://www.nydailynews.com/entertainment/broadway/ny-six-broadway-review-20211004-ackz6fiiqrekvpppczvam7ks3m-story.html",
-        "https://www.vulture.com/2021/10/theater-review-six-the-musical-at-the-brooks-atkinson.html",
-        "https://nypost.com/2021/10/03/six-review-the-wives-of-henry-viii-are-divas-on-broadway/",
-        "https://nystagereview.com/2021/10/03/six-long-live-the-queens/",
-        "https://nystagereview.com/2021/10/03/six-hold-on-to-your-heads-with-cheers-and-huzzahs/",
-        "https://www.nytimes.com/2021/10/03/theater/six-review-broadway.html",
-        "https://observer.com/2021/10/these-queens-will-rock-you-in-broadways-six/ ",
-        "https://www.theatrely.com/post/six-earns-its-crown-jewels-review",
-        "https://www.timeout.com/newyork/theater/six-broadway-review-musical",
-        "https://variety.com/2021/legit/reviews/six-review-broadway-musical-1235079922/",
-        "https://www.washingtonpost.com/entertainment/theater_dance/six-musical-broadway/2021/10/03/2b8b4cfa-22c4-11ec-9309-b743b79abc59_story.html",
-        "https://www.thewrap.com/six-broadway-review-musical-wives-henry-viii/",
-        "https://www.chicagoreader.com/chicago/six-chicago-shakespeare/Content",
-        "https://chicago.suntimes.com/2019/5/26/18640538/six-chicago-shakespeare-review-queens-are-wild-and-wonderful-in-a-masterful-production",
-        "https://www.chicagotribune.com/entertainment/theater/ct-ent-six-chicago-shakes-review-ttd-0524-story.html",
-        "https://www.dailyherald.com/entlife/20190524/henry-viiis-wives-rock-out-in-rousing-six-at-chicago-shakespeare",
-        "https://www.newcitystage.com/2019/05/27/herstory-lesson-a-review-of-six-at-chicago-shakespeare-theater/",
         "https://www.nytimes.com/2019/06/02/theater/six-musical-chicago-next-to-normal.html",
-        "https://www.nwherald.com/2019/05/28/review-shakespeare-theaters-six-is-electrifying/afbsmv7/",
+        "https://www.chicagotribune.com/entertainment/theater/ct-ent-six-chicago-shakes-review-ttd-0524-story.html",
         "https://news.wttw.com/2019/05/23/six-chicago-shakespeare-theater-review",
-        "https://www.chicagotribune.com/entertainment/theater/broadway/ny-six-broadway-review-20211004-z47qffczybffrl4jwlxnsfduiu-story.html",
-        "https://mashable.com/article/six-broadway-review",
-        "http://nystagereview.com/2021/10/03/six-long-live-the-queens/",
-        "http://nystagereview.com/2021/10/03/six-hold-on-to-your-heads-with-cheers-and-huzzahs/",
-        "https://observer.com/2021/10/these-queens-will-rock-you-in-broadways-six/",
-        "https://www.washingtonpost.com/theater-dance/2022/07/15/six-musical-national-theatre/",
-        "https://mdtheatreguide.com/2022/07/theatre-review-six-the-musical-at-the-the-national-theatre-in-dc/",
-        "https://www.orlandosentinel.com/entertainment/arts-and-theater/os-et-six-review-dr-phillips-center-matthew-j-palm-20221005-ltauguxxljfnjiwdads73ageti-story.html",
-        "https://www.orlandoweekly.com/arts/pop-history-musical-and-tween-juggernaut-six-storms-orlandos-dr-phillips-center-32621086",
-        "https://www.sun-sentinel.com/entertainment/theater-and-arts/fl-et-broadway-tour-six-musical-broward-arsht-center-20221012-xa6c4dg2izecvkb245632bhcfm-story.html",
-        "http://www.floridatheateronstage.com/reviews/six-gets-the-royal-treatment/",
-        "https://www.patriotledger.com/story/entertainment/2022/11/08/six-gives-new-life-to-stories-of-henry-viiis-ill-fated-wives/69630019007/",
-        "https://patch.com/connecticut/hartford/theater-review-six-tour-bushnell",
-        "https://www.middletownpress.com/news/article/REVIEW-SIX-A-SEXY-MUSICAL-SEXTET-AT-THE-BUSHNELL-17705463.php",
-        "https://columbusunderground.com/theater-review-international-hit-six-brings-vibrant-energy-and-big-hooks-to-broadway-in-columbus-rs1/",
-        "https://www.ocregister.com/2023/06/15/theater-review-six-in-costa-mesa-is-a-history-lesson-for-generation-z/",
-        "https://www.sandiegouniontribune.com/entertainment/theater/story/2023-06-29/review-quirky-and-funny-six-musical-rocks-the-civic-in-its-first-tour-visit-to-san-diego",
-        "https://www.seattleschild.com/six-review-high-energy-hysterical-history/",
-        "http://www.startribune.com/review-six-the-thin-electric-girl-power-musical-rocks-the-ordway/565788452/",
-        "https://www.twincities.com/2019/12/04/theater-review-six-is-history-and-music-served-up-with-good-humor-and-plenty-of-sass/",
-        "https://twincitiesarts.com/2019/12/05/review-six-short-of-hype-still-a-splash-ordway/",
-        "http://www.citypages.com/arts/broadway-bound-six-brings-henry-viiis-wives-back-from-the-dead-to-smash-the-patriarchy/565789402",
-        "https://www.bostonglobe.com/arts/theater/dance/2019/08/26/bow-queens-art-scintillating-six/2JP6TeOwu85t4G4PRI1gYN/story.html",
-        "http://nystagereview.com/2019/08/25/from-massachusetts-the-joy-of-six/",
-        "https://www.metrowestdailynews.com/entertainmentlife/20190825/pick-six-musical-is-modern-take-on-fate-of-king-henry-viiis-wives",
-        "https://www.capecodtimes.com/news/20190825/henry-viiis-wives-bring-modernized-ideas-to-production-of-six",
-        "https://www.bostonherald.com/2019/08/26/six-adds-up-to-pop-humor-reality-check/",
-        "https://www.theatretalkboston.com/post/review-six-american-repertory-theater",
+        "https://chicago.suntimes.com/2019/5/26/18640538/six-chicago-shakespeare-review-queens-are-wild-and-wonderful-in-a-masterful-production",
         "https://thirdcoastreview.com/2019/05/29/theater-review-six-chicago-shakes/",
+        "https://www.newcitystage.com/2019/05/27/herstory-lesson-a-review-of-six-at-chicago-shakespeare-theater/",
         "https://www.londontheatre.co.uk/reviews/six-review-vaudeville-theatre",
         "https://www.telegraph.co.uk/theatre/what-to-see/six-the-musical-vaudeville-theatre-review-henry-viii/",
         "https://theatreweekly.com/review-six-the-musical-2023-cast-at-the-vaudeville/",
@@ -479250,163 +479338,26 @@
         "https://www.timeout.com/london/theatre/six-the-musical-review",
         "https://www.theatrebee.com/post/review-six",
         "https://www.londontheatre.co.uk/reviews/six-the-musical-west-end",
-        "https://www.londontheatre.co.uk/theatre-news/news/a-guide-to-west-end-shows-playing-on-sundays-and-mondays"
+        "https://www.standard.co.uk/culture/theatre/six-the-musical-review-kick-ass-musical-about-henry-viiis-wives-channels-its-inner-beyonce-a3927931.html",
+        "https://www.theguardian.com/stage/2018/jan/10/six-review-henry-viii-wives-arts-theatre-london",
+        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/six-the-musical-lyric-theatre-review-b1772228.html",
+        "https://www.thestage.co.uk/reviews/six-review-at-arts-theatre-london--raw-talent-and-powerful-voices",
+        "https://www.whatsonstage.com/london-theatre/reviews/six-arts-theatre-review_47499.html"
       ],
-      "dirFiles": 49,
-      "dirClean": 15,
-      "inReviewsJson": 20,
+      "dirFiles": 53,
+      "dirClean": 16,
+      "inReviewsJson": 24,
       "missing": [
         {
-          "url": "https://www.amny.com/entertainment/broadway/review-english-renaissance-royalty-meets-the-real-housewives-in-female-empowerment-musical-six/",
-          "host": "amny.com",
-          "knownOutletId": "amny",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://broadwaynews.com/2021/10/03/review-six-pops-back-on-broadway/",
-          "host": "broadwaynews.com",
-          "knownOutletId": "broadwaynews",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/Six/1045",
-          "host": "cititour.com",
-          "knownOutletId": "cititour",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thedailybeast.com/the-musical-six-finally-fabulously-opens-on-broadway",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://deadline.com/2021/10/six-broadway-review-musical-crowns-henrys-wives-royal-treatment-1234848186/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://didtheylikeit.com/six-they-run-this-mutha-yeah/",
-          "host": "didtheylikeit.com",
-          "knownOutletId": "dtli",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://ew.com/theater/theater-reviews/six-review/",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://exeuntnyc.com/reviews/review-six-at-the-brooks-atkinson-theatre/",
-          "host": "exeuntnyc.com",
-          "knownOutletId": "exeunt-magazine",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/lifestyle/arts/six-broadway-review-1235024613/",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nydailynews.com/entertainment/broadway/ny-six-broadway-review-20211004-ackz6fiiqrekvpppczvam7ks3m-story.html",
-          "host": "nydailynews.com",
-          "knownOutletId": "nydailynews",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.vulture.com/2021/10/theater-review-six-the-musical-at-the-brooks-atkinson.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://nypost.com/2021/10/03/six-review-the-wives-of-henry-viii-are-divas-on-broadway/",
-          "host": "nypost.com",
-          "knownOutletId": "nypost",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://nystagereview.com/2021/10/03/six-long-live-the-queens/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://nystagereview.com/2021/10/03/six-hold-on-to-your-heads-with-cheers-and-huzzahs/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nytimes.com/2021/10/03/theater/six-review-broadway.html",
+          "url": "https://www.nytimes.com/2019/06/02/theater/six-musical-chicago-next-to-normal.html",
           "host": "nytimes.com",
           "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://observer.com/2021/10/these-queens-will-rock-you-in-broadways-six/ ",
-          "host": "observer.com",
-          "knownOutletId": "observer",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theatrely.com/post/six-earns-its-crown-jewels-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://variety.com/2021/legit/reviews/six-review-broadway-musical-1235079922/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.washingtonpost.com/entertainment/theater_dance/six-musical-broadway/2021/10/03/2b8b4cfa-22c4-11ec-9309-b743b79abc59_story.html",
-          "host": "washingtonpost.com",
-          "knownOutletId": "washpost",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thewrap.com/six-broadway-review-musical-wives-henry-viii/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.chicagoreader.com/chicago/six-chicago-shakespeare/Content",
-          "host": "chicagoreader.com",
-          "knownOutletId": "chicago-reader",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://chicago.suntimes.com/2019/5/26/18640538/six-chicago-shakespeare-review-queens-are-wild-and-wonderful-in-a-masterful-production",
-          "host": "suntimes.com",
-          "knownOutletId": "chicago-sun-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SIX-THE-MUSICAL-What-Do-the-Critics-Think-of-the-North-American-Premiere-in-Chicago-20190524"
+            }
+          ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
@@ -479414,188 +479365,25 @@
           "url": "https://www.chicagotribune.com/entertainment/theater/ct-ent-six-chicago-shakes-review-ttd-0524-story.html",
           "host": "chicagotribune.com",
           "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SIX-THE-MUSICAL-What-Do-the-Critics-Think-of-the-North-American-Premiere-in-Chicago-20190524"
+            }
+          ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.dailyherald.com/entlife/20190524/henry-viiis-wives-rock-out-in-rousing-six-at-chicago-shakespeare",
-          "host": "dailyherald.com",
-          "knownOutletId": "daily-herald",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nytimes.com/2019/06/02/theater/six-musical-chicago-next-to-normal.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nwherald.com/2019/05/28/review-shakespeare-theaters-six-is-electrifying/afbsmv7/",
-          "host": "nwherald.com",
-          "knownOutletId": null,
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.chicagotribune.com/entertainment/theater/broadway/ny-six-broadway-review-20211004-z47qffczybffrl4jwlxnsfduiu-story.html",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://mashable.com/article/six-broadway-review",
-          "host": "mashable.com",
-          "knownOutletId": "mashable",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://nystagereview.com/2021/10/03/six-long-live-the-queens/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://nystagereview.com/2021/10/03/six-hold-on-to-your-heads-with-cheers-and-huzzahs/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://observer.com/2021/10/these-queens-will-rock-you-in-broadways-six/",
-          "host": "observer.com",
-          "knownOutletId": "observer",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.washingtonpost.com/theater-dance/2022/07/15/six-musical-national-theatre/",
-          "host": "washingtonpost.com",
-          "knownOutletId": "washpost",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://mdtheatreguide.com/2022/07/theatre-review-six-the-musical-at-the-the-national-theatre-in-dc/",
-          "host": "mdtheatreguide.com",
-          "knownOutletId": "maryland-theatre-guide",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.orlandosentinel.com/entertainment/arts-and-theater/os-et-six-review-dr-phillips-center-matthew-j-palm-20221005-ltauguxxljfnjiwdads73ageti-story.html",
-          "host": "orlandosentinel.com",
-          "knownOutletId": "orlando-sentinel",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.orlandoweekly.com/arts/pop-history-musical-and-tween-juggernaut-six-storms-orlandos-dr-phillips-center-32621086",
-          "host": "orlandoweekly.com",
-          "knownOutletId": "orlando-weekly",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.sun-sentinel.com/entertainment/theater-and-arts/fl-et-broadway-tour-six-musical-broward-arsht-center-20221012-xa6c4dg2izecvkb245632bhcfm-story.html",
-          "host": "sun-sentinel.com",
-          "knownOutletId": "south-florida-sun-sentinel",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.floridatheateronstage.com/reviews/six-gets-the-royal-treatment/",
-          "host": "floridatheateronstage.com",
-          "knownOutletId": "florida-theater-on-stage",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.patriotledger.com/story/entertainment/2022/11/08/six-gives-new-life-to-stories-of-henry-viiis-ill-fated-wives/69630019007/",
-          "host": "patriotledger.com",
-          "knownOutletId": "patriot-ledger",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://patch.com/connecticut/hartford/theater-review-six-tour-bushnell",
-          "host": "patch.com",
-          "knownOutletId": "patch",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.middletownpress.com/news/article/REVIEW-SIX-A-SEXY-MUSICAL-SEXTET-AT-THE-BUSHNELL-17705463.php",
-          "host": "middletownpress.com",
-          "knownOutletId": null,
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://columbusunderground.com/theater-review-international-hit-six-brings-vibrant-energy-and-big-hooks-to-broadway-in-columbus-rs1/",
-          "host": "columbusunderground.com",
-          "knownOutletId": "columbus-underground",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.ocregister.com/2023/06/15/theater-review-six-in-costa-mesa-is-a-history-lesson-for-generation-z/",
-          "host": "ocregister.com",
-          "knownOutletId": "oc-register",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.sandiegouniontribune.com/entertainment/theater/story/2023-06-29/review-quirky-and-funny-six-musical-rocks-the-civic-in-its-first-tour-visit-to-san-diego",
-          "host": "sandiegouniontribune.com",
-          "knownOutletId": "san-diego-union-tribune",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.seattleschild.com/six-review-high-energy-hysterical-history/",
-          "host": "seattleschild.com",
-          "knownOutletId": "seattles-child",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.startribune.com/review-six-the-thin-electric-girl-power-musical-rocks-the-ordway/565788452/",
-          "host": "startribune.com",
-          "knownOutletId": "minneapolis-star-tribune",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.twincities.com/2019/12/04/theater-review-six-is-history-and-music-served-up-with-good-humor-and-plenty-of-sass/",
-          "host": "twincities.com",
-          "knownOutletId": "pioneer-press",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://twincitiesarts.com/2019/12/05/review-six-short-of-hype-still-a-splash-ordway/",
-          "host": "twincitiesarts.com",
-          "knownOutletId": "twin-cities-arts-reader",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.citypages.com/arts/broadway-bound-six-brings-henry-viiis-wives-back-from-the-dead-to-smash-the-patriarchy/565789402",
-          "host": "citypages.com",
-          "knownOutletId": null,
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theatretalkboston.com/post/review-six-american-repertory-theater",
-          "host": "theatretalkboston.com",
-          "knownOutletId": null,
+          "url": "https://chicago.suntimes.com/2019/5/26/18640538/six-chicago-shakespeare-review-queens-are-wild-and-wonderful-in-a-masterful-production",
+          "host": "suntimes.com",
+          "knownOutletId": "chicago-sun-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SIX-THE-MUSICAL-What-Do-the-Critics-Think-of-the-North-American-Premiere-in-Chicago-20190524"
+            }
+          ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         }
@@ -479614,11 +479402,7 @@
           "count": 1
         },
         {
-          "host": "standard.co.uk",
-          "count": 1
-        },
-        {
-          "host": "thestage.co.uk",
+          "host": "musicaltheatrereview.com",
           "count": 1
         },
         {
@@ -479627,25 +479411,6 @@
         }
       ],
       "flaggedMisses": [
-        {
-          "url": "https://www.newcitystage.com/2019/05/27/herstory-lesson-a-review-of-six-at-chicago-shakespeare-theater/",
-          "host": "newcitystage.com",
-          "knownOutletId": "new-city-stage",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "new-city-stage--amanda-finn.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.newcitystage.com/2019/05/27/herstory-lesson-a-review-of-six-at-chicago-shakespeare-theater/"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
         {
           "url": "https://news.wttw.com/2019/05/23/six-chicago-shakespeare-theater-review",
           "host": "wttw.com",
@@ -479662,103 +479427,19 @@
               "urlInDir": "https://news.wttw.com/2019/05/23/six-chicago-shakespeare-theater-review"
             }
           ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.bostonglobe.com/arts/theater/dance/2019/08/26/bow-queens-art-scintillating-six/2JP6TeOwu85t4G4PRI1gYN/story.html",
-          "host": "bostonglobe.com",
-          "knownOutletId": "boston-globe",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
             {
-              "file": "boston-globe--reviews-terry-byrne.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.bostonglobe.com/arts/theater/dance/2019/08/26/bow-queens-art-scintillating-six/2JP6TeOwu85t4G4PRI1gYN/story.html"
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SIX-THE-MUSICAL-What-Do-the-Critics-Think-of-the-North-American-Premiere-in-Chicago-20190524"
             }
           ],
           "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://nystagereview.com/2019/08/25/from-massachusetts-the-joy-of-six/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nysr--bob-verini.json",
-              "flag": "wrongProduction",
-              "urlInDir": "http://nystagereview.com/2019/08/25/from-massachusetts-the-joy-of-six/"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.metrowestdailynews.com/entertainmentlife/20190825/pick-six-musical-is-modern-take-on-fate-of-king-henry-viiis-wives",
-          "host": "metrowestdailynews.com",
-          "knownOutletId": null,
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "patriot-ledger--iris-fanger.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.metrowestdailynews.com/entertainmentlife/20190825/pick-six-musical-is-modern-take-on-fate-of-king-henry-viiis-wives"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.capecodtimes.com/news/20190825/henry-viiis-wives-bring-modernized-ideas-to-production-of-six",
-          "host": "capecodtimes.com",
-          "knownOutletId": "cape-cod-times",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "cape-cod-times--debbie-foreman.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.capecodtimes.com/news/20190825/henry-viiis-wives-bring-modernized-ideas-to-production-of-six"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.bostonherald.com/2019/08/26/six-adds-up-to-pop-humor-reality-check/",
-          "host": "bostonherald.com",
-          "knownOutletId": "boston-herald",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "boston-herald--jed-gottlieb.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.bostonherald.com/2019/08/26/six-adds-up-to-pop-humor-reality-check/"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
         },
         {
           "url": "https://thirdcoastreview.com/2019/05/29/theater-review-six-chicago-shakes/",
@@ -479776,8 +479457,138 @@
               "urlInDir": "https://thirdcoastreview.com/2019/05/29/theater-review-six-chicago-shakes/"
             }
           ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SIX-THE-MUSICAL-What-Do-the-Critics-Think-of-the-North-American-Premiere-in-Chicago-20190524"
+            }
+          ],
           "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "https://www.newcitystage.com/2019/05/27/herstory-lesson-a-review-of-six-at-chicago-shakespeare-theater/",
+          "host": "newcitystage.com",
+          "knownOutletId": "new-city-stage",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "new-city-stage--amanda-finn.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.newcitystage.com/2019/05/27/herstory-lesson-a-review-of-six-at-chicago-shakespeare-theater/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SIX-THE-MUSICAL-What-Do-the-Critics-Think-of-the-North-American-Premiere-in-Chicago-20190524"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2018/jan/10/six-review-henry-viii-wives-arts-theatre-london",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "guardian--lyn-gardner.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.theguardian.com/stage/2018/jan/10/six-review-henry-viii-wives-arts-theatre-london"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:2018-01-10",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/uk/london/west-end-shows/six-west-end"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/six-the-musical-lyric-theatre-review-b1772228.html",
+          "host": "independent.co.uk",
+          "knownOutletId": "independent",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "independent--ava-wong-davies.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/six-the-musical-lyric-theatre-review-b1772228.html"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/uk/london/west-end-shows/six-west-end"
+            }
+          ],
+          "reverify": true
+        },
+        {
+          "url": "https://www.whatsonstage.com/london-theatre/reviews/six-arts-theatre-review_47499.html",
+          "host": "whatsonstage.com",
+          "knownOutletId": "whatsonstage",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "whatsonstage--daisy-bowie-sell.json",
+              "flag": "clean",
+              "urlInDir": "https://www.whatsonstage.com/london-theatre/reviews/six-arts-theatre-review_47499.html"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "cvWrongArticleHighConfidence"
+          ],
+          "liveInReviews": true,
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/uk/london/west-end-shows/six-west-end"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-tile-date",
+          "reverify": false
         }
       ],
       "citedNoUrl": [],
@@ -479787,357 +479598,64 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 1771,
+        "count": 285,
         "byReason": {
-          "aggregator-internal-nav": 1273,
-          "not-http-url": 321,
-          "production-database-listing": 21,
-          "aggregator-section-root": 28,
-          "non-review-host": 123,
-          "roundup-page": 5
+          "aggregator-internal-nav": 216,
+          "non-review-host": 25,
+          "not-http-url": 40,
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
         {
-          "url": "https://playbill.com/article/read-the-reviews-for-six-on-broadway",
-          "publishDate": "2021-10-03"
-        },
-        {
-          "url": "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six",
-          "publishDate": "2019-05-30"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-SIX-Opens-on-Broadway-20211003",
-          "publishDate": "2021-10-03"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-SIX-Launches-National-Tour-What-Are-the-Critics-Saying-20220720",
-          "publishDate": "2022-07-20"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-Critics-Sound-Off-On-The-Twin-Cities-Run-Of-Broadway-Bound-SIX-20191206",
-          "publishDate": "2019-12-06"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-SIX-THE-MUSICAL-What-Do-the-Critics-Think-of-the-Broadway-Bound-Production-at-American-Rep-20190827",
-          "publishDate": "2019-08-27"
-        },
-        {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-SIX-THE-MUSICAL-What-Do-the-Critics-Think-of-the-North-American-Premiere-in-Chicago-20190524",
           "publishDate": "2019-05-24"
         }
       ],
+      "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://www.amny.com/entertainment/broadway/review-english-renaissance-royalty-meets-the-real-housewives-in-female-empowerment-musical-six/",
-          "host": "amny.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://broadwaynews.com/2021/10/03/review-six-pops-back-on-broadway/",
-          "host": "broadwaynews.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/Six/1045",
-          "host": "cititour.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.thedailybeast.com/the-musical-six-finally-fabulously-opens-on-broadway",
-          "host": "thedailybeast.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://deadline.com/2021/10/six-broadway-review-musical-crowns-henrys-wives-royal-treatment-1234848186/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://didtheylikeit.com/six-they-run-this-mutha-yeah/",
-          "host": "didtheylikeit.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://ew.com/theater/theater-reviews/six-review/",
-          "host": "ew.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "http://exeuntnyc.com/reviews/review-six-at-the-brooks-atkinson-theatre/",
-          "host": "exeuntnyc.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/lifestyle/arts/six-broadway-review-1235024613/",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.nydailynews.com/entertainment/broadway/ny-six-broadway-review-20211004-ackz6fiiqrekvpppczvam7ks3m-story.html",
-          "host": "nydailynews.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.vulture.com/2021/10/theater-review-six-the-musical-at-the-brooks-atkinson.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://nypost.com/2021/10/03/six-review-the-wives-of-henry-viii-are-divas-on-broadway/",
-          "host": "nypost.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://nystagereview.com/2021/10/03/six-long-live-the-queens/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://nystagereview.com/2021/10/03/six-hold-on-to-your-heads-with-cheers-and-huzzahs/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.nytimes.com/2021/10/03/theater/six-review-broadway.html",
+          "url": "https://www.nytimes.com/2019/06/02/theater/six-musical-chicago-next-to-normal.html",
           "host": "nytimes.com",
           "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://observer.com/2021/10/these-queens-will-rock-you-in-broadways-six/ ",
-          "host": "observer.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.theatrely.com/post/six-earns-its-crown-jewels-review",
-          "host": "theatrely.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://variety.com/2021/legit/reviews/six-review-broadway-musical-1235079922/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.washingtonpost.com/entertainment/theater_dance/six-musical-broadway/2021/10/03/2b8b4cfa-22c4-11ec-9309-b743b79abc59_story.html",
-          "host": "washingtonpost.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.thewrap.com/six-broadway-review-musical-wives-henry-viii/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.chicagoreader.com/chicago/six-chicago-shakespeare/Content",
-          "host": "chicagoreader.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://chicago.suntimes.com/2019/5/26/18640538/six-chicago-shakespeare-review-queens-are-wild-and-wonderful-in-a-masterful-production",
-          "host": "suntimes.com",
-          "priorRun": true,
-          "reason": "prior-run"
+          "reason": "prior-run",
+          "censusGateOn": true
         },
         {
           "url": "https://www.chicagotribune.com/entertainment/theater/ct-ent-six-chicago-shakes-review-ttd-0524-story.html",
           "host": "chicagotribune.com",
           "priorRun": true,
-          "reason": "prior-run"
+          "reason": "prior-run",
+          "censusGateOn": true
         },
         {
-          "url": "https://www.dailyherald.com/entlife/20190524/henry-viiis-wives-rock-out-in-rousing-six-at-chicago-shakespeare",
-          "host": "dailyherald.com",
+          "url": "https://chicago.suntimes.com/2019/5/26/18640538/six-chicago-shakespeare-review-queens-are-wild-and-wonderful-in-a-masterful-production",
+          "host": "suntimes.com",
           "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.nytimes.com/2019/06/02/theater/six-musical-chicago-next-to-normal.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.nwherald.com/2019/05/28/review-shakespeare-theaters-six-is-electrifying/afbsmv7/",
-          "host": "nwherald.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.chicagotribune.com/entertainment/theater/broadway/ny-six-broadway-review-20211004-z47qffczybffrl4jwlxnsfduiu-story.html",
-          "host": "chicagotribune.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://mashable.com/article/six-broadway-review",
-          "host": "mashable.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "http://nystagereview.com/2021/10/03/six-long-live-the-queens/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "http://nystagereview.com/2021/10/03/six-hold-on-to-your-heads-with-cheers-and-huzzahs/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://observer.com/2021/10/these-queens-will-rock-you-in-broadways-six/",
-          "host": "observer.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.washingtonpost.com/theater-dance/2022/07/15/six-musical-national-theatre/",
-          "host": "washingtonpost.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://mdtheatreguide.com/2022/07/theatre-review-six-the-musical-at-the-the-national-theatre-in-dc/",
-          "host": "mdtheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.orlandosentinel.com/entertainment/arts-and-theater/os-et-six-review-dr-phillips-center-matthew-j-palm-20221005-ltauguxxljfnjiwdads73ageti-story.html",
-          "host": "orlandosentinel.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.orlandoweekly.com/arts/pop-history-musical-and-tween-juggernaut-six-storms-orlandos-dr-phillips-center-32621086",
-          "host": "orlandoweekly.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.sun-sentinel.com/entertainment/theater-and-arts/fl-et-broadway-tour-six-musical-broward-arsht-center-20221012-xa6c4dg2izecvkb245632bhcfm-story.html",
-          "host": "sun-sentinel.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "http://www.floridatheateronstage.com/reviews/six-gets-the-royal-treatment/",
-          "host": "floridatheateronstage.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.patriotledger.com/story/entertainment/2022/11/08/six-gives-new-life-to-stories-of-henry-viiis-ill-fated-wives/69630019007/",
-          "host": "patriotledger.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://patch.com/connecticut/hartford/theater-review-six-tour-bushnell",
-          "host": "patch.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.middletownpress.com/news/article/REVIEW-SIX-A-SEXY-MUSICAL-SEXTET-AT-THE-BUSHNELL-17705463.php",
-          "host": "middletownpress.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://columbusunderground.com/theater-review-international-hit-six-brings-vibrant-energy-and-big-hooks-to-broadway-in-columbus-rs1/",
-          "host": "columbusunderground.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.ocregister.com/2023/06/15/theater-review-six-in-costa-mesa-is-a-history-lesson-for-generation-z/",
-          "host": "ocregister.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.sandiegouniontribune.com/entertainment/theater/story/2023-06-29/review-quirky-and-funny-six-musical-rocks-the-civic-in-its-first-tour-visit-to-san-diego",
-          "host": "sandiegouniontribune.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.seattleschild.com/six-review-high-energy-hysterical-history/",
-          "host": "seattleschild.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "http://www.startribune.com/review-six-the-thin-electric-girl-power-musical-rocks-the-ordway/565788452/",
-          "host": "startribune.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.twincities.com/2019/12/04/theater-review-six-is-history-and-music-served-up-with-good-humor-and-plenty-of-sass/",
-          "host": "twincities.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://twincitiesarts.com/2019/12/05/review-six-short-of-hype-still-a-splash-ordway/",
-          "host": "twincitiesarts.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "http://www.citypages.com/arts/broadway-bound-six-brings-henry-viiis-wives-back-from-the-dead-to-smash-the-patriarchy/565789402",
-          "host": "citypages.com",
-          "priorRun": true,
-          "reason": "prior-run"
-        },
-        {
-          "url": "https://www.theatretalkboston.com/post/review-six-american-repertory-theater",
-          "host": "theatretalkboston.com",
-          "priorRun": true,
-          "reason": "prior-run"
+          "reason": "prior-run",
+          "censusGateOn": true
         }
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/six-the-musical-lyric-theatre-review-b1772228.html": "2027-01-01T09:14:48.995Z"
+      },
       "censusVerdict": {
-        "verdict": "complete",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "independent",
+            "outlet": "independent",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/six-the-musical-lyric-theatre-review-b1772228.html"
+          }
+        ],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://www.timeout.com/newyork/theater/six-broadway-review-musical",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-10-11T21:47:22.687Z"
-          },
           {
             "url": "https://www.londontheatre.co.uk/reviews/six-review-vaudeville-theatre",
             "outletId": "londontheatre.co.uk",
@@ -480187,18 +479705,31 @@
             "firstSeenAt": "2026-10-11T21:47:22.687Z"
           },
           {
-            "url": "https://www.londontheatre.co.uk/theatre-news/news/a-guide-to-west-end-shows-playing-on-sundays-and-mondays",
-            "outletId": "londontheatre.co.uk",
+            "url": "https://www.standard.co.uk/culture/theatre/six-the-musical-review-kick-ass-musical-about-henry-viiis-wives-channels-its-inner-beyonce-a3927931.html",
+            "outletId": "standard.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-10-11T21:47:22.687Z"
+            "firstSeenAt": "2027-01-01T09:14:48.996Z"
+          },
+          {
+            "url": "https://www.thestage.co.uk/reviews/six-review-at-arts-theatre-london--raw-talent-and-powerful-voices",
+            "outletId": "thestage.co.uk",
+            "state": "live",
+            "firstSeenAt": "2027-01-01T09:14:48.996Z"
+          },
+          {
+            "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/six-the-musical-lyric-theatre-review-b1772228.html",
+            "outletId": "independent",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2027-01-01T09:14:48.996Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 7,
-        "candidateCount": 7
+        "liveCount": 9,
+        "candidateCount": 10
       },
-      "computedAt": "2026-10-11T21:47:22.687Z"
+      "computedAt": "2027-01-01T09:14:48.996Z"
     },
     {
       "showId": "six-tour-2022",
@@ -510558,10 +510089,34 @@
       "status": "closed",
       "category": "broadway",
       "previewsStartDate": "2024-10-29",
+      "priorRuns": [
+        {
+          "id": "swept-away-regional-2023",
+          "openingDate": "2023-12-06",
+          "closingDate": "2024-01-14",
+          "previewsStartDate": "2023-11-25",
+          "venue": "Arena Stage, Washington, DC",
+          "inheritReviews": false
+        },
+        {
+          "id": "swept-away-regional-2022",
+          "openingDate": "2022-01-27",
+          "closingDate": "2022-03-13",
+          "previewsStartDate": "2022-01-09",
+          "venue": "Peet's Theatre, Berkeley Repertory Theatre, Berkeley, CA",
+          "inheritReviews": false
+        }
+      ],
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-SWEPT-AWAY-Opens-On-Broadway-Featuring-the-Music-of-The-Avett-Brothers-20241119"
+        "https://playbill.com/article/reviews-what-do-critics-think-of-the-avett-brothers-musical-swept-away-at-arena-stage",
+        "https://www.broadwayworld.com/article/Review-Roundup-SWEPT-AWAY-Opens-On-Broadway-Featuring-the-Music-of-The-Avett-Brothers-20241119",
+        "https://www.broadwayworld.com/article/Review-Roundup-SWEPT-AWAY-Opens-at-Arena-Stage-20231208",
+        "https://www.broadwayworld.com/article/Review-Roundup-SWEPT-AWAY-at-Berkeley-Rep-20220130"
       ],
       "aggregatorListedUrls": [
+        "https://www.broadwayworld.com/washington-dc/article/Review-SWEPT-AWAY-at-Arena-Stage-20231208",
+        "https://www.washingtonpost.com/entertainment/theater/2023/12/08/swept-away-review-avett-brothers-musical/",
+        "https://mdtheatreguide.com/2023/12/theatre-review-swept-away-at-arena-stage/",
         "https://www.nytimes.com/2024/11/19/arts/swept-away-review-avett-brothers.html",
         "https://www.vulture.com/article/theater-review-swept-away-broadway-avett-brothers.html",
         "https://deadline.com/2024/11/swept-away-broadway-review-1236180210/",
@@ -510579,6 +510134,10 @@
         "https://newyorktheater.me/2024/11/19/swept-away-broadway-review/",
         "https://www.newyorktheatreguide.com/reviews/swept-away-broadway-review-avett-brothers",
         "https://www.timeout.com/newyork/theater/swept-away-broadway-musical-review-avett-brothers",
+        "https://www.metroweekly.com/2023/12/swept-away-at-arena-stage-see-worthy/",
+        "https://datebook.sfchronicle.com/theater/review-when-waters-get-choppy-berkeley-reps-swept-away-rights-itself",
+        "https://sfist.com/2022/01/28/long-awaited-avett-brothers-scored-musical-swept-away/",
+        "https://www.eastbaytimes.com/2022/01/21/curtain-calls-drama-explodes-in-musical-swept-away-at-berkeley-rep/",
         "https://www.wsj.com/articles/swept-away-review-the-avett-brothers-set-sail-on-broadway-b36ba07d",
         "https://www.nydailynews.com/2024/11/19/broadway-review-avett-brothers-musical-swept-away/",
         "https://variety.com/2024/legit/reviews/swept-away-review-broadway-musical-the-avett-brothers-1236208635/",
@@ -510591,10 +510150,80 @@
         "https://twi-ny.com/2024/12/12/the-light-and-the-dark-artemisia-gentileschi-babe/",
         "https://pagesonstages.com/2024/11/19/swept-away/"
       ],
-      "dirFiles": 49,
+      "dirFiles": 45,
       "dirClean": 36,
       "inReviewsJson": 35,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://www.broadwayworld.com/washington-dc/article/Review-SWEPT-AWAY-at-Arena-Stage-20231208",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-avett-brothers-musical-swept-away-at-arena-stage"
+            }
+          ]
+        },
+        {
+          "url": "https://mdtheatreguide.com/2023/12/theatre-review-swept-away-at-arena-stage/",
+          "host": "mdtheatreguide.com",
+          "knownOutletId": "maryland-theatre-guide",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-avett-brothers-musical-swept-away-at-arena-stage"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SWEPT-AWAY-Opens-at-Arena-Stage-20231208"
+            }
+          ]
+        },
+        {
+          "url": "https://www.metroweekly.com/2023/12/swept-away-at-arena-stage-see-worthy/",
+          "host": "metroweekly.com",
+          "knownOutletId": "metro-weekly",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SWEPT-AWAY-Opens-at-Arena-Stage-20231208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://datebook.sfchronicle.com/theater/review-when-waters-get-choppy-berkeley-reps-swept-away-rights-itself",
+          "host": "sfchronicle.com",
+          "knownOutletId": "san-francisco-chronicle",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SWEPT-AWAY-at-Berkeley-Rep-20220130"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://sfist.com/2022/01/28/long-awaited-avett-brothers-scored-musical-swept-away/",
+          "host": "sfist.com",
+          "knownOutletId": "sfist",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SWEPT-AWAY-at-Berkeley-Rep-20220130"
+            }
+          ]
+        }
+      ],
       "dirOnly": [
         {
           "host": "broadwaynews.com",
@@ -510634,6 +510263,36 @@
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://www.eastbaytimes.com/2022/01/21/curtain-calls-drama-explodes-in-musical-swept-away-at-berkeley-rep/",
+          "host": "eastbaytimes.com",
+          "knownOutletId": "contra-costa-times",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "contra-costa-times--sally-hogarty.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.eastbaytimes.com/2022/01/21/curtain-calls-drama-explodes-in-musical-swept-away-at-berkeley-rep/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SWEPT-AWAY-at-Berkeley-Rep-20220130"
+            }
+          ],
+          "reverify": false
+        },
         {
           "url": "https://www.nydailynews.com/2024/11/19/broadway-review-avett-brothers-musical-swept-away/",
           "host": "nydailynews.com",
@@ -510684,7 +510343,7 @@
               "urlInDir": "https://twi-ny.com/2024/12/12/the-light-and-the-dark-artemisia-gentileschi-babe/"
             }
           ],
-          "exclusion": "humanExcluded",
+          "exclusion": "automatedExcluded",
           "basis": [
             "combinedReviewOfOtherMemberOnly"
           ],
@@ -510696,7 +510355,7 @@
           ],
           "listingDate": "2024-12-12",
           "listingSource": "show-score",
-          "reverify": false
+          "reverify": true
         }
       ],
       "citedNoUrl": [],
@@ -510706,17 +510365,76 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 280,
+        "count": 966,
         "byReason": {
-          "not-http-url": 39,
-          "aggregator-section-root": 4,
-          "aggregator-internal-nav": 212,
-          "non-review-host": 25
+          "aggregator-internal-nav": 682,
+          "non-review-host": 98,
+          "not-http-url": 157,
+          "aggregator-section-root": 16,
+          "production-database-listing": 11,
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 1,
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-what-do-critics-think-of-the-avett-brothers-musical-swept-away-at-arena-stage",
+          "publishDate": "2023-12-11"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-SWEPT-AWAY-Opens-at-Arena-Stage-20231208",
+          "publishDate": "2023-12-08"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-SWEPT-AWAY-at-Berkeley-Rep-20220130",
+          "publishDate": "2022-01-30"
+        }
+      ],
+      "automatedExcludedListed": 2,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.broadwayworld.com/washington-dc/article/Review-SWEPT-AWAY-at-Arena-Stage-20231208",
+          "host": "broadwayworld.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://mdtheatreguide.com/2023/12/theatre-review-swept-away-at-arena-stage/",
+          "host": "mdtheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.metroweekly.com/2023/12/swept-away-at-arena-stage-see-worthy/",
+          "host": "metroweekly.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://datebook.sfchronicle.com/theater/review-when-waters-get-choppy-berkeley-reps-swept-away-rights-itself",
+          "host": "sfchronicle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://sfist.com/2022/01/28/long-awaited-avett-brothers-scored-musical-swept-away/",
+          "host": "sfist.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "https://www.nydailynews.com/2024/11/19/broadway-review-avett-brothers-musical-swept-away/": "2026-12-18T09:24:01.093Z",
+        "https://twi-ny.com/2024/12/12/the-light-and-the-dark-artemisia-gentileschi-babe/": "2027-01-01T09:14:48.995Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -510726,6 +510444,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.nydailynews.com/2024/11/19/broadway-review-avett-brothers-musical-swept-away/"
+          },
+          {
+            "outletId": "this-week-in-new-york",
+            "outlet": "this-week-in-new-york",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://twi-ny.com/2024/12/12/the-light-and-the-dark-artemisia-gentileschi-babe/"
           }
         ],
         "suppressedMissing": [],
@@ -510892,20 +510617,27 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-04T08:44:38.421Z"
+          },
+          {
+            "url": "https://twi-ny.com/2024/12/12/the-light-and-the-dark-artemisia-gentileschi-babe/",
+            "outletId": "this-week-in-new-york",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2027-01-01T09:14:48.996Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://twi-ny.com/2024/12/12/the-light-and-the-dark-artemisia-gentileschi-babe/",
-            "host": "twi-ny.com",
-            "reason": "collected-and-excluded"
+            "url": "https://www.washingtonpost.com/entertainment/theater/2023/12/08/swept-away-review-avett-brothers-musical/",
+            "host": "washingtonpost.com",
+            "reason": "url-year-before-run"
           }
         ],
         "liveCount": 25,
-        "candidateCount": 26
+        "candidateCount": 27
       },
-      "computedAt": "2026-12-18T09:24:01.093Z"
+      "computedAt": "2027-01-01T09:14:48.996Z"
     },
     {
       "showId": "swing-state-off-broadway-2023",
@@ -686585,21 +686317,18 @@
     }
   ],
   "staleness": {
-    "at": "2027-01-01T08:26:02.853Z",
+    "at": "2027-01-01T09:14:48.996Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-very-gay-christmas-prince-off-broadway-2026",
-      "inspecting-carol-regional-2026"
+      "six-the-musical-west-end-2021"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "the-death-of-meyerhold-regional-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
-      "computedAt": "2026-12-31T11:35:05.661Z",
-      "ageHours": 20.7
+      "showId": "six-the-musical-west-end-2021",
+      "computedAt": "2026-10-11T21:47:22.687Z",
+      "ageHours": 1955.4
     },
     "oldestDueRowAfterRun": null
   }
