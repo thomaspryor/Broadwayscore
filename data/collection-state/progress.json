@@ -1,54 +1,40 @@
 {
   "processed": [
-    "the-death-of-meyerhold-regional-2026/contra-costa-times--sally-hogarty.json",
-    "road-show-regional-2026/la-theatre-bites--la-theatre-bites.json",
-    "assassins-regional-2026/la-theatre-bites--la-theatre-bites.json",
-    "little-women-regional-2026/la-theatre-bites--la-theatre-bites.json",
-    "macbeth-off-broadway-2026/woman-around-town--maria-cristina-necula.json",
-    "not-ready-for-prime-time-off-broadway-2025/the-interested-bystander--cary-wong.json",
-    "small-island-west-end-2022/british-theatre--unknown.json",
-    "hadestown-tour-2021/girllikestheatre--lori-ossip.json",
-    "slavas-snowshow-2019/front-row-center--holli-harms.json",
-    "jesus-christ-superstar-tour-2019/san-jose-mercury-news--randy-mcmullen.json",
-    "fiddler-on-the-roof-tour-2018/voxatl--kalliope-samaltanos.json",
-    "ragtime-regional-2009/washpost--nelson-pressley.json"
+    "on-the-town-2014/wsj--terry-teachout.json"
   ],
   "failed": [
-    "golden-boy-off-west-end-2026/daily-mail--patrick-marmion.json",
-    "crybabies-the-scaring-off-west-end-2026/timeout-london--unknown.json",
-    "anastasia-tour-2021/showsiveseen--unknown.json",
-    "bandstand-2017/woman-around-town--alix-cohen.json"
+    "on-the-town-2014/washpost--peter-marks.json"
   ],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "the-death-of-meyerhold-regional-2026/contra-costa-times--sally-hogarty.json",
-      "road-show-regional-2026/la-theatre-bites--la-theatre-bites.json",
-      "assassins-regional-2026/la-theatre-bites--la-theatre-bites.json",
-      "little-women-regional-2026/la-theatre-bites--la-theatre-bites.json",
-      "macbeth-off-broadway-2026/woman-around-town--maria-cristina-necula.json",
-      "not-ready-for-prime-time-off-broadway-2025/the-interested-bystander--cary-wong.json",
-      "slavas-snowshow-2019/front-row-center--holli-harms.json",
-      "jesus-christ-superstar-tour-2019/san-jose-mercury-news--randy-mcmullen.json",
-      "ragtime-regional-2009/washpost--nelson-pressley.json"
-    ],
+    "playwright": [],
     "amp": [],
-    "browserbase": [],
-    "directCookies": [],
-    "scrapingdog": [
-      "small-island-west-end-2022/british-theatre--unknown.json"
+    "browserbase": [
+      "data/review-texts/on-the-town-2014/wsj--terry-teachout.json",
+      "on-the-town-2014/wsj--terry-teachout.json"
     ],
+    "directCookies": [],
+    "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [
-      "data/review-texts/anastasia-tour-2021/showsiveseen--unknown.json"
+      "data/review-texts/on-the-town-2014/washpost--peter-marks.json"
     ],
-    "archive": [
-      "hadestown-tour-2021/girllikestheatre--lori-ossip.json",
-      "fiddler-on-the-roof-tour-2018/voxatl--kalliope-samaltanos.json"
-    ]
+    "archive": []
   },
-  "startTime": "2027-01-01T20:39:14.484Z",
-  "lastProcessed": "ragtime-regional-2009/washpost--nelson-pressley.json",
-  "log": []
+  "startTime": "2027-01-01T21:07:19.097Z",
+  "lastProcessed": "on-the-town-2014/wsj--terry-teachout.json",
+  "log": [
+    {
+      "t": "2027-01-01T21:07:42.583Z",
+      "event": "bb-session",
+      "session": "06f23821",
+      "url": "http://www.wsj.com/articles/on-the-town-finally-returns-to-broadway-thanks-to-ma"
+    },
+    {
+      "t": "2027-01-01T21:07:43.584Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    }
+  ]
 }
