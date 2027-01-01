@@ -43,9 +43,9 @@
     "via": "model vote"
   },
   "_health": {
-    "at": "2027-01-01T09:49:08.525Z",
+    "at": "2027-01-01T16:25:26.182Z",
     "gateOk": true,
-    "open": 33,
+    "open": 30,
     "splitFinal": 0,
     "rechecksLeft": 0
   },
@@ -478,6 +478,29 @@
     "distinct": [
       "ragtime-regional-1996>ragtime-2025",
       "ragtime-regional-1996>ragtime-2009"
+    ]
+  },
+  "regional:american-utopia-regional-2019:american-utopia-2021": {
+    "at": "2027-01-01T16:25:19.219Z",
+    "outcome": "split"
+  },
+  "regional:ragtime-regional-1997:ragtime-2009,ragtime-2025": {
+    "at": "2027-01-01T16:25:16.482Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "model vote",
+    "distinct": [
+      "ragtime-regional-1997>ragtime-2025",
+      "ragtime-regional-1997>ragtime-2009"
+    ]
+  },
+  "regional:the-glass-menagerie-regional-2013:the-glass-menagerie-2017": {
+    "at": "2027-01-01T16:25:16.482Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "model vote",
+    "distinct": [
+      "the-glass-menagerie-regional-2013>the-glass-menagerie-2017"
     ]
   }
 }
