@@ -290,6 +290,37 @@
     "queuedAt": "2027-01-01T00:33:50.922Z"
   },
   {
+    "conditionKey": "land:land/bro-10432-desktop-stars",
+    "title": "Landing blocked: unit-tests-tsx red on land/bro-10432-desktop-stars",
+    "description": "land.yml did not land land/bro-10432-desktop-stars: the unit-tests-tsx gate went red at 059e486c63. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53063016298",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10432-desktop-stars"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-tsx"
+      },
+      {
+        "name": "tip",
+        "value": "059e486c63fde037abe02690308ecf7d97bd70d6"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53063016298"
+      }
+    ],
+    "queuedAt": "2027-01-01T00:46:35.199Z"
+  },
+  {
     "conditionKey": "land:land/bro-10430-pulitzer-credits",
     "title": "Landing blocked: unit-tests-node red on land/bro-10430-pulitzer-credits",
     "description": "land.yml did not land land/bro-10430-pulitzer-credits: the unit-tests-node gate went red at 764f48bc3c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53063536698",
