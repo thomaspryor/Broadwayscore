@@ -361,6 +361,8 @@ const { findSameTextCopies, matchPublishedFiles } = require('./lib/same-text-acr
 // A page made of colleagues' lines filed as one critic's review (BRO-10449). Same records, so it runs in the same loop.
 const { findRoundupPages } = require('./lib/round-up-by-text');
 const { shouldSkipRoundupAudit } = require('./lib/review-guards');
+const { canChangeApprovedField } = require('./lib/approved-fix-writer-guards');
+const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 let roundupPages = 0;
 // Only files the site publishes today: the rebuild already settles many pairs itself (The Times and The Sunday Times),
 // and hiding the copy it would have kept changes which outlet gets the credit.
@@ -407,8 +409,9 @@ for (const showId of listShowDirs(REVIEW_TEXTS_DIR, { skipHolding: true })) {
   for (const { file, colleagues, share } of findRoundupPages([...live.values()].filter((f) => !copies.has(f.file)))) {
     const { data } = live.get(file);
     const what = `${Math.round(share * 100)}% of the text is ${colleagues} other critics' lines`;
-    // Cleared by hand: the review is real and only the stored text is the wrong page, so hiding it would lose the review.
-    if (shouldSkipRoundupAudit(data)) { console.log(`  ::warning::${showId}: ${file} holds a round-up page's text (${what}); re-collect the review's own page`); continue; }
+    // Cleared by hand, or vouched for on its opening night: the review is real and only the stored text is the wrong page,
+    // so hiding it would lose the review.
+    if (shouldSkipRoundupAudit(data) || !canChangeApprovedField(data, 'isRoundupArticle', true) || laneBypasses(data, 'nonReview')) { console.log(`  ::warning::${showId}: ${file} holds a round-up page's text (${what}); re-collect the review's own page`); continue; }
     console.log(`  ${showId}: ${file} is a round-up of other critics (${what})`);
     roundupPages++;
     if (DRY_RUN) continue;
