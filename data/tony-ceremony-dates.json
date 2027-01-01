@@ -3,7 +3,8 @@
     "description": "Tony Awards ceremony dates, 1st (1947) through 79th (2026). Season boundaries for stats scope: a theater season runs from the day after one ceremony through the day of the next (spec: design-ios-show-stats.md §5.7). No 2020 ceremony — the 74th was held 2021-09-26 (COVID).",
     "source": "https://en.wikipedia.org/wiki/List_of_Tony_Awards_ceremonies",
     "fetched": "2026-07-26",
-    "crossChecked": "78th/79th dates match src/lib/tony-cutoffs.ts ceremonyDate values"
+    "crossChecked": "78th/79th dates match src/lib/tony-cutoffs.ts ceremonyDate values",
+    "nominations": "Day the nominations were announced, 52nd (1998) on, each read from a page that states it (Playbill, tonyawards.com, Wikipedia; checked 2026-12-31). Earlier ceremonies have none on file."
   },
   "ceremonies": [
     {
@@ -212,115 +213,143 @@
     },
     {
       "ceremony": 52,
-      "date": "1998-06-07"
+      "date": "1998-06-07",
+      "nominations": "1998-05-04"
     },
     {
       "ceremony": 53,
-      "date": "1999-06-06"
+      "date": "1999-06-06",
+      "nominations": "1999-05-03"
     },
     {
       "ceremony": 54,
-      "date": "2000-06-04"
+      "date": "2000-06-04",
+      "nominations": "2000-05-08"
     },
     {
       "ceremony": 55,
-      "date": "2001-06-03"
+      "date": "2001-06-03",
+      "nominations": "2001-05-07"
     },
     {
       "ceremony": 56,
-      "date": "2002-06-02"
+      "date": "2002-06-02",
+      "nominations": "2002-05-06"
     },
     {
       "ceremony": 57,
-      "date": "2003-06-08"
+      "date": "2003-06-08",
+      "nominations": "2003-05-12"
     },
     {
       "ceremony": 58,
-      "date": "2004-06-06"
+      "date": "2004-06-06",
+      "nominations": "2004-05-10"
     },
     {
       "ceremony": 59,
-      "date": "2005-06-05"
+      "date": "2005-06-05",
+      "nominations": "2005-05-10"
     },
     {
       "ceremony": 60,
-      "date": "2006-06-11"
+      "date": "2006-06-11",
+      "nominations": "2006-05-16"
     },
     {
       "ceremony": 61,
-      "date": "2007-06-10"
+      "date": "2007-06-10",
+      "nominations": "2007-05-15"
     },
     {
       "ceremony": 62,
-      "date": "2008-06-15"
+      "date": "2008-06-15",
+      "nominations": "2008-05-13"
     },
     {
       "ceremony": 63,
-      "date": "2009-06-07"
+      "date": "2009-06-07",
+      "nominations": "2009-05-05"
     },
     {
       "ceremony": 64,
-      "date": "2010-06-13"
+      "date": "2010-06-13",
+      "nominations": "2010-05-04"
     },
     {
       "ceremony": 65,
-      "date": "2011-06-12"
+      "date": "2011-06-12",
+      "nominations": "2011-05-03"
     },
     {
       "ceremony": 66,
-      "date": "2012-06-10"
+      "date": "2012-06-10",
+      "nominations": "2012-05-01"
     },
     {
       "ceremony": 67,
-      "date": "2013-06-09"
+      "date": "2013-06-09",
+      "nominations": "2013-04-30"
     },
     {
       "ceremony": 68,
-      "date": "2014-06-08"
+      "date": "2014-06-08",
+      "nominations": "2014-04-29"
     },
     {
       "ceremony": 69,
-      "date": "2015-06-07"
+      "date": "2015-06-07",
+      "nominations": "2015-04-28"
     },
     {
       "ceremony": 70,
-      "date": "2016-06-12"
+      "date": "2016-06-12",
+      "nominations": "2016-05-03"
     },
     {
       "ceremony": 71,
-      "date": "2017-06-11"
+      "date": "2017-06-11",
+      "nominations": "2017-05-02"
     },
     {
       "ceremony": 72,
-      "date": "2018-06-10"
+      "date": "2018-06-10",
+      "nominations": "2018-05-01"
     },
     {
       "ceremony": 73,
-      "date": "2019-06-09"
+      "date": "2019-06-09",
+      "nominations": "2019-04-30"
     },
     {
       "ceremony": 74,
-      "date": "2021-09-26"
+      "date": "2021-09-26",
+      "nominations": "2020-10-15"
     },
     {
       "ceremony": 75,
-      "date": "2022-06-12"
+      "date": "2022-06-12",
+      "nominations": "2022-05-09"
     },
     {
       "ceremony": 76,
-      "date": "2023-06-11"
+      "date": "2023-06-11",
+      "nominations": "2023-05-02"
     },
     {
       "ceremony": 77,
-      "date": "2024-06-16"
+      "date": "2024-06-16",
+      "nominations": "2024-04-30"
     },
     {
       "ceremony": 78,
-      "date": "2025-06-08"
+      "date": "2025-06-08",
+      "nominations": "2025-05-01"
     },
     {
       "ceremony": 79,
-      "date": "2026-06-07"
+      "date": "2026-06-07",
+      "nominations": "2026-05-05"
     }
   ]
 }

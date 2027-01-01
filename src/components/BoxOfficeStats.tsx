@@ -109,7 +109,7 @@ function StatCard({ value, valueTitle, label, wowChange, yoyChange, stackChanges
   const hasChanges = wowChange !== undefined || yoyChange !== undefined;
 
   return (
-    <div className="flex-1 bg-surface-overlay rounded-lg sm:rounded-xl p-2.5 sm:p-4 text-center border border-white/5 hover:bg-white/5 transition-colors">
+    <div className="flex-1 bg-surface-overlay rounded-lg sm:rounded-xl px-1.5 py-2.5 sm:p-4 text-center border border-white/5 hover:bg-white/5 transition-colors">
       <div className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight" title={valueTitle}>
         {value}
       </div>

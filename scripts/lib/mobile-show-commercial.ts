@@ -238,13 +238,13 @@ export function buildMobileProfitability(show: ShowLike): MobileProfitability | 
     const early = outlook.kind === 'watch' ? formatMonthYear(outlook.likelyClosing?.early) : null;
     const late = outlook.kind === 'watch' ? formatMonthYear(outlook.likelyClosing?.late) : null;
     const body = outlook.kind === 'watch'
-      ? `No closing announced, but grosses are running at ~${pct}% of our estimated break-even. ` +
+      ? `No final closing date yet, but grosses are running at ~${pct}% of our estimated break-even. ` +
         (median
           ? `Our estimate: likely closes around ${median}${early || late ? ` (likely ${early ?? 'soon'} to ${late ?? 'later'})` : ''}.`
           : 'Too few past shows ran this far under break-even for us to estimate a date.')
       : outlook.isNew
         ? `New show, too early to judge. Its weeks so far, mostly previews, are running at ~${pct}% of our estimated break-even.`
-        : `No closing announced. Grosses are running at ~${pct}% of our estimated break-even${outlook.seasonCleared ? ' in a slow time of year' : ''}, so it could tip either way.`;
+        : `No final closing date yet. Grosses are running at ~${pct}% of our estimated break-even${outlook.seasonCleared ? ' in a slow time of year' : ''}, so it could tip either way.`;
     out.co = { h: outlook.kind === 'watch' ? 'Closing Watch' : 'Close to break-even', t: body };
   }
 

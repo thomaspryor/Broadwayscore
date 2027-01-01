@@ -491,6 +491,33 @@ function commercialExtrasFor(show) {
   return extras;
 }
 
+// The Timeline card (BRO-10430): the website's own rows, so the app prints the same run history.
+let showTimeline = null;
+try {
+  showTimeline = require('tsx/cjs/api').require('../src/lib/data-show-timeline.ts', __filename);
+  console.log('✓ Timeline helpers loaded');
+} catch (err) {
+  degradedSections.add('timeline');
+  console.warn(`⚠ data-show-timeline.ts failed to load (${err.message.split('\n')[0]}) — tl will be skipped`);
+}
+let timelineShowsById = null;
+const timelineCache = new Map();
+function timelineFor(show) {
+  if (!showTimeline) return null;
+  if (timelineCache.has(show.id)) return timelineCache.get(show.id);
+  let tl = null;
+  try {
+    timelineShowsById ??= new Map(shows.map((s) => [s.id, s]));
+    const rows = showTimeline.toMobileTimeline(showTimeline.getShowTimeline(show, (id) => timelineShowsById.get(id)));
+    tl = rows.length > 0 ? rows : null;
+  } catch (err) {
+    degradedSections.add('tl');
+    console.warn(`⚠ ${show.id}: timeline failed (${err.message}) — skipped`);
+  }
+  timelineCache.set(show.id, tl);
+  return tl;
+}
+
 // Lottery / Rush — keyed by showId
 let lotteryRush = {};
 try {
@@ -636,7 +663,7 @@ function siblingProductions(show) {
 const HASH_CTX = {
   reviewsByShow, audienceBuzz, showScoreUrls, tonyByShow, awardsShows, criticConsensus,
   showSchedules, grossesData, lotteryRush, theaterMeta, videoReviewsByShow,
-  coverageVerdictByShow, castChangesByShow, commercialExtrasFor, siblingProductions, showtimesFor,
+  coverageVerdictByShow, castChangesByShow, commercialExtrasFor, timelineFor, siblingProductions, showtimesFor,
   peopleExtrasFor, criticLinksFor,
 };
 
@@ -916,6 +943,9 @@ for (const show of visibleShows) {
   }
 
   // Profitability Scorecard (BRO-9111): BizBuzzCard's labels, Broadway only.
+  const tl = timelineFor(show);
+  if (tl) detail.tl = tl;
+
   const pf = commercialExtrasFor(show)?.pf;
   if (pf) detail.pf = pf;
 

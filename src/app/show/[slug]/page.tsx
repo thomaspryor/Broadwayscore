@@ -8,7 +8,7 @@ import { Metadata } from 'next';
 import { cache, Suspense } from 'react';
 import { LazyChunkBoundary } from '@/components/ui/LazyChunk';
 import { isCategoryEnabled } from '@/lib/markets';
-import { getRecentShowSlugs, getDataFreshness, getShowLastUpdated, slugify, getRelatedShowsOpen, getRelatedShowsClosed, getOtherProductions, getTheaterBySlug, londonVenueHasNoPage, getOffBroadwayTheaterBySlug, getOperaTitleSlug, getSharedTitleYear, getRegionalHouseForTitle } from '@/lib/data-core';
+import { getShowById, getRecentShowSlugs, getDataFreshness, getShowLastUpdated, slugify, getRelatedShowsOpen, getRelatedShowsClosed, getOtherProductions, getTheaterBySlug, londonVenueHasNoPage, getOffBroadwayTheaterBySlug, getOperaTitleSlug, getSharedTitleYear, getRegionalHouseForTitle } from '@/lib/data-core';
 import { getTourReviewYears } from '@/lib/tour-display';
 import { isLiveTour } from '@/lib/tour-listing';
 import { getShowGrosses, getGrossesWeekEnding } from '@/lib/data-grosses';
@@ -71,6 +71,7 @@ import type { ComputedShowWithReviews, ComputedReview } from '@/lib/engine';
 import ShowHeroRedesign from '@/components/show-page/ShowHeroRedesign';
 import CallTheScore, { CallResultStrip } from '@/components/show-page/CallTheScore';
 import { nyToday } from '@/lib/score-call';
+import { getShowTimeline, type TimelineShow } from '@/lib/data-show-timeline';
 import { shouldShowReviewsSyncing } from '../../../../scripts/lib/show-page-provisional-state';
 import { coverageStartYear, openedBeforeCoverage } from '../../../../scripts/lib/show-page-lines';
 import ShowTrustLines from '@/components/show-page/ShowTrustLines';
@@ -388,6 +389,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
   const { audienceBuzz, consensus } = render;
   const lotteryRush = getLotteryRush(show.id);
   const showSchedule = getShowSchedule(show.id);
+  const timeline = getShowTimeline(show as unknown as TimelineShow, getShowById);
   // Cross-show ranks. Flag-gated for safe rollout — toggle in Vercel env
   // (NEXT_PUBLIC_FEATURES=showRanks). O(1) lookup after the module-scope
   // index is built on first call. 'all' format slice powers the hero rank
@@ -1189,6 +1191,8 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
           recoupmentTrend={recoupmentTrend}
           ranks={ranks}
           ranksByFormat={ranksByFormat}
+          timeline={timeline}
+          timelineToday={nyToday()}
           showSchedule={showSchedule ?? null}
           currentMonday={currentMonday}
           showtimeIds={showtimeIds}
