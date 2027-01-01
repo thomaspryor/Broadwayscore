@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2027-01-01T11:03:05.393Z",
-  "scanned": 6440,
+  "updatedAt": "2027-01-01T13:37:17.223Z",
+  "scanned": 6502,
   "showsWithViolations": 768,
   "totalViolations": 1073,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "airline-highway-regional-2014::chicago-stage-standard--will-cameron.json"
+  ],
   "actionableViolations": 1,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -794,7 +796,6 @@
     "sons-of-the-prophet-off-broadway-2011::northjerseycom--robert-feldberg.json",
     "sons-of-the-prophet-off-broadway-2011::ny1--roma-torre.json",
     "sons-of-the-prophet-off-broadway-2011::nydailynews--joe-dziemianowicz.json",
-    "a-midsummer-nights-dream-harman-regional-2026::washpost--thomas-floyd.json",
     "people-places-and-things-west-end-2015::onceaweektheatre--edward-lukes.json",
     "guys-and-dolls-off-west-end-2023::express-uk--neil-norman.json",
     "guys-and-dolls-off-west-end-2023::sunday-times--clive-davis.json",
@@ -1086,6 +1087,7 @@
     "jersey-boys-uk-tour-regional-2026::thereviewshub--nick-wayne.json",
     "pride-and-prejudice-sort-of-uk-tour-regional-2026::fairypoweredproductions--fairypoweredproductions.json",
     "the-sound-of-music-curve-leicester-regional-2025::thestage--holly-omahony.json",
+    "airline-highway-regional-2014::chicago-stage-standard--will-cameron.json",
     "stephen-sondheims-old-friends-regional-2025::latimes--unknown.json"
   ],
   "hits": [
@@ -18018,30 +18020,6 @@
       ]
     },
     {
-      "showId": "a-midsummer-nights-dream-harman-regional-2026",
-      "title": "A Midsummer Night's Dream",
-      "openingDate": "2026-12-11",
-      "message": "washpost/Thomas Floyd (washpost--thomas-floyd.json) SHIPPED but fullText never mentions 'A Midsummer Night's Dream' (394 chars): https://www.washingtonpost.com/entertainment/theater/2026/12/23/shakespeare-theatre-midsummer-nights-dream-is-onstage-magic/",
-      "violations": [
-        {
-          "filename": "washpost--thomas-floyd.json",
-          "url": "https://www.washingtonpost.com/entertainment/theater/2026/12/23/shakespeare-theatre-midsummer-nights-dream-is-onstage-magic/",
-          "outletId": "washpost",
-          "criticName": "Thomas Floyd",
-          "haystackLength": 394,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "truncated",
-            "evidence": [
-              "contentTier=truncated"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "people-places-and-things-west-end-2015",
       "title": "People, Places and Things",
       "openingDate": "2015-09-01",
@@ -24378,6 +24356,30 @@
       ]
     },
     {
+      "showId": "airline-highway-regional-2014",
+      "title": "Airline Highway",
+      "openingDate": "2014-12-14",
+      "message": "chicago-stage-standard/Will Cameron (chicago-stage-standard--will-cameron.json) SHIPPED but fullText never mentions 'Airline Highway' (3259 chars, textIssues flag set): https://chicagostagestandard.com/reviews/airline-highway-throws-the-last-party-steppenwolf/",
+      "violations": [
+        {
+          "filename": "chicago-stage-standard--will-cameron.json",
+          "url": "https://chicagostagestandard.com/reviews/airline-highway-throws-the-last-party-steppenwolf/",
+          "outletId": "chicago-stage-standard",
+          "criticName": "Will Cameron",
+          "haystackLength": 3259,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "stephen-sondheims-old-friends-regional-2025",
       "title": "Stephen Sondheim's Old Friends",
       "openingDate": "2025-02-13",
@@ -24406,9 +24408,9 @@
     "total": 1073,
     "counts": {
       "excerpt": 148,
-      "unresolved": 875,
+      "unresolved": 876,
       "wrong-production": 1,
-      "truncated": 49
+      "truncated": 48
     },
     "outletPlans": [
       {
@@ -25532,6 +25534,25 @@
         "candidates": [
           {
             "file": "the-art-of-bowing-regional-2023/chicago-reader--dmitry-samarov.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        ]
+      },
+      {
+        "outletId": "chicago-stage-standard",
+        "total": 1,
+        "counts": {
+          "unresolved": 1
+        },
+        "requiresArticleReview": true,
+        "candidates": [
+          {
+            "file": "airline-highway-regional-2014/chicago-stage-standard--will-cameron.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -34751,9 +34772,9 @@
       },
       {
         "outletId": "washpost",
-        "total": 3,
+        "total": 2,
         "counts": {
-          "truncated": 2,
+          "truncated": 1,
           "unresolved": 1
         },
         "requiresArticleReview": true,
@@ -34765,15 +34786,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "a-midsummer-nights-dream-harman-regional-2026/washpost--thomas-floyd.json",
-            "bucket": "truncated",
-            "evidence": [
-              "contentTier=truncated"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {
