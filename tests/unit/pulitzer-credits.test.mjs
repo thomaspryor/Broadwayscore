@@ -1,13 +1,20 @@
 /** Pulitzer credits are held to the real list, which the enricher applies on every refresh (BRO-10430). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { wrongPulitzerCredits, settlePulitzerCredits } = require('../../scripts/lib/pulitzer-credits.js');
-const read = (f) => JSON.parse(readFileSync(new URL(`../../data/precursors/${f}`, import.meta.url), 'utf8')).data;
-const table = read('pulitzer.json');
+const table = [
+  { year: 1987, winner: 'Fences', finalists: ['Broadway Bound', 'A Walk in the Woods'] },
+  { year: 1990, winner: 'The Piano Lesson', finalists: ['And What of the Night?', 'Love Letters'] },
+  { year: 1993, winner: 'Angels in America: Millennium Approaches', finalists: ['The Destiny of Me', 'Fires in the Mirror'] },
+  { year: 1996, winner: 'Rent', finalists: ['A Fair Country', 'Old Wicked Songs'] },
+  { year: 1997, winner: null, finalists: ['Collected Stories', 'The Last Night of Ballyhoo', "Pride's Crossing"] },
+  { year: 2005, winner: 'Doubt: A Parable', finalists: ['The Clean House', 'Thom Pain (based on nothing)'] },
+  { year: 2017, winner: 'Sweat', finalists: ['A 24-Decade History of Popular Music', 'The Wolves'] },
+  { year: 2026, winner: 'Liberation', finalists: ['Bowl EP', 'Meet the Cartozians'] },
+];
 const finalist = (year) => ({ pulitzer: { wins: [], finalist: ['Drama'], year } });
 const win = (year) => ({ pulitzer: { wins: ['Drama'], finalist: [], year } });
 
@@ -52,14 +59,4 @@ test('a show whose id carries the theater is known by its title', () => {
   const shows = { 'liberation-roundabout-off-broadway-2025': win(2026) };
   assert.equal(wrongPulitzerCredits(shows, table).length, 1);
   assert.deepEqual(wrongPulitzerCredits(shows, table, () => 'Liberation'), []);
-});
-
-test('the credits we place by hand are all on the real list', () => {
-  const shows = {};
-  for (const e of read('pulitzer-historic.json')) {
-    if (e.winnerId) shows[e.winnerId] = win(e.year);
-    for (const id of e.finalistIds || []) shows[id] = finalist(e.year);
-  }
-  assert.ok(Object.keys(shows).length > 40);
-  assert.deepEqual(wrongPulitzerCredits(shows, table), []);
 });

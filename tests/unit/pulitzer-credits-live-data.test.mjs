@@ -19,3 +19,13 @@ const titles = new Map((showsFile.shows || showsFile).map((s) => [s.id, s.title]
 test('every Pulitzer credit is a real one', { skip: !madeByCurrentRules(awards) && 'awards.json predates these rules; the next refresh rewrites it' }, () => {
   assert.deepEqual(wrongPulitzerCredits(awards.shows, read('precursors/pulitzer.json').data, (id) => titles.get(id)), []);
 });
+
+test('the credits we place by hand are all on the real list', () => {
+  const shows = {};
+  for (const e of read('precursors/pulitzer-historic.json').data) {
+    if (e.winnerId) shows[e.winnerId] = { pulitzer: { wins: ['Drama'], finalist: [], year: e.year } };
+    for (const id of e.finalistIds || []) shows[id] = { pulitzer: { wins: [], finalist: ['Drama'], year: e.year } };
+  }
+  assert.ok(Object.keys(shows).length > 40);
+  assert.deepEqual(wrongPulitzerCredits(shows, read('precursors/pulitzer.json').data), []);
+});
