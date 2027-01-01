@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10429-first",
   "planId": "e305200d-b699-48ee-bc1f-ca795a0c9530",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T00:25:15.288Z",
   "submitter": {
     "name": null,
@@ -113,5 +113,24 @@
         "inheritReviews": false
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T02:14:51.785Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added and-juliet-regional-2022 (priorRuns link on and-juliet-2022)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added memphis-regional-2009 (priorRuns link on memphis-2009)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added our-town-regional-2002 (priorRuns link on our-town-2002)"
+    }
+  ],
+  "executedIn": "ci"
 }
