@@ -634,6 +634,30 @@ function startBackgroundSync(repoDir, { spawnFn = null, expectHead = null } = {}
 }
 
 /** Process entry for `--bg-sync <repoDir> [expectHead]`: one job per checkout (mkdir lock, heartbeat, stale after 30 min without a heartbeat). */
+/** What the installed thread hook list is built from. */
+const THREAD_HOOK_SOURCES = ['.claude/settings.json', 'scripts/install-home-claude-config.js', 'scripts/lib/cli-help.js'];
+
+/**
+ * BRO-10371: project threads live for weeks. Their code is refreshed in the background, but ~/.claude/settings.json kept
+ * the hook matchers from install day, so a guard added for a new tool never ran (a go-live card reached the owner
+ * unchecked, 2026-12-31). Re-merge the thread hooks, only from files that match origin/main. A fresh node process, so the
+ * just-synced installer runs, not the one this process loaded. Never throws.
+ */
+function refreshThreadHooks({ repoDir, env = process.env, execFn = execFileSync, log = () => {} }) {
+  if (env.CLAUDE_CODE_ENTRYPOINT !== 'remote_projects' || env.CODE_SYNC_DISABLED === '1') return;
+  const path = require('path');
+  const opts = { encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'pipe'] };
+  try { execFn('git', ['-C', repoDir, 'diff', '--quiet', REMOTE_MAIN, '--', ...THREAD_HOOK_SOURCES], opts); } catch {
+    log('thread hooks not refreshed: their source files differ from origin/main');
+    return;
+  }
+  try {
+    const out = execFn(process.execPath, ['-e', 'require(process.argv[1]).syncThreadHooks(process.argv[2]).forEach((x) => console.log(x))',
+      path.resolve(repoDir, 'scripts/install-home-claude-config.js'), path.dirname(path.resolve(repoDir))], opts);
+    for (const line of String(out || '').split('\n').filter(Boolean)) log(`thread hooks: ${line}`);
+  } catch (e) { log(`thread hooks not refreshed: ${String(e.message).split('\n')[0]}`); }
+}
+
 function runBackgroundSyncMain(argv) {
   const fs = require('fs');
   const logPath = bgPath('CODE_CHECKOUT_BG_LOG', '/tmp/code-checkout-bg-sync.log');
@@ -659,6 +683,7 @@ function runBackgroundSyncMain(argv) {
       : `no sync: ${r.reason}`);
     if (r.upstreamChangedKept) log(`NOTE: upstream also changed ${r.upstreamChangedKept.join(', ')}; this session's older copy was kept (run git diff on it before committing)`);
     if (r.restoreFailed) log(`WARNING: could not write back ${r.restoreFailed.join(', ')}; the session's bytes are in ${r.backupDir}`);
+    if (!String(r.reason || '').startsWith('origin/main could not be fetched')) refreshThreadHooks({ repoDir: argv[0], log });
     return r;
   } finally {
     try { fs.rmSync(lockPath, { recursive: true, force: true }); } catch { /* ignore */ }
