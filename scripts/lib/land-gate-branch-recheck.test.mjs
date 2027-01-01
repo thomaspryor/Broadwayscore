@@ -34,9 +34,10 @@ test('fails once: the file is re-checked, and a green re-run passes', (t) => {
   assert.equal(judge(base, branch).status, 1);
   const out = makeTmpDir(t, 'scope-');
   const summary = path.join(out, 'summary.md');
-  const r = judge(base, branch, ['--branch-recheck-scope', out, '--summary-file', summary]);
+  const r = judge(base, branch, ['--branch-recheck', '--summary-file', summary]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, new RegExp(`^recheck_gates=${GATE}$`, 'm'));
+  assert.equal(spawnSync(process.execPath, [CLI, '--rerun-scope', branch, '--gates', GATE, '--out', out, '--isolated']).status, 0);
   assert.equal(fs.readFileSync(path.join(out, `${GATE}.files`), 'utf8'), 'a.test.mjs\n');
   assert.match(fs.readFileSync(summary, 'utf8'), /a\.test\.mjs::slow/);
   assert.equal(judge(base, resultDir(t, { exit: 0, text: green })).status, 0);
@@ -60,7 +61,8 @@ test('nothing is re-checked for a crash, an incomplete split or a file the gate 
 test('land.yml runs the re-check and clears a refusal only when it succeeds', () => {
   const yml = fs.readFileSync(new URL('../../.github/workflows/land.yml', import.meta.url), 'utf8');
   assert.match(yml, /id: recheck\n\s+shell: bash\n\s+if: steps\.delta\.outcome == 'failure'/);
-  assert.match(yml, /--branch-recheck-scope/);
+  assert.match(yml, /--branch-recheck /);
+  assert.match(yml, /--rerun-scope "\$G\/branch" [^\n]*--isolated/);
   assert.match(yml, /\[ "\$\{\{ steps\.recheck\.outcome \}\}" = "success" \]/);
 });
 

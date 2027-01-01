@@ -952,9 +952,10 @@ jobs:
           [ "${{ steps.confirm.outputs.fresh }}" = "true" ] && BASE_DIR="$G/base-fresh"
           rm -rf "$G/recheck" "$G/recheck-scope"
           node scripts/lib/land-gate-delta.js --base-dir "$BASE_DIR" --branch-dir "$G/branch" \
-            --branch-recheck-scope "$G/recheck-scope" --summary-file "$GITHUB_STEP_SUMMARY" --github-output "$GITHUB_OUTPUT" | tee "$G/recheck.txt"
+            --branch-recheck --summary-file "$GITHUB_STEP_SUMMARY" --github-output "$GITHUB_OUTPUT" | tee "$G/recheck.txt"
           GATES=$(sed -n 's/^recheck_gates=//p' "$G/recheck.txt")
           [ -n "$GATES" ] || exit 1
+          node scripts/lib/land-gate-delta.js --rerun-scope "$G/branch" --gates "$GATES" --out "$G/recheck-scope" --isolated
           GAUNTLET_GATES="$GATES" GAUNTLET_SCOPE_DIR="$G/recheck-scope" bash "$RUNNER_TEMP/land-gauntlet.sh" "$G/recheck"
           [ "$(git rev-parse HEAD)" = "$REBASED" ] || { echo "::error::branch re-check left the rebased tip"; exit 1; }
           node scripts/lib/land-gate-delta.js --base-dir "$BASE_DIR" --branch-dir "$G/recheck" --gates "$GATES" \
