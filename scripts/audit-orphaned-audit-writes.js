@@ -33,6 +33,8 @@ const EXEMPT = {
     "read-only: the monthly cost email reads the session cost log for context (BRO-9749); it writes nothing",
   "scripts/settle-unnamed-show-reviews.js|data/audit/fulltext-mentions-show-lifetime.json":
     "read-only: takes the lifetime sweep's open rows as its work list; audit-fulltext-mentions-show-lifetime.js in data-health-check.yml writes and stages the file",
+  "scripts/uk-show-gaps-weekly.js|data/audit/uk-tour-dispositions.json":
+    "read-only: the weekly single-theatre step only reads the same recorded dispositions (BRO-10515); it writes nothing unless --out is passed, which the workflow does not",
   "scripts/uk-tour-gaps-weekly.js|data/audit/uk-tour-dispositions.json":
     "read-only: the weekly tour step only reads the dispositions a person or board worker records (BRO-10023); it writes nothing unless --out is passed, which the workflow does not",
   "scripts/catalog-gap-weekly.js|data/audit/catalog-gap-dispositions.json":

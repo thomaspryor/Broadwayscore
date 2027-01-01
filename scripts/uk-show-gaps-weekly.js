@@ -37,14 +37,18 @@ function parseArgs(argv) {
     reportsDir: path.join(ROOT, 'data', 'audit', 'outlet-census', 'london'),
     shows: path.join(ROOT, 'data', 'shows.json'),
     dispositions: path.join(ROOT, 'data', 'audit', 'uk-tour-dispositions.json') };
-  const files = { 'reports-dir': 'reportsDir', shows: 'shows', dispositions: 'dispositions', leads: 'leads', out: 'out' };
   for (const a of argv) {
     const [k, v] = a.replace(/^--/, '').split(/=(.*)/s);
     if (k === 'card') o.card = true;
     else if (k === 'max-new') o.maxNew = Math.max(1, Number(v) || 12);
     else if (k === 'recent-days') o.recentDays = Number(v) || 60;
     else if (k === 'now') o.now = new Date(v).toISOString();
-    else if (files[k] && v) o[files[k]] = path.resolve(v);
+    else if (!v) throw new Error(`option --${k} needs a value\n${USAGE}`);
+    else if (k === 'reports-dir') o.reportsDir = path.resolve(v);
+    else if (k === 'shows') o.shows = path.resolve(v);
+    else if (k === 'dispositions') o.dispositions = path.resolve(v);
+    else if (k === 'leads') o.leads = path.resolve(v);
+    else if (k === 'out') o.out = path.resolve(v);
     else throw new Error(`unknown option --${k}\n${USAGE}`);
   }
   return o;
