@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-d-b",
   "planId": "98d0f712-66a8-4f73-8568-ed087fe7cc38",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T01:27:32.629Z",
   "afterPlan": "bro-10370-d",
   "submitter": {
@@ -231,5 +231,130 @@
         "description": "legally-blonde-tour-2022/screen-rant--aya-tsintziras.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T02:12:04.184Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dear-evan-hansen-tour-2018/archeroracle--rio-hundley.json wrongProduction: null -> true",
+      "reviewUrl": "https://archeroracle.org/44977/arts-entertainment/review-dear-evan-hansen-brings-hope-emotion-to-listeners/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dear-evan-hansen-tour-2018/archeroracle--rio-hundley.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dear-evan-hansen-tour-2018/phindie--debra-danese.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dear-evan-hansen-tour-2018/phindie--debra-danese.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "book-of-mormon-tour-2022/el-paso-inc--carol-viescas.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "book-of-mormon-tour-2022/el-paso-inc--carol-viescas.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/courier-journal--kirby-adams.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/courier-journal--kirby-adams.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/sacurrent--caroline-wolff.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/sacurrent--caroline-wolff.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/san-jose-mercury-news--jim-harrington.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/san-jose-mercury-news--jim-harrington.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/syracuse-herald-journal--adrianna-adame.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/syracuse-herald-journal--adrianna-adame.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/the-news-herald--john-benson.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/the-news-herald--john-benson.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/the-daily-wildcat--madi-lynn-kingsbury-from-el-inde-arizona.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/the-daily-wildcat--madi-lynn-kingsbury-from-el-inde-arizona.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/wamc--bob-goepfert.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "annie-tour-2022/wamc--bob-goepfert.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "legally-blonde-tour-2022/behindthecurtaincincy--robbucher.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "legally-blonde-tour-2022/behindthecurtaincincy--robbucher.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "legally-blonde-tour-2022/screen-rant--aya-tsintziras.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "legally-blonde-tour-2022/screen-rant--aya-tsintziras.json wrongProductionReason: null -> \"Film or television review, not the North American tour\""
+    }
+  ],
+  "executedIn": "ci"
 }
