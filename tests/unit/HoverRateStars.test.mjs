@@ -76,7 +76,10 @@ test('rate controls decide after mount through one hook, never during render (hy
   const hero = readFileSync('src/components/show-page/ShowHeroRedesign.tsx', 'utf8');
   assert.match(hero, /const seeable = useCouldHaveSeenShow\(show\);/);
   assert.match(hero, /if \(!autoRate \|\| ratePanelOpen \|\| !showRateButton\) return;/);
-  assert.match(hero, /\{showRateButton && \(/);
+  // The star row and the button that replaces it after a rating both sit behind the same gate (BRO-10432).
+  assert.match(hero, /getStarRowState\(\{ showRateButton,/);
+  assert.match(readFileSync('src/lib/star-row.ts', 'utf8'), /if \(!input\.showRateButton\) return 'hidden';/);
+  assert.match(hero, /\{showRateButton && !showStarRow && \(/);
   for (const src of [stars, hero]) assert.doesNotMatch(src, /couldHaveSeenShow\(/, 'components call the hook, not the clock-reading helper');
 });
 
