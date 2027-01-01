@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-d-d",
   "planId": "f5e26ab2-075e-4612-81ed-a03b8dd0e0d8",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T01:27:32.629Z",
   "afterPlan": "bro-10370-d-c",
   "submitter": {
@@ -231,5 +231,140 @@
         "description": "beetlejuice-tour-2022/san-diego-union-tribune--ashley-lee.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T02:32:20.004Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "six-tour-2022/providence-journal--susan-mcdonald.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.providencejournal.com/story/entertainment/arts/2023/04/07/henry-viii-queens-get-musical-reboot-in-broadway-musical-six-providence-performing-arts-center-2023/70085064007/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "six-tour-2022/providence-journal--susan-mcdonald.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "six-tour-2022/salt-lake-city-theater--unknown.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.salt-lake-city-theater.com/reviews/customer-reviews/six"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "six-tour-2022/salt-lake-city-theater--unknown.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "funny-girl-tour-2023/city-pulse--by-chelsea-lake-roberts.json wrongProduction: null -> true",
+      "reviewUrl": "https://lansingcitypulse.com/a-story-of-rising-and-falling-stars-stephen-mark-lukas-talks-funny-girl-revival-tour/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "funny-girl-tour-2023/city-pulse--by-chelsea-lake-roberts.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-tour-2022/cleveland-plain-dealer--joey-morona.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.cleveland.com/entertainment/2022/10/les-miserables-relaunches-national-tour-at-playhouse-square-and-its-as-relevant-as-ever.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-tour-2022/cleveland-plain-dealer--joey-morona.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-tour-2022/dallasvoice--rich-lopez.json wrongProduction: null -> true",
+      "reviewUrl": "https://dallasvoice.com/queer-actor-breaks-through-on-their-first-pro-gig-with-les-miserables/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-tour-2022/dallasvoice--rich-lopez.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-tour-2022/lotzintranslation--roy-lotz.json wrongProduction: null -> true",
+      "reviewUrl": "https://lotzintranslation.com/2023/05/09/review-les-miserables"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-tour-2022/lotzintranslation--roy-lotz.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-tour-2022/onstagepittsburgh--sharononstagepittsburghcom.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-tour-2022/onstagepittsburgh--sharononstagepittsburghcom.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jagged-little-pill-tour-2022/latimes--ashley-lee.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.latimes.com/entertainment-arts/story/2022-09-16/jagged-little-pill-jo-gender-identity-revisions"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jagged-little-pill-tour-2022/latimes--ashley-lee.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beetlejuice-tour-2022/columbus-dispatch--michael-grossberg.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.dispatch.com/story/entertainment/theater/2023/03/05/actor-special-effects-designer-talk-sold-out-beetlejuice-the-musical/69954943007/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beetlejuice-tour-2022/columbus-dispatch--michael-grossberg.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beetlejuice-tour-2022/gephardt-daily--daisy-blake.json wrongProduction: null -> true",
+      "reviewUrl": "https://gephardtdaily.com/local/get-your-spook-on-at-the-eccles-theater-this-week-as-beetlejuice-rolls-into-town/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beetlejuice-tour-2022/gephardt-daily--daisy-blake.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beetlejuice-tour-2022/metro-silicon-valley--addie-mahmassani.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.metrosiliconvalley.com/beetlejuice-the-musical-in-san-jose"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beetlejuice-tour-2022/metro-silicon-valley--addie-mahmassani.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beetlejuice-tour-2022/san-diego-union-tribune--ashley-lee.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.sandiegouniontribune.com/2023/08/06/how-the-beetlejuice-musical-beat-bad-reviews-and-became-a-gen-z-hit/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beetlejuice-tour-2022/san-diego-union-tribune--ashley-lee.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    }
+  ],
+  "executedIn": "ci"
 }
