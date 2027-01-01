@@ -202,12 +202,11 @@ const FORMER_HOMES = [{ company: 'mcc-theater', venue: 'lucille-lortel', before:
 const playedAsResident = (group, venueToks, show) => FORMER_HOMES.some((f) => group.includes(f.company)
   && hasRun(venueToks, f.venue) && Boolean(show.openingDate) && String(show.openingDate) < f.before);
 
-/** The /YYYY/MM/DD/ in a URL path, when it falls from opening to closing night. */
-function datedInOwnRun(path, show) {
-  const m = String(path).match(/\/(20\d\d)\/(\d\d)\/(\d\d)\//);
-  const day = m && `${m[1]}-${m[2]}-${m[3]}`;
-  return Boolean(day && show.openingDate && show.closingDate && day > show.openingDate && day <= show.closingDate);
-}
+// BRO-10436: a run that moved house before closing. Its reviews of the new house are this run's, not an earlier staging.
+const MID_RUN_MOVES = [
+  { title: 'the-government-inspector', openingDate: '2017-06-01', to: 'new-world-stages' }, // Red Bull, from The Duke
+];
+const movedMidRun = (house, titleKey, show) => MID_RUN_MOVES.some((m) => m.to === house && m.title === titleKey && m.openingDate === show.openingDate);
 
 /**
  * BRO-7621: the URL slug reads "<title> at <another New York house>", so it reviews
@@ -226,9 +225,6 @@ function urlNamesOtherNyHouse(url, show) {
   if (!String(show.venue || '').trim()) return null;
   const path = pathOf(url);
   if (path == null) return null;
-  // BRO-10436: a URL dated inside this show's own run is no earlier staging (it moved house mid-run:
-  // Red Bull's Government Inspector went from The Duke to New World Stages in summer 2017).
-  if (datedInOwnRun(path, show)) return null;
   const fold = (t) => (t === 'theatre' ? 'theater' : t);
   const titleKey = tokensOf(show.title).map(fold).join('-');
   if (!titleKey) return null;
@@ -248,7 +244,7 @@ function urlNamesOtherNyHouse(url, show) {
     for (const house of group) {
       const want = house.split('-');
       const at = after[0] === 'the' && want[0] !== 'the' ? 1 : 0;
-      if (want.every((w, k) => after[at + k] === w)) return house;
+      if (want.every((w, k) => after[at + k] === w)) return movedMidRun(house, titleKey, show) ? null : house;
     }
   }
   return null;
