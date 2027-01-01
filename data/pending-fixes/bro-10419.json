@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10419",
   "planId": "21acc28e-156b-4889-afe0-3f072b4cfd3e",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T04:30:33.833Z",
   "submitter": {
     "name": null,
@@ -50,5 +50,31 @@
         "description": "onassis-west-end-2010/timeout-london--caroline-mcginn.json: wrongShow"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T07:41:32.122Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "onassis-west-end-2010/timeout-london--caroline-mcginn.json wrongShowManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "onassis-west-end-2010/timeout-london--caroline-mcginn.json rejectedAt: \"2027-01-01T04:03:45.735Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "onassis-west-end-2010/timeout-london--caroline-mcginn.json rejectionReason: \"wrong_show\" -> null",
+      "reviewUrl": "no-address:onassis-west-end-2010|timeout-london|carolinemcginn"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "onassis-west-end-2010/timeout-london--caroline-mcginn.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "no-address:onassis-west-end-2010|timeout-london|carolinemcginn"
+    }
+  ],
+  "executedIn": "ci"
 }
