@@ -1314,9 +1314,11 @@ function detectMultiShowContent(text, expectedShowId, opts = {}) {
     const showWords = show.split(/\s+/);
     const isExpectedShow = expectedWords.some(ew => showWords.some(sw => sw.includes(ew) || ew.includes(sw)));
     if (isExpectedShow) {
-      // The test above is loose ("A View from the Bridge" is skipped for any show id with an "a" in it),
-      // so only a title made of the expected words may absorb a shorter one.
-      if (showWords.every((w) => w.length <= 3 || expectedWords.includes(w))) skipped.push(show);
+      // The test above is loose ("A View from the Bridge" is skipped for any show id with an "a" in it), so a
+      // title may absorb a shorter one only when it is made of the id's words, or the id of its words
+      // ("Stranger Things: The First Shadow" under stranger-things-2024).
+      const words = showWords.map((w) => w.replace(/[^\p{L}\p{N}]+/gu, '')).filter((w) => w.length > 3);
+      if (words.every((w) => expectedWords.includes(w)) || expectedWords.every((w) => words.includes(w))) skipped.push(show);
       continue;
     }
 
