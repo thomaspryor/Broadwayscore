@@ -66806,21 +66806,18 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: reviews.json: no new included review stores an aggregator-page url (scripts/lib/non-review-url-patterns.test.mjs)",
       "firstSeen": "2026-12-27T21:14:04.712Z",
-      "incidentOpenedAt": "2026-12-27T21:14:04.712Z",
+      "incidentOpenedAt": "2027-01-01T10:33:36.262Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-28T09:17:16.619Z",
-      "lastNotifiedAt": "2026-12-27T21:14:04.712Z",
-      "lastSurfacedAt": "2026-12-27T21:14:04.712Z",
-      "notifyCount": 1,
+      "lastSeen": "2027-01-01T10:33:36.262Z",
+      "lastNotifiedAt": "2027-01-01T10:33:36.262Z",
+      "lastSurfacedAt": "2027-01-01T10:33:36.262Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 10,
-      "resolvedAt": "2026-12-28T10:05:24.068Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land-preexisting:scripts/lib/gap-nightly-health.test.mjs::stuck uploads: real attempts ledger at 12-03 06:57Z lists t#1e813504f7": {
       "status": "resolved",
@@ -66881,7 +66878,7 @@
       "resolvedAt": "2026-12-27T23:06:55.222Z"
     },
     "live-data-test:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: urlNamesOtherNyHouse never fires on a live review of its own show (tests/unit/census-other-ny-house-live-reviews.test.mjs)",
       "firstSeen": "2026-12-27T22:36:56.609Z",
@@ -66893,7 +66890,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2027-01-01T10:33:36.290Z",
+      "resolveReason": "live-data test green"
     },
     "cron-health-failed:Scrape New Aggregators": {
       "status": "open",

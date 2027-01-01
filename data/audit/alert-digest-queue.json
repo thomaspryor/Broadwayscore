@@ -215,5 +215,20 @@
       }
     ],
     "queuedAt": "2027-01-01T10:12:46.566Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url",
+    "title": "Live-data test failing: reviews.json: no new included review stores an aggregator-page url (scripts/lib/non-review-url-patterns.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"reviews.json: no new included review stores an aggregator-page url\" in scripts/lib/non-review-url-patterns.test.mjs is red against the live corpus.\n\naggregator-page urls on live reviews: oklahoma-tour-2021/theatreinla https://www.theatreinla.com/oklahoma/9538/; stereophonic-tour-2025/theatreinla https://www.theatreinla.com/stereophonic/10926/\n\n2 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url",
+    "fields": [],
+    "queuedAt": "2027-01-01T10:33:36.263Z"
   }
 ]
