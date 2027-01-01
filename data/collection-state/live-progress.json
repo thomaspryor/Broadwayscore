@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2027-01-01T14:39:37.125Z",
-  "processed": 147,
-  "failed": 158,
-  "successRate": "48.2%",
+  "updatedAt": "2027-01-01T15:05:05.513Z",
+  "processed": 200,
+  "failed": 168,
+  "successRate": "54.3%",
   "tierBreakdown": {
-    "playwright": 113,
+    "playwright": 145,
     "amp": 2,
-    "browserbase": 3,
+    "browserbase": 5,
     "directCookies": 0,
-    "scrapingdog": 13,
+    "scrapingdog": 16,
     "scrapingbee": 0,
-    "brightdata": 7,
-    "archiveToday": 21,
-    "archive": 16
+    "brightdata": 10,
+    "archiveToday": 23,
+    "archive": 34
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
       "t": "2027-01-01T13:08:26.536Z",
@@ -107,6 +107,23 @@
       "event": "bb-session",
       "session": "4ecee907",
       "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    },
+    {
+      "t": "2027-01-01T15:04:25.656Z",
+      "event": "bb-session",
+      "session": "4bd1f1b2",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2027-01-01T15:04:26.570Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2027-01-01T15:04:50.578Z",
+      "event": "bb-session",
+      "session": "02728094",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
     }
   ]
 }
