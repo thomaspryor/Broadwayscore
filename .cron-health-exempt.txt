@@ -81,7 +81,6 @@ daily-digest.yml  # score-drift snapshot for the morning email; its absence show
 demo-alias-watchdog.yml  # every 5 min; demo site only (partner meetings), never production
 detect-ob-closings.yml  # weekly closing detector; a stale week delays Off-Broadway closures by a week
 detect-revivals-ibdb.yml  # weekly IBDB revival scan; a stale week delays revival discovery only
-discover-regional-serp-reviews.yml  # weekly regional discovery; a stale week delays regional reviews only
 drain-not-attempted.yml  # daily backlog drain; collect-review-texts.yml (paged) is the main collector
 enrich-ibdb-dates.yml  # weekly date backfill for open shows; update-show-status.yml (paged) owns live dates
 enrich-reviews.yml  # 6-hourly LLM flag enrichment; rebuild-reviews.yml (paged) publishes regardless

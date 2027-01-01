@@ -28,6 +28,11 @@ const DOC = 'docs/owner-escalation.md';
 // An explicit declaration wins: "Owner call: money" (or "Owner category:").
 const DECLARED_RE = /^\s*[-*>]*\s*\**owner (?:call|category)\**\s*:\s*\**\s*([a-z-]+)/im;
 
+// Pieces of the 'site-blocks-robots' reason below.
+const READING = '\\b(?:read(?:ing)?|collect(?:ing)?|fetch(?:ing)?|scrap(?:e|ing)|crawl(?:ing)?|gather(?:ing)?)\\b';
+const ROBOT_BLOCK = '(?:robots\\.txt|\\b(?:block|refus|forbid|disallow|turn(?:s|ed)? away|reject|ban)\\w*[^.?!]{0,40}\\b(?:automated|robots?|bots?|crawlers?|scrap\\w+|computer programs?|programs)\\b|\\basks? (?:programs|bots|robots|crawlers) to stay out\\b)';
+const SITE_CONTACT = '\\b(?:legal|lawyers?|solicitors?|cease|takedown|take[- ]down|dmca|complain\\w*|licen[sc]\\w*|asked us|wrote to us|emailed us|contacted us|threat\\w*|sued?|lawsuit)\\b';
+
 // Reasons that make a question Claude's (B) or not a question at all (C), checked before any owner category.
 // Each: [code, regex, plain explanation for the refusal].
 const CLAUDE_REASONS = [
@@ -43,6 +48,10 @@ const CLAUDE_REASONS = [
     'it is a security or configuration setting with a safe default. Take the safe option and record it'],
   ['prepare-first', /^\s*(?:should (?:we|i) |do you want (?:me|us) to |may (?:we|i) )?(?:build|make|draft|prototype|mock up|prepare)\b[^?]{0,80}\b(?:mock|mock-?up|prototype|draft|design|tasting page|preview|sample)\b/i,
     'it asks permission to prepare something the owner judges later. Build it, then show the result once: that picture is the owner question'],
+  // BRO-10446, owner 2027-01-01, asked whether to keep reading The Upcoming: "Our purpose and reason for existing is to get
+  // every single review. So, we get every single review." A site talking to us (a letter, a complaint) is still his call.
+  ['site-blocks-robots', new RegExp(`^(?![\\s\\S]*${SITE_CONTACT})[\\s\\S]*(?:${READING}[\\s\\S]*${ROBOT_BLOCK}|${ROBOT_BLOCK}[\\s\\S]*${READING})`, 'i'),
+    'a review site blocking automated readers is never a reason to stop reading it (owner rule, 2027-01-01: we get every single review). Keep reading it, and find another way in if the current one is refused'],
   ['spam-read', /\bspam[- ]held\b|\bheld back as possible spam\b/i,
     'reading a held batch is a chore. A session with the private data repo reads it as data'],
 ];
