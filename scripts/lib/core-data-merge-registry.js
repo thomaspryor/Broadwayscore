@@ -1621,8 +1621,8 @@ const CORE_DATA_MERGE_REGISTRY = [
     surface: 'public-repo',
     status: 'single-writer',
     apiFallbackSafe: true,
-    concurrencyGroup: 'discover-regional-serp-reviews',
-    verifiedBy: '2026-09-14 (BRO-3071 what-else sweep): findWritingWorkflows()-class check (scripts/lib/api-fallback-writer-drift.js; manual grep for loop-staged idiom where the static regex has a documented blind spot) against real .github/workflows/*.yml — 1 writer (discover-regional-serp-reviews.yml), group discover-regional-serp-reviews (cancel-in-progress: false).',
+    concurrencyGroup: 'discover-regional-serp-reviews-full',
+    verifiedBy: '2027-01-01 (BRO-10446): 1 writer (discover-regional-serp-reviews.yml, full runs only; a run with `show` never writes the file), group discover-regional-serp-reviews-full (cancel-in-progress: false).',
   },
   {
     file: 'audit/tour-stop-discovery.json',

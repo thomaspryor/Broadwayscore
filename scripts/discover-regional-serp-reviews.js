@@ -27,10 +27,13 @@
  * tour review in place of the city (BRO-4509).
  *
  * Usage:
- *   node scripts/discover-regional-serp-reviews.js [--show=ID] [--dry-run]
+ *   node scripts/discover-regional-serp-reviews.js [--show=ID[,ID]] [--time-budget-min=N] [--dry-run]
  *
- * Cost: one SERP query per show (~50 in the pool since tours joined, 30
- * regional + 20 tour, as of 2026-10; the full run takes ~3 min). Bright
+ * Each run also reads Google News for free (lib/regional-news-discovery.js, BRO-10446) and searches every current
+ * show every 4 to 5 days (lib/regional-search-pick.js).
+ *
+ * Cost: one SERP query per show plus up to 4 follow-ups for hidden links (lib/regional-hidden-results.js), at most
+ * 60 shows a day: typically 180 queries, 300 at worst (about $9 to $15 a month). Bright
  * Data is the default primary provider (see url-discovery.js), so ScrapingBee
  * usage should stay near zero. The workflow sets SERP_SB_MAX_CALLS_PER_RUN to
  * bound worst-case batch-wide SERP cost — SB_CREDIT_BUDGET only bounds the
@@ -53,6 +56,10 @@ const { isNonReviewUrl } = require('./lib/serp-non-review-url');
 const { _parseDomain } = require('./lib/outlet-canonicalize');
 const { validateSerpCandidate } = require('./lib/serp-candidate-validator');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight');
+const { pickShows, mergeStamps, localOutletIndex, MAX_SHOWS_PER_RUN } = require('./lib/regional-search-pick');
+const { discoverRegionalNews } = require('./lib/regional-news-discovery');
+const { addHiddenResults } = require('./lib/regional-hidden-results');
+const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
 // Hard cap on ingest subprocess wall time. A slow/paywalled fetch (WSJ took
 // ~2min in testing) must not be allowed to eat the workflow's 20-min budget
@@ -74,7 +81,22 @@ function hasFlag(name) {
 
 const showFilter = getArg('show');
 const dryRun = hasFlag('dry-run');
+// Free Google News search beside the paid one (BRO-10446). Off: REGIONAL_NEWS_DISABLED=true.
+const newsOn = process.env.REGIONAL_NEWS_DISABLED !== 'true';
+// Stop cleanly before the job's timeout; shows not reached stay least recently searched, so they go first next run.
+const budget = createRunBudget(parseTimeBudgetMin(args));
 
+const readAudit = () => { try { return JSON.parse(fs.readFileSync(AUDIT_PATH, 'utf8')); } catch { return {}; } };
+let _local = null;
+function isLocalOutlet(show, url) {
+  if (!_local) {
+    const read = (f) => { try { return require(path.join(ROOT, 'data', f)); } catch { return {}; } };
+    const r = read('reviews.json');
+    _local = localOutletIndex(read('shows.json').shows || [], Array.isArray(r) ? r : r.reviews);
+  }
+  const set = _local[show.city];
+  return Boolean(set && set.has(resolveRegisteredOutlet(url)));
+}
 
 function getExistingUrls(showId) {
   const urls = new Set();
@@ -84,79 +106,12 @@ function getExistingUrls(showId) {
     if (!file.endsWith('.json')) continue;
     try {
       const data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
-      if (data.url) urls.add(data.url.toLowerCase().replace(/\/$/, ''));
+      for (const u of [data.url, ...(Array.isArray(data.alternateUrls) ? data.alternateUrls : [])]) if (u) urls.add(u.toLowerCase().replace(/\/$/, ''));
     } catch {
       // skip unreadable file
     }
   }
   return urls;
-}
-
-// BRO-6516: the UK hub backfill took the pool from ~50 shows to ~200, and the
-// job's 20-minute timeout fits about 30 (a 45-show run was cancelled). An
-// unfiltered run searches one weekly slice instead: shows sorted by id, every
-// Nth one, N = slices needed to keep each under the cap, rotating by ISO week,
-// so every show is still searched once per N weeks. --show runs are untouched.
-const MAX_SHOWS_PER_RUN = Number(process.env.REGIONAL_SERP_MAX_SHOWS) || 30;
-function weeklySlice(shows, now = new Date(), max = MAX_SHOWS_PER_RUN) {
-  if (shows.length <= max) return { shows, slice: 0, slices: 1 };
-  const slices = Math.ceil(shows.length / max);
-  const slice = Math.floor(now.getTime() / (7 * 86400000)) % slices;
-  const sorted = [...shows].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return { shows: sorted.filter((_, i) => i % slices === slice), slice, slices };
-}
-
-// BRO-9306: with ~900 shows in the pool the rotation reaches each show once
-// every ~30 weeks, so a local production that runs 3-6 weeks was effectively
-// never searched while it played (San Diego, Boston and SF hubs had 0-2 of
-// 7-11 current shows scored). Regional shows playing now, opened in the last
-// PRIORITY_WINDOW_DAYS, with fewer than MIN_SCORED_REVIEWS review rows take up
-// to PRIORITY_SLOTS slots each week; the old rotation always keeps the rest, so
-// the wider pool is never starved. The window bounds the no-backoff cost: an
-// open-ended run that finds nothing drops out of priority after ~4 months.
-// Tours stay on the plain rotation (their reviews come per stop).
-const MIN_SCORED_REVIEWS = 3;
-const PRIORITY_WINDOW_DAYS = 120;
-const PRIORITY_SLOTS = 20;
-const addDaysIso = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
-function isPlayingNowNeedy(s, today) {
-  if (s.market !== 'regional') return false;
-  if (s.status !== 'open' && s.status !== 'previews') return false;
-  if (s.closingDate && s.closingDate < today) return false;
-  if (!s.openingDate) return s.status === 'previews';
-  if (s.openingDate > today) return s.status === 'previews';
-  return s.openingDate >= addDaysIso(today, -PRIORITY_WINDOW_DAYS);
-}
-function weeklyPick(shows, reviewCounts, now = new Date(), max = MAX_SHOWS_PER_RUN) {
-  if (!reviewCounts) {
-    const r = weeklySlice(shows, now, max);
-    return { shows: r.shows, priority: 0, slice: r.slice, slices: r.slices };
-  }
-  const today = now.toISOString().slice(0, 10);
-  const slots = Math.min(PRIORITY_SLOTS, max);
-  const needyAll = shows.filter((s) => isPlayingNowNeedy(s, today) && (reviewCounts[s.id] || 0) < MIN_SCORED_REVIEWS);
-  // Over the priority slots, the needy list rotates like the main pool (stable by id).
-  const needy = needyAll.length > slots ? weeklySlice(needyAll, now, slots).shows : needyAll;
-  const needyIds = new Set(needy.map((s) => s.id));
-  const rest = shows.filter((s) => !needyIds.has(s.id));
-  const room = max - needy.length;
-  const r = room > 0 ? weeklySlice(rest, now, room) : { shows: [], slice: 0, slices: 1 };
-  return { shows: [...needy, ...r.shows], priority: needy.length, needyTotal: needyAll.length, slice: r.slice, slices: r.slices };
-}
-
-/** Review rows per show, or null when reviews.json cannot be read (caller falls back to plain rotation). */
-function reviewCountsByShow() {
-  try {
-    const data = require(path.join(ROOT, 'data', 'reviews.json'));
-    const rows = Array.isArray(data) ? data : data && data.reviews;
-    if (!Array.isArray(rows) || rows.length === 0) throw new Error('no review rows');
-    const counts = {};
-    for (const r of rows) counts[r.showId] = (counts[r.showId] || 0) + 1;
-    return counts;
-  } catch (e) {
-    console.log(`::warning::could not read reviews.json for the priority pick (${e.message}); plain rotation this run`);
-    return null;
-  }
 }
 
 function selectRegionalShows() {
@@ -197,21 +152,52 @@ async function processShow(show) {
   console.log(`\n${show.id} — query: ${query}`);
 
   const dateRange = buildDiscoveryDateRange(show);
-  const results = await serpQuery(query, { nbResults: 10, dateRange, preferSpeed: false });
+  const existingUrls = getExistingUrls(show.id);
+  const hiddenRows = [];
+  let serp = await serpQuery(query, { nbResults: 10, dateRange, preferSpeed: false, hiddenRows });
+  // Null means every provider failed. News pages are still ingested, but the show is not marked as searched, and a run
+  // where the paid search failed for every show still goes red.
+  const serpFailed = serp === null || serp === undefined;
+  let newsOk = null;
+  let unfinished = false;
+  if (!serpFailed && show.market !== 'tour') {
+    const h = await addHiddenResults(show, serp, hiddenRows, {
+      // The same dates as the first search: a headline can open like an earlier staging's review on the same site.
+      search: (q) => serpQuery(q, { nbResults: 5, dateRange, preferSpeed: false }),
+      isOutlet: (u) => !!resolveRegisteredOutlet(u), knownUrls: existingUrls, budget,
+    });
+    if (h.followed) console.log(`  hidden links: ${hiddenRows.length}, looked up ${h.followed}, found ${h.found}`);
+    serp = h.results;
+  }
+  let results = serp;
+  // National tours have their own daily search by stop (discover-tour-stop-reviews.js).
+  if (newsOn && show.market !== 'tour') {
+    const news = await discoverRegionalNews(show, {
+      shows: require(path.join(ROOT, 'data', 'shows.json')).shows,
+      skipUrl: (u) => existingUrls.has(normalizeUrl(u)) || isNonReviewUrl(u),
+      isLocal: (u) => isLocalOutlet(show, u),
+      fetchPageImpl: (u) => require('./lib/scraper').fetchPage(u, { directOnly: true }),
+    }, budget).catch((e) => { console.log(`  ✗ Google News: ${e.message}`); return { ok: false, items: [], unproven: 0 }; });
+    newsOk = news.ok;
+    unfinished = !!news.stopped;
+    console.log(news.ok ? `  Google News: ${news.items.length} new review page(s), ${news.unproven} not shown to be this production` : '  ✗ Google News feed did not load');
+    const fromNews = new Set(news.items.map((i) => normalizeUrl(i.url)));
+    // News first: its headline is already checked, and the same page from the search would be refused for a URL with no title in it.
+    if (news.items.length) results = [...news.items, ...(serp || []).filter((r) => !fromNews.has(normalizeUrl(r.url)))];
+  }
 
   if (results === null || results === undefined) {
     // serpQuery returns null when every provider failed (revoked key,
     // exhausted quota) and [] for a real empty search. Recording null as
     // "0 candidates" would read as a searched-and-empty week.
     console.log('  ✗ SERP provider chain returned nothing (provider failure, not an empty search)');
-    return { showId: show.id, query, serpFailed: true, ingested: [], newOutletCandidates: [] };
+    return { showId: show.id, query, newsOk, serpFailed: true, ingested: [], newOutletCandidates: [] };
   }
   if (results.length === 0) {
     console.log('  (no SERP results)');
-    return { showId: show.id, query, candidates: 0, ingested: [], newOutletCandidates: [] };
+    return { showId: show.id, query, newsOk, unfinished, candidates: 0, ingested: [], newOutletCandidates: [] };
   }
 
-  const existingUrls = getExistingUrls(show.id);
   const ingested = [];
   const newOutletCandidates = [];
   let skippedExisting = 0;
@@ -219,6 +205,7 @@ async function processShow(show) {
   let skippedNotReview = 0;
 
   for (const r of results) {
+    if (budget.exceeded()) { unfinished = true; console.log('  run budget used up; the rest of this show waits for the next run'); break; }
     const url = r.url;
     if (!url) continue;
     const norm = normalizeUrl(url);
@@ -226,7 +213,7 @@ async function processShow(show) {
       skippedExisting++;
       continue;
     }
-    if (isNonReviewUrl(url) || !urlLooksLikeReview(url, show.title) || looksLikeAggregationOrReaction(url, r.title, show.title)) {
+    if (isNonReviewUrl(url) || (!r.fromNews && !urlLooksLikeReview(url, show.title)) || looksLikeAggregationOrReaction(url, r.title, show.title)) {
       skippedNotReview++;
       continue;
     }
@@ -248,7 +235,7 @@ async function processShow(show) {
     if (!outletId) {
       const domain = _parseDomain(url);
       console.log(`  · unregistered domain (candidate for onboarding): ${domain} — ${url}`);
-      newOutletCandidates.push({ url, domain, title: r.title || null });
+      newOutletCandidates.push({ url, domain, title: r.title || null, ...(r.fromNews ? { fromNews: true } : {}) });
       skippedUnregistered++;
       continue;
     }
@@ -257,7 +244,7 @@ async function processShow(show) {
     const result = ingestUrl(show.id, url, outletId);
     if (result.action === 'new' || result.action === 'updated') {
       console.log(`    ✅ ${result.action}: ${outletId}`);
-      ingested.push({ url, outletId, action: result.action });
+      ingested.push({ url, outletId, action: result.action, ...(r.fromNews ? { fromNews: true } : {}) });
     } else if (result.action === 'dry-run') {
       ingested.push({ url, outletId, action: 'dry-run' });
     } else {
@@ -273,6 +260,9 @@ async function processShow(show) {
   return {
     showId: show.id,
     query,
+    newsOk,
+    ...(serpFailed ? { serpFailed: true } : {}),
+    ...(unfinished ? { unfinished } : {}),
     candidates: results.length,
     ingested,
     newOutletCandidates,
@@ -301,11 +291,12 @@ async function main() {
   }
 
   let shows = selectRegionalShows();
+  const poolIds = shows.map((s) => s.id);
+  const prevAudit = readAudit();
   if (!showFilter) {
-    const pool = shows.length;
-    const r = weeklyPick(shows, reviewCountsByShow());
+    const r = pickShows(shows, prevAudit.searchedAt);
     shows = r.shows;
-    console.log(`Pool of ${pool}: ${r.priority} of ${r.needyTotal || 0} under-reviewed shows playing now searched first; rotation slice ${r.slice + 1} of ${r.slices} fills the other ${r.shows.length - r.priority} (cap ${MAX_SHOWS_PER_RUN})`);
+    console.log(`Pool of ${poolIds.length}: ${r.current} of ${r.currentTotal} current shows searched first (${r.overdue} more due, next run), ${shows.length - r.current} older ones (cap ${MAX_SHOWS_PER_RUN})`);
   }
   console.log(`Regional SERP discovery — ${shows.length} show(s) in pool${dryRun ? ' (dry-run)' : ''}`);
   if (shows.length === 0) {
@@ -317,13 +308,25 @@ async function main() {
   // whole run — the audit log and rebuild trigger for every other show's
   // real ingests would be lost with it.
   const perShow = [];
+  // Only the full run keeps the audit file: it is the one writer, and a --show run's few rows used to replace everyone's.
+  // Written after every show, so a cancelled job still remembers what it searched.
+  const startedAt = new Date().toISOString();
+  const saveAudit = () => {
+    if (dryRun || showFilter || !perShow.some((r) => !r.skipped && !r.error && !r.serpFailed)) return;
+    // A show that failed outright is stamped too, or it would hold a slot every day; a provider outage is not its fault.
+    const done = perShow.filter((r) => !r.serpFailed && !r.unfinished).map((r) => r.showId);
+    fs.mkdirSync(path.dirname(AUDIT_PATH), { recursive: true });
+    fs.writeFileSync(AUDIT_PATH, JSON.stringify({ lastRun: startedAt, searchedAt: mergeStamps(prevAudit.searchedAt, done, poolIds, startedAt), shows: perShow }, null, 2));
+  };
   for (const show of shows) {
+    if (budget.exceeded()) { console.log(`\nRun budget used up after ${perShow.length} of ${shows.length} show(s); the rest go first next run.`); break; }
     try {
       perShow.push(await processShow(show));
     } catch (e) {
       console.error(`✗ ${show.id} failed: ${e.message}`);
       perShow.push({ showId: show.id, error: e.message });
     }
+    saveAudit();
   }
 
   const totalIngested = perShow.reduce((n, s) => n + (s.ingested ? s.ingested.length : 0), 0);
@@ -338,17 +341,9 @@ async function main() {
   }
   if (serpFailed.length > 0) console.warn(`::warning::SERP provider failure for ${serpFailed.length}/${searched.length} regional show(s): ${serpFailed.map((r) => r.showId).join(', ')}`);
 
-  if (!dryRun) {
-    fs.mkdirSync(path.dirname(AUDIT_PATH), { recursive: true });
-    fs.writeFileSync(
-      AUDIT_PATH,
-      JSON.stringify({ lastRun: new Date().toISOString(), shows: perShow }, null, 2)
-    );
-    console.log(`Audit log written: ${path.relative(ROOT, AUDIT_PATH)}`);
-  }
+  const news = perShow.filter((r) => r.newsOk !== undefined && r.newsOk !== null);
+  if (news.length > 0 && news.every((r) => !r.newsOk)) console.warn(`::warning::Google News did not load for any of ${news.length} show(s); only the paid search ran.`);
 }
-
-module.exports = { weeklySlice, weeklyPick, MAX_SHOWS_PER_RUN, MIN_SCORED_REVIEWS, PRIORITY_SLOTS };
 
 if (require.main === module) {
   main().catch((e) => {

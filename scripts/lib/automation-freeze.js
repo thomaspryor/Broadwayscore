@@ -88,6 +88,7 @@ const ALWAYS_FREEZABLE_CRITICAL = new Set([
   'promote-we-aggregator.yml',
   'collect-talkinbroadway-index.yml',
   'discover-tour-stop-reviews.yml',
+  'discover-regional-serp-reviews.yml', // BRO-10446: daily since Jan 2027
   'historical-backfill.yml',
   'scrape-new-aggregators.yml',
   'collect-outlet-reviews.yml', // BRO-8882: joined for its daily expected-critics recovery; also hosts the weekly SERP collection
