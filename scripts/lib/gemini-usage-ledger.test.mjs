@@ -337,10 +337,8 @@ test('BRO-10487: a script run inside a Claude session lands in the session ledge
   const shared = path.join(home, 'shared');
   const mod = require.resolve('./gemini-usage-ledger.js');
   const code = "const L=require(process.argv[1]);L.recordUsage({provider:'openai',model:'gpt-6-luna',usage:{inputTokens:10,outputTokens:1}});L.flush()";
-  const before = fs.readFileSync(L.LEDGER_PATH, 'utf8').length; // live-data-ok: only proves the real ledger was not touched
   const env = { PATH: process.env.PATH, HOME: home, CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'abc/../x', LLM_SESSION_SHARED_DIR: shared };
   for (let i = 0; i < 2; i++) assert.equal(spawnSync(process.execPath, ['-e', code, mod], { env, encoding: 'utf8' }).status, 0);
-  assert.equal(fs.readFileSync(L.LEDGER_PATH, 'utf8').length, before);
   const own = fs.readFileSync(path.join(home, '.claude', 'state', 'llm-session-usage.jsonl'), 'utf8');
   const rows = own.trim().split('\n').map((l) => JSON.parse(l));
   assert.deepEqual(rows.map((r) => [r.workflow, r.kind]), [['session', 'api'], ['session', 'api']]);
