@@ -5,13 +5,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const dir = new URL('../../.github/workflows/', import.meta.url);
-const count = (s, re) => (s.match(re) || []).length;
+// Per step, not per file: one step's org must not cover another step's token.
+const lacksOrg = (s) => s.split(/^ *- (?=name:|uses:|run:)/m)
+  .some((step) => /^\s+SENTRY_AUTH_TOKEN:/m.test(step) && !/^\s+SENTRY_ORG:/m.test(step));
 
-test('every workflow that passes SENTRY_AUTH_TOKEN also passes SENTRY_ORG', () => {
-  const missing = fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).filter((f) => {
-    const s = fs.readFileSync(new URL(f, dir), 'utf8');
-    return count(s, /^\s+SENTRY_AUTH_TOKEN:/gm) > count(s, /^\s+SENTRY_ORG:/gm);
-  });
+test('every step that gets SENTRY_AUTH_TOKEN also gets SENTRY_ORG', () => {
+  assert.equal(lacksOrg('  - name: a\n    SENTRY_ORG: x\n  - name: b\n    SENTRY_AUTH_TOKEN: y\n'), true);
+  const missing = fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))
+    .filter((f) => lacksOrg(fs.readFileSync(new URL(f, dir), 'utf8')));
   assert.deepEqual(missing, []);
 });
 
