@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10342",
   "planId": "6e304439-5cad-4467-b7cf-1da4a4f29770",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T20:16:46.619Z",
   "submitter": {
     "name": null,
@@ -21,5 +21,14 @@
         "args": "--apply"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T20:50:09.665Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran strip-stage-page-tail.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
