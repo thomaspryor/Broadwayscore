@@ -2382,7 +2382,7 @@ async function runPr(n) {
     if (seen.code === 0 && R.prLanderJudged(seen.stdout, short)) { log(`PR #${n}: ${short} already judged`); return; }
   }
   // Tell the PR straight away (the Codex app links here) how long a result usually takes.
-  const runs = gh(['api', `repos/${repo}/actions/workflows/codex-pr-lander.yml/runs?status=completed&per_page=40`, '--jq', '.workflow_runs']);
+  const runs = gh(['api', `repos/${repo}/actions/workflows/codex-pr-lander.yml/runs?event=workflow_dispatch&status=success&per_page=40`, '--jq', '.workflow_runs']);
   let minutes = null;
   try { if (runs.code === 0) minutes = R.typicalLanderMinutes(JSON.parse(runs.stdout)); } catch { /* the plain range */ }
   say('started', { minutes });

@@ -2059,7 +2059,7 @@ function landedPerLane(logText) {
 // attempts) and the card runner names its local branch codex/bro-N, so those never count.
 const CODEX_PR_AUTHORS = ['thomaspryor'];
 /**
- * Is this pull_request_target payload's PR a Codex cloud PR the lander should land?
+ * Is this pull request (REST shape) a Codex cloud PR the lander should land?
  * -> { ok: true } or { ok: false, why }
  */
 function codexCloudPr(pr, repoFullName) {
