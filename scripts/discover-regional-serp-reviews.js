@@ -58,7 +58,7 @@ const { _parseDomain } = require('./lib/outlet-canonicalize');
 const { validateSerpCandidate } = require('./lib/serp-candidate-validator');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight');
 const { pickShows, mergeStamps, localOutletIndex, MAX_SHOWS_PER_RUN } = require('./lib/regional-search-pick');
-const { discoverRegionalNews } = require('./lib/regional-news-discovery');
+const { discoverRegionalNews, sharesTitle, reviewsAnotherStaging } = require('./lib/regional-news-discovery');
 const { addHiddenResults } = require('./lib/regional-hidden-results');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
@@ -152,6 +152,7 @@ async function processShow(show) {
 
   console.log(`\n${show.id} — query: ${query}`);
 
+  const allShows = require(path.join(ROOT, 'data', 'shows.json')).shows;
   const dateRange = buildDiscoveryDateRange(show);
   const existingUrls = getExistingUrls(show.id);
   const hiddenRows = [];
@@ -174,7 +175,7 @@ async function processShow(show) {
   // National tours have their own daily search by stop (discover-tour-stop-reviews.js).
   if (newsOn && show.market !== 'tour') {
     const news = await discoverRegionalNews(show, {
-      shows: require(path.join(ROOT, 'data', 'shows.json')).shows,
+      shows: allShows,
       skipUrl: (u) => existingUrls.has(normalizeUrl(u)) || isNonReviewUrl(u),
       isLocal: (u) => isLocalOutlet(show, u),
       fetchPageImpl: (u) => require('./lib/scraper').fetchPage(u, { directOnly: true }),
@@ -238,6 +239,15 @@ async function processShow(show) {
       console.log(`  · unregistered domain (candidate for onboarding): ${domain} — ${url}`);
       newOutletCandidates.push({ url, domain, title: r.title || null, ...(r.fromNews ? { fromNews: true } : {}) });
       skippedUnregistered++;
+      continue;
+    }
+
+    // News pages were checked above; a national tour has its own search by stop.
+    if (!r.fromNews && show.market !== 'tour' && sharesTitle(show, allShows) && await reviewsAnotherStaging(show, candidate, {
+      shows: allShows, isLocal: (u) => isLocalOutlet(show, u), readPage: async (u) => (await require('./lib/scraper').fetchPage(u, { directOnly: true }) || {}).content,
+    })) {
+      console.log(`  · rejected (another staging of the same title): ${url}`);
+      skippedNotReview++;
       continue;
     }
 

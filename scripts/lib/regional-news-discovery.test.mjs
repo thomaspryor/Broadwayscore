@@ -110,3 +110,28 @@ test('a UK tour whose title also played London keeps its stops, and not the Lond
   for (const t of ['Review: Sylvia at Theatre Royal Plymouth', 'Review: Sylvia, Liverpool Playhouse', 'Sylvia – Hull New Theatre ★★★★ review', 'What’s On | Theatre Review: Sylvia']) assert.equal(kept(t), 1, t);
   assert.equal(kept('Review: Sylvia at the Old Vic'), 0);
 });
+
+test('a title other houses stage too: a page that opens at another house is refused, one that names no house is kept (2027-01-01)', async () => {
+  const CAROL = { id: 'carol-scr', title: 'A Christmas Carol', market: 'regional', venue: 'South Coast Repertory, Costa Mesa, CA', openingDate: '2026-12-14', closingDate: '2026-12-27' };
+  const shows = [CAROL, { id: 'carol-goodman', title: 'A Christmas Carol', market: 'regional', venue: 'Goodman Theatre, Chicago, IL', openingDate: '2026-11-22', closingDate: '2026-12-31' }, LIB];
+  assert.equal(N.sharesTitle(CAROL, shows), true);
+  assert.equal(N.sharesTitle(LIB, shows), false);
+  const other = (title, body, opts = {}) => N.reviewsAnotherStaging(CAROL, { url: 'https://x.test/r', title, snippet: opts.snippet || '' },
+    { shows, readPage: async () => body && `<article><p>${body}</p></article>`, ...opts });
+  assert.equal(await other('Theater Review | A Christmas Carol', 'Jefferson Mays transports Rubicon Theatre audiences into Victorian London.'), true);
+  assert.equal(await other('Review: Hilarious yet warm ‘Christmas Carol Goes Wrong’ at the Ahmanson', 'Mischief is back.'), true);
+  assert.equal(await other('A Christmas Carol review', 'The Goodman Theatre has done it again.'), true);
+  assert.equal(await other('A Christmas Carol review', 'Scrooge returns to South Coast Repertory in Costa Mesa.'), false);
+  assert.equal(await other('A Christmas Carol review', 'Scrooge has rarely been so cold.'), false);
+  // the site's own name, a generic phrase, our house's possessive and its unlisted studio are no other theater
+  for (const t of ['DC Theater Arts', 'Orange County Theatre']) assert.equal(await other(`A Christmas Carol Review - ${t}`, 'Scrooge is cold.'), false, t);
+  assert.equal(await other('A Christmas Carol Review', 'A Christmas Carol Theater Review. This Musical Theatre treat'), false);
+  assert.equal(await other('A Christmas Carol Review', 'A veteran of the Rubicon Theatre, he joins South Coast Repertory’s cast.'), false);
+  // the critic's byline is no house, a local paper needs no proof, and a page we could not read goes to the ingest
+  assert.equal(await other('A Christmas Carol review', 'By Ann Lee, Chief Theatre Critic. Scrooge is cold.'), false);
+  assert.equal(await other('A Christmas Carol review', 'At the Goodman Theatre.', { isLocal: () => true }), false);
+  assert.equal(await other('A Christmas Carol review', null), false);
+  assert.equal(await other('A Christmas Carol review', 'At the Goodman Theatre.', { snippet: 'Playing in Costa Mesa through December 27' }), false);
+  // a touring show is reviewed in every town
+  assert.equal(await N.reviewsAnotherStaging(SYL, { url: 'https://x.test/r', title: 'Sylvia review', snippet: '' }, { shows, readPage: async () => '<article><p>At the Derby Theatre.</p></article>' }), false);
+});
