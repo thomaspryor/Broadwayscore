@@ -166,6 +166,7 @@ function queryParseOnce(className, body) {
     }, res => {
       let body = '';
       res.on('data', c => body += c);
+      res.on('error', reject);
       res.on('end', () => {
         const out = classifyParseResponse(res.statusCode, body);
         if (out.error && out.error.authFailed) { reject(new AuthError(`${res.statusCode}; ${out.error.message}`)); return; }

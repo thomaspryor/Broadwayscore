@@ -859,6 +859,7 @@ function postJSON(url, body, headers = {}) {
     }, res => {
       let chunks = '';
       res.on('data', c => chunks += c);
+      res.on('error', reject);
       res.on('end', () => {
         if (res.statusCode < 200 || res.statusCode >= 300) return reject(new Error(`HTTP ${res.statusCode}: ${chunks}`));
         try { resolve(JSON.parse(chunks)); } catch { resolve(chunks); }
