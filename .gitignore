@@ -93,6 +93,7 @@ data/followers.json
 # files ({issue}.json, digit-leading) are trackable again; everything else in
 # the dir stays ignored so a stray `git add -A` can't stage arbitrary files.
 data/pending-fixes/*
+!data/pending-fixes/bro-10466.json
 !data/pending-fixes/bro-10193-followup.json
 !data/pending-fixes/bro-10252.json
 !data/pending-fixes/bro-10203.json
@@ -484,6 +485,7 @@ BroadwayScorecard/data/theatr-refresh-token.tmp
 # PARENT directory is itself excluded, so a blanket `/docs/` would make
 # `!/docs/experiments/` a no-op (git never traverses into an excluded dir).
 /docs/*
+!/docs/bro-10466-type-audit.md
 !/docs/user-star-ratings-analysis.md
 !/docs/bro-9588-big-feelings.md
 !/docs/bro-9617-press-night-audit.md

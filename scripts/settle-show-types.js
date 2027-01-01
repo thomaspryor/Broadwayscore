@@ -4,9 +4,11 @@
  * settle-show-types.js (BRO-10182): correct shows filed under the wrong label (a musical, a stand-up set or an opera
  * shown as a PLAY), by model vote plus a web check. Rules and reasons: scripts/lib/show-type-settlement.js.
  *
- * Each show is read once: two or more models judge our synopsis, 20 shows to a prompt; where all of them name a
+ * Ordinary listings are read once: two or more models judge our synopsis, 20 shows to a prompt; where all of them name a
  * different kind, a web search has to name it too. typeCheck then marks the show as read, so a weekly run costs only
- * the new shows. No person is asked. Kill switch: SHOW_TYPE_SETTLER_DISABLED=true.
+ * the new shows. Sibling mismatches use production sources first, including regional and historical listings with
+ * no synopsis. A conclusive sourced vote is cached until its evidence changes (BRO-10466).
+ * No person is asked. Kill switch: SHOW_TYPE_SETTLER_DISABLED=true.
  *
  * Usage: node scripts/settle-show-types.js [--apply] [--show=ID,ID] [--limit=400] [--max-usd=1] [--time-budget-min=N]
  */
@@ -36,6 +38,7 @@ async function main() {
   const LIMIT = Number(arg('limit', 400)) || 400;
   const only = new Set(arg('show', '').split(',').filter(Boolean));
   const T = require('./lib/show-type-settlement');
+  const S = require('./lib/sibling-type-mismatch');
   const { loadShows, saveShows } = require('./lib/shows-write-guard');
   const { buildVoters, castVote } = require('./lib/model-vote');
   const { pool } = require('./lib/dual-model-client');
@@ -43,10 +46,9 @@ async function main() {
   const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
   const data = loadShows();
-  const due = (data.shows || data).filter((s) => T.isTypeCandidate(s) && (!only.size || only.has(s.id)))
-    .sort((a, b) => String(b.openingDate || '9').localeCompare(String(a.openingDate || '9')));
+  const due = S.selectTypeCandidates(data.shows || data).filter(({ show }) => !only.size || only.has(show.id));
   const batch = due.slice(0, LIMIT);
-  console.log(`Shows whose type was never checked: ${due.length}; this run: ${batch.length}${APPLY ? '' : ' (dry run)'}`);
+  console.log(`Shows needing a type check: ${due.length}; this run: ${batch.length} (${batch.filter(x => x.mismatch).length} sibling mismatches)${APPLY ? '' : ' (dry run)'}`);
   if (!batch.length) return;
   const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD, claudeMaxTokens: 600 });
   if (voters.length < 2 || !process.env.OPENAI_API_KEY) { console.log('::warning::a show type needs two model keys, one of them OpenAI for the web check. Nothing settled.'); process.exitCode = 1; return; }
@@ -58,8 +60,27 @@ async function main() {
   const checked = []; // { show, typeCheck, fields? }
   let unread = 0; // asked, no usable answer
   let deferred = 0; // out of time or money: next run
+  const siblingIds = new Set(batch.filter(x => x.mismatch).map(x => x.show.id));
+  // A synopsis can omit every song, or belong to another adaptation. Fetch production evidence BEFORE the vote.
+  // Serial to keep this extra source check inside the existing run's spend and time budgets.
+  for (const { show, mismatch } of batch.filter(x => x.mismatch)) {
+    if (!canStart()) { deferred++; continue; }
+    let web;
+    try {
+      const result = await runOpenAI(S.buildSiblingWebPrompt(show));
+      webUsd += costOf('openai', result.usage) || 0;
+      web = S.parseSiblingWebReply(result);
+    } catch (e) { console.log(`  ${show.id}: sibling source check failed: ${String(e.message).slice(0, 100)}`); }
+    if (!web) { unread++; checked.push(S.unresolvedSiblingType(mismatch, at)); continue; }
+    if (!canStart()) { deferred++; continue; }
+    const votes = await castVote(voters, S.buildSiblingVotePrompt(show, web), T.parseWebReply);
+    const settled = S.settleSiblingType(mismatch, web, votes.map(v => v.verdict?.kind), at);
+    if (settled) checked.push(settled);
+    else { unread++; checked.push(S.unresolvedSiblingType(mismatch, at)); } // never a terminal "stands"
+  }
+  const ordinary = batch.filter(x => !x.mismatch).map(x => x.show);
   const groups = [];
-  for (let i = 0; i < batch.length; i += BATCH) groups.push(batch.slice(i, i + BATCH));
+  for (let i = 0; i < ordinary.length; i += BATCH) groups.push(ordinary.slice(i, i + BATCH));
   const webCheck = async (show, kind) => {
     if (!canStart()) { deferred++; return; }
     let web = null;
@@ -87,7 +108,9 @@ async function main() {
   const moves = checked.filter((c) => c.fields);
   for (const { show, fields, typeCheck } of moves) console.log(`  ${show.id}: ${typeCheck.result} -> ${JSON.stringify(fields)} (${typeCheck.source || 'no address given'})`);
   console.log(`[show-types] read ${checked.length}, moved ${moves.length}, no answer ${unread}, left for the next run ${deferred}; model spend $${(totalUsd() + webUsd).toFixed(2)}`);
-  if (checked.length >= MOVE_RATE_MIN && moves.length / checked.length > MAX_MOVE_RATE) {
+  // This threshold is for the unselected synopsis population, not a batch selected for known disagreements.
+  const ordinaryChecked = checked.filter(c => !siblingIds.has(c.show.id));
+  if (ordinaryChecked.length >= MOVE_RATE_MIN && ordinaryChecked.filter(c => c.fields).length / ordinaryChecked.length > MAX_MOVE_RATE) {
     console.error(`::error::${moves.length} of ${checked.length} shows would change type; that is a prompt or model problem. Nothing written.`);
     process.exitCode = 1;
     return;

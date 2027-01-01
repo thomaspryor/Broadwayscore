@@ -1,0 +1,246 @@
+{
+  "issueNumber": "bro-10466",
+  "planId": "b5b7a008-ec3c-47b0-9c33-56da3974456a",
+  "status": "pending",
+  "createdAt": "2027-01-01T15:12:45.968Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct 10 musical types, distinguish 10 same-title plays, repair Alice synopsis and replace Middlemarch news poster reference from cited production sources",
+    "steps": [
+      "BRO-10466 source check: Yard director identifies its first musical as Sondheim and Furth Company. https://www.whatsonstage.com/news/jay-miller-discusses-the-yards-first-musical-and-why-it-had-to-be-sondheim_1737324/",
+      "BRO-10466 source check: Westchester listing identifies the Bock, Harnick and Masteroff musical. https://www.broadwayworld.com/los-angeles/regional/She-Loves-Me",
+      "BRO-10466 source check: NCTC production of Mitchell and Trask rock musical. https://www.broadwayworld.com/san-francisco/article/HEDWIG-THE-ANGRY-INCH-Will-Come-to-New-Conservatory-Theatre-Center-With-Alternating-Hedwigs-20260327",
+      "BRO-10466 source check: Producer describes its 2025 Skokie production as a musical fable. https://www.musictheaterworks.com/2025-season/godspell/",
+      "BRO-10466 source check: Review identifies the Theatre Rhinoceros production of the Herman and Fierstein musical. https://www.theatreeddys.com/2026/05/la-cage-aux-folles-3.html",
+      "BRO-10466 source check: Hope Mill production explicitly reviewed as the Mel Brooks musical. https://www.whatsonstage.com/news/young-frankenstein-musical-at-hope-mill-theatre-review_1698487/",
+      "BRO-10466 source check: Polka describes this production as a family musical adventure with an original score. https://polkatheatre.com/event/peter-pan/",
+      "BRO-10466 source check: Playbill labels the 2026 Southwark production Musical. https://playbill.com/production/ride-the-cyclone-london-southwark-playhouse-elephant-2026",
+      "BRO-10466 source check: City Lights identifies the Richmond and Maxwell musical, with story told through songs. https://cltc.org/event/cyclone/",
+      "BRO-10466 source check: Theater Wit production of Blythe and Cork verbatim musical. https://stageandcinema.com/2023/03/29/london-road-shattered-globe/",
+      "BRO-10466 retain play and distinguish this adaptation: Gurney play, distinct from the Pankhurst musical. https://www.ibdb.com/broadway-production/sylvia-501241",
+      "BRO-10466 retain play and distinguish this adaptation: Lyric announces Nathan Bryon pantomime, distinct from the Disney musical. https://lyric.co.uk/our-2027-panto-is-aladdin/",
+      "BRO-10466 retain play and distinguish this adaptation: Gary McNair one-person play with Forbes Masson. https://www.readingrep.com/stories/watch-jekyll-hyde-from-home-from-22-march/",
+      "BRO-10466 retain play and distinguish this adaptation: Theatre School season describes a pantomime with Prince Finn and Octavia, not the Disney musical. https://northcoastreptheatreschool.org/season-45/",
+      "BRO-10466 retain play and distinguish this adaptation: Improbable identifies the Fraser and Muz adult fairytale transfer to Abrons in 2014. https://www.improbable.co.uk/past-projects/beauty-and-the-beast",
+      "BRO-10466 retain play and distinguish this adaptation: Holly Robinson and Anna Himali Howard adaptation, not the Simon and Norman musical. https://openairtheatre.com/production/the-secret-garden-2024",
+      "BRO-10466 retain play and distinguish this adaptation: Review explicitly says the Rose production is not a musical; Rob Evans adaptation with incidental songs by John Biddle. https://www.whatsonstage.com/news/the-wind-in-the-willows-at-rose-theatre-kingston-review_1738862/",
+      "BRO-10466 retain play and distinguish this adaptation: Simon Beaufoy play opening in Cheltenham in September 2023. https://www.whatsonstage.com/news/new-tour-of-the-full-monty-to-open-this-autumn_58558/",
+      "BRO-10466 retain play and distinguish this adaptation: Riverside credits Penny Farrow and Nate Bertone, not Wildhorn or Poltergeist. https://officiallondontheatre.com/show/alice-wonderland-111448221/",
+      "BRO-10466 retain play and distinguish this adaptation: Penny Farrow adaptation at Marylebone, returning at Riverside in 2026. https://www.whatsonstage.com/news/alice-in-wonderland-at-marylebone-theatre-review_1687554/",
+      "BRO-10466: remove the synopsis of the unrelated Poltergeist/Brixton production. Riverside credits Penny Farrow and Nate Bertone: https://officiallondontheatre.com/show/alice-wonderland-111448221/",
+      "BRO-10466: inspected poster.jpg and thumbnail.jpg separately. The poster includes a red NEWS banner and article headline; the thumbnail is clean production art. Use that existing local clean image for the poster too, so pre-deploy checks do not reattach the news graphic. Official production: https://www.rsc.org.uk/middlemarch"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "company-off-west-end-2027",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "BRO-10466 source check: Yard director identifies its first musical as Sondheim and Furth Company. https://www.whatsonstage.com/news/jay-miller-discusses-the-yards-first-musical-and-why-it-had-to-be-sondheim_1737324/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "she-loves-me-regional-2026",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "BRO-10466 source check: Westchester listing identifies the Bock, Harnick and Masteroff musical. https://www.broadwayworld.com/los-angeles/regional/She-Loves-Me"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hedwig-and-the-angry-inch-new-regional-2026",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "BRO-10466 source check: NCTC production of Mitchell and Trask rock musical. https://www.broadwayworld.com/san-francisco/article/HEDWIG-THE-ANGRY-INCH-Will-Come-to-New-Conservatory-Theatre-Center-With-Alternating-Hedwigs-20260327"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "godspell-regional-2025",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "BRO-10466 source check: Producer describes its 2025 Skokie production as a musical fable. https://www.musictheaterworks.com/2025-season/godspell/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "la-cage-aux-folles-regional-2026",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "BRO-10466 source check: Review identifies the Theatre Rhinoceros production of the Herman and Fierstein musical. https://www.theatreeddys.com/2026/05/la-cage-aux-folles-3.html"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mel-brooks-young-frankenstein-hope-mill-regional-2025",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "BRO-10466 source check: Hope Mill production explicitly reviewed as the Mel Brooks musical. https://www.whatsonstage.com/news/young-frankenstein-musical-at-hope-mill-theatre-review_1698487/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "peter-pan-off-west-end-2026",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "BRO-10466 source check: Polka describes this production as a family musical adventure with an original score. https://polkatheatre.com/event/peter-pan/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ride-the-cyclone-off-west-end-2026",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "BRO-10466 source check: Playbill labels the 2026 Southwark production Musical. https://playbill.com/production/ride-the-cyclone-london-southwark-playhouse-elephant-2026"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ride-the-cyclone-regional-2026",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "BRO-10466 source check: City Lights identifies the Richmond and Maxwell musical, with story told through songs. https://cltc.org/event/cyclone/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "london-road-regional-2023",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "BRO-10466 source check: Theater Wit production of Blythe and Cork verbatim musical. https://stageandcinema.com/2023/03/29/london-road-shattered-globe/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sylvia-2015",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "sylvia-a-r-gurney-play",
+        "description": "BRO-10466 retain play and distinguish this adaptation: Gurney play, distinct from the Pankhurst musical. https://www.ibdb.com/broadway-production/sylvia-501241"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "aladdin-off-west-end-2027",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "aladdin-nathan-bryon-pantomime",
+        "description": "BRO-10466 retain play and distinguish this adaptation: Lyric announces Nathan Bryon pantomime, distinct from the Disney musical. https://lyric.co.uk/our-2027-panto-is-aladdin/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jekyll-and-hyde-royal-lyceum-edinburgh-regional-2024",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "jekyll-and-hyde-gary-mcnair-play",
+        "description": "BRO-10466 retain play and distinguish this adaptation: Gary McNair one-person play with Forbes Masson. https://www.readingrep.com/stories/watch-jekyll-hyde-from-home-from-22-march/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-little-mermaid-regional-2026",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "the-little-mermaid-north-coast-rep-pantomime",
+        "description": "BRO-10466 retain play and distinguish this adaptation: Theatre School season describes a pantomime with Prince Finn and Octavia, not the Disney musical. https://northcoastreptheatreschool.org/season-45/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "beauty-and-the-beast-off-broadway-2014",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "beauty-and-the-beast-fraser-muz-adaptation",
+        "description": "BRO-10466 retain play and distinguish this adaptation: Improbable identifies the Fraser and Muz adult fairytale transfer to Abrons in 2014. https://www.improbable.co.uk/past-projects/beauty-and-the-beast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-secret-garden-off-west-end-2024",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "the-secret-garden-robinson-howard-play",
+        "description": "BRO-10466 retain play and distinguish this adaptation: Holly Robinson and Anna Himali Howard adaptation, not the Simon and Norman musical. https://openairtheatre.com/production/the-secret-garden-2024"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-wind-in-the-willows-off-west-end-2026",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "the-wind-in-the-willows-evans-biddle-play",
+        "description": "BRO-10466 retain play and distinguish this adaptation: Review explicitly says the Rose production is not a musical; Rob Evans adaptation with incidental songs by John Biddle. https://www.whatsonstage.com/news/the-wind-in-the-willows-at-rose-theatre-kingston-review_1738862/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-full-monty-uk-tour-regional-2023",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "the-full-monty-beaufoy-stage-play-set-in-sheffield",
+        "description": "BRO-10466 retain play and distinguish this adaptation: Simon Beaufoy play opening in Cheltenham in September 2023. https://www.whatsonstage.com/news/new-tour-of-the-full-monty-to-open-this-autumn_58558/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "alice-in-wonderland-off-west-end-2026",
+        "field": "workKey",
+        "oldValue": "alice-in-wonderland-wildhorn-murphy-woolverton-musical",
+        "newValue": "alice-in-wonderland-penny-farrow-play",
+        "description": "BRO-10466 retain play and distinguish this adaptation: Riverside credits Penny Farrow and Nate Bertone, not Wildhorn or Poltergeist. https://officiallondontheatre.com/show/alice-wonderland-111448221/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "alice-in-wonderland-off-west-end-2025",
+        "field": "workKey",
+        "oldValue": null,
+        "newValue": "alice-in-wonderland-penny-farrow-play",
+        "description": "BRO-10466 retain play and distinguish this adaptation: Penny Farrow adaptation at Marylebone, returning at Riverside in 2026. https://www.whatsonstage.com/news/alice-in-wonderland-at-marylebone-theatre-review_1687554/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "alice-in-wonderland-off-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "Poltergeist's alternative family Christmas show based on Lewis Carroll's beloved novel. After an explosive argument with Mum on a Victoria line station, eleven-year-old Alice hops back on the tube seconds before the doors close. Trapped on a carriage surrounded by weird and wonderful passengers, and at the mercy of a tyrannical Queen, can Alice turn this train around? Multi-award-winning company Poltergeist weave rap music and the Brixton landscape together in their Christmas adventure.",
+        "newValue": "Alice follows a white rabbit into Wonderland, where strange encounters and changing rules challenge her sense of who she is. Penny Farrow adapts Lewis Carroll for this family production, directed and designed by Nate Bertone.",
+        "description": "BRO-10466: remove the synopsis of the unrelated Poltergeist/Brixton production. Riverside credits Penny Farrow and Nate Bertone: https://officiallondontheatre.com/show/alice-wonderland-111448221/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "middlemarch-rsc-regional-2026",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "/images/shows/middlemarch-rsc-regional-2026/thumbnail.jpg",
+          "poster": "/images/shows/middlemarch-rsc-regional-2026/poster.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": "/images/shows/middlemarch-rsc-regional-2026/thumbnail.jpg",
+          "poster": "/images/shows/middlemarch-rsc-regional-2026/thumbnail.jpg",
+          "hero": null
+        },
+        "description": "BRO-10466: inspected poster.jpg and thumbnail.jpg separately. The poster includes a red NEWS banner and article headline; the thumbnail is clean production art. Use that existing local clean image for the poster too, so pre-deploy checks do not reattach the news graphic. Official production: https://www.rsc.org.uk/middlemarch"
+      }
+    ]
+  }
+}

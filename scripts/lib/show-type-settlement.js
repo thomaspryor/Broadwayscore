@@ -14,7 +14,10 @@ const MIN_SYNOPSIS = 60;
 const LONDON_GENRE = { dance: 'dance', magic: 'magic', standup: 'comedy', concert: 'concert' };
 const RECENT_FROM = '2024-01-01';
 
-function isTypeCandidate(show) {
+function isTypeCandidate(show, mismatch = null) {
+  // A source-backed sibling check is independent of the old synopsis-only eligibility rules (BRO-10466).
+  if (show && mismatch?.show === show && mismatch.key
+    && (mismatch.key !== show.typeCheck?.siblingKey || show.typeCheck?.siblingKind !== show.type)) return true;
   return !!show && SETTLED_CATEGORIES.has(show.category) && (show.type === 'play' || show.type === 'musical')
     && !show.genre && !show.typeCheck
     && String(show.synopsis || '').length > MIN_SYNOPSIS
