@@ -57,7 +57,7 @@ import { reviewsRemainingForScore } from '@/config/score-buckets';
 import { computeShowTBD } from '@/lib/show-score-tbd';
 import { isConfirmedBroadwayTryout, tryoutScoreSentence } from '@/lib/tryout-transfer-meta';
 import { selectHotShows } from '../../../../scripts/lib/live-score/core';
-import { LiveScoreProvider, LiveStickyScoreHeader, LiveReviewCount, LiveCallResultStrip, LiveBreakdownBar, LiveReviewsList, LiveReviewsSectionIfAbsent, LiveHideWhenOverlay } from '@/components/show-page/LiveScoreOverlay';
+import { LiveScoreProvider, LiveStickyScoreHeader, LiveCriticScorecardHeader, LiveCallResultStrip, LiveBreakdownBar, LiveReviewsList, LiveReviewsSectionIfAbsent, LiveHideWhenOverlay } from '@/components/show-page/LiveScoreOverlay';
 import { scoreGateArg, TOP_CRITICS } from '@/config/scoring';
 import { getBroadwayDuration, formatShowDate } from '@/lib/date-utils';
 import { getShowDateLineSegments, getHeroDurationSuffix, getReviewAgeNote, formatShowDate as formatDate } from '@/lib/show-date-line';
@@ -1030,14 +1030,8 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
 
         {/* Critic Reviews / Scorecard */}
         {show.criticScore && show.criticScore.reviews.length > 0 ? (
-          <section id="critic-reviews" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-20" aria-labelledby="critic-scorecard-heading">
-            {/* Unified scorecard chrome: eyebrow + lowercase meta count */}
-            <header className="flex items-center justify-between gap-3 mb-2.5 sm:mb-4">
-              <h2 id="critic-scorecard-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0">Critic Scorecard</h2>
-              <span className="text-[11px] font-medium tracking-[0.06em] text-fg-muted lowercase shrink-0">
-                <LiveReviewCount staticCount={show.criticScore.reviewCount} />
-              </span>
-            </header>
+          <section id="critic-reviews" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-36" aria-labelledby="critic-scorecard-heading">
+            <LiveCriticScorecardHeader score={showTBD ? null : show.criticScore.score} reviewCount={show.criticScore.reviewCount} category={getTierMarket(show)} />
 
             <LiveCallResultStrip show={{ id: show.id, category: getTierMarket(show) }} critic={show.criticScore.score} />
 
@@ -1088,7 +1082,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
           // its schedule, so say plainly that reviews are on the way instead of
           // the "archived reviews" or "opening night" copy.
           <LiveHideWhenOverlay>
-          <section id="critic-reviews" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-20" aria-labelledby="critic-scorecard-heading-tour-pending" data-testid="tour-reviews-coming-in">
+          <section id="critic-reviews" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-36" aria-labelledby="critic-scorecard-heading-tour-pending" data-testid="tour-reviews-coming-in">
             <header className="flex items-center justify-between gap-3 mb-3">
               <h2 id="critic-scorecard-heading-tour-pending" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0">Critic Scorecard</h2>
               <span className="text-[11px] font-medium tracking-[0.06em] text-fg-muted lowercase shrink-0">no score yet</span>
@@ -1100,7 +1094,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
           </LiveHideWhenOverlay>
         ) : isPreOpeningStatus(show.status) ? (
           <LiveHideWhenOverlay>
-          <section id="critic-reviews" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-20" aria-labelledby="critic-scorecard-heading-pending">
+          <section id="critic-reviews" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-36" aria-labelledby="critic-scorecard-heading-pending">
             <header className="flex items-center justify-between gap-3 mb-3">
               <h2 id="critic-scorecard-heading-pending" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0">Critic Scorecard</h2>
               <span className="text-[11px] font-medium tracking-[0.06em] text-fg-muted lowercase shrink-0">tbd</span>
@@ -1123,7 +1117,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
           </LiveHideWhenOverlay>
         ) : (
           <LiveHideWhenOverlay>
-          <section id="critic-reviews" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-20" aria-labelledby="critic-scorecard-heading-archived">
+          <section id="critic-reviews" className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8 scroll-mt-36" aria-labelledby="critic-scorecard-heading-archived">
             <header className="flex items-center justify-between gap-3 mb-3">
               <h2 id="critic-scorecard-heading-archived" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0">Critic Scorecard</h2>
             </header>
