@@ -12,7 +12,7 @@
 const HOST = /^(?:www\.)?deadline\.com$/i;
 const PATH = /^\/feature\/broadway-show-reviews-[a-z0-9-]+\/?$/i;
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-const ENTRY_RE = new RegExp(`Opening night:\\s*(${MONTHS.join('|')})\\s+(\\d{1,2})(?:,\\s*(\\d{4}))?[^\\n]{0,60}?\\s*Venue:\\s*`, 'gi');
+const ENTRY_RE = new RegExp(`Opening night:\\s*(${MONTHS.join('|')})\\s+(\\d{1,2})(?:,\\s*(\\d{4}))?[\\s\\S]{0,60}?Venue:\\s*`, 'gi');
 // The entry only sums the review up; the review itself is on its own page.
 const SUMMARY_RE = /\b(?:read full review|to read (?:the )?full review, click)\b/i;
 const DAY = 864e5;
@@ -47,31 +47,29 @@ function readEntries(text) {
     const older = out[i + 1];
     if (!out[i].year && older.year) out[i].year = out[i].month >= older.month ? older.year : older.year + 1;
   }
+  for (let i = 1; i < out.length; i++) { // the oldest entries, when only newer ones print a year
+    const newer = out[i - 1];
+    if (!out[i].year && newer.year) out[i].year = out[i].month <= newer.month ? newer.year : newer.year - 1;
+  }
   return out.map(({ start, month, day, year, venueText }) => ({
     start, venueText, date: year ? `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}` : null,
   }));
 }
 
 /**
- * Entry headings in the shape the shared section gate expects: [{ start, title, date }]. An entry we cannot tie to
- * exactly one show keeps an empty title: it still ends the entry before it, and no show can claim it.
+ * Entry headings in the shape the shared section gate expects: [{ start, title, date, showId }]. An entry we cannot
+ * tie to exactly one show has no showId: it still ends the entry before it, and no show can claim it.
  * @param {string} text
- * @param {Array<{title:string, openingDate?:string, venue?:string}>} shows
+ * @param {Array<{id:string, title:string, openingDate?:string, venue?:string}>} shows
  */
 function findDeadlineSeasonHeadings(text, shows) {
   return readEntries(text).map(({ start, date, venueText }) => {
     const hits = date ? shows.filter((s) => s && s.openingDate && Math.abs(Date.parse(s.openingDate) - Date.parse(date)) <= 4 * DAY && venueMatches(venueText, s.venue)) : [];
-    return { start, date, title: hits.length === 1 ? hits[0].title : '' };
+    const one = hits.length === 1 ? hits[0] : null;
+    return { start, date, title: one ? one.title : '', showId: one ? one.id : null };
   });
-}
-
-/** Opening night printed at the top of one entry: the night its review ran. */
-function deadlineSectionDate(sectionText, pageText) {
-  const at = String(pageText || '').indexOf(String(sectionText || '\u0000'));
-  const e = at < 0 ? null : readEntries(pageText).find((x) => x.start === at);
-  return e ? e.date : null;
 }
 
 const isSummaryOnly = (sectionText) => SUMMARY_RE.test(String(sectionText || ''));
 
-module.exports = { isDeadlineSeasonPage, findDeadlineSeasonHeadings, deadlineSectionDate, isSummaryOnly, venueMatches, DEADLINE_SEASON_HOST: HOST, DEADLINE_SEASON_PATH: PATH };
+module.exports = { isDeadlineSeasonPage, findDeadlineSeasonHeadings, isSummaryOnly, venueMatches, DEADLINE_SEASON_HOST: HOST, DEADLINE_SEASON_PATH: PATH };

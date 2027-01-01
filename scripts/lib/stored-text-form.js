@@ -44,11 +44,11 @@ function textAsStored(raw, opts = {}) {
  * post with no unique section for this show is refused there, so verifying
  * it is a wasted LLM call (BRO-5261).
  */
-function storedTextForm(raw, { url = null, showTitle = '', outletId = null } = {}) {
+function storedTextForm(raw, { url = null, showTitle = '', showId = null, outletId = null } = {}) {
   let pre = preCleanForStorage(raw, outletId);
   if (typeof pre !== 'string' || !pre.trim()) return { text: pre, refused: false };
   if (url) {
-    const iso = isolateMultiShowSection(url, pre, showTitle);
+    const iso = isolateMultiShowSection(url, pre, showTitle, [], { showId });
     if (iso.action === 'refuse') return { text: null, refused: true };
     if (iso.action === 'isolated') pre = iso.text;
   }

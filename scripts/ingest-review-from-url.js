@@ -511,7 +511,7 @@ if (!show) {
   let text = stripTrailingJunk(extractArticleTextFromUrl(html, url, criticArg), outletId === 'thestage' ? outletId : undefined);
   // Multi-show blog posts (interestedbystander): keep only THIS show's section,
   // and refuse rather than score other shows' paragraphs into the file (BRO-4387).
-  const iso = isolateMultiShowSection(url, text, show.title, sectionTitleArg ? [sectionTitleArg] : []);
+  const iso = isolateMultiShowSection(url, text, show.title, sectionTitleArg ? [sectionTitleArg] : [], { showId: show.id });
   if (iso.action === 'refuse') {
     console.error(`Refusing ingest: could not isolate a "${show.title}" section in multi-show post ${url}. Ingest manually or pass --section-title=<heading as the post spells it>.`);
     process.exit(1);
@@ -624,7 +624,7 @@ if (!show) {
     otherVenues: otherProductionVenues(show),
     show,
   });
-  let publishDate = resolvedDate.publishDate;
+  let publishDate = (!publishDateArg && iso.publishDate) || resolvedDate.publishDate;
   let fallbackDateSource = null;
   // BRO-9575: an LSA review page prints no date; the site's own "Theatre in Review" listing does. Prefer it over
   // the opening-night guess (BRO-6742 venue fallback), which dated reviews days to weeks early. Live pages only.

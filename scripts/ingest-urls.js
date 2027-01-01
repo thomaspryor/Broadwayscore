@@ -330,10 +330,11 @@ async function main() {
     // this show's section and that section's critic, as ingest-review-from-url does; a page
     // where the section can't be found uniquely is refused rather than stored whole.
     let isolatedFields = {};
+    let entryDated = false; // dated by its own entry, so the page's post time is not this review's
     let sectionOfPage = false; // the page then carries other shows' stars too (BRO-10032)
     if (fullText) {
       const cut = isolateForIngest({
-        url, text: fullText, showTitle: show.title, criticName,
+        url, text: fullText, showTitle: show.title, showId, criticName,
         ownerShowIds: () => findCrossShowOwners(url, showId, reviewTextsDir).filter((o) => o.blocking).map((o) => o.showId),
       });
       if (cut.refuse) {
@@ -347,7 +348,7 @@ async function main() {
         if (verbose) console.log(`    ✓ Isolated "${show.title}" section: ${fullText.length} -> ${cut.text.length} chars`);
         fullText = cut.text;
         criticName = cut.criticName;
-        if (cut.publishDate) publishDate = cut.publishDate;
+        if (cut.publishDate) { publishDate = cut.publishDate; entryDated = true; }
         bylineConflict = null; // the page byline belongs to the page, not this section
         isolatedFields = cut.writeFields;
         sectionOfPage = true;
@@ -403,7 +404,7 @@ async function main() {
     // A date read off an archive.org copy is not trusted over a live page date (BRO-7147, as ingest-review-from-url).
     if (publishDate && htmlDateSourceFor(fetchMethod) === 'html-archive') input.fields.dateSource = 'html-archive';
     // BRO-8035: exact post time, live pages only, never an archive.org copy (fallback or a pasted Wayback url).
-    const pagePublishedAt = paywallHtml && fetchMethod !== 'archive' && fetchUrl === unwrappedUrl ? extractPublishedAt(paywallHtml, url) : null;
+    const pagePublishedAt = !entryDated && paywallHtml && fetchMethod !== 'archive' && fetchUrl === unwrappedUrl ? extractPublishedAt(paywallHtml, url) : null;
     if (pagePublishedAt) input.fields.pagePublishedAt = pagePublishedAt;
     if (fullText && archiveSnapshot) input.fields.archiveSnapshot = archiveSnapshot;
     // BRO-7131: a rescue retry exists to replace a bad stored body (a teaser or block page left by the fetch that

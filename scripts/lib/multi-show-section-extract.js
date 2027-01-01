@@ -12,7 +12,7 @@
  */
 
 const { foldDiacritics } = require('./title-match');
-const { findDeadlineSeasonHeadings, deadlineSectionDate, isSummaryOnly, DEADLINE_SEASON_HOST, DEADLINE_SEASON_PATH } = require('./deadline-season-page');
+const { findDeadlineSeasonHeadings, isSummaryOnly, DEADLINE_SEASON_HOST, DEADLINE_SEASON_PATH } = require('./deadline-season-page');
 
 const LABEL = '(?:Theat(?:er|re)|Off[- ]Off[- ]Broadway|Off[- ]Broadway|Broadway|Musical|Play|Opera|Dance|Cabaret|Concert|Film|Comedy)';
 // photographer runs straight into the label with no space: "(c) Rachel Louise BrownTheater: "
@@ -213,7 +213,7 @@ const MULTI_SHOW_POST_STRATEGIES = [
   { name: 'nine-review-wrap', host: /(^|\.)(theage|smh|brisbanetimes|watoday)\.com\.au$/i, path: /^\/culture\/live-reviews\//i, findHeadings: findNineWrapHeadings, sectionByline: nineWrapSectionByline },
   // BRO-10427: one critic's whole season on one page; entries carry no title, so they are matched by opening night and theater.
   { name: 'deadline-season', host: DEADLINE_SEASON_HOST, path: DEADLINE_SEASON_PATH, findHeadings: (t) => findDeadlineSeasonHeadings(t, allShows()), sectionByline: null,
-    skipSection: isSummaryOnly, sectionDate: deadlineSectionDate },
+    exactShow: true, skipSection: isSummaryOnly },
 ];
 
 function multiShowStrategyFor(url) {
@@ -291,8 +291,8 @@ function applySectionCritic(data, url, iso) {
  *   ownerShowIds: lazily lists the shows already holding this URL (url-ownership findCrossShowOwners).
  * @returns {{ refuse: true } | { refuse: false, isolated: boolean, text: string|null, criticName: string|null, writeFields: object }}
  */
-function isolateForIngest({ url, text, showTitle, criticName, ownerShowIds }) {
-  const iso = isolateMultiShowSection(url, text, showTitle);
+function isolateForIngest({ url, text, showTitle, showId = null, criticName, ownerShowIds }) {
+  const iso = isolateMultiShowSection(url, text, showTitle, [], { showId });
   if (iso.action === 'refuse') return { refuse: true };
   if (iso.action !== 'isolated') return { refuse: false, isolated: false, text, criticName, writeFields: {} };
   return {
@@ -319,7 +319,7 @@ function findHeadingsForUrl(url, text) {
  *   refuse = a multi-section post in which this show's section can't be found
  *   uniquely: store nothing rather than another show's text.
  */
-function isolateMultiShowSection(url, text, showTitle, aliases = []) {
+function isolateMultiShowSection(url, text, showTitle, aliases = [], { showId = null } = {}) {
   // Critic columns (washingtonpost.com, BRO-6880) are NOT cut here: this gate
   // runs on every write, and title-based sectioning truncated single-show
   // reviews. They are isolated only after the verifier rejects the page as a
@@ -331,10 +331,21 @@ function isolateMultiShowSection(url, text, showTitle, aliases = []) {
   if (item) return { action: 'isolated', text: item.text, signOff: { initials: item.initials, name: item.name } };
   const st = text ? multiShowStrategyFor(url) : null;
   if (!st) return { action: 'not-multi-show', text };
-  if (st.findHeadings(text).length < 2) return { action: 'single-section', text };
+  const found = st.findHeadings(text);
+  // Such a page is never one show's review: only a text that opens with its one entry was cut before.
+  if (found.length < 2 && !(st.exactShow && !(found.length === 1 && found[0].start === 0))) return { action: 'single-section', text };
+  // A page whose headings name one production each (Deadline's seasons): the title alone would hand the 2024 Cabaret
+  // entry to every Cabaret, so only the production itself gets it, and a caller that cannot say which is refused.
+  if (st.exactShow) {
+    const heads = found;
+    const at = heads.findIndex((h) => showId && h.showId === showId);
+    const own = at < 0 ? '' : text.slice(heads[at].start, at + 1 < heads.length ? heads[at + 1].start : text.length).trim();
+    if (!own || (st.skipSection && st.skipSection(own))) return { action: 'refuse', text: null };
+    return { action: 'isolated', text: own, exactShow: true, publishDate: heads[at].date };
+  }
   const sec = extractShowSection(text, showTitle, aliases, st.findHeadings, { bareOfPossessive: !!st.bareOfPossessive });
-  if (!sec || (st.skipSection && st.skipSection(sec.text))) return { action: 'refuse', text: null };
-  return { action: 'isolated', text: sec.text, ...(st.sectionDate ? { publishDate: st.sectionDate(sec.text, text) } : {}) };
+  if (!sec) return { action: 'refuse', text: null };
+  return { action: 'isolated', text: sec.text };
 }
 
 /**
@@ -353,6 +364,7 @@ function isolateMultiShowSection(url, text, showTitle, aliases = []) {
  * @param {string[]} ownerShowIds shows that already hold the URL live
  */
 function isolatedSectionWriteFields(iso, showTitle, ownerShowIds) {
+  if (iso && iso.exactShow) return { allowCrossShowUrl: true }; // matched to this production, never a sibling's copy
   if (!iso || iso.action !== 'isolated' || !ownerShowIds || ownerShowIds.length === 0) return {};
   const mine = norm(showTitle);
   const distinct = ownerShowIds.every((id) => {
@@ -395,7 +407,7 @@ function isolateMultiShowSectionForShowId(url, text, showId) {
     return isolateMultiShowSection(url, text, showTitleFor(showId));
   }
   if (!isMultiShowPostUrl(url)) return { action: 'not-multi-show', text };
-  return isolateMultiShowSection(url, text, showTitleFor(showId));
+  return isolateMultiShowSection(url, text, showTitleFor(showId), [], { showId });
 }
 
 // Written to the file when a post has several sections and none is this

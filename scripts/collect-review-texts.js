@@ -4749,7 +4749,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       if (!_showsJsonCache) _showsJsonCache = JSON.parse(fs.readFileSync('data/shows.json', 'utf8'));
       meta = _showsJsonCache.shows.find(s => s.id === sid) || null;
     } catch (e) { /* shows.json unavailable */ }
-    const iso = isolateMultiShowSection(data.url || review.url, preCleanedText, meta ? meta.title : '');
+    const iso = isolateMultiShowSection(data.url || review.url, preCleanedText, meta ? meta.title : '', [], { showId: sid });
     if (iso.action === 'refuse') {
       console.log(`    [MULTI-SHOW] could not isolate this show's section in ${data.url || review.url} — not storing another show's text`);
       if (!data.fullText) {
@@ -4765,6 +4765,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     if (iso.action === 'isolated') {
       console.log(`    [MULTI-SHOW] kept this show's section (${iso.text.length} of ${preCleanedText.length} chars)`);
       preCleanedText = iso.text;
+      if (iso.exactShow) Object.assign(data, { allowCrossShowUrl: true, publishDate: iso.publishDate || data.publishDate });
       const preview = applySectionCritic({ ...data }, data.url || review.url, iso);
       const sc = isShowTitleByline(review, preview.criticName)
         ? { creditsSection: preview.creditsSection, changed: false }
@@ -7566,7 +7567,7 @@ async function verifyFetchedContent(review, result, validation, { discoveredUrl 
       // The body as stored (junk/chrome stripped, multi-show section isolated
       // with the same url and title the save path uses), not the raw fetch: a
       // verdict on text we then strip described a different body (BRO-5243).
-      const stored = storedTextForm(result.text, { url: discoveredUrl || reviewData.url || review.url, showTitle: showMeta ? showMeta.title : '', outletId: reviewData.outletId || review.outletId });
+      const stored = storedTextForm(result.text, { url: discoveredUrl || reviewData.url || review.url, showTitle: showMeta ? showMeta.title : '', showId: showMeta ? showMeta.id : null, outletId: reviewData.outletId || review.outletId });
       // A multi-show post with no section for this show is refused by the save
       // path; verifying it would be a wasted LLM call (BRO-5261).
       if (stored.refused) {

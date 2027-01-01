@@ -16,6 +16,7 @@ require('../../scripts/lib/shows-json-fixture.js').useShowsFixture(SHOWS);
 
 const { isolateForIngest, isolateMultiShowSection } = require('../../scripts/lib/multi-show-section-extract.js');
 const { findDeadlineSeasonHeadings, venueMatches } = require('../../scripts/lib/deadline-season-page.js');
+const { planIsolation } = require('../../scripts/lib/multi-show-isolation-plan.js');
 const { isBlockedReviewUrl } = require('../../scripts/lib/domain-filters.js');
 
 const URL_ = 'https://deadline.com/feature/broadway-show-reviews-spring-2024-1235866317/';
@@ -25,30 +26,59 @@ const PAGE = 'The season in review, newest first. '
   + 'Opening night: April 22Venue: James Earl Jones TheatreDirector: B. Name Deadline’s takeaway: Copper shines in patches. '
   + 'Opening night: April 22Venue: Ethel Barrymore TheatreDirector: C. Name Deadline’s takeaway: The moon does most of the work. '
   + 'Opening night: April 18, 2024Venue: The Music Box TheatreDirector: D. Name Deadline’s takeaway: A feast. To read full review, click on show title above.';
-const cut = (showTitle) => isolateForIngest({ url: URL_, text: PAGE, showTitle, criticName: 'G. Critic', ownerShowIds: () => [] });
+const cut = (showId) => isolateForIngest({ url: URL_, text: PAGE, showTitle: SHOWS.find((s) => s.id === showId)?.title || '', showId, criticName: 'G. Critic', ownerShowIds: () => [] });
 
 test('each show gets its own entry, dated its own opening night', () => {
-  const ferry = cut('Night Ferry');
+  const ferry = cut('night-ferry-2024');
   assert.equal(ferry.isolated, true);
   assert.match(ferry.text, /never docks/);
   assert.doesNotMatch(ferry.text, /Copper|moon|feast/);
   assert.equal(ferry.publishDate, '2024-04-25');
   assert.equal(ferry.criticName, 'G. Critic');
   // Two shows opened the same night: the theater tells them apart.
-  assert.match(cut('Copper Hill').text, /patches/);
-  assert.match(cut('Paper Moon Rising').text, /does most of the work/);
-  assert.equal(cut('Paper Moon Rising').publishDate, '2024-04-22');
+  assert.match(cut('copper-hill-2024').text, /patches/);
+  assert.match(cut('paper-moon-rising-2024').text, /does most of the work/);
+  assert.equal(cut('paper-moon-rising-2024').publishDate, '2024-04-22');
 });
 
 test('an entry that only points at the full review elsewhere is refused, and so is a show not on the page', () => {
-  assert.equal(cut('The Long Table').refuse, true);
-  assert.equal(cut('Somebody Else’s Show').refuse, true);
-  assert.equal(isolateMultiShowSection(URL_, PAGE, 'The Long Table').action, 'refuse');
+  assert.equal(cut('the-long-table-2024').refuse, true);
+  assert.equal(cut('someone-elses-show-2024').refuse, true);
+});
+
+test('another production of the same title never gets the entry, and a caller that names no production is refused', () => {
+  assert.equal(cut('paper-moon-rising-1996').refuse, true);
+  assert.equal(isolateMultiShowSection(URL_, PAGE, 'Paper Moon Rising').action, 'refuse');
+});
+
+test('a whole page already stored is cut to the entry, dated, and allowed to share its address', () => {
+  const stored = { url: URL_, fullText: PAGE, publishDate: '2024-07-01' };
+  const plan = planIsolation(stored, 'copper-hill-2024', '2027-01-01T00:00:00Z');
+  assert.match(plan.data.fullText, /patches/);
+  assert.doesNotMatch(plan.data.fullText, /ferry|moon/);
+  assert.equal(plan.data.publishDate, '2024-04-22');
+  assert.equal(plan.data.allowCrossShowUrl, true);
+  assert.equal(planIsolation(stored, 'paper-moon-rising-1996', '2027-01-01T00:00:00Z').refused, true);
+  assert.deepEqual(cut('copper-hill-2024').writeFields, { allowCrossShowUrl: true });
 });
 
 test('an entry we cannot tie to one show belongs to nobody and still ends the entry before it', () => {
   const heads = findDeadlineSeasonHeadings(PAGE, SHOWS.filter((s) => s.title !== 'Copper Hill'));
   assert.deepEqual(heads.map((h) => h.title), ['Night Ferry', '', 'Paper Moon Rising', 'The Long Table']);
+});
+
+test('a page whose entries cannot be read is refused, never stored whole; an entry cut earlier stays as it is', () => {
+  assert.equal(isolateMultiShowSection(URL_, 'The season in review, with no entries the reader knows.', 'Night Ferry', [], { showId: 'night-ferry-2024' }).action, 'refuse');
+  assert.equal(isolateMultiShowSection(URL_, cut('night-ferry-2024').text, 'Night Ferry', [], { showId: 'night-ferry-2024' }).action, 'single-section');
+  const split = PAGE.replace(/Venue:/g, '\nVenue: ');
+  assert.match(isolateMultiShowSection(URL_, split, 'Night Ferry', [], { showId: 'night-ferry-2024' }).text, /never docks/);
+});
+
+test('a year printed on only one entry dates the others on both sides of it', () => {
+  const dates = (t) => findDeadlineSeasonHeadings(t, SHOWS).map((h) => h.date);
+  const entry = (d) => `Opening night: ${d} Venue: The Hayes Theater Text. `;
+  assert.deepEqual(dates(entry('January 9') + entry('December 12, 2024') + entry('October 3')), ['2025-01-09', '2024-12-12', '2024-10-03']);
+  assert.deepEqual(dates(entry('January 9, 2025') + entry('December 12')), ['2025-01-09', '2024-12-12']);
 });
 
 test('theaters match by name, not by filler words', () => {

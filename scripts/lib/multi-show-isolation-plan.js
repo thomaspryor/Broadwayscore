@@ -95,6 +95,7 @@ function planIsolation(data, showId, at, { strict = false } = {}) {
   const out = { ...data };
   const from = data.fullText.length;
   out.fullText = iso.text;
+  if (iso.exactShow) Object.assign(out, { allowCrossShowUrl: true, publishDate: iso.publishDate || out.publishDate });
   out.textWordCount = countWords(iso.text);
   out.isFullReview = iso.text.length > 1500;
   const clearedFlags = [];
