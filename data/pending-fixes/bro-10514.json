@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10514",
   "planId": "b2b8a241-6abf-408b-9d5c-95cca4e04987",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T21:14:46.392Z",
   "submitter": {
     "name": null,
@@ -116,5 +116,19 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T21:56:48.286Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added singin-in-the-rain-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added charlie-and-the-chocolate-factory-curve-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
