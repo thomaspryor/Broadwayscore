@@ -128,9 +128,10 @@ test('BRO-9198: the real driver plan moves reviews only while a block is noted, 
   fs.mkdirSync(path.join(dir, 'texts', 'old-show-2015'), { recursive: true });
   for (let i = 0; i < n; i++) fs.writeFileSync(path.join(dir, 'texts', 'old-show-2015', `variety--critic-${i}.json`), JSON.stringify({ showId: 'old-show-2015', outletId: 'variety', outlet: 'Variety', criticName: `Critic ${i}`, url: `https://variety.com/2015/legit/reviews/old-show-${i}/`, httpStatus: 404, incompleteReason: 'url_dead', fullText: null }));
   fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify({ shows: [{ id: 'old-show-2015', title: 'Old Show', openingDate: '2015-03-01', closingDate: '2015-09-01', status: 'closed', category: 'broadway' }] }));
+  fs.writeFileSync(path.join(dir, 'reviews.json'), JSON.stringify({ reviews: [] }));
   const plan = (rate, extra = []) => {
     const out = path.join(dir, 'plan.json');
-    execFileSync(process.execPath, [new URL('../gap-recovery-driver.js', import.meta.url).pathname, '--dry-run', `--json=${out}`, ...extra], { stdio: 'pipe', env: { ...process.env, REVIEW_TEXTS_DIR: path.join(dir, 'texts'), SHOWS_JSON_PATH: path.join(dir, 'shows.json'), GAP_RECOVERY_LEDGER_PATH: path.join(dir, 'ledger.jsonl'), GAP_LOW_IMPACT: '0', ARCHIVE_RATE_DIR: rate } });
+    execFileSync(process.execPath, [new URL('../gap-recovery-driver.js', import.meta.url).pathname, '--dry-run', `--json=${out}`, ...extra], { stdio: 'pipe', env: { ...process.env, REVIEW_TEXTS_DIR: path.join(dir, 'texts'), SHOWS_JSON_PATH: path.join(dir, 'shows.json'), PUBLISHED_REVIEWS_JSON: path.join(dir, 'reviews.json'), GAP_RECOVERY_LEDGER_PATH: path.join(dir, 'ledger.jsonl'), GAP_LOW_IMPACT: '0', ARCHIVE_RATE_DIR: rate } });
     const c = JSON.parse(fs.readFileSync(out, 'utf8')).candidates;
     return [c.length, c.filter((x) => x.strategy === 'ARCHIVE').length];
   };
