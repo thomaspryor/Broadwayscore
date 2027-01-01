@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10449-b",
   "planId": "6d77325a-09ce-4767-b363-48b98598cfab",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T15:25:02.459Z",
   "submitter": {
     "name": null,
@@ -28,5 +28,21 @@
         "args": "--show=an-act-of-god-2016 --url=https://www.nj.com/entertainment/2016/06/an_act_of_god_sean_hayes_review.html --outlet=njcom --critic=\"Christopher Kelly\" --publish-date=2016-06-06"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T15:57:08.662Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted an-act-of-god-2016/njcom--christopher-kelly.json",
+      "removed": "an-act-of-god-2016/njcom--christopher-kelly.json",
+      "reviewUrl": "http://www.nj.com/entertainment/index.ssf/2016/06/an_act_of_god_sean_hayes_review.html"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
