@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2027-01-01T07:07:17.428Z",
+  "generatedAt": "2027-01-01T10:39:03.435Z",
   "shadow": true,
-  "checkoutSha": "c780c86a9abb15c28d4db11caf1f9d56ed88ab4f",
-  "totalCandidates": 176,
-  "eligibleCandidates": 97,
+  "checkoutSha": "788a0740313c271aed1e305931d05a94d922b056",
+  "totalCandidates": 172,
+  "eligibleCandidates": 101,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
     "pass": 3,
-    "fail": 0,
-    "unverifiable": 27,
+    "fail": 2,
+    "unverifiable": 25,
     "generic": 0,
     "prepassed": 3
   },
@@ -43,8 +43,39 @@
       "detail": null
     }
   ],
-  "failing": [],
+  "failing": [
+    {
+      "id": "BRO-10458"
+    },
+    {
+      "id": "BRO-10457"
+    }
+  ],
   "unverifiable": [
+    {
+      "id": "BRO-10473"
+    },
+    {
+      "id": "BRO-10472"
+    },
+    {
+      "id": "BRO-10471"
+    },
+    {
+      "id": "BRO-10470"
+    },
+    {
+      "id": "BRO-10469"
+    },
+    {
+      "id": "BRO-10468"
+    },
+    {
+      "id": "BRO-10467"
+    },
+    {
+      "id": "BRO-10466"
+    },
     {
       "id": "BRO-10462"
     },
@@ -59,12 +90,6 @@
     },
     {
       "id": "BRO-10452"
-    },
-    {
-      "id": "BRO-10450"
-    },
-    {
-      "id": "BRO-10447"
     },
     {
       "id": "BRO-10444"
@@ -85,9 +110,6 @@
       "id": "BRO-10423"
     },
     {
-      "id": "BRO-10420"
-    },
-    {
       "id": "BRO-10415"
     },
     {
@@ -104,27 +126,6 @@
     },
     {
       "id": "BRO-10395"
-    },
-    {
-      "id": "BRO-10394"
-    },
-    {
-      "id": "BRO-10393"
-    },
-    {
-      "id": "BRO-10391"
-    },
-    {
-      "id": "BRO-10390"
-    },
-    {
-      "id": "BRO-10389"
-    },
-    {
-      "id": "BRO-10388"
-    },
-    {
-      "id": "BRO-10382"
     }
   ],
   "landedButOpen": []
