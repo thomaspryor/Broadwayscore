@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-d-f",
   "planId": "fc2a0eae-ce4a-4a4a-9d1c-7270d5d833b0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T01:27:32.629Z",
   "afterPlan": "bro-10370-d-e",
   "submitter": {
@@ -96,5 +96,59 @@
         "description": "hamilton-tour-2017/curtaincallbway--unknown.json: wrongProduction"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T03:06:28.841Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-tour-2021/thelantern--anna-geiser.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.thelantern.com/2022/05/wicked-makes-its-return-to-columbus-after-long-hiatus/"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-tour-2021/thelantern--anna-geiser.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "moulin-rouge-tour-2022/cleveland-plain-dealer--joey-morona.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.cleveland.com/entertainment/2023/06/moulin-rouge-the-musical-is-one-of-the-best-movie-to-stage-adaptations-actress-says.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "moulin-rouge-tour-2022/cleveland-plain-dealer--joey-morona.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "moulin-rouge-tour-2022/philadelphia-inquirer--earl-hopkins.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.inquirer.com/news/moulin-rouge-musical-philadelphia-academy-of-music-20230711.html"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "moulin-rouge-tour-2022/philadelphia-inquirer--earl-hopkins.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lion-king-tour-2021/livingnorth--unknown.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.livingnorth.com/article/review-disneys-lion-king-sunderland-empire"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lion-king-tour-2021/livingnorth--unknown.json wrongProductionReason: null -> \"Reviews another production, not the North American tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2017/curtaincallbway--unknown.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)",
+      "reviewUrl": "https://curtaincallbway.com/2022/08/09/show-review-hamilton-at-the-kennedy-center/"
+    }
+  ],
+  "executedIn": "ci"
 }
