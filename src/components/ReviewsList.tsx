@@ -325,7 +325,7 @@ function ExternalLinkIcon({ className }: { className?: string }) {
 // chip, date, link to the article), then the quote clamped to three lines (owner pick 2026-12-07) with
 // the byline run in at its end. A clamped quote shows a "more" button and
 // expands on tap; tapping it again collapses it.
-function ClampedQuote({ children, className }: { children: React.ReactNode; className: string }) {
+function ClampedQuote({ children, className, footer }: { children: React.ReactNode; className: string; footer?: React.ReactNode }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
@@ -346,38 +346,41 @@ function ClampedQuote({ children, className }: { children: React.ReactNode; clas
   const clamped = overflowing && !expanded;
   const toggle = overflowing || expanded;
   return (
-    <div className="relative">
-      <p
-        ref={ref}
-        className={`${className} ${expanded ? '' : 'line-clamp-3 break-words'} ${clamped ? 'quote-fade' : ''} ${toggle ? 'cursor-pointer' : ''}`}
-        onClick={(e) => {
-          if ((e.target as HTMLElement).closest('a, button')) return;
-          // Selecting text to copy it must not collapse the quote.
-          if (typeof window !== 'undefined' && window.getSelection()?.toString()) return;
-          if (toggle) setExpanded((v) => !v);
-        }}
-        // A keyboard user tabbing onto a link hidden in the clipped lines
-        // (the critic's name) opens the quote so the focus is visible.
-        onFocusCapture={() => { if (clamped) setExpanded(true); }}
-        data-testid="review-quote"
-      >
-        {children}
-      </p>
-      {/* One persistent toggle so keyboard focus stays on it when the state
-          flips. Collapsed it sits over the faded end of the last line;
-          expanded it drops under the quote. It lives outside the <p> so the
-          fade mask cannot hide it. */}
-      {toggle && (
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          className={`${expanded ? 'flex items-center justify-start -mt-2 -mb-2.5' : 'absolute right-0 bottom-0 inline-flex items-end justify-end pl-2'} leading-snug text-xs sm:text-sm font-semibold text-brand hover:text-brand-hover`}
-          data-testid="review-quote-toggle"
+    <div>
+      <div className="relative">
+        <p
+          ref={ref}
+          className={`${className} ${expanded ? '' : 'line-clamp-3 break-words'} ${clamped ? 'quote-fade' : ''} ${toggle ? 'cursor-pointer' : ''}`}
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest('a, button')) return;
+            // Selecting text to copy it must not collapse the quote.
+            if (typeof window !== 'undefined' && window.getSelection()?.toString()) return;
+            if (toggle) setExpanded((v) => !v);
+          }}
+          // A keyboard user tabbing onto a link hidden in the clipped lines
+          // (the critic's name) opens the quote so the focus is visible.
+          onFocusCapture={() => { if (clamped) setExpanded(true); }}
+          data-testid="review-quote"
         >
-          {expanded ? 'less' : 'more'}<span className="sr-only"> of this quote</span>
-        </button>
-      )}
+          {children}
+        </p>
+        {/* One persistent toggle so keyboard focus stays on it when the state
+            flips. Collapsed it sits over the faded end of the last line;
+            expanded it drops under the quote. It lives outside the <p> so the
+            fade mask cannot hide it. */}
+        {toggle && (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className={`${expanded ? 'flex items-center justify-start -mt-2 -mb-2.5' : 'absolute right-0 bottom-0 inline-flex items-end justify-end pl-2'} leading-snug text-xs sm:text-sm font-semibold text-brand hover:text-brand-hover`}
+            data-testid="review-quote-toggle"
+          >
+            {expanded ? 'less' : 'more'}<span className="sr-only"> of this quote</span>
+          </button>
+        )}
+      </div>
+      {footer && <div className="sm:hidden text-sm leading-snug">{footer}</div>}
     </div>
   );
 }
@@ -518,16 +521,16 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
         )}
         <div className="mt-0.5" data-testid="review-body">
           {review.quote ? (
-            <ClampedQuote className={`${quoteClass} text-gray-300`}>
-              {leadIn}&ldquo;{nestQuotes(review.quote)}&rdquo;{quoteRating}{attribution}
+            <ClampedQuote className={`${quoteClass} text-gray-300`} footer={quoteRating}>
+              {leadIn}&ldquo;{nestQuotes(review.quote)}&rdquo;{attribution}
             </ClampedQuote>
           ) : review.summary ? (
-            <ClampedQuote className={`${quoteClass} text-gray-400`}>
-              {leadIn}{review.summary}{/[.!?'‘’"“”’]$/.test(review.summary.trim()) ? '' : '.'}{quoteRating}{attribution}
+            <ClampedQuote className={`${quoteClass} text-gray-400`} footer={quoteRating}>
+              {leadIn}{review.summary}{/[.!?'‘’"“”’]$/.test(review.summary.trim()) ? '' : '.'}{attribution}
             </ClampedQuote>
           ) : review.pullQuote ? (
-            <ClampedQuote className={`${quoteClass} text-gray-300`}>
-              {leadIn}&ldquo;{withEndPunctuation(nestQuotes(review.pullQuote))}&rdquo;{quoteRating}{attribution}
+            <ClampedQuote className={`${quoteClass} text-gray-300`} footer={quoteRating}>
+              {leadIn}&ldquo;{withEndPunctuation(nestQuotes(review.pullQuote))}&rdquo;{attribution}
             </ClampedQuote>
           ) : (
             <p className="leading-snug">{hasCritic && <span className="sm:hidden text-xs text-fg-muted" data-testid="review-byline-mobile"><span aria-hidden="true">&mdash; </span>{featureFlags.criticPages && review.criticSlug ? <Link href={`/critics/${review.criticSlug}`} className="hover:text-brand transition-colors">{review.criticName}</Link> : review.criticName}{stop && <> ({stop})</>}{rating && <> · <span role="img" aria-label={`Rated ${rating}`}>{rating}</span></>}{shortDate && <span title={dateLabel} data-testid="review-date-mobile" suppressHydrationWarning> · {shortDate}</span>}</span>}{attribution}</p>

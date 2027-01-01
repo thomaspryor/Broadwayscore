@@ -8,7 +8,7 @@ test('lead-in no longer carries the rating', () => {
   assert.ok(lead.length > 0);
   assert.ok(!lead.includes('{rating}'), 'rating must not be in the phone lead-in');
 });
-test('every clamped quote ends with the rating before the attribution', () => {
-  const n = (src.match(/\{quoteRating\}\{attribution\}/g) || []).length;
+test('every clamped quote puts the phone rating after the quote, outside the fade', () => {
+  const n = (src.match(/footer=\{quoteRating\}/g) || []).length;
   assert.equal(n, 3);
 });
