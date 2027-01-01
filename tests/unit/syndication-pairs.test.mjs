@@ -8,6 +8,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const synd = require('../../scripts/lib/syndication-pairs.js');
 const { explainExclusion } = require('../../scripts/lib/review-guards.js');
 
