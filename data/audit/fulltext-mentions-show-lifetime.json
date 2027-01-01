@@ -1,11 +1,12 @@
 {
-  "updatedAt": "2027-01-01T01:14:31.876Z",
-  "scanned": 6304,
-  "showsWithViolations": 765,
-  "totalViolations": 1069,
-  "newSinceLastRun": 1,
+  "updatedAt": "2027-01-01T03:36:11.993Z",
+  "scanned": 6320,
+  "showsWithViolations": 767,
+  "totalViolations": 1071,
+  "newSinceLastRun": 2,
   "newViolationKeys": [
-    "the-unfriend-west-end-2023::british-theatre--howard-loxton.json"
+    "blues-for-an-alabama-sky-west-end-2022::express-uk--neil-norman.json",
+    "101-dalmatians-off-west-end-2022::express-uk--neil-norman.json"
   ],
   "actionableViolations": 1,
   "newActionableSinceLastRun": 0,
@@ -474,6 +475,7 @@
     "why-am-i-so-single-west-end-2024::standard--nick-curtis.json",
     "why-am-i-so-single-west-end-2024::sunday-times--dominic-maxwell.json",
     "eureka-day-west-end-2022::times-uk--clive-davis.json",
+    "blues-for-an-alabama-sky-west-end-2022::express-uk--neil-norman.json",
     "marvellous-west-end-2022::standard--nick-curtis.json",
     "best-of-enemies-west-end-2022::guardian--arifa-akbar.json",
     "baghdaddy-west-end-2022::whatsonstage--gareth-carr.json",
@@ -812,6 +814,7 @@
     "the-fellowship-off-west-end-2022::british-theatre--howard-loxton.json",
     "the-fellowship-off-west-end-2022::thestage--jn-benjamin.json",
     "the-dance-of-death-off-west-end-2022::whatsonstage--alun-hood.json",
+    "101-dalmatians-off-west-end-2022::express-uk--neil-norman.json",
     "the-trials-off-west-end-2022::guardian--arifa-akbar.json",
     "play-on-off-west-end-2025::thestage--dave-fargnoli.json",
     "play-on-off-west-end-2025::times-uk--clive-davis.json",
@@ -10883,21 +10886,45 @@
       "showId": "eureka-day-west-end-2022",
       "title": "Eureka Day",
       "openingDate": "2022-09-23",
-      "message": "times-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'Eureka Day' (2227 chars): https://www.thetimes.co.uk/article/eureka-day-review-helen-hunt-adds-star-power-to-satire-of-liberal-sanctimony-cpz0tr2zg",
+      "message": "times-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'Eureka Day' (2370 chars, textIssues flag set): https://www.thetimes.co.uk/article/eureka-day-review-helen-hunt-adds-star-power-to-satire-of-liberal-sanctimony-cpz0tr2zg",
       "violations": [
         {
           "filename": "times-uk--clive-davis.json",
           "url": "https://www.thetimes.co.uk/article/eureka-day-review-helen-hunt-adds-star-power-to-satire-of-liberal-sanctimony-cpz0tr2zg",
           "outletId": "times-uk",
           "criticName": "Clive Davis",
-          "haystackLength": 2227,
-          "textIssuesFlag": false,
+          "haystackLength": 2370,
+          "textIssuesFlag": true,
           "triage": {
-            "bucket": "unresolved",
+            "bucket": "truncated",
             "evidence": [
-              "no-conclusive-triage-metadata"
+              "contentTier=truncated"
             ],
-            "nextStep": "read-article-and-verify-title-and-production",
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "blues-for-an-alabama-sky-west-end-2022",
+      "title": "Blues for an Alabama Sky",
+      "openingDate": "2022-10-04",
+      "message": "express-uk/Neil Norman (express-uk--neil-norman.json) SHIPPED but fullText never mentions 'Blues for an Alabama Sky' (1274 chars, textIssues flag set): https://www.express.co.uk/entertainment/theatre/1686097/Blues-for-an-Alabama-Sky-national-theatre-review",
+      "violations": [
+        {
+          "filename": "express-uk--neil-norman.json",
+          "url": "https://www.express.co.uk/entertainment/theatre/1686097/Blues-for-an-Alabama-Sky-national-theatre-review",
+          "outletId": "express-uk",
+          "criticName": "Neil Norman",
+          "haystackLength": 1274,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -18352,6 +18379,30 @@
       ]
     },
     {
+      "showId": "101-dalmatians-off-west-end-2022",
+      "title": "101 Dalmatians",
+      "openingDate": "2022-07-25",
+      "message": "express-uk/Neil Norman (express-uk--neil-norman.json) SHIPPED but fullText never mentions '101 Dalmatians' (1330 chars, textIssues flag set): https://www.express.co.uk/entertainment/theatre/1647458/101-dalmatians-musical-review-dodie-smith-regents-park",
+      "violations": [
+        {
+          "filename": "express-uk--neil-norman.json",
+          "url": "https://www.express.co.uk/entertainment/theatre/1647458/101-dalmatians-musical-review-dodie-smith-regents-park",
+          "outletId": "express-uk",
+          "criticName": "Neil Norman",
+          "haystackLength": 1330,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "the-trials-off-west-end-2022",
       "title": "The Trials",
       "openingDate": "2022-08-16",
@@ -24313,12 +24364,12 @@
     }
   ],
   "triage": {
-    "total": 1069,
+    "total": 1071,
     "counts": {
       "excerpt": 147,
       "unresolved": 875,
       "wrong-production": 1,
-      "truncated": 46
+      "truncated": 48
     },
     "outletPlans": [
       {
@@ -25795,13 +25846,31 @@
       },
       {
         "outletId": "express-uk",
-        "total": 9,
+        "total": 11,
         "counts": {
-          "unresolved": 5,
-          "truncated": 4
+          "unresolved": 6,
+          "truncated": 5
         },
         "requiresArticleReview": true,
         "candidates": [
+          {
+            "file": "101-dalmatians-off-west-end-2022/express-uk--neil-norman.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "blues-for-an-alabama-sky-west-end-2022/express-uk--neil-norman.json",
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
           {
             "file": "guys-and-dolls-off-west-end-2023/express-uk--neil-norman.json",
             "bucket": "truncated",
@@ -33584,9 +33653,9 @@
         "outletId": "times-uk",
         "total": 81,
         "counts": {
-          "unresolved": 74,
-          "excerpt": 3,
-          "truncated": 4
+          "unresolved": 73,
+          "truncated": 5,
+          "excerpt": 3
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -33709,11 +33778,11 @@
           },
           {
             "file": "eureka-day-west-end-2022/times-uk--clive-davis.json",
-            "bucket": "unresolved",
+            "bucket": "truncated",
             "evidence": [
-              "no-conclusive-triage-metadata"
+              "contentTier=truncated"
             ],
-            "nextStep": "read-article-and-verify-title-and-production",
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {
