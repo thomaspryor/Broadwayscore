@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10429-cut-links",
   "planId": "37170542-b330-48ba-8316-5764b33c391b",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T18:24:46.318Z",
   "submitter": {
     "name": null,
@@ -23,5 +23,15 @@
         "description": "frozen-2004/curtainup--charles-wright.json: wrongProduction"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T19:43:32.206Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-2004/curtainup--charles-wright.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.curtainup.com/frozenbway18"
+    }
+  ],
+  "executedIn": "ci"
 }
