@@ -190,7 +190,7 @@
   {
     "conditionKey": "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c",
     "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
-    "description": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10453. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53097538076",
+    "description": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10367-same-text. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53093589222",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -210,10 +210,10 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53097538076"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53093589222"
       }
     ],
-    "queuedAt": "2027-01-01T08:25:25.116Z"
+    "queuedAt": "2027-01-01T08:25:42.751Z"
   },
   {
     "conditionKey": "land:land/long-listing-reread-v2",
