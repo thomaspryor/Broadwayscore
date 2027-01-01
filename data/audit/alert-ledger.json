@@ -10024,13 +10024,13 @@
       "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 22 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2027-01-01T03:47:04.483Z",
+      "lastSeen": "2027-01-01T06:58:25.063Z",
       "lastNotifiedAt": "2027-01-01T01:25:41.117Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 88,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18879,13 +18879,13 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.382Z",
-      "lastSeen": "2027-01-01T03:50:14.707Z",
+      "lastSeen": "2027-01-01T07:02:45.729Z",
       "lastNotifiedAt": "2027-01-01T01:28:22.382Z",
       "lastSurfacedAt": "2027-01-01T01:28:22.382Z",
       "notifyCount": 34,
       "cardId": null,
       "linearIdentifier": "BRO-10125",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40548,45 +40548,41 @@
       "title": "Same-critic outlet pairs: 4 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-30T16:28:09.634Z",
-      "lastSeen": "2027-01-01T03:47:26.384Z",
+      "lastSeen": "2027-01-01T06:58:53.398Z",
       "lastNotifiedAt": "2026-12-31T13:21:45.249Z",
       "lastSurfacedAt": null,
       "notifyCount": 50,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "default-critic-diversity:unflagged": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
-      "incidentOpenedAt": "2027-01-01T01:26:50.607Z",
-      "lastSeen": "2027-01-01T01:26:50.607Z",
-      "lastNotifiedAt": "2027-01-01T01:26:50.607Z",
+      "incidentOpenedAt": "2027-01-01T06:59:47.647Z",
+      "lastSeen": "2027-01-01T06:59:47.647Z",
+      "lastNotifiedAt": "2027-01-01T06:59:47.647Z",
       "lastSurfacedAt": null,
-      "notifyCount": 30,
+      "notifyCount": 31,
       "cardId": null,
-      "linearIdentifier": "BRO-10320",
-      "resolvedAt": "2027-01-01T03:48:16.684Z",
-      "resolveReason": "every multi-critic defaultCritic outlet is marked multiAuthor"
+      "linearIdentifier": "BRO-10320"
     },
     "approved-fix-drift:unexplained": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "Approved-fix drift: 2 approved exclusion verdicts silently undone",
+      "title": "Approved-fix drift: 1 approved exclusion verdict silently undone",
       "firstSeen": "2026-11-09T09:58:29.714Z",
-      "incidentOpenedAt": "2026-12-27T08:58:19.698Z",
-      "lastSeen": "2026-12-29T09:54:39.623Z",
-      "lastNotifiedAt": "2026-12-29T09:54:39.623Z",
+      "incidentOpenedAt": "2027-01-01T07:00:23.199Z",
+      "lastSeen": "2027-01-01T07:00:23.199Z",
+      "lastNotifiedAt": "2027-01-01T07:00:23.199Z",
       "lastSurfacedAt": null,
-      "notifyCount": 14,
+      "notifyCount": 15,
       "cardId": null,
       "linearIdentifier": "BRO-10069",
       "notifyCountAtRelease": 8,
-      "sweptTracker": "BRO-8485",
-      "resolvedAt": "2026-12-30T07:09:54.244Z",
-      "resolveReason": "no unexplained approved-fix drift"
+      "sweptTracker": "BRO-8485"
     },
     "express-retry-still-thin:violets-magic-glasses-off-broadway-2026": {
       "status": "resolved",
@@ -69234,7 +69230,7 @@
       "resolvedAt": "2026-12-31T22:46:19.040Z"
     },
     "land:land/bro-10427-reader-outcome-check": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10427-reader-outcome-check",
       "firstSeen": "2026-12-31T23:10:38.642Z",
@@ -69245,7 +69241,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2027-01-01T07:00:34.612Z",
+      "resolveReason": "superseded: land/bro-10427-reader-outcome-check-v2 landed after this ref's last failure (BRO-9066)"
     },
     "land:land/bro-8228-validation": {
       "status": "resolved",
@@ -69367,13 +69365,13 @@
       "title": "LLM reviewer daily spend over budget",
       "firstSeen": "2027-01-01T01:28:22.537Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.537Z",
-      "lastSeen": "2027-01-01T03:50:14.731Z",
+      "lastSeen": "2027-01-01T07:02:45.762Z",
       "lastNotifiedAt": "2027-01-01T01:28:22.537Z",
       "lastSurfacedAt": "2027-01-01T01:28:22.537Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "aggregator-health:lbo-roundups:coverage-drop": {
       "status": "open",
