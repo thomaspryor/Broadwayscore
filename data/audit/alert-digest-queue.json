@@ -367,5 +367,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2027-01-01T12:20:33.468Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain",
+    "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs) — escalated after 16 notifications",
+    "description": "Filed BRO-10484 for owner triage after 16 repeats with no tracker.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed T1/T2 fullText-present cross-outlet suspects remain (first 5): [\n{\n\"file\": \"high-regional-2010/curtainup--lauren-yarger.json\",\n\"criticName\": \"Lauren Yarger\",\n\"defaultCriticOf\": [\n\"reflections-in-the-light\"\n],\n\"source\": \"ingest-urls\",\n\"url\": \"https://curtainup.com/highct.html\",\n\"mode\": \"fulltext\"\n}\n]\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-10484",
+    "fields": [],
+    "queuedAt": "2027-01-01T12:39:21.447Z"
   }
 ]

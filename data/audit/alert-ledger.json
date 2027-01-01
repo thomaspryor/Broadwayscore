@@ -46014,21 +46014,18 @@
       "resolveReason": "finding cleared"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-18T13:11:44.559Z",
-      "incidentOpenedAt": "2026-12-28T16:41:48.549Z",
+      "incidentOpenedAt": "2027-01-01T12:39:19.166Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-29T10:18:33.351Z",
-      "lastNotifiedAt": "2026-12-28T16:41:48.549Z",
-      "lastSurfacedAt": "2026-12-28T16:41:48.549Z",
-      "notifyCount": 15,
+      "lastSeen": "2027-01-01T12:39:19.166Z",
+      "lastNotifiedAt": "2027-01-01T12:39:19.166Z",
+      "lastSurfacedAt": "2027-01-01T12:39:19.166Z",
+      "notifyCount": 16,
       "cardId": null,
-      "linearIdentifier": "BRO-10147",
-      "silentRefires": 7,
-      "resolvedAt": "2026-12-29T11:21:44.581Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": "BRO-10484"
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -66810,7 +66807,7 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: reviews.json: no new included review stores an aggregator-page url (scripts/lib/non-review-url-patterns.test.mjs)",
       "firstSeen": "2026-12-27T21:14:04.712Z",
@@ -66821,7 +66818,9 @@
       "lastSurfacedAt": "2027-01-01T10:33:36.262Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2027-01-01T12:39:21.474Z",
+      "resolveReason": "live-data test green"
     },
     "land-preexisting:scripts/lib/gap-nightly-health.test.mjs::stuck uploads: real attempts ledger at 12-03 06:57Z lists t#1e813504f7": {
       "status": "resolved",
