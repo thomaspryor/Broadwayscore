@@ -183,7 +183,7 @@ test('a tour-stop review counted on the London page is listed for a move; London
 test('misfiled tour reviews reach the card even in a week with no new tour, can be dismissed, and an unreadable reviews file is said', () => {
   const now = '2024-08-01T12:00:00Z';
   const day = '2024-08-01T06:00:00Z';
-  const listings = { thereviewshub: day, whatsonstage: day, thestage: day, a: day, b: day };
+  const listings = { thereviewshub: day, whatsonstage: day, thestage: day, 'theatre-weekly': day, britishtheatrecom: day };
   const input = { rows: HAMILTON, listings };
   const shows = [
     { id: 'h-tour', title: 'Hamilton', category: 'regional', tags: ['uk-tour'], venue: 'Palace Theatre, Manchester (UK Tour)', openingDate: '2023-11-11', closingDate: '2025-12-27' },

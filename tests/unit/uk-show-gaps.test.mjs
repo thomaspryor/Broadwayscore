@@ -46,6 +46,14 @@ test('the same panto title in two towns is two shows', () => {
   assert.deepEqual(findProductions(rows).map((g) => g.town).sort(), ['glasgow', 'nottingham']);
 });
 
+test('a tour hides its own stops from this card, and a tour that ended long ago hides nothing', () => {
+  const at = (title, h, day, n) => [row('thereviewshub', day, `${title} – ${h}`, `t${n}`), row('whatsonstage', day, `${title} at ${h} – review`, `u${n}`), row('thestage', day, `${title} review at ${h}`, `v${n}`)];
+  const towns = (rows) => buildPlan({ rows, listings }, [{ ...PAGE, title: 'Other' }], RUN).shows.map((g) => g.town);
+  assert.deepEqual(towns(['Leeds Playhouse', 'Nottingham Playhouse', 'Birmingham Hippodrome'].flatMap((h, i) => at('Hamilton', h, `2026-11-1${i}`, i))), []);
+  const old = ['Leeds Playhouse', 'Nottingham Playhouse', 'Birmingham Hippodrome'].flatMap((h, i) => at('Hamilton', h, `2025-03-1${i}`, i));
+  assert.deepEqual(towns([...old, ...at('Hamilton', 'Leeds Playhouse', '2026-12-10', 'n')]), ['leeds']);
+});
+
 const RUN = { now: '2027-01-01T12:00:00Z' };
 const listings = Object.fromEntries(['thereviewshub', 'whatsonstage', 'guardian', 'thestage', 'telegraph', 'standard', 'artsdesk', 'british-theatre'].map((o) => [o, '2027-01-01T10:00:00Z']));
 
@@ -128,6 +136,12 @@ test('no title is better than a wrong one', () => {
 test('the theatre line outranks a company tag: an RSC tour stop is not filed at Stratford', () => {
   const it = item('Hamlet review – a stormy night', 'hamlet-review', 'Theatre Royal, Newcastle', 'The RSC on tour', 'Royal Shakespeare Company');
   assert.equal(extractGuardianReview(it), null);
+});
+
+test('a theatre line with no town leaves the market to the tags', () => {
+  const old = item('Tru review – sharp', 'tru-review', 'Old Vic', 'x', 'Old Vic');
+  assert.equal(extractGuardianReview(old)?.market, 'west-end');
+  assert.equal(extractGuardianReview(item('Tru review – sharp', 'tru-review', 'Booth theatre, Broadway', 'x'))?.market, 'nyc');
 });
 
 test('a name the Guardian tags in front still matches the page that carries it', () => {

@@ -54,7 +54,9 @@ function parseArgs(argv) {
   return o;
 }
 
-const MIN_FRESH = 5; // of the 7 outlets the workflow step refreshes
+// The outlets its own workflow step refreshes. The step before it refreshes seven more (BRO-10515), which must not stand in for these.
+const OWN_LISTINGS = ['west-end-best-friend', 'all-that-dazzles-uk', 'theatre-weekly', 'britishtheatrecom', 'whatsonstage', 'thestage', 'thereviewshub'];
+const MIN_FRESH = 5;
 const MASS_EDIT = 60; // more items than this last edited on one day is a site-wide re-save (busiest real day: 48, The Stage)
 
 const readJson = (f, fallback) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return fallback; } };
@@ -97,7 +99,7 @@ function buildPlan({ rows, listings, incomplete = [] }, shows, { now, recentDays
   if (incomplete.includes(HUB)) problems.push('The Reviews Hub listing was only partly read');
   if (!rows.some((r) => r.o === HUB && r.d >= since)) problems.push('no recent rows from The Reviews Hub');
   // A tour needs three outlets, so too few refreshed listings would read as "nothing missing".
-  const fresh = Object.values(listings || {}).filter((d) => (Date.parse(now) - Date.parse(d || 0)) / DAY <= FRESH_DAYS).length;
+  const fresh = Object.entries(listings || {}).filter(([o, d]) => OWN_LISTINGS.includes(o) && (Date.parse(now) - Date.parse(d || 0)) / DAY <= FRESH_DAYS).length;
   if (fresh < MIN_FRESH) problems.push(`only ${fresh} listings were refreshed in this run, at least ${MIN_FRESH} are needed`);
   // A decision covers the tour it was made about, not a later one of the same title.
   const decided = (t) => { const d = dispositions[t.key]; return !!d && (!d.decidedAt || t.first <= d.decidedAt); };

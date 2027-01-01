@@ -17,7 +17,8 @@ require('./lib/refuse-bare-show-flag').refuseBareShowFlag(module);
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
-const { missingShows } = require('./lib/uk-show-gaps');
+const { norm } = require('./lib/venue-metro');
+const { missingShows, townIn } = require('./lib/uk-show-gaps');
 const { missingTours } = require('./lib/uk-tour-gaps');
 const { loadListings } = require('./uk-tour-gaps-weekly');
 const { fileListCard, isoWeek } = require('./catalog-gap-weekly');
@@ -62,11 +63,13 @@ function buildPlan({ rows, listings, incomplete = [], leads = [] }, shows, { now
   if (incomplete.includes(HUB)) problems.push('The Reviews Hub listing was only partly read');
   if (fresh.length < MIN_FRESH) problems.push(`only ${fresh.length} listings were refreshed in this run, at least ${MIN_FRESH} are needed`);
   if (problems.length) return { ok: false, problems, week: isoWeek(now), shows: [], capped: [] };
-  const tours = new Set(missingTours(rows, shows).map((t) => t.key));
   // Reviews start up to two months before the last one, so read a little further back than we report.
   const from = new Date(Date.parse(now) - (recentDays + 60) * DAY).toISOString().slice(0, 10);
+  // Left to the tour card only when this theatre is a stop of a tour still on the road: an Aladdin tour is not every Aladdin.
+  const tours = missingTours(rows, shows).filter((t) => t.last >= from);
+  const onTour = (g) => tours.some((t) => t.key === g.key && t.houses.some((h) => townIn(norm(h)) === g.town));
   const decided = (g) => { const d = dispositions[keyOf(g)]; return !!d && (!d.decidedAt || g.first <= d.decidedAt); };
-  const all = missingShows([...rows, ...leads].filter((r) => r.d >= from), shows).filter((g) => g.last >= since && !tours.has(g.key) && !decided(g));
+  const all = missingShows([...rows, ...leads].filter((r) => r.d >= from), shows).filter((g) => g.last >= since && !onTour(g) && !decided(g));
   return { ok: true, problems, week: isoWeek(now), shows: all.slice(0, maxNew), capped: all.slice(maxNew).map(keyOf) };
 }
 

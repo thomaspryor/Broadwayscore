@@ -171,7 +171,7 @@ function entryFor(g) {
   for (const r of g.reviews) {
     for (const t of [r.house, r.h]) {
       const e = t && ukVenueEntry(t);
-      if (e && townIn(norm(`${e.venue} ${e.city} ${(e.aliases || []).join(' ')}`))) return e;
+      if (e && townIn(norm(`${e.venue} ${e.city} ${(e.aliases || []).join(' ')}`)) === g.town) return e;
     }
   }
   return null;

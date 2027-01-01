@@ -114,9 +114,11 @@ function extractGuardianReview(item) {
   if (lead) {
     // The bold theatre line says where it was seen, so it outranks tags: the RSC is tagged on its tours too.
     if (/\blondon\b/i.test(lead)) return { title, market: 'west-end', lead, ...(alsoAs ? { alsoAs } : {}) };
-    if (/\bnew york\b/i.test(lead)) return { title, market: 'nyc', ...(alsoAs ? { alsoAs } : {}) };
+    if (/\b(?:new york|broadway|brooklyn|manhattan)\b/i.test(lead)) return { title, market: 'nyc', ...(alsoAs ? { alsoAs } : {}) };
     const house = ukFlagshipVenueFor({ slug: `review ${lead}` });
-    return house ? { title, market: 'uk-regional', venue: house.venue } : null;
+    if (house) return { title, market: 'uk-regional', venue: house.venue };
+    // A town we do not cover. A bare name ("Old Vic") says too little, so the tags below decide.
+    if (lead.includes(',')) return null;
   }
   if (tags.includes('london') || slugTokens.includes('london') || tags.some(t => GUARDIAN_LONDON_VENUE_TAGS.has(t))) {
     return { title, market: 'west-end' };

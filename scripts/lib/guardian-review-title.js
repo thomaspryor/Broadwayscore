@@ -8,7 +8,8 @@
  * a round-up never does, and the headline or standfirst spells the title out.
  *
  * The title is the capitalised phrase that the article's address also spells, at the place the address starts after
- * any person or company the Guardian tagged. The words always come from the text; the address only says which words.
+ * any person or company the Guardian tagged. The name always comes from the text; the address says which words, and
+ * completes them with a leading The/A or a closing "the Musical" that the sentence left out.
  * Null when two phrases are equally likely: a wrong title would put up a page for a show that does not exist.
  */
 const { foldDiacritics } = require('./title-match');
@@ -56,7 +57,7 @@ function phrasesIn(text, slug) {
 }
 
 // Words the Guardian puts between a title and the theatre that are no part of a longer name.
-const AFTER_TITLE = new Set(['the', 'a', 'new', 'musical', 'play', 'drama', 'comedy', 'cabaret', 'panto', 'pantomime', 'show', 'revival', 'one', 'part', 'production', 'at', 'in']);
+const AFTER_TITLE = new Set(['the', 'a', 'new', 'musical', 'play', 'drama', 'comedy', 'cabaret', 'panto', 'pantomime', 'show', 'revival', 'one', 'part', 'production']);
 
 /** { title, alsoAs } for a sentence headline, or null. alsoAs puts the tagged person or company in front. `slug` is the address's last part, `tags` the item's keyword names. */
 function titleFromSentence({ headline, description, slug, tags = [] }) {
@@ -85,7 +86,7 @@ function titleFromSentence({ headline, description, slug, tags = [] }) {
   const fits = (from) => all.filter((p) => p.at === from || (p.at === from + 1 && /^(?:the|a|an)$/.test(s[from])));
   let found = fits(start).filter((p) => !isTag(p));
   // A tag can be the show itself (Hamilton, Romeo and Juliet), so nothing left after the tags means start again with them.
-  if (!found.length && start) found = fits(0);
+  if (!found.length && start) { start = 0; found = fits(0); }
   if (!found.length) return null;
   const best = found.reduce((a, b) => (b.len + b.at > a.len + a.at ? b : a));
   const rest = all.filter((p) => p.at >= best.at + best.len && !isTag(p));
@@ -98,11 +99,11 @@ function titleFromSentence({ headline, description, slug, tags = [] }) {
   for (const t of named) { const at = after.findIndex((_, n) => t.every((w, x) => after[n + x] === w)); if (at >= 0) after = [...after.slice(0, at), ...after.slice(at + t.length)]; }
   if (after.some((w) => !AFTER_TITLE.has(w))) return null;
   let title = best.title;
-  if (best.at === start + 1 || (best.at === 1 && !start)) title = `${s[best.at - 1].replace(/^./, (c) => c.toUpperCase())} ${title}`;
+  if (best.at === start + 1) title = `${s[best.at - 1].replace(/^./, (c) => c.toUpperCase())} ${title}`;
   const tail = s.slice(best.at + best.len, best.at + best.len + 2).join(' ');
   if (tail === 'the musical' && !/musical$/i.test(title)) title = `${title} the Musical`;
   // "taylor-mac-holiday-sauce": the catalogue may hold it as "Taylor Mac: Holiday Sauce", so the name travels along.
-  const by = best.at >= start && start ? s.slice(0, start).join(' ') : null;
+  const by = start ? s.slice(0, start).join(' ') : null;
   return { title, alsoAs: by ? `${by}: ${title}` : null };
 }
 
