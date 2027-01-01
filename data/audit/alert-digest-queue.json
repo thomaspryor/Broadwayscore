@@ -260,5 +260,33 @@
       }
     ],
     "queuedAt": "2027-01-01T14:51:47.661Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not c#d21722f3d7",
+    "title": "Test red on main: reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure] (revival-promo-older-broadway.test.mjs)",
+    "description": "tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10439-short-web-search-rows. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53153290506",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages",
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/revival-promo-older-broadway.test.mjs::reviews.json: other productions' reviews are not counted on the older pages [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53153290506"
+      }
+    ],
+    "queuedAt": "2027-01-01T15:13:15.598Z"
   }
 ]
