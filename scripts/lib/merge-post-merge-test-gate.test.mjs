@@ -5,9 +5,9 @@ import { tmpdir as __bro8124Tmp } from 'node:os';
 if (!process.env.BSC_JOB_LEASE_ROOT) {
   process.env.BSC_JOB_LEASE_ROOT = __bro8124Mk(`${__bro8124Tmp()}/lease-fixture-`);
   const __leaseDir = process.env.BSC_JOB_LEASE_ROOT;
-  process.on('exit', () => { try { __bro8124Rm(__leaseDir, { recursive: true, force: true }); } catch { /* best-effort */ } });
+  process.on('exit', () => { try { __bro8124Rm(__leaseDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); } catch { /* best-effort */ } });
 }
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -94,8 +94,13 @@ test('shouldRunTestGate: false on empty/undefined input', () => {
 // check (a scratch branch + merge-worktree-to-main.sh) was run separately by
 // hand; see the card. ---
 
+const scratchRepos = [];
+after(() => {
+  for (const dir of scratchRepos) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+});
 function makeScratchRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-test-gate-'));
+  scratchRepos.push(dir);
   fs.mkdirSync(path.join(dir, 'scripts', 'lib'), { recursive: true });
   return dir;
 }
@@ -621,13 +626,14 @@ test('runTestGate: a spawn-layer failure names the errno and the signal instead 
   assert.match(result.reason, /SIGTERM/, 'a timeout kill must be named, not reported as status=null');
 });
 
-test('runTestGate: a timeout-killed merged run is NOT retried (BRO-6184), and the kill is named', () => {
+test('runTestGate: repeated timeouts block after one retry, and the kill is named (BRO-10404)', () => {
   const dir = makeScratchRepo();
   writeFailingTest(dir);
   let spawns = 0;
   const result = runTestGate({
     cwd: dir,
     changedFiles: ['scripts/lib/review-file-writer.js'],
+    env: { MERGE_TEST_GATE_NO_LOAD_SCALING: '1' },
     execFn: () => {
       spawns++;
       return { status: null, signal: 'SIGTERM', error: Object.assign(new Error('spawnSync node ETIMEDOUT'), { code: 'ETIMEDOUT' }), stdout: '', stderr: '' };
@@ -635,10 +641,10 @@ test('runTestGate: a timeout-killed merged run is NOT retried (BRO-6184), and th
     makeBaselineCheckout: () => ({ dir, prepared: true }),
     removeBaselineCheckout: () => {},
   });
-  assert.equal(spawns, 1, 'a timeout kill must not double the wait with an unparseable-death retry');
+  assert.equal(spawns, 2, 'a timeout gets one bounded retry');
   assert.equal(result.passed, false);
   assert.match(result.reason, /killed before finishing/);
-  assert.doesNotMatch(result.reason, /twice|re-ran/);
+  assert.match(result.reason, /2 runs/);
 });
 
 test('the Land job cap (BRO-6184, BRO-8027): above the 8 min that killed runner merged runs, and the outer land cap covers merged + baseline at that cap', () => {
@@ -697,10 +703,9 @@ test('BRO-8027 floorSummaryLine: finds the verdict after notes that end without 
   assert.equal(floorSummaryLine(null), null);
 });
 
-test('runTestGate: surfacing spawn error/signal changes NO pass/fail decision — status 0 still passes', () => {
-  // The invariant that pins the BRO-2874 fix as message-only. `mergedPassed` is
-  // `result.status === 0`; if anyone later folds `result.error` into that
-  // predicate, this flips to false and this test fails.
+test('runTestGate: status 0 cannot clear a spawn error or signal (BRO-10404)', () => {
+  // A killed child can report status 0. Its spawn error still means the run
+  // did not finish, so it cannot be trusted as a passing test result.
   const dir = makeScratchRepo();
   writeFailingTest(dir);
   const result = runTestGate({
@@ -716,7 +721,7 @@ test('runTestGate: surfacing spawn error/signal changes NO pass/fail decision �
     makeBaselineCheckout: () => ({ dir, prepared: true }),
     removeBaselineCheckout: () => {},
   });
-  assert.equal(result.passed, true, 'status===0 is the sole pass predicate; error/signal must not block');
+  assert.equal(result.passed, false, 'a spawn error or signal must still block');
 });
 
 test('runTestGate with baseline DISABLED (MERGE_TEST_GATE_SKIP_BASELINE=1) still names the real cause — the escape hatch the die text recommends must not be worse (BRO-2874)', () => {
@@ -1593,7 +1598,7 @@ test('runTestGate passes ONE computed cap to every spawn and keeps the kill fail
   assert.equal(caps.length, 1);
   assert.ok(Number.isInteger(caps[0]) && caps[0] >= TEST_GATE_LOCAL_MIN_TIMEOUT_MS && caps[0] <= TEST_GATE_MAX_TIMEOUT_MS);
   assert.match(pass.reason, new RegExp(`in \\d+s \\(cap ${Math.round(caps[0] / 1000)}s\\)`));
-  // a kill still blocks, is not retried, and never consults the baseline
+  // A local kill still blocks without retrying past the local push lock.
   let spawns = 0;
   const killed = runTestGate({ cwd: process.cwd(), changedFiles: files, onlyListed: true, env: {},
     makeBaselineCheckout: () => { throw new Error('baseline must not be consulted'); },

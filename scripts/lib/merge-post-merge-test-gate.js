@@ -813,18 +813,23 @@ function runTestGate({ cwd, changedFiles, execFn = defaultExec, makeBaselineChec
   // replaces the first, so everything downstream (baseline diff, reason) sees
   // whatever the second run actually produced.
   let retriedUnparseable = false;
-  // BRO-6184: a spawn killed by the timeout is not retried. The retry just
-  // doubles the wait (and the cap) on the same loaded runner; the kill is
-  // reported by the fail-safe below with its real cause.
+  // BRO-10404 / RULE21: a timeout without a reported test failure is also
+  // incomplete evidence. Land's existing NO_LOAD_SCALING env selects its
+  // 14-min cap, and its 30-min outer cap fits one retry on the same tree and
+  // selection. The legacy local push lock lasts only 15 min, so it keeps
+  // refusing timeouts without retrying. Never retry a parsed red test, and
+  // never let a second incomplete run reach baseline diffing.
   const killedByTimeout = !!(result.error && result.error.code === 'ETIMEDOUT');
-  if (retryUnparseable && !killedByTimeout && result.status !== 0 && parseTapOutput(output, safeRealpath(cwd)).failures.size === 0) {
+  const canRetry = !killedByTimeout || env.MERGE_TEST_GATE_NO_LOAD_SCALING === '1';
+  const retryCause = killedByTimeout ? 'a timeout' : 'an unparseable first run';
+  if (retryUnparseable && canRetry && (result.status !== 0 || killedByTimeout) && parseTapOutput(output, safeRealpath(cwd)).failures.size === 0) {
     retriedUnparseable = true;
     const first = describeExit(result);
     result = execFn(cwd, testFiles, timeoutMs);
     output = `${result.stdout || ''}${result.stderr || ''}`;
-    output += `\n\n⚠ post-merge test floor: first merged run died unparseably (${first}); re-ran once, second run: ${describeExit(result)}`;
+    output += `\n\n⚠ post-merge test floor: first merged run ${killedByTimeout ? 'timed out' : 'died unparseably'} (${first}); re-ran once, second run: ${describeExit(result)}`;
   }
-  const mergedPassed = result.status === 0;
+  const mergedPassed = result.status === 0 && !result.signal && !result.error;
   // BRO-7947/8094: wall time on EVERY result line. The cap applies per run, and
   // the total includes any retry plus the baseline checkout and run, so the
   // merged run's own time is reported apart from the total.
@@ -857,7 +862,7 @@ function runTestGate({ cwd, changedFiles, execFn = defaultExec, makeBaselineChec
       ran: true,
       passed: mergedPassed,
       output,
-      reason: `ran ${testFiles.length} file(s) in ${wallSec()}s (cap ${Math.round(timeoutMs / 1000)}s); ${describeExit(result)}${retriedUnparseable ? (mergedPassed ? ' (passed on re-run after an unparseable first run)' : ' (unparseable on both runs; baseline NOT consulted)') : ''}`,
+      reason: `ran ${testFiles.length} file(s) in ${wallSec()}s (cap ${Math.round(timeoutMs / 1000)}s); ${describeExit(result)}${retriedUnparseable ? (mergedPassed ? ` (passed on re-run after ${retryCause})` : ` (re-ran once after ${retryCause}; baseline NOT consulted)`) : ''}`,
     };
   }
 
