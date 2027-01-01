@@ -106,6 +106,7 @@ const UH = require(path.join(ROOT, 'scripts/lib/codex-ui-hold.js'));
 const AH = require(path.join(ROOT, 'scripts/lib/codex-automation-hold.js'));
 const DF = require(path.join(ROOT, 'scripts/lib/codex-data-fixes.js'));
 const TL = require(path.join(ROOT, 'scripts/lib/codex-trust-ladder.js'));
+const LH = require(path.join(ROOT, 'scripts/lib/codex-landed-history.js')); // BRO-10454
 const PF = require(path.join(ROOT, 'scripts/lib/codex-sandbox-preflight.js'));
 const { createSandbox, sandboxUser, judgeLandSandboxed, readSandboxFile, JSON_MARK } = require(path.join(ROOT, 'scripts/lib/codex-sandbox.js'));
 const GPG = require(path.join(ROOT, 'scripts/lib/git-proc-guard.js'));
@@ -1096,6 +1097,12 @@ async function moveCard(id, state, comment) {
   return r;
 }
 
+const FOUR_DAYS_MS = 4 * 24 * 3600_000;
+const historyIo = {
+  git: (args) => git(args, ROOT),
+  gh: (args) => sh('gh', args, { timeoutMs: 120_000 }),
+  repo: process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore',
+};
 /** The card's runner commit is on origin/main (a landing that outlived wait-for-land). */
 // ROOT, not WT: recoverOrphans runs before setupWorktree, and in a fresh container the runner
 // worktree does not exist yet, so a WT git call threw and read as "not on main" (BRO-5287:
@@ -1104,8 +1111,8 @@ async function moveCard(id, state, comment) {
 function landedOnMain(id, sinceMs, { onError = false } = {}) {
   try {
     git(['fetch', 'origin', 'main'], ROOT);
-    const since = Number.isFinite(sinceMs) ? new Date(sinceMs).toISOString() : '4.days';
-    return git(['log', 'origin/main', `--since=${since}`, '--author=Codex runner', '--format=%H', '-F', `--grep=fix(${id}):`], ROOT) !== '';
+    const { subjects, complete } = LH.runnerSubjectsSince(Number.isFinite(sinceMs) ? sinceMs : Date.now() - FOUR_DAYS_MS, historyIo);
+    return LH.landedIds(subjects).includes(id) || (complete ? false : onError);
   } catch { return onError; }
 }
 
@@ -1118,6 +1125,7 @@ function landedOnMain(id, sinceMs, { onError = false } = {}) {
 async function applyLandedPlans(id, opts = {}) {
   const io = {
     git: (args) => git(args, ROOT),
+    lastCommitTo: (file) => LH.lastCommitTo(file, historyIo),
     log,
     dispatch: (args) => new Promise((resolve) => {
       const p = spawn('node', ['scripts/cloud-dispatch.js', ...args], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], env: process.env });
@@ -2129,6 +2137,12 @@ async function main() {
 /** Cards (distinct BRO ids) landed on main in the last 24h by this runner vs the Claude sessions (R.landedPerLane). */
 function landedPerLane() {
   try {
+    // A shallow clone holds only the newest commits (BRO-10454: it said 1 when there were 13). GitHub counts this
+    // runner's; the Claude count would need every commit of the day, so it is left out rather than wrong.
+    if (LH.isShallow(historyIo.git)) {
+      const { subjects, complete } = LH.runnerSubjectsSince(Date.now() - 24 * 3600_000, historyIo);
+      return `Codex runner ${complete ? '' : 'at least '}${LH.landedIds(subjects).length} card(s) (Claude sessions not counted: short git history here)`;
+    }
     const lane = R.landedPerLane(git(['log', 'origin/main', '--since=24.hours', `--format=${R.LANDED_LOG_FORMAT}`], ROOT));
     return `Codex runner ${lane.codex} card(s), Claude sessions ${lane.claude} card(s)`;
   } catch { return 'unknown (git log failed)'; }
@@ -2147,18 +2161,21 @@ function ladderLine() {
 
 /** Close cards whose runner commit reached main after an earlier run stopped waiting (left In Progress). */
 async function reconcileLanded(stats, { onlyDeferred = false } = {}) {
-  let subjects = '';
-  try { subjects = git(['log', 'origin/main', '--since=4.days', '--author=Codex runner', '--format=%s'], ROOT); } catch { return; }
-  const ids = [...new Set(subjects.split('\n').map((l) => (l.match(/^fix\((BRO-\d+)\):/) || [])[1]).filter(Boolean))];
+  let ids = [];
+  try {
+    const { subjects, complete } = LH.runnerSubjectsSince(Date.now() - FOUR_DAYS_MS, historyIo);
+    if (!complete) log('reconcile: GitHub did not give the full list of landed cards; settling the ones it named');
+    ids = LH.landedIds(subjects);
+  } catch (e) { log(`reconcile: could not read what landed (${String(e.message).split('\n')[0]})`); return; }
   for (const id of ids) {
     const card = await linear.getIssue(id).catch(() => null);
     if (!card || !card.state || card.state.type !== 'started') continue;
-    // Only when the runner's own newest note on the card is "landing did not finish" (not a reopen).
-    const notes = ((await linear.listIssueComments([id]).catch(() => new Map())).get(id) || [])
-      .filter((c) => String(c.body || '').startsWith('## Codex runner'));
-    if (!notes.length || !notes[0].body.startsWith('## Codex runner: landing did not finish')) continue;
+    // Only when the runner's own newest note on the card is "landing did not finish" (not a reopen), and no session
+    // has claimed it since.
+    const waits = LH.awaitsReconcile((await linear.listIssueComments([id]).catch(() => new Map())).get(id));
+    if (!waits.settle) continue;
     // A deferred data-fix apply is for a runner that can dispatch; a cloud slot re-reading it would only defer again.
-    const deferred = notes[0].body.startsWith(DEFER_HEADING);
+    const deferred = waits.note.startsWith(DEFER_HEADING);
     if (DF.reconcileSkips({ deferred, onlyDeferred, canDispatch: DF.canReconcileDeferred() })) continue;
     const partial = await partialLanding(id, NaN);
     if (partial === null) continue;

@@ -226,7 +226,8 @@ test('daily-runner wiring: apply inside settleLanded before Done; prompt rule be
   assert.ok(deferred.includes('return false') && !deferred.includes('moveCard') && !deferred.includes('bounced'));
   // reconcileLanded only retries a card whose newest runner note starts with this heading.
   assert.match(src, /const DEFER_HEADING = '## Codex runner: landing did not finish/);
-  assert.match(src, /startsWith\('## Codex runner: landing did not finish'\)/);
+  const heading = src.match(/const DEFER_HEADING = '([^']+)'/)[1];
+  assert.deepEqual(createRequire(import.meta.url)('../../scripts/lib/codex-landed-history.js').awaitsReconcile([{ body: `${heading}\n\nwhy` }]), { settle: true, note: `${heading}\n\nwhy` });
   // The lane's base slot (gha: 3) reconciles deferred applies; slot 0 alone never would on the GHA lane.
   assert.match(src, /DF\.reconcileSkips\(\{ deferred, onlyDeferred, canDispatch: DF\.canReconcileDeferred\(\) \}\)/);
   // BRO-6260: a cloud runner with CODEX_CAN_DISPATCH=1 still leaves deferred applies to the GHA lane.

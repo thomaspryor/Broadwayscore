@@ -553,9 +553,11 @@ test('recovery git calls run in ROOT: they run before the runner worktree exists
     assert.ok(start >= 0, fn);
     const body = src.slice(start, src.indexOf('\n}\n', start));
     const calls = body.match(/\bgit\(\[[^\]]*\][^)]*\)/g) || [];
-    assert.ok(calls.length > 0, `${fn} has git calls`);
+    // BRO-10454: what has landed is read through historyIo, whose git runs in ROOT too.
+    assert.ok(calls.length > 0 || /, historyIo\)/.test(body), `${fn} has git calls`);
     for (const c of calls) assert.match(c, /,\s*ROOT\)$/, `${fn}: ${c} must pass ROOT`);
   }
+  assert.match(src, /const historyIo = \{\n  git: \(args\) => git\(args, ROOT\),/);
 });
 
 test('lock pushes skip git hooks: the pre-push code audits refused bookkeeping stamps (BRO-5287)', () => {
