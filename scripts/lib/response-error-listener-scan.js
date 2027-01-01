@@ -46,7 +46,19 @@ function scanSource(src, file = 'x.js') {
     }
     return null;
   };
-  const blockOf = (n) => { while (!ts.isBlock(n) && !ts.isSourceFile(n) && !isFn(n)) n = n.parent; return n; };
+  // The smallest piece of code that always runs together with `n`: its block, or the
+  // brace-less branch, case, ternary arm or `a && ...` right side it sits in.
+  const LOGICAL = new Set([ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken]);
+  const blockOf = (n) => {
+    for (; ; n = n.parent) {
+      const p = n.parent;
+      if (!p || ts.isBlock(n) || isFn(n) || ts.isCaseOrDefaultClause(n)) return n;
+      if (ts.isIfStatement(p) && n !== p.expression) return n;
+      if (ts.isIterationStatement(p, false) && n === p.statement) return n;
+      if (ts.isConditionalExpression(p) && n !== p.condition) return n;
+      if (ts.isBinaryExpression(p) && n === p.right && LOGICAL.has(p.operatorToken.kind)) return n;
+    }
+  };
   const within = (n, outer) => n.pos >= outer.pos && n.end <= outer.end;
 
   // `a.on('x', f).on('y', g)` -> the identifier/expression the chain hangs off.
@@ -90,7 +102,7 @@ function scanSource(src, file = 'x.js') {
     const fn = ownerOf(id, id.text);
     if (!fn || !isResponse(fn, id.text)) return null;
     const key = `${fn.pos}:${id.text}`;
-    if (!readers.has(key)) readers.set(key, { name: id.text, reads: [], onEnd: new Set(), onClose: new Set(), guards: [] });
+    if (!readers.has(key)) readers.set(key, { name: id.text, reads: [], closes: [], guards: [] });
     return readers.get(key);
   };
   const visit = (n) => {
@@ -100,8 +112,8 @@ function scanSource(src, file = 'x.js') {
         const r = receiver(n);
         const s = ts.isIdentifier(r) ? slot(r) : null;
         const named = ts.isIdentifier(n.arguments[1]) ? n.arguments[1].text : null;
-        if (s && ev === 'end') { s.reads.push({ node: n, how: 'end' }); if (named) s.onEnd.add(named); }
-        if (s && ev === 'close' && named) s.onClose.add(named);
+        if (s && ev === 'end') s.reads.push({ node: n, how: 'end', named });
+        if (s && ev === 'close' && named) s.closes.push({ named, block: blockOf(n) });
         if (s && ev === 'error') s.guards.push(blockOf(n));
       } else if (ts.isPropertyAccessExpression(n.expression) && n.expression.name.text === 'pipe') {
         const r = receiver(n);
@@ -121,9 +133,9 @@ function scanSource(src, file = 'x.js') {
   const exempt = (line) => [lines[line - 1], lines[line - 2]].some((l) => /\/\/ response-error-ok: \S/.test(l || ''));
   const out = [];
   for (const s of readers.values()) {
-    if ([...s.onEnd].some((f) => s.onClose.has(f))) continue;
-    for (const { node, how } of s.reads) {
+    for (const { node, how, named } of s.reads) {
       if (s.guards.some((g) => within(node, g))) continue; // a listener in another branch does not count
+      if (named && s.closes.some((c) => c.named === named && within(node, c.block))) continue;
       const at = node.expression.name.getStart(sf);
       const line = sf.getLineAndCharacterOfPosition(at).line + 1;
       if (exempt(line)) continue;

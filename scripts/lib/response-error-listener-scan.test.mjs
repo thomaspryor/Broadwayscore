@@ -29,6 +29,12 @@ test('flags a reader that only waits for end, whatever the response is called', 
     "async function f() { const res = await open(); res.on('end', ok); }",
     "function read({ res }) { res.on('end', ok); }",
     "https.get(u, (res) => { if (a) { res.on('error', no); } else { res.on('end', ok); } });",
+    "https.get(u, (res) => { if (a) res.on('error', no); else res.on('end', ok); });",
+    "function readBody(res, onErr) { if (onErr) res.on('error', onErr); res.on('end', ok); }",
+    "function readBody(res, onErr) { onErr && res.on('error', onErr); res.on('end', ok); }",
+    "https.get(u, (res) => { a ? res.on('error', no) : res.on('end', ok); });",
+    "https.get(u, (res) => { switch (x) { case 1: res.on('error', no); break; default: res.on('end', ok); } });",
+    "https.get(u, (res) => { if (a) { res.on('close', finish); } else { res.on('end', finish); } });",
   ]) assert.equal(count(src), 1, src);
   assert.equal(count("https.get(u, (res: IncomingMessage) => { res.on('end', ok); });", 'a.ts'), 1);
 });
@@ -44,6 +50,8 @@ test('an error listener must be on the SAME response', () => {
 test('accepts the other ways a drop is noticed', () => {
   assert.equal(count("https.get(u, (res) => { res.on('end', finish); res.on('close', finish); });"), 0);
   assert.equal(count("https.get(u, (res) => { res.on('end', finish); res.on('close', () => clearTimeout(t)); });"), 1);
+  assert.equal(count("https.get(u, (res) => { res.on('end', finish); res.on('close', finish); res.pipe(ws); });"), 1, 'the pipe is still unguarded');
+  assert.equal(count("https.get(u, (res) => { res.on('error', no); if (a) res.on('end', ok); else res.pipe(ws); });"), 0);
   assert.equal(count("https.get(u, (res) => { res.pipe(a); pipeline(res, ws, cb); });"), 0);
   assert.equal(count("https.get(u, (res) => {\n// response-error-ok: observer only\nres.on('end', ok); });"), 0);
   assert.equal(count("https.get(u, (res) => {\n// response-error-ok:\nres.on('end', ok); });"), 1, 'an exemption needs a reason');
