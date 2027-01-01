@@ -25,9 +25,10 @@ function hostOf(u) {
 }
 
 /** A sitemap config's address is built per run; its host is what the ledger records. */
-function templateUrl(c) {
-  if (typeof c.urlTemplate !== 'function') return c.urlTemplate;
-  return c.urlTemplate(new Date().getUTCFullYear()); // same call as the poller; a throw must surface, not hide the feed
+function templateUrls(c) {
+  if (typeof c.urlTemplate !== 'function') return [c.urlTemplate];
+  const year = new Date().getFullYear(); // the poller reads this year and last; a throw must surface, not hide the feed
+  return [c.urlTemplate(year), c.urlTemplate(year - 1)];
 }
 
 /** Every "<outletId>|<host>" key the poller reads: each strategy config's url, urlTemplate and extraUrls. */
@@ -35,7 +36,7 @@ function feedKeys(configs) {
   const keys = new Set();
   for (const [outletId, c] of Object.entries(configs || {})) {
     if (!c || typeof c !== 'object') continue;
-    const urls = [c.url, c.apiBase, templateUrl(c), ...(c.extraUrls || []).map((e) => (typeof e === 'string' ? e : e && e.url))];
+    const urls = [c.url, c.apiBase, ...templateUrls(c), ...(c.extraUrls || []).map((e) => (typeof e === 'string' ? e : e && e.url))];
     for (const u of urls) { const h = u && hostOf(u); if (h) keys.add(`${outletId}|${h}`); }
   }
   return [...keys].sort();

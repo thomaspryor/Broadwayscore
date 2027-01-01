@@ -38,3 +38,9 @@ test('a sitemap feed (urlTemplate) needs a ledger row too (BRO-10435)', () => {
 test('a feed address that cannot be built fails loudly, never drops out of the ledger check', () => {
   assert.throws(() => L.feedKeys({ broken: { strategy: 'sitemap', urlTemplate: () => { throw new Error('boom'); } } }), /boom/);
 });
+
+test('both years the poller reads are checked', () => {
+  const year = new Date().getFullYear();
+  const keys = L.feedKeys({ y: { strategy: 'sitemap', urlTemplate: (n) => `https://y${n}.example.com/sitemap.xml` } });
+  assert.deepEqual(keys, [`y|y${year - 1}.example.com`, `y|y${year}.example.com`]);
+});
