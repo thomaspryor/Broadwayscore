@@ -49,6 +49,9 @@ describe('scoringRegression (clobber signature)', () => {
     // A stale copy whose flag predates the newer score is still a real clobber.
     const stale = { ...rest, needsRescore: true, rescoreFlaggedAt: '2026-12-14T08:00:00.000Z' };
     assert.equal(scoringRegression(prev, stale).kind, 'clobbered');
+    // So is a newer flag riding on an older score.
+    const oldScore = { ...rest, llmMetadata: { scoredAt: '2026-12-10T00:00:00.000Z' }, needsRescore: true, rescoreFlaggedAt: '2026-12-15T08:02:06.820Z' };
+    assert.equal(scoringRegression(prev, oldScore).kind, 'clobbered');
   });
   test('a different star on the two sides is not a regression', () => {
     assert.equal(scoringRegression(anchored(), { ...reverted(), originalScoreNormalized: 60 }), null);

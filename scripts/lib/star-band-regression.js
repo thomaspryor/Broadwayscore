@@ -70,7 +70,8 @@ function scoringRegression(prev, next) {
   // flag alone makes the stamp look older while the score is untouched (BRO-9421: all three
   // BRO-9380 "clobbers"). Same rule as carryNewerScoring: a flag raised after the newer
   // score is deliberate, not a revert.
-  if (next.needsRescore === true && Date.parse(next.rescoreFlaggedAt || '') > from) return null;
+  const scoreKept = JSON.stringify([prev.llmScore, prev.llmMetadata]) === JSON.stringify([next.llmScore, next.llmMetadata]);
+  if (scoreKept && next.needsRescore === true && Date.parse(next.rescoreFlaggedAt || '') > from) return null;
   const lostBand = !!(prev.llmScore && prev.llmScore.band) && !(next.llmScore && next.llmScore.band);
   return { kind: 'clobbered', from, to, lostBand };
 }
