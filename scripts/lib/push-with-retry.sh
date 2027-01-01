@@ -1087,7 +1087,7 @@ assert_no_conflict_markers() {
   # is generous for a local file scan; _timeout fails open (runs uncapped) if
   # no timeout binary exists, matching this file's other _timeout call sites.
   local scan_rc=0
-  printf '%s\n' "${existing[@]}" | _scan_conflict_markers || scan_rc=$?
+  printf '%s\n' ${existing[@]+"${existing[@]}"} | _scan_conflict_markers || scan_rc=$?
   if [ "$scan_rc" -gt 1 ]; then
     # No marker was seen, so HEAD is not proven corrupt: refuse, but leave it alone.
     echo "::error::Refusing to push: the conflict-marker scan of ${#existing[@]} file(s) did not finish (exit $scan_rc). Nothing was reset. Re-run, or bypass with PUSH_SKIP_CONFLICT_CHECK=1."
@@ -1760,7 +1760,7 @@ sync_restore_base_head() {
         [ -n "$f" ] && [ -f "$f" ] && candidate_files+=("$f")
       done < <(git diff --no-renames --name-only --diff-filter=ACM "$RESTORE_BASE_HEAD" "$current" 2>/dev/null || true)
       local candidate_rc=0
-      [ ${#candidate_files[@]} -eq 0 ] || printf '%s\n' "${candidate_files[@]}" | _scan_conflict_markers >/dev/null 2>&1 || candidate_rc=$?
+      [ ${#candidate_files[@]} -eq 0 ] || printf '%s\n' ${candidate_files[@]+"${candidate_files[@]}"} | _scan_conflict_markers >/dev/null 2>&1 || candidate_rc=$?
       # Only a marker that was actually found may leave these commits open to the
       # next reset; a scan that failed must not cost a concurrent writer a commit.
       if [ "$candidate_rc" -eq 1 ]; then
