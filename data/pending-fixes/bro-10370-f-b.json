@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10370-f-b",
   "planId": "ad4206f2-33c0-4eb0-a259-64223c3bb292",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2027-01-01T17:39:30.782Z",
   "afterPlan": "bro-10370-f",
   "submitter": {
@@ -105,5 +105,60 @@
         "description": "mamma-mia-tour-2026/fwtx--kenzie-johnson.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2027-01-01T18:42:27.672Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-outsiders-tour-2025/latimes--sarah-mosqueda.json wrongProduction: null -> true",
+      "reviewUrl": "https://www.latimes.com/socal/daily-pilot/entertainment/story/2026-10-20/the-outsiders-springs-from-page-to-stage-at-segerstrom"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-outsiders-tour-2025/latimes--sarah-mosqueda.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dirty-dancing-tour-2026/arkansas-democrat-gazette--eric-e-harrison.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dirty-dancing-tour-2026/arkansas-democrat-gazette--eric-e-harrison.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-notebook-tour-2025/the-state-news--tye-piotruchowski.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-notebook-tour-2025/the-state-news--tye-piotruchowski.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mamma-mia-tour-2026/oazis--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mamma-mia-tour-2026/oazis--unknown.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mamma-mia-tour-2026/fwtx--kenzie-johnson.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mamma-mia-tour-2026/fwtx--kenzie-johnson.json wrongProductionReason: null -> \"Interview, preview or news item, not a review of the tour\""
+    }
+  ],
+  "executedIn": "ci"
 }
