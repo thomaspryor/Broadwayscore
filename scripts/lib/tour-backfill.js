@@ -33,6 +33,7 @@ const UK_TEXT_RE = /\b(?:West End|London|Southwark|Edinburgh Fringe|UK (?:and|&)
 // Only names no North American tour plays: Manchester, Birmingham, Dublin and
 // the like are US tour stops too (BRO-4656 review).
 const UK_TOUR_TEXT_RE = /\b(?:UK (?:and|&) Ireland|(?:UK|British) tour|Milton Keynes|Hull New Theatre|Bristol Hippodrome|Wolverhampton|Llandudno|Blackpool|Woking|Dartford|Cardiff|Edinburgh|Wimbledon)\b/;
+const NA_TOUR_TEXT_RE = /\b(?:North American|US|U\.S\.|national) (?:touring|tour)\b/i;
 // Stop cities that are also UK cities ("London, ON" on three tours): naming
 // one says nothing about which country the critic was in, so these match a
 // stop by venue only.
@@ -542,7 +543,13 @@ function decideTourIntegrity(plan, listFiles) {
     // Mincemeat, Life of Pi); a UK town or a UK tour is where it is playing.
     const ukText = UK_TOUR_TEXT_RE.test(text);
     const namesStop = names.some(n => text.includes(n));
-    if (ukOutlet || isOverseasHost(data.url) || (ukText && !namesStop)) {
+    // A London-listed outlet can send a critic to the US tour (Curtain Call at
+    // the Kennedy Center, BRO-10370): a review of a stop, at that date, that names
+    // its venue or speaks of the North American tour is the tour's. No setting
+    // cities here: Hamilton's story names Washington, and so does this review.
+    const st = ukOutlet && !ukText ? matchStop(data, stops, null, plan.ctx.genericVenues) : null;
+    const atStop = st && (namedByVenue(text, st, plan.ctx.genericVenues) || NA_TOUR_TEXT_RE.test(text));
+    if ((ukOutlet && !atStop) || isOverseasHost(data.url) || (ukText && !namesStop)) {
       out.push({ showId: plan.tourId, file, kind: 'uk-on-tour',
         reason: `UK or overseas production reviewed, not the North American tour; ${INTEGRITY_TAG}` });
     }

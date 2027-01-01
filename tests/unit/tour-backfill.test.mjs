@@ -364,6 +364,22 @@ test('a London outlet never moves to the tour, even when its text names a stop',
   assert.equal(classifyTourBackfill(data, ctx).reason, 'uk-production');
 });
 
+test('tour integrity keeps a London-listed outlet reviewing a US stop on the tour (BRO-10370)', () => {
+  const stops = [{ city: 'Washington, DC', venue: 'Opera House', start: '2022-08-02', end: '2022-10-09' }];
+  const us = 'I attended a performance at the Kennedy Center in Washington, D.C. by a cast of the North American Tour.';
+  const files = {
+    'hamilton-2015': [{ file: 'nyt.json', data: { publishDate: '2015-08-06', fullText: 'Washington takes command on Broadway.' } }],
+    'hamilton-tour-2017': [
+      { file: 'us.json', data: { outletId: 'curtaincallbway', publishDate: '2022-08-09', fullText: us } },
+      { file: 'london.json', data: { outletId: 'curtaincallbway', publishDate: '2022-08-09', fullText: 'Washington leads the cast at the Victoria Palace.' } },
+      { file: 'other-year.json', data: { outletId: 'curtaincallbway', publishDate: '2024-08-09', fullText: us } },
+      { file: 'uk-tour.json', data: { outletId: 'curtaincallbway', publishDate: '2022-08-09', fullText: `${us} The UK tour plays Edinburgh.` } },
+    ],
+  };
+  const plan = { tourId: 'hamilton-tour-2017', fromIds: ['hamilton-2015'], ctx: { stops, ukOutlets: new Set(['curtaincallbway']) } };
+  assert.deepEqual(decideTourIntegrity(plan, id => files[id] || []).filter(r => r.kind === 'uk-on-tour').map(r => r.file),
+    ['london.json', 'other-year.json', 'uk-tour.json']);
+});
 test('tour integrity leaves human-ruled and locked files alone; US Manchester is not UK', () => {
   const stops = [{ city: 'Austin, TX', venue: 'Bass Concert Hall', start: '2025-10-21', end: '2025-10-26' }];
   const text = { publishDate: '2025-10-23', fullText: 'Gatsby glitters at Bass Concert Hall this week.' };
