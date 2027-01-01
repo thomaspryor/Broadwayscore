@@ -188,7 +188,7 @@
   {
     "conditionKey": "land-preexisting:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggrega#7bcc0e123b",
     "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure] (non-review-url-patterns.test.mjs)",
-    "description": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10437-list-scores. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53125954773",
+    "description": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10449-strict-replacements. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53123217800",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -208,10 +208,10 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53125954773"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53123217800"
       }
     ],
-    "queuedAt": "2027-01-01T12:52:30.888Z"
+    "queuedAt": "2027-01-01T13:06:36.655Z"
   },
   {
     "conditionKey": "land:land/bro-10436-roundup-2",
