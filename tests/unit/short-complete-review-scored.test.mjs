@@ -5,9 +5,14 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
+process.on('exit', useShowsFixture([{ id: 'an-invented-play-2017', title: 'An Invented Play', openingDate: '2017-04-27', category: 'broadway', status: 'closed' }]));
 process.env.TS_NODE_PROJECT = new URL('../../scripts/tsconfig.json', import.meta.url).pathname;
 require('ts-node/register');
 
@@ -173,4 +178,28 @@ describe('a legacy search row whose page text is a whole short review', () => {
     assert.equal(isUnverifiableWebSearchRow(locked, { forScoring: true }), true);
     assert.equal(isUnverifiableWebSearchRow(search({ llmScore: { score: 70 }, llmMetadata: { textSource: { type: 'fullText' } } })), false);
   });
+});
+
+const { verifierExcerpt } = require('../../scripts/lib/excerpt-fields.js');
+const { isCandidate, scan } = require('../../scripts/audit-stale-score-input.js');
+const SEARCH_ROW = {
+  showId: 'an-invented-play-2017', outletId: 'observer', criticName: 'A Critic', source: 'web-search', sources: ['web-search'],
+  url: 'https://observer.com/2017/04/an-invented-play-review/', dtliExcerpt: 'An invented one-sentence summary.', assignedScore: 80,
+  llmScore: { score: 80 }, llmMetadata: { textSource: { type: 'excerpt' } },
+};
+const SEARCH_PAGE = 'The revival opens on a bare stage, and the director of An Invented Play trusts it enough to leave it that way. The cast finds the anger under the jokes, and the second act lands harder than it has any right to. '.repeat(8);
+
+test('refetching the url does not vouch for the invented excerpt or the score read from it (BRO-10439)', () => {
+  const refetched = { ...SEARCH_ROW, sources: ['web-search', 'ingest-urls'] };
+  assert.equal(isUnverifiableWebSearchRow({ ...refetched, fullText: SEARCH_PAGE }), true, 'refetched, still scored from the excerpt');
+  assert.equal(isUnverifiableWebSearchRow({ ...refetched, fullText: SEARCH_PAGE, llmMetadata: { textSource: { type: 'fullText' } } }), false, 'rescored on the page');
+  assert.equal(verifierExcerpt(refetched), '', 'its excerpt is still the invented one');
+  assert.equal(isUnverifiableWebSearchRow({ ...refetched, sources: ['ingest-urls'], source: 'ingest-urls', fullText: SEARCH_PAGE }), false, 'a plain url submission is not this rule');
+  const unknownBasis = { ...SEARCH_ROW, sources: ['web-search'], contentTier: 'complete', fullText: SEARCH_PAGE, llmMetadata: {} };
+  const dir = mkdtempSync(join(tmpdir(), 'stale-score-'));
+  mkdirSync(join(dir, SEARCH_ROW.showId));
+  writeFileSync(join(dir, SEARCH_ROW.showId, 'observer--rex-reed.json'), JSON.stringify(unknownBasis));
+  const show = { id: SEARCH_ROW.showId, title: 'An Invented Play', openingDate: '2017-04-27', category: 'broadway', status: 'closed' };
+  assert.equal(scan(dir, new Map([[show.id, show]])).fixable, 1, 'a score with no record of its source is queued for a rescore');
+  assert.equal(isCandidate({ ...unknownBasis, sources: ['web-search', 'bww-roundup'] }), false, 'aggregator-backed row: not this rule');
 });

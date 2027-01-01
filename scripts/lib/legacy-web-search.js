@@ -17,10 +17,13 @@
  * "...-4c8b8c8a"). findWebSearchSourceWrites() is the class guard that keeps
  * any new code from writing that tag again (legacy-web-search.test.mjs).
  */
+// Our own refetch of a url adds this tag even when it gets no new text, so it vouches for the url and never for
+// the row's invented excerpt or a score read from it (BRO-10439: two such scores went live after a refetch).
+const URL_INGEST_SOURCE = 'ingest-urls';
 function isLegacyWebSearchOnly(data) {
   if (!data) return false;
   const sources = [].concat(data.sources || [], data.source || []).filter((x) => typeof x === 'string' && x);
-  return sources.length > 0 && sources.every((x) => x === 'web-search');
+  return sources.includes('web-search') && sources.every((x) => x === 'web-search' || x === URL_INGEST_SOURCE);
 }
 
 // `source: 'web-search'`, `source = "web-search"`, `sources.push('web-search')`.

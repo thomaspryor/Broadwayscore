@@ -5514,7 +5514,7 @@ const UNVERIFIABLE_SEARCH_SOURCES = new Set([...require('./unvetted-serp-sources
 function isUnverifiableWebSearchRow(data, opts) {
   if (!data) return false;
   const sources = [].concat(data.sources || [], data.source || []).filter((x) => typeof x === 'string' && x);
-  if (!sources.length || !sources.every((x) => UNVERIFIABLE_SEARCH_SOURCES.has(x))) return false;
+  if (!sources.length || !(isLegacyWebSearchOnly(data) || sources.every((x) => UNVERIFIABLE_SEARCH_SOURCES.has(x)))) return false;
   // BRO-5081: a url does not rescue a row the legacy LLM web-search step wrote
   // on its own. With no stored text, its score came from excerpt fields that
   // step wrote itself: 0 of 34 reachable review pages contained the excerpt
