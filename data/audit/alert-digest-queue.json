@@ -276,5 +276,36 @@
       }
     ],
     "queuedAt": "2027-01-01T08:27:30.774Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10436-roundup",
+    "title": "Landing blocked: colocated-tests red on land/bro-10436-roundup",
+    "description": "land.yml did not land land/bro-10436-roundup: the colocated-tests gate went red at 2e168e1978. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10436-roundup @ 2e168e1978 (origin/land/bro-10436-roundup) → origin/main @ c41a38d294 [land] attempt 1/3: rebased onto 11a784bba7, 3 file(s) changed — running checks [land] verified-base: main moved 1bfaa251d2 → 11a784bba7 across 2099 file(s), substantive — re-checking on the merged tree (+18 test file(s) changed on main since the verified base); small re-check: no file changed on  Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/53094707183",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10436-roundup"
+      },
+      {
+        "name": "gate",
+        "value": "colocated-tests"
+      },
+      {
+        "name": "tip",
+        "value": "2e168e1978b6cc40e056e2cb52a464844271d345"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/53094707183"
+      }
+    ],
+    "queuedAt": "2027-01-01T08:38:38.005Z"
   }
 ]

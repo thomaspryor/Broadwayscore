@@ -66749,13 +66749,13 @@
       "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure] (non-review-url-patterns.test.mjs)",
       "firstSeen": "2026-12-27T20:28:28.631Z",
       "incidentOpenedAt": "2027-01-01T03:16:02.829Z",
-      "lastSeen": "2027-01-01T08:34:54.906Z",
+      "lastSeen": "2027-01-01T08:38:38.211Z",
       "lastNotifiedAt": "2027-01-01T03:16:02.829Z",
       "lastSurfacedAt": "2027-01-01T03:16:02.829Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "land:land/bro-10093-critic-names": {
       "status": "resolved",
@@ -66855,12 +66855,13 @@
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
       "firstSeen": "2026-12-27T22:05:26.986Z",
       "incidentOpenedAt": "2026-12-31T08:19:52.750Z",
-      "lastSeen": "2027-01-01T08:34:54.861Z",
-      "lastNotifiedAt": "2027-01-01T08:34:54.861Z",
-      "lastSurfacedAt": "2027-01-01T08:34:54.861Z",
+      "lastSeen": "2027-01-01T08:38:38.162Z",
+      "lastNotifiedAt": "2027-01-01T08:25:25.115Z",
+      "lastSurfacedAt": "2027-01-01T08:25:25.115Z",
       "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 2
     },
     "land:land/bro-9780-adults-variant": {
       "status": "resolved",
@@ -69529,6 +69530,19 @@
       "lastSeen": "2027-01-01T08:27:30.773Z",
       "lastNotifiedAt": "2027-01-01T08:27:30.773Z",
       "lastSurfacedAt": "2027-01-01T08:27:30.773Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-10436-roundup": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: colocated-tests red on land/bro-10436-roundup",
+      "firstSeen": "2027-01-01T08:38:38.004Z",
+      "incidentOpenedAt": "2027-01-01T08:38:38.004Z",
+      "lastSeen": "2027-01-01T08:38:38.004Z",
+      "lastNotifiedAt": "2027-01-01T08:38:38.004Z",
+      "lastSurfacedAt": "2027-01-01T08:38:38.004Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
