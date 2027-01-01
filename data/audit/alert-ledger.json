@@ -10025,13 +10025,13 @@
       "title": "Overdue P0/P1 queue: 1 P0 older than 24h, 22 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2027-01-01T06:58:25.063Z",
+      "lastSeen": "2027-01-01T10:30:27.436Z",
       "lastNotifiedAt": "2027-01-01T01:25:41.117Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
       "notifyCount": 88,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -18880,13 +18880,13 @@
       "title": "LLM scoring daily spend over budget",
       "firstSeen": "2026-10-15T09:31:55.528Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.382Z",
-      "lastSeen": "2027-01-01T07:02:45.729Z",
+      "lastSeen": "2027-01-01T10:34:00.425Z",
       "lastNotifiedAt": "2027-01-01T01:28:22.382Z",
       "lastSurfacedAt": "2027-01-01T01:28:22.382Z",
       "notifyCount": 34,
       "cardId": null,
       "linearIdentifier": "BRO-10125",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "feedback-outcomes:2026-10-15T05:05:16.652944+00:00": {
       "status": "resolved",
@@ -40544,7 +40544,7 @@
       "resolveReason": "show aged out of the recent window and has no B/F/G row (BRO-8250)"
     },
     "syndicated-critic-pairs:unexplained": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Same-critic outlet pairs: 4 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
@@ -40555,7 +40555,9 @@
       "notifyCount": 50,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2027-01-01T10:30:53.369Z",
+      "resolveReason": "no unexplained same-critic outlet pairs"
     },
     "default-critic-diversity:unflagged": {
       "status": "open",
@@ -40563,15 +40565,16 @@
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
       "incidentOpenedAt": "2027-01-01T06:59:47.647Z",
-      "lastSeen": "2027-01-01T06:59:47.647Z",
+      "lastSeen": "2027-01-01T10:31:45.039Z",
       "lastNotifiedAt": "2027-01-01T06:59:47.647Z",
       "lastSurfacedAt": null,
       "notifyCount": 31,
       "cardId": null,
-      "linearIdentifier": "BRO-10320"
+      "linearIdentifier": "BRO-10320",
+      "silentRefires": 1
     },
     "approved-fix-drift:unexplained": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Approved-fix drift: 1 approved exclusion verdict silently undone",
       "firstSeen": "2026-11-09T09:58:29.714Z",
@@ -40583,7 +40586,9 @@
       "cardId": null,
       "linearIdentifier": "BRO-10069",
       "notifyCountAtRelease": 8,
-      "sweptTracker": "BRO-8485"
+      "sweptTracker": "BRO-8485",
+      "resolvedAt": "2027-01-01T10:32:21.293Z",
+      "resolveReason": "no unexplained approved-fix drift"
     },
     "express-retry-still-thin:violets-magic-glasses-off-broadway-2026": {
       "status": "resolved",
@@ -66850,7 +66855,7 @@
       "resolvedAt": "2026-12-27T23:06:55.956Z"
     },
     "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure] (census-other-ny-house-live-reviews.test.mjs)",
       "firstSeen": "2026-12-27T22:05:26.986Z",
@@ -66861,7 +66866,9 @@
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2027-01-01T10:32:25.485Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-9780-adults-variant": {
       "status": "resolved",
@@ -69369,13 +69376,13 @@
       "title": "LLM reviewer daily spend over budget",
       "firstSeen": "2027-01-01T01:28:22.537Z",
       "incidentOpenedAt": "2027-01-01T01:28:22.537Z",
-      "lastSeen": "2027-01-01T07:02:45.762Z",
+      "lastSeen": "2027-01-01T10:34:00.461Z",
       "lastNotifiedAt": "2027-01-01T01:28:22.537Z",
       "lastSurfacedAt": "2027-01-01T01:28:22.537Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "aggregator-health:lbo-roundups:coverage-drop": {
       "status": "open",
