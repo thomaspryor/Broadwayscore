@@ -634,6 +634,10 @@ function buildPrompt(show, d, siblings, { venueMismatch = null, venueInText = fa
     '',
     'Note: if the page itself says this outlet is re-running its earlier review because the same staging has transferred',
     'to THIS production (same director and company), it is the outlet\'s review of this production: "review".',
+    // BRO-10370: both models answered "other_production" to a column that reviews the BAM Hamlet and then Bedlam's Othello,
+    // on the Othello page, because most of it is about Hamlet.
+    'Note: one article may review several shows. Look for the part about the production above before you answer. If the critic',
+    'saw it and assesses it, even in a few sentences, second, or as a comparison, it is "review", however much is about another show.',
   ].join('\n'));
   // BRO-9606: the url stages the show somewhere else, and the content check approved it anyway. Replayed Dec 29 on 33 reviews
   // judged ours and 28 judged another staging: asked with the venue note below both models caught 7 of the 28; told to

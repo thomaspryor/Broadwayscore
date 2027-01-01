@@ -81,17 +81,21 @@ const NOT_REVIEW_TYPES = new Set(['preview', 'feature', 'interview', 'news', 'li
  */
 function isArticleDoubt(d) {
   const cv = d && d.contentVerification;
-  if (!cv) return false;
+  // A person already read this one and said it is a review: no vote may overrule that.
+  if (!cv || require('./review-guards').cvWrongArticleManuallyCleared(d)) return false;
   if (cv.firstCheck && typeof cv.firstCheck === 'object') return !!(cv.wrongArticle || cv.isFilmTv || (cv.articleType && cv.articleType !== 'review'));
   return cv.confidence === 'high' && (cv.wrongArticle === true || NOT_REVIEW_TYPES.has(cv.articleType));
 }
 
 /**
- * Is a review with this explainExclusion answer on the site? null is live. The mirror also names
- * cvWrongArticleHighConfidence, which the rebuild does not apply to a scored review (isCvWrongArticleHighConfidence's note).
+ * Is a review on the site? explainExclusion's null, except that it also names cvWrongArticleHighConfidence, which the
+ * rebuild does not apply to a scored review (isCvWrongArticleHighConfidence's note). That rule answers before later ones
+ * (rejectionReason, contentTierInvalid), so the rest are asked again without it.
  */
-function liveForVote(d, exclusion) {
-  return exclusion === null || (exclusion === 'cvWrongArticleHighConfidence' && Number.isFinite(d && d.assignedScore));
+function isLiveForVote(d, show, filePath, explain) {
+  const why = explain(d, show, filePath);
+  if (why !== 'cvWrongArticleHighConfidence' || !Number.isFinite(d.assignedScore)) return why === null;
+  return explain({ ...d, contentVerification: { ...d.contentVerification, wrongArticle: false } }, show, filePath) === null;
 }
 
-module.exports = { MIN_TEXT, isArticleDoubt, liveForVote, needsFirstCheck, awaitsFirstCheck, arrivedAt, isDoubt, firstCheckRecord };
+module.exports = { MIN_TEXT, isArticleDoubt, isLiveForVote, needsFirstCheck, awaitsFirstCheck, arrivedAt, isDoubt, firstCheckRecord };

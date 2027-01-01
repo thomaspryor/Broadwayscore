@@ -120,10 +120,14 @@ test('a scored live page an ordinary check is sure is a preview or another artic
   assert.deepEqual(picked(at({ confidence: 'low', articleType: 'preview' })), [], 'an unsure ordinary check is not a doubt');
   assert.deepEqual(picked(at({ confidence: 'high', articleType: 'review' })), []);
   const { explainExclusion } = require('../../scripts/lib/review-guards.js');
-  const d = at({ confidence: 'high', wrongArticle: true, articleType: 'feature' });
-  assert.equal(F.liveForVote(d, explainExclusion(d, show, '/tmp/x/a--b.json')), true);
-  assert.equal(F.liveForVote({ ...d, assignedScore: null }, 'cvWrongArticleHighConfidence'), false, 'an unscored one is not on the site');
-  assert.equal(F.liveForVote(d, 'wrongProduction'), false);
+  const wrong = { confidence: 'high', wrongArticle: true, articleType: 'feature' };
+  const live = (d) => F.isLiveForVote(d, show, '/tmp/x/a--b.json', explainExclusion);
+  assert.equal(live(at(wrong)), true);
+  assert.equal(live(at(wrong, { assignedScore: null })), false, 'an unscored one is not on the site');
+  assert.equal(live(at(wrong, { rejectionReason: 'not_a_review' })), false, 'another rule hides it');
+  assert.equal(live(at(wrong, { isNonReview: true })), false, 'a flag takes it down');
+  assert.deepEqual(picked(at(wrong, { wrongArticleManualClear: true })), [], 'a person said it is a review');
+  assert.deepEqual(picked(at(wrong, { humanReviewedWrongArticle: false })), []);
 });
 
 test('a first check that doubts it is a review at all goes to the vote, and only a unanimous "not a review" takes it down', async () => {

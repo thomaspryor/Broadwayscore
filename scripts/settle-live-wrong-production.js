@@ -294,7 +294,7 @@ async function main() {
     try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
     const show = showsById[row.show];
     const r = await S.settleRecord(d, {
-      show, filePath, explain: explainExclusion, voterCount: voters.length, venueRow: !!row.venueMismatch, articleDoubt: !!row.articleDoubt, urlPlace: row.urlPlace || null,
+      show, filePath, explain: (r, s, f) => (F.isLiveForVote(r, s, f, explainExclusion) ? null : 'hidden'), voterCount: voters.length, venueRow: !!row.venueMismatch, articleDoubt: !!row.articleDoubt, urlPlace: row.urlPlace || null,
       ...(row.verdictFrom ? { doubted: true } : {}), // the doubt is on the same-url duplicate (BRO-9511)
       prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), S.promptContext(row, () => venueNamed(d, show))),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
